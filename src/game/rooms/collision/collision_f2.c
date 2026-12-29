@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > rooms > collision > collision_f2.c */
 /* GAME.BIN, File 2: the lock state of a door a wall triangle belongs to (File 1's copy is in
-   get_collision_header_two_bits_f1.c).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   get_collision_header_two_bits_f1.c). */
 #include "common.h"
 #include "ver.h"
 #include "actord.h"
@@ -20,9 +17,7 @@
    by door, above 0); the door's number is in bits 24 to 27 of the info word (the top byte's low four bits); else 0.
    When the game runs it: when an enemy chasing a character works out where to head (Enemy_UpdateChaseGoal) and its
    way meets a wall, to tell a locked door from a plain one.
-   Name: worked out from what it does (first given by a fan's label list; "header" is the triangle's info word).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: a fan's label list; "header" is the triangle's info word. */
 s32 get_collision_header_two_bits(u32 flags) {
     /* a door's triangle: its door number */
     if (flags & 0x4000) {

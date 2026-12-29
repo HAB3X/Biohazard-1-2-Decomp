@@ -14,12 +14,11 @@
      read it.
    - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
      game's exact code.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* Address names (func_...) of the functions this file calls, as the shared headers spell them; each line ties one
    to this copy's address, and its comment gives the library's likely name. */
-#define func_00BB4AD0 func_006E4FB8 /* EVP_OBJ_get_digestbyname */
+#define func_00BB4AF0 func_006E4FB8 /* EVP_OBJ_get_digestbyname */
 #define func_00BB8220 func_006E8210 /* OBJ_nid2sn */
 
 #include "http/algorithm_lookup.h"
@@ -29,12 +28,8 @@
 /* Finds a fingerprint method (such as MD5 or SHA-1) by its number: turns the number into the method's short name
    (func_006E8210, OBJ_nid2sn), then looks that name up in the table of fingerprint methods (func_006E4FB8, this copy's
    EVP_OBJ_get_digestbyname). Out: the method, or nothing when the number is unknown.
-   Code: the return type says scrambling method (EVP_CIPHER) because the shared header declares it so; the record found
-   is a fingerprint method.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BB4BE8.c func_00BB4BE8
-const EVP_CIPHER *func_006E5088(int nid) {
+const EVP_MD *func_006E5088(int nid) {
     return func_006E4FB8(func_006E8210(nid));
 }

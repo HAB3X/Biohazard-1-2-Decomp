@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libkernl/libkernl_114668.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 
 extern int _bind;
@@ -20,13 +19,11 @@ extern int sceSifCallRpc(void *cd, int fno, int mode, void *send, int ssize, voi
 /* Asks how big the block of the second processor's memory at a given address is. In: `addr`. Out: the size in bytes; 0
    when not connected; the largest number (0xFFFFFFFF), as an error, when the request could not be sent.
    No code in File 1 calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SYPHON src/lib/libkernl/libkernl_114668.c sceSifQueryBlockSize
-unsigned int sceSifQueryBlockSize(int a0)  {
+unsigned int sceSifQueryBlockSize(int addr)  {
     if (_bind < 0) return 0;
-    sdata[0] = a0;
+    sdata[0] = addr;
     if (sceSifCallRpc(cd, 9, 0, sdata, 4, rdata, 4, 0, 0) < 0) return 0xFFFFFFFF;
     return rdata[0];
 }

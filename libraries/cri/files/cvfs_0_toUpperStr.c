@@ -2,14 +2,11 @@
 /* BOTH GAMES | libraries > cri > files > cvfs_0_toUpperStr.c */
 /* CRI file system (CVFS): splitting a path into device and file name.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
-/* Turns the small letters a to z of a text into capitals, in place.
-   Games: Both games.
-   Versions: Japanese. */
+/* Turns the small letters a to z of a text into capitals, in place. */
 // src: DW4 src/cri/cvfs.c toUpperStr
 void toUpperStr(char *str) {
     unsigned int len;
@@ -29,9 +26,7 @@ void toUpperStr(char *str) {
    file name. A single letter before the colon (a PC drive letter) is not treated as a device: the whole path stays as
    the file name. A device name longer than the space for it is cut short. In: `devname`, `fname`, where to put the
    parts; `path`, the path. Every file-layer function that takes a path calls it first.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cvfs.c getDevName
 void getDevName(char *devname, char *fname, const char *path) {
     int i;

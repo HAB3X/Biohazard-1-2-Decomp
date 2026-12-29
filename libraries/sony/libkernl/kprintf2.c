@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > kprintf2.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libkernl/kprintf2.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl.h"
 
@@ -28,9 +26,7 @@ void printfloat(double value);
    Step map: for each character of the pattern, either send it as it is, or, after a "%", read the code that follows
    and send the next value in that form. Interruptions are off for the whole line.
    kprintf and scePrintf call it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/kprintf2.c kvprintf
 void kvprintf(const char *fmt, va_list ap)  {
     char buf[PAD_MAX + 1];

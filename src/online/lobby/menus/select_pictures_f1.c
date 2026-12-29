@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 JP/US ONLY | online > lobby > menus > select_pictures_f1.c */
 /* NETWK.BIN, File 1: the lobby's copy of the select screen's picture drawing (title.c's draw_select_pictures), built
-   with the select screen's compiler (3.0b38 at -O3), not the rest of the overlay's.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release (it has no online play). */
+   with the select screen's compiler (3.0b38 at -O3), not the rest of the overlay's. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "demoui.h"
@@ -15,16 +13,13 @@
 #include "online_lobby_menus_decls.h"
 
 /* Draws n of the online character select screen's pictures (e, one after another). Runs every frame on the online
-   character select (CharSelect_Draw); the player sees the characters' portraits, frames and buttons.
-   Each shown picture is drawn with its kind's mix (how its colours combine with what is behind it), mirrored left to
-   right or upside down when its flip marks say so, or as a plain coloured box when it has no image. A "texture" is
-   a picture held in the graphics chip's memory, ready to draw. Kinds 2 to 4 are drawn at a depth (so nearer things
-   cover them) and smoothed: the image is softened when stretched instead of showing blocky dots.
+   character select (CharSelect_Draw); the player sees the characters' portraits, frames and buttons. Each shown picture
+   is drawn with its kind's mix (how its colours combine with what is behind it), mirrored left to right or upside down
+   when its flip marks say so, or as a plain coloured box when it has no image. A "texture" is a picture held in the
+   graphics chip's memory, ready to draw. Kinds 2 to 4 are drawn at a depth (so nearer things cover them) and not
+   smoothed: a stretched image shows its dots.
    The same code as the select screen's draw_select_pictures (title.c), for the lobby's own work and its own copy of the
-   depth draw (Sprite_DrawScaledAlt). Places are dots of the 640 by 480 screen.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   depth draw (Sprite_DrawScaledAlt). Places are dots of the 640 by 480 screen. */
 void NetSelect_DrawPictures(NetSelectWork *s, UiElem *e, s32 n) {
     Sprite2D sp;
     Tri2D tri;
@@ -40,8 +35,8 @@ void NetSelect_DrawPictures(NetSelectWork *s, UiElem *e, s32 n) {
             continue;
         }
         tex = s->tex[e->page];
-        /* The kind: 0 and 1 flat and unsmoothed, with two ways of mixing; 2 a glowing mix (its colour added on top);
-           2 to 4 drawn at a depth and smoothed. */
+        /* The kind: 0 and 1 flat and smoothed, with two ways of mixing; 2 a glowing mix (its colour added on top); 2 to
+           4 drawn at a depth, not smoothed. */
         switch (e->b) {
         case 0:
             flSetRenderState(RS_TEX_FILTER, 0);

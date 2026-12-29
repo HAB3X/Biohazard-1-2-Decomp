@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > zone_show_message_on_entry_f1_decls.h */
+/* FILE 1 ONLY | include > zone_show_message_on_entry_f1_decls.h */
 #ifndef ZONE_SHOW_MESSAGE_ON_ENTRY_F1_DECLS_H
 #define ZONE_SHOW_MESSAGE_ON_ENTRY_F1_DECLS_H
 

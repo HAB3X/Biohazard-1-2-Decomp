@@ -3,7 +3,7 @@
 #define CHAR_START_AIM_POSE_F2_H
 
 #include "common.h"
-#include "aim_pose_and_combo_f2.h"
+#include "aim_pose_f2.h"
 #include "motion_ref.h"
 #include "object.h"
 

@@ -8,16 +8,15 @@
 extern u8 gFrameStep;
 extern EnemyRowByte gEnemySetsReleased[];
 extern EnemyRowByte gEnemySetsStartDelay[];
-extern EnemyRowByte D_0071A05A[];
-extern FourFloats **D_007350C4[];
+extern FourFloats **gCaterpillarSpheres[];
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void flvecApplyMat33(void *out, const void *v, const void *m);
 void Nav_GetNodePos();
-s8 flGetHierarchySI();
+s8 Nav_NearestNodeInGroup();
 s32 Caterpillar_IsRoomOwner();
 void or_primary_motion_track_flags_82();
-void Sound_StartFromBank();
+void Attack_StartFromList();
 
 void Caterpillar_TurnRound(ActorF2 *o);
 void Caterpillar_DiveAndComeUp(ActorF2 *o);

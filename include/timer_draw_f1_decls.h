@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > timer_draw_f1_decls.h */
+/* FILE 1 ONLY | include > timer_draw_f1_decls.h */
 #ifndef TIMER_DRAW_F1_DECLS_H
 #define TIMER_DRAW_F1_DECLS_H
 

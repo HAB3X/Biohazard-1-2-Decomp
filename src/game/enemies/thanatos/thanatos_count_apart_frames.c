@@ -4,10 +4,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "ver.h"
@@ -25,19 +22,16 @@ void Thanatos_ChooseNext(Thing *t);
 /* How long Thanatos and its target have stood on different levels of the room (the count at 0xD50 in File 1,
    0xD68 in File 2). */
 typedef struct {
-    u8 pad0[VER(0xD50, 0xD68)];
+    u8 pad0[ENM_VER(0xD50, 0xD68)];
     s16 timer; /* 0xD50 / 0xD68 */
 } ContactView;
 
 #ifdef VERSION_F1
 /* Action 6, chasing: Thanatos goes after its target. Unless unkD68 is set (what sets it is not known yet), it aims
    at where the target stands now (goalPos). Then it runs its chase step (the table D_0023B288: step 0
-   Thanatos_ChaseWalkStep, step 1 Thanatos_ChaseRunStep, both still in machine code) and sets player flag 0x50 (what
+   Thanatos_ChaseWalkStep, step 1 Thanatos_ChaseRunStep) and sets player flag 0x50 (what
    that flag marks is not known yet). With no target it chooses again.
-   Runs every frame it is in action 6, from its action table; you see it stride or run after a player.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 6, from its action table; you see it stride or run after a player. */
 void Thanatos_Chase(Thing *t) {
     if ((gThanatosTarget = t->target) == NULL) {
         Thanatos_ChooseNext(t);
@@ -57,11 +51,8 @@ void Thanatos_Chase(Thing *t) {
    two count as the same). It stops growing at 0x12C / gFrameStep: 300 sixtieths, 5 seconds.
    Thanatos_ShouldLeaveForTarget reads the count: at 5 seconds Thanatos goes to jump across.
    Runs every frame, from Thanatos_Update. In: t, Thanatos; slot, which player it counts for (its target's number).
-   Name: worked out from what it does.
 
-   How the games differ: File 2 also counts in room 4, which it treats as room 80.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also counts in room 4, which it treats as room 80. */
 void Thanatos_CountTargetApartFrames(Thing *t, u8 slot) {
     ContactView *v = (ContactView *)t;
     s8 mine;

@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_SetupMwIdleThrd.c */
 /* CRI ADX on the PS2: the two idle threads.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define _StartThread StartThread
 /* likely: adxm_SetupUsrIdleThrd (high; adxm_SetupMwIdleThrd's code for adxm_usridle_proc) */
 #define adxm_stack_usridle D_001F82F0
@@ -28,9 +27,7 @@ void adxm_usridle_proc(void *arg);
 /* Makes and starts the library's idle job, with 8,192 bytes of memory of its own, and gives it its priority (which job
    the console runs first when several are ready). It is then put on hold until first needed. ADXM_SetupThrd calls it
    when the jobs are set up at start-up (ADXM_SetupThrdEx too).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxps2.c adxm_SetupMwIdleThrd
 void adxm_SetupMwIdleThrd(void) {
     struct ThreadParam param;
@@ -50,9 +47,7 @@ void adxm_SetupMwIdleThrd(void) {
 /* Makes and starts the job that runs the game's own idle functions, with 8,192 bytes of memory of its own, and gives it
    its priority (which job the console runs first when several are ready). It is then put on hold until first needed.
    Only ADXM_SetupThrdEx calls it, and no code in either game calls that, so this job is never made.
-   Name: from Auto Modellista's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Auto Modellista's symbol table (CRI's own name). */
 void adxm_SetupUsrIdleThrd(void) {
     struct ThreadParam param;
     param.entry = adxm_usridle_proc;

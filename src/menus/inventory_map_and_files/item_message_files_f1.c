@@ -2,9 +2,7 @@
 /* File 1's loading of the item message files (the item names and texts the menus show), where the other players were
    last seen for the map, the special items' names and texts, and small helpers of the in-game menu (a voice, the item
    counts, the menu's background). The files are in data\rom\scene\item_msg\: itmsg.dat, the scenario's
-   itmsg<number>.dat and spitem.dat; the names with "e" (itmsge.dat) are the ones for the other language setting.
-   Games: File 1 only.
-   Versions: Japanese. */
+   itmsg<number>.dat and spitem.dat; the names with "e" (itmsge.dat) are the ones for the other language setting. */
 
 #include "common.h"
 #include "menu_ver.h"
@@ -33,31 +31,9 @@ typedef struct {
     void *frame;
 } MapSnapshot;
 
-typedef struct {
-    s32 loaded;
-    u8 *end;
-    s32 *rooms;
-    u8 unkC[0xC];
-    u8 *seen;
-} MapData;
+extern MapView *gMapDefinition;
 
-/* Where the players that are not ours were last seen: their room, a countdown and their position. */
-typedef struct {
-    u8 pad0[0x2C];
-    s16 unk2C;
-    s16 unk2E;
-    u8 pad30[0x44];
-    u8 room[4];
-    s32 wait[4];
-    f32 x[4];
-    f32 y[4];
-    f32 z[4];
-} FarPlayers;
-
-extern MapData gMapData;
-extern FarPlayers *gMapDefinition;
-
-extern s32 D_0023BFB4;
+extern s32 gFileTexts;
 extern u8 D_0070D9B0[];
 
 s32 open_map_view(void *map);
@@ -67,37 +43,48 @@ void collect_unowned_flagged_item_positions(void);
 u8 *ItemSlot_GetInfo(u8 id, void *base);
 
 
-/* Answers 1 when the map is loaded and the player has seen room (gMapData.seen), else 0; the map screen draws only the
-   rooms you have been in. Name: worked out from what it does.
-   Called every frame of the map screen, for each room and door.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Answers 1 when the map is loaded and the player has seen room (gMapData.seen), else 0; the map screen draws only
+   the rooms you have been in.  Called every frame of the map screen, for each room
+   and door. */
 s32 test_room_seen(s32 unused, s32 room) {
     MapData *m = &gMapData;
 
 #ifdef VERSION_F1_PAL
     /* SLES_515.89 has File 2's form. */
-    if (gMapData.loaded == 0) {
+    if (gMapData.buf == NULL) {
         return 0;
     }
     return m->seen[room] != 0;
 #else
 
-    if (gMapData.loaded != 0 && m->seen[room] != 0) {
+    if (gMapData.buf != NULL && m->seen[room] != 0) {
         return 1;
     }
     return 0;
 #endif
 }
 
-/* Loads the item message files: itmsg.dat (into D_0023BFC0), the scenario's itmsg<number>.dat (D_0023BFC4; from the
+#ifdef VERSION_F1_PAL
+/* Loads the files the menu that is opening needs. SLES_515.89 has File 2's form: one loader for the screens' data
+   (start_screen_data_load); for the map (which 1) it also puts the view back to the middle. */
+void load_item_message_files(s32 which) {
+    if (D_0048BF88[0] == 0) {
+        if (which != 1) {
+            which = 0;
+        }
+        start_screen_data_load(which);
+        if (which == 1) {
+            gMapDefinition->panX = 0;
+            gMapDefinition->panY = 0;
+        }
+    }
+}
+#else
+/* Loads the item message files: itmsg.dat (into gItemTextFile), the scenario's itmsg<number>.dat (D_0023BFC4; from the
    room archive when the game reads archives) and spitem.dat (D_0023BFD0). which 1 first opens the map (the map screen's
    own load); 0, 2 and 3 load them with the menu's icon pictures; -1 loads again whichever was loaded last. The names
    with "e" are the ones for the other language setting. The scenario's set-up, the results screens and a player action
-   step call it. Nothing loads while an event scene plays (the game's event-scene mark). Name: worked out from what it
-   does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   step call it. Nothing loads while an event scene plays (the game's event-scene mark). */
 void load_item_message_files(s32 which) {
     char name[256];
     char *p;
@@ -138,15 +125,15 @@ void load_item_message_files(s32 which) {
         /* The map: open the map view, then the three files. */
         if (which == 1) {
             if (gMapDefinition != NULL) {
-                D_0023BFB4 = open_map_view(gMapDefinition);
+                gFileTexts = open_map_view(gMapDefinition);
             }
-            gMapDefinition->unk2C = 0;
-            gMapDefinition->unk2E = 0;
-            if (D_0023BFB4 == 0) {
+            gMapDefinition->panX = 0;
+            gMapDefinition->panY = 0;
+            if (gFileTexts == 0) {
                 D_0048C00C[1] = 0;
                 return;
             }
-            D_0023BFC0 = NULL;
+            gItemTextFile = NULL;
             buf = D_00306610[0];
             D_0023BFC4 = NULL;
             if (gOptionsLanguage[0] == 0) {
@@ -155,9 +142,9 @@ void load_item_message_files(s32 which) {
                 sprintf(name, (char *)D_0070DAC8, D_0070D9B0);
             }
             p = name;
-            n = gfx_decode_image_dispatch(p, buf, 1, 0);
+            n = Archive_ReadFile(p, buf, 1, 0);
             if (n != 0) {
-                D_0023BFC0 = buf;
+                gItemTextFile = buf;
             }
             buf += n;
             if (gOptionsUseArchives[0] == 0) {
@@ -166,7 +153,7 @@ void load_item_message_files(s32 which) {
                 } else {
                     sprintf(name, (char *)D_0070DAF0, D_0070D9B0, gOptionsScenario[0]);
                 }
-                n = gfx_decode_image_dispatch(p, buf, 1, 0);
+                n = Archive_ReadFile(p, buf, 1, 0);
                 if (n != 0) {
                     D_0023BFC4 = buf;
                 }
@@ -182,7 +169,7 @@ void load_item_message_files(s32 which) {
                 }
             }
             buf += n;
-            n = gfx_decode_image_dispatch((char *)D_0070DB30, buf, 1, 0);
+            n = Archive_ReadFile((char *)D_0070DB30, buf, 1, 0);
             if (n != 0) {
                 D_0023BFD0 = buf;
             }
@@ -191,11 +178,11 @@ void load_item_message_files(s32 which) {
         }
         /* The menu's files are already in: only load the icon pictures again. */
         if (D_0048C00C[0] != 0) {
-            D_0023BFB4 = load_menu_icon_images();
+            gFileTexts = load_menu_icon_images();
             return;
         }
         /* The menu: the three files, then the icon pictures. */
-        D_0023BFC0 = NULL;
+        gItemTextFile = NULL;
         buf = D_00306610[0];
         D_0023BFC4 = NULL;
         if (gOptionsLanguage[0] == 0) {
@@ -204,9 +191,9 @@ void load_item_message_files(s32 which) {
             sprintf(name, (char *)D_0070DAC8, D_0070D9B0);
         }
         p = name;
-        n = gfx_decode_image_dispatch(p, buf, 1, 0);
+        n = Archive_ReadFile(p, buf, 1, 0);
         if (n != 0) {
-            D_0023BFC0 = buf;
+            gItemTextFile = buf;
         }
         buf += n;
         if (gOptionsUseArchives[0] == 0) {
@@ -215,7 +202,7 @@ void load_item_message_files(s32 which) {
             } else {
                 sprintf(name, (char *)D_0070DAF0, D_0070D9B0, gOptionsScenario[0]);
             }
-            n = gfx_decode_image_dispatch(p, buf, 1, 0);
+            n = Archive_ReadFile(p, buf, 1, 0);
             if (n != 0) {
                 D_0023BFC4 = buf;
             }
@@ -232,20 +219,18 @@ void load_item_message_files(s32 which) {
         }
         buf += n;
         sprintf(name, (char *)D_0070DB58, D_0070D9B0);
-        n = gfx_decode_image_dispatch(p, buf, 1, 0);
+        n = Archive_ReadFile(p, buf, 1, 0);
         if (n != 0) {
             D_0023BFD0 = buf;
         }
-        D_0023BFB4 = load_menu_icon_images();
+        gFileTexts = load_menu_icon_images();
     }
 }
+#endif
 
 /* Answers the name of special item n from spitem.dat: the file keeps it with every byte flipped (each of its on/off
    places turned over), so it is decoded into D_00720770. NULL when the file is not loaded. Entries are 0x108 bytes; the
-   name starts at byte 4. Called when the special item list or the results show an item's name.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   name starts at byte 4. Called when the special item list or the results show an item's name. */
 u8 *SpecialItem_CopyName(s32 n) {
     if (D_0023BFD0 == NULL) {
         return NULL;
@@ -255,9 +240,7 @@ u8 *SpecialItem_CopyName(s32 n) {
 }
 
 /* As SpecialItem_CopyName, for the entry's second text (its description, 24 bytes into the entry), decoded into a text
-   line. Name: worked out from what it does. Called every frame of the special item list.
-   Games: File 1 only.
-   Versions: Japanese. */
+   line.  Called every frame of the special item list. */
 u8 *copy_special_item_description(s32 n) {
     if (D_0023BFD0 == NULL) {
         return NULL;
@@ -266,49 +249,40 @@ u8 *copy_special_item_description(s32 n) {
     return D_00720680;
 }
 
-/* Starts a character's voice (a sound streamed from the disc), picked by which character it is (D_006FFCE0). Name:
-   worked out from what it does.
-   Called when an item's confirm screen or notice shows (the character says a line).
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Starts a character's voice (a sound streamed from the disc), picked by which character it is (D_006FFCE0).
+   Called when an item's confirm screen or notice shows (the character says a line). */
 s32 Char_PlayVoiceStream(DrawObjFull *o) {
     return request_actor_voice_stream(o, 0, D_006FFCE0[o->character]);
 }
 
-/* Keeps another player's room and position (not ours) for the map, with a 90-frame count (3 seconds) (wait) the map
-   reads. Name: worked out from what it does.
-   Runs when another player's update arrives during an online game (Char_ReceiveUpdate).
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Keeps another player's room and position (not ours) for the map, with a 90-frame count (3 seconds) the map
+   reads.
+   Runs when another player's update arrives during an online game (Char_ReceiveUpdate). */
 void remember_far_player_position(s32 p) {
     DrawObjFull *o;
 
     if (p != gGamePlayerNo[0] && gMapDefinition != NULL) {
         o = &gPlayers[p];
-        gMapDefinition->room[p] = o->room;
-        gMapDefinition->x[p] = o->pos[0];
-        gMapDefinition->y[p] = o->pos[1];
-        gMapDefinition->z[p] = o->pos[2];
-        gMapDefinition->wait[p] = 0x5A;
+        gMapDefinition->markRoom[p] = o->room;
+        gMapDefinition->markX[p] = o->pos[0];
+        gMapDefinition->markY[p] = o->pos[1];
+        gMapDefinition->markZ[p] = o->pos[2];
+        gMapDefinition->markTime[p] = 0x5A;
     }
 }
 
-/* Clears an object's notes (372 bytes) and marks it in use. Which objects is not known yet; the menu's opener
-   (Menu_Open) calls it.
-   Games: File 1 only.
-   Versions: Japanese. */
-void func_006AE3D0(u8 *o) {
-    memset(o, 0, 0x174);
-    FIELD(o, u8, 4) = 1;
+/* Clears the opened map's notes (gMapDefinition, 372 bytes) and marks it as opened by a button that may be held.
+   Runs when the menu opens on the map (Menu_Open). */
+void MapView_Reset(MapView *map) {
+    memset(map, 0, sizeof(MapView));
+    map->quick = 1;
 #ifdef VERSION_F1_PAL
-    FIELD(o, s16, 6) = -1;
+    map->room = -1;
 #endif
 }
 
-/* Answers the open menu page's number, counted from 0. Name: worked out from what it does.
-   Called while the pick-up question is up.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Answers the open menu page's number, counted from 0.
+   Called while the pick-up question is up. */
 s32 MenuPage_GetIndex(void) {
     return gOpenMenuPage[0] - 1;
 }
@@ -316,10 +290,7 @@ s32 MenuPage_GetIndex(void) {
 /* Answers which list of actions an item cell has (its item's action list, from the item's settings: which row of the
    action box's table shows), 0 for an empty cell, and keeps it for the action box. With no base it reads cell idx of
    what the chosen character carries; else cell idx of the bag. Runs when the player confirms on an item
-   (ItemMenu_Run); you then see that item's actions (use, combine and the like). Name: worked out from what it
-   does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (ItemMenu_Run); you then see that item's actions (use, combine and the like). */
 s32 ItemMenu_GetCellListKind(s32 idx, u8 *base) {
     InvCell *slot;
     s32 v;
@@ -343,10 +314,8 @@ s32 ItemMenu_GetCellListKind(s32 idx, u8 *base) {
    shows it for guns and sprays (ids below 0x64, the survival knife's id) and Kevin's .45 and Mark's handgun (0x190 and
    0x191); flags 0xC02 always show it; and so do the four bottles (0x9C to 0x9F), the firebomb (0x72) and the wrench
    (0x198). Always: the vinyl tape and junk parts (0x199 and 0x19A), the recovery medicine, hemostat, antidote, large
-   recovery medicine and the two antivirus (0x136, 0x137, 0x13A to 0x13D). Name: worked out from what it does.
-   Called every frame of the item page, for each item.
-   Games: File 1 only.
-   Versions: Japanese. */
+   recovery medicine and the two antivirus (0x136, 0x137, 0x13A to 0x13D).
+   Called every frame of the item page, for each item. */
 s32 item_shows_count(u32 flags, s32 id) {
     if (!(gRuleBits[0] & 1)) {
         if (((flags & 1) && (id < 0x64 || (u32)(id - 0x190) <= 1)) || (flags & 0xC02)) {
@@ -371,27 +340,19 @@ s32 item_shows_count(u32 flags, s32 id) {
     return 0;
 }
 
-/* Draws the in-game menu's background and its border (four strips 16 dots wide). Name: worked out from what it does.
-   Called every frame of the item lists and the results screen.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Draws the in-game menu's background and its border (four strips 16 dots wide).
+   Called every frame of the item lists and the results screen. */
 void draw_menu_backdrop_and_border(void) {
     draw_menu_backdrop();
     draw_menu_border();
 }
 
-/* Does nothing; the game keeps it in a table of scene callbacks (functions a scene calls at set times). Name: worked
-   out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Does nothing; the game keeps it in a table of scene callbacks (functions a scene calls at set times). */
 void empty_context_callback(void) {
 }
 
-/* Gathers the places of the items nobody holds, for the map (collect_unowned_flagged_item_positions). Name: worked out
-   from what it does.
-   Runs when the player starts a room (Player_RoomStartOwn).
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Gathers the places of the items nobody holds, for the map (collect_unowned_flagged_item_positions).
+   Runs when the player starts a room (Player_RoomStartOwn). */
 void collect_item_positions(void) {
     collect_unowned_flagged_item_positions();
 }

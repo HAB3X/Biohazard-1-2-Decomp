@@ -4,8 +4,7 @@
    internal_verify: checks each certificate of the built chain from the root down: signature and validity period,
    reporting through the verify callback.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDF458.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct stack_st {
     int num;
@@ -63,9 +62,7 @@ extern ASN1_STRING *X509_get_notAfter(X509 *);
    dates against the clock. Each fault goes to the checking function (the program's own, set with
    SSL_CTX_set_verify, or null_cb), which may let it pass by answering 1. Out: 1 when the chain holds, 0 when not.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by X509_verify_cert.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by X509_verify_cert. */
 // src: PES6 src/overlays/https/func_00BDF458.c func_00BDF458
 int internal_verify(X509_STORE_CTX *ctx) {
     int i;

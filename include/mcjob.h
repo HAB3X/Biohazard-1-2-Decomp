@@ -239,7 +239,17 @@ enum CardMessage {
     CARD_MSG_ASK_OVERWRITE_SCENARIO = 0x3A, /* this data is already there: write over it? */
     CARD_MSG_SAVING_SCENARIO = 0x3B,        /* saving */
     CARD_MSG_SCENARIO_SAVED = 0x3F,         /* the save is finished */
-    CARD_MSG_NO_SCENARIO_SAVE = 0x40        /* there is no scenario save data */
+    CARD_MSG_NO_SCENARIO_SAVE = 0x40,       /* there is no scenario save data */
+    /* File 2 only: carrying COLLECTION data to or from the first game (0x27 to 0x2C differ in File 1). */
+    CARD_MSG_LOADING_FILE1 = 0x27,          /* loading the first game's main data */
+    CARD_MSG_NO_FILE1_SAVE = 0x28,          /* no main data of the first game on the card */
+    CARD_MSG_NO_FILE1_CARD = 0x29,          /* no card; put in one holding the first game's main data */
+    CARD_MSG_FILE1_DAMAGED = 0x2A,          /* the first game's main data is damaged */
+    CARD_MSG_SAVING_FILE1 = 0x2B,           /* saving the first game's main data */
+    CARD_MSG_ASK_OVERWRITE_FILE1 = 0x2C,    /* the first game's main data is already there: write over it? */
+    CARD_MSG_CARRIED_OVER = 0x42,           /* the first game's COLLECTION data was carried over */
+    CARD_MSG_CARRY_OVER_CARD_MOVED = 0x44,  /* the card was taken out or put in: the carry-over was stopped */
+    CARD_MSG_CARRY_OVER_STOPPED = 0x45      /* the carry-over was stopped */
 };
 
 #endif

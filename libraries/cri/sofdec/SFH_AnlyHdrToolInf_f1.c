@@ -2,8 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyHdrToolInf_f1.c */
 /* CRI Sofdec movies: the tool information in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/2M24x).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define TRUE	(1)
 
 typedef int Sint32;
@@ -22,9 +21,7 @@ typedef struct {
 
 /* Copies the text naming the tool that made the movie out of its header, with an ending zero byte added. Runs from
    SFH_AnlyHdrToolVer, as a movie starts. Out: 1 when copied; 0 when there is no valid header.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME 2M24x.c SFH_AnlyHdrToolInf
 Bool SFH_AnlyHdrToolInf(SfhObj* sfh, SfhToolInfo* tool_inf) {
     Bool is_ok;

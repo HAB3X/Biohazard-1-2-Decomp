@@ -6,10 +6,7 @@
 #include "enemy_type_44_hold_and_hurt_f2.h"
 
 /* Holds its target until that one gets free, is let go, or the time is up.
-   Runs as entry 2 of the table that Enemy44_RunUntouchableAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Enemy44_RunAttackAction reads. */
 void Enemy44_StepHoldTarget(ActorF2 *o) {
     ActorF2 *who = o->target;
 
@@ -26,14 +23,14 @@ void Enemy44_StepHoldTarget(ActorF2 *o) {
             Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         } else {
             o->act[2]++;
-            o->unkB36 = 0;
+            o->grabAnswer = 0;
             Enemy44_PickMotion(o, 2, 12);
         }
         break;
     case 1:
-        if (!(o->motionTracks < 192.0f)) {
+        if (!(o->motionFrame < 192.0f)) {
             o->act[2]++;
-            who->unkB36 = 98;
+            who->grabAnswer = 98;
             Enemy44_PickMotion(o, 2, 14);
             o->timer1 = 4;
         } else {
@@ -43,24 +40,24 @@ void Enemy44_StepHoldTarget(ActorF2 *o) {
     case 2:
         if (Enemy_BothOnUnmarkedFloor(o) == 0) {
             o->act[2] = 4;
-            who->unkB36 = 99;
+            who->grabAnswer = 99;
             Enemy44_PickMotion(o, 2, 16);
-        } else if (o->unkB36 == 4 || who->motionKind != 0xB0) {
+        } else if (o->grabAnswer == 4 || who->motionKind != 0xB0) {
             o->act[2] = 4;
             Enemy44_PickMotion(o, 2, 16);
         } else if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) == 2) {
             if (--o->timer1 <= 0) {
                 o->act[2] = 3;
-                who->unkB36 = 99;
+                who->grabAnswer = 99;
                 o->timer2 = 1800 / gFrameStep;
             }
         }
         break;
     case 3:
-        if (o->unkB36 == 98) {
+        if (o->grabAnswer == 98) {
             o->act[2] = 5;
             Enemy44_PickMotion(o, 2, 18);
-        } else if (o->unkB36 == 4) {
+        } else if (o->grabAnswer == 4) {
             o->act[2] = 4;
             Enemy44_PickMotion(o, 2, 16);
         } else {
@@ -79,33 +76,28 @@ void Enemy44_StepHoldTarget(ActorF2 *o) {
     case 5:
         o->noHitTimer = 0xFF;
         if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0 && (s8)Enemy_CheckDeathOrHit(o) == 0) {
-            func_0070DE40(o, 1, 2);
+            Enemy44_SetAction(o, 1, 2);
         }
         break;
     }
 }
 
 /* The action of being hurt: at its start it gets its own shape back, then the step runs.
-   Runs as entry 4 of the table that Enemy44_Update reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that Enemy44_Update reads. */
 void Enemy44_RunHurtAction(ActorF2 *o) {
     if (o->act[2] == 0) {
-        *(FourFloats *)o->unkC8C = *D_0024A608[0];
-        *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
+        *(FourFloats *)o->bodySphere = *D_0024A608[0];
+        *(FourFloats *)o->sphere = *(FourFloats *)o->bodySphere;
         *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
         o->contactFlags |= 1;
-        o->unkBCA = 0;
+        o->params[6] = 0;
     }
-    D_00750830[o->act[1]](o);
+    gEnemy44HurtSteps[o->act[1]](o);
 }
 
-/* Is hurt: plays the motion, loses a part when it was hit hard, tells the others, and goes on after a while.
-   Runs as entry 0 of the table that Enemy44_RunHurtAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Is hurt: plays the motion, with a splash and a new glow when the scenario brought it down, tells the others, and goes
+   on after a while.
+   Runs as entry 0 of the table that Enemy44_RunHurtAction reads. */
 void Enemy44_StepHurt(ActorF2 *o) {
     Vec3 at;
 
@@ -113,12 +105,12 @@ void Enemy44_StepHurt(ActorF2 *o) {
     case 0:
         o->act[2]++;
         Enemy44_PickMotion(o, 0, 24);
-        gEnemySetsDead[o->set].v = 2;
+        gEnemySets[o->set].dead = 2;
         request_spatial_actor_sound_bank12(o, 50, 0);
-        o->timer1 += (s16)((s16)(s32)o->unk1EC / gFrameStep);
-        o->unkC48++;
-        if (o->unkC48 > 10) {
-            o->unkC48 = 10;
+        o->timer1 += (s16)((s16)(s32)o->motionLoopFrame / gFrameStep);
+        o->hiddenStep++;
+        if (o->hiddenStep > 10) {
+            o->hiddenStep = 10;
         }
         Enemy_SendChangedMessage(o, 50);
         if (o->act[3] != 0) {
@@ -135,8 +127,8 @@ void Enemy44_StepHurt(ActorF2 *o) {
         break;
     case 1:
         if (--o->timer1 < 0) {
-            func_0070DE40(o, 4, 1);
-        } else if (o->unk1F2 != 108 && o->unk1F2 != 109) {
+            Enemy44_SetAction(o, 4, 1);
+        } else if (o->motionId != 108 && o->motionId != 109) {
             Enemy44_PickMotion(o, 0, 24);
         } else {
             Enemy44_AdvanceMotions((Thing *)o, 1.0f);
@@ -150,11 +142,9 @@ void Enemy44_StepHurt(ActorF2 *o) {
     }
 }
 
-/* Chooses the next step by where its target is; without one it goes back or looks for another.
-   Runs when Enemy44_StepChase, Enemy44_StepGrabMotion, Enemy44_StepHoldTarget and 4 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Chooses the next step by where its target is; without a target it does nothing, and with little interest left in it
+   (below 250) it goes back.
+   Runs when Enemy44_StepChase, Enemy44_StepGrabMotion, Enemy44_StepHoldTarget and 4 more call it. */
 void Enemy44_ChooseStep(ActorF2 *o) {
     ActorF2 *who = o->target;
     s16 turn;
@@ -165,25 +155,25 @@ void Enemy44_ChooseStep(ActorF2 *o) {
     if ((s8)Enemy_CheckDeathOrHit(o) != 0) {
         return;
     }
-    o->unkBFC = o->act[0];
-    o->unkBFD = o->act[1];
+    o->prevAct[0] = o->act[0];
+    o->prevAct[1] = o->act[1];
     o->act[2] = 0;
     o->act[3] = 0;
-    if (gGame.playerNo == get_first_room_owner(o->room) && o->unkBCA > 0 && Enemy44_AnswerNearestPlayer(o) != 0) {
+    if (gGame.playerNo == get_first_room_owner(o->room) && o->params[6] > 0 && Enemy44_AnswerNearestPlayer(o) != 0) {
         return;
     }
-    if (((InterestRow *)&((ActorAltF2 *)o)->unkC00)[o->unkC42][o->targetIndex] < 250) {
-        if (o->unkBFC == 2 && o->unkBFD == 3) {
+    if (((InterestRow *)&((ActorAltF2 *)o)->unkC00)[o->targetIsNpc][o->targetIndex] < 250) {
+        if (o->prevAct[0] == 2 && o->prevAct[1] == 3) {
             Enemy44_ChooseNextStep(o);
         } else {
             Enemy_ChooseApproachStep(o);
         }
         return;
     }
-    if (o->unkBFC == 2 && o->targetDist < 400.0f) {
+    if (o->prevAct[0] == 2 && o->targetDist < 400.0f) {
         o->act[0] = 1;
         o->act[1] = 2;
-    } else if (Npc_MayInteractWith((Thing *)o, (DrawObjFull *)who, 0x8000, 37, 400.0f) != 0) {
+    } else if (Enemy_NoticesCharacter((Thing *)o, (DrawObjFull *)who, 0x8000, 37, 400.0f) != 0) {
         if ((s16)(random_number(1) % 5) < 2) {
             o->act[0] = 2;
             o->act[1] = 1;
@@ -217,14 +207,11 @@ void Enemy44_ChooseStep(ActorF2 *o) {
         o->act[1] = 2;
     }
     Enemy44_SetStepTimer(o);
-    o->unkC54 = 1;
+    o->tellOthers = 1;
 }
 
 /* Dies: falls, sets its flag, and lies there.
-   Runs as entry 2 of the table that Enemy44_RunHurtAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Enemy44_RunHurtAction reads. */
 void Enemy44_StepDie(ActorF2 *o) {
     MaterialColours *m;
 
@@ -234,11 +221,11 @@ void Enemy44_StepDie(ActorF2 *o) {
     case 0:
         o->act[2]++;
         o->hp = 0;
-        gEnemySetsDead[o->set].v = 1;
+        gEnemySets[o->set].dead = 1;
         D_00760670[o->set].v = 0;
         Enemy_SendChangedMessage(o, 57);
         request_spatial_actor_sound_bank12(o, 50, 0);
-        if ((o->motion == 24 || o->motion == 25) && !(o->motionTracks < o->unk1EC)) {
+        if ((o->motion == 24 || o->motion == 25) && !(o->motionFrame < o->motionLoopFrame)) {
             o->act[2] = 2;
             o->timer0 = o->timer1 = 60 / gFrameStep;
             Enemy44_AdvanceMotions((Thing *)o, 1.0f);
@@ -252,7 +239,7 @@ void Enemy44_StepDie(ActorF2 *o) {
         break;
     case 1:
         Enemy44_AdvanceMotions((Thing *)o, 1.0f);
-        if (!(o->motionTracks <= o->unk1EC)) {
+        if (!(o->motionFrame <= o->motionLoopFrame)) {
             o->act[2]++;
         }
         break;

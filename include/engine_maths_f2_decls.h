@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > engine_maths_f2_decls.h */
+/* FILE 2 ONLY | include > engine_maths_f2_decls.h */
 #ifndef ENGINE_MATHS_F2_DECLS_H
 #define ENGINE_MATHS_F2_DECLS_H
 

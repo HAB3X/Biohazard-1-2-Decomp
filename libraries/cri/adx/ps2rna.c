@@ -5,8 +5,7 @@
    Words used here: a channel is one track of a sound, such as the left or the right; a pipe is CRI's queue of data (SJ)
    between two parts of the library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the error
    numbers and texts are CRI's (listed in libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define ADXMSG_PrintErr scePrintf
 #define ps2rna_nvoice ps2rna_max_voice
 #define ps2rna_psj ps2psj_obj
@@ -56,9 +55,7 @@ const char E0110105_ps2rna_init_psj_can_t_creat_SJX_Create[] = "E0110105: ps2rna
 /* Sets how many channel links the sound output part makes when it starts, in place of the usual 16: two for each stereo
    player and one for each mono player. In: `nste`, how many stereo players; `nmono`, how many mono players. A negative
    number, or more than the most allowed, is reported and nothing changes. ADXPS2_SetupVoice calls it.
-   Name: from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: DW4 src/cri/ps2rna.c PS2RNA_SetupVoice
 void PS2RNA_SetupVoice(int nste, int nmono) {
     int nvoice;
@@ -88,9 +85,7 @@ void PS2RNA_SetupVoice(int nste, int nmono) {
    queue in the main memory), and a mover (SJX) that copies data from the near pipe to the far one. Memory is taken on
    the second processor once, starting at an address that divides evenly by 64 (the transfers need that). Any failure
    prints an error for developers and freezes the game (an endless wait). PS2RNA_Init calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/ps2rna.c ps2rna_init_psj
 void ps2rna_init_psj(void) {
     Ps2RnaPsj *psj;
@@ -159,9 +154,7 @@ void ps2rna_init_psj(void) {
 
 /* Frees every channel link (far pipe, near pipe and mover) and the memory on the second processor. PS2RNA_Finish calls
    it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/ps2rna.c ps2rna_finish_psj
 void ps2rna_finish_psj(void) {
     Ps2RnaPsj *psj;

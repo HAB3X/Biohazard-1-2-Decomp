@@ -48,10 +48,7 @@
    set, the target is a dying character or an enemy with flag 0x1000, or the shot is an automatic gun's online with
    items that never run out.
    @bug: when the target already took a stronger hit this frame, `outPos` is not written, but the mark is left there all
-   the same, and the callers (Contact_SweepSegment, Contact_SweepSegmentWithMargin) go on with it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the same, and the callers (Contact_SweepSegment, Contact_SweepSegmentWithMargin) go on with it. */
 s32 Hit_SweepLine(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to, Vec3 *outPos) {
     Vec3 *center;
     HitTarget *t;
@@ -74,8 +71,8 @@ s32 Hit_SweepLine(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to, Vec3 *outPos) {
 
     hits = 0;
     best = 0.0f;
-    for (i = 0; i < D_0023BE08; i++) {
-        t = D_003937A0[i];
+    for (i = 0; i < gHitTargetCount; i++) {
+        t = gHitTargets[i];
         if (Shot_MayHit(h, t) == 0) {
             continue;
         }
@@ -85,7 +82,7 @@ s32 Hit_SweepLine(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to, Vec3 *outPos) {
         hitsHere = 0;
         for (shape = 0; shape < t->shapeCount; shape++, center++, ball++) {
             if ((h->rec->flags & ATTACK_WALLS_STOP) &&
-                Coll_IsBlockedOnGrid0((f32 *)from, (f32 *)center, 0x2FFFF, 0, &wall) == 1) {
+                Coll_IsBlockedOnGrid0((f32 *)from, (f32 *)center, ATTACK_BLOCKING_KINDS, 0, &wall) == 1) {
                 continue;
             }
             if (radius > 0.0f) {
@@ -153,7 +150,7 @@ s32 Hit_SweepLine(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to, Vec3 *outPos) {
     }
     if (hits != 0) {
         if (radius > 0.0f && !(h->rec->flags & ATTACK_NO_MARK) && nearest != NULL) {
-            if ((nearest->type == ACTOR_TYPE_PLAYER && (nearest->status & 8)) ||
+            if ((nearest->type == ACTOR_TYPE_PLAYER && (nearest->status & TARGET_STATUS_DYING)) ||
                 (nearest->type == ACTOR_TYPE_ENEMY && (nearest->enemyFlags & 0x1000))) {
                 return hits;
             }
@@ -177,12 +174,9 @@ s32 Hit_SweepLine(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to, Vec3 *outPos) {
 
 /* Moves a ball of the given radius from `from` to `to` and hits the nearest target it touches, or all of them: a swing,
    for example. Returns how many targets it hit when it hits all, else how many balls of targets it touched (0: it
-   missed).
+   missed). A ball that stays where it is is tested there.
    @bug: the nearest target's hitDir is worked out from the wrong place: by then `center` has gone past the last ball
-   of the last target tested, and is not the ball that was hit.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   of the last target tested, and is not the ball that was hit. */
 s32 Hit_SweepBall(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to) {
     Vec3 *center;
     HitTarget *t;
@@ -204,8 +198,8 @@ s32 Hit_SweepBall(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to) {
 
     hits = 0;
     best = 0.0f;
-    for (i = 0; i < D_0023BE08; i++) {
-        t = D_003937A0[i];
+    for (i = 0; i < gHitTargetCount; i++) {
+        t = gHitTargets[i];
         if (Shot_MayHit(h, t) == 0) {
             continue;
         }
@@ -283,10 +277,7 @@ s32 Hit_SweepBall(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to) {
 
 /* Hits the nearest target inside a cone, or all of them: the cone's tip is at `from`, it points along `aim`, reaches
    `range` far and has the radius `width` there. Returns the same count as Hit_SweepBall.
-   @bug: as in Hit_SweepBall, the nearest target's hitDir is worked out from the wrong place.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   @bug: as in Hit_SweepBall, the nearest target's hitDir is worked out from the wrong place. */
 s32 Hit_SweepAngle(f32 width, f32 range, HitSweep *h, Vec3 *from, Vec3 *aim) {
     Vec3 *center;
     HitTarget *t;
@@ -308,8 +299,8 @@ s32 Hit_SweepAngle(f32 width, f32 range, HitSweep *h, Vec3 *from, Vec3 *aim) {
     hits = 0;
     nearest = NULL;
     best = 0.0f;
-    for (i = 0; i < D_0023BE08; i++) {
-        t = D_003937A0[i];
+    for (i = 0; i < gHitTargetCount; i++) {
+        t = gHitTargets[i];
         if (Shot_MayHit(h, t) == 0) {
             continue;
         }
@@ -321,7 +312,7 @@ s32 Hit_SweepAngle(f32 width, f32 range, HitSweep *h, Vec3 *from, Vec3 *aim) {
                 continue;
             }
             if ((h->rec->flags & ATTACK_WALLS_STOP) &&
-                Coll_IsBlockedOnGrid0((f32 *)from, (f32 *)center, 0x2FFFF, 0, &wall) == 1) {
+                Coll_IsBlockedOnGrid0((f32 *)from, (f32 *)center, ATTACK_BLOCKING_KINDS, 0, &wall) == 1) {
                 continue;
             }
             if (Hit_FindBallInCone(ball->radius, (f32 *)center, (f32 *)from,
@@ -381,15 +372,12 @@ s32 Hit_SweepAngle(f32 width, f32 range, HitSweep *h, Vec3 *from, Vec3 *aim) {
 
 /* Adds an attack's damage to what a target takes this frame. How it is worked out depends on who hits whom (enum
    HitPair); any other pair takes the attack's own numbers. Puts how strong the hit is in `strength` and keeps the sum
-   within -32767 to 32767. Returns the bonus the weapon rolled, 1 for none.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   within -32767 to 32767. Returns the bonus the weapon rolled, 1 for none. */
 f32 Hit_AddDamage(HitTarget *t, HitSweep *h, u8 *strength) {
     f32 bonus = 1.0f;
     HitTarget *attacker = h->owner;
 
-    if (attacker->type == 9) { /* a shot: count it as its holder's */
+    if (attacker->type == 9) { /* a shot or a held weapon: it counts for its holder */
         attacker = attacker->holder;
     }
     switch ((u8)Coll_GetPairKind(attacker, t)) {

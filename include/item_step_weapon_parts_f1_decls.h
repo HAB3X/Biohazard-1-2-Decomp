@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > item_step_weapon_parts_f1_decls.h */
+/* FILE 1 ONLY | include > item_step_weapon_parts_f1_decls.h */
 #ifndef ITEM_STEP_WEAPON_PARTS_F1_DECLS_H
 #define ITEM_STEP_WEAPON_PARTS_F1_DECLS_H
 

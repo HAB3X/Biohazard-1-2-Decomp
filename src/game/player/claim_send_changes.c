@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > claim_send_changes.c */
-/* How the players' machines tell each other which machine runs each NPC and enemy set.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* How the players' machines tell each other which machine runs each NPC and enemy set. */
 
 #include "common.h"
 #include "claim_send_changes.h"
@@ -15,10 +12,7 @@
    players' machines. Online it first runs the update of each mark no machine owns (Mark_Update); a new mark waits one
    frame first. Then it sends the queued news of single marks. Online it last works out each mark's owner again and
    sends the marks whose owner changed; a mark left with no owner has its timers started again on this machine. Called
-   by GamePhase_PlayMessage and Game_UpdateFrame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   by GamePhase_PlayMessage and Game_UpdateFrame. */
 void Mark_SendChanges(void) {
     s32 j;
     Mark *m;

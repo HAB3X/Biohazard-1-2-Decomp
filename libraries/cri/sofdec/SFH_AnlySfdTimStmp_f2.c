@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnlySfdTimStmp_f2.c */
 /* CRI Sofdec movies: the time stamp in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/yomrq).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define TRUE	(1)
 
 typedef unsigned char Uint8;
@@ -75,9 +74,7 @@ typedef struct {
 
 /* Copies the movie's date-and-time text out of its header, with an ending zero byte added. Nothing in the game calls
    it. Out: 1 when copied; 0 when the header is not a version this library reads.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME yomrq.c SFH_AnlySfdTimStmp
 Bool SFH_AnlySfdTimStmp(SfhObj* sfh, SfhTimestamp* timstmp) {
     Bool is_ok;

@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libkernl/libkernl_115448.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct { unsigned long psize:8; unsigned long dsize:24; int dest; unsigned int cmd; int opt; int length,mode; char args[80]; } ResetPacket5618;
 
@@ -27,9 +26,7 @@ extern int sceSifSetDma(Dma5618 *,int);
 /* Sends the second processor the order to restart itself. In: `args`, the words of the order; `mode`, options. Out: 1
    when the order went, 0 when the link would not take it.
    sceSifRebootIop calls it, once at start-up.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SYPHON src/lib/libkernl/libkernl_115448.c sceSifResetIop
 int sceSifResetIop(char *args,int mode)  {
  Dma5618 dma;
@@ -52,8 +49,8 @@ int sceSifResetIop(char *args,int mode)  {
     processor's fast copy. */
  dma.src=&D_00240B40;dma.dest=dest;dma.size=0x68;dma.attr=0x44;
  sceSifWriteBackDCache(&D_00240B40,0x68);
- /* Step 4. Raise the "restart requested" mark and send. If it went, clear the marks that said the other side was
-    ready, so everyone waits for it to come back up. */
+ /* Step 4. Clear the old "start-up finished" mark, which sceSifSyncIop waits to see again, and send. If it went,
+    clear the marks that said the other side was ready, so everyone waits for it to come back up. */
  sceSifSetReg(4,0x40000);
  if(sceSifSetDma(&dma,1)){
   sceSifSetReg(4,0x10000);sceSifSetReg(4,0x20000);

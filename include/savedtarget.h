@@ -6,13 +6,13 @@
 #include "ver.h"
 
 /* A thing as the saved-target checks see it: its last seen target's offset and how far its heading is off (the block
-   from 0xCA4 sits 0x18 higher in File 2). */
+   from 0xCA4 sits 0x18 higher in File 2 and in PAL File 1). */
 typedef struct {
     u8 pad0[0x38];
     f32 pos[3];             /* 0x038 */
     u8 pad44[0x92 - 0x44];
     s16 yaw;                /* 0x092 */
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL)
     u8 pad94[2855];
     u8 unkBA3;                       /* 0xBBB */
     u8 unkBBC[256];
@@ -26,8 +26,8 @@ typedef struct {
     u8 padCBC[2];
     s16 savedYaw;           /* 0xCBE */
     s16 turnError;          /* 0xCC0: how far its heading is from the saved one */
-    u8 hasSaved;            /* 0xCC2: a target was saved */
-    u8 savedKind;           /* 0xCC3 */
+    u8 savedAct;            /* 0xCC2: the action it was in when it was saved (1: moving about) */
+    u8 savedStep;           /* 0xCC3: the step of that action */
     u8 padCC4[0xCCA - 0xCC4];
     u8 farBand;             /* 0xCCA: the target is more than 200 away */
 } SavedTargetThing;

@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > enemies > type 30 > hit_shapes.c */
 /* Enemy type 30's shapes: its shadow, the ball that takes hits (radius 20, on bone 3 of its model) and its
-   collision sphere. D_0023AC38, D_0023AC3C and D_0023AC40 point at them.
-
-   Games: Both games.
-   Versions: Japanese. */
+   collision sphere. D_0023AC38, D_0023AC3C and D_0023AC40 point at them. */
 #include "hit_shapes.h"
 #include "actor_hit_sphere.h"
 #include "thing.h"

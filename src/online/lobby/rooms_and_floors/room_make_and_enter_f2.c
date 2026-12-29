@@ -1,10 +1,8 @@
 // cc: mwcps2-3.0.3-020716 -O3 -str readonly
 /* FILE 2 ONLY | online > lobby > rooms and floors > room_make_and_enter_f2.c */
-/* NETWK.BIN, File 2: the steps that enter the room the player picked to make (step 2 of the room screen,
+/* NETWK.BIN, File 2: the steps that enter the waiting room the automatic room choice picked (step 2 of its room stage,
    RoomEntry_Run). The function sits among room_entry_f2.c's, but only compiler build 3.0.3 rebuilds the game's code for
-   it (the rest of that file needs 3.0b52), so it has its own file.
-   Games: File 2 only.
-   Versions: Japanese. */
+   it (the rest of that file needs 3.0b52), so it has its own file. */
 #include "common.h"
 #include "netwk_f2.h"
 #include "netwk_widget.h"
@@ -34,15 +32,11 @@ typedef struct {
    asks to enter the room, and waits up to 1,800 frames (1 minute at 30 a second) for the answer. When the server
    refuses, the room has closed or the time runs out, it asks to leave the room, marks the room as tried, and reads the
    lobby's room list again. Each request starts the request timer (start_request_timeout); the answer's function
-   moves the step on. The name is older than this reading: nothing here makes a room.
-   Name: worked out from what it does.
+   moves the step on.
 
    Code note: this file is built with compiler build 3.0.3, which reads the picked entry's number from memory again
-   for the second line, as the original does; the usual build keeps the first read.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Room_StepMakeAndEnter(NetFrontWork *w) {
+   for the second line, as the original does; the usual build keeps the first read. */
+void QuickEntry_StepEnter(NetFrontWork *w) {
     NetMiniData *room;
     s32 n;
 
@@ -77,7 +71,7 @@ void Room_StepMakeAndEnter(NetFrontWork *w) {
            text (awaited request 0x11); allow 1,800 frames (1 minute) for the answer. */
         start_request_timeout();
         w->awaitedRequest = 0x11;
-        w->unk979 = -1;
+        w->enterAnswer = -1;
         cnLBS_RoomEntry((u16)cnLbc_CheckInFloorOrder(2), D_005FFF42, on_room_entry_answer);
         w->step3++;
         w->unk974 = 0x708;
@@ -89,25 +83,28 @@ void Room_StepMakeAndEnter(NetFrontWork *w) {
             w->step3++;
         } else {
             w->unk974--;
-            n = w->unk979;
+            n = w->enterAnswer;
             if (n == 0) {
                 Room_RequestLists();
             } else if ((s8)n == 1 || (s8)n == 2) {
                 w->step3++;
             } else if (w->unk974 <= 0) {
                 w->step3++;
+#ifdef NETFRONT_REGIONAL
+                UsLobby_CloseRoom(0, 0); /* the US and PAL discs close the room */
+#endif
             }
         }
         break;
     case 5:
-        /* Step 5: ask to leave the room (awaited request 0x14), and mark this room as tried (one byte per room in
-           the front end's work; nothing in the C reads these marks back). */
+        /* Step 5: ask to leave the room (awaited request 0x14), and mark this room as tried (QuickEntry_PickRoom
+           skips it from then on). */
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 0x14;
         n = cnLbc_CheckInFloorOrder(2);
         n--;
-        w->unk97C[n] = 1;
+        w->triedRooms[n] = 1;
         Room_RequestLeave(RoomLeave_OnResult);
         break;
     case 7:

@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > dog > dog_hurt_steps_f2.c */
 /* Cerberus, the zombie dog (enemy type 2), File 2: going down (Dog_LieDownStepF2) and choosing what follows a hit
-   (Dog_ChooseAfterHitF2).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   (Dog_ChooseAfterHitF2). */
 
 #include "common.h"
 #include "object.h"
@@ -26,14 +23,10 @@ void Dog_StartAction(Thing *t, s32 a, s32 b);
 
 /* Action 4, step 4: the dog goes down (animation 0x23, dropping to the ground, always from its start), then lies there
    or, dead, fades away (Dog_StartDown). Nothing can hit it or aim at it meanwhile.
-   Runs every frame of the step (from File 2's table of down steps); you see the dog drop to the ground.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame of the step (from File 2's table of down steps); you see the dog drop to the ground. */
 void Dog_LieDownStepF2(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -53,12 +46,8 @@ void Dog_LieDownStepF2(Thing *t) {
    target: action 1, step 4 when the target is more than 300 game units away, else the usual choice
    (Dog_ChooseNextAction).
    Called when a hurt animation ends. Distances are game units.
-   Name: worked out from what it does.
 
-   How the games differ: File 1's Dog_ChooseAfterHit always rushes (action 1, step 5).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's Dog_ChooseAfterHit always rushes (action 1, step 5). */
 void Dog_ChooseAfterHitF2(Thing *t) {
     s16 hp = t->hp;
 

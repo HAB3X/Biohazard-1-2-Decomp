@@ -1,6 +1,5 @@
-/* Declarations for the compiler's helper library (libgcc): arithmetic the processor cannot do in one step.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* Macros for instructions the compiler never writes by itself: the vector unit's and the 128-bit ones.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef PS2ASM_H
 #define PS2ASM_H
 
@@ -9,9 +8,11 @@
 /* EE instructions ee-gcc 2.96 never selects from C: VU0 macro-mode COP2, the
  * MMI 128-bit integer ops, and the pipeline-1 integer multiply/divide.
  *
- * No macro parameter reaches the assembler. Opcodes, suffixes and every
- * vf/vi register are literal inside the macro body; parameters are C
- * expressions bound through operand constraints and substituted as %0, %1.
+ * In most of them no macro parameter reaches the assembler: opcodes, suffixes and
+ * every vf/vi register are literal inside the macro body, and parameters are C
+ * expressions bound through operand constraints and substituted as %0, %1. Some of
+ * the last ones (VU0_STORE_VF, VU0_ADD, VU0_SCALAR_OP) paste a register name or a
+ * whole instruction instead.
  * One macro per concrete operation, named after what the operation does.
  *
  * The engine's VU0 convention fixes the register roles: vf10 is the working

@@ -1,14 +1,11 @@
 /* FILE 1 ONLY | game > rooms > objects > grid_reset_request_f1.c */
-/* GAME.BIN (File 1 only): Grid_ResetRequest, which ends a push on a room object (a box, a cabinet).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* GAME.BIN (File 1 only): Grid_ResetRequest, which ends a push on a room object (a box, a cabinet). */
 
 #include "common.h"
 #include "options.h"
 #include "game_rooms_objects_f1_decls.h"
+#include "room_objects.h"
 
-extern RoomExtraSlot gRoomObjects[32];
 
 void Grid_UpdatePos(RoomExtraSlot *s);
 
@@ -16,9 +13,7 @@ void Grid_UpdatePos(RoomExtraSlot *s);
    when it is in the player's room, and rebuilds the room's walls so characters bump into it there. Runs when the
    player pushing it is taken out of play (Player_BecomeZombie).
    What the player sees: the box stays where it now stands, solid again.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Grid_ResetRequest(u8 id) {
     RoomExtraSlot *g = &gRoomObjects[id];
 

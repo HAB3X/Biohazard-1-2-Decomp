@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > items > inventory > char_has_item_of_sort.c */
-/* Items: does a character carry an item of a given sort?
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Items: does a character carry an item of a given sort? */
 
 #include "common.h"
 #include "ver.h"
@@ -32,11 +29,7 @@
         5  anything at all in the first extra place
         6  any of the marks 8 and 0x200 on (0x208)
         7  mark 0x10 on
-   Which kinds of item (herbs, keys, weapons...) each flag stands for is not checked yet.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Which kinds of item (herbs, keys, weapons...) each flag stands for is not checked yet. */
 s32 Char_HasItemOfSort(DrawObjFull *o, s8 sel) {
     s32 ret = 0;
     s32 i;

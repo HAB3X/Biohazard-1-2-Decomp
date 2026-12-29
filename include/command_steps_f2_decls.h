@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > command_steps_f2_decls.h */
+/* FILE 2 ONLY | include > command_steps_f2_decls.h */
 #ifndef COMMAND_STEPS_F2_DECLS_H
 #define COMMAND_STEPS_F2_DECLS_H
 

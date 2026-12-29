@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/sifrpc.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/sif.h"
 #include "sdk/libkernl/eekernel.h"
@@ -16,9 +15,7 @@
    work area; `cfunc`, `cbuff`, the same for cancelling; `queue`, the waiting line it uses.
    The film library's server (dtx_svr_proc) and the network settings' callback job (sce_callback_function) offer their
    services with it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifRegisterRpc
 void sceSifRegisterRpc(sceSifServeData *serve, unsigned int command, sceSifRpcFunc func, void *buff,
                        sceSifRpcFunc cfunc, void *cbuff, sceSifQueueData *queue)  {

@@ -6,10 +6,10 @@
 
 /* Health percentage covered by each step and its chance to keep the pattern. */
 typedef struct {
-    s8 hit;
-    u8 id;
+    s8 healthShare;
+    u8 chance;
 } HpStep;
-extern HpStep D_0023AD10[4];
+extern HpStep gGMutantKeepChances[4];
 extern u8 gGMutantFlinchMotionsSide1[8];
 extern u8 gGMutantFlinchMotionsSide2[8];
 

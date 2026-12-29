@@ -1,7 +1,6 @@
 /* Declarations for Sony's PlayStation 2 libraries: the stopwatch service's records (libkernl's timer.c), shared by
    timer.c and libkernl_00310048.c.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SDK_LIBKERNL_TIMER_COUNTER_H
 #define SDK_LIBKERNL_TIMER_COUNTER_H
 

@@ -38,23 +38,18 @@ s32 is_cancel_pressed(void);
 void Ncm_spr_kill_all_ex_BG(void);
 s32 Net_fade_execute(s16, s32, s16);
 int Net_fade_check(void);
-#define NETWORK_UP_ONCE BY_GAME(0xC7E, 0xC81)    /* its flag: the network has been brought up */
+#define NETWORK_UP_ONCE BY_GAME(F1_US(0xC7E, 0xE0E), F2_WEST(0xC81, 0xE10)) /* its flag: the network is up */
 void Ncm_spr_BG_set(void);
 void Ncm_spr_TITLE_set(void);
 void Ncm_spr_MESS_SET(void);
 void Ncm_spr_MENU_SET(s8 a, s8 b);
-
-/* The two lists of messages to draw, up to 8 in each: a message's number and its kind. */
 
 void *memset(void *, int, int);
 
 /* Once the network screens are set up, stops drawing all their parts and returns 1; returns 2 before that. Every caller
    tests the answer with "!= 0", so 2 counts as ready too and nothing ever waits on it. The network screens' modes
    call it as they start (NetMenu_ChooseConnection, NetMenu_Run and others, File 2's NetFront_ModeStart). It also
-   clears two marks of the screens.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   clears two marks of the screens. */
 s32 close_net_screens_when_ready(void) {
     if (!(gNetReadyFlag[0] & 1)) {
         return 2;
@@ -69,9 +64,7 @@ s32 close_net_screens_when_ready(void) {
 
 /* 1 once the screens are ready, 2 before that. Every caller tests the answer with "!= 0", so 2 ("not ready") passes
    too. The network screens' modes ask it as they start.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 s32 Net_ReadyFlagGet(void) {
     return (gNetReadyFlag[0] & 1) == 0 ? 2 : 1;
 }
@@ -97,11 +90,7 @@ s32 Net_ReadyFlagGet(void) {
      0x14, 0x15  type the pilot name, then confirm it, type again, or go back
      0x16-0x18   "Register this pilot name?" Yes / No, then save the settings to the card
      0x19, 0x1A  "The pilot name is empty: please enter one" (150 frames, 5 seconds)
-     0x1E, 0x1F  cancelled: fade out, return -1
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+     0x1E, 0x1F  cancelled: fade out, return -1 */
 s32 NetMenu_ChooseConnection(void) {
     u8 *settings = CNFile;
     s32 r = 0;
@@ -514,10 +503,7 @@ s32 NetMenu_ChooseConnection(void) {
    Multi-Matching BB login id and password from the NET file (the network settings file), closed until a login is saved.
    The cursor skips closed items. Mode 4 of File 1's network front end (File 2: NetFront_RunModes). Message 54 is the
    menu's own text; each item shows its own line of help, messages 45 on. Out: the chosen item plus 1, -1 on cancel, 0
-   while the menu is open.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   while the menu is open. */
 s32 NetMenu_Run(void) {
     u8 *settings = CNFile;
     s32 r = 0;
@@ -652,12 +638,8 @@ s32 NetMenu_Run(void) {
    third item. The ID is 11 bytes of the settings file (2,400 bytes in) and the password 9 bytes (from 2,411); the
    lobby's record of the player (156 bytes in File 1, 164 in File 2) is cleared too. Out: 1 once erased, -1 on No,
    cancel or a failed save, 0 while working.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has one more step (0x14), the done message again, that nothing here leads to.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   How the games differ: File 2 has one more step (0x14), the done message again, that nothing here leads to. */
 s32 NetMenu_EraseLogin(void) {
     u8 *settings = CNFile;
     s32 r = 0;
@@ -807,14 +789,10 @@ s32 NetMenu_EraseLogin(void) {
 
 /* The terms screen before going online with broadband: it shows the notice ("the network connection starts with
    broadband"), names the two sets of terms (Multi-Matching BB's and Capcom's online game terms) and offers Proceed or
-   Back, the cursor on Back. Proceed fades out the screen and the music. Despite the function's name it is this terms
-   screen, the "join?" question of the network front end (its mode 5; File 2: NetFront_RunModes). Its texts are
-   messages 19 to 22; the wait after a choice is 15 frames (half a second). Out: 1 for Proceed, -1 for Back or X, 0
-   while it is open.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-s32 run_join_yes_no(void) {
+   Back, the cursor on Back. Proceed fades out the screen and the music.  The network front end's mode 5 runs it (File
+   2: NetFront_RunModes). Its texts are messages 19 to 22; the wait after a choice is 15 frames (half a second). Out: 1
+   for Proceed, -1 for Back or X, 0 while it is open. */
+s32 OnlineTerms_Run(void) {
     s32 r = 0;
     s32 pad;
 
@@ -917,12 +895,9 @@ s32 run_join_yes_no(void) {
 
 /* Gets the network ready before its screens. The first time (or while a network settings session is open), it marks the
    network as brought up once and saves the NET file to the memory card, with the big window and fades in and out
-   (20 frames each). Otherwise it goes straight to the end. Mode 0x1F of File 1's network front end, after connecting
+   (10 frames each). Otherwise it goes straight to the end. Mode 0x1F of File 1's network front end, after connecting
    (File 2: NetFront_RunModes); the player sees the "saving" messages the first time. Out: 1 when done, 0 while
-   working.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   working. */
 s32 run_network_start_steps(void) {
     u8 *settings = CNFile;
     s32 done = 0;
@@ -995,9 +970,7 @@ s32 run_network_start_steps(void) {
 
 /* Gets the update steps (ms_net_patch_set) ready: clears their step and sub-step and marks the network screens as
    ready. The lobby's update screen (LobbyPatch_RunStep) calls it before the update steps start.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void ms_net_patch_set_init(void) {
     D_0068C749[0] = 0;
     D_0068C74A[0] = 0;
@@ -1014,18 +987,15 @@ void ms_net_patch_set_init(void) {
 
    Steps (the numbers in the code are hex: 0x14 is 20, 0x22 is 34, 0x32 is 50, 0x46 is 70):
      0         set up (sub-steps 0 to 2: clear, then the two "ready" tests, which never wait), open the big window
-     1, 2      the question "look for an update?" (message 82): it closes on its own after 3,600 frames (2 minutes)
-               as a no; no, cancel or the time running out go to 50
+     1, 2      the question "look for an update?" (message 82); no or cancel go to 50. It has no time limit: 3,600
+               frames are set, but nothing counts them down
      3 to 6    load the DNAS program and start; a failure goes to 34
      20 to 25  download the update and save it to the memory card (McActResult is the card's answer); done -> 70
      34 to 38  a DNAS error, then 50
-     50 to 55  "stop connecting and go back to the menu?" (message 84, also closing on its own after 2 minutes): Yes
-               stops (answer -1), No goes back to the question
-     70 to 73  apply the update to the game's code (patches 0, 4, 10 and 9) and finish (answer 1)
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+     50 to 55  "stop connecting and go back to the menu?" (message 84, no time limit either): Yes stops
+               (answer -1), No goes back to the question
+     70 to 73  apply the update to the game's code (patches 0 and 4, then 10 or 9) and finish (answer 1)
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 ms_net_patch_set (mh1-xbox, MIT), as File 1's
 s32 ms_net_patch_set(void) {
     s32 r;
@@ -1068,8 +1038,8 @@ s32 ms_net_patch_set(void) {
         }
         break;
     case 1:
-        /* Steps 1 and 2: the question (message 82, yes/no), after a 10-frame pause; then 3,600 frames (2 minutes) to
-           answer before it counts as no. Yes goes on (step 3); no, cancel or the time running out go to 50. */
+        /* Steps 1 and 2: the question (message 82, yes/no), after a 10-frame pause. Yes goes on (step 3); no or
+           cancel go to 50. The 3,600 frames set here never run out: step 2 does not count them down. */
         Ncm_mssage_disp_req(0x52);
         Ncm_menu_disp_req(4);
         queue_net_item_kind2(0xA);
@@ -1178,7 +1148,7 @@ s32 ms_net_patch_set(void) {
             gCurrentUpdatePatch[0] = gOptionsWorkMemory[0];
             gCurrentUpdatePatchWork[0] = gCurrentUpdatePatch[0] + 0x8000;
             gCurrentUpdatePatchInfo[0] = gCurrentUpdatePatchWork[0] + 0x8000;
-            memcpy((void *)gCurrentUpdatePatch[0], D_00672AB0, 0x8000);
+            memcpy((void *)gCurrentUpdatePatch[0], gLoginUpdatePatch, 0x8000);
         }
         break;
     case 0x14:
@@ -1331,7 +1301,8 @@ s32 ms_net_patch_set(void) {
         }
         break;
     case 0x33:
-        /* Step 51: after the pause, 3,600 frames (2 minutes) to answer. */
+        /* Step 51: after the pause, the answer. The 3,600 frames set here never run out: step 52 does not count them.
+           */
         Ncm_mssage_disp_req(0x54);
         Ncm_menu_disp_req(4);
         if (--net_common_w.timer <= 0) {
@@ -1381,7 +1352,7 @@ s32 ms_net_patch_set(void) {
     case 0x35:
         if (--net_common_w.timer <= 0) {
             Ncm_spr_kill_all();
-            memset(D_00672AB0, 0, 0x8000);
+            memset(gLoginUpdatePatch, 0, 0x8000);
             gCurrentUpdatePatch[0] = (s32)gUpdatePatch;
             gCurrentUpdatePatchWork[0] = (s32)gUpdatePatchWork;
             gCurrentUpdatePatchInfo[0] = (s32)gUpdatePatchInfo;
@@ -1469,19 +1440,16 @@ s32 ms_net_patch_set(void) {
      4          read the system data (the game's save) from the card (NetAutoLoad): same version -> 5, newer -> 0x14,
                 none -> 0x32
      5-10       load the DNAS program, "the system data of version ... was found on the memory card"
-     11-14      read the main data from the card and apply it; done (result 1); a failure -> 0x2C
+     11-14      apply the main data that came with the save; done (result 1); a failure -> 0x2C
      0x14-0x19  a newer version: load the DNAS program, "the game version has been updated" with a question
      0x1D-0x1E  "checking the game version, please wait"
-     0x20-0x22  the DNAS version check
-     0x23-0x26  download the main data and save it; 0x25 goes on to 11 (apply) or back to the question
+     0x20-0x22  the DNAS version check, then the download of the main data (0x22)
+     0x23-0x26  save it to the card; 0x25 goes on to 11 (apply) or back to the question
      0x28-0x2B  messages, then 0x32
      0x2C-0x30  a DNAS error
      0x32-0x37  "the main data was not found ...": stop (result -1) or try again (step 3)
      0x46-0x4B  "stop connecting and go back to the menu?": Yes (result -1) or No (back to 0x19)
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 ms_net_patch_set (mh1-xbox, MIT), by its place after ms_net_patch_set_init and the same steps
 s32 ms_net_patch_set(void) {
     s32 r;
@@ -1592,7 +1560,7 @@ s32 ms_net_patch_set(void) {
         }
         break;
     case 10:
-        /* Step 10: "found on the memory card"; get ready to read the main data. */
+        /* Step 10: "found on the memory card"; copy the main data that came with the save for unpacking. */
         Ncm_mssage_disp_req(0x51);
         queue_net_item_kind2(9);
         if (--net_common_w.timer <= 0) {
@@ -1606,7 +1574,7 @@ s32 ms_net_patch_set(void) {
         }
         break;
     case 11:
-        /* Step 11: read the main data from the card a piece a frame; when it is in, apply it to the game's code. */
+        /* Step 11: unpack the main data, a piece a frame; when that is done, apply it to the game's code. */
         if ((s8)net_common_w.unk7F == 0) {
             Ncm_mssage_disp_req(0x51);
             queue_net_item_kind2(9);
@@ -1809,7 +1777,7 @@ s32 ms_net_patch_set(void) {
         }
         break;
     case 0x20:
-        /* Steps 0x20 to 0x22: the DNAS version check. */
+        /* Steps 0x20 to 0x22: the DNAS version check, then the download of the main data (0x22). */
         if (--net_common_w.timer <= 0) {
             net_common_w.unk158[1]++;
             net_common_w.unk158[3] = 0;
@@ -1866,7 +1834,7 @@ s32 ms_net_patch_set(void) {
         }
         break;
     case 0x23:
-        /* Steps 0x23 to 0x26: download and save the main data. */
+        /* Steps 0x23 to 0x26: take the pictures down and save the main data. */
         if (--net_common_w.wait <= 0) {
             net_common_w.unk158[1]++;
             net_common_w.timer = 0xA;
@@ -2156,43 +2124,29 @@ s32 ms_net_patch_set(void) {
 }
 #endif
 
-/* Always 1: end_net_fade asks it every frame while a fade runs, so the fade always counts as done.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Always 1: end_net_fade asks it every frame while a fade runs, so the fade always counts as done. */
 s32 is_fade_step_done(s32 unused) {
     return 1;
 }
 
-/* Plays the sound of a moved cursor.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Plays the sound of a moved cursor. */
 void play_cursor_sound(void) {
     request_bank12_sound_by_event(0);
 }
 
-/* Plays the sound of confirm.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Plays the sound of confirm. */
 void play_confirm_sound(void) {
     request_bank12_sound_by_event(1);
 }
 
-/* read_pad_presses: every button pressed this frame, with the repeats of held ones (pad: controller).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* read_pad_presses: every button pressed this frame, with the repeats of held ones (pad: controller). */
 s32 read_pad_presses(void) {
     return gMenuPad.pressed | gMenuPad.repeat;
 }
 
 /* LoginPad_Held: the buttons pressed this frame on controller 1 (both of its pressed words), or 0 for another
    controller (Pad: controller). The name is Monster Hunter 2's and says held, but the words read are the pressed ones.
-   Name: from Monster Hunter 2's decomp.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 u32 LoginPad_Held(s8 pad) {
     if (pad != 0) {
         return 0;
@@ -2205,9 +2159,7 @@ u32 LoginPad_Held(s8 pad) {
 }
 
 /* net_shot_ok_ck: whether confirm (circle) was pressed this frame; plays the confirm sound when it was (ck: check).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 net_shot_ok_ck(s32 unused) {
     if (gPadInputPorts->pressed & PAD_OK) {
         play_confirm_sound();
@@ -2217,9 +2169,7 @@ s32 net_shot_ok_ck(s32 unused) {
 }
 
 /* Whether cancel (cross) was pressed this frame; plays the cancel sound when it was.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 net_shot_ng_ck(s32 unused) {
     if (gPadInputPorts->pressed & NET_PAD_BACK) {
         Lobby_PlayCancelSound();
@@ -2228,27 +2178,19 @@ s32 net_shot_ng_ck(s32 unused) {
     return 0;
 }
 
-/* Whether confirm was pressed, with its sound.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Whether confirm was pressed, with its sound. */
 s32 is_confirm_pressed(void) {
     return net_shot_ok_ck(0);
 }
 
-/* Whether cancel was pressed, with its sound.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Whether cancel was pressed, with its sound. */
 s32 is_cancel_pressed(void) {
     return net_shot_ng_ck(0);
 }
 
 /* The cursor after this frame's presses: up moves it back one and down on one, from 0 to max. (pad holds one on/off
    switch per button: 1 is up, 2 is down.) net_yesno_operation_move asks it every frame of a yes/no question.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 static s32 cursor_index_step(u16 pad, s32 cur, s32 max) {
     if ((pad & 1) && cur != 0) {
         return cur - 1;
@@ -2261,9 +2203,7 @@ static s32 cursor_index_step(u16 pad, s32 cur, s32 max) {
 
 /* Moves the cursor of a yes or no list with up and down. Returns 1 when the first entry was confirmed, -1 when the
    second was confirmed or cancel was pressed, and 0 otherwise.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 net_yesno_operation_move(void) {
     u16 pad = read_pad_presses();
     s32 old = gNetCommonYesNo[0];
@@ -2281,25 +2221,19 @@ s32 net_yesno_operation_move(void) {
 
 /* Does nothing: the network front end (ms_network_sub, File 2's NetFront_RunModes) calls it every frame to "move
    the screens' pictures", but in this game the moving is left out.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Net_work_move(void) {
 }
 
 /* The network screens' draw step for one frame.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Net_trans_set(void) {
     draw_net_screens();
 }
 
 /* Whether the full-screen fade is still going on (not 0 while it runs). The network screens ask it every frame while
-   they wait for a fade. Code note: declared as an int to rebuild run_join_yes_no's instructions.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   they wait for a fade. Code note: declared as an int to rebuild OnlineTerms_Run's instructions.
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 int Net_fade_check(void) {
     gNetFadeRunning = FullFade_IsRunning();
     return (s8) gNetFadeRunning;
@@ -2307,9 +2241,7 @@ int Net_fade_check(void) {
 
 /* Ends any full-screen fade at once and clears the screens' note of it. The network screens call it as they start,
    so a fade left from before does not cover them.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Net_fade_kill(void) {
     gNetFadeRunning = 0;
     clear_fullscreen_fade();
@@ -2318,9 +2250,7 @@ void Net_fade_kill(void) {
 /* Starts a full-screen fade of one of two colours (a table of two packed colours), picked by id: `in` 1 fades towards
    the colour and 0 away from it, over half of `frames`. The network screens call it to fade in and out between their
    pages; always answers 1.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 Net_fade_execute(s16 id, s32 frames, s16 in) {
     s32 color = D_0023B620[id];
     s32 half = frames / 2;
@@ -2331,10 +2261,7 @@ s32 Net_fade_execute(s16 id, s32 frames, s16 in) {
 
 /* Goes back to the title menu's front end: releases the scene, loads font 6 (the menus' letters) and starts its list of
    texts to draw, then go_to_front_end. run_net_screens (and File 2's CnfWork_Start) call it every frame once the
-   network screens have ended; the player sees the title menu again.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   network screens have ended; the player sees the title menu again. */
 void Net_ReturnToFrontEnd(void) {
     release_scene_subsystems();
     load_font_and_start_text_list(6);
@@ -2342,72 +2269,53 @@ void Net_ReturnToFrontEnd(void) {
 }
 
 /* Draws no part of the network screens any more.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Net_all_reset(void) {
     Ncm_spr_kill_all();
 }
 
-/* Clears everything the network screens draw with (Net_all_reset).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Clears everything the network screens draw with (Net_all_reset). */
 void reset_net_screens(s32 unused) {
     Net_all_reset();
 }
 
 /* Does nothing: many steps of the network screens call it to reset the screens' work, but in this game it is empty.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Net_work_init_all(void) {
 }
 
 /* Does nothing: the network screens call it to set the background colour (for example black, 0, as their pages open),
    but in this game it is empty, so the colour is never changed here.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Net_setBGcolor(void) {
 }
 
 /* Gets the memory card jobs ready (McActInit with 1, the save layout the network settings use). The network
    settings' card screens call it before their first card job.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Net_McWorkInit(void) {
     McActInit(1);
 }
 
-/* Does nothing: an empty function File 1's network settings file screen (NetFile_RunScreen) still calls.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* Does nothing: an empty function File 1's network settings file screen (NetFile_RunScreen) still calls. */
 void func_0058D760(void) {
 }
 
 /* Does nothing: close_net_screens_when_ready still calls it. By its name it once set a camera for a demo scene behind
    the screens; that was left out.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void Net_demo_camera_set(void) {
 }
 
 /* Draws nothing more.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0026C3E0
 void Ncm_spr_kill_all(void) {
     net_common_w.parts = 0;
 }
 
 /* Draws nothing but the background.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0026C3F0
 void Ncm_spr_kill_all_ex_BG(void) {
     net_common_w.parts = 1;
@@ -2418,9 +2326,7 @@ void Ncm_spr_kill_all_ex_BG(void) {
    animation's two counters set back to their start (the drawing counts them up to 10 for the width and 6 for the
    height). The network screens call it as they take a window down.
    Unlike Ncm_spr_kill2, it plays the windows' closing animation.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Ncm_spr_kill(u32 flag) {
     gNetCommonFlags[0] &= ~flag;
     if (flag == 0x200) {
@@ -2436,9 +2342,7 @@ void Ncm_spr_kill(u32 flag) {
 
 /* Stops drawing the parts in mask at once, with no closing animation (Ncm_spr_kill plays the windows' one). The card
    screens use it when a window should vanish, for example after cancel.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0026C490
 void Ncm_spr_kill2(s32 mask) {
     net_common_w.parts &= ~mask;
@@ -2446,25 +2350,19 @@ void Ncm_spr_kill2(s32 mask) {
 
 /* Does nothing: by its name it shows the screens' background, but in this game it is empty (the network screens still
    call it as their pages open).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Ncm_spr_BG_set(void) {
 }
 
 /* Draws the title.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0026C4D0
 void Ncm_spr_TITLE_set(void) {
     net_common_w.parts |= 2;
 }
 
 /* Draws the large dialog.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 // src: MH1 0x0026C4F0
 void Ncm_spr_set_diarog_b(void) {
     net_common_w.dialogSize = 0;
@@ -2472,9 +2370,7 @@ void Ncm_spr_set_diarog_b(void) {
 }
 
 /* Draws the middle dialog.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 // src: MH1 0x0026C510
 void Ncm_spr_set_diarog_m(void) {
     net_common_w.parts |= 0x400;
@@ -2482,9 +2378,7 @@ void Ncm_spr_set_diarog_m(void) {
 }
 
 /* Draws the small dialog.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 // src: MH1 0x0026C540
 void Ncm_spr_set_diarog_s(void) {
     net_common_w.parts |= 0x400;
@@ -2492,9 +2386,7 @@ void Ncm_spr_set_diarog_s(void) {
 }
 
 /* Draws the messages.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0026C570
 void Ncm_spr_MESS_SET(void) {
     net_common_w.parts |= 4;
@@ -2503,9 +2395,7 @@ void Ncm_spr_MESS_SET(void) {
 /* Opens the first menu's window from the start of its opening animation (parts 0x80, 0x100 and 0x200). b and a are
    kept for the drawing: disp_spr_sub picks the window's rows from a table by b, and the rows' layout by a. The
    choose-connection screen and the network menu call it as their menus open.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Ncm_spr_MENU_SET(s8 a, s8 b) {
     D_0068C624[0] = b;
     D_0068C625[0] = a;
@@ -2516,10 +2406,8 @@ void Ncm_spr_MENU_SET(s8 a, s8 b) {
     gNetCommonFlags[0] |= 0x200;
 }
 
-/* Draws part 0x200, the first window, from the start of its opening animation. The choose-connection screen calls it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* Draws part 0x200, the first window, from the start of its opening animation. The choose-connection screen calls
+   it. */
 void open_first_window(void) {
     gNetCommonBlink[0] = 0;
     gNetCommonCursorFrame[0] = 0;
@@ -2527,12 +2415,9 @@ void open_first_window(void) {
 }
 
 /* Opens the second menu's window (the one the yes/no questions use) from the start of its opening animation (parts
-   0x80000, 0x100000 and 0x200000), keeping b and a in two marks of their own (the C's drawing does not read these two;
-   it draws the second menu by the first menu's pair). The card
-   screens call it before each yes/no question.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   0x80000, 0x100000 and 0x200000), keeping b (the shape of its rows) and a (its layout) in marks of their own. Its
+   closing window alone is drawn by the first menu's marks. The card screens call it before each yes/no question.
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Ncm_spr_D_MENU_set(s8 a, s8 b) {
     D_0068C626[0] = b;
     D_0068C627[0] = a;
@@ -2544,9 +2429,7 @@ void Ncm_spr_D_MENU_set(s8 a, s8 b) {
 }
 
 /* Draws the connecting window from its start.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x0026C640
 void Ncm_spr_CON_AN_set(s32 unused) {
     net_common_w.unk38[0] = 0;
@@ -2559,17 +2442,13 @@ void Ncm_spr_CON_AN_set(s32 unused) {
 }
 
 /* Shows the progress bar.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Ncm_spr_PRG_BAR_set(void) {
     gNetCommonFlags[0] |= 0x2000;
 }
 
 /* Shows the DNAS disc check's screen, with its animations restarted.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Ncm_spr_DNAS_set(void) {
     D_0068C628[0] = 0;
     D_0068C629[0] = 0;
@@ -2583,25 +2462,18 @@ void Ncm_spr_DNAS_set(void) {
 }
 
 /* Shows the DNAS disc check's error.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Ncm_spr_DNAS_ERR_set(void) {
     gNetCommonFlags[0] |= 0x04000000;
 }
 
 /* Shows the screen's save-game part (Capcom spells it SVAE).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Ncm_spr_SVAE_GAME_set(void) {
     gNetCommonFlags[0] |= 0x10000;
 }
 
-/* Sets a part bit (0x20) that the draw routine never tests, so it shows nothing.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* Sets a part bit (0x20) that the draw routine never tests, so it shows nothing. */
 void set_unused_net_part(void) {
     gNetCommonFlags[0] |= 0x20;
 }
@@ -2609,9 +2481,7 @@ void set_unused_net_part(void) {
 /* Has message id drawn this frame, as kind 0 (a help page): messages 31 and 41 to 56 go to the first list (drawn
    under the windows), the others up to 152 (File 2: 153) to the second (drawn over them). The network screens and
    their card screens call it every frame for the message the player reads.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Ncm_mssage_disp_req(u8 id) {
     switch (id) {
     case 0:
@@ -2663,9 +2533,7 @@ void Ncm_mssage_disp_req(u8 id) {
 
 /* Has error message id, 1 to 13, drawn this frame: kind 3 (short help) in the second list, over the windows. The
    connection error screens (ConnError_Show, File 2's CnfWork_ShowConnectError) call it every frame.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void Ncm_err_mssage_disp_req(u8 id) {
     switch (id) {
     case 0:
@@ -2699,9 +2567,7 @@ void Ncm_err_mssage_disp_req(u8 id) {
 /* Ncm_menu_disp_req: has item id drawn this frame as kind 1 (menu lines): 0 to 2 go to the first list, 3 to 12 to the
    second (Ncm: layer shared by the network screens; disp: draw; req: request). The network screens and their card
    screens call it every frame for the menu the player sees (4 is the yes/no answers).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Ncm_menu_disp_req(u8 id) {
     switch (id) {
     case 0:
@@ -2742,10 +2608,7 @@ void Ncm_menu_disp_req(u8 id) {
 
 /* Queues menu item id to be drawn this frame as kind 2 (text): items 3, 4 and 6 go in the first list, the others up
    to 11 in the second. The network screens call it every frame for their text items (the names and numbers
-   Net_disp_net_name draws).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Net_disp_net_name draws). */
 void queue_net_item_kind2(u8 id) {
     switch (id) {
     case 0:
@@ -2793,47 +2656,33 @@ void queue_net_item_kind2(u8 id) {
     }
 }
 
-/* Always 0: a stand-in Net_LoadOverlay asks before it loads a program part.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* Always 0: a stand-in Net_LoadOverlay asks before it loads a program part. */
 s32 func_0058E1D0(void) {
     return 0;
 }
 
 /* Always 1: NetMenu_ChooseConnection reads it as the on-screen keyboard's answer, so the keyboard counts as closed at
-   once, as if a name was typed (a stand-in left in place of a keyboard).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   once, as if a name was typed (a stand-in left in place of a keyboard). */
 s32 func_0058E1E0(void) {
     return 1;
 }
 
-/* Does nothing: NetMenu_ChooseConnection still calls it when the keyboard closes.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* Does nothing: NetMenu_ChooseConnection still calls it when the keyboard closes. */
 void func_0058E1F0(void) {
 }
 
 /* Does nothing: NetMenu_ChooseConnection calls it to open the keyboard on the name being typed (its place, text and
-   size), but it is empty, so no keyboard opens.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   size), but it is empty, so no keyboard opens. */
 void func_0058E200(s32 x, s32 y, char *text, s32 size, s32 mode) {
 }
 
-/* Clears the load buffer's copy of the saved network settings, 7,148 bytes. NetFile_Create calls it as it starts.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* Clears the load buffer's copy of the saved network settings, 7,148 bytes. NetFile_Create calls it as it starts. */
 void clear_settings_load_buffer(void) {
-    memset((void *)(gOptionsWorkMemory[0] + 0x40000), 0, 0x1BEC);
+    memset((void *)(gOptionsWorkMemory[0] + 0x40000), 0, F2_WEST(F1_US(0x1BEC, 0x1D7C), 0x1D7C));
 }
 
 /* Ends the screens' fade at once: the test it asks, is_fade_step_done, always says the fade is done.
-   draw_net_screens calls it every frame, last.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   draw_net_screens calls it every frame, last. */
 void end_net_fade(void) {
     if (gNetFadeRunning != 0) {
         if (gNetFadeRunning == 1) {
@@ -2857,10 +2706,7 @@ void DispSoftkeyboard(s32);
    on, then draws each part whose bit is set in net_common_w.parts, back to front: the title, frames and menus, then the
    first list of queued messages, the dialog window, the connecting animation, the progress bar, the DNAS screens, the
    save picture, the second menu and its window, and the second list of messages; last the fade. Parts 0x8, 0x10, 0x20,
-   0x40, 0x800, 0x20000 and 0x40000 are never drawn here: disp_spr_sub still has their code from Monster Hunter.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   0x40, 0x800, 0x20000 and 0x40000 are never drawn here: disp_spr_sub still has their code from Monster Hunter. */
 void draw_net_screens(void) {
     s32 i;
 
@@ -3023,10 +2869,7 @@ void draw_net_screens(void) {
 
 /* Makes picture i of the network screens the one the next parts are drawn from (its "texture": the picture held in
    the graphics chip's memory, ready to draw); returns 0 when it is not loaded. File 2 keeps the pictures in the
-   settings screens' work. disp_spr_sub calls it before each part.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   settings screens' work. disp_spr_sub calls it before each part. */
 s32 use_net_picture(s32 i) {
     s32 tex;
 
@@ -3048,7 +2891,7 @@ s32 use_net_picture(s32 i) {
 /* Draws one part of the network screens, picked by its bit (draw_net_screens calls it for each part that is on).
 
    Parts:
-     0x1          the background (picture 0; Ncm_spr_kill_all_ex_BG turns it on, which run_join_yes_no and the
+     0x1          the background (picture 0; Ncm_spr_kill_all_ex_BG turns it on, which OnlineTerms_Run and the
                   update steps call)
      0x2          the title
      0x4          the messages' frame
@@ -3074,10 +2917,7 @@ s32 use_net_picture(s32 i) {
 
    match: built at the compiler's optimisation level 4, as the original was.
    The tables named D_005E4B90, D_005E4BB0 and so on hold each part's pictures (place, size and image area); which
-   picture each row is has been checked only where a step's comment names it.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   picture each row is has been checked only where a step's comment names it. */
 // src: mh1-xbox src/main/net/f_disp.c disp_spr_sub (MIT): the same function with Monster Hunter's rows and pictures
 void disp_spr_sub(s32 part) {
     s16 buf[90];

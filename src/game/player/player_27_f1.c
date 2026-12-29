@@ -2,9 +2,8 @@
 /* File 1: small pieces of the player's and NPCs' actions: two copies of the frame where a character pushes rounds into
    a gun one at a time while the player holds the use-item button, the last part of a head turn, a character's place and
    turn for the frame, the online notice that a player asked to skip a message, a room script's job that swaps an NPC
-   for an enemy, NPC model 0x64's scripted walk, and reaction 0x22. Distances are in game units; frames are 30 a second.
-   Games: File 1 only.
-   Versions: Japanese. */
+   for an enemy, NPC model 0x64's scripted walk, and reaction 0x22. Distances are in game units; frames are 30 a
+   second. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,11 +32,11 @@ typedef struct {
     f32 world[3];
 } DeltaView;
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
-/* A character's flags word, as Char_UpdateHeadAim reads it. */
+/* The kinds of command a character has had from the message (Character.cueKinds), a bit each, read as one word. */
 typedef struct {
     u8 pad[CHR(0xB3C)];
-    s32 flags;
-} FlagView;
+    s32 kinds;
+} CueKindsView;
 s32 Msg_TestLocalAck(u8 slot);
 void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, u8 nextAct);
 void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, u8 nextAct);
@@ -59,12 +58,9 @@ void Char_SendUpdate(Thing *t, s32 kind);
    or this machine's player has let go of the use-item button; else the animation comes round again.
    In: o, the character; it, the gun's place in the room's items; nextAct, the part that comes next. Out: nothing.
    advance_item_use_motion_c is the same code for another gun style.
-   Name: worked out from what it does.
-   Code note: match: (kept this way to rebuild the original exactly) the early return keeps the compiler's jump into
-   this arm the same.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   Code note: match: (kept this way to rebuild the original exactly) the early return keeps the compiler's jump into
+   this arm the same. */
 void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
@@ -98,12 +94,9 @@ void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
    player holds the use-item button), for part 0x8D of reloading step 0x38: guns of loading style 0x100, which take
    loose rounds only. The two functions are copies of the same code; the game keeps both.
    In: o, the character; it, the gun's place in the room's items; nextAct, the part that comes next. Out: nothing.
-   Name: worked out from what it does.
-   Code note: match: (kept this way to rebuild the original exactly) the early return keeps the compiler's jump into
-   this arm the same.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   Code note: match: (kept this way to rebuild the original exactly) the early return keeps the compiler's jump into
+   this arm the same. */
 void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
@@ -129,28 +122,24 @@ void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
 }
 
 /* Finishes a character's head turn for this frame, once a frame while a cutscene (message scene) plays
-   (Players_FinishFaces). The player sees the character's head turn to look at what the scene points it at. When the
-   scene asks for a new look (bit 4 of the character's flags), it clears the bit; a look at kind 2 (not worked out yet)
-   sends the head back to straight ahead (look mode 0); with no look time set, it starts look mode 4 (look at the
+   (Msg_FinishFaces). The player sees the character's head turn to look at what the scene points it at. When the scene
+   asks for a new look (bit 4 of the commands it has had, cueKinds), it clears the bit; a look at kind 2 (not worked out
+   yet) sends the head back to straight ahead (look mode 0); with no look time set, it starts look mode 4 (look at the
    scene's target) with no end (look time -1). A look that has time left is started again in mode 4 once, then marked as
    running (-1); a running look goes on in mode 4. With no look at all, it copies the head's two turns from the model's
    head bone, which keeps them in radians (two pi is a full turn), into the character's own, where 0x10000 is a full
    turn.
    In: o, the character. Out: nothing.
-   Name: worked out from what it does.
 
-   How the games differ: File 2's is in player_26_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's is in player_26_f2.c. */
 void Char_UpdateHeadAim(DrawObjFull *o) {
-    FlagView *v = (FlagView *)o;
-    s32 flags = v->flags;
+    CueKindsView *v = (CueKindsView *)o;
+    s32 kinds = v->kinds;
     u8 *m;
 
     /* The scene asked for a new look. */
-    if (flags & 4) {
-        v->flags = flags & ~4;
+    if (kinds & 4) {
+        v->kinds = kinds & ~4;
         if (o->lookAtKind == 2) {
             Char_UpdateHeadLook(o, 0);
             return;
@@ -188,11 +177,7 @@ void Char_UpdateHeadAim(DrawObjFull *o) {
    directions (as being pushed by another character), clears both, and writes the new place into the matrix.
    Runs every frame at the end of align_actor_up_and_build_matrix (File 1, action 1, step 0xF); the player sees the
    character in its new place.
-   In: t, the character. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: t, the character. Out: nothing. */
 void build_actor_matrix_from_deltas(Thing *t) {
     f32 w[3];
     f32 q[16];
@@ -232,11 +217,8 @@ void build_actor_matrix_from_deltas(Thing *t) {
    In: ack, the five numbers of the message on screen. Out: nothing.
    Name: worked out from what it does (a name chosen early; it is about skipping a message, not an item).
 
-   How the games differ: File 2's is in player_39_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void Item_SendAck(u16 *ack) {
+   How the games differ: File 2's is in player_39_f2.c. */
+void Msg_SendSkip(u16 *ack) {
     u8 m[16];
 
     /* Send only online and only once per message. */
@@ -257,13 +239,10 @@ void Item_SendAck(u16 *ack) {
    player sees the NPC vanish and an enemy carry on from the NPC's pose. It finds the shown NPC whose number (set) is
    who; the script passes the NPC's model number. When that NPC is in the room the player is in, it finds a shown enemy
    in the same room, copies the NPC's pose to the enemy (Enemy_CopyPoseAndAdvanceStep), takes the NPC out of the room's
-   NPC list (func_006511E0, player_f1.c), hides it and puts it in action 7.
+   NPC list (Npc_Free, player_f1.c), hides it and puts it in action 7.
    In: who, the NPC's model number. Out: 0 when it swapped them; 1 when the NPC or the enemy was not found, or the NPC
-   is not in this room.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 func_00652820(s32 who) {
+   is not in this room. */
+s32 Npc_SwapForEnemy(s32 who) {
     Thing *a;
     Thing *b;
     u16 id;
@@ -291,7 +270,7 @@ s32 func_00652820(s32 who) {
     }
     /* The enemy takes over the NPC's pose; the NPC leaves the list and is hidden. */
     Enemy_CopyPoseAndAdvanceStep(a, b);
-    func_006511E0(a);
+    Npc_Free(a);
     a->visible = 0; /* not drawn */
     a->act[0] = 7;
     a->act[1] = 0;
@@ -313,11 +292,7 @@ s32 func_00652820(s32 who) {
      21               walk to a fixed spot (Npc_WalkToFixedSpot)
    In phases 20 and 21 it also sets status bit 0x400000 (what that bit does is not worked out yet). An NPC of another
    model (Npc64_UpdateNormal also runs model 0x6A) cannot be hit and only waits for a signal (Npc_StepMotionEightIdle).
-   In: t, the NPC. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: t, the NPC. Out: nothing. */
 void dispatch_class64_script_phases(Thing *t) {
     Npc *n = (Npc *)t;
     u32 phase;
@@ -368,11 +343,7 @@ void dispatch_class64_script_phases(Thing *t) {
 /* Reaction 0x22 in File 1's reaction table (game_extra_tables_f1.c): starts the character on action 1, step 0xE1 from
    its first part, remembers where it stands as the step begins and sends the other players' machines the door it is
    going through (update kind 3). Runs when the game hands a character reaction 0x22; the player sees step 0xE1 play
-   (what it shows is not worked out yet).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   (what it shows is not worked out yet). */
 void enter_actor_action_one_step_e1(Thing *t) {
     t->act[0] = 1;
     t->act[1] = 0xE1;

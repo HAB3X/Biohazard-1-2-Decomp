@@ -6,8 +6,8 @@
 
 /*
  * Small helpers of the engine: the animation curves' first and last keys'
- * times (AnimCurve_StartTime, AnimCurve_EndTime, AnimCurve_GetEndTime), with
- * a BMP file's pixels, 3-vector and 3x3 matrix helpers, the plane through
+ * times (AnimCurve_StartTime, AnimCurve_EndTime, AnimCurve_GetEndTime),
+ * 3-vector and 3x3 matrix helpers, the plane through
  * three points, a view frustum's planes, a free list and a list whose links
  * are tagged in bit 0.
  */

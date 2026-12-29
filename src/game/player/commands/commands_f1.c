@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > player > commands > commands_f1.c */
-/* File 1's walk of an NPC (one of the room's other people) along its route and on into the next room.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* File 1's walk of an NPC (one of the room's other people) along its route and on into the next room. */
 
 #include "actor.h"
 
@@ -38,16 +35,13 @@ void Npc_WalkRouteToNextRoom(Npc *n);
      0  find where the route ends (Char_FindPosePlace, for the NPC's link number, unk1154); from link 16 (0x10) on,
         head for the player it follows instead
      1  held in a pair: stop (back to state 2, its alive state). Else walk there (way 1, walking), telling the
-        others when the way changes; far from the player it first calls func_00347240 with 160 game units and the
-        place and heading it walks to (assembly, not yet in C)
+        others when the way changes; within 20 game units of the end, or out of the player's room, it moves
+        the goal 160 units on, the way it faces (func_00347240: move_pos_by_angle), and goes on to piece 2
      2  near the end (30 game units) or out of the player's room: take the link (read_zone_link_endpoint). Another link
         follows: go on to its room and tell the others (room message and action kind 2); none: stop (state 2)
      3  in another room: shown only when that room is ours
    Walls do not stop it and nothing can hit it on the way; status bit 0x1000000 is put on every frame (not named
-   yet). Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   yet). */
 void Npc_WalkRouteToNextRoom(Npc *n) {
     u8 hasNext;
     u8 nextRoom;
@@ -57,7 +51,7 @@ void Npc_WalkRouteToNextRoom(Npc *n) {
     f32 d;
 
     n->status |= 0x1000000;
-    n->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    n->moveFlags |= 5; /* for this frame: walls do not stop it, nobody pushes it */
     n->unk31[1] = 0xFF;
     switch (n->scriptStep[0]) {
     case 0:

@@ -8,10 +8,7 @@
 
 /* Updates an enemy of type 44 for one frame: hits, the step of its action, movement, knockbacks and the message of the
    frame.
-   Runs as entry 29 of the table that Placement_CreateRoomEnemies reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 29 of the table that Placement_CreateRoomEnemies reads. */
 void Enemy44_Update(ActorF2 *o) {
     u8 r;
 
@@ -19,9 +16,9 @@ void Enemy44_Update(ActorF2 *o) {
     *(ShortVec4 *)o->prevRot = *(ShortVec4 *)o->rot;
     o->moveFlags = 0x10;
     o->noFloor = 0;
-    o->unkC9E = 0;
+    o->skipRootMotion = 0;
     o->noHitTimer = 0;
-    o->unkC54 = 0;
+    o->tellOthers = 0;
     o->enemyFlags &= ~0x2100;
     Enemy_UpdateTargetRelation(o, o->target);
     if ((u8)o->hitPending != 0) {
@@ -38,26 +35,23 @@ void Enemy44_Update(ActorF2 *o) {
     } else {
         o->enemyFlags &= ~0x201;
     }
-    if (Enemy44_CheckScriptedDeath(o) == 0) {
+    if (Enemy44_CheckScriptedKnockDown(o) == 0) {
         D_007507D0[o->act[0]](o);
     }
-    if (o->unkC9E == 0) {
+    if (o->skipRootMotion == 0) {
         Char_RotatedDisplacement(o);
     }
-    Enemy_AddToHittableList(o);
-    Enemy_RunKnockbacks(o, D_00750840, &o->unkCF0);
+    Enemy_AddToPushList(o);
+    Enemy_RunKnockbacks(o, D_00750840, &o->knockSlots);
     Enemy44_UpdateGlow(o);
     Enemy44_SwingSideArms(o);
-    Enemy_SendChangedMessage(o, (s8)o->unkC54);
+    Enemy_SendChangedMessage(o, (s8)o->tellOthers);
 }
 
-/* Once its event flag is set, the enemy lets go of who it holds, kills the two joined to it and starts to die. Only
-   where the room is run. Returns 1 when it did.
-   Runs when Enemy44_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Enemy44_CheckScriptedDeath(ActorF2 *o) {
+/* Once its event flag is set, the enemy lets go of who it holds, kills the two joined to it and is knocked down for
+   ten seconds. Only where the room is run. Returns 1 when it did.
+   Runs when Enemy44_Update calls it. */
+s32 Enemy44_CheckScriptedKnockDown(ActorF2 *o) {
     if (gGame.playerNo != get_first_room_owner(o->room)) {
         return 0;
     }
@@ -73,12 +67,12 @@ s32 Enemy44_CheckScriptedDeath(ActorF2 *o) {
         Enemy44_HurtSecondPart(o, 0, 9999);
         if (o->act[0] == 2 && o->act[1] == 2) {
             if (o->held != NULL) {
-                ((ActorF2 *)o->held)->unkB36 = 6;
+                ((ActorF2 *)o->held)->grabAnswer = 6;
             }
-            Net_ReportHit(o);
+            Log_NoteHelpfulHit(o);
         }
-        o->unkBFC = o->act[0];
-        o->unkBFD = o->act[1];
+        o->prevAct[0] = o->act[0];
+        o->prevAct[1] = o->act[1];
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = 0;
@@ -93,10 +87,7 @@ s32 Enemy44_CheckScriptedDeath(ActorF2 *o) {
 
 /* Takes n off the health of the first enemy joined to it (n below 0: in percent), and tells the others. Where the room
    is not run it keeps 1. Returns how much of its health is gone, 0 to 1.
-   Runs when Enemy44_CheckScriptedDeath, Enemy44_Start, Enemy44_StepHurt and 3 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy44_CheckScriptedKnockDown, Enemy44_Start, Enemy44_StepHurt and 3 more call it. */
 f32 Enemy44_HurtFirstPart(ActorF2 *a, s16 n) {
     ActorF2 *o = ((ActorLinksF2 *)a)->unkD38;
     s16 old;
@@ -128,11 +119,8 @@ f32 Enemy44_HurtFirstPart(ActorF2 *a, s16 n) {
 
 /* Takes n off the health of the second enemy joined to it, or, when refill is not 0, gives it n percent (at least 25)
    of its set's health. Returns 1 when it died of it or is dead.
-   Runs when Enemy44_CheckScriptedDeath, Enemy44_Start, Enemy44_TakeHit and 2 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Enemy44_HurtSecondPart(ActorF2 *a, s32 all, s16 n) {
+   Runs when Enemy44_CheckScriptedKnockDown, Enemy44_Start, Enemy44_TakeHit and 2 more call it. */
+s32 Enemy44_HurtSecondPart(ActorF2 *a, s32 refill, s16 n) {
     s32 died = 0;
     ActorF2 *o = ((ActorLinksF2 *)a)->unkD3C;
     s16 old;
@@ -141,7 +129,7 @@ s32 Enemy44_HurtSecondPart(ActorF2 *a, s32 all, s16 n) {
         return 0;
     }
     if (n != 0) {
-        if (all == 0) {
+        if (refill == 0) {
             old = o->hp;
             if (old != 0x7FFF) {
                 o->damage = n;
@@ -171,10 +159,7 @@ s32 Enemy44_HurtSecondPart(ActorF2 *a, s32 all, s16 n) {
 
 /* Starts its grab with a sound; at its end it goes on as it likes, and a target it has caught is held. Between frames
    140 and 170 it turns to its target.
-   Runs as entry 1 of the table that Enemy44_RunUntouchableAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that Enemy44_RunAttackAction reads. */
 void Enemy44_StepGrabMotion(ActorF2 *o) {
     ActorF2 *who = o->target;
 
@@ -182,23 +167,23 @@ void Enemy44_StepGrabMotion(ActorF2 *o) {
     case 0:
         o->act[2]++;
         Enemy44_PickMotion(o, 2, 0xC);
-        o->unkB36 = 0;
+        o->grabAnswer = 0;
         o->contactFlags &= 0xFE;
         if (func_0070FA20(o) != 0) {
-            Sound_StartFromBank(o, 0x4C, 1);
+            Attack_StartFromList(o, 0x4C, 1);
         } else {
-            Sound_StartFromBank(o, 0x4D, 1);
+            Attack_StartFromList(o, 0x4D, 1);
         }
         break;
     case 1:
         if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0) {
             o->contactFlags |= 1;
             Enemy44_ChooseStep(o);
-        } else if (o->unkB36 == 1 && Enemy_TakeCachedTarget(o) != 0) {
+        } else if (o->grabAnswer == 1 && Enemy_TakeCachedTarget(o) != 0) {
             o->enemyFlags |= 0x2000;
-            func_0070DE40(o, 2, 2);
-        } else if (who != NULL && o->motionTracks >= 140.0f && o->motionTracks <= 170.0f) {
-            o->rot[1] += S16_ClampAbs((s16)Enemy44_GetTurnTo(o, who), o->unkBF8);
+            Enemy44_SetAction(o, 2, 2);
+        } else if (who != NULL && o->motionFrame >= 140.0f && o->motionFrame <= 170.0f) {
+            o->rot[1] += S16_ClampAbs((s16)Enemy44_GetTurnTo(o, who), o->turnSpeed2);
         }
         break;
     }

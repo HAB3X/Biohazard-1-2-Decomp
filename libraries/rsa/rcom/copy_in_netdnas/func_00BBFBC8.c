@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BBFBC8.c */
-/* netdnas: copies one named value. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+/* netdnas: copies one named value. The words these comments use are explained in libraries/README.md. */
 
 #include "ssl/netdnas_sslc.h"
 
@@ -12,9 +11,7 @@ extern s32 func_006EFA70(SslcEitem *item, s32 key1, s32 key2, void *data, u32 le
    bytes. Out: 0 when it worked, else an error number. Probably SSL-C's R_EITEM_copy (SSL-C is RSA's secure-connection
    library): its instructions are the same as the routine of that name in NETHTTP.BIN, the game's secure web program. It
    keeps its address name because the game's symbol list already gives that name to the NETHTTP.BIN copy.
-   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online). */
 // src: PES6 src/overlays/https/func_00BBFBC8.c func_00BBFBC8
 s32 func_006EFB80(SslcEitem *destination, const SslcEitem *source, u32 flags) {
     u32 copy = (source->flags & 2) || (flags & 2) ? 2 : 0;

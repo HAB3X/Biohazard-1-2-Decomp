@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > common update > knockdown_f2.c */
-/* The knock-down points a hit adds (Enemy_AddKnockDown). Hits add up until an enemy's counter reaches 1000 and it
-   falls over; the counter drops 30 points a second.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The knock-down points a hit adds (Enemy_AddKnockDown). Hits add up until an enemy's counter reaches the limit
+   its type sets and it is knocked down; the counter drops 15 points a second. */
 #include "common.h"
 
 /* Points per hit: one row per difficulty (0 to 3), one column per kind of hit (unkC28, 0 to 7). The hit's strength

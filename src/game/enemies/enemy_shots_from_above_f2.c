@@ -8,10 +8,7 @@
 
 /* On the machine that runs the room, picks three nav points to fire at and, one time in three, a player who is in the
    room.
-   Runs when Enemy_TakeHitAndMarkDead and Enemy_TickWaitAsRoomOwner call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_TakeHitAndMarkDead and Enemy_TickWaitAsRoomOwner call it. */
 /* match: Char_IsOutOfGame has no prototype here: the original takes its result as a full int. */
 void Enemy_PickShotSpots(ActorF2 *o) {
     s32 who[4];
@@ -54,7 +51,7 @@ void Enemy_PickShotSpots(ActorF2 *o) {
         p = gPlayers;
         for (i = 0; i < (u32)gCharacterCount; i++, p++) {
             if (p->active != 0 && p->visible != 0 && ((ActorF2 *)p)->room == gOptionsScenario[1] &&
-                !(((ActorF2 *)p)->unkBB8 & 0x8DC8) && Char_IsOutOfGame(p, 0) == 0) {
+                !(((ActorF2 *)p)->status & 0x8DC8) && Char_IsOutOfGame(p, 0) == 0) {
                 who[count++] = i;
             }
         }
@@ -68,12 +65,9 @@ void Enemy_PickShotSpots(ActorF2 *o) {
     }
 }
 
-/* Every 10 frames fires at the next of its three spots; when a player was picked the last two go to where the player
-   stood.
-   Runs when Enemy_StepOrDieByHealth and Enemy_TickWaitAsRoomOwner call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Every 10 frames fires at the next of its three spots; when a player was picked the last one goes to where the
+   player stood when the second was fired.
+   Runs when Enemy_StepOrDieByHealth and Enemy_TickWaitAsRoomOwner call it. */
 void Enemy_FireAtShotSpots(ActorF2 *o) {
     Vec3 at;
     u8 kind;
@@ -98,9 +92,9 @@ void Enemy_FireAtShotSpots(ActorF2 *o) {
         if (n >= 0) {
             if (o->act[1] == 1 && o->act[3] != 0) {
                 at = D_00394F24[n].at;
-                *(Vec3 *)o->unkC60 = D_47AC68[o->act[3]].v;
+                *(Vec3 *)o->goalPos = D_47AC68[o->act[3]].v;
             } else if (o->act[1] == 0 && o->act[3] != 0) {
-                at = *(Vec3 *)o->unkC60;
+                at = *(Vec3 *)o->goalPos;
             } else {
                 at = D_00394F24[n].at;
             }
@@ -121,16 +115,13 @@ void Enemy_FireAtShotSpots(ActorF2 *o) {
 }
 
 /* Keeps the ends of an enemy's arm at its target's chest while it holds on, then lets go and ends.
-   Enemy35_StepGrab hands it on to be run.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Enemy35_StepGrab hands it on to be run. */
 void Task_HoldPartsAtChest(ActorF2 *t) {
     Vec3 off = D_00715CC0;
     ActorF2 *who = t->owner;
     ActorF2 *by = who->target;
 
-    if (who->unk1F2 != 0x15F && who->unk1F2 != 0x160) {
+    if (who->motionId != 0x15F && who->motionId != 0x160) {
         who->unkC55 = 1;
         t->act[0] = 0xFF;
     }

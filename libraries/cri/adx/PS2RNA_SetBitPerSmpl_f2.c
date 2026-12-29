@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
    Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef int Sint32;
 
@@ -18,9 +17,7 @@ extern char D_0021F560[];
 /* Would set how many bits each sound value has (a bit is one on-off value; 16 bits hold a number from 0 to 65,535).
    ADXRNA_SetBitPerSmpl passes it on when a sound starts. This output handles only 16; anything else is reported for
    developers as not supported.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DECOMPME sK107.c PS2RNA_SetBitPerSmpl
 void PS2RNA_SetBitPerSmpl(PS2RNA rna, Sint32 bps)  {
     if (bps != 16) {

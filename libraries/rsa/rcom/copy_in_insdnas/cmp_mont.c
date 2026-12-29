@@ -10,9 +10,7 @@
    In Montgomery form a number a is kept as a times R, remainder by the modulus, where R is one piece's worth for
    every piece of the modulus (2 to the power 64 times the modulus's length, in the game). A product in the form is
    cut back by adding a multiple of the modulus that makes its low pieces 0, then dropping those pieces.
-   Built into the game: CMP_ConvertFromMont, CMP_MontSquare and CMP_MontProduct. The others are not (each says why).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Built into the game: CMP_ConvertFromMont, CMP_MontSquare and CMP_MontProduct. The others are not (each says why). */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_mont.c
 /* This overlay's C already defines these under their address names. */
@@ -27,9 +25,7 @@
    (times R), then takes the remainder by the modulus. Out: 0, 0x108 when the number is not smaller than the modulus,
    or an error.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ConvertToMont(CMPInt *a, CMPInt *n, CMPInt *out)
 {
     CMPInt t;
@@ -69,9 +65,7 @@ int CMP_ConvertToMont(CMPInt *a, CMPInt *n, CMPInt *out)
 
 /* Takes a big number out of Montgomery form: a Montgomery multiply by 1 divides by R once, which leaves the plain
    number. Out: 0, or an error. Runs during the DNAS check, at the end of each power sum.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ConvertFromMont(CMPInt *mont_in, CMPInt *n, unsigned long n0, CMPInt *out)
 {
     CMPInt one;
@@ -92,13 +86,10 @@ int CMP_ConvertFromMont(CMPInt *mont_in, CMPInt *n, unsigned long n0, CMPInt *ou
 
 /* Works out the helper number the Montgomery form needs for a modulus: minus the inverse of the modulus's lowest
    piece, by a power of 2, built one bit at a time. The modulus must be odd. Out: 0, or 0x107 when it is even.
+   It starts with 2 bits and adds 62 more, as a piece is 64 bits (open-bn's source counts for 32-bit pieces).
    Not built into the game: INSDNAS uses its own copy (func_006BF5F8; rcom_extra_plain_f2.c calls it by this name).
-   This copy is open-bn's, written for 32-bit pieces: it builds a 32-bit helper (2 bits first, then 30 more, for i
-   from 0x1D = 29 down to 0); the game's pieces are 64 bits.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
-int CMP_ComputeMontCoeff(CMPInt *n, int *out)
+   Name: RSA's, from the RCOM source in open-bn. */
+int CMP_ComputeMontCoeff(CMPInt *n, unsigned long *out)
 {
     unsigned long lsw = n->value[0];
     unsigned long bit, mask, inv, prod;
@@ -116,7 +107,7 @@ int CMP_ComputeMontCoeff(CMPInt *n, int *out)
         inv += bit;
 
     /* For each next bit up: add it when the product so far has that bit wrong. */
-    for (i = 0x1d; i >= 0; i--) {
+    for (i = 61; i >= 0; i--) {
         bit <<= 1;
         mask |= bit;
         prod = (lsw * inv) & mask;
@@ -132,9 +123,7 @@ int CMP_ComputeMontCoeff(CMPInt *n, int *out)
    doubled, the squares of the pieces are added, and the answer is cut back by the modulus. Out: 0, or 0x100 when
    memory runs out.
    Runs during the DNAS check, inside every power sum.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_MontSquare(CMPInt *a, CMPInt *n, unsigned long n0, CMPInt *out)
 {
     int nlen = n->length;
@@ -188,9 +177,7 @@ int CMP_MontSquare(CMPInt *a, CMPInt *n, unsigned long n0, CMPInt *out)
 /* Multiplies two big numbers in Montgomery form and cuts the answer back, piece by piece, without any division. This
    is the innermost step of the power sum. Out: 0, or 0x100 when memory runs out. Runs during the DNAS check, many
    times in every power sum.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_MontProduct(CMPInt *a, CMPInt *b, CMPInt *n, unsigned long n0, CMPInt *out)
 {
     int nlen = n->length;

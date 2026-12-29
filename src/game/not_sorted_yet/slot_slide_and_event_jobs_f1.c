@@ -1,9 +1,7 @@
 /* FILE 1 ONLY | game > not sorted yet > slot_slide_and_event_jobs_f1.c */
 /* File 1's Decisions, Decisions room jobs and tasks (scenario 41; its list of jobs is D_00708230): a room model slid
    along a set path, letting go of the room camera, a shot with an effect and a blue light, and room models turned one
-   way and back. A job is a small program a room's script starts; it runs every frame (30 a second) until it ends.
-   Games: File 1 only.
-   Versions: Japanese. */
+   way and back. A job is a small program a room's script starts; it runs every frame (30 a second) until it ends. */
 
 #include "common.h"
 #include "world_state.h"
@@ -91,10 +89,7 @@ void Light_SpawnBlueAt(Vec3 *pos);
    60ths of a second; the task moves on two 60ths each frame at 30 a second (one at 60). Each move starts with a sound
    from sound table 2 (0x19 for the first, 0x1A for the second); the wait between the moves is the job's (120 frames, 4
    seconds, in normal play). It tells the job each time a move or the wait ends, and lets the model go at the end. Runs
-   every frame until it ends.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   every frame until it ends. */
 void Task_SlideModelSlotKeyframes(SlotTask *t) {
     MoveKey *key;
     f32 x;
@@ -183,10 +178,7 @@ void Task_SlideModelSlotKeyframes(SlotTask *t) {
 
 /* Ends a job tidily: lets go of the room camera the job held (if it is still the one in use), frees our player to move
    again (reaction 0), clears the job's player flag and ends the job. The four-digit code entry job calls it when the
-   entry is over.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   entry is over. */
 void Job_ReleaseCameraAndPlayerFlag(u8 *j) {
     s32 slot = FIELD(j, s32, 0x6C);
 
@@ -211,10 +203,7 @@ void Job_ReleaseCameraAndPlayerFlag(u8 *j) {
    Step map: 0 hold the player and show camera 2; 1 start on model 2; 3 ask (message 0xA1); 5 the choice; 6 cancelled:
    both models shown again; 7 player flag 0x39, when set, turns into 0x3D; 8 confirmed: wait, then start the slide;
    9 wait, then set the flags; 10 let go of the camera and the player, and end.
-   A player who is busy goes back to step 6 every frame, so the job ends only once they are free.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   A player who is busy goes back to step 6 every frame, so the job ends only once they are free. */
 void Job_PickOneOfTwoModels(PickModelJob *j) {
     PickWork *w = &j->w;
     Room *room = &D_00470090;
@@ -359,10 +348,7 @@ void Job_PickOneOfTwoModels(PickModelJob *j) {
 
 /* Decisions, Decisions (job 14 of its list, D_00708230): at one of two set places (the script picks which), makes a
    shot (Shot_CreateFromItem, kind 2), effect 142 (0x8E; what it looks like is not known yet) and a blue light, plays
-   sound 198 (0xC6 of sound table 2), and ends the same frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   sound 198 (0xC6 of sound table 2), and ends the same frame. */
 void Job_SpawnShotEffectAndLight(IdxView *j) {
     f32 m[16];
     PosPair b;
@@ -387,10 +373,7 @@ void Job_SpawnShotEffectAndLight(IdxView *j) {
    gScriptGlobalMask; what each stands for is not known yet): it sets 0x100000 after the first turn, then clears it and
    swaps 0x40000 for 0x80000, and at the end swaps them back. At the end it frees our player and the camera and shows
    message 0xF1 for 60 frames (2 seconds) and sets player flag 0x58 when it started from model 0, else message 0xF0. It
-   skips to the end when our player is busy (status bit 0x20000 or Player_IsBusy).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   skips to the end when our player is busy (status bit 0x20000 or Player_IsBusy). */
 void Job_TurnRoomModelsAndBack(TurnModelsJob *j) {
     u8 *task;
     s32 i;

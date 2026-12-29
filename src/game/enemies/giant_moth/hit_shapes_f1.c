@@ -4,10 +4,7 @@
    A hit shape is a list of spheres, each tied to one bone of the model: a centre (counted from the bone), a radius, and
    the bone's number. A radius of -1 ends the list. The moth has two lists, one for flying and one for clinging to a
    wall. The pointers the code uses (D_0023AB50 for the shadow, D_0023AB58 and D_0023AB5C for the hit lists) are in the
-   main program's data.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   main program's data. */
 #include "hit_shapes.h"
 #include "actor_hit_sphere.h"
 #include "thing.h"

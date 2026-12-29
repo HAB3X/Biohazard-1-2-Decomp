@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > char_wait_by_goal_f1_decls.h */
+/* FILE 1 ONLY | include > char_wait_by_goal_f1_decls.h */
 #ifndef CHAR_WAIT_BY_GOAL_F1_DECLS_H
 #define CHAR_WAIT_BY_GOAL_F1_DECLS_H
 

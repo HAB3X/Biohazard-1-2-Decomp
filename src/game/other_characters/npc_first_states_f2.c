@@ -4,10 +4,7 @@
 
    An NPC here has a "state" (the byte at 0xFEB): 0 set up, 1 and 7 kind-specific, 2 alive and following its commands, 3
    dying, 4 dead, 5 going back to its saved place, 6 walking to the end of its route and into the next room. Each of the
-   three kinds of NPC has its own function per state.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   three kinds of NPC has its own function per state. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -17,12 +14,10 @@ s32 Npc_SendActionToOthers(ActorF2 *t, s32 a);
 
 extern NpcRecord gNpcRecords[];
 
-/* File 2: state 0 of NPC model 0x81 (its update is func_00713AC0), once, when it is placed. It sets marks 1 and 8 on
+/* File 2: state 0 of NPC model 0x81 (its update is Npc81_Update), once, when it is placed. It sets marks 1 and 8 on
    its saved record (what they stand for is not known yet), clears its scene steps and actions, sets its way to 0
    (standing), and moves it on to state 1 (start). Its scene starts at step 0, 20 or 40 by its setting at byte 0x105C
-   (3, 6 or 9; what that setting is is not known yet). It is the same as func_006A08C0, the first kind's.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (3, 6 or 9; what that setting is is not known yet). It is the same as func_006A08C0, the first kind's. */
 void Npc81_Init(ActorF2 *a) {
     NpcRecord *r;
 
@@ -39,7 +34,7 @@ void Npc81_Init(ActorF2 *a) {
     a->wayStep = 0;
     a->way = 0;
     a->state = 1;
-    ActorF2_EnterState(a, 0);
+    ActorF2_SetWay(a, 0);
     switch (a->unk105C) {
     case 3:
     default:
@@ -59,9 +54,7 @@ void Npc81_Init(ActorF2 *a) {
    player flag 0x46 is set (bit 0x40 of D_0048FE78, word 2 of the first flag bank) it starts the motion, sets player
    flag 0x44 there (bit 0x10), and tells the other players online; once flag 0x44 is already set at the start of a
    frame, the character is hidden. When it starts the motion, step 0 moves on to step 1 (Npc81_AdvancePhase). Step 1:
-   when the motion is over (scriptKind back to 0), it is hidden.
-   Games: File 2 only.
-   Versions: Japanese. */
+   when the motion is over (scriptKind back to 0), it is hidden. */
 void Npc81_RunScript(ActorF2 *a) {
     u32 flags;
 
@@ -81,7 +74,7 @@ void Npc81_RunScript(ActorF2 *a) {
             a->unkFF2 = 0;
             a->unk1167 = 1;
             a->scriptKind = 1;
-            ActorF2_EnterState(a, 8);
+            ActorF2_SetWay(a, 8);
             Npc81_AdvancePhase(a);
             Npc_SendActionToOthers(a, 1);
         }

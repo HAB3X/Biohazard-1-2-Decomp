@@ -3,11 +3,9 @@
    and idling.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
-   Games: Both games.
-   Versions: Japanese. */
-
+#include "ver.h"
 #include "common.h"
 #include "thing.h"
 #include "options.h"
@@ -31,10 +29,7 @@ void Scissortail_StartIdle(Thing *t);
 
 /* Starts action act at step step from its first piece, keeping the old action and step in prevAct (at 0xBE8), with
    that step's timers (File 2 sets them with its own copy, Scissortail_SetStepTimersF2); online, message 7
-   (tellOthers, at 0xC36) tells the other players. Its steps call it whenever they hand over to the next.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (tellOthers, at 0xC36) tells the other players. Its steps call it whenever they hand over to the next. */
 void Scissortail_SetAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -62,10 +57,7 @@ void Scissortail_SetAction(Thing *t, s32 act, s32 step) {
    pushLocal (in its own directions, turned the way it faces) and pushWorld (in the room's directions), then clears
    both. Scissortail_Update, Scissortail_ClingToWall, Scissortail_FollowSurfaceEdge and
    Scissortail_AlignToSurfaceAndMove
-   call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   call it. */
 void Scissortail_BuildMatrixAndMove(Thing *t) {
     f32 *m = t->mtx;
     f32 v[4];
@@ -74,7 +66,7 @@ void Scissortail_BuildMatrixAndMove(Thing *t) {
     flmatInit(m);
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
     if (t->posture) {
-        flQuatCnv(&FIELD(t, f32, VER(0xD18, 0xD30)), q);
+        flQuatCnv(&FIELD(t, f32, ENM_VER(0xD18, 0xD30)), q);
         flmatMul33_2(m, q);
     }
     flvecApplyMat33(v, &t->pushLocal[0], m);
@@ -97,16 +89,11 @@ void Scissortail_BuildMatrixAndMove(Thing *t) {
 #ifdef VERSION_F2
 #endif
 
-/* Mot_ChangeBlend: Mot stands for motion.
-   How many frames to mix the old animation into the new one (blend), so the change looks smooth;
-   Scissortail_StartMotion
-   asks it. Not on its very first action (prevAct[0] 0: just placed). Moving about: from its turning motions (0x10,
-   0x11) or 0x15, 20 frames; from its surface-turn motions (10 to 15), none; else 10 frames, except to or from its
-   coming-out motions (0x29 to 0x2E), which keep the blend given. Attacking: into the crouch before a leap (0x13), 20
-   frames.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Mot_ChangeBlend: Mot stands for motion. How many frames to mix the old animation into the new one (blend), so the
+   change looks smooth; Scissortail_StartMotion asks it. Not on its very first action (prevAct[0] 0: just placed).
+   Moving about: from its turning motions (0x10, 0x11) or 0x15, 20 frames; from its surface-turn motions (10 to 15),
+   none; else 10 frames, except from 0x29 or 0x2A or to 0x29, 0x2A, 0x2C, 0x2D or 0x2E (coming out), which keep the
+   blend given. Attacking: into the crouch before a leap (0x13), 20 frames. */
 static inline f32 Mot_ChangeBlend(Thing *t, s32 motion, s32 cur, f32 blend) {
     if (t->prevAct[0] == 0) {
         return blend;
@@ -133,9 +120,7 @@ static inline f32 Mot_ChangeBlend(Thing *t, s32 motion, s32 cur, f32 blend) {
    its waiting motion 3, after motions 3 to 5, 0x1E, 0x1F or 0x12, starts at animation frame 68 (picking up where
    those leave off); motion 0x1A starts at the frame kept in unkC40 (then cleared; Scissortail_GetUpWhenTargeted puts
    156 there).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Scissortail_StartMotion(Thing *t, s32 motion) {
     f32 start;
     f32 blend;
@@ -163,9 +148,7 @@ void Scissortail_StartMotion(Thing *t, s32 motion) {
 
 /* Pieces 10 and 11 of its moving-about steps: you see the scissortail get ready (motion 6, played to its end); then
    the step starts at piece 0. Steps that start straight after a hold facing the target (step 5) begin here.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Scissortail_PlayMotion6(Thing *t) {
     switch (t->act[2]) {
     case 10:
@@ -192,12 +175,8 @@ void Scissortail_PlayMotion6(Thing *t) {
    the target more than 0x800 (about 11 degrees) to the side turns to face it first (step 8, the hold waiting in
    act[3]); any other move straight after a hold starts at piece 10 (Scissortail_PlayMotion6). Online, message 7
    tells the others.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in player_interaction_checks_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in player_interaction_checks_f2.c. */
 void Scissortail_ReactToTarget(Thing *t) {
     if (t->target == NULL) {
         return;
@@ -236,9 +215,7 @@ void Scissortail_ReactToTarget(Thing *t) {
    random out of 16: step 0 once, step 1 once, step 3 once, and step 2 (walk its route) the other 13. Coming from a
    hold facing its target (step 5) it starts at piece 10. In the Outbreak scenario (1), room 0x12, a probe point it
    has reached comes first (Scissortail_StartProbeStep: points by the room's gates).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Scissortail_StartIdle(Thing *t) {
     if (gOptions.scenario == SCENARIO_OUTBREAK && gOptions.room == 0x12 && (s8)Scissortail_StartProbeStep(t)) {
         return;
@@ -277,9 +254,7 @@ void Scissortail_StartIdle(Thing *t) {
 /* Starts a jump or fall: it keeps its upward speed v (forward[1], at 0xAC) and the pull of gravity for one frame
    (unkD0: gFrameStep game units a frame), and works out how many frames the fall of height h takes (timer1, at 0xE),
    by the usual falling-distance sum. Its hurt and coming-back steps call it as it is knocked off or drops.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Scissortail_StartJumpOrFall(Thing *t, f32 h, f32 v) {
     f32 step = gFrameStep;
 
@@ -292,12 +267,9 @@ void Scissortail_StartJumpOrFall(Thing *t, f32 h, f32 v) {
 /* After a surface turn (Scissortail_StepSurfaceTurn), starts again the animation of the step it was in (k, an action
    1 step): its walking motion (8) for the route walk and walking steps (2, 6, 10 and 16), its running motion (9) for
    the running steps (7 and 11), else its standing motion (0).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   How the games differ: File 2 has its own, in player_28_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in player_28_f2.c. */
 void Scissortail_StartMotion8Or9(Thing *t, s8 k) {
     switch (k) {
     case 2:

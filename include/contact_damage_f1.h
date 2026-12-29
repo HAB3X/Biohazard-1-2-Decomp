@@ -2,6 +2,7 @@
 #ifndef CONTACT_DAMAGE_F1_H
 #define CONTACT_DAMAGE_F1_H
 
+#include "ver.h"
 #include "common.h"
 
 /* An attacker or victim as the contact value code reads it. */
@@ -11,7 +12,7 @@ typedef struct {
     u8 kind;                /* 0x003 */
     u8 pad4[0x38 - 4];
     f32 pos[3];             /* 0x038 */
-    u8 pad44[0xB98 - 0x44];
+    u8 pad44[ENM(0xB98) - 0x44];
     u8 character;           /* 0xB98 */
     u8 padB99[0xBC4 - 0xB99];
     f32 damageScale;        /* 0xBC4 */

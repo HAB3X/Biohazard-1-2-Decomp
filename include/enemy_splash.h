@@ -13,8 +13,8 @@ void Enemy_SpawnFloorEffectAtFrame(s32 frame, Thing *t, s32 kind, s32 unused, s3
 extern void *D_0023AB68[];
 extern void *D_0023AB6C[];
 extern Vec4f *D_0023AB70[];
-extern void (*D_006D6230[])(Thing *t);
-extern KnockDef D_006D62D8[];
+extern void (*gGammaHunterActions[])(Thing *t);
+extern KnockDef gGammaHunterKnocks[];
 extern EnemySet gEnemySets[];
 
 void Enemy_DecayKnockDown(Thing *t);
@@ -23,7 +23,7 @@ void GammaHunter_SetStepTimers(Thing *t);
 void Enemy_SendChangedMessage(Thing *t, s32 se);
 void GammaHunter_UpdateWaterFloor(Thing *t);
 void GammaHunter_ApplyRootMotion(Thing *t);
-void Enemy_AddToHittableList(Thing *t);
+void Enemy_AddToPushList(Thing *t);
 void Enemy_RunKnockbacks(Thing *t, KnockDef *defs, Knock *ks);
 s32 is_session_submode_1_or_2(void);
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);

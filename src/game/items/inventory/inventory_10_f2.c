@@ -6,10 +6,7 @@
    healing, 8 used in the room (put down or set off there), 0x40 a kind not named yet, 0x40000 used up when empty.
    Status bits 1 and 2 are two ailments: 1 poison (the antidote and blue herb cure it), 2 bleeding (the hemostat cures
    it), as the scenario item tables show (api-run/rewrite/reports/item-ids.md). An "operation" is one of the online
-   item messages Item_RunRemoteOperation lists.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   item messages Item_RunRemoteOperation lists. */
 
 #include "common.h"
 #include "object.h"
@@ -25,10 +22,10 @@
 #include "enums/actor_type.h"
 
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *e);
-s32 ItemSlot_TakeUseCostF2(ItemSlot *it, s32 mode);
+s32 ItemSlot_TakeUseCostF2(ItemSlot *it, DrawObjFull *who);
 s32 Item_ApplyHealing(ItemSlot *it, DrawObjFull *o);
 void Char_Heal(DrawObjFull *o, s32 k);
-void func_0068FCB0(Actor *o, s32 k);
+void Char_StartLightPulse(Actor *o, s32 k);
 void Item_LogUseEventF2(ItemSlot *it, s32 mask, DrawObjFull *o);
 s32 func_005870D0(ItemSlot *a);
 s32 func_005870E0(ItemSlot *a);
@@ -42,17 +39,14 @@ void Log_EventRecordWithValues();
 /* File 2's copy of Item_UseOne: uses one of a carried weapon (an item with flag 1 in its row).
 
    When the game runs it: each time a character fires or swings a weapon; the player sees the count go down.
-   In: slot, the item slot; mode, passed on to the cost check (ItemSlot_TakeUseCostF2). Out: 0 nothing happened (the
-   slot is empty or used up: then the slot's "found it empty" flag 0x40 goes on, and on other players' characters
-   the game plays a sound in place of the use, player_28_f2.c); 1 one was used; 2 the last one was used and the item
-   is gone (only items whose row has flag 0x40000 go); 3 the weapon ran out and became its empty or broken form (the
-   cost check answered 3).
+   In: slot, the item slot; user, the character using it, whose lucky coin the cost check (ItemSlot_TakeUseCostF2)
+   looks for. Out: 0 nothing happened (the slot is empty or used up: then the slot's "found it empty" flag 0x40 goes
+   on, and on other players' characters the game plays a sound in place of the use, player_28_f2.c); 1 one was used; 2
+   the last one was used and the item is gone (only items whose row has flag 0x40000 go); 3 the weapon ran out and
+   became its empty or broken form (the cost check answered 3).
    The cost check answers 1 when one should come off the count.
-   Name: worked out from what it does (the same name as File 1's copy).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s8 Item_UseOne(s32 slot, s32 mode) {
+   Name: worked out from what it does (the same name as File 1's copy). */
+s8 Item_UseOne(s32 slot, DrawObjFull *user) {
     s32 tf;
     s16 cnt;
     s32 r = 0;
@@ -67,7 +61,7 @@ s8 Item_UseOne(s32 slot, s32 mode) {
     if (it->owner != 0) {
         tf = ItemSlot_TypeInfo(it)->flags;
         if (tf & 1) {
-            r = (s8)ItemSlot_TakeUseCostF2(it, mode);
+            r = (s8)ItemSlot_TakeUseCostF2(it, user);
         }
         cnt = it->count;
         if (cnt > 0) {
@@ -99,10 +93,7 @@ s8 Item_UseOne(s32 slot, s32 mode) {
    1 one was used; 2 the item is gone; 3 the effect answered 3 (passed on as it is).
    When anything happened and the character it was used on is run by this machine, the scenario's event for the item
    starts.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o) {
     s32 tf;
     s16 cnt;
@@ -155,8 +146,8 @@ s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o) {
 /* File 2's copy of Item_ApplyHealthEffects: heals and cures a player's character with a herb or medicine.
 
    What the player sees: health goes up and ailments go away. When the item was used on someone else, that character
-   gets a short reaction (the owner-timer task func_0068FCB0 starts, with 2 after a poison cure, else 3; what it shows
-   is not known yet).
+   gets a short reaction (the owner-timer task Char_StartLightPulse starts, with 2 after a poison cure, else 3; what it
+   shows is not known yet).
    When the game runs it: from Item_UseOnCharacter, for items whose row has flag 4 (healing).
    In: it, the item slot; o, the character. Out: 1 when anything happened, 0 when not (no character, not a player's
    character, or one with any of four status marks, 0x20, 0x40, 0x80 and 0x100 together 0x1E0: states in which it
@@ -167,15 +158,11 @@ s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o) {
    bit 8, gRuleBits[0] & 8, is on: a harder setting not named yet), set one of three marks, cure poison (status bit 1)
    or stop bleeding (status bit 2), then Char_Heal for the mix cured and record the use.
 
-   Name: worked out from what it does.
    How the games differ: File 2 has no Daylight case, heals players' characters only, can heal less under a rule, and
    shows the reaction.
 
    Code note: match: (kept this way to rebuild the original exactly) gRuleBits is reached by its name, not a bare
-   address; with a bare address the compiler moves one step of the read to an earlier place than the original has.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   address; with a bare address the compiler moves one step of the read to an earlier place than the original has. */
 s32 Item_ApplyHealing(ItemSlot *it, DrawObjFull *o) {
     s32 changed = 0;
     s32 bits = 0;
@@ -269,9 +256,9 @@ s32 Item_ApplyHealing(ItemSlot *it, DrawObjFull *o) {
         if (is_locally_controlled_actor(o) == 1 || is_session_offline() == 1) {
             if (it->owner - 1 != o->kind) {
                 if (bits == 2) {
-                    func_0068FCB0(&o->actor, 2);
+                    Char_StartLightPulse(&o->actor, 2);
                 } else {
-                    func_0068FCB0(&o->actor, 3);
+                    Char_StartLightPulse(&o->actor, 3);
                 }
             }
         }
@@ -287,11 +274,7 @@ s32 Item_ApplyHealing(ItemSlot *it, DrawObjFull *o) {
    When it runs: every frame a computer-run character holds an item ready to use (update_held_item); a "no" stops the
    use.
    In: slot, the item slot; who, the character. Out: nonzero when it can be used; 0 when not, or when the slot is empty,
-   used up or not carried.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   used up or not carried. */
 s32 Item_CanUse(u8 slot, DrawObjFull *who) {
     s32 r;
     ItemSlot *a;
@@ -328,10 +311,7 @@ s32 Item_CanUse(u8 slot, DrawObjFull *who) {
    The operations: 0 use one, 1 use it once (Item_UseOnce), 2 take it out and close the gap, 3 put a placed item down, 4
    remove a single-use item (RoomItem_RemoveSingleUse), 5 turn it into its next item, 6 the placed time bomb goes off
    (TimeBomb_GoOff), 7 a placed item's time ends and it goes (TimeBomb_End).
-   Name: worked out from what it does; File 1's copy in inventory.c has the same name.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does; File 1's copy in inventory.c has the same name. */
 void Item_RunRemoteOperation(s32 slot, u8 who, u8 op, f32 *pos) {
     DrawObjFull *o;
 
@@ -378,11 +358,7 @@ void Item_RunRemoteOperation(s32 slot, u8 who, u8 op, f32 *pos) {
    Only the holder's own machine records. Used on someone else: file event 31 (0x1F, "used an item on another
    character") with one number naming who: the character in the top 4 bits and its person number (npcModel, which of
    the game's people it is) in the low 12. Otherwise event 4 (bleeding stopped), 3 (poison cured), 2 (an anti-virus
-   taken), or 1 (healed).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   taken), or 1 (healed). */
 void Item_LogUseEventF2(ItemSlot *it, s32 mode, DrawObjFull *p) {
     s32 id;
 
@@ -411,10 +387,7 @@ void Item_LogUseEventF2(ItemSlot *it, s32 mode, DrawObjFull *p) {
 }
 
 /* Uses up `shots` of what is left in a weapon that keeps count; empty, it is marked so. Returns 1 when some were used.
-   Runs when Char_ReceiveUpdate calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_ReceiveUpdate calls it. */
 s8 ItemSlot_UseUpShots(s32 slot, DrawObjFull *o, s16 shots) {
     s8 weapon;
     s32 spent = 0;

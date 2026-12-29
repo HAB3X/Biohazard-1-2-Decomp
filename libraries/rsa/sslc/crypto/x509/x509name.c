@@ -13,8 +13,7 @@
      one.
    - @bug: a mistake in the original code, kept because the game has it.
    - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
-     must stay.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     must stay. */
 
 /* crypto/x509/x509name.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -88,9 +87,7 @@
    end mark lands just before `buf`. SSLeay does the same.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509name.c X509_NAME_get_text_by_OBJ
 int X509_NAME_get_text_by_OBJ(name, obj, buf, len)
 X509_NAME *name;

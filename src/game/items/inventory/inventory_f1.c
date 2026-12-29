@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > items > inventory > inventory_f1.c */
 /* What using an item costs (ClassifyUse, ItemSlot_TakeUseCost), loading other rounds into a grenade launcher, and
-   moving counts between two carried items.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   moving counts between two carried items. */
 
 #include "common.h"
 #include "thing.h"
@@ -20,11 +17,7 @@ s32 ItemSlot_SwapEmptyWeapon(u8 slot, DrawObjFull *o);
 
 /* Says whether one use of a weapon costs one off its count: 1 (one comes off) for the kinds whose row has flag
    0x01000000 or any of 0x100000, 0x200000 and 0x400000; 2 (nothing comes off) for the others. Item_UseOne takes one
-   off only for 1. Which weapons have which flag comes from the scenario item tables, not the code.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   off only for 1. Which weapons have which flag comes from the scenario item tables, not the code. */
 static inline s32 ClassifyUse(u32 flags) {
     if (flags & 0x01000000) {
         return 1;
@@ -45,10 +38,7 @@ static inline s32 ClassifyUse(u32 flags) {
    In: it, the item slot; user, the character. Out: 3 when the weapon ran out and changed; otherwise ClassifyUse's
    answer: 1 one more comes off the count, 2 nothing more comes off. Offline, with the "never runs out" setting on
    (gRuleBits bit 1: counts are not spent, and the item page hides them), nothing is spent and the answer is 2.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 ItemSlot_TakeUseCost(ItemSlot *it, DrawObjFull *user) {
     u32 flags = ItemSlot_TypeInfo(it)->flags;
 
@@ -93,10 +83,7 @@ s32 Combine_ChangeLauncherRounds(ItemSlot *a, ItemSlot *b, s32 item);
    used up.
    In: a, the launcher; b, the rounds loaded; item, the launcher's item number for the new rounds. Out: 0 when a is no
    grenade launcher (or b's count is below 0); 1 when loaded; 3 when b was used up.
-   Name: worked out from what it does (combination kinds 7 and 8 change a grenade launcher's rounds).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (combination kinds 7 and 8 change a grenade launcher's rounds). */
 s32 Combine_ChangeLauncherRounds(ItemSlot *a, ItemSlot *b, s32 item) {
     s16 other;
     s16 old;
@@ -174,10 +161,7 @@ s32 ItemSlot_UseOnceByKind(void *o, s32 slot);
    When the character is run by this machine, the scenario's event for the item also starts.
 
    The player sees one fewer of the item, or the new item in its place.
-   Name: worked out from what it does (uses an item once, by its kind flags).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (uses an item once, by its kind flags). */
 s32 ItemSlot_UseOnceByKind(void *o, s32 slot) {
     s32 result = 0;
     ItemSlot *item;
@@ -228,10 +212,7 @@ s8 ItemSlot_MoveCountCopy(ItemSlot *a, ItemSlot *b, s16 n);
    1 some moved, 3 the item given from was used up).
    Only items whose row has flag 1 (a weapon), 0x400 or 0x800 (two kinds not named yet), and also flag 0x100000
    (counts can move), move counts this way.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 ItemSlot_MovePairQuantity(u8 item, u8 other, s16 n) {
     s32 result = 0;
     ItemSlot *a;

@@ -23,12 +23,12 @@ extern s8 D_0062EBA9[];
 extern u8 D_0062EBB0[];
 extern u8 gRoomMembers[];
 extern s16 gNetCountdown[];
-extern u8 D_008B5440[];
+extern u8 gBlockList[];
 extern char gChosenAccount[];
 extern s32 D_008B90EC[];
 extern s8 f2_D_0062E23E[];
 extern s32 gBrowserResult;
-extern s16 gLobbyDialogGrow[];
+extern s16 gPickedRoomScenario[];
 extern s8 gNetFrontStep2[];
 extern s8 gNetFrontStep4[];
 

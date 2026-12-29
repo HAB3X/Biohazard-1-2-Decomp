@@ -24,8 +24,8 @@ extern s32 gMapPictureMemory[];      /* where the map's palettes and lists go */
 extern char *gLanguageFolders[];     /* by language: the folder of its files */
 extern char gCommonPackName[];       /* the common pack's name, with a %s for the folder */
 extern char gScenarioPackName[];     /* the scenario pack's, with a %03d for the scenario and a %s for the folder */
-extern u8 *D_0023BFB4;               /* the file texts (entry 6) */
-extern u8 *D_0023BFC0;               /* entry 4 */
+extern u8 *gFileTexts;               /* the file texts (entry 6) */
+extern u8 *gItemTextFile;               /* entry 4 */
 extern u8 *D_0023BFC4;               /* entry 5 */
 extern u8 *D_0023BFD0;               /* the item messages (entry 0) */
 s32 sprintf(char *dst, const char *fmt, ...);
@@ -55,7 +55,7 @@ void load_screen_data_packs(void) {
     buf = (u8 *)(gOptions.workMemory + 0xA0000);
     sprintf(name, gCommonPackName, gLanguageFolders[gOptions.language]);
     file = name;
-    n = gfx_decode_image_dispatch(file, buf, 1, 0);
+    n = Archive_ReadFile(file, buf, 1, 0);
     if (n != 0) {
         ptr = gScreenDataEntries;
         size = gScreenDataSizes;
@@ -69,7 +69,7 @@ void load_screen_data_packs(void) {
     }
     scene = (u8 *)(((s32)buf + n + 0x3F) & ~0x3F);
     sprintf(name, gScenarioPackName, gOptions.scenario, gLanguageFolders[gOptions.language]);
-    n = gfx_decode_image_dispatch(file, scene, 0x10001, 0);
+    n = Archive_ReadFile(file, scene, 0x10001, 0);
     if (n != 0) {
         e = (s32 *)(scene + 8);
         count = ((s32 *)scene)[1];
@@ -90,8 +90,8 @@ void load_screen_data_packs(void) {
     gScreenDataFree[0] = open_map_view(gMapDefinition);
     gGame.itemMessagesLoaded = 0;
     gGame.mapLoaded = 0;
-    D_0023BFC0 = gScreenDataEntries[4];
+    gItemTextFile = gScreenDataEntries[4];
     D_0023BFC4 = gScreenDataEntries[5];
     D_0023BFD0 = gScreenDataEntries[0];
-    D_0023BFB4 = gScreenDataEntries[6];
+    gFileTexts = gScreenDataEntries[6];
 }

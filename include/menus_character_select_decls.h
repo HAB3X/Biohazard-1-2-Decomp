@@ -14,7 +14,7 @@ void func_0034D2B0(u8 n, u8 *out);
 void func_0034D3C0(u8 n, u8 *out);
 u8 func_0034D4C0(u8 n);
 u8 Score_GetEventsFoundPercent(void);
-u8 Stats_GetItemsFoundPercent(u8 n);
+u8 Stats_GetEventsFoundPercent(u8 n);
 void SuspendedGame_Restore(void);
 void restore_saved_world(void);
 
@@ -33,7 +33,7 @@ extern s32 *D_00359DD0[];           /* (the other modes) */
 extern s32 *D_00359DF0[];           /* (the other modes, while gFilesFromHddOption) */
 extern u8 *D_00359EF0[];            /* per document: the items that show it (0xFF ends); NULL ends */
 extern u8 D_0035D370[];             /* per item: got */
-extern u8 D_003896A4[];             /* (inside gScoreRecords) kinds of item in the scenario */
+extern u8 D_003896A4[];             /* (inside gScoreRecords) events in the scenario */
 extern u16 D_003896A8[];
 
 #ifndef VERSION_F2
@@ -44,7 +44,7 @@ s32 Score_CalcScenario(u8 k);
 void Records_CopyLog(void);
 void set_network_auxiliary_flag_byte(u8 v);     /* (NETAQ) */
 void MatchPlayer_SetState(s32 kind, s32 id);   /* (NETAQ) */
-void clamp_time_value(u32 t);                   /* (NETAQ) */
+void Session_SetScore(u32 t);                   /* (NETAQ) */
 void set_session_time_clamped(s32 t);           /* (NETAQ) */
 #endif
 
@@ -54,7 +54,7 @@ extern f32 D_00359B50[];
 extern f32 D_00359B60[];
 extern f32 D_00359B70[];
 extern u8 D_0035A1C0[];
-extern u8 D_0049010C[];
+extern u8 gKillCounts[];
 #endif
 
 /* An item of the got list that a found scenario item gives: the list entry, the scenario and the item's bit. */

@@ -1,7 +1,6 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef DW4_CRI_M2V_H
 #define DW4_CRI_M2V_H
 /* Outbreak's layout of the MPEG-2 video decoder's types (from dw4/cri/m2v.h, offsets from Outbreak's code:
@@ -151,30 +150,30 @@ typedef struct Mpeg2Ext {
     int blocks_per_macroblock;  /* +824 */
     char pad828[48];  /* +828: with these, dc_dct_pred_reset is at +876 (76 more than DW4's +800) */
     int dc_dct_pred_reset;  /* +876 */
-    char pad804[12];  /* +804 */
+    char pad804[12];  /* +880 */
     int intra_dc_mult;  /* +892 */
     char pad820[144];  /* +896: 16 bytes more in Outbreak (second_field is at +1056) */
-    int padded_width;  /* +948 */
-    int padded_height;  /* +952 */
-    int half_width;  /* +956 */
-    int half_height;  /* +960 */
-    int second_field;  /* +964: 1 while decoding the second field of a field-coded frame */
-    int field_parity;  /* +968: fields decoded since the last frame picture */
+    int padded_width;  /* +1040 */
+    int padded_height;  /* +1044 */
+    int half_width;  /* +1048 */
+    int half_height;  /* +1052 */
+    int second_field;  /* +1056: 1 while decoding the second field of a field-coded frame */
+    int field_parity;  /* +1060: fields decoded since the last frame picture */
     char pad8[160];  /* +1064 */
     int rsv0;  /* +1224: cleared by M2VHDEC_InitHn */
     int rsv1[4];  /* +1228: cleared by M2VHDEC_InitHn, read nowhere */
     int header_level;  /* +1244: parseSec sets it */
     int rsv2;  /* +1248: cleared by M2VHDEC_InitHn */
     int shc_count;  /* +1252 */
-    int sec_count;  /* +1172 */
-    int udsc_count;  /* +1176 */
-    int call_count;  /* +1180 */
-    int gsc_count;  /* +1184 */
-    int psc_count;  /* +1188 */
-    int picture_count[4];  /* +1192 */
-    char pad10[64];  /* +1208 */
-    int error_count;  /* +1272 */
-    int warning_count;  /* +1276 */
+    int sec_count;  /* +1256 */
+    int udsc_count;  /* +1260 */
+    int call_count;  /* +1264 */
+    int gsc_count;  /* +1268 */
+    int psc_count;  /* +1272 */
+    int picture_count[4];  /* +1276 */
+    char pad10[64];  /* +1292 */
+    int error_count;  /* +1356 */
+    int warning_count;  /* +1360 */
     char pad1280[12];  /* +1364: the state ends at +1376 in Outbreak (M2VHDEC_InitHn) */
 } Mpeg2Ext;
 /* The coded-picture fields of M2vPicAtr are enums in CRI's header, not int: their stores get an

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BE31C8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_new: allocates a certificate with one reference. Derived from SSLeay / OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/asn1/x_x509.c (X509_new). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -108,9 +107,7 @@ extern X509_ALGOR *X509_ALGOR_new(void);
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by d2i_X509;
    SSLCERT_normal_setup and d2i_X509_bio pass it on to be called; the library reaches it through a table of
-   functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   functions. */
 // src: PES6 src/overlays/https/func_00BE31C8.c func_00BE31C8
 X509 *X509_new(void) {
     X509 *cert;

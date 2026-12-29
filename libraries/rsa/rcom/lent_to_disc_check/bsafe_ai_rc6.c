@@ -5,8 +5,7 @@
    descriptor is a fixed table that names one kind of scrambling job (or one kind of setting) and holds the routines
    that store its settings and build it; a caller picks a scrambler by giving an algorithm record (the record of one
    job) a descriptor and its settings, which are stored in the record's store of settings.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_rc6.c
 #include "rcom/bsafe.h"
@@ -18,9 +17,7 @@ extern B_AlgorithmInfoType AIT_RC6;
 /* Gives the descriptor for the RC6 block scrambler. Out: 0.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AI_RC6(void **info)
 {
     *info = &AIT_RC6;
@@ -31,9 +28,7 @@ int AI_RC6(void **info)
    wrong-settings error for any other number; or the out-of-memory error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AIT_RC6AddInfo(void *key, BsafeInfoCache *cache, unsigned int *header)
 {
     unsigned int size = header[0];

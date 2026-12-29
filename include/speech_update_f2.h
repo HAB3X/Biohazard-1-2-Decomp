@@ -50,7 +50,7 @@ typedef struct {
 
 extern f32 D_00249154;
 extern const char *D_00249F78;
-extern s16 D_0023BF78[2];
+extern s16 gSpeechQueued[2];
 extern SpeechNow *D_0075F0C4[][16];
 
 void *memset(void *, s32, u32);

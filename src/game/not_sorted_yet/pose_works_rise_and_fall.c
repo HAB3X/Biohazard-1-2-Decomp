@@ -1,9 +1,7 @@
 /* BOTH GAMES | game > not sorted yet > pose_works_rise_and_fall.c */
 /* Things the enemies throw or drop that move on their own once made (shots, each run every frame by Shot_Update): one
    that drops straight down for up to three seconds, two that are thrown and fall to the floor, and a helper that steps
-   a point toward another.
-   Games: Both games.
-   Versions: Japanese. */
+   a point toward another. */
 
 #include "common.h"
 #include "ver.h"
@@ -25,7 +23,7 @@
 #include "game_effects_pool_decls.h"
 #include "neptune_shark.h"
 #include "game_not_sorted_yet_decls.h"
-#include "zone_proxy_and_fixed_pose_decls.h"
+#include "effect_blood_pool_and_parts_decls.h"
 #include "pose_works_rise_and_fall_decls.h"
 
 /* On the US and PAL File 1 discs the falling pose work reads this value from a place of its own. */
@@ -35,7 +33,7 @@ extern f32 gFallingPoseAccel;
 #define gFallingPoseAccel D_00239D7C
 #endif
 
-/* A pose work that rises: its height (pos y) grows by a speed that itself grows each frame. */
+/* A pose work that drops straight down: its height (pos y) falls by a speed that itself grows each frame. */
 typedef struct {
     s8 active;
     s8 visible;
@@ -53,7 +51,7 @@ typedef struct {
     u8 flags;           /* 0x115 */
     u8 pad116[0x13F - 0x116];
     u8 hit;             /* 0x13F: set while it has a hit to answer */
-} RisingWork;
+} DroppingWork;
 /* A pose work that is thrown and falls: its velocity (x, y, z, one spare) and the acceleration added to the second
    and third each frame. */
 typedef struct {
@@ -84,12 +82,8 @@ void Effect_SpawnThrownLiquid();
 
 /* File 1's queen leech spit (shot kind 11; the queen leech fires four at once from its head): each one drops straight
    down, starting at 0.8 game units a frame and falling 0.07 a frame faster each frame (D_00239D58), and ends after 3
-   seconds or as soon as it hits something (byte 0x13F is set). Runs every frame as the shot's step (Shot_Update). Its
-   name says it rises, but the code moves it down.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-void tick_rising_pose_work(RisingWork *w) {
+   seconds or as soon as it hits something (byte 0x13F is set). Runs every frame as the shot's step (Shot_Update). */
+void Shot_FallStraightDown(DroppingWork *w) {
     switch (w->state) {
     case 0:
         w->state++;
@@ -113,10 +107,7 @@ void tick_rising_pose_work(RisingWork *w) {
    is no more than the step length plus a margin (both in game units), it writes a step of that length pointing at the
    end and answers 1; when it is further it answers 0. Hit_SweepBall uses it when a swung weapon's hit ball is checked
    against a character, to move the ball's centre toward the character. File 2 does not use it, so its build leaves it
-   out.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   out. */
 s32 Vec3_StepTowardIfClose(const f32 *from, const f32 *to, f32 *out, f32 step, f32 slack) {
     f32 dir[3];
 
@@ -144,10 +135,7 @@ s32 Vec3_StepTowardIfClose(const f32 *from, const f32 *to, f32 *out, f32 step, f
    every frame as the shot's step (Shot_Update). On its first frame it turns its start heading by its own number of
    quarter turns and starts moving 8 game units a frame up and 4 a frame the way it faces; each frame after, it falls
    1.4 a frame faster (D_00239D74) and moves 0.4 a frame faster the way it faces (D_00239D78). When it reaches the floor
-   it stops there and ends.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   it stops there and ends. */
 void tick_falling_pose_work(FallingWork *w) {
     Mat44 unused;
     u8 kind;
@@ -184,10 +172,7 @@ void tick_falling_pose_work(FallingWork *w) {
    frame as the shot's step (Shot_Update). It works as tick_falling_pose_work does, but starts 4 game units a frame up
    and 8 a frame away from the way it faces, and moves 0.2 a frame faster that way each frame (D_00239D7C); and on its
    first frame it adds two extra parts to itself (numbers 0 and 1, through Effect_SpawnThrownLiquid, in File 1 still in
-   assembly).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   assembly). */
 void tick_upward_falling_pose_work(FallingWork *w) {
     Mat44 unused;
     u8 kind;
@@ -223,10 +208,7 @@ void tick_upward_falling_pose_work(FallingWork *w) {
 }
 
 /* Launches a thrown pose work along an arc chosen by its turn index (or its owner's counter when turn is 0xFF),
-   attaches its contact descriptor, lands it on the floor (noting kind-0x81 surfaces) and releases it after a delay.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   attaches its contact descriptor, lands it on the floor (noting kind-0x81 surfaces) and releases it after a delay. */
 void Shot_UpdateThrownBottle(ThrownItemWork *w) {
     u8 kind;
     f32 probe[3];
@@ -245,10 +227,10 @@ void Shot_UpdateThrownBottle(ThrownItemWork *w) {
             w->accel[0] = 0.0f;
             w->accel[1] = D_006D5590[(s32)w->turn % 5];
             w->accel[2] = D_006D55C0[(s32)w->turn % 6];
-            Sound_StartFromBank((DrawObjFull *)w, 0x50, 1);
+            Attack_StartFromList((DrawObjFull *)w, 0x50, 1);
             w->heading = 0;
         } else {
-            r = ((u8 *)w->owner)[VER(0xCF2, 0xD0A)];
+            r = ((u8 *)w->owner)[ENM_VER(0xCF2, 0xD0A)];
             w->vel[0] = D_006D5530[r % 4];
             w->vel[1] = D_006D5550[r % 4];
             w->vel[2] = D_006D5578[r % 6];
@@ -279,7 +261,7 @@ void Shot_UpdateThrownBottle(ThrownItemWork *w) {
         }
         if (w->turn == 0xFF) {
             if (--w->timer <= 0) {
-                Sound_StartFromBank((DrawObjFull *)w, 0x50, 1);
+                Attack_StartFromList((DrawObjFull *)w, 0x50, 1);
                 w->turn = 0;
             }
         }

@@ -9,8 +9,7 @@
    - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/asn1.h"
@@ -32,9 +31,7 @@ extern int ASN1_check_infinite_end(unsigned char **p, long len);
    `free_func`.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA0268.c func_00BA0268
 STACK *d2i_ASN1_SET(STACK **a, unsigned char **pp, long length, char *(*func)(), void (*free_func)(), int ex_tag,
                     int ex_class) {

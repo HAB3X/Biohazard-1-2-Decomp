@@ -5,8 +5,7 @@
    certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    EVP_PKEY_free: drops one reference and frees the key with the last.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA788.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -22,9 +21,7 @@ extern char D_0071D260[];
    nobody is left.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Called by SSL_EVP_PKEY_free, d2i_PrivateKey
-   and 5 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   and 5 more. */
 // src: PES6 src/overlays/https/func_00BBA788.c func_00BBA788
 void EVP_PKEY_free(s32 key) {
     if (key != 0) {

@@ -3,8 +3,7 @@
 /* From Marvel vs. Capcom 2's decomp (g-guthrie/mvc2-ps2-decomp, used with the author's permission): src/newlib_fclose_0011B380.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "other/newlib_stdio_types.h"
 extern Reent *_impure_ptr;
@@ -33,9 +32,7 @@ extern void _free_r(void *, void *);
 /* Closes a file of the C library. It does what fclose does. In: `fp`, the file. Out: 0, or -1 when writing out or
    closing failed.
    Name: the C library's own name, as Marvel vs. Capcom 2's decomp has it. The online code's security library (SSL)
-   closes its files with it (file_free).
-   Games: Both games.
-   Versions: Japanese. */
+   closes its files with it (file_free). */
 // src: MVC2 src/newlib_fclose_0011B380.c fclose
 int fclose(register FILE *fp) {
     int r;

@@ -1,6 +1,6 @@
-/* Declarations for the compiler's helper library (libgcc): arithmetic the processor cannot do in one step.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* Macros that put a function's original assembly into a C file. Carried over from Raidou Kuzunoha's decomp, so
+   the paths and tools the comments below name are that project's.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef INCLUDE_ASM_H
 #define INCLUDE_ASM_H
 

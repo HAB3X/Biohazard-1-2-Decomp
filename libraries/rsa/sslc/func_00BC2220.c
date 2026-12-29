@@ -6,8 +6,8 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    RC2_encrypt: encrypts one 64-bit block, given as two words of two 16-bit halves each, with an expanded RC2 key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC2220.c.
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -59,9 +59,7 @@
 
 /* The heart of RC2: scrambles one 8-byte block in 16 mixing rounds with two mashing rounds between.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BC2220.c func_00BC2220
 void RC2_encrypt(u64 *block, const u16 *key) {
     u16 t;

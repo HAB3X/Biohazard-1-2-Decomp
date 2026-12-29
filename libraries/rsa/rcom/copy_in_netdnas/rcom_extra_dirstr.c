@@ -5,8 +5,7 @@
    as one of four text kinds, each with its own kind number: 19 printable text, 20 an older text set (T.61), both 1 byte
    a character; 30 text of 2-byte characters (BMP); 28 text of 4-byte characters (universal). On failure the routines
    keep the kind's name ("bmpString" and so on, the four texts below) for the error report. The words these comments use
-   are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   are explained in libraries/README.md. */
 
 #define BERDecodeDirectoryString func_007181B8
 #define DEREncodeDirectoryString func_007182D0
@@ -38,9 +37,7 @@ typedef struct DerStringIn {
    the bad-name-text error, for a kind that is not one of the four, or a 4-byte or 2-byte text whose length is not a
    whole number of characters (the kind's name is then kept for the error report).
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeDirectoryString
 int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
 {
@@ -103,9 +100,7 @@ int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
    (kind 28), 2 (kind 30) or 1 (the others). Nothing is written when no text is given or it is of another kind. When the
    write fails, it keeps the kind's name for the error report. Out: 0, or the packer's error number.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeDirectoryString
 int DEREncodeDirectoryString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerStringIn *in)
 {

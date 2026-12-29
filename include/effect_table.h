@@ -87,6 +87,6 @@ enum {
 };
 
 extern s32 gOptionsWorkMemory[];
-extern u8 D_00363950[];     /* the room's effects: an EffectBank */
+extern u8 gEffectData[];     /* the room's effects: an EffectBank */
 
 #endif

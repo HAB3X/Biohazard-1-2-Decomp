@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > effects > effect_drifting_fragment_and_fade_f1.c */
 /* Effects (File 1): a drifting spark's flight, fading an effect's parts, and the update of an effect that makes one
-   sound.
-   Games: File 1 only.
-   Versions: Japanese. */
+   sound. */
 
 #include "common.h"
 #include "savedtarget.h"
@@ -36,8 +34,6 @@ typedef struct {
     f32 fade;               /* 0x214 */
 } DriftActor;
 
-/* The members of a followed character that the child effect reads. */
-
 s32 Grid_FirstTriangleHit(
     f32 *from, f32 *to, f32 *hit, f32 *normal, s32 a, s32 b, f32 *kind);
 s32 Effect_Free();
@@ -50,10 +46,7 @@ void Effect_UpdateWithSound(EffectChild *e);
 /* Moves a drifting spark one frame: it spins, moves by its speed and speeds up. Once its life (frames, 30 a second;
    Effect_InitSpark gives 5) runs out it fades a little each frame, and it ends when it has faded away or its path
    hits the room. It is the spark's flying step (step 1 of the spark effect's list of steps, which Effect_RunSparkStep
-   runs every frame); it moves the spark to step 2, the end, when the spark is gone.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   runs every frame); it moves the spark to step 2, the end, when the spark is gone. */
 void Effect_UpdateDriftingFragment(DriftActor *t) {
     f32 normal[4];
     f32 hit[3];
@@ -89,10 +82,7 @@ void Effect_UpdateDriftingFragment(DriftActor *t) {
 #pragma optimization_level 4
 /* Fades every part of an effect in or out by delta. Each part keeps a list of colour values (from 0, none, to 1,
    full); delta is added to each one, kept between 0 and 1. Effects
-   that fade at their end call it every frame (Effect_UpdateThenFadeOut, Effect_UpdateThenFadeOnEventFlag).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   that fade at their end call it every frame (Effect_UpdateThenFadeOut, Effect_UpdateThenFadeOnEventFlag). */
 void Effect_AdjustPartFade(RenderWork *e, f32 delta) {
     s16 block;
     RenderChild **list = e->list;
@@ -123,10 +113,7 @@ void Effect_AdjustPartFade(RenderWork *e, f32 delta) {
    and after its sound delay plays its sound once (variant 1: at the character it follows, 2: a sound from sound bank
    12 at the effect, 3: a sound from bank 13 for the character, 0: none; a bank is one of the game's numbered sets of
    sounds). Each frame it places its parts from their tracks; it ends when its time (60ths of a second, 2 off each
-   frame) runs out. Effect_FollowParentAndPlaySound runs it every frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   frame) runs out. Effect_FollowParentAndPlaySound runs it every frame. */
 void Effect_UpdateWithSound(EffectChild *e) {
     EffectFollowed *target;
     s16 *ids;

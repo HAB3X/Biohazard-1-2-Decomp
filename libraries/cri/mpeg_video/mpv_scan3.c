@@ -5,8 +5,7 @@
    Words used here: a header is the short description in front of each part of a movie (the whole movie, a group of
    pictures, one picture); the picture decoder (MPV) unpacks a movie's pictures; error numbers starting 0xFF are CRI's
    (listed in libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define mpv_InitLibErr MPVERR_Init
 #define mpv_ReportError MPVERR_SetCode
 #include "cri/mpv_ob.h" /* Outbreak's layout */
@@ -30,9 +29,7 @@ int mpvlib_ChkFatal(void);
    (init_movie_player, through the movie decoder's SFMPV_Init). In: `count`, how many decoders; `work`, their memory.
    Out: 0. A failed self-check stops the game for good (a bad build record, error 0xFF03FF02, does); only error
    0xFF03FF05 is passed back instead, and this build's self-check never gives that number.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/mpv.c MPV_Init
 int MPV_Init(int count, void *work) {
     int result;
@@ -63,9 +60,7 @@ int MPV_Init(int count, void *work) {
 
 /* Points a picture decoder at the work areas all decoders share, and at the "keep in range" table. Runs from
    mpvlib_InitHn, when the game makes its movie player.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/mpv.c mpv_BindHnBuffers
 void mpv_BindHnBuffers(MpvHn *hn) {
     MpvPool *pool = mpv_lib.pool;
@@ -80,9 +75,7 @@ void mpv_BindHnBuffers(MpvHn *hn) {
 /* Sets one of a picture decoder's numbered settings. With no decoder given, the library's default and every decoder in
    use are changed. Runs when the game makes its movie player (SFMPV_Create) and when the movie decoder changes a
    picture setting (SFD_SetMpvCond). Out: 0, or error 0xFF030202 for a record that is not a valid decoder.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpv.c MPV_SetCond
 int MPV_SetCond(MpvHn *hn, int no, int value) {
     int *cond;

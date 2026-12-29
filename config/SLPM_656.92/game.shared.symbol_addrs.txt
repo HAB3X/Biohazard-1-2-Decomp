@@ -67,8 +67,8 @@ Task_Alloc = 0x00545710; // type:func
 Task_Free = 0x00545800; // type:func
 func_005437C0 = 0x005458D0; // type:func
 create_callback_task = 0x00545910; // type:func
-// src: BEHAVIOUR walks gTaskFirst and calls the draw of each active visible one
-Actor_DrawSecondaryList = 0x00545970; // type:func
+// src: BEHAVIOUR walks gTaskFirst, the task list, and calls the draw of each active visible one
+Task_DrawAll = 0x00545970; // type:func
 resolve_scenario_callback_pointer = 0x005459D0; // type:func
 // src: BEHAVIOUR memset of four large records
 Job_ClearLargeRecords = 0x00545AD0; // type:func guess
@@ -96,8 +96,8 @@ ColorProg_TickGlobal = 0x00547040; // type:func
 Room_StartEffectSet = 0x00547380; // type:func
 // src: BEHAVIOUR Sends every effect that carries the end flag to step 2
 Effects_EndFlaggedEffects = 0x005473D0; // type:func
-// src: BEHAVIOUR calls the step from the jump table of effects of this type
-Effect_RunStepByType = 0x00547410; // type:func
+// src: BEHAVIOUR runs the steps of effect 0x69, a drop of blood (was Effect_RunStepByType)
+Effect_StepBloodDrop = 0x00547410; // type:func
 // src: BEHAVIOUR Plays the effect's start sound once, then casts a short segment downward. On the first hit it marks the effect as landed and starts a splash effect there.
 Effect_StartSplashOnFloorHit = 0x005477D0; // type:func
 func_00547F30 = 0x005478F0; // type:func
@@ -108,7 +108,8 @@ Eff_SpawnJitterBurst7B = 0x00547C60; // type:func
 Effect_SpawnFloorBurst = 0x00547E30; // type:func
 // src: BEHAVIOUR sets the scale from the first parameter and, when the second is set, the tint and size
 Effect_InitScaledAndTinted = 0x005481B0; // type:func
-func_005488B0 = 0x00548270; // type:func
+// src: BEHAVIOUR runs a drop of spat liquid by its step from gSpitDropSteps
+Effect_RunSpitDropStep = 0x00548270; // type:func
 // src: BEHAVIOUR sets one flag on the hit actor when random % 100 is below the hit data's chance
 Hit_RollReactionFlag = 0x00548F20; // type:func guess
 // src: BEHAVIOUR for actor kinds 2 and 3 a reaction code of 3 becomes 9
@@ -208,7 +209,8 @@ JointEffect_Update = 0x00554540; // type:func
 Effect_UpdateModelWork = 0x005546E0; // type:func
 // src: BEHAVIOUR calls Effect_UpdateOnJoint and moves to step 3 when it returns nonzero
 JointEffect_UpdateParts = 0x005549F0; // type:func
-release_room_gated_effect_resources = 0x00554A20; // type:func guess
+// src: BEHAVIOUR releases an effect's parts and gives its place back; the last step of the model-tint effects
+Effect_End = 0x00554A20; // type:func
 // src: BEHAVIOUR sets a 30-frame fade timer when the owner is not flagged, inactive or not the one the effect was made for
 JointEffect_FadeOutWhenOwnerGone = 0x00554A50; // type:func
 // src: BEHAVIOUR takes a joint's matrix, samples parts, ages by 2, restarts at 59 (effects_f2.c)
@@ -244,7 +246,8 @@ play_hidden_flag_action30 = 0x0055C6E0; // type:func guess
 // src: BEHAVIOUR eases action 0x30 character pose to saved goal plus motion travel
 Char_AlignAction30ToGoal = 0x0055CA30; // type:func
 delay_action3d_motion = 0x0055D260; // type:func guess
-f2_func_0055D6D0 = 0x0055D6D0; // type:func
+// src: BEHAVIOUR action 1 step 0xC7: goes on to 0xC8, the harder catch (was f2_func_0055D6D0)
+Char_StepFallIntoHarderCatch = 0x0055D6D0; // type:func
 play_paired_related_actor_motion = 0x0055DF20; // type:func guess
 initialize_action3b_then_play = 0x0055E080; // type:func guess
 Actor_StartMotionTrack = 0x0055E190; // type:func
@@ -313,10 +316,11 @@ RustedRods_SendActionOnline = 0x00563300; // type:func
 QueenLeech_AttachAtBone = 0x00563340; // type:func
 // src: BEHAVIOUR a number for the motion gRustedRodsOwner's first layer holds
 RustedRods_GetOwnerMotionCode = 0x005633D0; // type:func
-func_0055F560 = 0x00563430; // type:func
+// src: BEHAVIOUR runs a scattered fragment's step from gFragmentSteps
+Effect_RunFragmentStep = 0x00563430; // type:func
 // src: BEHAVIOUR turns, moves and speeds up a fragment, fades it after its life, ends it on a hit (effect_drifting_fragment_and_fade_f1.c, effects_f2.c)
 Effect_UpdateDriftingFragment = 0x005638F0; // type:func
-// src: BEHAVIOUR shows the effect while its bit of D_003AEF6C is set (effects.c) (call sites: not_sorted_yet.c)
+// src: BEHAVIOUR shows the effect while its bit of gShownEffectMask is set (effects.c) (call sites: not_sorted_yet.c)
 Effect_ShowFromMask = 0x00563C50; // type:func
 // src: BEHAVIOUR memcpy of n0*8 + n1*8 + n2*4 bytes, then three pointers into the copy
 RoomData_CopyThreeTables = 0x00563C90; // type:func guess
@@ -363,7 +367,8 @@ ItemActor_GetTypeFlags = 0x00567020; // type:func
 test_zone_who_matches = 0x005670A0; // type:func
 Item_CanTake = 0x00567130; // type:func
 activate_delayed_item_at_zero = 0x00567700; // type:func
-actor_action_three_step_two_flag = 0x00567F90; // type:func guess
+// src: BEHAVIOUR the check of hurt steps 0x10 and 0x11 (not step 2): in piece 2 lets the player cut the get-up short (community label actor_action_three_step_two_flag)
+Char_CheckGetUpCutShort = 0x00567F90; // type:func
 Char_TransformHeldItem = 0x00568040; // type:func
 // src: BEHAVIOUR runs grab struggle steps 1 and 2 of action 5 using D_006E7840 rows 1 and 2 and returns to idle after recovery
 Struggle_StepGrab1And2 = 0x00568200; // type:func
@@ -375,8 +380,10 @@ MotionEvents_Dispatch = 0x0056A7F0; // type:func
 Char_RunMotionEvents = 0x0056A910; // type:func
 MotEvent_Sound = 0x0056ACB0; // type:func
 request_sound_on_frame_crossing = 0x0056ADF0; // type:func
-MotEvent_SetHeldWeaponEffectTimer = 0x0056AE50; // type:func
-create_class_two_actor_callback = 0x0056AED0; // type:func guess
+// src: BEHAVIOUR starts Task_KeepItemInHand; no effect is in it (was MotEvent_SetHeldWeaponEffectTimer)
+MotEvent_KeepItemInHand = 0x0056AE50; // type:func
+// src: BEHAVIOUR Jim only: starts Task_MoveItemAlongKeyCurves (was create_class_two_actor_callback)
+MotEvent_StartJimItemMove = 0x0056AED0; // type:func
 Door_PlayDoorSound = 0x0056AF30; // type:func
 door_sound_on_frame_crossing = 0x0056AF70; // type:func
 request_bank2_sound_on_frame_crossing = 0x0056AFD0; // type:func
@@ -388,33 +395,53 @@ dispatch_three_paired_motion_node = 0x005769C0; // type:func guess
 dispatch_five_paired_motion_node15 = 0x00576E10; // type:func guess
 dispatch_six_paired_motion_node_audio = 0x00577350; // type:func guess
 dispatch_four_paired_motion_node14 = 0x00577B40; // type:func guess
-motion_event_callback_5a0920_no_op = 0x00578BF0; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 0 (was motion_event_callback_5a0920_no_op)
+MotionEvents_Scenario0 = 0x00578BF0; // type:func
 scenario_one_motion640_position_audio34 = 0x00578C00; // type:func guess
-motion_event_callback_5a0990_no_op = 0x00578C60; // type:func
-motion_event_callback_5a09a0_no_op = 0x00578C70; // type:func
-motion_event_callback_5a09b0_no_op = 0x00578C80; // type:func
-motion_event_callback_5a09c0_no_op = 0x00578C90; // type:func
-motion_event_callback_5a09d0_no_op = 0x00578CA0; // type:func
-motion_event_callback_5a09e0_no_op = 0x00578D00; // type:func
-motion_event_callback_5a09f0_no_op = 0x00578D10; // type:func
-motion_event_callback_5a0a00_no_op = 0x00578D20; // type:func
-motion_event_callback_5a0a10_no_op = 0x00578D30; // type:func
-motion_event_callback_5a0a20_no_op = 0x00578D40; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 2 (was motion_event_callback_5a0990_no_op)
+MotionEvents_Scenario2 = 0x00578C60; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 4 (was motion_event_callback_5a09a0_no_op)
+MotionEvents_Scenario4 = 0x00578C70; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 6 (was motion_event_callback_5a09b0_no_op)
+MotionEvents_Scenario6 = 0x00578C80; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 10 (was motion_event_callback_5a09c0_no_op)
+MotionEvents_Scenario10 = 0x00578C90; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 15 (was motion_event_callback_5a09d0_no_op)
+MotionEvents_Scenario15 = 0x00578CA0; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 16 (was motion_event_callback_5a09e0_no_op)
+MotionEvents_Scenario16 = 0x00578D00; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 18 (was motion_event_callback_5a09f0_no_op)
+MotionEvents_Scenario18 = 0x00578D10; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 19 (was motion_event_callback_5a0a00_no_op)
+MotionEvents_Scenario19 = 0x00578D20; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 24 (was motion_event_callback_5a0a10_no_op)
+MotionEvents_Scenario24 = 0x00578D30; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 26 (was motion_event_callback_5a0a20_no_op)
+MotionEvents_Scenario26 = 0x00578D40; // type:func
 Char_PlayMotion64A64BFootsteps = 0x00578DB0; // type:func guess
-motion_event_callback_5a0b30_no_op = 0x00578ED0; // type:func
-motion_event_callback_5a0b40_no_op = 0x00578EE0; // type:func
-motion_event_callback_5a0b50_no_op = 0x00578EF0; // type:func
-motion_event_callback_5a0b60_no_op = 0x00578F00; // type:func
-motion_event_callback_5a0b70_no_op = 0x00578F10; // type:func
-motion_event_callback_5a0b80_no_op = 0x00578F20; // type:func
-motion_event_callback_5a0b90_no_op = 0x00578F30; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 32 (was motion_event_callback_5a0b30_no_op)
+MotionEvents_Scenario32 = 0x00578ED0; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 34 (was motion_event_callback_5a0b40_no_op)
+MotionEvents_Scenario34 = 0x00578EE0; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 35 (was motion_event_callback_5a0b50_no_op)
+MotionEvents_Scenario35 = 0x00578EF0; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 37 (was motion_event_callback_5a0b60_no_op)
+MotionEvents_Scenario37 = 0x00578F00; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 39 (was motion_event_callback_5a0b70_no_op)
+MotionEvents_Scenario39 = 0x00578F10; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 40 (was motion_event_callback_5a0b80_no_op)
+MotionEvents_Scenario40 = 0x00578F20; // type:func
+// src: BEHAVIOUR MotionEvents_RunScenario runs it in scenario 41 (was motion_event_callback_5a0b90_no_op)
+MotionEvents_Scenario41 = 0x00578F30; // type:func
 Prompt_CachePromptStrings = 0x00578F40; // type:func
 Prompt_ShowMessage = 0x00579000; // type:func
 Prompt_ShowMessageAndConfirm = 0x00579010; // type:func
 display_at_most_two_indexed_resource = 0x00579040; // type:func guess
-str_play_vol = 0x00579120; // type:func
+// src: BEHAVIOUR shows one or two lines of text for so many frames through create_text_message_unless_suppressed (MH1 name str_play_vol, 0x001009B0)
+Text_ShowLines = 0x00579120; // type:func
 Prompt_DrawLines = 0x00579130; // type:func
-str_play_sub = 0x005791D0; // type:func
+// src: BEHAVIOUR calls create_text_message_unless_suppressed once for each of one or two lines (MH1 name str_play_sub, 0x00100A20)
+Text_ShowLinesWithPriority = 0x005791D0; // type:func
 display_two_cached_confirmation_strings = 0x00579270; // type:func guess
 Prompt_StartChoice = 0x005792D0; // type:func
 Prompt_StepChoice = 0x00579330; // type:func
@@ -423,12 +450,13 @@ draw_choice_cursor = 0x00579430; // type:func
 Prompt_DrawBox = 0x005794E0; // type:func
 // src: BEHAVIOUR Saves the actor's action and substate, enters a new action and substate and sets its control value to 24
 Enemy_SetAction = 0x0057A480; // type:func
-Npc_MayInteractWith = 0x0057B050; // type:func
+// src: BEHAVIOUR answers whether an enemy notices a character; enemies' target choices ask it (was Npc_MayInteractWith)
+Enemy_NoticesCharacter = 0x0057B050; // type:func
 Enemy_SendChangedMessage = 0x0057B350; // type:func
 // src: BEHAVIOUR Moves an enemy set entry to where a door link leads and tells the other players
 EnemySet_MoveThroughLinkAndTell = 0x0057B3C0; // type:func
 // src: BEHAVIOUR online only, unless scripted: queues a four-byte message about the enemy set for our player
-Enemy_TellOthersFlag = 0x0057B730; // type:func
+Enemy_QueueScenarioMessage = 0x0057B730; // type:func
 Enemy_SendScenarioMessageOnce = 0x0057B7B0; // type:func
 // src: BEHAVIOUR picks a route point in the room, sends event 0x33 with it, moves the set entry and refreshes the enemy
 EnemySet_MoveToRoomOnline = 0x0057B870; // type:func
@@ -446,7 +474,8 @@ lookup_halfword_from_one_two_matching = 0x0057C230; // type:func guess
 Knockback_StartRandomPair = 0x0057C2B0; // type:func
 // src: BEHAVIOUR description and body: runs the two knockbacks (state 1 counts down, 2 turns the push into the enemy's frame); the dog and moth call it
 Enemy_RunKnockbacks = 0x0057C370; // type:func
-Enemy_StartReactionTimerAtStep = 0x0057C6C0; // type:func
+// src: BEHAVIOUR starts gEnemySetTimer, saving the given step (was Enemy_StartReactionTimerAtStep)
+Enemy_StartSetTimerAtStep = 0x0057C6C0; // type:func
 Quat_FromDirections = 0x0057C7A0; // type:func
 Quat_AlignToAxis = 0x0057C820; // type:func
 // src: BEHAVIOUR side = up x vec is the wall's direction; the character's forward direction is mirrored across it and becomes the new yaw
@@ -479,7 +508,7 @@ Enemy_GetBearingToPlayer = 0x0057DF80; // type:func
 // src: BEHAVIOUR that bearing minus the thing's heading, as stored in targetAngle
 Enemy_GetPlayerAngleFromFacing = 0x0057DFE0; // type:func
 // src: BEHAVIOUR same for the relation table (call sites: targeting.c)
-Enemy_GetPlayerAngleOrOverride = 0x0057E050; // type:func
+Enemy_GetPlayerAngleOrKept = 0x0057E050; // type:func
 // src: BEHAVIOUR the table's own angle, which points from the player to the enemy; call sites: dog_8_f1.c, targeting.c, targeting_angles.c
 Enemy_GetAngleFromPlayer = 0x0057E0D0; // type:func
 Enemy_IsPlayerHidden = 0x0057E130; // type:func
@@ -647,11 +676,12 @@ install_job = 0x0058E0A0; // type:func
 Job_Clear = 0x0058E1A0; // type:func
 // src: BEHAVIOUR finds the first active job of the kind that still runs the kind's own function and sets its step
 Job_SetStepOfOwnJob = 0x0058E9C0; // type:func
-// src: BEHAVIOUR what the code does
-Job_WaitIfPlayerBusy = 0x0058EAB0; // type:func
+// src: BEHAVIOUR sends the job to its way out when our player is busy (was Job_WaitIfPlayerBusy)
+Job_LeaveIfPlayerBusy = 0x0058EAB0; // type:func
 // src: BEHAVIOUR shows message for 60 frames before yes/no prompt and updates player flags
 Job_StepPromptWait = 0x0058EC20; // type:func
-admit_flag68_timer_callback = 0x0058EE20; // type:func guess
+// src: BEHAVIOUR draws a timer while a scene flag is set (was admit_flag68_timer_callback, COMMUNITY label)
+Job_ShowTimerWhileFlag = 0x0058EE20; // type:func
 // src: BEHAVIOUR when classify_timed_claim_slot_against_local reports 1 it clears the flag and ends the job; asks again every 300 frames
 InteractionJob_WaitForClaim = 0x00590140; // type:func
 // src: BEHAVIOUR A job test: returns 1 when args[0] has bit 0 set and another player is in action 1, step 0xC5 or 0xC8; otherwise 0.
@@ -709,8 +739,8 @@ UnitNormalVectorCCW = 0x00595DC0; // type:func
 RoomCam_BuildZoneEdges = 0x00596530; // type:func
 RoomCam_PlayerRatio = 0x005969C0; // type:func
 RoomCam_PointRatio = 0x005969F0; // type:func
-// src: BEHAVIOUR Tells whether a position is nearer to the camera than the distance a table gives for the range (measured from
-Zone_IsNearCamera = 0x00596A60; // type:func
+// src: BEHAVIOUR answers 1 when a point is nearer the camera than the range allows (was Zone_IsNearCamera)
+Camera_IsPointInRange = 0x00596A60; // type:func
 // src: BEHAVIOUR clears the two registered pointers, a duration word and four bytes of the room data
 RoomCamera_ClearOverrides = 0x00596BE0; // type:func guess
 // src: BEHAVIOUR stores the pointer in one of two globals by its second byte
@@ -812,37 +842,41 @@ select_hit_response_motion = 0x005A6EE0; // type:func
 Char_GetStrideFrame = 0x005A7EC0; // type:func
 Char_TakeStepMove = 0x005A81F0; // type:func
 Room_ClearWork = 0x005A88F0; // type:func
-Room_ClearTextureAnimations = 0x005A8A60; // type:func
+// src: BEHAVIOUR clears byte 2 of the room's 16 switches, RoomSwitch (fan label Room_ClearTextureAnimations)
+Room_ClearSwitchMarks = 0x005A8A60; // type:func
 Room_UpdateDoorsAndSwitches = 0x005A8D00; // type:func guess
 bind_model_slot_to_pose = 0x005A8E50; // type:func
 Model_ClearSlotFlag = 0x005A8ED0; // type:func
 func_005A7D30 = 0x005A9070; // type:func
 Task_FlickerThenFadeLight = 0x005A90C0; // type:func
-// src: BEHAVIOUR steps keyframed RGB color fade into D_00470924 across D_0023A908
+// src: BEHAVIOUR steps keyframed RGB color fade into gScreenTint across D_0023A908
 Task_StepColorFade = 0x005A94C0; // type:func
 set_three_model_instance_scale_fields = 0x005A9690; // type:func guess
 // src: BEHAVIOUR counts a timer down and ends when the owner leaves action 1 steps 0x38, 0x3E, 0x3F, 0x40, freeing the item model and the task
 Task_KeepItemInHand = 0x005A96D0; // type:func
-Char_ShowHeldItem = 0x005A9790; // type:func
+// src: BEHAVIOUR makes the item that combines with the held one by kind 0xC and keeps it on bone 15 (a fan's label list called it Char_ShowHeldItem)
+Task_ShowLoaderInHand = 0x005A9790; // type:func
 // src: BEHAVIOUR aligns an attached item matrix and offset to a normalized character bone
 Item_FollowBoneBasis = 0x005A9900; // type:func
 Task_MoveItemAlongKeyCurves = 0x005A9AC0; // type:func
 // src: BEHAVIOUR emits periodic bone-15 effects during motion clip 0xD0
 Eff_StepBonePeriodicD0 = 0x005A9D70; // type:func
-tick_item_action_nine_task = 0x005A9F00; // type:func
+// src: BEHAVIOUR puts the item on its holder and plays the voice line (was tick_item_action_nine_task)
+Task_ShowItemAndSpeakLine = 0x005A9F00; // type:func
 Sound_StepPositional = 0x005AA0C0; // type:func
 create_periodic_effect_task = 0x005AA360; // type:func
 Task_HideTakenItem = 0x005AAD60; // type:func
-// src: BEHAVIOUR clears the pool of 64 sound slots and lists each in the free table
-SoundSlot_ResetPool = 0x005ABB80; // type:func
-// src: BEHAVIOUR same pool shape as Shot_Alloc; Sound_PlayForOwner takes its slot from it
-SoundSlot_Alloc = 0x005ABC00; // type:func
-Sound_StartFromBank = 0x005ABDA0; // type:func
+// src: BEHAVIOUR empties the 64 attack records and gAttackList (was SoundSlot_ResetPool)
+Attack_ResetPool = 0x005ABB80; // type:func
+// src: BEHAVIOUR takes a free record from the 64 of gAttackList (was SoundSlot_Alloc)
+Attack_Alloc = 0x005ABC00; // type:func
+// src: BEHAVIOUR fills an attack record (hit shape, damage, hits, delay) that Attacks_UpdateInProgress runs (was Sound_StartFromBank)
+Attack_StartFromList = 0x005ABDA0; // type:func
 Char_MoveCollSphere = 0x005ABF00; // type:func
 // src: BEHAVIOUR calls clear_hit_entries and clear_push_walls
 Char_ClearRequestsAndPushWalls = 0x005AC0B0; // type:func
-// src: BEHAVIOUR zeroes the count and the 32-entry queue
-CharRequest_ClearQueue = 0x005AC0E0; // type:func
+// src: BEHAVIOUR empties gPushEntries and its count (was CharRequest_ClearQueue)
+PushEntries_Clear = 0x005AC0E0; // type:func
 // src: BEHAVIOUR adds one actor to the hit-entry list with its kind and mask; blocked: not_sorted_yet_5.c (not mine)
 register_hit_entry = 0x005AC100; // type:func
 // src: BEHAVIOUR Steps all 8 players and then every NPC along the floor with the movement flag set, then puts the enemies back
@@ -873,7 +907,7 @@ Effect_NewFollowing1A = 0x005B1500; // type:func
 // src: BEHAVIOUR Sets up the parts of a room item by its id (four ids have their own part numbers)
 Item_SpawnSlotEffects = 0x005B1700; // type:func
 Eff_SpawnAtItemSlotOffset = 0x005B17A0; // type:func
-Effect_NewPoisonEffect = 0x005B1D20; // type:func
+Effect_NewBleedingEffect = 0x005B1D20; // type:func
 Actor_StartFollowEffect = 0x005B1F90; // type:func
 Effect_NewHiddenPerPlayer = 0x005B2030; // type:func
 // src: BEHAVIOUR spawns effect 0x54 on a matrix at the given offset (origin when NULL)
@@ -921,7 +955,7 @@ TentacleTip_PickAttachNode = 0x005BCF40; // type:func guess
 TentacleTip_FollowAttachNode = 0x005BD210; // type:func guess
 // src: BEHAVIOUR samples every part and ages the effect by 2, no room test (effects.c)
 Effect_UpdateParts = 0x005BD910; // type:func
-// src: BEHAVIOUR stores the height in D_0070E4C0 for kinds 0 to 3 (effect_on_floor_81_and_heights.c)
+// src: BEHAVIOUR stores the height in gPlayerFallStartHeight for kinds 0 to 3 (effect_on_floor_81_and_heights.c)
 Effect_RecordHeight = 0x005BD9E0; // type:func
 // src: BEHAVIOUR Eff_SpawnWaterSplash (spawns scaled water-entry or wading surface effects at the actor's water height)
 Eff_SpawnWaterSplash = 0x005BDA10; // type:func
@@ -987,10 +1021,10 @@ MotionEvents_Set7 = 0x005C04E0; // type:func guess
 Msg_ClearQueue = 0x005C0820; // type:func
 // src: BEHAVIOUR links the faces and runs the frame step of the staged characters (gMsgWork's eight) and the NPCs in use
 MsgPlay_UpdateActors = 0x005C0880; // type:func
-// src: BEHAVIOUR calls Character_PoseSkeleton on each active player of the 8 pool players
-Players_RunTransition = 0x005C0920; // type:func guess
-// src: BEHAVIOUR finishes the head turn and face of each visible pool player and NPC
-Players_FinishFaces = 0x005C0980; // type:func
+// src: BEHAVIOUR calls Character_PoseSkeleton on each active one of the message's 8 characters
+Msg_PoseCharacters = 0x005C0920; // type:func
+// src: BEHAVIOUR finishes the head turn and face of each visible message character and NPC
+Msg_FinishFaces = 0x005C0980; // type:func
 // src: BEHAVIOUR loads the message's room, textures, motions and event file; returns 1 when not ready
 Msg_LoadResources = 0x005C0D20; // type:func
 // src: BEHAVIOUR releases NPC and thing models and motions and clears pools before the next message loads
@@ -1032,7 +1066,7 @@ Msg_StartDueVibrations = 0x005C3A30; // type:func guess
 Msg_RunDueActions = 0x005C3AD0; // type:func guess
 // src: BEHAVIOUR returns a model node of a staged entity, from the staged things' pool or the entity's model
 MsgPlay_GetModelNode = 0x005C3C40; // type:func
-// src: BEHAVIOUR counts the running cue's duration (gMsgCueFx.dur) down and clears the cue effect at zero; touches nothing else
+// src: BEHAVIOUR counts the running cue's duration (gMsgCaption.dur) down and clears the cue effect at zero; touches nothing else
 Msg_TickCue = 0x005C3CB0; // type:func
 Msg_Queue = 0x005C3CF0; // type:func
 Msg_GetSpeaker = 0x005C3DC0; // type:func
@@ -1051,16 +1085,16 @@ Msg_AddReservedCharacter = 0x005C48C0; // type:func guess
 Msg_ReserveCharacters = 0x005C48F0; // type:func
 // src: BEHAVIOUR clears the message's work memory and its 8 actors
 Msg_ClearActors = 0x005C4DC0; // type:func
-// src: BEHAVIOUR first of the 8 pool players with active 0; sets its kind to its number
-Players_FindFreeSlot = 0x005C4E60; // type:func
+// src: BEHAVIOUR first of the message's 8 characters with active 0; sets its kind to its number
+Msg_FindFreeCharacter = 0x005C4E60; // type:func
 // src: BEHAVIOUR first free of the 16 things (0x11A0 bytes): type 10, taken
 Msg_ClaimActorSlot = 0x005C4EC0; // type:func
 // src: BEHAVIOUR reads a message's dm event file and points the message's tables at its entries; called by Msg_LoadEventFile
 Msg_ReadEventFile = 0x005C50C0; // type:func
 // src: BEHAVIOUR walks the 32 length-prefixed records of D_0023BE88 to record idx
 Msg_FindCameraChunk = 0x005C5400; // type:func
-// src: BEHAVIOUR offline: byte D_0048BF9E set; online: every one of the D_0048BFC2 players has its bit set
-Msg_AllSeenToEnd = 0x005C5460; // type:func
+// src: BEHAVIOUR offline: byte D_0048BF9E set; online: every one of the D_0048BFC2 players has its bit set (Msg_CheckSkipRequest sends it on START)
+Msg_AllAskedToSkip = 0x005C5460; // type:func
 // src: BEHAVIOUR returns bit 0 of byte 0x3E of gGame
 Msg_TestLocalAck = 0x005C55E0; // type:func
 Char_ItemActionBlocked = 0x005C57A0; // type:func
@@ -1105,9 +1139,10 @@ TalkCond_NpcOutOfGame = 0x005CB940; // type:func
 TalkCond_Random = 0x005CBC60; // type:func
 condition_event_flag_set = 0x005CBD40; // type:func
 TalkCond_InRoom = 0x005CBD90; // type:func
-TalkCond_Action = 0x005CC3B0; // type:func
-// src: BEHAVIOUR talk condition kind 0x16 (dispatcher func_005C6480): state bits of the one talked to
-TalkCond_PartnerActionF2 = 0x005CC520; // type:func
+// src: BEHAVIOUR tests the character's own status (was TalkCond_Action)
+TalkCond_Status = 0x005CC3B0; // type:func
+// src: BEHAVIOUR tests the listener's status (was TalkCond_PartnerAction)
+TalkCond_ListenerStatusF2 = 0x005CC520; // type:func
 // src: BEHAVIOUR what the code does
 TalkCond_CompareNumPlayers = 0x005CC8E0; // type:func
 // src: BEHAVIOUR what the code does
@@ -1176,7 +1211,7 @@ ErrorPicture_Draw = 0x005CFF40; // type:func
 // src: BEHAVIOUR draws n entries of a sprite table with the picture textures of gResultWork (kind 0) or plain boxes; used by every results, save and message screen
 ScreenSprites_Draw = 0x005D2D80; // type:func
 // src: BEHAVIOUR draws a sprite list using an explicit picture UV rectangle
-RoomChange_DrawSprites = 0x005D2FB0; // type:func
+ResultScreen_DrawSpritesFromPicture = 0x005D2FB0; // type:func
 // src: BEHAVIOUR decodes (inverts) one 0x40-byte line of one page of the event text
 ResultScreen_DecodeLine = 0x005D31D0; // type:func
 // src: BEHAVIOUR index of an id in gNpcIdRecords (12-byte records, sentinel 999) which player_25_f1.c reads as CustomRecord
@@ -1198,7 +1233,7 @@ Actor_RunCollapse = 0x005D7CB0; // type:func guess
 // src: BEHAVIOUR step 3 of action 1: plays motion 4, then chooses the next action
 Dog_ReactToTargetStep = 0x005DB330; // type:func
 // src: BEHAVIOUR step 6 of action 1: plays motion 0xD and goes on
-Dog_MoveStep6 = 0x005DB990; // type:func
+Dog_SlowDownStep = 0x005DB990; // type:func
 // src: BEHAVIOUR glides to the pose another machine sent over 20 frames
 Dog_GlideToSentPose = 0x005DBD10; // type:func
 // src: BEHAVIOUR step 1 of action 5: plays motion 8 then releases the dog
@@ -1275,15 +1310,15 @@ init_vertical_flight_frames = 0x005E4220; // type:func
 Enemy30_PickFreeSlot = 0x005E42D0; // type:func
 // src: BEHAVIOUR puts its slots on bones, the last four midway between two bones
 Enemy30_PlaceSlotsOnBones = 0x005E4550; // type:func
-GMutant_IsOneWaiting = 0x005E4960; // type:func guess
+GMutant_IsLarvaWaiting = 0x005E4960; // type:func guess
 // src: BEHAVIOUR finds one in action 5 and sets its hidden step, position, heading and timer
-GMutant_MoveWaitingOne = 0x005E49D0; // type:func
+GMutant_ReleaseLarva = 0x005E49D0; // type:func
 // src: BEHAVIOUR function: Type 45 walks after its target, looking at it. (C name f2_func_005E5490; table 71CC80[3]; src/file2_only/game/enemies/zombie/zombie.c:160)
 Enemy45_WalkAfterTarget = 0x005E5490; // type:func
 // src: BEHAVIOUR function: Type 45 walks after its target for a second, then picks what to do next. (C name f2_func_005E5BC0; table 71CC80[7]; src/file2_only/game/enemies/zombie/zombie.c:246)
 Enemy45_WalkAfterTargetBriefly = 0x005E5BC0; // type:func
 // src: BEHAVIOUR function: Type 45's first attack, turning to its target early in the motion. (C name f2_func_005E6050; table 71CCB0[1]; src/file2_only/game/enemies/zombie/zombie.c:364)
-Enemy45_AttackFirst = 0x005E6050; // type:func
+Enemy45_AttackMotion5 = 0x005E6050; // type:func
 // src: BEHAVIOUR idles, then after a reaction delay chases a target in range; called by the idle steps
 AlphaHunter_IdleWatchForTarget = 0x005EA730; // type:func
 // src: BEHAVIOUR walks backward while facing the target; step 8 of the move action table
@@ -1307,8 +1342,8 @@ AlphaHunter_StartStrongHurt = 0x005F02D0; // type:func
 AlphaHunter_StartDown = 0x005F0380; // type:func
 // src: BEHAVIOUR true in hurt steps 2, 4, 5, 6 and 7
 AlphaHunter_IsInStrongHurt = 0x005F0440; // type:func
-// src: BEHAVIOUR steps 0 and 2 of action 4 are the ones the hunter picks when it has no health left
-AlphaHunter_IsDead = 0x005F04C0; // type:func
+// src: BEHAVIOUR answers 1 at steps 0 and 2 of the down action, the two lying poses, whatever its health
+AlphaHunter_IsLyingDown = 0x005F04C0; // type:func
 // src: BEHAVIOUR true past frame 56 of motion 0x10 or frame 50 of motion 0x11 in the down action
 AlphaHunter_IsGettingUpLate = 0x005F0500; // type:func
 // src: BEHAVIOUR sets action 1 step 1 or (one in four) step 0
@@ -1363,7 +1398,8 @@ Coll_PushOutVector = 0x005F5160; // type:func
 // src: BEHAVIOUR grows the push box by one point
 Coll_GrowPushBox = 0x005F53F0; // type:func
 func_005E8600 = 0x005F5690; // type:func
-func_005E91A0 = 0x005F62B0; // type:func
+// src: BEHAVIOUR sets the drift of the eyes (eyes) back to 0
+Char_ResetEyeDrift = 0x005F62B0; // type:func
 Char_LinkFace = 0x005F6330; // type:func
 Char_UpdateFace = 0x005F64A0; // type:func
 Face_UpdateEyes = 0x005F6790; // type:func
@@ -1430,13 +1466,19 @@ Npc_QueueTransitionMessage = 0x00601000; // type:func
 Npc_PlayQueuedTransitionMessage = 0x00601010; // type:func
 actor_command_post_update_original_noop = 0x00601040; // type:func
 Player_CancelForReaction = 0x006013C0; // type:func
-Npc_StartAction1Step0AndTell = 0x00601410; // type:func
-Npc_MarkCommandPending = 0x00601500; // type:func
-Npc_StartAction1Step2ESub0 = 0x00601520; // type:func
-Npc_StartAction1Step2ESub1 = 0x00601570; // type:func
+// src: BEHAVIOUR runs for any character, players too, not NPCs alone; was Npc_StartAction1Step0AndTell (COMMUNITY label)
+Char_StartAction1Step0AndTell = 0x00601410; // type:func
+// src: BEHAVIOUR runs for any character, players too, not NPCs alone; was Npc_MarkCommandPending (COMMUNITY label)
+Char_MarkCommandPending = 0x00601500; // type:func
+// src: BEHAVIOUR runs for any character, players too, not NPCs alone; was Npc_StartAction1Step2ESub0 (COMMUNITY label)
+Char_StartAction1Step2ESub0 = 0x00601520; // type:func
+// src: BEHAVIOUR runs for any character, players too, not NPCs alone; was Npc_StartAction1Step2ESub1 (COMMUNITY label)
+Char_StartAction1Step2ESub1 = 0x00601570; // type:func
 Npc_StartAction1AtSelectedStep = 0x006016B0; // type:func
-Npc_CancelAndStartAction1Step6F = 0x006017A0; // type:func
-Npc_StartAction1StepE0From6D = 0x00601810; // type:func
+// src: BEHAVIOUR runs for any character, players too, not NPCs alone; was Npc_CancelAndStartAction1Step6F (COMMUNITY label)
+Char_CancelAndStartAction1Step6F = 0x006017A0; // type:func
+// src: BEHAVIOUR runs for any character, players too, not NPCs alone; was Npc_StartAction1StepE0From6D (COMMUNITY label)
+Char_StartAction1StepE0From6D = 0x00601810; // type:func
 set_actor_secondary8c_or8d = 0x006018B0; // type:func guess
 initialize_actor_zero_health_flags = 0x00601A10; // type:func guess
 restore_actor_saved_transform = 0x00601AB0; // type:func guess
@@ -1483,7 +1525,8 @@ Nav_GetNodes = 0x006102F0; // type:func
 Nav_GetNextNode = 0x00610300; // type:func
 Nav_GetNodePos = 0x00610320; // type:func
 Nav_NearestNode = 0x00610360; // type:func
-flGetHierarchySI = 0x00610370; // type:func
+// src: BEHAVIOUR the route node of a group nearest a place: calls Nav_NearestNodeFiltered(pos, group, 0, 0) (was flGetHierarchySI, from MH1 0x00174800, a wrapper with the same code)
+Nav_NearestNodeInGroup = 0x00610370; // type:func
 // src: BEHAVIOUR the route node nearest a point, by group, optionally visible or facing (MH2's decomp calls the same code Bone_InitTree)
 Nav_NearestNodeFiltered = 0x006103A0; // type:func
 Nav_NeighbourToward = 0x00610570; // type:func
@@ -1498,7 +1541,8 @@ Epp_LookUpRespawnPoint = 0x00610F90; // type:func
 Enemy_GetAngleToPoint = 0x00611000; // type:func
 Vec_StepForward10 = 0x00611120; // type:func
 start_motion_on_unmarked_tracks = 0x00611190; // type:func
-Enemy_AddToHittableList = 0x00611280; // type:func guess
+// src: BEHAVIOUR puts the enemy on gPushEntries, the bodies Actors_UpdatePushing keeps apart; attacks do not read it (was Enemy_AddToHittableList)
+Enemy_AddToPushList = 0x00611280; // type:func
 // src: BEHAVIOUR one of the eight waits in a row of D_006F7700 at random, in frames
 Enemy_PickRandomWait = 0x006112B0; // type:func
 Enemy_RollWaitByDifficulty = 0x00611330; // type:func
@@ -1738,11 +1782,12 @@ Char_ProbeAhead = 0x00632CC0; // type:func
 Char_GetTurnSpeed = 0x00632DA0; // type:func
 Player_SetHealthClass = 0x006332C0; // type:func
 Char_PickEndAction = 0x00633420; // type:func
-Char_DropHeldAndSetFlag400 = 0x00633520; // type:func
+// src: BEHAVIOUR sets a bit Char_IsOutOfGame tests (0x400, File 2 0x10) and drops the held item (was Char_DropHeldAndSetFlag400)
+Char_DropHeldAsOutOfGame = 0x00633520; // type:func
 Char_ChangeHealth = 0x00633730; // type:func
 Char_ChangeHealthIfOurs = 0x00633860; // type:func
 Char_UpdateBleedPoison = 0x00633C30; // type:func
-set_status_bit_or_start_poison = 0x00634220; // type:func
+Char_SetStatusOrStartBleeding = 0x00634220; // type:func
 Char_CheckDeath = 0x00634350; // type:func
 Char_UpdateHeadLook = 0x00635270; // type:func
 Player_MashReductionThisFrame = 0x006368C0; // type:func
@@ -1783,18 +1828,21 @@ Player_CountHit = 0x0063AA50; // type:func
 Player_ClearFrameCounterD2C = 0x0063AA90; // type:func
 put_item_in_hand = 0x0063AB30; // type:func
 check_yaw_opposite_heading = 0x0063ABF0; // type:func guess
-Net_ReportHit = 0x0063ADB0; // type:func
+// src: BEHAVIOUR writes entries 7 and 8 of the play log: who helped whom by a hit (was Net_ReportHit)
+Log_NoteHelpfulHit = 0x0063ADB0; // type:func
 Char_SaveStart = 0x0063B140; // type:func
 Char_ClearStart = 0x0063B170; // type:func
 Char_TakeMotionChange = 0x0063B190; // type:func
 Player_UpdateVirus = 0x0063B1F0; // type:func
-Virus_SendThresholdMessages = 0x0063BBD0; // type:func
+// src: BEHAVIOUR only calls Log_EventRecordWithValues, the play log, and sends nothing; was Virus_SendThresholdMessages (COMMUNITY label)
+Virus_LogThresholds = 0x0063BBD0; // type:func
 Player_GetVirusPercent = 0x0063BD60; // type:func
 Virus_ToPercent = 0x0063BD90; // type:func
 Player_PlayOffRoomSound = 0x0063C6D0; // type:func
 Char_TickAuxiliary = 0x0063C750; // type:func
 Player_UpdateDyingInfection = 0x0063C7B0; // type:func
-Char_ClassifyByteBCD = 0x0063C880; // type:func
+// src: BEHAVIOUR answers aimHeight + 1 while aiming; was Char_ClassifyByteBCD (COMMUNITY label), named for the byte at 0xBCD
+Char_GetAimHeightLevel = 0x0063C880; // type:func
 Char_CannotBeDisturbed = 0x0063C8E0; // type:func
 Char2_IsInMotion41 = 0x0063C9E0; // type:func
 // src: BEHAVIOUR File 1's guard check, reworked: it also blocks unk13D 0xC and steep hits, and weakens strength-2 hits
@@ -1815,7 +1863,8 @@ Players_Update = 0x0063EAF0; // type:func
 Players_AfterUpdate = 0x0063F040; // type:func
 Char_ClearPlayerTable = 0x0063F400; // type:func
 initialize_or_restore_actor_slot_models = 0x0063F420; // type:func guess
-Player_StepReduced = 0x00640760; // type:func
+// src: BEHAVIOUR only the frame steps of computer characters call it (was Player_StepReduced)
+Npc_StepReduced = 0x00640760; // type:func
 Char_RunAction = 0x006407B0; // type:func
 // src: BEHAVIOUR runs the second action table (jtbl_006DECD0) by act[0], with Char_ActAppear as the first handler
 Char_RunSecondaryAction = 0x006407D0; // type:func
@@ -1869,8 +1918,10 @@ f2_func_0065B660 = 0x0065B660; // type:func
 // src: BEHAVIOUR what the code does
 EventFlagOwner_Set = 0x0065CB70; // type:func
 Net_SendFlagWord = 0x0065CC40; // type:func
-Item_SendAck = 0x0065D060; // type:func
-Item_ApplyReceivedAck = 0x0065D100; // type:func
+// src: BEHAVIOUR sends network message 0x10 with the message's five numbers and marks this player's skip (Msg_MarkPlayerAcknowledged), no item in it; was Item_SendAck (COMMUNITY label)
+Msg_SendSkip = 0x0065D060; // type:func
+// src: BEHAVIOUR another player's message 0x10: calls Msg_MarkPlayerAcknowledged; no item is in it (community label Item_ApplyReceivedAck)
+Msg_ApplySkipRequest = 0x0065D100; // type:func
 Char_SendUpdate = 0x0065D140; // type:func
 // src: BEHAVIOUR Online, our own player tells the others its state (kind 1) or its item events (kind 7)
 Char_SendOwnUpdate = 0x0065DB60; // type:func
@@ -1915,7 +1966,8 @@ tick_delayed_effect_spawner = 0x00661E80; // type:func guess
 // src: BEHAVIOUR empties the NPC pool and lists its ten entries as free
 NpcPool_Clear = 0x00661ED0; // type:func
 Npc_Alloc = 0x00661F70; // type:func
-func_006511E0 = 0x00662070; // type:func
+// src: BEHAVIOUR takes an NPC out of the room's list and frees it, the reverse of Npc_Alloc
+Npc_Free = 0x00662070; // type:func
 // src: BEHAVIOUR body: walks gNpcList and returns the active NPC whose npcModel equals the id, else NULL
 Npc_FindByModel = 0x00662190; // type:func
 Npcs_RunFrame = 0x006621D0; // type:func
@@ -1928,12 +1980,15 @@ Npc_ClearPersistentTable = 0x00662CC0; // type:func
 func_00651E10 = 0x00662CE0; // type:func
 Npc_ClaimAttachmentSlot = 0x00662D40; // type:func
 release_auxiliary_actor_attachment_slot = 0x00662D90; // type:func guess
-func_00652360 = 0x006632E0; // type:func
+// src: BEHAVIOUR an empty call of the room set-up
+Npc_RoomSetUpNoop = 0x006632E0; // type:func
 Npc_PlaceModel = 0x006632F0; // type:func
 Npc_SetUnplacedPosition = 0x00663680; // type:func
-Npc_FindRecord = 0x00663750; // type:func
+// src: BEHAVIOUR changes the health, flags, state and phase of the first unplaced NPC record of a model and answers 0 (was Npc_FindRecord)
+Npc_ChangeUnplacedRecord = 0x00663750; // type:func
 Npc_UnplaceModel = 0x006638F0; // type:func
-func_00652820 = 0x006639E0; // type:func
+// src: BEHAVIOUR hides an NPC and lets an enemy carry on from its pose
+Npc_SwapForEnemy = 0x006639E0; // type:func
 // src: BEHAVIOUR dispatches default NPC command step 0..7 and runs pose post-updates
 Npc_DispatchCommandStep = 0x00663AD0; // type:func
 Npc_IsRecordModelLoaded = 0x00663C80; // type:func
@@ -1955,7 +2010,7 @@ GMutant_SyncSecondTrack = 0x00667C90; // type:func guess
 // src: BEHAVIOUR function: The G-Mutant plays its second moving motion at its own speed and then picks its next pattern. (C name func_00656820; table 6E0500[3]; src/both_games/game/enemies/g_mutant/g_mutant.c:157)
 GMutant_WalkStep = 0x00667CF0; // type:func
 // src: BEHAVIOUR action 1 step 5: keeps moving, starts motion 8
-GMutant_MoveStep5 = 0x00667ED0; // type:func
+GMutant_WalkAndStrikeStep = 0x00667ED0; // type:func
 // src: BEHAVIOUR function: The G-Mutant's attack action: runs the current step. (C name func_00656C80; table 6E04E0[2]; src/both_games/game/enemies/g_mutant/g_mutant.c:237)
 GMutant_Attack = 0x00668150; // type:func
 // src: BEHAVIOUR function: The G-Mutant heads for the route point toward its target while it strikes. (C name func_00656D70; table 6E0520[1]; src/file1_only/game/enemies/g_mutant/g_mutant.c:83)
@@ -1973,7 +2028,7 @@ GMutant_FollowTarget = 0x006691C0; // type:func
 // src: BEHAVIOUR chases target along route pivoting when off-bearing
 GMutant_ChaseAlongRoute = 0x006692E0; // type:func
 // src: BEHAVIOUR action 5 step 2: keeps walking, starts motion 8
-GMutant_FollowStep2 = 0x00669820; // type:func
+GMutant_ChaseAndStrikeStep = 0x00669820; // type:func
 // src: BEHAVIOUR function: Picks the G-Mutant's next action and puts its speeds and drawing values back to normal. (C name func_00658520; called by GMutant_WalkAlongRoute, func_00656A00; src/both_games/game/enemies/g_mutant/g_
 GMutant_ChooseNext = 0x00669920; // type:func
 // src: BEHAVIOUR moves it by its motion's step (call sites: neptune_shark_f1.c,queen_leech.c)
@@ -1984,7 +2039,7 @@ GMutant_SetMotion = 0x00669B60; // type:func
 GMutant_SwellJoint = 0x00669C30; // type:func
 // src: BEHAVIOUR steps through the eight motions of a stagger
 GMutant_NextStaggerMotion = 0x0066A810; // type:func
-GMutant_IsInDeathRouteStep = 0x0066ACC0; // type:func guess
+GMutant_IsHeldByHits = 0x0066ACC0; // type:func guess
 // src: BEHAVIOUR starts action 1 at the next step of its pattern
 GMutant_StartNextPatternStep = 0x0066AD20; // type:func
 // src: BEHAVIOUR picks a pattern at random on 0xFF and steps its cursor
@@ -2037,12 +2092,14 @@ Scr_IfItemCount = 0x0066CC80; // type:func
 Scr_SetOption = 0x0066D710; // type:func
 // src: BEHAVIOUR what the code does
 Script_ClaimRequestOrRelease = 0x0066D770; // type:func
-script_op_condition_predicate_nonzero = 0x0066D7A0; // type:func
-script_op_condition_predicate_equals_one = 0x0066D830; // type:func
+// src: BEHAVIOUR room script op 0x47: tests whether we hold a claim (was script_op_condition_predicate_nonzero, COMMUNITY label)
+Scr_IfClaimHeld = 0x0066D7A0; // type:func
+// src: BEHAVIOUR room script op 0x48: tests whether someone else holds a claim (was script_op_condition_predicate_equals_one, COMMUNITY label)
+Scr_IfClaimHeldByOther = 0x0066D830; // type:func
 Scr_SetZoneFlags = 0x0066D9C0; // type:func guess
 script_op_set_type_one_packed_parameter = 0x0066DA50; // type:func
-// src: BEHAVIOUR what the code does
-Script_IfGlobalMaskBit = 0x0066DAE0; // type:func
+// src: BEHAVIOUR room script op 0x4D: tests gWorldState.shownMapLevels (was Script_IfGlobalMaskBit)
+Scr_IfMapLevelShown = 0x0066DAE0; // type:func
 // src: BEHAVIOUR what the code does
 Script_SetDoorValue = 0x0066DBD0; // type:func
 // src: BEHAVIOUR what the code does
@@ -2068,7 +2125,8 @@ Scr_SetDoorLock = 0x0066E3F0; // type:func
 // src: BEHAVIOUR Script command: kills the given player
 Script_KillPlayer = 0x0066E500; // type:func
 script_op_select_paired_control_action = 0x0066E690; // type:func
-script_op_store_global_byte_4b9d17 = 0x0066E710; // type:func
+// src: BEHAVIOUR room script op 0x65: stores one byte of the world state (was script_op_store_global_byte_4b9d17, COMMUNITY label)
+Scr_SetWorldByte = 0x0066E710; // type:func
 script_op_raise_global_request_4bae30 = 0x0066E990; // type:func
 Scr_PlayMusic = 0x0066EB00; // type:func
 script_op_call_1ae190_zero = 0x0066EB30; // type:func
@@ -2081,7 +2139,8 @@ script_op_clear_record32_flag1 = 0x0066EE30; // type:func
 // src: BEHAVIOUR what the code does
 Script_PlaceNpc = 0x0066EEA0; // type:func
 Scr_PlaceNpc = 0x0066EEF0; // type:func
-script_op_object_release_and_notify = 0x0066F030; // type:func guess
+// src: BEHAVIOUR room script op 0x81: takes a person out of the room (was script_op_object_release_and_notify, COMMUNITY label)
+Scr_RemoveNpc = 0x0066F030; // type:func
 // src: BEHAVIOUR Op 0x82
 Scr_NpcAction = 0x0066F0C0; // type:func
 // src: BEHAVIOUR script op 0x89: Npc_SetUnplacedPosition
@@ -2098,7 +2157,8 @@ script_op_remove_object_pairs_all_rows = 0x0066F4F0; // type:func
 script_op_remove_object_pairs_row = 0x0066F560; // type:func guess
 // src: BEHAVIOUR Script command: creates a callback task and gives it the first argument
 Script_StartColorFade = 0x0066F5C0; // type:func
-script_op_store_global_word_49f784 = 0x0066F610; // type:func
+// src: BEHAVIOUR room script op 0x91: sets the screen's tint colour (was script_op_store_global_word_49f784, COMMUNITY label)
+Scr_SetScreenTint = 0x0066F610; // type:func
 Scr_NewModelCallbackTask = 0x0066F630; // type:func
 script_op_create_linked_task_type_five = 0x0066F6E0; // type:func
 // src: BEHAVIOUR Script command: sets one bit of the global mask
@@ -2109,7 +2169,8 @@ script_op_set_global_mask_all = 0x0066F9D0; // type:func
 script_op_clear_global_mask_all = 0x0066F9F0; // type:func
 script_op_clear_extended_flag_bit = 0x0066FA40; // type:func
 script_op_set_scaled_parameters = 0x0066FAC0; // type:func guess
-script_op_adjust_actor_matrix = 0x0066FD50; // type:func guess
+// src: BEHAVIOUR room script op 0xB4: turns and moves a room model (was script_op_adjust_actor_matrix, COMMUNITY label)
+Scr_AdjustRoomModel = 0x0066FD50; // type:func
 // src: BEHAVIOUR script op 0xB5: sets unk71 of the zones with id args[0] and starts their switch
 Scr_SetZoneSwitchValue = 0x0066FE60; // type:func
 script_op_set_grid_object_pos = 0x00670280; // type:func guess
@@ -2130,7 +2191,8 @@ script_op_condition_byte_index_flag_bank = 0x00671340; // type:func
 f2_func_00671430 = 0x00671430; // type:func
 // src: BEHAVIOUR what the code does
 Script_SetDoorValueBySub = 0x00671500; // type:func
-script_op_set_strided_halfword_bank = 0x00671590; // type:func guess
+// src: BEHAVIOUR room script op 0xF4: while the mark is set the switch's countdown does not run (was script_op_set_strided_halfword_bank, COMMUNITY label)
+Scr_HoldRoomSwitch = 0x00671590; // type:func
 // src: BEHAVIOUR what the code does
 Script_ClearRowBit = 0x006715D0; // type:func
 // src: BEHAVIOUR Script command: enables every kind 13 zone with the given second id and sets its halfword at 0x62; returns 0
@@ -2142,7 +2204,8 @@ Script_SetSharedControlByte = 0x006717E0; // type:func
 Script_ArmZones = 0x00671840; // type:func
 // src: BEHAVIOUR what the code does
 Script_SetZone4Value = 0x00671CB0; // type:func
-script_op_set_global_byte_4bae89_bit1 = 0x00671DC0; // type:func
+// src: BEHAVIOUR room script op 0x10A: sets bit 0 of D_0048C019 (was script_op_set_global_byte_4bae89_bit1, COMMUNITY label)
+Scr_SetGameByteBit0 = 0x00671DC0; // type:func
 Scr_SetVar = 0x00671E40; // type:func
 script_op_add_counter_four = 0x00671E80; // type:func
 script_op_subtract_counter_four = 0x00671EC0; // type:func
@@ -2165,8 +2228,8 @@ Scr_RestartKind5ZoneFull = 0x00672850; // type:func
 Scr_ArmZoneA = 0x00672B00; // type:func
 script_op_store_banked_halfword_4ba420 = 0x00672BA0; // type:func
 script_op_arm_type35_records = 0x00673970; // type:func guess
-// src: BEHAVIOUR clears an enemy group's bit and unregisters its enemies' marks
-Scr_ReleaseEnemyGroup = 0x00673AA0; // type:func
+// src: BEHAVIOUR room script op 0x165: takes an enemy group away (was Scr_ReleaseEnemyGroup)
+Scr_RemoveEnemyGroup = 0x00673AA0; // type:func
 Scr_SetFlagWhenEnemiesInZone = 0x00673BA0; // type:func guess
 script_op_update_record_transform = 0x00673D20; // type:func
 // src: BEHAVIOUR Script op: sets how many of item +0 are left to the count at +4, at most a full stack; with a count of 0 an it
@@ -2347,18 +2410,18 @@ Zombie_IdleUntilSetReleased = 0x0067E580; // type:func
 Zombie_WaitThenEnterByDoor = 0x0067E6F0; // type:func
 // src: BEHAVIOUR waits in motion 0x33 for its set, then (4,0xC)
 Zombie_WaitForSetThenGetUp = 0x0067EBC0; // type:func
-// src: BEHAVIOUR waits in motion 0x32 for its set then (4,1)
-Zombie_WaitForSetThenDown = 0x0067ED20; // type:func
+// src: BEHAVIOUR waits for its set, then action 4 step 1, Zombie_GetUpPoseA (was Zombie_WaitForSetThenDown)
+Zombie_WaitForSetThenGetUpPoseA = 0x0067ED20; // type:func
 // src: BEHAVIOUR waits for the set release then its delay then (4,5)
 Zombie_WaitForSetThenStand = 0x0067EE80; // type:func
-// src: BEHAVIOUR waits in 0x3A or 0x3B by its parameter then (4,6)
-Zombie_WaitForSetThenDownVariant = 0x0067EFE0; // type:func
-// src: BEHAVIOUR plays motions 0x57 and 0x58, sets the event flag its parameters name, then goes to action 4 step 0xC
-Zombie_SetFlagAndLeave = 0x0067F690; // type:func
-// src: BEHAVIOUR waits in 0x32 then (1,9); passes event 0x32 on
-Zombie_WaitForSetThenWalk = 0x0067F9C0; // type:func
-// src: BEHAVIOUR starts 0x33 and (1,0x1E); later phases wait for the set then (2,5)
-Zombie_WaitForSetThenReach = 0x0067FB30; // type:func
+// src: BEHAVIOUR waits for its set, then action 4 step 6, Zombie_GetUpPoseD (was Zombie_WaitForSetThenDownVariant)
+Zombie_WaitForSetThenGetUpPoseD = 0x0067EFE0; // type:func
+// src: BEHAVIOUR waits in view until released, sets its event flag, then gets up (action 4, step 12)
+Zombie_SetFlagThenGetUp = 0x0067F690; // type:func
+// src: BEHAVIOUR waits for its set, then action 1 step 9, Zombie_ReachForTarget (was Zombie_WaitForSetThenWalk)
+Zombie_WaitForSetThenReach = 0x0067F9C0; // type:func
+// src: BEHAVIOUR its first piece goes straight to action 1 step 30, Zombie_LieInWait (was Zombie_WaitForSetThenReach)
+Zombie_StartLyingInWait = 0x0067FB30; // type:func
 // src: BEHAVIOUR hides until set ready and delay, then plays 0x36 and 0x68, enters (4,0xC)
 Zombie_HideThenGetUp = 0x006801B0; // type:func
 // src: BEHAVIOUR plays motions 0x36, 8, 0x57 and 0x58 in turn, sets its event flag and goes to action 4 step 0xC
@@ -2391,14 +2454,14 @@ Zombie_StandThenRaiseFlag = 0x00681F40; // type:func guess
 Zombie_StandThenStart = 0x006821E0; // type:func
 // src: BEHAVIOUR function: The zombie's action at doors: runs the current door step. (C name func_00673C10; table 6E49E0[7]; src/both_games/game/enemies/zombie/zombie.c:885)
 Zombie_UseDoor = 0x00682AA0; // type:func
-// src: BEHAVIOUR the same start as Zombie_StartDoorScript, with motion 0
+// src: BEHAVIOUR the same start as Enemy45_StartDoorOpening, with motion 0
 Zombie_StartDoorScriptB = 0x00682FC0; // type:func
 // src: BEHAVIOUR when its motion ends starts motion 0x58 and sets the sideways speed
 Zombie_StartSidestepWhenDone = 0x006830C0; // type:func guess
 // src: BEHAVIOUR when its motion ends goes to the next sub-step and idles
 Zombie_IdleWhenDone = 0x006832E0; // type:func
-// src: BEHAVIOUR rotates a 40-unit sideways offset by its facing and makes it its speed
-Zombie_SetSideSpeedFromFacing = 0x006833C0; // type:func guess
+// src: BEHAVIOUR sets its step a frame to 40 units along the heading of its door's spot
+Zombie_SetStepAlongDoorHeading = 0x006833C0; // type:func
 // src: BEHAVIOUR turns to its interaction heading and then snaps to its interaction point
 Zombie_TurnToDoorFacing = 0x006834D0; // type:func guess
 // src: BEHAVIOUR step 2 waits two seconds out of play
@@ -2433,8 +2496,8 @@ Zombie_SetMotionFromFrame = 0x00686A90; // type:func
 Zombie_SetMotion = 0x00686C00; // type:func
 // src: BEHAVIOUR picks one of D_0023AE38's motion numbers that pass for the zombie, less 100; 0 when none
 Enemy_PickIdleMotion = 0x00686CA0; // type:func
-// src: BEHAVIOUR picks a random value from a list and returns it reduced by 0x6E, or 0
-Zombie_PickRandomMotion = 0x00686CE0; // type:func guess
+// src: BEHAVIOUR answers 1 when motion 111 is there, else 0: added to the walk motion's number (was Zombie_PickRandomMotion)
+Zombie_WalkVariantOffset = 0x00686CE0; // type:func
 // src: BEHAVIOUR function: Picks at random how the zombie takes a heavy hit, from one of two lists by where the hit landed. (C name func_00679510; called by Zombie_EnterHitReactionByKind, enter_actor_primary_three_alternat
 Zombie_PickStagger = 0x00686DD0; // type:func
 // src: BEHAVIOUR puts it in action 4 at the step its kind, parameter and health decide
@@ -2454,8 +2517,8 @@ Enemy_ClearAndSendEvent = 0x00687CA0; // type:func
 Zombie_IsInHitStep = 0x00687DA0; // type:func
 // src: BEHAVIOUR in action 4 step 0, 2, 0xA or 0xB
 Zombie_IsInDownedStep = 0x00687E30; // type:func
-// src: BEHAVIOUR tells whether the actor is in action 4 and has played its motion past frame 90
-Zombie_HasFinishedActionFourMotion = 0x00687E90; // type:func
+// src: BEHAVIOUR 1 when a zombie getting up is past frame 90 of its get-up motion
+Zombie_IsNearlyUp = 0x00687E90; // type:func
 // src: BEHAVIOUR a second copy of Zombie_IsDeadToRespawnF2 (rp-C8)
 Zombie_IsDeadToRespawnB = 0x00688010; // type:func
 // src: BEHAVIOUR in neither the listed action 3 steps nor action 4 steps 0, 2, 7 to 11
@@ -2514,7 +2577,8 @@ publish_base_lighting_block = 0x0068F0A0; // type:func guess
 instantiate_default_lighting_handles = 0x0068F100; // type:func guess
 clear_light_pairs = 0x0068F1A0; // type:func
 LightKey_Bind = 0x0068F1D0; // type:func
-sample_position_sector = 0x0068FBB0; // type:func guess
+// src: BEHAVIOUR lights what is drawn at a point by the two strongest lights there; it gives nothing back (was sample_position_sector, COMMUNITY label)
+Lights_SelectAtPoint = 0x0068FBB0; // type:func
 publish_global_light_parameter_blocks = 0x0068FBF0; // type:func guess
 // src: BEHAVIOUR Weapon_SelectMotionSet (selects the held weapon's motion channel table from the player's bank and resets its frame)
 Weapon_SelectMotionSet = 0x0068FF20; // type:func
@@ -2527,7 +2591,8 @@ set_door_slot_pose_from_first_key = 0x00690B30; // type:func
 // src: BEHAVIOUR BEHAVIOUR: File 2 draft: picks the program from the door zone (kinds 0 and 2), binds the model, marks the slot busy and starts the first move, like start_door_slot_program does for a character; caller
 start_door_slot_program_from_zone = 0x00691260; // type:func
 Switch_SetUpFromZone = 0x00691420; // type:func
-Switch_StartFromZone = 0x00691910; // type:func guess
+// src: BEHAVIOUR puts the switch at rest at its program's start (was Switch_StartFromZone)
+Switch_RestFromZone = 0x00691910; // type:func
 // src: BEHAVIOUR starts a room switch moving again on the curve its program has reached (rp-C9)
 Switch_RestartCurve = 0x00691B20; // type:func
 // src: BEHAVIOUR starts a room switch moving on a numbered curve of D_006ED800 (rp-C9)
@@ -2543,7 +2608,8 @@ TimerRunningBit_Clear = 0x00692940; // type:func
 zero_scene_auxiliary_sixteen_record_pool = 0x00692C70; // type:func guess
 Speech_Alloc = 0x00692CF0; // type:func
 Talk_Update = 0x006933E0; // type:func
-Talk_CountSaid = 0x00693710; // type:func
+// src: BEHAVIOUR counts the frames of the 512 script timers (was Talk_CountSaid)
+Talk_CountTimers = 0x00693710; // type:func
 Talk_FindTalker = 0x00693BF0; // type:func
 Talk_IsSpeaker = 0x00693C90; // type:func
 // src: BEHAVIOUR what the code does
@@ -2562,11 +2628,11 @@ Speech_Queue = 0x00695460; // type:func
 Text_DrawBankAndApplyFlags = 0x006954F0; // type:func
 // src: BEHAVIOUR switches eight script flags on or off from row n of the room's table
 Room_ApplyScriptFlagRow = 0x00695750; // type:func
-set_or_clear_auxiliary_spk_bit = 0x006957F0; // type:func guess
+TimerRunningBit_Switch = 0x006957F0; // type:func guess
 Enemy_EmptyPool = 0x00695820; // type:func guess
 Enemy_SaveRoomToSets = 0x00695A50; // type:func
-// src: BEHAVIOUR allocates enemy model node and loads descriptor resources
-Enemy_AllocModelNode = 0x00695B50; // type:func
+// src: BEHAVIOUR makes a whole enemy for a message's scene: one from the pool, its model loaded, hidden
+Enemy_CreateForMessage = 0x00695B50; // type:func
 // src: BEHAVIOUR Loads the textures, model and motions of an enemy's type for its model slot.
 Enemy_LoadAssets = 0x00695D00; // type:func
 // src: BEHAVIOUR Runs an enemy that a cutscene plays with: shows it, starts action 6 step 0x23 when the cutscene asks for it, moves and turns it for as many frames as it says, and plays its motion.
@@ -2579,7 +2645,7 @@ Enemy_UpdateAll = 0x006973F0; // type:func guess
 Enemy_FindRouteIndex = 0x00697B10; // type:func
 test_byte_is_one_or_five = 0x0069E2B0; // type:func
 // src: BEHAVIOUR Action 1 (waiting and watching): runs the step in act[1].
-QueenLeech_RunMovingAction = 0x006A11B0; // type:func
+QueenLeech_RunWaitAction = 0x006A11B0; // type:func
 // src: BEHAVIOUR function: The queen leech plays two motions while looking for a target in reach, then picks an action. (C name func_0068CA30; table 6FB890[2]; src/both_games/game/enemies/queen_leech/queen_leech.c:69)
 QueenLeech_AlertStep = 0x006A13A0; // type:func
 // src: BEHAVIOUR function: The queen leech waits and watches its target until it is in reach, then picks an action. (C name func_0068CBE0; table 6FB890[3]; src/both_games/game/enemies/queen_leech/queen_leech.c:106)
@@ -2638,7 +2704,8 @@ Rat_RunMoveAction = 0x006A5060; // type:func guess
 Rat_Wander = 0x006A51D0; // type:func
 Actor_KeepMotion = 0x006A53F0; // type:func
 Rat_PlayMotionEvents = 0x006A5440; // type:func
-reset_steps_and_set_action_one = 0x006A55B0; // type:func
+// src: BEHAVIOUR clears the steps, actions and way and sets state 1 (fan label reset_steps_and_set_action_one)
+Npc26_Reset = 0x006A55B0; // type:func
 admit_actor_6c_command_sequence = 0x006A56E0; // type:func guess
 // src: BEHAVIOUR idles in motion 0 and starts an approach when a target appears
 GiantBee_IdleStep = 0x006A60B0; // type:func
@@ -2856,8 +2923,8 @@ set_item_icon_palette = 0x006B68B0; // type:func
 set_item_icon_color = 0x006B68C0; // type:func
 get_item_icon_row = 0x006B68D0; // type:func
 append_consecutive_item_icon_uploads = 0x006B68F0; // type:func guess
-// src: BEHAVIOUR the same for the file icon texture
-get_file_icon_row = 0x006B69F0; // type:func
+// src: BEHAVIOUR where the n-th picture of the files page starts (formerly get_file_icon_row)
+FilesPage_GetPicture = 0x006B69F0; // type:func
 // src: BEHAVIOUR fills parts[] with the map part numbers (byte 1 of the 6-byte part records of the room's floor) whose room record is the current room; used by mark_room_seen
 list_room_map_parts = 0x006B73B0; // type:func
 // src: BEHAVIOUR calls find_floor_of_room for the NPC's room and height and drops the answer
@@ -2999,9 +3066,9 @@ count_sprites = 0x006C5720; // type:func guess
 draw_inventory_screen = 0x006C5CC0; // type:func
 // src: BEHAVIOUR copies src[from..to) and decodes it with String_CopyInverted into the buffer
 decode_message_text_range = 0x006C5F10; // type:func
-// src: BEHAVIOUR titles come from the text bank D_0023BFB4; page 3 draws the open file's icon
+// src: BEHAVIOUR titles come from the text bank gFileTexts; page 3 draws the open file's icon
 draw_file_reader_page = 0x006C6240; // type:func
-// src: BEHAVIOUR counts the flags that are set among the first D_0023BFB4[0] files; all while feature 0x5B is on; callers outside part 24: item_screen_f2.c
+// src: BEHAVIOUR counts the flags that are set among the first gFileTexts[0] files; all while feature 0x5B is on; callers outside part 24: item_screen_f2.c
 count_found_files = 0x006C67B0; // type:func
 // src: BEHAVIOUR sets render states and the fixed camera, builds a draw record for the item cell and draws it
 draw_item_screen_item_model = 0x006C6A10; // type:func
@@ -3123,8 +3190,8 @@ Thanatos_SetMotion = 0x006D4870; // type:func guess
 Thanatos_ChooseNext = 0x006D4980; // type:func guess
 Thanatos_ShowModelParts = 0x006D5090; // type:func guess
 func_006C4DA0 = 0x006D5360; // type:func
-// src: BEHAVIOUR puts it in action 7, or action 4 (0xB in File 2), by its definition
-Thanatos_StartAction4Or7 = 0x006D5860; // type:func
+// src: BEHAVIOUR row 43 of gEnemySlideStarts (was Thanatos_StartAction4Or7)
+Thanatos_StartSlideToSavedSpot = 0x006D5860; // type:func
 Actor_PlaceFromScenarioRecord = 0x006D6250; // type:func
 // src: BEHAVIOUR places actor on matching type-6 side zone and sets door action
 Zone_PlaceActorAtSide = 0x006D65E0; // type:func
@@ -3167,7 +3234,8 @@ script_op_ed_condition_first_flag = 0x006D88D0; // type:func guess
 script_op_f0_clear_room_mask_byte = 0x006D8A20; // type:func guess
 script_op_f1_set_room_mask_byte = 0x006D8A90; // type:func guess
 script_op_f3_set_scene_half_66 = 0x006D8B00; // type:func guess
-script_op_f6_activate_category_d_scene = 0x006D8B90; // type:func guess
+// src: BEHAVIOUR room script op 0xF6: turns on the kind 13 zones (was script_op_f6_activate_category_d_scene, COMMUNITY label)
+Scr_EnableShutterZones = 0x006D8B90; // type:func
 ScrOnline_ArmZones = 0x006D8C70; // type:func guess
 ScrOnline_DisarmZones = 0x006D8F00; // type:func guess
 script_op_1a0_select_single_resource = 0x006D9190; // type:func
@@ -3223,10 +3291,14 @@ Actor_HasItem = 0x006FD230; // type:func
 ModelSlot_TurnXByCurve = 0x007154D0; // type:func
 jtbl_006D53B8 = 0x00715B90;
 jtbl_006D53C8 = 0x00715BA0;
-D_006D53E0 = 0x00715BB0;
-D_006D5400 = 0x00715BD0;
-D_006D5460 = 0x00715C30;
-jtbl_006D5480 = 0x00715C50;
+// src: BEHAVIOUR the spat liquid's effects, by row and stage (Effect_SpawnThrownLiquid)
+gLiquidEffects = 0x00715BB0;
+// src: BEHAVIOUR the spat liquid's colour and size, by row (Effect_SpawnThrownLiquid)
+gLiquidLooks = 0x00715BD0;
+// src: BEHAVIOUR by enemy type: its row of the spat liquid tables (Effect_SpawnThrownLiquid)
+gLiquidRowOfEnemy = 0x00715C30;
+// src: BEHAVIOUR the steps of a drop of spat liquid
+gSpitDropSteps = 0x00715C50;
 D_006D54A0 = 0x00715CA0;
 D_006D54F8 = 0x007173D0;
 D_006D5508 = 0x007173E0;
@@ -3248,7 +3320,10 @@ D_006D5660 = 0x00717550;
 D_006D5664 = 0x00717554;
 D_006D5680 = 0x00717570;
 D_006D5690 = 0x00717580;
-D_006D57D0 = 0x007176A0;
+// src: BEHAVIOUR the characters' shared list of animations, one MotRef a row (was D_006D57D0)
+gCharSharedMotions = 0x007176A0;
+// src: BEHAVIOUR where MotEvent_Effect starts a contact effect from its bone (was D_00717DA0)
+gContactEffectOffsets = 0x00717DA0;
 D_006D5890 = 0x00717770;
 D_006D58F0 = 0x00717920;
 D_006D5960 = 0x00717960;
@@ -3264,9 +3339,10 @@ gRustedRodsActions = 0x00717C70;
 gRustedRodsDropDistances = 0x00717C90;
 D_006D5C00 = 0x00717D00;
 D_006D5F20 = 0x00717E20;
-// src: BEHAVIOUR sound table 2 of Sound_StartFromBank (rp-C8)
-gSoundDefsThird = 0x00717F20;
-D_006D6120 = 0x007181A0;
+// src: BEHAVIOUR attack list 2, laid out as gAttackDefsMain
+gAttackDefsThird = 0x00717F20;
+// src: BEHAVIOUR the hit shapes the attacks of gAttackDefsThird pick from (Attack_StartFromList, table 2)
+gAttackShapesThird = 0x007181A0;
 D_006D61E0 = 0x007182D0;
 D_006D61F0 = 0x007182E0;
 D_006D6200 = 0x007182F0;
@@ -3284,11 +3360,13 @@ D_006D66F0 = 0x00718750;
 D_006D67A0 = 0x00718800;
 D_006D67D0 = 0x00718830;
 f2_D_00718B00 = 0x00718B00;
-D_006D6CD0 = 0x00718D90;
+// src: BEHAVIOUR the corners that make end 0 of a room camera's zone (RoomCam_BuildZoneEdges)
+gCamEnd0Corners = 0x00718D90;
 D_006D6CD1 = 0x00718D91;
 D_006D6CD2 = 0x00718D92;
 D_006D6CD3 = 0x00718D93;
-D_006D6CE0 = 0x00718DA0;
+// src: BEHAVIOUR the corners that make end 1 of a room camera's zone (RoomCam_BuildZoneEdges)
+gCamEnd1Corners = 0x00718DA0;
 D_006D6CE1 = 0x00718DA1;
 D_006D6CE2 = 0x00718DA2;
 D_006D6CE3 = 0x00718DA3;
@@ -3317,7 +3395,8 @@ D_006D79C0 = 0x007198E0;
 D_006D7BD0 = 0x00719B10;
 D_006D7D08 = 0x00719C90;
 D_006D7D0A = 0x00719C92;
-D_006D7D20 = 0x00719CA0;
+// src: BEHAVIOUR the rows of Effect_SpawnBurstForward: effect, count and looks
+gForwardBursts = 0x00719CA0;
 D_006D7D21 = 0x00719CA1;
 D_006D7D22 = 0x00719CA2;
 D_006D7E00 = 0x00719D60;
@@ -3325,7 +3404,8 @@ f2_D_0071A010 = 0x0071A010;
 f2_D_0071A060 = 0x0071A060;
 D_006D8130 = 0x0071A300;
 D_006D8150 = 0x0071A310;
-D_006D8478 = 0x0071A5C8;
+// src: BEHAVIOUR the eleven bones Effect_UpdatePlayerSplashes watches
+gPlayerSplashBones = 0x0071A5C8;
 D_006D8AB0 = 0x0071AC60;
 D_006D8B30 = 0x0071ACE0;
 D_006D8EB0 = 0x0071B000;
@@ -3335,11 +3415,12 @@ gPlayersListRows = 0x0071B8C0;
 D_006D9A60 = 0x0071BA30;
 D_006D9A78 = 0x0071BA48;
 gDogActions = 0x0071C570;
-D_006DA968 = 0x0071C628;
+// src: BEHAVIOUR Dog_Update hands it to Enemy_RunKnockbacks as the dog's table of pushes
+gDogKnockDefs = 0x0071C628;
 gEnemy30MoveSteps = 0x0071CB10;
 gEnemy30HurtSteps = 0x0071CB48;
 gEnemy30JumpInStep = 0x0071CB90;
-gEnemy30ChaseOffset = 0x0071CBA0;
+gEnemy30GetUpOffset = 0x0071CBA0;
 gEnemy30LeapDistances = 0x0071CBB0;
 gEnemy30LeapHeights = 0x0071CBC0;
 gEnemy30LeapStartOffset = 0x0071CBD0;
@@ -3417,22 +3498,29 @@ f2_D_00720770 = 0x00720770;
 D_006DF5F0 = 0x00720780;
 D_006DF5F6 = 0x00720786;
 f2_D_007209B0 = 0x007209B0;
-D_006E0500 = 0x00721260;
-jtbl_006E0520 = 0x00721280;
-D_006E0550 = 0x007212B0;
-D_006E0570 = 0x007212D0;
-D_006E0580 = 0x007212E0;
+// src: BEHAVIOUR GMutant_Move runs the step act[1] picks from it
+gGMutantMoveSteps = 0x00721260;
+// src: BEHAVIOUR GMutant_Attack runs the step act[1] picks from it
+gGMutantAttackSteps = 0x00721280;
+// src: BEHAVIOUR GMutant_Dead runs the step act[1] picks from it
+gGMutantDeadSteps = 0x007212B0;
+// src: BEHAVIOUR GMutant_FollowTarget runs the step act[1] picks from it
+gGMutantFollowSteps = 0x007212D0;
+// src: BEHAVIOUR GMutant_SwayHitParts reads the tilt and the frames of the part that was hit from it
+gGMutantPartSways = 0x007212E0;
 D_006E0670 = 0x007213D0;
 // src: BEHAVIOUR each scaled joint's track group and bone, read by GMutant_SwellJoint
 gGMutantScaleJoints = 0x007213F0;
 D_006E06A1 = 0x007213F1;
 // src: BEHAVIOUR the frames each joint waits before it starts to swell
 gGMutantScaleDelays = 0x00721420;
-D_006E0710 = 0x00721460;
-D_006E0730 = 0x00721480;
-// src: BEHAVIOUR sound table 1 of Sound_StartFromBank (rp-C8)
-gSoundDefsSecond = 0x007214A0;
-D_006E2090 = 0x00723B70;
+// src: BEHAVIOUR GMutant_StartNextPatternStep takes the next move from it
+gGMutantMovePatterns = 0x00721460;
+// src: BEHAVIOUR GMutant_StartFollowPattern takes the next follow move from it
+gGMutantFollowPatterns = 0x00721480;
+// src: BEHAVIOUR sound table 1 of Attack_StartFromList (rp-C8)
+gAttackDefsSecond = 0x007214A0;
+gAttackShapesSecond = 0x00723B70;
 D_006E2484 = 0x00724134;
 gScriptBuiltInRoutine = 0x007251C0;
 D_006E3530 = 0x00725200;
@@ -3486,7 +3574,8 @@ D_006E6C50 = 0x007284E0;
 gVirusMax = 0x00728500;
 // src: BEHAVIOUR gamedecl.h comment: per character, its size (f32[3]); copied into o->scale
 gCharacterScales = 0x00728540;
-D_006E6EE0 = 0x00728770;
+// src: BEHAVIOUR the health percentages at which a condition begins (Player_SetHealthClass)
+gConditionLimits = 0x00728770;
 D_006E76F0 = 0x00728E80;
 D_006E77E0 = 0x00728F70;
 D_006E7840 = 0x00728FD0;
@@ -3495,11 +3584,13 @@ D_006E7860 = 0x00728FF0;
 D_006E78D0 = 0x00729048;
 D_006E78F0 = 0x00729070;
 D_006E78F4 = 0x00729074;
-D_006E78FC = 0x0072907C;
+// src: BEHAVIOUR four numbers for each kind of door action, the first the frame the walk stops at (was D_006E78FC)
+gDoorTimings = 0x0072907C;
 D_006E7C10 = 0x007293C0;
-// src: BEHAVIOUR sound table 0: Sound_StartFromBank's table 0 (bank and sound number per sound id); 512 rows of 32 bytes (rp-C8)
-gSoundDefsMain = 0x00729490;
-D_006EBFA0 = 0x0072D800;
+// src: BEHAVIOUR attack list 0: 32 bytes an attack, with its hit shape list, damage, hit and miss sounds (Attacks_UpdateInProgress, Attack_StartFromList)
+gAttackDefsMain = 0x00729490;
+// src: BEHAVIOUR the hit shapes the attacks of gAttackDefsMain pick from (Attack_StartFromList, table 0)
+gAttackShapesMain = 0x0072D800;
 D_006EC0C8 = 0x0072D958;
 D_006EC0D8 = 0x0072D968;
 D_006ED780 = 0x0072EE60;
@@ -3507,7 +3598,8 @@ D_006ED800 = 0x0072EEE0;
 D_006ED840 = 0x0072EF20;
 D_006ED8D0 = 0x0072EFC0;
 D_006EDD70 = 0x0072F470;
-D_006EED60 = 0x0072FD90;
+// src: BEHAVIOUR the swing curves of the doors, by motion group and set (was D_006EED60)
+gDoorSwingCurves = 0x0072FD90;
 D_006EEE98 = 0x0072FEC8;
 D_006EF080 = 0x00730070;
 D_006EF0A0 = 0x00730090;
@@ -3523,7 +3615,8 @@ D_006F4CCC = 0x0073508C;
 // src: BEHAVIOUR a table of PoseSource pointers; the alpha hunter files copy the first entry's pose (a quaternion) into unkC70
 gHunterPoseSources = 0x00735098;
 D_006F4CF4 = 0x007350B4;
-D_006F4D80 = 0x00735150;
+// src: BEHAVIOUR where Enemy_FireShotAtFrame starts a shot: 100 up, 90 forward
+gEnemyShotStartOffset = 0x00735150;
 // src: BEHAVIOUR speed rows indexed by an enemy's speed row
 gEnemySpeeds = 0x00735190;
 // src: BEHAVIOUR second column of the enemy speed rows
@@ -3717,15 +3810,16 @@ gPromptStrings = 0x00755900;
 D_0070E284 = 0x00755904;
 D_0070E2A4 = 0x00755924;
 D_0070E2B0 = 0x00755930;
-D_0070E4C0 = 0x00755B30;
+// src: BEHAVIOUR by player: the height they started to fall from (Effect_RecordHeight, Eff_SpawnWaterSplash)
+gPlayerFallStartHeight = 0x00755B30;
 D_0070E4D0 = 0x00755B40;
 D_0070E4D1 = 0x00755B41;
 D_0070E4D2 = 0x00755B42;
 D_0070E4D4 = 0x00755B44;
 gMsgTakenCharacters = 0x00755B60;
 gMsgNamedCharacters = 0x00755B80;
-// src: BEHAVIOUR the MsgFx of the cue that is running (duration, index, text offsets): filled in by Msg_StartDueCues, counted down by tick_scene_countdown_and_clear_completion_word
-gMsgCueFx = 0x00755C20;
+// src: BEHAVIOUR the MsgCaption on screen (frames left, index, line offsets): filled in by Msg_StartDueCues, counted down by tick_scene_countdown_and_clear_completion_word
+gMsgCaption = 0x00755C20;
 D_0070E538 = 0x00755C28;
 // src: BEHAVIOUR the -1-ended list of pointers to the objects' triangles that Coll_AddObjectTriangle fills; the grid tests take it as one more cell list (read-names)
 gObjectTriList = 0x00755DC0;
@@ -3815,7 +3909,8 @@ D_00719590 = 0x0075FB90;
 D_007195A4 = 0x0075FBA4;
 // src: BEHAVIOUR one bit per timer, set while it runs: Scr_IfTimerRunning and TalkCond_TimerRunning test it, TimerRunningBit_Set and TimerRunningBit_Clear change it (read-names)
 gTimerRunningBits = 0x0075FC28;
-D_00719668 = 0x0075FC68;
+// src: BEHAVIOUR the frames each script timer has run: gTalkWork.timerFrames (was D_00719668)
+gTimerFrames = 0x0075FC68;
 D_00719F00 = 0x00760500;
 D_00719F80 = 0x00760580;
 // src: BEHAVIOUR the message being built before the send function
@@ -4003,7 +4098,7 @@ Character_LoadDataBlock = 0x0034A630; // type:func
 Char_DataLoadHook = 0x0034A870;
 // src: BEHAVIOUR body: shadow normals then queue the actor; called by choose_actor_auxiliary_geometry; the File 2 copy is named so already
 queue_drop_shadow = 0x0034AB30; // type:func
-// src: BEHAVIOUR body: clears the score records, the record log and the event-done tables, counts item kinds; called by prepare_current_scenario_resource_subsystems
+// src: BEHAVIOUR body: clears the score records, the record log and the event-done tables, counts the scenario's events; called by prepare_current_scenario_resource_subsystems
 Records_ClearForScenario = 0x0034E5A0; // type:func
 func_0034B260 = 0x0034E700;
 // src: BEHAVIOUR code: walks the scenario's second event table (D_00359AF0[D_00359AC0[scenario]][1]) and awards the events whose condition 1 argument is op
@@ -4046,10 +4141,13 @@ D_00361530 = 0x00362CB0;
 D_003632F0 = 0x00364A70;
 D_00363310 = 0x00364A90;
 D_00363910 = 0x00365090;
-D_00363950 = 0x003650D0;
+// src: BEHAVIOUR the effect data block every effect is read from (Effect_InitParts)
+gEffectData = 0x003650D0;
 D_0036397C = 0x003650FC;
-D_003639B0 = 0x00365130;
-D_00363BB0 = 0x00365330;
+// src: BEHAVIOUR by effect number: its first definition (Effect_SelectVariant)
+gEffectFirstDefinition = 0x00365130;
+// src: BEHAVIOUR by effect number: how many variants it has (Effect_SelectVariant)
+gEffectVariantCounts = 0x00365330;
 // src: BEHAVIOUR the 16 event messages queued: Msg_Queue writes at gMsgQueueWritePos, Msg_ShowNext reads the next, Msg_ClearQueue clears it (read-names)
 gMsgQueue = 0x00385130;
 D_003839B2 = 0x00385132;
@@ -4070,7 +4168,8 @@ D_00385496 = 0x00386C16;
 gEnemySetTimer = 0x00387A90;
 // src: BEHAVIOUR the table of one wall that Queen Leech sets and clears; cleared at room set up
 gPushWalls = 0x00387D90;
-D_00386650 = 0x00387DD0;
+// src: BEHAVIOUR the actors registered to be pushed apart this frame (Actors_UpdatePushing)
+gPushEntries = 0x00387DD0;
 D_00386652 = 0x00387DD2;
 D_00386654 = 0x00387DD4;
 D_00386750 = 0x00387ED0;
@@ -4135,7 +4234,8 @@ D_003BB520 = 0x003BF590;
 // src: BEHAVIOUR shot.h: the pool of shots (0x1F0 bytes each); Shot_ResetPool clears it and stacks every entry as free (read-names)
 gShots = 0x003C1620;
 D_003C51B0 = 0x003C9220;
-D_003CE5B0 = 0x003D2620;
+// src: BEHAVIOUR the pool of 168 effects (Effect_ResetPool)
+gEffects = 0x003D2620;
 D_003E67E0 = 0x003EA850;
 // src: BEHAVIOUR the pool of NPC structs
 gNpcPool = 0x003EC2A0;
@@ -4150,7 +4250,7 @@ D_00470BB0 = 0x00475300;
 D_00472BC8 = 0x00477318;
 D_00472D00 = 0x00477450;
 D_00472D10 = 0x00477460;
-D_00472F10 = 0x00477660;
+gDoorModelKinds = 0x00477660;
 gDoorOpen = 0x00479721;
 D_004747C2 = 0x00479722;
 D_00476DC5 = 0x0047BD25;
@@ -4190,8 +4290,8 @@ D_0048AFB6 = 0x00490216;
 D_0048AFBA = 0x0049021A;
 D_0048B5B0 = 0x00490810;
 D_0048B7B0 = 0x00490910;
-// src: BEHAVIOUR script op 0x164 sets bit w0, the enemy group that is gone (SCR_OP_SET_ENEMY_GROUP_GONE, docs/SCRIPT_OPCODES.md); saved with the suspended game (read-names)
-gEnemyGroupsGone = 0x00490F24;
+// src: BEHAVIOUR script op 0x164 sets bit w0 to switch the enemy group on and 0x165 clears it; gamework.c leaves out a set whose bit is clear
+gEnemyGroupsOn = 0x00490F24;
 // src: BEHAVIOUR gamedecl.h comment: per event flag, who set it + 1; test_event_condition compares it with our player number + 1
 gEventFlagOwners = 0x00490F44;
 // src: BEHAVIOUR ScriptVM (include/script.h) at this address
@@ -4224,7 +4324,8 @@ D_0048D990 = 0x00492CF0;
 D_0048D994 = 0x00492CF4;
 // src: BEHAVIOUR charload.c: the motion sets, 0x1F48 bytes each, gamedata.c: MotionSet[8] per character; indexed by character in the loaders
 gCharacterMotionSets = 0x004AD500;
-D_004B9AF0 = 0x004BEE90;
+// src: BEHAVIOUR the motion set of a character whose motionGroup is 0; decode_player_motion_file fills it
+gPlayerMotionSet = 0x004BEE90;
 D_004BD990 = 0x004C2D30;
 D_004BDA30 = 0x004C2DD0;
 // src: BEHAVIOUR Material entries indexed by material id
@@ -4245,13 +4346,14 @@ D_00239CA8 = 0x00249130;
 // src: BEHAVIOUR count of free zones; 0x80 means the list is empty
 gFreeZoneCount = 0x0024AF40;
 D_0023BDE0 = 0x0024AF98;
-// src: BEHAVIOUR the first task of the list of live tasks: Task_Alloc starts the list here, Task_ResetPool clears it, Actor_DrawSecondaryList walks it (read-names)
+// src: BEHAVIOUR the first task of the list of live tasks: Task_Alloc starts the list here, Task_ResetPool clears it, Task_DrawAll walks it (read-names)
 gTaskFirst = 0x0024AFA0;
 // src: BEHAVIOUR Light_AllocSlot raises it (refusing at 0x40), Light_FreeSlot lowers it; Lights_Init clears it (read-names)
 gLightSlotsUsed = 0x0024B1B8;
 D_0030627E = 0x0031348E;
 D_0030629A = 0x003134AA;
-D_00360100 = 0x00361910;
+// src: BEHAVIOUR gMsgWork.objs (0x130): the message's 8 characters; Msg_FindFreeCharacter hands them out
+gMsgCharacters = 0x00361910;
 D_00360104 = 0x00361914;
 D_0036396C = 0x003650EC;
 D_0036399C = 0x0036511C;
@@ -4262,9 +4364,11 @@ D_00386A50 = 0x003881D0;
 gCollGrids = 0x00394F98;
 D_003938E8 = 0x00394FD8;
 gForcedCameraTime = 0x003B31D6;
-D_003AEF6C = 0x003B31EC;
+// src: BEHAVIOUR one bit for each effect that shows, set by the room camera (Effect_ShowFromMask)
+gShownEffectMask = 0x003B31EC;
 D_003AEF75 = 0x003B31F5;
-D_00470924 = 0x00475074;
+// src: BEHAVIOUR the screen fade writes its colour here each frame (was D_00470924)
+gScreenTint = 0x00475074;
 D_0047092C = 0x0047507C;
 // src: BEHAVIOUR script ops named set_global_mask_bit, clear_global_mask_bit and clear_global_mask_all set, clear and zero its bits; the scene render tick tests it
 gScriptGlobalMask = 0x004900FC;
@@ -4275,7 +4379,7 @@ gShownMapLevels = 0x00491144;
 D_0048BE14 = 0x00491178;
 // src: BEHAVIOUR GameState+0x1D: our player number, indexes the players
 gGamePlayerNo = 0x004912BD;
-D_0048BF7E = 0x004912BE;
+gMapOpenPlayer = 0x004912BE;
 D_0048BF88 = 0x004912C8;
 // src: BEHAVIOUR gGame + 0x33 (GameState.timeF, the frames of the play-time clock) read as one byte; the periodic sends and the bleed and virus steps act on multiples of it (read-names)
 gGameTimeF = 0x004912D3;
@@ -4288,7 +4392,7 @@ D_00720B08 = 0x00767178;
 // src: BEHAVIOUR Zone list, walked through ->next
 gZoneList = 0x0024AF48;
 // src: BEHAVIOUR plays motion 7 then chooses the next state
-GMutant_PlayMotion7Step = 0x00668170; // type:func
+GMutant_LashOutStep = 0x00668170; // type:func
 // src: BEHAVIOUR function: Starts the zombie walking to the next point of its route. (C name func_00665A40; table 6E5200[0]; src/both_games/game/enemies/zombie/zombie.c:405)
 Zombie_WalkRouteStart = 0x006759A0; // type:func
 // src: BEHAVIOUR function: Starts the zombie holding a chosen motion for the seconds its placement gives. (C name func_00666FB0; table 6E5310[0]; src/both_games/game/enemies/zombie/zombie_2.c:135)
@@ -4391,7 +4495,8 @@ SeveredArms_PutAwayStep = 0x006CB930; // type:func
 Enemy60_CountDownStep = 0x006D6A90; // type:func
 // src: BEHAVIOUR function: Hides unidentified enemy type 60 and takes it out of play. (C name func_006CCBE0; table 23B390[2] 23B390[3]; src/both_games/game/enemies/type_60/enemy60.c:111)
 Enemy60_HideStep = 0x006D6CF0; // type:func
-D_0023BF64 = 0x0024B1BC;
+// src: BEHAVIOUR Light_AllocRecord raises it (refusing at 0x40), the freeing function lowers it (was D_0023BF64)
+gRoomLightsUsed = 0x0024B1BC;
 gZombieRushPieces = 0x00249D60;
 gZombiePausePieces = 0x00249D68;
 gZombieReachForTargetPieces = 0x00249D70;
@@ -4421,8 +4526,8 @@ gEnemy60HiddenSteps = 0x0024A330;
 Job_DigitsMatchCode = 0x006DFCE0; // type:func
 compare_four_task_digit_bytes_code = 0x006FA680; // type:func guess
 dispatch_guest_callback_category = 0x006DF190; // type:func guess
-// src: BEHAVIOUR Gives a sound slot back to its pool of 64 and unlinks it from the active list; returns 0 when the pool is alre
-ShotPool2_Release = 0x005ABCD0; // type:func
+// src: BEHAVIOUR gives an attack's record back; Attacks_UpdateInProgress calls it for each spent attack (was ShotPool2_Release)
+Attack_Release = 0x005ABCD0; // type:func
 Job_FinishPose = 0x00714310; // type:func
 condition_player_is_out_of_game = 0x005CB8D0; // type:func
 // src: BEHAVIOUR after-a-hit step 1: motion 0x20, then recovers by health
@@ -4446,7 +4551,8 @@ Players_ResetAllProgress = 0x0063FBA0; // type:func
 update_virus_meter = 0x006BC1C0; // type:func guess
 script_op_e3_condition_first_context = 0x006D8840; // type:func guess
 script_op_ef_condition_second_context = 0x006D8990; // type:func guess
-script_op_1a4_set_active_single_actor = 0x006D9590; // type:func guess
+// src: BEHAVIOUR room script op 0x1A4: 1 stops the partner's brain (was script_op_1a4_set_active_single_actor, COMMUNITY label)
+Scr_SetPartnerStopped = 0x006D9590; // type:func
 script_op_1aa_condition_single_actor = 0x006D98F0; // type:func guess
 script_op_1ab_deactivate_selected_single = 0x006D99C0; // type:func guess
 Script_StartPlayerThreads = 0x006D6E30; // type:func guess
@@ -4459,8 +4565,10 @@ ItemPlace_SetNoGlint = 0x00566C30; // type:func
 // src: BEHAVIOUR passes our player's pending request (mode unk37, argument unk35) to the interaction update, unless a message plays; then clears the mode
 Player_RunPendingInteraction = 0x005BF580; // type:func
 Scr_NextRoutineAndYield = 0x0066C710; // type:func
-Scr_IfKindInGame = 0x00670E60; // type:func
-Scr_IfOurKind = 0x006730D0; // type:func
+// src: BEHAVIOUR room script op 0xEA: tests each player's character (was Scr_IfKindInGame)
+Scr_IfCharacterInGame = 0x00670E60; // type:func
+// src: BEHAVIOUR room script op 0x155: tests our player's character (was Scr_IfOurKind)
+Scr_IfOurCharacter = 0x006730D0; // type:func
 Scr_IfPlayerInRoom = 0x00672BD0; // type:func
 // src: BEHAVIOUR runs a room job's handler by kind; offline a partner's job uses the second table
 RoomJob_RunByKind = 0x006E60F0; // type:func
@@ -4468,8 +4576,10 @@ Scr_FlagWordSet = 0x0066D630; // type:func
 Scr_FlagWordClear = 0x0066D660; // type:func
 Scr_FlagWordSetTold = 0x0066D690; // type:func
 Scr_FlagWordClearTold = 0x0066D6C0; // type:func
-script_op_condition_strided_halfword = 0x0066FF20; // type:func guess
-Scr_SetEnemyGroupGone = 0x0066FA00; // type:func
+// src: BEHAVIOUR room script op 0xB8: tests a door's mark (was script_op_condition_strided_halfword, COMMUNITY label)
+Scr_IfDoorMark = 0x0066FF20; // type:func
+// src: BEHAVIOUR room script op 0x164: sets the group's mark in the list of switched-on enemy groups (was Scr_SetEnemyGroupGone)
+Scr_SwitchOnEnemyGroup = 0x0066FA00; // type:func
 Scr_IfAllPlayersInRoom = 0x00672CF0; // type:func
 // src: BEHAVIOUR what the code does
 Talk_GetReplyLimit = 0x00694B00; // type:func
@@ -4510,8 +4620,8 @@ PoseJob_Run = 0x006FC020; // type:func
 // src: BEHAVIOUR Action 3, step 2. Plays the falling recoil (motion 0x23), then goes down (action 4).
 Licker_RecoilFallStep = 0x005FACA0; // type:func
 TentacleTip_WaitStep = 0x005BAD20; // type:func guess
-// src: BEHAVIOUR function: Unidentified enemy type 30's dying action: shows it and runs the current step. (APPLY ONLY AFTER the four crossed File 2 symbol lines are swapped. C name func_005DCA20; table 6DACB0[4]; src/
-Enemy30_Die = 0x005E2F60; // type:func
+// src: BEHAVIOUR action 4 of enemy type 30, down and dying: runs the current step of gEnemy30DownSteps
+Enemy30_RunDownAction = 0x005E2F60; // type:func
 // src: BEHAVIOUR function: Starts the crow's hurt action for a hit of a given strength, on the ground or in the air. (C name func_005B4530; called by Crow_TakeHit; src/both_games/game/enemies/crow/crow.c:568)
 Crow_StartHurt = 0x005B9EF0; // type:func
 // src: BEHAVIOUR Starts the motion of a licker that has just been set up: lying down in action 4 (0x2C in step 3, else 0x30), else motion 0.
@@ -4565,10 +4675,13 @@ D_0048BFF8 = 0x00491338;
 D_0048BFFC = 0x0049133C;
 D_0070BEE0 = 0x00753B80;
 D_006D5E70 = 0x0074EFB0;
-D_0023BDBC = 0x0024AF74;
+// src: BEHAVIOUR how many effect parts are free (Effect_TakePart)
+gFreeEffectPartCount = 0x0024AF74;
 D_004747C0 = 0x00479720;
-D_0023ACCC = 0x00249D00;
-D_0023ACD0 = 0x00249D04;
+// src: BEHAVIOUR GMutant_ChooseNext puts the first entry in shadowDef
+gGMutantShadowDefs = 0x00249D00;
+// src: BEHAVIOUR GMutant_ChooseNext puts the first entry in hitShape
+gGMutantHitShapes = 0x00249D04;
 D_003065A8 = 0x003137B8;
 gSeveredArmsHurtSteps = 0x0024A250;
 gGiantBeeIdleChoosers = 0x0024A048;
@@ -4619,7 +4732,8 @@ gBestTargetDist = 0x0024B130;
 // src: BEHAVIOUR the Thanatos files set it to t->target (or a player) before reading it; File 2's scripts read it as the Thanatos's target
 gThanatosTarget = 0x0024B264;
 D_003B2290 = 0x003B6500;
-D_003937A0 = 0x00394E90;
+// src: BEHAVIOUR the actors that can be hit this frame, 64 at most (Actor_ClearContactsAndQueueShape)
+gHitTargets = 0x00394E90;
 // src: BEHAVIOUR action_checks.c: [0] on ordinary floors, [1] on kind 3; Char_CheckWalk, CheckRun, CheckBackAway, CheckTurn pick act[1] from .s[n]
 gWalkStepSets = 0x0071EB30;
 gActionOneStepChecks = 0x0071ED30;
@@ -4630,7 +4744,8 @@ D_0070E650 = 0x00755D40;
 gNpcModelTable = 0x00724140;
 D_00249E28 = 0x00249E28;
 D_0038AE14 = 0x0038AE14;
-D_004776E0 = 0x004776E0;
+// src: BEHAVIOUR File 2's gRoomCounters, 32 for each room (was D_004776E0)
+gRoomCountersF2 = 0x004776E0;
 // src: BEHAVIOUR targeting_interest_and_waits.c comment 'by enemy type'; motion functions index it by t->kind then by motion
 gEnemyMotionTables = 0x00734F20;
 D_00717E38 = 0x00717E38;
@@ -4640,8 +4755,8 @@ D_0071A069 = 0x00760669;
 Item_StartDelayedUpdate = 0x005650F0; // type:func
 // src: BEHAVIOUR Waits out an effect's delay, then shows it and runs its step 2
 Effect_WaitThenShow = 0x00548330; // type:func
-// src: BEHAVIOUR advances a falling effect along its rotated local velocity until it hits the floor, spawning impact effects or sampling child tracks
-Effect_UpdateRoomMotionTrack = 0x00548370; // type:func
+// src: BEHAVIOUR runs a drop of an enemy's spat liquid as it falls to the floor and splashes there
+Effect_UpdateSpitDrop = 0x00548370; // type:func
 D_00249750 = 0x00249750;
 D_00249758 = 0x00249758;
 D_00475078 = 0x00475078;
@@ -4652,7 +4767,8 @@ find_fixed_interaction_pose = 0x00550550; // type:func guess
 create_shot = 0x00551A30; // type:func guess
 tick_falling_pose_work = 0x00552C60; // type:func guess
 tick_upward_falling_pose_work = 0x00552E00; // type:func guess
-tick_rising_pose_work = 0x00553950; // type:func guess
+// src: BEHAVIOUR shot kind 11: pos y falls by a speed that grows each frame until it hits or 3 seconds pass
+Shot_FallStraightDown = 0x00553950; // type:func
 create_three_model_works = 0x00554330; // type:func guess
 init_model_bound_effect = 0x00554590; // type:func guess
 scroll_room_work_effect = 0x00559500; // type:func guess
@@ -4668,7 +4784,8 @@ GammaHunter_SideStepTurnStep = 0x0057F3D0; // type:func
 GammaHunter_RestartMotion = 0x00582E50; // type:func
 collect_unowned_flagged_item_positions = 0x00589B00; // type:func guess
 camera_halfspace_ramp = 0x00596F00; // type:func guess
-set_head_node_height_by_mode = 0x005A6CD0; // type:func guess
+// src: BEHAVIOUR sets bones 24 and 26, the chest bones Char_Breathe moves (was set_head_node_height_by_mode)
+Char_SetChestHeightByMode = 0x005A6CD0; // type:func
 dispatch_first_proxy_outside_polygon = 0x005AE9F0; // type:func guess
 create_random_surface_mark = 0x005AF100; // type:func guess
 spawn_scaled_effect_by_table = 0x005B0540; // type:func guess
@@ -4691,7 +4808,8 @@ Enemy_CopyPoseAndAdvanceStep = 0x00614E20; // type:func guess
 // src: BEHAVIOUR copies the parent's matrix and spawns effect 0x10 each frame (effects_3.c) (call sites: character_steps_and_update_lists.c)
 Effect_UpdateTrailAfterParent = 0x00628560; // type:func guess
 snap_actor_to_support = 0x00630870; // type:func guess
-choose_actor_gauge_flag = 0x00636AC0; // type:func guess
+// src: BEHAVIOUR as a struggle starts, sets or clears flag 0x800000, which ready_held_item_use reads; no gauge is in it (was choose_actor_gauge_flag)
+Struggle_RollItemUse = 0x00636AC0; // type:func
 actor_gauge_threshold = 0x0063BE40; // type:func guess
 reset_player_frame_and_step = 0x0063EF80; // type:func guess
 gSharedHitShapes = 0x0024970C;
@@ -4701,10 +4819,12 @@ GiantSpider_SetStepTimers = 0x006AF6F0; // type:func
 Enemy60_Init = 0x006D6940; // type:func
 script_op_condition_flag_bank = 0x006D9B10; // type:func guess
 Zone_RunPeriodicEffect = 0x005AA3B0; // type:func guess
-Eff_StepSpinShrinkFade = 0x00547910; // type:func
+// src: BEHAVIOUR counts a wait down, then shows the particle and gives it its first speed and spin
+Eff_WaitThenLaunch = 0x00547910; // type:func
 // src: BEHAVIOUR sets random spins, delay 5 and a drift (effects_f1.c)
 Effect_InitSpinningParticle = 0x00563450; // type:func
-jtbl_006D5BD8 = 0x00717CD8;
+// src: BEHAVIOUR the steps of a scattered fragment
+gFragmentSteps = 0x00717CD8;
 D_006D5C30 = 0x00717D30;
 D_0023A434 = 0x00249640;
 D_0023BD80 = 0x0024AF38;
@@ -4718,7 +4838,7 @@ draw_text_at_cursor = 0x001B5090; // type:func (identical code to File 1's)
 // src: BEHAVIOUR as GMutant_WalkStep but its speed is 0 or 1
 GMutant_WalkStepFlagSpeed = 0x00667DD0; // type:func
 // src: BEHAVIOUR returns 10 when this frame is in an open window, else 0; callers use it as a blend length
-GMutant_GetStaggerBlendFrames = 0x00667FE0; // type:func
+GMutant_GetStrikeBlendFrames = 0x00667FE0; // type:func
 Script_DisarmZones = 0x00671A10; // type:func guess
 // src: BEHAVIOUR picks (1,0) or (1,0x14) by whether the zombie is outside a circle around its home
 Zombie_ChooseStepByHomeDistance = 0x00684E60; // type:func
@@ -4752,7 +4872,7 @@ start_switch_motion_c = 0x006915B0; // type:func guess
 start_switch_motion_1d = 0x00691760; // type:func guess
 // src: BEHAVIOUR arms a six second timer and sets speeds that bring it to its set's place in 16 steps
 Zombie_HopToSetPlaceStart = 0x0067B170; // type:func guess
-// src: BEHAVIOUR called only for a player's acknowledgement packet (Item_ApplyReceivedAck): sets that player's bit in a per-message byte
+// src: BEHAVIOUR called only for a player's acknowledgement packet (Msg_ApplySkipRequest): sets that player's bit in a per-message byte
 Msg_MarkPlayerAcknowledged = 0x005C54F0; // type:func guess
 remove_bank_item = 0x005CA3C0; // type:func guess
 // src: BEHAVIOUR File 2 copy of Dog_RunDownAction
@@ -4843,7 +4963,8 @@ Player_LeaveRoomTemporarily = 0x0063DE40; // type:func
 Enemy_PublishNetMessage = 0x006E7C90; // type:func
 Char_PlayMotionSet0Events = 0x0056B640; // type:func
 Char_PlayMotionSet1Events = 0x00570430; // type:func
-MotionEvents_00570310 = 0x005789C0; // type:func
+// src: BEHAVIOUR picks the event list of the scenario being played (was MotionEvents_00570310)
+MotionEvents_RunScenario = 0x005789C0; // type:func
 // src: BEHAVIOUR MotionEvents_Dispatch case 2 calls it; same function in both games
 MotionEvents_Set2 = 0x005BFF20; // type:func
 // src: BEHAVIOUR plays one sound after a delay while sampling parts (effect_drifting_fragment_and_fade_f1.c, effect_update_with_sound_f2.c)
@@ -4858,18 +4979,21 @@ D_0048C006 = 0x00491346;
 gGameOwnCharOut = 0x00491347;
 D_0048C020 = 0x00491360;
 D_0048C024 = 0x00491364;
-// src: BEHAVIOUR what the code does
-Scr_ArmZoneRandom = 0x00672920; // type:func
+// src: BEHAVIOUR room script op 0x135: the difficulty picks the file; nothing is random (was Scr_ArmZoneRandom)
+Scr_PlaceFileByDifficulty = 0x00672920; // type:func
 script_op_warp_partner_to_room = 0x006D9300; // type:func guess
 script_op_set_partner_action = 0x006D9460; // type:func guess
 script_op_give_slot_partner_item = 0x006D9C60; // type:func guess
 Scr_SetFlagByZone = 0x00670AC0; // type:func guess
 Scr_SetFlagWhenInZone = 0x006734C0; // type:func guess
-script_op_start_actor_callback = 0x006D7840; // type:func guess
+// src: BEHAVIOUR room script op 0x95 in the offline table: Scr_TriggerRoomModelTurn for our own player (was script_op_start_actor_callback, COMMUNITY label)
+Scr_TriggerRoomModelTurnOffline = 0x006D7840; // type:func
 script_op_give_partner_item = 0x006D9D40; // type:func guess
 D_0023AE78 = 0x00249E30;
-D_006E6ED0 = 0x00728760;
-D_006E6D10 = 0x007285A0;
+// src: BEHAVIOUR each character's full health, copied to maxHp as it is set up
+gCharacterMaxHealth = 0x00728760;
+// src: BEHAVIOUR copied to each character's heightOffset as it is set up
+gCharacterHeightOffset = 0x007285A0;
 D_002FC4D0 = 0x0030C320;
 D_002F88D0 = 0x00308092;
 D_006E7C30 = 0x00729430;
@@ -5053,7 +5177,7 @@ Enemy45_StandAndWatch = 0x005E5380; // type:func
 // src: BEHAVIOUR function: Type 45 goes after its target with its second moving motion, looking at it. (C name func_005E5620; table 71CC80[4]; src/file2_only/game/enemies/zombie/zombie.c:205)
 Enemy45_HurryAfterTarget = 0x005E5620; // type:func
 // src: BEHAVIOUR function: Type 45's second attack, turning to its target early in the motion. (C name func_005E6320; table 71CCB0[4]; src/file2_only/game/enemies/zombie/zombie.c:401)
-Enemy45_AttackSecond = 0x005E6320; // type:func
+Enemy45_AttackMotion8 = 0x005E6320; // type:func
 // src: BEHAVIOUR function: Type 45 flinches from its attacker, then falls if out of health or goes back to acting. (C name func_005E6790; table 71CCC8[1]; called by func_005E6890; src/file2_only/game/enemies/zombie/zo
 Enemy45_Hurt = 0x005E6790; // type:func
 // src: BEHAVIOUR function: Turns type 45 to the door and moves it to the standing place. (C name func_005E7820; table 71CDE0[1] 71CE20[1]; src/file2_only/game/enemies/zombie/zombie_2.c:194)
@@ -5075,9 +5199,9 @@ Enemy45_ComeOutOfDoor = 0x005E8990; // type:func
 // src: BEHAVIOUR function: Type 45 comes back into play walking, then picks what to do. (C name func_005E8BC0; table 71CD20[1]; src/file2_only/game/enemies/zombie/zombie_2.c:278)
 Enemy45_ReturnWalking = 0x005E8BC0; // type:func
 // src: BEHAVIOUR function: Sends type 45 to one of its resting steps, picked at random. (C name func_005E8D90; called by func_005E5080, func_005E51D0; src/file2_only/game/enemies/zombie/zombie.c:678)
-Enemy45_GoIdle = 0x005E8D90; // type:func
+Enemy45_ChooseWanderStep = 0x005E8D90; // type:func
 // src: BEHAVIOUR function: Sends type 45 to stand watching its target when this console runs the room, else to idle. (C name func_005E8E70; called by func_005E5080, func_005E51D0; src/file2_only/game/enemies/zombie/zo
-Enemy45_GoWatchTarget = 0x005E8E70; // type:func
+Enemy45_GoAfterTarget = 0x005E8E70; // type:func
 // src: BEHAVIOUR function: Puts type 45 into the hurt step that suits the kind of hit. (C name func_005E9660; called by func_005E9250; src/file2_only/game/enemies/zombie/zombie.c:737)
 Enemy45_StartHurt = 0x005E9660; // type:func
 // src: BEHAVIOUR function: Applies the two pushes on type 45's body for this frame. (C name func_005E96C0; called by func_005E4B60; src/file2_only/game/enemies/zombie/zombie_2.c:364)
@@ -5150,7 +5274,7 @@ Enemy_DecayInterest = 0x00613B60; // type:func
 Enemy_ScoreTargetInView = 0x006133F0; // type:func
 // src: BEHAVIOUR function: File 2: tells on which side of an enemy's view a point lies. (C name func_00613D80; called by func_00611900, func_0069A390; src/file2_only/game/enemies/targeting/targeting.c:233)
 Enemy_GetViewSide = 0x00613D80; // type:func
-// src: BEHAVIOUR function: File 2: puts an enemy's four colour bytes back to full. (C name func_00615C90; called by func_005B96A0, Zombie_ReturnThroughDoor; src/file2_only/game/enemies/common_update/common_upd
+// src: BEHAVIOUR function: File 2: puts an enemy's four colour bytes back to full. (C name func_00615C90; called by func_005B96A0, Enemy45_ReturnThroughDoor; src/file2_only/game/enemies/common_update/common_upd
 Enemy_SetFullColour = 0x00615C90; // type:func
 // src: BEHAVIOUR counts a kill for the player (call sites: files_and_map_12_f2.c; the two message names Enemy_WriteKillCreditMsg4 and Enemy_ApplyKillCreditMsg4 already say kill)
 Enemy_CountKillForPlayer = 0x00615CB0; // type:func
@@ -5235,11 +5359,11 @@ Zombie_ReachGrabTry = 0x0067ACD0; // type:func
 // src: BEHAVIOUR function: File 2: flips the zombie's heading half way round in the middle of its turning grab. (C name func_0067AE40; table 726B30[1]; src/file2_only/game/enemies/zombie/zombie_2.c:463)
 Zombie_TurnGrabHalfTurn = 0x0067AE40; // type:func
 // src: BEHAVIOUR function: File 2: moves the turning grab on to its reaching motion after a few frames. (C name func_0067AEB0; table 726B30[2]; src/file2_only/game/enemies/zombie/zombie_4.c:169)
-Zombie_TurnGrabSettle = 0x0067AEB0; // type:func
+Zombie_HalfTurnGrabLunge = 0x0067AEB0; // type:func
 // src: BEHAVIOUR function: File 2: the zombie turns and reaches, grabbing its target if it touches. (C name func_0067AF20; table 726B30[3]; src/file2_only/game/enemies/zombie/zombie_3.c:589)
-Zombie_TurnGrabReach = 0x0067AF20; // type:func
+Zombie_HalfTurnGrabFace = 0x0067AF20; // type:func
 // src: BEHAVIOUR function: File 2: the end of the turning grab, still able to catch the target. (C name func_0067B030; table 726B30[4]; src/file2_only/game/enemies/zombie/zombie_3.c:615)
-Zombie_TurnGrabFinish = 0x0067B030; // type:func
+Zombie_HalfTurnGrabCatch = 0x0067B030; // type:func
 // src: BEHAVIOUR step 8 is the grab of a zombie placed beside the target
 Zombie_PlacedGrab = 0x0067B5E0; // type:func
 // src: BEHAVIOUR sets a one-second wait
@@ -5343,7 +5467,7 @@ Caterpillar_ReactToHit = 0x0069DA30; // type:func
 // src: BEHAVIOUR function: File 2: the caterpillar is knocked down and lies for a time set by the difficulty. (C name func_0069DBC0; table 73C660[3]; src/file2_only/game/enemies/caterpillar/caterpillar.c:451)
 Caterpillar_KnockedDown = 0x0069DBC0; // type:func
 // src: BEHAVIOUR writes the distance and turn to the saved pose and returns 1 when close (call sites: g_mutant_f2.c)
-Caterpillar_MeasureSavedPoseDistance = 0x0069E210; // type:func
+Caterpillar_CheckSavedPose = 0x0069E210; // type:func
 // src: BEHAVIOUR function: File 2: tells whether the caterpillar is past its opening action and not dead. (C name func_0069E4B0; called by func_006985B0; src/file2_only/game/enemies/caterpillar/caterpillar.c:600)
 Caterpillar_IsInPlay = 0x0069E4B0; // type:func
 // src: BEHAVIOUR function: File 2: starts the caterpillar moving when its target is straight ahead. (C name func_0069E920; called by func_00699BD0; src/file2_only/game/enemies/caterpillar/caterpillar.c:649)
@@ -5363,7 +5487,7 @@ Caterpillar_IsPlayerNearAfterFrame = 0x0069F7A0; // type:func
 // src: BEHAVIOUR function: File 2: applies or clears the two extra turns on the caterpillar's body. (C name func_0069FA50; called by func_006985B0; src/file2_only/game/enemies/caterpillar/caterpillar.c:907)
 Caterpillar_UpdateBodyTwist = 0x0069FA50; // type:func
 // src: BEHAVIOUR function: File 2: picks one of four table values at random and starts a short wait for it. (C name func_0069FA90; called by func_0069E4E0; src/file2_only/game/enemies/caterpillar/caterpillar.c:920)
-Caterpillar_PickWaitValue = 0x0069FA90; // type:func
+Caterpillar_PickHitPart = 0x0069FA90; // type:func
 // src: BEHAVIOUR the queen leech's whole per-frame update: its target, timers, current action, sound, joints
 QueenLeech_Update = 0x006A0C10; // type:func
 // src: BEHAVIOUR sets the queen leech up: picks its first target, pose, collision sphere and effects
@@ -5463,7 +5587,7 @@ Enemy_WritePlaceByteFullMsg40 = 0x006EC020; // type:func
 // src: BEHAVIOUR function: File 2: writes online message 41 about an enemy, which carries place, heading and one more byte, then all that message 44 carries. (C name func_006EC250; called by construct_actor_state_mess
 Enemy_WritePlaceByteFullMsg41 = 0x006EC250; // type:func
 // src: BEHAVIOUR function: File 2: writes online message 42 about an enemy, which carries place and heading, then all that message 45 carries. (C name func_006EC4A0; called by construct_actor_state_message_by_opcode_a
-Enemy_WritePlaceFullMsg42 = 0x006EC4A0; // type:func
+Enemy_WriteHitPlaceMsg42 = 0x006EC4A0; // type:func
 // src: BEHAVIOUR function: File 2: writes online message 46 about an enemy, which carries place and heading, then all that message 47 carries. (C name func_006ED170; called by construct_actor_state_message_by_opcode_a
 Enemy_WritePlaceFullMsg46 = 0x006ED170; // type:func
 // src: BEHAVIOUR function: File 2: writes online message 47 about an enemy, which carries action, counters, place and target. (C name func_006ED330; called by construct_actor_state_message_by_opcode_and_update_snapsho
@@ -5493,9 +5617,9 @@ Enemy_WriteRouteBytesMsg56 = 0x006ED940; // type:func
 // src: BEHAVIOUR function: File 2: applies online message 56 about an enemy, which carries two of the enemy's route bytes. (C name func_006ED960; called by func_006E84A0; src/file2_only/game/enemies/common_update/comm
 Enemy_ApplyRouteBytesMsg56 = 0x006ED960; // type:func
 // src: BEHAVIOUR function: File 2: writes online message 57 about an enemy, which carries one byte of the enemy set. (C name func_006ED9B0; called by construct_actor_state_message_by_opcode_and_update_snapshot_candida
-Enemy_WriteSetFlagsMsg57 = 0x006ED9B0; // type:func
+Enemy_WriteLastRoutePointMsg57 = 0x006ED9B0; // type:func
 // src: BEHAVIOUR function: File 2: applies online message 57 about an enemy, which carries one byte of the enemy set. (C name func_006ED9E0; called by func_006E84A0; src/file2_only/game/enemies/common_update/common_up
-Enemy_ApplySetFlagsMsg57 = 0x006ED9E0; // type:func
+Enemy_ApplyLastRoutePointMsg57 = 0x006ED9E0; // type:func
 // src: BEHAVIOUR function: File 2: applies online message 58 about an enemy, which carries place, room and one extra number. (C name func_006ED9F0; called by func_006E84A0; src/file2_only/game/enemies/common_update/co
 Enemy_ApplyPlaceValueMsg58 = 0x006ED9F0; // type:func
 // src: BEHAVIOUR function: File 2: writes online message 59 about an enemy, which carries place, goal, timer, action and motion. (C name func_006EDAE0; called by construct_actor_state_message_by_opcode_and_update_snap
@@ -5705,9 +5829,9 @@ set_actor_visible_b = 0x006B4F40; // type:func
 // src: BEHAVIOUR BEHAVIOUR: mode 0 loads the common item messages, mode 1 the room's map, sets the other's loaded flag to 0
 start_screen_data_load = 0x006BAB40; // type:func
 // src: BEHAVIOUR its caller draws the result as the entry's name line (file list page); first string of the message table entry
-copy_file_title_text = 0x006BB160; // type:func
+SpecialItem_CopyNameF2 = 0x006BB160; // type:func
 // src: BEHAVIOUR its caller draws the result as the description line under the name (file list page); second string of the entry
-copy_file_description_text = 0x006BB1B0; // type:func
+SpecialItem_CopyDescriptionF2 = 0x006BB1B0; // type:func
 // src: BEHAVIOUR callers: item screen update (steps 1 and 2) and the item pickup request, each moves the cursor of the slot just chosen
 place_inventory_cursor = 0x006BE460; // type:func
 // src: BEHAVIOUR reads the pad, moves a six-row window over the entry count, confirm opens the entry, cancel calls close_status_menu; same fields as the file list page
@@ -5764,8 +5888,8 @@ start_files_background = 0x006B53D0; // type:func
 Enemy_RunActionAndRestorePos = 0x006B4CA0; // type:func
 // src: BEHAVIOUR runs the handler of D_0073F190 for unk4 and sends the thing to action 2 when its hp is gone
 Enemy_RunVariantHandler = 0x006B4F70; // type:func
-// src: BEHAVIOUR true for all scenarios except 0, 6, 10, 15, 20, 26 and 40; close_status_menu plays the close sound only when it is 0
-scenario_silences_map_close = 0x006B6A80; // type:func
+// src: BEHAVIOUR true for all scenarios except 0, 6, 10, 15, 20, 26 and 40; close_status_menu plays the close sound only when it is 0 (formerly scenario_silences_map_close)
+Scenario_HasNoMap = 0x006B6A80; // type:func
 // src: BEHAVIOUR scenario 10 (Underbelly), room 4, local character 2 (Jim)
 is_jim_in_underbelly_room_4 = 0x006B80C0; // type:func
 // src: BEHAVIOUR compares the view id with the current map view byte
@@ -5774,8 +5898,8 @@ MapView_DiffersFromCurrent = 0x006B8070; // type:func
 append_item_icon_clut_upload_reference = 0x006B8780; // type:func
 // src: BEHAVIOUR File 2 twin
 append_file_clut_upload_reference = 0x006B8810; // type:func
-// src: BEHAVIOUR returns the first of the loaded pack entries D_0076A6E0
-get_first_screen_pack = 0x006BA8B0; // type:func
+// src: BEHAVIOUR formerly get_first_screen_pack: returns entry 0 of the loaded pack, which map_screen_loading_f2.c keeps as the special items' messages
+SpecialItem_GetMessages = 0x006BA8B0; // type:func
 // src: BEHAVIOUR copies the name (two forms by D_003137DD) of the entry of the map's 0x58 byte room records whose id is the room
 copy_map_room_name = 0x006BB4C0; // type:func
 // src: BEHAVIOUR File 2 twin of the File 1 function: starts the character's voice stream
@@ -5819,7 +5943,8 @@ TalkCond_ActorWithin800 = 0x005CBDE0; // type:func
 TalkCond_ActorWithin = 0x005CBF80; // type:func
 Char_StepShoved = 0x005A0250; // type:func
 D_006D6E90 = 0x00718F90;
-D_00239DD8 = 0x00249254;
+// src: BEHAVIOUR minus a quarter turn in radians (was D_00239DD8)
+gMinusQuarterTurn = 0x00249254;
 RegisLicker_Update = 0x00583B20; // type:func
 Effect_UpdateTumblingFragment = 0x00628C60; // type:func
 D_006D6490 = 0x007185C0;
@@ -5827,7 +5952,8 @@ D_006D64E0 = 0x00718610;
 Thanatos_WalkToDoorStep = 0x006D2F20; // type:func
 D_00707EA6 = 0x0074CC26;
 Enemy_Wither = 0x00688140; // type:func
-Scr_SelectItemByType = 0x0066D2C0; // type:func
+// src: BEHAVIOUR room script op 0x3C: picks the players by character (was Scr_SelectItemByType)
+Scr_SelectItemByCharacter = 0x0066D2C0; // type:func
 script_op_1a6_set_single_actor = 0x006D9680; // type:func
 // src: BEHAVIOUR what the code does
 Partner_SetAction = 0x007DA650; // type:func
@@ -5901,14 +6027,16 @@ play_ba0_flagged_action30 = 0x0055D540; // type:func
 D_006D59A0 = 0x007179B0;
 play_ba0_ba4_flagged_action30 = 0x0055D930; // type:func
 play_d2_d3_recovery_motion = 0x00558A30; // type:func
-D_006D5818 = 0x007176E8;
+// src: BEHAVIOUR the animation of Char_StepCryAndPlayMotion (was D_006D5818)
+gCryStepMotion = 0x007176E8;
 Char_StepCryAndPlayMotion = 0x0059EA10; // type:func
 Char_ChooseActionReadyRunning = 0x00621F30; // type:func
 Char_ChooseActionReadyTurningRunning = 0x006220F0; // type:func
 Char_ChooseActionReadyTurningWalking = 0x00621D50; // type:func
 Char_ChooseActionReadyTurningOnSpot = 0x006219E0; // type:func
 Char_StepTurn = 0x00640A30; // type:func
-Char_StepSideRoll = 0x00558740; // type:func
+// src: BEHAVIOUR moves sideways from the stance; nothing shows a roll (was Char_StepSideRoll)
+Char_StepSideMove = 0x00558740; // type:func
 D_0023BE50 = 0x0024B0A8;
 D_0023BE54 = 0x0024B0AC;
 Char_StepDoorMotion = 0x006454E0; // type:func
@@ -5924,7 +6052,8 @@ SeveredArms_SetStepTimers = 0x006CBA10; // type:func
 ItemActor_UpdateGlint = 0x005663B0; // type:func
 Licker_PickStepVariant = 0x005FC9A0; // type:func
 Players_RoomStart = 0x006402B0; // type:func
-reset_command_steps_to_two_and_send = 0x006F8240; // type:func
+// src: BEHAVIOUR state 1 of ScriptedNpc_Update: clears the steps, sets state 2 and tells the others (fan label reset_command_steps_to_two_and_send)
+ScriptedNpc_Start = 0x006F8240; // type:func
 InteractionJob_ResumeOrCancel = 0x005901D0; // type:func
 Players_SetUpFromBootInfo = 0x005BEBF0; // type:func
 Licker_SetStepTimers = 0x005FCB30; // type:func
@@ -5942,7 +6071,8 @@ D_0023A7D8 = 0x002496F0;
 D_007209A4 = 0x00767014;
 Effect_UpdateThenFadeOut = 0x00628840; // type:func
 TentacleTip_HandleHit = 0x005BC990; // type:func
-D_006DAF18 = 0x0071CF90;
+// src: BEHAVIOUR the leap into the room each frame, along its heading (AlphaHunter_RiseAndDropIn)
+gHunterLeapStep = 0x0071CF90;
 D_0023BEF4 = 0x0024B14C;
 D_0023BEF8 = 0x0024B150;
 D_0023BEFC = 0x0024B154;
@@ -5993,8 +6123,10 @@ D_0035FFFF = 0x0036180F;
 D_0035FFFB = 0x0036180B;
 D_0023AB70 = 0x00249B60;
 gGiantBeeKnockPairs = 0x0024A030;
-D_00718F30 = 0x00718F30;
-D_006D6E40 = 0x00718FB0;
+// src: BEHAVIOUR the stagger of Char_StepShoved4, a pair for each motion set (was D_00718F30)
+gShoved4Motions = 0x00718F30;
+// src: BEHAVIOUR the reel of Actor_StepHitThenDie, a pair for each motion set (was D_006D6E40)
+gHitThenDieMotions = 0x00718FB0;
 D_00476890 = 0x0047B7E8;
 gItemsGivenCount = 0x0038AE10;
 D_00476888 = 0x0047B7E0;
@@ -6006,11 +6138,14 @@ refresh_player_ui_status_bytes = 0x006BD110; // type:func
 Actor_StepHitThenDie = 0x005A04D0; // type:func
 Zombie_Update = 0x00674C50; // type:func
 GiantBee_TakeHit = 0x006AA550; // type:func
-tick_record_selected_transition_channel = 0x006E6AA0; // type:func
+// src: BEHAVIOUR asks for claim args[0]; once ours it sets player flag args[1] (fan label tick_record_selected_transition_channel)
+Job_ClaimThenFlag = 0x006E6AA0; // type:func
 Player_RoomStartOwn = 0x0063FBF0; // type:func
-Char_IsActionFree = 0x00638F60; // type:func
+// src: BEHAVIOUR 1 when the change of step is one among the ordinary moving and aiming steps; Player_Step then sends no whole state (was Char_IsActionFree)
+Char_IsSmallStepChange = 0x00638F60; // type:func
 Char_StepTakeInHand = 0x00647960; // type:func
-tick_message64_then_flag60 = 0x006FD0D0; // type:func
+// src: BEHAVIOUR a yes/no question; yes sets the flag in its arguments (fan label tick_message64_then_flag60)
+Job_AskThenFlag = 0x006FD0D0; // type:func
 D_006D56A0 = 0x00717590;
 D_006D56A1 = 0x00717591;
 D_0024B2F0 = 0x0024B2F0;
@@ -6075,6 +6210,7 @@ D_006E76C0 = 0x00728E50;
 D_006E7210 = 0x00728A50;
 D_006E7630 = 0x00728E00;
 D_006E7280 = 0x00728AC0;
-D_006DD9B0 = 0x0071EB90;
+// src: BEHAVIOUR the steps that zone actions start (was D_006DD9B0)
+gZoneActionSteps = 0x0071EB90;
 gItemListCorner = 0x00740A90;
 gItemListTop = 0x00740A92;

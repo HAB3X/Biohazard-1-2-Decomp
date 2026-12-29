@@ -1,14 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > not identified > func_002B9F10_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_00185AD0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
-void Libc_Strcpy__as_strcpy(char *, char *) __asm__("strcpy");
-char * Libc_Strcat__as_strcat(char *, const char *) __asm__("strcat");
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md. */
+void strcpy(char *, char *);
+char * strcat(char *, const char *);
 typedef struct { unsigned char zero,sec,min,hour,day,month; unsigned short year; } MCDate;
 typedef struct { unsigned short mode,pad; int size; MCDate created; int cl,index; MCDate modified; int f20; char pad24[0x3c]; unsigned char extra; char rest[0x19f]; } MCEnt;
 typedef struct { int busy; char pad[0x894]; } MCPortTail;
@@ -29,9 +26,7 @@ extern int flush_libmc2_cluster_cache(int);
    In: `dev`, the card; `path`. Out: 0 when deleted. 0x8101000D when the entry may not be written. 0x8101005A when a
    folder is not empty. 0x8101006F on a card error. Other codes from the search.
    Called by basic_thread.
-   Name: from Syphon Filter's decomp.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_00185AD0.c func_00185AD0
 int func_00185AD0(int dev, char *path) {
     MCEnt st;
@@ -49,8 +44,8 @@ int func_00185AD0(int dev, char *path) {
     /* Step 2. An entry that may not be written cannot be deleted. A folder must be empty. */
     if (!(st.mode & 2)) return 0x8101000D;
     if (st.mode & 0x20) {
-        Libc_Strcpy__as_strcpy(tmp, full);
-        Libc_Strcat__as_strcat(tmp, D_002234A0); /* add the pattern that lists everything in the folder */
+        strcpy(tmp, full);
+        strcat(tmp, D_002234A0); /* add the pattern that lists everything in the folder */
         err = _sceMcFatGetDir(dev, tmp, 0, -1, 0, &cnt);
         if (err) return err;
         if (cnt > 0) return 0x8101005A;

@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | engine > text > hdd_prompt_tables_f2.c */
-/* File 2 HDD status prompt line tables. */
+/* File 2's memory card messages (loading, not formatted, no save data). */
 
 #include "common.h"
 

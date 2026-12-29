@@ -7,8 +7,7 @@
    ERR_get_state: the calling thread's error ring, created on first use; a shared static ring when memory runs out.
    Derived from SSLeay / OpenSSL (notice below).
    Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); LHASH: SSL-C's hash table, which
-   grows and shrinks as entries come and go. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   grows and shrinks as entries come and go. Other words: libraries/README.md. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_get_state).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -94,9 +93,7 @@ extern char D_0071C1C8[];
    spare list.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by ERR_clear_error,
-   ERR_put_error and 2 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ERR_put_error and 2 more. */
 // src: PES6 src/overlays/https/func_00BB37E8.c func_00BB37E8
 ERR_STATE *ERR_get_state(void) {
     ErrorTables *tables = get_common_global();
@@ -118,10 +115,10 @@ ERR_STATE *ERR_get_state(void) {
                 return &D_00720518;
             }
         } else {
-            /* Look this job's list up in the table. */
             R_lock_ctrl(CRYPTO_UNLOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2c9);
         }
     } else {
+        /* Look this job's list up in the table. */
         key.pid = pid;
         state = (ERR_STATE *)lh_retrieve(tables->threadHash, (char *)&key);
         R_lock_ctrl(CRYPTO_UNLOCK | CRYPTO_READ, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2d4);

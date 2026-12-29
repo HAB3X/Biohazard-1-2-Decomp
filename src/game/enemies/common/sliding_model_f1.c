@@ -1,10 +1,7 @@
 /* FILE 1 ONLY | game > enemies > common > sliding_model_f1.c */
 /* The sliding model, File 1: a big piece of a room (one of the room's own models) that slides back and forth along a
    track. The game runs it as an enemy, with a shape that players bump into. Which room has it, and what it looks
-   like, is not known yet. This file has its shape, its table of actions, its frame and its set-up.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   like, is not known yet. This file has its shape, its table of actions, its frame and its set-up. */
 
 #include "common.h"
 #include "sliding_model.h"
@@ -44,11 +41,7 @@ SlidingAction gSlidingModelActions[4] = {
 /* Runs the sliding model for one frame: it cannot be hit, then its current action runs (gSlidingModelActions).
 
    When the game runs it: once a frame while the sliding model is in the room.
-   In: t, the sliding model. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: t, the sliding model. Out: nothing. */
 void SlidingModel_Run(Thing *t) {
     /* movement flags for this frame: walls do not stop it (1), it keeps its floor (2), and 0x10 (not known yet) */
     t->moveFlags = 0x13;
@@ -64,11 +57,7 @@ void SlidingModel_Run(Thing *t) {
         frame 1: put it at its start place, a quarter turn round, not drawn itself, with its shape for hits
         frame 2: take over the first model the room's script lists (the room piece that will slide): copy where that
         piece stands and tie the piece to this object, so that the piece moves when it moves. Then find the room
-        object with id 0x1A, which moves with it too (kept as "link"); what that object is is not known yet
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+        object with id 0x1A, which moves with it too (kept as "link"); what that object is is not known yet */
 void SlidingModel_Init(SlidingModel *s) {
     SlidingLink *p;
     s32 addr;

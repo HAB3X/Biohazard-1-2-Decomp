@@ -3,13 +3,14 @@
 /* What File 2 shows at a weapon's muzzle. */
 
 #include "common.h"
+#include "effect.h"
 #include "effect_spawn_at_muzzle_f2.h"
 
 /* Makes the effect of a weapon at its muzzle, by `kind`: smoke, fire, a held spray or a tinted flash.
    File 2 only. */
 void Effect_SpawnAtMuzzle(ActorF2 *o, Mat44 *m, Vec3 *at, u32 kind) {
-    Vec3 mouth = D_00719A28;
-    ThreeTints tint = D_00719A40;
+    Vec3 mouth = gMuzzlePlace;
+    ThreeTints tint = gMuzzleTints;
     Mat44 turned;
     Obj250L *p;
     s32 which;
@@ -20,6 +21,7 @@ void Effect_SpawnAtMuzzle(ActorF2 *o, Mat44 *m, Vec3 *at, u32 kind) {
             which = 0x13;
             break;
         }
+        /* fall through */
     case 0:
         which = 0xA;
         break;
@@ -43,7 +45,8 @@ void Effect_SpawnAtMuzzle(ActorF2 *o, Mat44 *m, Vec3 *at, u32 kind) {
         mouth.x += at->x;
         mouth.y += at->y;
         mouth.z += at->z;
-        Effect_SpawnStandard(&turned, &mouth, 1, 0xE, -1, 0x1A193);
+        Effect_SpawnStandard(&turned, &mouth, 1, 0xE, -1, EFFECT_FLAGS_STANDARD);
+        /* fall through */
     case 4:
         which = 0xE;
         break;
@@ -54,17 +57,18 @@ void Effect_SpawnAtMuzzle(ActorF2 *o, Mat44 *m, Vec3 *at, u32 kind) {
     case 9:
     case 10:
     case 11:
-        p = Effect_SpawnStandard(m, at, 0, 0x11, 0, 0x1A193);
+        p = Effect_SpawnStandard(m, at, 0, 0x11, 0, EFFECT_FLAGS_STANDARD);
         if (p != NULL && kind != 8) {
             s32 n = kind - 9;
 
             Effect_SetTint(p, tint.v[n].v[0], tint.v[n].v[1], tint.v[n].v[2]);
         }
+        /* fall through */
     default:
         return;
     }
-    Effect_SpawnStandard(m, at, 1, which, -1, 0x1A193);
+    Effect_SpawnStandard(m, at, 1, which, -1, EFFECT_FLAGS_STANDARD);
 }
 
 /* Where the effect sits, from the middle of the hand. */
-Vec3 D_00719A28 = { 0.0f, 0.0f, -106.362f };
+Vec3 gMuzzlePlace = { 0.0f, 0.0f, -106.362f };

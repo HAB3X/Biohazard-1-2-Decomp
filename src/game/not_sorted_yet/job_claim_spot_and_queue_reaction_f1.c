@@ -13,7 +13,7 @@
 #include "enums/character.h"
 
 /* Our player claims spot args[0] of the room and, once it is theirs, walks to where it is (args[1]) and bends down to
-   it. Mark does not do it: he plays a sound (D_0070E2A0) instead and the job ends.
+   it. Mark does not do it: he gets a line of text (D_0070E2A0) for 2 seconds instead and the job ends.
    Step map:
      0 asks for the claim (300 frames) and holds the player still (reaction 5);
      1 waits for the answer: 0 it is ours, go on; 1 somebody else has it, stop; 2 not known yet;
@@ -22,10 +22,7 @@
      4 waits: another part of the game moves the job on;
      6 goes back to the step saved in unk3 while the player has flag 0x40 (and D_0048BF50 is 0), else as 5;
      5 gives the claim up and ends the job.
-   A player who gets busy before step 4, or gets status 0x20000, ends it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   A player who gets busy before step 4, or gets status 0x20000, ends it. */
 void Job_ClaimSpotAndBendToIt(Job *j) {
     DrawObjFull *p;
     PoseSpot *s;
@@ -77,7 +74,7 @@ void Job_ClaimSpotAndBendToIt(Job *j) {
         /* match: both tests of the step are in the original, though the first is always true here; without them the
            function is four to seven instructions shorter. */
         if (p->character == CHARACTER_MARK && j->step == 3) {
-            str_play_vol(D_0070E2A0, 60, 1);
+            Text_ShowLines(D_0070E2A0, 60, 1);
             j->step = 5;
         }
         if (j->step == 5) {

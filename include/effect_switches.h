@@ -12,6 +12,7 @@ enum EffectPlaceFlag {
     EFFECT_PLACE_SCALED = 4,        /* its size multiplies each part's place and size */
     EFFECT_PLACE_FULL_COLOUR = 8,   /* full colour, whatever the track says */
     EFFECT_PLACE_TO_CAMERA = 0x20,  /* its parts are drawn nearer the camera, by toCamera */
+    EFFECT_PLACE_RANDOM_YAW = 0x80, /* faces a random way, picked on its first frame */
     EFFECT_PLACE_FADE = 0x100       /* its fade level multiplies each part's fade */
 };
 
@@ -37,8 +38,23 @@ enum EffectTableFlag {
 #endif
 };
 
+/* What an effect does when its time is up (Obj250L.endMode). */
+enum EffectEndMode {
+    EFFECT_END_LOOP = 0,            /* starts again */
+    EFFECT_END_FREE = 1,            /* frees itself */
+    EFFECT_END_HOLD = 2             /* stays on its last frame */
+};
+
+/* How an effect is drawn (Obj250L.flags; Effect_QueueList0 and Effect_QueueList1 read them). */
+enum EffectDrawFlag {
+    EFFECT_BY_PARTS = 0x2000,       /* its parts are drawn, and freed at its end, one by one */
+    EFFECT_IN_WORLD = 0x8000,       /* drawn in the 3D world, not as a flat picture */
+    EFFECT_SORT_BY_DEPTH = 0x10000  /* (list 1) sorted by its depth, not by its distance from the camera */
+};
+
 /* A part's flags. */
 enum EffectPartFlag {
+    EFFECT_PART_TINTED = 0x40,      /* keeps the colour Effect_SetTint gave it */
     EFFECT_PART_FACES_CAMERA = 0x800 /* turned to face the camera, not the way its effect is (Effect_BuildPartMatrix) */
 };
 

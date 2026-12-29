@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpdate_weekday_long.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c).
    weekday: the day number of a full weekday name, as RFC 850 dates write it.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <ctype.h>
 #include <stdio.h>
@@ -30,9 +29,7 @@ extern char D_0071A650[];
    name. In: `str`, `len`, the name and its length. Out: 0 for Sunday to 6 for Saturday, or -1 when it is not a
    weekday's name. asctime_date2time and rfc_date2time (scehttpdate_parse.c) call it when they read a server's date.
    Sony's name is weekday; open-bn's source calls it http_parse_weekday_long.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpdate.c http_parse_weekday_long
 int weekday(const char *str, int len) {
     switch (str[0]) {

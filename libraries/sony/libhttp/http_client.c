@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): making a client, moving a body in blocks with progress reports,
    doing a request (on a thread of its own when the client asks for that) and reading one line of a response.
    open-bn's Linux build differs here, so these are written from the original code.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/scehttp_2.h"
 #include "nethttp/libhttp_gp.h"
 #include "nethttp/libhttp_kernel.h"
@@ -16,7 +15,8 @@ int DeleteThread(int id);
 int sceNetGlueThreadInit(int mode);
 int sceWrite(int fd, const void *buf, int len);
 int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int stack, int prio);
-int cleanup_response(struct sceHTTPClient *conn, int keep);
+/* match: the function takes only `conn`; the original's callers pass a second value that nobody reads. */
+int cleanup_response(struct sceHTTPClient *conn, int unused);
 int prepare_headers(struct sceHTTPClient *conn, unsigned int *added);
 void delete_auto_headers(struct sceHTTPClient *conn, unsigned int added);
 void lap_start(struct sceHTTPClient *conn);
@@ -52,9 +52,7 @@ extern char D_0071A2C8[]; /* the request thread's name */
 /* Makes a new web connection record with the default settings and its two helper jobs. The lobby's web browser calls
    it before each page it fetches (http_test_02, cp_http.c). Out: the record, or 0 when memory ran out or the jobs
    could not be made.
-   Name: from Monster Hunter's decomp.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's decomp. */
 struct sceHTTPClient *sceHTTPCreate(void) {
     /* Step 1. Get cleared memory for the record. */
     struct sceHTTPClient *conn = xcalloc(1, sizeof(struct sceHTTPClient));
@@ -101,9 +99,7 @@ struct sceHTTPClient *sceHTTPCreate(void) {
    progress function, it reports progress to the game after each full block. send_body calls it for each request that
    has a body. In: `conn`, the connection; `buf`, `len`, the body. Out: the bytes sent; 0 or a negative number when a
    send failed; -1 when the time limit passed.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int hashed_send(struct sceHTTPClient *conn, const char *buf, int len) {
     int left;
     unsigned int next;
@@ -152,9 +148,7 @@ int hashed_send(struct sceHTTPClient *conn, const char *buf, int len) {
    If the reply asks for it (a redirect or a login), it goes round again.
    In: `conn`, the connection. Out: 0 when a reply was read, -1 on failure.
    sceHTTPRequest runs it, on a job of its own or straight away.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int transaction(struct sceHTTPClient *conn) {
     unsigned int added;
     char *request;
@@ -226,9 +220,7 @@ done:
    at once, or runs it here and returns when the reply is in.
    In: `conn`, the connection. Out: 0 when started (or done), -1 on failure; sceHTTPGetClientError says why.
    @bug: when it is given no connection (conn is 0), it still writes the error into that missing record.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int sceHTTPRequest(struct sceHTTPClient *conn) {
     struct ThreadParam thread;
     int result;
@@ -312,9 +304,7 @@ int sceHTTPRequest(struct sceHTTPClient *conn) {
    the line's length. Out: the line without its
    line-end characters (the caller frees it), or 0 on failure.
    @bug: when the memory for the line is made bigger (moved), p still marks a place in the old, freed memory.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 char *readline(struct sceHTTPClient *conn, int *len) {
     int size = 128;
     char *line;

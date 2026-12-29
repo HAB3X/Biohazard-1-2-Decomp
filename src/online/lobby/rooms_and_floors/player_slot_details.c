@@ -2,9 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > rooms and floors > player_slot_details.c */
 /* NETWK.BIN: the text on one player's card on the game start screen (the screen that shows the room's players just
    before the game starts). It sits in the middle of game_start.c's functions, but only compiler build 3.0.3 rebuilds
-   the game's code for it (the rest of that file needs 3.0b52), so it has its own file.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the game's code for it (the rest of that file needs 3.0b52), so it has its own file. */
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_ver.h"
@@ -28,16 +26,12 @@
 
 
 /* Draws one player's card text on the game start screen, every frame while the screen is up (a widget: a small object
-   the screen runs each frame; w->index is the player's place). The card shows, in big text, the scenario (with its
-   letter: none, B, C, D or E) or the character's other name, then the player's name, their id, "RESULT POINT" and their
+   the screen runs each frame; w->index is the player's place). The card shows, in big text, the character's name
+   (with the letter of their version: none, B, C, D or E), then the player's ID, their handle, "RESULT POINT" and their
    points (up to 12 digits). Where each line goes, and whether it is centred, depends on how many players there are (1
    to 4). The game start screen's widget table starts one per player.
-   Name: worked out from what it does.
 
-   Code note: the player count is read twice, as the original does, to rebuild its instructions.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Code note: the player count is read twice, as the original does, to rebuild its instructions. */
 void PlayerSlot_DrawDetails(NetWidget *w) {
     NetListedView *v = (NetListedView *)gNetFront;
     NetMiniData *m;
@@ -86,13 +80,13 @@ void PlayerSlot_DrawDetails(NetWidget *w) {
             break;
         }
         p += w->index;
-        /* The top line, 28 dots high: when the entry names a scenario (its kind is 0), the scenario's name and its
-           letter; otherwise the character's other name, blank when the character is not listed. */
+        /* The top line, 28 dots high: a main character (kind 0) by name and version letter; an extra character by
+           name, blank when it is not listed. */
         m = (NetMiniData *)v->match[w->index].info;
         ui_draw_set_size(0x1C);
         ui_draw_set_color(0);
         if (m->kind == 0) {
-            sprintf(buf, D_005FE678, get_scenario_name(m->id), D_005DE358[m->sub]);
+            sprintf(buf, D_005FE678, Character_GetCapitalName(m->id), D_005DE358[m->sub]);
         } else {
             s32 i = lookup_id_to_index(m->id);
 
@@ -109,12 +103,12 @@ void PlayerSlot_DrawDetails(NetWidget *w) {
             }
         }
         draw_big_text(buf, p->pos[0], p->pos[1], centred, 0x1C);
-        /* The smaller lines, 16 dots high: name, id (turned into full-width letters, the wide form Japanese text
-           uses), "RESULT POINT", the points. */
+        /* The smaller lines, 16 dots high: ID, handle (turned into full-width letters, the wide form Japanese
+           text uses), "RESULT POINT", the points. */
         ui_draw_set_size(0x10);
-        sprintf(buf, v->match[w->index].name);
+        sprintf(buf, v->match[w->index].id);
         draw_big_text(buf, p->pos[2], p->pos[3], centred, 0x10);
-        Text_WidenToDoubleByte(v->match[w->index].unk288, buf);
+        Text_WidenToDoubleByte(v->match[w->index].handle, buf);
         draw_big_text(buf, p->pos[4], p->pos[5], centred, 0x10);
         sprintf(buf, D_005FE690);
         draw_big_text(buf, p->pos[6], p->pos[7], centred, 0x10);

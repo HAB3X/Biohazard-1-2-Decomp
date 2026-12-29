@@ -8,9 +8,7 @@
    while a character is in it. Effect numbers are rows of the game's effect table, each a picture or particle set;
    most have no name yet, and which picture each is has not been checked in the game. A "matrix" is the 16 numbers
    that hold a thing's position and turn. Callers named func_ plus an address are File 2 routines not yet turned into
-   C. A "model slot" is one of the room's movable models, kept in numbered places of the room's work area.
-   Games: File 2 only.
-   Versions: Japanese. */
+   C. A "model slot" is one of the room's movable models, kept in numbered places of the room's work area. */
 
 #include "common.h"
 #include "room_model_keys.h"
@@ -35,6 +33,7 @@
 #include "and_scripted_play_motion_f1_decls.h"
 #include "game_not_sorted_yet_decls.h"
 #include "effect_starters_f2_decls.h"
+#include "enums/condition.h"
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
@@ -89,10 +88,7 @@ void Model_ClearSlotFlag(u8 n);
 void request_bank2_sound_remapped(f32 *pos, s32 a);
 
 /* Adds rise to height. It exists only so the compiler adds the two numbers in the original's order, to rebuild the
-   original exactly (ModelSlot_RaiseAlongCurve uses it).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   original exactly (ModelSlot_RaiseAlongCurve uses it). */
 static inline f32 Raised(f32 height, f32 rise) {
     return height + rise;
 }
@@ -102,12 +98,9 @@ extern u8 D_00470090[];
 /* Plays one scripted motion of a character once (the motion named in the program's data at D_007173A0, blended in
    over 10 frames), with its motion kind set to 37 (0x25, not named yet). When the motion ends the character stands
    again (action 1, the standing motion 0x2050). It is step 217 (0xD9) of action 1, run every frame while the
-   character is in that step; which scenes put a character in it is not worked out yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   character is in that step; which scenes put a character in it is not worked out yet. */
 void Char_StepScriptedMotionD9(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
@@ -155,12 +148,9 @@ void Char_StepScriptedMotionD9(DrawObjFull *o) {
    a count of half a second on the character (15 frames at 30 a second, 30 at 60; start_actor_ce8_highbyte_increase,
    which raises one of its numbers over that time; what that number drives is not worked out yet). When the motion
    ends the character stands again (action 1, the standing motion 0x2050). It is step 219 (0xDB) of action 1, run
-   every frame while the character is in that step.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   every frame while the character is in that step. */
 void Char_PlayShortMotionThenStandF2(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
@@ -212,15 +202,11 @@ void Char_PlayShortMotionThenStandF2(DrawObjFull *o) {
 }
 
 /* Walks a character to its standing spot in front of a door (Char_StepToDoorSpot), then plays a short motion there
-   (the one named in the program's data at D_0023A7D8), blended in from 16 frames back for a character whose type
-   byte (at 0xBB2 in File 2's character record) is 2, and from 8 for the others (which characters have type 2 is not
-   worked out yet). When the motion ends the character stands again (action 1, the standing motion 0x2050). It is
-   step 220 (0xDC) of action 1, run every frame while the character is in that step.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (the one named in the program's data at D_0023A7D8), blended in from 16 frames back for a character in danger and
+   from 8 for the others. When the motion ends the character stands again (action 1, the standing motion 0x2050). It is
+   step 220 (0xDC) of action 1, run every frame while the character is in that step. */
 void Char_WalkToDoorSpotThenPlayMotionF2(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
@@ -251,8 +237,8 @@ void Char_WalkToDoorSpotThenPlayMotionF2(DrawObjFull *o) {
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
 #ifdef VERSION_F2
-        /* File 2 blends in over 16 frames back for character type 2 (byte 0xBB2), 8 for the others */
-        Char_StartMotionRef(o, 0.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f, &D_0023A7D8);
+        /* File 2 blends in from 16 frames back for a character in danger, 8 for the others */
+        Char_StartMotionRef(o, 0.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f, &D_0023A7D8);
 #else
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_0023A7D8);
 #endif
@@ -278,13 +264,10 @@ void Char_WalkToDoorSpotThenPlayMotionF2(DrawObjFull *o) {
     }
 }
 
-/* Starts effect 0x62 at a point, turned a random way about the up-down line, after life frames (30 a second), and
-   scales it unless scale is 1 (full size). Two File 2 routines not yet turned into C call it: Door_SpawnSplinters
-   (which starts a group of effects) and Job_SpawnEffectListThenSound; what the player sees is not worked out yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Effect_StartTurnedDelayed(f32 *ofs, s32 life, f32 scale) {
+/* Starts effect 0x62 at a point, turned a random way about the up-down line, after delay frames (30 a second), and
+   scales it unless scale is 1 (full size). Door_SpawnSplinters (which starts a group of effects) and
+   Job_SpawnEffectListThenSound call it; what the player sees is not worked out yet. */
+void Effect_StartTurnedDelayed(f32 *ofs, s32 delay, f32 scale) {
     Mat44 m;
     Obj250L *fx;
 
@@ -293,11 +276,11 @@ void Effect_StartTurnedDelayed(f32 *ofs, s32 life, f32 scale) {
     fx = Effect_Spawn(&m, ofs, D_0071F5A2[0], 0x62, 0, 0x1A193,
         Effect_WaitThenStart);
     if (fx != NULL) {
-        fx->timer0 = life;
+        fx->timer0 = delay;
         if (scale != 1.0f) {
-            fx->velocity[2] = scale;
-            fx->velocity[1] = scale;
-            fx->velocity[0] = scale;
+            fx->size.z = scale;
+            fx->size.y = scale;
+            fx->size.x = scale;
             fx->unk23E = 4;
         }
     }
@@ -306,10 +289,7 @@ void Effect_StartTurnedDelayed(f32 *ofs, s32 life, f32 scale) {
 /* Starts the effects a request names at its point: kind 0 the group of effects that Door_SpawnSplinters (not turned
    into C yet) starts, for life frames; kind 1 effects 0x81 and 0xC2 (the second 3 frames later, 0.1 seconds at 30 a
    second); kind 2 effect 0x41 after 26 frames (about 0.9 seconds). A File 2 routine not yet turned into C calls it
-   (func_0066FC30), so what the player sees is not worked out yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (func_0066FC30), so what the player sees is not worked out yet. */
 void Effect_SpawnFromRequest(EffectRequest *req) {
     f32 at[3];
     Obj250L *fx;
@@ -345,10 +325,7 @@ void Effect_SpawnFromRequest(EffectRequest *req) {
 
 /* Starts effect 0x62 at a random point near a matrix's place (42 to 57 game units across, 109 to 140 up, turned
    with it), moved 30 game units toward the camera so it shows in front. A File 2 routine not yet turned into C calls
-   it (Door_TakeDamage), so what the player sees is not worked out yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   it (Door_TakeDamage), so what the player sees is not worked out yet. */
 void Effect_StartNearMatrixTowardCamera(Mat44 *m) {
     f32 at[3];
     f32 dir[3];
@@ -369,10 +346,7 @@ void Effect_StartNearMatrixTowardCamera(Mat44 *m) {
 
 /* Starts three effects 1 game unit above the floor below a point near a character (0x28 with a random spin, 0x29 and
    0x2A), all lying flat on the floor (turned a quarter turn, 0x4000 of 0x10000). A File 2 routine not yet turned into
-   C calls it (Enemy_StepShootAtPlayer), so which marks the player sees is not worked out yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   C calls it (Enemy_StepShootAtPlayer), so which marks the player sees is not worked out yet. */
 void Effect_StartThreeGroundEffects(DrawObjFull *o, f32 *ofs) {
     Mat44 m;
     f32 at[3];
@@ -405,10 +379,7 @@ void Effect_StartThreeGroundEffects(DrawObjFull *o, f32 *ofs) {
    the slot's place, ties the model to that copy (bind_model_slot_to_pose) and plays sound 155 (0x9B) of sound bank 2;
    when the curve ends it puts the moved place back into the slot, clears its flag and ends. The player sees the room
    model rise. A File 2 routine not yet turned into C (Job_RaiseModelWithPrompt) starts it, so which room model it
-   lifts is not worked out yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   lifts is not worked out yet. */
 void ModelSlot_RaiseAlongCurve(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;

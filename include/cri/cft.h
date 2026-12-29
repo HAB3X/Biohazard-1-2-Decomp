@@ -1,7 +1,6 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* CRI CFT: the colour-format conversions SFX builds its tables and Z conversions on. */
 #ifndef DW4_CRI_CFT_H
 #define DW4_CRI_CFT_H
@@ -25,8 +24,8 @@ typedef struct CftImage {
     int *base;
     int stride;
     int lines;          /* the output's line count: the handle's height, or half the frame's */
-    int height;
-    int width;
+    int width;          /* the line length of the frame it comes from */
+    int height;         /* half that frame's lines */
 } CftImage;
 
 /* An ARGB8888 macroblock source of the Z conversion: the frame's first plane and the bytes of one macroblock line. */

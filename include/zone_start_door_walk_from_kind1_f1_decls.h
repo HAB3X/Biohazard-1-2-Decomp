@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > zone_start_door_walk_from_kind1_f1_decls.h */
+/* FILE 1 ONLY | include > zone_start_door_walk_from_kind1_f1_decls.h */
 #ifndef ZONE_START_DOOR_WALK_FROM_KIND1_F1_DECLS_H
 #define ZONE_START_DOOR_WALK_FROM_KIND1_F1_DECLS_H
 
@@ -10,9 +10,9 @@ typedef struct {
     u8 type;                    /* 0x002 */
     u8 kind;                    /* 0x003 */
     u8 padAB8[0xAB8 - 4];
-    u8 atDoor;                  /* 0xAB8 */
-    u8 motion;                  /* 0xAB9 */
-    u8 unkABA;                  /* 0xABA */
+    u8 doorPending;             /* 0xAB8 */
+    u8 doorAction;              /* 0xAB9 */
+    u8 atDoor;                  /* 0xABA */
     u8 padABB;
     f32 startPos[3];            /* 0xABC */
     s32 doorYaw;                /* 0xAC8 */

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > sslc_globals.c */
 /* NETHTTP.BIN: functions of RSA SSL-C 2.1.0 and RCOM that keep their state in the libraries' global data instead of
    the statics of the donor sources. Only the members used here are declared.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/sslc/common_global.h"
 
@@ -51,9 +50,7 @@ extern struct SslMethodData D_00718B60;
    is not installed.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by d2i_DSAPrivateKey,
-   d2i_DSAPublicKey and d2i_DSAparams.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   d2i_DSAPublicKey and d2i_DSAparams. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/pk_default.c DSA_new
 void *DSA_new(void) {
     void *(*create)(void) = get_common_global()->dsa_new;
@@ -68,9 +65,7 @@ void *DSA_new(void) {
 /* Installs the library's own DSA make and free functions in the shared settings, and clears the size, sign,
    sign-setup, verify and parameter-copy entries (the copy entry too); SSL_enable_DSA fills those in next. Out: 1.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_enable_DSA.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_enable_DSA. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dsa/dsa_set_hooks.c DSA_enable_default_method
 int DSA_enable_default_method(void) {
     struct CommonGlobal *g = get_common_global();
@@ -91,9 +86,7 @@ int DSA_enable_default_method(void) {
    failure.
    Name: from RSA's RCOM 1.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by pk_dh_sslc_init and
-   pk_rsa_sslc_init.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   pk_rsa_sslc_init. */
 // src: OPENBN ref/rcom-1.1.0/bn_me_ctx.c BN_ME_CTX_new
 void *BN_ME_CTX_new(struct BnMeMeth *meth, void **out) {
     struct BnMeMeth *(*make_default)(void) = get_common_global()->bn_me_default;
@@ -120,9 +113,7 @@ void *BN_ME_CTX_new(struct BnMeMeth *meth, void **out) {
    answer (0 is success).
    Name: from RSA's RCOM 1.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by pk_dh_sslc_init and
-   pk_rsa_sslc_init.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   pk_rsa_sslc_init. */
 // src: OPENBN ref/rcom-1.1.0/bn_me_ctx.c BN_ME_CTX_set
 int BN_ME_CTX_set(struct BnMeCtx *ctx, void *mod, int mode, int flags, void *extra) {
     struct BnMeMeth *(*make_default)(void) = get_common_global()->bn_me_default;
@@ -141,10 +132,8 @@ int BN_ME_CTX_set(struct BnMeCtx *ctx, void *mod, int mode, int flags, void *ext
 
 /* Fills in the "any version" function table (SSLv23_data) on first use: its entry for the SSL 3 scrambling steps
    (still named unk54) gets the shared settings' one when empty.
-   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
-   online disc check); called by sslv23_base_method.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); called by sslv23_base_method. */
 void ssl23_data_init(void) {
     struct SslGlobal *g = get_sslc_global();
 
@@ -155,10 +144,8 @@ void ssl23_data_init(void) {
 
 /* Fills in the SSL 2 function table (still named by its address, D_00718B60) on first use: its entry for the SSL 3
    scrambling steps (still named unk54) gets the shared settings' one when empty.
-   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
-   online disc check); called by sslv2_base_method.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); called by sslv2_base_method. */
 void ssl2_data_init(void) {
     struct SslGlobal *g = get_sslc_global();
 

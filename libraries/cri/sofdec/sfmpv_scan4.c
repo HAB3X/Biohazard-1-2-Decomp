@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan4.c */
 /* CRI Sofdec video: seeking.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfmpv_ReprocessShc(SfdPly *player, SfdMpv *mpv, int *ok);
@@ -13,9 +12,7 @@ int sfmpv_ReprocessShc(SfdPly *player, SfdMpv *mpv, int *ok);
    decoding may begin at: kind 192 (sequence start or end); or, when a header was kept and setting 48 is on, kind 200
    (also a group of pictures). Out: 0, or an error.
    Runs from SFD_Seek, which nothing in either game calls.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFMPV_Seek
 int SFMPV_Seek(SfdPly *player) {
     SfdMpv *mpv = player->trn[2].hn.mpv;

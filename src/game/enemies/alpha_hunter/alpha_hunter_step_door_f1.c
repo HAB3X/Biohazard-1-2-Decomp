@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > alpha hunter > alpha_hunter_step_door_f1.c */
-/* The alpha hunter, File 1: coming into a room through a door.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The alpha hunter, File 1: coming into a room through a door. */
 
 #include "common.h"
 #include "ver.h"
@@ -38,11 +35,7 @@
         3  the door's own opening runs for 30 frames (1 second); then come in
         4  at the shut door (animation 0x12, taking part in hits and collision): ask again each frame; when it opens,
            on to piece 5
-        5  let the animation end; then stand 30 frames (1 second, piece 6) and come in
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+        5  let the animation end; then stand 30 frames (1 second, piece 6) and come in */
 void AlphaHunter_StepDoor(Thing *t) {
     AlphaHunterDoorView *v = (AlphaHunterDoorView *)t;
     s32 id;
@@ -58,7 +51,7 @@ void AlphaHunter_StepDoor(Thing *t) {
         v->active1 = 1;
         v->doorActive = 0;
         v->doorKind = 0;
-        id = D_0071A054[t->set * 0x60];
+        id = gEnemySets[t->set].place;
         Char_StartDoorOrPose(1, id, (DrawObjFull *)t);
         t->rot[1] = v->doorYaw;
         *(AlphaHunterVec3 *)t->pos = v->doorPos;
@@ -127,7 +120,7 @@ void AlphaHunter_StepDoor(Thing *t) {
         }
         break;
     case 2:
-        switch (Switch_GetStatus(D_0071A054[t->set * 0x60])) {
+        switch (Switch_GetStatus(gEnemySets[t->set].place)) {
         case 1:
         case 6:
             t->act[2] = 1;
@@ -159,7 +152,7 @@ void AlphaHunter_StepDoor(Thing *t) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         v->doorActive = 0;
         v->doorKind = 0;
-        id = D_0071A054[t->set * 0x60];
+        id = gEnemySets[t->set].place;
         Char_StartDoorOrPose(1, id, (DrawObjFull *)t);
         t->rot[1] = v->doorYaw;
         *(AlphaHunterVec3 *)t->pos = v->doorPos;

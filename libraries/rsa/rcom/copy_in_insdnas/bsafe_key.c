@@ -7,9 +7,7 @@
    Words such as key record, descriptor and pointer are explained in libraries/README.md. A key descriptor function
    (KI_...) answers 1 when it hands back its descriptor, unlike the algorithm ones (AI_...), which answer 0; so here
    a 0 answer is the error.
-   Built into the game: B_CreateKeyObject. The others are not (each says why).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Built into the game: B_CreateKeyObject. The others are not (each says why). */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_key.c
 #include "rcom/bsafe.h"
@@ -21,9 +19,7 @@ extern void *bsafe_key_bsafeKeyObjTag;
    bytes, an RSA public key, a packed key). In: where to put the new record. Out: 0, or BE_ALLOC when memory runs
    out.
    Runs during the DNAS check, before it gives a scrambler a key.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_CreateKeyObject(BsafeKeyObj **outKey)
 {
     BsafeKeyObj *key = T_malloc(sizeof(BsafeKeyObj));
@@ -42,9 +38,7 @@ int B_CreateKeyObject(BsafeKeyObj **outKey)
 /* Gives the extra details a key record kept about its last error: a block of bytes (where and how long; for example
    the name of a packed item that could not be read) and an error number.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void B_GetKeyExtendedErrorInfo(BsafeKeyObj *key, int *errorData, void **errorCode)
 {
     BsafeExtendedError *ee = &key->extError;
@@ -56,9 +50,7 @@ void B_GetKeyExtendedErrorInfo(BsafeKeyObj *key, int *errorData, void **errorCod
 /* Frees a key record and sets the caller's pointer (the value that held the record's place) to nothing. A record
    that fails KeyWrapCheck is not freed; only the pointer is cleared.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_plain_f2.c.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void B_DestroyKeyObject(BsafeKeyObj **pKey)
 {
     BsafeKeyObj *key = *pKey;
@@ -80,9 +72,7 @@ void B_DestroyKeyObject(BsafeKeyObj **pKey)
    descriptor), and the key in that descriptor's form. Out: 0, the record check's error, BE_ALG_OPERATION_UNKNOWN
    when the descriptor function answers 0, or B_KeySetInfo's answer.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_plain_f2.c.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_SetKeyInfo(BsafeKeyObj *key, BsafeInfoChooser chooser, void *info)
 {
     void *typeId;
@@ -97,9 +87,7 @@ int B_SetKeyInfo(BsafeKeyObj *key, BsafeInfoChooser chooser, void *info)
 /* Gives back a key record's key in the form a key descriptor function names. Out: 0, the record check's error,
    BE_ALG_OPERATION_UNKNOWN when the descriptor function answers 0, or B_KeyGetInfo's answer.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_plain_f2.c.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_GetKeyInfo(void *info, BsafeKeyObj *key, BsafeInfoChooser chooser)
 {
     void *typeId;
@@ -114,9 +102,7 @@ int B_GetKeyInfo(void *info, BsafeKeyObj *key, BsafeInfoChooser chooser)
 /* Checks that a pointer really leads to a key record: its mark must be the library's key mark, and its address of
    itself its own address (B_CreateKeyObject stamps both). No record at all (0) is allowed. Out: 0, or BE_KEY_OBJ.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_plain_f2.c (this one's bytes differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KeyWrapCheck(BsafeKeyObj *key)
 {
     if (key == 0)

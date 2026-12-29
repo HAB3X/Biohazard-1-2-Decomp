@@ -1,5 +1,6 @@
 #ifndef PL_H
 #define PL_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 /* Player work: player_work[], 0xA00 bytes per player.
  * Only fields seen in matched code are named; names ending in an offset
  * (work2F4) are placeholders until their meaning is known. Every offset

@@ -6,7 +6,7 @@
 #include "object.h"
 
 /* What Char_StartItemStep (items_f2.c) uses. */
-extern u8 D_0038AE15[];     /* set when a bomb is put down */
+extern u8 D_0038AE15[];     /* set when our character uses an item in hand or puts a bomb down */
 extern s32 D_0038ADE4[];    /* how many bombs were put down */
 
 void Actor_EnterStepB6(DrawObjFull *o, u8 item);

@@ -6,17 +6,14 @@
    online servers.
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    crypto_sslc_rsa_public_decrypt: RSA public-key decryption through RCOM's PK layer.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/key_object.h"
 
 /* Undoes a private-key step with an RSA public key. Out: 0, or an error number.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Nothing calls it by name; it sits in a table of
-   functions (in sslc_lib_tables_f1.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   functions (in sslc_lib_tables_f1.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BADA68.c func_00BADA68
 s32 crypto_sslc_rsa_public_decrypt(KeyOwner *owner, const u8 *input, u32 length, u8 *output, u32 *written) {
     return PK_pub_dec(owner->key, output, written, 0xffffffffU, input, length, 0);

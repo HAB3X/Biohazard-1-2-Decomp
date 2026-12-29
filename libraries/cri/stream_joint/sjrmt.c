@@ -5,8 +5,7 @@
    the answer back. Every call here sends its values in sjrmt_sbuf, through DTX_CallUrpc, and reads the answer from
    sjrmt_rbuf.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjrmt.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sj.h"
 #include "cri/dtx.h"
 
@@ -34,9 +33,7 @@ extern int sjrmt_init_cnt;
    is CRI's queue: one part puts data in, another takes it out; a ring pipe goes round its memory again and again.)
    In: `buf`, `bsize`, `xsize`: the pipe's memory there, its size and the size of its spare tail, in bytes. The call
    (number 32) sends these 3 values and gets 1 back. No caller found.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjrmt.c SJRBF_CreateRmt
 void *SJRBF_CreateRmt(int buf, int bsize, int xsize) {
     sjrmt_sbuf[0] = buf;
@@ -49,9 +46,7 @@ void *SJRBF_CreateRmt(int buf, int bsize, int xsize) {
 /* Asks the second processor to make a fixed-memory pipe over a block of data in its own memory, and gives back that
    pipe's number there. In: `buf`, where the block starts there; `bsize`, its size in bytes. The call (number 33)
    sends these 2 values and gets 1 back. No caller found.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjrmt.c SJMEM_CreateRmt
 void *SJMEM_CreateRmt(int buf, int bsize) {
     sjrmt_sbuf[0] = buf;
@@ -64,9 +59,7 @@ void *SJMEM_CreateRmt(int buf, int bsize) {
    `mode`, 1 to join stretches that touch in memory, 0 to keep them apart (as SJUNI_Create); `work`, `wksize`, the
    memory there for chain links (16 bytes each). The call (number 34) sends 3 values and gets 1 back. The sound output
    (ps2rna.c) makes one per sound channel, in join mode.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjrmt.c SJUNI_CreateRmt
 void *SJUNI_CreateRmt(int mode, int work, int wksize) {
     sjrmt_sbuf[0] = mode;
@@ -78,9 +71,7 @@ void *SJUNI_CreateRmt(int mode, int work, int wksize) {
 
 /* Asks the second processor to end one of its pipes (call 35, no answer). The sound output (ps2rna.c) calls it when
    it lets a channel go.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Destroy
 void SJRMT_Destroy(void *sjrmt) {
     sjrmt_sbuf[0] = (int)sjrmt;
@@ -90,9 +81,7 @@ void SJRMT_Destroy(void *sjrmt) {
 /* Asks the second processor which kind one of its pipes is, and gives the kind mark: a fixed 16-byte number (a UUID)
    in four words (call 36, 4 answers). The answer is kept in one shared place (sjrmt_uuid), overwritten by the next
    call. No caller found.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjrmt.c SJRMT_GetUuid
 int *SJRMT_GetUuid(void *sjrmt) {
     sjrmt_sbuf[0] = (int)sjrmt;
@@ -105,9 +94,7 @@ int *SJRMT_GetUuid(void *sjrmt) {
 }
 
 /* Asks the second processor to empty one of its pipes (call 37, no answer). No caller found.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Reset
 void SJRMT_Reset(void *sjrmt) {
     sjrmt_sbuf[0] = (int)sjrmt;
@@ -117,9 +104,7 @@ void SJRMT_Reset(void *sjrmt) {
 /* Asks the second processor for the next stretch on a line of one of its pipes (call 38, 2 answers). In: `line`, the
    line (0: free space, 1: data); `nbyte`, the most bytes wanted; `ck`, where to put the stretch's place in the second
    processor's memory and its length in bytes. No caller found.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjrmt.c SJRMT_GetChunk
 void SJRMT_GetChunk(void *sjrmt, int line, int nbyte, SfdSjChunk *ck) {
     sjrmt_sbuf[0] = (int)sjrmt;
@@ -132,9 +117,7 @@ void SJRMT_GetChunk(void *sjrmt, int line, int nbyte, SfdSjChunk *ck) {
 
 /* Asks the second processor to put a stretch back at the front of a line of one of its pipes, as if it had not been
    taken (call 39, no answer). In: `line`; `ck`, the stretch. No caller found.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjrmt.c SJRMT_UngetChunk
 void SJRMT_UngetChunk(void *sjrmt, int line, SfdSjChunk *ck) {
     char *data = ck->data;
@@ -148,9 +131,7 @@ void SJRMT_UngetChunk(void *sjrmt, int line, SfdSjChunk *ck) {
 
 /* Asks the second processor to put a stretch onto the end of a line of one of its pipes (call 40, no answer). In:
    `line`; `ck`, the stretch. Out: DTX_CallUrpc's answer. No caller found.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjrmt.c SJRMT_PutChunk
 int SJRMT_PutChunk(void *sjrmt, int line, SfdSjChunk *ck) {
     char *data = ck->data;
@@ -165,9 +146,7 @@ int SJRMT_PutChunk(void *sjrmt, int line, SfdSjChunk *ck) {
 /* Asks the second processor how many bytes a line of one of its pipes holds (call 41, 1 answer). In: `line` (0: free
    space, 1: data). Out: the bytes. The sound code (adxrna.c) asks it how much sound waits on the second processor,
    and the sound status display shows it.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjrmt.c SJRMT_GetNumData
 int SJRMT_GetNumData(void *sjrmt, int line) {
     sjrmt_sbuf[0] = (int)sjrmt;
@@ -179,9 +158,7 @@ int SJRMT_GetNumData(void *sjrmt, int line) {
 /* Asks the second processor whether a stretch of a given size could be taken from a line of one of its pipes (call
    42). In: `line`; `nbyte`, the size in bytes; `rbyte`, where to put how much is there. Out: 1 when it could. It asks
    for 1 answer but reads 2 (the second is the size): the library's code does this. No caller found.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjrmt.c SJRMT_IsGetChunk
 int SJRMT_IsGetChunk(void *sjrmt, int line, int nbyte, int *rbyte) {
     sjrmt_sbuf[0] = (int)sjrmt;
@@ -194,9 +171,7 @@ int SJRMT_IsGetChunk(void *sjrmt, int line, int nbyte, int *rbyte) {
 
 /* Starts the calls to pipes on the second processor. The first caller starts the message links they travel over
    (DTX_Init); later callers are only counted. PS2RNA_Init calls it when the sound output starts.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Init
 void SJRMT_Init(void) {
     sjrmt_build; /* Reads the version text's address and does nothing with it; the original program has this read. */
@@ -208,9 +183,7 @@ void SJRMT_Init(void) {
 
 /* Counts one user of the remote pipes out; the last one shuts the message links down (DTX_Finish). The sound output
    calls it when it shuts down.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Finish
 void SJRMT_Finish(void) {
     if (--sjrmt_init_cnt == 0) {

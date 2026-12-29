@@ -4,8 +4,7 @@
  * zlib 1.1.4, infutil.c and adler32.c. Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see
  * the zlib licence in zlib.h (https://zlib.net/zlib_license.html). Altered: ANSI parameter lists and the types of
  * include/capcom/zlib.h. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/infutil.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #define ZLIB_INTERNAL
 #include "capcom/zlib.h"
 
@@ -16,9 +15,7 @@
    output area and counts); `r`, the result so far. Out: `r`, with "no progress" (-5) turned to 0 when something was
    moved.
    Name: from Monster Hunter 2's decomp (zlib's own name). It runs while the game unpacks a PNG picture of an
-   online lobby web page (png_and_bmp.c).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   online lobby web page (png_and_bmp.c). */
 // src: MH2 0x00757010
 int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
     uInt n;
@@ -106,9 +103,7 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
    In: `adler`, the checksum so far (1 to start); `buf`, `len`, the data. Out: the new checksum; 1 when no data is
    given. It runs while the game unpacks a PNG picture of an online lobby web page.
    Name: zlib's own name (first given here by the PAL server project's labels); Monster Hunter 2's decomp has the
-   same code.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   same code. */
 // src: MH2 0x007539B0 (the code of adler32)
 uLong adler32(uLong adler, const Bytef *buf, uInt len) {
     MWCC_ULONG s1 = adler & 0xffff;

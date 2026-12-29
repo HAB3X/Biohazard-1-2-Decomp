@@ -20,7 +20,7 @@ void unpack_bundled_messages();
 void apply_addressed_peer_actor_transform();
 void func_00821130(int player, int row, int mode);
 void func_008212F0(s32 player, s32 a, s32 b);
-void Item_ApplyReceivedAck(u8 *m);
+void Msg_ApplySkipRequest(u8 *m);
 void mark_member_bit(u8 *m);
 #ifdef VERSION_F2
 void func_661020(u8 *m);

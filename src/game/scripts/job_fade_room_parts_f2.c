@@ -5,7 +5,7 @@
 #include "common.h"
 #include "job_fade_room_parts_f2.h"
 
-/* Fades up to four models of the room in while an event flag is set, and out while it is not.
+/* Fades up to four models of the room in while a scene flag of the player is set, and out while it is not.
    File 2 only. */
 void Job_FadeRoomParts(Job *j) {
     FadeWork *w = (FadeWork *)j;

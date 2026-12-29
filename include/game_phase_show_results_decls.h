@@ -48,4 +48,8 @@ extern u16 gOptionsScenario[];
 s32 func_34FD70();
 #endif
 
+#ifdef VERSION_F1_PAL
+void ErrorPicture_Draw(void);
+#endif
+
 #endif

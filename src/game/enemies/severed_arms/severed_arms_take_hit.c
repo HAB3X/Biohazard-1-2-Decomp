@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > severed arms > severed_arms_take_hit.c */
-/* The pair of severed arms (enemy type 59): what a hit does to them.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The pair of severed arms (enemy type 59): what a hit does to them. */
 
 #include "common.h"
 #include "severed_arms.h"
@@ -11,17 +8,13 @@
 #include "enums/act_severed_arms.h"
 #include "enums/actor_type.h"
 
-void Enemy_StartReactionTimerAtStep(Thing *t, s32 step);
+void Enemy_StartSetTimerAtStep(Thing *t, s32 step);
 
 /* Answers a hit on the arms.
 
    What the player sees: the arms are struck; a held character is freed; the arms flinch and draw back, or die.
    When the game runs it: from SeveredArms_Update, on a frame in which the arms were hit.
-   In: t, the arms; unused is not read. Out: 1 always.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the arms; unused is not read. Out: 1 always. */
 s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
     DrawObjFull *attacker;
     u8 death;
@@ -69,7 +62,7 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
                     ((Thing *)t->found)->grabAnswer = 6;
                     t->grabAnswer = 6;
                 }
-                Net_ReportHit((DrawObjFull *)t);
+                Log_NoteHelpfulHit((DrawObjFull *)t);
                 if (death) {
                     SeveredArms_StartDeadAction(t);
                 } else {
@@ -106,7 +99,7 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
     }
     /* Killed: start the timer for what follows a death, and write "dead" in the room's record of this enemy. */
     if (death == 1) {
-        Enemy_StartReactionTimerAtStep(t, 0);
+        Enemy_StartSetTimerAtStep(t, 0);
         gEnemySets[t->set].dead = 1;
     }
     return 1;

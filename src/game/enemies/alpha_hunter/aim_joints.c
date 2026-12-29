@@ -4,10 +4,7 @@
    Words used here: a model is built on a skeleton of "joints" (bones), each with its own turn. Joint 22 is the one this
    file turns to aim, and joint 13 is the joint it hangs from. Angles are kept as whole numbers, 65536 to a full turn.
 
-   The two games' code is the same.
-
-   Games: Both games.
-   Versions: Japanese. */
+   The two games' code is the same. */
 
 #include "alpha_hunter.h"
 #include "alpha_hunter_actions.h"
@@ -18,11 +15,7 @@
    further than about 67 degrees any way.
    When the game runs it: once a frame while the Hunter aims; AlphaHunter_AimBodyAtTarget calls it.
    In: t, the Hunter; v, the three angles it wants (turn about each of the three axes). v is changed on the way.
-   Out: nothing; the Hunter's joint 22 is turned.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Out: nothing; the Hunter's joint 22 is turned. */
 void AlphaHunter_StepAimJoints(Thing *t, s16 *v) {
     Mat44 inv; /* joint 13's turn, undone */
     HunterJointModel *mdl; /* the Hunter's model, seen as a list of joints */

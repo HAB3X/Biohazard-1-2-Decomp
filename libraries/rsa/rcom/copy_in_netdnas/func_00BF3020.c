@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BF3020.c */
-/* netdnas: scrambles more data in a scrambling job. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+/* netdnas: scrambles more data in a scrambling job. The words these comments use are explained in
+   libraries/README.md. */
 
 #include "rcom/netdnas_bsafe.h"
 
@@ -10,9 +10,7 @@
    record is the record of one scrambling job (which scrambler, its key, how far it has got). Out: 0 when it worked,
    else an error number.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online). */
 // src: PES6 src/overlays/https/func_00BF3020.c func_00BF3020
 s32 B_EncryptUpdate(BsafeAlgorithmObj *obj, u8 *output, u32 *outLen, u32 maxOutLen, const u8 *input, u32 inputLen,
                     BsafeAlgorithmObj *randomAlg, void *surrender) {

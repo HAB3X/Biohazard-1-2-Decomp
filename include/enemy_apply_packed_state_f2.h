@@ -62,7 +62,7 @@ u8 *read_low_order_integer_bits(s32 *out, u8 *p, s8 bit, s8 n, s8 *end);
 u8 *decode_int_xyz(s32 *out, u8 *p, s8 bit, s8 *end);
 void create_three_model_works();
 
-ActorF2 *Enemy_ApplySetMessage(SetState *set, SetStateMsg *msg);
+ActorF2 *Enemy_ApplyHitPlaceMsg42(SetState *set, SetStateMsg *msg);
 
 typedef struct {
     u8 act[4];          /* 0x00 */

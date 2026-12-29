@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB5B10.c.
    Words: HMAC: a fingerprint mixed with a secret key, so only the key holder can make or check it; digest: a
    fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways). Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -32,9 +31,7 @@ extern void HMAC_free(HmacContext *);
 /* Works out a keyed fingerprint of a block of data in one call. Out: where the result was put, or 0 on failure.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Nothing in the game calls it; it came with the
-   library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   library. */
 // src: PES6 src/overlays/https/func_00BB5B10.c func_00BB5B10
 u8 *HMAC(const DigestMethod *digest, const u8 *key, int keyLen, const u8 *data, int length, u8 *output,
          unsigned int *size) {

@@ -2,8 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnalyHdrComment_f1.c */
 /* CRI Sofdec movies: the comment in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/gSKzg).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define TRUE	(1)
 
 typedef unsigned char Uint8;
@@ -68,9 +67,7 @@ typedef struct {
 /* Copies the comment text out of a movie file's header, with an ending zero byte added. Nothing in the game calls it.
    In: the header reader's record; memory for the text (65 bytes). Out: 1 when copied; 0 when the header is not a
    version this library reads.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME gSKzg.c SFH_AnalyHdrComment
 Bool SFH_AnalyHdrComment(SfhObj* sfh, SfhComment* comment) {
     Bool is_ok;

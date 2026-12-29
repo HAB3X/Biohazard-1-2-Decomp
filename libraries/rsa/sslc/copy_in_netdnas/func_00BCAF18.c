@@ -17,8 +17,7 @@
    - signature: a fingerprint scrambled with a private key; anyone with the public key can check it.
    - Diffie-Hellman (DH): a way for two sides to agree a shared secret number over an open line.
    - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -92,9 +91,7 @@ extern s32 func_006DC508(X509 *cert);
    certificate's own public key. An RSA key gives 0 (CertRSA) and a DSA key 2 (CertDSA). A Diffie-Hellman key gives 3
    or 4, by the kind of key that signed the certificate (RSA or DSA); with no certificate it counts as DSA-signed. It
    never compares the two keys. Out: the kind, or -1 for any other key, an unknown signer or no key at all.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BCAF18.c func_00BCAF18
 s32 func_006FAED0(X509 *cert, EVP_PKEY *key) {
     EVP_PKEY *pubkey;

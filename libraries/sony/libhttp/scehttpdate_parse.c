@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpdate_parse.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c).
    HTTP dates: parsing the RFC 1123, RFC 850 and asctime forms into seconds, and formatting a time as RFC 1123.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <ctype.h>
 #include <stdio.h>
@@ -36,9 +35,7 @@ const char D_0071A700[] = " GMT";
 /* Turns a date written the way web headers write it ("Sun, 06 Nov 1994 08:49:37 GMT") into a count of seconds. The
    library uses it for the expiry dates of pages and cookies. In: `str`, `len`, the text; `out`, where to put the
    seconds. Out: 0, or -1 when the text is not a date of that form.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpdate.c http_parse_date_fmt2
 long long rfc_date2time(const char *str, int len, long long *out) {
     const char *end;
@@ -154,9 +151,7 @@ gotleap:
 /* Turns a date written the older way some servers use ("Sun Nov 06 1994 08:49:37") into a count of seconds. It differs
    from rfc_date2time in the order of the parts: no comma, month before day, and no "GMT". In: `str`, `len`, the text;
    `out`, where to put the seconds. Out: 0, or -1 when the text is not a date of that form.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpdate.c http_parse_date_fmt1
 long long asctime_date2time(const char *str, int len, long long *out) {
     const char *end;
@@ -270,9 +265,7 @@ const char D_0071A708[] = "%s, %02d %s %4d %02d:%02d:%02d GMT";
 
 /* Turns a count of seconds since 1970 into a date written the way web headers write it ("Sun, 06 Nov 1994 08:49:37
    GMT"). Out: the text in newly got memory (the caller frees it), or 0 when memory ran out.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpdate.c sceHTTPLibTimeToDate
 char *sceHTTPLibTimeToDate(long long when) {
     unsigned int t; /* match: (for programmers) the seconds are kept in a 4-byte number */

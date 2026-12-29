@@ -28,13 +28,13 @@ s8 Prompt_StepChoice();
 void Prompt_StartChoice();
 void update_three_digit_menu_glyphs();
 void update_code_menu_glyphs();
-void set_or_clear_auxiliary_spk_bit();
+void TimerRunningBit_Switch();
 s32 Job_DigitsMatchCode();
 void CodeMenu_BuildEntries();
 
 void Job_RunThreeDigitLock(Job *j);
 void Job_RunFourDigitLockB(Job *j);
-void Job_RunLetterLock(Job *j);
 void Job_RunSignLock(Job *j);
+void Job_RunLetterLock(Job *j);
 
 #endif

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_enc_cipher_state.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_enc.c).
    ssl3_change_cipher_state: takes the new keys, MAC secret and IV for one direction from the key block (deriving the
-   export versions with MD5) and starts that cipher.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   export versions with MD5) and starts that cipher. */
 
 /* ssl/s3_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -73,9 +72,7 @@
    an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
-   table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   table of functions. */
 #line 145 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_change_cipher_state
@@ -165,7 +162,7 @@ int which;
     memcpy(mac_secret, ms, i);
     if (exp) {
         /* Export ciphers: the real scrambling key is the MD5 checksum of the short key and both sides' random
-         * bytes (this side's first); the starting value is the MD5 of the random bytes alone.
+         * bytes (the sender's first); the starting value is the MD5 of the random bytes alone.
          * (SSL-C: the second start passes NULL to keep MD5.)
          * The original writers noted this would give both directions the same values; only the right one is
          * used. */

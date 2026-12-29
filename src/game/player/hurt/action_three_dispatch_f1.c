@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > player > hurt > action_three_dispatch_f1.c */
-/* Characters, File 1: the "hurt" action (action 3) and the list of its steps.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Characters, File 1: the "hurt" action (action 3) and the list of its steps. */
 
 #include "common.h"
 #include "ver.h"
@@ -41,14 +38,11 @@
         0x44   Actor_StepHitByOwner        reels from the hitter's "owner" (the second person in its hit record)
                                            and stands up
         0x45, 0x48  Actor_StepHitThenDie, Actor_StepHitThenDieB   hit, then dies
-        0x46, 0x4A  the two "thrown forwards" steps
+        0x46, 0x4A  Char_HurtStepToStruck2, Char_HurtStepToStruck   reel from a hit (Char_StepStruck)
         0x47   Char_StepSideDrop           drops to the side
         0x49   Char_StepKnockedDownByHitter knocked down by its attacker
         any other number: the character is put back on its feet in the normal action
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Char_RunActionThree(DrawObjFull *o) {
     /* Every frame: status flag 0x200 (the "being hurt or held" mark the partners test), status flag 0x20000 and
        movement flag 0x4000 (both not named yet); a script's hold on its controls (unkBD0) is let go. */

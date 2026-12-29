@@ -6,8 +6,7 @@
    channel is one track of a sound, such as the left or the right; a header is the short description at the front of a
    sound file (its rate, channels, loop points and so on); the decoder (unpacker) turns packed sound data back into
    sound values.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 
@@ -72,9 +71,7 @@ void ADXB_ExecOneAu8(AdxbObj *adxb);
    or 0 when the data is not AU or of a kind not handled.
    AU files start with the mark ".snd" (or the older ".sd" and a 0 byte) and carry their numbers highest byte
    first. ADX_DecodeInfoAu calls it when a sound in this format starts.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxau.c AU_GetInfo
 unsigned char *AU_GetInfo(unsigned char *buf, int len, int *sfreq, int *nch, int *bits, int *nsmpl,
                           int *fmt) {
@@ -145,9 +142,7 @@ unsigned char *AU_GetInfo(unsigned char *buf, int len, int *sfreq, int *nch, int
 
 /* Says whether data starts the way an AU sound file does. Out: 1 when it does.
    AU is a plain sound file format from Unix workstations. The unpacker's header reader asks it (ADXB_DecodeHeader).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxau.c ADXB_CheckAu
 int ADXB_CheckAu(unsigned char *hdr) {
     if (memcmp(hdr, D_0021AFA0 /* ".snd" */, 4) == 0 || memcmp(hdr, D_0021AFA8 /* ".sd" */, 4) == 0) {
@@ -160,9 +155,7 @@ int ADXB_CheckAu(unsigned char *hdr) {
    `buf`, `len`, the data; then where to put each value. Out: 0, or -1 when there is too little data or it is not AU.
    Every block is one sound value for each channel, so a block holds 1 value; -1 as the header kind marks "not an
    ADX header". The unpacker calls it when an AU sound starts (ADXB_DecodeHeaderAu).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxau.c ADX_DecodeInfoAu
 int ADX_DecodeInfoAu(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
                      signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, int *fmt) {
@@ -197,9 +190,7 @@ int ADX_DecodeInfoAu(unsigned char *buf, int len, short *hdrlen, signed char *hd
 /* Does one round of "unpacking" 16-bit AU sound, which only needs its byte order turned round. Two-channel sound is
    also split into its left and right areas. In: `adxb`, the unpacker.
    ADXB_ExecOneAu runs it for each round of a 16-bit (2-byte) AU sound.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu16
 void ADXB_ExecOneAu16(AdxbObj *adxb) {
     AdxDecPara *buf;
@@ -257,9 +248,7 @@ void ADXB_ExecOneAu16(AdxbObj *adxb) {
    split into its left and right areas. In: `adxb`, the unpacker.
    The source tag below names a different function: the donor's function whose code is the same as this one's.
    The AIFF unpacker runs it for each round of an 8-bit AIFF sound (ADXB_ExecOneAiff).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu8 (the same bytes as this function, under the donor's name)
 void ADXB_ExecOneAiff8(AdxbObj *adxb) {
     AdxDecPara *buf;
@@ -312,9 +301,7 @@ void ADXB_ExecOneAiff8(AdxbObj *adxb) {
 /* Does one round of unpacking AU sound stored in the telephone-style packed form (mu-law): each byte is looked up in
    a table to give a 16-bit sound value. Two-channel sound is also split into its left and right areas.
    Mu-law packs each value into one byte, more finely for quiet sounds, as telephones do. ADXB_ExecOneAu runs it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAuUlaw
 void ADXB_ExecOneAuUlaw(AdxbObj *adxb) {
     AdxDecPara *buf;
@@ -367,9 +354,7 @@ void ADXB_ExecOneAuUlaw(AdxbObj *adxb) {
 /* Does one round of handling AU sound, by its kind of sound values: telephone-style packed, plain 8-bit or plain
    16-bit.
    (8-bit: 1 byte a value; 16-bit: 2 bytes.) The unpacker's round runs it for AU sounds (ADXB_ExecHndl).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void ADXB_ExecOneAu(AdxbObj *adxb) {
     if (adxb->cdctype == ADXB_AU_ULAW) {
         ADXB_ExecOneAuUlaw(adxb);

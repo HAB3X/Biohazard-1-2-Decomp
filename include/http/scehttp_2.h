@@ -1,7 +1,6 @@
 /* Declarations for Sony's web pages library (libhttp): the names, record layouts and function lists that the code in
    libraries/sony/libhttp shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * The sceHTTP client library: the client (one connection and its request), the
  * response, parsed URIs, header lists, cookies and authentication, and the
@@ -64,7 +63,7 @@ struct sceHTTPClient {
     /* 0x08 */ int http11;  /* 1 = HTTP/1.1, 0 = HTTP/1.0 */
     /* 0x0C */ int timeout;  /* seconds, -1 = none */
     /* 0x10 */ int transfer_timeout;  /* seconds for the body transfer, -1 = none */
-    /* 0x14 */ int start_time;  /* time() at the start of the operation; the PS2 alarms add the seconds waited */
+    /* 0x14 */ int elapsed_secs;  /* seconds the operation has taken; the PS2 alarms add the seconds waited */
     /* 0x18 */ int https;  /* 1 = HTTPS connection */
     /* 0x1C */ int sock_state;  /* 2 = connecting, 5 = closing, 1 = closed */
     /* 0x20 */ int client_error;  /* last library error (sceHTTPGetClientError) */

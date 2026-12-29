@@ -14,7 +14,7 @@ typedef struct {
 } RoomModelScript;
 
 #ifdef VERSION_F2
-extern u16 D_004776E0[0x80][0x20];
+extern u16 gRoomCountersF2[0x80][0x20];
 #else
 extern u16 gRoomCounters[0x80][0x18];
 #endif

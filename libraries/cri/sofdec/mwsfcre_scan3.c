@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan3.c */
 /* CRI Sofdec player, creation: how much memory its frames need.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/mwply_ob.h" /* Outbreak's layout of the player handle */
 
 int mwsfcre_ConvBufFmtFromMwsfd(int format);
@@ -14,9 +13,7 @@ void mwsfcre_CalcFrmRes(MwsfdCreInf *cprm, int *width, int *height, int *halfWid
    16-by-16 block, plus 64 bytes each). (Reference pictures are the decoded pictures the decoder keeps, because later
    pictures are stored as changes from them.) mwPlyCalcWorkSfd and mwsfcre_CreateSfd call it when the game makes a
    movie player.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CalcWorkFrmBuf
 void mwsfcre_CalcWorkFrmBuf(MwsfdCreInf *cprm, int *frmSize, int *picBufSize) {
     int width;

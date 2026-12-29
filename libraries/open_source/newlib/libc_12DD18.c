@@ -6,13 +6,10 @@
    0x0002 no holding memory (__SNBF); 0x0004 being read (__SRD); 0x0008 being written (__SWR); 0x0010 open for both
    reading and writing (__SRW); 0x0020 at the end (__SEOF); 0x0200 not a real file but text in memory (__SSTR).
    From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libc/libc_12DD18.c.
-   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   The functions below compile to the same bytes as Outbreak's, under the C library's names.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
-#define Libc_Write write
-#define Newlib_Smakebuf __smakebuf
 
 typedef __builtin_va_list va_list;
 
@@ -32,16 +29,12 @@ extern void _free_r(reent_X* r, void* p);
 
 extern int vfprintf(FILE_X* fp, const char* fmt, va_list ap);
 
-// src: SYPHON src/lib/libc/libc_12DD18.c Libc_Vsprintf
-int Libc_Vsprintf(char *str, const char *fmt, va_list ap) __asm__("vsprintf");
-
 /* Writes formatted text into memory, taking the values from a ready-made list (the C library's vsprintf). In: `str`,
    where to write; `fmt`, the text with places for values; `ap`, the values. Out: how many characters were written.
    The game's on-screen text (font.c), its log file (log_file.c) and its memory and frame reports call it.
-   Name: the C library's vsprintf (the symbol it is linked under); Libc_Vsprintf is our C name for it.
-   Games: Both games.
-   Versions: Japanese. */
-int Libc_Vsprintf(char *str, const char *fmt, va_list ap)  {
+   Name: the C library's own; Syphon Filter's decomp calls it Libc_Vsprintf. */
+// src: SYPHON src/lib/libc/libc_12DD18.c Libc_Vsprintf
+int vsprintf(char *str, const char *fmt, va_list ap)  {
   int ret;
   FILE_X f;
 
@@ -60,15 +53,13 @@ int Libc_Vsprintf(char *str, const char *fmt, va_list ap)  {
 /* As vsprintf, for a given working record of the C library. In: `ptr`, the record; `str`; `fmt`; `ap`. Out: how many
    characters were written.
    Name: newlib's own name, as Syphon Filter's decomp has it.
-   The C library's vsprintf (Libc_Vsprintf, above) calls it.
-   Games: Both games.
-   Versions: Japanese. */
+   Nothing calls it: vsprintf, above, does the same work itself. */
 // src: SYPHON src/lib/libc/libc_12DD18.c vsprintf_r
 int vsprintf_r(reent_X *ptr, char *str, const char *fmt, va_list ap)  {
   int ret;
   FILE_X f;
 
-  /* The same as Libc_Vsprintf, with the given working record. */
+  /* The same as vsprintf, with the given working record. */
   f._flags = 0x0008 | 0x0200;
   f._bf_base = f._p = (unsigned char *) str;
   f._bf_size = f._w = 0x7FFFFFFF;
@@ -80,33 +71,27 @@ int vsprintf_r(reent_X *ptr, char *str, const char *fmt, va_list ap)  {
 
 extern int errno;
 
-extern int Libc_Write(int fd, void* buf, unsigned int cnt);
+extern int write(int fd, void* buf, unsigned int cnt);
 
 extern struct reent_0012EB58 { int _errno; };
 
-// src: SYPHON src/lib/libc/libc_12DD18.c Newlib_WriteR
-long Newlib_WriteR(struct reent_0012EB58* ptr, int fd, void* buf, unsigned int cnt) __asm__("_write_r");
-
 /* Writes to a file for the C library, and stores the system's error number in the library's working record if it
    failed (newlib's _write_r). Out: the bytes written, or -1. The C library's file writing calls it.
-   Name: newlib's _write_r, the symbol the code is linked under; Newlib_WriteR is our C name for it.
-   Games: Both games.
-   Versions: Japanese. */
-long Newlib_WriteR(struct reent_0012EB58* ptr, int fd, void* buf, unsigned int cnt)  {
+   Name: newlib's own; Syphon Filter's decomp calls it Newlib_WriteR. */
+// src: SYPHON src/lib/libc/libc_12DD18.c Newlib_WriteR
+long _write_r(struct reent_0012EB58* ptr, int fd, void* buf, unsigned int cnt)  {
     long ret;
     errno = 0;
-    if ((ret = Libc_Write(fd, buf, cnt)) == -1 && errno != 0)
+    if ((ret = write(fd, buf, cnt)) == -1 && errno != 0)
         ptr->_errno = errno;
     return ret;
 }
 
-extern void Newlib_Smakebuf(FILE_X* fp);
+extern void __smakebuf(FILE_X* fp);
 
 /* Gets a file ready for writing (newlib's __swsetup). In: `fp`. Out: 0, or -1 when the file may not be written. The
    C library's writing routines call it before the first write.
-   Name: newlib's own name, as Syphon Filter's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: newlib's own name, as Syphon Filter's decomp has it. */
 // src: SYPHON src/lib/libc/libc_12DD18.c __swsetup
 int __swsetup(register FILE_X * fp)  {
   CHECK_INIT (fp);
@@ -129,7 +114,7 @@ int __swsetup(register FILE_X * fp)  {
     }
   /* Give it holding memory on first use. */
   if (fp->_bf_base == 0)
-    Newlib_Smakebuf (fp);
+    __smakebuf (fp);
   /* Set how much may be written before the memory is sent on: a file written a line at a time (0x0001) gets 0 and
      sends at each line end; a file with no holding memory (0x0002) gets 0; any other gets the whole memory. */
   if (fp->_flags & 0x0001)

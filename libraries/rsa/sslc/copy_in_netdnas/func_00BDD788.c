@@ -14,8 +14,7 @@
    - lock: a mark that stops two jobs changing the same record at once.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
    - open-bn: the published source of Sony's BB Navigator, which includes this library's source.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E3848 func_006D2F80
@@ -42,9 +41,7 @@ extern char D_00779728[];                       /* "./crypto/x509/../../crypto/x
    0 when no certificate is given, when memory runs out or when it was already there (the last two noted as errors).
    Likely library name: X509_STORE_add_cert (the library's published source in open-bn has the same steps and error
    numbers).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BDD788.c func_00BDD788
 int func_0070CE98(X509_STORE *ctx, X509 *x) {
     X509_OBJECT *obj;

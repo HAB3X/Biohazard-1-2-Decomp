@@ -4,15 +4,13 @@
    t->unkBA3 says how it is aligned: 0 upright on the floor, 1 or 2 to the normal of the surface it clings to.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units.
 
    The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
+   pieces are numbered from 0. */
 
-   Games: File 1 only.
-   Versions: Japanese. */
-
+#include "ver.h"
 #include "common.h"
 #include "enemy_knock.h"
 #include "object.h"
@@ -48,14 +46,14 @@ typedef struct {
 
 /* The scissortail's own two bytes: the probe point it has reached, and whether it has one. */
 typedef struct {
-    u8 pad0[0xD2E];
+    u8 pad0[ENM(0xD2E)];
     u8 unkD2E;
     u8 unkD2F;
 } ProbeView;
 
 extern ActionWeaponRow gWeapons[];
 extern f32 D_00239D7C;
-extern f32 D_006DE6C0[];
+extern Vec3 D_006DE6C0[];
 
 s8 Item_UseOne(s32 item, DrawObjFull *o);
 void Char_TidyItems(DrawObjFull *o);
@@ -75,16 +73,13 @@ s32 Grid_ShortenSegment(const f32 *from,
    bank) and see it fade out over a second (60 60ths, kept in its count at 0xC); then it is hidden in action 5, step 6
    (Scissortail_Respawn). Its hidden step goes in its own byte and its enemy set as 7 (step 6, stored as step + 1),
    and online message 0x32 tells the other players.
-   Runs every frame it is in action 4 (Scissortail_RunDownAction), step 4.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4 (Scissortail_RunDownAction), step 4. */
 void Scissortail_FadeOut(Thing *t) {
     s32 fade;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -112,10 +107,7 @@ void Scissortail_FadeOut(Thing *t) {
    list of enemy places), found by the room, the room's variant and its params[9], and starts the step that point's
    kind asks for: kind 2 leaps in and lands (step 7), kind 4 wakes up (step 8); other kinds or no point leave it
    waiting (piece 2). Online, message 0x32 tells the others its hidden step.
-   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 6.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 6. */
 void Scissortail_Respawn(Thing *t) {
     ProbeView *v = (ProbeView *)t;
     RelocDescriptor *desc;
@@ -134,7 +126,7 @@ void Scissortail_Respawn(Thing *t) {
         t->hp = t->maxHp;
         t->knockDown = 0;
         gEnemySets[t->set].dead = 0;
-        Enemy_StartReactionTimer(t);
+        Enemy_StartSetTimer(t);
         v->unkD2F = 0;
         v->unkD2E = 0;
         break;
@@ -175,9 +167,8 @@ void Scissortail_Respawn(Thing *t) {
     }
 }
 
-/* Picks the next action from what it can do to its target. The shared helper
-   (Enemy_ChooseAnswerToTarget) answers a code, looking within an angle
-   of 0x2AA8 (about 60 degrees; 0x19, 25, is passed on, not known yet):
+/* Picks the next action from what it can do to its target. The shared helper (Enemy_ChooseAnswerToTarget) answers a
+   code, looking within an angle of 0x2AA8 (about 60 degrees; seen from bone 0x19):
    - 1, chase: 10 times in 16 step 6 (chase walking), else step 7 (chase running);
    - 2: step 9 (turn away);
    - 3, close: 10 times in 16, when the target can be attacked (not status mark 0x02000000) and its last action was
@@ -186,10 +177,7 @@ void Scissortail_Respawn(Thing *t) {
    - 4: Scissortail_ChooseTargetAction;
    - any other: step 4.
    Returns the code, 0 with no target.
-   Called by Scissortail_ReactToTarget.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Scissortail_ReactToTarget. */
 s32 Scissortail_ChooseActionFromResponse(Thing *t) {
     DrawObjFull *target = t->target;
     s32 code;
@@ -241,10 +229,7 @@ s32 Scissortail_ChooseActionFromResponse(Thing *t) {
    Scissortail_GoIntoHiding): 4, 8, 20 or 80 times in 100, more often the less health it has left (the steps are its
    health share at or above the stored fractions D_00239D80, D_00239D14 and D_00239D7C, or below them all). Otherwise
    it reacts to its target. It never flinches here.
-   Called by Scissortail_ChooseAfterReaction and Scissortail_GetUp.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Scissortail_ChooseAfterReaction and Scissortail_GetUp. */
 void Scissortail_MaybeHide(Thing *t) {
     f32 ratio;
     u16 chance;
@@ -274,10 +259,7 @@ void Scissortail_MaybeHide(Thing *t) {
 /* Picks act[3], the variant of the current action and step: which of the step's animations it plays (a different
    idle, turn, attack or flinch). At random for most; by which side its target is on for action 1 step 9; by the
    distance to its target (over 300 game units or not) for action 2 step 1; and by its motion when hurt.
-   Called by Scissortail_SetStepTimers.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Scissortail_SetStepTimers. */
 void Scissortail_PickVariant(Thing *t) {
     if (t->act[0] == SCISSORTAIL_ACT_RUN_MOVE_ACTION) {
         switch (t->act[1]) {
@@ -333,9 +315,7 @@ void Scissortail_PickVariant(Thing *t) {
    Within an eighth of a half turn (0x1000) of that way it turns all the way there; from there to a quarter turn
    (0x4000) it stops 45 degrees (0x2000) short; farther off it does not turn. It does nothing while it heads for a goal
    of its own (hasGoal) or while unkC37 is set.
-   Name: a guess from what it does, not checked.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a guess from what it does, not checked. */
 void Scissortail_SteerOffSurface(Thing *t) {
     ScissortailWalker *s = (ScissortailWalker *)t;
     s32 kind;
@@ -403,10 +383,7 @@ void Scissortail_SteerOffSurface(Thing *t) {
    turn), as far as D_006DE7B0 reaches (times its size). When there is one (anything the usual collision mask 0x20FFFF
    counts) it turns: step 8 of action 1 (from steps 4 to 8) or step 3, turning to the other side; it returns 1, else 0.
    You see it turn away from a wall beside it.
-   Called by Scissortail_FollowSurfaceEdge.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Scissortail_FollowSurfaceEdge. */
 s32 Scissortail_CheckSideWall(Thing *t, s16 yaw, s8 side) {
     s32 kind;
     Vec3 dir = D_006DE7B0;
@@ -441,22 +418,19 @@ s32 Scissortail_CheckSideWall(Thing *t, s16 yaw, s8 side) {
 /* In the Outbreak scenario's room 0x12, when it has a probe point (a set point of the room it walks to: D_006DE6C0;
    unkD2F set, unkD2E its number), starts action 1 at step 18 (within 100 game units of the point) or step 17 (go
    there), and returns 1; else 0.
-   Called by Scissortail_StartIdle.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Scissortail_StartIdle. */
 s32 Scissortail_StartProbeStep(Thing *t) {
     ProbeView *v = (ProbeView *)t;
     f32 dx;
     f32 dz;
     u8 idx;
 
-    /* Code note: a probe point is six numbers, so point idx starts at idx * 6, written idx * 4 + idx * 2 as the
-       original works it out (match: idx * 6 and an array of structs multiply another way). */
+    /* Each gate has two points of three numbers; the first starts at number idx * 6. match: idx * 4 + idx * 2; with
+       D_006DE6C0[idx * 2] the code is 1 instruction shorter. */
     if (v->unkD2F != 0) {
         idx = v->unkD2E;
-        dx = D_006DE6C0[idx * 4 + idx * 2] - t->pos[0];
-        dz = D_006DE6C8[idx * 4 + idx * 2] - t->pos[2];
+        dx = (&D_006DE6C0[0].x)[idx * 4 + idx * 2] - t->pos[0];
+        dz = (&D_006DE6C0[0].z)[idx * 4 + idx * 2] - t->pos[2];
         if (Math_SafeSqrt(dx * dx + dz * dz) < 100.0f) {
             Scissortail_SetAction(t, 1, 0x12);
         } else {
@@ -472,9 +446,7 @@ s32 Scissortail_StartProbeStep(Thing *t) {
    is set); a use with result 0 only plays a sound, result 2 uses the held item up, which empties the hand, and
    results 1 and 3 do nothing more. Returns the result.
    Called by Char_UpdateHeldItem.
-   Name: worked out from what it does (an early name, still in lower case).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (an early name, still in lower case). */
 s32 apply_item_use_result(DrawObjFull *o, s32 item) {
     s32 result;
     u8 *held = &o->handItem;
@@ -515,9 +487,7 @@ void Scissortail_BuildMatrixAndMove(Thing *t);
    drawing table (matrix: its turn and place) is built again. While changing surface (action 1, step 15) the table's
    place is set from its position first.
    Called by Enemy_AlignToFloorByType.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Scissortail_AlignToSurfaceAndMove(Thing *t) {
     if (t->act[0] == SCISSORTAIL_ACT_RUN_MOVE_ACTION && t->act[1] == 15) {
         t->mtx[12] = t->pos[0];

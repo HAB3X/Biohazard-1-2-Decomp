@@ -20,10 +20,7 @@
    zone names; 6 one of the four lockpicks; 4 takes ways 0, 2, 4, 5 and 6; way 8 is only for zones of kinds 1, 6 and
    0x84, which way 1 leaves out; any other zone takes its own way alone. A dying person sets off no zone that takes
    ways 0, 2, 4 or 6, except kind 0x80 in way 0. The zone must also hold the place `pos`, from 200 units under its top.
-   Of all that fit, the one with the lowest order number is set off.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Of all that fit, the one with the lowest order number is set off. */
 void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 way) {
     Zone *z = gZoneList;
     u8 k = way;
@@ -35,17 +32,17 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 way) {
     /* match: every zone passed over steps on by itself; as a for loop, 2 instructions fewer. */
     while (z != NULL) {
         if (z->on == 0) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
         if (z->blocked != 0) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
-        switch (z->forWhom) {
+        switch (z->way) {
         case 4:
             if (IS_DYING_PERSON(o)) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             switch (k) {
@@ -56,27 +53,27 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 way) {
             case 0:
                 break;
             default:
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             break;
         case 2:
             if (IS_DYING_PERSON(o)) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
-            if (z->forWhom != k) {
-                z = z->next;
+            if (z->way != k) {
+                z = z->prev;
                 continue;
             }
             if (z->itemNeeded != gRoomItems[((Person *)o)->usedSlot].itemId) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             break;
         case 6:
             if (IS_DYING_PERSON(o)) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             switch (k) {
@@ -84,22 +81,22 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 way) {
             case 2:
                 break;
             default:
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             if (gRoomItems[((Person *)o)->usedSlot].itemId >= ITEM_LOCKPICK_I &&
                 gRoomItems[((Person *)o)->usedSlot].itemId <= ITEM_LOCKPICK_P) {
                 break;
             }
-            z = z->next;
+            z = z->prev;
             continue;
         case 0:
             if (IS_DYING_PERSON(o) && z->kind != 0x80) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             if (k != 0) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             break;
@@ -111,7 +108,7 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 way) {
                 case 0x84:
                     break;
                 default:
-                    z = z->next;
+                    z = z->prev;
                     continue;
                 }
                 break;
@@ -120,23 +117,23 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 way) {
             case 1:
             case 6:
             case 0x84:
-                z = z->next;
+                z = z->prev;
                 continue;
             }
-            if (z->forWhom != k) {
-                z = z->next;
+            if (z->way != k) {
+                z = z->prev;
                 continue;
             }
             break;
         default:
-            if (z->forWhom != k) {
-                z = z->next;
+            if (z->way != k) {
+                z = z->prev;
                 continue;
             }
             break;
         }
         if (Zone_ContainsCharacter((ActorF2 *)o, (DoorZoneModels *)z, (Vec3 *)pos, r) != 1) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
         top = z->top;
@@ -162,7 +159,7 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 way) {
                 best = z;
             }
         }
-        z = z->next;
+        z = z->prev;
     }
     if (best != NULL) {
         best->who = o;

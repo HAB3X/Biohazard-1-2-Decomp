@@ -1,11 +1,8 @@
 /* FILE 2 ONLY | game > player > hurt > hurt_die_from_attack_f2.c */
 /* Characters killed by an attack, File 2: the dying character turns to face its attacker, or turns its back, and plays
    its death. Five copies of one function, A to E in address order; they differ only in the table of death animations
-   each reads. File 2's hurt-action dispatcher (Char_RunHurtStep, assembly) runs them as hurt steps 0x1C (A), 0x23 (B),
-   0x22 (C), 0x1F (D) and 0x2B (E), going by the order of its cases; which attacks lead to each is not traced yet.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   each reads. File 2's hurt-action dispatcher (Char_RunHurtStep) runs them as hurt steps 0x45 (A), 0x4C (B), 0x4B (C),
+   0x48 (D) and 0x54 (E); which attacks lead to each is not traced yet. */
 #include "common.h"
 #include "object.h"
 #include "item.h"
@@ -34,17 +31,13 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 
    What the player sees: the character turns to face the attacker (or, hit from behind, turns its back to them), cries
    out, falls in the death animation for that side, drops what it carries and lies dead.
-   When the game runs it: once a frame while the character is in hurt step 0x1C (see the file top).
+   When the game runs it: once a frame while the character is in hurt step 0x45.
    In: o, the character. Out: nothing; at the end it is in action 4 (dead), step 4. If the attacker cannot be found, it
    goes back to standing instead.
 
    The pieces, by the number in act[2]: 0 turn and start the animation; 1 play it; 2 mark the character dead.
 
-   This copy reads the death-animation table D_00718EE0 (two animations, front and behind, per body type).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   This copy reads the death-animation table D_00718EE0 (two animations, front and behind, per body type). */
 void Char_DieFromAttackA(DrawObjFull *o) {
     DrawObjFull *attacker;
     s16 yaw;
@@ -120,11 +113,7 @@ void Char_DieFromAttackA(DrawObjFull *o) {
 
 /* A character is killed by an attack: the same as Char_DieFromAttackA, with this copy's table of death animations
    (D_00718F50).
-   When it runs: as Char_DieFromAttackA, from its own place in File 2's step tables.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When it runs: as Char_DieFromAttackA, from its own place in File 2's step tables. */
 void Char_DieFromAttackB(DrawObjFull *o) {
     DrawObjFull *attacker;
     s16 yaw;
@@ -200,11 +189,7 @@ void Char_DieFromAttackB(DrawObjFull *o) {
 
 /* A character is killed by an attack: the same as Char_DieFromAttackA, with this copy's table of death animations
    (D_00718FD0).
-   When it runs: as Char_DieFromAttackA, from its own place in File 2's step tables.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When it runs: as Char_DieFromAttackA, from its own place in File 2's step tables. */
 void Char_DieFromAttackC(DrawObjFull *o) {
     DrawObjFull *attacker;
     s16 yaw;
@@ -280,11 +265,7 @@ void Char_DieFromAttackC(DrawObjFull *o) {
 
 /* A character is killed by an attack: the same as Char_DieFromAttackA, with this copy's table of death animations
    (D_00719020).
-   When it runs: as Char_DieFromAttackA, from its own place in File 2's step tables.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When it runs: as Char_DieFromAttackA, from its own place in File 2's step tables. */
 void Char_DieFromAttackD(DrawObjFull *o) {
     DrawObjFull *attacker;
     s16 yaw;
@@ -360,11 +341,7 @@ void Char_DieFromAttackD(DrawObjFull *o) {
 
 /* A character is killed by an attack: the same as Char_DieFromAttackA, with this copy's table of death animations
    (D_007190C0).
-   When it runs: as Char_DieFromAttackA, from its own place in File 2's step tables.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When it runs: as Char_DieFromAttackA, from its own place in File 2's step tables. */
 void Char_DieFromAttackE(DrawObjFull *o) {
     DrawObjFull *attacker;
     s16 yaw;

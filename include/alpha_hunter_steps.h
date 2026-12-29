@@ -43,7 +43,7 @@ void AlphaHunter_RunAfterTarget(Thing *t);
 void AlphaHunter_HopForward(Thing *t);
 void AlphaHunter_TurnInPlaceStep(Thing *t);
 
-/* Turning. */
+/* Attacking. */
 void AlphaHunter_AttackWeakTarget(Thing *t);
 void AlphaHunter_MidRangeAttack(Thing *t);
 void AlphaHunter_TrackingAttack(Thing *t);
@@ -52,7 +52,7 @@ void AlphaHunter_CloseAttack(Thing *t);
 
 /* After a hit. */
 void AlphaHunter_Flinch(Thing *t);
-void AlphaHunter_RecoverFromHit(Thing *t);
+void AlphaHunter_FallThenGoDown(Thing *t);
 void AlphaHunter_HopFromHit(Thing *t);
 void AlphaHunter_KnockedDown(Thing *t);
 void AlphaHunter_FallAfterStrongHit(Thing *t);

@@ -2,9 +2,7 @@
 /* BOTH GAMES | online > connection > cpinet_http_tables.c */
 /* CpInet: the HTTP layer's semaphores and tables.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet19.c.
-   Games: Both games.
-   Versions: Japanese. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet19.c. */
 #include "capcom/types_4.h"
 #include "kernel.h"
 #include "collection_f2.h"
@@ -21,9 +19,7 @@
    numbers.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   It runs when the game starts its web-page task (HttpTaskInitialize) and during DNAS, Sony's online disc check.
-   Games: Both games.
-   Versions: Japanese. */
+   It runs when the game starts its web-page task (HttpTaskInitialize) and during DNAS, Sony's online disc check. */
 // src: MH1 0x002377F0
 void CpInetHttpInitialize(void) {
     struct SemaParam sp;

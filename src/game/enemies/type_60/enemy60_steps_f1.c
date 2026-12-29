@@ -3,10 +3,7 @@
    burst effect and a sound, and can hurt whoever touches it while it appears.
 
    How to read it: act[0] is the enemy's action, act[1] the step of that action, act[2] how far through the step it is.
-   The game calls the step's function once a frame.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   The game calls the step's function once a frame. */
 
 #include "common.h"
 #include "thing.h"
@@ -17,15 +14,11 @@
 
 
 void Effect_Spawn54AtOffset(u8 *pos, Vec3 *v);
-void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
+void Attack_StartFromList(Thing *t, u8 sound, s32 a);
 
 /* Action 2 (appear): runs the current step from its list of steps (gEnemy60AppearSteps; step 0 is Enemy60_AppearStep).
 
-   When the game runs it: every frame while the enemy is in action 2. In: t, the enemy. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: every frame while the enemy is in action 2. In: t, the enemy. Out: nothing. */
 void Enemy60_RunAppearAction(Thing *t) {
     gEnemy60AppearSteps[t->act[1]](t);
 }
@@ -41,11 +34,7 @@ void Enemy60_RunAppearAction(Thing *t) {
    gFrameStep):
         0  light, effect and sound; start two countdowns (10 and 90 frames)
         1  after 10 frames (a third of a second): switch its hit on and play a second sound
-        2  after 90 frames in all (3 seconds): switch its hit off and start action 1
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+        2  after 90 frames in all (3 seconds): switch its hit off and start action 1 */
 void Enemy60_AppearStep(Thing *t) {
     Vec3 v; /* an offset of nothing: the effect goes exactly where the enemy is */
     s8 odd; /* 1 or 0 at random: which of the two sounds */
@@ -74,7 +63,7 @@ void Enemy60_AppearStep(Thing *t) {
             t->grabAnswer = 0; /* clear the answer to any grab */
             /* its attack can now hurt: mark 1 of parts[33] off (motion_events.c switches attacks the same way) */
             t->parts[33] &= 0xFE;
-            Sound_StartFromBank(t, 0x6F, 1); /* sound 0x6F */
+            Attack_StartFromList(t, 0x6F, 1); /* its attack */
         }
         break;
     case 2:
@@ -88,28 +77,18 @@ void Enemy60_AppearStep(Thing *t) {
     }
 }
 
-/* Does nothing. The enemy's list of actions has a place for action 3, and this empty function fills it.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Does nothing. The enemy's list of actions has a place for action 3, and this empty function fills it. */
 void Enemy60_UnusedActionThree(void) {
 }
 
-/* Does nothing. It fills the place for action 4, as Enemy60_UnusedActionThree does for action 3.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Does nothing. It fills the place for action 4, as Enemy60_UnusedActionThree does for action 3. */
 void Enemy60_UnusedActionFour(void) {
 }
 
 /* Looks at how far through its step the enemy is, and does nothing with the answer. Left over in the original game; it
     changes nothing the player can see. Called at the end of Enemy60_SetStepTimers.
 
-   In: t, the enemy. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 static void Enemy60_UnusedStepRead(Thing *t) {
     if (t->target != NULL) {
         /* Code note: the look is written as a "switch" with one case that only returns; written any other way, the
@@ -127,11 +106,7 @@ static void Enemy60_UnusedStepRead(Thing *t) {
    In: t, the enemy. Out: nothing; its timers are set.
 
     How long: the room's set-up gives each enemy some numbers (params). The first one times ten is the wait in frames
-   (30 a second: a 3 waits one second). If it is 0, the wait is 4 seconds (240 sixtieths, divided by gFrameStep).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   (30 a second: a 3 waits one second). If it is 0, the wait is 4 seconds (240 sixtieths, divided by gFrameStep). */
 void Enemy60_SetStepTimers(Thing *t) {
     s32 delay; /* the number from the room's set-up */
     u8 action; /* the enemy's action */

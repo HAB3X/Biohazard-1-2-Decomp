@@ -12,8 +12,7 @@
    - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
      one.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -40,9 +39,7 @@ extern void BIO_clear_retry_flags(BIO *);
 /* Adds `inl` bytes to the end of a memory channel's area, growing it. Out: the number added; -1 with an error noted
    when no bytes are given; -1 with no error of its own when the area cannot grow.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BA9E58.c func_00BA9E58
 int mem_write(BIO *b, char *in, int inl) {
     int ret = -1;

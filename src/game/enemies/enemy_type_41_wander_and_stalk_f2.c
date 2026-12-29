@@ -6,10 +6,7 @@
 #include "enemy_type_41_wander_and_stalk_f2.h"
 
 /* Walks from nav point to nav point until its time is up; a target it notices is attacked when it is near.
-   Runs as entry 0 of the table that func_006FE890 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Enemy41_RunMoveAction reads. */
 void Enemy41_StepWander(ActorF2 *o) {
     Enemy41Counters *w = (Enemy41Counters *)o;
 
@@ -19,70 +16,67 @@ void Enemy41_StepWander(ActorF2 *o) {
                 return;
             }
         } else {
-            func_00702220(o);
+            Enemy41_PickSpottedAction(o);
             return;
         }
     }
     switch (o->act[2]) {
     case 0xFF:
-        o->unkCB7 = Nav_NeighbourToward(o->unkC60, o->pos, (s8)o->unkCB6, 0, o->unkBB5, o->rot[1]);
-        if (o->unk1F2 != D_0071A0C2[0].v) {
+        o->nextNode = Nav_NeighbourToward(o->goalPos, o->pos, (s8)o->node, 0, o->routeGroup, o->rot[1]);
+        if (o->motionId != D_0071A0C2[0].v) {
             Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
         } else {
-            Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
+            Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[o->speedRow].speed);
         }
         o->act[2] = 1;
         o->act[3] = 0;
         w->unkD66 = 0;
         o->timer1 = D_0024A5A0[random_number(1) & 3];
         o->timer1 = o->timer1 / gFrameStep;
-        o->unkC54 = 0x3B;
+        o->tellOthers = 0x3B;
         return;
     case 0:
         o->act[2]++;
         w->unkD66 = 0;
         o->timer1 += (s16)(120 / gFrameStep);
-        if (o->unk1F2 != D_0071A0C2[0].v) {
+        if (o->motionId != D_0071A0C2[0].v) {
             Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
         } else {
-            Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
+            Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[o->speedRow].speed);
         }
         break;
     case 1:
-        D_0024B2BC = o->unkC60[0] - o->pos[0];
-        D_0024B2B8 = o->unkC60[2] - o->pos[2];
+        D_0024B2BC = o->goalPos[0] - o->pos[0];
+        D_0024B2B8 = o->goalPos[2] - o->pos[2];
         D_0024B2B4 = Math_SafeSqrt(D_0024B2BC * D_0024B2BC + D_0024B2B8 * D_0024B2B8);
         if (D_0024B2B4 <= 40.0f) {
-            o->unkCB6 = o->unkCB7;
-            o->unkCB7 = Nav_NeighbourToward(o->unkC60, o->pos, (s8)o->unkCB6, 0, o->unkBB5, o->rot[1]);
-            o->unkC54 = 0x44;
-            if (Enemy_IsInView(o, o->unkC60, 0x5550) == 0) {
+            o->node = o->nextNode;
+            o->nextNode = Nav_NeighbourToward(o->goalPos, o->pos, (s8)o->node, 0, o->routeGroup, o->rot[1]);
+            o->tellOthers = 0x44;
+            if (Enemy_IsInView(o, o->goalPos, 0x5550) == 0) {
                 o->act[0] = 1;
                 o->act[1] = 1;
                 o->act[2] = 0xFF;
                 o->act[3] = 0;
             }
         }
-        if (o->unkC9F != 0) {
-            o->rot[1] += Enemy_TurnTowardPosF2(o, o->unkC60, o->unkBF6, 0xE38, 0);
+        if (o->targetHidden != 0) {
+            o->rot[1] += Enemy_TurnTowardPosF2(o, o->goalPos, o->turnSpeed, 0xE38, 0);
         } else {
-            o->rot[1] += Enemy_TurnTowardPosF2(o, o->unkC60, o->unkBF6, 0x6AA4, o->unkCA0);
+            o->rot[1] += Enemy_TurnTowardPosF2(o, o->goalPos, o->turnSpeed, 0x6AA4, o->unkCA0);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
+        Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[o->speedRow].speed);
         break;
     case 2:
         break;
     }
     if (--o->timer1 <= 0) {
-        func_00701FE0(o);
+        Enemy41_ChooseNext(o);
     }
 }
 
 /* Enemy41_StepWander for the second kind.
-   Runs as entry 0 of the table that func_007046C0 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Enemy41_RunMoveActionB reads. */
 void Enemy41_StepWanderB(ActorF2 *o) {
     ChaseFrames *c = (ChaseFrames *)o;
     u8 started;
@@ -92,55 +86,55 @@ void Enemy41_StepWanderB(ActorF2 *o) {
             Thanatos_PickAttackSecondCopy(o);
             return;
         }
-        func_007086A0(o);
+        Enemy41_PickSpottedActionB(o);
         return;
     }
     switch (o->act[2]) {
     case 0xFF:
-        o->unkCB7 = Nav_NeighbourToward(o->unkC60, o->pos, o->unkCB6, 0, o->unkBB5, o->rot[1]);
-        if (o->unk1F2 != D_0071A0B6[0]) {
+        o->nextNode = Nav_NeighbourToward(o->goalPos, o->pos, o->node, 0, o->routeGroup, o->rot[1]);
+        if (o->motionId != D_0071A0B6[0]) {
             Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
         } else {
-            Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
+            Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[o->speedRow].speed);
         }
         o->act[2] = 1;
         o->act[3] = 0;
         c->unkD66 = 0;
         o->timer1 = D_24A5D8[random_number(1) & 3];
         o->timer1 = o->timer1 / gFrameStep;
-        o->unkC54 = 59;
+        o->tellOthers = 59;
         return;
     case 0:
         o->act[2]++;
         c->unkD66 = 0;
         o->timer1 += (s16)(120 / gFrameStep);
-        if (o->unk1F2 != 110) {
+        if (o->motionId != 110) {
             Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
         } else {
-            Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
+            Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[o->speedRow].speed);
         }
         break;
     case 1:
         started = 0;
-        if (o->unk1F2 != o->unk212 && !(((TrackBlend *)o)->blend < ((TrackBlend *)o)->full)) {
-            Enemy41_StartMotionB((Thing *)o, 3, 0, o->motionTracks, 10.0f);
+        if (o->motionId != o->secondMotionId && !(((TrackBlend *)o)->blend < ((TrackBlend *)o)->full)) {
+            Enemy41_StartMotionB((Thing *)o, 3, 0, o->motionFrame, 10.0f);
             started = 1;
         }
-        D_0024B2E4 = o->unkC60[0] - o->pos[0];
-        D_0024B2E0 = o->unkC60[2] - o->pos[2];
+        D_0024B2E4 = o->goalPos[0] - o->pos[0];
+        D_0024B2E0 = o->goalPos[2] - o->pos[2];
         D_0024B2DC = Math_SafeSqrt(D_0024B2E4 * D_0024B2E4 + D_0024B2E0 * D_0024B2E0);
         if (D_0024B2DC <= 40.0f) {
-            o->unkCB6 = o->unkCB7;
-            o->unkCB7 = Nav_NeighbourToward(o->unkC60, o->pos, o->unkCB6, 0, o->unkBB5, o->rot[1]);
-            o->unkC54 = 68;
+            o->node = o->nextNode;
+            o->nextNode = Nav_NeighbourToward(o->goalPos, o->pos, o->node, 0, o->routeGroup, o->rot[1]);
+            o->tellOthers = 68;
         }
-        if (o->unkC9F != 0) {
-            o->rot[1] += Enemy_TurnTowardPosF2(o, o->unkC60, o->unkBF6, 0xE38, 0);
+        if (o->targetHidden != 0) {
+            o->rot[1] += Enemy_TurnTowardPosF2(o, o->goalPos, o->turnSpeed, 0xE38, 0);
         } else {
-            o->rot[1] += Enemy_TurnTowardPosF2(o, o->unkC60, o->unkBF6, 0x6AA4, o->unkCA0);
+            o->rot[1] += Enemy_TurnTowardPosF2(o, o->goalPos, o->turnSpeed, 0x6AA4, o->unkCA0);
         }
         if (started == 0) {
-            Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
+            Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[o->speedRow].speed);
         }
         break;
     }
@@ -152,50 +146,47 @@ void Enemy41_StepWanderB(ActorF2 *o) {
 
 /* Walks to its target, along the nav points while something is between them, and attacks in reach. After 60 frames far
    from it, or 90 near it, it changes to another action.
-   Runs as entry 0 of the table that Enemy_RunWithTarget and func_006AF0B0 read.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Enemy_RunWithTarget reads. */
 void Enemy41_StepStalk(ActorF2 *o) {
     StalkFrames *w = (StalkFrames *)o;
     TrackBlend *v = (TrackBlend *)o;
 
     if ((u8)Enemy_PickTarget(o, 250) == 0) {
-        func_00701FE0(o);
+        Enemy41_ChooseNext(o);
         return;
     }
     switch (o->act[2]) {
     case 0xFF:
-        o->unkC54 = 64;
+        o->tellOthers = 64;
     case 0:
         o->act[2] = 1;
         w->unkD66 = 0;
         w->unkD62 = 0;
         w->unkD64 = 0;
-        if (D_0071A0C2[0].v != o->unk1F2) {
+        if (D_0071A0C2[0].v != o->motionId) {
             Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
-        if (o->unk1F2 != o->unk212 && !(v->blend < v->full)) {
-            Enemy41_StartMotion((Thing *)o, 5, 0, o->motionTracks, 10.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[o->speedRow].speed);
+        if (o->motionId != o->secondMotionId && !(v->blend < v->full)) {
+            Enemy41_StartMotion((Thing *)o, 5, 0, o->motionFrame, 10.0f);
         }
-        if (func_00701F00(o) != 0 && Enemy_NoticesIfRunHere((Thing *)o, D_0024B2C4, 0x8000, 14, 200.0f)) {
+        if (Enemy41_IsRunHere(o) != 0 && Enemy_NoticesIfRunHere((Thing *)o, gEnemy41Target, 0x8000, 14, 200.0f)) {
             Enemy41_PickCloseAttack(o);
             return;
         }
         break;
     case 2:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
-        if (func_006FFCC0(o)) {
+        if (Enemy41_MayKeepTarget(o)) {
             o->act[2] = 0;
         }
         return;
     }
-    if (Actor_IsLineBlocked(o, D_0024B2C4)) {
-        D_0024B2BC = o->unkC60[0] - o->pos[0];
-        D_0024B2B8 = o->unkC60[2] - o->pos[2];
+    if (Actor_IsLineBlocked(o, gEnemy41Target)) {
+        D_0024B2BC = o->goalPos[0] - o->pos[0];
+        D_0024B2B8 = o->goalPos[2] - o->pos[2];
         D_0024B2B4 = Math_SafeSqrt(D_0024B2BC * D_0024B2BC + D_0024B2B8 * D_0024B2B8);
         if (o->unkD6E != 0) {
             if (--o->timer1 <= 0) {
@@ -205,27 +196,28 @@ void Enemy41_StepStalk(ActorF2 *o) {
             D_0024B2B4 = 0.0f;
         }
         if (D_0024B2B4 <= 40.0f) {
-            o->unkCB6 = o->unkCB7;
-            o->unkCB7 = Nav_NextPoint(o->unkC60, D_0024B2C4->pos, o->pos);
+            o->node = o->nextNode;
+            o->nextNode = Nav_NextPoint(o->goalPos, gEnemy41Target->pos, o->pos);
             o->timer1 = 600 / gFrameStep;
         }
         o->unkD6E = 1;
     } else {
         o->unkD6E = 0;
-        o->unkC60[0] = D_0024B2C4->pos[0];
-        o->unkC60[2] = D_0024B2C4->pos[2];
+        o->goalPos[0] = gEnemy41Target->pos[0];
+        o->goalPos[2] = gEnemy41Target->pos[2];
     }
-    if (o->unkC9F != 0) {
-        o->rot[1] += Enemy_TurnTowardPosF2(o, o->unkC60, o->unkBF8, 0xE38, 0);
+    if (o->targetHidden != 0) {
+        o->rot[1] += Enemy_TurnTowardPosF2(o, o->goalPos, o->turnSpeed2, 0xE38, 0);
     } else {
-        o->rot[1] += Enemy_TurnTowardPosF2(o, o->unkC60, o->unkBF6, 0x6AA4, o->unkCA0);
+        o->rot[1] += Enemy_TurnTowardPosF2(o, o->goalPos, o->turnSpeed, 0x6AA4, o->unkCA0);
     }
-    if (func_006FFC20(o) != 0 && o->targetDist < 130.0f && Enemy_IsInView((Actor *)o, D_0024B2C4->pos, 0x5550) != 0) {
+    if (Enemy41_ShouldDropTarget(o) != 0 && o->targetDist < 130.0f &&
+        Enemy_IsInView((Actor *)o, gEnemy41Target->pos, 0x5550) != 0) {
         o->act[2] = 2;
         Enemy41_StartMotion((Thing *)o, 0, 0, 0.0f, 10.0f);
         return;
     }
-    if ((u8)func_00701F00(o) == 0) {
+    if ((u8)Enemy41_IsRunHere(o) == 0) {
         return;
     }
     if (!(o->targetDist < 300.0f)) {
@@ -250,10 +242,7 @@ void Enemy41_StepStalk(ActorF2 *o) {
 }
 
 /* Enemy41_StepStalk for the second kind, which only counts the frames far from its target.
-   Runs as entry 0 of the table that Npc_UpdateBrainB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Enemy41_RunAction6 reads. */
 void Enemy41_StepStalkB(ActorF2 *o) {
     StalkFrames *w = (StalkFrames *)o;
     TrackBlend *v = (TrackBlend *)o;
@@ -264,34 +253,34 @@ void Enemy41_StepStalkB(ActorF2 *o) {
     }
     switch (o->act[2]) {
     case 0xFF:
-        o->unkC54 = 64;
+        o->tellOthers = 64;
     case 0:
         o->act[2] = 1;
         w->unkD66 = 0;
-        if (D_0071A0BC[0].v != o->unk1F2) {
+        if (D_0071A0BC[0].v != o->motionId) {
             Enemy41_StartMotionB((Thing *)o, 4, 0, 0.0f, 10.0f);
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
-        if (o->unk1F2 != o->unk212 && !(v->blend < v->full)) {
-            Enemy41_StartMotionB((Thing *)o, 4, 0, o->motionTracks, 10.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[o->speedRow].speed);
+        if (o->motionId != o->secondMotionId && !(v->blend < v->full)) {
+            Enemy41_StartMotionB((Thing *)o, 4, 0, o->motionFrame, 10.0f);
         }
-        if (Enemy_NoticesIfRunHere((Thing *)o, D_0024B2EC, 0x4718, 14, 100.0f)) {
+        if (Enemy_NoticesIfRunHere((Thing *)o, gEnemy41TargetB, 0x4718, 14, 100.0f)) {
             Thanatos_PickAttackSecondCopy(o);
             return;
         }
         break;
     case 2:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
-        if (func_00705B40(o)) {
+        if (Enemy41_MayKeepTargetB(o)) {
             o->act[2] = 0;
         }
         return;
     }
-    if (func_00708A50(o, D_0024B2EC)) {
-        D_0024B2E4 = o->unkC60[0] - o->pos[0];
-        D_0024B2E0 = o->unkC60[2] - o->pos[2];
+    if (Actor_IsLineBlockedB(o, gEnemy41TargetB)) {
+        D_0024B2E4 = o->goalPos[0] - o->pos[0];
+        D_0024B2E0 = o->goalPos[2] - o->pos[2];
         D_0024B2DC = Math_SafeSqrt(D_0024B2E4 * D_0024B2E4 + D_0024B2E0 * D_0024B2E0);
         if (o->unkD6E != 0) {
             if (--o->timer1 <= 0) {
@@ -301,22 +290,23 @@ void Enemy41_StepStalkB(ActorF2 *o) {
             D_0024B2DC = 0.0f;
         }
         if (D_0024B2DC <= 40.0f) {
-            o->unkCB6 = o->unkCB7;
-            o->unkCB7 = Nav_NextPoint(o->unkC60, D_0024B2EC->pos, o->pos);
+            o->node = o->nextNode;
+            o->nextNode = Nav_NextPoint(o->goalPos, gEnemy41TargetB->pos, o->pos);
             o->timer1 = 600 / gFrameStep;
         }
         o->unkD6E = 1;
     } else {
         o->unkD6E = 0;
-        o->unkC60[0] = D_0024B2EC->pos[0];
-        o->unkC60[2] = D_0024B2EC->pos[2];
+        o->goalPos[0] = gEnemy41TargetB->pos[0];
+        o->goalPos[2] = gEnemy41TargetB->pos[2];
     }
-    if (o->unkC9F != 0) {
-        o->rot[1] += Enemy_TurnTowardPosF2(o, o->unkC60, o->unkBF8, 0xE38, 0);
+    if (o->targetHidden != 0) {
+        o->rot[1] += Enemy_TurnTowardPosF2(o, o->goalPos, o->turnSpeed2, 0xE38, 0);
     } else {
-        o->rot[1] += Enemy_TurnTowardPosF2(o, o->unkC60, o->unkBF6, 0x6AA4, o->unkCA0);
+        o->rot[1] += Enemy_TurnTowardPosF2(o, o->goalPos, o->turnSpeed, 0x6AA4, o->unkCA0);
     }
-    if (func_00705AA0(o) != 0 && o->targetDist < 100.0f && Enemy_IsInView((Actor *)o, D_0024B2EC->pos, 0x5550) != 0) {
+    if (Enemy41_ShouldDropTargetB(o) != 0 && o->targetDist < 100.0f &&
+        Enemy_IsInView((Actor *)o, gEnemy41TargetB->pos, 0x5550) != 0) {
         o->act[2] = 2;
         Enemy41_StartMotionB((Thing *)o, 0, 0, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(o);

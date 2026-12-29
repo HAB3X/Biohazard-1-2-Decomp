@@ -7,8 +7,7 @@
    names_lh_free: removes an entry during OBJ_NAME_cleanup when its type is the one being cleared (or all are).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7BF8.c.
    Words: object number (NID): SSL-C's own number for one standard name, such as an algorithm or a certificate field.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "http/object_names.h"
 
@@ -19,9 +18,7 @@ extern int OBJ_NAME_remove(const char *, int);
 /* Removes one entry while the table of named methods is being emptied, when it is of the kind being emptied.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Nothing calls it by name; it sits in a table
-   of functions (in func_00BB7C28.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BB7C28.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BB7BF8.c func_00BB7BF8
 void names_lh_free(OBJ_NAME *entry) {
     if (free_type < 0 || free_type == entry->type) {

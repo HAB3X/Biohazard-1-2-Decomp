@@ -4,8 +4,7 @@
    a movie's sound, handing it data, and deciding when the sound has ended. The movie player runs these while a movie
    plays.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 #include "cri/cri_adxt.h"
@@ -13,7 +12,7 @@
 extern SfdAdxCfg sfadxt_para;
 extern int sfadxt_adxterr;
 
-void sfadxt_CopyData(SfdPly *h, char *dst, int max, int *out);
+void sfadxt_CopyData(SfdPly *h, char *src, int size, int *used);
 int sfadxt_RingGetRead(SfdPly *h, char **addr, int *size);
 int sfadxt_RingAddRead(SfdPly *h, int n);
 int sfadxt_GetTermSrc(SfdPly *h);
@@ -32,14 +31,11 @@ void SFADXT_SetSpeed(SfdPly *h, int speed);
 
 /* Hands the data waiting in a movie's sound input area to the sound record's current data step, and moves the read
    point past what was used. The data step is one of four functions the record swaps between as the sound goes on
-   (sfadx_scan.c): sfadxt_ExcludeSilence skips silent blocks at the front of older files; sfadxt_ExcludeHdr steps
-   over the sound's header; sfadxt_AdjustSync lines the sound up with the first picture; sfadxt_CopyData then passes
-   data on as it is. In:
-   `h`, the movie; `out`, where to put how many bytes were waiting. Out: 0, or an error. The movie player calls it each
-   round while a movie with sound plays.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   (sfadx_scan.c): sfadxt_ExcludeSilence skips silent blocks at the front of older files; sfadxt_ExcludeHdr steps over
+   the sound's header; sfadxt_AdjustSync lines the sound up with the first picture; sfadxt_CopyData then passes data on
+   as it is. In: `h`, the movie; `out`, where to put how many bytes were waiting. Out: 0, or an error. The movie player
+   calls it each round while a movie with sound plays.
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/sfadx.c sfadxt_SupplyData
 int sfadxt_SupplyData(SfdPly *h, int *out) {
     char *addr;
@@ -64,13 +60,12 @@ int sfadxt_SupplyData(SfdPly *h, int *out) {
 }
 
 /* Decides whether a movie's sound has ended: when the sound decoder says it is done, when it has failed (if the movie
-   is set to count that), or when the input has ended with nothing more waiting. In: `h`, the movie; `flag`, how much
-   input was waiting this round. The movie player calls it each round while a movie with sound plays.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   is set to count that), or when the input has ended with nothing waiting and none was ever handed to the decoder. In:
+   `h`, the movie; `waiting`, how many bytes of input were waiting this round. The movie player calls it each round
+   while a movie with sound plays.
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/sfadx.c sfadxt_ChkTermFlg
-void sfadxt_ChkTermFlg(SfdPly *h, int flag) {
+void sfadxt_ChkTermFlg(SfdPly *h, int waiting) {
     SfdAdxCtx *ctx = h->trn[3].hn.adxt;
     AdxtObj *adxt = ctx->adxt;
     SfdTst *blk = &h->tim.tst;
@@ -108,8 +103,8 @@ void sfadxt_ChkTermFlg(SfdPly *h, int flag) {
     if (st == 5 || err != 0) {
         sfadxt_SetTermDst(h, 1);
     }
-    /* Step 4. Input ended and nothing waiting: ended too. */
-    if (sfadxt_GetTermSrc(h) != 1 || flag != 0) {
+    /* Step 4. Input ended, nothing waiting and no sound data ever passed on: ended too. */
+    if (sfadxt_GetTermSrc(h) != 1 || waiting != 0) {
         return;
     }
     if (ctx->total != 0) {
@@ -122,9 +117,7 @@ void sfadxt_ChkTermFlg(SfdPly *h, int flag) {
    and sound together, from the movie's numbered settings (SFSET_GetCond): 61 the timer, 62 how many rounds the
    average covers, 63 to 66 four time limits, 72 whether the check is on. Out: 0, or error 0xFF000C06 when the game
    gave no sound memory. SFADXT_Create calls it when a movie with sound starts.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/sfadx.c sfadxt_InitInf
 int sfadxt_InitInf(SfdPly *h, SfdAdxCtx *ctx) {
     SfdRatio pair[4];
@@ -170,9 +163,7 @@ int sfadxt_InitInf(SfdPly *h, SfdAdxCtx *ctx) {
 
 /* Ends a movie's sound: frees the sound decoder and the pipe that fed it. When the player is only being reset, the
    decoder is kept for the next movie and only stopped. Out: 0, or an error. Runs when a movie ends or is stopped.
-   Name: from Monster Hunter's symbol table (CRI's own name); Digimon World 4's decomp has it too.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name); Digimon World 4's decomp has it too. */
 // src: DW4 src/cri/sfadx.c SFADXT_Destroy
 int SFADXT_Destroy(SfdPly *h) {
     SfdAdxCtx *ctx = h->trn[3].hn.adxt;
@@ -198,9 +189,7 @@ int SFADXT_Destroy(SfdPly *h) {
 /* Starts a movie's sound: sets up its record, makes the sound decoder and the pipe that feeds it, and registers the
    functions for volume, left-right position and speed. Out: 0; 0xFF000C04 when the decoder could not be made;
    0xFF000C05 when the pipe could not. Runs when a movie starts.
-   Name: from Monster Hunter's symbol table (CRI's own name); Digimon World 4's decomp has it too.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name); Digimon World 4's decomp has it too. */
 // src: DW4 src/cri/sfadx.c SFADXT_Create
 int SFADXT_Create(SfdPly *h) {
     SfdAdxCtx *ctx = &h->adxt;

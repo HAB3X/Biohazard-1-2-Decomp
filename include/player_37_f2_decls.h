@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > player_37_f2_decls.h */
+/* FILE 2 ONLY | include > player_37_f2_decls.h */
 #ifndef PLAYER_37_F2_DECLS_H
 #define PLAYER_37_F2_DECLS_H
 
@@ -39,7 +39,7 @@ typedef struct SpawnPoint {
     s32 y;
     u8 pad18[0x20 - 0x18];
 } SpawnPoint;
-extern SpawnPoint D_48EC70[];
+extern SpawnPoint gStartPoints[];
 
 s32 EnemySet_StartOnFixedRoute();
 s32 EnemySet_WalkFixedRoute();

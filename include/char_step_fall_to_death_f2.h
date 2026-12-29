@@ -28,7 +28,7 @@ void or_primary_motion_track_flags_82();
 void Actor_SetTrackRestartMarks();
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, MotRef *ref);
-void func_00590380();
+void InteractionJob_FinishForPlayerF2();
 s32 Char_DropHeldItems(DrawObjFull *o, s32 how);
 void Char_SendUpdate();
 

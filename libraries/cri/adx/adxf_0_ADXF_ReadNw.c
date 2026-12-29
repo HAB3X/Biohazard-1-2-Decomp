@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_ReadNw.c */
 /* CRI ADXF: reading into an aligned buffer.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxf.h"
 #include "cri/adxerrs.h"
 
@@ -16,9 +15,7 @@ extern char D_0021BCA0[];
    boundary.
    The game starts its file reads with it (read_whole_file, read_partition_file, select_room_archive; File 2's
    COLLECTION screens too).
-   Name: from the game's own text ("'buf' isn't 64byte alignment.(ADXF_ReadNw)").
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the game's own text ("'buf' isn't 64byte alignment.(ADXF_ReadNw)"). */
 // src: DW4 src/cri/adxf.c ADXF_ReadNw
 int ADXF_ReadNw(AdxfHandle *adxf, int nsct, void *buf) {
     if ((unsigned int)buf & 0x3F) {

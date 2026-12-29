@@ -5,9 +5,7 @@
    Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
    (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound values;
    the sound player (ADXT) plays one sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define PS2RNA_SetStopFlag PS2RNA_SetDiscardSw
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxrna.h"
 #include "cri/adxcrs.h"
 
@@ -15,9 +13,7 @@
    list of files to play one after another) alone. A pipe (CRI's queue that passes data from one part to the next) made
    for a sound held in memory is freed; the loudness meter is stopped. ADXT_Stop calls it, and so does
    ADXT_StartSeamless when it starts a file queue.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxt.c ADXT_StopWithoutLsc
 void ADXT_StopWithoutLsc(AdxtObj *adxt) {
     SfdSj *sji;
@@ -25,7 +21,7 @@ void ADXT_StopWithoutLsc(AdxtObj *adxt) {
     ADXCRS_Lock();
     ADXRNA_SetTransSw(adxt->rna, 0);
     ADXRNA_SetPlaySw(adxt->rna, 0);
-    PS2RNA_SetStopFlag(adxt->rna, 1);
+    PS2RNA_SetDiscardSw(adxt->rna, 1);
     ADXSJD_Stop(adxt->sjd);
     if (adxt->pmode == ADXT_PMODE_MEM) {
         sji = adxt->sji;

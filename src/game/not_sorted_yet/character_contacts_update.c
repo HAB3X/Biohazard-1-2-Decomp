@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > not sorted yet > character_contacts_update.c */
 /* Once a frame, each player, NPC and enemy clears what it touched, lists its body shape for the hit tests and moves
-   its contact spheres; in File 1, players and NPCs are first moved along the floor.
-   Games: Both games.
-   Versions: Japanese. */
+   its contact spheres; in File 1, players and NPCs are first moved along the floor. */
 
 #include "common.h"
 #include "ver.h"
@@ -55,10 +53,8 @@ void Char_StepMove(void *o);
    person along the floor for this frame (Char_StepMove). While they move, the room grid (the room's solid parts kept
    in a grid of squares for quick tests) also counts its floors (gGridHasFloors 1). Then it puts the enemies back on
    the floor. Game_UpdateFrame calls it every frame.
-   Name: worked out from what it does.
-   How the games differ: File 2's copy is in not_sorted_yet_f2.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: File 2's copy is in not_sorted_yet_f2.c. */
 void Characters_StepMoveAll(void) {
     Npc *n;
     u32 i;
@@ -77,9 +73,7 @@ void Characters_StepMoveAll(void) {
 /* For each of the 8 player slots in use: clears what it touched last frame, puts its body shape on the list for the
    hit tests, and moves its contact spheres (the invisible balls that test touching) to where its body is now.
    Game_UpdateFrame calls it every frame.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void update_active_player_contacts(void) {
     DrawObjFull *p;
     u8 i;
@@ -94,10 +88,7 @@ void update_active_player_contacts(void) {
 }
 
 /* The same for every NPC: clears what it touched, lists its body shape and moves its contact spheres.
-   Game_UpdateFrame calls it every frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Game_UpdateFrame calls it every frame. */
 void Npcs_UpdateContacts(void) {
     Npc *n;
 
@@ -110,17 +101,15 @@ void Npcs_UpdateContacts(void) {
 /* The same for every enemy; an enemy whose enemy flag 2 is set (one of the yes/no marks in its enemy record; what
    it stands for is not named yet) moves its contact spheres its own way (Actor_UpdateContactSpheres).
    Game_UpdateFrame calls it every frame.
-   Name: worked out from what it does.
+
    How the games differ: the enemy flags sit at a different place in the enemy record in each game (File 2's record
-   is longer), so the code reads them by place: 0xC94 in File 1, 0xCB0 in File 2.
-   Games: Both games.
-   Versions: Japanese. */
+   is longer), so the code reads them by place: 0xC94 in File 1, 0xCB0 in File 2. */
 void Enemies_UpdateContacts(void) {
     DrawObjFull *t;
 
     for (t = gEnemyList; t != NULL; t = t->next) {
         Actor_ClearContactsAndQueueShape(t);
-        if (FIELD(t, s32, VER(0xC94, 0xCB0)) & 2) {
+        if (FIELD(t, s32, ENM_VER(0xC94, 0xCB0)) & 2) {
             Actor_UpdateContactSpheres(t);
         } else {
             Char_UpdateContactSpheres(t);

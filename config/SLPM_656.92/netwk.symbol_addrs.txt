@@ -49,8 +49,8 @@ spawn_clock_widget = 0x00551B50; // type:func
 clock_widget_cb = 0x00551C50; // type:func
 PlazaTable_Get = 0x00551FD0; // type:func guess
 unused_return_zero = 0x00552070; // type:func guess
-// src: PAL-SERVER netwk 0x005BB1F0 GUESS (confidence: medium)
-MsgLine_SetColour = 0x00552680; // type:func guess
+// src: BEHAVIOUR passes the kind's depth to set_active_font_draw_order_second_entry (formerly MsgLine_SetColour, a PAL-SERVER label)
+MsgLine_SetDepth = 0x00552680; // type:func
 // src: PAL-SERVER netwk 0x005BB270 GUESS (confidence: medium)
 MsgLine_Draw = 0x00552700; // type:func guess
 // src: BEHAVIOUR 1 when the soft keyboard may not type key e (empty, refused by the palette, or by the board's mode)
@@ -88,7 +88,8 @@ Lobby_StepEnterLevels = 0x005A62B0; // type:func guess
 PlazaMenu_StepEnterFirstLobby = 0x005A6460; // type:func guess
 PlazaMenu_Build = 0x005A6570; // type:func guess
 PlazaMenu_DrawLobbyTab = 0x005A6810; // type:func guess
-LobbyList_DrawCursor = 0x005A6B90; // type:func guess
+// src: BEHAVIOUR draws the cursor over the plaza menu's rows; PlazaMenu_Build makes it (was LobbyList_DrawCursor)
+PlazaMenu_DrawCursor = 0x005A6B90; // type:func
 // src: BEHAVIOUR enters the room list screen at a page
 RoomList_Enter = 0x005A6D70; // type:func guess
 // src: BEHAVIOUR 1 when every entry of the character list is held by one of the room's members
@@ -108,7 +109,7 @@ Room_SubpageDispatcher = 0x005ADBC0; // type:func
 RoomPage_StepAskMembers = 0x005ADD00; // type:func guess
 // src: BEHAVIOUR the page buttons step the shown member (RoomSlot_FindNextListed, the member's id against the player's own)
 MemberList_ShiftShown = 0x005AEB90; // type:func
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 set_area_marker_colour = 0x005B5D90; // type:func
 // src: PAL-SERVER netwk 0x00608760 GUESS (confidence: medium)
 apply_option_flags = 0x005B64E0; // type:func
@@ -185,8 +186,10 @@ FriendPicker_Step = 0x005D1430; // type:func guess
 Recipient_TypeId = 0x005D15F0; // type:func guess
 // src: BEHAVIOUR handles the name entry for a message's target, filling the name from the friend list
 MsgTarget_StepNameEntry = 0x005D16A0; // type:func guess
-LobbyListScreen_Open = 0x005D17C0; // type:func guess
-LobbyList_StepChoose = 0x005D1A00; // type:func guess
+// src: BEHAVIOUR opens front end screen 14, the automatic room choice (was LobbyListScreen_Open)
+AutoRoom_Open = 0x005D17C0; // type:func
+// src: BEHAVIOUR the player picks a character from CharChoice_Build's list, stage 0 of the automatic room choice (was LobbyList_StepChoose)
+AutoRoom_ChooseCharacter = 0x005D1A00; // type:func
 RoomEntry_Run = 0x005D1C10; // type:func guess
 // src: TWIN File 1's QuickEntry_PickRoom: picks a waiting room the player may join, else an open one
 QuickEntry_PickRoom = 0x005D1DA0; // type:func guess
@@ -294,7 +297,8 @@ Cnet_SendPhone = 0x005565A0; // type:func guess
 Lbs_SendMatchRecord = 0x005565F0; // type:func guess
 Record_ReadPersonal = 0x00556B30; // type:func guess
 Record_ReadPersonalText = 0x00556D70; // type:func guess
-Notice_Read = 0x005576C0; // type:func guess
+// src: BEHAVIOUR reads the two time limits of the answer to command 0x61A0 (was Notice_Read)
+TimeLimits_Read = 0x005576C0; // type:func
 Lbs_RecvServerMsg = 0x00558240; // type:func guess
 Cnet_GetPlazaName = 0x005593B0; // type:func guess
 Cnet_GetPlazaPlayerCounts = 0x00559550; // type:func guess
@@ -303,7 +307,8 @@ Lbs_GetLobbyCount = 0x00559AC0; // type:func guess
 Cnet_GetLobbyName = 0x00559B90; // type:func guess
 Cnet_GetLobbyStatus = 0x00559E60; // type:func guess
 Cnet_GetLobbyExplanation = 0x00559FA0; // type:func guess
-Cnet_RecvLobbyCount = 0x0055A2E0; // type:func guess
+// src: BEHAVIOUR reads the number of rooms (command 0x6401), where Cnet_GetRoomCount reads it (was Cnet_RecvLobbyCount)
+Cnet_RecvRoomCount = 0x0055A2E0; // type:func
 UserSearch_GetPlace = 0x0055F490; // type:func guess
 UserSearch_Send = 0x0055F620; // type:func guess
 UserSearch_CopyPlace = 0x0055F690; // type:func guess
@@ -316,8 +321,10 @@ Browser_Leave = 0x00561890; // type:func guess
 Browser_AddressAction = 0x00562E80; // type:func guess
 Browser_OpenAccount = 0x00565BA0; // type:func guess
 Browser_LeaveRetry = 0x00565ED0; // type:func guess
-Browser_SetupDialog = 0x00565FA0; // type:func guess
-Browser_IsDialogIdle = 0x005660D0; // type:func guess
+// src: BEHAVIOUR waits for the browser's request, then closes every part of its window (was Browser_SetupDialog)
+Browser_WaitAndCloseWindow = 0x00565FA0; // type:func
+// src: BEHAVIOUR answers whether the browser's page step is 0; no dialog is looked at (was Browser_IsDialogIdle)
+Browser_HasNoPage = 0x005660D0; // type:func
 Browser_ClearMode = 0x00567D50; // type:func guess
 // src: MH1-SYM MH1 proven match; Capcom's name replaces the job's own
 ignore_tag = 0x0057FD80; // type:func guess
@@ -358,13 +365,16 @@ PlayerList_DrawCursorMark = 0x005A4790; // type:func guess
 PlayerList_ShowRowMark = 0x005A4A20; // type:func guess
 // src: BEHAVIOUR widget task: one line of the shown player list
 PlayerList_DrawLine = 0x005A4A60; // type:func guess
-PlazaList_Restart = 0x005A57D0; // type:func guess
+// src: BEHAVIOUR puts front end screen 2, the plaza menu, back to its first step; the plaza list is screen 1 (was PlazaList_Restart)
+PlazaMenu_Restart = 0x005A57D0; // type:func
 PlazaMenu_Run = 0x005A5AA0; // type:func guess
-unused_screen_check = 0x005A5D70; // type:func guess
+// src: BEHAVIOUR the answer function given to cnLBS_Read_PlazaJoinUser; it does nothing with the answer (was unused_screen_check)
+Plaza_IgnorePlayersAnswer = 0x005A5D70; // type:func
 Levels_TakeEnterAnswer = 0x005A63F0; // type:func guess
 PlazaMenu_TakeLobbyEntryAnswer = 0x005A64E0; // type:func guess
 Panel_Setup = 0x005A6CD0; // type:func guess
-Match_TakeEntryAnswer = 0x005AAA40; // type:func guess
+// src: BEHAVIOUR takes the answer to Room_RequestLeave (awaited request 0x14) (was Match_TakeEntryAnswer)
+RoomLeave_TakeAnswer = 0x005AAA40; // type:func
 RoomSlots_TakePlayers = 0x005AF490; // type:func guess
 RoomSlots_DrawMark = 0x005B1710; // type:func guess
 RoomIcon_SetLabel = 0x005B1930; // type:func guess
@@ -374,7 +384,8 @@ use_one_try = 0x005B65C0; // type:func guess
 LobbyPage_RequestReload = 0x005B6620; // type:func guess
 ListWidget_Setup = 0x005B7F90; // type:func guess
 Screen_BuildWidgets = 0x005B82D0; // type:func guess
-Widget_DrawTitle = 0x005B8C90; // type:func guess
+// src: BEHAVIOUR draws NO RECORD above a ranking line (was Widget_DrawTitle)
+Lobby_DrawNoRecord = 0x005B8C90; // type:func
 MenuScreen_Open = 0x005B8F30; // type:func guess
 ImageHeap_Init = 0x005BC6E0; // type:func guess
 Yn_PrintSlotLine = 0x005C42D0; // type:func guess
@@ -403,7 +414,8 @@ FriendPicker_DrawRows = 0x005CCA20; // type:func guess
 Mailbox_Open = 0x005CCF30; // type:func guess
 Mailbox_StepUserSearch = 0x005CD4A0; // type:func guess
 WriteMail_RunInDialog = 0x005CD4E0; // type:func guess
-Widget_SetOffset = 0x005CDC50; // type:func guess
+// src: BEHAVIOUR layer 0 and depth -26; its place stays (was Widget_SetOffset)
+Widget_SetLayerAndDepth = 0x005CDC50; // type:func
 Mailbox_DrawCursor = 0x005CDC60; // type:func guess
 Widget_DrawDisplayList = 0x005CDD50; // type:func guess
 WriteMail_Open = 0x005CE740; // type:func guess
@@ -432,10 +444,11 @@ List_BuildSearchRows = 0x005D0EF0; // type:func guess
 MsgTarget_OpenKeyboard = 0x005D1640; // type:func guess
 RoomEntry_Restart = 0x005D1840; // type:func guess
 RoomList_Open = 0x005D1CB0; // type:func guess
-Room_StepMakeAndEnter = 0x005D1F00; // type:func guess
+// src: BEHAVIOUR enters the waiting room QuickEntry_PickRoom chose; it makes none (was Room_StepMakeAndEnter)
+QuickEntry_StepEnter = 0x005D1F00; // type:func
 Room_RunWaiting = 0x005D2680; // type:func guess
 Room_TakeEnterLevelsAnswer = 0x005D3770; // type:func guess
-// src: BEHAVIOUR name_entry_f2.c: for each of the three targets with an id calls func_0055F230 with WriteMail_TakeSendAnswer, then waits for a button
+// src: BEHAVIOUR mail_questions_f2.c: for each of the three targets with an id calls func_0055F230 with WriteMail_TakeSendAnswer, then waits for a button
 send_mail_to_targets = 0x005CECD0; // type:func
 // src: BEHAVIOUR same file: moves the screen's sub-step on
 advance_lobby_sub_step = 0x005AE320; // type:func
@@ -449,8 +462,8 @@ close_open_select_list = 0x00567D60;  // type:func
 Select_Down = 0x00567DD0; // type:func guess
 // src: MH2 Select_Up (mh2-decomp page_focus.c): the same body; Page_Navigate calls it where MH2's does
 Select_Up = 0x00568010; // type:func guess
-// src: BEHAVIOUR page layout and drawing helpers: the comment above it and the body say what it does
-check_pointer_move_allowed = 0x0056A1D0;  // type:func
+// src: BEHAVIOUR formerly check_pointer_move_allowed: its one caller, Page_Click, refuses a click when it answers -1
+Pointer_CanClick = 0x0056A1D0;  // type:func
 // src: TWIN File 1's Dialog_SaveLogin: the same dialog step, a call of func_005D5960 that writes the changed account
 Dialog_SaveLogin = 0x00567360; // type:func guess
 // src: TWIN File 1's Prim_Sprite: Prim_DrawSprite passes its filled sprite record to it in File 2 too
@@ -469,8 +482,8 @@ gSettingsDetailsText = 0x005FAF10; // type:u8 size:0xB
 gAolReadOnlyText = 0x005FB140; // type:u8 size:0x2C
 // src: BEHAVIOUR the 0x20-byte tag Message_ReadTag reads out of a message; Message_StripTags looks it up among the tag names
 gMessageTag = 0x006AE3C0;
-// src: BEHAVIOUR copies out the first value of the last server notice
-ServerNotice_GetFirst = 0x00557750; // type:func
+// src: BEHAVIOUR gives the first time limit, in seconds (was ServerNotice_GetFirst)
+TimeLimits_GetFirst = 0x00557750; // type:func
 // src: BEHAVIOUR File 2's own copy of the plaza count getter
 Cnet_GetPlazaCountF2 = 0x005592E0; // type:func
 // src: BEHAVIOUR stores a send request's result in it
@@ -487,8 +500,8 @@ CnfWork_CopyOutSettings = 0x005CB820; // type:func
 Reply_ReadPieceCount = 0x00559300; // type:func
 // src: BEHAVIOUR the front end's draw callback while its pages are up
 CnfWork_Draw = 0x005C99A0; // type:func
-// src: BEHAVIOUR copies out the second value of the last server notice
-ServerNotice_GetSecond = 0x00557760; // type:func
+// src: BEHAVIOUR gives the second time limit, in seconds (was ServerNotice_GetSecond)
+TimeLimits_GetSecond = 0x00557760; // type:func
 // src: BEHAVIOUR File 2's own request that sends a mail (0x6704)
 Mail_RequestSendF2 = 0x0055F230; // type:func
 // src: BEHAVIOUR File 2's own request that sends the player's details (0x6190)
@@ -497,7 +510,7 @@ PersonalData_RequestSendF2 = 0x00555FB0; // type:func
 UserSearch_RequestByIdF2 = 0x0055F710; // type:func
 // src: BEHAVIOUR takes the settings file just read when its sixteen choice bytes are valid
 CnfWork_TakeReadSettings = 0x005CB860; // type:func
-// src: BEHAVIOUR stores the answered player count in the room's PlazaInfo entry
+// src: BEHAVIOUR stores the answered player count in the room's gRoomRecords entry
 RoomPlayers_TakeCount = 0x005D35E0; // type:func
 // src: BEHAVIOUR builds the shown player list: flagged players, then the others seen
 PlayerList_BuildShown = 0x005A42B0; // type:func
@@ -639,7 +652,8 @@ NetTask_ConnectAndRun = 0x00594220; // type:func
 // src: TWIN File 1's record_battle_result: the same record, plus the boot-flag check and more fields
 BattleResult_RecordF2 = 0x0054DE90; // type:func
 // NETAQ.BIN's functions that BattleResult_RecordF2 calls, by netaq's names (as MatchPlayer_Get in the shared list)
-get_stored_times = 0x007D4F50; // type:func
+// src: BEHAVIOUR gives gSessionTime and gSessionScore (formerly get_stored_times)
+Session_GetTimeAndScore = 0x007D4F50; // type:func
 MatchPlayer_GetStateByCode = 0x007D6C60; // type:func
 NetAuxFlag_GetF2 = 0x007D6D50; // type:func
 // The table Net_disp_net_name draws its texts by (four 16-bit values a text) and its colours
@@ -699,3 +713,5 @@ RoomMembers_BuildSummaryPage = 0x005AF620; // type:func
 RoomMembers_BuildDetailPage = 0x005AF780; // type:func
 // src: BEHAVIOUR File 2's page where File 1 runs MatchDetails_Build (Handoff_RunMemberScreen, step 0)
 MatchDetails_BuildF2 = 0x005B00C0; // type:func
+// src: BEHAVIOUR LobbyLogin_RunStep passes it as login.patch_buf; network_screens.c copies its 32 KB to the update patch
+gLoginUpdatePatch = 0x00672AB0;

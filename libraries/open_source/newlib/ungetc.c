@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/ungetc.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
 #include "libc/newlib_mallocr.h"
@@ -13,9 +12,7 @@
 /* Makes more room for characters pushed back onto a file with ungetc. In: `fp`, the file. Out: 0, or -1 when there is
    no memory.
    Name: newlib's own name, as Digimon World 4's decomp has it. ungetc calls it; the C library's text reader
-   (__svfscanf) pushes characters back with ungetc.
-   Games: Both games.
-   Versions: Japanese. */
+   (__svfscanf) pushes characters back with ungetc. */
 // src: DW4 src/newlib/ungetc.c __submore
 int __submore(register FILE *fp) {
   register int i;
@@ -48,9 +45,7 @@ int __submore(register FILE *fp) {
 
 
 /* Pushes one character back onto a file, so the next read returns it again (the C library's ungetc). In: `c`, the
-   character; `fp`, the file. Out: the character, or -1 on failure.
-   Games: Both games.
-   Versions: Japanese. */
+   character; `fp`, the file. Out: the character, or -1 on failure. */
 // src: DW4 src/newlib/ungetc.c ungetc
 int ungetc(int c, register FILE *fp) {
   if (c == EOF)

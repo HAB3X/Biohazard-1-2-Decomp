@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | game > enemies > zombie > zombie_hold_set_offset_f2.c */
-/* The zombie, File 2: a zombie that stays at one spot and grabs whoever touches it.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The zombie, File 2: a zombie that stays at one spot and grabs whoever touches it. */
 
 #include "zombie_f1.h"
 
@@ -13,11 +10,7 @@
    grabbed.
    When the game runs it: once a frame while the zombie is in action 2, step 7 (func_0067B130, its hop to its set's
    place), piece 2.
-   In: t, the zombie. Out: nothing; on a grab it goes to action 2, step 8.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the zombie. Out: nothing; on a grab it goes to action 2, step 8. */
 void Zombie_HoldSetOffsetF2(Thing *t) {
     Vec3 ofs;
 

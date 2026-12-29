@@ -1,7 +1,5 @@
 /* BOTH GAMES | online > connection > ipstr.c */
-/* Dotted IPv4 address text to a number.
-   Games: Both games.
-   Versions: Japanese. */
+/* Dotted IPv4 address text to a number. */
 #include "common.h"
 #include "netwk_lobby_screens.h"
 #include "ipstr_decls.h"
@@ -13,15 +11,13 @@
    a number above 255 wraps round (256 becomes 0). Out: the four numbers packed into one, the first in the lowest of its
    four bytes (a byte holds 0 to 255). A text with fewer parts passes the check: "1.2" gives 1 and 2 with 0 for the
    two missing parts, not 0.
-   Name: worked out from what it does (first given by the PAL server project's labels).
+   Name: from the PAL server project's labels.
 
    Code note: the first number is kept in a smaller box (0 to 65,535) than the others, as the original's machine code
    shows.
 
    The game uses it when it looks up a server (an address typed as numbers needs no look-up) and when it fills in
-   the network settings screens.
-   Games: Both games.
-   Versions: Japanese. */
+   the network settings screens. */
 u32 parse_ipv4_string(char *s) {
     s32 dots = 0;
     s32 digits = 0;

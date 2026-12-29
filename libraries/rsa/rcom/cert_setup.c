@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert_setup.c).
    The default certificate provider's chain verification, which builds a store context on the stack, and the verify
    callback setter.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <stdio.h>
 #include "ssl/crypto/asn1/asn1_2.h"

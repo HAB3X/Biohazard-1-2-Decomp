@@ -11,8 +11,7 @@
    - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
      one.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -34,9 +33,7 @@ typedef struct buf_mem_st {
    with an error noted when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BAA5E0.c func_00BAA5E0
 int BUF_MEM_grow(BUF_MEM *str, int len) {
     char *ret;

@@ -6,8 +6,8 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    RC2_decrypt: decrypts one block, undoing RC2_encrypt's rounds in reverse.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC4048.c.
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -42,9 +42,7 @@
 
 /* Unscrambles one 8-byte block of RC2: the rounds of scrambling run backwards.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BC4048.c func_00BC4048
 void RC2_decrypt(u64 *block, const u16 *key) {
     u16 t;

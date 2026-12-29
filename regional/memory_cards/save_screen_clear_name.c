@@ -1,4 +1,4 @@
-/* US AND PAL FILE 2 | engine > memory cards > save_screen_clear_name.c */
+/* US AND PAL FILE 2 | regional > memory cards > save_screen_clear_name.c */
 /* The save screen that clears the name in the save on the card, and emptying a save that was read. */
 #include "common.h"
 #include "sce.h"
@@ -126,6 +126,7 @@ s32 save_screen_clear_name(SaveScreenWork *w) {
     case 3:
         switch (r = McActResult()) {
         case 0:
+            /* Written: the closing step is the same as an error's. */
             w->msg = 0x3D;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
@@ -153,7 +154,7 @@ s32 save_screen_clear_name(SaveScreenWork *w) {
     return 1;
 }
 
-/* Returns -1 when one of the 16 settings beside the save's name is out of range (0 to 2), otherwise 0. */
+/* Returns -1 when one of the save's 16 settings at 0xE0D is out of range (0 to 2), otherwise 0. */
 s32 check_save_name_settings(s32 save) {
     s32 i;
 

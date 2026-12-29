@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: the SHA-1 random generator (R_rand_meth_sha1), its output and
    seeding. Two 24-byte seeds and a counter are hashed, and each digest is mixed back into both seeds at places the
    counter picks. Written from the original code.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/byte_generator.h"
 #include "http/hmac_state.h"
 
@@ -21,10 +20,8 @@ int md_seed(HttpsByteSource *source, const void *buf, int n);
    out that whole fingerprint (last byte first), and mixes a second fingerprint back into the seeds, half into each.
    With no working record (the digest context) it makes one for this call and frees it after. Out: the count, or 0
    when that record cannot be made.
-   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
-   online disc check); the library reaches it through a table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); the library reaches it through a table of functions. */
 int md_bytes(HttpsByteSource *source, unsigned char *out, int n) {
     PalRandomState *state = source->state;
     RcomEvpDigest *ctx = state->digest;
@@ -83,10 +80,8 @@ int md_bytes(HttpsByteSource *source, unsigned char *out, int n) {
 /* Stirs bytes into the hidden state of the fingerprint-based random source: fingerprints them with the two 24-byte
    seeds and the 4-byte counter, then mixes the fingerprint back into the seeds, half into each. With no working
    record it makes one for this call. Out: the count, or 0 when that record cannot be made.
-   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
-   online disc check); called by md_bytes and md_ctrl; the library reaches it through a table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); called by md_bytes and md_ctrl; the library reaches it through a table of functions. */
 int md_seed(HttpsByteSource *source, const void *buf, int n) {
     PalRandomState *state = source->state;
     RcomEvpDigest *ctx = state->digest;

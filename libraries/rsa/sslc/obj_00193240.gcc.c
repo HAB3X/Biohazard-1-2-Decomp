@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > obj_00193240.gcc.c */
 /* NETHTTP.BIN: SSL-C's shutdown state of a connection.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00193240.gcc.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* a connection, as far as these reach it */
 typedef struct {
@@ -14,9 +13,7 @@ typedef struct {
 /* Sets a connection's closing marks: whether this side has sent, and whether it has received, the closing message.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: DMC3 src/lib/cri/misc/obj_00193240.gcc.c func_00193328
 void SSL_set_shutdown(SSL *s, int mode) {
     s->shutdown = mode;
@@ -25,9 +22,7 @@ void SSL_set_shutdown(SSL *s, int mode) {
 /* Gives a connection's closing marks.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: DMC3 src/lib/cri/misc/obj_00193240.gcc.c func_00193330
 int SSL_get_shutdown(const SSL *s) {
     return s->shutdown;

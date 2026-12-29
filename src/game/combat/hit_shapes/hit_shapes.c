@@ -1,7 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > combat > hit shapes > hit_shapes.c */
-/* Hit shapes: the sphere or capsule round each character, pushing overlapping characters apart, and the shadow that
-   follows the shape. */
+/* Keeping note of who hit whom: the attacker's side and the target's side of each hit. */
 
 #include "common.h"
 #include "options.h"
@@ -12,48 +11,12 @@
 #include "ver.h"
 #include "actor_step.h"
 #include "vu0.h"
+#include "enums/actor_type.h"
 #include "hit_shapes_decls.h"
 
-/* Clears n bytes (the game's inline loop). */
-
-/* A character's blob shadow, as its shadow def says: kind 0 under one point between two bones,
-   kind 1 stretched between two such points. */
-typedef struct {
-    s16 kind;           /* 0x00 */
-    s16 size;           /* 0x02 */
-    u8 b0, b1;          /* 0x04: the first point's bones */
-    u8 b2, b3;          /* 0x06: the second's */
-    f32 v0[3];          /* 0x08 */
-    f32 v1[3];          /* 0x14 */
-    f32 v2[3];          /* 0x20 */
-    f32 v3[3];          /* 0x2C */
-} ShadowDef;
-
-/* A character's hit shape for the frame (from its shadow def): a capsule from a to b. */
-typedef struct {
-    f32 a[3];           /* 0x00 */
-    f32 b[3];           /* 0x0C */
-    f32 r;              /* 0x18: its radius */
-    f32 d[3];           /* 0x1C: b - a */
-    f32 c[3];           /* 0x28: its middle */
-    f32 bound;          /* 0x34: the radius of a sphere round it all */
-} HitShape;
-
-/* How far a held character was pushed this frame. */
-typedef struct {
-    f32 x, y, z;
-} HitPush;
-
-/* The things held to be hit this frame. */
-typedef struct {
-    u16 mask;           /* 0x0: the kinds it collides with */
-    u16 kind;           /* 0x2: 1, 2: pushed away (push_actor_pair_apart) */
-    DrawObjFull *obj;   /* 0x4 */
-} HitEntry;
-
-/* Records the attacker and target actor identities on a hit, increments the attacker's hit serial, and mirrors the
-   log to a projectile's owner when present.
-   Both games. */
+/* Notes on both sides of a hit who the other was. The target keeps who hit it, and who that one belongs to when it is a
+   thing such as a shot. The attacker counts one more hit and keeps who it hit; when a shot did the hitting, that note
+   is kept by the one who fired it, and copied to the shot. */
 void Hit_RecordActorPair(void *target, void *packet) {
     HitPairActor *t = (HitPairActor *)target;
     HitPairPacket *p = (HitPairPacket *)packet;
@@ -65,7 +28,7 @@ void Hit_RecordActorPair(void *target, void *packet) {
 
     t->recv.hitGroup = p->group;
     switch (p->owner->kind) {
-    case 2:
+    case ACTOR_TYPE_ENEMY:
         recv->atkId = p->owner->set;
         recv->atkKind = p->owner->kind;
         break;
@@ -80,7 +43,7 @@ void Hit_RecordActorPair(void *target, void *packet) {
         atk = p->owner;
     } else {
         switch (atk->kind) {
-        case 2:
+        case ACTOR_TYPE_ENEMY:
             recv->atkParentId = atk->set;
             recv->atkParentKind = atk->kind;
             break;
@@ -94,7 +57,7 @@ void Hit_RecordActorPair(void *target, void *packet) {
     atk->send.serial++;
     send = &atk->send;
     switch (t->kind) {
-    case 2:
+    case ACTOR_TYPE_ENEMY:
         send->tgtId = t->set;
         send->tgtKind = t->kind;
         break;
@@ -108,9 +71,9 @@ void Hit_RecordActorPair(void *target, void *packet) {
         send->tgtParentId = 0xFF;
         send->tgtParentKind = 0xFF;
     } else {
-        /* @bug: checks tp->kind == 2, then records atk's set/id and kind instead of tp's. */
+        /* @bug: checks tp->kind for an enemy, then records atk's set/id and kind instead of tp's. */
         switch (tp->kind) {
-        case 2:
+        case ACTOR_TYPE_ENEMY:
             send->tgtParentId = atk->set;
             send->tgtParentKind = atk->kind;
             break;

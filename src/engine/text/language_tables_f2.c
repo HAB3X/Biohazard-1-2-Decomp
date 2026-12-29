@@ -12,7 +12,7 @@ char **D_0021EB40[8] = { D_0021D1C0 };       /* inventory actions */
 char **D_0021EB60[8] = { (char **)D_002494B8 };    /* yes and no */
 char **D_0021EB80[8] = { (char **)D_002494C0 };
 char **D_0021EBA0[8] = { (char **)D_0021D200 };    /* default names */
-char **D_0021EBC0[8] = { (char **)D_0021D220 };    /* scenarios */
+char **D_0021EBC0[8] = { (char **)D_0021D220 };    /* character names in capitals */
 char **D_0021EBE0[8] = { (char **)D_0021D240 };    /* menu labels */
 char ***D_0021EC00[8] = { (char ***)f2_D_0021D340 }; /* scenario descriptions, as lists of lines */
 char **gCostumeNames[8] = { (char **)f2_D_0021D370 };
@@ -23,7 +23,7 @@ char **D_0021ECE0[8] = { (char **)D_0021DE50 };
 
 /* Status messages (tagged_text.c and hdd_install.c). */
 
-u32 **gCardMessagesByLanguage[8] = { (u32 **)D_0021DC00 };
+u32 **gHddStatusMessagesByLanguage[8] = { (u32 **)D_0021DC00 };
 u32 **gHddMessagesByLanguage[8] = { (u32 **)D_0021DC80 };
 
 /* Results screen heading groups and lines. */

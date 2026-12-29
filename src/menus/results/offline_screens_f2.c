@@ -6,9 +6,7 @@
        the notes (newfact.dat) behind them, then the pictures (ResultsScreen_LoadTextures) from result.tex;
      - run_results_screen_f2 (results_f2.c) steps the screen's states and has ResultsScreen_Draw called every frame,
        which only draws: state 1 the stats page (step 0) or the item pages (later steps), state 2 a note;
-     - has_single_script, last in this file, is a one-line test that single.c asks in File 2.
-   Games: File 2 only.
-   Versions: Japanese. */
+     - has_single_script, last in this file, is a one-line test that single.c asks in File 2. */
 #include "partner_ai_file2.h"
 #include "sgltext.h"
 #include "game_setup.h"
@@ -41,7 +39,7 @@ char D_007F26B0[] = "data\\rom\\scene\\item_msg\\newfact.dat";
 #define RESULTS_SHOW_PAGES 1           /* the work's state: the stats page or the results screen */
 #define RESULTS_SHOW_NOTE 2            /* the work's state: a note */
 #define RESULTS_STATS_PAGE_STEP 0       /* in the pages state: the stats page; later steps are the results screen */
-#define LOAD_BUFFERED 1                 /* the flags every gfx_decode_image_dispatch call here passes */
+#define LOAD_BUFFERED 1                 /* the flags every Archive_ReadFile call here passes */
 #define TEXTURE_UNPACK_OFFSET 1048576   /* a texture is unpacked 1 MiB into the options work memory */
 #define TEXTURE_FIRST_ID 0x2600         /* the textures are the rescache entries from here on */
 #ifdef VERSION_F2_PAL
@@ -55,10 +53,7 @@ char *localize_file_name(char *name);
    one starts. Each is unpacked (it is stored squeezed, lz_decompress_halfwords) 1 MB into the work memory, put in the
    resource cache (the game's store of loaded pictures) from number 0x2600 on, and its number in that store (its
    handle) kept in the work's picture list. Then the item message files are loaded, and func_006BA8C0 (not named yet)
-   runs. Runs when the results screen opens (ResultsScreen_Init).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   runs. Runs when the results screen opens (ResultsScreen_Init). */
 void ResultsScreen_LoadTextures(void) {
     u32 *tex;
     s32 i;
@@ -73,7 +68,7 @@ void ResultsScreen_LoadTextures(void) {
     out = (u8 *)(gOptionsWorkMemory[0] + TEXTURE_UNPACK_OFFSET);
     strcpy(path, LOCAL_NAME(gResultTexturePath));
     /* The pack loaded: unpack and keep each picture in turn. */
-    if (gfx_decode_image_dispatch(path, file, LOAD_BUFFERED, 0) != 0) {
+    if (Archive_ReadFile(path, file, LOAD_BUFFERED, 0) != 0) {
         n = ((PackHeader *)file)->count;
         entry = ((PackHeader *)file)->entry;
         for (tex = gSglText->tex, i = 0; i < n; i++, tex++) {
@@ -90,30 +85,25 @@ void ResultsScreen_LoadTextures(void) {
 /* Opens the results screen: clears its work, loads the chapters' lines and the notes (two message files, the notes
    straight after the lines) and the pictures, keeps the first screen pack, and adds this game's results to the system
    save (Results_AddToSystemSave). Nothing in the C or the game's code calls it by name (it may be reached through a
-   table of functions), so it runs when the results screen opens, by its job.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   table of functions), so it runs when the results screen opens, by its job. */
 void ResultsScreen_Init(void) {
     s32 n;
 
     gSglText = (SglText *)D_00313814[0];
     memset(gSglText, 0, sizeof(SglText));
     gSglText->text = (void *)D_0031381C[0];
-    n = gfx_decode_image_dispatch(LOCAL_NAME(gChapterTextPath), gSglText->text, LOAD_BUFFERED, 0);
+    n = Archive_ReadFile(LOCAL_NAME(gChapterTextPath), gSglText->text, LOAD_BUFFERED, 0);
     gSglText->notes = (void *)((s32)gSglText->text + n);
-    gfx_decode_image_dispatch(LOCAL_NAME(gNotesPath), gSglText->notes, LOAD_BUFFERED, 0);
+    Archive_ReadFile(LOCAL_NAME(gNotesPath), gSglText->notes, LOAD_BUFFERED, 0);
     func_001DAC80();
     ResultsScreen_LoadTextures();
-    gSglText->unk90 = (void *)get_first_screen_pack();
+    gSglText->unk90 = (void *)SpecialItem_GetMessages();
     Results_AddToSystemSave(1);
 }
 
 /* Draws what the results screen's state asks for, every frame while it is up: state 1 the stats page (step 0) or the
-   item pages (later steps), state 2 a note. Draws nothing before the work exists. run_results_screen_f2 has it called.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   item pages (later steps), state 2 a note. Draws nothing before the work exists. run_results_screen_f2 has it
+   called. */
 void ResultsScreen_Draw(void) {
     if (gSglText != NULL) {
         if (gSglText->state == RESULTS_SHOW_PAGES) {
@@ -130,13 +120,8 @@ void ResultsScreen_Draw(void) {
     }
 }
 
-/* Answers 1 when a 4-byte number the game keeps (D_008534C0) is not 0, else 0. What that place holds is not proven: it
-   may be the scenario's script buffer, which scenario.c fills, but the partner AI also writes 0 to it. Only single.c
-   asks, in File
-   2 (func_00825E30).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Answers 1 when the scenario's offline script (r%03d.sgl) is loaded: its first number, at D_008534C0, is not 0. The
+   offline mode asks before it sets out the rooms from the script (func_00825E30 in single.c). */
 s32 has_single_script(void) {
     return D_008534C0[0] != 0;
 }

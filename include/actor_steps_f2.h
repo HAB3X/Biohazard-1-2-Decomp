@@ -4,7 +4,7 @@
 
 /* File 2's small action-step functions that the game calls through tables (enemy actions, character action phases)
    and the room hooks that scripts and the room's jobs call. Used by enemy_action_dispatch_f2.c,
-   player_zone_actions_f2.c, bone_tree_setup_f2.c, scenario_room_tasks_f2.c and script_job_hooks_f2.c. */
+   player_zone_actions_f2.c, nearest_route_node_f2.c, scenario_room_tasks_f2.c and script_job_hooks_f2.c. */
 
 #include "common.h"
 #include "object.h"
@@ -38,7 +38,7 @@ void Actor_SetTrackRestartMarks();
 void Char_SendUpdate(DrawObjFull *a, u8 x);
 s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 
-/* The action steps (enemy_action_dispatch_f2.c, player_zone_actions_f2.c, bone_tree_setup_f2.c). */
+/* The action steps (enemy_action_dispatch_f2.c, player_zone_actions_f2.c, nearest_route_node_f2.c). */
 void run_enemy_action_handler(Thing *t);
 s32 handle_zone_action_phase(ActorD *a);
 s32 Nav_NearestVisibleNode(const f32 *pos, s32 group);

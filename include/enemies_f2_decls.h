@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > enemies_f2_decls.h */
+/* FILE 2 ONLY | include > enemies_f2_decls.h */
 #ifndef ENEMIES_F2_DECLS_H
 #define ENEMIES_F2_DECLS_H
 

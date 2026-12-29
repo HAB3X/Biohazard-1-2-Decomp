@@ -5,10 +5,7 @@
    (dispatch_received_control_channel) are requests for the host, the console that keeps the session.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/main/aq/aq09.c.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   LICENSES/borrowed-mh1.txt): src/main/aq/aq09.c. */
 #include "capcom/types_4.h"
 
 #include "control_message.h"
@@ -33,22 +30,18 @@
      7    item request answers, the host's time, players' places, flags, and rooms entered or left.
      8    room marks (a sender with bit 0x80) or enemy news (Enemy_ApplyMessage).
      9    an NPC's news (apply_auxiliary_actor_descriptor).
-   Several kinds are skipped when they come from this console's own player (from == gGame.playerNo, our number).
-   A channel is one of the nine numbered lines the consoles' messages travel on.
-   The notes it writes, by their place in gGame where they have no name yet: unk62 a count of players still in (one
-   less as each leaves); unkB6 one mark per player (seen in set-up step 3, or gone from the game); unkBF the count of
-   characters in the game; unkB7, unkBB and unkC5 marks that a set-up message came. While gGame.unkA6 is set (what
-   sets it is not known yet), scenario flags and enemy and NPC news are ignored. D_00825D28 holds one "still in the
-   game" mark per player, D_00825CF5 is 1 on the host and D_00825CF8 is the session's time count.
-   Name: worked out from what it does.
+   Several kinds are skipped when they come from this console's own player (from == gGame.playerNo, our number). A
+   channel is one of the nine numbered lines the consoles' messages travel on. The notes it writes, by their place in
+   gGame where they have no name yet (humanPlayers is the count of players still in, one less as each leaves): unkB6
+   one mark per player (seen in set-up step 3, or gone from the game); unkBF the count of characters in the game;
+   unkB7, unkBB and unkC5 marks that a set-up message came. While gGame.unkA6 is set (what sets it is not known yet),
+   scenario flags and enemy and NPC news are ignored. D_00825D28 holds one "still in the game" mark per player,
+   D_00825CF5 is 1 on the host and D_00825CF8 is the session's time count.
 
    How the games differ: in set-up, File 1's kind 5 sets the difficulty; File 2 has no difficulty message and treats
    kind 5 as the random seed (kind 0). During play File 1's kind 1 sets a member's bit (mark_member_bit); File 2 passes
    kinds 1 and 2 to func_661020 and kinds 8 and 9 to func_001AC0B0, which does nothing. File 2 has its own room-entry
-   function (func_007D3170) in place of File 1's func_00821130.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   function (func_007D3170) in place of File 1's func_00821130. */
 void dispatch_received_gameplay_message(s32 n, u8 *m) {
     s32 from;
     s32 bit;
@@ -99,8 +92,8 @@ void dispatch_received_gameplay_message(s32 n, u8 *m) {
                 gPeerCharacters[m[4]][2] = m[7];
                 break;
             case 2:
-                /* Kind 2: the count of players taking part (gGame.unk62; kind 4 counts it down as players leave). */
-                gGame.unk62 = m[4];
+                /* Kind 2: the count of players taking part (kind 4 counts it down as players leave). */
+                gGame.humanPlayers = m[4];
                 break;
             case 3:
                 /* Kind 3: notes the message came (gGame.unkB7). */
@@ -149,7 +142,7 @@ void dispatch_received_gameplay_message(s32 n, u8 *m) {
             case 0:
                 if (from != gGame.playerNo) {
                     /* Kind 0: another player got an item. */
-                    Item_ApplyReceivedAck(m);
+                    Msg_ApplySkipRequest(m);
                 }
                 break;
             case 1:
@@ -164,7 +157,7 @@ void dispatch_received_gameplay_message(s32 n, u8 *m) {
             case 4:
                 /* Kind 4: player m[4] has gone from the game: mark their bit in gGame.unkB6 once and count down the
                    characters in the game (unkBF); clear their "still in" mark (D_00825D28) and count down the players
-                   taking part (unk62). */
+                   taking part (humanPlayers). */
                 slot = m[4];
                 bit = 1 << slot;
                 if (!(gGame.unkB6 & bit)) {
@@ -176,8 +169,8 @@ void dispatch_received_gameplay_message(s32 n, u8 *m) {
                 p = &D_00825D28[slot];
                 if (*p != 0) {
                     *p = 0;
-                    if (gGame.unk62 != 0) {
-                        gGame.unk62--;
+                    if (gGame.humanPlayers != 0) {
+                        gGame.humanPlayers--;
                     }
                 }
                 break;
@@ -258,9 +251,7 @@ void dispatch_received_gameplay_message(s32 n, u8 *m) {
    sync_host_sub, which answers it for the player who sent it (counted from 0 there, from 1 in m). Runs for control
    channels 1 to 4 and 7 (dispatch_received_control_channel), each frame of an online game; the player sees the answers,
    such as an item they asked for being theirs.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022D740
 void set_other_data(ControlMsg *m, int flag) {
     ForwardMsg buf;
@@ -290,8 +281,8 @@ void set_other_data(ControlMsg *m, int flag) {
    one about the session itself rather than a character's moves; a channel is one of the nine numbered lines the
    messages travel on. Channels 0, 5, 6 and 8 do nothing here. You see nothing directly; it keeps the consoles in step.
    Runs for every control message that arrives (process_received_messages).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
+   Name: from a fan's label list.
+
    Versions: Japanese. File 1's European disc has no online play. */
 void dispatch_received_control_channel(s32 id, ControlMsg *d) {
     /* A leftover from development: it would write the channel's number on screen, in a grid four across, if two

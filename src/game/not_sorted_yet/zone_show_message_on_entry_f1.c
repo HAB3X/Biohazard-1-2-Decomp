@@ -19,10 +19,7 @@
    The zone can also give each character their own message, or show the next message of a run each time: the count goes
    up to the run's length (max), and then the zone's end flag is set, an event flag or a player's own. Last, it can show
    a room camera for a time, and switch itself off after one use.
-   Runs as entry 5 of the table that Zone_RunKindCallback reads.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs as entry 5 of the table that Zone_RunKindCallback reads. */
 void Zone_ShowMessageOnEntry(ZoneMsg *z) {
     DrawObjFull *o = z->who;
     u16 msg;

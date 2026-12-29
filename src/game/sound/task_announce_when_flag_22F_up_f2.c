@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > sound > task_announce_when_flag_22F_up_f2.c */
-/* A task that waits for event flag 0x22F, File 2.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* A task that waits for event flag 0x22F, File 2. */
 #include "common.h"
 #include "ver.h"
 #include "actor_f2.h"
@@ -20,11 +17,7 @@ void request_bank1_sound_no_owner(f32 *p, s32 a);
    and ends. The line shows only once: flag 0x6B of the world state's flags (the value 0x800 in word 3) remembers
    that it was shown. What sound 0x29 and line 0x21 are has not been checked.
 
-   When the game runs it: once a frame while the task lives. In: task, the task. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: once a frame while the task lives. In: task, the task. Out: nothing. */
 void task_announce_when_flag_22F_up(void *task) {
     if (gWorldState.flagBanks[6][17] & 0x8000) {
         request_bank1_sound_no_owner(0, 0x29);

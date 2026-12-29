@@ -9,10 +9,7 @@
    notes that it had only 1 health left when the hold began: such a character cannot break free. The animation's two
    end marks are motionPassed 0x80 and 0x40 (both set once it has passed the frame where it may be cut short). Which
    enemy holds in each step: step 0 the Licker, 1 the zombie, 3 Neptune, 8 the dog, 11 the Leechman, 16 the bite
-   pattern, 19 and 20 the Gamma Hunter; the others are grabs whose enemy is not worked out yet.
-
-   Games: Both games.
-   Versions: Japanese. */
+   pattern, 19 and 20 the Gamma Hunter; the others are grabs whose enemy is not worked out yet. */
 
 #include "common.h"
 #include "ver.h"
@@ -39,11 +36,11 @@ s32 service_struggle_table_006E7840(DrawObjFull *o);
 s32 service_struggle_table_006E7870(DrawObjFull *o);
 s32 service_struggle_table_006E78C8(DrawObjFull *o);
 s32 service_struggle_table_006E7868(DrawObjFull *o);
-s32 init_action_five_metric_71b9c8(DrawObjFull *o);
-s32 init_action_five_metric_71b9d0(DrawObjFull *o);
+s32 Struggle_CheckStep13(DrawObjFull *o);
+s32 Struggle_CheckStep14(DrawObjFull *o);
 s32 service_struggle_table_006E78A0(DrawObjFull *o);
 s32 service_struggle_table_006E78D8(DrawObjFull *o);
-s32 init_action_five_metric_71b9f8(DrawObjFull *o);
+s32 Struggle_CheckStep18(DrawObjFull *o);
 s32 service_struggle_table_006E78B0(DrawObjFull *o);
 s32 service_struggle_table_006E78B8(DrawObjFull *o);
 s32 func_00564DC0(DrawObjFull *o);
@@ -59,18 +56,15 @@ void remap_item_content(DrawObjFull *o, s32 a, s32 b);
 /* File 1's control check for action 5 (being held), from File 1's table of control checks (game_ptr_tables_f1.c):
    runs once a frame while the character is held. A pending change of animation ends it at once (mark 4 in its flags).
    Otherwise it switches the camera's override kind for this machine's player (Camera_ToggleOverride: kind 1 to 0,
-   any other to 3), sets mark 0x800000 in the character's flags on the step's first frame (choose_actor_gauge_flag:
+   any other to 3), sets mark 0x800000 in the character's flags on the step's first frame (Struggle_RollItemUse:
    always, or for an offline computer partner by its character's chance, in percent), and runs the check of the held
    step: each step has its own (step 1 the zombie's, 3
    Neptune's, 8 the dog's, 11 the Leechman's, 16 the bite pattern's, 19 and 20 the Gamma Hunter's; which enemy holds in
    the others is not worked out here). The checks are named by the addresses of their tables of counts
    (service_struggle_table_006E7840 is the check whose counts are at D_006E7840).
    What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Out: 1 when the check changed the step (the character broke free or was let go), else 0.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Out: 1 when the check changed the step (the character broke free or was let go), the order's number when an animation
+   change was waiting, else 0. */
 s32 Player_StepStruggle(DrawObjFull *o) {
     s32 r;
 
@@ -82,7 +76,7 @@ s32 Player_StepStruggle(DrawObjFull *o) {
         Camera_ToggleOverride();
     }
     if (o->act[2] == 0) {
-        choose_actor_gauge_flag(o);
+        Struggle_RollItemUse(o);
     }
     switch (o->act[1]) {
     case 0:
@@ -112,9 +106,9 @@ s32 Player_StepStruggle(DrawObjFull *o) {
     case 12:
         return service_struggle_table_006E78E0(o);
     case 13:
-        return init_action_five_metric_71b9c8(o);
+        return Struggle_CheckStep13(o);
     case 14:
-        return init_action_five_metric_71b9d0(o);
+        return Struggle_CheckStep14(o);
     case 15:
         return service_struggle_table_006E78A0(o);
     case 16:
@@ -122,7 +116,7 @@ s32 Player_StepStruggle(DrawObjFull *o) {
     case 17:
         return service_struggle_table_006E78D8(o);
     case 18:
-        return init_action_five_metric_71b9f8(o);
+        return Struggle_CheckStep18(o);
     case 19:
         return service_struggle_table_006E78B0(o);
     case 20:
@@ -138,11 +132,8 @@ s32 Player_StepStruggle(DrawObjFull *o) {
    in hand into what it becomes (remap_item_content: the item's contents change to another item's). Out: 0. Both games
    use it. Which items change is not worked out here; remap_item_content decides.
    What the player sees: the item the character holds changes as it is thrown forwards.
-   When the game runs it: once a frame while the character is in action 3, step 0x46 (Char_RunAction3Step).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: once a frame while the character is in action 3, step 0x46 (Char_CheckAction3Step).
+   Name: from a fan's label list. */
 s32 Char_TransformHeldItem(DrawObjFull *o) {
     /* match: (kept this way to rebuild the original exactly) a choice with one case, as the original's code has; a
        plain "if" builds different code. */
@@ -161,17 +152,13 @@ s32 Char_TransformHeldItem(DrawObjFull *o) {
    animation passes its two end marks (motionPassed 0x80 and 0x40), the character cannot be hit for 1 second (30 frames
    at 30 a second) and is back to moving normally (action 1, step 0) at once.
    What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Name: worked out from what it does (first given by a fan's label list; the number is the address of its table of
-   counts, D_006E7840).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the number is the address of its table of counts, D_006E7840. */
 s32 service_struggle_table_006E7840(DrawObjFull *o) {
     u8 flags;
 
     switch (o->act[2]) {
     case 0:
-        o->flags &= ~0x800000; /* mark 0x800000 off (choose_actor_gauge_flag set it) */
+        o->flags &= ~0x800000; /* mark 0x800000 off (Struggle_RollItemUse set it) */
         /* the presses needed to break free: this hold's count for this character */
         o->struggle = D_006E7840[o->character];
         if (o->hp == 1) {
@@ -218,17 +205,13 @@ s32 service_struggle_table_006E7840(DrawObjFull *o) {
    animation passes its two end marks (motionPassed 0x80 and 0x40), the character cannot be hit for 1 second (30 frames
    at 30 a second) and is back to moving normally (action 1, step 0) at once.
    What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Name: worked out from what it does (first given by a fan's label list; the number is the address of its table of
-   counts, D_006E7868).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the number is the address of its table of counts, D_006E7868. */
 s32 service_struggle_table_006E7868(DrawObjFull *o) {
     u8 flags;
 
     switch (o->act[2]) {
     case 0:
-        o->flags &= ~0x800000; /* mark 0x800000 off (choose_actor_gauge_flag set it) */
+        o->flags &= ~0x800000; /* mark 0x800000 off (Struggle_RollItemUse set it) */
         /* the presses needed to break free: this hold's count for this character */
         o->struggle = D_006E7868[o->character];
         if (o->hp == 1) {
@@ -275,17 +258,13 @@ s32 service_struggle_table_006E7868(DrawObjFull *o) {
    animation passes its two end marks (motionPassed 0x80 and 0x40), the character cannot be hit for 1 second (30 frames
    at 30 a second) and is back to moving normally (action 1, step 0) at once.
    What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Name: worked out from what it does (first given by a fan's label list; the number is the address of its table of
-   counts, D_006E7870).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the number is the address of its table of counts, D_006E7870. */
 s32 service_struggle_table_006E7870(DrawObjFull *o) {
     u8 flags;
 
     switch (o->act[2]) {
     case 0:
-        o->flags &= ~0x800000; /* mark 0x800000 off (choose_actor_gauge_flag set it) */
+        o->flags &= ~0x800000; /* mark 0x800000 off (Struggle_RollItemUse set it) */
         /* the presses needed to break free: this hold's count for this character */
         o->struggle = D_006E7870[o->character];
         if (o->hp == 1) {
@@ -328,18 +307,13 @@ s32 service_struggle_table_006E7870(DrawObjFull *o) {
 /* Action 5, step 13's control check (Player_StepStruggle): only sets the hold up. On the held step's first frame it
    loads the button-mash count (struggle) for the character from D_006E7878, and mark 0x200 notes whether it had only 1
    health left. Mashing does not free the character here; the held step itself decides. Out: 0.
-   What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Name: worked out from what it does (first given by a fan's label list; the number is part of its table's address;
-   "metric" is the count it loads).
-
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 init_action_five_metric_71b9c8(DrawObjFull *o) {
+   What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free. */
+s32 Struggle_CheckStep13(DrawObjFull *o) {
     /* match: (kept this way to rebuild the original exactly) a choice with one case, as the original's code has; a
        plain "if" builds different code. */
     switch (o->act[2]) {
     case 0:
-        o->flags &= ~0x800000; /* mark 0x800000 off (choose_actor_gauge_flag set it) */
+        o->flags &= ~0x800000; /* mark 0x800000 off (Struggle_RollItemUse set it) */
         /* the presses needed to break free: this hold's count for this character */
         o->struggle = D_006E7878[o->character];
         if (o->hp == 1) {
@@ -355,18 +329,13 @@ s32 init_action_five_metric_71b9c8(DrawObjFull *o) {
 /* Action 5, step 14's control check (Player_StepStruggle): only sets the hold up. On the held step's first frame it
    loads the button-mash count (struggle) for the character from D_006E7880, and mark 0x200 notes whether it had only 1
    health left. Mashing does not free the character here; the held step itself decides. Out: 0.
-   What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Name: worked out from what it does (first given by a fan's label list; the number is part of its table's address;
-   "metric" is the count it loads).
-
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 init_action_five_metric_71b9d0(DrawObjFull *o) {
+   What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free. */
+s32 Struggle_CheckStep14(DrawObjFull *o) {
     /* match: (kept this way to rebuild the original exactly) a choice with one case, as the original's code has; a
        plain "if" builds different code. */
     switch (o->act[2]) {
     case 0:
-        o->flags &= ~0x800000; /* mark 0x800000 off (choose_actor_gauge_flag set it) */
+        o->flags &= ~0x800000; /* mark 0x800000 off (Struggle_RollItemUse set it) */
         /* the presses needed to break free: this hold's count for this character */
         o->struggle = D_006E7880[o->character];
         if (o->hp == 1) {
@@ -384,15 +353,11 @@ s32 init_action_five_metric_71b9d0(DrawObjFull *o) {
    each lower the count as the player mashes (Player_ReduceMashCount); in piece 4, once the count is used up, a
    character with more than 1 health breaks free (piece 5, told to the other players' machines).
    What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Name: worked out from what it does (first given by a fan's label list; the number is the address of its table of
-   counts, D_006E78A0).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the number is the address of its table of counts, D_006E78A0. */
 s32 service_struggle_table_006E78A0(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->flags &= ~0x800000; /* mark 0x800000 off (choose_actor_gauge_flag set it) */
+        o->flags &= ~0x800000; /* mark 0x800000 off (Struggle_RollItemUse set it) */
         /* the presses needed to break free: this hold's count for this character */
         o->struggle = D_006E78A0[o->character];
         if (o->hp == 1) {
@@ -423,18 +388,13 @@ s32 service_struggle_table_006E78A0(DrawObjFull *o) {
 /* Action 5, step 18's control check (Player_StepStruggle): only sets the hold up. On the held step's first frame it
    loads the button-mash count (struggle) for the character from D_006E78A8, and mark 0x200 notes whether it had only 1
    health left. Mashing does not free the character here; the held step itself decides. Out: 0.
-   What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Name: worked out from what it does (first given by a fan's label list; the number is part of its table's address;
-   "metric" is the count it loads).
-
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 init_action_five_metric_71b9f8(DrawObjFull *o) {
+   What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free. */
+s32 Struggle_CheckStep18(DrawObjFull *o) {
     /* match: (kept this way to rebuild the original exactly) a choice with one case, as the original's code has; a
        plain "if" builds different code. */
     switch (o->act[2]) {
     case 0:
-        o->flags &= ~0x800000; /* mark 0x800000 off (choose_actor_gauge_flag set it) */
+        o->flags &= ~0x800000; /* mark 0x800000 off (Struggle_RollItemUse set it) */
         /* the presses needed to break free: this hold's count for this character */
         o->struggle = D_006E78A8[o->character];
         if (o->hp == 1) {
@@ -453,15 +413,11 @@ s32 init_action_five_metric_71b9f8(DrawObjFull *o) {
    (Player_ReduceMashCount); in piece 4, once the count is used up, a character with more than 1 health breaks free
    (piece 5, told to the other players' machines).
    What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Name: worked out from what it does (first given by a fan's label list; the number is the address of its table of
-   counts, D_006E78B0).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the number is the address of its table of counts, D_006E78B0. */
 s32 service_struggle_table_006E78B0(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->flags &= ~0x800000; /* mark 0x800000 off (choose_actor_gauge_flag set it) */
+        o->flags &= ~0x800000; /* mark 0x800000 off (Struggle_RollItemUse set it) */
         /* the presses needed to break free: this hold's count for this character */
         o->struggle = D_006E78B0[o->character];
         if (o->hp == 1) {
@@ -494,15 +450,11 @@ s32 service_struggle_table_006E78B0(DrawObjFull *o) {
    health left; pieces 2 and 3 each lower the count as the player mashes (Player_ReduceMashCount); in piece 4, once the
    count is used up, a character with more than 1 health breaks free (piece 5, told to the other players' machines).
    What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Name: worked out from what it does (first given by a fan's label list; the number is the address of its table of
-   counts, D_006E78B8).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the number is the address of its table of counts, D_006E78B8. */
 s32 service_struggle_table_006E78B8(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->flags &= ~0x800000; /* mark 0x800000 off (choose_actor_gauge_flag set it) */
+        o->flags &= ~0x800000; /* mark 0x800000 off (Struggle_RollItemUse set it) */
         /* the presses needed to break free: this hold's count for this character */
         o->struggle = D_006E78B8[o->character];
         if (o->hp == 1) {
@@ -537,17 +489,13 @@ s32 service_struggle_table_006E78B8(DrawObjFull *o) {
    animation passes its two end marks (motionPassed 0x80 and 0x40), the character cannot be hit for 1 second (30 frames
    at 30 a second) and is back to moving normally (action 1, step 0) at once.
    What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Name: worked out from what it does (first given by a fan's label list; the number is the address of its table of
-   counts, D_006E78C8).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the number is the address of its table of counts, D_006E78C8. */
 s32 service_struggle_table_006E78C8(DrawObjFull *o) {
     u8 flags;
 
     switch (o->act[2]) {
     case 0:
-        o->flags &= ~0x800000; /* mark 0x800000 off (choose_actor_gauge_flag set it) */
+        o->flags &= ~0x800000; /* mark 0x800000 off (Struggle_RollItemUse set it) */
         /* the presses needed to break free: this hold's count for this character */
         o->struggle = D_006E78C8[o->character];
         if (o->hp == 1) {
@@ -592,15 +540,11 @@ s32 service_struggle_table_006E78C8(DrawObjFull *o) {
    each lower the count as the player mashes (Player_ReduceMashCount); in piece 4, once the count is used up, a
    character with more than 1 health breaks free (piece 5, told to the other players' machines).
    What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Name: worked out from what it does (first given by a fan's label list; the number is the address of its table of
-   counts, D_006E78D8).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the number is the address of its table of counts, D_006E78D8. */
 s32 service_struggle_table_006E78D8(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->flags &= ~0x800000; /* mark 0x800000 off (choose_actor_gauge_flag set it) */
+        o->flags &= ~0x800000; /* mark 0x800000 off (Struggle_RollItemUse set it) */
         /* the presses needed to break free: this hold's count for this character */
         o->struggle = D_006E78D8[o->character];
         if (o->hp == 1) {

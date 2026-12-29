@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > scissortail > probes_f1.c */
-/* The two positions per probe, selected by the probe index and movement step.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The two positions per probe, selected by the probe index and movement step. */
 #include "scissortail.h"
 
 Vec3 D_006DE6C0[4] = {

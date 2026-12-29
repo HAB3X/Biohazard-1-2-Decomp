@@ -1,16 +1,7 @@
 /* FILE 1 JP/US ONLY | online > lobby > network settings > short_help_tables_f1.c */
-/* Short network configuration help page layouts and line arrays. */
+/* Short network configuration help: the lines of each page. */
 
 #include "common.h"
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 font;
-    s16 width;
-    s16 height;
-    s16 spacing;
-} ShortHelpPageF1;
 
 char *D_005E6830[5] = {
     "\203\107\203\211\201\133\202\252\224\255\220\266\202\265\202\334\202\265\202\275",

@@ -14,12 +14,9 @@
 #include "enums/actor_type.h"
 
 
-/* Steps a character through a doorway (action 1 step 0x2A in File 1, 0x2B in File 2): announces leaving the room when
+/* Steps a character through a doorway (action 1, step 0x2A): announces leaving the room when
    at a door, picks forward (sub-steps 2..3) or backward (sub-steps 4..5) from standHeading, eases yaw while stepping
-   walkOn down to 0, and either returns to idle or fades out before running the cross-room transition in sub-step 6.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   walkOn down to 0, and either returns to idle or fades out before running the cross-room transition in sub-step 6. */
 void Char_StepWalkThroughExit(DrawObjFull *o) {
     s16 targetYaw;
 
@@ -52,7 +49,7 @@ void Char_StepWalkThroughExit(DrawObjFull *o) {
         break;
     case 2:
         if (o->type == ACTOR_TYPE_PLAYER && o->atDoor != 0) {
-            f32 limit = D_006E78FC[o->doorAction][0];
+            f32 limit = gDoorTimings[o->doorAction][0];
 
             if (!((f32)o->timer0++ < limit)) {
                 o->act[3]++;
@@ -92,7 +89,7 @@ void Char_StepWalkThroughExit(DrawObjFull *o) {
         break;
     case 4:
         if (o->type == ACTOR_TYPE_PLAYER && o->atDoor != 0) {
-            f32 limit = D_006E78FC[o->doorAction][0];
+            f32 limit = gDoorTimings[o->doorAction][0];
 
             if (!((f32)o->timer0++ < limit)) {
                 o->act[3]++;

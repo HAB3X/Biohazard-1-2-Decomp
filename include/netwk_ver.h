@@ -89,7 +89,7 @@ int measure_text_width(); /* no parameter list: the files that use it declare it
 /* A File 2 constant that only its US build (VERSION_F2_US) is known to have changed. */
 #define F2_US(jp, us) F2_REG(jp, us, jp)
 
-/* A constant that differs in US File 1 (SLUS_207.65), written US value first. */
+/* A constant that differs in US File 1 (SLUS_207.65) and File 2's US and PAL discs, written their value first. */
 #if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
 #define US_F1(us, other) (us)
 #else
@@ -104,16 +104,17 @@ int measure_text_width(); /* no parameter list: the files that use it declare it
 #define F1_US(jp, us) (jp)
 #endif
 
-/* The lobby's confirm and back buttons in the pressed mask. US File 1 swapped them. */
-#define NET_PAD_OK F1_US(0x20, 0x10)
-#define NET_PAD_BACK F1_US(0x10, 0x20)
+/* The lobby's confirm and back buttons in the pressed mask. US File 1 swapped them; the US and PAL builds of File 2
+   confirm with 0x10 and go back with 0x200. */
+#define NET_PAD_OK F2_WEST(F1_US(0x20, 0x10), 0x10)
+#define NET_PAD_BACK F2_WEST(F1_US(0x10, 0x20), 0x200)
 
 /* The number of a network settings message (Ncm_mssage_disp_req). US File 1 put four more messages in front of
    0x5A; the numbers up to 0x10 are the same. */
 #define NET_MSG(n) ((n) + F1_US(0, 4))
 
-/* A friend row: a member id (0x10 bytes in US File 1, 8 elsewhere), a 0x10-byte name, then 0x18 bytes more.
-   The list holds 0x32 rows (SLUS_207.65 0x5D7600 steps 0x38 a row). */
+/* A friend row: a member id (0x10 bytes in US File 1 and in File 2's US and PAL discs, 8 elsewhere), a 0x10-byte name,
+   then 0x18 bytes more. The list holds 0x32 rows (SLUS_207.65 0x5D7600 steps 0x38 a row). */
 #define NET_ID_LEN US_F1(0x10, 8)
 #define NET_FRIEND_SIZE (NET_ID_LEN + 0x28)
 #define NET_FRIENDS_SIZE (0x32 * NET_FRIEND_SIZE)

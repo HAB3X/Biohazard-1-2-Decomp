@@ -4,9 +4,7 @@
    are the library's own; the #define below stands for this program's address name): giving a big number more room.
    The memory is always wiped before it is freed, because big numbers may hold parts of a private key. The DNAS check
    (Sony's disc and network check, run before File 2 goes online) uses them inside the RSA sums; the player sees only
-   the check's progress. Words such as big number and piece are explained in libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the check's progress. Words such as big number and piece are explained in libraries/README.md. */
 
 #define T_free func_006C8E58
 
@@ -16,9 +14,7 @@
 /* Makes room in a big number for more pieces, keeping its value; the old memory is wiped before it is freed. When
    memory runs out the value is lost: the old pieces are wiped and freed too, and the number is left empty. Out: 0,
    or 0x100 (256) when memory runs out. Runs during the DNAS check, inside the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 CMP_realloc
 int CMP_realloc(int newAllocated, CMPInt *x)
 {
@@ -61,9 +57,7 @@ int CMP_realloc(int newAllocated, CMPInt *x)
    wiped before it is freed, also when memory runs out (the number is then empty). Out: 0, or 0x100 (256) when memory
    runs out.
    Runs during the DNAS check, inside the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 CMP_reallocNoCopy
 int CMP_reallocNoCopy(int newAllocated, CMPInt *x)
 {

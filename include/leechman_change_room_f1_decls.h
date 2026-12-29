@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > leechman_change_room_f1_decls.h */
+/* FILE 1 ONLY | include > leechman_change_room_f1_decls.h */
 #ifndef LEECHMAN_CHANGE_ROOM_F1_DECLS_H
 #define LEECHMAN_CHANGE_ROOM_F1_DECLS_H
 

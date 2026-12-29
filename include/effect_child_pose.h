@@ -14,10 +14,7 @@ typedef struct {
     u8 pad0[4];
     u32 flags;
     u8 pad8[0xC - 8];
-    union {
-        f32 origin[3];
-        f32 colour[3];  /* 0x0C: red, green, blue */
-    };
+    f32 colour[3];      /* 0x0C: red, green, blue */
     u8 pad18[0x1C - 0x18];
     union {
         struct {
@@ -37,12 +34,6 @@ typedef struct {
     Vec3 scale;
     PieceAngles rot;
 } SampledXform;
-
-/* The child origin of a sampled effect at 0x208, which effect.h does not name yet. */
-typedef struct {
-    u8 pad0[0x208];
-    f32 origin[3];
-} ChildOriginView;
 
 /* The scene effect's texture offsets (a larger record; only these are written). */
 typedef struct TextureOffsets {

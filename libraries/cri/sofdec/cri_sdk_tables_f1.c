@@ -1,8 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > sofdec > cri_sdk_tables_f1.c */
-/* CRI/Sony/newlib runtime data and diagnostic string tables.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+/* One stretch of the main program's data: tables and error texts of CRI's, Sony's and the C library's code, and among
+   them some of the game's own tables, such as gScenarioNamesJapanese, gFadeAreas and gPendingMainOverlay.
+   The words these comments use are explained in libraries/README.md. */
 // src: BEHAVIOUR CRI/Sony/newlib SDK runtime tables and strings
 
 extern unsigned int AdxGainDataMax[];
@@ -518,7 +518,7 @@ extern unsigned int sjmem_uuid[];
 extern unsigned int sjrmt_build[];
 extern unsigned int srd_build[];
 extern unsigned int srd_filesystem64[];
-extern char text_ADXENC_DLL_Ver_1_09_Oct_6_2004[];
+extern char adxsje_ver_str[];
 
 extern unsigned char D_001D9B00[];
 extern unsigned char D_001DA800[];
@@ -961,9 +961,9 @@ int SetResult_SetLEDMode();
 int SetResult_SetLEDStatus();
 void SFADXT_Create();
 void SFADXT_Destroy();
-void Sofdec_bind_component_eight_child_workspace_and_three_descriptors_candidate();
-void Sofdec_publish_audio_child_interface_pointer_under_property6_candidate();
-void Sofdec_release_video_output_picture_through_selected_input_stream_candidate();
+void SFUO_Create();
+void SFAOAP_Create();
+void SFVOM_AddRead();
 int UsbKb_FinishSetup();
 unsigned int Vu1Pkt_Dir3Scroll();
 unsigned int Vu1Pkt_Dir3ScrollFog();
@@ -1912,7 +1912,7 @@ char D_0021C9A8[40] = "ADXRNA_GetStat: not implemented\n";
 
 char D_0021CA18[8] = "CRI-MW";
 
-char text_ADXENC_DLL_Ver_1_09_Oct_6_2004[32] = "ADXENC.DLL Ver.1.08 Jul 28 2003";
+char adxsje_ver_str[32] = "ADXENC.DLL Ver.1.08 Jul 28 2003";
 
 char D_0021CA88[8] = "(c)CRI";
 
@@ -2387,7 +2387,7 @@ unsigned int sfadx_handler[14] = {
 
 unsigned int D_00222280[14] = {
     (unsigned int)SFAOAP_Init, (unsigned int)SFAOAP_Finish, (unsigned int)SFAOAP_ExecServer,
-    (unsigned int)Sofdec_publish_audio_child_interface_pointer_under_property6_candidate,
+    (unsigned int)SFAOAP_Create,
     (unsigned int)SFAOAP_Destroy, (unsigned int)SFAOAP_Standby, (unsigned int)SFAOAP_Start,
     (unsigned int)SFAOAP_Stop, (unsigned int)SFAOAP_Pause, (unsigned int)SFAOAP_GetWrite,
     (unsigned int)SFAOAP_AddWrite, (unsigned int)SFAOAP_GetRead, (unsigned int)SFAOAP_AddRead,
@@ -2438,7 +2438,7 @@ unsigned int sftim_tc2time[18] = {
 
 unsigned int D_00222978[14] = {
     (unsigned int)SFUO_Init, (unsigned int)SFUO_Finish, (unsigned int)SFUO_ExecServer,
-    (unsigned int)Sofdec_bind_component_eight_child_workspace_and_three_descriptors_candidate,
+    (unsigned int)SFUO_Create,
     (unsigned int)SFUO_Destroy, (unsigned int)SFUO_Standby, (unsigned int)SFUO_Start,
     (unsigned int)SFUO_Stop, (unsigned int)SFUO_Pause, (unsigned int)SFUO_GetWrite,
     (unsigned int)SFUO_AddWrite, (unsigned int)SFUO_GetRead, (unsigned int)SFUO_AddRead,
@@ -2450,7 +2450,7 @@ unsigned int D_002229B0[32] = {
     (unsigned int)SFVOM_Create, (unsigned int)SFVOM_Destroy, (unsigned int)SFVOM_Standby,
     (unsigned int)SFVOM_Start, (unsigned int)SFVOM_Stop, (unsigned int)SFVOM_Pause,
     (unsigned int)SFVOM_GetWrite, (unsigned int)SFVOM_AddWrite, (unsigned int)SFVOM_GetRead,
-    (unsigned int)Sofdec_release_video_output_picture_through_selected_input_stream_candidate,
+    (unsigned int)SFVOM_AddRead,
     (unsigned int)SFVOM_Seek, 0x00000000U, 0x00000000U, 0x48465320U, 0x72655620U, 0x6E6F6973U, 0x312E3120U,
     0x48465335U, 0x5245565FU, 0x5441445FU, 0x00000045U, 0x79706F43U, 0x68676972U, 0x63282074U, 0x39312029U,
     0x322D3939U, 0x20333030U, 0x2D495243U, 0x0000574DU,

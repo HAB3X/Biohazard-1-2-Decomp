@@ -4,8 +4,7 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mps.c.
    Words used here: a header is the short description in front of each part of a movie (the whole movie, a group of
    pictures, one picture).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/mps.h"
 
 /* Marks every value of a splitter's packet header record (the header in front of each small packet of a movie) as
@@ -13,9 +12,7 @@
    packet header). The code writes the eight values through the system-header layout (MpsSysHd), because it came from
    Digimon World 4's decomp, whose function with these same bytes is mpslib_InitSys; either way it is eight four-byte
    values set to -1. In: `sysHd`, the record.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mps.c mpslib_InitSys (the same bytes as this function, under the donor's name)
 void mpslib_InitPket(MpsSysHd *sysHd) {
     sysHd->headerLength = -1;

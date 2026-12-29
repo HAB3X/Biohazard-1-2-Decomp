@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA7F0.c.
    Words: EVP: SSL-C's one front door to every scrambling and fingerprint method; RSA, DSA, DH: key-pair methods; RSA
    and DSA sign and lock data with a public and a secret key, DH lets two sides agree a shared key over an open line.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -21,9 +20,8 @@ extern void DH_free(DH *dh);
 
 /* Frees the key inside a key record, with the function for its kind.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by EVP_PKEY_assign and EVP_PKEY_free.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by EVP_PKEY_assign and
+   EVP_PKEY_free. */
 // src: PES6 src/overlays/https/func_00BBA7F0.c func_00BBA7F0
 void EVP_PKEY_free_it(EVP_PKEY *x) {
     switch (x->type) {

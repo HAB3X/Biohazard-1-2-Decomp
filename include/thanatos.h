@@ -18,7 +18,7 @@ typedef struct {
 
 /* The next point of its route (goalPos). */
 typedef struct {
-    u8 pad0[VER(0xC44, 0xC60)];
+    u8 pad0[ENM_VER(0xC44, 0xC60)];
     Vec3 goal;              /* 0xC44 / 0xC60 */
 } ThanatosGoalView;
 
@@ -58,7 +58,7 @@ s32 read_zone_link_endpoint(u8 id, u8 *a, u8 *b, u8 *c);
 void Thanatos_TurnAndWatchTarget(Thing *t);
 void Thanatos_StaggerAndHold(Thing *t);
 void Thanatos_OpenAndCrossDoor(Thing *t);
-s8 Thanatos_GetRoomFloorBand(u16 scenario, f32 *pos);
+s8 Thanatos_GetRoomFloorBand(u16 room, f32 *pos);
 s32 Thanatos_TakeHit(Thing *t);
 void Thanatos_StepDoorBreakthrough(Thing *t);
 
@@ -74,7 +74,7 @@ typedef struct {
     u8 pad142[0x1E2 - 0x142];
     u16 roomId;         /* 0x1E2: current room identifier */
     f32 targetDist;     /* 0x1E4: distance to gThanatosTarget */
-    u8 pad1E8[VER(0xB1F, 0xB37) - 0x1E8];
+    u8 pad1E8[ENM_VER(0xB1F, 0xB37) - 0x1E8];
     u8 hitSector;       /* 0xB1F / 0xB37: 45-degree hit sector around Thanatos */
     u8 padB20[VER(0xC24, 0xC41) - VER(0xB20, 0xB38)];
     u8 targetSlot;      /* 0xC24 / 0xC41: cached target slot index */

@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdrec_0_SFD_Seek.c */
 /* CRI Sofdec seeking (SFSEE): starting at another time.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 /* Gets a movie ready to start from another time. It stops the movie, turns off setting 47 ("stop after the header"),
@@ -11,9 +10,7 @@
    get ready for data that begins part-way) of every stage. An invalid decoder record is reported as CRI's error
    0xFF000158.
    Nothing in either game calls it; neither game starts a movie part-way.
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfdrec.c SFD_Seek
 void SFD_Seek(SfdPly *hn, SfdRecSub *settings) {
     SfdRec *timing;

@@ -9,8 +9,7 @@
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    DER: the plain binary layout of a certificate or key; d2i_ functions read it, i2d_ functions write it; digest: a
    fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways). Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 
@@ -25,9 +24,8 @@ extern int i2d_X509_NAME(X509_NAME *a, unsigned char **pp);
 /* Works out the look-up number of a certificate name: the first four bytes of the MD5 fingerprint of its packed
    form.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into
+   C. */
 // src: PES6 src/overlays/https/func_00BDCCF0.c func_00BDCCF0
 unsigned long X509_NAME_hash(X509_NAME *x) {
     unsigned long ret = 0;

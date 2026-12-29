@@ -27,7 +27,7 @@ typedef struct {
     u8 unk90[0xF0 - 0x90];
     f32 speed;          /* 0xF0 */
     u8 unkF4[0x114 - 0xF4];
-    StraightShotTouch touch;    /* 0x118 */
+    StraightShotTouch touch;    /* 0x114 */
     u8 unk11B[0x188 - 0x11B];
     u8 unk188;
 } StraightShot;
@@ -42,7 +42,7 @@ extern ShotNext D_006D5610[];
 
 void Effect_NewFollowing1A();
 void route_packed_sound_byte();
-void Sound_StartFromBank();
+void Attack_StartFromList();
 void Light_SpawnWhiteAt();
 void Shot_HideAndFree();
 

@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | menus > inventory map and files > window_text_f2.c */
 /* File 2's copies of two menu helpers: copying a saved block of map and position data back, and setting the speaker
-   line of a message window (the name shown above a message).
-   Games: File 2 only.
-   Versions: Japanese. */
+   line of a message window (the name shown above a message). */
 
 #include "common.h"
 #include "files_background.h"
@@ -20,33 +18,28 @@
    into the game: the map's data (as many bytes as the record's first number says), one more 128-byte block of menu
    notes and the map's place records (512 bytes). The record keeps where each block starts as a count of bytes from
    its own start (its next three numbers). Nothing in the C or the game's code found calls it by name, so when it
-   runs is not known yet.
-   Games: File 2 only.
-   Versions: Japanese. */
+   runs is not known yet. */
 void Map_CopySavedFile(Restore *r) {
     u32 *h = (u32 *)r; /* the length, then the three offsets */
     u8 *base = (u8 *)r;
 
-    memcpy(gMapData[0], &base[h[1]], h[0]);
+    memcpy(gMapData.buf, &base[h[1]], h[0]);
     memcpy(D_00767018[0], &base[h[2]], 0x80);
     memcpy(gPositionRecords, &base[h[3]], 0x200);
 }
 
-/* Puts the speaker's name for a message into the window's speaker line (its one caller, LoadingText_Show, is not in C
-   yet). The name comes from message id (stored scrambled; decode_ff_xor_message_string turns it back into text). When
+/* Puts the speaker's name for a message into the window's speaker line. The name comes in
+   scrambled (decode_ff_xor_message_string turns it back into text). Runs when LoadingText_Show shows a text. When
    this console's player set the event that shows the message, and the text's first line starts with '@', the second
    line is used instead (so the player who set the event sees a different speaker). Otherwise the whole text is used,
-   without a leading '@'.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Window_SetSpeakerTextF2(TextWindow *window, char *id) {
+   without a leading '@'. */
+void Window_SetSpeakerTextF2(TextWindow *window, char *scrambled) {
     char text[64];
     char line[64];
     char *eol;
 
     /* The text of the message, unscrambled. */
-    decode_ff_xor_message_string((u8 *)id, text);
+    decode_ff_xor_message_string((u8 *)scrambled, text);
     /* This console's player set the event (owners are kept as player number + 1): look at the first line. */
     if (gEventFlagOwners[D_00360010[0]] == gGamePlayerNo[0] + 1) {
         strcpy(line, text);

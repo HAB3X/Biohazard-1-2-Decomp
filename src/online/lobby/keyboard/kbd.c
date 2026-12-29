@@ -6,10 +6,7 @@
    Japanese text here is Shift JIS: a character is one byte, or two when its first byte is 0x80 to 0x9F or 0xE0 to 0xFF.
    sk_letlenB and sk_letlenU tell the two apart, so the cursor and the delete key move by whole characters. Names:
    Capcom's (Monster Hunter's symbol list). The code was first written from Monster Hunter 2's decomp (mh2-decomp, CC0),
-   src/sub_main/kbd.c.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   src/sub_main/kbd.c. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "keyboard_functions.h"
@@ -23,9 +20,7 @@
 /* Finds the key under the keyboard's cursor: reads its number from the keyboard layout's grid (4 rows to a column, at
    column * 4 + row) and notes the key, where its cursor is drawn and its extra entry (keys 12 and on, 16 bytes each).
    Answers the key's number. Runs whenever the cursor moves or the keyboard opens.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s8 sk_get_key_code() {
     KbdLayout *layout;
 
@@ -50,9 +45,7 @@ s8 sk_get_key_code() {
 /* Opens the kana-to-kanji converter's dictionary (the list that turns typed sounds into kanji) for a new entry. Runs
    when the keyboard opens (SoftKeyboard_set) and when its conversion state is cleared (sk_conv_init: the keyboard
    opens, a chat line is sent); starting a conversion (cmd_henkan) does not call it.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void comkan_init(void) {
     apiask_28_OpenDic();
 }
@@ -60,9 +53,7 @@ void comkan_init(void) {
 /* Answers the size in bytes (1 or 2) of the character that ends at byte pos of str, so the cursor and the backspace key
    step back over a whole character. 0 when pos is 0.
    Called when the cursor moves left or Backspace deletes (hk_key_l_cursor, sk_backspace).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 sk_letlenB(u8 *str, s32 pos) {
     s32 i;
     s32 size = 0;
@@ -82,9 +73,7 @@ s32 sk_letlenB(u8 *str, s32 pos) {
 /* Answers the size in bytes (1 or 2) of the character that starts at byte pos of str, so the cursor and the delete key
    step over a whole character. 0 for empty text, -1 when pos falls inside a two-byte character.
    Called when the cursor moves right, Delete deletes, a USB key is typed, or the typed line is drawn.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 sk_letlenU(char *str, s32 pos) {
     u8 *scan;
     s32 i;
@@ -113,9 +102,7 @@ s32 sk_letlenU(char *str, s32 pos) {
    full-width letter: the wide letter Japanese text uses, two bytes long (A becomes the bytes 0x82 0x60, a becomes 0x82
    0x81, the game's codes for the wide Ａ and ａ). Runs when typed text is converted and when the progress
    bar's text is drawn.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void Han2zen(char *src, char *dst) {
     char character;
 
@@ -141,7 +128,7 @@ void Han2zen(char *src, char *dst) {
 }
 
 /* cmd_dakuten: Japanese typing command, voicing mark.
-   The ゛ key of the on-screen keyboard.
+   The ゛ key of the USB keyboard. (The on-screen keyboard's mark keys go through sk_moji_input instead.)
 
    Background for readers who do not know Japanese: Japanese is typed in sound-letters ("kana"; there are two sets,
    hiragana and katakana, and katakana also has a narrow "half-width" form). Two small marks change a letter's
@@ -149,12 +136,10 @@ void Han2zen(char *src, char *dst) {
    ("handakuten") turns h into p (は ha becomes ぱ pa).
    What the player sees: typing chat or a name, pressing ゛ after a letter that can take the mark changes that
    letter. Anywhere else the key just types its own character.
-   When the game runs it: when the ゛ key is pressed, on screen or on a USB keyboard.
-   In: nothing (lpSKey is the keyboard's notes). Out: nothing.
+   When the game runs it: when the ゛ key is pressed while the keys type kana (hk_key_dakuten). In: nothing (lpSKey is
+   the keyboard's notes). Out: nothing.
 
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void cmd_dakuten(void) {
     /* Nothing happens while typed sounds are being turned into kanji ("converting"). */
     if (lpSKey->converting == 0) {
@@ -173,13 +158,11 @@ void cmd_dakuten(void) {
 }
 
 /* cmd_handakuten: Japanese typing command, half-voicing mark.
-   The ゜ key of the on-screen keyboard. The same as cmd_dakuten, above, with the small-circle mark
-   that turns h into p (は ha becomes ぱ pa).
+   The ゜ key of the USB keyboard. The same as cmd_dakuten, above, with the small-circle mark that turns h into p (は ha
+   becomes ぱ pa).
 
    Runs when the player presses the ゜ key on the USB keyboard (hk_key_handakuten).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void cmd_handakuten(void) {
     if (lpSKey->converting == 0) {
         if (lpSKey->board > 1U && lpSKey->board != KBD_SET_HALF_KATA &&

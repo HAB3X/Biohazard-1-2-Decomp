@@ -4,8 +4,7 @@
    skg_CallErrFunc_f1.c.
    From Persona 4's decompilation (Raikaru/Persona4-Decompilation, used with the owner's permission):
    src/sce/rofs_state_8a80.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define skg_err_func D_001F1F40
 #define skg_err_obj D_001F1F44
 
@@ -14,9 +13,7 @@ extern void *skg_err_obj;
 
 /* Hands a message from the key part (the part that makes keys for scrambled sound) to the error function the game
    stored, if there is one. Out: 0. No code in File 2 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: P4 src/sce/rofs_state_8a80.c func_004f8aa0 (the same bytes as File 1's SKG_CallErrFunc)
 int SKG_CallErrFunc(const char *msg) {
     if (skg_err_func != 0) {

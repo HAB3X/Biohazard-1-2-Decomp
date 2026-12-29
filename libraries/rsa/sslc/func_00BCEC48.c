@@ -6,10 +6,10 @@
    File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    SSL_set_ssl_method: switches the connection's protocol method, rebuilding its state when the version differs.
    Derived from SSLeay / OpenSSL (notice below).
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
-/* PAL SSL_set_ssl_method, adapted from OpenSSL 0.9.4, ssl/ssl_lib.c. See THIRD_PARTY.md. */
+/* SSL_set_ssl_method, adapted from OpenSSL 0.9.4, ssl/ssl_lib.c. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -71,9 +71,7 @@
 /* Changes the protocol version a secure connection speaks: the same version only swaps the function table; a
    different one shuts the old version's state down and starts the new. Out: 1, or 0 on failure.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by SSL_SESSION_new.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by SSL_SESSION_new. */
 // src: PES6 src/overlays/https/func_00BCEC48.c func_00BCEC48
 int SSL_set_ssl_method(SSL *ssl, SSL_METHOD *method) {
     int result = 1;

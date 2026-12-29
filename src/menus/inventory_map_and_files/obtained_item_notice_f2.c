@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | menus > inventory map and files > obtained_item_notice_f2.c */
 /* The "obtained item" notice (File 2): show_local_player_obtained_item_text, and get_open_file_page which a script
-   condition reads.
-   Games: File 2 only.
-   Versions: Japanese. */
+   condition reads. */
 
 #include "common.h"
 #include "inventory_screens_f2.h"
@@ -24,20 +22,17 @@ u8 *get_item_name_text(s32 item);
 u8 *get_inventory_action_help_text_unchecked(s32 id);
 u8 *strcpy(u8 *dst, u8 *src);
 void split_text_at_tag(u8 *label, u8 *fit, u8 *fmt);
-void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
+void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 frames, s32 size, u8 *text);
 
 /* get_open_file_page: says which file (document) the player is reading in the in-game menu, and which page of it. A
    level's script asks this, so that reading a certain page can set something off. Out: the file's number times
-   65,536 plus the page number, while a file is open on the files page; otherwise -1.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   65,536 plus the page number, while a file is open on the files page; otherwise -1. */
 s32 get_open_file_page(void) {
     s32 r = -1;
 
     /* The menu's screen exists and a menu page is open (func_006AC490, files_and_map.c). */
     if (gUiScreen != NULL && func_006AC490() != 0) {
-        /* Page 1 (the files and map page), its part 2 (D_00723F9E: the files), at its reading step (3). */
+        /* Page 1 (the items and files page), its part 2 (D_00723F9E: the files), at its reading step (3). */
         if (gOpenMenuPage[0] == 1) {
             if (D_00723F9E[0] == 2 && gMenu.step == 3) {
                 /* The file open (unk3077, not named yet) in the top half, the page in the bottom. */
@@ -54,9 +49,7 @@ s32 get_open_file_page(void) {
    mode is_item_page_ready, files_and_map_2.c, waits for; what the player sees then is not known yet). The line is built
    from the menu's "obtained" text (help text number 27, 0x1B) and the item's name, centred (10 dots a letter on the
    640-dot screen) at 380 dots down.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void show_local_player_obtained_item_text(s32 item, u8 slot) {
     u8 labelBuf[64];
     u8 fitBuf[64];
@@ -81,4 +74,4 @@ void show_local_player_obtained_item_text(s32 item, u8 slot) {
     }
 }
 
-u8 D_00755088[4] = "<I>";   /* stands for the item's picture */
+u8 D_00755088[4] = "<I>";   /* stands for the item's name */

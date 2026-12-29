@@ -1,7 +1,8 @@
-/* BOTH GAMES | include > zombie_set_wait_f1_decls.h */
+/* FILE 1 ONLY | include > zombie_set_wait_f1_decls.h */
 #ifndef ZOMBIE_SET_WAIT_F1_DECLS_H
 #define ZOMBIE_SET_WAIT_F1_DECLS_H
 
+#include "ver.h"
 #include "common.h"
 #include "thing.h"
 
@@ -16,7 +17,7 @@ typedef struct {
     s16 unk9A;              /* 0x09A */
     u8 pad9C[0x544 - 0x9C];
     s16 hp;                 /* 0x544 */
-    u8 pad546[VER(0xB9B, 0xB9B) - VER(0x546, 0x546)];
+    u8 pad546[ENM(0xB9B) - 0x546];
     u8 unkB9B;              /* 0xB9B */
     u8 padB9C[0xC2A - 0xB9C];
     u8 unkC2A;              /* 0xC2A */

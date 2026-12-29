@@ -2,9 +2,7 @@
 /* NETWK.BIN, File 2: writing a mail in the lobby. Its menu has three recipients ("to" lines), the text and send. A
    recipient is picked from the friend list or typed by id; the text is typed on the software keyboard (the on-screen
    keyboard); sending adds a "sent" or "failed" line to the result message. Words: a "widget" is one thing drawn on the
-   screen with its own small task (NetWidget), run every frame. Buttons: input_pressed(0x20) is confirm, 0x10 cancel.
-   Games: File 2 only.
-   Versions: Japanese. */
+   screen with its own small task (NetWidget), run every frame. Buttons: input_pressed(0x20) is confirm, 0x10 cancel. */
 #include "common.h"
 #include "menu_ver.h"
 #include "capcom/types_4.h"
@@ -36,9 +34,7 @@ s32 FriendRows_Build(void *, s32);
 
 
 /* Runs write mail inside the mailbox's dialog, a frame at a time; when it ends, the mailbox goes back to its first
-   state. Always answers -1. Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   state. Always answers -1. */
 s32 WriteMail_RunInDialog(NetF2Work *w, NetF2Dialog *d) {
     if (WriteMail_Step((u8 *)w, 0) != 0) {
         d->state = 0;
@@ -47,11 +43,8 @@ s32 WriteMail_RunInDialog(NetF2Work *w, NetF2Dialog *d) {
     return -1;
 }
 
-/* Puts write mail back to its first step (its 0x18-byte state), so it builds its screen again. Name: worked out from
-   what it does.
-   Runs when the player chooses to write a mail from the mailbox or the friend page.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Puts write mail back to its first step (its 0x18-byte state), so it builds its screen again.
+   Runs when the player chooses to write a mail from the mailbox or the friend page. */
 void WriteMail_Open(void) {
     memset(D_005FE670, 0, 0x18);
 }
@@ -59,10 +52,7 @@ void WriteMail_Open(void) {
 #pragma push
 #pragma opt_propagation off /* match: keeps the step pointer in a register */
 /* Runs the write mail screen, a frame at a time, by its step: 0 set up, 1 the menu, 2 confirm the send, 3 type the
-   text, 4 a recipient, 5 confirm the removal of a recipient. Out: the step's answer (1 when the screen closes). Name:
-   worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   text, 4 a recipient, 5 confirm the removal of a recipient. Out: the step's answer (1 when the screen closes). */
 s32 WriteMail_Step(u8 *w, s32 unk) {
     u8 *step = D_005FE670;
     s32 r = 0;
@@ -95,9 +85,7 @@ s32 WriteMail_Step(u8 *w, s32 unk) {
 /* The write mail menu: rows 0 to 2 are the recipients, 3 the text, 4 send (refused with the error sound when there is
    no recipient); cancel leaves (answer 1). Button 0x200 (not yet tied to a named button) on a filled recipient asks
    whether to remove it. Confirm is CTRL_CONFIRM (0x20) and cancel CTRL_MENU_CANCEL (0x10). Runs every frame while the
-   menu is up. Out: 1 when the player leaves, else 0. Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   menu is up. Out: 1 when the player leaves, else 0. */
 s32 WriteMail_StepMenu(NetF2Work *w, NetF2Dialog *d) {
     if (cursor_nav_byte(&d->sel, 4, 2) == 0) {
         if (input_pressed(PAD_OK) != 0) {
@@ -150,20 +138,17 @@ s32 WriteMail_StepMenu(NetF2Work *w, NetF2Dialog *d) {
 }
 
 /* Types the mail's text on the software keyboard (up to 0x60, 96, letters), placed at x 76, y 280 (screen dots): step 0
-   opens it, step 1 follows it until the player finishes or cancels, then goes back to the menu. Always answers 0. Name:
-   worked out from what it does.
-   Runs every frame while the player types the mail.
-   Games: File 2 only.
-   Versions: Japanese. */
+   opens it, step 1 follows it until the player finishes or cancels, then goes back to the menu. Always answers 0.
+   Runs every frame while the player types the mail. */
 s32 WriteMail_TypeText(NetF2Work *w, NetF2Dialog *d) {
     switch (d->step) {
     case 0:
         SoftKeyboard_pos_set(76.0f, 0x118);
-        SoftKeyboard_set(0, 0, 0x60, w->unkF6C);
+        SoftKeyboard_set(0, 0, 0x60, w->mailText);
         d->step++;
         break;
     case 1:
-        switch ((s8)SoftKeyboard_move(w->unkF6C, gNetPad[0], gNetPadPressed[0] | gNetPadRepeat[0])) {
+        switch ((s8)SoftKeyboard_move(w->mailText, gNetPad[0], gNetPadPressed[0] | gNetPadRepeat[0])) {
         case 0:
             break;
         case 1:
@@ -183,10 +168,8 @@ s32 WriteMail_TypeText(NetF2Work *w, NetF2Dialog *d) {
 
 /* Takes the server's answer to sending the mail (request 0x1D) and adds a line to the result message: the recipient's
    id and name with "sent" on success (result 2), or with the server's own message (its tags taken out) on failure
-   (result 1). Name: worked out from what it does.
-   Runs when the server answers, once for each recipient.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (result 1).
+   Runs when the server answers, once for each recipient. */
 void WriteMail_TakeSendAnswer(NetResult res) {
     char line[128];
     char msg[128];
@@ -196,24 +179,24 @@ void WriteMail_TakeSendAnswer(NetResult res) {
     if ((s8)gNetFront.unk0 != 6 && gNetFront.request == 0x1D) {
         gNetFront.request = 0;
         if (res.val == 0) {
-            n = gNetFront.unk13F0;
+            n = gNetFront.targetIndex;
             if (gNetFront.target[n].name[0] != 0) {
                 sprintf(line, f2_D_005FD1E0, gNetFront.target[n].id,
                         gNetFront.target[n].name);
             } else {
                 sprintf(line, D_005FD1F8, gNetFront.target[n].id, *D_005DCDC8[0]);
             }
-            gNetFront.unk1044 = 2;
+            gNetFront.requestResult = 2;
             strcat(line, *D_005DCEDC[0]);
         } else {
-            n = gNetFront.unk13F0;
+            n = gNetFront.targetIndex;
             if (gNetFront.target[n].name[0] != 0) {
                 sprintf(line, f2_D_005FD1E0, gNetFront.target[n].id,
                         gNetFront.target[n].name, *D_005DCDC8[0]);
             } else {
                 sprintf(line, D_005FD1F8, gNetFront.target[n].id, *D_005DCDC8[0]);
             }
-            gNetFront.unk1044 = 1;
+            gNetFront.requestResult = 1;
             cnLBS_Get_ServerMessage(msg);
             memset(text, 0, 0x40);
             Message_StripTags(msg, text);
@@ -226,10 +209,8 @@ void WriteMail_TakeSendAnswer(NetResult res) {
 
 /* Builds the write mail screen's widgets from table kind of the screen's table of parts D_0024AB08 (each with its
    picture, task and place), then
-   the room header and the black backdrop. Name: worked out from what it does.
-   Runs when the write mail screen opens or a recipient is filled.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the room header and the black backdrop.
+   Runs when the write mail screen opens or a recipient is filled. */
 void List_BuildOwnedRows(u8 *owner, s8 kind) {
     WidgetDef *d;
     NetWidget *o;
@@ -244,7 +225,7 @@ void List_BuildOwnedRows(u8 *owner, s8 kind) {
         o->drawn = 1;
         o->pic = d->kind;
         o->task = d->fn;
-        o->index = d->chan;
+        o->index = d->index;
         o->unk10 = owner;
         o->x = D_005EBEF0[d->pos].x;
         o->y = D_005EBEF0[d->pos].y;
@@ -254,9 +235,7 @@ void List_BuildOwnedRows(u8 *owner, s8 kind) {
 }
 
 /* Widget task: the two button hints at the bottom of the write mail screen (y 408, size 18). Runs every frame while the
-   screen is up. Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   screen is up. */
 void Footer_DrawMessages(NetWidget *w) {
     switch (w->step) {
     case 0:
@@ -264,7 +243,7 @@ void Footer_DrawMessages(NetWidget *w) {
         w->x = 0x128;
         w->y = 0x195;
         w->drawn = 1;
-        w->unk34 = -0x1A;
+        w->depth = -0x1A;
     case 1:
         ui_draw_set_size(0x12);
         ui_draw_set_color(0);
@@ -274,10 +253,8 @@ void Footer_DrawMessages(NetWidget *w) {
     }
 }
 
-/* Answers 1 when any of the three recipients has an id, else 0. Name: worked out from what it does.
-   Called every frame of the write mail and user search menus.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Answers 1 when any of the three recipients has an id, else 0.
+   Called every frame of the write mail and user search menus. */
 s32 MsgTarget_AnySet(NetF2Work *w) {
     s32 found = 0;
     s32 i;
@@ -290,23 +267,18 @@ s32 MsgTarget_AnySet(NetF2Work *w) {
     return found;
 }
 
-/* Puts the choice of a recipient (Recipient_Pick) back to its first part and clears the recipient being chosen. Name:
-   worked out from what it does.
-   Called when the player starts choosing a recipient.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Puts the choice of a recipient (Recipient_Pick) back to its first part and clears the recipient being chosen.
+   Called when the player starts choosing a recipient. */
 void MsgTarget_Reset(void) {
     memset(gRecipientDialog, 0, 0x18);
-    memset(gMsgTarget, 0, 0x1D);
+    memset(gMsgTarget, 0, sizeof(NetF2Target));
 }
 
 #pragma push
 #pragma opt_propagation off /* match: keeps the step pointer in a register */
 /* Fills one recipient, a frame at a time: first the question "from the friend list?", then the friend list or typing
-   the id. Out: the part's answer (1 when done). Name: worked out from what it does.
-   Runs every frame while the player chooses a recipient.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the id. Out: the part's answer (1 when done).
+   Runs every frame while the player chooses a recipient. */
 s32 Recipient_Pick(NetF2Work *w, NetF2Target *to) {
     NetF2Dialog *d = (NetF2Dialog *)gRecipientDialog;
     s32 r = 0;
@@ -328,13 +300,9 @@ s32 Recipient_Pick(NetF2Work *w, NetF2Target *to) {
 #pragma pop
 
 /* Picks the recipient from the friend list: step 0 builds the list, step 1 runs the picker. Out: 1 when the picker is
-   done, else 0. Runs every frame while the player picks a recipient from the friend list (Recipient_Pick). Name:
-   worked out from what it does.
+   done, else 0. Runs every frame while the player picks a recipient from the friend list (Recipient_Pick).
 
-   @bug: r is not set when the step is neither 0 nor 1.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   @bug: r is not set when the step is neither 0 nor 1. */
 s32 Recipient_PickFriend(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
     s32 r;
 
@@ -350,10 +318,8 @@ s32 Recipient_PickFriend(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
 }
 
 /* Builds the friend list's rows and widgets for picking, with the cursor at the top, and starts the friends' checks.
-   Always answers 0. Name: worked out from what it does.
-   Runs when the player chooses to pick a recipient from the friend list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Always answers 0.
+   Runs when the player chooses to pick a recipient from the friend list. */
 s32 Recipient_StepOpenFriendList(NetF2Work *work, NetF2Dialog *d) {
     clear_overlay_callback_pool();
     FriendRows_Build(d, 1);
@@ -366,10 +332,8 @@ s32 Recipient_StepOpenFriendList(NetF2Work *work, NetF2Dialog *d) {
 }
 
 /* Types the recipient's id: step 0 opens the software keyboard, step 1 follows it. Out: 1 when the keyboard closes,
-   else 0. Name: worked out from what it does.
-   Runs every frame while the player types a recipient's id.
-   Games: File 2 only.
-   Versions: Japanese. */
+   else 0.
+   Runs every frame while the player types a recipient's id. */
 s32 Recipient_TypeId(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
     switch (d->step) {
     case 0:
@@ -382,10 +346,7 @@ s32 Recipient_TypeId(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
 
 /* Opens the software keyboard (at x 76, y 280 in screen dots) on a recipient's id (6 letters) and goes on a step.
    Always answers 0.
-   Runs for one frame when the player chooses to type an id.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs for one frame when the player chooses to type an id. */
 s32 MsgTarget_OpenKeyboard(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
     d->step++;
     d->sub = 0;
@@ -400,10 +361,8 @@ s32 MsgTarget_OpenKeyboard(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
 
 /* Takes the friend or mail sender chosen (w->edit) as the first recipient and opens write mail when the friends page's
    menu cursor (dlg->unkE) is on its first entry, or the user search when it is on the second; the other two
-   recipients are cleared. Always answers -1. Name: worked out from what it does.
-   Runs when the player chooses "write mail" on a friend or a mail's sender (FriendPage_Run).
-   Games: File 2 only.
-   Versions: Japanese. */
+   recipients are cleared. Always answers -1.
+   Runs when the player chooses "write mail" on a friend or a mail's sender (FriendPage_Run). */
 s32 MsgTarget_TakeFriend(NetF2Work *work, NetF2Dialog *dlg) {
     work->unk443 = 1;
 #if defined(NETFRONT_REGIONAL)
@@ -418,26 +377,23 @@ s32 MsgTarget_TakeFriend(NetF2Work *work, NetF2Dialog *dlg) {
         dlg->state = 6;
         dlg->step = 0;
         WriteMail_Open();
-        strncpy(work->target[0].id, work->edit.id, 8);
+        strncpy(work->target[0].id, work->edit.id, NETF2_ID_LEN);
         strncpy(work->target[0].name, work->edit.name, 0x10);
     } else {
         dlg->state = 5;
         dlg->step = 0;
         UserSearch_Open();
-        strncpy(work->target[0].id, work->edit.id, 8);
+        strncpy(work->target[0].id, work->edit.id, NETF2_ID_LEN);
         strncpy(work->target[0].name, work->edit.name, 0x10);
     }
 #endif
-    memset(&work->target[1], 0, 0x1D);
-    memset(&work->target[2], 0, 0x1D);
+    memset(&work->target[1], 0, sizeof(NetF2Target));
+    memset(&work->target[2], 0, sizeof(NetF2Target));
     return -1;
 }
 
-/* The same as WriteMail_RunInDialog, for the message screens' dialog (message_dialogs_f2.c). Name: worked out from what
-   it does.
-   Runs every frame while write mail is open from the friend page.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The same as WriteMail_RunInDialog, for the message screens' dialog (message_dialogs_f2.c).
+   Runs every frame while write mail is open from the friend page. */
 s32 WriteMail_RunThenRestart(u8 *w, NetF2Dialog *d) {
     if (WriteMail_Step(w, 0) != 0) {
         d->state = 0;
@@ -447,10 +403,8 @@ s32 WriteMail_RunThenRestart(u8 *w, NetF2Dialog *d) {
 }
 
 /* Write mail's first step: clears the widgets and builds the screen (table 0), then goes on to the menu. Always answers
-   0. Name: worked out from what it does.
-   Runs for one frame when write mail opens.
-   Games: File 2 only.
-   Versions: Japanese. */
+   0.
+   Runs for one frame when write mail opens. */
 s32 WriteMail_StepSetup(s32 unused, u8 *step) {
     *step += 1;
     clear_overlay_callback_pool();

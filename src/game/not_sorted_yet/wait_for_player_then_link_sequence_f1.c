@@ -1,7 +1,5 @@
 /* FILE 1 ONLY | game > not sorted yet > wait_for_player_then_link_sequence_f1.c */
-/* File 1's cocoon (a moth cocoon holding a victim) waiting: it takes hold of a player who starts its scene.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* File 1's cocoon (a moth cocoon holding a victim) waiting: it takes hold of a player who starts its scene. */
 
 #include "common.h"
 #include "world_state.h"
@@ -29,9 +27,7 @@ void Cocoon_RunEventAction(Thing *t);
    its scene with them (action 2 step 0, Cocoon_RunEventAction). With no such player, once event flag 0x1B is set it
    starts action 2 step 1 with its motion 2 and a wait of 0x88 frames (about 4.5 seconds) and a second timer of 0x41 (65
    frames, about 2 seconds).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void wait_for_player_action_d7_d8_then_link(Thing *t) {
     DrawObjFull *p;
 

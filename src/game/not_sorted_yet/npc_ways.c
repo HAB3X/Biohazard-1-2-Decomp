@@ -2,9 +2,7 @@
 /* The ways a computer-run character (an NPC) moves: way 2 and ways 3 to 15 (Npc_StepWay in
    collision_and_npc_movement.c picks one by the character's way number every frame): run to a point, use a zone,
    back away, aim, fire, lower the gun, turn to a facing. Each runs a character step until the character is near
-   enough, then ends the way.
-   Games: Both games.
-   Versions: Japanese. */
+   enough, then ends the way. */
 
 #include "common.h"
 #include "ver.h"
@@ -56,10 +54,7 @@ void *Actor_FindByNumber(u8 id);
 void get_angles_between_bones(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbone, s16 *ang);
 
 /* Answers the character `o` aims at (by the number at its byte 0xCDC), or nothing (NULL) when it aims at no one
-   (0xFF). Char_LeanToAim uses it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (0xFF). Char_LeanToAim uses it. */
 static inline DrawObjFull *Char_GetAimTarget(DrawObjFull *o) {
     DrawObjFull *target = NULL;
 
@@ -72,10 +67,7 @@ static inline DrawObjFull *Char_GetAimTarget(DrawObjFull *o) {
 /* Tilts the character's gun up or down toward its aim target: the angle from its bone 0xB (which bone that is is not
    known yet) to the target's chosen bone, kept within 0x2000 (an eighth of a full turn, 0x10000) either way. File
    2's Npc_WayFireRepeatedly uses it every frame while a computer character fires, so the player sees the gun follow
-   the target.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the target. */
 static inline void Char_LeanToAim(DrawObjFull *o) {
     s16 ang[4];
     DrawObjFull *target;
@@ -103,9 +95,7 @@ static inline void Char_LeanToAim(DrawObjFull *o) {
    spot, 3 walk (taken as 6, run), 0x15 turn round. Runs every frame while a computer-run character moves by way 2
    (Npc_StepWay picks it; a way is one of a computer character's ways of moving through a room).
    Way steps (wayStep): 0 and 1 choose; 2 turn on the spot; 3 turn round; 4 run to the point.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_WayRunTo(DrawObjFull *o) {
     u8 before = o->act[1];
 
@@ -174,9 +164,7 @@ void Npc_WayRunTo(DrawObjFull *o) {
    lift, Player_LiftEnterA) and keeps running that step; once it is within 50 game units of its goal it clears the goal
    (ending the way) but goes on running the step. Runs every frame while a computer-run character moves by way 3 or 4
    (Npc_StepWay picks it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void run_step_0f_until_within_50(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -192,7 +180,7 @@ void run_step_0f_until_within_50(DrawObjFull *o) {
         o->act[2] = 0;
     case 2:
         Char_RunKindStep(o);
-        if (Char_GetDistance(o, (f32 *)((u8 *)o + VER(0xFDC, 0xFFC))) < 50.0f) {
+        if (Char_GetDistance(o, (f32 *)((u8 *)o + CHR_VER(0xFDC, 0xFFC))) < 50.0f) {
             o->unkFCC = 0;
             o->wayStep++;
         }
@@ -206,9 +194,7 @@ void run_step_0f_until_within_50(DrawObjFull *o) {
 /* Way 5: as ways 3 and 4 with step 0x10 of action 1 (in File 1's step table, the second way of getting onto a lift,
    Player_LiftEnterB): it keeps running that step and clears its goal once it is within 50 game units of it. Runs
    every frame while a computer-run character moves by way 5 (Npc_StepWay picks it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void run_step_10_until_within_50(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -224,7 +210,7 @@ void run_step_10_until_within_50(DrawObjFull *o) {
         o->act[2] = 0;
     case 2:
         Char_RunKindStep(o);
-        if (Char_GetDistance(o, (f32 *)((u8 *)o + VER(0xFDC, 0xFFC))) < 50.0f) {
+        if (Char_GetDistance(o, (f32 *)((u8 *)o + CHR_VER(0xFDC, 0xFFC))) < 50.0f) {
             o->unkFCC = 0;
             o->wayStep++;
         }
@@ -239,9 +225,7 @@ void run_step_10_until_within_50(DrawObjFull *o) {
    something when touched), then runs its step until it is back at step 0 (standing) or at step 0x34 (in File 1's step
    table, standing on a lift while it moves). Runs every frame while a computer-run character moves by way 6
    (Npc_StepWay picks it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_WayUseZone(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -272,9 +256,7 @@ void Npc_WayUseZone(DrawObjFull *o) {
    moving backwards) until it is within 20 game units. Runs every frame while a computer-run character moves by way 7
    (Npc_StepWay picks it).
    Way steps (wayStep): 0 and 1 choose; 2 turn on the spot; 3 turn round; 4 move backwards to the point.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_WayBackAwayTo(DrawObjFull *o) {
     u8 before = o->act[1];
 
@@ -354,11 +336,9 @@ void Npc_WayBackAwayTo(DrawObjFull *o) {
 /* Way 8: puts the character in action 1, step 0x48 when its byte 0x1155 (File 2: 0x1167) is 0, else step 0x49 (both
    steps run actor_action_one_states48_49_direct; what they show is not known yet), then runs that step. Runs every
    frame while a computer-run character moves by way 8 (Npc_StepWay picks it).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: File 1 first copies the character's halfword at 0xFD4 into 0x522 (what they hold is not known
-   yet).
-   Games: Both games.
-   Versions: Japanese. */
+   yet). */
 void Npc_WayStep48Or49(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -366,9 +346,9 @@ void Npc_WayStep48Or49(DrawObjFull *o) {
     case 1:
         o->wayStep++;
 #ifndef VERSION_F2
-        FIELD(o, s16, 0x522) = FIELD(o, s16, 0xFD4);
+        FIELD(o, s16, 0x522) = FIELD(o, s16, CHR(0xFD4));
 #endif
-        if (FIELD(o, s8, VER(0x1155, 0x1167)) == 0) {
+        if (FIELD(o, s8, CHR_VER(0x1155, 0x1167)) == 0) {
             o->act[0] = 1;
             o->act[1] = 0x48;
             o->act[2] = 0;
@@ -392,9 +372,7 @@ void Npc_WayStep48Or49(DrawObjFull *o) {
 
 /* Way 9: raises the gun (from action 1 to action 2, step 0: starting to aim) and runs the aim's step once. Runs every
    frame while a computer-run character moves by way 9 (Npc_StepWay picks it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_WayStartAiming(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -424,9 +402,7 @@ void Npc_WayStartAiming(DrawObjFull *o) {
 /* Way 10: aims (action 2) when the character is not aiming yet, fires once (the shot the fire button would start),
    and ends the way when the shot is over (its aim step comes back to step 1, holding the aim). Runs every frame while
    a computer-run character moves by way 10 (Npc_StepWay picks it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_WayAimAndFire(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -469,9 +445,7 @@ void Npc_WayAimAndFire(DrawObjFull *o) {
 
 /* Way 11: lowers the gun (action 2, step 7: putting the weapon down) and runs that until the character is back in
    action 1. Runs every frame while a computer-run character moves by way 11 (Npc_StepWay picks it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_WayLowerGun(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -508,11 +482,9 @@ void Npc_WayLowerGun(DrawObjFull *o) {
    or 14 (Npc_StepWay picks it).
    Way steps (wayStep): 0 and 1 start aiming; 2 aim, then fire; 3 wait for the shot; 4 fire again or lower the gun;
    5 wait to be back in action 1; 6 and 7 end; 8 wait out a reload.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: File 2 also keeps the gun tilted toward the target (Char_LeanToAim) and turns the whole
-   character to face it.
-   Games: Both games.
-   Versions: Japanese. */
+   character to face it. */
 void Npc_WayFireRepeatedly(DrawObjFull *o) {
 #ifdef VERSION_F2
     DrawObjFull *target;
@@ -614,11 +586,9 @@ void Npc_WayFireRepeatedly(DrawObjFull *o) {
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
 /* Way 13: turns the character to the facing it is given (the heading the way was given, its halfword at 0x1014;
    0x10000 a full turn), then stands and ends the way. Npc_ClassifyTargetYaw picks the turn: 1 or 2 on the spot,
-   0x15 turn round, 3 facing it (within 0x400, about 22 degrees). Runs every frame while a computer-run character moves
+   0x15 turn round, 3 facing it (within 0x400, about 6 degrees). Runs every frame while a computer-run character moves
    by way 13 (Npc_StepWay picks it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_WayTurnToFacing(DrawObjFull *o) {
     u8 before = o->act[1];
 
@@ -681,11 +651,9 @@ void Npc_WayTurnToFacing(DrawObjFull *o) {
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
 /* Way 15: turns the character to the facing it is given, then runs (step 6 of action 1) while it turns toward its
-   point. Npc_ClassifyTargetYaw picks the turn; within 0x600 (about 34 degrees) counts as facing it. Runs every frame
+   point. Npc_ClassifyTargetYaw picks the turn; within 0x600 (about 8 degrees) counts as facing it. Runs every frame
    while a computer-run character moves by way 15 (Npc_StepWay picks it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_WayTurnThenRun(DrawObjFull *o) {
     u8 before = o->act[1];
 

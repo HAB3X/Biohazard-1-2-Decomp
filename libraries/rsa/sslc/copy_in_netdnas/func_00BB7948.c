@@ -12,8 +12,7 @@
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
    - look-up table (hash table): a table that finds an entry fast through a number worked out from the entry (its
      look-up number).
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E6368 func_006D5AA0
@@ -32,9 +31,7 @@ extern int func_006E7678();                         /* likely OBJ_NAME_init */
    the 0x8000 mark in `type` wants the second-name entry itself, not followed. Out: the entry's data, or 0 when there is
    none.
    Likely library name: OBJ_NAME_get (SSLeay's o_names.c function, with the same 0x8000 mark and 10-step limit).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BB7948.c func_00BB7948
 char *func_006E7938(char *name, int type) {
     OBJ_NAME on;

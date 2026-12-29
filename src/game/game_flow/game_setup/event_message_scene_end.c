@@ -1,6 +1,5 @@
 /* BOTH GAMES | game > game flow > game setup > event_message_scene_end.c */
-/* File 1's staging of a message's characters, the players' acknowledgement of a message and the end of a played
-   message. */
+/* The end of a played message, and File 1's note that a player has acknowledged one. */
 
 #include "common.h"
 #include "game.h"
@@ -44,7 +43,7 @@ void MsgPlay_End(void) {
     Letterbox_Start(1, 1);
     for (i = 0; i < 16; i++) {
         if (gMsgWork.sets[i].type == 0 && gMsgWork.sets[i].loaded != 0) {
-            void *o = (void *)gMsgWork.sets[i].id;
+            void *o = (void *)gMsgWork.sets[i].character;
             CharModel_ClearSlot(((u8 *)o)[3], o);
         }
     }

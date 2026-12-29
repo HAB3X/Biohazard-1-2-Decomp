@@ -12,8 +12,8 @@ void handle_lobby_list_answer(NET_RES_T res);
 void handle_lobby_enter_answer(NET_RES_T res);
 void handle_plaza_list_answer(NET_RES_T res);
 extern s8 gLobbyCount[];
-s32 RoomSearch_SettleCursor(u8, u8);
-void RoomSearch_StepChoice(u8);
+s32 RoomMaking_SettleCursor(u8, u8);
+void RoomRules_StepChoice(u8);
 void RoomSettings_OnResult();
 void RoomAttributes_OnResult();
 void handle_short_record_send_answer();
@@ -68,7 +68,7 @@ void CharChoice_MoveCursorF2(NetFrontWork *w);
 #endif
 #ifdef VERSION_F2
 void Room_EnterScreen(void);
-void Match_TakeEntryAnswer();
+void RoomLeave_TakeAnswer();
 #endif
 
 #endif

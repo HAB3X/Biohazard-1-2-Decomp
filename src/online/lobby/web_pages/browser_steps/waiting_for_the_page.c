@@ -4,10 +4,7 @@
 
    Page steps 1 and 3 (BrowserState.step while BrowserState.mode is BMODE_RUN): 1 Browser_WaitForPage, 3
    BsBody03_PrsSrc. Both call MoveAndTransSet each frame to draw the browser. Browser_WaitForPage calls retry_page_load
-   (loading_and_cache/asking_for_a_page.c).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (loading_and_cache/asking_for_a_page.c). */
 
 #include "common.h"
 #include "libc/string_3.h"
@@ -21,7 +18,7 @@
 
 /* The pad bits of NetBrowserWork.padPressed that these steps test. */
 #define LOAD_PAD_CANCEL 0x8000      /* seen: cancels a load (a button pressed) */
-#define LOAD_PAD_STOP 0x10
+#define LOAD_PAD_STOP PAD_BACK
 
 u16 *run_html_parser_slice(s32);
 int memcmp(const void *, const void *, u32);
@@ -33,10 +30,7 @@ int memcmp(const void *, const void *, u32);
          again (retry_page_load); any other page reloads the current route.
       0  still coming: when the page allows it, a cancel button stops the load.
       1  the page's text is in: on to the next step, marked as being read.
-      2  nothing yet.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+      2  the browser is loading another address instead (its start address, or a redirect). */
 void Browser_WaitForPage(void) {
     u16 flags;
     BrowserState *state;
@@ -108,9 +102,7 @@ void Browser_WaitForPage(void) {
      2  done: a sign-in or account page that follows one of its own kind is asked for again (retry_page_load); any
         other goes on to the next step.
      3  the reading failed; goes on to the next step all the same.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void BsBody03_PrsSrc(void) {
     u16 *reply;
     s32 kind;

@@ -6,13 +6,9 @@
    called with the connection's state (handler, step, timers, retry counts, error) kept by its caller; on a failure it
    puts the error in *err and hands over to the disconnect handler (prot_02).
 
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/net_connection.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/net_connection.c. */
 
 #include "capcom/common_9.h"
-#include "capcom/yn.h"                /* NetDevice */
 #include "capcom/net_tcp.h"
 #include "capcom/arena.h"
 #include "capcom/net_connection.h"
@@ -30,9 +26,7 @@ extern NetMsgFn gNetMsgHandlers[];
 /* Empties the game's short memory of server names it has already turned into number addresses (the last eight that
    InetDnsGetIPAddress looked up), so they are asked for afresh. Runs when the connection sets its name servers
    (InetDnsSetAll), each time you go online. Returns 0.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x0030B0C0
 // src: MH1 0x00237B70
 s32 InetDnsCacheInitialize(void) {
@@ -48,9 +42,7 @@ s32 InetDnsCacheInitialize(void) {
    ask, 1 wait for the answer); *timer is only ever set back to 0 here. Returns 1 with *addr set, 0 while waiting, -1
    when the name cannot be found.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00237BA0
 s32 InetDnsGetIPAddress(s8 *state, s16 *timer, u32 *addr, char *name) {
     s32 ip;
@@ -115,9 +107,7 @@ s32 InetDnsGetIPAddress(s8 *state, s16 *timer, u32 *addr, char *name) {
    adapter's number in the device's record. Returns 0 when all is well (always 0 for a modem), -1 when the new adapter
    cannot be read or taken (its record then says -1) or the check fails; the player then sees the "no device" error and
    the connection stops.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x0030B530
 // src: MH1 0x00237F40
 s32 _device_check(void) {
@@ -149,9 +139,7 @@ s32 _device_check(void) {
    timer, how long cancel has been held, its two counts of tries left and the error. InetConnectAll calls it every frame
    while the "connecting" window shows. The debug print here is empty in the released game. Returns the job's answer: 0
    still busy, else how it ended (2 connected, 4 stopped, 5 dial again).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x0030B720
 // src: MH1 0x00238110
 s32 InetConnectAllCore(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *cancelHold, u16 *retries, u16 *retries2,
@@ -174,15 +162,13 @@ s32 InetConnectAllCore(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *can
    (or PPPoE, the same log-in over a broadband line) logs in to the internet provider with a user name and password. It
    sets the dial settings, starts the network code and PPP, dials, and follows PPP until it is up, moving the bar. Some
    PPP errors dial again: 1 (try again: 3 tries), 2 (dial again with the other dial type, a setting of how the number is
-   dialled), 5 (dial again with the next line mode, how the modem talks to the line) and 12 (line busy: 2 tries). Any
+   dialled), 5 (dial again with the next PppRecognize setting) and 12 (line busy: 2 tries). Any
    other failure, or the player holding cancel past a count of 30 (NET_CANCEL_AT), ends with an error. Returns 0 while
    busy, else 2 connected, 4 stopped (no device) or 5 dial again.
    Steps: 0 start; 10 the dial settings; 1 the network code; 2 PPP; 3 dial (it goes straight to 5: step 4 is never
    reached); 5 watch PPP; 6 up; 7 the bar full; 99 and 100 hang up before dialling again. Each step does its work and
    stops for this frame; the next step runs next frame.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 Net_ConnectPppStep (mh2-decomp net_connection.c, CC0): the same steps
 s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s16 *retries, s16 *retries2, s8 *err) {
     char *chat[2];
@@ -230,9 +216,9 @@ s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
         *step = 1;
         Ppp_start_param.cfg = &Ppp_open_param;
         Ppp_open_param.modem = &Ppp_serial_param;
-        Ppp_open_param.auth = &Ppp_dial_param;
+        Ppp_open_param.dial = &Ppp_dial_param;
         Ppp_open_param.lineMode = Ppp_connection_param;
-        Ppp_open_param.confText = MyDialNumber;
+        Ppp_open_param.dialNumber = MyDialNumber;
         Ppp_open_param.authName = MyUserName;
         Ppp_open_param.authKey = MyPassword;
         Ppp_serial_param.opt[0] = 4;
@@ -245,13 +231,13 @@ s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
         Ppp_start_param.phyMode = NdgNegoMode;
         Ppp_open_param.chat0 = chat[0];
         Ppp_open_param.chat1 = chat[1];
-        Ppp_dial_param.flag = MyDialType;
+        Ppp_dial_param.dialType = MyDialType;
         if (MyDialOutline[0] == 0) {
-            Ppp_dial_param.authKind = 0;
-            Ppp_dial_param.authText = D_00234E08;
+            Ppp_dial_param.hasOutsideLine = 0;
+            Ppp_dial_param.outsideLine = D_00234E08;
         } else {
-            Ppp_dial_param.authKind = 1;
-            Ppp_dial_param.authText = MyDialOutline;
+            Ppp_dial_param.hasOutsideLine = 1;
+            Ppp_dial_param.outsideLine = MyDialOutline;
         }
         memset(Ppp_connection_param, 0, 16);
         Ppp_connection_param[0] = PppRecognize;
@@ -466,9 +452,7 @@ s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
    Steps: 0 start, 1 wait, 2 the network code, 3 Ethernet (then 10 for a fixed address, 20 for DHCP); 10 to 13 the fixed
    address; 20 to 24 DHCP; 30 the link's status, 31 the bar full; 99 and 100 disconnect before trying again. Each step
    does its work and stops for this frame; the next step runs next frame.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 Net_ConnectLanStep (mh2-decomp net_connection.c, CC0): the same steps
 s32 prot_01(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s16 *retries, s16 *retries2, s8 *err) {
     s32 dhcpState;

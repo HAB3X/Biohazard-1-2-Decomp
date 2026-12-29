@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_0027D2F8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int currentCount; int maxCount; int initCount; int numWaitThreads; unsigned int attr; unsigned int option; } SemaParamD2F8;
 extern int CreateSema(SemaParamD2F8 *);
 /* match: volatile, as sce_sync.c declares it: both functions read the id from memory again after each use.
@@ -16,9 +15,7 @@ extern volatile int g_sema_callrpc;
    starts shut (count 0) and lets at most one job through (most 1): sce_cbfunc opens it when the answer is in.
    Out: the lock's number, or -1 when one exists already or it could not be made.
    Called by sce_call_rpc.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/func_0027D2F8.c sce_create_sema
 int sce_create_sema(void) {
     SemaParamD2F8 p;

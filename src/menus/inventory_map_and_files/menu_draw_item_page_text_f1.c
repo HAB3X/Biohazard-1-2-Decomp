@@ -35,10 +35,7 @@
     } while (0)
 
 /* Draws the bottom info area of the item screen: the picked item's name, the highlighted item's name, count or
-   ammo, the combine or exchange prompt (including the yes/no choice), and the item's description line.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   ammo, the combine or exchange prompt (including the yes/no choice), and the item's description line. */
 void Menu_DrawItemPageText(void) {
     char buf1[256];
     char buf2[256];
@@ -72,7 +69,7 @@ void Menu_DrawItemPageText(void) {
         if ((sel = gItemCellA[0]) == NULL) {
             return;
         }
-        cnt = gUiScreen->itemCursor[gUiScreen->sel];
+        cnt = gUiScreen->itemCount[gUiScreen->sel];
         if ((sel->present & 1) && gItemCursor[0] != cnt) {
             if (sel->name != NULL) {
                 FORMAT_CELL_NAME(buf1, sel);
@@ -137,15 +134,37 @@ void Menu_DrawItemPageText(void) {
                         }
                     }
                 } else {
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+                    /* These discs draw the item's name under the prompt only when the prompt is no question, and for
+                       the items 0x190 to 0x1C1 only say that the two cannot go together. */
+                    if (test_same_content_inventory_pair((InvEntry *)sel, (InvEntry *)held) != 0) {
+                        draw_text_at_cursor(get_inventory_action_help_text_unchecked(9));
+                        set_active_font_cursor_xy(0x9A, y + 20);
+                        set_active_font_packed_rgba(0x80508080);
+                        draw_text_at_cursor(buf1);
+                    } else if (sel->content < 0x190 || sel->content >= 0x1C2) {
+                        draw_text_at_cursor(get_inventory_action_help_text_unchecked(10));
+                        set_active_font_cursor_xy(0x9A, y + 20);
+                        set_active_font_packed_rgba(0x80508080);
+                        draw_text_at_cursor(buf1);
+                    } else {
+                        set_active_font_cursor_xy(0x9A, y);
+                        set_active_font_packed_rgba(0x80808080);
+                        draw_text_at_cursor(get_inventory_action_help_text_unchecked(11));
+                    }
+#else
                     if (test_same_content_inventory_pair((InvEntry *)sel, (InvEntry *)held) != 0) {
                         draw_text_at_cursor(get_inventory_action_help_text_unchecked(9));
                     } else {
                         draw_text_at_cursor(get_inventory_action_help_text_unchecked(10));
                     }
+#endif
                 }
+#if !defined(VERSION_F1_US) && !defined(VERSION_F1_PAL)
                 set_active_font_cursor_xy(0x9A, y + 20);
                 set_active_font_packed_rgba(0x80508080);
                 draw_text_at_cursor(buf1);
+#endif
             } else {
                 set_active_font_cursor_xy(0x9A, y);
                 set_active_font_packed_rgba(0x80508080);
@@ -159,7 +178,9 @@ void Menu_DrawItemPageText(void) {
             } else {
                 set_active_font_packed_rgba(0x80508080);
 #ifndef VERSION_F1_PAL
+#ifndef VERSION_F1_PAL
                 draw_text_at_cursor(D_0070DDB8);
+#endif
 #endif
             }
         }

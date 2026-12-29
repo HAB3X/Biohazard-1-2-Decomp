@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > room_steps_f1_decls.h */
+/* FILE 1 ONLY | include > room_steps_f1_decls.h */
 #ifndef ROOM_STEPS_F1_DECLS_H
 #define ROOM_STEPS_F1_DECLS_H
 
@@ -12,7 +12,7 @@ s32 MatchEntry_Enter();
 void Lb_mix_init_member(void);
 void NetFront_ResetBackground(u8 *);
 extern u8 gLobbyFloor[];
-extern NetPlazaInfo PlazaInfo[];
+extern NetPlazaInfo gRoomRecords[];
 void *strncpy(void *dst, const void *src, u32 n);
 extern s32 D_0062EB84[], D_0062EB88[], gRoomRestTime[];
 extern u8 D_0062EB7D[], D_0062EB7F[];

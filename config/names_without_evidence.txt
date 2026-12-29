@@ -1,5 +1,4 @@
 # Names of functions whose evidence nobody recorded. tools/names.py --write takes names off this list; do not add any.
-ADXF_LoadPtFromAfsNw
 ADXPS2_LoadFileListDvd
 ADXPS2_LoadFileListHst
 ADXPS2_SetupHstFs
@@ -166,7 +165,7 @@ KIT_RSAPublicBERAddInfo
 KIT_RSAPublicBERMakeInfo
 KIT_RSAPublicMakeInfo
 MWo3_Init
-MotionEvents_00570310
+MotionEvents_RunScenario
 Thanatos_PlayMotionEvents
 PKCSRSAFinal
 PKCSRSAInit

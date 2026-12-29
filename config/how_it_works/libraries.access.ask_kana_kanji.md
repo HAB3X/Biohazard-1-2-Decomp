@@ -1,3 +1,0 @@
-- ASK turns kana (the Japanese sound letters) a player types into kanji.
-- The typed text is split into clauses, and for each clause ASK offers candidates; the player picks one and the clause is settled.
-- The lobby's keyboard (src/online/lobby/keyboard) shows three candidates at a time. Built into NETWK.

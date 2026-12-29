@@ -3,17 +3,14 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/func_002B6BB0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. Its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0x8C]; int f894; } MC2Cache;
 extern MC2Cache D_00268048[];
 extern int lookup_libmc2_allocation_word(int, int, int *);
 /* A stand-in that does nothing and never reaches the game. The real _sceMcFatFlushFatCache (func_002B6B28_f1.c)
    writes back the changed piece of the card's block table; this empty copy is only here because the C below must see
    a body for it to rebuild the game's code. The build throws this copy away, and the game calls the real one.
-   Name: Sony's, from Viewtiful Joe's symbol list (the real function's name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list (the real function's name). */
 int __attribute__((weak, section(".discard.stub"))) _sceMcFatFlushFatCache(int idx) { return 0; }
 extern int scale_libmc2_cluster_write_to_pages(int, void *, int, int);
 extern int scale_libmc2_cluster_read_to_pages(int, void *, int, int);
@@ -22,9 +19,7 @@ extern int scale_libmc2_cluster_read_to_pages(int, void *, int, int);
    and the last piece is kept in memory.
    In: `idx`, the card; `n`, the entry; `err`, where to put an error code (0 for none). Out: the entry's value.
    The card code calls it whenever it follows a file's chain of blocks or looks for free blocks.
-   Name: Sony's, from Viewtiful Joe's symbol list.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. */
 // src: SYPHON src/lib/func_002B6BB0.c _sceMcFatReadFatData
 int _sceMcFatReadFatData(int idx, int n, int *err) {
     /* Step 1. Which piece of the table holds this entry, and where in the piece. */

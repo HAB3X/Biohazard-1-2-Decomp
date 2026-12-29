@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > zone_set_flag_for_item_f1_decls.h */
+/* FILE 1 ONLY | include > zone_set_flag_for_item_f1_decls.h */
 #ifndef ZONE_SET_FLAG_FOR_ITEM_F1_DECLS_H
 #define ZONE_SET_FLAG_FOR_ITEM_F1_DECLS_H
 

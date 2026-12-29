@@ -7,10 +7,7 @@
 #include "lift_menu_seven_stops_f1_decls.h"
 
 /* The menu of the seven-stop lift, the same as Job_RunLiftMenu with seven stops (player flags 0x10 to 0x16): it ends
-   at once if the room has changed since it started.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   at once if the room has changed since it started. */
 void Job_RunSevenStopLiftMenu(Lift7MenuJob *j) {
     DrawObjFull *p = &((DrawObjFull *)gPlayers)[gGamePlayerNo[0]];
     s32 i;
@@ -136,7 +133,7 @@ void Job_RunSevenStopLiftMenu(Lift7MenuJob *j) {
         p->walkOn = (f32)*(u32 *)(z + 0x70);
         p->unkAEA = 0;
         Actor_QueueReaction(p, 0x1D);
-        Char_ClearTransientCommand(p);
+        Char_ClearLiftChoiceBit(p);
         gForcedCameraTime[0] = 0;
         EvFlag_Set(j->args[1]);
         j->step = j->next = 6;

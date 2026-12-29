@@ -2,10 +2,9 @@
 /* File 1's room jobs, most of them The Hive's. A job is a small program a room's script starts; it runs every frame (30
    a second) until it ends itself, and the script hands it a few numbers (which message, flag or camera to use). Here: a
    shot with effects placed from tables, two room models slid in two moves each, and a
-   player walked back out of a zone.
-   Games: File 1 only.
-   Versions: Japanese. */
+   player walked back out of a zone. */
 
+#include "ver.h"
 #include "common.h"
 #include "object.h"
 #include "scene.h"
@@ -100,20 +99,20 @@ typedef struct {
     u8 pad44[0xABC - 0x44];
     Vec3 retPos;        /* 0xABC */
     s32 retYaw;         /* 0xAC8 */
-    f32 retScale;       /* 0xACC */
+    f32 walkOn;         /* 0xACC: how far it walks on past the spot */
     u8 padAD0[0xAEA - 0xAD0];
     s16 unkAEA;         /* 0xAEA */
-    u8 padAEC[0xBA0 - 0xAEC];
+    u8 padAEC[CHR(0xBA0) - 0xAEC];
     s32 flagsBA0;       /* 0xBA0 */
     s32 flagsBA4;       /* 0xBA4 */
-    u8 padBA8[0x10E0 - 0xBA8];
+    u8 padBA8[CHARACTER_SIZE - CHR(0xBA8)];
 } ProxyChar;
 typedef struct {
     u8 pad0[0x5C];
     Vec3 pos;           /* 0x5C */
     s32 yaw;            /* 0x68 */
     u8 pad6C[4];
-    s32 scale;          /* 0x70 */
+    s32 walkOn;         /* 0x70 */
 } ProxyZone;
 typedef struct {
     u8 pad0[4];
@@ -129,10 +128,7 @@ void set_actor_xyz_and_clear_delta(void *ch, f32 *pos);
 /* The Hive (job 7 of its list, D_006D52D0): places one thing at one of two fixed points (a shot, made with
    Shot_CreateFromItem) and up to four sets of three effects at fixed spots (Effect_SpawnThreeAtSpot), each turned and
    with its own sound from fixed tables; what they look like is not known yet. The script picks the point and the spots
-   (numbers from byte 0x60 of the job on; 0xFF: leave that one out). It does all of this on its first frame and ends.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (numbers from byte 0x60 of the job on; 0xFF: leave that one out). It does all of this on its first frame and ends. */
 void Job_SpawnShotAndEffectsFromTables(s32 *j) {
     FlagQuad flag;
     YawQuad yaw;
@@ -163,12 +159,9 @@ void Job_SpawnShotAndEffectsFromTables(s32 *j) {
    two depend on the room; the task's name calls them doors), each in two moves, and keeps them open a while. It starts
    one small task per model (task_slide_door_slot_in_two_moves), each told to wait 4 seconds (120 frames at 30 a second;
    240 at 60) first. Between the two moves it sets a mark the drawing code reads (a "render mask" bit: which part of the
-   room it shows or hides is not known yet) and clears it after the second. It then waits 20 seconds (600 frames) and
-   ends. While it runs a player flag the script names is set. When the script's cancel
-   flag is set, it stops both models where they are and ends at once.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   room it shows or hides is not known yet) and clears it after the second. It then waits 88 frames (about 3 seconds)
+   and ends. While it runs a player flag the script names is set. When the script's cancel
+   flag is set, it stops both models where they are and ends at once. */
 void Job_SlideTwoDoorSlots(CurveCtl *c) {
     s16 i;
     s16 delay;
@@ -220,6 +213,7 @@ void Job_SlideTwoDoorSlots(CurveCtl *c) {
     case 3:
         if (s->done >= s->count * 3) {
             c->step = 4;
+            /* @bug: the timer is one byte, so 600 (or 1200) frames become 88 (or 176). */
             c->timer = gOptionsHalfRate[0] != 0 ? 0x258 : 0x4B0;
         }
         break;
@@ -255,13 +249,10 @@ void Job_SlideTwoDoorSlots(CurveCtl *c) {
 /* File 1, six rooms (job 11 of the list D_006D5300; Char_StartRequestWithNearbyActor also starts it): walks our player
    back out of an area of the room. On its first frame it finds this room in its list of six (D_006D5390), takes that
    room's doorway zone (a zone of kind 1: an area that leads to another place), and gives our player the zone's place,
-   facing and size as a spot to walk to; reaction 0x1D starts that walk. Once our player is inside the zone, it puts
-   them at the place func_00829640 works out (still in assembly), with reaction 0x27, and ends. (Job_WalkPlayerOutOfRoom
+   facing and walk-on distance as a spot to walk to; reaction 0x1D starts that walk. Once our player is inside the zone,
+   it puts them at the place func_00829640 works out, with reaction 0x27, and ends. (Job_WalkPlayerOutOfRoom
    does the same with its own list.) It ends at once when our player is busy (status bit 0x20000). Every frame it also
-   sets status bit 0x04000000 on our player (its use is not known yet).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   sets status bit 0x04000000 on our player (its use is not known yet). */
 void Job_ReturnPlayerFromZone(ProxyTick *w) {
     ProxyChar *ch = (ProxyChar *)&gPlayers[gGamePlayerNo[0]];
     s32 i;
@@ -286,7 +277,7 @@ void Job_ReturnPlayerFromZone(ProxyTick *w) {
         ch->unkAEA = 60;
         ch->retYaw = z->yaw;
         ch->retPos = z->pos;
-        ch->retScale = (f32)(u32)z->scale;
+        ch->walkOn = (f32)(u32)z->walkOn;
         ch->unkAEA = 0;
         Actor_QueueReaction(ch, 0x1D);
         break;

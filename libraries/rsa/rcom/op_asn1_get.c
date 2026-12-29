@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_asn1_get.c). op_asn1_get: reads fields of the current BER item into the registers of
    the RCOM interpreter.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <string.h>
 #include "nethttp/rcom-1.1.0/op_ctx.h"
@@ -16,9 +15,7 @@
    @bug: when asked to read through a copy, it sets kind 2 (whole number) on the original item instead of the copy, so
    the original is changed and the copy keeps its own kind.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN src/rcom/op_asn1_get.c op_asn1_get
 int op_asn1_get(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     BER_ITEM *rec;

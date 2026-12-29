@@ -2,17 +2,12 @@
 /* BOTH GAMES | engine > pictures and textures > packet_tim2_p.c */
 /* The frame's packet buffer allocator: Packet_Alloc hands out aligned memory from the temporary buffer that
    texture.c and the other packet builders write their DMA packets into.
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/packet_tim2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/packet_tim2.c. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define Packet_Alloc flPS2GetSystemTmpBuff
 #define Dma_WaitIdle flPS2DmaWait
 
 #include "capcom/common_9.h"
-#include "capcom/texture.h"
-#include "capcom/dma.h"
-#include "capcom/pad_2.h"
 #include "capcom/syswork.h"
 #include "capcom/packet_tim2.h"
 #include "capcom/mem_util.h"
@@ -31,10 +26,7 @@ extern u8 *gPacketCur;
    size, how many bytes; align, 16, 64 or another power of two: the place the piece starts at must be a whole number
    of aligns from the start of memory, as the graphics hardware needs. Out: the piece. The place is moved up to the
    next such number.
-   Name: from Monster Hunter 2's decomp.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x001801A0
 void *Packet_Alloc(u32 size, s32 align) {
     u8 *cur = gPacketCur;

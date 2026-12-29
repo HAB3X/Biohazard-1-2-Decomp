@@ -11,8 +11,7 @@
      of the library's name for a function still named by its address.
    - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
      vouches for it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "ssl/netdnas_sslc.h"
 
@@ -20,9 +19,7 @@
    keeps its address as its name, because that name is already taken. */
 /* Lets go of what a certificate store's entry holds, when the entry holds a certificate (kind 1); other kinds of
    entry are left alone. Its twin in the file before counts a user the same way.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BDD620.c func_00BDD620
 void func_0070CD50(X509_OBJECT *object) {
     if (object->type == 1) {

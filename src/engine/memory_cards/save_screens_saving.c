@@ -1,11 +1,10 @@
 /* BOTH GAMES | engine > memory cards > save_screens_saving.c */
 /* The memory card screens that save the game, one frame at a time: File 1's "save your game" screen
-   (SaveScreen_Saving), its save after the player says yes (SaveScreen_EnableAutoSave) and its automatic save
-   (SaveScreen_AutomaticSave), and File 2's saving screen (SaveScreen_CheckedSave). Card work takes many frames, so each
-   piece is started as a job (the McAct...Set calls) and the frames after it ask McActResult whether it has finished
-   (MC_BUSY: not yet). SaveScreen_Saving's opening explains the steps in full; the others follow the same plan.
-   Games: Both games.
-   Versions: Japanese. */
+   (SaveScreen_Saving), the save made when automatic saving is turned on (SaveScreen_EnableAutoSave) and its automatic
+   save (SaveScreen_AutomaticSave), and File 2's saving screen (SaveScreen_CheckedSave). Card work takes many frames, so
+   each piece is started as a job (the McAct...Set calls) and the frames after it ask McActResult whether it has
+   finished (MC_BUSY: not yet). SaveScreen_Saving's opening explains the steps in full; the others follow the same
+   plan. */
 #include "common.h"
 #include "menu_ver.h"
 #include "ctrl_bits.h"
@@ -24,14 +23,10 @@
    message is up, where the cursor is, the buttons pressed this frame...). Returns 1 while the screen is still up, 0
    once it has closed. Answering No (or pulling the card out) marks the card job as failed (MC_BROKEN), so the
    network screen knows nothing was saved.
-   Name: worked out from what it does.
 
    Steps (w->step), as File 1's SaveScreen_Saving: 0 starts the check; 1 waits for it, then asks (2), writes at once (5)
    or shows an error; 2 the Yes / No question; 4 formats; 5 writes; 6 and SAVE_STEP_ERROR show the last message until a
-   button is pressed. Step 3 does nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   button is pressed. Step 3 does nothing. */
 s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
     s32 r;
 
@@ -285,8 +280,6 @@ enum SavingStep {
    In: w, the save screens' notes (which message is up, where the cursor is, the buttons pressed this frame...).
    Out: 1 while the screen is still up; 0 when it has closed.
 
-   Name: worked out from what it does.
-   Games: File 1 only.
    Versions: Japanese. File 2's saving screen is SaveScreen_CheckedSave, above. */
 s32 SaveScreen_Saving(SaveScreenWork *w) {
     s32 r;
@@ -444,9 +437,10 @@ s32 SaveScreen_Saving(SaveScreenWork *w) {
         }
         break;
     case SAVING_STEP_CHECK_AGAIN:
-        /* Step 3: wait for a card check and choose what to do, as step 1 does, with two differences: no save on the
-           card goes straight to writing, and an unreadable card says "save failed". Nothing in this function sets
-           step 3, and no other code found so far does. Its "fail" lines are used by steps 1 and 5. */
+        /* Step 3: wait for a card check and choose what to do, as step 1 does, with three differences: no save on the
+           card goes straight to writing, an unreadable card says "save failed", and a save of the wrong size counts as
+           a card problem. Nothing in this function sets step 3, and no other code found so far does. Its "fail" lines
+           are used by steps 1 and 5. */
         switch (r = McActResult()) {
         case MC_NO_SAVE:
             w->step = SAVING_STEP_WRITE;
@@ -606,13 +600,9 @@ s32 SaveScreen_Saving(SaveScreenWork *w) {
    Runs every frame after you turn the automatic save on in the options (kind 3). Buttons: O answers, left and right
    move between Yes and No, any button but the directions ends the last message. In: w, the save screens' notes. Returns
    1 while the screen is still up, 0 once it has closed.
-   Name: worked out from what it does.
 
    Steps (w->step): 0 starts the check (-> 2); 1 the Yes / No question; 2 waits for the check and asks; 3 formats; 4
-   writes; 5 and SAVE_STEP_ERROR show the last message until a button is pressed.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   writes; 5 and SAVE_STEP_ERROR show the last message until a button is pressed. */
 s32 SaveScreen_EnableAutoSave(SaveScreenWork *w) {
     s32 r;
 
@@ -848,11 +838,7 @@ s32 SaveScreen_EnableAutoSave(SaveScreenWork *w) {
 
    Steps (w->step): 0 starts the check; 1 waits for it; 2 writes; SAVE_STEP_FAILED shows "saved" for 60 frames, 2
    seconds (despite its name, the step after a good save); SAVE_STEP_ERROR shows the failure until a button is
-   pressed.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   pressed. */
 s32 SaveScreen_AutomaticSave(SaveScreenWork *w) {
     s32 r;
 

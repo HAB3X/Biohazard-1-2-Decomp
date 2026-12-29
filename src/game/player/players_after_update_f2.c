@@ -8,9 +8,7 @@
 
 /* After the players' update: what they hold, their zones, head look and face, and the numbers of the score of our own.
    Runs when Game_UpdateFrame and Room_FinishLoading call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Players_AfterUpdate(void) {
     DrawObjFull *p;
     f32 h;
@@ -42,7 +40,7 @@ void Players_AfterUpdate(void) {
                 switch (p->motionKind) {
                 case 0:
                     if (p->act[1] != 0) {
-                        Char_ResetHeadLook(p, 1);
+                        Char_ResetHeadLook(p);
                     } else {
                         Char_UpdateHeadLook(p, 1);
                     }
@@ -87,7 +85,7 @@ void Players_AfterUpdate(void) {
                     D_0038ADE8[0]++;
                 } else if (h >= 0.5f) {
                     D_0038ADEC[0]++;
-                } else if (h >= 0.25f) {
+                } else if (h >= 0.25f) { /* the original counts both of these as caution */
                     D_0038ADEC[0]++;
                 } else {
                     D_0038ADF0[0]++;

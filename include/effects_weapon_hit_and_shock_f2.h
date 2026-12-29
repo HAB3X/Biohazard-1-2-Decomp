@@ -24,11 +24,11 @@ typedef struct {
 } ShockedModel;
 
 #define WEAPON_HIT_ROWS 72      /* weapon kinds the hit table has a row for */
-extern s16 D_00719A70[];        /* the hit effect of each weapon kind (WEAPON_HIT_*) */
-extern Vec3 D_00719B00;         /* how far the spot of a hit is moved, seen from the hit's own turn */
+extern s16 gWeaponHitEffects[];        /* the hit effect of each weapon kind (WEAPON_HIT_*) */
+extern Vec3 gBulletHitOffset;         /* how far the spot of a hit is moved, seen from the hit's own turn */
 /* Each enemy type's row of the next table (-1: the sparks are where it was hit; -2: it gets none). */
-extern s8 D_00719D70[];
-extern ShockPlace D_00719DC0[];
+extern s8 gShockRowOfEnemy[];
+extern ShockPlace gShockedEnemies[];
 extern ShockSizes D_00719E20;
 
 void Effect_SetTint(Obj250L *, f32, f32, f32);

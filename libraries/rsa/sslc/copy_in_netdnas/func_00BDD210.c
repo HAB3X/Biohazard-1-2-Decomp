@@ -13,8 +13,7 @@
    - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
      vouches for it.
    - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -80,9 +79,7 @@ extern void func_006F0A40(void *block); /* R_free */
    record.
    Likely library name: X509_LOOKUP_free. The secure web program has the same code under that name; this copy keeps its
    address as its name, because that name is already taken.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BDD210.c func_00BDD210
 void func_0070C920(X509_LOOKUP *ctx) {
     if (ctx == 0) {

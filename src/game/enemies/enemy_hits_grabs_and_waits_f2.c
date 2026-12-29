@@ -6,12 +6,14 @@
 #include "enums/enemy_type.h"
 #include "enums/actor_type.h"
 #include "enemy_hits_grabs_and_waits_f2.h"
+#include "options.h"
+#include "enums/scenario.h"
 
 /* Sets how the enemy's set stands, here and for the others.
    File 2 only. */
-static inline void EnemySet_SetStepAndTell(ActorF2 *o, u8 n) {
-    o->unkC48 = n;
-    D_0071A05A[o->set].v = n;
+static inline void Enemy_SetHiddenStepAndTell(ActorF2 *o, u8 n) {
+    o->hiddenStep = n;
+    gEnemySets[o->set].hiddenStep = n;
     Enemy_SendChangedMessage(o, 0x32);
 }
 
@@ -24,19 +26,16 @@ static inline u16 Angle_FromRadians(f32 r) {
 
 /* Takes a hit: who did it, its effect and the damage; goes to its death or a hurt step, or is only pushed when it is
    hurt already. Returns 1.
-   Runs when Crow_UpdateF2 calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Crow_UpdateF2 calls it. */
 s32 Crow_TakeHitF2(ActorF2 *o) {
     ActorF2 *by = Enemy_FindAttacker(o);
     s32 r;
 
-    o->unk11C = (s32)by;
-    if (o->unkB36 == 1) {
-        o->unkB36 = 0;
+    o->partner = by;
+    if (o->grabAnswer == 1) {
+        o->grabAnswer = 0;
         if (by != NULL && (by->type == ACTOR_TYPE_PLAYER || by->type == ACTOR_TYPE_NPC)) {
-            by->unkB36 = 6;
+            by->grabAnswer = 6;
         }
     }
     *(s32 *)&o->unkD24 = Enemy_BearingFromTarget(o, by);
@@ -48,17 +47,17 @@ s32 Crow_TakeHitF2(ActorF2 *o) {
     if (r == 2) {
         r = 0;
     }
-    o->unkBFC = o->act[0];
-    o->unkBFD = o->act[1];
+    o->prevAct[0] = o->act[0];
+    o->prevAct[1] = o->act[1];
     o->shadowDef = D_00249C68[0];
     o->rot[2] = 0;
     o->rot[0] = 0;
     Crow_SpawnFeathers(o, 0);
     if (o->act[0] == 2) {
         if (o->held != NULL) {
-            ((ActorF2 *)o->held)->unkB36 = 6;
+            ((ActorF2 *)o->held)->grabAnswer = 6;
         }
-        Net_ReportHit(o);
+        Log_NoteHelpfulHit(o);
         o->contactFlags |= 1;
         if (r != 0) {
             Char_StartAction3ByFlag(o);
@@ -68,15 +67,15 @@ s32 Crow_TakeHitF2(ActorF2 *o) {
     } else if (o->act[0] == 3) {
         if (r != 0) {
             if (o->act[1] == 6 || o->act[1] == 7) {
-                Knockback_StartRandomPair(D_249810, &o->unkCF0);
+                Knockback_StartRandomPair(D_249810, &o->knockSlots);
             } else {
                 Char_StartAction3ByFlag(o);
             }
         } else {
-            Knockback_StartRandomPair(D_249810, &o->unkCF0);
+            Knockback_StartRandomPair(D_249810, &o->knockSlots);
         }
     } else if (o->act[0] == 4) {
-        Knockback_StartRandomPair(D_249810, &o->unkCF0);
+        Knockback_StartRandomPair(D_249810, &o->knockSlots);
     } else {
         if (r != 0) {
             Char_StartAction3ByFlag(o);
@@ -86,26 +85,23 @@ s32 Crow_TakeHitF2(ActorF2 *o) {
     }
     if ((u8)r == 1) {
         request_spatial_actor_sound_bank12(o, 7, 0);
-        Enemy_StartReactionTimerAtStep(o, D_0071A074[o->set].v == 1);
-        gEnemySetsDead[o->set].v = 1;
+        Enemy_StartSetTimerAtStep(o, gEnemySets[o->set].respawn == 1);
+        gEnemySets[o->set].dead = 1;
     }
     return 1;
 }
 
 /* Crow_TakeHitF2 of enemy type 49.
-   Runs when Enemy49_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy49_Update calls it. */
 s32 Enemy49_TakeHit(ActorF2 *o) {
     ActorF2 *by = Enemy_FindAttacker(o);
     s32 r;
 
-    o->unk11C = (s32)by;
-    if (o->unkB36 == 1) {
-        o->unkB36 = ACTOR_TYPE_PLAYER;
+    o->partner = by;
+    if (o->grabAnswer == 1) {
+        o->grabAnswer = 0;
         if (by != NULL && (by->type == ACTOR_TYPE_PLAYER || by->type == ACTOR_TYPE_NPC)) {
-            by->unkB36 = 6;
+            by->grabAnswer = 6;
         }
     }
     *(s32 *)&o->unkD24 = Enemy_BearingFromTarget(o, by);
@@ -117,55 +113,52 @@ s32 Enemy49_TakeHit(ActorF2 *o) {
     if (r == 2) {
         r = 0;
     }
-    o->unkBFC = o->act[0];
-    o->unkBFD = o->act[1];
+    o->prevAct[0] = o->act[0];
+    o->prevAct[1] = o->act[1];
     o->shadowDef = D_0024A3F4[0];
     o->rot[2] = 0;
     o->rot[0] = 0;
     Crow_SpawnFeathers(o, 0);
     if (o->act[0] == 2) {
         if (o->held != NULL) {
-            ((ActorF2 *)o->held)->unkB36 = 6;
+            ((ActorF2 *)o->held)->grabAnswer = 6;
         }
-        Net_ReportHit(o);
+        Log_NoteHelpfulHit(o);
         o->contactFlags |= 1;
         if (r != 0) {
-            func_006F74C0(o);
+            Enemy49_StartFall(o);
         } else {
             Enemy_EnterDamageStep(o, o->hitStrength);
         }
     } else if (o->act[0] == 3) {
         if (r != 0) {
             if (o->act[1] == 6 || o->act[1] == 7) {
-                Knockback_StartRandomPair(D_24A400, &o->unkCF0);
+                Knockback_StartRandomPair(D_24A400, &o->knockSlots);
             } else {
-                func_006F74C0(o);
+                Enemy49_StartFall(o);
             }
         } else {
-            Knockback_StartRandomPair(D_24A400, &o->unkCF0);
+            Knockback_StartRandomPair(D_24A400, &o->knockSlots);
         }
     } else if (o->act[0] == 4) {
-        Knockback_StartRandomPair(D_24A400, &o->unkCF0);
+        Knockback_StartRandomPair(D_24A400, &o->knockSlots);
     } else {
         if (r != 0) {
-            func_006F74C0(o);
+            Enemy49_StartFall(o);
         } else {
             Enemy_EnterDamageStep(o, o->hitStrength);
         }
     }
     if ((u8)r == 1) {
         request_spatial_actor_sound_bank12(o, 7, 0);
-        Enemy_StartReactionTimerAtStep(o, D_0071A074[o->set].v == 1);
-        gEnemySetsDead[o->set].v = 1;
+        Enemy_StartSetTimerAtStep(o, gEnemySets[o->set].respawn == 1);
+        gEnemySets[o->set].dead = 1;
     }
     return 1;
 }
 
 /* Leans its body with the floor in one scenario: by the angle to the floor a little ahead of it.
-   Runs when Scissortail_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Scissortail_Update calls it. */
 void Scissortail_LeanWithFloor(ActorF2 *o) {
     u8 kind;
     Vec3 here;
@@ -177,7 +170,7 @@ void Scissortail_LeanWithFloor(ActorF2 *o) {
     f32 b;
     f32 r;
 
-    if (gOptionsScenario[0] == 0x1E && D_0071A069[o->set].v != 1 && o->noFloor != 1) {
+    if (gOptions.scenario == SCENARIO_ELIMINATION_2 && gEnemySets[o->set].ownState != 1 && o->noFloor != 1) {
         if (o->unkBBB != 0) {
             o->rot[0] = 0;
             return;
@@ -204,7 +197,7 @@ void Scissortail_LeanWithFloor(ActorF2 *o) {
         a = flvecCalcDistance(&here, &flat);
         b = flvecCalcDistance(&here, &there);
         if (b == 0.0f) {
-            b = D_00249140;
+            b = kTinyX;
         }
         r = flArcCos(a / b);
         if (here.y <= there.y) {
@@ -216,10 +209,7 @@ void Scissortail_LeanWithFloor(ActorF2 *o) {
 }
 
 /* Holds its target: bites it four times and lets go, or stops when the target gets free or is held no more.
-   Runs through a table of functions; no code calls it by name.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that Enemy_UpdateStepB reads. */
 void Enemy35_StepGrab(ActorF2 *o) {
     ActorF2 *who = o->target;
     ActorF2 *t;
@@ -235,42 +225,42 @@ void Enemy35_StepGrab(ActorF2 *o) {
             return;
         }
         o->act[2]++;
-        func_0057A6E0(o, 0x15F);
+        Enemy35_StartMotion(o, 0x15F);
         Actor_SetTrackRestartMarks(o);
-        o->unkC57 = 0;
+        o->hasGoal = 0;
         o->timer1 = 4;
         break;
     case 1:
-        if (o->motionTracks == 6.0f) {
+        if (o->motionFrame == 6.0f) {
             t = create_callback_task(o, Task_HoldPartsAtChest);
             if (t != NULL) {
                 o->unkC55 = 0;
-                t->kind = ENEMY_GIANT_MOTH;
+                t->kind = 9; /* the model part to hold there (Task_HoldPartsAtChest) */
             }
         }
-        if (o->unkB36 == 4 || who->motionKind != 0xB0) {
+        if (o->grabAnswer == 4 || who->motionKind != 0xB0) {
             o->act[2]++;
-            func_0057A6E0(o, 0x160);
+            Enemy35_StartMotion(o, 0x160);
             return;
         }
         if ((s8)Actor_AdvanceMotionTracks((ActorF2 *)o, 1.0f) == 2 && --o->timer1 <= 0) {
             o->act[2]++;
-            who->unkB36 = 99;
-            func_0057A6E0(o, 0x160);
+            who->grabAnswer = 99;
+            Enemy35_StartMotion(o, 0x160);
         }
         break;
     case 2:
-        if (o->motionTracks == 6.0f) {
+        if (o->motionFrame == 6.0f) {
             o->unkC55 = 1;
         }
         if ((s8)Actor_AdvanceMotionTracks((ActorF2 *)o, 1.0f) > 0) {
             o->act[2]++;
-            who->unkB36 = 99;
+            who->grabAnswer = 99;
         }
         break;
     case 3:
         o->act[2]++;
-        func_0057A6E0(o, 0x161);
+        Enemy35_StartMotion(o, 0x161);
         break;
     case 4:
         if ((s8)Actor_AdvanceMotionTracks((ActorF2 *)o, 1.0f) > 0) {
@@ -286,10 +276,7 @@ void Enemy35_StepGrab(ActorF2 *o) {
 
 /* Waits out of sight; once its set is let out it comes out four seconds later, at the point nearest to it or at a
    random one.
-   Runs as entry 2 of the table that Boss_UpdateTable1 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Enemy32_RunAction5 reads. */
 void Enemy32_StepWaitHidden(ActorF2 *o) {
     f32 far;
     s32 at;
@@ -309,16 +296,16 @@ void Enemy32_StepWaitHidden(ActorF2 *o) {
             if (gGamePlayerNo[0] == get_first_room_owner(o->room) && gEnemySetsReleased[o->set].v != 0 &&
                 --o->timer1 < 0) {
                 if (random_number(1) % 3 == 0) {
-                    EnemySet_SetStepAndTell(o, 4);
+                    Enemy_SetHiddenStepAndTell(o, 4);
                     Actor_SetAction(o, 5, 3);
                     o->act[3] = random_number(1) & 3;
                 } else if ((at = snap_actor_to_nearest_point(o, &far)) >= 0) {
                     if (far < 500.0f && (random_number(1) & 1)) {
-                        EnemySet_SetStepAndTell(o, 5);
+                        Enemy_SetHiddenStepAndTell(o, 5);
                         Actor_SetAction(o, 5, 4);
                         o->act[3] = at;
                     } else {
-                        EnemySet_SetStepAndTell(o, 4);
+                        Enemy_SetHiddenStepAndTell(o, 4);
                         Actor_SetAction(o, 5, 3);
                         o->act[3] = at;
                     }
@@ -329,17 +316,15 @@ void Enemy32_StepWaitHidden(ActorF2 *o) {
     }
 }
 
-/* Waits until a player or a partner is in view, then goes to action 2; a player with item 13 hears it, more often the
-   nearer it is.
-   Runs as entries 1 and 3 of the table that run_enemy_action_handler reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Waits until a player, a zombie or an enemy of type 41 is in view, then goes to action 2; a player with item 13 hears
+   it, more often the nearer it is.
+   Runs as entries 1 and 3 of the table that run_enemy_action_handler reads. */
 void Enemy_WaitForCharacterInView(ActorF2 *o) {
     ActorF2 *e;
     DrawObjFull *p;
     f32 d;
 
+    /* gDemoMusicState is the title screen's music state; here the game only counts with it. */
     if (Enemy_IsRunByThisMachine(o) != 0) {
         for (gDemoMusicState = 0, p = gPlayers; gDemoMusicState < 4; p++, gDemoMusicState++) {
             if (p->active != 0 &&
@@ -386,10 +371,7 @@ void Enemy_WaitForCharacterInView(ActorF2 *o) {
 
 /* On which side of it a character is, as seen from one of its bones: 0 when that one is out of the game, too far, out
    of the angle or hidden.
-   Runs when Caterpillar_ChaseTarget, Caterpillar_ChooseNextF2, Caterpillar_CrawlAfterTarget and 4 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Caterpillar_ChaseTarget, Caterpillar_ChooseNextF2, Caterpillar_CrawlAfterTarget and 4 more call it. */
 s32 Enemy_GetSideInView(ActorF2 *o, ActorF2 *p, s32 angle, s32 bone, f32 range) {
     Mat44 **bones;
     Vec3 eye;
@@ -402,13 +384,13 @@ s32 Enemy_GetSideInView(ActorF2 *o, ActorF2 *p, s32 angle, s32 bone, f32 range) 
         return 0;
     }
     if (p->type == ACTOR_TYPE_PLAYER) {
-        if (p->unkBB8 & 0x8DC8) {
+        if (p->status & 0x8DC8) {
             return 0;
         }
         if (Char_IsOutOfGame(p, 0) != 0) {
             return 0;
         }
-        if (p->unkBB8 & 8) {
+        if (p->status & 8) {
             return 0;
         }
         if (Char2_IsInMotion41(p) != 0) {
@@ -436,9 +418,9 @@ s32 Enemy_GetSideInView(ActorF2 *o, ActorF2 *p, s32 angle, s32 bone, f32 range) 
         break;
     }
     if (range >= d) {
-        side = Enemy_GetViewSide(o, &eye, o->unkC60, angle) & 0xFFFF;
+        side = Enemy_GetViewSide(o, &eye, o->goalPos, angle) & 0xFFFF;
         if (side & 0x8000) {
-            if (300.0f >= d && (p->unkBB8 & 0x800)) {
+            if (300.0f >= d && (p->status & 0x800)) {
                 return side;
             }
             switch (p->type) {

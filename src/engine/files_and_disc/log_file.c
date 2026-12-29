@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b52-030722 -O3 -str readonly
 /* BOTH GAMES | engine > files and disc > log_file.c */
 /* From Marvel vs. Capcom 2's decomp (g-guthrie/mvc2-ps2-decomp, used with the author's permission): src/nq38_a.c.
-   It compiles to the same bytes as Outbreak's.
-   Games: Both games.
-   Versions: Japanese. */
+   It compiles to the same bytes as Outbreak's. */
 #include "common.h"
 #include "sce.h"
 #include "libc/stdio_3.h"
@@ -23,10 +21,7 @@ extern char kLogFilePath[], kLogFileHeading[]; /* "acrout.txt" and "Debug Messag
    ended with the two "new line" characters (13 and 10), and added to the end of the log file (acrout.txt,
    kLogFilePath). The first call writes the file's heading (kLogFileHeading) first; gLogNeedsHeading is 1 until
    then. Out: always 1.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MVC2 src/nq38_a.c func_003ED0D0
 s32 flLogOut(char *fmt, ...) {
     char buf[2048];

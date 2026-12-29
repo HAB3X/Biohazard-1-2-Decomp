@@ -12,9 +12,4 @@ typedef struct DnasInitArg {
     s32 unk10;
 } DnasInitArg;
 
-typedef struct NetInfo {
-    u8 unk0[8];
-    s32 unk8;
-} NetInfo;
-
 #endif

@@ -24,7 +24,7 @@ typedef struct {
     u8 *end;            /* 0x18: 0x80 bytes cleared after the file */
 } DoorData;
 
-extern DoorData gMapData;
+extern DoorData gMapData;    /* the tree's name for the door file's state: the map draws its door marks from it */
 /* What the loader read: 10 entries, the common pack's first, and the size of each. Entry 7 is the doors. */
 extern u8 *gScreenDataEntries[];
 extern s32 gScreenDataSizes[];
@@ -36,6 +36,8 @@ void *memset(void *dst, s32 c, u32 n);
 void *memcpy(void *dst, const void *src, u32 n);
 s32 strcmp(const s8 *a, const s8 *b);
 s8 *strcpy(s8 *dst, const s8 *src);
+/* match: called with a fifth argument, which files_background_pal.c's definition does not take, and without its result
+   (start_files_background leaves it in the result register; screen_data_packs_pal.c says why). */
 void init_files_background(s32 a, s32 b, s32 c, s32 d, s32 e);
 s32 open_map_view(u8 *map);
 s32 setup_image_packet_buffers(s32 a, s32 buf, s32 count, s32 tbp);
@@ -74,7 +76,7 @@ s32 Item_ReservePictureBuffers(void) {
 
 /* Tells whether the scenario is none of 1, 2, 0x1C, 0x23 and 0x29.
    PAL File 1 only (File 2 has the same function, with its own scenarios). */
-s32 scenario_silences_map_close(void) {
+s32 Scenario_HasNoMap(void) {
     u16 s = gOptions.scenario;
 
     if (s == 1) {
@@ -92,9 +94,9 @@ s32 scenario_silences_map_close(void) {
     return s != 0x29;
 }
 
-/* Returns the first of the loaded entries.
+/* Returns the special items' messages, the first of the loaded entries.
    PAL File 1 only (File 2 has the same function). */
-u8 *get_first_screen_pack(void) {
+u8 *SpecialItem_GetMessages(void) {
     return gScreenDataEntries[0];
 }
 
@@ -151,8 +153,8 @@ void load_door_records_f2(void) {
     memset(d->end, 0, 0x80);
 }
 
-/* Finds the first <xy> tag of the text that equals tag, copies the text after it to out and cuts the text there; out
-   is empty when no tag matches.
+/* Finds the first tag of the text (three letters, the first <) that equals tag, copies the text after it to out and
+   cuts the text there; out is empty when no tag matches.
    PAL File 1 only (File 2 has the same function). */
 void split_text_at_tag(s8 *text, s8 *out, s8 *tag) {
     while (*text != 0) {

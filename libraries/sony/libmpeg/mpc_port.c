@@ -16,17 +16,14 @@
    and its bytes are widened to 16-bit numbers. A picture is stored as blocks of 384 bytes (256 brightness, then 64 and
    64 colour), so going on into the block below skips 128 bytes (brightness) or 320 (colour).
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libmpeg/mpc.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl.h"
 
 /* Reads the brightness of an area of an earlier picture, at whole-pixel places, into the work area. In: `fetch`,
    what to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _rix_000
@@ -69,9 +66,7 @@ void _rix_000(_sceMpegMcFetch *fetch)  {
 
 /* Reads the two colour parts of an area of an earlier picture, at whole-pixel places, into the work area. In:
    `fetch`, what to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _ri0_000
@@ -125,9 +120,7 @@ void _ri0_000(_sceMpegMcFetch *fetch)  {
 
 /* Reads the brightness of an area of an earlier picture, half a pixel down, into the work area. In: `fetch`, what to
    read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _rix_001
@@ -187,9 +180,7 @@ void _rix_001(_sceMpegMcFetch *fetch)  {
 
 /* Reads the two colour parts of an area of an earlier picture, half a pixel down, into the work area. In: `fetch`,
    what to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _ri0_001
@@ -258,9 +249,7 @@ void _ri0_001(_sceMpegMcFetch *fetch)  {
 
 /* Reads the brightness of an area of an earlier picture, half a pixel across, into the work area. In: `fetch`, what
    to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _rix_010
@@ -317,9 +306,7 @@ void _rix_010(_sceMpegMcFetch *fetch)  {
 
 /* Reads the two colour parts of an area of an earlier picture, half a pixel across, into the work area. In: `fetch`,
    what to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _ri0_010
@@ -382,9 +369,7 @@ void _ri0_010(_sceMpegMcFetch *fetch)  {
 
 /* Reads the brightness of an area of an earlier picture, half a pixel across and half a pixel down, into the work
    area. In: `fetch`, what to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _rix_011
@@ -461,9 +446,7 @@ void _rix_011(_sceMpegMcFetch *fetch)  {
 
 /* Reads the two colour parts of an area of an earlier picture, half a pixel across and half a pixel down, into the
    work area. In: `fetch`, what to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _ri0_011
@@ -544,9 +527,7 @@ void _ri0_011(_sceMpegMcFetch *fetch)  {
 
 /* Reads the brightness of an area of an earlier picture, at whole-pixel places, and averages it with what the work
    area holds. In: `fetch`, what to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _rix_100
@@ -600,9 +581,7 @@ void _rix_100(_sceMpegMcFetch *fetch)  {
 
 /* Reads the two colour parts of an area of an earlier picture, at whole-pixel places, and averages them with what
    the work area holds. In: `fetch`, what to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _ri0_100
@@ -663,9 +642,7 @@ void _ri0_100(_sceMpegMcFetch *fetch)  {
 
 /* Reads the brightness of an area of an earlier picture, half a pixel down, and averages it with what the work area
    holds. In: `fetch`, what to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _rix_101
@@ -736,9 +713,7 @@ void _rix_101(_sceMpegMcFetch *fetch)  {
 
 /* Reads the two colour parts of an area of an earlier picture, half a pixel down, and averages them with what the
    work area holds. In: `fetch`, what to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _ri0_101
@@ -814,9 +789,7 @@ void _ri0_101(_sceMpegMcFetch *fetch)  {
 
 /* Reads the brightness of an area of an earlier picture, half a pixel across, and averages it with what the work
    area holds. In: `fetch`, what to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _rix_110
@@ -884,9 +857,7 @@ void _rix_110(_sceMpegMcFetch *fetch)  {
 
 /* Reads the two colour parts of an area of an earlier picture, half a pixel across, and averages them with what the
    work area holds. In: `fetch`, what to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _ri0_110
@@ -959,9 +930,7 @@ void _ri0_110(_sceMpegMcFetch *fetch)  {
    @bug: the number added before dividing by 4, so that the result rounds to the nearest, is 2 for the first row
    only: the averaging step reuses its register ($25) and leaves 1 there. Later rows can come out one step of
    brightness too dark.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _rix_111
@@ -1049,9 +1018,7 @@ void _rix_111(_sceMpegMcFetch *fetch)  {
 
 /* Reads the two colour parts of an area of an earlier picture, half a pixel across and half a pixel down, and
    averages them with what the work area holds. In: `fetch`, what to read and where to.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with mtsab, qfsrv and other 128-bit instructions,
    and the compiler has no C form for those. */
 // src: DW4 src/sony/libmpeg/mpc.c _ri0_111

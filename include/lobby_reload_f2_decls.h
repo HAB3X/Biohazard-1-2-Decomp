@@ -1,11 +1,11 @@
-/* BOTH GAMES | include > lobby_reload_f2_decls.h */
+/* FILE 2 ONLY | include > lobby_reload_f2_decls.h */
 #ifndef LOBBY_RELOAD_F2_DECLS_H
 #define LOBBY_RELOAD_F2_DECLS_H
 
 #include "common.h"
 
 void InetDisconnect_Start(void);
-void register_lobby_texture_slots();
+void Lobby_ReleasePictures();
 extern s8 D_00696DD0[];
 extern u8 D_0062E237[];
 extern u8 gBrowserStartUrl[];

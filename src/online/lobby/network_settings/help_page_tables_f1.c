@@ -1,5 +1,5 @@
 /* FILE 1 JP/US ONLY | online > lobby > network settings > help_page_tables_f1.c */
-/* Network configuration help-screen Shift-JIS text line arrays. */
+/* The messages and questions the network settings and memory card steps show, line by line, in Shift-JIS. */
 
 #include "common.h"
 

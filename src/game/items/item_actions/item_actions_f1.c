@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > items > item actions > item_actions_f1.c */
 /* File 1's own item actions: a gun breaking in a character's hands, and counting items that change hands for the
-   results screen.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   results screen. */
 
 #include "common.h"
 #include "ver.h"
@@ -25,11 +22,7 @@ extern u16 gRoomItemId[];
    Runs from the struggle steps (Char_TransformHeldItem), and when another player's machine reports it.
    In: mode 0: run on o's own machine only; mode 1: on the others only (computer-run people, NPCs, skip the test).
    Out: ItemSlot_BreakGun's answer (1 broke, 0 not); -1 when this machine skips it. Except in mode 1, o sets the note
-   0x8000 ("a gun broke") in its item news (o->itemEvents), which its next update message carries to the others.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   0x8000 ("a gun broke") in its item news (o->itemEvents), which its next update message carries to the others. */
 s32 remap_item_content(DrawObjFull *o, s32 mode, s8 slot) {
     s32 result;
 
@@ -70,11 +63,7 @@ s32 remap_item_content(DrawObjFull *o, s32 mode, s8 slot) {
    machine counts one more given to it (gItemsGivenCount, file event 11, 0xB) and the owner's machine one more taken
    from it (gItemsTakenCount, file event 10, 0xA). An item from nobody is logged as picked up (file event 32, 0x20) on
    o's own machine.
-   Runs after every pick-up, swap or combine that moves an item between characters.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs after every pick-up, swap or combine that moves an item between characters. */
 void report_item_transfer(DrawObjFull *o, s32 owner, u8 item) {
     s32 index;
 

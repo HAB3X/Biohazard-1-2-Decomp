@@ -5,9 +5,7 @@
    cursor) with its own small function that runs each frame (its task): step 0 sets it up, step 1 updates it, step 2
    frees it. Widgets come from a shared pool (allocate_first_free_overlay_callback). The picture numbers differ between
    File 1 and File 2 (BY_GAME). Places are in screen dots from the top left; frames are at 30 a second. Colours are
-   written 0xAABBGGRR, how solid first (0x80 is fully solid).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   written 0xAABBGGRR, how solid first (0x80 is fully solid). */
 #include "common.h"
 #include "menu_ver.h"
 #include "capcom/types_4.h"
@@ -30,9 +28,7 @@ void RoomList_RowMarkerWidgetCb();
    out. Runs when the room list opens (start_room_list_request), when the player backs out of the character choice
    (CharChoice_Run) and after a refusal message (acknowledge_room_error). The frame, the markers and the scenario
    pictures also get a widget word (unk30) set to 1, whose use is not known yet.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void alloc_room_browser_rows(void) {
     NetWidget *o;
     s32 i;
@@ -47,7 +43,7 @@ void alloc_room_browser_rows(void) {
     o->inUse = 1;
     o->drawn = 1;
     o->pic = BY_GAME(0x3E, 0x42);
-    o->unk30 = 1;
+    o->layer = 1;
     /* Each row: its plain picture, shown on every row but the cursor's (channel 2); the row's texts, drawn on every
        row, with a lit picture shown only on the cursor's row (channel 0); its pulsing highlight on the cursor's row
        (channel 1, faint blue); its password marker and its scenario picture. */
@@ -82,7 +78,7 @@ void alloc_room_browser_rows(void) {
         o->index = i;
         o->channel = 1;
         o->colour = 0xFF804000;
-        o->fadeSpeed = 1;
+        o->slideSpeed = 1;
         o->flags |= 0x400;
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
@@ -93,7 +89,7 @@ void alloc_room_browser_rows(void) {
         o->pic = BY_GAME(0x5F, 0x63);
         o->task = (void *)RoomList_RowMarkerWidgetCb;
         o->index = i;
-        o->unk30 = 1;
+        o->layer = 1;
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
@@ -103,7 +99,7 @@ void alloc_room_browser_rows(void) {
         o->pic = BY_GAME(0x60, 0x64);
         o->task = (void *)update_room_scenario_icon;
         o->index = i;
-        o->unk30 = 1;
+        o->layer = 1;
     }
     /* The page's other pieces and its heading. */
     spawn_menu_widgets_from_table(8, 0, D_0062DCC2, 0);
@@ -116,13 +112,11 @@ void alloc_room_browser_rows(void) {
 /* Draws one row of the room list (channel 0), or its highlight (channel 1). The row's texts are drawn on every row
    (the cursor's row in a lit colour): the room's status, its players ("%d/%d" from status 3, players waiting, up;
    else "-/-"), its number, a "disc" or "hard disk" mark (where its players read the game files) and its name; for a
-   waiting room with a mark (File 2: status 3 and up), also the name of the record the room's settings name (from the
-   player's saved records, resolve_profile_record_name). Row 0 draws the page's heading lines as well, and File 1
+   waiting room with a mark (File 2: status 3 and up), also the name of the room's scenario
+   (LobbyScenario_GetName). Row 0 draws the page's heading lines as well, and File 1
    writes "AREA nn" (the lobby's number) after the last of them. The widget's own picture shows only on the cursor's
    row (channel 2: on every other row). Runs every frame while the room list is up (alloc_room_browser_rows made it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void RoomList_DrawRow(NetWidget *w) {
     char buf[128];
     NetListLine *line;
@@ -168,31 +162,31 @@ void RoomList_DrawRow(NetWidget *w) {
         if (channel == 0) {
             k = (s8)(f->unk444 + w->index);
             page = BY_GAME(D_005DDFC8, D_005DC708)[0];
-            line = &page[PlazaInfo[k].status];
+            line = &page[gRoomRecords[k].status];
             ui_draw_set_size(line->size);
             ui_draw_set_color((s8)line->unk2);
-            draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, line->text);
+            draw_lobby_text(line->x, line->y + w->index * 0x38, line->layer, line->text);
             line = &page[14];
-            if (PlazaInfo[k].status >= 3) {
-                sprintf(buf, BY_GAME(D_005FA4A0, f2_D_005F8F40), PlazaInfo[k].joined,
-                        PlazaInfo[k].ri[0], line->text);
+            if (gRoomRecords[k].status >= 3) {
+                sprintf(buf, BY_GAME(D_005FA4A0, f2_D_005F8F40), gRoomRecords[k].joined,
+                        gRoomRecords[k].ri[0], line->text);
             } else {
                 sprintf(buf, BY_GAME(D_005FA4A8, f2_D_005F8F48), line->text);
             }
-            draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, buf);
+            draw_lobby_text(line->x, line->y + w->index * 0x38, line->layer, buf);
             line = &page[10];
             ui_draw_set_size(line->size);
             ui_draw_set_color((s8)line->unk2);
-            sprintf(buf, BY_GAME(D_005FA4B0, f2_D_005F8F50), PlazaInfo[k].number);
-            draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, buf);
+            sprintf(buf, BY_GAME(D_005FA4B0, f2_D_005F8F50), gRoomRecords[k].number);
+            draw_lobby_text(line->x, line->y + w->index * 0x38, line->layer, buf);
             line = &page[11];
             ui_draw_set_size(line->size);
-            if (PlazaInfo[k].prop & 0x10000) {
+            if (gRoomRecords[k].prop & 0x10000) {
                 ui_draw_set_color(0x16);
-                draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, BY_GAME(D_005DE2F0, D_005DCE90)[0][0]);
-            } else if (PlazaInfo[k].prop & 0x20000) {
+                draw_lobby_text(line->x, line->y + w->index * 0x38, line->layer, BY_GAME(D_005DE2F0, D_005DCE90)[0][0]);
+            } else if (gRoomRecords[k].prop & 0x20000) {
                 ui_draw_set_color(0x15);
-                draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, BY_GAME(D_005DE2F4, D_005DCE94)[0][0]);
+                draw_lobby_text(line->x, line->y + w->index * 0x38, line->layer, BY_GAME(D_005DE2F4, D_005DCE94)[0][0]);
             }
             if (f->unk445 == w->index) {
                 ui_draw_set_color(0xF);
@@ -201,14 +195,14 @@ void RoomList_DrawRow(NetWidget *w) {
             }
             line = &page[13];
             ui_draw_set_size(line->size);
-            sprintf(buf, D_005FA4B8, PlazaInfo[k].name);
-            draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, buf);
-            if (BY_GAME(PlazaInfo[k].status == 3, PlazaInfo[k].status >= 3)) {
+            sprintf(buf, D_005FA4B8, gRoomRecords[k].name);
+            draw_lobby_text(line->x, line->y + w->index * 0x38, line->layer, buf);
+            if (BY_GAME(gRoomRecords[k].status == 3, gRoomRecords[k].status >= 3)) {
                 line = &page[12];
-                if ((PlazaInfo[k].prop & 0x10000) || (PlazaInfo[k].prop & 0x20000)) {
+                if ((gRoomRecords[k].prop & 0x10000) || (gRoomRecords[k].prop & 0x20000)) {
                     ui_draw_set_size(line->size);
-                    sprintf(buf, D_005FA4B8, resolve_profile_record_name((s8)PlazaInfo[k].prop));
-                    draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, buf);
+                    sprintf(buf, D_005FA4B8, LobbyScenario_GetName((s8)gRoomRecords[k].prop));
+                    draw_lobby_text(line->x, line->y + w->index * 0x38, line->layer, buf);
                 }
             }
             /* Row 0 also draws the heading lines (File 1 adds the lobby's number). */
@@ -216,7 +210,7 @@ void RoomList_DrawRow(NetWidget *w) {
                 for (line = &page[15];; line++) {
                     ui_draw_set_size(line->size);
                     ui_draw_set_color((s8)line->unk2);
-                    draw_lobby_text(line->x, line->y, line->align, line->text);
+                    draw_lobby_text(line->x, line->y, line->layer, line->text);
                     if ((s8)line->unk0 != 0) {
                         break;
                     }
@@ -226,19 +220,19 @@ void RoomList_DrawRow(NetWidget *w) {
                 length = strlen(line->text) + F1_US(8, 0x13);
                 width = line->size / 2 * length;
                 sprintf(buf, D_005FA4C0, count);
-                draw_lobby_text(line->x + width, line->y, line->align, buf);
+                draw_lobby_text(line->x + width, line->y, line->layer, buf);
 #endif
             }
         } else if ((channel & 0xFF) == 1) {
             /* The highlight: its colour pulses. */
             if ((s8)w->drawn == 0) {
-                w->fade = 0;
+                w->picX = 0;
             }
             w->unk42 = 0;
             w->unk44 = 0x40;
             w->unk46 = 0x40;
-            w->fade = w->fade - w->fadeSpeed;
-            w->fade &= 0x3F;
+            w->picX = w->picX - w->slideSpeed;
+            w->picX &= 0x3F;
         }
         break;
     case 2:
@@ -251,11 +245,8 @@ void RoomList_DrawRow(NetWidget *w) {
 
 /* The scenario picture beside a room's record name in the list, picked by the room's scenario (bits 20 to 23 of its
    settings). It shows while the room has players waiting (status 3; 3 and above in File 2) and a mode number in the
-   player's saved profile is not 0 (read_profile_signed_mode_byte; what that number is is not known yet). Runs every
-   frame while the room list is up (alloc_room_browser_rows made it).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   player's saved profile is not 0 (LobbyScenario_GetSetting; what that number is is not known yet). Runs every
+   frame while the room list is up (alloc_room_browser_rows made it). */
 void update_room_scenario_icon(NetWidget *w) {
     NetFrontWork *f = (NetFrontWork *)gNetFront;
     s32 *attr;
@@ -265,12 +256,12 @@ void update_room_scenario_icon(NetWidget *w) {
     case 0:
         w->step++;
         w->drawn = 1;
-        w->unk30 = 0;
+        w->layer = 0;
     case 1:
         /* Each frame: show or hide it, and place it after the profile name. */
         k = (s8)(f->unk444 + w->index);
         if (BY_GAME(D_0062960E[k].unk0 == 3, D_0062960E[k].unk0 >= 3)) {
-            if (read_profile_signed_mode_byte() != 0) {
+            if (LobbyScenario_GetSetting() != 0) {
                 w->drawn = 1;
             } else {
                 w->drawn = 0;
@@ -279,7 +270,7 @@ void update_room_scenario_icon(NetWidget *w) {
             w->drawn = 0;
         }
         attr = &D_00629614[k].attr;
-        w->x = strlen(resolve_profile_record_name(*(s8 *)attr)) * 0xA + 0x70;
+        w->x = strlen(LobbyScenario_GetName(*(s8 *)attr)) * 0xA + 0x70;
         w->y = w->index * 0x38 + 0x77;
         w->pic = ((u32)(*attr & 0xF00000) >> 20) + BY_GAME(0x60, 0x64);
         break;
@@ -289,9 +280,7 @@ void update_room_scenario_icon(NetWidget *w) {
 /* RoomList_RowMarkerWidgetCb ("Cb", callback: a function the screen runs for this widget every frame).
    Shows a row's password marker when the room on that row needs a password (its password mark, the same one
    RoomJoin_EnterText reads), at the row's place. Runs every frame while the room list is up.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 void RoomList_RowMarkerWidgetCb(NetWidget *w) {
     switch (w->step) {
     case 0:
@@ -323,9 +312,7 @@ void cnLBS_Get_RoomPasswordInfo(u16, u8 *);
    when it is done (result 0) it reads every room into the room records and goes on; else it keeps the server's
    message and goes on. A late answer, or one to another request, is ignored. Runs when the server answers
    start_room_list_request's request.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void consume_room_browse_results(NET_RES(res)) {
     NET_RES_TAKE(res)
 #ifdef VERSION_F1_US    /* match: US File 1 reads the second byte where it is used */
@@ -356,7 +343,7 @@ void consume_room_browse_results(NET_RES(res)) {
 
             Cnet_GetRoomCount((u16 *)D_0062DCC2);
             for (i = 0; i < *(u16 *)D_0062DCC2; i++) {
-                NetPlazaInfo *p = &((NetPlazaInfo *)PlazaInfo)[i];
+                NetPlazaInfo *p = &((NetPlazaInfo *)gRoomRecords)[i];
 
                 p->number = i + 1;
                 cnLBS_Get_RoomStatus(i + 1, &p->status);
@@ -392,10 +379,7 @@ void place_room_config_field_frames();
 /* Builds the room entry dialog's widgets for one page (kind 0 to 3): the frames and pulsing arrows of its fields, or
    for kind 3 the three buttons (the third tinted a faint red-orange, 0x32003CFF); then the page's widget table and its
    heading (heading kind 0x1C for page 1, 0xB for pages 0 and 2). Runs when a page of the room making screen or the
-   character choice opens (RoomEntryScreen_Run, CharChoice_Run, RoomEntry_ReadRules).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   character choice opens (RoomEntryScreen_Run, CharChoice_Run, RoomEntry_ReadRules). */
 void spawn_room_entry_widgets(s32 kind) {
     s8 k;
     NetWidget *o;
@@ -407,7 +391,7 @@ void spawn_room_entry_widgets(s32 kind) {
     k = kind;
     switch (k) {
     case 0:
-        /* Pages 0 and 1: two frames and the two arrows, then (last) the frame of the text. */
+        /* Pages 0 and 1: two frames and the two arrows, then (last) the chosen character's picture. */
     case 1:
         o = (NetWidget *)allocate_first_free_overlay_callback();
         o->inUse = 1;
@@ -476,7 +460,7 @@ void spawn_room_entry_widgets(s32 kind) {
             if (j == 2) {
                 o->colour = 0x32003CFF;
             }
-            o->unk30 = 1;
+            o->layer = 1;
         }
         break;
     }
@@ -489,7 +473,7 @@ void spawn_room_entry_widgets(s32 kind) {
         o->x = D_005E9A10[d->pos].x;
         o->y = D_005E9A10[d->pos].y;
         o->channel = kind & 0xFF;
-        o->unk30 = 1;
+        o->layer = 1;
     }
     /* The page's heading. */
     if (k == 1) {
@@ -501,10 +485,7 @@ void spawn_room_entry_widgets(s32 kind) {
 }
 
 /* Shows the widget, clears one widget word (unk30) and sets another (unk34) to -26; what the two do is not known yet.
-   The lobby's widget tables use it as a widget task.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   The lobby's widget tables use it as a widget task. */
 void show_widget_and_reset_slide(u8 *o) {
     o[1] = 1;
     *(s32 *)(o + 0x30) = 0;
@@ -514,9 +495,7 @@ void show_widget_and_reset_slide(u8 *o) {
 /* Places the scenario picture of the chosen record after its name on the room settings page; hidden when no record
    is chosen, or while the mode number in the player's saved profile is 0. Runs every frame while that page is up
    (the lobby's widget tables start it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void place_scenario_icon_in_config(NetWidget *w) {
     char *s;
 
@@ -525,15 +504,15 @@ void place_scenario_icon_in_config(NetWidget *w) {
         w->step++;
         w->drawn = 1;
     case 1:
-        if (read_profile_signed_mode_byte() != 0) {
+        if (LobbyScenario_GetSetting() != 0) {
             w->drawn = 1;
         } else {
             w->drawn = 0;
         }
-        if ((s = resolve_profile_record_name(*(s8 *)gLobbyDialogGrow)) != 0) {
+        if ((s = LobbyScenario_GetName(*(s8 *)gPickedRoomScenario)) != 0) {
             w->x = SHOWN_LENGTH(s) * 10 + 0x84;
             w->y = 0x6C;
-            w->pic = (s8)read_profile_record_byte_one_when_valid(*(s8 *)gLobbyDialogGrow)
+            w->pic = (s8)LobbyScenario_GetPicture(*(s8 *)gPickedRoomScenario)
                     + BY_GAME(0x5F, 0x63);
         } else {
             w->drawn = 0;
@@ -543,13 +522,10 @@ void place_scenario_icon_in_config(NetWidget *w) {
 }
 
 /* Draws the room entry dialog's page each frame: the room name and password (with blanks while empty), each rule and
-   its choice, the chosen record, the chosen character and the button, lighting the line the cursor is on (the room
-   making screen's cursor). The name is drawn grey while the name box is off (the rules data's first byte is not 1),
+   its choice, the scenario, the chosen character and the button, lighting the line the cursor is on (the room making
+   screen's cursor). The name's label is drawn grey while the name box is off (the rules data's first byte is not 1),
    since the player cannot change it then. Runs every frame while the page is up (the lobby's widget tables start
-   it).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   it). */
 void draw_room_entry_page(NetWidget *w) {
     char buf[128];
     char *s;
@@ -558,14 +534,14 @@ void draw_room_entry_page(NetWidget *w) {
     s32 j;
     s32 cnt;
     s32 y;
-    NetAreaList *r;
+    NetRoomRule *r;
     s32 i;
     s32 len;
     s32 k;
 
     /* Step 0: a row widget past the rules listed frees itself. */
     if (w->step == 0) {
-        if (w->index >= 2 && w->index - 2 >= gNetAreaCount[0]) {
+        if (w->index >= 2 && w->index - 2 >= gRoomRuleCount[0]) {
             release_overlay_callback_record();
             return;
         }
@@ -581,7 +557,7 @@ void draw_room_entry_page(NetWidget *w) {
     draw_lobby_text(0x130, 0x3C, 0, D_005DE254[0][0]);
     ui_draw_set_size(0x12);
     /* The room's name: blanks while empty. */
-    if (*(u8 *)gNetAreaList == 1) {
+    if (*(u8 *)gRoomRules == 1) {
         ui_draw_set_color(0);
         draw_lobby_text(0x48, 0x56, 0, D_005DE1E4[0][0]);
         if (*(s8 *)D_0062EB07 == 0) {
@@ -637,12 +613,12 @@ void draw_room_entry_page(NetWidget *w) {
     }
     j = 0;
     /* Each rule and its choice. */
-    cnt = gNetAreaCount[0];
+    cnt = gRoomRuleCount[0];
     ui_draw_set_size(0x12);
     for (k = 0; k < cnt; k++, j++) {
         memset(buf, 0, 0x80);
         ui_draw_set_color(0);
-        r = &gNetAreaList[j];
+        r = &gRoomRules[j];
         if (r->enabled != 1) {
             ui_draw_set_color(2);
         }
@@ -655,7 +631,7 @@ void draw_room_entry_page(NetWidget *w) {
         } else {
             ui_draw_set_color(0);
         }
-        strcpy(buf, r->member[r->cur]);
+        strcpy(buf, r->choice[r->cur]);
         strlen(buf);
         draw_lobby_text(0x130, y, 0, buf);
     }
@@ -667,8 +643,8 @@ void draw_room_entry_page(NetWidget *w) {
     } else {
         ui_draw_set_color(0);
     }
-    /* The chosen name, the scenario or character, and the button. */
-    if ((s = resolve_profile_record_name(*(s8 *)gLobbyDialogGrow)) != NULL) {
+    /* The scenario, the character and the button. */
+    if ((s = LobbyScenario_GetName(*(s8 *)gPickedRoomScenario)) != NULL) {
         draw_lobby_text(0x130, 0x136, 0, s);
     }
     ui_draw_set_size(0x12);
@@ -680,7 +656,7 @@ void draw_room_entry_page(NetWidget *w) {
         ui_draw_set_color(0);
     }
     if ((s8)D_0062E24A[D_0062E234[0]].kind == 0) {
-        if ((name = get_scenario_name(D_0062E24A[D_0062E234[0]].id)) != NULL) {
+        if ((name = Character_GetCapitalName(D_0062E24A[D_0062E234[0]].id)) != NULL) {
             s8 t = D_0062E24A[D_0062E234[0]].sub;
 
             if (t != 0) {
@@ -711,15 +687,13 @@ void draw_room_entry_page(NetWidget *w) {
    lit copy pulses); 1 the chosen character's picture (a fixed one for an extra character); 2 the frame on the line of
    the dialog's second cursor (the buttons below; its lit copy pulses). Runs every frame while the dialog is up
    (spawn_room_entry_widgets made them).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void place_room_config_field_frames(NetWidget *w) {
     s32 n;
-    s32 step = w->channel;
+    s32 channel = w->channel;
 
     /* The question frame on the cursor's line; the lit copy pulses. */
-    if (step == 0) {
+    if (channel == 0) {
         w->x = D_005E9A50[*(s8 *)D_0062EB07].x;
         w->y = D_005E9A50[*(s8 *)D_0062EB07].y;
         w->pic = D_005E9A50[*(s8 *)D_0062EB07].frame;
@@ -728,17 +702,17 @@ void place_room_config_field_frames(NetWidget *w) {
             if (w->step == 0) {
                 w->step++;
                 w->colour = 0xFF804000;
-                w->fadeSpeed = 1;
+                w->slideSpeed = 1;
                 w->flags |= 0x400;
             }
             w->unk42 = 0;
             w->unk44 = 0x40;
             w->unk46 = 0x40;
-            w->fade = w->fade - w->fadeSpeed;
-            w->fade &= 0x3F;
+            w->picX = w->picX - w->slideSpeed;
+            w->picX &= 0x3F;
         }
-    } else if ((u8)step == 1) {
-        /* The chosen scenario's (or the character's) picture. */
+    } else if ((u8)channel == 1) {
+        /* The chosen character's picture. */
         w->drawn = 1;
         w->x = 0x130;
         w->y = 0x150;
@@ -758,14 +732,14 @@ void place_room_config_field_frames(NetWidget *w) {
             if (w->step == 0) {
                 w->step++;
                 w->colour = 0xFF804000;
-                w->fadeSpeed = 1;
+                w->slideSpeed = 1;
                 w->flags |= 0x400;
             }
             w->unk42 = 0;
             w->unk44 = 0x40;
             w->unk46 = 0x40;
-            w->fade = w->fade - w->fadeSpeed;
-            w->fade &= 0x3F;
+            w->picX = w->picX - w->slideSpeed;
+            w->picX &= 0x3F;
         }
     }
 }
@@ -777,10 +751,7 @@ typedef struct { u8 unk0[BY_GAME(0x2C40, 0x2E88)]; NetRoom3A8 rooms[8]; } NetRoo
    sine wave, up and back in 32 frames (about a second). On the questions the right arrow sits just past the line's
    text; a line with nothing to choose hides both. On the buttons below they show for the first button only. Step 0
    sets them up: a widget number (20) whose use is not known yet, full white, and flag 0x80 (draw with the colour's
-   see-through part). Runs every frame while the dialog is up (spawn_room_entry_widgets made them).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   see-through part). Runs every frame while the dialog is up (spawn_room_entry_widgets made them). */
 void RoomEntry_PulseArrows(NetWidget *w) {
     s16 width;
     s32 line;
@@ -793,19 +764,19 @@ void RoomEntry_PulseArrows(NetWidget *w) {
         w->unk8 = 0x14;
         w->unk9 = 0;
         *(s8 *)&w->unkA = -1;
-        w->fadeSpeed = 0;
+        w->pulseAngle = 0;
         w->colour = -1;
         w->flags |= 0x80;
         if (w->channel == 0) {
             w->x = 0x110;
         }
     case 1:
-        if (*(s8 *)D_0062EB7E != 0) {
+        if (*(s8 *)gMadeRoom != 0) {
             line = *(s8 *)D_0062EB07;
             if (line == 8) {
                 if (D_0062E74E[0] > 1) {
                     w->drawn = 1;
-                    if ((name = resolve_profile_record_name(*(s8 *)gLobbyDialogGrow)) != NULL) {
+                    if ((name = LobbyScenario_GetName(*(s8 *)gPickedRoomScenario)) != NULL) {
                         width = (s8)strlen(name) * 9 + BY_GAME(0x10, 0);
                     } else {
                         w->drawn = 0;
@@ -816,10 +787,10 @@ void RoomEntry_PulseArrows(NetWidget *w) {
             } else if (line == 9) {
                 width = 0x6C;
                 w->drawn = 1;
-            } else if ((u32)line <= 1 || line == 0xA || (line >= 2 && gNetAreaList[line - 2].enabled == 0)) {
+            } else if ((u32)line <= 1 || line == 0xA || (line >= 2 && gRoomRules[line - 2].enabled == 0)) {
                 w->drawn = 0;
             } else {
-                width = (s8)strlen(gNetAreaList[line - 2].member[(s8)gNetAreaList[line - 2].cur]) * 9;
+                width = (s8)strlen(gRoomRules[line - 2].choice[(s8)gRoomRules[line - 2].cur]) * 9;
                 w->drawn = 1;
             }
             if (w->channel != 0) {
@@ -837,13 +808,13 @@ void RoomEntry_PulseArrows(NetWidget *w) {
             }
             w->y = D_005E9AB0[*(s8 *)D_0062EB08 + 9];
         }
-        *(u16 *)&w->fadeSpeed += 0x400;
-        *(u16 *)&w->fadeSpeed &= 0x7FFF;
+        *(u16 *)&w->pulseAngle += 0x400;
+        *(u16 *)&w->pulseAngle &= 0x7FFF;
         if (w->unk9 != 0) {
-            w->fadeSpeed = 0x4000;
+            w->pulseAngle = 0x4000;
             w->unk9 = 0;
         }
-        wave = flSin(kTwoPi * (s32)*(u16 *)&w->fadeSpeed / 65536.0f);
+        wave = flSin(kTwoPi * (s32)*(u16 *)&w->pulseAngle / 65536.0f);
         w->colour &= 0xFFFFFF;
         w->colour |= (u32)(255.0f * wave) << 24;
         break;
@@ -851,10 +822,7 @@ void RoomEntry_PulseArrows(NetWidget *w) {
 }
 
 /* Shows the picture of the character a member picked (a fixed picture for an extra character), or hides it when the
-   slot is empty. Runs every frame while a room's member list is up (the lobby's widget tables start it).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   slot is empty. Runs every frame while a room's member list is up (the lobby's widget tables start it). */
 void MemberIcon_Show(u8 *o) {
     NetRoom3A8 *r;
 
@@ -876,10 +844,7 @@ void MemberIcon_Show(u8 *o) {
    each with id, name and character; both end with the player's own record name, chosen character and the button.
    Kind 3: the chosen record's name and help text (File 1 as one marked-up text, File 2 as a list of lines). A rule
    row's widget past the rules listed frees itself, and a member row's widget hides itself when its member slot is
-   empty. Runs every frame while the summary is up (the lobby's widget tables start it).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   empty. Runs every frame while the summary is up (the lobby's widget tables start it). */
 void RoomSummary_DrawTexts(NetWidget *w) {
     char buf[128];
     char *s;
@@ -895,7 +860,7 @@ void RoomSummary_DrawTexts(NetWidget *w) {
     s32 i;
     s32 cnt;
     s32 k;
-    NetAreaList *r;
+    NetRoomRule *r;
     s32 j;
     s32 y2;
     NetListedView *rec;
@@ -906,7 +871,7 @@ void RoomSummary_DrawTexts(NetWidget *w) {
         case 1:
             break;
         case 0:
-            if (w->index >= 2 && w->index - 2 >= gNetAreaCount[0]) {
+            if (w->index >= 2 && w->index - 2 >= gRoomRuleCount[0]) {
                 release_overlay_callback_record();
                 return;
             }
@@ -926,13 +891,13 @@ void RoomSummary_DrawTexts(NetWidget *w) {
         return;
     }
     if (w->channel == 3) {
-        if ((s = resolve_profile_record_name(*(s8 *)gLobbyDialogGrow)) != NULL) {
+        if ((s = LobbyScenario_GetName(*(s8 *)gPickedRoomScenario)) != NULL) {
             ui_draw_set_size(0x14);
             ui_draw_set_color(0);
             draw_lobby_text(0x64, 0x68, 0, s);
         }
 #ifdef VERSION_F2
-        if ((lines = func_001C1A40(gLobbyDialogGrow[0])) != NULL) {
+        if ((lines = func_001C1A40(gPickedRoomScenario[0])) != NULL) {
             ui_draw_set_size(0x12);
             ui_draw_set_color(0);
             for (top = 0x94; *lines != NULL; lines++, top += 0x16) {
@@ -940,7 +905,7 @@ void RoomSummary_DrawTexts(NetWidget *w) {
             }
         }
 #else
-        if ((text = resolve_profile_record_resource(*(s8 *)gLobbyDialogGrow)) != NULL) {
+        if ((text = LobbyScenario_GetLongText(*(s8 *)gPickedRoomScenario)) != NULL) {
             draw_tagged_text_sized(100.0f, 148.0f, 0.0f, 0.0f, 20.0f, (u8 *)text);
         }
 #endif
@@ -957,17 +922,17 @@ void RoomSummary_DrawTexts(NetWidget *w) {
         draw_lobby_text(0x130, 0x56, 0, (char *)D_005FFF52);
         ui_draw_set_size(0x12);
         draw_lobby_text(0x48, 0x72, 0, D_005DE1E8[0][0]);
-        if (*(s8 *)D_0062EB7E != 0 && D_005FFF42 != NULL) {
+        if (*(s8 *)gMadeRoom != 0 && D_005FFF42 != NULL) {
             draw_lobby_text(0x130, 0x72, 0, (char *)D_005FFF42);
         } else {
             draw_lobby_text(0x130, 0x72, 0, D_005DE264[D_005FFF92[0]][0]);
         }
-        for (k = 0, cnt = gNetAreaCount[0], i = 0; i < cnt; i++, k++) {
+        for (k = 0, cnt = gRoomRuleCount[0], i = 0; i < cnt; i++, k++) {
             memset(buf, 0, sizeof(buf));
-            r = &gNetAreaList[k];
+            r = &gRoomRules[k];
             y = (i + 2) * 0x1C + 0x56;
             draw_lobby_text(0x48, y, 0, r->name);
-            draw_lobby_text(0x130, y, 0, r->member[r->cur]);
+            draw_lobby_text(0x130, y, 0, r->choice[r->cur]);
         }
     } else if (w->channel == 1) {
         ui_draw_set_size(0x10);
@@ -980,18 +945,18 @@ void RoomSummary_DrawTexts(NetWidget *w) {
             /* Code note: the view is moved on by i records, as the original does; writing rec[i] gives different
                code. */
             rec = (NetListedView *)(gNetFront + i * sizeof(NetRoomRec));
-            if (rec->rec[0].name[0] != 0) {
-                sprintf(buf, D_005FA4B8, rec->rec[0].unk288);
+            if (rec->rec[0].id[0] != 0) {
+                sprintf(buf, D_005FA4B8, rec->rec[0].handle);
                 ui_draw_set_color(0x11);
                 y2 = j * 0x1C + 0x56;
                 draw_lobby_text(0x48, y2, 0, buf);
-                sprintf(buf, D_005FA4B8, rec->rec[0].name);
+                sprintf(buf, D_005FA4B8, rec->rec[0].id);
                 ui_draw_set_color(0x10);
                 draw_lobby_text(0x130, y2, 0, buf);
                 d = (NetMiniData *)rec->rec[0].info;
                 ui_draw_set_color(0);
                 if (d->kind == 0) {
-                    sprintf(buf, D_005FA508, get_scenario_name(d->id), D_005DE358[d->sub]);
+                    sprintf(buf, D_005FA508, Character_GetCapitalName(d->id), D_005DE358[d->sub]);
                     draw_lobby_text(0x1F8, y2, 0, buf);
                 } else {
                     n = lookup_id_to_index(d->id);
@@ -1008,7 +973,7 @@ void RoomSummary_DrawTexts(NetWidget *w) {
     ui_draw_set_size(0x12);
     ui_draw_set_color(0x14);
     draw_lobby_text(0x48, 0x136, 0, D_005FA4D8);
-    if ((s = resolve_profile_record_name(*(s8 *)gLobbyDialogGrow)) != NULL) {
+    if ((s = LobbyScenario_GetName(*(s8 *)gPickedRoomScenario)) != NULL) {
         draw_lobby_text(0x130, 0x136, 0, s);
     }
     ui_draw_set_size(0x12);
@@ -1020,7 +985,7 @@ void RoomSummary_DrawTexts(NetWidget *w) {
         ui_draw_set_color(0);
     }
     if ((s8)D_0062E24A[D_0062E234[0]].kind == 0) {
-        if ((name = get_scenario_name(D_0062E24A[D_0062E234[0]].id)) != NULL) {
+        if ((name = Character_GetCapitalName(D_0062E24A[D_0062E234[0]].id)) != NULL) {
             s8 t = D_0062E24A[D_0062E234[0]].sub;
 
             if (t != 0) {
@@ -1050,19 +1015,17 @@ void RoomSummary_DrawTexts(NetWidget *w) {
 /* Places the scenario picture of the chosen record after its name on the room summary page; hidden when no record is
    chosen, or while the mode number in the player's saved profile is 0. Runs every frame while the summary is up (the
    lobby's widget tables start it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void place_scenario_icon_in_summary(u8 *w) {
     char *s;
 
     *(s32 *)(w + 0x30) = 0;
-    if (read_profile_signed_mode_byte() != 0) {
-        if ((s = resolve_profile_record_name(*(s8 *)gLobbyDialogGrow)) != 0) {
+    if (LobbyScenario_GetSetting() != 0) {
+        if ((s = LobbyScenario_GetName(*(s8 *)gPickedRoomScenario)) != 0) {
             *(s16 *)(w + 0x26) = strlen(s) * 9 + 0x138;
             *(s16 *)(w + 0x28) = 0x136;
             w[1] = 1;
-            *(s16 *)(w + 0x22) = (s8)read_profile_record_byte_one_when_valid(*(s8 *)gLobbyDialogGrow)
+            *(s16 *)(w + 0x22) = (s8)LobbyScenario_GetPicture(*(s8 *)gPickedRoomScenario)
                     + BY_GAME(0x5F, 0x63);
         } else {
             w[1] = 0;
@@ -1076,10 +1039,7 @@ void place_scenario_icon_in_summary(u8 *w) {
 /* Lists the characters a player can pick for a room: the eight characters, each followed by its unlocked costumes (up
    to two), then the unlocked extra characters (up to 128, one switch each in the system save). Not used by File 2
    (its own is in character_choice_f2.c). Runs when a room's page opens (ChosenRoom_Open) and when the player makes a
-   room as its host (select_room_as_host).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   room as its host (select_room_as_host). */
 void CharChoice_Build(u8 *w) {
     NetListView *v = (NetListView *)w;
     s32 n = 0;
@@ -1114,12 +1074,10 @@ void CharChoice_Build(u8 *w) {
     v->count = n;
 }
 
-/* Finds a character id in the character table (ids are kept plus 1). Out: its place, or -1 when it is not listed.
+/* Finds a character id in the character table (ids are kept one less). Out: its place, or -1 when it is not listed.
    Runs when the room screens draw an extra character's name or picture (the member lists, the room details, the
    room entry page).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 s32 lookup_id_to_index(s32 id) {
     s32 i = 0;
 

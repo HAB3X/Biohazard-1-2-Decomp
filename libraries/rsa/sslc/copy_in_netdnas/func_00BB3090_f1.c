@@ -5,8 +5,7 @@
    crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB3090.c.
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese; the USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "ssl/netdnas_sslc.h"
 
 /* What each character 0 to 127 is, as in func_006E3330: 0xE0 a space; (value | 0x13) == 0xF3 a mark that is not
@@ -18,9 +17,7 @@ extern unsigned char D_00756058[128];
    @bug: it reads the first character even when the text's length is 0 or less. SSL-C's EVP_DecodeBlock: the disc
    check's list of names it shares with the secure web program (netdnas.lib.txt) gives EVP_DecodeBlock this address.
    That list already holds the name, so the C keeps the address name.
-   Runs during the DNAS check.
-   Games: File 1 only.
-   Versions: Japanese; the USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00BB3090.c func_00BB3090
 int func_006E3558(unsigned char *t, unsigned char *f, int n) {
     int i;

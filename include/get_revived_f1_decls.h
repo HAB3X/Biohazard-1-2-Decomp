@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > get_revived_f1_decls.h */
+/* FILE 1 ONLY | include > get_revived_f1_decls.h */
 #ifndef GET_REVIVED_F1_DECLS_H
 #define GET_REVIVED_F1_DECLS_H
 

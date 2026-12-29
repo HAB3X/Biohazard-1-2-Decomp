@@ -1,6 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > player > face_bone_blend_six_f1.c */
-/* How File 1 blends six bones of a face. */
+/* How File 1 mixes one face bone from six loaded faces. */
 
 #include "common.h"
 #include "doormot.h"
@@ -23,10 +23,7 @@
 
 /* Blends face node n across six 8-matrix banks (0x200 bytes apart) by weights w[0..5]: blends row 0 as the look
    direction and row 1 as the up vector, initializes a fresh matrix with row 3 blended for translation, rebuilds its
-   basis with plmatMakeLookDir and copies the result into node.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   basis with plmatMakeLookDir and copies the result into node. */
 void FaceBone_BlendSix(void *node, f32 *w, u8 *mats, s32 n) {
     f32 up[4];
     f32 dir[4];

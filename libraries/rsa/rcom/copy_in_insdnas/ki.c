@@ -4,9 +4,7 @@
    bytes and a length. The DNAS check (Sony's disc and network check, run before File 2 goes online) uses the library
    to scramble, unscramble and check its data; the player sees only the check's progress. Names are RSA's, from the
    RCOM 1.1.0 source in open-bn (the published source of Sony's BB Navigator). Words such as descriptor and key
-   record are explained in libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   record are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/ki.c
 /* This overlay's C already defines these under their address names. */
@@ -21,9 +19,7 @@ extern B_KeyInfoType KITItem;
    back from it, by naming one of these forms. Out: 1 (key descriptor functions answer 1 when they hand one back; the
    algorithm ones answer 0).
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KI_Item(void **info)
 {
     *info = &KITItem;
@@ -33,9 +29,7 @@ int KI_Item(void **info)
 /* Stores a key given as plain bytes: copies the bytes into the key record's own memory and notes them with their
    length. Out: 0, or BE_ALLOC when memory runs out. Runs during the DNAS check, when it gives a key record a key as
    bytes.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KITItemAddInfo(void *ctx, unsigned int *header)
 {
     void *entry;

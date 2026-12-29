@@ -8,25 +8,22 @@
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    PEM: a certificate or key written as plain text, between '-----BEGIN' and '-----END' lines; DER: the plain binary
    layout of a certificate or key; d2i_ functions read it, i2d_ functions write it; BIO: SSL-C's stand-in for a file or
-   a network line, so code reads and writes without caring which. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   a network line, so code reads and writes without caring which. Other words: libraries/README.md. */
 
 typedef struct bio_st BIO;
 
-typedef struct x509_st X509;
+typedef struct evp_pkey_st EVP_PKEY;
 
-extern X509 *d2i_PrivateKey(X509 **a, unsigned char **pp, long length);
+extern EVP_PKEY *d2i_PrivateKey(int type, EVP_PKEY **a, unsigned char **pp, long length);
 
 extern char D_0071D298[];
 
 /* Reads a text-armoured private key from a data channel. Out: the key, or nothing.
    Name: from SSLeay's source (the free library SSL-C grew out of).
    Used when the game's HTTPS link reads or checks a certificate or a key. Called by SSL_CTX_use_PrivateKey_file,
-   sceHTTPSInit and 1 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   sceHTTPSInit and 1 more. */
 // src: PES6 src/overlays/https/func_00BBAB90.c func_00BBAB90
-X509 *PEM_read_bio_PrivateKey(BIO *input, X509 **x, int (*cb)()) {
-    return (X509 *)PEM_ASN1_read_bio((char *(*)())d2i_PrivateKey, D_0071D298 /* "PRIVATE KEY" */, input, (char **)x,
+EVP_PKEY *PEM_read_bio_PrivateKey(BIO *input, EVP_PKEY **x, int (*cb)()) {
+    return (EVP_PKEY *)PEM_ASN1_read_bio((char *(*)())d2i_PrivateKey, D_0071D298 /* "PRIVATE KEY" */, input, (char **)x,
                                      cb);
 }

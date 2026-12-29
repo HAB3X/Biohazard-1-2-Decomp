@@ -6,8 +6,7 @@
    declared here (named, without their code). Words used here: ADX is CRI's way of packing sound to about a quarter of
    its size; a header is the short description at the front of a sound file (its rate, channels, loop points and so on);
    the error numbers and texts are CRI's (listed in libraries/README.md). The words these comments use are explained in
-   libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/adx_dcd.h"
@@ -28,9 +27,7 @@ Sint32 ADX_DecodeInfoExVer(ADXHeader* hdr, Sint32 arg1, Sint8* version, Sint8* f
    part copied out; `arg4`, the volume; `arg5`, the two positions. Out: 0; -1 when more of the header is needed; -2
    when the header's first mark is wrong or there is no such block. (`arg1` to `arg5` are the names the code gives the
    values.) ADXB_DecodeHeaderAdx runs it when an ADX sound starts playing.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_dcd.c ADX_DecodeInfoAinf
 Sint32 ADX_DecodeInfoAinf(Uint8* hdr, Sint32 arg1, Sint32* arg2, ADX_UNK* arg3, Sint16* arg4, Sint16* arg5)  {
     Uint8 version;

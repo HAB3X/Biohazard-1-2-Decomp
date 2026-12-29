@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpredirect_parse.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpredirect.c). HTTP redirection: the Location headers of a response
    and the redirection option of a connection.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/scehttp_2.h"
 
@@ -13,9 +12,7 @@ extern char D_0071A970[];
    the reply. Out: a list of copies of the addresses, ended by a 0 entry (free it with sceHTTPFreeLocations), or 0 when
    there are none. A copy that fails for want of memory leaves a 0 entry, which ends the list early. Only a test
    routine (cp_http.c's http_test_07) calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpredirect.c sceHTTPParseLocations
 char **sceHTTPParseLocations(struct sceHTTPResponse *resp) {
     struct sceHTTPHeaderList *node;

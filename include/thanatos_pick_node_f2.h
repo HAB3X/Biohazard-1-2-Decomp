@@ -10,7 +10,7 @@ extern s16 D_0074C9BC[];    /* by node: how long it stays */
 extern s16 D_24A310[2];    /* by node: how long it stays */
 extern Thing *gThanatosTarget;
 
-s8 flGetHierarchySI(const f32 *pos, s8 group);
+s8 Nav_NearestNodeInGroup(const f32 *pos, s8 group);
 void Nav_GetNodePos();
 s32 Enemy_IsRunHere();
 s8 Thanatos_GetRoomFloorBand();

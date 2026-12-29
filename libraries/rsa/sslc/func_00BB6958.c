@@ -7,8 +7,7 @@
    MD2_Init: clears an MD2 context.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB6958.c.
    Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways). Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -17,9 +16,7 @@ extern void *memset(void *, int, size_t);
 /* Starts an MD2 fingerprint sum.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Nothing calls it by name; it sits in a table of
-   functions (in obj_001530E0.gcc_7.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   functions (in obj_001530E0.gcc_7.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BB6958.c func_00BB6958
 void MD2_Init(MD2_CTX *c) {
     c->num = 0;

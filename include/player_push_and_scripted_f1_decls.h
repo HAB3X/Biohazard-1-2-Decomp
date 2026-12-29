@@ -7,7 +7,7 @@
 extern u8 D_006DC1D8[];
 extern u8 D_006DC2C0[];
 extern u8 D_006DC2C8[];
-void Char_TurnLinkedPush(DrawObjFull *o);
+void Char_TurnWithPartner(DrawObjFull *o);
 void Pair_TurnBoneByTimer(DrawObjFull *o);
 extern u8 gShoulderCarrierMotions[];
 extern u8 gShoulderPartnerMotions[];

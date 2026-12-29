@@ -29,10 +29,10 @@ typedef struct {
     u8 pad2;
     u8 healthBand;
     u8 healthFraction;
-    u8 flagByte;
-    u8 speedBand;
+    u8 virus;
+    u8 speed;
     u8 pad7;
-    f32 turnRate;
+    f32 damage;
 } CustomRecord;
 typedef struct {
     s16 lo;
@@ -54,20 +54,20 @@ typedef struct {
     s32 fine;
     s32 caution;
     s32 danger;
-    s32 status1;
-    s32 status2;
+    s32 poisoned;       /* frames */
+    s32 bleeding;       /* frames */
 } PlayRecord;
 typedef struct {
     u16 v;
-    u8 pad[0x10DE];
+    u8 pad[CHARACTER_SIZE - 2];
 } SlotHalf;
 typedef struct {
     u8 v;
-    u8 pad[0x10DF];
+    u8 pad[CHARACTER_SIZE - 1];
 } SlotByte;
 typedef struct {
     s32 v;
-    u8 pad[0x10DC];
+    u8 pad[CHARACTER_SIZE - 4];
 } SlotValue;
 extern CustomRecord gNpcIdRecords[];
 extern HealthBand D_006E6C10[];

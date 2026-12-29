@@ -12,9 +12,9 @@ typedef struct {
 } SizeKey;
 
 extern u8 gOptionsHalfRate[];
-extern SizeKey *D_00717378[];    /* one table for each direction */
-extern f32 D_002491DC;
-extern f32 D_002492A4;
+extern SizeKey *gSwellKeyLists[];    /* one table for each direction */
+extern f32 gSwellStartSize;
+extern f32 gSwellFullRed;
 
 s32 Task_Free();
 

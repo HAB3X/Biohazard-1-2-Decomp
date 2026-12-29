@@ -1,16 +1,14 @@
 /* BOTH GAMES | engine > files and disc > iop_modules.c */
 /* Loading driver programs from the disc. The PlayStation 2 has a second, smaller processor (the "IOP") that runs the
    small programs ("modules", files ending .IRX) that work the disc drive, the memory cards, the network adaptor and
-   the hard disk. The game loads each one from the disc before it uses that device.
-   Games: Both games.
-   Versions: Japanese. */
+   the hard disk. The game loads each one from the disc before it uses that device. */
 #include "sce.h"
 #include "kernel.h"
 #include "engine_files_and_disc_decls.h"
 
 extern char gCantLoadModuleMsg[];   /* "Can't load module %s" */
 
-#ifdef VERSION_F2   /* File 2's names for the module paths and arguments */
+#ifdef VERSION_F2
 extern u8 gHddIdleTime;       /* File 2: how long the hard disk waits, unused, before it spins down */
 #endif
 
@@ -34,10 +32,7 @@ extern char gPfsIrxArgs[];   /* PFS.IRX args: "-m" "2" "-n" "24" "-o" "8" */
    driver; tries, how many times to try (0: try once).
    Out: nothing. When every try fails it writes "Can't load module" and the file's name to the developers' log and
    carries on.
-   Name: from Monster Hunter 1's symbols.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 void flPS2IopModuleLoad(char *path, s32 argLen, char *args, s32 tries) {
     s32 i;
 
@@ -70,10 +65,7 @@ void flPS2IopModuleLoad(char *path, s32 argLen, char *args, s32 tries) {
    1 not formatted: never prepared for use, 2 unusable, 3 none) and gHddPartitionState, the game on the drive (0 not
    on it, 1 on it, 2 on it but a file is out of date).
 
-   File 2 also sets how long the drive waits before it spins down.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   File 2 also sets how long the drive waits before it spins down. */
 void set_up_hdd_driver_stack(void) {
     /* Until proven otherwise: no hard disk, and the game is not on it. */
     gHddStatus = 3;
@@ -116,11 +108,7 @@ void set_up_hdd_driver_stack(void) {
 
    In: path, the file's place on the disc; argLen and args, the length and text of the settings handed to it.
    Out: 0 when the driver is running. -1 when it started and gave up at once, which is what a driver does when its
-   device is not there (no hard disk fitted).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   device is not there (no hard disk fitted). */
 s32 load_and_start_iop_module(char *path, s32 argLen, char *args) {
     s32 result;     /* what the driver itself answered when started: 1 is "I am not staying" */
 

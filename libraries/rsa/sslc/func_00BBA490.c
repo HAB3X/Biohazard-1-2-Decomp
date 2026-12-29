@@ -7,8 +7,7 @@
    EVP_PKEY_missing_parameters: true for a DSA key without all of p, q and g.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA490.c.
    Words: RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two
-   sides agree a shared key over an open line. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   sides agree a shared key over an open line. Other words: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -16,9 +15,7 @@
    another kind of key).
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Called by EVP_PKEY_copy_parameters,
-   X509_get_pubkey_parameters and 1 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   X509_get_pubkey_parameters and 1 more. */
 // src: PES6 src/overlays/https/func_00BBA490.c func_00BBA490
 int EVP_PKEY_missing_parameters(EVP_PKEY *pkey) {
     if (pkey->type == 116) {

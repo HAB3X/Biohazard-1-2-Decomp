@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BB188.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 /* The blocks waiting to be written (flush_libmc2_cluster_cache writes them): `a`, the first one's place on the card;
    `c`, how many; `d`, their bytes, 1,024 each. */
 typedef struct { int a; int b; int s; int c; char d[0x2000]; } R;
@@ -19,9 +18,7 @@ extern int func_00186DC8(int, char *, int, int); /* reads blocks from the card *
    those waiting to be written, otherwise from the card. A block's place on the card is its number plus the header's
    `base`, where the file area starts. In: `i`, the card slot; `dst`, where to put it; `blk`, the block. Out: 1, or the
    card read's result. Its own name is still its place in memory.
-   Called by func_00187390, for each block the card library reads.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by func_00187390, for each block the card library reads. */
 // src: SYPHON src/lib/func_00187250.c func_00187250
 int func_00187250(int i, char *dst, int blk) {
     Info *p = &D_00216018[i];

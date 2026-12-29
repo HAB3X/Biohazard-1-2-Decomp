@@ -7,10 +7,7 @@
 
 /* Waits with a second motion that comes and goes over the first, with a sound now and then, and grabs a target that
    comes near on its left.
-   Runs through a table of functions; no code calls it by name.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Enemy_UpdateStepA reads. */
 void Enemy35_StepIdle(ActorF2 *o) {
     FiveFrames start = D_00717EE0;
     EightMotions ids = D_00717F00;
@@ -32,7 +29,7 @@ void Enemy35_StepIdle(ActorF2 *o) {
     case 1:
         if (--o->timer1 < 0) {
             if (Enemy_PickTarget(o, 250) != 0 && o->targetAngle > 0x2000 && o->targetAngle < 0x6000 &&
-                Npc_MayInteractWith((Thing *)o, (DrawObjFull *)who, 0x10000, 8, 180.0f) != 0) {
+                Enemy_NoticesCharacter((Thing *)o, (DrawObjFull *)who, 0x10000, 8, 180.0f) != 0) {
                 Enemy_SetAction(o, 2, 0);
             }
         }

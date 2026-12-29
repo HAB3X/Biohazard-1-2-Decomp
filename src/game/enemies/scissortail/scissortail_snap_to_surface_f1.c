@@ -2,11 +2,9 @@
 /* Scissortail (type 36).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
-   Games: File 1 only.
-   Versions: Japanese. */
-
+#include "ver.h"
 #include "common.h"
 #include "thing.h"
 #include "enemy_ai.h"
@@ -15,7 +13,7 @@
 
 /* The surface it clings to. */
 typedef struct {
-    u8 pad0[0xD00];
+    u8 pad0[ENM(0xD00)];
     f32 surfaceNormal[3];   /* 0xD00 */
     f32 surfacePoint[3];    /* 0xD0C */
     f32 alignment[4];       /* 0xD18: the quaternion that turns it to the surface */
@@ -23,8 +21,6 @@ typedef struct {
 
 s32 Scissortail_ProbeNearestWall(Actor *t, f32 *normal, f32 *point);
 void Scissortail_StartMotion(Thing *t, s32 motion);
-/* Code note: declared as player_3.c declares it, so both files agree and the rebuilt code is the same (match: empty
-   parameter list accepts Thing * while agreeing with player_3.c). */
 s32 Actor_AdvanceMotionTracks(void *t, f32 speed);
 void Scissortail_ReactToTarget(Thing *t);
 void Scissortail_StartIdle(Thing *t);
@@ -34,13 +30,11 @@ void Scissortail_StartIdle(Thing *t);
    when there is none. You see it crawl (its walking motion, 8) for two seconds (120 60ths); then it reacts to someone
    with at least 250 interest, or idles. Walls do not stop it, nothing can hit it, and players' aim and partners skip
    it meanwhile.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Scissortail_SnapToSurfaceAndPlayMotion8(Thing *t) {
     ClingView *v = (ClingView *)t;
 
-    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nobody pushes it */
     t->enemyFlags |= 0x301; /* players' aim (1) and partners (0x200) skip it; 0x100 not known yet */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {

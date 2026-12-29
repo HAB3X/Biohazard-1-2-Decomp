@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > enemies > type 58 > step_tables_f1.c */
-/* Enemy type 58, File 1: its table of actions, and one table per action with a function for each of the four variants.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Enemy type 58, File 1: its table of actions, and one table per action with a function for each of the four
+   variants. */
 #include "type_58_steps.h"
 
 /* The actions, by the number in act[0]. */

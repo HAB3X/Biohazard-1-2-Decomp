@@ -134,6 +134,27 @@ class ReportTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     units_for("main", rows, 16, 64, tables=tables, data_start=0x2000)
 
+    def test_graphics_program_owns_its_data(self):
+        """A `.vu` file is data: its own program takes it; another program or a missing file fails."""
+        rows = [function("dispatch", "shared")]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = "src/game/weapons/flash.vu"
+            (root / path).parent.mkdir(parents=True)
+            (root / path).write_text("/* a graphics program */\n")
+            with patch("folders.ROOT", root), patch("bytematch.ROOT", root):
+                (root / rows[0]["source"]).parent.mkdir(parents=True, exist_ok=True)
+                (root / rows[0]["source"]).write_text("/* code */\n")
+                tables = [dict(source=path, section=".data", address=0x2000, size=48)]
+                doc = report(units_for("game", rows, 16, 64, tables=tables, data_start=0x2000))
+                bytematch.validate(doc)
+                self.assertEqual(doc["measures"]["matched_data"], "48")
+                with self.assertRaises(ValueError):
+                    units_for("main", rows, 16, 64, tables=tables, data_start=0x2000)
+                missing = [dict(tables[0], source="src/game/weapons/none.vu")]
+                with self.assertRaises(ValueError):
+                    units_for("game", rows, 16, 64, tables=missing, data_start=0x2000)
+
     def test_partial_file(self):
         rows = [function("one", "shared"), function("two", "draft"), function("three", "skipped")]
         doc = report(units_for("main", rows, 64, 32))

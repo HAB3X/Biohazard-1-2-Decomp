@@ -13,10 +13,7 @@
    lists (used on alternate frames) that send picture and palettes to video memory at tbp. The palettes are copies of
    one table, except that their second colour is dark green in the second and dark red in the third. Both go into the
    buffer D_0076A714 points to. Returns the first free byte after them. open_map_view calls it.
-   In: tbp; m, the opened map. The other two are not used: the original takes them too.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: tbp; m, the opened map. The other two are not used: the original takes them too. */
 s32 Map_InitTexture(s32 a, u8 *p, u32 tbp, MapView *m) {
     u32 i;
     u8 *c;

@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/getenv_r.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
 #include "libc/newlib_env.h"
@@ -17,9 +16,7 @@ extern char ***p_environ;
 /* Looks up a setting by name in the C library's list of settings (the environment: lines such as "HOME=/"). In:
    `name`, the setting's name; `offset`, where to put its place in the list. Out: the text after the "=", or 0 when
    the list has no such setting. _getenv_r below uses it.
-   Name: newlib's own name, as Digimon World 4's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: newlib's own name, as Digimon World 4's decomp has it. */
 // src: DW4 src/newlib/getenv_r.c _findenv_r
 char *
 _findenv_r(struct _reent *reent_ptr, register const char *name, int *offset) {
@@ -61,9 +58,7 @@ _findenv_r(struct _reent *reent_ptr, register const char *name, int *offset) {
    library's working record (where it keeps its notes, such as the last error); `name`, the setting's name. Out: the
    text after the "=", or 0.
    Name: newlib's own name, as Digimon World 4's decomp has it. The online code's security library (SSL) asks for
-   settings with getenv; on the PS2 the list is empty, so the answer is always 0.
-   Games: Both games.
-   Versions: Japanese. */
+   settings with getenv; on the PS2 the list is empty, so the answer is always 0. */
 // src: DW4 src/newlib/getenv_r.c _getenv_r
 char *_getenv_r(struct _reent *reent_ptr, const char *name) {
     int offset;

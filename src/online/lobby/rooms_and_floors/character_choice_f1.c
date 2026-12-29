@@ -1,7 +1,5 @@
 /* FILE 1 JP/US ONLY | online > lobby > rooms and floors > character_choice_f1.c */
-/* NETWK.BIN, File 1: the room's character choice: the cursor skips characters another member already plays.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* NETWK.BIN, File 1: the room's character choice: the cursor skips characters another member already plays. */
 #include "common.h"
 #include "netwk_ver.h"
 #include "netwk_lobby_screens.h"
@@ -39,20 +37,16 @@ typedef struct {
     NetPick pick[4];                /* 0x2C24 */
 } NetPickList;
 
-/* CharChoice_MoveCursor: moves the cursor on the lobby's "choose your character" list, skipping characters another
+/* CharChoice_MoveCursor: after a move on the lobby's "choose your character" list, passes over the characters another
    player in the room has already taken.
 
    When the game runs it: when the player presses left or right on the character choice while entering a room
    (CharChoice_Run); the player sees the cursor jump to the next free character.
-   In: list, the screen's notes: the cursor, the choices, and the four players' picks. Left moves back one; any other
-   direction moves on one. Then, as long as the character under the cursor is one that another player in the room
-   holds, it keeps stepping the same way (wrapping round the ends). A character can be written two ways (as a player
+   In: list, the screen's notes: the cursor (already moved by the caller), the choices, and the four players' picks. As
+   long as the character under the cursor is one that another player in the room holds, it steps the same way: back
+   for left, on for any other direction (wrapping round the ends). A character can be written two ways (as a player
    character's number, or as a number from the list of other characters), so the two are brought to the same form
-   (lookup_id_to_byte) before they are compared.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   (lookup_id_to_byte) before they are compared. */
 void CharChoice_MoveCursor(NetPickList *list) {
     s32 i;
     s32 cur;

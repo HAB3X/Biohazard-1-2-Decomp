@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: part of RSA's library under SSL-C (RSA's secure-connection library). It comes from SSLeay 0.9.0b, the
    free library SSL-C grew out of (notice below). A lock lets only one job at a time use something shared; each lock has
    a number, the 27 the library has built in first.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/cryptlib.c (CRYPTO_get_new_lockid).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -85,9 +84,7 @@ extern char *BUF_strdup(const char *name);
    with the library's own lock held. Out: the lock number, or 0 when memory runs out.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by NETHTTP.BIN, the program the online lobby's web browser fetches pages with, for its secure (https)
-   connections.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   connections. */
 // src: PES6 src/overlays/https/func_00BC0418.c func_00BC0418
 int R_lockid_new(char *name) {
     int count = R_lock_num();

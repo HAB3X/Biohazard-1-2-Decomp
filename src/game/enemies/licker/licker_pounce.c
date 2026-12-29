@@ -2,10 +2,7 @@
 /* PounceLicker (type 0): action 2, step 2, the pounce on its target (Licker_PounceStep).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -29,12 +26,6 @@
 #define Enemy_TakeTouchedAsTarget Enemy_TakeCachedTarget
 #endif
 
-/* The licker's flags, which thing.h does not have yet. */
-typedef struct {
-    u8 thing[0x115];
-    u8 unk115;               /* 0x115: the actor's contactFlags; mark 1 leaves it out of hits and touching */
-} PounceLicker;
-
 /* The bones of a model that object.h and model.h do not name yet. */
 typedef struct {
     u8 unk0[0x870];
@@ -57,15 +48,11 @@ void Licker_ChangeAction(Thing *t, s32 act, s32 step);
    and see it spring at you, its body stretching or shrinking so it lands at your height. When it gets hold of a
    player or partner it goes to step 3 (holding); when the leap ends without a catch it crouches and waits (action 1,
    step 13; step 10 in File 2). File 2 also sets enemy flag 0x2000 (the mark it keeps while a grab lasts).
-   Pieces: 0 start the leap; 1 the leap; 12 and 13 first crouch (Licker_LeaveRestingPoseStep).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Pieces: 0 start the leap; 1 the leap; 12 and 13 first crouch (Licker_LeaveRestingPoseStep). */
 void Licker_PounceStep(Thing *t) {
-    PounceLicker *licker = (PounceLicker *)t;
     DrawObjFull *target = t->target;
     f32 factor;
-    f32 height;
+    f32 frame;
     Mat44 *bone;
 
     if (target == NULL) {
@@ -81,12 +68,12 @@ void Licker_PounceStep(Thing *t) {
            model (its height in the target's model list at 0x870) compares, after a 69-unit and a 50-unit
            allowance. */
         t->unkC40 = (50.0f + (t->pos[1] - 69.0f - ((PounceModelBones *)target->model)->unk870->m[3][1])) / 95.0f;
-        licker->unk115 &= 0xFE; /* its leap may touch someone now */
-        Sound_StartFromBank(t, 7, 1); /* its leaping cry (sound 7 of its bank) */
+        t->contactFlags &= 0xFE; /* its leap may touch someone now */
+        Attack_StartFromList(t, 7, 1); /* its leaping attack */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
-            licker->unk115 |= 1; /* the leap is over: it touches nothing more */
+            t->contactFlags |= 1; /* the leap is over: it touches nothing more */
             Licker_ChangeAction(t, 1, VER(0xD, 0xA));
             t->act[2] = 2;
         } else if (t->grabAnswer == 1 && Enemy_TakeTouchedAsTarget(t) != 0) { /* grabAnswer 1: it caught someone */
@@ -99,11 +86,11 @@ void Licker_PounceStep(Thing *t) {
            the first 36 frames of the animation, and back over the rest. */
         if (t->unkC40 != 1.0f) {
             bone = ((PounceModelBones *)t->model)->unk890;
-            height = t->layers[0].frame;
-            if (height <= 36.0f) {
-                factor = 1.0f + (t->unkC40 - 1.0f) / 36.0f * height;
+            frame = t->layers[0].frame;
+            if (frame <= 36.0f) {
+                factor = 1.0f + (t->unkC40 - 1.0f) / 36.0f * frame;
             } else {
-                factor = t->unkC40 - (t->unkC40 - 1.0f) / 36.0f * (height - 36.0f);
+                factor = t->unkC40 - (t->unkC40 - 1.0f) / 36.0f * (frame - 36.0f);
             }
             flmatScaleFactor33(bone + 1, 1.0f, 1.0f, factor);
         }

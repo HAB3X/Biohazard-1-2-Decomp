@@ -14,10 +14,10 @@
 #include "request_take_item_from_zone_f1_decls.h"
 
 
-/* Sets the pending pick-up and its height band on the character in an item spot.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* A character in an item spot asks to pick up its item: the pick-up starts, reaching lower or higher by how high the
+   item lies. A spot meant for another character shows its message for 60 frames (2 seconds) instead. Sets
+   o->pickUpAsked (1 asked, 3 the item cannot be taken now), o->pickUpItem and o->pickUpHeight (0 to 4, by the four
+   limits in D_006E76E0). */
 void request_take_item_from_zone(void *arg) {
     ItemSpotActor *a;
     DrawObjFull *o;

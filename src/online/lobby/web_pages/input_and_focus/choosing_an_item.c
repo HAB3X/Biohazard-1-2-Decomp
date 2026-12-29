@@ -1,20 +1,10 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > input and focus > choosing_an_item.c */
 /* NETWK.BIN: choosing an item of the browser's page.
-   PageObj_Activate decides by the item's type whether it can take the focus.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   PageObj_Activate decides by the item's type whether it can take the focus. */
 #include "common.h"
+#include "capcom/browser.h"
 #include "netwk_browser.h"
 #include "online_lobby_network_settings_decls.h"
-
-/* The members of a page item this file reads: the page object (BrowserObj in capcom/browser.h) seen another way. */
-typedef struct {
-    u8 kind;                        /* 0x00: the object's sub-kind (BrowserObj.active: PAGE_IMG_*, PAGE_SELECT_*) */
-    u8 unk1;                        /* not read here (BrowserObj.visible) */
-    u8 type;                        /* 0x02: the object's kind (BrowserObj.kind: PAGE_OBJ_*) */
-    u8 unk3[0x60 - 3];              /* not read here */
-    u8 *target;                     /* 0x60: where a link leads (BrowserObj.s1) */
-} NetBsLink;
 
 s32 Page_ScrollToItem(u16 item, s32 scrollToIt);
 int strcmp(const char *, const char *);
@@ -41,18 +31,14 @@ int strcmp(const char *, const char *);
    unless it is the second half of the link just before it (same target). FOLLOW_ITEM also marks the pointer as on a
    link, even when the page does not move. Out: 1 when the pointer is now on the thing; 0 when not.
    Runs when the focus moves (Page_Navigate, with the sound and scroll) and when a page object is added (Draw_Cmd,
-   without), to find which object the pointer can reach.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   without), to find which object the pointer can reach. */
 s32 PageObj_Activate(u16 item, s32 scrollToIt) {
-    NetBsLink *link = (NetBsLink *)gBrowserWork->pageObj[item];
-    NetBsLink *prev;
+    BrowserObj *link = (BrowserObj *)gBrowserWork->pageObj[item];
+    BrowserObj *prev;
 
-    switch (link->type) {
+    switch (link->kind) {
     case 13:
-        switch (link->kind) {
+        switch (link->active) {
         case 3:
         case 5:
             FOLLOW_ITEM(item, scrollToIt);
@@ -60,12 +46,12 @@ s32 PageObj_Activate(u16 item, s32 scrollToIt) {
         return 0;
     case 17:
     case 18:
-        if (*link->target != 0) {
+        if ((u8)*link->s1 != 0) {
             FOLLOW_ITEM(item, scrollToIt);
         }
         return 0;
     case 8:
-        if (link->kind != 11) {
+        if (link->active != 11) {
             return 0;
         }
         /* fallthrough */
@@ -79,8 +65,8 @@ s32 PageObj_Activate(u16 item, s32 scrollToIt) {
         FOLLOW_ITEM(item, scrollToIt);
         return 0;
     case 2:
-        prev = (NetBsLink *)gBrowserWork->pageObj[item - 1];
-        if (prev != NULL && prev->kind != 0 && strcmp((const char *)prev->target, (const char *)link->target) == 0) {
+        prev = (BrowserObj *)gBrowserWork->pageObj[item - 1];
+        if (prev != NULL && prev->active != 0 && strcmp(prev->s1, link->s1) == 0) {
             return 0;
         }
         FOLLOW_ITEM(item, scrollToIt);

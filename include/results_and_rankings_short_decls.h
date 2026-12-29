@@ -8,7 +8,7 @@
 #include "netwk_front.h"
 #include "syssave.h"
 
-extern u8 gNetPasswordBoxOn[], gNetAreaCount[];
+extern u8 gNetPasswordBoxOn[], gRoomRuleCount[];
 extern s8 D_0062E243[];
 extern s8 D_0062E244[];
 extern s8 D_0062E659[];
@@ -25,13 +25,13 @@ extern s16 D_005E97C8[];
 extern s8 D_0062E676[];
 extern char D_005FA390[];
 void select_room_status_route();
-void dispatch_room_join_frontend_seven_phases();
+void RoomJoin_RunStep();
 void dispatch_room_leave_modal();
 void run_member_page(u8 *);
 void service_member_lookup_modal(u8 *);
 void RoomEntry_ReadRules();
 void RoomEntryScreen_Run();
-void RoomSearch_EditText();
+void RoomMaking_EditText();
 void Room_Make();
 s32 cnLBS_RoomCreate();
 extern char D_00631CF4[];
@@ -66,19 +66,19 @@ void ui_draw_set_size(s32);
 void ui_draw_set_color(s16);
 void draw_lobby_text(s32, s32, s8, void *);
 void release_overlay_callback_record();
-extern NetPlazaInfo PlazaInfo[];
+extern NetPlazaInfo gRoomRecords[];
 void Lb_mix_init_member(void);
 extern u8 gLobbyFloor[];
 void NetFront_ResetBackground(u8 *);
 s32 FrontEnd_HandleRequests(u8 *);
 extern u8 gNetFrontServerMessage[];
-extern u8 D_0062EB7E[];
+extern u8 gMadeRoom[];
 void start_request_timeout();
 s32 wait_request_or_leave(void);
 s32 cnLbc_CheckInFloorOrder(s32);
 void cnLBS_Read_RoomRuleAllocation(u16, void (*)());
-void snapshot_area_data_block(u16, void *);
-void enter_screen_mode(s32);
+void RoomRule_CopyTable(u16, void *);
+void ConnEnded_Open(s32);
 void FrontEnd_ResetToSecondScreen(void);
 s32 cnetGet_Room_LastRecvNumber(u16 *);
 extern NetPlazaMark D_006294A6[];

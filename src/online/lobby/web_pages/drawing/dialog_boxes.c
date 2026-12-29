@@ -8,9 +8,7 @@
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_draw.c, whose BrowserDlg_DrawMsgBox, _DrawYesNo,
    _DrawOk and _DrawPortalTop have the same shape. File 1 centres some texts by the length of another text of the table;
-   File 2 measures the text it draws. Page_TileImage, which tiles a page picture, sits here too, as in the game.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   File 2 measures the text it draws. Page_TileImage, which tiles a page picture, sits here too, as in the game. */
 #include "common.h"
 #include "netwk_ver.h"
 #include "capcom/browser.h"
@@ -41,10 +39,7 @@
    @bug in the clear-login box (kind 6), a save result outside kinds 0 to 30 picks no text: the text number is never
    set, and the box draws on with whatever number it happens to hold.
 
-   How the games differ: File 2's texts are lists of lines, drawn centred; File 1 draws one text line.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   How the games differ: File 2's texts are lists of lines, drawn centred; File 1 draws one text line. */
 // src: MH2 0x00728EF0
 void BrowserDlg_DrawMsgBox(BrowserObj *dlgObj) {
     s8 msg;
@@ -215,10 +210,7 @@ void BrowserDlg_DrawMsgBox(BrowserObj *dlgObj) {
    decomp. Texts are centred by their length at 10 pixels a byte.
 
    How the games differ: File 1 draws the chosen button lit or dark as the box's glow pulses; File 2 draws it only while
-   the glow rises, so it blinks.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the glow rises, so it blinks. */
 void BrowserDlg_DrawYesNo(BrowserObj *dlgObj) {
     s16 buttonX;
     u32 color;
@@ -261,10 +253,7 @@ void BrowserDlg_DrawYesNo(BrowserObj *dlgObj) {
    frame while it is up. Name: from Monster Hunter 2's decomp.
 
    How the games differ: File 1 lights the button by the glow and centres the two texts by the lengths of texts 0 and 1
-   (the @bug at the top); File 2 blinks it and measures the texts it draws.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (the @bug at the top); File 2 blinks it and measures the texts it draws. */
 void BrowserDlg_DrawOk(BrowserObj *dlgObj) {
     s16 buttonX;
     u32 color;
@@ -299,12 +288,9 @@ void BrowserDlg_DrawOk(BrowserObj *dlgObj) {
 }
 
 /* Draws a yes/no box of the registration that asks text 5 (dialog kind 9) or text 6 (kind 10) of string table 7, with
-   the buttons of texts 1 and 2. Runs every frame while it is up. Name: worked out from what it does.
+   the buttons of texts 1 and 2. Runs every frame while it is up.
 
-   How the games differ: as BrowserDlg_DrawYesNo (File 1 lights the button by the glow, File 2 blinks it).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   How the games differ: as BrowserDlg_DrawYesNo (File 1 lights the button by the glow, File 2 blinks it). */
 void BrowserDlg_DrawQuestion(BrowserObj *dlgObj) {
     s16 buttonX;
     u32 color;
@@ -354,10 +340,7 @@ void BrowserDlg_DrawQuestion(BrowserObj *dlgObj) {
    session for a reason other than a network error, it asks with two buttons (texts 2 to 4 of string table 8); otherwise
    it shows the leaving text with one button, as File 1's. Name: from Monster Hunter 2's decomp.
 
-   How the games differ: File 1's copy (below) has only the one-button box.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy (below) has only the one-button box. */
 void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
     s16 buttonX;
     f32 textX;
@@ -406,10 +389,7 @@ void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
    it is up. Name: from Monster Hunter 2's decomp. @bug: the button's label is centred by the length of registration
    text 1 (table 7), not of its own text.
 
-   How the games differ: File 2's copy (above) can also ask with two buttons.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   How the games differ: File 2's copy (above) can also ask with two buttons. */
 void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
     s16 buttonX;
     u32 color;
@@ -445,9 +425,7 @@ void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
    the background of a table or cell (Page_DrawObjBack). Runs every frame such a page is drawn. The tiles of the last
    column and row are cut to the rectangle; each tile reads one texel (picture dot) more than it draws, at its right and
    bottom edges. Places are in pixels. Name: from Monster Hunter 2's decomp. @bug: the count that should stop it after
-   512 tiles is a byte (0 to 255), so the test never passes and there is no limit.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   512 tiles is a byte (0 to 255), so the test never passes and there is no limit. */
 // src: MH2 0x0072A0E0
 void Page_TileImage(BrowserObj *pageObj, u8 texSlot) {
     f32 overhang;

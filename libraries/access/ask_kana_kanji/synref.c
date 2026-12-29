@@ -1,9 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > synref.c */
-/* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the dictionary's synonym references.
+/* ACCESS's ASK kana-kanji engine (the game's Japanese typing): listing the grammar classes of an entry's words.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "common.h"
 
 #include "access/ime_types.h"
@@ -13,13 +12,11 @@ u8 *next_wd(u8 *p, u8 *end);
 /* Lists the grammar classes (which part of speech each word is, and which ending it takes) of the words in a
    dictionary entry, without repeats and at most 32, noting the highest "recently used" value. dic_getsyn and
    dic_snssyn run it after a look-up. In: `p`, the entry; `list`, the list; `count`, how many it holds already;
-   `longest`, the highest "recently used" value so far, updated. Out: the new count.
+   `recent`, the highest "recently used" value so far, updated. Out: the new count.
    Code note: `p` moves along the words while a second name, `record`, keeps the entry's start, only so the code
    rebuilds the game's exact bytes.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
-s32 set_synref(u8 *p, SYN *list, s32 count, s32 *longest) {
+   Name: ACCESS's, from Monster Hunter's symbol list. */
+s32 set_synref(u8 *p, SYN *list, s32 count, s32 *recent) {
     SYN *base;
     u8 *end;
     u8 *record;
@@ -33,8 +30,8 @@ s32 set_synref(u8 *p, SYN *list, s32 count, s32 *longest) {
        11), then its text. */
     for (; p < end; p = next_wd(p, end)) {
         list->cls = *p++;
-        if ((list->recent = *p++) > *longest) {
-            *longest = list->recent;
+        if ((list->recent = *p++) > *recent) {
+            *recent = list->recent;
         }
         if (*p < 0xC) {
             list->form = *p++;

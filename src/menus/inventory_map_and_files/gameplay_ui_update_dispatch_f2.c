@@ -48,7 +48,7 @@ void gameplay_ui_update_dispatch(void) {
         if (can != 1) {
             break;
         }
-        if ((m->pressed & 0x200) && scenario_silences_map_close() == 0) {
+        if ((m->pressed & 0x200) && Scenario_HasNoMap() == 0) {
             D_4912BE[0] = o->kind + 1;
             D_4912D8[0] = 0;
             memset(gItemCursor, 0, 16);

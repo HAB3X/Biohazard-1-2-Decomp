@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsvr_scan2.c */
 /* CRI Sofdec server: the step of a playing player, and the vertical sync step.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/lsc.h"
@@ -19,9 +18,7 @@ int MWSFSVM_LockSync(void);
    more data is coming, reporting an error if the decoder will not take that. When the decoder says the movie has ended
    (decoder state 6), the player is marked ended (player state 3). mwSfdExecDecSvrHndl calls it on each round while a
    movie plays (player state 2).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsvr.c mwlSfdExecDecSvrPlaying
 void mwlSfdExecDecSvrPlaying(MwsfdPly *ply) {
     void *sfd = ply->sfd;
@@ -43,9 +40,7 @@ void mwlSfdExecDecSvrPlaying(MwsfdPly *ply) {
    refresh tick (mwSfdVsync: counts the refresh and moves the decoder's clock on by one sixtieth of a second) and gives
    the lock back. Out: always 0. MWSFSVR_VsyncThrdProc runs it after each screen refresh, or MWSFSVR_MainThrdProc on
    each main-loop turn when the sound manager has no threads of its own.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_TimeServer
 int MWSFSVR_TimeServer(void *obj) {
     int lock = MWSFSVM_LockSync();

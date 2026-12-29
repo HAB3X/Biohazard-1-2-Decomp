@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > items > item actions > item_actions_4.c */
-/* Using an item on a character from the item screen, and taking an item into the hand.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Using an item on a character from the item screen, and taking an item into the hand. */
 
 #include "common.h"
 #include "ver.h"
@@ -43,11 +40,7 @@ s32 ItemSlot_LacksFlag1(DrawObjFull *o, u8 slot);
    How the games differ: in File 2, three scenario items that are put down rather than used on someone (0x3201,
    0x2B02 and 0x2CF4; the item list gives numbers from 10000 up no name) take the "used" note off again, and the
    reason comes from File 2's own text function.
-   Runs when the player uses an item on a character from the item screen.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when the player uses an item on a character from the item screen. */
 s8 ItemScreen_UseOnCharacter(s32 slot, DrawObjFull *o, DrawObjFull *p) {
     s8 r = Item_UseOnCharacter(slot, p);
 
@@ -100,11 +93,7 @@ s8 ItemScreen_UseOnCharacter(s32 slot, DrawObjFull *o, DrawObjFull *p) {
 
    How the games differ: the status marks that forbid it differ (0x1B8 in File 1, 0x168 in File 2: states in which
    the character cannot change what it holds; which states they are is not named yet).
-   Runs when the player picks "equip" on the item screen (from the action table).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when the player picks "equip" on the item screen (from the action table). */
 s32 Char_StartItemStep2F(DrawObjFull *o, u8 *m) {
     if (Char_ItemActionBlocked(o, 1)) {
         return 1;

@@ -12,7 +12,7 @@ extern char *D_00216C20[];      /* the font files */
 s32 flPS2GetSystemMemoryHandle(u32 size, s32 mode);
 u8 *flPS2GetSystemBuffAdrs(s32 handle);
 s32 flPS2ReleaseSystemMemory(s32 handle);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
+s32 Archive_ReadFile(const char *name, void *buf, s32 flags, s32 unused);
 void set_up_main_list_in_own_memory(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp);
 
 /* Gives the big font's memory back. */
@@ -39,7 +39,7 @@ void load_big_font(void) {
         release_big_font();
         return;
     }
-    gfx_decode_image_dispatch(D_00216C20[BIG_FONT], buf, 1, 0);
+    Archive_ReadFile(D_00216C20[BIG_FONT], buf, 1, 0);
     gOptions.fontLoaded = 1;
     set_up_main_list_in_own_memory(BIG_FONT, buf, BIG_FONT_GLYPHS, gOptions.fontTbp);
 }

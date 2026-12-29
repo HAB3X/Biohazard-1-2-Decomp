@@ -45,10 +45,10 @@ void Title_ClearScreenWork(void);
 void Lists_StopMusicAndMovie(void);
 s32 Title_MoveListCursorF2(u16 pad, s32 cur, s32 n, s32 step);
 s32 Cursor_MoveClamped(u16 pad, s32 cur, s32 n, s32 step);
-void Lists_StopAudioAndFont(void);
+void Lists_StopAudioAndLoadFont(void);
 s32 is_demo_cutscene_done(void);
 s32 is_demo_stream_ready(void);
-s32 is_hdd_option_disabled(void);
+s32 Title_TestPlainMenuSwitch(void);
 void publish_secondary_scene_color(void);
 
 void Fade_ResetAll(void);
@@ -158,7 +158,7 @@ extern u8 gOptionsFontLoaded[]; /* (Options) */
 void func_001B69B0(void);
 void set_callback_slot_cleanup(s16 slot, void (*onKill)(void));
 void load_demo_common_textures(s32 *p);
-void release_common_ui_keys_1_to_6(void);
+void Title_ReleasePictures(void);
 void clear_frame_callbacks(void);
 void AreaFade_Start(s32 id);
 void configure_stream_channel_level_ramp(s32 a, s32 b, s32 frames);
@@ -174,7 +174,7 @@ s32 load_item_message_event_list(u32 addr);
 void Movie_StartSelectLoop(void); /* SUBMAIN: the select screen's movie */
 void release_selection_textures(s32 n);
 s32 func_0034B0C0(s32 i);
-u8 Stats_GetItemsFoundPercent(u8 n);
+u8 Stats_GetEventsFoundPercent(u8 n);
 void Vram_DeleteAllTextures(void);
 extern s16 D_0023BB98;
 void go_to_game(void); /* start the game (single player) */

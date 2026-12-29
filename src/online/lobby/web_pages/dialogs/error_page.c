@@ -3,9 +3,7 @@
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_error_page.c.
 
-   BsMakeErrorHtml is not in a step table: Portal_ShowErrorPage (signin_error.c) calls it.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   BsMakeErrorHtml is not in a step table: Portal_ShowErrorPage (signin_error.c) calls it. */
 
 #include "capcom/common_9.h"
 #include "collection_f2.h"
@@ -31,9 +29,7 @@ char gErrorPageCodeLabel[24] = "<br><br>\203G\203\211\201[\216\257\225\312\224\3
    BsMakeErrorHtml uses it, to build the error page piece by piece. In: the place reached in the page so far, which
    moves on to the piece's last byte (the end mark of a text, which the next piece then writes over); the piece; and
    its length with the end mark. Out: where the piece was put.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x007417E0
 // src: MH1 0x005FDA50
 void *BsHtmlMemcpy2(char **cursor, const void *src, s32 n) {
@@ -50,10 +46,7 @@ void *BsHtmlMemcpy2(char **cursor, const void *src, s32 n) {
    "Back" link to the menu when asked for. In: buf, where to write the page; msg, the message; code, the error code's
    text; back, not 0 to add the Back link. Runs when the lobby must show an error: Portal_ShowErrorPage (signin_error.c)
    writes the page this way, and the player sees it as the error screen.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00741830
 // src: MH1 0x005FDAA0
 void BsMakeErrorHtml(char *buf, char *msg, char *code, s32 back) {

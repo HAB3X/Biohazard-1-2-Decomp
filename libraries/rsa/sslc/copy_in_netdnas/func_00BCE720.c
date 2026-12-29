@@ -17,8 +17,7 @@
    - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
      calls.
    - session: one secure connection's agreed keys, kept so a later connection can reuse them.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006F0A40 func_006E0178
@@ -50,9 +49,7 @@ extern char D_00777F50[];                                                     /*
    its saved sessions, and frees its store of trusted certificates, its two lists of allowed scrambling choices, its
    default certificate record, its list of accepted certificate signers, its extra certificates and the record itself.
    Likely library name: SSL_CTX_free (SSLeay's ssl_lib.c function frees the same parts in this order).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BCE720.c func_00BCE720
 void func_006FE6D8(SSL_CTX *ctx) {
     STACK *methods = func_00709250()->contextMethods;

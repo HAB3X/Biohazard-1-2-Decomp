@@ -5,17 +5,14 @@
    src/sce/libdev/sceDevVu0PutDbf.c.
    Words used here: a vector unit (VU0, VU1) is one of two small maths processors beside the main one; a VIF is the
    unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libdev/libdev_internal.h"
 
 /* Lets VU0's program stop at its "T" marks, or stops it doing so. VU0 is the first of the console's two small maths
    processors (vector units), beside the main processor. A vector unit's program can carry stop marks on its steps: a
    "D" (debug) mark and a "T" (trace) mark. With this switch on, VU0 stops when it reaches a T mark, so a developer can
    look at it. In: 1 for on, anything else for off. A debugging aid from Sony's library: no code in the game calls it.
-   Name: worked out from what it does: Sony's sceDevVu1PutTBit sets the same switch for VU1; this one sets VU0's.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does: Sony's sceDevVu1PutTBit sets the same switch for VU1; this one sets VU0's. */
 // src: KFIV src/sce/libdev/sceDevVu0PutDbf.c sceDevVu0PutDbf (the same bytes; named as libdev's twin for VU1, sceDevVu1PutTBit)
 void sceDevVu0PutTBit(int on) {
     unsigned int s;

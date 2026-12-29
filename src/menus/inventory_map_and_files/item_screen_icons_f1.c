@@ -1,10 +1,8 @@
 /* FILE 1 ONLY | menus > inventory map and files > item_screen_icons_f1.c */
 /* File 1's item screen (the screen the player opens to see, use and combine their items): the picture buffers of the
-   map and file screens, the item icons, the counts beside them and the buttons of what can be done with an item, the
-   item combine, the page cycle, and draw_inventory_screen, which draws it all each frame. An icon is a small picture of
-   an item; the atlas is the one big picture all icons are cut from.
-   Games: File 1 only.
-   Versions: Japanese. */
+   item and file icons, the item icons, the counts beside them and the buttons of what can be done with an item, the
+   page cycle, and draw_inventory_screen, which draws it all each frame. An icon is a small picture of
+   an item; the atlas is the one big picture all icons are cut from. */
 
 #include "common.h"
 #include "menu_ver.h"
@@ -16,12 +14,7 @@
 #include "options.h"
 #include "uiscreen.h"
 #include "sprite2d.h"
-#ifdef VERSION_F1_PAL
-s32 measure_text_width();
-#define TEXT_LENGTH(s) measure_text_width(s)      /* its text has accented letters */
-#else
-#define TEXT_LENGTH(s) strlen(s)
-#endif
+#include "text_length.h"
 #include "actor_step.h"
 #include "inventory_screens_f2.h"
 #include "partner_ai.h"
@@ -75,7 +68,7 @@ extern u8 D_0070DBF0[];
 extern u8 D_0070DC10[];
 extern s16 D_006FEDC0[];
 extern s16 D_006FEDC2[];
-extern u8 *D_0023BFB4;
+extern u8 *gFileTexts;
 
 void decode_message_text_range(void *a, u8 *src, s32 from, s32 to);
 s32 disabled_feature_query_zero(s32 slot);
@@ -123,16 +116,14 @@ void draw_text_at_cursor(u8 *text);
 extern s32 gScreenDataEntries[];    /* SLES_515.89: the loaded screen data's entries, as in File 2 */
 #endif
 
-/* Sets out the memory for the map page's picture from `base` (its notes are gMapScreen): the picture, then its colour
+/* Sets out the memory for the item icons' picture from `base` (its notes are gMapScreen): the picture, then its colour
    lists (palettes), then two lists of copy orders that send the colour lists to the graphics chip (one for each of
-   the two screen pictures the game draws into in turn). When a menu setting (D_0048C00C, not named yet) is 0 (File
-   2's twin tests 2) each colour's see-through amount is halved first, as the chip counts 128 as solid. Returns where
-   the free memory starts, on a multiple of 64 bytes. `clutBase` is the place in the chip's memory the colour lists go
-   to.
-   Name: worked out from what it does.
-   Runs when the menu's pictures load (load_menu_icon_images).
-   Games: File 1 only.
-   Versions: Japanese. */
+   the two screen pictures the game draws into in turn). While the item messages are not loaded yet
+   (D_0048C00C, gGame.itemMessagesLoaded, is 0; File 2's twin tests 2) each colour's see-through amount is halved first,
+   as the chip counts 128 as solid. Returns where the free memory starts, on a multiple of 64 bytes. `clutBase` is the
+   place in the chip's memory the colour lists go to.
+
+   Runs when the menu's pictures load (load_menu_icon_images). */
 s32 setup_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase) {
     s32 n;
     u8 *alpha;
@@ -228,10 +219,8 @@ s32 setup_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase)
 
 /* The same for the files page's picture: its sizes, its colour lists' see-through amount halved, and the two lists
    of copy orders; returns where the free memory starts after it, on a multiple of 64 bytes.
-   Name: worked out from what it does.
-   Runs when the menu's pictures load (load_menu_icon_images).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   Runs when the menu's pictures load (load_menu_icon_images). */
 s32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase) {
     s32 n;
     u8 *alpha;
@@ -319,10 +308,8 @@ s32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
 }
 
 /* Puts player's place on the view's map in out (x, y); 0 when no map is loaded or the map is not placed.
-   Name: worked out from what it does.
-   Runs each frame the map draws the players (Map_DrawScreen).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   Runs each frame the map draws the players (Map_DrawScreen). */
 s32 MapView_ProjectPlayer(MapView *view, s32 player, f32 *out) {
     MapState *map = &gMapScreen;
     MapFloor *def;
@@ -348,11 +335,9 @@ s32 MapView_ProjectPlayer(MapView *view, s32 player, f32 *out) {
    (items, special items, files): remembers the old page, puts the new page back at its start, plays the page sound
    (sound 2 of bank 0) and clears the page buttons' request (gMenu.changePage, read here by its address name). With
    no request (0) it only clears the request.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    Runs each frame of play while the item screen is open (gameplay_ui_update_dispatch); the player turns pages with
-   the page buttons.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the page buttons. */
 void cycle_ui_subpage(void) {
     Menu *v = &gMenu;
 
@@ -386,10 +371,8 @@ void cycle_ui_subpage(void) {
 /* Shows the "obtained <item>" line, centred at 380 dots down in 20-dot letters, for 90 frames (3 seconds), when the
    item went to the local player; not while the item screen is in its mode 16 (as File 2's twin). Its place across
    is worked out from the text's length less 8 (10 dots a letter), centred on the 640-dot screen.
-   Name: worked out from what it does (first given by a fan's label list).
-   Runs when a player takes or swaps an item from the room (Item_PickUpFromRoom, Item_SwapRoomItemAndLog).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   Runs when a player takes or swaps an item from the room (Item_PickUpFromRoom, Item_SwapRoomItemAndLog). */
 void show_local_player_obtained_item_text(s32 item, u8 slot) {
     s32 name;
     s32 x;
@@ -411,10 +394,8 @@ void show_local_player_obtained_item_text(s32 item, u8 slot) {
 
 /* Draws one icon of the item atlas (five icons per row, 0x30 pixels each) from the icon id, n cells
    wide, at (x, y); mode 1 draws it fully opaque white, any other value half-transparent.
-   Name: worked out from what it does.
-   Runs each frame an item icon is drawn (draw_item_icon_entry, both games).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   Runs each frame an item icon is drawn (draw_item_icon_entry, both games). */
 void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
     Sprite2D s;
     s32 tex;
@@ -443,11 +424,9 @@ void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
 /* Draws an item's icon at x, y (dots) for an item cell in use whose icon record names a picture (an empty record
    holds 255): from the item icon pictures (append_consecutive_item_icon_uploads), or from the second icon sheet
    (draw_item_atlas_icon) when the cell's sheet mark is on. mode is passed on to the drawing.
-   Name: worked out from what it does.
+
    Runs each frame the item screen draws an item's icon, such as the spare storage place's
-   (draw_local_extra_storage_icon).
-   Games: File 1 only.
-   Versions: Japanese. */
+   (draw_local_extra_storage_icon). */
 void draw_item_icon_entry(s32 unused, s32 x, s32 y, u8 *e, s32 unused2, s32 mode) {
     u8 *d;
     s32 id;
@@ -473,10 +452,8 @@ void draw_item_icon_entry(s32 unused, s32 x, s32 y, u8 *e, s32 unused2, s32 mode
 
 /* Draws an item's count as digit pictures, from a text of digits, leaving out leading zeros; a count of 0 still
    draws one zero. Two tables give each cell's place across and down (by idx).
-   Name: worked out from what it does.
-   Runs each frame the item counts are drawn (draw_item_counts, both games).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   Runs each frame the item counts are drawn (draw_item_counts, both games). */
 void draw_item_count_digits(s32 idx, s8 *digits) {
     UiSprite s;
     s32 started;
@@ -508,10 +485,8 @@ void draw_item_count_digits(s32 idx, s8 *digits) {
 /* Draws, for the local player, the item count next to each of its listed slots (and the extra storage slot),
    marking the slot of the item in hand. With the selection mode on it draws the grouped counts instead (for Cindy, her
    herb case: three groups of nine places, a count for each).
-   Name: worked out from what it does.
-   Runs each frame the item screen draws (draw_inventory_screen, both games).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   Runs each frame the item screen draws (draw_inventory_screen, both games). */
 void draw_item_counts(s32 player) {
     InvCell *c;
     s32 i;
@@ -525,7 +500,7 @@ void draw_item_counts(s32 player) {
         o = &gPlayers[player];
         if (gItemSelecting[0] == 0) {
             c = gUiScreen->items[player];
-            for (i = 0; i < gUiScreen->itemCursor[player]; i++, c++) {
+            for (i = 0; i < gUiScreen->itemCount[player]; i++, c++) {
                 if (c->present != 0) {
                     if (item_shows_count(c->flags, c->content) == 1) {
                         sprintf(buf, D_0070DDC8, c->count);
@@ -569,7 +544,7 @@ void draw_item_counts(s32 player) {
                 } while (j < 3);
                 return;
             }
-            for (i = 0; i < gUiScreen->itemCursor[player]; i++, c++) {
+            for (i = 0; i < gUiScreen->itemCount[player]; i++, c++) {
                 if (item_shows_count(c->flags, c->content) == 1) {
                     sprintf(buf, D_0070DDC8, c->count);
                     draw_item_count_digits(i, (s8 *)buf);
@@ -585,10 +560,8 @@ void draw_item_counts(s32 player) {
 
 /* Draws the item action popup: a background and a label for each action of the open menu, and a highlight behind the
    chosen one.
-   Name: worked out from what it does.
-   Runs each frame the item screen draws (draw_inventory_screen, both games).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   Runs each frame the item screen draws (draw_inventory_screen, both games). */
 void draw_item_action_buttons(void) {
     UiSprite row;
     UiSprite highlight;
@@ -659,10 +632,8 @@ void draw_item_action_buttons(void) {
 
 /* Draws the whole item screen when a player is picked: the backdrop pieces, the player tabs, each player's list, the
    action buttons, the icons, the counts, the message line, the virus meter and the turning item model.
-   Name: worked out from what it does.
-   Runs each frame the menu shows its item page (draw_item_file_pages).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   Runs each frame the menu shows its item page (draw_item_file_pages). */
 void draw_inventory_screen(void) {
     UiSprite s;
     s32 i;
@@ -722,15 +693,13 @@ void draw_inventory_screen(void) {
 /* Opens the n-th found file for reading: like open_file_by_number, but it counts only the files the player has found
    (each has a found mark). The developer switch 0x5B, which would count every file, always answers 0 here, so the
    found test is the one that runs.
-   Name: worked out from what it does.
-   Runs when the player confirms a file on the file list (update_file_reader_page); the file opens for reading.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   Runs when the player confirms a file on the file list (update_file_reader_page); the file opens for reading. */
 void open_found_file(s32 n) {
     s32 i;
     s32 *p;
     s32 k;
-    s32 len;
+    s32 next;           /* where the next file's entry starts */
     u8 *base;
     u32 flags;
     s32 from;
@@ -741,7 +710,7 @@ void open_found_file(s32 n) {
 #ifdef VERSION_F1_PAL
     gUiScreen->unk3077 = 0xFF;    /* SLES_515.89 also keeps the file's number */
 #endif
-    p = (s32 *)D_0023BFB4;
+    p = (s32 *)gFileTexts;
     base = (u8 *)p;
     if (p != NULL) {
         p++;
@@ -767,27 +736,25 @@ void open_found_file(s32 n) {
             gUiScreen->unk3077 = n;
 #endif
         }
-        len = p[0];
+        next = p[0];
         flags = p[1];
         from = p[2];
         gUiScreen->pages = (s32 *)(p + 3);
         decode_message_text_range(gUiScreen->title, base, from, p[3]);
         gUiScreen->pageCount = flags & 0xFFFF;
         gUiScreen->unk3108 = (flags & 0xFFFF0000) >> 16;
-        gUiScreen->bankEnd = base + len;
+        gUiScreen->bankEnd = base + next;
     }
 }
 
 /* Opens file n of the scenario's file texts for reading: walks to its entry (each entry says where the next one
    starts) and hands its text to decode_message_text_range to unscramble; returns 0 when no file texts are loaded.
-   Name: worked out from what it does.
-   Runs when the menu opens straight on a file (Menu_Open, the menu's opener).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   Runs when the menu opens straight on a file (Menu_Open, the menu's opener). */
 s32 open_file_by_number(s32 n) {
     s32 *p;
     s32 i;
-    s32 len;
+    s32 next;           /* where the next file's entry starts */
     u8 *base;
     u32 flags;
     s32 from;
@@ -795,7 +762,7 @@ s32 open_file_by_number(s32 n) {
     gUiScreen->pageCount = 0;
     gUiScreen->page = 0;
     gUiScreen->pages = NULL;
-    p = (s32 *)D_0023BFB4;
+    p = (s32 *)gFileTexts;
     base = (u8 *)p;
     if (p == NULL) {
         return 0;
@@ -804,14 +771,14 @@ s32 open_file_by_number(s32 n) {
     for (i = 0; i < n; i++) {
         p = (s32 *)(base + *p);
     }
-    len = p[0];
+    next = p[0];
     flags = p[1];
     from = p[2];
     gUiScreen->pages = (s32 *)(p + 3);
     decode_message_text_range(gUiScreen->title, base, from, p[3]);
     gUiScreen->pageCount = flags & 0xFFFF;
     gUiScreen->unk3108 = (flags & 0xFFFF0000) >> 16;
-    gUiScreen->bankEnd = base + len;
+    gUiScreen->bankEnd = base + next;
 #ifdef VERSION_F1_PAL
     gUiScreen->unk3077 = n;    /* SLES_515.89 also keeps the file's number */
 #endif

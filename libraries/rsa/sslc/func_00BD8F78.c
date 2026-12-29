@@ -8,8 +8,7 @@
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); session: the keys agreed with one server,
    kept so the next link can reuse them; stack (sk_): SSL-C's growable list of pointers. Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/session.h"
@@ -38,9 +37,7 @@ extern char D_0071F558[];
 /* Lets go of a session: counts one user out and, when nobody is left, wipes its secrets and frees its certificates
    and the record.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by SSL_free, SSL_CTX_add_session and 1 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by SSL_free, SSL_CTX_add_session and 1 more. */
 // src: PES6 src/overlays/https/func_00BD8F78.c func_00BD8F78
 void SSL_SESSION_free(void *session) {
     s32 startTime;

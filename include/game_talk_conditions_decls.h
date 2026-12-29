@@ -30,8 +30,8 @@ s32 condition_player_is_out_of_game(TalkCond *c);
 s32 condition_event_flag_set(TalkCond *c);
 s32 TalkCond_NpcOutOfGame(TalkCond *c);
 s32 pack_health_band_by_counter_300_700(DrawObjFull *o);
-s32 pack_actor_health_d14_and_hundred(DrawObjFull *o);
-s32 pack_actor_health_d14_hundred(DrawObjFull *o);
-s32 pack_actor_health_hundred(DrawObjFull *o);
+s32 Char_GetHealthCode2(DrawObjFull *o);
+s32 Char_GetHealthCode3(DrawObjFull *o);
+s32 Char_GetHealthCode4(DrawObjFull *o);
 
 #endif

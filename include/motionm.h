@@ -35,7 +35,7 @@ typedef struct {
     u8 padBD4[0xC42 - 0xBD4];
     u8 unkC42; /* 0xC42 */
     u8 padC43[0xCE9 - 0xC43];
-    u8 unkCE9; /* 0xCE9 */
+    u8 motionSourceArg; /* 0xCE9 */
 } MotionActor;
 
 void Enemy_PlaySoundAtFrame(s32 key, void *t, s32 a, s32 b, f32 speed);

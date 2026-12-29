@@ -24,9 +24,7 @@
    - 10, 11: tell the enemy it got away and play the last motion;
    - 255: stand again, safe from hits for one second.
    It also ends when the enemy leaves its grab, is hurt, or turns to another player.
-   Name: a guess from what it does, not checked.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a guess from what it does, not checked. */
 void Char_HeldFacingEnemy(DrawObjFull *o) {
     Enemy *by = NULL;
     u8 step = o->act[2];

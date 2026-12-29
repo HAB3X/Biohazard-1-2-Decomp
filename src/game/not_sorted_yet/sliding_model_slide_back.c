@@ -1,9 +1,7 @@
 /* BOTH GAMES | game > not sorted yet > sliding_model_slide_back.c */
 /* File 1's sliding room object (a wall or shelf the room moves along its x direction, across the room) sliding back: it
    waits, then slides back faster and faster; each frame its model is placed where the room put it, moved along by how
-   far it has slid. Its speed step is in sliding_model_speed_and_stop.c.
-   Games: Both games.
-   Versions: Japanese. */
+   far it has slid. Its speed step is in sliding_model_speed_and_stop.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -32,14 +30,12 @@ void integrate_slider_velocity(void *t);
 void Slider_MoveAlongX(SlidingModel *o);
 
 /* Step 1 of a sliding room object (a wall or shelf; the list of steps D_006D5FF0, run every frame by
-   SlidingModel_Update): it keeps moving until its wait is over, then starts sliding back (toward lower x, across the
-   room) at 1 game unit a frame, 0.1 a frame faster each frame (D_00239E1C), at most 9 a frame, for 180 frames (6
-   seconds).
+   SlidingModel_Update): it keeps moving until its wait is over, then starts sliding out from its home spot (toward
+   lower x, across the room) at 1 game unit a frame, 0.1 a frame faster each frame (D_00239E1C), at most 9 a frame, for
+   180 frames (6 seconds).
    File 2 does not use it, so its build leaves it out.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
-void Slider_StartBackAlongX(DrawObjFull *o) {
+   Name: from a fan's label list. */
+void Slider_StartOut(DrawObjFull *o) {
     s16 timer = o->timer0 - 1;
 
     o->timer0 = timer;
@@ -58,12 +54,10 @@ void Slider_StartBackAlongX(DrawObjFull *o) {
 
 /* Places a sliding room object's model: where the room put it, moved along x by how far it has slid (dx, game units).
    When another thing is linked to it and shown, that thing is moved the same distance, so it slides along. The sliding
-   object's steps call it every frame (Slider_StartBackAlongX, Slider_StepMove, slide_door_to_stop and
+   object's steps call it every frame (Slider_StartOut, Slider_StepMove, slide_door_to_stop and
    advance_positive_x_return_and_snap).
    File 2 does not use it, so its build leaves it out.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Slider_MoveAlongX(SlidingModel *o) {
     flmatCopy(&o->bound->matrix, &D_00470090.partMtx[o->index]);
     o->bound->matrix.m[3][0] += o->dx;

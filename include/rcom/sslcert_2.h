@@ -1,7 +1,6 @@
 /* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
    that the code in libraries/rsa shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * The SSLCERT_* layer of RCOM, a table of methods over the X509 and SSL_EVP_PKEY
  * functions: the record its info getters fill, and the layer functions, with the

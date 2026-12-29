@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libmc/func_00197318.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef int s32;
 typedef unsigned char u8;
@@ -17,9 +16,7 @@ void GetOsdConfigParam(s32 *buf);
 
 /* Gives the console's digital sound output setting. It does what Sony's sceScfGetSpdif does. On a developer's test
    console a fixed value is given.
-   Name: Sony's, from Monster Hunter's symbol list. No code in the game calls it; it comes with the library.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. No code in the game calls it; it comes with the library. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/sceScfGetSpdif.c sceScfGetSpdif
 s32 sceScfGetSpdif(void) {
     s32 buf[4];

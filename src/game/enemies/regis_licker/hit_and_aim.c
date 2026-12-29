@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > regis licker > hit_and_aim.c */
-/* The Regis Licker (enemy type 20): what a hit does to it, and aiming its tongue slash up or down at the target.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The Regis Licker (enemy type 20): what a hit does to it, and aiming its tongue slash up or down at the target. */
 
 #include "regis_licker.h"
 #include "crow_actions.h"
@@ -23,11 +20,7 @@ RegisVec3 D_006D6500 = { { 0.0f, -50.0f, 50.0f } };
    When the game runs it: from the licker's update, on a frame in which it was hit.
    In: t, the licker. Out: 0 when the hit only freed a victim (or the licker is already down); 2 when it only shakes; 1
    when it starts a hurt step or starts to die. Each time its health drops past another 500 points, timer0 is set: its
-   next move will be the three slashes.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   next move will be the three slashes. */
 u8 RegisLicker_TakeHit(Thing *t) {
     Thing *attacker;
     s16 oldHp;
@@ -67,7 +60,7 @@ u8 RegisLicker_TakeHit(Thing *t) {
                 if (t->found != NULL) {
                     ((Thing *)t->found)->grabAnswer = 6;
                 }
-                Net_ReportHit((DrawObjFull *)t);
+                Log_NoteHelpfulHit((DrawObjFull *)t);
                 return 0;
             }
             /* It only shakes: two short pushes that fade out, picked from its four pairs (D_0023A858), in its two
@@ -115,12 +108,8 @@ u8 RegisLicker_TakeHit(Thing *t) {
    the animation: 3 for an angle of up to 0x2000 (45 degrees; 0x10000 is a full turn), 4 for one of 0x4000 (90
    degrees) or more, and for an angle in between a mix of animation 4 and animation 250 (its in-between slash), in
    proportion (the step then goes to piece 2, which plays the mix).
-   Name: worked out from what it does.
 
-   How the games differ: each game has its own function for starting an animation.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: each game has its own function for starting an animation. */
 void RegisLicker_AimTongueSlash(Thing *t) {
     s16 ang[4];
     RegisVec3 from;

@@ -4,10 +4,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "ver.h"
@@ -42,12 +39,8 @@
         7     20 sixtieths more (a third of a second); then forget its targets and choose what to do
    Beside them, act[3] counts: 6 sixtieths after the leap starts (3 frames) it sets event flag 0x42, and 30 sixtieths
    (half a second) later player flag 0x50 (what that flag marks is not known yet).
-   Name: worked out from what it does.
 
-   How the games differ: File 2 leaves player flag 0x50 alone in the three "showdown" scenarios.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 leaves player flag 0x50 alone in the three "showdown" scenarios. */
 void Thanatos_LeapIntoRoom(Thing *t) {
     ThanatosLeapView *v = (ThanatosLeapView *)t;
     Mat44 m;
@@ -55,7 +48,7 @@ void Thanatos_LeapIntoRoom(Thing *t) {
     Vec3 dir;
 
     Enemy_SendScenarioMessageOnce(t, 0); /* (online) send the scenario's message for this, once */
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does */
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */

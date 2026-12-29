@@ -1,5 +1,5 @@
 /* FILE 1 ONLY | engine > text > status_label_tables_f1.c */
-/* File 1 UI status label string table. */
+/* File 1's in-room prompts (hide in the locker?, which floor?), from get_interaction_prompt_string. */
 
 #include "common.h"
 

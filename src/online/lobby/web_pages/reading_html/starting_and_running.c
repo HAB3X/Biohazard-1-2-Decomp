@@ -3,9 +3,7 @@
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
    LICENSES/borrowed-mh1.txt): src/lobby/f/lb_z41.c.
-   The names are those projects'.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   The names are those projects'. */
 
 #include "capcom/common_9.h"
 #include "lobby_web_pages_reading_html_decls.h"
@@ -19,9 +17,7 @@ extern char *ParseArg;              /* the page's HTML */
 /* BsParseStart: starts reading a web page for the lobby's viewer, unless one is already being read (Bs: lobby web
    browser). In: page, the page's text. Runs when a page has arrived and is to be shown (Page_ParseStep and
    PageReader_StartParse call it).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005D93C0
 void BsParseStart(char *page) {
     if (ParseReq == 0) {
@@ -39,11 +35,7 @@ void BsParseStart(char *page) {
    TV picture's line ends, about 15,700 a second, so 64 ticks is about 4 thousandths of a second. In: inFrame, passed
    on to the reader. Out: 0 (none) when no page is being read; otherwise where the answer is kept (ParseCk_ret): 0 or 1
    still reading, 2 finished. (3 is also handled but the reader never gives it.) Runs once a frame while the browser
-   waits for a page to be read (BsBody03_PrsSrc and PageReader_WaitParse call it).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   waits for a page to be read (BsBody03_PrsSrc and PageReader_WaitParse call it). */
 // src: MH1 0x005D9410
 s16 *run_html_parser_slice(u8 inFrame) {
     s32 result;
@@ -60,19 +52,19 @@ s16 *run_html_parser_slice(u8 inFrame) {
         } while ((result == 0 || result == 1) && T0_COUNT >= start && T0_COUNT - start <= 0x40);
         switch (result) {
         case 0:
-            ParseCk_ret = 0;
-            return &ParseCk_ret;
+            ParseCk_ret[0] = 0;
+            return ParseCk_ret;
         case 1:
-            ParseCk_ret = 1;
-            return &ParseCk_ret;
+            ParseCk_ret[0] = 1;
+            return ParseCk_ret;
         case 2:
-            ParseCk_ret = 2;
+            ParseCk_ret[0] = 2;
             ParseReq = 0;
-            return &ParseCk_ret;
+            return ParseCk_ret;
         case 3:
-            ParseCk_ret = 3;
+            ParseCk_ret[0] = 3;
             ParseReq = 0;
-            return &ParseCk_ret;
+            return ParseCk_ret;
         }
         break;
     case 0:

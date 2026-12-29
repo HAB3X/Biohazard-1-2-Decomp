@@ -7,10 +7,7 @@
 #include "item_use_steps_f2.h"
 
 /* Uses one of the item in a character's hand and puts away what is used up. Returns what Item_UseOne did.
-   Runs when update_held_item calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when update_held_item calls it. */
 s32 Char_UseHandItem(DrawObjFull *o, s32 item) {
     s32 r;
     u8 *hand = &o->handItem;
@@ -51,10 +48,7 @@ s32 Char_UseHandItem(DrawObjFull *o, s32 item) {
 
 /* Puts items 0x2CF4, 0x2B02 and 0xA0 down where a character stands, unless the room has enough of them already. Returns
    4 when it did.
-   Runs when Item_UseOnCharacter calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Item_UseOnCharacter calls it. */
 s32 Item_PutDownWithinLimit(PutDownItem *it, ActorF2 *o) {
     f32 at[3];
 
@@ -96,10 +90,7 @@ s32 Item_PutDownWithinLimit(PutDownItem *it, ActorF2 *o) {
 
 /* The zone of an item: a character in it is offered the item, with how high it lies; one who may not have it gets the
    zone's line.
-   Runs as entry 0 of the table that Zone_RunKindCallback reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Zone_RunKindCallback reads. */
 void Zone_OfferItem(void *z) {
     ItemSpotZone *spot;
     DrawObjFull *o;

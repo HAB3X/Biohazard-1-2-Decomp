@@ -39,7 +39,7 @@ void handle_leave_lobby_answer(NET_RES_T r);
 void handle_lobby_enter_answer(NET_RES_T res);
 void handle_logout_answer(void);
 void handle_match_entry_answer(NET_RES_T res);
-void handle_room_count_answer(NET_RES_T res);
+void Room_TakeTimeLeftAnswer(NET_RES_T res);
 void handle_room_enter_answer(NET_RES_T res);
 void handle_room_join_info_answer(NET_RES_T res);
 void handle_room_member_names_answer(NET_RES_T res);

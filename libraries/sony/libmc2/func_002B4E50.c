@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B4E50.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int x0; int x4; int x8; } T2B4E50;
 extern int D_00211F90;
 extern int D_0025BA04;
@@ -20,8 +19,7 @@ extern char D_00223280[];
 /* Shuts the memory card library down. Out: 0 when done. 0x81018001 when it was not started. 0x81010010 when a card job
    is still running.
    Name: Sony's, from Viewtiful Joe's symbol list. The game's close_card_sockets and sceMc2Init call it.
-   Games: Both games; File 2 also has its own copy in run6_lib_mc2_f2.c.
-   Versions: Japanese. */
+   Games: Both games; File 2 also has its own copy in mc2_calls_f2.c. */
 // src: SYPHON src/lib/func_002B4E50.c sceMc2End
 int sceMc2End(void) {
     if (D_00211F90 == 0) return 0x81018001;

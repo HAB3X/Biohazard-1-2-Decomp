@@ -18,7 +18,7 @@
       7, 8, 9 pick up, use or combine items (moving steps 4, 5, 6)
      10 help the player (File 2: a different step that walks beside the player)
      11 take the item the player holds out
-     12 bring the player an item (File 2: the item choose_partner_item_to_load picks)
+     12 bring the player an item (File 2: the item Partner_ChooseItemToBring picks)
      13 the partner itself is dying: go to the player and call for help (situation 4 every 90 frames, 3 seconds)
      14 down and held up by a helper (motion kind 0x3B): calls out every 180 frames (6 seconds)
      15 Cindy: take the player a healing item          16 File 2 only: play an item motion (run_partner_step_0b)
@@ -41,10 +41,7 @@
      status bit 0x200 (File 2 0x400): being hurt or held (the hurt and held actions put it on every frame);
      flag 0x10000: put on while it uses a door; flag 0x20000: put on by a zone's event; flag 0x4000000: put on while
      a scene places it;
-     motion kind 0x3B: carried on another's shoulder while it is helped up; 0x15 at step 10: holding an item out.
-
-   Games: Both games.
-   Versions: Japanese. */
+     motion kind 0x3B: carried on another's shoulder while it is helped up; 0x15 at step 10: holding an item out. */
 #include "partner_ai.h"
 #include "game_partner_ai_decls.h"
 #include "choosing_a_goal_decls.h"
@@ -186,10 +183,10 @@ extern s32 (*D_00839240[])(DrawObjFull *obj);
 /* The off-screen moving-step table (D_008394D0), by moving step, while the partner is in a room off screen: 2 walk
    the route, 4 take an item, 5 take one in hand, 6 load a weapon; the others just stop it. */
 extern void (*D_008394D0[])(DrawObjFull *obj);
-/* The moving-step table (D_00839460), by moving step: 0 nothing, 1 turn from the player, 2 walk the route, 3 the
-   fight's moves (Partner_RunMoveReason), 4 pick up an item, 5 use an item, 6 combine two items, 7 stay with the
-   player and help, 8 fetch an item for the player, 9 hold an item out to the player, 10 use an item on the player;
-   File 2 adds 11 (func_007DB970, an item action File 2 added: action 1, step 0xB8, motion kind 0x3F). */
+/* The moving-step table (D_00839460), by moving step: 0 nothing, 1 turn to face the player, 2 walk the route, 3 the
+   fight's moves (Partner_RunMoveReason), 4 pick up an item, 5 use an item, 6 combine two items, 7 stay with the player
+   and help, 8 take the item the player holds out, 9 hold an item out to the player, 10 use an item on the player; File
+   2 adds 11 (func_007DB970, an item action File 2 added: action 1, step 0xB8, motion kind 0x3F). */
 extern void (*D_00839460[])(DrawObjFull *obj);
 s32 Partner_IsNotIdle(DrawObjFull *obj);
 /* How long, in frames, an obeyed ad-lib keeps changing a partner's wishes, by character (0 to 7): 5400, 2700, 600,
@@ -205,9 +202,7 @@ typedef enum {
 
 /* Which row of the help-chance table (D_007F1EB0, percent chances to go and help) to use: row 1 when the player is
    dying (how 1), row 0 when the player is in danger. Only Partner_ChooseGoal uses it, when it rolls whether the
-   partner runs to help you. Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   partner runs to help you. */
 static inline u8 HelpChanceRow(u8 how) {
     /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: the two named
        answers make the game's own form of this test; plain 1 and 0 would build a different one. */
@@ -224,17 +219,15 @@ static inline u8 HelpChanceRow(u8 how) {
      2. Alyssa at a lock zone: use the item for it
      3. its own trouble: goals 13 and 14
      4. the player in trouble in this room: goal 10 (by chance)
-     5. the player's items: goals 11 and 12, sorting its own items, a weapon to load
+     5. the player's items: goals 11 and 12, sorting its own items, an item to bring the player
      6. Cindy: a healing item for the player (goal 15)
      7. otherwise the strongest wish's goal
-   Name: worked out from what it does.
-   How the games differ: File 2 adds step 2 and step 5's item sorting and weapon roll, helps a player in danger as
+
+   How the games differ: File 2 adds step 2 and step 5's item sorting and item roll, helps a player in danger as
    well as a dying one, and goes to help only by the help-chance table's roll; File 1 always goes to a dying player.
-   File 1 also lets motion kind 4 choose.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 1 also lets motion kind 4 choose. */
 void Partner_ChooseGoal(DrawObjFull *obj) {
-    DrawObjFull *me;
+    DrawObjFull *player;
     u8 how;
     DrawObjFull *other;
     s32 i;
@@ -245,7 +238,7 @@ void Partner_ChooseGoal(DrawObjFull *obj) {
     u8 sel;
 
     how = 0;
-    me = &gPlayers[0];
+    player = &gPlayers[0];
     /* Step 1. The other partner is player 2 for partner 1, else player 1. */
     if (obj->kind == 1) {
         other = &gPlayers[2];
@@ -320,44 +313,44 @@ void Partner_ChooseGoal(DrawObjFull *obj) {
     /* Step 4. Help the player (goal 10) when in the same room, when this partner is the one to answer (unk1081, the
        "who answers" mark, is 0) and when the other partner is not helping already. thinkStep[3] tells goal 10 why: 0
        dying, 1 motion kind 0x30 (sinking, with flag 0x1000000), 2 motion kind 0x25, 3 in danger. */
-    if (me->room == obj->room && obj->unk1081 == 0 && other->goal != 10) {
+    if (player->room == obj->room && obj->unk1081 == 0 && other->goal != 10) {
         /* how: 1 the player is dying, 4 in danger, 0 while the player is in another hurt state (status bits 0x10 to
            0x100). */
-        if (me->status & 8) {
+        if (player->status & 8) {
             how = 1;
         }
-        if (me->condition == CONDITION_DANGER) {
+        if (player->condition == CONDITION_DANGER) {
             how = 4;
         }
-        if (me->status & 0x1F0) {
+        if (player->status & 0x1F0) {
             how = 0;
         }
         if (how) {
             /* The player's last ad-lib (unk1075) was 5 and its "now" wishes still hold (unk1084, frames left):
                always go. */
-            if (me->unk1075 == 5 && obj->unk1084 != 0) {
+            if (player->unk1075 == 5 && obj->unk1084 != 0) {
                 Partner_SetGoal(obj, 10);
                 obj->thinkStep[3] = how - 1;
                 return;
             }
             /* Else, unless the no-roll timer at 0x10D4 runs, go by chance: the help-chance table's percent by
-               inDanger (0 to 2; in File 2 a level Partner_Restart takes from the pair-of-characters table
+               f2_pairLevel (0 to 2; in File 2 a level Partner_Restart takes from the pair-of-characters table
                D_007F1E70): 0, 30, 70 for a player in danger; 10, 80, 100 for a dying one. */
             if (obj->f2_unk10D4 == 0) {
                 row = HelpChanceRow(how);
-                if ((f32)(random_number(1) % 100) < (f32)*(D_007F1EB0[0] + obj->inDanger + row * 3)) {
+                if ((f32)(random_number(1) % 100) < (f32)*(D_007F1EB0[0] + obj->f2_pairLevel + row * 3)) {
                     Partner_SetGoal(obj, 10);
                     obj->thinkStep[3] = how - 1;
                     return;
                 }
             }
         }
-        if (me->motionKind == 0x30 && (me->flags & 0x1000000)) {
+        if (player->motionKind == 0x30 && (player->flags & 0x1000000)) {
             Partner_SetGoal(obj, 10);
             obj->thinkStep[3] = 1;
             return;
         }
-        if (me->motionKind == 0x25) {
+        if (player->motionKind == 0x25) {
             Partner_SetGoal(obj, 10);
             obj->thinkStep[3] = 2;
             return;
@@ -366,13 +359,13 @@ void Partner_ChooseGoal(DrawObjFull *obj) {
     /* Step 5. The player holds an item out to this partner (the look step puts on the "offered" mark unk1080): goal
        11, take it. */
     if (obj->unk1080 == 1) {
-        obj->wantItem = me->useItem;
+        obj->wantItem = player->useItem;
         Partner_SetGoal(obj, 11);
         return;
     }
     /* The bring-an-item timer (unk108A; what sets it is not in our C yet) runs: goal 12, bring the player an item,
        unless the partner is marked 0x40 at 0x10BA. */
-    if (obj->unk108A != 0 && obj->room == me->room) {
+    if (obj->unk108A != 0 && obj->room == player->room) {
         obj->unk108A = 0;
         if (!(obj->f2_unk10BA & 0x40)) {
             Partner_SetGoal(obj, 12);
@@ -381,26 +374,26 @@ void Partner_ChooseGoal(DrawObjFull *obj) {
     }
     /* The partner has been asked to sort its items (the count at 0x10B4 is not 0): it queues inventory event 0x20,
        "sort its items", and stops here if that started something. */
-    if (obj->unk10B4 != 0 && obj->room == me->room) {
+    if (obj->unk10B4 != 0 && obj->room == player->room) {
         obj->unk10B4 = 0;
         obj->inventoryEvents = 0x20;
         if (Partner_ServiceInventoryEvents(obj) != 0) {
             return;
         }
     }
-    /* Unless the no-roll timer at 0x10B2 runs, by chance: goal 12 with the item choose_partner_item_to_load picks. The
-       percent (0, 30, 70 by inDanger, as above) is in the three bytes after the help-chance table's six: row 2 reaches
-       the next table. */
-    if (obj->f2_unk_10B2 == 0 && obj->room == me->room &&
-        (f32)(random_number(1) % 100) < (f32)D_007F1EB0[2][obj->inDanger]) {
+    /* Unless the no-roll timer at 0x10B2 runs, by chance: goal 12 with the item Partner_ChooseItemToBring picks. The
+       percent (0, 30, 70 by f2_pairLevel, as above) is in the three bytes after the help-chance table's six: row 2
+       reaches the next table. */
+    if (obj->f2_unk_10B2 == 0 && obj->room == player->room &&
+        (f32)(random_number(1) % 100) < (f32)D_007F1EB0[2][obj->f2_pairLevel]) {
         obj->unk108A = 0;
-        obj->f2_unk10AC[0] = choose_partner_item_to_load(obj);
+        obj->f2_unk10AC[0] = Partner_ChooseItemToBring(obj);
         Partner_SetGoal(obj, 12);
         return;
     }
     /* Step 6. Cindy with a healing item that suits the player: goal 15, take it to the player. */
-    if (obj->character == CHARACTER_CINDY && me->room == obj->room &&
-        Partner_PickHealingItem(obj, me, &obj->wantItem) != 0) {
+    if (obj->character == CHARACTER_CINDY && player->room == obj->room &&
+        Partner_PickHealingItem(obj, player, &obj->wantItem) != 0) {
         Partner_SetGoal(obj, 15);
         return;
     }
@@ -447,13 +440,11 @@ void Partner_ChooseGoal(DrawObjFull *obj) {
      4. the player's items: goals 11 and 12
      5. Cindy: a healing item for the player (goal 15)
      6. otherwise the strongest wish's goal
-   Name: worked out from what it does.
+
    How the games differ: File 2's copy (above) also has Alyssa's zone item, helps a player in danger too and only
-   by chance, opens the item menu on request and may load a weapon.
-   Games: File 1 only.
-   Versions: Japanese. */
+   by chance, sorts the partner's items on request and may bring the player an item. */
 void Partner_ChooseGoal(DrawObjFull *obj) {
-    DrawObjFull *me = &gPlayers[0];
+    DrawObjFull *player = &gPlayers[0];
     DrawObjFull *other;
     s32 i;
     u8 best;
@@ -514,18 +505,18 @@ void Partner_ChooseGoal(DrawObjFull *obj) {
     /* Step 3. Help the player (goal 10) when in the same room, when this partner is the one to answer (unk1081, the
        "who answers" mark, is 0) and when the other partner is not helping already. thinkStep[3] tells goal 10 why: 0
        the player is dying, 1 in motion kind 0x30 (sinking) with flag 0x1000000, 2 in motion kind 0x25. */
-    if (me->room == obj->room && obj->unk1081 == 0 && other->goal != 10) {
-        if (me->status & 8) {
+    if (player->room == obj->room && obj->unk1081 == 0 && other->goal != 10) {
+        if (player->status & 8) {
             Partner_SetGoal(obj, 10);
             obj->thinkStep[3] = 0;
             return;
         }
-        if (me->motionKind == 0x30 && (me->flags & 0x1000000)) {
+        if (player->motionKind == 0x30 && (player->flags & 0x1000000)) {
             Partner_SetGoal(obj, 10);
             obj->thinkStep[3] = 1;
             return;
         }
-        if (me->motionKind == 0x25) {
+        if (player->motionKind == 0x25) {
             Partner_SetGoal(obj, 10);
             obj->thinkStep[3] = 2;
             return;
@@ -534,18 +525,18 @@ void Partner_ChooseGoal(DrawObjFull *obj) {
     /* Step 4. The player holds an item out to this partner (the look step puts on the "offered" mark unk1080): goal
        11, take it. The bring-an-item timer (unk108A; what sets it is not in our C yet) runs: goal 12. */
     if (obj->unk1080 == 1) {
-        obj->wantItem = me->useItem;
+        obj->wantItem = player->useItem;
         Partner_SetGoal(obj, 11);
         return;
     }
-    if (obj->unk108A != 0 && obj->room == me->room) {
+    if (obj->unk108A != 0 && obj->room == player->room) {
         obj->unk108A = 0;
         Partner_SetGoal(obj, 12);
         return;
     }
     /* Step 5. Cindy with a healing item that suits the player: goal 15, take it to the player. */
-    if (obj->character == CHARACTER_CINDY && me->room == obj->room &&
-        Partner_PickHealingItem(obj, me, (u8 *)&obj->wantItem) != 0) {
+    if (obj->character == CHARACTER_CINDY && player->room == obj->room &&
+        Partner_PickHealingItem(obj, player, (u8 *)&obj->wantItem) != 0) {
         Partner_SetGoal(obj, 15);
         return;
     }
@@ -596,12 +587,10 @@ void Partner_ChooseGoal(DrawObjFull *obj) {
    player's health or virus level changed; 4 its own did; 8 the first enemy came into view; 0x10 the nearest danger
    band changed.
    It never stops a partner that is busy (Partner_IsBusy), except for File 2's 0x800.
-   Name: worked out from what it does.
-   How the games differ: File 2 tests 0x800 first, before the busy test.
-   Games: Both games.
-   Versions: Japanese. */
+
+   How the games differ: File 2 tests 0x800 first, before the busy test. */
 s32 test_single_actor_goal_interruption_mask(DrawObjFull *obj, s32 mask) {
-    DrawObjFull *me = &gPlayers[0];
+    DrawObjFull *player = &gPlayers[0];
 
 #ifdef VERSION_F2   /* File 2 tests status 0x400 (its 0x200) first: Partner_IsBusy counts it as busy */
     if ((mask & 0x800) && (obj->status & 0x400)) {
@@ -647,10 +636,10 @@ s32 test_single_actor_goal_interruption_mask(DrawObjFull *obj, s32 mask) {
         return 1;
     }
     if (mask & 2) {
-        if (me->healthLevel != me->prevHealthLevel) {
+        if (player->healthLevel != player->prevHealthLevel) {
             return 1;
         }
-        if (me->virusLevel != me->prevVirusLevel) {
+        if (player->virusLevel != player->prevVirusLevel) {
             return 1;
         }
     }
@@ -673,10 +662,7 @@ s32 test_single_actor_goal_interruption_mask(DrawObjFull *obj, s32 mask) {
 
 /* The partner's thinking for this frame: chooses a goal when the old one has ended, then runs that goal's thinking
    step. A step that ends its goal answers 1, and the partner chooses and runs again in the same frame, so it never
-   stands idle for a frame between goals. Runs every frame from Partner_StepFrame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   stands idle for a frame between goals. Runs every frame from Partner_StepFrame. */
 void Partner_RunGoal(DrawObjFull *obj) {
     do {
         Partner_ChooseGoal(obj);
@@ -685,41 +671,33 @@ void Partner_RunGoal(DrawObjFull *obj) {
 
 /* The partner's moves for this frame while it is in a room off screen (the off-screen mark unk105B is on): first
    sets the motion kind other players would see for its moving step (walking, climbing), then runs the step from the
-   off-screen moving-step table. Nothing shows: the room is not drawn. Runs every frame from Partner_StepFrame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   off-screen moving-step table. Nothing shows: the room is not drawn. Runs every frame from Partner_StepFrame. */
 void dispatch_single_actor_off_room_action(DrawObjFull *obj) {
-    Partner_SetActionForMoveStep2(obj);
+    Partner_SetOffScreenMotionKind(obj);
     D_008394D0[obj->aiStep](obj);
 }
 
 /* The partner's moves for this frame in the room on screen: runs its moving step from the moving-step table, except
    while the game is loading (gOptions.unk10[2], set while a scenario loads or a room reloads). You see the partner
-   walk, fight or use items. Runs every frame from Partner_StepFrame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   walk, fight or use items. Runs every frame from Partner_StepFrame. */
 void dispatch_actor_action_unless_paused(DrawObjFull *obj) {
     if (gOptions.unk10[2] == 0) {
         D_00839460[obj->aiStep](obj);
     }
 }
 #ifdef VERSION_F1_PAL
-#define RIGHT_STICK 0xFA8
+#define LEFT_STICK 0xFA8
 #else
-#define RIGHT_STICK 0xF98
+#define LEFT_STICK 0xF98
 #endif
 
 /* One frame of a computer partner's brain. Runs every frame for each partner. Its pad is cleared, then it looks,
    thinks and moves (see the file top), and its moves press its buttons and stick. It does nothing while the game is
-   loading (gOptions.unk10[2]), while a room script has stopped it (unkFF1, script op 0x1A4), while a scripted
+   loading (gOptions.unk10[2]), while a room script has stopped it (brainStopped, script op 0x1A4), while a scripted
    reaction holds it (unkBD0), while a scripted paired move has control (D_0048C01D[0]) or while it is dead (status
    bit 0x20).
-   Name: worked out from what it does.
-   How the games differ: File 2 has its own copy, update_partner_frame (choosing_a_goal_f2.c).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: File 2 has its own copy, update_partner_frame (choosing_a_goal_f2.c). */
 void Partner_StepFrame(DrawObjFull *obj) {
     s32 i;
 
@@ -731,10 +709,10 @@ void Partner_StepFrame(DrawObjFull *obj) {
         /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: the stick is
            found by counting bytes from the start of the character (8 bytes per stick); naming the field builds one
            machine step differently. */
-        ((CtrlStick *)((u8 *)obj + i * 8 + RIGHT_STICK))->mag = 0;
-        ((CtrlStick *)((u8 *)obj + i * 8 + RIGHT_STICK))->angle = 0;
-        ((CtrlStick *)((u8 *)obj + i * 8 + RIGHT_STICK))->x = 0;
-        ((CtrlStick *)((u8 *)obj + i * 8 + RIGHT_STICK))->y = 0;
+        ((CtrlStick *)((u8 *)obj + i * 8 + LEFT_STICK))->mag = 0;
+        ((CtrlStick *)((u8 *)obj + i * 8 + LEFT_STICK))->angle = 0;
+        ((CtrlStick *)((u8 *)obj + i * 8 + LEFT_STICK))->x = 0;
+        ((CtrlStick *)((u8 *)obj + i * 8 + LEFT_STICK))->y = 0;
     }
     /* The run mark (unkFF2[0]: 1 run, 0 walk; goal 2 clears it near its goal) back to run, unkFF2[1] to 0; no ad-lib
        to call yet this frame (unk1098). */
@@ -742,7 +720,7 @@ void Partner_StepFrame(DrawObjFull *obj) {
     obj->unkFF2[1] = 0;
     obj->unk1098 = 0;
     /* Look, think, move: the moves from the off-screen table while it is in another room. */
-    if (gOptions.unk10[2] == 0 && !obj->unkFF1 && !obj->unkBD0 && !D_0048C01D[0] &&
+    if (gOptions.unk10[2] == 0 && !obj->brainStopped && !obj->unkBD0 && !D_0048C01D[0] &&
         !(obj->status & 0x20)) {
         func_00822520(obj);
         Partner_RunGoal(obj);
@@ -758,7 +736,7 @@ void Partner_StepFrame(DrawObjFull *obj) {
 /* File 2's partner fields from 0x106E on, as File 2's func_00822520 reads them: include/object.h places several of
    these a few bytes low, and File 2 has fields File 1 lacks (a third queued ad-lib, more timers). q0 to q2 are the
    queued ad-libs (q0 the one called now), t0 and t1 their delays in frames; b0, b8, c0, c8 are the wishes' mode, now,
-   danger and total parts (File 1's weightsMode, weightsNow, weightsItem, weights). */
+   danger and total parts (File 1's weightsMode, weightsNow, weightsDanger, weights). */
 typedef struct {
     u8 unk0[0x106E];
     u16 w106E;          /* 0x106E */
@@ -779,7 +757,7 @@ typedef struct {
     u8 unk10BF;
     u16 t0;             /* 0x10C0 */
     u16 t1;             /* 0x10C2 */
-    s32 item;           /* 0x10C4 */
+    s32 keptWish;       /* 0x10C4 */
     u16 itemId;         /* 0x10C8 */
     u8 unk10CA[0x10D4 - 0x10CA];
     u16 w10D4;
@@ -807,12 +785,10 @@ typedef struct {
    How the games differ: File 2 answers the player's ad-libs from 1500 game units (File 1 1000), answers ad-lib 3
    (situation 18) and calls situation 19 while held by an enemy. It tells Partner_RollObeyAdLib which ad-lib it rolls
    for (0, 2, 1, 3 for ad-libs 2, 4, 5, 8); File 1 rolls ad-lib 8 once a room and always obeys ad-lib 5. File 2 keeps
-   three queued ad-libs and more timers, and flag 0x10 at 0x10BA stops it taking an offered item.
-   Games: File 2 only.
-   Versions: Japanese. */
+   three queued ad-libs and more timers, and flag 0x10 at 0x10BA stops it taking an offered item. */
 void func_00822520(DrawObjFull *obj) {
     s32 say = -1;
-    DrawObjFull *me = &gPlayers[0];
+    DrawObjFull *player = &gPlayers[0];
     f32 v[3];
     s32 prio;
     s32 hit;
@@ -880,7 +856,7 @@ void func_00822520(DrawObjFull *obj) {
     if (obj->room == other->room && obj->unk1088 == 0) {
         if (other->unk1088 != 0) {
             obj->unk1081 = 2;
-        } else if (!(gCharRelations[obj->kind][me->kind].dist <= gCharRelations[other->kind][me->kind].dist)) {
+        } else if (!(gCharRelations[obj->kind][player->kind].dist <= gCharRelations[other->kind][player->kind].dist)) {
             obj->unk1081 = 1;
         }
     }
@@ -903,18 +879,18 @@ void func_00822520(DrawObjFull *obj) {
             p->c0[i] = w[1][i];
         }
     }
-    if (me->status & 8) {
+    if (player->status & 8) {
         p->c0[0] = 0x32;
     }
     /* Step 4. Within 1500 game units, a new ad-lib of the player's (the "new ad-lib" mark unk1082) and not answered
        in the last 90 frames (3 seconds). */
-    if (gCharRelations[obj->kind][me->kind].dist < 1500 && obj->unk1086 == 0 && me->unk1082 != 0) {
+    if (gCharRelations[obj->kind][player->kind].dist < 1500 && obj->unk1086 == 0 && player->unk1082 != 0) {
         /* unk1075 is the player's last ad-lib (Speech_Update sets it). say is the partner's answer, a situation
            for Partner_QueueAdLib. An obeyed ad-lib copies the mode's row for it into the "now" wishes for the
            character's time in the obey-time table (D_00838CC0), held in unk1084, and puts on the "wishes changed"
            mark unk1083 (the goal stops, mask bit 1). After answering it waits 90 frames, 3 seconds (unk1086), before
            answering again. */
-        switch (me->unk1075) {
+        switch (player->unk1075) {
         case 1:
             if (!(obj->status & 8)) {
                 say = 10;
@@ -930,7 +906,7 @@ void func_00822520(DrawObjFull *obj) {
         case 9:
         case 10:
             /* Ad-lib 9 or 10 picks partner 1 or 2: that one answers for 300 frames (10 seconds, unk1088). */
-            if (obj->kind == me->unk1075 - 8) {
+            if (obj->kind == player->unk1075 - 8) {
                 obj->unk1088 = 300;
                 other->unk1088 = 0;
             }
@@ -943,7 +919,7 @@ void func_00822520(DrawObjFull *obj) {
                 if (!(obj->status & 8)) {
                     say = 5;
                 }
-                if (Partner_RollObeyAdLib(obj, me, 0) != 0) {
+                if (Partner_RollObeyAdLib(obj, player, 0) != 0) {
                     obj->unk1084 = D_00838CC0[obj->character];
                     obj->unk1083 = 1;
                     memcpy(p->b8, p->mode + 0x8, 8);
@@ -957,7 +933,7 @@ void func_00822520(DrawObjFull *obj) {
             }
             if (obj->unk1081 == 0) {
                 say = 6;
-                if (Partner_RollObeyAdLib(obj, me, 2) != 0) {
+                if (Partner_RollObeyAdLib(obj, player, 2) != 0) {
                     obj->unk1084 = D_00838CC0[obj->character];
                     obj->unk1083 = 1;
                     memcpy(p->b8, p->mode + 0x18, 8);
@@ -972,7 +948,7 @@ void func_00822520(DrawObjFull *obj) {
             if (!(obj->status & 8)) {
                 say = 7;
             }
-            if (Partner_RollObeyAdLib(obj, me, 1) != 0) {
+            if (Partner_RollObeyAdLib(obj, player, 1) != 0) {
                 obj->unk1084 = D_00838CC0[obj->character];
                 obj->unk1083 = 1;
                 memcpy(p->b8, p->mode + 0x10, 8);
@@ -987,7 +963,7 @@ void func_00822520(DrawObjFull *obj) {
                 if (!(obj->status & 8)) {
                     say = 8;
                 }
-                if (Partner_RollObeyAdLib(obj, me, 3) != 0) {
+                if (Partner_RollObeyAdLib(obj, player, 3) != 0) {
                     obj->unk1084 = D_00838CC0[obj->character];
                     obj->unk1083 = 1;
                     memcpy(p->b8, p->mode + 0x20, 8);
@@ -1058,14 +1034,14 @@ void func_00822520(DrawObjFull *obj) {
         p->c8[i] += p->c0[i];
     }
     p->c8[3] += D_0023B900[obj->dangerNear];
-    if (p->item != -1) {
+    if (p->keptWish != -1) {
         if ((u8)Char_FindItemSlot(obj, p->itemId) == 0) {
-            p->item = -1;
+            p->keptWish = -1;
         } else {
             /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: the wish is
                reached by adding its number first, then the wishes' place in the character; naming the field adds
                them the other way round. */
-            FIELD((u8 *)(p->item + (s32)obj), u8, 0x10F4) = 0xFF;
+            FIELD((u8 *)(p->keptWish + (s32)obj), u8, 0x10F4) = 0xFF;
         }
     }
     /* Step 7. The player in motion kind 0x15 at step 10 holds an item out: this partner takes it (the "offered" mark
@@ -1073,7 +1049,7 @@ void func_00822520(DrawObjFull *obj) {
        0x10 at 0x10BA. */
     if (p->w10BA & 0x10) {
         obj->unk1080 = 0;
-    } else if (me->motionKind == 0x15 && me->act[2] == 10 && me->room == obj->room) {
+    } else if (player->motionKind == 0x15 && player->act[2] == 10 && player->room == obj->room) {
         if (obj->unk1081 == 0 && other->goal != 11 && obj->unk1080 == 0) {
             obj->unk1080 = 1;
         }
@@ -1175,12 +1151,10 @@ void func_00822520(DrawObjFull *obj) {
      8. what to call out
      9. count the timers down
    How the games differ: File 2's copy (above) answers from 1500 game units, answers more ad-libs and keeps three
-   queued ad-libs.
-   Games: File 1 only.
-   Versions: Japanese. */
+   queued ad-libs. */
 void func_00822520(DrawObjFull *obj) {
     s32 say = -1;
-    DrawObjFull *me = &gPlayers[0];
+    DrawObjFull *player = &gPlayers[0];
     f32 v[3];
     s32 prio;
     s32 hit;
@@ -1247,13 +1221,13 @@ void func_00822520(DrawObjFull *obj) {
     if (obj->room == other->room && obj->unk1088 == 0) {
         if (other->unk1088 != 0) {
             obj->unk1081 = 2;
-        } else if (!(gCharRelations[obj->kind][me->kind].dist <= gCharRelations[other->kind][me->kind].dist)) {
+        } else if (!(gCharRelations[obj->kind][player->kind].dist <= gCharRelations[other->kind][player->kind].dist)) {
             obj->unk1081 = 1;
         }
     }
     /* Step 3. The danger part: the mode's "player in danger" row and "partner in danger" row, the higher of each
        pair; wish 0 (stay beside the player) is 50 while the player is dying. */
-    if (me->inDanger == 0) {
+    if (player->inDanger == 0) {
         memset(w[0], 0, 8);
     } else {
         memcpy(w[0], (u8 *)obj->modeInfo + 0x28, 8);
@@ -1265,23 +1239,23 @@ void func_00822520(DrawObjFull *obj) {
     }
     for (i = 0; i < 8; i++) {
         if (w[0][i] >= w[1][i]) {
-            obj->weightsItem[i] = w[0][i];
+            obj->weightsDanger[i] = w[0][i];
         } else {
-            obj->weightsItem[i] = w[1][i];
+            obj->weightsDanger[i] = w[1][i];
         }
     }
-    if (me->status & 8) {
-        obj->weightsItem[0] = 0x32;
+    if (player->status & 8) {
+        obj->weightsDanger[0] = 0x32;
     }
     /* Step 4. Within 1000 game units, a new ad-lib of the player's (the "new ad-lib" mark unk1082) and not answered
        in the last 90 frames (3 seconds). */
-    if (gCharRelations[obj->kind][me->kind].dist < 1000.0f && obj->unk1086 == 0 && me->unk1082 != 0) {
+    if (gCharRelations[obj->kind][player->kind].dist < 1000.0f && obj->unk1086 == 0 && player->unk1082 != 0) {
         /* unk1075 is the player's last ad-lib (Speech_Update sets it). say is the partner's answer, a situation
            for Partner_QueueAdLib. An obeyed ad-lib copies the mode's row for it into the "now" wishes for the
            character's time in the obey-time table (D_00838CC0), held in unk1084, and puts on the "wishes changed"
            mark unk1083 (the goal stops, mask bit 1). After answering it waits 90 frames, 3 seconds (unk1086), before
            answering again. */
-        switch (me->unk1075) {
+        switch (player->unk1075) {
         case 1:
             if (!(obj->status & 8)) {
                 say = 10;
@@ -1290,7 +1264,7 @@ void func_00822520(DrawObjFull *obj) {
         case 9:
         case 10:
             /* Ad-lib 9 or 10 picks partner 1 or 2: that one answers for 300 frames (10 seconds, unk1088). */
-            if (obj->kind == me->unk1075 - 8) {
+            if (obj->kind == player->unk1075 - 8) {
                 obj->unk1088 = 300;
                 other->unk1088 = 0;
             }
@@ -1303,7 +1277,7 @@ void func_00822520(DrawObjFull *obj) {
                 if (!(obj->status & 8)) {
                     say = 5;
                 }
-                if (Partner_RollObeyAdLib(obj, me, 0) != 0) {
+                if (Partner_RollObeyAdLib(obj, player, 0) != 0) {
                     obj->unk1084 = D_00838CC0[obj->character];
                     obj->unk1083 = 1;
                     memcpy(obj->weightsNow, (u8 *)obj->modeInfo + 0x8, 8);
@@ -1317,7 +1291,7 @@ void func_00822520(DrawObjFull *obj) {
             }
             if (obj->unk1081 == 0) {
                 say = 6;
-                if (Partner_RollObeyAdLib(obj, me, 0) != 0) {
+                if (Partner_RollObeyAdLib(obj, player, 0) != 0) {
                     obj->unk1084 = D_00838CC0[obj->character];
                     obj->unk1083 = 1;
                     memcpy(obj->weightsNow, (u8 *)obj->modeInfo + 0x18, 8);
@@ -1345,7 +1319,7 @@ void func_00822520(DrawObjFull *obj) {
                 if (!(obj->status & 8)) {
                     say = 8;
                 }
-                if (Partner_RollObeyAdLib(obj, me, 1) != 0) {
+                if (Partner_RollObeyAdLib(obj, player, 1) != 0) {
                     obj->unk1084 = D_00838CC0[obj->character];
                     obj->unk1083 = 1;
                     memcpy(obj->weightsNow, (u8 *)obj->modeInfo + 0x20, 8);
@@ -1416,7 +1390,7 @@ void func_00822520(DrawObjFull *obj) {
     for (i = 0; i < 8; i++) {
         obj->weights[i] += obj->weightsMode[i];
         obj->weights[i] += obj->weightsNow[i];
-        obj->weights[i] += obj->weightsItem[i];
+        obj->weights[i] += obj->weightsDanger[i];
     }
     obj->weights[3] += D_0023B900[obj->dangerNear];
     if (obj->unk109C != -1) {
@@ -1428,7 +1402,7 @@ void func_00822520(DrawObjFull *obj) {
     }
     /* Step 7. The player in motion kind 0x15 at step 10 holds an item out: this partner takes it (the "offered" mark
        unk1080 goes to 1) when it answers and the other is not taking one already (goal 11). */
-    if (me->motionKind == 0x15 && me->act[2] == 10 && me->room == obj->room) {
+    if (player->motionKind == 0x15 && player->act[2] == 10 && player->room == obj->room) {
         if (obj->unk1081 == 0 && other->goal != 11 && obj->unk1080 == 0) {
             obj->unk1080 = 1;
         }
@@ -1494,23 +1468,21 @@ void func_00822520(DrawObjFull *obj) {
    (2 seconds), no queued ad-lib, no item kept for later. For any player it first clears the first word of the
    offline script's buffer (D_008534C0); the rest is skipped for a player the pad controls (isNpc 0).
    Runs for each player slot when an offline game starts (Player_ResetProgress, from Players_ResetAllProgress).
-   Name: worked out from what it does.
-   How the games differ: File 2 has its own copy, Partner_Restart (choosing_a_goal_f2.c).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: File 2 has its own copy, Partner_Restart (choosing_a_goal_f2.c). */
 void Partner_ResetBrain(DrawObjFull *obj) {
     /* Every player, partner or not: the offline script buffer's first word back to 0. */
     D_008534C0[0] = 0;
     if (obj->isNpc != 0) {
         /* Tell the room the partner is here again (Room_RegisterActor, then a message carrying 0); its on-screen
-           mark (unk105B) to "not known" (0xFF), its new-room mark (unk1064), the script stop (unkFF1), the queued
+           mark (unk105B) to "not known" (0xFF), its new-room mark (unk1064), the script stop (brainStopped), the queued
            ad-lib (unk1098, unk1099, unk109A), the failed ad-lib's room (unk107C), the "wishes changed" mark
            (unk1083), the walk mark (unk1034) and the script's kept wish (unk109C) all cleared. */
         Room_RegisterActor(0, obj->kind);
         Partner_SendRoomMessage(obj, 0);
         obj->unk105B = 0xFF;
         obj->unk1064 = 0;
-        obj->unkFF1 = 0;
+        obj->brainStopped = 0;
         obj->unk1098 = 0;
         obj->unk1099 = 0;
         obj->unk109A = 0;
@@ -1528,10 +1500,7 @@ void Partner_ResetBrain(DrawObjFull *obj) {
 /* Gives the partner mode `mode` (0 to 19, D_00838860): the mode's wishes become its own, and the "now" and danger
    parts are cleared. A higher number is ignored. Called when a brain restarts (mode 0), by the room script op that
    sets a partner's mode, and when a save is restored; you see the partner act more boldly or cautiously after it.
-   The modes table is D_00838860 (above).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   The modes table is D_00838860 (above). */
 void Partner_SetProfile(DrawObjFull *obj, s32 mode) {
     PartnerMode *m;
 
@@ -1540,16 +1509,13 @@ void Partner_SetProfile(DrawObjFull *obj, s32 mode) {
         obj->modeInfo = m = &D_00838860[mode];
         memcpy(obj->weightsMode, m, 8);
         memset(obj->weightsNow, 0, 8);
-        memset(obj->weightsItem, 0, 8);
+        memset(obj->weightsDanger, 0, 8);
     }
 }
 
 /* Gives the partner goal v (the list is at the file top) and starts its thinking step from the beginning. Goal 0
    ends the old goal: the old one is kept in prevGoal, and Partner_ChooseGoal may choose again (its "may choose" mark
-   unk1074 goes to 1). Every thinking step calls it when it starts or ends a goal.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   unk1074 goes to 1). Every thinking step calls it when it starts or ends a goal. */
 void Partner_SetGoal(DrawObjFull *obj, u16 v) {
     s32 i;
 
@@ -1567,10 +1533,7 @@ void Partner_SetGoal(DrawObjFull *obj, u16 v) {
 }
 
 /* Gives the partner moving step v (the moving-step table's list, D_00839460 above) and starts it from the beginning;
-   the old one is kept in prevAiStep. The thinking steps call it when they pick how the partner moves next.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the old one is kept in prevAiStep. The thinking steps call it when they pick how the partner moves next. */
 void Partner_SetAction(DrawObjFull *obj, u16 v) {
     obj->prevAiStep = obj->aiStep;
     obj->aiStep = v;
@@ -1579,9 +1542,7 @@ void Partner_SetAction(DrawObjFull *obj, u16 v) {
 
 /* Starts the partner's moving step from the beginning: the four numbers that say how far into the step it is
    (moveSubStep) go to 0, and so does wayBusy (1 while a move along its route runs). v is not used. Partner_SetAction
-   and Partner_EnterOrLeaveRoom call it. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   and Partner_EnterOrLeaveRoom call it. */
 void Partner_ClearSubSteps(DrawObjFull *obj, u16 v) {
     s32 i;
 
@@ -1597,10 +1558,8 @@ void Partner_ClearSubSteps(DrawObjFull *obj, u16 v) {
    0x4000000), or while it is being hurt or held (status bit 0x200, File 2 0x400). A busy partner's goal is not stopped
     and
    it is not tested for being stuck. Called every frame by the look and thinking steps.
-   Name: worked out from what it does.
-   How the games differ: in File 2 motion kind 4 counts as busy.
-   Games: Both games.
-   Versions: Japanese. */
+
+   How the games differ: in File 2 motion kind 4 counts as busy. */
 s32 Partner_IsBusy(DrawObjFull *obj) {
     switch (obj->motionKind) {
     case 0:
@@ -1635,9 +1594,7 @@ s32 Partner_IsBusy(DrawObjFull *obj) {
 
 /* Queues a room message about this partner with the number v in it (Room_QueueActorMessage), so the room's other
    code hears of it. Only Partner_ResetBrain and Partner_Restart call it, with 0, when a partner's brain restarts;
-   nothing shows on screen. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   nothing shows on screen. */
 void Partner_SendRoomMessage(DrawObjFull *obj, s8 v) {
     u8 b[4];
 
@@ -1648,22 +1605,16 @@ void Partner_SendRoomMessage(DrawObjFull *obj, s8 v) {
     Room_QueueActorMessage(0, obj->kind, b, -1);
 }
 
-/* Does nothing. Mark_Update calls it for a mark of type 0 (a player's), which needs no route update.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Does nothing. Mark_Update calls it for a mark of type 0 (a player's), which needs no route update. */
 void single_actor_goal_support_no_op(void) {
 }
 
-/* Whether the player is too busy to be handed an item: 1 in the moves listed (motion kinds: 0xA busy at a door, 0xB
-   walking to a spot, 0xD, 0x10, 0x1A, 0x25 to 0x32 and 0x39, 0x3A door and scripted moves), while the player uses a
-   door (flag 0x10000), a zone's event marks the player (flag 0x20000) or a scene places the player (flag 0x4000000),
-   or while the player is being hurt or held (status bit 0x200, File 2 0x400). The first argument is not used. The steps
-   that bring the player an item (goals 12 and 15) call it and give up while it is 1. Name: worked out from what it
-   does.
-   How the games differ: File 1 also counts motion kinds 0xC and 0x2A; File 2 counts 0x33, 0x40, 0x44, 0x45, 0x46.
-   Games: Both games.
-   Versions: Japanese. */
+/* Whether the player is too busy to be handed an item: 1 in the moves listed (motion kinds: 6 and 7, 0xA busy at a
+   door, 0xB walking to a spot, 0xD, 0x10, 0x1A, 0x25 to 0x32 and 0x39, 0x3A door and scripted moves), while the player
+   uses a door (flag 0x10000), a zone's event marks the player (flag 0x20000) or a scene places the player (flag
+   0x4000000), or while the player is being hurt or held (status bit 0x200, File 2 0x400). The first argument is not
+   used. The steps that bring the player an item (goals 12 and 15) call it and give up while it is 1.
+   How the games differ: File 1 also counts motion kinds 0xC and 0x2A; File 2 counts 0x33, 0x40, 0x44, 0x45, 0x46. */
 s32 Partner_OtherIsBusy(s32 unused, DrawObjFull *other) {
     switch (other->motionKind) {
     case 0x6:
@@ -1715,20 +1666,14 @@ s32 Partner_OtherIsBusy(s32 unused, DrawObjFull *other) {
 #endif
 }
 
-/* Goal 6's thinking step: ends the goal at once, so the partner chooses again next frame. Name: worked out from what
-   it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Goal 6's thinking step: ends the goal at once, so the partner chooses again next frame. */
 s32 Partner_GoalReset(DrawObjFull *obj) {
     Partner_SetGoal(obj, 0);
     return 0;
 }
 
 /* Goal 0's thinking step: does nothing and answers 0 ("stop for this frame"). With no goal the partner just chooses
-   one (Partner_ChooseGoal).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   one (Partner_ChooseGoal). */
 s32 single_actor_goal_zero_returns_zero(void) {
     return 0;
 }
@@ -1736,9 +1681,7 @@ s32 single_actor_goal_zero_returns_zero(void) {
 /* Whether the partner is doing something: 1 in any move but motion kinds 0 to 5 (0 no special move, 1 walking, 3
    running, 5 turning round, and 2 and 4; File 2 leaves out 4), while it uses a door (flag 0x10000) or a zone's event
    marks it (flag 0x20000), or while it is being hurt or held (status bit 0x200, File 2 0x400). Partner_ChooseGoal then
-   picks goal 2 (walk to a place) in place of a fight. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   picks goal 2 (walk to a place) in place of a fight. */
 s32 Partner_IsNotIdle(DrawObjFull *obj) {
     switch (obj->motionKind) {
     case 0:

@@ -3,14 +3,10 @@
    one is in use, clearing the list of them, and taking an Ethernet driver back out. A driver is the small program on
    the console's second processor (the IOP) that runs a device; a module is one such program file.
 
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/net_devices.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/net_devices.c. */
 
 #include "capcom/common_9.h"
 #include "capcom/sif_2.h"
-#include "capcom/yn.h"                /* NetDevice */
 #include "capcom/net_tcp.h"
 #include "capcom/net_devices.h"
 #include "capcom/net_settings.h"
@@ -26,9 +22,7 @@
 /* Tells the lobby about the device in use, at login (LobbyLogin_RunStep): its maker and product numbers, whether the
    USB keyboard is ready (1) or not (0), and for a modem-type device (NET_DEV_MODEM, NET_DEV_PPP_OTHER) the link speed
    in hundreds of bits a second (0 for any other device). The player sees nothing; the lobby server is told.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00309B90
 // src: MH1 0x00232C50
 void DeviceGetOptionalStatus(s16 *outVendor, s16 *outProduct, s16 *outKbReady, s16 *outSpeed) {
@@ -51,9 +45,7 @@ void DeviceGetOptionalStatus(s16 *outVendor, s16 *outProduct, s16 *outKbReady, s
    them again: the list's first 32 bytes are filled with 255 (0xFF, the "empty" mark) and both counts become -1 (not
    read yet). Runs when the network programs on the PlayStation 2's input/output chip are started (the driver modules:
    the programs that work each device), when the connection is closed, and after a driver is taken out.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00309FD0
 // src: MH1 0x00233280
 void DeviceSelectInitialize(void) {
@@ -72,9 +64,7 @@ void DeviceSelectInitialize(void) {
    the driver's own program (only LANEGG and SMAP have one), loads the USB device searcher again, waits until the main
    chip can call it again (binds its service number), forgets the device and reads the device list again. Returns 0, or
    -1 for modem-type devices and the AN986 driver.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x0030A140
 // src: MH1 0x002332C0
 s32 DeviceRollbackDriver(void) {

@@ -9,8 +9,8 @@
 typedef struct YnEntry {
     s32 state;          /* 2: not usable */
     s32 id;             /* -1: empty */
-    char *name;
-    char *vendor;
+    char *vendor;       /* the adapter's maker */
+    char *product;      /* the adapter's product name */
     u8 *config;         /* the settings read from the entry, or 0 */
 } YnEntry;
 
@@ -71,7 +71,7 @@ typedef struct ObYnWork {
     u16 numStep;        /* 0x48: the digit being changed */
     s8 drawnParts;      /* 0x4A: which screen's picture parts are drawn (0: none) */
     s8 buttonSet;           /* 0x4B: which set of buttons the screen shows */
-    u8 unk4C;
+    s8 title;           /* 0x4C: the screen's title, an index into gNetScreenTitles */
     s8 screen;          /* 0x4D: which screen's fields are drawn (MH2 YnWork.screen) */
     s8 msg;             /* 0x4E: the message or dialog on screen (MH2 YnWork.msg) */
     u8 help;            /* 0x4F: the help line, an index into D_005ECA20 and D_005ECAC0 (MH2 YnWork.help) */

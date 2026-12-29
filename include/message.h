@@ -14,7 +14,7 @@ typedef struct {
 /* The in-game message queue: scripts and the game queue messages (Msg_Queue), the game task
    shows them (Msg_ShowNext). 16 entries, read at gMsgQueueReadPos, written at gMsgQueueWritePos. */
 typedef struct {
-    u16 v[8];           /* kind (1 talk, 3 an item's, ...), the text (two bytes), who says it, the item */
+    u16 v[8];           /* kind (1 talk, 3 an item's, ...), the text (two bytes), who says it, the event flag */
 } EventMsg;
 
 extern EventMsg gMsgQueue[16];
@@ -27,7 +27,7 @@ typedef struct {
     s8 player;          /* 0x01: the player its character was copied from (-1: none) */
     s8 loaded;          /* 0x02: 1: its character's model is loaded for the message; 0: it is the player's own */
     s8 form;            /* 0x03: which of its character's models (Character.form) */
-    s32 id;            /* 0x04: (its character, a DrawObjFull *) */
+    s32 character;     /* 0x04: its character (a DrawObjFull *) */
     s32 n;              /* 0x08 */
     u16 a[16][2];       /* 0x0C */
     u16 b[16][2];       /* 0x4C */
@@ -67,8 +67,8 @@ typedef struct {
     u8 unk33;
     s32 who2;           /* 0x34 */
     s32 enemyCount;     /* 0x38: how many of its cast are enemies */
-    s32 owner;          /* 0x3C: who has the item (player + 1), then its place in the list + 1 */
-    s32 item;           /* 0x40 */
+    s32 owner;          /* 0x3C: who raised the event flag (player + 1), then its place in the list + 1 */
+    s32 flag;           /* 0x40: its event flag's number */
     u8 unk44[4];
     s32 status[0x28];   /* 0x48: the listed players' status (unkBA0) */
     u8 pl[8];           /* 0xE8: the listed players' numbers */
@@ -169,7 +169,7 @@ typedef struct {
     s32 unk117C;        /* 0x117C */
     union {
         u16 id;         /* 0x1180: its number in the names of its model and texture files */
-        s32 fileNumber; /* (the same, as Msg_PlaceCast stores it) */
+        s32 fileNumber; /* (the same, as Msg_SetUpCast stores it) */
     };
     u8 unk1184[0x118C - 0x1184];
     s32 flags;          /* 0x118C: 1 unk117C set, 2 placed */
@@ -253,7 +253,7 @@ s32 Msg_LoadShown(s32 mode);   /* defined in game_flow/game_setup/event_messages
 void Msg_ClearActors(void);
 void Msg_ReleaseForNext(void);
 void Msg_ReleaseRoomAndListChars(void);
-s32 Msg_AllSeenToEnd(void);
+s32 Msg_AllAskedToSkip(void);
 void Msg_RunNothing(void);
 s32 *Msg_FindCameraChunk(s32 idx);
 void Msg_Play(void);

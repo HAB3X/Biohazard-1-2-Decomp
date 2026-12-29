@@ -5,7 +5,7 @@
 #include "common.h"
 
 extern s32 D_0021C954[];
-extern f32 D_00239CDC;
+extern f32 gQuarterTurn;
 extern f32 D_00239CF0;
 extern s8 D_0023BD84;
 extern s8 D_0023BD85;

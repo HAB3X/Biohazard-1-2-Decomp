@@ -1,1 +1,0 @@
-- Sony's network settings screens, and the network configuration library (netcnfif) under them: setting up the network adapter and connection.

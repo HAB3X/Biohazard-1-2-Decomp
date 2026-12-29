@@ -31,11 +31,9 @@ static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
     Char_SaveStart(o);
 }
 
-/* Step 0x90: is swept off by who hit it: falls into the water where there is some, else takes a hit; then gets up.
-   Runs when Char_RunHurtStep calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Action 3, step 0x43 (motion kind 0x90): is swept off by who hit it: falls into the water where there is some, else
+   takes a hit; then gets up.
+   Runs when Char_RunHurtStep calls it. */
 void Char_StepSweptOff(DrawObjFull *o) {
     ActorF2 *a = (ActorF2 *)o;
     u8 kind = 0;
@@ -83,10 +81,7 @@ void Char_StepSweptOff(DrawObjFull *o) {
 }
 
 /* Motion kinds 0x38 and 0xA: goes to a door's spot and strikes the door, which then throws it back.
-   Runs as entry 179 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 179 of the table that Char_RunKindStep reads. */
 void Char_StepHitByOwnDoor(DrawObjFull *o) {
     ActorF2 *a = (ActorF2 *)o;
 
@@ -158,10 +153,7 @@ void Char_StepHitByOwnDoor(DrawObjFull *o) {
 }
 
 /* Step 0x6C: puts its weapon away and goes behind a door to hide, for 1 to 10 seconds.
-   Runs as entry 108 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 108 of the table that Char_RunKindStep reads. */
 void Char_StepGoIntoHiding(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->noHitTimer = 0xFF;
@@ -208,10 +200,7 @@ void Char_StepGoIntoHiding(DrawObjFull *o) {
 }
 
 /* Motion kind 0xB: climbs off a thing of the room, with another motion for a high one, and gives its place on it free.
-   Runs as entry 55 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 55 of the table that Char_RunKindStep reads. */
 void Char_StepClimbOffRoomModel(DrawObjFull *o) {
     o->moveFlags |= 0xF;
     o->noHitTimer = 0xFF;
@@ -240,7 +229,7 @@ void Char_StepClimbOffRoomModel(DrawObjFull *o) {
             }
         }
         or_primary_motion_track_flags_82(o);
-        switch ((u32)func_0068B270(o->unkCB0)) {
+        switch ((u32)Grid_GetTopHeight(o->unkCB0)) {
         case 100:
         default:
             Char_StartMotionRef(o, 0.0f, 10.0f, D_0071DF20);
@@ -269,10 +258,7 @@ void Char_StepClimbOffRoomModel(DrawObjFull *o) {
 /* Starts the motion of a character who aims while walking, by how its weapon is held and how high it aims (up, level,
    down). how picks the first of the two motions (0), the second (1) or none (2); for hold style 8 the second is one of
    three at random. It blends in over 10 frames.
-   Runs when Char_StepAimWhileWalking calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_StepAimWhileWalking calls it. */
 void Char_StartAimWalkMotion(DrawObjFull *o, s32 how) {
     ShortVec4 ref;
     s32 pick = random_number(1) % 3;
@@ -306,10 +292,7 @@ void Char_StartAimWalkMotion(DrawObjFull *o, s32 how) {
 
 /* Moves the character back from what stands within 200 units ahead of it, 10 units off the floor: to 41 units away, or
    141 when it is an object of the room (hit bit 0x8000). The height stays as it is.
-   Runs when initialize_numeric_action27_contact calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when initialize_numeric_action27_contact calls it. */
 void Char_KeepOffWallAhead(DrawObjFull *o) {
     s32 kind;
     Vec3 hit;
@@ -346,10 +329,7 @@ void Char_KeepOffWallAhead(DrawObjFull *o) {
 }
 
 /* Which side of a thing of the room is within 200 units ahead, 10 units to one side: 1 to 4, or 0 when there is none.
-   Runs when Char_CheckStruggleFree, Char_EdgeSideways and Char_StepSideRoll call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_CheckStruggleFree, Char_EdgeSideways and Char_StepSideMove call it. */
 u8 Char_FindSideOfRoomModel(DrawObjFull *o, s16 side) {
     s32 kind;
     Vec3 hit;

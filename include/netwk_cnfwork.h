@@ -21,7 +21,7 @@ typedef struct {
     u8 unkD;                    /* 0x00D */
     u8 unkE;                    /* 0x00E: bit 1 stops CnfWork_Draw's call */
     u8 unkF;
-    u8 unk10;                   /* 0x010: passed to set_yn_font */
+    u8 unk10;                   /* 0x010: passed to NetSettings_SetStartMode */
     u8 unk11;                   /* 0x011 */
     u8 unk12;                   /* 0x012 */
     u8 unk13;

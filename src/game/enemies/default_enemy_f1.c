@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > default_enemy_f1.c */
-/* An enemy type with no behaviour of its own, File 1: it only stands there playing one animation.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* An enemy type with no behaviour of its own, File 1: it only stands there playing one animation. */
 
 #include "common.h"
 #include "thing.h"
@@ -17,12 +14,9 @@ void Enemy_StartMotionOnAllTracks(Thing *t, s32 motion, f32 start, f32 blend);
    enemy updates (update_slots_f1.c), used for every type the table gives no row of its own. You see it stand and play
    that one animation.
    In: t, the enemy. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void start_motion_0x64_then_advance(Thing *t) {
-    /* Every frame: walls do not stop it, nothing can hit it, and partners ignore it. */
+    /* Every frame: walls do not stop it, nobody pushes it, and partners ignore it. */
     t->moveFlags = 0x17;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->noFloor = 0;

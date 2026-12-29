@@ -7,8 +7,7 @@
    or the right; a header is the short description at the front of a sound file (its rate, channels, loop points and so
    on); a loop is a stretch of a sound that plays again and again, as music does; the sound player (ADXT) plays one
    sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxdcd.h"
 
 int adxsje_nsmpl_to_ofst(int nch, int hdrlen, int nsmpl);
@@ -18,9 +17,7 @@ int adxsje_nsmpl_to_ofst(int nch, int hdrlen, int nsmpl);
    the channels; `spos`, `epos`, the loop's start and end in sound values; then where to put the header's length, how
    many silent values to add in front, and the loop's start and end in bytes.
    No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxenc.c ADXSJE_CalcLpInfo
 void ADXSJE_CalcLpInfo(int nch, int spos, int epos, int *hdrlen, int *ins_nsmpl, int *sofst, int *eofst) {
     int blk;

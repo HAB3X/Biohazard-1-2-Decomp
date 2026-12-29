@@ -1,8 +1,7 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-/* eekernel_gp.h - Sony eekernel.h's GetGp() and SetGp(), its exact text (SDK 3.0.3 eekernel.h).
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
+/* eekernel_gp.h - Sony eekernel.h's GetGp(), SetGp() and ExitHandler(), its exact text (SDK 3.0.3 eekernel.h).
  * Kept apart from eekernel.h so its asm statements sit in one small header of their own. */
 #ifndef DW4_EEKERNEL_GP_H
 #define DW4_EEKERNEL_GP_H
@@ -32,5 +31,8 @@ extern __inline__ void *SetGp(void *newgp)
         );
         return(oldgp);
 }
+
+/* The last step of an interrupt handler: lets other interruptions in again. */
+#define	ExitHandler()		__asm__ volatile("sync.l; ei")
 
 #endif

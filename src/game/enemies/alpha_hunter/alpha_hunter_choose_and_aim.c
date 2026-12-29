@@ -7,12 +7,7 @@
    a full turn.
 
    The aim: each hunter keeps an aiming record in its own record (gHunterWork, which AlphaHunter_Update points at the
-   hunter it runs). Its parts here are written by place: unk40 is "aiming
-   on", unk44 the frames left in the present swing of the upper body, unk46 the turn for this frame, and unk4C the
-   angles (three reached so far, three wanted).
-
-   Games: Both games.
-   Versions: Japanese. */
+   hunter it runs). */
 
 #include "common.h"
 #include "ver.h"
@@ -34,10 +29,7 @@ void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
 
 /* Starts action 1 at step 1 (roam) or, one time in four, step 0 (idle), and tells the other players; the player sees
    the hunter wander off or stand still. Steps call it when they end with no target to go for (a flinch, a hop, the
-   idle loop, an appearance). In File 2 an enemy that another machine runs always idles.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   idle loop, an appearance). In File 2 an enemy that another machine runs always idles. */
 void AlphaHunter_StartIdleOrRoam(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -66,12 +58,8 @@ void AlphaHunter_StartIdleOrRoam(Thing *t) {
 /* With a target: idles or roams when its interest in the target (a score it keeps for each player and NPC from what
    it sees) is under 250; else it tries to start an attack (AlphaHunter_TryStartAttack), and with none goes for the
    target (action 1, step 3). Steps call it when they end (a flinch, a hop, a swing).
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in alpha_hunter_choose_action_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in alpha_hunter_choose_action_f2.c. */
 void AlphaHunter_ChooseNextAction(Thing *t) {
     if (t->target == NULL) {
         return;
@@ -95,10 +83,7 @@ void AlphaHunter_ChooseNextAction(Thing *t) {
 /* Starts a new motion for the hunter, easing from the old one into it so the player sees a smooth change between
    moves; when it is already in that motion, the motion just runs on one frame. The easing (blend) lasts 10 ×
    gFrameStep (20 in normal play). In action 0 (being set up) there is no easing: blend 0, it snaps straight in. In
-   action 1 (moving, which includes idling: its step 0) the blend is 5 × gFrameStep. Most of File 1's steps call it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   action 1 (moving, which includes idling: its step 0) the blend is 5 × gFrameStep. Most of File 1's steps call it. */
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion) {
     f32 blend = 10.0f * (f32)(u32)gFrameStep;
     s16 cur = t->motion;
@@ -117,10 +102,7 @@ void AlphaHunter_ChangeMotion(Thing *t, s32 motion) {
 
 /* Moves the hunter to action act at step, starting at its first piece. It keeps the action and step it was in (for
    the steps that check where it came from), gives it fresh step timers, and sets what to tell the other players'
-   machines (online): message 0x20 when the new action is 10 (reset), else 1. Steps call it whenever they hand over.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   machines (online): message 0x20 when the new action is 10 (reset), else 1. Steps call it whenever they hand over. */
 void AlphaHunter_ChangeAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -138,10 +120,7 @@ void AlphaHunter_ChangeAction(Thing *t, s32 act, s32 step) {
 
 /* Starts a new motion for the hunter with no easing: it snaps straight into the new pose instead of blending from the
    old one; when it is already in that motion, the motion just runs on one frame. Steps call it after a half-turn and
-   when they need an instant change.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   when they need an instant change. */
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion) {
     if (t->motion != motion) {
         Enemy_StartMotion(t, motion, 0.0f, 0.0f);
@@ -151,24 +130,19 @@ void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion) {
 }
 
 /* Clears the hunter's aiming record: aiming off, and all its angles and turns 0, so the upper body stops
-   turning toward a target. The chase, the approach, the set-up and the attack start call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   turning toward a target. The chase, the approach, the set-up and the attack start call it. */
 void AlphaHunter_ClearAim(void) {
-    gHunterWork->unk4C[0] = gHunterWork->unk4C[1] = gHunterWork->unk4C[2] = gHunterWork->unk4C[3] =
-        gHunterWork->unk4C[4] = gHunterWork->unk4C[5] = gHunterWork->unk46[0] = gHunterWork->unk46[1] =
-            gHunterWork->unk46[2] = gHunterWork->unk40 = 0;
+    gHunterWork->aimAngles[0] = gHunterWork->aimAngles[1] = gHunterWork->aimAngles[2] = gHunterWork->aimAngles[3] =
+        gHunterWork->aimAngles[4] = gHunterWork->aimAngles[5] = gHunterWork->stepAngles[0] = gHunterWork->stepAngles[1]
+        =
+            gHunterWork->stepAngles[2] = gHunterWork->active = 0;
 }
 
 /* Aims the hunter's upper body at its target: what the player sees is its body turning to face them. With aim on and a
    target near (under 2000 game units) and ahead (within 0x6000, about 135 degrees, either side), the wanted angles
    are a lean of 0x1200 (about 25 degrees) and a turn toward the target; else the lean alone, facing straight ahead.
    When aiming was off it starts: the first swing takes 8 frames (the aiming record's frames left). Then
-   AlphaHunter_StepAimJoints turns the body a share of the way. The moving steps call it every frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   AlphaHunter_StepAimJoints turns the body a share of the way. The moving steps call it every frame. */
 void AlphaHunter_AimBodyAtTarget(Thing *t, s32 aim) {
     s16 v[4];
     void *p = t->target;
@@ -176,7 +150,7 @@ void AlphaHunter_AimBodyAtTarget(Thing *t, s32 aim) {
 
     if (aim != 0) {
         if (p == NULL || !(t->targetDist < 2000.0f) || t->targetAngle > 0x5FFF || t->targetAngle < -0x5FFF) {
-            gHunterWork->unk40 = 0;
+            gHunterWork->active = 0;
             ok = 0;
         } else {
             ok = 1;
@@ -185,32 +159,29 @@ void AlphaHunter_AimBodyAtTarget(Thing *t, s32 aim) {
         ok = 0;
     }
     if (ok) {
-        gHunterWork->unk4C[3] = 0x1200;
-        gHunterWork->unk4C[0] = 0x1200;
-        gHunterWork->unk4C[4] = t->targetAngle;
-        gHunterWork->unk4C[5] = 0;
+        gHunterWork->aimAngles[3] = 0x1200;
+        gHunterWork->aimAngles[0] = 0x1200;
+        gHunterWork->aimAngles[4] = t->targetAngle;
+        gHunterWork->aimAngles[5] = 0;
     } else {
-        gHunterWork->unk4C[3] = 0x1200;
-        gHunterWork->unk4C[0] = 0x1200;
-        gHunterWork->unk4C[4] = 0;
-        gHunterWork->unk4C[5] = 0;
-        gHunterWork->unk40 = 0;
+        gHunterWork->aimAngles[3] = 0x1200;
+        gHunterWork->aimAngles[0] = 0x1200;
+        gHunterWork->aimAngles[4] = 0;
+        gHunterWork->aimAngles[5] = 0;
+        gHunterWork->active = 0;
     }
-    if (gHunterWork->unk40 == 0) {
-        gHunterWork->unk44 = 8;
-        gHunterWork->unk40 = 1;
+    if (gHunterWork->active == 0) {
+        gHunterWork->framesLeft = 8;
+        gHunterWork->active = 1;
     }
-    v[0] = gHunterWork->unk4C[3];
-    v[1] = gHunterWork->unk4C[4];
-    v[2] = gHunterWork->unk4C[5];
+    v[0] = gHunterWork->aimAngles[3];
+    v[1] = gHunterWork->aimAngles[4];
+    v[2] = gHunterWork->aimAngles[5];
     AlphaHunter_StepAimJoints(t, v);
 }
 
 /* Turns the hunter toward the point `to` by at most step a frame (angles: 65536 a full turn). The chase, the approach,
-   backing away and running after the target call it every frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   backing away and running after the target call it every frame. */
 void AlphaHunter_TurnTowardPoint(Thing *t, f32 *to, s16 step) {
     s16 d = Geom_HeadingTo(t->pos, to) - t->rot[1];
 
@@ -226,12 +197,8 @@ void AlphaHunter_TurnTowardPoint(Thing *t, f32 *to, s16 step) {
 /* NOT USED BY FILE 2: its own is in game/enemies/alpha_hunter/alpha_hunter_steps_f2.c. */
 /* Goes for its target: action 1, step 3 (the chase), with fresh step timers, and tells the other players' machines.
    Steps call it when they notice a target (idling, roaming, recovering).
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in alpha_hunter_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in alpha_hunter_steps_f2.c. */
 void AlphaHunter_StartChase(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -248,10 +215,7 @@ void AlphaHunter_StartChase(Thing *t) {
      - else by the hit's strength: 0 step 5, knocked down, posture 1; 1 step 6, fall after a strong hit; 2 step 2,
        fall then get up
    For steps 6 and 2 the posture is 2, or 1 when the hit landed in the one special place the game marks (hitWhere not
-   0; which body part that is is not known yet).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   0; which body part that is is not known yet). */
 void AlphaHunter_StartStrongHurt(Thing *t) {
     t->act[0] = 3;
     t->act[2] = 0;
@@ -287,10 +251,7 @@ void AlphaHunter_StartStrongHurt(Thing *t) {
 
 /* Answers whether the hunter is falling or down from a hit: the hurt action (action 3) at step 2 (fall then get up),
    4 (fall), 5 (knocked down), 6 (fall after a strong hit) or 7 (hop then knocked down). AlphaHunter_TakeHit asks when
-   a hit lands.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   a hit lands. */
 s32 AlphaHunter_IsInStrongHurt(Thing *t) {
     if (t->act[0] != 3) {
         return 0;
@@ -311,13 +272,9 @@ s32 AlphaHunter_IsInStrongHurt(Thing *t) {
 }
 
 /* Answers whether the hunter is lying down: the down action (action 4) at step 0 or 2. It lies there when it has no
-   health left, and also for a while after a strong hit that did not kill it (AlphaHunter_FallAfterStrongHit). So the
-   name says more than the test: a lying hunter answers 1 even with health left. AlphaHunter_TakeHit asks when a hit
-   lands.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-s32 AlphaHunter_IsDead(Thing *t) {
+   health left, and also for a while after a strong hit that did not kill it (AlphaHunter_FallAfterStrongHit). So
+   it is no test of its health. AlphaHunter_TakeHit asks when a hit lands. */
+s32 AlphaHunter_IsLyingDown(Thing *t) {
     if (t->act[0] != 4) {
         return 0;
     }
@@ -329,10 +286,7 @@ s32 AlphaHunter_IsDead(Thing *t) {
 
 /* Answers whether the hunter is nearly back on its feet: in the down action (action 4), past frame 56 of its getting-up
    motion 0x10 (step 1, from pose 2) or frame 50 of motion 0x11 (step 3, from pose 1). AlphaHunter_TakeHit asks when
-   a hit lands.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   a hit lands. */
 s32 AlphaHunter_IsGettingUpLate(Thing *t) {
     if (t->act[0] != 4) {
         return 0;

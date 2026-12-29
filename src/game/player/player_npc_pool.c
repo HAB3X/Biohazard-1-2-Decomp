@@ -1,10 +1,7 @@
 /* BOTH GAMES | game > player > player_npc_pool.c */
 /* The room's NPCs (survivors and other people the game moves): characters from the pool gNpcPool (0x1170 bytes each,
    0x1180 in File 2), placed from the 64 NPC records gNpcRecords; their update once a frame, and the record changes the
-   room scripts make. Frames are 30 a second.
-
-   Games: Both games.
-   Versions: Japanese. */
+   room scripts make. Frames are 30 a second. */
 
 #define D_0023AE88_IS_ARRAY
 #define ROOM_ACTOR_ID_IS_INT
@@ -39,8 +36,9 @@
 /* An NPC record (0x78 bytes): who appears where, with what (room data). */
 typedef struct {
     u8 active;          /* 0x00 */
-    u8 scenario;        /* 0x01: the room it is in */
-    u8 unk2[2];
+    u8 room;            /* 0x01: the room it is in */
+    u8 unk2;
+    u8 modelVariant;    /* 0x03: (File 2) which of the records with one model */
     u16 model;          /* 0x04: its NPC model (gNpcModelTable) */
     u8 mark;            /* 0x06: give it a room mark (Room_RegisterActor), so online one player's machine runs it */
     u8 flags;           /* 0x07: 1 placed, 8 ..., 0x10 ... */
@@ -51,26 +49,26 @@ typedef struct {
     u8 state;           /* 0x1E: 1, 2 ... */
     s8 only;            /* 0x1F: only in this random variant (+1; 0: always) */
     u8 unk20;
-    u8 unk21;           /* 0x21 */
+    u8 doorTarget;      /* 0x21: the door or next room it is on its way to */
     u16 flags2;         /* 0x22: 0x10 ..., 0x20 ... */
     s8 unk24;           /* 0x24 */
     u8 unk25[3];
-    s32 unk28;          /* 0x28 */
+    s32 phase;          /* 0x28: how far its script is */
     u8 unk2C[4];
-    s32 unk30;          /* 0x30 */
+    s32 npcState;       /* 0x30: its command state (Npc.state) */
     s8 variant;         /* 0x34 */
     u8 unk35[3];
     s32 unk38[3];       /* 0x38 */
     u8 unk44[4];
     u8 unk48[4];        /* 0x48 */
-    u8 unk4C[4];        /* 0x4C */
+    u8 items[4];        /* 0x4C */
     u8 item;            /* 0x50: the item it holds */
     u8 unk51[0x78 - 0x51];
 } NpcRecord;            /* 0x78 */
 
 #ifdef VERSION_F2
 typedef struct {
-    u8 unk0[CHR(0x1180)];
+    u8 unk0[0x1180];
 } Actor1170;
 #else
 typedef struct {
@@ -95,19 +93,15 @@ void Char_RotatedDisplacement(void *o);
 void Char_StepCollSphere(void *o);
 void Actor_QueueTagged(Actor *o);
 s32 Grid_FindUnder(s8 *area, f32 *pos);
-s32 Npc_FindRecord(s32 model, s32 hp, u32 flags);
-s32 Npc_SetUnplacedPosition(s32 model, s8 scenario, f32 *pos, u16 heading);
+s32 Npc_ChangeUnplacedRecord(s32 model, s32 hp, u32 flags);
+s32 Npc_SetUnplacedPosition(s32 model, s8 room, f32 *pos, u16 heading);
 
 /* Takes a free character from the NPC pool (survivors and other people the game moves) and wipes it, keeping only its
    kind (its slot number, which also picks its model memory). The free ones are kept in a list (D_00386BA0, with
    D_0023BDFC counting them); the one taken goes into the room's chain of NPCs (each points to the one before and
    after it; gNpcList is the first, D_0023BE00 the last): at the front, or at the end when `back` is set.
    Out: the NPC, or nothing (NULL, an empty pointer) when the pool is full. Npc_NewFromModel and the helper characters
-   (player_helper_actor.c) use it.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (player_helper_actor.c) use it. */
 Npc *Npc_Alloc(s32 back) {
     Npc *n;
     u8 kind;
@@ -146,14 +140,11 @@ Npc *Npc_Alloc(s32 back) {
    weight and animation sets, shown in the room the game is in.
    When it runs: when a room's NPCs are placed (Npc_PlaceFromScenario).
    Out: the NPC, or nothing (NULL) when the pool is full.
-   Name: worked out from what it does.
+
    Code note: match: (kept this way to rebuild the original exactly) the model's "shared" byte is tested for 0 when
    the two type numbers are picked, and read as a small whole number when it is stored.
-   How the games differ: File 2 also sets the byte at 0x551 to 11 (the body part other characters aim at, as
-   Player_UpdateGunElevation reads it) and lookBone to 21 (the bone the head looks from).
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also sets aimBone to 11 (the body part other characters aim at, as
+   Player_UpdateGunElevation reads it) and lookBone to 21 (the bone the head looks from). */
 Npc *Npc_NewFromModel(u16 model) {
     Npc *n;
     NpcModelInfo *info;
@@ -170,7 +161,7 @@ Npc *Npc_NewFromModel(u16 model) {
     n->unk4[0] = info->shared == 0 ? 3 : 5;
     n->type = ACTOR_TYPE_NPC;
     n->update = Player_Step;
-    /* the in-game draw routine; File 2 names it by its File 1 address */
+    /* the in-game draw routine; File 1 reaches it through D_00341EB0 */
     n->draw = (void *)VER(D_00341EB0, Actor_DrawByKind);
     n->model = (ObjModel *)D_003F3090[n->kind];
     n->form = 0;
@@ -185,7 +176,7 @@ Npc *Npc_NewFromModel(u16 model) {
     n->maxHp = n->hp;
     Player_SetHealthClass(n); /* work out fine / caution / danger from its health */
     n->prevCondition = n->condition;
-    n->gravity = info->unkC;
+    n->heightOffset = info->unkC;
     n->damageScale = 1.0f;
     n->walkScale = 1.0f;
     n->weight = Actor_GetPushWeight(n);
@@ -203,38 +194,38 @@ Npc *Npc_NewFromModel(u16 model) {
     n->pushWorld[1] = 0;
     n->pushWorld[0] = 0;
     n->moveScale = 1.0f;
-    /* its drawing set-up, as every NPC's: its shadow (D_006E7C30), its look (D_006E7C50), its lighting (D_0023AE88)
-       and the animation table of its model (D_006E2480) */
-    n->unk1A8 = D_006E7C30[0];
-    *(Vec4f *)n->unk1AC = *(Vec4f *)*D_006E7C50[0];
-    *(Vec4f *)n->unk1BC = *(Vec4f *)n->unk1AC;
+    /* its drawing set-up, as every NPC's: its shadow (D_006E7C30), its sphere (D_006E7C50), its lighting
+       (D_0023AE88) and the hit shapes of its model (D_006E2480) */
+    n->shadowDef = (void *)D_006E7C30[0];
+    *(Vec4f *)n->sphere = *(Vec4f *)*D_006E7C50[0];
+    *(Vec4f *)n->prevSphere = *(Vec4f *)n->sphere;
 #ifdef VERSION_F1_PAL
     FIELD(n, s32, CHR(0xCB8)) = (s32)*D_006E7C50[0];
 #else
-    n->unkCB8 = (s32)*D_006E7C50[0];
+    n->sphereGoal = (f32 *)*D_006E7C50[0];
 #endif
     n->unkAB0 = D_0023AE88[0];
-    n->unk1D8 = D_006E2480[info->unk4];
+    n->hitShape = (void *)D_006E2480[info->unk4];
     n->unk1DC = n->unkAEC;
     n->flags |= 2;
     /* Its animation sets (two kinds, by the model's shared flag) and its parts shown. */
     n->motions[0] = D_004BBA40;
-    n->motions[1] = (u8)n->motionGroup != 0 ? D_004B7BA0 : D_004B9AF0;
+    n->motions[1] = (u8)n->motionGroup != 0 ? gSharedMotionSet : gPlayerMotionSet;
     n->motions[2] = gMotionStores;
     n->motions2[0] = gMotionStores;
-    n->motions2[1] = (u8)n->motionGroup != 0 ? D_004B7BA0 : D_004B9AF0;
+    n->motions2[1] = (u8)n->motionGroup != 0 ? gSharedMotionSet : gPlayerMotionSet;
     n->motions2[2] = n->motions2[1];
     n->layerCount = 5;
     for (i = 0; i < ((Slot1468 *)n->model)->nparts; i++) {
-        n->unkF4[i] = 1;
+        n->partShown[i] = 1;
     }
     if (n->form != 1) {
         n->partShown[1] = 0;
     }
     n->room = gOptions.room;
 #ifdef VERSION_F2
-    ((u8 *)n)[0xFF5] = 0;   /* File 2 clears the byte at 0xFF5, not unkFD7 (0xFF3): its layout here is not mapped yet */
-    n->unk551 = 11;
+    n->f2_unkFF5 = 0;   /* File 2's byte for File 1's unkFD7 */
+    n->aimBone = 11;
     n->lookBone = 21;
 #else
     n->unkFD7 = 0;
@@ -252,11 +243,7 @@ Npc *Npc_NewFromModel(u16 model) {
    NPCs their model plus 5; kept in the item slot's owner word, D_003967F8), it is shown in the hand and the held
    weapon kind is worked out again. Slot 0 (no item) does nothing.
    When it runs: when a room script hands an item to someone (script_op_select_resource.c), when an NPC is placed with
-   one, and when a saved game puts items back (scores_stats_and_restore.c).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   one, and when a saved game puts items back (scores_stats_and_restore.c). */
 void put_item_in_hand(DrawObjFull *o, s32 slot) {
     s32 owner;
 
@@ -279,13 +266,10 @@ void put_item_in_hand(DrawObjFull *o, s32 slot) {
     o->weaponKind = Char_GetHeldWeaponKind(o);
 }
 
-/* Clears 24 numbers of a character (four groups of two sets of three, at unkE58; what they hold is not known yet), so
-   nothing left from before carries over. Char_ActAppear runs it when a character appears in a room, and
-   Npc_PlaceFromScenario when an NPC is placed.
-
-   Games: Both games.
-   Versions: Japanese. */
-void func_005E91A0(Npc *n) {
+/* Puts the drift of a character's eyes back to none (eyes, three numbers used of each nine), so nothing left from
+   before carries over. Char_ActAppear runs it when a character appears in a room, and
+   Npc_PlaceFromScenario when an NPC is placed. */
+void Char_ResetEyeDrift(Npc *n) {
     s16 i;
     s16 j;
 
@@ -302,27 +286,23 @@ void func_005E91A0(Npc *n) {
             ((PalNpcEyes *)n)->drift[i][j][1] = 0;
             ((PalNpcEyes *)n)->drift[i][j][2] = 0;
 #else
-            n->unkE58[i][j][0] = 0;
-            n->unkE58[i][j][1] = 0;
-            n->unkE58[i][j][2] = 0;
+            n->eyes[i][j][0] = 0;
+            n->eyes[i][j][1] = 0;
+            n->eyes[i][j][2] = 0;
 #endif
         }
     }
 }
 
 /* Answers whether NPC record i's model is one of the four NPC models the room loads (the table D_0048A010 of four
-   models per room). Its second input is named `scenario` but holds a room number: its caller passes gOptions.room.
-   Out: 1 when it is, else -1.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
-s32 Npc_IsRecordModelLoaded(s32 i, s32 scenario) {
+   models per room).
+   Out: 1 when it is, else -1. */
+s32 Npc_IsRecordModelLoaded(s32 i, s32 room) {
     NpcRecord *r = &gNpcRecords[i];
     s32 k;
 
     for (k = 0; k < 4; k++) {
-        if (r->model == D_0048A010[scenario][k].model) {
+        if (r->model == D_0048A010[room][k].model) {
             return 1;
         }
     }
@@ -337,12 +317,9 @@ s32 Npc_IsRecordModelLoaded(s32 i, s32 scenario) {
    dead one (no health) starts in state 4 (flags2 bit 0x20) or 2.
    When it runs: when a room starts (game_setup.c, player_4.c).
    Out: 0.
-   Name: worked out from what it does.
-   Code note: match: (kept this way to rebuild the original exactly) the "no update" case comes last, and the record
-   number is passed to Room_RegisterActor as it is, without widening it first.
 
-   Games: Both games.
-   Versions: Japanese. */
+   Code note: match: (kept this way to rebuild the original exactly) the "no update" case comes last, and the record
+   number is passed to Room_RegisterActor as it is, without widening it first. */
 s32 Npc_PlaceFromScenario(void) {
     Npc *n;
     NpcRecord *r;
@@ -372,7 +349,7 @@ s32 Npc_PlaceFromScenario(void) {
         Player_SetHealthClass(n); /* work out fine / caution / danger from its health */
         n->prevCondition = n->condition;
         n->way = 0x10;
-        flMemcpy(n->items, r->unk4C, 4);
+        flMemcpy(n->items, r->items, 4);
         put_item_in_hand((DrawObjFull *)n, r->item);
         VER(n->unk1162, n->unk_115D[4]) = 0;
         if (r->flags2 & 0x10) {
@@ -381,13 +358,13 @@ s32 Npc_PlaceFromScenario(void) {
         if (r->flags & 8) {
             n->status |= VER(0x1000000, 0x4000);
         }
-        if (r->unk30 < 0) {
+        if (r->npcState < 0) {
             n->state = 0;
         } else {
-            n->state = r->unk30;
+            n->state = r->npcState;
         }
-        n->phase = r->unk28;
-        n->room = r->scenario;
+        n->phase = r->phase;
+        n->room = r->room;
         /* settings kept in the record for this NPC's own code (what each number does is not known yet) */
         n->unk102C = 0;
         VER(n->unkFD6, n->f2_unkFF4Byte) = 0xFF;
@@ -399,7 +376,7 @@ s32 Npc_PlaceFromScenario(void) {
         n->unk1134[2] = r->unk48[2];
         n->unk1134[3] = r->unk48[3];
         VER(n->unk1020, n->unk1022) = r->unk24;
-        VER(n->unk1154, n->f2_doorTarget) = r->unk21;
+        VER(n->doorTarget, n->f2_doorTarget) = r->doorTarget;
         if (n->room == gOptions.room) {
             n->visible = 1; /* drawn */
         } else {
@@ -410,26 +387,26 @@ s32 Npc_PlaceFromScenario(void) {
         n->update = NULL;
         switch (n->npcModel) {
         case 0x11:
-            if (r->unk2[1] == 1) {
-                n->update = func_00703560;
+            if (r->modelVariant == 1) {
+                n->update = Npc11_Update;
             }
             break;
         case 0x2F:
-            n->update = func_00712D10;
+            n->update = Npc2F_Update;
             break;
         case 0x37:
-            if (r->unk2[1] == 0 || r->unk2[1] == 4) {
-                n->update = func_006F80B0;
+            if (r->modelVariant == 0 || r->modelVariant == 4) {
+                n->update = Npc37_Update;
             }
             break;
         case 0x12:
         case 0x66:
-            if (r->unk2[1] == 0) {
-                n->update = func_006A07D0;
+            if (r->modelVariant == 0) {
+                n->update = Npc12_Update;
             }
             break;
         case 0x6A:
-            n->update = func_006A07D0;
+            n->update = Npc12_Update;
             break;
         case 0x67:
             n->update = Npc67_Update;
@@ -437,17 +414,17 @@ s32 Npc_PlaceFromScenario(void) {
         case 0x79:
         case 0x7C:
         case 0x84:
-            n->update = func_006A54C0;
+            n->update = Npc79_Update;
             break;
         case 0x81:
-            n->update = func_00713AC0;
+            n->update = Npc81_Update;
             break;
         case 0xCC:
-            n->update = func_006A44C0;
+            n->update = NpcCC_Update;
             break;
         case 0xCD:
-            if (r->unk2[1] == 1) {
-                n->update = func_006A4A10;
+            if (r->modelVariant == 1) {
+                n->update = NpcCD_Update;
             }
             break;
         case 0x49:
@@ -482,13 +459,13 @@ s32 Npc_PlaceFromScenario(void) {
 #else
         switch (n->npcModel) {
         case 0xC:
-            n->update = VER(Npc0C_Update, func_00703560);
+            n->update = Npc0C_Update;
             break;
         case 0x1D:
-            n->update = VER(ScriptedNpc_Update, func_00712D10);
+            n->update = ScriptedNpc_Update;
             break;
         case 0x64:
-            n->update = VER(Npc64_Update, func_006A07D0);
+            n->update = Npc64_Update;
             switch (r->unk38[0]) {
             default:
             case 3:
@@ -503,7 +480,7 @@ s32 Npc_PlaceFromScenario(void) {
             }
             break;
         case 0x6A:
-            n->update = VER(Npc64_Update, func_006A07D0);
+            n->update = Npc64_Update;
             break;
         case 0x65:
             n->update = Npc65_Update;
@@ -515,13 +492,13 @@ s32 Npc_PlaceFromScenario(void) {
         case 0x79:
         case 0x7C:
         case 0x84:
-            n->update = VER(Npc26_Update, func_006A54C0);
+            n->update = Npc26_Update;
             break;
         case 0xCB:
-            n->update = VER(NpcCB_Update, func_00713AC0);
+            n->update = NpcCB_Update;
             break;
         case 0xCE:
-            n->update = VER(NpcCE_Update, func_006A44C0);
+            n->update = NpcCE_Update;
             break;
         default:
             n->update = NULL;
@@ -535,7 +512,7 @@ s32 Npc_PlaceFromScenario(void) {
         /* Its first state: hidden for records in state 1 or 2; the dead start in state 4 or 2. */
         if (n->hp > 0) {
             if (r->state == 2) {
-                VER(n->unk1154, n->f2_doorTarget) = r->unk21;
+                VER(n->doorTarget, n->f2_doorTarget) = r->doorTarget;
                 n->visible = 0; /* not drawn */
                 n->state = 5;
             } else if (r->state == 1) {
@@ -543,7 +520,7 @@ s32 Npc_PlaceFromScenario(void) {
                 n->scriptStep[0] = 0xA;
             }
         } else if (r->flags2 & 0x20) {
-            r->unk30 = 4;
+            r->npcState = 4;
             n->state = 4;
         } else {
             n->state = 2;
@@ -553,7 +530,7 @@ s32 Npc_PlaceFromScenario(void) {
         n->wayStep[2] = 0;
         n->wayStep[3] = 0;
         /* Clear its records, tell the others, load its data. */
-        func_005E91A0(n);
+        Char_ResetEyeDrift(n);
         queue_actor_message_with_zero_payload(n->slot);
         Character_LoadDataBlock(n, 0, k);
         k++;
@@ -568,11 +545,8 @@ s32 Npc_PlaceFromScenario(void) {
    (Char_RemapStep) and its face. It first clears its flag 0x80 (not
    known yet) for this frame.
    When it runs: once a frame while you play (game_phase_playing.c, game_setup.c).
-   Name: worked out from what it does.
-   How the games differ: File 2's own is in player_36_f2.c.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's own is in player_36_f2.c. */
 void Actors_UpdateInOurRoom(void) {
     Npc *n = gNpcList;
 
@@ -603,8 +577,8 @@ typedef struct {
 
 #ifdef VERSION_F2
 #define Grid_FindUnder Grid_FindOccupantUnder
-#define Grid_GetLift func_0068B270
-#define NPC_MOVE_FLOOR(n, now, prev) func_0068AF40(now, prev, (n)->kind)
+#define Grid_GetLift Grid_GetTopHeight
+#define NPC_MOVE_FLOOR(n, now, prev) Grid_MoveCharF2(now, prev, (n)->kind)
 #else
 #define NPC_MOVE_FLOOR(n, now, prev) Grid_MoveChar(now, prev)
 #endif
@@ -619,13 +593,10 @@ typedef struct {
      3. The room's zones near it (50 game units), its movement (pushed, or its own), its collision sphere and drawing.
      4. Standing on a box: its height, and the box list follows who stands on it.
    @bug: an entry that is not active is skipped without moving to the next one, so the loop would never end.
-   Name: worked out from what it does.
+
    Code note: match: (kept this way to rebuild the original exactly) the box number it stood on is compared and
    passed on read straight from the NPC, not kept in a variable.
-   How the games differ: File 2 also checks zone kind 8, and uses its own room-object calls and status bits.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also checks zone kind 8, and uses its own room-object calls and status bits. */
 void Npcs_RunFrame(void) {
     NpcRecord *r;
     Npc *n = gNpcList;
@@ -675,7 +646,7 @@ void Npcs_RunFrame(void) {
             n->moveFlags |= 1; /* for this frame: walls do not stop it */
         }
         if (!(r->flags2 & 2)) {
-            n->moveFlags |= 4; /* for this frame: nothing can hit it */
+            n->moveFlags |= 4; /* for this frame: nobody pushes it */
         }
         if (r->flags2 & 8) {
             n->status |= VER(0x400000, 0x10000000);
@@ -698,7 +669,7 @@ void Npcs_RunFrame(void) {
 #endif
         if (Npc_StepBeingPushed(n) != 0) {
             Char_UpdateMatrix(n);
-            n->moveFlags |= 4; /* for this frame: nothing can hit it */
+            n->moveFlags |= 4; /* for this frame: nobody pushes it */
         } else {
             Char_RotatedDisplacement(n);
             Char_UpdateMatrix(n);
@@ -712,16 +683,16 @@ void Npcs_RunFrame(void) {
         /* 4. On a box: its height, and the box list follows it. */
         if (Grid_FindUnder(&area, n->pos) != 0) {
             n->status |= VER(0x4000, 0x1000000);
-            if (n->unkCB0 != area) {
-                NPC_MOVE_FLOOR(n, area, n->unkCB0);
-                n->unkCB0 = area;
+            if (n->pushObject != area) {
+                NPC_MOVE_FLOOR(n, area, n->pushObject);
+                n->pushObject = area;
             }
-            n->floorY += Grid_GetLift(n->unkCB0);
+            n->floorY += Grid_GetLift(n->pushObject);
             n->moveFlags |= 1; /* for this frame: walls do not stop it */
         } else {
             if ((n->status & VER(0x4000, 0x1000000)) && !(n->moveFlags & 2)) {
-                NPC_MOVE_FLOOR(n, -1, n->unkCB0);
-                n->unkCB0 = 0;
+                NPC_MOVE_FLOOR(n, -1, n->pushObject);
+                n->pushObject = 0;
             }
             n->status &= VER(~0x4000, ~0x1000000);
         }
@@ -743,21 +714,17 @@ void Npcs_RunFrame(void) {
 
 #pragma optimization_level 4
 
-/* Finds the first NPC record of `model` that is not placed yet and changes it: its health (when hp is 0 or more) and
+/* Changes the first NPC record of `model` that is not placed yet: its health (when hp is 0 or more) and
    its flags. The top three bits of `flags` say how: 0x80000000 clears the flags named in the rest, 0x40000000 sets
    them, 0x20000000 sets the flags to the whole value. Then flags2 bit 0x10 follows flag 0x10 and bit 0x20 follows
    flag 0x40 (what those two stand for is not known yet; Npcs_RunFrame reads bit 0x10 as "never hittable" and
    Npc_PlaceFromScenario bit 0x20 as "starts dead"), and its state and phase start again.
    When it runs: from room script ops 0x8A, 0x8B and 0x8C.
    Out: 0.
-   Name: worked out from what it does. The name says "find", but it also changes the record; it is listed for a
-   rename.
-   Code note: match: (kept this way to rebuild the original exactly) built at optimization level 4 (the pragma
-   lines), as the original.
 
-   Games: Both games.
-   Versions: Japanese. */
-s32 Npc_FindRecord(s32 model, s32 hp, u32 flags) {
+   Code note: match: (kept this way to rebuild the original exactly) built at optimization level 4 (the pragma
+   lines), as the original. */
+s32 Npc_ChangeUnplacedRecord(s32 model, s32 hp, u32 flags) {
     u8 i;
     NpcRecord *r;
 
@@ -782,7 +749,7 @@ s32 Npc_FindRecord(s32 model, s32 hp, u32 flags) {
                 gNpcRecords[i].flags2 &= ~0x10;
             }
             gNpcRecords[i].state = 0;
-            gNpcRecords[i].unk28 = 0;
+            gNpcRecords[i].phase = 0;
             if (gNpcRecords[i].flags & 0x40) {
                 gNpcRecords[i].flags2 |= 0x20;
             } else {
@@ -796,31 +763,26 @@ s32 Npc_FindRecord(s32 model, s32 hp, u32 flags) {
 
 #pragma pop
 
-/* An empty function: it does nothing in either game. The room set-up calls it (game_setup.c).
-
-   Games: Both games.
-   Versions: Japanese. */
-void func_00652360(void) {
+/* An empty function: it does nothing in either game. The room set-up calls it (game_setup.c). */
+void Npc_RoomSetUpNoop(void) {
 }
 
 #pragma push
 
 #pragma optimization_level 4
 
-/* Marks the first NPC record of `model` as placed, keeps the point x, y, z in its record, starts its state again, and
-   gives it a room mark (Room_RegisterActor, the list that says which player's machine runs it online) when its mark
-   byte is set, except model 0x64 (written 100 here) in the scenario Outbreak. A record tied to one of four variants
-   (its `only` byte) counts only when a random draw (0 to 3) matches it.
+/* Marks the first NPC record of `model` as placed, keeps three settings for its own code in its record (the first, 3, 6
+   or 9, picks model 0x64's first phase), starts its state again, and gives it a room mark (Room_RegisterActor, the list
+   that says which player's machine runs it online) when its mark byte is set, except model 0x64 (written 100 here) in
+   the scenario Outbreak. A record tied to one of four variants (its `only` byte) counts only when a random draw (0 to
+   3) matches it.
    When it runs: from room script op 0x88 (one instruction of a room's script) and other scripts (scripts_2.c,
    player_4.c).
    Out: 0.
-   Name: worked out from what it does.
-   Code note: match: (kept this way to rebuild the original exactly) built at optimization level 4 (the pragma
-   lines), as the original.
 
-   Games: Both games.
-   Versions: Japanese. */
-s32 Npc_PlaceModel(s32 model, s32 x, s32 y, s32 z) {
+   Code note: match: (kept this way to rebuild the original exactly) built at optimization level 4 (the pragma
+   lines), as the original. */
+s32 Npc_PlaceModel(s32 model, s32 set0, s32 set1, s32 set2) {
     u8 i;
     s32 ok;
     NpcRecord *r;
@@ -832,14 +794,14 @@ s32 Npc_PlaceModel(s32 model, s32 x, s32 y, s32 z) {
         if (r->only != 0 && (s8)(s32)r->only - 1 != (random_number(2) & 3)) {
             ok = 0;
         }
-        /* Placed, at the point, state from the start; a room mark when the record says so. */
+        /* Placed, with its settings, state from the start; a room mark when the record says so. */
         if (model == r->model && ok) {
             gNpcRecords[i].flags |= 1;
-            gNpcRecords[i].unk38[0] = x;
-            gNpcRecords[i].unk38[1] = y;
-            gNpcRecords[i].unk38[2] = z;
+            gNpcRecords[i].unk38[0] = set0;
+            gNpcRecords[i].unk38[1] = set1;
+            gNpcRecords[i].unk38[2] = set2;
             gNpcRecords[i].state = 0;
-            gNpcRecords[i].unk28 = 0;
+            gNpcRecords[i].phase = 0;
             if (gNpcRecords[i].model == 100) {
                 if (gOptions.scenario != SCENARIO_OUTBREAK && gNpcRecords[i].mark != 0) {
                     Room_RegisterActor(1, i);
@@ -856,10 +818,7 @@ s32 Npc_PlaceModel(s32 model, s32 x, s32 y, s32 z) {
 #ifdef VERSION_F2
 /* Places the NPC whose record has this model and variant, with nothing asked of it; one that only comes at times is
    left out by chance. Returns 0.
-   Runs when func_0066EF40 calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when func_0066EF40 calls it. */
 s32 Npc_PlaceModelVariant(s32 model, s32 variant) {
     u8 i;
     s32 ok;
@@ -871,13 +830,13 @@ s32 Npc_PlaceModelVariant(s32 model, s32 variant) {
         if (r->only != 0 && (s8)(s32)r->only - 1 != (random_number(2) & 3)) {
             ok = 0;
         }
-        if (variant == r->unk2[1] && model == r->model && ok) {
+        if (variant == r->modelVariant && model == r->model && ok) {
             gNpcRecords[i].flags |= 1;
             gNpcRecords[i].unk38[0] = 0;
             gNpcRecords[i].unk38[1] = 0;
             gNpcRecords[i].unk38[2] = 0;
             gNpcRecords[i].state = 0;
-            gNpcRecords[i].unk28 = 0;
+            gNpcRecords[i].phase = 0;
             if (gNpcRecords[i].model == 100) {
                 if (gOptions.scenario != SCENARIO_OUTBREAK && gNpcRecords[i].mark != 0) {
                     Room_RegisterActor(1, i);
@@ -898,24 +857,20 @@ s32 Npc_PlaceModelVariant(s32 model, s32 variant) {
 
 #pragma optimization_level 4
 
-/* Sets where the first unplaced NPC record of `model` will appear: its room (the record's byte called scenario,
-   D_003614F1), its place (D_003614F8) and its heading (D_00361504), and clears two more of its numbers (D_0036150E and
-   D_00361518: its state and its phase, by the record's layout). These are the fields of the same records,
-   gNpcRecords, reached by name one by one.
+/* Sets where the first unplaced NPC record of `model` will appear: its room (D_003614F1), its place (D_003614F8) and
+   its heading (D_00361504), and clears two more of its numbers (D_0036150E and D_00361518: its state and its phase, by
+   the record's layout). These are the fields of the same records, gNpcRecords, reached by name one by one.
    When it runs: from room script op 0x89.
    Out: 0.
-   Name: worked out from what it does.
-   Code note: match: (kept this way to rebuild the original exactly) built at optimization level 4, and each field is
-   written through its own name, as the original.
 
-   Games: Both games.
-   Versions: Japanese. */
-s32 Npc_SetUnplacedPosition(s32 model, s8 scenario, f32 *pos, u16 heading) {
+   Code note: match: (kept this way to rebuild the original exactly) built at optimization level 4, and each field is
+   written through its own name, as the original. */
+s32 Npc_SetUnplacedPosition(s32 model, s8 room, f32 *pos, u16 heading) {
     u8 i;
 
     for (i = 0; i < 64; i++) {
         if (model == gNpcRecords[i].model && !(gNpcRecords[i].flags & 1)) {
-            D_003614F1[i].v = scenario;
+            D_003614F1[i].v = room;
             *(Vec3 *)D_003614F8[i].v = *(Vec3 *)pos;
             D_00361504[i].v = heading;
             D_0036150E[i].v = 0;
@@ -931,11 +886,8 @@ s32 Npc_SetUnplacedPosition(s32 model, s8 scenario, f32 *pos, u16 heading) {
 /* NOT USED BY FILE 2: its own is in game/player/player_36_f2.c. */
 /* Takes the first NPC record of model off the placed list (clears flag 1). A room script uses it (scripts_2.c).
    Out: 0.
-   Name: worked out from what it does.
-   How the games differ: File 2's own is in player_36_f2.c.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's own is in player_36_f2.c. */
 s32 Npc_UnplaceModel(u32 model) {
     u8 i;
 
@@ -948,11 +900,7 @@ s32 Npc_UnplaceModel(u32 model) {
     return 0;
 }
 
-/* Answers the active NPC of model id, or NULL. The talk conditions and the room items use it.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Answers the active NPC of model id, or NULL. The talk conditions and the room items use it. */
 Npc *Npc_FindByModel(s32 id) {
     Npc *n;
 
@@ -967,15 +915,11 @@ Npc *Npc_FindByModel(s32 id) {
 /* The default update of an NPC (its command states, state): 0 resets its steps and shows it, 1 starts it talking
    (Npc_StepConversationTurn), 2 keeps talking while it lives and tells the others when it is hurt (state 3) or dead
    (state 4), 3 waits for that to settle, 5 goes back to its saved pose, 7 talks; 4 and 6 do nothing. Then, unless its
-   byte unkFF7 (File 2: the byte 4 further on) is set, the short form of a character's step (Player_StepReduced), its
+   byte unkFF7 (File 2: the byte 4 further on) is set, the short form of a character's step (Npc_StepReduced), its
    regular messages to the other machines (send_periodic_actions_to_others), and an update that does nothing in the
    original (actor_command_post_update_original_noop). When it runs: once a frame for each NPC without its own update
    (Npcs_RunFrame), and from the NPC commands. @bug: case 0 lacks a break and falls into case 1, and case 2's hurt/dead
-   branch falls into case 3.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   branch falls into case 3. */
 void Npc_DispatchCommandStep(Npc *n) {
     s32 life;
 
@@ -994,7 +938,7 @@ void Npc_DispatchCommandStep(Npc *n) {
         n->way = 0;
         n->state = 1;
         if (!(n->status & VER(0x80000, 0x8000000))) {
-            if (n->way != 0) {
+            if (n->way != 0) { /* never true: it was just cleared */
                 n->act[0] = 0;
                 n->act[1] = 0;
                 n->act[2] = 0;
@@ -1017,14 +961,14 @@ void Npc_DispatchCommandStep(Npc *n) {
         n->act[0] = 0;
         n->state = 2;
         n->visible = 1; /* drawn */
-        Npc_StepConversationTurn(n, (NpcCycle *)&n->unk_104C[0x58]);
+        Npc_StepConversationTurn(n, (NpcCycle *)n->talkRecord);
         break;
     case 2:
         /* Talk while it lives; hurt: state 3, dead: state 4, and the others are told. */
         life = Npc_GetLifeStatus(n);
         if (life == 0) {
             Npc_UpdateTalkAndLife(n);
-            Npc_StepConversationTurn(n, (NpcCycle *)&n->unk_104C[0x58]);
+            Npc_StepConversationTurn(n, (NpcCycle *)n->talkRecord);
             break;
         }
         if (life == 1) {
@@ -1045,7 +989,7 @@ void Npc_DispatchCommandStep(Npc *n) {
     case 6:
         break;
     case 7:
-        Npc_StepConversationTurn(n, (NpcCycle *)&n->unk_104C[0x58]);
+        Npc_StepConversationTurn(n, (NpcCycle *)n->talkRecord);
         break;
     case 4:
         break;
@@ -1053,7 +997,7 @@ void Npc_DispatchCommandStep(Npc *n) {
     /* Then the short form of its step (unless unkFF7 is set), its messages to the other machines, and the empty
        update. */
     if (n->unkFF7[0] == 0) {
-        Player_StepReduced((DrawObjFull *)n);
+        Npc_StepReduced((DrawObjFull *)n);
     }
     send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);

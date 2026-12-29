@@ -4,14 +4,10 @@
 #include "common.h"
 
 /*
- * The render states: the first argument of main's Gs_SetState
- *, which keeps each in the render flags (gRenderFlags,
+ * The render states: the first argument of main's Gs_SetState,
+ * which keeps each in the render flags (gRenderFlags,
  * gRenderFlags2) or a global and writes the GS register it feeds. The
- * names below come from what Gs_SetState does with each. The states it
- * keeps only as bits of the render flags have no name yet (seen, the
- * render flag bits each sets: 0 -> gRenderFlags2 0x60; 1 -> 0xF00; 2 ->
- * 0x1C; 18 -> gRenderFlags2 0x8000; 21 -> 2; 93 -> the top byte;
- * 98 -> gRenderFlags2 0x4000; 102 -> gRenderFlags2 0x20000).
+ * names below come from what Gs_SetState does with each.
  * gRenderFlags2's bits are the keys that pick a model's VU1 program
  * (Vu1_SelectProgram). States 3, 8-11, 19, 101 and 104 do nothing.
  * Capcom's own list of the same numbers is enum _FLSETRENDERSTATE (FLRENDER_..., capcom/structs_3.h); the names

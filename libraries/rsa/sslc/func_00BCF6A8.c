@@ -11,8 +11,7 @@
    agree a shared key over an open line; reference count: how many parts of the program still use a record; it is freed
    when that reaches 0; error report a/b/c: a note kept in a list for a developer (no player sees it); a is the library
    part, b the function, c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus that
-   part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -67,9 +66,7 @@ extern void SSLCERT_reference_inc(X509 *);
 /* Files a certificate in a side's record under the kind of its key; a private key already there that does not fit it
    is dropped. Out: 1, or 0 with an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by SSL_use_certificate and SSL_CTX_use_certificate.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by SSL_use_certificate and SSL_CTX_use_certificate. */
 // src: PES6 src/overlays/https/func_00BCF6A8.c func_00BCF6A8
 int ssl_set_cert(CERT *c, X509 *x) {
     EVP_PKEY *pkey;

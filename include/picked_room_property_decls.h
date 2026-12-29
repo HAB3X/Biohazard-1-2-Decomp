@@ -4,6 +4,7 @@
 
 #include "common.h"
 
-extern s16 gLobbyDialogGrow; /* the first property byte of the room picked (handle_room_property_answer) */
+/* The scenario of the room picked, its settings' lowest byte (handle_room_property_answer). */
+extern s16 gPickedRoomScenario[];
 
 #endif

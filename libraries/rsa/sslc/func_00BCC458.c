@@ -10,8 +10,7 @@
    RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two sides
    agree a shared key over an open line; SSL, TLS, handshake: the agreed way two computers set up a scrambled link; the
    opening exchange of keys and certificates is the handshake. SSL 2, SSL 3 and TLS 1 are its versions; stack (sk_):
-   SSL-C's growable list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   SSL-C's growable list of pointers. Other words: libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BCB8C8 ssl3_cleanup_key_block
@@ -27,9 +26,7 @@ extern void sk_pop_free(STACK *stack, void (*freeEntry)());
 /* Frees what a connection holds only during the opening exchange: the key block, the temporary DH key and the list of
    accepted certificate signers' names.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by ssl3_free.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by ssl3_free. */
 // src: PES6 src/overlays/https/func_00BCC458.c func_00BCC458
 void ssl3_tmp_free(SSL *ssl) {
     ssl3_cleanup_key_block(ssl);

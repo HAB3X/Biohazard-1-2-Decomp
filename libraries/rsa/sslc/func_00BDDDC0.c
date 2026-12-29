@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDDDC0.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    DER: the plain binary layout of a certificate or key; d2i_ functions read it, i2d_ functions write it. Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 typedef struct asn1_string_st ASN1_STRING;
 
@@ -31,9 +30,8 @@ extern int i2d_X509_CINF(X509_CINF *a, unsigned char **pp);
 
 /* Checks the signature on a certificate with the signer's public key. Out: 1 when good, 0 or less when not.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by internal_verify and ssl_verify_cb.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by internal_verify and
+   ssl_verify_cb. */
 // src: PES6 src/overlays/https/func_00BDDDC0.c func_00BDDDC0
 int X509_verify(X509 *a, EVP_PKEY *r) {
     return ASN1_verify((int (*)())i2d_X509_CINF, a->sig_alg, a->signature, (char *)a->cert_info, r);

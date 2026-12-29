@@ -6,9 +6,7 @@
    progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB Navigator).
    Words such as big number, modulus and error code are explained in libraries/README.md. The CMP error numbers here:
    0x107 (263) the modulus is 0; 0x108 (264) the number is not smaller than the modulus; 0x10B (267) there is no
-   inverse.
-   Games: File 2 only.
-   Versions: Japanese. */
+   inverse. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_modular.c
 
@@ -16,9 +14,7 @@
 
 /* Adds two big numbers and takes the remainder by the modulus; for inputs already below the modulus one subtraction
    is enough. Out: 0, or an error. Runs during the DNAS check, inside the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ModAdd(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
 {
     CMPInt t;
@@ -44,9 +40,7 @@ int CMP_ModAdd(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
 
 /* Subtracts one big number from another and brings the answer into the range 0 to the modulus. Out: 0, or an error.
    Runs during the DNAS check, inside the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ModSubtract(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
 {
     CMPInt t;
@@ -90,9 +84,7 @@ int CMP_ModSubtract(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
 
 /* Multiplies two big numbers and takes the remainder by the modulus, the plain way. Out: 0, or an error. Runs during
    the DNAS check, inside the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ModMultiply(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
 {
     CMPInt temp;
@@ -113,17 +105,15 @@ int CMP_ModMultiply(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
    m. Out: 0, 0x108 when a is not smaller than m, 0x107 when m is 0, or 0x10B when a and m share a divisor (there is
    no inverse).
    Not built into the game: the skip list holds this copy back (its bytes differ from the game's).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ModInvert(CMPInt *a, CMPInt *m, CMPInt *out)
 {
-    CMPInt g;
-    CMPInt u;
+    CMPInt u; /* a coefficient the answer does not need */
+    CMPInt g; /* the greatest common divisor */
     int rc;
 
-    CMP_Constructor(&g);
     CMP_Constructor(&u);
+    CMP_Constructor(&g);
     do {
         if (CMP_Compare(a, m) >= 0) {
             rc = 0x108;
@@ -131,12 +121,12 @@ int CMP_ModInvert(CMPInt *a, CMPInt *m, CMPInt *out)
                 rc = 0x107;
             break;
         }
-        if ((rc = CMP_ComputeExtendedGCD(a, m, out, &g, &u)) != 0)
+        if ((rc = CMP_ComputeExtendedGCD(a, m, out, &u, &g)) != 0)
             break;
-        if (u.length != 1 || u.value[0] != 1)
+        if (g.length != 1 || g.value[0] != 1)
             rc = 0x10b;
     } while (0);
-    CMP_Destructor(&g);
     CMP_Destructor(&u);
+    CMP_Destructor(&g);
     return rc;
 }

@@ -3415,8 +3415,8 @@ D_00720728 = 0x00720728;
 D_0072072C = 0x0072072C;
 // src: PES6
 D_00720730 = 0x00720730;
-// src: DW4
-mpvhook_fn_IsDecodable = 0x007186C0;
+// src: BEHAVIOUR formerly mpvhook_fn_IsDecodable (DW4, from CRI code with the same bytes): R_time_set_import_func stores RCOM's time reader here and R_time_import calls it
+gTimeImportFunc = 0x007186C0;
 // src: MH1-SYM Monster Hunter's name; it lies right before HttpTaskCleanup as there and sets libhttp and its CA up
 HttpTaskInitialize = 0x00712860; // type:func
 // src: MH1-SYM Monster Hunter's name; follows HttpTaskCleanup as there and hands out a free transfer slot
@@ -3426,8 +3426,8 @@ HttpTaskPullCheck = 0x007129E0; // type:func
 // src: MH1-SYM Monster Hunter's name; follows HttpTaskPush as there and dispatches on the state through the table of http_test_NN
 http_test_proc = 0x00712A60; // type:func
 // name: libhttp's open callback (sceHTTPSetOption 23 passes it), 8 bytes after the dispatcher
-// src: BEHAVIOUR the callback http_test_03 gives sceHTTPSetOption (option 0x17): stores the value in http->result
-Http_StoreOptionResult = 0x00712A80; // type:func
+// src: BEHAVIOUR formerly Http_StoreOptionResult: libhttp calls it when opening a connection ends (option 0x17, state 3)
+Http_StoreOpenResult = 0x00712A80; // type:func
 func_00712A90 = 0x00712A90; // type:func
 // src: MH1-SYM entry 0 of http_test_proc's table, whose entries 1 2 6 15 16 17 19 20 already carry Monster Hunter's names of those numbers
 http_test_00 = 0x00712B00; // type:func
@@ -3498,7 +3498,7 @@ http_receive_timeout_callback = 0x006C5C58; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 decode_packed_bcd_byte = 0x007040F8; // type:func guess
 // called here, defined in game
-Player_HeldUntilMashedOrHelped20 = 0x00558D10; // type:func
+SetSendData16 = 0x00558D10; // type:func
 // called here, defined in netwk
 // src: BEHAVIOUR clears the browser's base address (gBrowserWork->baseUrl)
 Url_ClearBase = 0x00575190; // type:func

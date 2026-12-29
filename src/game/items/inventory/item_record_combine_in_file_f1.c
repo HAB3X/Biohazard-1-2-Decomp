@@ -28,11 +28,7 @@
    George (kinds 15 and 16) records each medicine he mixes, one event each: 19 recovery medicine, 20 antidote, 21
    hemostat, 22 large recovery medicine, 23 antivirus, 24 large antivirus (0x13-0x18). David (kinds 17-19) records each
    weapon he makes: 26 spear, 27 flame spray, 28 hammer, 29 a handgun (handgun or handgun SG), 30 shotgun
-   (0x1A-0x1E). Anyone making the firebomb (kinds 9 and 10) records event 25 (0x19).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   (0x1A-0x1E). Anyone making the firebomb (kinds 9 and 10) records event 25 (0x19). */
 void Item_RecordCombineInFile(s32 kind, s16 arg, s16 x, DrawObjFull *o) {
     u8 c;
 

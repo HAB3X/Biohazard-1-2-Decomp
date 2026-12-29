@@ -2,8 +2,7 @@
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the kana-kanji engine's reset.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "common.h"
 
 extern s32 dic_fd;
@@ -97,9 +96,7 @@ extern s16 D_us_00610248;
    by reaching past the name before them; only that way are the values set in the game's order, so the code rebuilds
    the game's exact bytes. docs/KNOWN_FORMS.md has the forms that were tried.
    Name: worked out from what it does (MH1's symbol list has no function like it; the engine's own start-up is
-   init_univmem and the like).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   init_univmem and the like). */
 void reset_typing_engine(void) {
     s32 i;
 

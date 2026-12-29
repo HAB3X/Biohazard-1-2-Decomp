@@ -3,7 +3,6 @@
 #define GS_SETUP_DECLS_H
 
 #include "common.h"
-#include "capcom/dma.h"
 #include "capcom/image.h"
 #include "capcom/hw_regs.h"
 

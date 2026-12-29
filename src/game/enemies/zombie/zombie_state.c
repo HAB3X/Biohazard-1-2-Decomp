@@ -11,10 +11,7 @@
    Words used below: an enemy's action (act[0]) and step (act[1]) say what it is doing (docs/enemies/zombie.md
    lists them in words); a motion is one of its animations, by number (the two games number them differently). Its
    kind (unk4, from its enemy set) picks how it behaves: kind 1 follows a script, kind 6 stands at its set's place,
-   kind 9 lies in wait. Online, one machine runs each enemy (Enemy_IsRunByThisMachine) and tells the others.
-
-   Games: Both games.
-   Versions: Japanese. */
+   kind 9 lies in wait. Online, one machine runs each enemy (Enemy_IsRunByThisMachine) and tells the others. */
 
 #include "common.h"
 #include "ver.h"
@@ -37,7 +34,7 @@ typedef struct {
     u8 act;             /* 0x008 */
     u8 unk9[0x38 - 0x9];
     f32 pos[3];         /* 0x038 */
-    u8 unk44[0xBA0 - 0x44];
+    u8 unk44[ENM(0xBA0) - 0x44];
     s32 status;         /* 0xBA0 */
 } Target;
 
@@ -53,7 +50,7 @@ s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);   /* > 0: the motion has ende
 void Enemy_SetEventCode(Thing *t, s32 n);
 void Zombie_ReadScriptCommand();
 s32 Zombie_RunScriptOp(Thing *t);
-s8 flGetHierarchySI(const f32 *pos, s8 group);
+s8 Nav_NearestNodeInGroup(const f32 *pos, s8 group);
 u8 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step);
 void Enemy_StartMotionOnTrack(Thing *t, s16 motion, s8 layer, f32 start, f32 blend);
 
@@ -62,10 +59,7 @@ void Enemy_StartMotionOnTrack(Thing *t, s16 motion, s8 layer, f32 start, f32 ble
    one of its grabs (action 2, step 0, 1, 2 or 8), 4 when it was down coming back or moved elsewhere (action 4, step
    8, 10 or 11), 3 when it was down getting up, else 0.
    Called by Enemy_ChaseTarget, Enemy_StartAction1ByOnline, Zombie_AppearAtDoorWait and 119 others, whenever a zombie
-   starts doing something new.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   starts doing something new. */
 void Enemy_EnterAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -96,10 +90,7 @@ extern void (*gZombieChoosersOnWander[])(Thing *t);
    that runs it: kind 6 stands at its set's place (action 1, step 24), kind 9 lies and waits (step 25), any other
    idles (step 0), and its old action is kept. On the machine that runs it, its kind's chooser picks
    (gZombieChoosersOnWander, one row per kind).
-   Called by Zombie_HoldPoseRecheck, Zombie_LieWaitRecheck, Zombie_PatrolFinish and 7 others.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Zombie_HoldPoseRecheck, Zombie_LieWaitRecheck, Zombie_PatrolFinish and 7 others. */
 void Zombie_StartWander(Thing *t) {
     if (Enemy_IsRunByThisMachine(t) == 0) {
         t->prevAct[0] = t->act[0];
@@ -133,10 +124,7 @@ extern void (*gZombieChoosersAfterAction[])(Thing *t);
    kind 6 hops back to its set's place (action 2, step 7, Zombie_HopToSetPlace), kind 9 lies and waits (action 1,
    step 25), any other idles (action 1, step 0); its old action is kept. On the machine that runs it, its kind's
    chooser picks what comes next (gZombieChoosersAfterAction, one row per kind).
-   Called by Enemy_ChaseTarget, Zombie_ActAtMarkDone, Zombie_ActAtMarkStart and 52 others, when an action is over.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Enemy_ChaseTarget, Zombie_ActAtMarkDone, Zombie_ActAtMarkStart and 52 others, when an action is over. */
 void Enemy_EndAction(Thing *t) {
     if (!Enemy_IsRunByThisMachine(t)) { /* another machine runs it: wait here for its news */
         t->prevAct[0] = t->act[0];
@@ -168,10 +156,7 @@ void Enemy_EndAction(Thing *t) {
 static s32 Zombie_CanAttackTarget(ActorF2 *a);
 
 /* Gives back the number it is given. Code note: written as a function so one sum is added up in the original's
-   order and the original rebuilds exactly.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   order and the original rebuilds exactly. */
 static inline s32 IdS32(s32 v) {
     return v;
 }
@@ -179,10 +164,7 @@ static inline s32 IdS32(s32 v) {
 /* What a File 2 kind 4 zombie does when an action ends and it has a target: it turns and swipes (action 2, step 12)
    when it may attack (Zombie_CanAttackTarget) and notices the target within 150 units; else it chases (action 1,
    step 4) when its interest in the target is 4000 or more (out of 8191), or idles (step 0). The others are told.
-   Row 4 of gZombieChoosersAfterAction, which Enemy_EndAction runs.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Row 4 of gZombieChoosersAfterAction, which Enemy_EndAction runs. */
 void Zombie_ChooseReactStep(ActorF2 *a) {
     ActorF2 *target;
 
@@ -215,10 +197,7 @@ void Zombie_ChooseReactStep(ActorF2 *a) {
 
 /* Turns an enemy toward a heading by at most `step` a frame (angles: 0x10000 is a full turn); returns 1 when it has
    reached the heading, else 0. You see the enemy turn to face something.
-   Called by AlphaHunter_AttackUnarmedTarget, AlphaHunter_AttackWeakTargetF2, AlphaHunter_CloseAttack and 20 others.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by AlphaHunter_AttackUnarmedTarget, AlphaHunter_AttackWeakTargetF2, AlphaHunter_CloseAttack and 20 others. */
 u8 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step) {
     u8 r;
 
@@ -239,31 +218,25 @@ u8 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step) {
 /* A kind 1 zombie (one that follows a script, a list of commands such as walk to a mark or wait for a flag) reads
    and runs its script's commands one after another until one says to stop for now, counting every command it
    reads; its enemy set keeps the count so it can pick up there later, and the other players are told.
-   Called by Zombie_RunScriptOp, Zombie_StartScript and Zombie_TickScriptWait.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Zombie_RunScriptOp, Zombie_StartScript and Zombie_TickScriptWait. */
 void Zombie_RunScriptCommand(Thing *t) {
     s8 done = 0;
 
     while (!done) { /* read and run commands until one says to stop for now */
         Zombie_ReadScriptCommand(t);
         done = Zombie_RunScriptOp(t);
-        t->unkD7B++; /* one more command read */
+        t->scriptStep++; /* one more command read */
     }
     t->unkD78 = 0; /* the new command's count starts at 0 */
-    gEnemySets[t->set].scriptStep = t->unkD7B; /* its set keeps how far it has got, to pick up there later */
+    gEnemySets[t->set].scriptStep = t->scriptStep; /* its set keeps how far it has got, to pick up there later */
     t->tellOthers = 0x34; /* (online) tell the other players: message 0x34, its script moved on */
 }
 
 /* Starts a zombie motion, blending the old one into it over a time chosen by its action and the two motions (a third
-   of a second as a rule; none during set-up; two thirds, a quarter or a sixth for some pairs); the same motion just
+   of a second as a rule; none during set-up; two thirds, a half or a sixth for some pairs); the same motion just
    runs on. A walk started again while it was walking picks up at frame 56. The two games number the zombie's
    motions differently; File 2 also clears its turned-bone angles (func_00688410) first whenever it blends.
-   Called by Enemy_HoldTarget, Enemy_SlideToSavedPos20, Zombie_ActAtMarkCycles and 210 others.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Enemy_HoldTarget, Enemy_SlideToSavedPos20, Zombie_ActAtMarkCycles and 210 others. */
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode) {
     f32 start;
     f32 blend = 10.0f * (f32)(u32)gFrameStep; /* the usual blend: a third of a second (blends are in 60ths) */
@@ -273,9 +246,9 @@ void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode) {
     if (cur != motion) {
 #ifdef VERSION_F2
         /* File 2: set-up (action 0) cuts straight to the motion; moving about (action 1) blends longer into and out
-           of motion 1 (two thirds of a second), shorter into the walk 3 (a sixth), and a quarter of a second for
+           of motion 1 (two thirds of a second), shorter into the walk 3 (a sixth), and half a second for
            3 to 4 or 5 and back to 2; down (action 4) blends a third or a sixth of a second (plain 20 and 10); a
-           zombie that was moved elsewhere cuts straight to its lying motion; three grab motions run on with no
+           zombie that is moved elsewhere cuts straight out of its lying motion; three grab motions run on with no
            blend. */
         if (t->act[0] == 0) {
             blend = 0.0f;
@@ -387,7 +360,6 @@ void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode) {
     }
 }
 #ifdef VERSION_F2
-extern u8 D_0071A05A[];
 #endif
 
 #ifdef VERSION_F2
@@ -396,33 +368,27 @@ extern u8 D_0071A05A[];
    and the event is 0x1E.
    Called by Zombie_AppearAfterDelay, Zombie_AppearLaterAction, Zombie_AppearSequence and 41 others, as a hidden
    zombie appears.
-   How the games differ: File 1's copy (below) clears only the zombie's own byte.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy (below) clears only the zombie's own byte. */
 void Enemy_ClearAndSendEvent(Thing *t, s32 flag) {
     FIELD(t, u8, 0xC48) = 0; /* its hidden-step byte (0xC48): 0, not hidden */
-    D_0071A05A[t->set * 0x60] = 0; /* and its enemy set's copy (byte 0x2A) */
+    gEnemySets[t->set].hiddenStep = 0; /* and its enemy set's copy (byte 0x2A) */
     if (flag == 0) {
         Enemy_SendChangedMessage(t, 0x32); /* (online) tell the others: event 0x32 */
     } else {
-        Nav_GetNodePos(t->goalPos, (u8)flGetHierarchySI(t->pos, -1)); /* goal: the route node it stands in */
+        Nav_GetNodePos(t->goalPos, (u8)Nav_NearestNodeInGroup(t->pos, -1)); /* goal: the route node it stands in */
         Enemy_SendChangedMessage(t, 0x1E); /* (online) tell the others: event 0x1E, with the goal */
     }
 }
 #else
 /* File 1's copy of the function above: a hidden zombie comes into play; its hidden-step byte goes back to 0 and the
    other players are told: event 0x32 when found is 0; otherwise its goal becomes the route node it stands in and
-   the event is 0x1E.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the event is 0x1E. */
 void Enemy_ClearAndSendEvent(Thing *t, s32 found) {
     t->unkC2B = 0; /* its hidden-step byte (0xC2B): 0, not hidden */
     if (found == 0) {
         Enemy_SendChangedMessage(t, 0x32); /* (online) tell the others: event 0x32 */
     } else {
-        Nav_GetNodePos(t->goalPos, (u8)flGetHierarchySI(t->pos, -1)); /* goal: the route node it stands in */
+        Nav_GetNodePos(t->goalPos, (u8)Nav_NearestNodeInGroup(t->pos, -1)); /* goal: the route node it stands in */
         Enemy_SendChangedMessage(t, 0x1E); /* (online) tell the others: event 0x1E, with the goal */
     }
 }
@@ -432,10 +398,8 @@ void Enemy_ClearAndSendEvent(Thing *t, s32 found) {
    motion is past frame 90 (3 seconds at 30 a second); else 0. Zombie_ReactToHit lets a zombie that far through
    getting up be hit into a new reaction.
    Called by Zombie_ReactToHit.
-   Name: worked out from what it does (it tests frame 90, near the end of the motion).
-   Games: Both games.
-   Versions: Japanese. */
-s32 Zombie_HasFinishedActionFourMotion(Thing *t) {
+   Name: worked out from what it does (it tests frame 90, near the end of the motion). */
+s32 Zombie_IsNearlyUp(Thing *t) {
     if (t->act[0] != ZOMBIE_ACT_DOWNED) {
         return 0;
     }
@@ -461,10 +425,7 @@ s32 Zombie_HasFinishedActionFourMotion(Thing *t) {
 
 /* 1 when the zombie has no health left (FIELD 0x544, its health) and its enemy set says it comes back (respawn 1):
    it will fade out and come back at a respawn point (action 4, step 10 or 11) instead of lying where it fell.
-   Called by Enemy_Wither, Zombie_EnterDown, Zombie_ReactByHitSide and 3 others, when a zombie falls.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Enemy_Wither, Zombie_EnterDown, Zombie_ReactByHitSide and 3 others, when a zombie falls. */
 s32 Zombie_IsDeadToRespawn(Thing *t) {
     if (FIELD(t, s16, 0x544) > 0) {
         return 0;
@@ -472,25 +433,21 @@ s32 Zombie_IsDeadToRespawn(Thing *t) {
     return gEnemySets[t->set].respawn == 1;
 }
 
+#ifdef VERSION_F1
 /* Puts the enemy's colour back to opaque white (all four colour bytes 255), after a fade-out, as it comes back.
-   Called by Zombie_AppearSequence, Zombie_AppearTimedOrSkip, Zombie_ComeInFourCycles and 4 others.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Zombie_AppearSequence, Zombie_AppearTimedOrSkip, Zombie_ComeInFourCycles and 4 others. */
 void Enemy_ResetColour(Thing *t) {
     t->color[2] = 0xFF;
     t->color[1] = 0xFF;
     t->color[0] = 0xFF;
     t->color[3] = 0xFF;
 }
+#endif
 
 /* Ends a zombie's move. It differs from Enemy_EndAction in two ways: it always keeps the old action first, and it
    picks the next with the after-a-move choosers (gZombieChoosersAfterMove, one row per kind). On another player's
    machine kind 6 stands at its set's place (action 1, step 24), kind 9 lies and waits (step 25), any other idles.
-   Called by Enemy_WalkToGoal, Zombie_AppearTimedOrSkip, Zombie_ComeOutOfDoor and 29 others.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Enemy_WalkToGoal, Zombie_AppearTimedOrSkip, Zombie_ComeOutOfDoor and 29 others. */
 void Enemy_SaveOldActionAndEnd(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -519,10 +476,7 @@ void Enemy_SaveOldActionAndEnd(Thing *t) {
    attack (step 9), or on plain floor 20% swipe, 20% turn attack, 60% half-turn grab (step 6); more than 25 below, a
    turn grab (step 3, within 100). On floor kind 1 it is half swipe, half turn grab. You see it lunge, grab or swipe.
    Only the machine that runs the zombie decides.
-   Called by Zombie_ApproachDetourGoal, Zombie_ApproachObstacleProbe, Zombie_ChaseAroundLoop and 18 others.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Zombie_ApproachDetourGoal, Zombie_ApproachObstacleProbe, Zombie_ChaseAroundLoop and 18 others. */
 s32 Zombie_ChooseActionByTargetHeight(Thing *t) {
     Thing *target = t->target;
     s32 changed = 0;
@@ -601,10 +555,7 @@ s32 Zombie_ChooseActionByTargetHeight(Thing *t) {
 /* 1 when a File 1 zombie may go for its target: it has one, its interest in it is 4000 or more (out of 8191), it is
    neither being set up (action 0) nor already grabbing or attacking (action 2), the target is not more than 100
    units above it, the target's status has none of the bits 0x22000178, and the target's own action is not 5.
-   Called by Zombie_ApproachDetourGoal, Zombie_ApproachObstacleProbe, Zombie_ChaseAroundLoop and 19 others.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Zombie_ApproachDetourGoal, Zombie_ApproachObstacleProbe, Zombie_ChaseAroundLoop and 19 others. */
 s32 Zombie_CanChaseTarget(Thing *t) {
     Target *p = t->target;
 
@@ -633,10 +584,7 @@ s32 Zombie_CanChaseTarget(Thing *t) {
 
 /* Turns an enemy toward a point by at most `a` a frame (0x10000 is a full turn). It returns nothing: the answer of
    Enemy_TurnYawLimited (whether it now faces the point) is dropped.
-   Called by AlphaHunter_Roam, Enemy45_HurryAfterTarget, Enemy45_WalkAfterTarget and 32 others.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by AlphaHunter_Roam, Enemy45_HurryAfterTarget, Enemy45_WalkAfterTarget and 32 others. */
 void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 a) {
     Enemy_TurnYawLimited(&t->actor, Geom_HeadingTo(t->pos, pos) - t->rot[1], a);
 }
@@ -645,10 +593,7 @@ void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 a) {
 /* 1 when a File 2 zombie may attack its target: it has one, its interest in it (the table at 0xC00) is 4000 or more
    (out of 8191), it is neither being set up (action 0) nor already grabbing or attacking (action 2), the target is
    not more than 100 units above it, and the target's status has none of the bits 0x8DC8; else 0.
-   Called by Zombie_ChooseReactStep and f2_func_00687AD0.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Zombie_ChooseReactStep and f2_func_00687AD0. */
 static s32 Zombie_CanAttackTarget(ActorF2 *a) {
     ActorF2 *target;
 
@@ -677,9 +622,7 @@ static s32 Zombie_CanAttackTarget(ActorF2 *a) {
 
 /* Returns 1 when a File 2 zombie may attack its target (Zombie_CanAttackTarget) and has started the grab or attack
    that suits where the target stands (Zombie_ChooseActionByTargetHeight); otherwise 0.
-   Called by Enemy_ChaseTarget, Enemy_WalkToGoal, Zombie_ChaseAroundSlowDown and 9 others, as a zombie closes in.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Enemy_ChaseTarget, Enemy_WalkToGoal, Zombie_ChaseAroundSlowDown and 9 others, as a zombie closes in. */
 s32 f2_func_00687AD0(ActorF2 *a) {
     if (Zombie_CanAttackTarget(a) && Zombie_ChooseActionByTargetHeight((Thing *)a)) {
         return 1;
@@ -693,10 +636,7 @@ s32 f2_func_00687AD0(ActorF2 *a) {
    computer-run characters as targets. Code 1: 0x2A. Code 3, it gets up: 0xA. Code 4, it comes back or was moved
    elsewhere: 0x1F. Code 5, it grabs: 0x2E. A kind 6 zombie uses its own numbers (0x2B, 0x2C, 0x2D, 0x21, 0x2F). A
    scripted zombie sends none (its script runs the same on every machine), nor does any other code.
-   Called by Enemy_EnterAction, Enemy_Wither, Zombie_ChooseActionKind4 and 22 others.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Enemy_EnterAction, Enemy_Wither, Zombie_ChooseActionKind4 and 22 others. */
 void Enemy_SetEventCode(Thing *t, s32 n) {
     u8 m;
 
@@ -767,10 +707,7 @@ void Enemy_SetEventCode(Thing *t, s32 n) {
    sixth of a second (a plain 10) from motion 0x5B to 5 in action 5. File 2 cuts straight in at action 5 step 10,
    blends a tenth of a second (6) into motion 0x1B, and clears its turned-bone angles (func_00688410) first whenever
    it blends.
-   Called by Zombie_AppearWithEffect, Zombie_ComeOutOfDoor, Zombie_DropStart and 11 others.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Zombie_AppearWithEffect, Zombie_ComeOutOfDoor, Zombie_DropStart and 11 others. */
 void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 start) {
     f32 blend = 10.0f * (f32)gFrameStep; /* the usual blend: a third of a second (blends are in 60ths) */
     s16 cur = t->motion;
@@ -824,10 +761,7 @@ void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 start) {
 /* Starts a zombie motion with no blend (it cuts straight to it), or lets it run on if it is already playing. A walk
    started again while it was walking (unkC37 set: motion 3 in File 2, 8 in File 1) picks up at frame 56; File 1 also
    starts motion 5 at frame 62 straight after motion 7.
-   Called by Zombie_AppearSequence, Zombie_AppearTimedOrSkip, Zombie_ComeInFourCycles and 29 others.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Zombie_AppearSequence, Zombie_AppearTimedOrSkip, Zombie_ComeInFourCycles and 29 others. */
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode) {
     f32 start = 0.0f;
     s16 cur = t->motion;
@@ -867,13 +801,10 @@ void Zombie_SetMotion(Thing *t, s32 motion, s8 mode) {
 
 /* A File 1 zombie is hit: starts its hit reaction (action 3) at the step that suits it. Kind 6 falls (step 6,
    Zombie_StartDownMotion), kind 9 falls the other way (step 8). Any other picks by how hard the hit was: light,
-   step 2 (Zombie_RecoverFromHit); harder, step 3 (Zombie_ReactByHitSide); hardest, a stagger (Zombie_PickStagger).
+   step 2 (Zombie_FallFromHit); harder, step 3 (Zombie_ReactByHitSide); hardest, a stagger (Zombie_PickStagger).
    It also sets its posture (1 or 2; what they change is not known yet).
    Called by Zombie_ReactToHit.
-   How the games differ: File 2 uses Zombie_EnterHitReactionByKind (zombie_enemy45_f2.c) instead.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 uses Zombie_EnterHitReactionByKind (zombie_enemy45_f2.c) instead. */
 void Zombie_EnterHitReaction(Thing *t) {
     t->act[0] = 3;
     t->act[2] = 0;
@@ -886,7 +817,7 @@ void Zombie_EnterHitReaction(Thing *t) {
         t->posture = 1;
     } else {
         switch (t->hitStrength) {
-        case 0: /* light: step 2, Zombie_RecoverFromHit */
+        case 0: /* light: step 2, Zombie_FallFromHit */
             t->act[1] = 2;
             t->posture = 1;
             break;
@@ -909,10 +840,7 @@ void Zombie_EnterHitReaction(Thing *t) {
 /* What a zombie does after a hit reaction: when it notices its target's partner (Enemy_TakeNoticedTarget) it ends
    the action, so its kind goes for them; otherwise kind 9 lies and waits (action 1, step 25) and any other idles
    (action 1, step 0).
-   Called by Zombie_Flinch, Zombie_LieForTenUpdates and Zombie_PlayFallBySide.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Zombie_Flinch, Zombie_LieForTenUpdates and Zombie_PlayFallBySide. */
 void Zombie_ChooseAfterGetUp(Thing *t) {
     if (Enemy_TakeNoticedTarget(t, t->unkD55)) {
         Enemy_EndAction(t);
@@ -925,10 +853,7 @@ void Zombie_ChooseAfterGetUp(Thing *t) {
 
 /* Straightens a zombie that was tilted on a slope: its two pushes (small turns of the front and back of its body)
    move back toward 0 by 200 a frame each (0x10000 is a full turn, so about one degree), from the side the slope set.
-   Called by Zombie_GetUpBlend, Zombie_GetUpBlendF2, Zombie_GetUpNoBlend and 2 others, as it gets up.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Zombie_GetUpBlend, Zombie_GetUpBlendF2, Zombie_GetUpNoBlend and 2 others, as it gets up. */
 void Zombie_DecayPushes(Thing *t) {
     if (t->unkD45 == 1) { /* the slope's side (unkD45): 1, the pushes are below 0 and rise; else they fall */
         t->pushA.v += 200;
@@ -957,10 +882,7 @@ void Zombie_DecayPushes(Thing *t) {
 
    How the games differ: File 2 has its own, in zombie_enemy45_f2.c.
 
-   Called by Zombie_IsNotInHitOrDownStep and Zombie_ReactToHit.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Zombie_IsNotInHitOrDownStep and Zombie_ReactToHit. */
 static s32 Zombie_IsInHitStep(Thing *t) {
     if (t->act[0] != 3) {
         return 0;
@@ -987,10 +909,7 @@ static s32 Zombie_IsInHitStep(Thing *t) {
 
    How the games differ: File 2 has its own, in zombie_enemy45_f2.c.
 
-   Called by Zombie_ReactToHit.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Zombie_ReactToHit. */
 s32 Zombie_IsNotInHitOrDownStep(Thing *t) {
     if (Zombie_IsInHitStep(t)) {
         return 0;

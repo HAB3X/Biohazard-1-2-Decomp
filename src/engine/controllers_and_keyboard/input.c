@@ -2,9 +2,7 @@
 /* BOTH GAMES | engine > controllers and keyboard > input.c */
 /* Starting the controllers. The PlayStation 2 has two controller ports; a multitap (an adaptor for more controllers)
    gives a port several slots. The controller library (Sony's libpad2) reads one controller through a socket, its handle
-   for that port and slot.
-   Games: Both games.
-   Versions: Japanese. */
+   for that port and slot. */
 #include "common.h"
 #include "libpad2.h"
 #include "pad.h"
@@ -12,9 +10,7 @@
 
 /* Starts Sony's two controller libraries (sceDbcInit, then scePad2Init). Answers 1, or 0 when either fails. Runs when
    the controllers start (tarPADInit).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00195700
 s32 PADDeviceInit(void) {
     if (sceDbcInit() != 1) {
@@ -26,9 +22,7 @@ s32 PADDeviceInit(void) {
 /* Opens a socket (Sony's name for an open line to one controller, which the game then reads it through) for the
    controller in one port (the socket on the console) and slot (0 unless a multitap adds more), keeps it in the port's
    record, and notes the record as opening (state 1). Runs when the controllers start (tarPADInit).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00195750
 void PADPortOpen(s32 port, s32 slot, PadPort *pp) {
     scePad2SocketParam param;
@@ -42,7 +36,7 @@ void PADPortOpen(s32 port, s32 slot, PadPort *pp) {
     pp->socket = socket;
     if (socket >= 0) {
         pp->state = 1;
-        pp->tries = 0;
+        pp->profileRead = 0;
         pp->port = port;
         pp->slot = slot;
     }
@@ -52,18 +46,12 @@ void PADPortOpen(s32 port, s32 slot, PadPort *pp) {
    copies; propagation is off so the slot pointers stay in registers. */
 #pragma push
 #pragma opt_propagation off
-/* Answers a copy of the controller data it is given (a helper for tarPADInit).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Answers a copy of the controller data it is given (a helper for tarPADInit). */
 static inline PadData pad_copy(PadData data) {
     return data;
 }
 /* Answers a copy of the dead-zone values it is given (a helper for tarPADInit). The dead zone is how far a stick must
-   move before the game counts it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   move before the game counts it. */
 static inline PadVec vec_copy(PadVec value) {
     return value;
 }
@@ -74,9 +62,7 @@ static inline PadVec vec_copy(PadVec value) {
    port 0 opens, or the first slot of port 1 when port 0 has none. At any other number the first slot of port 0 opens,
    then every slot of the port that number names. Then each stick gets its dead zone (the push near the middle that
    counts as none) from a built-in list (D_00239F10). Answers 1, or 0 when the libraries fail to start.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 tarPADInit(void) {
     s32 i;
     PadPort *first;
@@ -94,7 +80,7 @@ s32 tarPADInit(void) {
     ps2pad_backup[0] = pad_copy(ps2pad_clear);
     first = ps2slot;
     first->state = 0;
-    first->tries = 0;
+    first->profileRead = 0;
     first->port = 0;
     first->slot = 0;
     first->vibrate = 0;
@@ -129,9 +115,7 @@ s32 tarPADInit(void) {
 
 /* Answers 1 when controller n is plugged in, else 0 (no status, or a type of 0 or 0x8000, which is none). Runs when the
    game gives the players their controllers (Players_AssignPads).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 is_pad_connected(s32 n) {
     if (gPadInputPorts[n].status == 0) {
         return 0;

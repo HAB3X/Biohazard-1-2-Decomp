@@ -74,9 +74,7 @@ void RoomCamera_SetOverride(s8 s);
 #define DOOR_MATRIX(d) ((f32 *)(D_00470090 + ((d)->model << 6) + 0xB20))
 #define DOOR_REACH 168.0f
 /* Gives the bits of `mask` that are on in the flags `set`: not 0 when any is.
-   match: a helper, not a plain "&": it gives the original's operand order.
-   Games: Both games.
-   Versions: Japanese. */
+   match: a helper, not a plain "&": it gives the original's operand order. */
 static inline s32 IsFlagged(u16 set, s32 mask) {
     return set & mask;
 }

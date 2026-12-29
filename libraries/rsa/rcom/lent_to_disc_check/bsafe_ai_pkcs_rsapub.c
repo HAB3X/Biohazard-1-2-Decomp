@@ -6,8 +6,7 @@
    of scrambling job (or one kind of setting) and holds the routines that store its settings and build it; a caller
    picks a scrambler by giving an algorithm record (the record of one job) a descriptor and its settings, which are
    stored in the record's store of settings.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_pkcs_rsapub.c
 #include "rcom/bsafe.h"
@@ -20,9 +19,7 @@ extern B_AlgorithmInfoType AIT_PKCS_RSAPublic;
 /* Gives the descriptor for RSA scrambling with a public key and the standard filling. Out: 0.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AI_PKCS_RSAPublic(void **info)
 {
     *info = &AIT_PKCS_RSAPublic;
@@ -34,9 +31,7 @@ int AI_PKCS_RSAPublic(void **info)
    selects is not shown here). Out: the new record, or 0 when memory runs out.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 void *AIT_PKCS_RSAPublicNewHandler(void *unused, BsafeAlgorithmObj *algorithm)
 {
     AH_RSAEncryption *obj = AH_RSAEncrypPublicConstructor(0, &algorithm->extError);

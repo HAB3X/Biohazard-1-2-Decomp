@@ -1,2 +1,0 @@
-- RCOM, RSA's encryption and certificate code, used under SSL-C.
-- Certificates are signed files that prove a web server is who it says it is; RCOM reads and checks them and does the encryption sums on big numbers.

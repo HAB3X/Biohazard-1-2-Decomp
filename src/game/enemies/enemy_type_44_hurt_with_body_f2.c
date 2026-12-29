@@ -8,10 +8,7 @@
 /* Hurts enemy type 44 when a character it holds wins a round of the struggle: the first enemy joined to it loses a
    tenth of its full health, and it glows brighter, plays its motion 31 and makes one of two sounds. Nothing happens
    when it is dead or already glows as much as it can.
-   Runs from Char_HurtHoldingEnemy.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs from Char_HurtHoldingEnemy. */
 void Enemy44_HurtByStruggle(ActorF2 *a) {
     Enemy44Part *o = (Enemy44Part *)a;
 

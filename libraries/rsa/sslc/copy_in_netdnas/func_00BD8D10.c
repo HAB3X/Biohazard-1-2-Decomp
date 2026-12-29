@@ -20,8 +20,7 @@
    - @bug: a mistake in the original code, kept because the game has it.
    - lock: a mark that stops two jobs changing the same record at once.
    - open-bn: the published source of Sony's BB Navigator, which includes this library's source.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006F0730 func_006DFE68
@@ -35,36 +34,7 @@
 #endif
 
 #include "ssl/netdnas_sslc.h"
-
-typedef struct ssl_ctx_st SSL_CTX;
-
-typedef struct ssl_session_st {
-    unsigned char unk00[0x98]; /* 0x00 */
-    int references;            /* 0x98 */
-    unsigned char unk9C[0x3C]; /* 0x9C */
-} SSL_SESSION;
-
-struct ssl_ctx_st {
-    unsigned char unk00[0x1C];          /* 0x00 */
-    LHASH *sessions;                    /* 0x1C */
-    unsigned char unk20[0xC];           /* 0x20 */
-    SSL_SESSION *session_cache_tail;    /* 0x2C */
-    unsigned char unk30[0x1C];          /* 0x30 */
-    struct {
-        int sess_connect;
-        int sess_connect_renegotiate;
-        int sess_connect_good;
-        int sess_accept;
-        int sess_accept_renegotiate;
-        int sess_accept_good;
-        int sess_miss;
-        int sess_timeout;
-        int sess_cache_full;
-        int sess_hit;
-        int sess_cb_hit;
-    } stats;                            /* 0x4C: SSLeay's counters; only sess_cache_full (0x6C) is used here */
-    unsigned char unk78[0x50];          /* 0x78 */
-};
+#include "http/ssl_lifetime.h"
 
 extern long func_006FDF00(SSL_CTX *ctx, int command, long larg, char *parg); /* likely SSL_CTX_ctrl */
 extern void func_00708B90(SSL_SESSION *session);                             /* likely SSL_SESSION_free */
@@ -80,9 +50,7 @@ extern char D_007793C8[];                                                    /* 
    replaced and let go of. Otherwise the session also joins the age list, and the oldest sessions are dropped while
    the store holds more than its limit. Out: 1 when the session was new, 0 when it replaced an older one.
    Likely library name: SSL_CTX_add_session (the library's published source in open-bn does the same steps).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BD8D10.c func_00BD8D10
 int func_00708928(SSL_CTX *ctx, SSL_SESSION *c) {
     int ret = 0;
@@ -100,13 +68,13 @@ int func_00708928(SSL_CTX *ctx, SSL_SESSION *c) {
         ret = 1;
         if (func_006FDF00(ctx, 43, 0, NULL) > 0) {
             while (func_006FDF00(ctx, 20, 0, NULL) > func_006FDF00(ctx, 43, 0, NULL)) {
-                if (!ctx->session_cache_tail) {
+                if (!ctx->sessionCacheTail) {
                     continue;
                 }
-                if (!func_00708B00(ctx, ctx->session_cache_tail)) {
+                if (!func_00708B00(ctx, ctx->sessionCacheTail)) {
                     break;
                 } else {
-                    ctx->stats.sess_cache_full++;
+                    ctx->sessionCacheFull++;
                 }
             }
         }

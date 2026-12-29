@@ -8,9 +8,7 @@
    times (2B + 1), turned left 5 bits; u the same from D. A is mixed with t ("exclusive or"), turned left by u's low
    5 bits and added to the next round key; C the same with u, turned by t. Then the four numbers move round one
    place, so each round works on a different pair. "Turned left" moves the bits up, and the bits that fall off the
-   top come back in at the bottom.
-   Games: File 2 only.
-   Versions: Japanese. */
+   top come back in at the bottom. */
 
 #define A_RC6Encrypt_20 func_006C51C0
 
@@ -34,9 +32,7 @@ do { unsigned int m1, m2; \
    set up (2 before the rounds, 2 for each round, 2 after). In: the RC6 record (its round keys), where the 16
    scrambled bytes go, and the 16 bytes to scramble. Out: 0. Runs during the DNAS check, once for each block an RC6
    scrambler scrambles.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 A_RC6Encrypt_20
 int A_RC6Encrypt_20(key, out, in)
 RC6_KEY *key;

@@ -16,15 +16,11 @@ typedef struct {
 } SwarmModel;
 
 extern u8 gFrameStep;
-extern u16 gOptionsScenario[];
-extern EnemyRowByte gEnemySetsDead[];
 extern f32 D_0024928C;
-extern EnemyRowByte D_0071A05A[];
 extern u8 gRoomVariant[];
 extern u8 gEnemySetTimer[];
-extern EnemyRowByte D_0071A073[];
 extern f32 D_00715C70[];    /* the three places */
-extern s32 D_00249CB0[];
+extern s32 gDogShadowDefs[];
 extern FourFloats *D_00249CC0[];
 extern s32 D_00249CB8[];
 extern s32 D_00249CBC[];
@@ -36,13 +32,13 @@ void Scissortail_StartMotion();
 void Enemy_ForgetTargets();
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void start_motion_on_all_tracks_set_two(DrawObjFull *o, s32 motion, f32 start, f32 blend);
-void Sound_StartFromBank();
+void Attack_StartFromList();
 u8 *Epp_LookUpRespawnPoint();
 void Crow_SetMotion(Thing *t, s32 motion, f32 start);
 void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 void Crow_StartActionF2();
 void Enemy_EnterActionStep();
-void func_00548D70();
+void Enemy34_SetAction();
 void Dog_StraightenUpperBody();
 void Dog_StartStepTimers();
 void Dog_StartSetupMotion();

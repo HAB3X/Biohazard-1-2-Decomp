@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsflsc.c */
 /* CRI Sofdec player: playing a list of files without a gap (seamless playing).
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/lsc.h"
 #include "cri/cri_adxf.h"
@@ -15,9 +14,7 @@ extern char D_00221DE8[];
 /* Adds a movie file, by name, to the end of a player's queue, for playing files end to end. An invalid player or a
    missing name is reported; if the queue refuses, the player is marked failed. mwPlyStartFnameLp calls it; no code in
    either game calls that.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsflsc.c mwPlyEntryFname
 void mwPlyEntryFname(MwsfdPly *ply, const char *fname) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -41,9 +38,7 @@ extern char D_00221E18[];
 /* Starts playing the files in a player's queue one after another with no gap. An invalid player is reported as an
    error. The game's movie code calls it to start each movie: the opening, title, select-screen, ending, game-over
    and other movies (Movie_PlayOpening, Movie_PlayTitle, Movie_PlayEnding and the rest).
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/mwsflsc.c mwPlyStartSeamless
 void mwPlyStartSeamless(MwsfdPly *ply) {
     SfdSj *sj;
@@ -73,9 +68,7 @@ extern char D_00221F78[];
    queue. In: the player; the archive's number; the file's number in it. An invalid player or a failed look-up is
    reported. The game's movie code calls it before each movie starts, once for each file of the movie (the title
    movie queues its second file five times).
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/mwsflsc.c mwPlyEntryAfs
 void mwPlyEntryAfs(MwsfdPly *ply, int patid, int fid) {
     void *dir;

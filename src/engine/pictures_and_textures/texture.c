@@ -5,9 +5,7 @@
    bits, a palette's in the high 16), in the tables gTexRecs and gPalRecs of 256 records each. flCreateTextureHandle
    makes a texture handle from an Image, Tex_Upload sends its pixels to GS memory, and the release functions free the
    record (fltex.c has the others). A texture can have mip levels: smaller copies (half the width and height each) for
-   drawing it far away. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/texture.c.
-   Games: Both games.
-   Versions: Japanese. */
+   drawing it far away. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/texture.c. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define gDmaQueue flPs2VIF1Control
 #define Packet_Alloc flPS2GetSystemTmpBuff
@@ -52,10 +50,7 @@ extern char gPaletteBitDepthMsg[];
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    @bug: Tex_FindFree gives 257 (0x101) when all 256 records are in use, not 0, so the test below never catches it
-   and record 257, one past the end of the 256 texture records, is overwritten. packet_tim2.c does not test at all.
-
-   Games: Both games.
-   Versions: Japanese. */
+   and record 257, one past the end of the 256 texture records, is overwritten. packet_tim2.c does not test at all. */
 // src: MH2 0x0017B330
 // src: MH1 0x00187D10
 u32 flCreateTextureHandle(Image *img, s32 mode) {
@@ -89,9 +84,7 @@ u32 flCreateTextureHandle(Image *img, s32 mode) {
    too. Then it counts one more texture in use (gTexCount). Answers 1. Runs when a picture is loaded
    (flCreateTextureHandle, packet_tim2.c).
    Name: from Monster Hunter 2's decomp; the symbol lists call it flPS2CreateTextureHandle, from Monster Hunter 1's
-   decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   decomp (mh1-xbox). */
 // src: MH2 0x0017B570
 // src: MH1 0x00188010
 s32 Tex_Upload(u32 handle, s32 mode) {
@@ -131,9 +124,7 @@ retry:
    pixels, its copy width and height (xferW by xferH). What the player sees: a picture appears on a model or menu once
    its copy is done. Runs when a texture or palette is sent (Tex_Upload, Pal_Upload).
    Name: from Monster Hunter 2's decomp; the symbol lists call it flPS2VramTrans, from Monster Hunter 1's decomp
-   (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   (mh1-xbox). */
 // src: MH2 0x0017B670
 // src: MH1 0x00188110
 void Tex_SendLevels(TexRec *rec) {
@@ -194,9 +185,7 @@ void Tex_SendLevels(TexRec *rec) {
    before it. -1 when level is past the last level, or, for level 1 and up, when the pixel format is not known (level 0
    answers the start whatever the format). Runs when a texture's levels are sent (Tex_SendLevels) and when the GS is
    told where a texture to draw is (Gs_BuildTexRegisters).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x0017B890
 s32 Tex_LevelVram(TexRec *rec, u32 level) {
     s32 i;
@@ -244,9 +233,7 @@ s32 Tex_LevelVram(TexRec *rec, u32 level) {
    1, or 0 with a debug message when img is more than one row or of another depth. Runs when a picture with a palette
    is loaded (packet_tim2.c, png_and_bmp.c).
    Name: from Monster Hunter 2's decomp; the symbol lists call it flPS2GetPaletteInfoFromContext, from Monster Hunter
-   1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   1's decomp (mh1-xbox). */
 // src: MH2 0x0017BAD0
 // src: MH1 0x00188570
 s32 Pal_SetupRec(Image *img, u32 handle, s32 mode) {
@@ -305,9 +292,7 @@ s32 Pal_SetupRec(Image *img, u32 handle, s32 mode) {
    textures; modes 2, 3 and 5 go now. Then it counts one more palette in use (gPalCount). Answers 1. Runs when a
    picture with a palette is loaded (packet_tim2.c, png_and_bmp.c).
    Name: from Monster Hunter 2's decomp; the symbol lists call it flPS2CreatePaletteHandle, from Monster Hunter 1's
-   decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   decomp (mh1-xbox). */
 // src: MH2 0x0017BC50
 // src: MH1 0x001886F0
 s32 Pal_Upload(u32 handle, s32 mode) {

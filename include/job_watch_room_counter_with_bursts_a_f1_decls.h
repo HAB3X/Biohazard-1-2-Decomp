@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > job_watch_room_counter_with_bursts_a_f1_decls.h */
+/* FILE 1 ONLY | include > job_watch_room_counter_with_bursts_a_f1_decls.h */
 #ifndef JOB_WATCH_ROOM_COUNTER_WITH_BURSTS_A_F1_DECLS_H
 #define JOB_WATCH_ROOM_COUNTER_WITH_BURSTS_A_F1_DECLS_H
 

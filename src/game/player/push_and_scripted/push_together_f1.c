@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > player > push and scripted > push_together_f1.c */
-/* File 1's push of a heavy object in the room (a box or a shelf), alone or with other characters pushing too.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* File 1's push of a heavy object in the room (a box or a shelf), alone or with other characters pushing too. */
 
 #include "common.h"
 #include "gamedecl.h"
@@ -12,11 +9,7 @@
 
 /* How many other characters push the same object with this one (the same pushObject, the object's slot in
    gRoomObjects), in the same action and step (act[0], act[1]). Char_PushTogether asks it each frame of the push: each
-   helper makes the push animation play one frame faster.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   helper makes the push animation play one frame faster. */
 static inline u8 count_helpers(DrawObjFull *o) {
     u8 i;
     u8 n = 0;
@@ -88,18 +81,14 @@ static inline u8 count_helpers(DrawObjFull *o) {
         and moves the object; a helper starts the same animation at the leader's frame and keeps level with it
      2  play on: the leader moves the object until 50 game units are covered, then tells the others; a helper follows
         until the leader's step changes
-     3  done: wait for the next step
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     3  done: wait for the next step */
 void Char_PushTogether(DrawObjFull *o) {
     u8 slot;
     u8 i;
     u8 helpers;
     DrawObjFull *p;
 
-    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    /* For this frame: walls do not stop it, nobody pushes it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
@@ -128,7 +117,7 @@ void Char_PushTogether(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         if (o->status & PUSH_LEADER) {
             Grid_CountPush(o->pushObject, o->rot[1]); /* one more push stroke on the object, this way */
-            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+            /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)D_006DC380);
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -142,7 +131,7 @@ void Char_PushTogether(DrawObjFull *o) {
                 p = &gPlayers[i];
                 if (p->status & PUSH_LEADER) {
                     if (o->pushObject == p->pushObject) {
-                        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+                        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
                         or_primary_motion_track_flags_82(o);
                         Char_StartMotionRef(o, *(f32 *)p->motionTracks, 10.0f, (MotRef *)D_006DC380);
                         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -159,7 +148,8 @@ void Char_PushTogether(DrawObjFull *o) {
         break;
     case 2:
         helpers = count_helpers(o);
-        Actor_AdvanceMotionTracks(o, 1.0f + helpers); /* move the animation on by one frame */
+        /* move the animation on by one frame, and one more for each helper */
+        Actor_AdvanceMotionTracks(o, 1.0f + helpers);
         if (o->status & PUSH_LEADER) {
             o->moveSum[2] += o->rootMove[2];
             if (o->moveSum[2] >= 50.0f) {

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > job_claim_spot_and_queue_reaction_f1_decls.h */
+/* FILE 1 ONLY | include > job_claim_spot_and_queue_reaction_f1_decls.h */
 #ifndef JOB_CLAIM_SPOT_AND_QUEUE_REACTION_F1_DECLS_H
 #define JOB_CLAIM_SPOT_AND_QUEUE_REACTION_F1_DECLS_H
 

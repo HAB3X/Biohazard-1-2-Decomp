@@ -38,7 +38,7 @@ void reset_item_screen_marks(s32 a);
 s32 FileReader_Open(s32 n);
 s32 count_found_files(void);
 void register_menu_draw(void);
-s32 scenario_silences_map_close(void);
+s32 Scenario_HasNoMap(void);
 void request_bank_zero_sound_event_four(void);
 void reset_files_background_tint(void);
 void clear_timed_messages(void);

@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    SIO_fd_should_retry: for a result of 0 or -1, whether errno is a temporary condition.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD7168.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -17,9 +16,7 @@ s32 SIO_fd_non_fatal_error(s32);
 
 /* Says whether a file read or write that gave 0 or -1 only needs trying again, by the error it left.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by scefd_read and scefd_write.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by scefd_read and scefd_write. */
 // src: PES6 src/overlays/https/func_00BD7168.c func_00BD7168
 s32 SIO_fd_should_retry(s32 result) {
     s32 failed;

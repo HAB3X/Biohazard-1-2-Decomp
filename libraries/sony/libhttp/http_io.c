@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp), the PS2 side of its I/O: a thread per connection does the socket
    calls while the caller waits on a semaphore, with a kernel alarm for the timeout. open-bn's Linux build does
    this with threads and signals, so these are written from the original code.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/scehttp_2.h"
 
@@ -30,9 +29,7 @@ int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int stack, int prio);
    sceHTTPSetOption calls it when the game changes those settings. Only
    allowed while no request is under way. In: `conn`. Out: the result of starting them, or -1 when a request is
    running.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int sceHTTPLibRestartThreads(struct sceHTTPClient *conn) {
     if (conn->request_busy != 0) {
         HTTP_SET_ERROR(conn, -1013); /* SCE_HTTP_ERR_BUSY: a request is under way */
@@ -44,9 +41,7 @@ int sceHTTPLibRestartThreads(struct sceHTTPClient *conn) {
 
 /* Cancels a web request. The lobby calls it when the player backs out while a page is loading. In: `conn`, the
    connection. Out: 0.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int sceHTTPAbort(struct sceHTTPClient *conn) {
     /* Already cancelled: nothing more to do. */
     if (conn->abort_flag != 0) {
@@ -68,9 +63,7 @@ int sceHTTPAbort(struct sceHTTPClient *conn) {
    open. The lobby's web browser calls it when a page has been read (http_test_07) or after an error (http_test_11).
    In: `conn`. Out: 0, or -1 when no connection was given or a request is still running.
    @bug: when given no connection (0), it still writes the error into that missing record.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int sceHTTPClose(struct sceHTTPClient *conn) {
     if (conn == 0) {
         HTTP_SET_ERROR(conn, -1004); /* SCE_HTTP_ERR_INVALID: no connection given */

@@ -27,12 +27,10 @@
 
 /* Gets up after a partner's help: a dying character (status 8) becomes danger and, at 0 health, gets 10 to 19 back;
    the local player counts it in D_0038968C and logs event 0xE with the helper's character. Then plays the motion
-   D_006DC328 of action 0x3B and returns to the idle state.
+   D_006DC328 (motion kind 0x3B) and returns to the idle state.
    File 2 clears other status bits, logs the revived character's own code, can hold the camera longer, and picks
    entry 8 or 1 of its motion table.
-   Name: a guess from what it does, not checked.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a guess from what it does, not checked. */
 void Char_StepGetRevived(DrawObjFull *o) {
     DrawObjFull *link;
 

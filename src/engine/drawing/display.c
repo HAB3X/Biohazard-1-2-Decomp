@@ -1,7 +1,5 @@
 /* BOTH GAMES | engine > drawing > display.c */
-/* Video helpers: clearing the GS's memory, the DMA end tag and the v-blank handler.
-   Games: Both games.
-   Versions: Japanese. */
+/* Video helpers: clearing the GS's memory, the DMA end tag and the v-blank handler. */
 #include "system.h"
 #include "libgraph.h"
 #include "sce.h"
@@ -12,7 +10,7 @@
 #include "engine_memory_decls.h"
 #include "display_decls.h"
 
-/* Used by the US and PAL code below only. */
+/* Used by File 2's PAL release only. */
 extern s32 D_0027E578;   /* not 0: leave the sound library's v-blank work out */
 
 
@@ -21,9 +19,7 @@ extern s32 D_0027E578;   /* not 0: leave the sound library's v-blank work out */
    does this as the picture is set up. It borrows a block of 256 KB (262,144 bytes) from the game's own memory, fills
    it with zeros and sends it to the graphics chip's memory 16 times, one 1024 by 64 strip after another, then gives
    the block back.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void flPS2VramFullClear(void) {
     sceGsLoadImage gp;
     s32 handle;
@@ -55,9 +51,7 @@ void flPS2VramFullClear(void) {
    signal when it has finished the list; one unused value. Out: the place just after the heading. Used when the screen
    is set up (Gs_SetupDisplay), when a model's parts are packed for drawing (Model_BuildPartPackets) and when new
    pictures are loaded (flPS2VIF1MakeEndLoadImage).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0016DB90
 u32 *flPS2DmaAddEndTag(u32 *tag, s32 qwc, s32 irq, s32 unused) {
     *(u128 *)tag = U128_ZERO;
@@ -79,10 +73,7 @@ u32 *flPS2DmaAddEndTag(u32 *tag, s32 qwc, s32 irq, s32 unused) {
    Name: from Monster Hunter 1's symbols.
 
    match: declared to give back a number, as Sony's code that calls it expects, though it gives back nothing (as in
-   the original).
-
-   Games: Both games.
-   Versions: Japanese. */
+   the original). */
 // src: MH1-SYM 0x0018C110
 s32 flPS2VSyncCallback(s32 cause) {
     /* Two counts: vcount, the pictures since the last swap (the frame code sets it back to 0), and ps2_v_counter,

@@ -7,10 +7,10 @@
 extern s32 D_007251A0[];    /* by difficulty: the frames after which the game is over */
 extern u8 D_00308097[];     /* the difficulty */
 
-void kill_player_actor(s32 a);
+void Player_ForceDeadF2(s32 a);
 void Script_UpdateDelayedFlags(s32 arg);
 void Script_RunThread(s8 thread);
-void Room_ClearTextureAnimations(void);
+void Room_ClearSwitchMarks(void);
 void Zones_ClearKind11Bits(void);
 void Script_Update(s32 arg);
 

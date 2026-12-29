@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > common > common_f2.c */
 /* What enemies share, File 2's own copies: running an enemy type's animation events, and playing one animation over and
-   over.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   over. */
 
 #include "common.h"
 #include "object.h"
@@ -22,11 +19,7 @@ void start_motion_on_all_tracks_set_two(DrawObjFull *o, s32 motion, f32 start, f
 
    When the game runs it: once a frame for each enemy, as its animation moves on (Actor_RunMotionEvents calls it).
 
-   In: t, the enemy; speed, how fast its animation is playing. Out: nothing. An enemy that is not drawn is skipped.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy; speed, how fast its animation is playing. Out: nothing. An enemy that is not drawn is skipped. */
 void Enemy_RunMotionEvents(Thing *t, f32 speed) {
     void (*f)(Thing *, f32);
 
@@ -45,11 +38,7 @@ void Enemy_RunMotionEvents(Thing *t, f32 speed) {
    of the giant bee (its step table's entries 5 to 8) and three of the type-45 enemy's (type_45_steps_f2.c).
    In: o, the enemy. Out: nothing.
 
-   How the games differ: File 1's copy is in player_bearings.c.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy is in player_bearings.c. */
 void Enemy_PlayLoopingMotion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:

@@ -3,8 +3,7 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/sifrpc.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef unsigned int u_int;
 
@@ -67,9 +66,7 @@ void sceSifExecRequest(sceSifServeData *sd);
 /* The whole life of a service's job: carry out every waiting request from the second processor, then sleep until the
    next one arrives. It never returns. In: `qd`, the service's waiting line.
    The film library's server (dtx_svr_proc) and the network settings' callback job run it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SOCOM2 src/lib/sdk/sifrpc.c sceSifRpcLoop
 void sceSifRpcLoop(sceSifQueueData *qd)  {
 	sceSifServeData *sd;

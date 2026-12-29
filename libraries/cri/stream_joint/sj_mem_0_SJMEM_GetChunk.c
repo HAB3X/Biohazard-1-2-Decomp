@@ -3,8 +3,7 @@
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/sj_mem.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/sj_err.h"
@@ -34,9 +33,7 @@ void SJMEM_GetChunk(SJMEM sjmem, Sint32 id, Sint32 nbyte, SJCK* ck);
    line 0 is free room; this kind of pipe never has free room. In: `sjmem`, the pipe; `id`, the line; `nbyte`, the most
    wanted; `ck`, where to put the stretch's address and length. An unknown line is reported as an error.
    Name: CRI's, from Monster Hunter's symbol list. Pipe code reaches it through the pipe's table of functions (no code
-   calls it by name), whenever a sound held whole in memory or a movie picture is read from a fixed-memory pipe.
-   Games: Both games.
-   Versions: Japanese. */
+   calls it by name), whenever a sound held whole in memory or a movie picture is read from a fixed-memory pipe. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetChunk
 void SJMEM_GetChunk(SJMEM sjmem, Sint32 id, Sint32 nbyte, SJCK* ck)  {
     Sint32 len;

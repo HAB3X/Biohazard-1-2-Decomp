@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > enemies > leechman > step_tables_f1.c */
 /* The Leech Man's lists of functions. The game finds the function to run by number: the first list by the Leech Man's
-   action (act[0]), the others by the step of that action (act[1]).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   action (act[0]), the others by the step of that action (act[1]). */
 #include "leechman_steps.h"
 
 /* By action: 0 set up, 1 moving about, 2 attacking, 3 hurt, 4 down, 5 hidden. */

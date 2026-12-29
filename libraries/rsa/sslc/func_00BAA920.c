@@ -9,8 +9,7 @@
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
      vouches for it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -38,9 +37,7 @@ extern void R_free(void *ptr);
    folders and a work area for building file names. Out: 1, or 0 when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BAA920.c func_00BAA920
 int new_dir(X509_LOOKUP *lookup) {
     BY_DIR *dir = (BY_DIR *)R_malloc(sizeof(BY_DIR));

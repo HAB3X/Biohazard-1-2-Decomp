@@ -9,10 +9,7 @@
 /* Loads the scenario, plays its intro and the messages of its start until they end or everyone skips them, then goes to
    phase 1.
    match: a goto here, as the original jumps the same way.
-   Runs when GameTask_RunPhase calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when GameTask_RunPhase calls it. */
 void GamePhase_ScenarioIntro(void) {
     GameState *g = &gGame;
     char name[256];

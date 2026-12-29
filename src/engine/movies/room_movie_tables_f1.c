@@ -1,19 +1,10 @@
 /* FILE 1 ONLY | engine > movies > room_movie_tables_f1.c */
-/* Per-scenario bitwise-inverted message movie name and AFS ID tables. */
+/* The message movies' names, each byte inverted, and their file numbers in the movie archive, one list a scenario. */
 
 #include "common.h"
+#include "engine_movies_decls.h"
 
-typedef struct {
-    char *name;
-    u8 fid;
-} RoomMsgMovieF1;
-
-typedef struct {
-    s32 room;
-    RoomMsgMovieF1 *movies;
-} RoomMsgMovieListF1;
-
-RoomMsgMovieF1 D_00358440[22] = {
+MsgMovie D_00358440[22] = {
     { "\317\316\240\317\240\317", 0 },
     { "\317\315\240\316\240\317", 1 },
     { "\317\315\240\315\240\317", 2 },
@@ -38,7 +29,7 @@ RoomMsgMovieF1 D_00358440[22] = {
     { NULL, 255 },
 };
 
-RoomMsgMovieF1 D_003584F0[74] = {
+MsgMovie D_003584F0[74] = {
     { "\317\317\240\312\240\317", 0 },
     { "\317\317\240\311\240\317", 1 },
     { "\317\316\240\317\240\317", 2 },
@@ -115,7 +106,7 @@ RoomMsgMovieF1 D_003584F0[74] = {
     { NULL, 255 },
 };
 
-RoomMsgMovieF1 D_00358740[21] = {
+MsgMovie D_00358740[21] = {
     { "\317\317\240\316\240\317", 0 },
     { "\317\313\240\317\240\317", 1 },
     { "\316\317\240\317\240\317", 3 },
@@ -139,7 +130,7 @@ RoomMsgMovieF1 D_00358740[21] = {
     { NULL, 255 },
 };
 
-RoomMsgMovieF1 D_003587F0[23] = {
+MsgMovie D_003587F0[23] = {
     { "\317\316\240\317\240\317", 0 },
     { "\317\314\240\317\240\317", 1 },
     { "\317\313\240\317\240\317", 2 },
@@ -165,7 +156,7 @@ RoomMsgMovieF1 D_003587F0[23] = {
     { NULL, 255 },
 };
 
-RoomMsgMovieF1 D_003588B0[85] = {
+MsgMovie D_003588B0[85] = {
     { "\317\317\240\317\240\317", 0 },
     { "\317\313\240\317\240\317", 1 },
     { "\317\312\240\317\240\317", 2 },
@@ -253,7 +244,7 @@ RoomMsgMovieF1 D_003588B0[85] = {
     { NULL, 255 },
 };
 
-RoomMsgMovieListF1 D_00358B60[6] = {
+ScenarioMsgMovies D_00358B60[6] = {
     { 1, D_003584F0 },
     { 2, D_003587F0 },
     { 28, D_00358740 },

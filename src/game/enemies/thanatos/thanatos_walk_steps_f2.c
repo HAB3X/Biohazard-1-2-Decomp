@@ -6,10 +6,7 @@
 #include "thanatos_walk_steps_f2.h"
 
 /* Walks from nav point to nav point until his time is up, then chooses anew.
-   Runs as entries 2 and 3 of the table that func_006CF640 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 2 and 3 of the table that func_006CF640 reads. */
 void Thanatos_StepWalkAbout(ActorF2 *o) {
     u8 started;
 
@@ -56,7 +53,7 @@ void Thanatos_StepWalkAbout(ActorF2 *o) {
         started = 0;
         if (o->unk1F2 != o->unk212 && !(((TrackBlend *)o)->blend < ((TrackBlend *)o)->full)) {
             or_primary_motion_track_flags_82(o);
-            Thanatos_SetMotion((Thing *)o, 4, 0, o->motionTracks, 10.0f);
+            Thanatos_SetMotion((Thing *)o, 4, 0, o->motionFrame, 10.0f);
             o->contactFlags = 0;
             started = 1;
         }
@@ -94,10 +91,7 @@ void Thanatos_StepWalkAbout(ActorF2 *o) {
 }
 
 /* Goes to the spot he keeps; a player within 170 units on the way becomes his target.
-   Runs as entry 4 of the table that func_006CF640 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that func_006CF640 reads. */
 void Thanatos_StepGoToSpot(ActorF2 *o) {
     s32 hit;
     u8 started;
@@ -226,10 +220,7 @@ void Thanatos_StepGoToSpot(ActorF2 *o) {
 
 /* Goes after his target, along the nav points while something is between them, and attacks in reach. He may begin to
    run.
-   Runs through a table of functions; no code calls it by name.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs through a table of functions; no code calls it by name. */
 void Thanatos_StepGoAfterTarget(ActorF2 *o) {
     f32 d;
 
@@ -346,10 +337,7 @@ void Thanatos_StepGoAfterTarget(ActorF2 *o) {
 
 /* Runs after his target, or whoever comes near; he stops, or leaps, when his target is as far as his random number
    asks.
-   Runs through a table of functions; no code calls it by name.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs through a table of functions; no code calls it by name. */
 void Thanatos_StepRunAfterTarget(ActorF2 *o) {
     ThanatosWork *w = (ThanatosWork *)o;
     f32 d;
@@ -433,7 +421,7 @@ void Thanatos_StepRunAfterTarget(ActorF2 *o) {
         return;
     case 5:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
-        frame = (u16)o->motionTracks & 0x7FFE;
+        frame = (u16)o->motionFrame & 0x7FFE;
         if (frame == 14 || frame == 30 || frame == 44) {
             o->act[2]++;
             o->contactFlags |= 1;
@@ -451,8 +439,8 @@ void Thanatos_StepRunAfterTarget(ActorF2 *o) {
             Thanatos_ChooseNext(o);
             return;
         }
-        if (!(o->motionTracks < 36.0f) && !(w->leap.z <= 0.0f)) {
-            w->bodyY += w->leap.z;
+        if (!(o->motionFrame < 36.0f) && !(w->leap.z <= 0.0f)) {
+            w->rootMoveZ += w->leap.z;
             w->leap.z = w->leap.z + w->pull.z;
         }
         return;

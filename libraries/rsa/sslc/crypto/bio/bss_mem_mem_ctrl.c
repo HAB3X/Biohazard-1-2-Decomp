@@ -11,8 +11,7 @@
      look the same through it. Channels can be chained, each passing data on to the next.
    - control function, command: the one function of a channel or look-up that takes every other request, picked by a
      command number.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/bio/bss_mem.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -97,9 +96,7 @@ int mem_free();
    (BIO_C_SET_BUF_MEM) or give its own (BIO_C_GET_BUF_MEM_PTR), and say or set whether freeing the channel frees the
    memory (BIO_CTRL_GET_CLOSE, BIO_CTRL_SET_CLOSE). Out: the command's answer; 0 for a command it does not know.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c mem_ctrl
 long mem_ctrl(b, cmd, num, ptr)
 BIO *b;

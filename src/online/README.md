@@ -1,31 +1,9 @@
 # Online
 
-**You are in:** [start](../README.md) > [src](..) > **online**
+Everything for playing online: the lobby, the game session, the connection, the secure web and disc check.
 
-**This folder:** Everything for playing online: the lobby, the game session, the connection, the secure web and disc check.
-
-## How it works
-
-- Everything for playing online in the Japanese games: the disc check, the connection, the secure web pages, the lobby and the game itself.
-- In order: Sony's DNAS check proves the disc is real; the login web pages (HTTPS) give a session number and the lobby's address; the lobby (plain TCP) lets players chat and form a game; then the game relay copies every game message to the other players.
-- File 1 uses lobby port 8300 and game port 8690, File 2 8200 and 8590. The lobby is sent a heartbeat every 30 seconds.
-- Today the servers are run by the fan project Obsrv. The whole sequence is in docs/NETWORK.md.
-
-Built into GAME.BIN, the main executable, NETWK.BIN, SUBMAIN.BIN, NETAQ.BIN, NETHTTP.BIN, NETDNAS.BIN, the disc check installer (File 2). A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
-
-See also:
-
-- [libraries/sony](../../libraries/sony): Sony's libhttp, DNAS disc check, Medius and network settings screens
-- [libraries/rsa](../../libraries/rsa): RSA's secure connections and certificates
-
-## Folders here
-
-| Folder | What it is | Functions in C |
-|---|---|---|
-| [connection/](connection) | Talking to the online servers: the network connection itself | 309 |
-| [disc_check/](disc_check) | Sony's online disc check: the steps that run and set it up. The rest of it is in libraries/ | 9 |
-| [game_session/](game_session) | An online game while it runs: joining it, passing messages, who owns which item | 137 |
-| [lobby/](lobby) | The online lobby: logging in, rooms, chat, mail | 2,486 |
-| [secure_web/](secure_web) | Fetching secure web pages: the game's side of it. The rest of it is in libraries/ | 32 |
-
-Made by `tools/signs.py`.
+- [Connection](connection): Talking to the online servers: the network connection itself
+- [Disc check](disc_check): Sony's online disc check: the steps that run and set it up. The rest of it is in libraries/
+- [Game session](game_session): An online game while it runs: joining it, passing messages, who owns which item
+- [Lobby](lobby): The online lobby: logging in, rooms, chat, mail
+- [Secure web](secure_web): Fetching secure web pages: the game's side of it. The rest of it is in libraries/

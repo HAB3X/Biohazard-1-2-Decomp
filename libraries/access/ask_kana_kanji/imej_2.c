@@ -5,8 +5,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imej.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "capcom/types_4.h"
 
 typedef long long s64;
@@ -71,9 +70,7 @@ int tmp_touroku(u8 *key, WD *w, int rt);
    ending in a kanji) and CLS_SYMBOL (a symbol) are stored as kind 0x27, the dictionary's kind for them. prev_learn
    runs it when the player confirms a line. In: `w`, the word. Out: 3 (done, also when
    learning is off), or -3 when no dictionary is open.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00241DF0
 int dic_tmptouroku(WD *w) {
     u8 buf[0x50];
@@ -95,11 +92,10 @@ int dic_tmptouroku(WD *w) {
 
 /* Stores a word the dictionary did not know in the short-term word list, as the most recent choice among the entries
    that were on offer. A reading made only of digits is stored as a number (CLS_NUMBER, the engine's kind for a run of
-   digits). kh_learn runs it when the player confirms such a word. In: `w`, the word and its reading; `list`, `n`, the
+   digits). kh_learn should run it when the player confirms such a word, but a slip in its test keeps it from ever
+   doing so. In: `w`, the word and its reading; `list`, `n`, the
    dictionary numbers of the words that were on offer and how many. Out: 3 (done), or -3 when no dictionary is open.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00241E90
 int dic_newlearn(WD *w, u64 *list, int n) {
     u8 buf[0x50];
@@ -130,9 +126,7 @@ int dic_newlearn(WD *w, u64 *list, int n) {
 
 /* Says whether a text holds only the digits 0 to 9. Out: 1 when it does. dic_newlearn asks it before it stores a new
    word.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 s32 isnum(u8 *s) {
     u8 c;
 
@@ -146,9 +140,7 @@ s32 isnum(u8 *s) {
 
 /* Says whether the typing engine's learning (remembering the player's choices so they come first next time) is
    switched on. Out: 1 on, 0 off. into_editing asks it when the engine gets ready for a new text.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242000
 int dic_getgaku(void) {
     return gaku_mode;
@@ -157,9 +149,7 @@ int dic_getgaku(void) {
 /* Writes a typed number in the way of writing last chosen by the player, or digit by digit when that way cannot write
    it. In: `s`, `len`, the digits typed and how many; `out`, where to put the candidate (one word offered to the
    player). Out: 1 (done), or -3 when no dictionary is open.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242010
 int dic_get1num(u8 *s, int len, u8 *out) {
     if (dic_fd == -1) {
@@ -171,16 +161,14 @@ int dic_get1num(u8 *s, int len, u8 *out) {
     return 1;
 }
 
-/* Writes a typed number as a candidate in one of four ways. Ways 0 and 1 write it digit by digit in two sets of
-   full-width digits. Ways 2 and 3 write it the Japanese way in kanji, with the words for ten, hundred, thousand, and a
-   larger unit every four digits; they handle up to 13 digits. In: `s`, `n`, the digits; `out`, where to write; `kind`,
-   the way. Out: the place just after the candidate, or 0 when the number cannot be written this way.
-   dic_get1num and dic_getallnum run it when the player converts a typed number.
+/* Writes a typed number as a candidate in one of four ways. Ways 0 and 1 write it digit by digit, in
+   full-width digits and in kanji digits. Ways 2 and 3 write it the Japanese way in kanji, with the words for ten,
+   hundred, thousand, and a larger unit every four digits; they handle up to 13 digits. In: `s`, `n`, the digits; `out`,
+   where to write; `kind`, the way. Out: the place just after the candidate, or 0 when the number cannot be written this
+   way. dic_get1num and dic_getallnum run it when the player converts a typed number.
    Code note: it is written in C's oldest style only so the code rebuilds the game's exact bytes; the game works the
    same.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 u8 *set_num(s, n, out, kind)
 u8 *s;
 s16 n;
@@ -206,7 +194,7 @@ int kind;
     out[4] = 0;
     p = out + 5;
     q = p;
-    /* Step 2. For each digit: in ways 0 and 1, write its full-width form. */
+    /* Step 2. For each digit: in ways 0 and 1, write its full-width or kanji form. */
     for (i = 0; i < n; i++) {
         d = s[i] - 0x30;
         if (kind < 2) {
@@ -259,9 +247,7 @@ int kind;
 /* Writes a typed number in every way it can be written, the way last chosen first: the choices the player steps
    through. In: `s`, `len`, the digits typed and how many; `out`, where to put the candidates; `cnt`, where to put how
    many. Out: 1 (done), or -3 when no dictionary is open.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002422C0
 int dic_getallnum(u8 *s, int len, u8 *out, int *cnt) {
     int k;
@@ -291,9 +277,7 @@ int dic_getallnum(u8 *s, int len, u8 *out, int *cnt) {
 /* The dictionary's "open" step. The engine was written for a dictionary file on a disk, so it reaches the dictionary
    through five small steps (open, read, write, close, move); in the game each one hands over to the dictionary already
    loaded in memory (the FAskRom_ functions).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242420
 int d_open(u8 *name, int mode) {
     return FAskRom_Open(name, mode);
@@ -301,27 +285,21 @@ int d_open(u8 *name, int mode) {
 
 /* The dictionary's "read" step: copies `size` bytes from the dictionary in memory into `buf` (see d_open for why the
    step exists).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242430
 int d_read(int fd, void *buf, int size) {
     return FAskRom_Read(fd, buf, size);
 }
 
 /* The dictionary's "write" step: copies `size` bytes from `buf` into the dictionary in memory (see d_open).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242440
 int d_write(int fd, void *buf, int size) {
     return FAskRom_Write(fd, buf, size);
 }
 
 /* The dictionary's "close" step. The dictionary stays in memory, so nothing is closed (see d_open and FAskRom_Close).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242450
 int d_close(int fd) {
     return FAskRom_Close(fd);
@@ -329,9 +307,7 @@ int d_close(int fd) {
 
 /* The dictionary's "move" step: sets the place in the dictionary in memory where the next read or write starts (see
    d_open).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242460
 int d_seek(int fd, int pos, int whence) {
     return FAskRom_Seek(fd, pos, whence);
@@ -339,9 +315,7 @@ int d_seek(int fd, int pos, int whence) {
 
 /* Remembers the name of the dictionary to open later (open_dic, the next function). dic_open runs it when the lobby's
    keyboard opens the dictionary.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242470
 void set_dicname(u8 *name) {
     strcpy(mydicname, name);
@@ -350,9 +324,7 @@ void set_dicname(u8 *name) {
 /* Opens the dictionary and keeps its file number (the number every later read and write names it by). Out: 0, or -1
    when it cannot be opened. dic_open runs it when the lobby's keyboard opens the dictionary, and seek_dic when a move
    fails.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242480
 int open_dic(void) {
     int fd;
@@ -367,9 +339,7 @@ int open_dic(void) {
 }
 
 /* Closes the dictionary and forgets its file number (see open_dic). Out: 0, or -1 when closing fails.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002424D0
 int close_dic(void) {
     if (d_close(dic_fd) == -1) {
@@ -385,9 +355,7 @@ int close_dic(void) {
    Every read and write of the dictionary runs it first.
    Code note: it is written in C's oldest style only so the code rebuilds the game's exact bytes; the game works the
    same.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242510
 int seek_dic(pos)
 int pos;
@@ -405,9 +373,7 @@ int pos;
 
 /* Empties the store of dictionary pages held in memory and the table of remembered entries (set_entid_tab), when the
    dictionary is opened.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002425A0
 void init_page(void) {
     init_page_tab();
@@ -418,9 +384,7 @@ void init_page(void) {
    it: the number of pages, which page of the short-term list is being filled, and the way of writing numbers. Out: 0,
    or -1 when the header cannot be read or does not start with the dictionary's title (a fixed text every dictionary
    file starts with).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002425D0
 int read_head(void) {
     u8 *h;
@@ -448,9 +412,7 @@ int read_head(void) {
 /* Writes the dictionary's header back when a setting kept in it has changed: the short-term page being filled, the way
    of writing numbers, or the quick index of short readings (see chk_entry2). The learning on/off setting is written
    with them. Out: 0, or -1 when it cannot be written. dic_close runs it when the engine closes the dictionary.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
 int flush_head(void) {
     u8 *p;
@@ -476,9 +438,7 @@ int flush_head(void) {
 
 /* Reads the dictionary's index: for each page, the first four letters of its first reading (4,096 bytes, just after
    the header). srch_page uses it to find the page a reading belongs on. Out: 0, or -1 when it cannot be read.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002427F0
 int read_index(void) {
     if (seek_dic(0x400) == -1) {
@@ -493,9 +453,7 @@ int read_index(void) {
 /* Says whether a reading of one or two kana is certainly not in the dictionary, from a quick index: a table of on-off
    marks (bits), one for each possible reading of one or two kana. It saves loading a page for nothing. In: `key`,
    `len`, the reading. Out: 1 when certainly absent, 0 when it may be there.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242850
 int chk_entry2(u8 *key, int len) {
     int b;
@@ -526,9 +484,7 @@ int chk_entry2(u8 *key, int len) {
 /* Marks a reading of one or two kana as present in the quick index of short readings (see chk_entry2: the first kana
    picks a row of 11 bytes, the second the mark), and notes that the index must be saved. In: `key`, `len`, the
    reading and how many kana.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242900
 void set_entry2(u8 *key, int len) {
     int b;
@@ -554,9 +510,7 @@ void set_entry2(u8 *key, int len) {
 /* Finds the dictionary page a reading belongs on. It looks in the index of each page's first reading, which is in
    order: it checks the middle page, keeps the half the reading must be in, and repeats until one page is left. In:
    `key`, the reading. Out: the page number.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
 int srch_page(u8 *key) {
     int hi;
@@ -586,9 +540,7 @@ int srch_page(u8 *key) {
 
 /* Empties the store of ten dictionary pages held in memory, and links the ten places that hold them into one chain
    (each place points to the next), kept in order of use by load_page.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242B90
 void init_page_tab(void) {
     PAGE *p;
@@ -608,9 +560,7 @@ void init_page_tab(void) {
    bytes into the file. Out: 0, or -1 when it cannot be written.
    Code note: the place in the file is worked out with very large numbers only so the code rebuilds the game's exact
    bytes; the game works the same.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242C90
 int write_page(PAGE *p) {
     if (seek_dic(((s64)p->id << 10) + 0x3400) == -1) {
@@ -624,9 +574,7 @@ int write_page(PAGE *p) {
 
 /* Reads one page from its place in the dictionary into one of the ten places in memory that hold pages (`p`). Out: 0,
    or -1 when the place cannot be reached. A failed read is not reported.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242D00
 int read_page(PAGE *p) {
     if (seek_dic(((s64)p->id << 10) + 0x3400) == -1) {
@@ -639,9 +587,7 @@ int read_page(PAGE *p) {
 /* Gives the contents of a dictionary page, from the ten pages held in memory when it is among them. The chain of held
    pages is kept in order of use, so the page used longest ago is the one replaced. In: `id`, the page number. Out: the
    page's data. The chain is the ten places that hold pages, each pointing to the next.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242D60
 u8 *load_page(int id) {
     PAGE *p;
@@ -680,9 +626,7 @@ u8 *load_page(int id) {
 }
 
 /* Marks the dictionary page used last as changed, so it is written back later.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242E20
 void update_nowpage(void) {
     page_top->dirty = 1;
@@ -690,9 +634,7 @@ void update_nowpage(void) {
 
 /* Writes every changed page held in memory back to the dictionary. The pages keep their "changed" mark, so a later
    flush writes them again; the code never clears it here.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00242E30
 void flush_pages(void) {
     PAGE *p;
@@ -707,9 +649,7 @@ void flush_pages(void) {
 /* Frees all 128 entry numbers: the numbers the engine hands out to remember where it found a dictionary entry, so it
    can fetch the entry again (see set_entid_tab). It runs when the dictionary's pages are reset and after a word is
    added or removed (init_page, dic_touroku, dic_delete).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 void init_entid_tab(void) {
     s32 i;
 
@@ -722,9 +662,7 @@ void init_entid_tab(void) {
    number, and the count of users of that number goes up by one (freed when it reaches 0). In: `a`, `b`, the page and
    place in the main dictionary; `c`, the place in the short-term list; `rt`, its "recently used" value. Out: the
    number (0 to 127), or -1 when all are in use.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00243400 (set_entid_tab)
 int set_entid_tab(int a, int b, int c, int rt) {
     ENTID *e = entid_tab;
@@ -755,9 +693,7 @@ int set_entid_tab(int a, int b, int c, int rt) {
 
 /* Loads the short-term word list from the dictionary file, or starts with an empty one when it cannot be read.
    dic_open runs it when the lobby's keyboard opens the dictionary.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002431D0
 void init_temp(void) {
     init_node_tab();
@@ -769,9 +705,7 @@ void init_temp(void) {
 }
 
 /* Writes the short-term word list back to the dictionary file when it has changed.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00243220
 void flush_temp(void) {
     if (temp_updated != 0) {
@@ -781,9 +715,7 @@ void flush_temp(void) {
 
 /* Gets the short-term word list's index ready: all 512 links (small records that each hold one entry and point to the
    next link) go on the free chain, the chain of unused links waiting to be handed out.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00243250
 void init_node_tab(void) {
     NODE *n;
@@ -797,9 +729,7 @@ void init_node_tab(void) {
 
 /* Empties the short-term word list's index: 80 short lists (slots); a small number worked out from a reading picks
    the slot it is kept in.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 void init_hash_tab(void) {
     s32 i;
 
@@ -810,9 +740,7 @@ void init_hash_tab(void) {
 
 /* Empties the eight pages of the short-term word list (the words the player picked lately) and starts filling the
    first. It runs when the list cannot be read from the dictionary file.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00243360
 void reset_temp(void) {
     int i;
@@ -830,9 +758,7 @@ void reset_temp(void) {
 
 /* Takes a link (a small record that holds one entry and points to the next) off the chain of unused links. When none
    is left, the oldest page of the short-term list is emptied first, which frees its links. Out: the link.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00243430
 NODE *alloc_node(void) {
     NODE *n;
@@ -846,9 +772,7 @@ NODE *alloc_node(void) {
 }
 
 /* Puts a link of the short-term list's index back on the chain of unused links, for alloc_node to hand out again.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00243470
 void free_node(NODE *n) {
     n->next = freelist;
@@ -858,9 +782,7 @@ void free_node(NODE *n) {
 /* Takes room for an entry in the page of the short-term list that is being filled. When it does not fit, the next page
    (the oldest) is emptied and used. In: `len`, the entry's size. Out: where to write it. Two zero bytes after it mark
    where the page's entries end.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00243480
 u8 *alloc_record(int len) {
     u8 *r;
@@ -877,9 +799,7 @@ u8 *alloc_record(int len) {
 
 /* Moves the short-term word list on to its next page. The eight pages are used in a ring, so the next page holds the
    oldest learned words; these are forgotten to make room.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002435F0
 void page_gc(void) {
     NODE *nd;
@@ -918,9 +838,7 @@ void page_gc(void) {
 
 /* Writes the eight pages of the short-term word list to the dictionary file, 0x1400 bytes from its start (after the
    header, the index and the quick index). Out: 0, or -1 when it cannot be written.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00243920
 int write_temp(void) {
     if (seek_dic(0x1400) == -1) {
@@ -937,9 +855,7 @@ int write_temp(void) {
    @bug: when the reading belongs at the end of its list, srch_node gives no link, and the code reads the entry
    through an empty link (one that points at memory place 0, nowhere) anyway. dic_tmptouroku and dic_newlearn run
    it when the engine learns a word.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00243BB0
 int tmp_touroku(u8 *key, WD *w, int rt) {
     NODE *nd;

@@ -1,23 +1,22 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BBFD50_1.c */
-/* netdnas: makes an empty list of named values. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+/* netdnas: makes an empty list of named values. The words these comments use are explained in libraries/README.md. */
 
+#include "rcom/r_eitem.h"
 #include "ssl/netdnas_sslc.h"
 
 extern void *memset(void *destination, int fill, u32 size);
 
-/* Makes an empty list of named values. Its code is the same as func_006EFA10's (one empty 24-byte record, marked as
-   made by the library). Out: the record, or 0 when memory runs out. Probably SSL-C's R_EITEMS_new (SSL-C is RSA's
-   secure-connection library): its instructions are the same as the routine of that name in NETHTTP.BIN, the game's
-   secure web program, where routines with the same instructions are told apart by their order, which is the same here.
-   It keeps its address name because the game's symbol list already gives that name to the NETHTTP.BIN copy.
-   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+/* Makes an empty list of named values. The list record has the same size (24 bytes, all 0) and mark (1, made by the
+   library) as func_006EFA10's named value, so the code is the same. Out: the record, or 0 when memory runs out.
+   Probably SSL-C's R_EITEMS_new (SSL-C is RSA's secure-connection library): its instructions are the same as the
+   routine of that name in NETHTTP.BIN, the game's secure web program, where routines with the same instructions are
+   told apart by their order, which is the same here. It keeps its address name because the game's symbol list already
+   gives that name to the NETHTTP.BIN copy. Runs during the DNAS check (Sony's online disc check, run before the game
+   goes online). */
 // src: PES6 src/overlays/https/func_00BBFD50.c func_00BBFD50
-SslcEitem *func_006EFD08(void) {
-    SslcEitem *record = func_006F09F0(sizeof(*record));
+R_EITEMS *func_006EFD08(void) {
+    R_EITEMS *record = func_006F09F0(sizeof(*record));
 
     if (!record) {
         return 0;

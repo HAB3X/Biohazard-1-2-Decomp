@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > not sorted yet > not_sorted_yet_f1.c */
 /* GAME.BIN: File 1 pieces not yet sorted into their own files: the door walk start, hit damage, door zones, enemy set
-   room changes sent online, room-part turn and lift tasks, the dial lock and the second light puzzle.
-   Games: File 1 only.
-   Versions: Japanese. */
+   room changes sent online, room-part turn and lift tasks, the dial lock and the second light puzzle. */
 
 #include "common.h"
 #include "world_state.h"
@@ -77,16 +75,14 @@ void bind_model_slot_to_pose(s32 slot, void *pose);
 void Model_ClearSlotFlag(u8 n);
 
 /* Adds two numbers; the light puzzle and the door slide add through it.
-   Name: worked out from what it does.
+
    Code note: match: (kept this way to rebuild the original exactly) a small helper in place of a plain sum, so the
-   two values are used in the original's order; the game plays the same.
-   Games: File 1 only.
-   Versions: Japanese. */
+   two values are used in the original's order; the game plays the same. */
 static inline f32 Offset(f32 base, f32 by) {
     return base + by;
 }
 
-extern s16 D_00700090[];        /* per hit code: its base percentage */
+extern s16 gHitBaseDamage[];        /* per hit code: its base percentage */
 
 /* Works out the damage of a hit `rec` from `attacker` on `victim` (scaled by `scale`) and the class of reaction it asks
    for (0 to 2, written to `reactionOut`). Called by the hit sweeps (combat/hit_sweeps_f1.c) when a hit lands; the
@@ -96,14 +92,11 @@ extern s16 D_00700090[];        /* per hit code: its base percentage */
    - codes 0x80 to 0xC7 do no damage;
    - otherwise the distance picks a band: under 200 game units, under 600, or further;
    - the attacker's own table (by its kind) gives a percentage and the reaction for that code and band (no table:
-     100 percent, reaction 0); the damage is the code's base (D_00700090) times that percentage;
+     100 percent, reaction 0); the damage is the code's base (gHitBaseDamage) times that percentage;
    - Mark (character 1) takes 1.5 times the damage from nine hit codes (0x22, 0x23, 0x26, 0x27, 0x29, 0x2A, 0x35 to
      0x37; which attacks those are is not known yet);
    - times the victim's damage scale and `scale`, kept within -32767 to 32767;
-   - a hit scaled up (scale above 1) asks for a stronger reaction (one class up, at most 2).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   - a hit scaled up (scale above 1) asks for a stronger reaction (one class up, at most 2). */
 s32 Hit_ComputeDamage(ContactActor *attacker, ContactActor *victim,
                                                                 ContactRecord *rec, u8 *reactionOut, f32 scale) {
     f32 dist;
@@ -136,7 +129,7 @@ s32 Hit_ComputeDamage(ContactActor *attacker, ContactActor *victim,
         band = 2;
     }
     /* the attacker's percentage and reaction for this code and band */
-    table = D_00707390[attacker->kind];
+    table = gDamageToEnemies[attacker->kind];
     if (table != NULL) {
         entry = &table[(band + rec->code * 3) * 2];
         percent = entry[0];
@@ -146,7 +139,7 @@ s32 Hit_ComputeDamage(ContactActor *attacker, ContactActor *victim,
         percent = 100;
     }
     {
-        s16 basePercent = D_00700090[rec->code];
+        s16 basePercent = gHitBaseDamage[rec->code];
 
         damage = basePercent * percent / 100;
     }
@@ -179,14 +172,11 @@ s32 Hit_ComputeDamage(ContactActor *attacker, ContactActor *victim,
     return result;
 }
 
-/* As Hit_ComputeDamage, for the attackers whose table is the shared one D_007074B0 (by hit code and distance band,
-   no table per attacker). Codes 200 and up give their own power unscaled; 0x80 to 0xC7 do no damage; then the
+/* As Hit_ComputeDamage, for the attackers whose table is the shared one gDamageToPlayers (by hit code and distance
+   band, no table per attacker). Codes 200 and up give their own power unscaled; 0x80 to 0xC7 do no damage; then the
    distance band (under 200 game units, under 600, further), the table's percentage, Mark's 1.5 times for nine codes,
    the scales and the range limit, and a stronger reaction for a hit scaled up, all as in Hit_ComputeDamage. Called by
-   the hit sweeps (combat/hit_sweeps_f1.c) when a hit lands.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the hit sweeps (combat/hit_sweeps_f1.c) when a hit lands. */
 s32 Hit_ComputeDamageFromFlatTable(ContactActor *attacker, ContactActor *victim,
                                                                 ContactRecord *rec, u8 *reactionOut, f32 scale) {
     f32 dist;
@@ -216,11 +206,11 @@ s32 Hit_ComputeDamageFromFlatTable(ContactActor *attacker, ContactActor *victim,
     } else {
         band = 2;
     }
-    entry = &D_007074B0[(band + rec->code * 3) * 2];
+    entry = &gDamageToPlayers[(band + rec->code * 3) * 2];
     percent = entry[0];
     *reactionOut = entry[1];
     {
-        s16 basePercent = D_00700090[rec->code];
+        s16 basePercent = gHitBaseDamage[rec->code];
 
         damage = basePercent * percent / 100;
     }
@@ -252,63 +242,8 @@ s32 Hit_ComputeDamageFromFlatTable(ContactActor *attacker, ContactActor *victim,
     return result;
 }
 
-/* A character or enemy standing in a door's trigger zone, as the zone code sets it up. */
-typedef struct {
-    u8 pad0[2];
-    u8 type;                    /* 0x002 */
-    u8 kind;                    /* 0x003 */
-    u8 padAB8[0xAB8 - 4];
-    u8 atDoor;                  /* 0xAB8 */
-    u8 motion;                  /* 0xAB9 */
-    u8 unkABA;                  /* 0xABA */
-    u8 padABB;
-    f32 startPos[3];            /* 0xABC */
-    s32 doorYaw;                /* 0xAC8 */
-    f32 reach;                  /* 0xACC */
-    s8 doorId;                  /* 0xAD0 */
-    s8 unkAD1;                  /* 0xAD1 */
-    u8 padAD2[0xAEA - 0xAD2];
-    s16 unkAEA;                 /* 0xAEA */
-    u8 padAEC[0xB99 - 0xAEC];
-    u8 unkB99;                  /* 0xB99 */
-    u8 padB9A[0x102D - 0xB9A];
-    s8 unk102D;                 /* 0x102D */
-    u8 pad102E[0x115C - 0x102E];
-    s8 unk115C;                 /* 0x115C */
-} ZoneActor;
-
-/* A door's trigger zone of kind 1 as the interaction code reads it. */
-typedef struct {
-    u8 pad0[0x34];
-    ZoneActor *who;             /* 0x34 */
-    u8 pad38[8];
-    s32 id;                     /* 0x40 */
-    s32 room2;                  /* 0x44 */
-    s32 id2;                    /* 0x48 */
-    u8 pad4C[0x5C - 0x4C];
-    f32 pos[3];                 /* 0x5C */
-    s32 yaw;                    /* 0x68 */
-    u32 kind;                   /* 0x6C */
-    u8 pad70[0x84 - 0x70];
-    u16 flagRef;                /* 0x84: the session flag to raise (bits 12 to 15 its kind, low 9 its number) */
-    s8 unk86;
-    u8 pad87;
-    s8 unk88;                   /* 0x88 */
-} ProxyZone;
-
-extern u8 D_006D6D70[];         /* per zone kind: its motion */
 s32 is_locally_controlled_actor(void *o);
 void set_missing_session_flag(s32 kind, s32 number);
-/* Zone kind 1, run when a character stands in a door's zone (trigger_zones.c): hands it its door: the door's id, the
-   move for the zone's kind (D_006D6D70), its facing and where to start. Our own character also notes the room it goes
-   to (and the door it arrives at there), and raises the zone's flag once; a non-player character also gets the door
-   and room on the other side. The zone's kind (0 to 8) picks the start spot: 0, 7 and 8 the zone's own place (8 with
-   no reach), 1 an offset by the character's size class (D_006D7740), 2 to 5 another offset (D_006D7760).
-   A draft: it does not rebuild the original yet (42 machine words differ: the original writes the repeated stores of
-   each case in another order), so the game uses the original's code.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
 
 /* A door's definition as the zone code reads it. */
 typedef struct {
@@ -356,9 +291,7 @@ typedef struct {
    going to and the door there (gGame's byte 0x37 is set to 5; the kind-1 door zone sets 2; what the number tells the
    room change is not known yet). An enemy (type 2) gets door move 7 and the door. Non-player characters and other
    players do nothing. The door's flag is raised once, for this console's player.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void DoorZone_TouchPrompt(DoorProxyZone *z) {
     DoorDef *door = z->door;
     DoorZoneActor *a = z->who;
@@ -371,8 +304,8 @@ void DoorZone_TouchPrompt(DoorProxyZone *z) {
         if (is_locally_controlled_actor(a) != 0) {
             gOptionsScenario[3] = gOptionsScenario[0];
             gOptionsScenario[4] = door->room2;
-            gGame.unk35 = door->id2;
-            gGame.unk37 = 5; /* (the kind-1 door zone sets 2; what reads it is not known yet) */
+            gGame.entryDoor = door->id2;
+            gGame.entryKind = 5; /* (the kind-1 door zone sets 2; what reads it is not known yet) */
             gWorldState.rooms[gOptionsScenario[1]][1] |= (u16)(1 << door->id);
         }
         a->reach = 168.0f;
@@ -406,10 +339,7 @@ void Enemy_PublishNetMessage();
 /* Online only, for an enemy that is not scripted: records the enemy's new room in its set entry and sends the change
    to the other players as message `kind`; message 0x33 also carries the room and the place the set was last at.
    It clears the set's entry place (byte 0x24) and byte 0x39. Leechman_LeaveRoomStep calls it when a Leechman leaves
-   the room.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the room. */
 void EnemySet_RecordRoomChangeAndTell(Thing *t, s32 room, s8 kind) {
     EnemySet *rec;
     f32 pos[3];
@@ -466,11 +396,9 @@ typedef struct {
 
 /* Turns `deg` degrees into the game's angle units (0x10000 a full turn), rounded. The dial lock and the turn task use
    it.
-   Name: worked out from what it does.
+
    Code note: match: (kept this way to rebuild the original exactly) the full-turn number and the count are kept in
-   locals of their own; the game plays the same.
-   Games: File 1 only.
-   Versions: Japanese. */
+   locals of their own; the game plays the same. */
 static inline s16 Turn16(u32 deg) {
     f32 turn = 65536.0f;
     u32 count = deg;
@@ -480,15 +408,13 @@ static inline s16 Turn16(u32 deg) {
 
 #pragma push
 #pragma opt_loop_invariants off
-/* A task that spins a room part (a model slot) about its up axis while it lives: from -12 degrees it turns 10 degrees
-   the other way (minus 10) each sixtieth of a second (2 steps each frame at 30 a second, 1 in the 60-a-second
+/* A task that spins a room part (a model slot) about its up axis while it lives: from -12 degrees it turns by
+   -10 degrees each sixtieth of a second (2 steps each frame at 30 a second, 1 in the 60-a-second
    branch). Its owner sets step 2 to stop it; it then writes the turn back to the part and frees itself.
    Job_RunThreePieces starts it.
-   Name: worked out from what it does.
+
    Code note: match: (kept this way to rebuild the original exactly) the #pragma above stops the compiler from moving
-   the repeat count out of the loop, as the original reads it again on every pass.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the repeat count out of the loop, as the original reads it again on every pass. */
 void Task_TurnRoomModelAboutY(SlotTask *t) {
     f32 rot[16];
     s8 i;
@@ -524,11 +450,9 @@ void Task_TurnRoomModelAboutY(SlotTask *t) {
 #pragma pop
 
 /* Adds `rise` to `height`; the lift task adds the curve's height to the part through it.
-   Name: worked out from what it does.
+
    Code note: match: (kept this way to rebuild the original exactly) a small helper in place of a plain sum, so the
-   part's height comes first, as in the original; the game plays the same.
-   Games: File 1 only.
-   Versions: Japanese. */
+   part's height comes first, as in the original; the game plays the same. */
 static inline f32 Raised(f32 height, f32 rise) {
     return height + rise;
 }
@@ -539,11 +463,9 @@ static inline f32 Raised(f32 height, f32 rise) {
    set frames) picked by the task (D_0023B328, by its moveIndex). It steps 2 curve frames each game frame (the curve
    is in 60ths of a second; 1 in the 60-a-second branch). At the last key it gives the part back and ends.
    Job_RunThreePieces starts it; which room part it is is not known yet.
-   Name: worked out from what it does.
+
    Code note: match: (kept this way to rebuild the original exactly) the #pragma above stops the compiler from moving
-   the repeat count out of the loop, as the original reads it again on every pass.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the repeat count out of the loop, as the original reads it again on every pass. */
 void Task_LiftRoomModelByCurve(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;
@@ -600,11 +522,9 @@ s32 Geom_HeadingTo(const f32 *a, const f32 *b);
    sound 0xA7 (167) and sets its moveIndex to 3 (this task's curve is fixed, so the number is not used here). It steps
    2 curve frames each game frame (the curve is in 60ths of a second; 1 in the 60-a-second branch). At the end it
    writes the turn back to the part and frees itself. Job_RunDialPuzzle starts it.
-   Name: worked out from what it does.
+
    Code note: match: (kept this way to rebuild the original exactly) the #pragma above stops the compiler from moving
-   the repeat count out of the loop, as the original reads it again on every pass.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the repeat count out of the loop, as the original reads it again on every pass. */
 void Task_TurnRoomModelByCurve(SlotTask *t) {
     f32 rot[16];
     MoveKey *key;
@@ -661,10 +581,7 @@ void EnemySet_ApplyToEnemy(Thing *entity, EnemySet *rec);
 /* Online only, for an enemy that is not scripted: moves its set entry to `room`, picks a route point there, sends it
    to the other players (message 0x33: the set, the room, the entry place `kind` and the point) and refreshes the
    enemy the entry is linked to (EnemySet_ApplyToEnemy). The entry also gets `kind` as its entry place (byte 0x24) and
-   byte 0x39 cleared. The enemy set route updates call it when an enemy follows you to another room.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   byte 0x39 cleared. The enemy set route updates call it when an enemy follows you to another room. */
 void EnemySet_MoveToRoomOnline(EnemySet *rec, s32 room, s32 kind) {
     f32 pos[3];
     u8 spare;
@@ -730,7 +647,7 @@ void Prompt_ShowMessageAndConfirm(s32 msg, u16 color);
 s32 Player_IsBusy(void);
 void Job_Clear(void *j);
 
-#define HIDE_DIAL_MODEL(id) \
+#define SHOW_DIAL_MODEL(id) \
     j->slot = resolve_resource_byte_id_table32(id); \
     m[0x8A0 + j->slot] &= 0x7F;
 
@@ -739,16 +656,13 @@ void Job_Clear(void *j);
    within 5 minutes (9000 frames at 30 a second). It also opens at once when bit 0x4000 of D_0048ADCC is on (what
    sets that is not known yet). The code is one of 327, 980, 104 and 665, picked by world flags 0x20 to 0x23 (bits 1,
    2, 4 and 8 of gWorldState.flags[1]). Opening sets event flag 0x1EE and player flag 0x6E; a wrong code shows message
-   0x21; cancel asks first. Our player hit or busy ends the try. A reset hides the ten dial lights. A room script
+   0x21; cancel asks first. Our player hit or busy ends the try. A reset shows the ten dial lights. A room script
    starts it as a job of Outbreak or Hellfire (kind 21 of their job table D_006D5CD0); it then runs every frame until
    it ends; which room it is in is not known yet.
    Steps: 0 fill the code table; 1 wait for the world flag; 3 pick the code and take hold of the dial part;
    4 turn the dial (left/right), confirm a digit (into 8) or cancel (into 5); 5 the quit question;
    6 reset to step 0 (a fail or quit; player flags 0x46/0x47); 7 opened: 2 seconds, then the flags; 8 a digit's
-   light blinks for 40 frames; 9 end.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   light blinks for 40 frames; 9 end. */
 void Job_RunDialLock(RotaryJob *job) {
     RotaryState *j = &job->st;
     u8 *m = D_00470090;
@@ -894,16 +808,16 @@ void Job_RunDialLock(RotaryJob *job) {
         job->step = 0;
         j->count = 0;
         j->hits = 0;
-        HIDE_DIAL_MODEL(1);
-        HIDE_DIAL_MODEL(2);
-        HIDE_DIAL_MODEL(3);
-        HIDE_DIAL_MODEL(4);
-        HIDE_DIAL_MODEL(5);
-        HIDE_DIAL_MODEL(6);
-        HIDE_DIAL_MODEL(7);
-        HIDE_DIAL_MODEL(8);
-        HIDE_DIAL_MODEL(9);
-        HIDE_DIAL_MODEL(10);
+        SHOW_DIAL_MODEL(1);
+        SHOW_DIAL_MODEL(2);
+        SHOW_DIAL_MODEL(3);
+        SHOW_DIAL_MODEL(4);
+        SHOW_DIAL_MODEL(5);
+        SHOW_DIAL_MODEL(6);
+        SHOW_DIAL_MODEL(7);
+        SHOW_DIAL_MODEL(8);
+        SHOW_DIAL_MODEL(9);
+        SHOW_DIAL_MODEL(10);
         if (gWorldState.flags[2] & 0x40) {
             PlayerFlag_Put(0x46, 0, job->player);
             PlayerFlag_Put(0x47, 1, job->player);
@@ -988,10 +902,7 @@ void Job_RunLightPuzzleB(GridJob *job);
    table D_006D5CD0); it then runs every frame until it ends; which room it is in is not known yet.
    Steps: 0 to 2 set up and wait for the world flag; 3 flash the start pattern (15 frames); 4 start the try;
    5 play (move, flip, time); 6 the quit question; 7 reset to step 0; 8 solved: 2 seconds, then the flags;
-   9 the flip animation (8 frames); 10 end; 11 time out: 2 seconds, then reset; 12 solved before: show it; 13 into 7.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   9 the flip animation (8 frames); 10 end; 11 time out: 2 seconds, then reset; 12 solved before: show it; 13 into 7. */
 void Job_RunLightPuzzleB(GridJob *job) {
     GridState *j = &job->st;
     u8 *m = D_00470090;
@@ -1283,10 +1194,7 @@ extern u16 gOptionsRoom[];
    0x10 or more, else step 4; an alpha hunter (22) action 7, step 1 or 0 the same way; the Leechman (27) code 2; types
    32 and 33 (not named yet) codes 5 and 1; type 41 (caprado's notes: the Tyrant; not confirmed) code 1; Thanatos (43)
    code 2; type 45 (not named yet) code 3 or 2 by the entry place. When the entry is in another room, the enemy is
-   hidden and given its type's reset code (Enemy_HideAndSetResetCode).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   hidden and given its type's reset code (Enemy_HideAndSetResetCode). */
 void EnemySet_ApplyToEnemy(Thing *t, EnemySet *rec) {
     if (t != NULL) {
         if (rec->room == gOptionsRoom[0]) {

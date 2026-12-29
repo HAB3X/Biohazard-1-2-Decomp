@@ -7,8 +7,7 @@
    X509_STORE_CTX_free: cleans a context that has a chain and frees it.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDDB68.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/types_5.h"
@@ -23,9 +22,7 @@ extern void X509_STORE_CTX_cleanup(StoreContext *);
 /* Empties and frees a chain-checking record.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in func_00BAB748.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BAB748.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BDDB68.c func_00BDDB68
 void X509_STORE_CTX_free(StoreContext *context) {
     if (context->chain != 0) {

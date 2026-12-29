@@ -7,8 +7,7 @@
    OBJ_cleanup: frees every object added at run time.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7F70.c.
    Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go; object number (NID): SSL-C's own
-   number for one standard name, such as an algorithm or a certificate field. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   number for one standard name, such as an algorithm or a certificate field. Other words: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -29,9 +28,7 @@ extern void cleanup3(ADDED_OBJ *a);
 
 /* Empties and frees the table of added method names, in three passes.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used inside the secure-connection library the game's HTTPS link runs on. Called by SSL_library_cleanup.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used inside the secure-connection library the game's HTTPS link runs on. Called by SSL_library_cleanup. */
 // src: PES6 src/overlays/https/func_00BB7F70.c func_00BB7F70
 void OBJ_cleanup(void) {
     if (added == 0) {

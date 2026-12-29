@@ -4,9 +4,7 @@
    The browser draws in layers, back to front: the page's background picture, the page's objects, the scroll bars and
    the title bar, the tool menu, the soft keyboard, then the dialog box and the pointer. MoveAndTransSet (Capcom's name:
    "move the work, set the transfer") is called once a frame by the steps that show the page; it queues the layers that
-   apply, each as a transfer task (TransSet) after BsWorkMove has chosen its layer.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   apply, each as a transfer task (TransSet) after BsWorkMove has chosen its layer. */
 
 #include "common.h"
 #include "capcom/browser.h"
@@ -32,10 +30,7 @@
    loading; only the box and the pointer while a closing message is up; and no box and no pointer while the on-screen
    keyboard is open (BDLG_INPUT_OPEN), so the keyboard is on top. It also sets the background colour: the page's own, or
    black while a box or a fade has the screen. (The name is Capcom's: "move the work, set the transfer".)
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void MoveAndTransSet(void) {
     s32 busy = gBrowserState->initMode;
 

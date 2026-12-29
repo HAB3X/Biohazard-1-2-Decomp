@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > diei.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libkernl/diei.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl.h"
 
@@ -19,9 +17,7 @@ typedef unsigned int u_int;
    times a second all through the game.
    Out: 1 when interruptions were allowed before, 0 when they were already off. The caller uses it to decide whether to
    call EIntr.
-   Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/sony/libkernl/diei.c DIntr
 int DIntr(void)  {
     u_int eie;

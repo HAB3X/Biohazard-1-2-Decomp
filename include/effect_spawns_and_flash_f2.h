@@ -40,8 +40,8 @@ typedef struct {
 } FlickerThenFadeTask;
 
 extern u8 gOptionsHalfRate[];
-extern FragmentSet D_00719F20[];
-extern FragmentKind D_00719F10[];
+extern FragmentSet gFragmentSets[];
+extern FragmentKind gFragmentLooks[];
 extern u8 gEffectMasks[];
 
 u16 random_number(s32 n);

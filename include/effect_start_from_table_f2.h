@@ -8,7 +8,7 @@
 #include "effect_table.h"
 #include "vu0.h"
 
-extern EffectTableRow D_00720B70[];
+extern EffectTableRow gEffectTable[];
 
 Obj250L *Effect_AllocFromId();
 u16 random_number();

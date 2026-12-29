@@ -22,11 +22,12 @@ typedef struct {
     void *obj;          /* 0x1C: its thing in the room (flag 0x20000) */
     s32 proxy;          /* 0x20 */
     s16 count;          /* 0x24: count */
-    s16 unk26;          /* 0x26 */
+    union { s16 unk26; s16 bombWait; }; /* 0x26: a time bomb's: frames left to wait for the player who set it to say it
+                                           goes off (Items_RunTimers) */
     u16 owner;          /* 0x28: (character + 1); the code loads it with lhu */
     u8 reservedBy;           /* 0x2A: reserved by (player + 1), being picked up */
     u8 type;            /* 0x2B: gItemInfo's entry (0xFF: none) */
-    u8 unk2C;           /* 0x2C */
+    union { s8 unk2C; s8 pickShape; };  /* 0x2C: the row of D_006EF080 that gives the area it is picked up in */
     u8 unk2D;           /* 0x2D */
     u16 unk2E;          /* 0x2E */
     f32 unk30[3];       /* 0x30 */
@@ -63,7 +64,7 @@ typedef struct {
 } ItemInfo;
 
 
-/* An item's thing in the room (__cnet_SendSet_ChatBinaryTU's; 0x250 bytes from the pool D_00386950). */
+/* An item's thing in the room (0x250 bytes; ItemActor_Alloc takes it from the free list D_00386950). */
 typedef struct ItemObj {
     s8 active;          /* 0x000 */
     u8 modelLoaded;            /* 0x001: its model is loaded */

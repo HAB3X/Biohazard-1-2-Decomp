@@ -1,9 +1,7 @@
 /* FILE 1 JP/US ONLY | online > lobby > rooms and floors > room_steps_f1.c */
 /* NETWK.BIN, File 1: steps of the lobby's room screens: entering a room, asking the server for its lists, the quick
    entry's choice of room, and deleting a saved friend. File 2 has the same steps in its room_steps_f2.c, with other
-   data. Timers count frames.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   data. Timers count frames. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "collection_f2.h"
@@ -26,10 +24,7 @@ void cnLBS_Read_RoomJoinInfo(u16, void (*)());
 
 /* Opens the room screen (screen 4) for the chosen room (gLobbyFloor) and asks the server for five of its lists: the
    members, the players, the time left, who has entered its match, and its join information; each answer has its own
-   callback. Runs once when the player enters a room.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   callback. Runs once when the player enters a room. */
 void Room_EnterScreen(void) {
     s32 id;
 
@@ -61,10 +56,7 @@ void Room_EnterScreen(void) {
 }
 
 /* Goes to the room screen's second part (step 2) and asks the server again for four of the room's lists: the members,
-   the players, the time left and who has entered its match. Runs when the room screen needs fresh lists.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   the players, the time left and who has entered its match. Runs when the room screen needs fresh lists. */
 void Room_RequestLists(void) {
     s32 id;
 
@@ -87,7 +79,7 @@ void Room_RequestLists(void) {
     id = gLobbyFloor[0];
     cnLBS_Read_RoomMemberList(id, RoomMembers_TakeAllRooms);
     LobbyReq_RoomPlayers(id, RoomMembers_TakeAnswer);
-    Lobby_AskRoomTimeLeft(id, handle_room_count_answer);
+    Lobby_AskRoomTimeLeft(id, Room_TakeTimeLeftAnswer);
     cnLBS_Read_MatchEntryJoinUser(id, MatchEntry_TakeJoinAnswer);
 }
 
@@ -100,10 +92,7 @@ void Room_RequestLists(void) {
      three), and a room where one equals the chosen entry's id (w->unkC, the character picked) is skipped.
    Else an empty room (status 1), in which it makes its own room. With neither, it counts down its frames left (set
    by the step before) and gives up when they run out (step 4, a notice). Runs every frame while quick entry looks for
-   a room (dispatch_auto_room_search).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   a room (dispatch_auto_room_search). */
 void QuickEntry_PickRoom(NetFrontWork *w) {
     s32 i;
     s32 j;
@@ -115,7 +104,7 @@ void QuickEntry_PickRoom(NetFrontWork *w) {
     w->unk456 = 1;
     /* First pass: a waiting room that fits. */
     for (i = 0; i < D_0062DCC2[0]; i++) {
-        r = &PlazaInfo[i];
+        r = &gRoomRecords[i];
         if (r->status != 3) {
             continue;
         }
@@ -132,7 +121,7 @@ void QuickEntry_PickRoom(NetFrontWork *w) {
         /* Skip a room where one of the members already has this value. */
         bits = r->prop & 0xFFF;
         /* Code note: the member count is read through the table, not through r, as the original does. */
-        for (j = 0, found = 0; j < PlazaInfo[i].joined; j++) {
+        for (j = 0, found = 0; j < gRoomRecords[i].joined; j++) {
             if ((bits & 0xF) == w->unkC) {
                 found = 1;
                 break;
@@ -151,8 +140,8 @@ void QuickEntry_PickRoom(NetFrontWork *w) {
     }
     for (i = 0; i < D_0062DCC2[0]; i++) {
         /* Second pass: any open room (step 3). */
-        if (PlazaInfo[i].status == 1) {
-            gLobbyFloor[0] = PlazaInfo[i].number;
+        if (gRoomRecords[i].status == 1) {
+            gLobbyFloor[0] = gRoomRecords[i].number;
             w->step2 = 3;
             w->step3 = 0;
             w->unk456 = 0;
@@ -185,10 +174,7 @@ typedef struct {
    move up), leaves the room's match, saves the network file to the memory card, enters the match again, and moves the
    cursor back onto the list; then "deleted" (message -0x7D) for 76 frames (about two and a half seconds). Runs every
    frame while the question is up (dispatch_saved_member_list). The front end's work holds the yes/no cursor, the
-   "box answered" mark and the friend's id and name shown in the box.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   "box answered" mark and the friend's id and name shown in the box. */
 void SavedMembers_StepDelete(u8 *w, SavedMemberMenu *m) {
     s32 r;
     s32 pos;

@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | engine > maths > geom_f2.c */
 /* SUBMAIN.BIN, File 2: File 2's own forms of a few File 1 functions (src/engine/maths/geom.c): opening the message
-   screen, finding a room object's model blocks, the angles from one character to another, and where two lines cross.
-   Games: File 2 only.
-   Versions: Japanese. */
+   screen, finding a room object's model blocks, the angles from one character to another, and where two lines cross. */
 #include "common.h"
 #include "model.h"
 #include "object.h"
@@ -18,10 +16,7 @@
 
 /* Opens the message screen: clears the per-frame drawing jobs (clear_frame_callbacks), adds the message screen's
    drawing (draw_message_screen) and starts its message queue. No caller is found in the C or the asm (it may be reached
-   through a table).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   through a table). */
 void MessageScreen_Open(void) {
     clear_frame_callbacks();
     register_unique_render_callback_up(draw_message_screen);
@@ -41,10 +36,7 @@ typedef struct {
    copies the object's set of blocks into w, marking each one on. A block is 16 numbers (0x40 bytes) the model keeps for
    one of its parts, up to 8 parts; what the 16 numbers hold is not known yet. Answers the set's number, or -1 when the
    room has no such object. Runs when an item is put in the room (ItemActor_Create and others), so the item shows
-   with its own model.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   with its own model. */
 s32 RoomModel_LoadBlockSet(ModelBlocks *w, s16 id) {
     s32 i;
     s32 j;
@@ -63,10 +55,7 @@ s32 RoomModel_LoadBlockSet(ModelBlocks *w, s16 id) {
 }
 
 /* Answers which of the room's object models is object id (its place in the list), or -1 when there is none. File 2's
-   copy of RoomModel_FindRoot. Runs when a room item is drawn (RoomItem_DrawF2).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   copy of RoomModel_FindRoot. Runs when a room item is drawn (RoomItem_DrawF2). */
 s16 RoomModel_FindRootF2(s16 id) {
     s32 i;
 
@@ -83,10 +72,7 @@ typedef struct {
 } Angles4;
 
 
-/* Answers 1 when o's model has its bones loaded (the skeleton that poses it), else 0.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Answers 1 when o's model has its bones loaded (the skeleton that poses it), else 0. */
 static inline s32 HasBones(DrawObjFull *o) {
     s32 has = 0;
 
@@ -99,12 +85,8 @@ static inline s32 HasBones(DrawObjFull *o) {
 /* Works out the up-and-down and sideways angles from bone `bone` of character o to bone pbone of character p, and
    writes them to ang (four 2-byte numbers). A character with no bones loaded uses its own position. Does nothing unless
    both characters are active. Runs when a character aims at another (Char_StepAimAtTarget, Char_LeanToAim).
-   Name: worked out from what it does.
 
-   How the games differ: File 1's form (geom.c) does not test that both are active.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's form (geom.c) does not test that both are active. */
 void get_angles_between_bones(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbone, s16 *ang) {
     Angles4 out;
     const f32 *from;
@@ -131,10 +113,7 @@ void get_angles_between_bones(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbon
 /* Finds where the line from p along d crosses the line from q along e. Unlike the rest of the game (where y is up and
    the floor is x and z), this sum treats the lines as lying flat on the plane of x and y: it turns about the z axis
    (D_00353200 holds 0, 0, 1) and sets out's z to 0. Answers 1 with the point in out, or 0 when a direction is zero or
-   the lines are parallel. No caller is found in the C or the asm.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the lines are parallel. Zone_GetCentre passes floor points in x and y, to find a zone's middle. */
 s32 Ground_IntersectLines(f32 *out, const f32 *p, const f32 *d, const f32 *q, const f32 *e) {
     Vec3 a;
     f32 t;

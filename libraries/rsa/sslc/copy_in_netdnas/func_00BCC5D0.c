@@ -11,8 +11,7 @@
      of the library's name for a function still named by its address.
    - Diffie-Hellman (DH): a way for two sides to agree a shared secret number over an open line.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "ssl/netdnas_sslc.h"
 
@@ -24,9 +23,7 @@ extern s32 func_006E2160(SslcDh *dh);     /* DH_generate_key */
    connection part, set_dh, Diffie-Hellman failed": 20, 214, 0x805) when the copy or the secret cannot be made.
    Likely library name: set_dh. The secure web program has the same code under that name; this copy keeps its address as
    its name, because that name is already taken.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BCC5D0.c func_00BCC5D0
 s32 func_006FC588(SslcDh **slot, SslcDh *key) {
     SslcDh *copy = func_006E2280(key);

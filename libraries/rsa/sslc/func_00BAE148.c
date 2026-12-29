@@ -6,8 +6,7 @@
    online servers.
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAE148.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/crypto_ctx.h"
@@ -17,9 +16,7 @@ M2C_UNK HMAC_free(s32 *);
 /* Frees a working record's fingerprint data, keyed or plain. Out: 0.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Nothing calls it by name; it sits in a table of
-   functions (in crypto_access.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   functions (in crypto_access.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BAE148.c func_00BAE148
 s32 crypto_sslc_digest_ctx_final(SslcCryptoCtx *ctx) {
     s32 *hmac;

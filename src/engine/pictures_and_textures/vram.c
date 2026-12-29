@@ -4,17 +4,13 @@
    back to where it started), and the 512 records of the list of textures (pictures painted on models and menus) now in
    VRAM (flPS2PullVramWork takes a record, flPS2PushVramWork gives one back). vr01.c puts a texture into that list and
    finds room for it; vram_slots.c keeps the list in address order and picks textures to throw out when there is no
-   room. fltex.c's flPS2GetVramFreeArea uses them.
-   Games: Both games.
-   Versions: Japanese. */
+   room. fltex.c's flPS2GetVramFreeArea uses them. */
 #include "system.h"
 
 /* flPS2PullVramWork: flPS2 stands for Capcom's PS2 hardware code, Vram for graphics memory.
    Takes the first unused texture record (one whose address is 0) and counts it in gVramNodeCount; 0 when all 512 are in
    use. Runs when a texture is put into VRAM (flPS2AddVramList, flPS2RewriteVramList).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0018B450
 TexEntry *flPS2PullVramWork(void) {
     s32 i;
@@ -32,9 +28,7 @@ TexEntry *flPS2PullVramWork(void) {
    Takes texture record e off the list, joining its neighbours up, marks its texture as no longer in VRAM (flag 4: kept
    in main memory until it is next drawn), clears the record and counts it out of gVramNodeCount. Runs whenever a
    texture leaves VRAM.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0018B4C0
 void flPS2PushVramWork(TexEntry *e) {
     TexEntry *prev = e->prev;
@@ -64,9 +58,7 @@ void flPS2PushVramWork(TexEntry *e) {
 /* flPS2SearchVramList: flPS2 stands for Capcom's PS2 hardware code, Vram for graphics memory.
    Answers the record holding texture t in VRAM, or 0 (none) when t is not there. Runs when a picture is let go
    (flPS2DeleteVramList).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0018B5A0
 TexEntry *flPS2SearchVramList(FlTexture *t) {
     TexEntry *e;
@@ -82,9 +74,7 @@ TexEntry *flPS2SearchVramList(FlTexture *t) {
 /* flPS2DeleteVramList: flPS2 stands for Capcom's PS2 hardware code, Vram for graphics memory.
    Takes texture t out of VRAM, when it is there. Always answers 1. Runs when a picture's colour table is let go
    (flReleasePaletteHandle).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0018B870
 s32 flPS2DeleteVramList(FlTexture *t) {
     TexEntry *e = flPS2SearchVramList(t);
@@ -98,9 +88,7 @@ s32 flPS2DeleteVramList(FlTexture *t) {
 /* flPS2DeleteAllVramList: flPS2 stands for Capcom's PS2 hardware code, Vram for graphics memory.
    Throws every texture out of VRAM, record by record, until the list is empty. Always answers 1. Runs before a fixed
    block is taken or freed, and for movie.c (Vram_DeleteAllTextures).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0018B820
 s32 flPS2DeleteAllVramList(void) {
     while (flVramList != NULL) {
@@ -113,9 +101,7 @@ s32 flPS2DeleteAllVramList(void) {
    counted in the chip's 256-byte units and rounded up to whole pages of 32 units (8 KB). Every texture is thrown out
    of VRAM first, as the block takes their room (they are sent again when next drawn). Runs when the screen is set up
    (Gs_SetupDisplay), for the font's picture, when a movie starts and when File 2's COLLECTION pictures open.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 u32 Vram_AllocBlock(u32 size) {
     s32 i;
     u32 blocks;
@@ -144,14 +130,10 @@ u32 Vram_AllocBlock(u32 size) {
 /* release_vram_block: vram stands for graphics memory.
    Frees the fixed block at addr. Blocks are a stack, so the next block taken starts at addr again; every texture is
    thrown out first. Runs when a movie ends (Movie_FreeGsMemory) and when File 2's COLLECTION pictures close.
-   Name: worked out from what it does.
 
    @bug: the search looks through 512 entries of the 6-entry table, and only stopping at entry 6 counts as "not found",
    so an address with no match clears memory past the table. It also compares only the address's low 2 bytes, read as
-   a signed number, so an address of 0x8000 or more never matches.
-
-   Games: Both games.
-   Versions: Japanese. */
+   a signed number, so an address of 0x8000 or more never matches. */
 void release_vram_block(u32 addr) {
     s32 i;
     VramBlock *b;

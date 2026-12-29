@@ -5,9 +5,7 @@
    wiped and freed together (keys must not be left in memory). The DNAS check (Sony's disc and network check, run
    before File 2 goes online) uses this library to scramble, unscramble and check its data; the player sees only the
    check's progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB
-   Navigator). Words such as pool and pointer are explained in libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Navigator). Words such as pool and pointer are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_mempool.c
 /* This overlay's C already defines these under their address names. */
@@ -16,18 +14,14 @@
 #include "rcom/bsafe.h"
 
 /* Sets up an empty memory pool: no blocks, no list. Runs during the DNAS check, when a record is made.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void B_MemoryPoolConstructor(BsafeMemoryPool *pool)
 {
     T_memset(pool, 0, sizeof(BsafeMemoryPool));
 }
 
 /* Frees a pool's blocks and its list of them. Runs during the DNAS check, when a record is destroyed.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void B_MemoryPoolDestructor(BsafeMemoryPool *pool)
 {
     B_MemoryPoolReset(pool);
@@ -37,9 +31,7 @@ void B_MemoryPoolDestructor(BsafeMemoryPool *pool)
 /* Frees every block a pool holds: through the block's own clean-up function if it has one, otherwise wiped with
    zeros first. The list is then empty, but keeps its memory. Runs during the DNAS check, when a record's settings
    are thrown away.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void B_MemoryPoolReset(BsafeMemoryPool *pool)
 {
     unsigned int i;
@@ -64,9 +56,7 @@ void B_MemoryPoolReset(BsafeMemoryPool *pool)
 
 /* Takes a block of memory that the pool will own. Out: 0, or BE_ALLOC when memory runs out.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_r8c_f2.c (this one's bytes differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_MemoryPoolAlloc(BsafeMemoryPool *pool, void **outPtr, unsigned int size)
 {
     void *p = T_malloc(size);
@@ -79,9 +69,7 @@ int B_MemoryPoolAlloc(BsafeMemoryPool *pool, void **outPtr, unsigned int size)
 /* Takes a block the pool will own and copies data into it. Out: 0, or BE_ALLOC.
    Not built into the game: INSDNAS uses its own copy, func_006BCD80, in func_00BED2C0_f2.c (this one's bytes
    differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_MemoryPoolAllocAndCopy(BsafeMemoryPool *pool, void **outPtr, const void *src, unsigned int size)
 {
     int status = B_MemoryPoolAlloc(pool, outPtr, size);
@@ -95,9 +83,7 @@ int B_MemoryPoolAllocAndCopy(BsafeMemoryPool *pool, void **outPtr, const void *s
    is wiped, freed and the caller's pointer cleared here. Out: 0, or BE_ALLOC.
    Not built into the game: INSDNAS uses its own copy, func_006BCDD8, in func_00BED318_f2.c (this one's bytes
    differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_MemoryPoolAdoptData(BsafeMemoryPool *pool, void **pData, unsigned int size)
 {
     int status;
@@ -115,9 +101,7 @@ int B_MemoryPoolAdoptData(BsafeMemoryPool *pool, void **pData, unsigned int size
 /* Adds a block and its clean-up function to a pool's list. The list grows ten places at a time. Out: 0, or BE_ALLOC
    when the list cannot grow.
    Not built into the game: INSDNAS uses its own copy, func_006BCE40, in func_00BED380_f2.c.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_MemoryPoolAdoptHelper(BsafeMemoryPool *pool, void *data, unsigned int size, BsafeDestructorFn destructor)
 {
     /* The list is full: make one with ten more places, copy the old entries across and free the old list. */
@@ -142,9 +126,7 @@ int B_MemoryPoolAdoptHelper(BsafeMemoryPool *pool, void *data, unsigned int size
    the old block is gone (the resize frees it) and the caller's pointer is 0, so the pool's entry is emptied too.
    Out: 0, or BE_ALLOC.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_r8c_f2.c (this one's bytes differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_MemoryPoolRealloc(BsafeMemoryPool *pool, void **pData, unsigned int newSize)
 {
     /* Find the pool's entry for the block, then resize it. */
@@ -168,9 +150,7 @@ int B_MemoryPoolRealloc(BsafeMemoryPool *pool, void **pData, unsigned int newSiz
 /* Frees one block of a pool, through its clean-up function or wiped with zeros first, and sets the caller's pointer
    to nothing. A block the pool does not own is not freed. Runs during the DNAS check, when a step lets go of a block
    early.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void B_MemoryPoolFree(BsafeMemoryPool *pool, void **pData)
 {
     BsafePoolEntry *entry = B_MemoryPoolFindAllocedObject(pool, *pData);
@@ -188,9 +168,7 @@ void B_MemoryPoolFree(BsafeMemoryPool *pool, void **pData)
 
 /* Finds a pool's entry for a block. Out: the entry, or 0 when the pool does not own it. Runs during the DNAS check,
    when a block is resized or freed.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 BsafePoolEntry *B_MemoryPoolFindAllocedObject(BsafeMemoryPool *pool, void *dataPtr)
 {
     unsigned int i;

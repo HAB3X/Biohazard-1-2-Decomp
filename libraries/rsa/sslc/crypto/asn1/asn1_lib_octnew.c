@@ -7,8 +7,7 @@
      change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - string record: a record holding a run of bytes, its length and its kind.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/asn1/asn1_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -76,9 +75,7 @@
    runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/asn1_lib_octnew.c ASN1_STRING_new
 ASN1_STRING *ASN1_STRING_new() {
     return (ASN1_STRING_type_new(V_ASN1_OCTET_STRING));

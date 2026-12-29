@@ -1119,12 +1119,12 @@ gAnchorNameFormat = 0x005F34A0;
 tmp_friend_data = 0x005FEC00;
 // src: MH1
 Friend_data = 0x005FF560;
-// src: MH1
-PlazaInfo = 0x00629600;
+// src: BEHAVIOUR the lobby's 30 room records, filled by the room requests; gPlazaInfo holds the plazas (was PlazaInfo)
+gRoomRecords = 0x00629600;
 // src: MH1
 ClassInfo_by39 = 0x0062DCB8;
-// src: MH2 0x008F8D4C
-gLobbyDialogGrow = 0x0062E236;
+// src: BEHAVIOUR the picked room's scenario: LobbyScenario_GetName takes it (MH2 0x008F8D4C: gRoomScenario)
+gPickedRoomScenario = 0x0062E236;
 // src: MH1
 CnetSys_w = 0x0064B6B0;
 // src: MH1
@@ -1173,29 +1173,29 @@ gKbdCandText = 0x006A7D71;
 gKbdCandLinesCut = 0x006B7F7D;
 // src: MH2 0x008B2A80
 gPng = 0x006B8570;
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 enter_lobby_screen_mode_4 = 0x005400B0; // type:func guess
-// src: PAL-SERVER netwk 0x005ADCD0 GUESS (confidence: high)
-get_selected_room_field = 0x00540BD0; // type:func guess
+// src: BEHAVIOUR gives three values worked out from the chosen character; none is a room's (was get_selected_room_field, a PAL server project label)
+Lobby_GetGameStartValue = 0x00540BD0; // type:func
 // src: PAL-SERVER netwk 0x005ADD90 GUESS (confidence: high)
 Screen_ObjInitKind7 = 0x00540C90; // type:func guess
 // src: PAL-SERVER netwk 0x005AF2C0 GUESS (confidence: medium)
 ui_draw_set_color = 0x00542D50; // type:func guess
 // src: PAL-SERVER netwk 0x005AF2E0 GUESS (confidence: medium)
 ui_draw_set_size = 0x00542D70; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 fade_screen_in = 0x00542D80; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 fade_screen_out = 0x00542D90; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 is_fade_idle = 0x00542DA0; // type:func guess
 // src: PAL-SERVER netwk 0x005B09B0 GUESS (confidence: high)
 cursor_nav_byte = 0x005432F0; // type:func guess
 // src: PAL-SERVER netwk 0x005B0B40 GUESS (confidence: high)
 cursor_nav_short = 0x00543480; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 input_confirm_pressed = 0x00543C90; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 input_cancel_pressed = 0x00543CD0; // type:func guess
 // src: PAL-SERVER netwk 0x005B14B0 GUESS (confidence: high)
 input_pressed = 0x00543D20; // type:func guess
@@ -1203,9 +1203,9 @@ input_pressed = 0x00543D20; // type:func guess
 hit_cap_pk = 0x00546B20; // type:func
 // src: MH1-SYM 0x0028CE50
 hit_sphr_sphr = 0x00546C00; // type:func
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 run_popup_item_if_chosen = 0x00547620; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 run_popup_menu_cursor = 0x00547740; // type:func guess
 // src: PAL-SERVER netwk 0x005B1D10 GUESS (confidence: high)
 clear_task_busy_flag = 0x00547940; // type:func guess
@@ -1213,21 +1213,21 @@ clear_task_busy_flag = 0x00547940; // type:func guess
 msgbox_task_notice = 0x00547BF0; // type:func guess
 // src: PAL-SERVER netwk 0x005B2260 GUESS (confidence: medium)
 msgbox_task_yesno = 0x00547E80; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 start_music_if_idle = 0x00549810; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 run_startup_step = 0x0054A910; // type:func guess
 // src: MH1-SYM check_top_information_level in MH1 lb_cli.c: the same switch on the level's low byte (b19-wanted)
 check_top_information_level = 0x0054C0F0; // type:func
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 show_notice_then_finish = 0x0054CD20; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 run_confirm_choice_box = 0x0054CDE0; // type:func guess
 // src: BEHAVIOUR code: Lobby_ReadPlazaJoinedUsers into the plaza list entry of the last received room
 store_plaza_joined_users = 0x0054DC70; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 start_request_timeout = 0x0054ECE0; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 wait_request_or_leave = 0x0054ED00; // type:func guess
 // src: BEHAVIOUR fills the match record (memset 0x84, the shop slots' IDs and handles) and passes it to cnLBS_Set_BattleResult
 record_battle_result = 0x0054ED50; // type:func
@@ -1238,15 +1238,15 @@ apply_markup_tag = 0x0054F2C0; // type:func guess
 spawn_menu_widgets_from_table = 0x00550220; // type:func guess
 // src: PAL-SERVER netwk 0x005B8130 GUESS (confidence: medium)
 alloc_menu_widget_obj = 0x00550380; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 show_unchosen_entry_marker = 0x005503E0; // type:func guess
 // src: PAL-SERVER netwk 0x005B8A10 GUESS (confidence: high)
 Widget_CbIconAnim = 0x00550BD0; // type:func guess
 // src: PAL-SERVER netwk 0x005B9120 GUESS (confidence: high)
 Widget_ChannelMatches = 0x00551180; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 draw_text_items = 0x00552570; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 draw_text_item = 0x005525D0; // type:func guess
 // src: PAL-SERVER netwk 0x005BA570 GUESS (confidence: high)
 spawn_room_header_widget = 0x00552620; // type:func guess
@@ -1308,8 +1308,8 @@ _cnet_RecvFromLbs_AnswerPersonalDataRegisted = 0x00559440; // type:func
 __cnet_SetEntryFloorInfo = 0x00559670; // type:func guess
 // src: PAL-SERVER netwk 0x005C0470 GUESS (confidence: medium)
 create_slot_sm_arm = 0x0055AE60; // type:func guess
-// src: PAL-SERVER netwk 0x005C0F20 GUESS (confidence: medium)
-snapshot_area_data_block = 0x0055C0C0; // type:func guess
+// src: BEHAVIOUR copies the room's rule table, CnetSys_w.ruletbl (was snapshot_area_data_block, a PAL server project label)
+RoomRule_CopyTable = 0x0055C0C0; // type:func
 // src: MH1-SYM lobby 0x005A7B00
 cnLBS_Get_AllocationProgressCount = 0x0055D3F0; // type:func
 // src: MH1-SYM lobby 0x005A8A90
@@ -1684,8 +1684,8 @@ tagoutprintf_cr_t = 0x00589440; // type:func
 tagoutprintf4_t = 0x005895F0; // type:func
 // src: PAL-SERVER netwk 0x0061F9D0 GUESS (confidence: high)
 Net_ReadyFlagGet = 0x00589900; // type:func guess
-// src: BEHAVIOUR shows the yes/no dialog and returns the choice
-run_join_yes_no = 0x0058B040; // type:func
+// src: BEHAVIOUR the terms screen with Proceed and Back before going online; it asks nothing about joining (was run_join_yes_no)
+OnlineTerms_Run = 0x0058B040; // type:func
 // src: MH1-SYM 0x002687C0
 ms_net_patch_set_init = 0x0058BB40; // type:func
 read_pad_presses = 0x0058D460; // type:func guess
@@ -1774,14 +1774,14 @@ init_univmem = 0x005A2A20; // type:func
 get_kouhostr = 0x005A44D0; // type:func
 // src: PAL-SERVER netwk 0x005F5C10 GUESS (confidence: medium)
 Text_CensorEntry = 0x005A8DD0; // type:func guess
-// src: PAL-SERVER netwk 0x005F6970 GUESS (confidence: high)
-enter_screen_mode = 0x005A8EC0; // type:func guess
+// src: BEHAVIOUR always goes to front end screen 6, the connection ended screens; the input is the reason (was enter_screen_mode, a PAL server project label)
+ConnEnded_Open = 0x005A8EC0; // type:func
 // src: BEHAVIOUR shows the message for why the connection ended; plays no sound
 show_connection_ended_message = 0x005A8F70; // type:func guess
 // src: BEHAVIOUR routes the connection ended steps by the step byte
 route_connection_ended_steps = 0x005A8FF0; // type:func guess
-// src: PAL-SERVER netwk 0x005F70A0 GUESS (confidence: high)
-reset_wait_overlay_state = 0x005A9560; // type:func guess
+// src: BEHAVIOUR clears the two step bytes of ConnectionEnded_RunLeaveSteps (0x429, 0x42A); touches no overlay (was reset_wait_overlay_state, a PAL server project label)
+ConnEnded_ResetLeaveSteps = 0x005A9560; // type:func
 // src: BEHAVIOUR polls InetDisconnectAll and returns 1 once the network is down; reads no input
 poll_lobby_network_down = 0x005A9870; // type:func guess
 // src: BEHAVIOUR stores the message number and moves the lobby to its message step
@@ -1789,12 +1789,12 @@ show_lobby_message = 0x005AC220; // type:func
 // src: BEHAVIOUR picks the room list phase: load rooms, status, join, host, leave
 run_room_list_phase = 0x005AC300; // type:func
 run_room_entry_steps = 0x005AC620; // type:func guess
-// src: BEHAVIOUR steps the search screen's cursor (name field, password field, rows 2 to 7) past rows that cannot be chosen
-RoomSearch_SettleCursor = 0x005AD0D0; // type:func guess
-// src: BEHAVIOUR sets each search row's first and last choice from its length, then lets each row's choice narrow the rows it links to; run after every cursor move of the search screen (func_005ACA70)
-RoomSearch_UpdateRanges = 0x005AD260; // type:func guess
-// src: BEHAVIOUR moves one search row's choice left or right with wrap-around inside its range, then calls RoomSearch_UpdateRanges
-RoomSearch_StepChoice = 0x005AD370; // type:func guess
+// src: BEHAVIOUR moves the room making screen's cursor past lines that are off (was RoomSearch_SettleCursor)
+RoomMaking_SettleCursor = 0x005AD0D0; // type:func
+// src: BEHAVIOUR sets the choices each rule of the room being made may take (was RoomSearch_UpdateRanges)
+RoomRules_UpdateRanges = 0x005AD260; // type:func
+// src: BEHAVIOUR moves one rule's choice on the room making screen (was RoomSearch_StepChoice)
+RoomRules_StepChoice = 0x005AD370; // type:func
 // src: PAL-SERVER netwk 0x005FA820 GUESS (confidence: high)
 lookup_id_to_byte = 0x005ADD50; // type:func guess
 // src: PAL-SERVER netwk 0x005FAA30 GUESS (confidence: high)
@@ -1813,8 +1813,8 @@ pad_name_to_36 = 0x005B5390; // type:func guess
 PlayRecord_FillPage = 0x005B5420; // type:func guess
 // src: PAL-SERVER netwk 0x006038F0 GUESS (confidence: high)
 emit_display_list_line = 0x005B6440; // type:func guess
-// src: PAL-SERVER netwk 0x00603940 GUESS (confidence: high)
-draw_scrolling_name_list = 0x005B6490; // type:func guess
+// src: BEHAVIOUR draws the play record's lines that PlayRecord_FillPage writes (was draw_scrolling_name_list, a PAL server project label)
+PlayRecord_DrawLines = 0x005B6490; // type:func
 // src: BEHAVIOUR sets the front end's second byte to 1 and clears its step bytes
 set_screen_page_1 = 0x005B96F0; // type:func guess
 // src: BEHAVIOUR sets the front end's second byte to 7 and clears its step bytes
@@ -1858,8 +1858,8 @@ sk_zenkaku_ck = 0x005BF660; // type:func
 inflate_blocks = 0x005C12C0; // type:func guess
 // src: PAL-SERVER netwk 0x00609C60 GUESS (confidence: high)
 inflate_codes = 0x005C22A0; // type:func guess
-// src: PAL-SERVER netwk 0x0060AE40 GUESS (confidence: high)
-inflate_blocks_statemachine = 0x005C3480; // type:func guess
+// src: ZLIB zlib-1.1.4 inflate.c inflate: the same code (takes the z_stream and a flush value, answers Z_STREAM_END); formerly PAL-SERVER inflate_blocks_statemachine
+inflate = 0x005C3480; // type:func
 // src: PAL-SERVER netwk 0x0060BA40 GUESS (confidence: high)
 inflate_trees_dynamic = 0x005C4090; // type:func guess
 // src: MH1-SYM lobby 0x005ED350
@@ -1882,8 +1882,8 @@ _png_read_start_row = 0x005C4BE0; // type:func
 _png_read_finish_row = 0x005C4CD0; // type:func
 // src: PAL-SERVER netwk 0x0060C6E0 GUESS (confidence: high)
 Png_DecodeIdat = 0x005C4D20; // type:func guess
-// src: PAL-SERVER netwk 0x0060DE60 GUESS (confidence: high)
-bmp_pixel_data_offset = 0x005C63E0; // type:func guess
+// src: PAL-SERVER netwk 0x0060DE60 GUESS (confidence: high), which says bmp_pixel_data_offset; it returns the address of the pixels, not an offset
+Bmp_GetPixelData = 0x005C63E0; // type:func guess
 // src: MH1-SYM yn yn_netcnf_ifc_to_work
 yn_netcnf_ifc_to_work = 0x005C74F0; // type:func
 // src: MH1-SYM yn yn_netcnf_pastproxy_check
@@ -1998,10 +1998,10 @@ eft26_e = 0x005D0EB0; // type:func
 async_request_begin = 0x005D0ED0; // type:func guess
 // src: MH1-SYM 0x0027CFA0
 cnLBS_Get_FileDownloadInfo = 0x005D0F60; // type:func
-// src: PAL-SERVER netwk 0x006193E0 GUESS (confidence: medium)
-presence_list_reset = 0x005D5C20; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
-show_notice_one_second = 0x005D5E90; // type:func guess
+// src: BEHAVIOUR clears the on-screen pieces, puts up the dark layer and fades in; touches no list (was presence_list_reset, the PAL server project's label)
+FriendList_OpenScreen = 0x005D5C20; // type:func
+// src: BEHAVIOUR shows message 0x7A for 60 frames (2 seconds), then goes on to the save (was show_notice_one_second)
+FriendList_ShowNotice = 0x005D5E90; // type:func
 // src: BEHAVIOUR copies the temporary friends into the save file, saves it and rolls back on failure
 FriendList_SaveStep = 0x005D5F60; // type:func
 // src: MH1-SYM 0x0034E0E0
@@ -2954,7 +2954,7 @@ http_test_proc = 0x00712A60; // type:func
 http_test_18 = 0x00714C20; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 test_requested_held_menu_input_mask = 0x00543F30; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 is_typing_key_pressed = 0x00543F50; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 clear_lobby_avatar_slots = 0x00544090; // type:func guess
@@ -3016,7 +3016,7 @@ update_avatar_anim_and_motion = 0x00545230; // type:func guess
 Avatar_RunMotionEvents = 0x005452C0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 latch_anim_target_frame_cross = 0x005455C0; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 apply_root_motion_to_position = 0x00545600; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 commit_avatar_displacement = 0x00545700; // type:func guess
@@ -3036,19 +3036,19 @@ advance_avatar_anim_track = 0x00546240; // type:func guess
 Avatar_SetMotion = 0x00546410; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 advance_avatar_tracks = 0x005465B0; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
-set_animation_layer_flags = 0x00546640; // type:func guess
+// src: BEHAVIOUR sets each layer's loops byte (0x1E4 + 0xC) and its twin's 0x180 on (was set_animation_layer_flags)
+Avatar_LoopAllLayers = 0x00546640; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 animation_event_crosses_frame = 0x00546680; // type:func guess
 // src: BEHAVIOUR turns the stick's heading, relative to the camera, into forward plus left or right buttons in the avatar's controls
 Avatar_StickToButtons = 0x00546790; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 play_random_sound_at_frame = 0x00546910; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
-play_actor_sound_unless_dialog = 0x00546960; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR tests the room's scenario file, not a dialog (was play_actor_sound_unless_dialog)
+Avatar_PlayRoomSound = 0x00546960; // type:func
+// src: BEHAVIOUR read the code and its callers
 request_avatar_hold = 0x005469F0; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 create_avatar_hold_task = 0x00546A10; // type:func guess
 // src: BEHAVIOUR starts an avatar action on request and ends it 30 frames after the request last changed (forward_avatar_event 0 and 1)
 Avatar_HoldAction = 0x00546A60; // type:func guess
@@ -3056,11 +3056,11 @@ Avatar_HoldAction = 0x00546A60; // type:func guess
 Capsule_TouchSphere = 0x00546C60; // type:func guess
 // src: BEHAVIOUR the same code as the game program's Char_UpdateHangingBones (0x005EA470), on a lobby avatar
 Avatar_UpdateHangingBones = 0x005471F0; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 open_popup_menu_on_button = 0x00547950; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 select_popup_menu_items = 0x00547A60; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 draw_popup_menu_and_help = 0x00547AC0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 clear_overlay_callback_pool = 0x00548020; // type:func guess
@@ -3072,7 +3072,7 @@ release_overlay_callback_record = 0x005480D0; // type:func guess
 invoke_overlay_callbacks = 0x005480E0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 draw_overlay_pool_and_avatars = 0x00548140; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 draw_overlay_rectangles = 0x00548290; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 draw_black_overlay_chain = 0x00548610; // type:func guess
@@ -3082,7 +3082,7 @@ submit_visible_lobby_avatars = 0x005486F0; // type:func guess
 Lobby_DrawAvatarModel = 0x005487D0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 load_lobby_dictionary_into_workspace = 0x005489A0; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 select_lobby_song = 0x005489F0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 load_lobby_scene_files = 0x00548A20; // type:func guess
@@ -3098,20 +3098,20 @@ load_avatar_model_resources = 0x00548D30; // type:func guess
 Avatar_LoadModelFile = 0x00548E80; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 load_mp80_motion_table = 0x00549110; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 update_camera = 0x00549280; // type:func guess
 // src: BEHAVIOUR moves the scene camera by the pad's raw buttons, faster with 0x400 held; reset on a button combination; caller run_camera_debug_controls
 AvatarScene_MoveDebugCamera = 0x005493C0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 populate_lobby_keyboard_snapshot_adapter = 0x00549800; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 stop_music = 0x00549860; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 create_overlay_draw_item_26 = 0x00549870; // type:func guess
 // src: BEHAVIOUR reads the scene's light records (type 4) from its file into the pool of eight lights
 AvatarScene_LoadLights = 0x005498B0; // type:func guess
-// src: BEHAVIOUR reads the scene's fog record (type 2) from its file and sets render state 0x5A from it
-AvatarScene_LoadFog = 0x00549A30; // type:func guess
+// src: BEHAVIOUR sets light 0 from the scene's light file; no fog is set (was AvatarScene_LoadFog)
+AvatarScene_LoadMainLight = 0x00549A30; // type:func
 // src: BEHAVIOUR answers 2 outside the scene's grid, 1 on a blocked cell, 0 on a clear one
 AvatarGrid_CheckPosition = 0x0054A690; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3120,7 +3120,7 @@ xz_to_grid_coords = 0x0054A750; // type:func guess
 load_scene_grid_header_and_fixed_bitmap = 0x0054A860; // type:func guess
 // src: BEHAVIOUR start-up step 0 (run_startup_step): registers the lobby server's notice handlers and the login's first data, fades in, then cnLBS_LoginLobbyServer
 LobbyLogin_RunStep = 0x0054A9F0; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 show_three_line_notice = 0x0054ADD0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 test_notice_priority = 0x0054AEC0; // type:func guess
@@ -3165,16 +3165,16 @@ capture_session_text_notice = 0x0054DB60; // type:func guess
 mark_mode_five_session_notice_state_one = 0x0054DBB0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 mark_mode5_notice_state2 = 0x0054DBE0; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 flag_server_notice_2 = 0x0054DC30; // type:func guess
 // src: BEHAVIOUR code: Lobby_ReadLobbyJoinedUsers into the lobby list entry
 store_lobby_joined_users = 0x0054DCB0; // type:func guess
-// src: BEHAVIOUR code: Lobby_ReadRoomName into PlazaInfo entry
+// src: BEHAVIOUR code: Lobby_ReadRoomName into gRoomRecords entry
 store_room_name = 0x0054DCF0; // type:func guess
-// src: BEHAVIOUR code: Lobby_ReadRoomJoinedUsers into PlazaInfo entry
+// src: BEHAVIOUR code: Lobby_ReadRoomJoinedUsers into gRoomRecords entry
 store_room_joined_users = 0x0054DD70; // type:func guess
-// src: BEHAVIOUR code: cnLBS_Get_RoomPasswordInfo into PlazaInfo entry
-store_lobby_status = 0x0054DE00; // type:func guess
+// src: BEHAVIOUR code: cnLBS_Get_RoomPasswordInfo into gRoomRecords entry (was store_lobby_status)
+Room_StorePasswordInfo = 0x0054DE00; // type:func
 // src: MH1-SYM same code as MH1 CallBack_Event_RoomProperty 0x005C1570
 CallBack_Event_RoomProperty = 0x0054DE40; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3191,13 +3191,13 @@ copy_markup_tag = 0x0054F1A0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 // src: BEHAVIOUR menus: the comment above it and the body say what it does
 read_markup_tags = 0x0054F5A0; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 split_text_into_segments = 0x0054F690; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 draw_text_segments = 0x0054F980; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 draw_tagged_text_default_font = 0x0054FFC0; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 draw_tagged_text_sized = 0x005500E0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 ChoiceArrow_Step = 0x00550500; // type:func guess
@@ -3229,31 +3229,31 @@ draw_header_label = 0x00552660; // type:func guess
 enable_special_black_overlay_pass = 0x00552740; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 create_progress_overlay = 0x00552750; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-resolve_session_profile_blob_workspace = 0x00552A60; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-resolve_profile_record_name = 0x00552A80; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-resolve_profile_record_resource = 0x00552AE0; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-read_profile_record_byte_two_when_valid = 0x00552B40; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-read_profile_record_byte_one_when_valid = 0x00552BA0; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-resolve_profile_label_record = 0x00552C00; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-read_profile_blob_signed_mode_byte = 0x00552C40; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-read_session_selection_count = 0x00552C60; // type:func guess
+// src: BEHAVIOUR where the downloaded scenario records are kept (was resolve_session_profile_blob_workspace, a fan's label)
+LobbyScenario_GetRecords = 0x00552A60; // type:func
+// src: BEHAVIOUR a scenario record's name, 0 when unused (was resolve_profile_record_name, a fan's label)
+LobbyScenario_GetName = 0x00552A80; // type:func
+// src: BEHAVIOUR the text at a scenario record's offset; the room summary draws it (was resolve_profile_record_resource, a fan's label)
+LobbyScenario_GetLongText = 0x00552AE0; // type:func
+// src: BEHAVIOUR a scenario record's lobby area, byte 2; LobbyList_Step uses it (was read_profile_record_byte_two_when_valid, a fan's label)
+LobbyScenario_GetArea = 0x00552B40; // type:func
+// src: BEHAVIOUR a scenario record's picture number, byte 1 (was read_profile_record_byte_one_when_valid, a fan's label)
+LobbyScenario_GetPicture = 0x00552BA0; // type:func
+// src: BEHAVIOUR label i of the scenario records (LobbyScenario_GetRecords) (was resolve_profile_label_record)
+LobbyScenario_GetLabel = 0x00552C00; // type:func
+// src: BEHAVIOUR byte 0xD83 of the scenario records (LobbyScenario_GetRecords) (was read_profile_blob_signed_mode_byte)
+LobbyScenario_ReadSetting = 0x00552C40; // type:func
+// src: BEHAVIOUR reads byte 0 of the character's ClearRun (syssave.h) into gBootInfo's player costume (was read_session_selection_count, a fan's label)
+ClearRun_GetCostume = 0x00552C60; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 Session_PickVariant = 0x00552C80; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 resolve_current_selection_entry = 0x00552E20; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-read_first_selection_entry_signed_byte = 0x00552E80; // type:func guess
+// src: BEHAVIOUR reads byte 3 of the character's ClearRun (syssave.h), the runs finished (was read_first_selection_entry_signed_byte, a fan's label)
+ClearRun_GetFinished = 0x00552E80; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 classify_member_field = 0x00552EB0; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 set_lobby_text_colour = 0x00552FD0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 set_text_cell_20 = 0x00553010; // type:func guess
@@ -3387,8 +3387,8 @@ update_chat_row_markers = 0x005A8B20; // type:func guess
 mask_dictionary_terms = 0x005A8BF0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 alloc_message_browser_text_cb = 0x005AAAD0; // type:func guess
-// src: BEHAVIOUR places the friend list's cursor frame beside the chosen row
-update_friend_selection_frame = 0x005AAB20; // type:func guess
+// src: BEHAVIOUR places the cursor frame at the mail list's row heights D_005E9760, hidden when there is no mail (formerly update_friend_selection_frame)
+MailList_PlaceCursor = 0x005AAB20; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 draw_message_browser_resource = 0x005AAC00; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3407,10 +3407,10 @@ select_room_status_route = 0x005AC490; // type:func guess
 select_room_as_host = 0x005AC6C0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 cycle_scenario_choices = 0x005AD480; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-dispatch_room_join_frontend_seven_phases = 0x005AD5D0; // type:func guess
-// src: BEHAVIOUR compares the room's scenario bits with the disc's and checks the room is open
-check_room_scenario_matches = 0x005AE300; // type:func guess
+// src: BEHAVIOUR runs the joining step the front end is on; File 2 has nine, not seven (was dispatch_room_join_frontend_seven_phases, a fan's label)
+RoomJoin_RunStep = 0x005AD5D0; // type:func
+// src: BEHAVIOUR File 1 compares the disc number in bits 20 to 23 of the room's settings with ours, D_00306645 (as member_lookup_screens_f1.c); the scenario is the lowest byte (was check_room_scenario_matches)
+RoomJoin_CheckDisc = 0x005AE300; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 check_room_mode_compat = 0x005AE450; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3479,8 +3479,8 @@ build_joined_room_summary = 0x005B4430; // type:func guess
 build_joined_room_detail_panels_and_menu = 0x005B45B0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 draw_room_time_or_short_time_warning = 0x005B4780; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-select_preview_icon = 0x005B6760; // type:func guess
+// src: BEHAVIOUR picks the widget's picture from D_005E9AD0 by the member's main character and version (was select_preview_icon)
+Widget_PickCharacterPicture = 0x005B6760; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 reset_frontend_phases_and_set_mode_two = 0x005B6880; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3602,13 +3602,13 @@ dispatch_auto_room_flow = 0x005D1600; // type:func guess
 LobbyList_Step = 0x005D1670; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 dispatch_auto_room_search = 0x005D1780; // type:func guess
-// src: BEHAVIOUR clears the 30 plaza entries and asks the server for the list
-PlazaList_Request = 0x005D1830; // type:func
+// src: BEHAVIOUR asks the server for the lobby's 30 rooms (was PlazaList_Request)
+RoomList_Request = 0x005D1830; // type:func
 // src: BEHAVIOUR picks a waiting room the player may join, else an open one; counts down the tries (NetFrontWork 0x970) without either
 QuickEntry_PickRoom = 0x005D1920; // type:func guess
 // src: BEHAVIOUR makes the quick entry's own room: room rules copied, short record sent, room made, attributes set
 QuickEntry_MakeRoom = 0x005D1CC0; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 do_nothing_a = 0x005D2620; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 leave_joined_room_after_fade = 0x005D2630; // type:func guess
@@ -3646,7 +3646,7 @@ init_char_carousel = 0x005D39D0; // type:func guess
 advance_char_carousel = 0x005D3B80; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 restore_char_carousel = 0x005D3DA0; // type:func guess
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 do_nothing_b = 0x005D5B60; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 dispatch_contact_reconcile = 0x005D5B70; // type:func guess
@@ -4174,8 +4174,8 @@ disconnect_from_network = 0x00598810; // type:func
 leave_net_menus = 0x00598970; // type:func
 // src: BEHAVIOUR sets the memory card work up
 init_card_work = 0x00598A70; // type:func
-// src: BEHAVIOUR starts McActSave0Set for slot 0
-start_card_save = 0x00598A80; // type:func
+// src: BEHAVIOUR starts McActSave0Set for slot 0, which only checks for a save (was start_card_save)
+Card_StartSaveCheck = 0x00598A80; // type:func
 // src: BEHAVIOUR runs the memory card job for a frame
 run_card_job = 0x00598A90; // type:func
 start_card_load = 0x00598AC0; // type:func guess
@@ -4193,8 +4193,8 @@ load_net_pictures = 0x00599930; // type:func
 stop_frontend_movie = 0x00599EB0; // type:func
 // src: BEHAVIOUR stops the movie, leaves it marked on so it starts again
 pause_frontend_movie = 0x00599EE0; // type:func
-// src: BEHAVIOUR moves the mail screen on to the next stored account
-MailScreen_NextAccount = 0x005BCC70; // type:func guess
+// src: BEHAVIOUR state 1 of the account screens: steps D_008B90A4 to the next account (formerly MailScreen_NextAccount)
+AccountScreens_NextAccount = 0x005BCC70; // type:func
 check_option_flags = 0x005C7050; // type:func guess
 // src: MH1-SYM yn yn_netcnf_setup_devwork
 yn_netcnf_setup_devwork = 0x005C77C0; // type:func
@@ -4202,8 +4202,8 @@ yn_netcnf_setup_devwork = 0x005C77C0; // type:func
 yn_hard_status_check = 0x005C8280; // type:func
 // src: MH1-SYM yn yn_hard_type_check
 yn_hard_type_check = 0x005C8350; // type:func
-// src: BEHAVIOUR keeps value, clears the line count, makes font 1 active
-set_yn_font = 0x005C8890; // type:func
+// src: BEHAVIOUR keeps the settings screens' start mode and puts their step to 0; it picks no font (was set_yn_font)
+NetSettings_SetStartMode = 0x005C8890; // type:func
 run_settings_screens = 0x005C88C0; // type:func guess
 // src: BEHAVIOUR resets the font, deletes the netcnf worker
 end_settings_screens = 0x005C8F60; // type:func
@@ -4415,8 +4415,8 @@ Browser_ResetToModeOne = 0x0056C790; // type:func
 Browser_LeaveWithResult = 0x0056CAD0; // type:func
 // src: BEHAVIOUR browser_memory.c description: takes work as the browser's work area, clears it and points the browser's other pointers into it
 Browser_SetWorkArea = 0x005749A0; // type:func
-// src: BEHAVIOUR netwk_arealist.h declares NetAreaList[] at this address; the join-room screens index it by 0x14A8 per room
-gNetAreaList = 0x005FFF40;
+// src: BEHAVIOUR a room's rules with their choices, copied from CnetSys_w.ruletbl (was gNetAreaList)
+gRoomRules = 0x005FFF40;
 // src: BEHAVIOUR ingame.c description 'the camera's defaults'; body sets D_00306320's target, position, fov and height to fixed values
 Camera_SetDefaults = 0x00345480; // type:func
 // src: BEHAVIOUR ingame.c description 'hands the camera to the renderer'; body fills the default fov and width and passes the camera to the renderer
@@ -4443,7 +4443,7 @@ SoftkeyTextureSet = 0x00543260; // type:func
 SetBlendingMode = 0x005432A0; // type:func
 // src: BEHAVIOUR carries out the popup menu item the cursor widget chose (byte 0x42D)
 run_chosen_popup_item = 0x00547650; // type:func
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR read the code and its callers
 flag_server_notice_1 = 0x0054D9A0; // type:func
 // src: BEHAVIOUR widget task, sizes and places the lobby list's scroll bar from the rows shown, rows in all, first row and scrolled hundredths
 Lobby_RunScrollBar = 0x005C0ED0; // type:func
@@ -4553,8 +4553,8 @@ handle_room_join_info_answer = 0x005B3F00; // type:func
 handle_timing_value_answer = 0x005B41E0; // type:func
 // src: BEHAVIOUR same file: reads the four slots' players and fills their name rows
 handle_room_member_names_answer = 0x005B4290; // type:func
-// src: BEHAVIOUR same file: asks for the count of gLobbyFloor's room or clears it
-handle_room_count_answer = 0x005D3320; // type:func
+// src: BEHAVIOUR reads the room's time left into gRoomRestTime with Room_GetRestTime (formerly handle_room_count_answer)
+Room_TakeTimeLeftAnswer = 0x005D3320; // type:func
 // src: BEHAVIOUR online_results_and_rankings_short.c: identical code to File 2's advance_screen_sub_step
 advance_screen_sub_step = 0x005B3180; // type:func
 // src: BEHAVIOUR per-frame step while a page loads: calls CheckHTMLSource and shows the error dialog, retries the route, allows cancel or moves on to parsing; next step is BsBody03_PrsSrc
@@ -4624,17 +4624,17 @@ on_room_entry_answer = 0x005D2F00; // type:func
 on_match_entry_answer = 0x005D33E0; // type:func
 // src: BEHAVIOUR code: kind 1, counters cleared, SoftKeyboard_exit
 reset_screen_object_and_close_keyboard = 0x005407B0; // type:func
-// src: BEHAVIOUR code: Lobby_DrawTextAligned without the control word
-Lobby_DrawTextAlignedPlain = 0x00542CB0; // type:func
+// src: BEHAVIOUR as draw_lobby_text, leaving the font's drawing switch alone; the number picks one of three depths (was Lobby_DrawTextAlignedPlain)
+Lobby_DrawTextOnLayer = 0x00542CB0; // type:func
 // src: BEHAVIOUR code: memcpy(CNFile, tmp_friend_data)
 copy_temp_friends_to_cnfile = 0x00542E30; // type:func
 // src: BEHAVIOUR code: memcpy(Friend_data, tmp_friend_data); inverse of FriendData_CopyToTemp
 restore_friends_from_temp = 0x00542E50; // type:func
 // src: BEHAVIOUR code: copies name into the first empty of 30 slots, 1 when full
 add_name_to_first_free_slot = 0x00542EB0; // type:func
-// src: BEHAVIOUR code: returns read_profile_blob_signed_mode_byte()
-read_profile_signed_mode_byte = 0x005432C0; // type:func
-// src: BEHAVIOUR read the code and its callers ( fixes)
+// src: BEHAVIOUR gives LobbyScenario_ReadSetting's answer (was read_profile_signed_mode_byte)
+LobbyScenario_GetSetting = 0x005432C0; // type:func
+// src: BEHAVIOUR read the code and its callers
 draw_caption_text = 0x0054F110; // type:func
 // src: MH2 Page_PointerScroll does the same: a click on a scroll bar scrolls by an arrow or a page (the file's own comment); same prototype and callee move_page_by_pad
 Page_PointerScroll = 0x00569060; // type:func guess
@@ -4725,8 +4725,8 @@ PageReader_Quit = 0x00561BF0; // type:func
 Lobby_PlayCancelSound = 0x0058D450; // type:func
 // src: BEHAVIOUR only calls clear_fade_work
 FrontEnd_ClearFade = 0x00542DD0; // type:func
-// src: BEHAVIOUR clears the 0x5A0-byte friend buffer
-FriendBuffer_Clear = 0x00542E90; // type:func
+// src: BEHAVIOUR clears gBlockList, whose 30 names are the senders whose mail is dropped (was FriendBuffer_Clear)
+BlockList_Clear = 0x00542E90; // type:func
 // src: BEHAVIOUR returns the result byte of the last member request
 MemberRequest_GetResult = 0x005A9920; // type:func
 // src: BEHAVIOUR clears the two values InetDisconnect_Poll uses
@@ -4864,8 +4864,8 @@ AccountList_GetKinds = 0x0054EFD0; // type:func
 Lobby_LoadFontAndDictionary = 0x00540240; // type:func
 // src: BEHAVIOUR waits for the search answer, then the error or the end step
 MemberSearch_WaitAnswer = 0x005B7EC0; // type:func
-// src: BEHAVIOUR waits for the TCP connection to open, retrying after a pause on failure
-LobbyServer_WaitConnect = 0x005BBD90; // type:func
+// src: BEHAVIOUR step 2 of the game server connection: waits for gConnSocket to open (formerly LobbyServer_WaitConnect)
+LobbyConnect_StepWaitOpen = 0x005BBD90; // type:func
 // src: BEHAVIOUR draws count sprite definitions shifted down by dy
 Sprites_DrawShifted = 0x00591AE0; // type:func
 // src: BEHAVIOUR the answer to leaving the room: the room list again, or back to the first step
@@ -4896,8 +4896,8 @@ MessageEntry_TypeText = 0x005B7880; // type:func
 ScrollBar_Place = 0x005B6670; // type:func
 // src: BEHAVIOUR reads the scroll-down keys of the chat and message lists, with repeat
 Chat_ReadScrollKeys = 0x005A80E0; // type:func
-// src: BEHAVIOUR builds the member list's widgets
-MemberList_BuildWidgets = 0x005AB9D0; // type:func
+// src: BEHAVIOUR PlazaMenu_RunSteps builds the plaza menu with it (was MemberList_BuildWidgets)
+PlazaMenu_BuildWidgets = 0x005AB9D0; // type:func
 // src: BEHAVIOUR the blinking arrow: flips between two pictures every 12 frames
 BlinkArrow_Run = 0x005AB3B0; // type:func
 // src: BEHAVIOUR places a mark beside a slot and sizes slot 1's scroll bar
@@ -4936,8 +4936,8 @@ Annex_RequestLists = 0x005B2B70; // type:func
 AutoRoom_StartMatch = 0x005D2570; // type:func
 // src: BEHAVIOUR answer to the send message request: records success or the server's message
 MessageSend_TakeAnswer = 0x005B89C0; // type:func
-// src: BEHAVIOUR asks the server for its timing value and clears the player records
-Room_RequestTiming = 0x005B2AD0; // type:func
+// src: BEHAVIOUR sends Annex_RequestEntry, command 0x6210 (was Room_RequestTiming)
+Room_RequestAnnexEntry = 0x005B2AD0; // type:func
 // src: BEHAVIOUR counts the lobby's two timers down
 LobbyTimers_CountDown = 0x00542B70; // type:func
 // src: BEHAVIOUR whether the text can be sent: masked dictionary terms, not only spaces
@@ -4970,8 +4970,8 @@ FrontEnd_FirstScreen = 0x005402C0; // type:func
 Download_TakeList = 0x0054E7A0; // type:func
 // src: BEHAVIOUR makes a screen kind's widgets from its list
 Screen_MakeKindWidgets = 0x005BFC60; // type:func
-// src: BEHAVIOUR makes the room header's widgets from the list of its kind
-RoomHeader_MakeWidgets = 0x005B8CE0; // type:func
+// src: BEHAVIOUR makes the user search's parts from kUserSearchHeaderParts (formerly RoomHeader_MakeWidgets)
+UserSearch_MakeWidgets = 0x005B8CE0; // type:func
 // src: BEHAVIOUR appends a received chunk to the slot with this name
 Chat_AppendChunk = 0x005B30A0; // type:func
 // src: BEHAVIOUR runs the network settings screens (run_settings_screens) step by step; 1 when done, -1 when given up
@@ -4996,8 +4996,8 @@ ChatLog_SetLineColour = 0x005A8490; // type:func
 InetDisconnect_Run = 0x005BC1E0; // type:func
 // src: BEHAVIOUR the user search's four-entry menu
 UserSearch_RunMenu = 0x005B6B00; // type:func
-// src: BEHAVIOUR opens the soft keyboard on the room name or the password
-RoomSearch_EditText = 0x005ACCE0; // type:func
+// src: BEHAVIOUR types the new room's name and password on the room making screen (was RoomSearch_EditText)
+RoomMaking_EditText = 0x005ACCE0; // type:func
 // src: BEHAVIOUR one frame of a notice dialogue over the title picture
 TitleNotice_Run = 0x00597570; // type:func
 // src: BEHAVIOUR draws the friend list's saved friends
@@ -5040,10 +5040,10 @@ MemberView_Step = 0x005B39B0; // type:func
 QuitPage_Run = 0x00567780; // type:func
 // src: BEHAVIOUR a member leaving the room: removes it from the member list and the records
 RoomMember_Leave = 0x0054E9D0; // type:func
-// src: BEHAVIOUR the room list's widgets: cursor bar, marks, the floor's name and number
-RoomList_DrawWidgets = 0x005ABC90; // type:func
-// src: BEHAVIOUR the member list's widgets: the floor's name and marked count, or the chat arrow
-MemberList_DrawWidgets = 0x005ABAB0; // type:func
+// src: BEHAVIOUR draws the lobby list's row marks and header from gLobbyCount (formerly RoomList_DrawWidgets)
+LobbyList_DrawWidgets = 0x005ABC90; // type:func
+// src: BEHAVIOUR the task of PlazaMenu_BuildWidgets's widgets (was MemberList_DrawWidgets)
+PlazaMenu_DrawWidgets = 0x005ABAB0; // type:func
 // src: BEHAVIOUR the match details page: its text, two panels and three-entry menu
 MatchDetails_Build = 0x005B4EB0; // type:func
 // src: BEHAVIOUR the room detail page after choosing a room
@@ -5054,8 +5054,8 @@ RoomDetail_DrawText = 0x005B5000; // type:func guess
 ConnError_Show = 0x00598B80; // type:func
 // src: BEHAVIOUR the four-line screen's widgets: marks, frame and task
 FourLine_BuildWidgets = 0x00541ED0; // type:func
-// src: BEHAVIOUR draws a message's screen: sender, date, subject and body
-MailView_Draw = 0x005B8DD0; // type:func
+// src: BEHAVIOUR draws memberId and messageText, which the user search fills; listed in the search menu's parts D_005E9B10 (formerly MailView_Draw)
+UserSearch_DrawTexts = 0x005B8DD0; // type:func
 // src: BEHAVIOUR the joined room page's text: headings, plaza, rules and choices
 JoinedRoom_DrawText = 0x005BB350; // type:func
 // src: BEHAVIOUR a front end screen's task: the character choice dialog
@@ -5224,7 +5224,7 @@ BcCurrentPageResult = 0x0068AD14;
 HttpTaskPush = 0x00712A30; // type:func
 // src: MH1-SYM NetAutoLoad (mh1-xbox config/symbols/main.txt; mh1-xbox netfile2l.c): the same card-loading step machine, its messages and results
 NetAutoLoad = 0x005C6600; // type:func guess
-// src: BEHAVIOUR asks for the plaza's room rules, then copies the rooms found into gNetAreaList and fills the scenario pick list
+// src: BEHAVIOUR asks for the plaza's room rules, then copies the rooms found into gRoomRules and fills the scenario pick list
 RoomEntry_ReadRules = 0x005AC750; // type:func guess
 // src: BEHAVIOUR the plaza menu: chat line, three entries, the lobby list and entering a lobby; FrontEnd_RunSecondScreen's case 0, as File 2's PlazaMenu_Run
 PlazaMenu_RunSteps = 0x005AB6A0; // type:func guess
@@ -5411,7 +5411,7 @@ gNetNamePercentSign = 0x005F4D20;
 gNetNameErrorFmt = 0x005F4D28;
 // src: BEHAVIOUR ".": Net_disp_net_name puts it between the postal code's parts (File 1)
 gNetNamePostDot = 0x005F4D38;
-// src: BEHAVIOUR the lobby screen's sub-step: advance_screen_sub_step adds one; FrontEnd_TakeStartAnswer, enter_screen_mode and PlazaList_TakeEntryAnswer set it back to 0 (read-names2)
+// src: BEHAVIOUR the lobby screen's sub-step: advance_screen_sub_step adds one; FrontEnd_TakeStartAnswer, ConnEnded_Open and PlazaList_TakeEntryAnswer set it back to 0 (read-names2)
 gNetFrontSubStep = 0x0062E242;
 // src: BEHAVIOUR Lobby_RunFrame copies gCtrl[0] (Ctrl.pressed) here each frame beside gNetPad; the soft keyboards take it ORed with gNetPadRepeat (read-names2)
 gNetPadPressed = 0x0062DCD8;
@@ -5491,7 +5491,8 @@ pwordmap_next = 0x005E8172;
 // src: MH1
 prmtab = 0x005E6EA0;
 PageObj_DoNothing = 0x00560F80; // type:func guess
-gNetAreaCount = 0x005FFF94; // guess
+// src: BEHAVIOUR how many rules gRoomRules holds (was gNetAreaCount)
+gRoomRuleCount = 0x005FFF94; //
 gNetPasswordBoxOn = 0x005FFF41; // guess
 gMatchEntryId = 0x008B90A8; // guess
 gMatchEntryKind = 0x008B90AA; // guess
@@ -5508,3 +5509,15 @@ gLobbyListOpen = 0x0062F1D6; // guess
 gMemberFoundPlaceKind = 0x0062F1DF; // guess
 // src: BEHAVIOUR step 7 of the joined room: takes the room's match entry back, then leaves the room
 JoinedRoom_CancelMatchEntry = 0x005B2660; // type:func
+// src: BEHAVIOUR MmbbData.nextUrl (0x11D): 0x101 bytes after gSignInUrl, its sessionUrl
+gNextUrl = 0x008B5CCD;
+// src: BEHAVIOUR sets the box kind (4) and the message number; SaveNetFileBr runs it for each box of a card save
+Browser_ShowCardBox = 0x005D5B30; // type:func
+// src: BEHAVIOUR draws NO RECORD above a ranking line
+Lobby_DrawNoRecord = 0x005C0490; // type:func
+// src: STRING the network settings screens' headings
+gNetScreenTitles = 0x005EBD70;
+// src: BEHAVIOUR the 30 names whose mail is dropped (was D_008B5440)
+gBlockList = 0x008B5440;
+// src: BEHAVIOUR 1 when our player made the room (was D_0062EB7E)
+gMadeRoom = 0x0062EB7E;

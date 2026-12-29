@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > user_search_f2_decls.h */
+/* FILE 2 ONLY | include > user_search_f2_decls.h */
 #ifndef USER_SEARCH_F2_DECLS_H
 #define USER_SEARCH_F2_DECLS_H
 

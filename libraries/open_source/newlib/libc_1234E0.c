@@ -3,21 +3,18 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libc/libc_1234E0.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct { unsigned char *_p; int _r; } FILE_001235F8;
 
 extern int __srefill(FILE_001235F8 *);
 
-extern void *Libc_Memchr(const void *, int, unsigned int);
+extern void *memchr(const void *, int, unsigned int);
 
 extern void *memcpy(void *, const void *, unsigned int);
 
 /* Reads one line of text from a file, up to a size limit (the C library's fgets). In: `buf`, `n`, where to put the
-   line and how much room there is; `fp`, the file. Out: `buf`, or 0 when the file had nothing left.
-   Games: Both games.
-   Versions: Japanese. */
+   line and how much room there is; `fp`, the file. Out: `buf`, or 0 when the file had nothing left. */
 // src: SYPHON src/lib/libc/libc_1234E0.c Libc_Fgets
 char *Libc_Fgets(char *buf, int n, FILE_001235F8 *fp)  {
     unsigned int len;
@@ -44,7 +41,7 @@ char *Libc_Fgets(char *buf, int n, FILE_001235F8 *fp)  {
         p = fp->_p;
         if (len > n)
             len = n;
-        t = (unsigned char *)Libc_Memchr((void *)p, '\n', len);
+        t = (unsigned char *)memchr((void *)p, '\n', len);
         /* Found: copy up to and including it, add the end mark, and return. */
         if (t != 0) {
             len = ++t - p;

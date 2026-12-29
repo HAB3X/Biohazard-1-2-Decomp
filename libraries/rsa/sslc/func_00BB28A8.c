@@ -6,8 +6,8 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    rc2_cbc_init_key: sets up RC2-CBC: keeps the IV and expands the key with the context's effective bit count, or the
    key length in bits. Derived from SSLeay / OpenSSL (notice below).
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/evp/e_cbc_r2.c (rc2_cbc_init_key). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -80,9 +80,7 @@ extern void RC2_set_key(u16 *schedule, s32 keyLength, const u8 *key, s32 effecti
    in bits.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Nothing calls it by name; it sits in a table of
-   functions (in sslc_lib_tables_f1.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   functions (in sslc_lib_tables_f1.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BB28A8.c func_00BB28A8
 void rc2_cbc_init_key(CipherState *ctx, const u8 *key, const u8 *iv, s32 encrypt) {
     u16 *schedule = ctx->algorithmData;

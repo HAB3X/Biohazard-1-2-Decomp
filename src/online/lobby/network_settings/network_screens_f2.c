@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | online > lobby > network settings > network_screens_f2.c */
 /* NETWK.BIN, File 2: the network settings screens' own steps: resetting the screens and the two load_overlay_4_or_6
    calls, counting how long a button has been held, starting the screens (their work cleared, their pictures
-   loaded), and the DNAS check of the network start (DNAS: Sony's online disc check).
-   Games: File 2 only.
-   Versions: Japanese. */
+   loaded), and the DNAS check of the network start (DNAS: Sony's online disc check). */
 #include "capcom/types_4.h"
 #include "common.h"
 #include "netwk_front.h"
@@ -18,7 +16,6 @@
 #include "engine_not_sorted_yet_decls.h"
 #include "online_lobby_menus_decls.h"
 #include "online_lobby_network_settings_decls.h"
-#include "capcom/net_mode.h"
 #include "net_setup_patch_f1_decls.h" /* match: after the line above: its Net_setBGcolor takes the 0 the check passes */
 
 
@@ -28,10 +25,7 @@ s32 stub_return_zero(void);
    code loaded from the disc only when needed. Mode 0 resets the network screens and loads the web pages' part
    (NETHTTP); mode 1 loads NETDNAS, the part with Sony's disc check (DNAS), for NetSetup_DnasF2; mode 2 loads INSDNAS,
    another DNAS part. Answers 1. The network screens run it when they start and stop their programs; the player sees
-   nothing of it but a short load.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   nothing of it but a short load. */
 s32 Net_ScreensStartStop(s32 mode) {
     if (stub_return_zero() == 0) {
         switch (mode) {
@@ -54,10 +48,7 @@ s32 Net_ScreensStartStop(s32 mode) {
 
 /* Answers 1 once one button (bit 0x8000 of the controller's raw button word; which button that is has not been
    checked) has been held for 30 frames in a row, 1 second at 30 a second (*frames counts them, back to 0 when it is
-   let go). NetSetup_DnasF2 runs it each frame of the check: holding the button makes the check give up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   let go). NetSetup_DnasF2 runs it each frame of the check: holding the button makes the check give up. */
 s32 count_held_button(s16 *frames) {
     s32 r = 0;
 
@@ -74,18 +65,13 @@ s32 count_held_button(s16 *frames) {
 
 /* Always answers 0: a stand-in the game keeps. Net_ScreensStartStop asks it first.
    Called when the network screens start or stop.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 s32 stub_return_zero(void) {
     return 0;
 }
 
 /* Clears the network screens' work and loads their pictures: File 2's start_net_screens. Runs when the network screens
-   open.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   open. */
 void start_net_screens(void) {
     NetCommonWork *w;
 
@@ -106,7 +92,7 @@ void start_net_screens(void) {
      0    load the DNAS program, end any fade, wait 30 frames
      1    clear the check's own step counter, its progress and its state (the state picks how the window looks)
      2, 3 the "screens closed" and "ready" tests (neither waits: both answers are not 0)
-     4    fade in over 20 frames, then put up the background, the window, the DNAS picture and the progress bar
+     4    fade in over 10 frames, then put up the background, the window, the DNAS picture and the progress bar
      10   after 10 frames: state 1 (checking); then 24 frames more (step 30)
      30   after the 24 frames: on to the check
      5    the check, every frame. Failed: keep the error number, state 2, then steps 15, 9, 8, 100 to 103.
@@ -115,12 +101,10 @@ void start_net_screens(void) {
      9    after 45 frames (1.5 seconds): take down the check's pictures, wait 10 frames
      8    after the 10 frames: put up the error window (315 frames to show, confirm allowed after 105)
      100  the error shows (see above)
-     101 to 103  fade out over 20 frames, take every picture down, answer -1
+     101 to 103  fade out over 10 frames, take every picture down, answer -1
      11   after 24 frames (0.8 seconds): take down the progress bar
-     20 to 22    fade out over 20 frames, take every picture down, answer 1
-   Name: from Monster Hunter 2's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+     20 to 22    fade out over 10 frames, take every picture down, answer 1
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x007D51C0
 s32 NetSetup_DnasF2(void) {
     s32 result;

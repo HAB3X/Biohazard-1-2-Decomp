@@ -10,8 +10,7 @@
    - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
      game's exact code.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -32,9 +31,7 @@ void *R_malloc(u32);
 /* Makes a copy of a text in fresh memory. Out: the copy; 0 for no text, or with an error noted when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BAA7C0.c func_00BAA7C0
 s32 BUF_strdup(s32 string) {
     u32 size;

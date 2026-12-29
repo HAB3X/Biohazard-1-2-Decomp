@@ -6,6 +6,7 @@
 #include "npc.h"
 #include "enemy.h"
 #include "world_state.h"
+#include "shared_types.h"
 
 extern u8 D_006D5820[];
 extern u8 D_006D5920[];
@@ -45,8 +46,8 @@ typedef struct {
     s8 targetRoom;
     u8 delaySeconds;
     u8 padA[0x10 - 0xA];
-    u16 unk10;
-    s16 unk12;
+    u16 placeIndex;     /* 0x10: (NPCs walking round) which of the seven fixed places */
+    s16 waitFrames;     /* 0x12: frames before it moves on */
     s16 waitTime;       /* 0x14: (leechmen) frames before it moves to another room */
     s16 refreshTime;    /* 0x16: (leechmen) frames before the item that drew it is taken away */
     u8 unk18[4];
@@ -102,20 +103,20 @@ typedef struct {
     u16 model;
     u8 unk6[2];
     Vec3 pos;
-    u16 unk14;
-    u16 unk16;
+    union { u16 unk14; u16 heading; };  /* 0x14 */
+    union { u16 unk16; u16 hp; };  /* 0x16 */
     u8 unk18[0x1E - 0x18];
     u8 unk1E;
     u8 unk1F;
-    u8 unk20;
-    u8 unk21;
+    union { u8 unk20; u8 condition; };  /* 0x20 */
+    union { u8 unk21; u8 nextRoom; };  /* 0x21: the next room on its route */
     u8 unk22[2];
     s8 unk24;
     s8 unk25;
     u8 unk26[2];
-    s32 unk28;
+    union { s32 unk28; s32 phase; };  /* 0x28: how far its script is */
     u8 unk2C[4];
-    s32 unk30;
+    union { s32 unk30; s32 state; };  /* 0x30 */
     u8 unk34[0x78 - 0x34];
 } ActorRec;
 

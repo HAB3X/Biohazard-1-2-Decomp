@@ -2,9 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan5.c */
 /* CRI Sofdec stream splitter: the main loop, one unit (headers and a packet) at a time.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define MPS_GetPesInf MPS_GetPketHd
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mps_ob.h" /* Outbreak's layout */
 #include "cri/mcp.h"
@@ -34,9 +32,7 @@ void sfmps_Concat(void *hn);
    0x7FFFFFFF, the largest number. Out: 0, or an error.
    Runs over and over while a movie plays (sfmps_ExecServerSub).
    Name: CRI's, from Monster Hunter's symbol list (Digimon World 4's decomp, from another build, calls the same bytes
-   sfmps_Demux).
-   Games: Both games.
-   Versions: Japanese. */
+   sfmps_Demux). */
 // src: DW4 src/cri/sfmps.c sfmps_Demux (the same bytes as this function, under the donor's name)
 int sfmps_DecodeSomeUnit(SfdPly *hn) {
     int ret = 0;
@@ -68,9 +64,7 @@ int sfmps_DecodeSomeUnit(SfdPly *hn) {
 /* One turn of the splitter: takes apart what has arrived, and, while the movie is getting ready (state 2), brings its
    marks and details up to date. Nothing is done once its outputs have had their last data.
    Runs over and over while a movie plays (SFMPS_ExecServer).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_ExecServerSub
 int sfmps_ExecServerSub(SfdPly *hn) {
     int ret;
@@ -88,9 +82,7 @@ int sfmps_ExecServerSub(SfdPly *hn) {
 /* Marks `len` bytes of the splitter's input area (the area that feeds stage 1, the splitter) as used up. Out: 0, or an
    error.
    Runs while a movie plays, after each piece of the file is sorted (sfmps_DecodeSomeUnit).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games; File 2 also has its own copy in sfmps_2_f2.c.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_RingAddRead
 int sfmps_RingAddRead(SfdPly *hn, int len) {
     int ret = SFBUF_RingAddRead(hn, hn->trn[1].bufIn, len);
@@ -104,9 +96,7 @@ int sfmps_RingAddRead(SfdPly *hn, int len) {
 /* The splitter's extra work while a movie is getting ready: track counts, "ready" marks, the movie's details, switching
    off what the file lacks, and the jump record.
    Runs over and over while a movie gets ready (sfmps_ExecServerSub).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_ProcPrep
 void sfmps_ProcPrep(SfdPly *hn) {
     int audio;
@@ -119,7 +109,8 @@ void sfmps_ProcPrep(SfdPly *hn) {
     sfmps_UpdateOther(hn);
 }
 
-/* Outbreak's SFPTS_WritePtsQue takes no `full` out-parameter; the header's prototype has one. */
+/* match: a second C name for SFPTS_WritePtsQue, which the header gives a fourth value, `full`, that it never uses. The
+   game's call passes three. */
 int SFPTS_WritePtsQueNoFull(void *sfd, int index, SfdItem *item) __asm__("SFPTS_WritePtsQue");
 
 /* Copies a packet's data into one of the splitter's output ring areas (filled from the start again once the end is
@@ -127,9 +118,7 @@ int SFPTS_WritePtsQueNoFull(void *sfd, int index, SfdItem *item) __asm__("SFPTS_
    1 when copied; 0 when there was no room; an error otherwise.
    Runs while a movie plays, for each picture and sound packet (sfmps_CopyVideo, sfmps_CopyAudio).
    Name: CRI's, from Monster Hunter's symbol list (Digimon World 4's decomp, from another build, calls the same bytes
-   sfmps_PutEs).
-   Games: Both games.
-   Versions: Japanese. */
+   sfmps_PutEs). */
 // src: DW4 src/cri/sfmps.c sfmps_PutEs (the same bytes as this function, under the donor's name)
 int sfmps_CopyDstBuft(SfdPly *hn, int ch, unsigned char *data, int len, int pts) {
     SfdBufStat area;
@@ -182,9 +171,7 @@ extern int (*const sfmps_CopyPketFn[4])(SfdPly *hn, int stm, unsigned char *data
    bytes delivered; `result`, set to 1 when delivered. Out: 0, or an error.
    Runs while a movie plays, for each packet (sfmps_DecodeOneUnit).
    Name: CRI's, from Monster Hunter's symbol list (Digimon World 4's decomp, from another build, calls the same bytes
-   sfmps_PutPes).
-   Games: Both games.
-   Versions: Japanese. */
+   sfmps_PutPes). */
 // src: DW4 src/cri/sfmps.c sfmps_PutPes (the same bytes as this function, under the donor's name)
 int sfmps_CopyPketData(SfdPly *hn, unsigned char *data, int len, int *used, int *result) {
     SfdMpsPrm *prm;
@@ -200,7 +187,7 @@ int sfmps_CopyPketData(SfdPly *hn, unsigned char *data, int len, int *used, int 
     *used = 0;
     *result = 0;
     prm = hn->trn[1].hn.mps;
-    if (MPS_GetPesInf(prm->mps, &pes) != 0) {
+    if (MPS_GetPketHd(prm->mps, &pes) != 0) {
         ret = SFLIB_SetErr(hn, 0xFF000D06);
     }
     size = pes.dataSize;
@@ -239,9 +226,7 @@ int sfmps_CopyPketData(SfdPly *hn, unsigned char *data, int len, int *used, int 
    `total`, all the data waiting. Out: 0, or an error.
    Runs over and over while a movie plays (sfmps_DecodeSomeUnit).
    Name: CRI's, from Monster Hunter's symbol list (Digimon World 4's decomp, from another build, calls the same bytes
-   sfmps_DemuxChunk).
-   Games: Both games.
-   Versions: Japanese. */
+   sfmps_DemuxChunk). */
 // src: DW4 src/cri/sfmps.c sfmps_DemuxChunk (the same bytes as this function, under the donor's name)
 int sfmps_DecodeOneUnit(SfdPly *hn, unsigned char *addr, int len, int *used, int total) {
     SfdMpsPrm *prm;

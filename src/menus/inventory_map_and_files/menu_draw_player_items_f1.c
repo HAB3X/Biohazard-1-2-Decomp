@@ -13,10 +13,7 @@
    for each item slot, a light on the slot the cursor is on and one of another colour on the slot an item goes to, the
    items themselves, and for our own player the extra slot. Yoko's bag, or a player whose items are hidden, takes the
    longer set of frames.
-   In: player; panel, the player's place on the page (0 for our own).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: player; panel, the player's place on the page (0 for our own). */
 void Menu_DrawPlayerItems(s32 player, s32 panel) {
 #if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
     /* match: the disc's code needs this order of the locals */

@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    sk_insert: inserts a pointer at a position (outside the stack: at the end), doubling the array when full.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9B10.c.
-   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md. */
 
 #include "nethttp/sslc/stack.h"
 
@@ -19,9 +18,7 @@ extern void *R_realloc(void *__r, size_t __size, size_t oldBytes);
    or 0 when memory runs out.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by X509v3_add_ext and
-   X509_NAME_add_entry.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   X509_NAME_add_entry. */
 // src: PES6 src/overlays/https/func_00BD9B10.c func_00BD9B10
 int sk_insert(STACK *st, char *data, int loc) {
     char **s;

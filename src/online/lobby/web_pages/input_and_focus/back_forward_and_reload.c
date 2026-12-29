@@ -9,10 +9,7 @@
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
    LICENSES/borrowed-mh1.txt): src/lobby/f/lb_z57.c.
 
-   The names are those projects'; a #define gives the one the game's symbol lists use.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   Most names are those projects'; a #define gives the one the game's symbol lists use. */
 #define Browser_GoBack historyBack
 #define Browser_ScrollBy ScrollXY
 
@@ -45,10 +42,7 @@
 
    How the games differ: File 2 also moves an open list's cursor (Select_Down, Select_Up), and has Tab for the next
    object, Esc or cancel to close the list, and Page Up and Page Down to scroll it 9 rows. File 1 has none of these, and
-   any move there lets go of the page object in use (activeObj).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   any move there lets go of the page object in use (activeObj). */
 // src: MH2 Page_Navigate (mh2-decomp, CC0): src/lobby/page_focus.c
 void Page_Navigate(void) {
     StickSpeeds speed;
@@ -331,9 +325,7 @@ void Page_Navigate(void) {
 
 /* Opens the next page in the history (after the player went back), or shows this page again when there is none. Runs
    when the player presses the forward button (Dialog_PageStep), or once a loading page's requests have stopped. Name:
-   from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x005F9440
 void historyForward(void) {
     char *url;
@@ -355,9 +347,7 @@ void historyForward(void) {
 /* Goes back in the history: opens the page before, or shows this page again when there is nowhere to go. Runs when the
    player presses cancel, Backspace or Esc on a page with the back style (Dialog_PageStep), or answers no in a yes/no
    box, or once a loading page's requests have stopped. Name: historyBack, as the symbol lists give it, is from Monster
-   Hunter 1's decomp (mh1-xbox); Browser_GoBack is Monster Hunter 2's decomp's name for it.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Hunter 1's decomp (mh1-xbox); Browser_GoBack is Monster Hunter 2's decomp's name for it. */
 // src: MH2 0x0073C2A0
 // src: MH1 0x005F94B0
 void Browser_GoBack(void) {
@@ -379,9 +369,7 @@ void Browser_GoBack(void) {
 /* Asks the server for the page again, when the page may be reloaded and no style wait is running; with nothing to ask
    for, shows the page as it is. Runs when the player presses the reload button or F5 (Dialog_PageStep), or picks the
    first entry of the page's menu (opened with start or Esc). Before the new page comes it closes any open dialog and
-   list. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   list. */
 void Page_ReloadOrShow(void) {
     char *url;
 
@@ -434,9 +422,8 @@ void Page_ReloadOrShow(void) {
 }
 
 /* Scrolls a lobby web page that has the right scroll bar (PAGE_STYLE_VSCROLL). Runs every frame while such a page is
-   up; you see the page slide under the pointer. Distances are in screen pixels. Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   up; you see the page slide under the pointer. Distances are in screen pixels. Name: from Monster Hunter 2's
+   decomp. */
 // src: MH2 Page_ScrollInput (mh2-decomp, CC0): src/lobby/page_input.c (MH2 tests the pointer style bit)
 void Page_ScrollInput(void) {
     /* The right stick's step across (dx) and down (dy) for each of its 16 directions: -1, 0 or +1 each. */
@@ -533,9 +520,7 @@ void Page_ScrollInput(void) {
    Hunter 2's decomp. An open select list of more than 10 options has its own bar, 16 pixels wide at the list's right;
    the page's bars are at the view's right (past 584) and bottom (past 380). The first frame confirm is held notes where
    the thumb was taken (dragX, dragY, dragOfs); while held, the thumb follows the pointer and the list or the page moves
-   with it.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   with it. */
 // src: MH2 Page_DragScroll (mh2-decomp, CC0): src/lobby/page_input.c
 void Page_DragScroll(void) {
     BrowserObj *select;

@@ -1,10 +1,6 @@
 /* FILE 2 ONLY | game > sound > sound_f2.c */
 /* File 2's sound lists, one per kind of enemy (how to read them: the top of sound.c), its footstep, and one room
-   script job.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   script job. */
 
 #include "common.h"
 #include "motionm.h"
@@ -25,10 +21,7 @@ void Job_Clear(Job *t);
    top of sound.c).
 
    When the game runs it: every frame, from Enemy_RunMotionEvents.
-   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing. */
 void Enemy12_PlayMotionEvents(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -72,11 +65,7 @@ void Enemy12_PlayMotionEvents(MotionActor *t, f32 speed) {
    When the game runs it: from File 2's sound lists, every frame.
    In: frame; a, the enemy; kind, the kind of step; speed, how fast its animation plays. Out: nothing.
 
-   Name: worked out from what it does.
-   How the games differ: File 1's footstep is Sound_PlayFootstep.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's footstep is Sound_PlayFootstep. */
 void Actor_PlayFootstepAtFrame(s32 frame, ActorD *a, s32 kind, f32 speed) {
     s32 sound;
 
@@ -103,11 +92,7 @@ void Actor_PlayFootstepAtFrame(s32 frame, ActorD *a, s32 kind, f32 speed) {
    (what that marks is not known yet) plays other attack sounds in several animations.
 
    When the game runs it: every frame, from Enemy_RunMotionEvents.
-   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing. */
 void AlphaHunter_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -292,11 +277,7 @@ void AlphaHunter_PlayMotionEventsF2(MotionActor *t, f32 speed) {
    of sound.c). File 1's copy is in sound.c.
 
    When the game runs it: every frame, from Enemy_RunMotionEvents.
-   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing. */
 void Enemy30_PlayMotionEvents(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x6E:
@@ -343,11 +324,7 @@ void Enemy30_PlayMotionEvents(MotionActor *t, f32 speed) {
    (how to read the list: the top of sound.c).
 
    When the game runs it: every frame, from Enemy_RunMotionEvents.
-   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing. */
 void Enemy16_PlayMotionEvents(MotionActor *t, f32 speed) {
     if (t->unkBBB == 0) {
         switch ((u16)t->layers[0].motion) {
@@ -416,11 +393,7 @@ void Enemy16_PlayMotionEvents(MotionActor *t, f32 speed) {
    is in sound.c.
 
    When the game runs it: every frame, from Enemy_RunMotionEvents.
-   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing. */
 void Crow_PlayMotionEvents(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x69:
@@ -477,11 +450,7 @@ void Crow_PlayMotionEvents(MotionActor *t, f32 speed) {
 /* The dog's animation events (type 2, and type 65, probably the hyena, uses it too): the sounds tied to frames of
    each animation. File 2's table of each enemy type's sound list (D_00718320) lists it for its type.
    When the game runs it: every frame, from File 2's enemy motion events, for each dog.
-   In: t, the dog; speed, how fast its animation plays. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the dog; speed, how fast its animation plays. Out: nothing. */
 void Dog_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -632,11 +601,7 @@ void Dog_PlayMotionEventsF2(MotionActor *t, f32 speed) {
    animations play theirs only while its motion state is 0 or 1, and one only in motion state 0x14 (the kind of move
    the licker's own code says it is making). File 2's table of each enemy type's sound list (D_00718320) lists it.
    When the game runs it: every frame, from File 2's enemy motion events, for each licker.
-   In: t, the licker; speed, how fast its animation plays. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the licker; speed, how fast its animation plays. Out: nothing. */
 void Licker_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -733,11 +698,7 @@ void Licker_PlayMotionEventsF2(MotionActor *t, f32 speed) {
    0x134 it plays sound 6 while it has health left, sound 7 once it has none. File 1's copy is in sound.c.
 
    When the game runs it: every frame, from Enemy_RunMotionEvents.
-   In: t, the bee; speed, how fast its animation plays. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the bee; speed, how fast its animation plays. Out: nothing. */
 void GiantBee_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     Vec3 probe;
     u8 kind;
@@ -868,9 +829,7 @@ void GiantBee_PlayMotionEventsF2(MotionActor *t, f32 speed) {
    When the game runs it: every frame, from Enemy_RunMotionEvents.
    In: t, the enemy; speed, how fast its animation plays. Out: nothing.
 
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void GiantSpider_PlayMotionEvents(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -974,11 +933,7 @@ void GiantSpider_PlayMotionEvents(MotionActor *t, f32 speed) {
    water, floor kind 0x81, looked for from 200 game units above it) (how to read the list: the top of sound.c).
 
    When the game runs it: every frame, from Enemy_RunMotionEvents.
-   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing. */
 void Enemy49_PlayMotionEvents(MotionActor *t, f32 speed) {
     Vec3 probe;
     u8 kind;
@@ -1051,11 +1006,7 @@ void Enemy49_PlayMotionEvents(MotionActor *t, f32 speed) {
 
    The steps, by the number in j->step:
         0  start the task (step 0 ends here; step 1 runs on the next frame)
-        1  end the job
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+        1  end the job */
 void Job_CreateResourceCallback(Job *j) {
     u8 *task;
     s32 *args = j->args;

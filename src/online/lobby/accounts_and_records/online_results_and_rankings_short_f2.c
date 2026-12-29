@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | online > lobby > accounts and records > online_results_and_rankings_short_f2.c */
 /* File 2's own functions (no File 1 twin) that compile from the C of File 1 functions in
    src/online/lobby/accounts_and_records/online_results_and_rankings_short.c,
-   renamed and pointed at File 2's own callees and data. The declarations and notes below are that file's.
-   Games: File 2 only.
-   Versions: Japanese. */
+   renamed and pointed at File 2's own callees and data. The declarations and notes below are that file's. */
 /* NETWK.BIN: short functions of the online results and rankings. */
 #include "capcom/types_4.h"
 #include "netwk_f2_screens.h"
@@ -18,10 +16,7 @@
    screen is waiting for; 0 is none. */
 
 /* advance_download_sub_step: the server has answered a file download request that Download_StepFiles sent while
-   File 2 fetches the lobby's files: moves the download on to its next part (gNetDownloadSubStep).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2 fetches the lobby's files: moves the download on to its next part (gNetDownloadSubStep). */
 void advance_download_sub_step(void) {
     if (gNetFront[0] != 6) {
         gNetDownloadSubStep[0] += 1;
@@ -30,10 +25,7 @@ void advance_download_sub_step(void) {
 
 /* RoomMake_OnRoomMadeAnswer: the server has answered "make my room" (request 0xC) for the player's new room
    (Room_Make, room_join_and_create_steps.c). If the screen was waiting for that answer, it stops waiting and goes on
-   a step.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   a step. */
 void RoomMake_OnRoomMadeAnswer(void) {
     if ((gNetFront[0] != 6) && (gNetFrontAwaitedRequest[0] == 0xc)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -43,10 +35,7 @@ void RoomMake_OnRoomMadeAnswer(void) {
 
 /* RoomMake_OnRoomSettingsAnswer: the server has answered "set my room's settings" (request 0xE: the disc and the
    game mode) for the player's new room (Room_Make). If the screen was waiting for that answer, it stops waiting and
-   goes on a step.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   goes on a step. */
 void RoomMake_OnRoomSettingsAnswer(void) {
     if ((gNetFront[0] != 6) && (gNetFrontAwaitedRequest[0] == 0xe)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -55,10 +44,7 @@ void RoomMake_OnRoomSettingsAnswer(void) {
 }
 
 /* advance_lobby_sub_step: the server has answered the match data that Room_SendMatchData sends before a match: moves
-   the lobby screen's smaller step counter on (gNetFrontSubStep, the step inside the screen's current step).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the lobby screen's smaller step counter on (gNetFrontSubStep, the step inside the screen's current step). */
 void advance_lobby_sub_step(void) {
     if (gNetFront[0] != 6) {
         gNetFrontSubStep[0] += 1;
@@ -68,10 +54,7 @@ void advance_lobby_sub_step(void) {
 /* QuickEntry_OnRoomMadeAnswer: RoomMake_OnRoomMadeAnswer's twin (request 0xC, "make my room") for the room that
    quick entry makes (QuickEntry_MakeRoom, end_of_netwk_short.c). The code is the same; only the screen that hands it
    over differs.
-   Runs once, when the server answers QuickEntry_MakeRoom's request.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs once, when the server answers QuickEntry_MakeRoom's request. */
 void QuickEntry_OnRoomMadeAnswer(void) {
     if ((gNetFront[0] != 6) && (gNetFrontAwaitedRequest[0] == 0xc)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -82,10 +65,7 @@ void QuickEntry_OnRoomMadeAnswer(void) {
 /* QuickEntry_OnRoomSettingsAnswer: RoomMake_OnRoomSettingsAnswer's twin (request 0xE, "set my room's settings")
    for the room that quick entry makes (QuickEntry_MakeRoom). The code is the same; only the screen that hands it
    over differs.
-   Runs once, when the server answers QuickEntry_MakeRoom's request.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs once, when the server answers QuickEntry_MakeRoom's request. */
 void QuickEntry_OnRoomSettingsAnswer(void) {
     if ((gNetFront[0] != 6) && (gNetFrontAwaitedRequest[0] == 0xe)) {
         gNetFrontAwaitedRequest[0] = 0;

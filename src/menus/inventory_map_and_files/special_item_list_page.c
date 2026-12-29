@@ -3,9 +3,7 @@
    collectables hidden in each scenario) the players have found so far. This file moves the highlight and scrolls the
    list; draw_special_item_list_page draws it. The file reader page (file_reader_page_f1.c, and item_screen_f2.c in
    File 2) works the same way over the documents found, and can also turn the pages of an open document.
-   It is part of GAME.BIN, the program with the gameplay.
-   Games: Both games.
-   Versions: Japanese. */
+   It is part of GAME.BIN, the program with the gameplay. */
 
 #include "common.h"
 #include "ctrl_bits.h"
@@ -37,8 +35,7 @@
    screen (0 to 5), scroll is how many items are above the first row shown, entryCount is how many items there are.
 
    Nothing comes out: the function changes the menu's memory and plays the menu sounds.
-   Name: worked out from what it does.
-   Games: Both games.
+
    Versions: Japanese. The code is the same in both games. */
 void update_special_item_list_page(void) {
     u8 *rowUp;

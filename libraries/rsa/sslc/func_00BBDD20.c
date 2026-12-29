@@ -7,8 +7,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    PK_CTX_new: allocates a PK context with RCOM's default methods.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBDD20.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BBDD20 PK_CTX_new
@@ -19,9 +18,7 @@
 /* Makes an empty working record for public-key sums. Out: the record, or 0 when memory runs out.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Called by DH_new_meth,
-   crypto_sslc_dh_ctx_init and 2 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   crypto_sslc_dh_ctx_init and 2 more. */
 // src: PES6 src/overlays/https/func_00BBDD20.c func_00BBDD20
 KeyObject *PK_CTX_new(void) {
     KeyObject *key = R_malloc(sizeof(KeyObject));

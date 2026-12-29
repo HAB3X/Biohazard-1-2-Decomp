@@ -2,6 +2,7 @@
 /* What File 1 shows of the liquid an enemy spits: where it leaves, its trail of drops, and where it lands. */
 
 #include "common.h"
+#include "effect.h"
 #include "effect_spawn_thrown_liquid.h"
 #include "effect_table.h"
 #include "enums/floor_kind.h"
@@ -9,10 +10,7 @@
 /* Makes the effects of the liquid an enemy spits, for one stage of its flight: one effect where it leaves the mouth or
    lands, one on the water when there is water below, or five drops that trail behind it, each starting a little later
    than the one before. The enemy's type picks the effects, their size and their colour; an enemy that does not spit
-   makes none. The place is the spit's own when none is given.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   makes none. The place is the spit's own when none is given. */
 void Effect_SpawnThrownLiquid(DrawObjFull *enemy, Obj250L *spit, s32 stage, Vec3 *place, s32 delay) {
     Vec3 at;
     u8 floorKind;
@@ -25,11 +23,11 @@ void Effect_SpawnThrownLiquid(DrawObjFull *enemy, Obj250L *spit, s32 stage, Vec3
     if (stage >= LIQUID_STAGES || enemy->kind > 30) {
         return;
     }
-    row = D_006D5460[enemy->kind];
-    if (row < 0 || (id = D_006D53E0[row][stage]) == 0xFFFF) {
+    row = gLiquidRowOfEnemy[enemy->kind];
+    if (row < 0 || (id = gLiquidEffects[row][stage]) == 0xFFFF) {
         return;
     }
-    look = &D_006D5400[row];
+    look = &gLiquidLooks[row];
     if (place == NULL) {
         place = &spit->pos;
     }
@@ -45,12 +43,13 @@ void Effect_SpawnThrownLiquid(DrawObjFull *enemy, Obj250L *spit, s32 stage, Vec3
         /* no break: over water, one effect like the others */
     case LIQUID_LEAVES:
     case LIQUID_LANDS:
-        Effect_InitScaledAndTinted(Effect_SpawnStandard(NULL, &at.x, gEffectMasks[id], id, 0, 0x1A193), stage, delay,
+        Effect_InitScaledAndTinted(Effect_SpawnStandard(NULL, &at.x, gEffectMasks[id], id, 0, EFFECT_FLAGS_STANDARD),
+        stage, delay,
                                    &look->size);
         break;
     case LIQUID_DROPS:
         for (i = 0; i < 5; i++) {
-            drop = Effect_Spawn(NULL, &at.x, 0, id, 0, 0x1A193, func_005488B0);
+            drop = Effect_Spawn(NULL, &at.x, 0, id, 0, EFFECT_FLAGS_STANDARD, Effect_RunSpitDropStep);
             if (drop != NULL) {
                 Effect_InitScaledAndTinted(drop, stage, delay, &look->size);
                 drop->unk5 = i;
@@ -61,7 +60,7 @@ void Effect_SpawnThrownLiquid(DrawObjFull *enemy, Obj250L *spit, s32 stage, Vec3
                 drop->gain = spit->gain;
                 *(EffectTurn *)drop->rot = *(EffectTurn *)spit->rot;
                 drop->unk32[0] = enemy->kind;
-                drop->timer0 += (s16)(D_0023A7C8[row] * i);
+                drop->timer0 += (s16)(gLiquidDropDelay[row] * i);
             }
         }
         break;

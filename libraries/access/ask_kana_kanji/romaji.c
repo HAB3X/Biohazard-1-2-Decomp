@@ -3,8 +3,7 @@
    character codes.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "common.h"
 
 extern u16 wdsbuf[];        /* the text widened to 16 bits */
@@ -21,9 +20,7 @@ int ask_jis2sjis(int c);
    the first letter that cannot form a kana.
    Code note: the test for the text's end and the order of two counting steps are written oddly only so the code
    rebuilds the game's exact bytes; the game works the same.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 int api_Rstrconv(int *args) {
     u8 *src = (u8 *)args[0];
     u8 *dst = (u8 *)args[1];

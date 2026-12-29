@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCC0D8.c.
    Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways); SSL, TLS,
    handshake: the agreed way two computers set up a scrambled link; the opening exchange of keys and certificates is the
-   handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -27,9 +26,7 @@ extern void EVP_DigestUpdate(void *, const void *, u32);
 
 /* Feeds a message of the opening exchange into both running fingerprints.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BCC0D8.c func_00BCC0D8
 void ssl3_finish_mac(SSL *s, const void *message, u32 length) {
     EVP_DigestUpdate(s->s3->md5, message, length);

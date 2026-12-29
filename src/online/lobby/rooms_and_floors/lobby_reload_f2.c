@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > lobby_reload_f2.c */
 /* NETWK.BIN (the online program), File 2: which member of a room's list is shown (moved with the page buttons), and
-   loading the lobby's web page again.
-   Games: File 2 only.
-   Versions: Japanese. */
+   loading the lobby's web page again. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_f2.h"
@@ -21,7 +19,7 @@
 typedef struct {
     u8 unk0[F2_WEST(0x2E6C, 0x30AC)];
     char id[8];                     /* 0x2E6C */
-} F2RoomAt;
+} F2MemberAt;
 typedef struct {
     u8 unk0[0x44C];
     s8 unk44C;                      /* 0x44C: the member picked (0 to 3, the room's four places) */
@@ -31,16 +29,13 @@ typedef struct {
     char own[8];                    /* 0x3D0C: the player's own ID */
 } F2ChoiceWork;
 
-s32 Browser_IsDialogIdle(void);
+s32 Browser_HasNoPage(void);
 
 /* Moves the room's member details to the next or the previous member with the page buttons: the previous-page button
    goes back to the member before, the next-page button on to the member after (wrapping round the room's four
    places), with a click sound when another member is found. Members with no ID, and the player's own place, are
    skipped. Answers 1 when another member is now shown, else 0. Each member's record is 936 bytes, with an 8-letter ID.
-   Runs every frame while the room's member screen is up (RoomMembers_RunScreen).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame while the room's member screen is up (RoomMembers_RunScreen). */
 s32 MemberList_ShiftShown(F2ChoiceWork *w) {
     s32 r = 0;
     s8 old;
@@ -57,9 +52,9 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
         } else {
             /* Code note: worked out before the work's place, as the original does. */
             s32 off = w->unk900 * F2_WEST(0x3A8, 0x3B0);
-            /* No other listed member: the shown place still counts as a change when it is empty (look again) or is not
-               the player's own. */
-            F2RoomAt *room = (F2RoomAt *)(off + (s32)w);
+            /* No other listed member: it counts as a change only when the shown place was empty and another was
+               found. The test for the player's own place comes to nothing: an unchanged place answers 0 below. */
+            F2MemberAt *room = (F2MemberAt *)(off + (s32)w);
 
             if (room->id[0] == 0) {
                 w->unk900 = RoomSlot_FindNextListed(w->unk900, 0);
@@ -81,7 +76,7 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
             request_bank12_sound_by_event(0);
         } else {
             s32 off = w->unk900 * F2_WEST(0x3A8, 0x3B0);   /* Code note: as above. */
-            F2RoomAt *room = (F2RoomAt *)(off + (s32)w);
+            F2MemberAt *room = (F2MemberAt *)(off + (s32)w);
 
             if (room->id[0] == 0) {
                 w->unk900 = RoomSlot_FindNextListed(w->unk900, 1);
@@ -109,11 +104,7 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
 
    Step map (its own step counter): 0 clear the widgets and the fade; 1 start the browser at the page's address; 2 run
    the browser until it answers; 3 start the front end again; 4 wait for a disconnect to finish, then go to the lobby's
-   screen 9 (the account page's way out).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   screen 9 (the account page's way out). */
 void LobbyPage_Reload(void) {
     s8 *step = D_00696DD0;
 
@@ -144,7 +135,7 @@ void LobbyPage_Reload(void) {
         case 0:
             break;
         case 1:
-            if (Browser_IsDialogIdle() != 0) {
+            if (Browser_HasNoPage() != 0) {
                 Screen_GfxReset();
                 *step = 4;
                 D_0024AEF8 = 0;
@@ -171,7 +162,7 @@ void LobbyPage_Reload(void) {
         /* Step 3: set the lobby's pictures up again and restart the front end. */
         (*step)++;
         Screen_GfxReset();
-        register_lobby_texture_slots(0);
+        Lobby_ReleasePictures(0);
         FrontEnd_Restart();
         break;
     case 4:

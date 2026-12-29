@@ -2,13 +2,10 @@
 /* Doors that move by themselves: starting a door's animation.
 
    Words used here: a room has a few "door slots", one for each door that can be animated (breaking open, for example).
-   A slot's "program" is a short list of numbers that says which animation the door plays and which model part it uses,
+   A slot's "program" is a short list of numbers that says how the door moves and which model part it uses,
    step by step.
 
-   The two games' code is the same.
-
-   Games: Both games.
-   Versions: Japanese. */
+   The two games' code is the same. */
 
 #include "common.h"
 #include "world_state.h"
@@ -43,11 +40,7 @@ extern u8 D_006ED780[][2]; /* for each number in a program, two bytes; the first
    each door slot that should start moving.
    In: slot, which of the room's door slots.
    Out: nothing; the slot is set up at the first step of its program (D_006ED840, the programs, and D_006ED780, the
-   model part for each number, above). If the room has no door zone with this id, nothing happens.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   model part for each number, above). If the room has no door zone with this id, nothing happens. */
 void start_door_slot_program_from_zone(u8 slot) {
     /* the slot's own record in the room's work area (D_00470090, the current room's data) */
     DoorSlotEntry *s = &((DoorSlotWork *)D_00470090)->entries[slot];
@@ -88,18 +81,19 @@ void start_door_slot_program_from_zone(u8 slot) {
         s->active = 1; /* the slot is in use */
         s->visible = 1; /* and is drawn */
         seq = D_006ED840[s->prog]; /* the program's list of numbers */
-        /* Take the first two numbers of the program: the animation to play, then the model part to use. */
+        /* Take the first two numbers of the program: how the model moves (0 turn, 1 slide sideways, 2 lift, 3 slide
+           forward), then the row that gives the model part to use. */
         s->step = 0;
-        s->motion = seq[s->step];
+        s->mode = seq[s->step];
         s->step++;
         s->model = D_006ED780[seq[s->step]][0];
-        /* The slot's flags: the second program number times 4, plus 2 when this slot's bit is set in the room's fourth
-           number (what that bit records is not known yet). */
+        /* The curve the move follows: the second program number times 4, plus 2 when this slot's bit is set in the
+           room's fourth number (what that bit records is not known yet). */
         f = gWorldState.rooms[gOptionsScenario[1]][3];
         if (f & (1 << slot)) {
-            s->flags9 = (seq[s->step] << 2) + 2;
+            s->curve = (seq[s->step] << 2) + 2;
         } else {
-            s->flags9 = seq[s->step] << 2;
+            s->curve = seq[s->step] << 2;
         }
     }
 }

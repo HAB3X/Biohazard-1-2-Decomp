@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > route_control_request_f1_decls.h */
+/* FILE 1 ONLY | include > route_control_request_f1_decls.h */
 #ifndef ROUTE_CONTROL_REQUEST_F1_DECLS_H
 #define ROUTE_CONTROL_REQUEST_F1_DECLS_H
 

@@ -59,7 +59,7 @@ void Actor_StartDoorModelProgram();
 void Grid_ReleasePusher();
 s32 printf(const char *fmt, ...);
 void func_0068AA90(u8 idx, u8 bit);
-f32 func_0068B270(u8 idx);
+f32 Grid_GetTopHeight(u8 idx);
 s32 is_session_up();
 void Char_ApplyMotionRefToLayers(DrawObjFull *o, MotRef *ref, f32 b, f32 c, s32 a);
 

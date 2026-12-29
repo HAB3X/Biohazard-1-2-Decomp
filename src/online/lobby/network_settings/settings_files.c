@@ -7,9 +7,8 @@
        adapter and the modem; a module is a program loaded onto it.
      - the file holds three lists: combinations (a whole connection: an interface with a device), interfaces (the
        provider's settings) and devices (the adapter or modem).
-     - UTF-8 and Shift-JIS are two ways of writing Japanese letters as bytes: the file uses UTF-8, the game Shift-JIS.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+     - UTF-8 and Shift-JIS are two ways of writing Japanese letters as bytes: the file uses UTF-8, the game
+     Shift-JIS. */
 
 #include "common.h"
 #include "capcom/common_9.h"
@@ -57,9 +56,7 @@ char D_005FB388[] = "%d.%d.%d.%d";
 /* Puts each of the 16 option bytes of the saved network settings (3,197 bytes in) right: any that is not 0, 1 or 2
    becomes 0. Despite its name, nothing here works out a check sum or touches a file. The game calls it just before it
    saves the settings (save_net_settings, and File 2's CnfWork_CopyOutSettings).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x007D3440
 // src: MH1 0x0028B2E0
 void check_sum_set_cn_file(u8 *settings) {
@@ -83,9 +80,7 @@ void check_sum_set_cn_file(u8 *settings) {
    library (netcnfif, Sony's code that reads and writes the network settings file) on a thread, a job that runs
    beside the game's own. The network settings screens' start (run_settings_screens) calls it as they open; the
    player sees nothing but a short wait. Returns -1 when the library's first answer is an error, else 0.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 s32 load_netcnf_modules(u8 *work) {
     load_iop_module(D_005FB260, 0x61, D_005EB150, 0, 0);
     load_iop_module(D_005FB290, 0x16, D_005EB1C0, 0, 0);
@@ -112,9 +107,7 @@ s32 load_netcnf_modules(u8 *work) {
 /* Stops Sony's network settings library and its thread (the job beside the game's own), and unloads its two
    modules from the second processor (the IOP). end_settings_screens calls it as the player leaves the network
    settings screens.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 yn_netcnf_exit(void) {
     s32 r = delete_netcnf_cb_worker(D_0023B838);
 
@@ -135,9 +128,7 @@ s32 yn_netcnf_exit(void) {
 
 /* Answers the name the player sees for the interface entry stored under the file name given, or nothing (0) when
    there is none. The settings list's drawing and steps call it to show and check each setting's name.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00ACF9A0
 // src: MH1 0x00533BD0
 char *yn_netcnf_search_usr_name(YnNetcnf *n, char *name) {
@@ -156,9 +147,7 @@ char *yn_netcnf_search_usr_name(YnNetcnf *n, char *name) {
    provider gives (DHCP) or a fixed one, and the DNS servers (the computers that turn names into addresses), given or
    left to the provider. The name the player sees is the work's, turned into UTF-8. yn_netcnf_pastdata_check builds
    one this way to compare with each saved setting.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00ACFA60
 // src: MH1 0x00533C90
 void yn_netcnf_work_to_ifc(YnConfig *cfg, NetcnfData *data, char *name) {
@@ -221,9 +210,7 @@ void yn_netcnf_work_to_ifc(YnConfig *cfg, NetcnfData *data, char *name) {
 /* Fills the screens' work, cleared first, from Sony's interface data: the PPPoE user and password, or the DHCP host
    name or fixed addresses, and the DNS servers when set, with the display name turned to Shift-JIS (the way this
    game's font reads Japanese text). yn_backup_allwork calls it to keep last time's settings for comparing.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void yn_netcnf_ifc_to_work(YnConfig *cfg, NetcnfData *data, char *name)
 {
     memset(cfg, 0, 2592);
@@ -266,9 +253,7 @@ void yn_netcnf_ifc_to_work(YnConfig *cfg, NetcnfData *data, char *name)
 /* Fills a device entry for the file from the settings screens' work: the adapter's maker and product names, its kind
    and the Ethernet speed setting (the screens' 0 to 4 become the file's 1, 2, 3, 5, 6). yn_netcnf_pastdata_check
    builds one this way to compare with each saved setting.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00ACFDA0
 // src: MH1 0x00533FD0
 void yn_netcnf_work_to_dev(YnConfig *cfg, NetcnfData *data) {
@@ -302,9 +287,7 @@ void yn_netcnf_work_to_dev(YnConfig *cfg, NetcnfData *data) {
 
 /* Copies the adapter's maker and product names from a device entry into the settings screens' work, with the Ethernet
    speed setting (0 for automatic or not known). yn_backup_allwork calls it to keep last time's settings.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00ACFE90
 // src: MH1 0x005340C0
 void yn_netcnf_dev_to_work(YnConfig *cfg, NetcnfData *data) {
@@ -338,9 +321,7 @@ extern char D_us_00625E80[];
    its data, the adapter's maker and product, what kind of device that is and which attached device matches. Leaves
    the file's interface list picked. read_settings_list calls it once the file is read, so the list can show which
    settings can be used.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void yn_netcnf_setup_devwork(YnNetcnf *n, YnCombo *combo)
 {
     s32 i;
@@ -372,9 +353,7 @@ void yn_netcnf_setup_devwork(YnNetcnf *n, YnCombo *combo)
 /* Returns the number of the first saved setting (combination) whose data matches the settings in the work (the
    adapter's maker and product, the login and the addresses), or -1. offer_stored_settings and the settings list call
    it to find the setting used last time.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 yn_netcnf_pastdata_check(YnConfig *cfg, YnCombo *combo, s32 count)
 {
     NetcnfData *d;
@@ -441,9 +420,7 @@ s32 yn_netcnf_pastdata_check(YnConfig *cfg, YnCombo *combo, s32 count)
 /* Compares two proxy settings (a proxy is a computer the browser sends its requests through): 0 when they are the same
    (on or off, both addresses and both ports), else -1. offer_stored_settings and the settings list call it to see
    whether the proxy settings changed since last time.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 yn_netcnf_pastproxy_check(u8 *a, u8 *b) {
     if (((YnEntryKey *)a)->use != ((YnEntryKey *)b)->use) {
         return -1;
@@ -463,9 +440,7 @@ s32 yn_netcnf_pastproxy_check(u8 *a, u8 *b) {
 /* Answers 1 when an IP address (the four numbers that name a computer on the network) has been set, that is when any of
    its four bytes is not 0; else 0. The settings screens call it to show the "done" button only once an address is
    typed, and to fill the file.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 s32 Yn_IsAddressSet(u8 *a) {
     s32 i;
 
@@ -479,9 +454,7 @@ s32 Yn_IsAddressSet(u8 *a) {
 
 /* Picks which of the file's three lists the calls that follow use: 0 combinations, 1 interfaces, 2 devices. The
    file's readers (read_settings_list and the checks below) call it before each list.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00AD0350
 // src: MH1 0x00534580
 void yn_netcnf_set_current(YnNetcnf *n, s32 type) {
@@ -507,9 +480,7 @@ void yn_netcnf_set_current(YnNetcnf *n, s32 type) {
 
 /* Asks Sony's settings library how many entries the picked list holds, waits for the answer and keeps it. Returns
    the count, or the error number the library answers. read_settings_list and the checks below call it.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 yn_netcnf_get_num(YnNetcnf *n) {
     while (sceNetcnfifGetCount(n->path, n->type) < 0) {
     }
@@ -525,9 +496,7 @@ s32 yn_netcnf_get_num(YnNetcnf *n) {
 
 /* Reads the picked list's entries, waiting for them. Returns the count, or the library's answer when that is 0 or less.
    read_settings_list and the checks below call it.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00AD0510
 // src: MH1 0x00534740
 s32 yn_netcnf_get_list(YnNetcnf *n) {
@@ -547,9 +516,7 @@ s32 yn_netcnf_get_list(YnNetcnf *n) {
 
 /* Reads every combination in the file into the work: counts and lists them, then loads each one. read_settings_list
    calls it once the three lists are known not to be empty.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void yn_netcnf_net_allload(YnNetcnf *n) {
     s32 i;
 
@@ -573,9 +540,7 @@ void yn_netcnf_net_allload(YnNetcnf *n) {
    first entry of the first list that has one (interfaces, then devices, then combinations). Returns -1 when the number
    is wrong, else 0. The settings list's readers call it before trusting the file; a wrong number shows the
    player the "broken file" message.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 yn_netcnf_magicno_check(YnNetcnf *n) {
     n->savedType = n->type;
     yn_netcnf_set_current(n, 1);
@@ -598,9 +563,7 @@ s32 yn_netcnf_magicno_check(YnNetcnf *n) {
 
 /* Loads the first entry of the picked list and returns -1 when Sony's settings library answers -15 (wrong magic
    number), else 0; then picks the list that was picked before. yn_netcnf_magicno_check calls it for one list.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00AD0840
 // src: MH1 0x00534A20
 s32 yn_netcnf_magicno_check_sub(YnNetcnf *n) {
@@ -619,9 +582,7 @@ s32 yn_netcnf_magicno_check_sub(YnNetcnf *n) {
 
 /* Writes into n the path of the network settings file on the memory card in slot ("mc0:" or "mc1:" then
    /BWNETCNF/BWNETDCNF). read_settings_list calls it before it reads the file.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00AD0910
 // src: MH1 0x00534AF0
 void yn_netcnf_get_filename(YnNetcnf *n, s32 slot) {
@@ -630,9 +591,7 @@ void yn_netcnf_get_filename(YnNetcnf *n, s32 slot) {
 
 /* Turns an address written as text ("192.168.0.1") into its four bytes (it does not check the text). The settings
    file's readers call it on each address the file stores as text.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x00AD0940
 void Yn_ParseAddress(u8 *str, u8 *addr) {
     u8 octet;
@@ -652,9 +611,7 @@ void Yn_ParseAddress(u8 *str, u8 *addr) {
 
 /* Writes the four bytes of an IP address as text, "a.b.c.d". yn_netcnf_work_to_ifc calls it to store an address in
    the file.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00AD09B0
 // src: MH1 0x00534B90
 void yn_netcnf_num_to_ip(char *str, u8 *addr) {
@@ -663,9 +620,7 @@ void yn_netcnf_num_to_ip(char *str, u8 *addr) {
 
 /* Stops the network adapter or modem in use, if any, and looks for the attached ones again. The settings screens'
    start (run_settings_screens) calls it, so the list sees what is plugged in now.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void shutdown_net_interface(void) {
     if (CurDevice != 0) {
         DeviceRollbackDriver();
@@ -675,10 +630,7 @@ void shutdown_net_interface(void) {
 }
 
 /* Answers the place (0 to 34) of the attached adapter or modem with this maker and product name in the list of
-   attached devices, or -1; it looks through all 35 places. yn_netcnf_setup_devwork calls it for each saved setting.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   attached devices, or -1; it looks through all 35 places. yn_netcnf_setup_devwork calls it for each saved setting. */
 s32 find_device_slot(char *vendor, char *product) {
     s32 i;
     DEVW *d;
@@ -693,11 +645,9 @@ s32 find_device_slot(char *vendor, char *product) {
 }
 
 /* Answers the state of the adapter or modem with this maker and product name: 0 not attached, 1 ready, 2 attached but
-   not ready. yn_netcnf_setup_devwork calls it for each saved setting, so the list can grey out settings whose
-   adapter is missing.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   not ready. yn_netcnf_setup_devwork calls it for each saved setting, so the list can mark settings whose
+   adapter is missing in red.
+   Name: from Monster Hunter 1's symbols. */
 s32 yn_hard_status_check(char *vendor, char *product) {
     s32 i;
     DEVW *d;
@@ -717,9 +667,7 @@ s32 yn_hard_status_check(char *vendor, char *product) {
 /* Takes adapter or modem n into use and loads its driver (the program that runs it), despite "check" in the name.
    Returns 1 when it did, -2 when the device is not ready; with one already in use, 0 when that is n and -1 when it is
    another. offer_stored_settings and the settings list call it when the player's setting is about to be used.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x00A07600 (the code of yn_hard_select_set)
 s32 yn_hard_type_check(s32 n) {
     s32 cur;
@@ -748,10 +696,7 @@ s32 yn_hard_type_check(s32 n) {
    code; any other letter becomes the long-vowel dash. UTF-8 and Shift-JIS are two ways of storing Japanese letters as
    numbers: Sony's settings file uses UTF-8, this game's font Shift-JIS. yn_utf8_to_sjis calls it for each letter.
    The ranges (last two bytes of the UTF-8 code): 0x8181 to 0x81BF and 0x8280 to 0x8293 are the hiragana; 0x82A1 to
-   0x82BF, 0x8380 to 0x839F and 0x83A0 to 0x83B6 the katakana.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   0x82BF, 0x8380 to 0x839F and 0x83A0 to 0x83B6 the katakana. */
 static inline u16 utf8_kana_to_sjis(u16 code) {
     if (code >= 0x8181 && code < 0x81C0) {
         code += 0x11E;
@@ -772,9 +717,7 @@ static inline u16 utf8_kana_to_sjis(u16 code) {
 /* Copies src to dst, turning each three-byte UTF-8 letter into its two-byte Shift-JIS code (kana; any other becomes the
    long-vowel dash). Plain letters and numbers are copied as they are. The settings screens call it to show the
    settings' names, which the file stores in UTF-8.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 yn_utf8_to_sjis
 void yn_utf8_to_sjis(char *dst, char *srcp) {
     u8 *src = (u8 *)srcp;
@@ -799,10 +742,7 @@ void yn_utf8_to_sjis(char *dst, char *srcp) {
 
 /* Answers the last two bytes of the UTF-8 code for a Shift-JIS kana letter; any other becomes the long-vowel dash.
    yn_sjis_to_utf8 calls it for each letter. The Shift-JIS ranges: 0x829F to 0x82F1 are the hiragana, 0x8340 to
-   0x8396 the katakana.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   0x8396 the katakana. */
 static inline u16 sjis_kana_to_utf8(u16 code) {
     if (code >= 0x829F && code < 0x82DE) {
         code -= 0x11E;
@@ -822,9 +762,7 @@ static inline u16 sjis_kana_to_utf8(u16 code) {
 
 /* Copies src to dst, turning each two-byte Shift-JIS letter into its three-byte UTF-8 code, and stops before the result
    reaches 256 bytes. yn_netcnf_work_to_ifc calls it to store a setting's name in the file.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 yn_sjis_to_utf8
 void yn_sjis_to_utf8(char *dstp, char *srcp) {
     u8 *dst = (u8 *)dstp;
@@ -859,10 +797,7 @@ void yn_sjis_to_utf8(char *dstp, char *srcp) {
 }
 
 /* Stops a module (a small program) on the second processor (the IOP) and unloads it, trying each call until it is
-   taken. yn_netcnf_exit calls it for the settings library's two modules.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   taken. yn_netcnf_exit calls it for the settings library's two modules. */
 s32 unload_iop_module(s32 id) {
     s32 ret;
     s32 result;
@@ -881,10 +816,7 @@ s32 unload_iop_module(s32 id) {
 /* load_iop_module: iop stands for second processor (IOP).
    Loads a module (a small program) onto the IOP, and starts it too when result is given. Tries tries times, or for
    ever when tries is 0. load_netcnf_modules calls it for the settings library's two modules.
-   Returns the library's answer (below 0 when it failed).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Returns the library's answer (below 0 when it failed). */
 s32 load_iop_module(char *path, s32 argLen, char *args, s32 *result, s32 tries) {
     s32 ret;
     s32 i;
@@ -924,12 +856,9 @@ s32 load_iop_module(char *path, s32 argLen, char *args, s32 *result, s32 tries) 
 }
 
 /* Sets how the settings screens start (mode) and sends them back to their first step; then it calls an empty function
-   and sets a mark of the text drawing (set_active_font_render_flag 1). Despite its name, the value picks no font.
-   File 1's settings session (NetSettings_RunSession), end_settings_screens and File 2's front end call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-s32 set_yn_font(s32 value) {
+   and sets a mark of the text drawing (set_active_font_render_flag 1).
+   File 1's settings session (NetSettings_RunSession), end_settings_screens and File 2's front end call it. */
+s32 NetSettings_SetStartMode(s32 value) {
     gNetSettingsStartMode = value;
     gNetSettingsStep = 0;
     func_001B5F30();

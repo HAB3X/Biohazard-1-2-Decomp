@@ -6,19 +6,14 @@
    the caller handed over to be told the result).
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbsh.c.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbsh.c. */
 #include "common.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_front.h"
 
 /* Asks the lobby server to log the player out; cb hears the answer. Answers the request's slot, or -1 when no slot is
    free. Runs in the steps that leave the lobby (ConnectionEnded_RunLeaveSteps).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005AD7E0
 int cnLBS_LogoutLobbyServer(int cb) {
     int slot = __cnetSub_Set_BgProcess(1, 0, cb);
@@ -32,9 +27,7 @@ int cnLBS_LogoutLobbyServer(int cb) {
 
 /* Handles the server's answer to the log-out request (0x6002): 0 for the callback when it went through, else -1 and the
    server's message is kept. Runs when that answer arrives (the lobby's command table, gLobbyCmdHandler, calls it).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005AD8A0 (same shape as _cnet_RecvFromLbs_AnswerShutDown)
 void _cnet_RecvFromLbs_AnswerLogOut(void) {
     CNET_RES res;
@@ -55,9 +48,7 @@ void _cnet_RecvFromLbs_AnswerLogOut(void) {
    it: the request's function hears 0 when it went through, else -1, with the server's message kept. Runs when that
    answer arrives, while the game leaves the lobby after the connection was lost (Lobby_RequestShutDown sends the
    request).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005AD9C0
 void _cnet_RecvFromLbs_AnswerShutDown(void) {
     CNET_RES res;
@@ -75,9 +66,7 @@ void _cnet_RecvFromLbs_AnswerShutDown(void) {
 
 /* The server says it is shutting down: keeps its message and raises event 2, whose handler (flag_server_notice_1) has
    the lobby show the notice. Runs when that notice arrives.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005ADAC0
 void _cnet_RecvFromLbs_NoticeShutDown(void) {
     __cnet_Recv_ServerMessage();
@@ -87,9 +76,7 @@ void _cnet_RecvFromLbs_NoticeShutDown(void) {
 /* _cnet_RecvFromLbs_NoticeShutDownOpponent: _cnet_RecvFromLbs_ stands for message from the lobby server.
    The server says another player was cut off (notice 0x6004): raises event 6; on the game start screen its handler
    marks the start failed. Runs when that notice arrives.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005ADAF0
 void _cnet_RecvFromLbs_NoticeShutDownOpponent(void) {
     _cnetEvent_JumpCallBack(6, 0);
@@ -97,9 +84,7 @@ void _cnet_RecvFromLbs_NoticeShutDownOpponent(void) {
 
 /* The server cancels the match being set up: keeps its message and raises event 7; on the game start screen its handler
    (mark_mode5_notice_state2) marks the start failed. Runs when that notice arrives.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005ADB00
 void _cnet_RecvFromLbs_NoticeMatchCancel(void) {
     __cnet_Recv_ServerMessage();
@@ -108,9 +93,7 @@ void _cnet_RecvFromLbs_NoticeMatchCancel(void) {
 
 /* The server says the lobby is full: keeps its message and raises event 8, whose handler (flag_server_notice_2) has the
    lobby show the notice. Runs when that notice arrives.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005ADB30
 void _cnet_RecvFromLbs_NoticeLobbyFull(void) {
     __cnet_Recv_ServerMessage();
@@ -121,9 +104,7 @@ void _cnet_RecvFromLbs_NoticeLobbyFull(void) {
    the game answers the server's challenge as it connects (LobbyConnect_StepAnswerChallenge).
    Name: from Monster Hunter 1's symbols.
    Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
-   input types, so each input arrives as a full 4-byte number, as in the original.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   input types, so each input arrives as a full 4-byte number, as in the original. */
 // src: MH1 0x005AE070
 void SetSendCategory(w, v)
 SEND_WORK *w;
@@ -137,9 +118,7 @@ s8 v; {
    the number the server sent at login. Runs for every text the game sends (room names, passwords, chat lines, mails).
    Name: from Monster Hunter 1's symbols.
    Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
-   input types, so each input arrives as a full 4-byte number, as in the original.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   input types, so each input arrives as a full 4-byte number, as in the original. */
 // src: MH1 0x005AE1C0
 void SetSendStringData2(w, src, len)
 SEND_WORK *w;
@@ -158,9 +137,7 @@ int len; {
    total. Runs for the login password and the personal details (name, post code, address, telephone, mail address).
    Name: from Monster Hunter 1's symbols.
    Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
-   input types, so each input arrives as a full 4-byte number, as in the original.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   input types, so each input arrives as a full 4-byte number, as in the original. */
 // src: MH1 0x005AE260
 void SetSendEncodeStringData(w, src, len)
 SEND_WORK *w;
@@ -179,9 +156,7 @@ int len; {
    says). Runs at the end of every message the game sends.
    Name: from Monster Hunter 1's symbols.
    Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
-   input types, so each input arrives as a full 4-byte number, as in the original.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   input types, so each input arrives as a full 4-byte number, as in the original. */
 // src: MH1 0x005AE300
 void Write_Socket(w)
 SEND_WORK *w; {
@@ -191,9 +166,7 @@ SEND_WORK *w; {
 /* cnLBS_Set_RoomRuleFinish: cnLBS_ stands for lobby server request.
    Tells the server a new room's rules are all sent; cb hears the answer. Answers the request's slot, or -1 when no slot
    is free. Runs at the end of setting up a room (__cnet_bgProg_RoomSetRule).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005A53E0 (same shape as cnLBS_LogoutLobbyServer)
 int cnLBS_Set_RoomRuleFinish(int cb) {
     int slot = __cnetSub_Set_BgProcess(1, 0, cb);
@@ -207,9 +180,7 @@ int cnLBS_Set_RoomRuleFinish(int cb) {
 
 /* Copies the text message in the packet just received into CnetSys_w.srvmsg, cleared first. Runs for the notices above
    and when the lobby screens read a server message.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005ADCE0
 void __cnet_Recv_ServerMessage(void) {
     memset(CnetSys_w.srvmsg, 0, sizeof(CnetSys_w.srvmsg));
@@ -222,9 +193,7 @@ void __cnet_Recv_ServerMessage(void) {
    answer, that is not the number the answer carries). Runs first for nearly every message the game sends.
    Name: from Monster Hunter 1's symbols.
    Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
-   input types, so each input arrives as a full 4-byte number, as in the original.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   input types, so each input arrives as a full 4-byte number, as in the original. */
 // src: MH1 0x005ADEE0
 u16 SetSendCommand(w, cmd)
 SEND_WORK *w;
@@ -265,9 +234,7 @@ int cmd; {
    for the lobby's web page requests: http_test_13).
    Name: from Monster Hunter 1's symbols.
    Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
-   input types, so each input arrives as a full 4-byte number, as in the original.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   input types, so each input arrives as a full 4-byte number, as in the original. */
 // src: MH1 0x005AE320
 int lbs_encode_ex(out, in, key, len, extra)
 u8 *out;
@@ -296,9 +263,7 @@ int extra; {
    the room's rule count and its name and password permissions.
    Name: from Monster Hunter 1's symbols.
    Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
-   input types, so each input arrives as a full 4-byte number, as in the original.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   input types, so each input arrives as a full 4-byte number, as in the original. */
 // src: MH1 0x005ADD20
 void __cnet_Recv_Byte(dst)
 void *dst; {
@@ -309,9 +274,7 @@ void *dst; {
    room's time left arrives (_cnet_RecvFromLbs_AnswerRoomRestTime).
    Name: from Monster Hunter 1's symbols.
    Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
-   input types, so each input arrives as a full 4-byte number, as in the original.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   input types, so each input arrives as a full 4-byte number, as in the original. */
 // src: MH1 0x005ADE10
 void __cnet_Recv_WordWord(first, second)
 void *first;
@@ -323,9 +286,7 @@ void *second; {
    room's properties arrive (_cnet_RecvFromLbs_BothRoomProperty).
    Name: from Monster Hunter 1's symbols.
    Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
-   input types, so each input arrives as a full 4-byte number, as in the original.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   input types, so each input arrives as a full 4-byte number, as in the original. */
 // src: MH1 0x005ADE50
 void __cnet_Recv_WordLong(first, second)
 void *first;
@@ -337,9 +298,7 @@ void *second; {
    says whether a room has a password (_cnet_RecvFromLbs_BothRoomPasswordInfo).
    Name: from Monster Hunter 1's symbols.
    Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
-   input types, so each input arrives as a full 4-byte number, as in the original.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   input types, so each input arrives as a full 4-byte number, as in the original. */
 // src: MH1 0x005ADDD0 (same shape as __cnet_Recv_WordLong)
 void __cnet_Recv_WordByte(first, second)
 void *first;

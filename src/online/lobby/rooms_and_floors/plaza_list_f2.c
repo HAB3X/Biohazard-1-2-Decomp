@@ -1,12 +1,10 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > plaza_list_f2.c */
 /* NETWK.BIN, File 2: the plaza list screen (plazas are the lobby server's top level; the screen's title calls them
    "areas"): entering the plaza the player picked, the screen's widgets (the pictures and texts on screen, each run by
-   its own small task every frame) and the rows that show each plaza's name, rank and player count. Frames are at 30
-   a second.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   its own small task every frame) and the rows that show each plaza's two names and player count. Frames are at 30
+   a second. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
@@ -32,10 +30,7 @@ void PlazaList_DrawRow();
 
    Step map (w->step2): 0 clear the lists and ask for the plazas; 1 wait for the answer; 2 check the entry; 3 ask to
    enter; 5 wait for the answer; 6 show the server's message; 7 wait for a button, then back to the list. Step 3 adds
-   2 to the step, so it goes on to 5; step 4 runs the same code but nothing sets step 4.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   2 to the step, so it goes on to 5; step 4 runs the same code but nothing sets step 4. */
 void PlazaList_StepEnterChosen(NetF2Work *w) {
     s32 i;
 
@@ -61,8 +56,8 @@ void PlazaList_StepEnterChosen(NetF2Work *w) {
         break;
     case 2:
         /* Step 2: may the player enter? 1 yes (on to step 3), -1 no (back to the list), 0 still asking. The pop-up
-           menu may not open meanwhile (w->unk98A = 0). */
-        w->unk98A = 0;
+           menu may not open meanwhile (w->popupAllowed = 0). */
+        w->popupAllowed = 0;
         switch (PlazaList_CheckEntry(w, cnLbc_CheckInFloorOrder(0) - 1)) {
         case 0:
             break;
@@ -103,7 +98,7 @@ void PlazaList_StepEnterChosen(NetF2Work *w) {
         /* Step 7: on the confirm or cancel button (0x30), a sound and back to the list. */
         if (w->countdown != 0) {
             w->countdown--;
-        } else if (input_pressed(0x30) != 0) {
+        } else if (input_pressed(PAD_OK | PAD_BACK) != 0) {
             request_bank12_sound_by_event(1);
             w->step = 0;
             w->step2 = 0;
@@ -117,10 +112,7 @@ void PlazaList_StepEnterChosen(NetF2Work *w) {
    highlight and a row for each plaza, the explanation of the plaza the cursor is on, the cursor's shine and the cursor
    itself (func_00546CA0, widgets 0 and 1), the title ("AREA select", picture 0x25) and the clock. Stops early when no
    widget is free. PlazaList_StepChoose runs it when the list opens. The backdrop and the bar also get a widget word
-   (unk30) set to 1, whose use is not known yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (unk30) set to 1, whose use is not known yet. */
 void PlazaList_Build(void) {
     s32 i;
     NetWidget *t;
@@ -132,7 +124,7 @@ void PlazaList_Build(void) {
     t->inUse = 1;
     t->drawn = 1;
     t->task = Backdrop_Scroll;
-    t->unk30 = 1;
+    t->layer = 1;
     t = allocate_first_free_overlay_callback();
     if (t == NULL) {
         return;
@@ -140,7 +132,7 @@ void PlazaList_Build(void) {
     t->inUse = 1;
     t->drawn = 1;
     t->task = PlazaList_DrawBar;
-    t->unk30 = 1;
+    t->layer = 1;
     for (i = 0; i < 2; i++) {
         t = allocate_first_free_overlay_callback();
         if (t == NULL) {
@@ -213,12 +205,10 @@ void PlazaList_Build(void) {
     spawn_clock_widget();
 }
 
-/* Each frame: draws one plaza's row: its name, its rank text and how many players are in it (at most 9999). A plaza
-   that is not open (status 3 is open) is drawn in the grey colour. Texts are 14 dots tall (size 0xE), the rank line
-   14 dots under the name. Runs every frame from the widget PlazaList_Build makes for each row.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Each frame: draws one plaza's row: its name from the server, its name from the plaza table and how many
+   players are in it (at most 9999). A plaza
+   that is not open (status 3 is open) is drawn in the grey colour. Texts are 14 dots tall (size 0xE), the second name
+   14 dots under the first. Runs every frame from the widget PlazaList_Build makes for each row. */
 void PlazaList_DrawRow(NetWidget *w) {
     F2FloorPos at = D_005D4130;
     F2FloorPos names = D_005D4160;

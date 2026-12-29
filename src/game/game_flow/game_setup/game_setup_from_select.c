@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > game flow > game setup > game_setup_from_select.c */
 /* The yes/no questions (the prompt words, showing a question, the choice and its cursor box), a route-list lookup
-   and an enemy set release.
-   Games: Both games.
-   Versions: Japanese. */
+   and an enemy set release. */
 #include "common.h"
 #include "ver.h"
 #include "options.h"
@@ -53,10 +51,8 @@ void route_six_byte_type_six_two_argument(u8 i, s8 v);
    answers that group's number for the room (from the rows of gWorldState.area, starting at row 2 in File 1 and row 1
    in File 2); 0xFFFF when no group matches. EnemySet_FindRouteList (rooms_route_lists.c) calls it, so the enemies
    walk the routes their room gives them. The name is a fan's machine-like label.
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 1 looks at two sets from area row 2; File 2 at three from row 1.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 1 looks at two sets from area row 2; File 2 at three from row 1. */
 u16 lookup_halfword_from_one_two_matching(s8 type, s16 room) {
     s8 i;
 
@@ -70,10 +66,8 @@ u16 lookup_halfword_from_one_two_matching(s8 type, s16 room) {
 
 /* Copies the yes/no prompt words (Yes, No and the like) into their own slots, each cut to 38 characters, when a
    scenario loads; the questions show them later.
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 1 copies 10 strings, File 2 11.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 1 copies 10 strings, File 2 11. */
 void Prompt_CachePromptStrings(void) {
 #if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
     s32 j;    /* match: the PAL and US registers come out with j and n the other way round */
@@ -91,8 +85,8 @@ void Prompt_CachePromptStrings(void) {
     for (i = 0; i < VER(10, 0xB); i++) {
         src = get_interaction_prompt_string(D_006D5F20[i]);
         n = strlen(src);
-        if (n >= 0x27) {
-            n = 0x26;
+        if (n >= PROMPT_SIZE - 1) {
+            n = PROMPT_SIZE - 2;
         }
         dst = D_0070E2B0[i];
         gPromptStrings[i] = dst;
@@ -104,18 +98,14 @@ void Prompt_CachePromptStrings(void) {
 }
 
 /* Shows question msg in color, without the yes/no words. The code locks call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Prompt_ShowMessage(s32 msg, u16 color) {
     display_at_most_two_indexed_resource(msg, color, 0);
 }
 
 /* Shows question msg in color with the yes/no words under it. Every yes/no job calls it each frame while its
    question is up.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Prompt_ShowMessageAndConfirm(s32 msg, u16 color) {
     display_at_most_two_indexed_resource(msg, color, 0);
     display_two_cached_confirmation_strings(color);
@@ -123,9 +113,7 @@ void Prompt_ShowMessageAndConfirm(s32 msg, u16 color) {
 
 /* Draws the first one or two of n text lines at x, y in color, the second 0x16 (22) pixels lower. The code locks
    call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Prompt_DrawLines(u8 **lines, u16 color, u8 n, s32 x, s32 y) {
     if (n--) {
         create_text_message_unless_suppressed(0, x, y, color, 0x18, lines[0]);
@@ -138,9 +126,7 @@ void Prompt_DrawLines(u8 **lines, u16 color, u8 n, s32 x, s32 y) {
 /* Starts a yes/no choice for job j with side side picked (0 yes, 1 no): the first 15 frames (half a second at 30 a
    second) take no answer. It sets the colour byte (the third character) of both words to 0x37, and asks the job to
    draw the choice cursor each frame (Job_Hook).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Prompt_StartChoice(SideJob *j, s8 side) {
     j->side = side;
     j->timer = 0xF;
@@ -153,9 +139,7 @@ void Prompt_StartChoice(SideJob *j, s8 side) {
    (bit 8) or the back button (bit 0x10) picks no, with a sound; the action button (bit 0x20) takes the answer, so the
    result becomes yes or no (the step numbers the job gives). Answers the result, which stays as it was until then. It
    marks hook 0 in use (gJobHooks[0] = 1) and keeps the cursor drawn.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 Prompt_StepChoice(SideJob *j, s8 yes, s8 no) {
     u8 old;
 
@@ -191,9 +175,7 @@ s8 Prompt_StepChoice(SideJob *j, s8 yes, s8 no) {
 /* Lets waiting enemies come in (v 1) or holds them (v 0): finds the first enemy set of group group with number sub,
    sets its "may start" mark (released, byte 0x2E of the set's record, hence "record2e" in the fan's name) to v and
    tells the other players. A room script command calls it; you see the zombies of that set start to move.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void set_first_matching_record2e_and_emit(u8 group, u8 sub, s8 v) {
     s16 i;
     EnemySet *s = gEnemySets;
@@ -210,9 +192,7 @@ void set_first_matching_record2e_and_emit(u8 group, u8 sub, s8 v) {
 /* Draws the yes and no words side by side at (392, 408) and (464, 408) on screen, in color. The item text tasks call
    it (update_item_text_task, Item_RunTextTask) while a yes/no question about an item is up. The name is a fan's
    label.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void display_two_cached_confirmation_strings(u16 color) {
     create_text_message_unless_suppressed(0, 0x188, 0x198, color, 0x18, (u8 *)gPromptStrings[0]);
     create_text_message_unless_suppressed(0, 0x1D0, 0x198, color, 0x18, (u8 *)gPromptStrings[1]);
@@ -224,9 +204,7 @@ void display_two_cached_confirmation_strings(u16 color) {
 #endif
 
 /* Draws a box in color round w by h cells of 24 pixels at x, y. The choice cursor is drawn with it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Prompt_DrawBox(s16 x, s16 y, s16 w, s16 h, u32 color) {
     SpriteBox b;
 

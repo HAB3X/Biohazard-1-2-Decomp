@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | engine > text > ranking_label_tables_f2.c */
-/* File 2 online results and ranking category label table. */
+/* File 2's banned words: mask_dictionary_terms (chat_window.c) hides them in chat. */
 
 #include "common.h"
 

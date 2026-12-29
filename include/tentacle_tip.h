@@ -14,7 +14,7 @@
 typedef struct SndOwner SndOwner;
 
 typedef struct {
-    u8 pad0[VER(0xD00, 0xD18)];
+    u8 pad0[ENM_VER(0xD00, 0xD18)];
     f32 fallVel[3];     /* 0xD00: horizontal and vertical velocity during a drop or fall */
     u8 attachPlayer;    /* 0xD0C: 1-based player index (0: none) */
     u8 attachNode;      /* 0xD0D: row of gTentacleAttachNodes */
@@ -67,16 +67,16 @@ f32 Enemy_GetScale(Thing *t);
 void request_spatial_actor_sound_bank12();
 void TentacleTip_StartBaseMotion(Thing *t);
 s16 S16_ClampAbs(s16 v, s16 lim);
-void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
+void TentacleTip_PlayOrContinueMotion(Thing *t, s32 motion, f32 start);
 /* Both games. */
 static inline void TentacleTip_SelectMotion(Thing *t, s32 motion, f32 start) {
-    Variant_KeepOrPickMotion(t, motion, start);
+    TentacleTip_PlayOrContinueMotion(t, motion, start);
 }
 void TentacleTip_StartActionSavingOld(Thing *t, s32 act, s32 step);
 void spawn_linked_effects_72_73_74(DrawObjFull *o);
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
-void Sound_StartFromBank(SndOwner *owner, s32 id, u8 table);
+void Attack_StartFromList(SndOwner *owner, s32 id, u8 table);
 u8 Player_MashReductionThisFrame(DrawObjFull *o);
 s8 Enemy_BothOnUnmarkedFloor(Thing *t);
 s32 Char_CannotBeDisturbed(DrawObjFull *o);

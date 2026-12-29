@@ -7,8 +7,7 @@
      change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_asm.c (bn_add_words).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -73,9 +72,7 @@
    when it overflows; it does four digits a turn. Out: the carry left over (0 or 1).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA6B78.c func_00BA6B78
 unsigned long bn_add_words(unsigned long *r, unsigned long *a, unsigned long *b, int n) {
     unsigned long c, l, t;

@@ -6,8 +6,7 @@
    them and writes them out; a container (a value that holds others: a list, kind 48, or a set, kind 49) is queued as a
    start mark, its values, and a closing mark (0x103). A packing template is a list of entries, one per value a message
    holds. On failure the routines build the failing value's name, such as "certificate[2].serial", for the error report.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/asn.c
 #include "rcom/bsafe.h"
@@ -39,9 +38,7 @@ extern char _A_EndConstructedSet;
    error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ASN_AddElement(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, void *data, unsigned int size)
 {
     void *buf;
@@ -63,9 +60,7 @@ int ASN_AddElement(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, void *da
    time. Out: 0; the bad-value error for a kind of 31 with no extra bytes; or the out-of-memory error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ASN_AddElementPointer(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, void *data, unsigned int size)
 {
     unsigned int newCap;
@@ -109,31 +104,23 @@ int ASN_AddElementPointer(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, v
     return 0;
 }
 
-/* Looks through the top level of a packing template (not into its containers) for the first entry whose value place
-   (where its value goes in the caller's list) equals the number given; the code calls the number tag. Out: the entry,
-   or nothing when there is none.
+/* Looks through a packing template, entries inside its containers included, for the first one whose value place (where
+   its value goes in the caller's list) equals the number given. Out: the entry, or nothing when there is none.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
-void ASN_GetSubTemplate(AsnTemplateEntry *tmpl, int tag, AsnTemplateEntry **out)
+   carries its own copy. */
+void ASN_GetSubTemplate(AsnTemplateEntry *tmpl, int valueIndex, AsnTemplateEntry **out)
 {
     int count;
     unsigned int i;
 
     _A_GetElementEntryCount(&count, tmpl);
-    i = 0;
-    if (count == 0)
-        goto notfound;
-    do {
-        if (tmpl[i].valueIndex == tag) {
+    for (i = 0; i < (unsigned int)count; i++) {
+        if (tmpl[i].valueIndex == valueIndex) {
             *out = &tmpl[i];
             return;
         }
-        i++;
-    } while (i < (unsigned int)count);
-notfound:
+    }
     *out = 0;
 }
 
@@ -142,9 +129,7 @@ notfound:
    text), 0 when not.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ASN_IsPrintableString(char *data, unsigned int len)
 {
     unsigned int i;
@@ -189,9 +174,7 @@ valid:
    the entries inside it down to its closing mark. Out (in the caller's place): the count.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 void _A_GetElementEntryCount(int *outCount, AsnTemplateEntry *entries)
 {
     unsigned int flags;
@@ -226,9 +209,7 @@ void _A_GetElementEntryCount(int *outCount, AsnTemplateEntry *entries)
    runs past the largest number.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int _A_GetElementLen(unsigned int *lenOut, unsigned int *idxOut,
                      AsnElement **elems)
 {
@@ -280,9 +261,7 @@ int _A_GetElementLen(unsigned int *lenOut, unsigned int *idxOut,
    length written and how many queued places it used.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 void _A_ConstructElement(char *base, unsigned int *lenOut, unsigned int size,
                          unsigned int *idxOut, AsnElement **elems, unsigned int i)
 {
@@ -344,14 +323,12 @@ encode:
    header reader's error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int _A_FindPositionInSet(unsigned int *outPos, void *target, unsigned int targetLen,
                           unsigned char *data, unsigned int totalLen)
 {
     unsigned int pos;
-    unsigned int recognized;
+    unsigned int valueLen;
     unsigned int decodedType;
     unsigned int scratch3;
     ITEM out;
@@ -361,19 +338,19 @@ int _A_FindPositionInSet(unsigned int *outPos, void *target, unsigned int target
 
     pos = 0;
     while (pos < totalLen) {
-        status = _A_DecodeType(&recognized, &decodedType, &scratch3, &out,
+        status = _A_DecodeType(&valueLen, &decodedType, &scratch3, &out,
                                 data + pos, totalLen - pos);
         if (status != 0)
             return status;
 
-        cmpLen = (targetLen < recognized) ? targetLen : recognized;
+        cmpLen = (targetLen < valueLen) ? targetLen : valueLen;
         cmp = T_memcmp(target, data + pos, cmpLen);
 
-        if (cmp < 0 || (cmp == 0 && targetLen < recognized)) {
+        if (cmp < 0 || (cmp == 0 && targetLen < valueLen)) {
             *outPos = pos;
             return 0;
         }
-        pos += recognized;
+        pos += valueLen;
     }
 
     *outPos = totalLen;
@@ -386,9 +363,7 @@ int _A_FindPositionInSet(unsigned int *outPos, void *target, unsigned int target
    end mark. A value that gives a length just has it read. Out: 0, or the header reader's error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int _A_GetIndefiniteElementLen(unsigned int *outLen, unsigned char *data, unsigned int maxlen)
 {
     unsigned int tag;
@@ -423,9 +398,7 @@ int _A_GetIndefiniteElementLen(unsigned int *outLen, unsigned char *data, unsign
    owns the text and frees it later.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 void ASN_SetEncodeFieldName(AsnEncodeCtx *ctx, char *name)
 {
     if (ctx->encodeFieldName != 0)
@@ -436,9 +409,7 @@ void ASN_SetEncodeFieldName(AsnEncodeCtx *ctx, char *name)
 /* Keeps the name of the value whose unpacking failed, for the error report, freeing any name kept before.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 void ASN_SetDecodeFieldName(BER_ELEMENT *item, char *name)
 {
     if (item->decodeFieldName != 0)
@@ -448,13 +419,12 @@ void ASN_SetDecodeFieldName(BER_ELEMENT *item, char *name)
 
 /* Builds the full name of a failing value for an error report, such as certificate[2].serial: puts this level's name
    (and its place number in a list, in square brackets, when it has one) in front of the name the levels below gave,
-   joined by a dot. An entry with no name passes the name below on as it is. Out: the status it was given, passed
-   through (the name goes in the caller's place, or nothing when memory runs out).
+   joined by a dot. An entry with no name passes the name below on as it is. The library counts one digit too few for
+   the places 10, 100 to 109 and so on, so those lose their first digit (10 gives [0]). Out: the status it was given,
+   passed through (the name goes in the caller's place, or nothing when memory runs out).
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int _A_ConstructFieldName(int status, AsnTemplateEntry *ctx, char *name,
                           unsigned int index, char **out)
 {
@@ -515,9 +485,7 @@ int _A_ConstructFieldName(int status, AsnTemplateEntry *ctx, char *name,
    own; a name with no dot is freed, leaving no name.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 void _A_StripFirstField(char **p)
 {
     unsigned int i;

@@ -8,9 +8,7 @@
    1.1.0 source in open-bn (the published source of Sony's BB Navigator). Words such as packed item and public key
    are explained in libraries/README.md. The two templates (lists that say, item by item, how the wrapping is packed:
    0x30 a container, 6 an OID, 0x302 any item, 3 a bit string, 2 a whole number, 4 a byte string, 0x103 the end of a
-   container) fill a list of values, whose first place (0) is not used: the template's places count from 1.
-   Games: File 2 only.
-   Versions: Japanese. */
+   container) fill a list of values, whose first place (0) is not used: the template's places count from 1. */
 
 // src: OPENBN ref/rcom-1.1.0/keyinfo_ber.c
 
@@ -53,9 +51,7 @@ unsigned short keyinfo_ber_PrivateKeyInfoVersion = 0;
    key's bytes (kept in a bit string, which here must have no unused bits). In: where the algorithm's OID, its
    settings and the key go, and the packed bytes. Out: 0, or an error for badly packed data or a bit string with
    unused bits (BE_INPUT_DATA). Runs during the DNAS check, when it reads an RSA public key, as from a certificate.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int DecodePublicKeyInfo(void *algorithmOid, void *algorithmParams, ITEM *out, ITEM *in)
 {
     BerBitString val;
@@ -84,9 +80,7 @@ int DecodePublicKeyInfo(void *algorithmOid, void *algorithmParams, ITEM *out, IT
    and the key's bytes. The wrapping's version number must be 0 (the value list's place 1 points at a stored 0, which
    the unpacking checks). Out: 0, or an error for badly packed data. Runs during the DNAS check, when it reads a
    private key.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int DecodePrivateKeyInfo(void *algorithmOid, void *algorithmParams, void *privateKey, ITEM *in)
 {
     void *values[5];
@@ -103,9 +97,7 @@ int DecodePrivateKeyInfo(void *algorithmOid, void *algorithmParams, void *privat
 /* Packs a public key in its standard wrapping (as in certificates) into newly taken memory, with no unused bits in
    its bit string. Out: 0, or an error. Runs during the DNAS check, when an RSA public key is asked for in packed
    form.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int EncodePublicKeyInfoAlloc(void *out, void *algorithmOid, void *algorithmParams, ITEM *in)
 {
     BerBitString val;
@@ -123,9 +115,7 @@ int EncodePublicKeyInfoAlloc(void *out, void *algorithmOid, void *algorithmParam
 
 /* Packs a private key in its standard wrapping (PKCS #8, version 0) into newly taken memory. Out: 0, or an error.
    Runs during the DNAS check, when a private key is asked for in packed form.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int EncodePrivateKeyInfoAlloc(void *out, void *algorithmOid, void *algorithmParams, void *privateKey)
 {
     void *values[5];

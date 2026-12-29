@@ -12,10 +12,7 @@
    this makes a hidden effect (tick_delayed_effect_spawner runs it) that comes back here each time the row's delay is
    over, or half the effect's life if the delay is 0, with the number below 0, which says to start it at once. A row
    that faces a random way adds that to the caller's own turn, and so changes the caller's numbers.
-   Returns 0, or -1 when there is no such row or nothing is free.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Returns 0, or -1 when there is no such row or nothing is free. */
 s32 Effect_StartFromTable(s32 id, Mat44 *on, Vec3 *place, EffectTurn *turn) {
     Mat44 m;
     EffectTurn randomTurn;
@@ -39,7 +36,7 @@ s32 Effect_StartFromTable(s32 id, Mat44 *on, Vec3 *place, EffectTurn *turn) {
     } else {
         now = 0;
     }
-    row = D_006DFAB0;
+    row = gEffectTable;
     absId = (s16)id;
     row--;
     do {

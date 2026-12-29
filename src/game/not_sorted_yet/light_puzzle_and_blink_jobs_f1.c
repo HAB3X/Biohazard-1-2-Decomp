@@ -1,9 +1,7 @@
 /* FILE 1 ONLY | game > not sorted yet > light_puzzle_and_blink_jobs_f1.c */
 /* File 1's 4 by 4 light puzzle job, a job that blinks pairs of room models, and two small helpers. The three jobs are
    rows of D_00708230, the job table of the scenario "Decisions, Decisions" (scenario 41; Char_RunHandlerForType runs
-   it).
-   Games: File 1 only.
-   Versions: Japanese. */
+   it). */
 
 #include "common.h"
 #include "thing.h"
@@ -75,10 +73,7 @@ extern u32 D_0048C020[];
 
 /* Online, when another machine sends where a zombie (enemy type 1) is: Enemy_StartSlideToSavedPose runs this from the
    slide-start table (gEnemySlideStarts, row 1). It puts the zombie into action 1, step 0x25 (37, the number in the
-   name), where it slides back to the sent place (Zombie_SlideBackToSavedPlace), from its first piece.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   name), where it slides back to the sent place (Zombie_SlideBackToSavedPlace), from its first piece. */
 void Char_StartAction1Step37(Thing *t) {
     t->act[0] = 1;
     t->act[1] = 0x25;
@@ -86,10 +81,7 @@ void Char_StartAction1Step37(Thing *t) {
 }
 
 /* Job kind 2 of Decisions, Decisions' job table (D_00708230): it ends the job at once (Job_Clear), so this kind does
-   nothing.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   nothing. */
 void Job_ClearViaTableEntry(void *j) {
     Job_Clear(j);
 }
@@ -107,10 +99,7 @@ typedef struct {
    0x8000) it keeps mark 0x80 on in each model's style byte (the byte that sets how the model is drawn; by what the
    job does with it, the mark hides the model, not confirmed). Then it clears the mark, gives each pair a random start
    of 0 to 7 frames, and from then on the second model of each pair blinks: 4 frames with the mark off and 4 with it
-   on, about four blinks a second at 30 frames a second. Which models those are in the room is not known yet.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   on, about four blinks a second at 30 frames a second. Which models those are in the room is not known yet. */
 void Job_BlinkModelPairs(BlinkPairsJob *j) {
     u32 *a = j->args;
     RoomWork *rw = &D_00470090;
@@ -163,10 +152,7 @@ void Job_BlinkModelPairs(BlinkPairsJob *j) {
    Step map: 0-1 set the lights up; 2 wait for world flag 29 (word 0, bit 0x20000000); 3 show the start pattern fading
    in (15 frames); 4 the puzzle starts; 5 the player plays; 6 the give-up question; 7 reset to the start; 8 solved:
    wait, then set event flag 0x5E; 9 a flip fading over 8 frames; 10 end; 11 time is up: wait, then reset; 12 already
-   solved: all lit, end; 13 reset.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   solved: all lit, end; 13 reset. */
 void Job_RunLightPuzzle(MaskPuzzleTask *t) {
     MaskPuzzleWork *w = &t->w;
     RoomWork *rw = &D_00470090;

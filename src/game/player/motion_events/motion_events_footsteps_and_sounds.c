@@ -14,10 +14,7 @@
 
    When they run: every event here is called from the motion-event lists (motion_events.c, motion_set_events_f2.c,
    motion_event_sets_f1.c and the others) once a frame while a character's animation plays; the event itself fires
-   only on the frame the animation reaches its set frame.
-
-   Games: Both games.
-   Versions: Japanese. */
+   only on the frame the animation reaches its set frame. */
 
 #include "common.h"
 #include "ver.h"
@@ -46,19 +43,16 @@
 #include "enums/actor_type.h"
 
 void request_actor_sound_or_class1_remap(DrawObjFull *o, u16 se);
-void Sound_StartFromBank(DrawObjFull *o, u8 a, s32 b);
+void Attack_StartFromList(DrawObjFull *o, u8 a, s32 b);
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, u16 b, s32 c, f32 speed);
 
 /* MotEvent_Footstep: Mot stands for motion.
-   File 1's footstep event: the step sound of kind se (play_footstep_sound: 0 and 1 the left and right foot, 2 to 4
-   other steps; the floor adds its own sound), then sound 12 or 13 of the character's own sound set at random.
+   File 1's footstep event: the step sound of kind se (play_footstep_sound: 0 and 1 are two styles of step, each one
+   of two sounds at random, 2 to 4 other steps; the floor adds its own sound), then sound 12 or 13 of the character's
+   own sound set at random.
    What the player hears: a footstep as the foot lands in the animation. File 2's copy is Actor_SoundAtFrame.
    When it runs: from File 1's motion-event lists, once a frame while the animation plays.
-   In: frame, the animation frame; o, the character; se; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: frame, the animation frame; o, the character; se; speed, animation frames this frame. Out: nothing. */
 void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
     if (Motion_PassesFrame(o, 1, frame, speed)) {
         play_footstep_sound(o, se);
@@ -69,11 +63,7 @@ void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
 /* MotEvent_Footstep0: Mot stands for motion.
    As MotEvent_Footstep, on the layer-0 animation (the main one): you hear a footstep as the foot lands. File 2's copy
    is Actor_SoundAtMainFrame.
-   When it runs: from File 1's motion-event lists (the layer-0 parts), once a frame while the animation plays.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   When it runs: from File 1's motion-event lists (the layer-0 parts), once a frame while the animation plays. */
 void MotEvent_Footstep0(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
     if (Motion_PassesFrame(o, 0, frame, speed)) {
         play_footstep_sound(o, se);
@@ -85,11 +75,7 @@ void MotEvent_Footstep0(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
    A sound event: sound number base of the character's own sound set (a player's; see the file top), or one of the n
    sounds from base at random (n 0: just base). You hear it as the animation reaches the frame.
    When it runs: from the motion-event lists of both games, once a frame while the animation plays.
-   In: frame; o, the character; n; base; speed. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: frame; o, the character; n; base; speed. Out: nothing. */
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
     if (Motion_PassesFrame(o, 1, frame, speed)) {
         if (n != 0) {
@@ -103,10 +89,7 @@ void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
 /* As MotEvent_Sound, from sound set 13, the computer-run people's sounds (it plays only for such a person). File 2's
    copy is Actor_RandomSoundAtFrame.
    When it runs: from File 1's motion events of animation set 0 (Char_PlayMotionSet0Events).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void request_bank13_sound_on_frame(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
     if (Motion_PassesFrame(o, 1, frame, speed)) {
         if (n != 0) {
@@ -122,10 +105,7 @@ void request_bank13_sound_on_frame(s32 frame, DrawObjFull *o, s32 n, s32 base, f
    The event takes one more number that it does nothing with.
    When it runs: from the motion-event lists of both games (motion sets 0, 1, 3, 4 and 6), once a frame while the
    animation plays.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void request_sound_on_frame_crossing(s32 frame, DrawObjFull *o, s32 unused, s32 se, f32 speed) {
     if (Motion_PassesFrame(o, 1, frame, speed)) {
         request_actor_sound_or_class1_remap(o, se);
@@ -138,27 +118,21 @@ void request_sound_on_frame_crossing(s32 frame, DrawObjFull *o, s32 unused, s32 
    When it runs: from the motion events of animation sets 0 and 1 in both games (Char_PlayMotionSet0Events,
    Char_PlayMotionSet1Events).
    In: frame; o, the character; speed. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
-void MotEvent_SetHeldWeaponEffectTimer(s32 frame, DrawObjFull *o, f32 speed) {
-    s16 *p;
+   Name: from a fan's label list. */
+void MotEvent_KeepItemInHand(s32 frame, DrawObjFull *o, s32 unused, f32 speed) {
+    DrawObjFull *task;
 
     if (Motion_PassesFrame(o, 1, frame,
-            speed) && o->handItem != 0 && (p = create_callback_task(o,
+            speed) && o->handItem != 0 && (task = create_callback_task(o,
             Task_KeepItemInHand)) != NULL) {
-        p[6] = gOptions.halfRate ? 0x20 : 0x40; /* the task's timer: 32 frames at 30 a second (64 sixtieths) */
+        task->timer0 = gOptions.halfRate ? 32 : 64; /* 32 frames at 30 a second (64 sixtieths) */
     }
 }
 
 /* A door event: when the animation reaches the frame, the door makes its sound for what it does, a (0 and 1 are the
    door's two sounds, File 1 sounds 0xB and 0xD; Door_PlayDoorSound, motion_events.c). You hear the door.
    When it runs: from the motion events of animation sets 0 and 1 in both games, in the door animations.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void door_sound_on_frame_crossing(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
     if (Motion_PassesFrame(o, 1, frame, speed)) {
         Door_PlayDoorSound(o, a);
@@ -168,11 +142,8 @@ void door_sound_on_frame_crossing(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
 /* A sound event: sound a of set 2 (the scenario's general sounds; see the file top) at the character's position
    (request_bank2_sound_remapped). You hear it as the animation reaches the frame.
    When it runs: from the motion events of animation set 1 in both games and from two other-character lists
-   (MotEvent_RunSecondTrackMotions, MotionEvents_005755B0).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   (MotEvent_RunSecondTrackMotions, MotionEvents_Sets0And1).
+   Name: from a fan's label list. */
 void request_bank2_sound_on_frame_crossing(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
     if (Motion_PassesFrame(o, 1, frame, speed)) {
         request_bank2_sound_remapped(o->pos, a);
@@ -190,11 +161,7 @@ void request_bank2_sound_on_frame_crossing(s32 frame, DrawObjFull *o, s32 a, f32
    What the player sees: the swing's sound, or the shot fired, at that moment of the animation.
    When it runs: from the motion-event lists of both games (the blows and shots of the motion sets and the
    other-character lists), once a frame while the animation plays.
-   In: frame; o, the character; what; b; speed. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: frame; o, the character; what; b; speed. Out: nothing. */
 void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed) {
     u8 k;
 
@@ -202,19 +169,19 @@ void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed) {
         switch ((u16)what) {
         case 1: /* the weapon's own swing sound */
             k = D_006E5944[(u16)o->weaponKind].unk1[1];
-            o->unkF4[0x115 - 0xF4] &= ~1;
-            Sound_StartFromBank(o, k, 0);
+            o->contactFlags &= ~1;
+            Attack_StartFromList(o, k, 0);
             break;
         case 2: /* a shot from the item in hand */
-            o->unkF4[0x115 - 0xF4] &= ~1;
-            Shot_Fire(o, (Mat44 *)((u8 *)o + 0x50), o->pos, o->handItem);
+            o->contactFlags &= ~1;
+            Shot_Fire(o, (Mat44 *)o->mtx, o->pos, o->handItem);
             break;
         case 3: /* only the hit flag */
-            o->unkF4[0x115 - 0xF4] |= 1;
+            o->contactFlags |= 1;
             break;
         case 0: /* sound b */
-            o->unkF4[0x115 - 0xF4] &= ~1;
-            Sound_StartFromBank(o, b, 0);
+            o->contactFlags &= ~1;
+            Attack_StartFromList(o, b, 0);
             break;
         }
     }
@@ -226,11 +193,8 @@ void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed) {
    yet), and clears it; 0 and 1 do nothing. The player sees the character's next weapon moves change.
    When it runs: from the motion events of animation sets 0 and 1 in both games (Char_PlayMotionSet0Events,
    Char_PlayMotionSet1Events).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
-void MotEvent_SelectWeaponMotionSet(s32 frame, DrawObjFull *o, s32 what, f32 speed) {
+   Name: from a fan's label list. */
+void MotEvent_SelectWeaponMotionSet(s32 frame, DrawObjFull *o, s32 what, s32 unused, f32 speed) {
     if (Motion_PassesFrame(o, 1, frame, speed)) {
         switch ((u16)what) {
         case 0:
@@ -259,11 +223,8 @@ void MotEvent_SelectWeaponMotionSet(s32 frame, DrawObjFull *o, s32 what, f32 spe
    An effect event: effect 0x41 at the character (Effect_Spawn41AtActor, the same effect as when a character lands
    from a fall: dust where it touches down). The event takes one more number that it does nothing with.
    When it runs: from other-character motion-event lists of both games (MotEvent_RunLongPairedMotions,
-   motion1_2_paired_kind2_audio, File 2's MotionEvents_00576FC0 and others).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   motion1_2_paired_kind2_audio, File 2's MotionEvents_AlphaHunter and others).
+   Name: from a fan's label list. */
 void MotEvent_SpawnEffect41(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
     if (Motion_PassesFrame(o, 1, (f32)frame, speed)) {
         Effect_Spawn41AtActor(o);
@@ -271,13 +232,10 @@ void MotEvent_SpawnEffect41(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
 }
 
 /* File 1's motion events of kind 0 (a Licker; Char_RunMotionEvents): a contact effect (a burst where a blow meets the
-   body) at bone 0x14 at frame 0x1A of animation 3 (and its twin 0x35). File 2's copy is func_00576470.
+   body) at bone 0x14 at frame 0x1A of animation 3 (and its twin 0x35). File 2's copy is MotionEvents_Licker.
    When it runs: once a frame for a character playing a Licker's animations (Char_RunMotionEvents).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void MotEvent_Effect14AtFrame1A(DrawObjFull *o, f32 speed) {
+   Name: from a fan's label list. */
+void MotEvent_Bone14EffectAtFrame1A(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     case 3:
@@ -290,11 +248,8 @@ void MotEvent_Effect14AtFrame1A(DrawObjFull *o, f32 speed) {
 /* File 1's motion events of kind 0xC (an enemy type not identified yet; Char_RunMotionEvents): a contact effect (a
    burst where a blow meets the body) at bone 0x14 at frame 0x12 of animation 0x12 (and 0x44).
    When it runs: once a frame for a character playing that kind's animations (Char_RunMotionEvents).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void MotEvent_Effect14AtFrame12(DrawObjFull *o, f32 speed) {
+   Name: from a fan's label list. */
+void MotEvent_Bone14EffectAtFrame12(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     case 0x12:
@@ -304,13 +259,10 @@ void MotEvent_Effect14AtFrame12(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* File 1's motion events of kind 0x14 (a Regis Licker): the same as kind 0 (MotEvent_Effect14AtFrame1A). File 2's
-   copy is func_00576F70.
+/* File 1's motion events of kind 0x14 (a Regis Licker): the same as kind 0 (MotEvent_Bone14EffectAtFrame1A). File 2's
+   copy is MotionEvents_RegisLicker.
    When it runs: once a frame for a character playing a Regis Licker's animations (Char_RunMotionEvents).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void start_effect_for_motion_3_or_0x35(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
@@ -322,11 +274,9 @@ void start_effect_for_motion_3_or_0x35(DrawObjFull *o, f32 speed) {
 }
 
 #ifndef VERSION_F2
-/* Where an effect that comes out of a held weapon starts, by the kind of weapon: which way it is turned (two angles, in
-   radians), how far out it is, and a shift from the hand (x, y, z). MotEvent_Effect reads it.
-   Games: File 1 only.
-   Versions: Japanese. */
-MuzzleDef D_006D5C40[5] = {
+/* Where a contact effect starts from its bone, by the number c each event passes to MotEvent_Effect: which way it is
+   turned (two angles, in radians), how far out it is, and a shift from the bone (x, y, z). */
+ContactEffectOffset gContactEffectOffsets[5] = {
     { 0.0f, 0.0f, 0.0f, { 0.0f, 0.0f, 0.0f } },
     { 0.0f, -1.39626336f, 8.0f, { 0.0f, 0.0f, 0.0f } },
     { 0.0f, -1.18682384f, 10.0f, { 0.0f, 0.0f, 0.0f } },

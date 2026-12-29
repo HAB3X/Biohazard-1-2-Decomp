@@ -4,10 +4,7 @@
    in the hunter's mouth and bitten until it gets away and drops, or swallowed. The hunter's side is
    GammaHunter_GrabSwallowFront and GammaHunter_GrabSwallowJump. Animations: six per motion set (motionGroup), by
    where this code uses them: 0 caught, 1 held and bitten, 2 swallowed, 3 getting away, 4 landing, 5 sinking in deep
-   water. Frames: 30 a second; a count halved under gOptions.halfRate is given in sixtieths of a second.
-
-   Games: Both games.
-   Versions: Japanese. */
+   water. Frames: 30 a second; a count halved under gOptions.halfRate is given in sixtieths of a second. */
 
 #include "grabbed.h"
 #include "held_by_gamma_hunter.h"
@@ -15,11 +12,7 @@
 
 /* Puts the character in the hunter's jaws. It takes the offset `at`, turns it the way the hunter's bone 19 (a joint
    of its skeleton: its mouth, by this use) faces, adds where that bone is, and takes off where the character's own
-   bone 2 sits in its body, so that bone ends up in the mouth. Both functions below use it every frame of the hold.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   bone 2 sits in its body, so that bone ends up in the mouth. Both functions below use it every frame of the hold. */
 static inline void hang_from_jaws(DrawObjFull *o, Enemy *by, Vec3 *at) {
     flvecApplyMat33_2(at, ACTOR_BONES(by)[19]->world);
     o->pos[0] = at->x + ACTOR_BONES(by)[19]->world[3][0];
@@ -48,11 +41,7 @@ extern f32 kOneTenth;
    the dead marks and the dying-here mark), unseen from animation frame 124; 20 and 21 sinking in deep water, then
    the water walk (normal action step 0x4A); 0xFF let go. The holder is kept in unkB24.
    When the hunter is gone it lets go (0xFF); when the hunter turns to another player, it lets go, or gets away
-   (piece 5) once held; when the hunter is hurt or leaves its attack (action 2), it gets away.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (piece 5) once held; when the hunter is hurt or leaves its attack (action 2), it gets away. */
 void Char_HeldInJaws(DrawObjFull *o) {
     Enemy *by = NULL;
     DrawObjFull *who;
@@ -305,11 +294,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
    grab kind is 0x19 (not 0x18) and the bites are hit kinds 0x2C and 0x2D (not 0x2A and 0x2B); an outside change of
    animation, or no hunter found at the start, sends it to the water walk (step 0x4A) instead of standing; a hunter
    that is hurt or leaves its attack before the bite lets it go at once (piece 0xFF), not by the getting-away
-   animation; and a hunter that turns to another player sets it getting away (piece 5) at any piece before 5.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   animation; and a hunter that turns to another player sets it getting away (piece 5) at any piece before 5. */
 void Char_HeldInLeapingJaws(DrawObjFull *o) {
     Enemy *by = NULL;
     DrawObjFull *who;

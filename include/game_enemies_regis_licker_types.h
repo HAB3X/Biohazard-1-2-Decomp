@@ -2,6 +2,7 @@
 #ifndef GAME_ENEMIES_REGIS_LICKER_TYPES_H
 #define GAME_ENEMIES_REGIS_LICKER_TYPES_H
 
+#include "ver.h"
 #include "common.h"
 
 /* An actor's three angles and the halfword after them, copied as one. */
@@ -46,10 +47,10 @@ typedef struct RegisInitView {
     u8 pad522[VER(0x544, 0x540) - 0x522];   /* File 2's offsets follow its Thing layout */
     s16 health;             /* 0x544 / 0x540 */
     u8 pad546[VER(0x551, 0x54D) - VER(0x546, 0x542)];
-    s8 unk551;              /* 0x551 */
+    s8 aimBone;              /* 0x551 */
     s8 lookBone;            /* 0x552 */
     s8 castsShadow;         /* 0x553 */
-    u8 pad554[VER(0xB98, 0xBB0) - VER(0x554, 0x550)];
+    u8 pad554[ENM_VER(0xB98, 0xBB0) - VER(0x554, 0x550)];
     u8 set;                 /* 0xB98 / 0xBB0: its gEnemySets entry */
     u8 padB99[VER(0xBE8, 0xBFC) - VER(0xB99, 0xBB1)];
     u8 unkBE8[4];           /* 0xBE8 */

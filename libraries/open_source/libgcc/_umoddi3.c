@@ -1,11 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > libgcc > _umoddi3.c */
-/* From Shadow Tower Abyss's decomp (verdite-project/sta-decomp, MIT; its licence is in LICENSE beside this file): src/sce/libgcc/_umoddi3.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* libgcc: the remainder of two 8-byte whole numbers with no sign.
+   From Shadow Tower Abyss's decomp (verdite-project/sta-decomp, MIT; its licence is in LICENSE beside this file):
+   src/sce/libgcc/_umoddi3.c. The words these comments use are explained in libraries/README.md. */
 #include "libgcc/libgcc2.h"
 
 typedef int SItype;
@@ -114,9 +111,7 @@ static const unsigned char __clz_tab[256] = {
    Words: a bit is one binary digit (a 4-byte half holds 32). Shifting moves every digit up some places, as
    multiplying by 2 once per place. The processor's divide step needs the divisor's top digit to be 1, so both numbers
    are shifted up by the same amount first and the remainder is shifted back down at the end.
-   Name: libgcc's own name, as Shadow Tower Abyss's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Shadow Tower Abyss's decomp has it. */
 static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
     DIunion ww;
     DIunion nn, dd;
@@ -157,8 +152,8 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
             count_leading_zeros(bm, d0);
 
             if (bm == 0) {
-                /* no shift needed: the divisor's top bit is already 1, so the high half of the answer is 1. This case must be
-                   handled apart, because shifting a 4-byte number by 32 places does not work */
+                /* no shift needed: the divisor's top bit is already 1, so the high half of the answer is 1. This case
+                   must be handled apart, because shifting a 4-byte number by 32 places does not work */
 
                 n1 -= d0;
                 q1 = 1;
@@ -204,7 +199,8 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
         } else {
             count_leading_zeros(bm, d1);
             if (bm == 0) {
-                /* no shift needed: both top bits are 1, so the answer is 0 or 1. Handled apart for the same reason as above */
+                /* no shift needed: both top bits are 1, so the answer is 0 or 1. Handled apart for the same reason as
+                   above */
 
                 /* the test below may assume n1 >= d1: the code only gets here when that holds */
                 if (n1 > d1 || n0 >= d0) {
@@ -262,9 +258,7 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
 /* Gives the remainder when one 8-byte whole number with no sign is divided by another. The compiler calls it wherever
    C code takes the remainder (the % sign) of two such numbers; the game never calls it by name. (The compiler is the
    program that turns our C into machine code.)
-   Name: libgcc's own name, as Shadow Tower Abyss's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Shadow Tower Abyss's decomp has it. */
 // src: STA src/sce/libgcc/_umoddi3.c __umoddi3
 UDItype __umoddi3(UDItype u, UDItype v) {
     UDItype w;

@@ -4,8 +4,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imek.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "capcom/types_4.h"
 
 
@@ -13,9 +12,7 @@ extern u8 temp_updated;
 
 /* Marks the short-term word list (the words the player picked lately) as changed, so it is saved into the dictionary
    when the dictionary closes (flush_temp).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002440D0
 void update_nowtmp(void) {
     temp_updated = 1;

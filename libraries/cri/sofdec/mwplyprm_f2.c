@@ -2,10 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > mwplyprm_f2.c */
 /* CRI Sofdec player: channels, counts and speed.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
-#define MWSFD_GetMvInf query_movie_decoder_stream_info_unchecked_adapter
-#define MWSFD_GetPlyInf query_movie_decoder_stats_unchecked_adapter
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -26,9 +23,7 @@ void MWSFD_GetMvInf(MwsfdPly *ply, SfdMvInf *inf);
 
 /* Gives the sound player (CRI's ADX player, ADXT) that plays a movie's sound track. 0 with an error report for an
    invalid player. No code in File 2 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetAdxtHn
 void *mwPlyGetAdxtHn(MwsfdPly *ply) {
     if (!MWSFD_IsEnableHndl(ply)) {
@@ -40,9 +35,7 @@ void *mwPlyGetAdxtHn(MwsfdPly *ply) {
 
 /* Chooses which of a movie's sound tracks plays (a movie file can carry several). An invalid player is reported as an
    error, as is a track number the movie does not have. No code in File 2 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c mwPlySetAudioCh
 void mwPlySetAudioCh(MwsfdPly *ply, int ch) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -56,9 +49,7 @@ void mwPlySetAudioCh(MwsfdPly *ply, int ch) {
 }
 
 /* Gives how many sound tracks a movie has. -1 with an error report for an invalid player. No code in File 2 calls it.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumAudioCh
 int mwPlyGetNumAudioCh(MwsfdPly *ply) {
     SfdMvInf inf;
@@ -73,9 +64,7 @@ int mwPlyGetNumAudioCh(MwsfdPly *ply) {
 
 /* Chooses which of a movie's picture tracks plays (a movie file can carry several). An invalid player is reported as
    an error, as is a track number the movie does not have. No code in File 2 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c mwPlySetVideoCh
 void mwPlySetVideoCh(MwsfdPly *ply, int ch) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -90,9 +79,7 @@ void mwPlySetVideoCh(MwsfdPly *ply, int ch) {
 
 /* Gives how many picture tracks a movie has. -1 with an error report for an invalid player. No code in File 2 calls
    it.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumVideoCh
 int mwPlyGetNumVideoCh(MwsfdPly *ply) {
     SfdMvInf inf;
@@ -107,9 +94,7 @@ int mwPlyGetNumVideoCh(MwsfdPly *ply) {
 
 /* Gives how many pictures a movie player has decoded. 0 with an error report for an invalid player. No code in File 2
    calls it.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumTotalDec
 int mwPlyGetNumTotalDec(MwsfdPly *ply) {
     SfdPlyInf inf;
@@ -125,9 +110,7 @@ int mwPlyGetNumTotalDec(MwsfdPly *ply) {
 /* Gives how many empty in-between pictures were skipped (a movie keeps some pictures as small changes from their
    neighbours, "B pictures"; an empty one changes nothing). 0 with an error report for an invalid player.
    mwPlyGetPlyInf calls it, which the game asks every frame while a movie plays.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumSkipEmptyB
 int mwPlyGetNumSkipEmptyB(MwsfdPly *ply) {
     SfdPlyInf inf;
@@ -142,9 +125,7 @@ int mwPlyGetNumSkipEmptyB(MwsfdPly *ply) {
 
 /* Sets how fast a movie plays, in thousandths: 1,000 is normal speed, 500 half speed. An invalid player is reported as
    an error. No code in File 2 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c mwPlySetSpeed
 void mwPlySetSpeed(MwsfdPly *ply, int speed) {
     if (MWSFD_IsEnableHndl(ply) == 0) {

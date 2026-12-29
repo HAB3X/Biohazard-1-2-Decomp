@@ -7,8 +7,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2368.c.
    Words: RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two
    sides agree a shared key over an open line; reference count: how many parts of the program still use a record; it is
-   freed when that reaches 0. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   freed when that reaches 0. Other words: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -41,9 +40,7 @@ extern char D_0071C160[];
    number in it.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in sslc_globals.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in sslc_globals.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BB2368.c func_00BB2368
 void DSA_free_internal(void *dsa) {
     s32 p;

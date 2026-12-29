@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > game flow > room change > results_players_f2.c */
 /* File 2's results screen after an online game: the page of the players, and the function that runs all its pages.
-   The drawing is called from ResultScreen_Update (results_f2.c), a render callback.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The drawing is called from ResultScreen_Update (results_f2.c), a render callback. */
 
 #include "common.h"
 #include "ver.h"
@@ -61,11 +59,9 @@
    the pages or marks a player, bit 0x200 turns the page, up (CTRL_MENU_UP, 1) and down (CTRL_MENU_DOWN, 2) move the
    cursor. For the first second (holdFrames 30) the action button cannot close the pages; after that one press
    closes them.
-   Name: worked out from what it does.
+
    How the games differ: File 2 also shows the new-fact notes (step 2), and draws by handing ResultScreen_Update to
-   the drawing code to run each frame (a "render callback").
-   Games: File 2 only.
-   Versions: Japanese. */
+   the drawing code to run each frame (a "render callback"). */
 s32 ResultScreen_RunOnline(void) {
     s32 i;
     s32 n;
@@ -307,10 +303,7 @@ s32 ResultScreen_RunOnline(void) {
    the time with its rank, the facts and the points, with a mark on a new record; then how many more players the
    address book holds, and the other players: who they played, their ids and handles, and whether they are marked for
    the address book or in it already. ResultScreen_Update, run each frame by the drawing code, calls it at its step 0
-   while the players page shows.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   while the players page shows. */
 void ResultScreen_DrawPlayersDifficulty(void) {
     s32 i;
     char **words;
@@ -410,7 +403,7 @@ void ResultScreen_DrawPlayersDifficulty(void) {
                     buf[0] = 0;
                 }
             } else {
-                strcpy(buf, get_scenario_name(who->character));
+                strcpy(buf, Character_GetCapitalName(who->character));
             }
             break;
         case 1:
@@ -507,7 +500,7 @@ void ResultScreen_DrawPlayersDifficulty(void) {
                     buf[0] = 0;
                 }
             } else {
-                strcpy(buf, get_scenario_name(who->character));
+                strcpy(buf, Character_GetCapitalName(who->character));
             }
             set_active_font_cursor_xy(x, y);
             draw_text_at_cursor(buf);

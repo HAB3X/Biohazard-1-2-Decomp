@@ -3,13 +3,13 @@
 /* How File 2's dogs stand on a slope. */
 
 #include "common.h"
+#include "enums/floor_kind.h"
+#include "enums/scenario.h"
 #include "dog_slope_f2.h"
 
 /* Pitches the dog to the floor under its front, by the height there; level when the step is too high or too low.
-   Runs when Dog_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not in the scenario Desperate Times, where dogs stay level.
+   Runs when Dog_Update calls it. */
 void Dog_PitchToSlope(SlopeActor *t) {
     u8 kindAhead;
     u8 kindHere;
@@ -26,7 +26,7 @@ void Dog_PitchToSlope(SlopeActor *t) {
     f32 angle;
 
     ClearBytes(&ofs, sizeof(ofs));
-    if (gOptionsScenario[0] == 0xF) {
+    if (gOptionsScenario[0] == SCENARIO_DESPERATE_TIMES) {
         return;
     }
     if (t->noFloor == 1 && t->act[0] != 2) {
@@ -42,7 +42,7 @@ void Dog_PitchToSlope(SlopeActor *t) {
     flvecRotY(&ofs, D_0024928C * (s32)(u16)t->rot[1] / 65536.0f);
     Vec3_Add(&ahead, &ofs, t->prevPos);
     ahead.y = Coll_GetFloorHeight(&ahead, &kindAhead, 0xFF);
-    if (kind == 0xFF || kindAhead == 0xFF) {
+    if (kind == FLOOR_KIND_NONE || kindAhead == FLOOR_KIND_NONE) {
         return;
     }
     diff = flAbs(ahead.y - here);
@@ -66,9 +66,10 @@ void Dog_PitchToSlope(SlopeActor *t) {
     horiz = flvecCalcDistance(&base, &flat);
     hyp = flvecCalcDistance(&base, &pt);
     if (hyp == 0.0f) {
-        hyp = D_00249140;
+        hyp = kTinyX;
     }
     angle = flArcCos(horiz / hyp);
+    /* match: the extra casts before the minus; without them three instructions are missing. */
     if (base.y <= pt.y) {
         t->rot[0] = -(s16)(u16)(s16)(s32)(0.5f + 65536.0f * angle / D_0024928C);
     } else {

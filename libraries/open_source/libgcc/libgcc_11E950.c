@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgcc/libgcc_11E950.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libgcc/types_7.h"
 
@@ -17,9 +16,7 @@ typedef union { float value; unsigned int word; } ieee_float_shape_type;
    whole-number arithmetic. In: `x`. Out: its square root; 0 and numbers below the smallest ordinary float come back
    unchanged; a negative `x` gives "not a number". The C library's sqrtf calls it, and so does the
    arc cosine (__ieee754_acosf, in libgcc_2.c).
-   Name: from Syphon Filter's decomp; newlib's own name for it is __ieee754_sqrtf.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp; newlib's own name for it is __ieee754_sqrtf. */
 // src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_Sqrtf
 float Math_Sqrtf(float x)  {
 	const float one = 1.0, tiny = 1.0e-30;

@@ -1,13 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > thread.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libkernl/thread.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md. */
 
-#define sceTimerUSec2BusClock TimerUSec2BusClock
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
 
@@ -27,9 +24,7 @@ extern char D_0021A5C0[];
    Out: 0 after the wait. An error number when interruptions are off (the wait could never end), when no lock could be
    made, or when no alarm was free.
    The disc library calls it while it waits for the drive (sceCdSync, sceCdSyncS).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/thread.c DelayThread
 int DelayThread(u_int usec)  {
     struct SemaParam param;
@@ -47,7 +42,7 @@ int DelayThread(u_int usec)  {
     if (sema < 0) return DELAY_ERROR_NO_SEMAPHORE;
     /* Step 3. Set an alarm for the wanted time. When it rings, _DelayThreadHandler frees the lock. If the alarm cannot
        be set, delete the lock and give up. */
-    ret = SetTimerAlarm(sceTimerUSec2BusClock(0, usec), _DelayThreadHandler, (void *)sema);
+    ret = SetTimerAlarm(TimerUSec2BusClock(0, usec), _DelayThreadHandler, (void *)sema);
     if (ret < 0) {
         DeleteSema(sema);
         return ret;
@@ -62,9 +57,7 @@ int DelayThread(u_int usec)  {
 /* Runs when DelayThread's alarm rings. It frees the lock the waiting job is sleeping on, which wakes the job.
    In: `sema`, the lock; the rest is not used. Out: 0, which tells the stopwatch service not to ring again.
    DelayThread sets it as its alarm.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/thread.c _DelayThreadHandler
 int _DelayThreadHandler(int id, int scheduled, int actual, void *sema)  {
     /* Free the lock. */

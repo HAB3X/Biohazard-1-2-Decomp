@@ -4,19 +4,15 @@
 
 #include "common.h"
 #include "capcom/texture.h"
+#include "netwk_browser.h"
 
 s32 flReleasePaletteHandle_NOWAITDMA(u32 handle);
 extern TexRec flTexture[]; /* the texture records (mh2/texture.h gTexRecs) */
 #ifdef VERSION_F2
 s32 flReleasePaletteHandle_NOWAITDMA(u32 no);
 #endif
-typedef struct ObPoolSlot {
-s32 used;
-s32 id;
-struct ObPoolSlot *next;
-} ObPoolSlot;
-extern ObPoolSlot gImageHeapCells[];
-extern ObPoolSlot gImageHeapEnd[];
+extern NetMemCell gImageHeapCells[];
+extern NetMemCell gImageHeapEnd[];
 /* The chunk names and the signature, compared with memcmp (MH2's names). */
 extern const char gPngIHDR[];
 extern const char gPngIDAT[];

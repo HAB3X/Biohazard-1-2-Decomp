@@ -43,14 +43,14 @@ typedef struct {
 extern u8 gFrameStep;
 extern Thing *gCaterpillarTarget;     /* its target */
 extern s8 D_24B1DC;         /* its route's group */
-extern f32 D_24B1EC;        /* how far its goal is: x */
-extern f32 D_24B1E8;        /* z */
+extern f32 gGoalGapX;        /* how far its goal is: x */
+extern f32 gGoalGapZ;        /* z */
 extern f32 gCaterpillarGoalDistance;        /* both */
 extern s16 gCaterpillarWaits[4];
 extern s16 gCaterpillarCrawlMotion[];
 
 void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
-s32 Caterpillar_PickByMotionFrameKind(ActorF2 *a, s32 kind);
+s32 Caterpillar_MatchTurnFrame(ActorF2 *a, s32 kind);
 s32 Caterpillar_IsRoomOwner(Thing *t);
 s32 Caterpillar_SetGoalToNearestNode(ActorF2 *a, s32 node);
 void Caterpillar_ChooseNextF2(ActorF2 *a, s32 x);

@@ -137,11 +137,11 @@ s32 Motion_PassesFrame(DrawObjFull *o, u8 track, f32 frame, f32 speed);
 s32 advance_four_tracks_then_blend(
     DrawObjFull *o, f32 speed, f32 w);
 s16 Licker_GetFacingAngle();
-void set_head_node_height_by_mode(DrawObjFull *o, u8 mode);
+void Char_SetChestHeightByMode(DrawObjFull *o, u8 mode);
 void transform_local_offset_by_actor_yaw(DrawObjFull *o, f32 *out, f32 *local);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 typedef struct SndOwner SndOwner;
-void Sound_StartFromBank(SndOwner *owner, s32 id, u8 table);
+void Attack_StartFromList(SndOwner *owner, s32 id, u8 table);
 void Effect_Spawn41AtActor(DrawObjFull *o);
 
 typedef struct {

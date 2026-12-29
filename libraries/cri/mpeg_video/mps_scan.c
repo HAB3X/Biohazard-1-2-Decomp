@@ -1,17 +1,14 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mps_scan.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mps.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The functions below compile to the same bytes as Outbreak's. The donor file's other parts are only
+   declared here.
    Words used here: a marker is the 4 bytes that start each header of a movie: 0, 0, 1 and one byte for its kind; a
    header is the short description in front of each part of a movie (the whole movie, a group of pictures, one picture);
    the stream splitter (MPS) sorts the picture and sound packets of a movie file apart; error numbers starting 0xFF are
    CRI's (listed in libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
-#define mpsdmx_Finish MPSGET_Finish
 #include "cri/mps_ob.h" /* Outbreak's layout */
 #include "cri/mps.h"
 #include "cri/mpsbits.h"
@@ -25,9 +22,7 @@ extern MpsWork *mps_work;
    that is not a valid splitter is reported as error 0xFF020201 (CRI's code for "bad splitter record"), and then the
    answer is whatever was left in place: the code gives no value on that path. The original was written that way, so
    the C keeps it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mps.c MPS_GetPackHd
 int MPS_GetPackHd(MpsHn *mps, MpsPackHd *out)  {
     int result;
@@ -44,12 +39,9 @@ int MPS_GetPackHd(MpsHn *mps, MpsPackHd *out)  {
 int MPS_Destroy(MpsHn *mps);
 
 /* Shuts the stream-splitting part down: gives back every splitter still in use, then ends the two helper parts that
-   MPS_Init started, mpsutl and MPSGET (the code writes MPSGET_Finish by Digimon World 4's name for it,
-   mpsdmx_Finish; the #define line at the top swaps our name in). Runs when the game shuts its movie player down after
+   MPS_Init started, mpsutl and MPSGET (MPSGET_Finish). Runs when the game shuts its movie player down after
    a movie (end_movie_playback, through the decoder's SFMPS_Finish).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mps.c MPS_Finish
 void MPS_Finish(void)  {
     MpsWork *work = mps_work;
@@ -63,7 +55,7 @@ void MPS_Finish(void)  {
             MPS_Destroy(mps);
     }
     mpsutl_Finish();
-    mpsdmx_Finish();
+    MPSGET_Finish();
 }
 
 int MPSLIB_SetErr(MpsHn *mps, int code);
@@ -74,9 +66,7 @@ MpsHn *mpslib_SearchFreeHn(void);
 
 /* Finds a stream splitter that is not in use. Runs from MPS_Create, when the game makes its movie player. Out: the
    splitter, or 0.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mps.c mpslib_SearchFreeHn
 MpsHn *mpslib_SearchFreeHn(void)  {
     int nhn = mps_work->nhn;
@@ -96,9 +86,7 @@ int MPS_Destroy(MpsHn *mps);
 /* Marks the three values of a pack header record (the MPEG-1 mark, the movie's clock and the data rate; see
    mpsdec_DecPackHd) as not read yet (-1). MPEG-1 and MPEG-2 are the two standard layouts of a movie file. Runs each
    time a splitter record is set up for a movie (mpslib_InitHn).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void mpslib_InitPack(int *pack) {
     pack[0] = -1;
     pack[1] = -1;
@@ -115,9 +103,7 @@ void mpslib_InitPket(void *pket);
    bytes; see mpsdec_DecPketHd), and marks all its header records as not read yet: the pack header, the last system
    header, the last system header of each of three kinds, and the last packet header. Runs from MPS_Create, when the
    game makes its movie player.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 MpsHn *mpslib_InitHn(MpsHn *hn) {
     UTY_MemsetDword(hn, 0, sizeof(MpsHn) / 4);
     hn->stat = MPS_HN_USED;
@@ -142,9 +128,7 @@ void mpsdec_DecPketHd(MpsPesInf *out, unsigned char *p, int *len, int mode);
    `p`, the
    place; `unused`, the bytes in hand (not used); `len`, where to put how many bytes the header took; `kind`, where to
    put the marker's kind. Out: 1 for a pack or system header, 0 for a packet header or anything else.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 int mpsdec_DecOneHd(MpsHn *mps, unsigned char *p, int unused, int *len, int *kind) {
     int ret;
     unsigned int k;
@@ -174,9 +158,7 @@ int mpsdec_DecOneHd(MpsHn *mps, unsigned char *p, int unused, int *len, int *kin
    than the processor holds at once; the code keeps it divided by 4, which fits. It also notes in scr[0] whether the
    file is in the older MPEG-1 layout (1) or MPEG-2 (0), the two standard movie layouts CRI's player reads. In: `out`,
    where to put the values; `p`, the header; `len`, where to put its length (12 bytes).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpsdmx.c mpsdmx_ParsePack (the same bytes as this function, under the donor's name)
 void mpsdec_DecPackHd(MpsPackHd *out, unsigned char *p, int *len) {
     unsigned int cur, nxt;
@@ -206,9 +188,7 @@ void mpsdec_DecPackHd(MpsPackHd *out, unsigned char *p, int *len) {
    pictures locked to the clock. The entries for individual streams are skipped. Runs while a movie plays, for each
    system header (most movies have one, at the start). In: `out`, where to put the values; `p`, the header; `len`,
    where to put its length.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpsdmx.c mpsdmx_ParseSysHd (the same bytes as this function, under the donor's name)
 void mpsdec_DecSysHd(MpsSysHd *out, unsigned char *p, int *len) {
     unsigned int cur, nxt;
@@ -249,9 +229,7 @@ void mpsdec_DecSysHd(MpsSysHd *out, unsigned char *p, int *len) {
 /* Reads the header of one packet of a movie file: which stream it belongs to, how long it is, and its time stamps. In:
    `pes`, where to put the values; `pos`, the header; `len`, where to put the header's length; `pesSw`, 2 when the
    packet states its length in 2 bytes, otherwise in 4. Runs while a movie plays, for each packet.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpsdmx.c mpsdmx_ParsePes (the same bytes as this function, under the donor's name)
 void mpsdec_DecPketHd(MpsPesInf *pes, unsigned char *pos, int *len, int pesSw) {
     unsigned int cur, nxt;
@@ -371,9 +349,7 @@ void mpsdec_DecPketHd(MpsPesInf *pes, unsigned char *pos, int *len, int pesSw) {
    where to put which kinds were seen. Runs while a movie plays, each time a stretch of the movie file comes in from
    the disc (sfmps_DecodeOneUnit), and when the decoder looks a movie file over first. Out: 0, or error 0xFF020301
    (CRI's number for "this record is not a splitter in use", from this function).
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpsdmx.c MPS_DecHd and mpsdmx_Decode (the same bytes as this function, under the donor's name)
 int MPS_DecHd(MpsHn *mps, unsigned char *pos, int n, int *len, MpsScKind *flags) {
     int size;

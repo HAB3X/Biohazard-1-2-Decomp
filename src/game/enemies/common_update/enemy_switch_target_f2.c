@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > enemies > common update > enemy_switch_target_f2.c */
-/* An enemy turns on whoever hit it (File 2's version; File 1's is in common_update.c).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* An enemy turns on whoever hit it (File 2's version; File 1's is in common_update.c). */
 
 #include "common.h"
 #include "object.h"
@@ -28,11 +25,7 @@ s32 Char2_IsInMotion41(DrawObjFull *o);
    follow (see the "follow" note below).
    When the game runs it: when an enemy takes a hit.
    In: t, the enemy; chance, how likely it is to turn, out of 32.
-   Out: 1 when the enemy took the attacker as its target, 0 when it did not.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Out: 1 when the enemy took the attacker as its target, 0 when it did not. */
 s32 Enemy_SwitchTargetToAttacker(Thing *t, s32 chance) {
     DrawObjFull *c; /* whoever hit the enemy */
     u8 set; /* the enemy's row in the table of enemy groups (gEnemySets) */
@@ -106,7 +99,7 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, s32 chance) {
     /* Keep the target for a while: a table gives a number of seconds for each enemy type. A second is 60 ticks, and
        gFrameStep is how many ticks one frame takes (2 in play), so 60 / gFrameStep is the 30 frames in a second. */
     t->targetHoldFrames = (s16)D_00737A90[t->kind] * (s16)(60 / gFrameStep);
-    /* A second timer of 5 seconds (300 ticks); what it holds back is not known yet. */
-    ((TargetHoldView *)t)->holdTimer = 300 / gFrameStep;
+    /* For 5 seconds (300 ticks) it may not switch to a player right beside it either. */
+    t->nearSwitchWait = 300 / gFrameStep;
     return 1;
 }

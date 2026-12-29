@@ -14,7 +14,7 @@ typedef struct {
 } CaterpillarWait;
 
 extern s32 D_249FA0[4], D_249FA8[4];
-extern FourFloats **D_007350C4[];
+extern FourFloats **gCaterpillarSpheres[];
 extern ActorF2 *D_0024B1F4;
 extern u8 D_0024B1F8;
 

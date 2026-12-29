@@ -11,8 +11,7 @@
    shared key over an open line; reference count: how many parts of the program still use a record; it is freed when
    that reaches 0; error report a/b/c: a note kept in a list for a developer (no player sees it); a is the library part,
    b the function, c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus that part's
-   number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -52,9 +51,7 @@ typedef struct dsa_st {
 
 /* Packs a DSA key's three shared numbers. With no output given it only works out the length. Out: the length.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_PUBKEY_set.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_PUBKEY_set. */
 // src: PES6 src/overlays/https/func_00BB5BF8.c func_00BB5BF8
 int i2d_DSAparams(DSA *a, unsigned char **pp) {
     BIGNUM *num[3];

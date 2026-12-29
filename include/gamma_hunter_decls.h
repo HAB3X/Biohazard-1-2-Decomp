@@ -2,6 +2,7 @@
 #ifndef GAMMA_HUNTER_DECLS_H
 #define GAMMA_HUNTER_DECLS_H
 
+#include "ver.h"
 #include "common.h"
 #include "thing.h"
 #include "game_enemies_gamma_hunter_types.h"
@@ -10,10 +11,8 @@
 typedef struct {
     u8 pad0[0x115];
     u8 bits;            /* 0x115: bit 0 */
-    u8 pad116[VER(0xB1E, 0xB36) - VER(0x116, 0x116)];
-    u8 canGrab;         /* 0xB1E (File 2: 0xB36) */
-    u8 padB1F[0xD04 - 0xB1F];
-    f32 step[3];        /* 0xD04 */
+    u8 pad116[ENM_VER(0xD04, 0xD1C) - 0x116];
+    f32 step[3];        /* 0xD04 / 0xD1C */
 } GammaAmbushView;
 
 /* How far its lunge reaches, by frame rate (D_0023A838; 8-aligned in the data, so it is copied as one doubleword). */

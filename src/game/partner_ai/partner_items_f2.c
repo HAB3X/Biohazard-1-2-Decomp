@@ -7,10 +7,7 @@
    taking an item into the partner's pockets, making room first if it must. File 1's twin of Partner_TakeItem is in
    picking_up_items.c.
 
-   This file is part of SINGLE.BIN, the offline-play program.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   This file is part of SINGLE.BIN, the offline-play program. */
 #include "partner_ai_file2.h"
 #include "partner_ai_talking.h"
 
@@ -26,13 +23,10 @@
         red    (hemostat)           the player is bleeding
         green  (antidote)           the player is poisoned
         white  (antivirus)          the player's virus is over 30% of what kills that character
-   Name: worked out from what it does.
+
    Written this way so it rebuilds the original exactly; the game plays the same. Code note: the virus count is
    turned into a number with a fraction as one that cannot be below 0, and the item number comes in whole and is cut
-   to a byte here, though the caller (weapons.c) hands over a byte; the original does both.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   to a byte here, though the caller (weapons.c) hands over a byte; the original does both. */
 u8 Partner_RankCapsuleShooter(DrawObjFull *o, s32 item) {
     f32 health; /* the lead player's health as a share of full health (0 to 1) */
     u8 rank = CAPSULE_RANK_NONE; /* the answer: "do not choose it" until a case below says otherwise */
@@ -44,7 +38,7 @@ u8 Partner_RankCapsuleShooter(DrawObjFull *o, s32 item) {
     switch (gRoomItems[(u8)item].itemId) {
     case ITEM_CAPSULE_SHOOTER_BLUE:
         health = (f32)gPlayers[0].hp / (f32)gPlayers[0].maxHp;
-        if (health <= D_002492A4) { /* D_002492A4 is 0.6 */
+        if (health <= gSwellFullRed) { /* gSwellFullRed is 0.6 */
             rank = CAPSULE_RANK_RECOVERY_MEDICINE;
         }
         break;
@@ -84,10 +78,7 @@ u8 Partner_RankCapsuleShooter(DrawObjFull *o, s32 item) {
    Name: worked out from what it does (File 1's twin's name; the same steps and calls).
    Written this way so it rebuilds the original exactly; the game plays the same. Code note: the two free-place
    counts are kept as two-byte numbers and added as such, as the original does. Yoko's extra pockets are counted
-   from 1, so her pocket i is extraItems[i + 1].
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   from 1, so her pocket i is extraItems[i + 1]. */
 s32 Partner_TakeItem(DrawObjFull *o, s32 kind, s16 place) {
     s8 how = 0; /* where the item will go: 0 nowhere, else the first pockets or Yoko's extra ones */
     s16 room; /* free places in the first pockets */
@@ -114,7 +105,7 @@ s32 Partner_TakeItem(DrawObjFull *o, s32 kind, s16 place) {
             if (o->items[i] != 0 && ItemSlot_GetInfo(o->items[i])->unk15 <= 0 &&
                 get_single_inventory_priority_byte(o, o->items[i]) > 0) {
                 drop = o->items[i];
-                from = TAKE_FROM_ITEMS;
+                from = PUT_IN_ITEMS;
             }
         }
         /* Yoko: the same search through four of her extra places (extraItems[1] to [4], as many as
@@ -124,7 +115,7 @@ s32 Partner_TakeItem(DrawObjFull *o, s32 kind, s16 place) {
                 if (o->extraItems[i + 1] != 0 && ItemSlot_GetInfo(o->extraItems[i + 1])->unk15 <= 0 &&
                     get_single_inventory_priority_byte(o, o->extraItems[i + 1]) > 0) {
                     drop = o->extraItems[i + 1];
-                    from = TAKE_FROM_EXTRA_ITEMS;
+                    from = PUT_IN_EXTRA_ITEMS;
                 }
             }
         }
@@ -135,16 +126,16 @@ s32 Partner_TakeItem(DrawObjFull *o, s32 kind, s16 place) {
         }
     /* There was a free place: the first pockets if they have one, otherwise Yoko's extra ones. */
     } else if (room > 0) {
-        how = TAKE_FROM_ITEMS;
+        how = PUT_IN_ITEMS;
     } else if (extra > 0) {
-        how = TAKE_FROM_EXTRA_ITEMS;
+        how = PUT_IN_EXTRA_ITEMS;
     }
     /* Put the item in. With nowhere to put it, give up. */
     switch (how) {
-    case TAKE_FROM_ITEMS:
+    case PUT_IN_ITEMS:
         Char_AddItem(o, kind);
         break;
-    case TAKE_FROM_EXTRA_ITEMS:
+    case PUT_IN_EXTRA_ITEMS:
         Char_AddExtraItem(o, kind);
         break;
     default:
@@ -167,11 +158,7 @@ s32 Partner_TakeItem(DrawObjFull *o, s32 kind, s16 place) {
 
    The order: a hemostat if the player is bleeding; if not, recovery medicine if the player's health is at or under 60%;
    if not, an antidote if the player is poisoned. Its caller, Partner_FindReloadItem (weapons.c), answers it as the
-   item that reloads the shooter.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   item that reloads the shooter. */
 u8 Partner_ChooseCapsuleMedicine(DrawObjFull *o, u8 item) {
     f32 health; /* the lead player's health as a share of full health */
     s32 status; /* the lead player's status flags (bleeding, poisoned and so on) */
@@ -185,7 +172,7 @@ u8 Partner_ChooseCapsuleMedicine(DrawObjFull *o, u8 item) {
     status = gPlayers[0].status;
     if (status & PARTNER_STATUS_HEMOSTAT) {
         slot = Char_FindItemSlot(o, ITEM_HEMOSTAT);
-    } else if (health <= D_002492A4) {
+    } else if (health <= gSwellFullRed) {
         slot = Char_FindItemSlot(o, ITEM_RECOVERY_MEDICINE);
     } else if (status & PARTNER_STATUS_ANTIDOTE) {
         slot = Char_FindItemSlot(o, ITEM_ANTIDOTE);

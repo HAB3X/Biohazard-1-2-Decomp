@@ -7,8 +7,7 @@
      change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - list (stack): a growing list of entries.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/stack/stack.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -88,9 +87,7 @@
    new length (from adding it again), or -1 for a place outside the list.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_move
 int sk_move(st, loc, to_end)
 STACK *st;
@@ -117,9 +114,7 @@ int to_end;
 /* Adds an entry at the end of a list. Out: the list's new length, or 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_push
 int sk_push(st, data)
 STACK *st;
@@ -131,9 +126,7 @@ char *data;
 /* Adds an entry at the start of a list. Out: the list's new length, or 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_unshift
 int sk_unshift(st, data)
 STACK *st;

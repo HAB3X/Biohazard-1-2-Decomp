@@ -31,17 +31,17 @@ struct Shot *Shot_CreateAt(DrawObjFull *owner, Mat44 *m, Vec3 *pos, u8 kind) {
     *(Vec3 *)s->pos = *pos;
     s->mtx = *m;
     s->unkC8 = s->unkC0 = s->unkC4 = 0;
-    Sound_StartFromBank(s, D_007175C0[kind].sound, 2);
+    Attack_StartFromList(s, D_007175C0[kind].sound, 2);
     return s;
 }
 
-/* A flash: for two frames the task's lights get a power and a reach from the table, then both are freed and the task
-   ends.
+/* A flash: for one frame the task's lights get a power and a reach from the table, then both are freed and the task
+   ends. The second entry of each table is never used: the timer starts at 2 and is lowered before the test.
    File 2 only. */
 void Light_StepTwoFrameFlash(ActorF2 *o) {
     FadeLight *light = o->owner;
     FadeLight *glow = o->target;
-    TwoFrames power = D_002497E0;
+    TwoFrames falloff = D_002497E0;
     TwoFrames reach = D_002497E8;
 
     switch (o->act[0]) {
@@ -53,11 +53,11 @@ void Light_StepTwoFrameFlash(ActorF2 *o) {
     case 1:
         if (--o->timer0 > 0) {
             if (light != NULL) {
-                light->power = power.v[o->timer1];
+                light->falloff = falloff.v[o->timer1];
                 light->reach = reach.v[o->timer1];
             }
             if (glow != NULL) {
-                glow->power = power.v[o->timer1];
+                glow->falloff = falloff.v[o->timer1];
             }
         } else {
             Light_FreeSlot(light);

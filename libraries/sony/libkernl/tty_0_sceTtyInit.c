@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > tty_0_sceTtyInit.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/tty.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl.h"
 
@@ -70,9 +68,7 @@ void sceTtyHandler(int event, int param, TtyInfo *ti);
 /* Opens the debug text channel on the developer's cable. The C library's write and read call it on first use. Out: 1
    when open, 0 when there is no cable to open it on.
    The C library's read and write (glue.c) call it the first time debug text goes in or out.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/tty.c sceTtyInit
 int sceTtyInit(void)  {
     TtyPacket *packet;

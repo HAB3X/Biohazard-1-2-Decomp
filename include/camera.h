@@ -26,6 +26,19 @@ typedef struct {
     s32 roll;           /* 0x6C */
 } Camera;
 
+/* What each channel of a message's cut moves (CutWork.val). What 8 to 11 are for is not known. */
+enum CutChannel {
+    CUT_ROLL = 0, /* radians */
+    CUT_EYE_X = 1,
+    CUT_EYE_Y = 2,
+    CUT_EYE_Z = 3,
+    CUT_ZOOM = 4,
+    CUT_TARGET_X = 5,
+    CUT_TARGET_Y = 6,
+    CUT_TARGET_Z = 7,
+    CUT_CHANNELS = 12
+};
+
 /* A message's cut: 12 channels of keys over time (install_camera_chunk_channels starts one). */
 typedef struct {
     f32 val;            /* 0x00 */
@@ -40,8 +53,7 @@ typedef struct {
     f32 time;           /* 0x04 */
     f32 end;            /* 0x08 */
     CutKey *keys[12];   /* 0x0C: each channel's key now (NULL: none) */
-    f32 val[12];        /* 0x3C: 0 roll (radians), 1-3 the eye, 4 the lens, 5-7 the target;
-                                 8 isn't interpolated */
+    f32 val[12];        /* 0x3C: by CutChannel; 8 isn't interpolated */
 } CutWork;
 
 extern CutWork gMsgCut;

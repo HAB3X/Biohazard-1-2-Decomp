@@ -2,17 +2,11 @@
 /* BOTH GAMES | engine > sound > sound_p.c */
 /* Sound banks: Sound_StageBank copies a loaded .snd file's header and sample data into the staging areas that
    sebank.c's merge reads. The file's layout is described there.
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/sound.c.
-   Games: Both games.
-   Versions: Japanese. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/sound.c. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define gSndStageCount hdpack
 #define Sound_StageBank flSndJointSet
 
-#include "capcom/cse.h"
-#include "capcom/syssettings.h"
-#include "capcom/bgm.h"
-#include "capcom/sound.h"
 #include "capcom/display.h"
 #include "capcom/engine_math.h"
 #include "capcom/rand.h"
@@ -43,10 +37,7 @@ extern s32 gSndStageCount;
    the game's list name flSndJointSet).
    Name: from Monster Hunter 2's decomp.
    Code note: the sizes are handed to the copy as a 64-bit number (unsigned long on this compiler), as the original's
-   copy took them; the plain 32-bit size builds the code in a different order.
-
-   Games: Both games.
-   Versions: Japanese. */
+   copy took them; the plain 32-bit size builds the code in a different order. */
 // src: MH2 0x0018FAC0
 // src: MH1 0x002162F0
 void Sound_StageBank(SndFile *file) {

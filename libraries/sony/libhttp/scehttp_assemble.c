@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_assemble.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). The request line and headers of a client's request as one
    string. Through a proxy, except for HTTPS, the absolute URI is sent.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/scehttp_2.h"
 
 struct HttpMethod {
@@ -59,9 +58,7 @@ const char D_0071A1C8[] = ": ";
 /* Builds the text of a web request: the first line (method, address, protocol version), then one line for each header,
    then an empty line. In: `conn`, the connection. Out: the text (the caller frees it), or 0 with the connection's
    error set. transaction (http_client.c) calls it before it sends each request.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttp.c assemble_request
 char *assemble_request(struct sceHTTPClient *conn) {
     char *p;

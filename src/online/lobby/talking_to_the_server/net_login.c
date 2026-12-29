@@ -5,10 +5,7 @@
    event number for each part: 1 the user IDs came, 4 a warning came, 0 the login is over. A long message comes in parts
    of up to 0x600 (1,536) bytes, gathered in a buffer (CnetSys_w.xff8, size xff4, xff0 bytes so far) until the last.
 
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_login.c.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_login.c. */
 #include "capcom/lbnet_proto.h"
 #include "net_login_decls.h"
 
@@ -31,9 +28,7 @@ typedef struct {
    Handles the server's notice 0x6131, the account's user IDs and handles (the names other players see): reads them and
    gives event 1 to the login's callback. Ignored when no login is running. Runs when that notice arrives (the lobby's
    command table, gLobbyCmdHandler).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x007072D0
 // src: MH1 0x005AA690
 void _cnet_RecvFromLbs_NoticeUserId(void) {
@@ -50,9 +45,7 @@ void _cnet_RecvFromLbs_NoticeUserId(void) {
 /* Handles the server's news that the login is over (command 0x6104): ends the login job (__cnet_Login_Return), when one
    is running, so the login screens move on to the connection step. Runs when that message arrives (the lobby's table of
    message readers calls it).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x00707730
 void LobbyNotify_LoginDone(void) {
     if (CnetSys_w.burst[0].state != 0) {
@@ -62,9 +55,7 @@ void LobbyNotify_LoginDone(void) {
 
 /* __cnet_Login_Return: __cnet_ stands for lobby client.
    Ends the login job and gives event 0 to its callback, when a login is running. Runs for notice 0x6104.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x00707C30
 // src: MH1 0x005AADE0
 void __cnet_Login_Return(void) {
@@ -86,9 +77,7 @@ void __cnet_Login_Return(void) {
    which players are shown the notice (a byte; check_top_information_level tests it) and its text (up to 4,096 bytes).
    Then, or when the answer reports an error, the code that asked hears the result. Runs when that message arrives (the
    lobby's table of message readers calls it).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void _cnet_RecvFromLbs_AnswerTopInformation(void) {
     NetLoginInfo *info;
     u16 n;
@@ -131,9 +120,7 @@ void _cnet_RecvFromLbs_AnswerTopInformation(void) {
    job's function news 4, and the login warning screen shows it. Ignored when no login is running. Runs when that
    message arrives (the lobby's table of message readers calls it).
    Name: from Monster Hunter 1's symbols.
-   Code note: n is built in three statements; as one expression the original's registers come out different.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Code note: n is built in three statements; as one expression the original's registers come out different. */
 void _cnet_RecvFromLbs_RequestWarningMessage(void) {
     NetLoginNotice *notice;
     u16 n;

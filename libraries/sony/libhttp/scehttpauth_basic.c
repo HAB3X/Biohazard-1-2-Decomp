@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpauth_basic.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
-   sceHTTPSetBasicAuth: adds a Basic Authorization or Proxy-Authorization header.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   sceHTTPSetBasicAuth: adds a Basic Authorization or Proxy-Authorization header. */
 
 #include <stdio.h>
 #include <string.h>
@@ -24,9 +23,7 @@ const char D_0071A758[] = "Authorization";
    carries a login). In: `conn`; `user`, `pass`; `proxy`, non-zero when the login is for a proxy and not the
    server. Out: 0, or -1 when the name holds a colon or memory ran out. Only a test routine (cp_http.c's http_test_08)
    calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPSetBasicAuth
 #line 20
 

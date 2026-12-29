@@ -12,8 +12,7 @@
    - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
    - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
    - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
-   - @bug: a mistake in the original code, kept because the game has it.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   - @bug: a mistake in the original code, kept because the game has it. */
 
 #include <string.h>
 #include <stdio.h>
@@ -31,24 +30,22 @@
    the `type` the caller names, are never checked.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_verify.c RSA_verify
 int RSA_verify(int type, unsigned char *m, unsigned int m_len, unsigned char *sigbuf, unsigned int siglen, RSA *rsa) {
     int result = 0;
-    int itemLen2;
+    int bufLen;
     unsigned char *buf = 0;
     void *ctx = 0;
     R_EITEM *item = 0;
-    int itemLen = 0;
+    int index = 0;
 
     ctx = rsa_get_pk_ctx(rsa);
     if (ctx == 0) {
         goto end;
     }
 
-    if (R_EITEMS_find_item(rsa->eitems, 16, 16, &itemLen, &item, 0) != 0) {
+    if (R_EITEMS_find_item(rsa->eitems, 16, 16, &index, &item, 0) != 0) {
         goto end;
     }
 
@@ -56,16 +53,16 @@ int RSA_verify(int type, unsigned char *m, unsigned int m_len, unsigned char *si
         goto end;
     }
 
-    itemLen2 = item->length;
-    if ((buf = R_malloc(itemLen2)) == 0) {
+    bufLen = item->length;
+    if ((buf = R_malloc(bufLen)) == 0) {
         goto end;
     }
 
-    if (PK_pub_dec(ctx, buf, &itemLen2, (void *)itemLen2, sigbuf, (void *)siglen, 0) != 0) {
+    if (PK_pub_dec(ctx, buf, &bufLen, (void *)bufLen, sigbuf, (void *)siglen, 0) != 0) {
         goto end;
     }
 
-    if ((m_len != 0) && ((unsigned int)itemLen2 > m_len) && (memcmp(m, (char *)buf + (itemLen2 - m_len), m_len) == 0)) {
+    if ((m_len != 0) && ((unsigned int)bufLen > m_len) && (memcmp(m, (char *)buf + (bufLen - m_len), m_len) == 0)) {
         result = 1;
     } else {
         result = 0;

@@ -4,8 +4,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imep.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "capcom/types_4.h"
 
 #include "access/ime_types.h"
@@ -25,9 +24,7 @@ void disp_kouho();
    1. ("gun" is Japanese for group.) The window keeps 10 places for the count of candidates still to come, and each
    candidate takes its width plus 4 for its number and the gap. In: `k`, the first candidate. Out: the count; 0 when
    there is no candidate.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00246FD0
 int inc_gun(KH *k) {
     int n;
@@ -60,9 +57,7 @@ int inc_gun(KH *k) {
    to the first group after the last, 0 to stop there. Out: 1 when it moved; 0 when it was on the last group and
    `wrap` is 0. It runs when the player steps forward past the last choice shown (api_movekh). api_moveblk
    also runs it, but the game never sends that request (22 or 23).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00247080
 int next_gun(int disp, int wrap) {
     KH *old;
@@ -92,9 +87,7 @@ int next_gun(int disp, int wrap) {
    1 to go round to the last group from the first, 0 to stop there. Out: 1 when it moved; 0 when it was on the first
    group and `wrap` is 0. It runs when the player steps back past the first choice shown (api_movekh). api_moveblk
    also runs it, but the game never sends that request (22 or 23).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00247130
 int back_gun(int disp, int wrap) {
     KH *old;

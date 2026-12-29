@@ -4,10 +4,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
-   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,17 +16,15 @@
 #include "game_enemies_licker_decls.h"
 #include "licker_follow_surface.h"
 
-#define MOTION_CRAWL_RIGHT 10
-#define MOTION_CRAWL_LEFT 11
+/* Its two sideways crawls; which is to the left and which to the right is not known yet. */
+#define MOTION_CRAWL_SIDE_A 10
+#define MOTION_CRAWL_SIDE_B 11
 #define TURN_STEP VER(15, 12)
 
 /* Remembers what the licker was doing (its step and motion) and starts turning onto another surface (action 1, step 15
    in File 1, 12 in File 2: TURN_STEP), at the given piece (the input is called step, but it is the piece: which
    corner).
-   Called by Licker_FollowSurfaceEdge when the licker meets a corner.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Licker_FollowSurfaceEdge when the licker meets a corner. */
 static inline void start_surface_turn(Thing *t, s32 step) {
     SpiderTail *v = (SpiderTail *)t;
 
@@ -42,16 +37,12 @@ static inline void start_surface_turn(Thing *t, s32 step) {
 }
 
 /* Turns the licker to face along the line between two points; when it crawls sideways it faces a quarter turn off that
-   line (0x4000), so it keeps crawling sideways: a quarter turn one way in its right crawl (motion 10), the other way in
-   its left crawl (motion 11).
-   Called by Licker_FollowSurfaceEdge when the licker turns onto another surface.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   line (0x4000), so it keeps crawling sideways: a quarter turn one way in motion 10, the other way in motion 11.
+   Called by Licker_FollowSurfaceEdge when the licker turns onto another surface. */
 static inline void face_along(Thing *t, f32 *from, f32 *to) {
-    if (t->motion == MOTION_CRAWL_RIGHT) {
+    if (t->motion == MOTION_CRAWL_SIDE_A) {
         t->rot[1] = Geom_HeadingTo(from, to) + 0x4000;
-    } else if (t->motion == MOTION_CRAWL_LEFT) {
+    } else if (t->motion == MOTION_CRAWL_SIDE_B) {
         t->rot[1] = Geom_HeadingTo(from, to) - 0x4000;
     } else {
         t->rot[1] = Geom_HeadingTo(from, to);
@@ -65,11 +56,8 @@ static inline void face_along(Thing *t, f32 *from, f32 *to) {
    it; 4 three line tests round the edge: along the face (an inside corner ahead), down into the surface (the same
    surface bending), back along the inner line (an outside corner); 5 nothing found: go back, forget its targets, idle;
    6 line up with what it found.
-   Called every frame from the licker's update (Licker_Update in File 1, Licker_UpdateF2 in File 2, both still in
-   assembly) while it crawls; you see it go round corners.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame from the licker's update (Licker_Update in File 1, Licker_UpdateF2 in File 2) while it crawls;
+   you see it go round corners. */
 void Licker_FollowSurfaceEdge(Thing *t) {
     SpiderTail *v = (SpiderTail *)t;
     s32 kind;
@@ -103,7 +91,7 @@ void Licker_FollowSurfaceEdge(Thing *t) {
     /* 2: the point ahead along its move, on its surface's face: 60 game units when it crawls sideways, else 100; its
        radius (how far it stands off a surface) 51 or 101. */
     end = *(Vec3 *)t->vel;
-    if (t->motion == MOTION_CRAWL_RIGHT || t->motion == MOTION_CRAWL_LEFT) {
+    if (t->motion == MOTION_CRAWL_SIDE_A || t->motion == MOTION_CRAWL_SIDE_B) {
         Vec3_Scale(&step.x, &end.x, 60.0f / length);
         radius = 51.0f;
     } else {

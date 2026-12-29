@@ -3,16 +3,13 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/usbkb/usbkb_7.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. The keyboard record is in include/sdk/libusbkb.h.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libusbkb.h"
 
 /* Takes the oldest key out of a keyboard's queue of keys waiting to be reported again (key repeat). The key reading
    (SetResult_Read) calls it when the driver has nothing new. In: `i`, which keyboard; `out`, where to put the key.
-   Out: 0 when a key was taken, -1 when the queue is empty. Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Out: 0 when a key was taken, -1 when the queue is empty. Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/usbkb/usbkb_7.c pop_repbuf
 int pop_repbuf(int i, unsigned short* out)  {
     UsbKbRepeat* q = &USBKB_dev[i].repeat;
@@ -30,9 +27,7 @@ extern unsigned short sceUsbKbCnvRawCode(int,unsigned char,unsigned char,unsigne
    (its code type, sceUsbKbSetCodeType). The key reading (SetResult_Read) calls it for each report. In: `kb`, which
    keyboard; `mods`, the held modifier keys; `locks`, the lock lights; `count`, the most keys; `src`, the keys; `dst`,
    where to put them. Out: how many were copied (the copy stops at the first 0). Name: from Monster Hunter's symbol
-   list.
-   Games: Both games.
-   Versions: Japanese. */
+   list. */
 // src: SYPHON src/lib/usbkb/usbkb_7.c cnv_keycode
 int cnv_keycode(int kb,unsigned char mods,unsigned char locks,int count,unsigned short *src,unsigned short *dst)
 {

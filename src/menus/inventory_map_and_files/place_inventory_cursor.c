@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | menus > inventory map and files > place_inventory_cursor.c */
-/* Where the item cursor sits on the item screen.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Where the item cursor sits on the item screen. */
 
 #include "common.h"
 #include "options.h"
@@ -23,10 +20,8 @@
 #define LIST_POCKETS 0
 #define LIST_OWN_ITEM 1
 
-/* Counts the players before a player in this room: the place of its list on the screen (0 for this machine's own).
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Answers the place of a player's list on the screen: 0 for this machine's own, 1 for the first other player in this
+   room, and so on. */
 static inline s32 row_of(s32 player) {
     u32 i;
     s32 n;
@@ -39,7 +34,7 @@ static inline s32 row_of(s32 player) {
         if (i == gGame.playerNo) {
             continue;
         }
-        if (test_any_room_owner_by_session_mode(i) == 1 && gOptions.room == gPlayers[i].room) {
+        if (Session_IsPlayerInRoom(i) == 1 && gOptions.room == gPlayers[i].room) {
             n++;
         }
         if (i == player) {
@@ -55,11 +50,7 @@ static inline s32 row_of(s32 player) {
    `which` picks the list. LIST_POCKETS: the player's own cells, two to a row, lower down for each other player in the
    room who comes before. LIST_OWN_ITEM: the first storage cell, in the right column below the pockets. Any other
    number: the storage cells from the second on (the bag), two to a row from the top. Entry 4 and up of the pockets
-   sits where the own item does; the mark stored for it is that of the player's first cell.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   sits where the own item does; the mark stored for it is that of the player's first cell. */
 void place_inventory_cursor(u8 entry, u8 *outEntry, s32 player, s32 which, s32 second) {
     s16 list;
     InvCell *cell;

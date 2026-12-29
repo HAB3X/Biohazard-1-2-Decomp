@@ -112,7 +112,6 @@ kInstallSlash = 0x0056C6C8;
 kInstallTimeLeftFormat = 0x0056C710;
 kInstallPercentFormat = 0x0056C720;
 f2_D_00580000 = 0x00580000;
-f2_D_00580010 = 0x00580010;
 f2_D_00580098 = 0x00580098;
 f2_D_005800A0 = 0x005800A0;
 f2_D_00580148 = 0x00580148;
@@ -167,19 +166,18 @@ gShopPoints = 0x00311D34;
 D_00311D53 = 0x00311D53;
 D_00311D55 = 0x00311D55;
 open_archive_member_by_name = 0x001A9770; // type:func guess
-// src: BEHAVIOUR what the code does
+// src: BEHAVIOUR own1_f2.c: calls set_frame_wait and stores the number in the options
 Options_SetFrameWait = 0x001AEFE0; // type:func
 D_00311D40 = 0x00311D40;
 D_00311D58 = 0x00311D58;
 D_00311D80 = 0x00311D80;
 D_00311E20 = 0x00311E20;
 D_00311E48 = 0x00311E48;
-D_003130D8 = 0x003130D8;
 gCollectionFlags = 0x0031313C;
 gSceneMusicState = 0x0024B084;
 D_0024B090 = 0x0024B090;
-// src: BEHAVIOUR own2_f2.c: gives a new game state its opening flags
-set_new_game_flags = 0x001B0300; // type:func
+// src: BEHAVIOUR marks every COLLECTION entry got and new and every scenario cleared; the title's secret code runs it (was set_new_game_flags)
+Unlocks_OpenAll = 0x001B0300; // type:func
 // src: BEHAVIOUR ingame.c description 'hands the camera to the renderer'; body fills the default fov and width and passes the camera to the renderer
 Camera_SendToRenderer = 0x003489A0; // type:func
 play_sound_table_entry = 0x001B9B00; // type:func guess
@@ -228,7 +226,7 @@ Collection_ReturnToList = 0x00544690; // type:func
 CollectionPictures_Setup = 0x00544C40; // type:func
 // src: BEHAVIOUR builds the file name of entry i's picture from its name; nothing is searched
 Collection_BuildPictureFileName = 0x00544DA0; // type:func
-// src: BEHAVIOUR left stick as d-pad bits
+// src: BEHAVIOUR right stick as d-pad bits
 Collection_ReadStick = 0x00544E20; // type:func
 // src: BEHAVIOUR picture screen: load, fade, zoom, scroll, previous/next, leave
 CollectionPictures_Run = 0x005450A0; // type:func
@@ -298,8 +296,8 @@ draw_viewer_model_parts = 0x00548E00; // type:func
 get_viewer_skin_work_area = 0x00548FF0; // type:func
 // src: BEHAVIOUR body: builds the world matrix at 0x50 from angles and position, applies pushes
 update_viewer_matrix = 0x00549180; // type:func
-// src: BEHAVIOUR body: sets the root delta y from the height of bone 21 above the ground
-lift_viewer_root = 0x005490B0; // type:func
+// src: BEHAVIOUR body: moves the root by the height offset, mostly down; was lift_viewer_root
+Viewer_OffsetRootHeight = 0x005490B0; // type:func
 // src: BEHAVIOUR body: puts the eye dist away from the row and sets gCameraPos/gCameraTarget
 aim_viewer_camera = 0x00549480; // type:func
 // src: BEHAVIOUR body: flmatMakeScale on the first block by the model's scale
@@ -402,10 +400,10 @@ setup_wheel_element = 0x0055AF60; // type:func
 place_wheel_entries = 0x0055B7C0; // type:func
 // src: BEHAVIOUR body: sets a list element from a definition; nothing starts
 set_choice_picture = 0x00551FC0; // type:func
-// src: BEHAVIOUR body: hides and sets up the screen's own elements for the picked entry's rank
-setup_rank_elements = 0x0055ABE0; // type:func
-// src: BEHAVIOUR body: sets up the choice screen's elements for the picked entry's rank
-setup_choice_rank_elements = 0x0055ADF0; // type:func
+// src: BEHAVIOUR body: hides and sets up the screen's own elements by the picked scenario's number (formerly setup_rank_elements)
+SelectScreen_SetUpEventList = 0x0055ABE0; // type:func
+// src: BEHAVIOUR body: sets up the choice screen's elements by the picked scenario's number (formerly setup_choice_rank_elements)
+SelectScreen_SetUpChoiceEventList = 0x0055ADF0; // type:func
 // src: BEHAVIOUR body: fills the wheel's pictures from two entries before the picked one around to it
 fill_wheel_pictures = 0x0055B260; // type:func
 // src: BEHAVIOUR body: steps the wheel off an entry that should not stay picked, 1 when it moved
@@ -420,10 +418,10 @@ start_recorded_scene = 0x0055BF40; // type:func
 finish_scene_when_movie_ends = 0x0055C190; // type:func
 // src: BEHAVIOUR body: rebuilds the pick lists for a mode and counts the rows
 rebuild_pick_lists = 0x00556020; // type:func
-// src: BEHAVIOUR body: fills the menu lines with a player's records for a character and entry
-fill_character_records_menu = 0x00561850; // type:func
-// src: BEHAVIOUR body: fills the menu with a character's name line and the entry titles the player opened
-fill_character_entries_menu = 0x00561C30; // type:func
+// src: BEHAVIOUR body: fills the menu lines with a player's records for a scenario and difficulty (formerly fill_character_records_menu)
+Records_FillScenarioPage = 0x00561850; // type:func
+// src: BEHAVIOUR body: fills the menu with a scenario's name line and its events done (formerly fill_character_entries_menu)
+Records_FillScenarioEvents = 0x00561C30; // type:func
 // src: BEHAVIOUR body: fills the menu with the player's record counts
 fill_player_records_menu = 0x005620F0; // type:func
 // src: BEHAVIOUR body: lists a player's opened entries 1-0xB into the work's list

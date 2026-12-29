@@ -1,6 +1,5 @@
 /* Declarations shared by library code whose maker is not known.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef STATUS_REPORT_WRAPPER_H
 #define STATUS_REPORT_WRAPPER_H
 /* GCC library wrappers: forward the arguments to an inner call and,

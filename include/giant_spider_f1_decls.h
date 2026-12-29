@@ -39,7 +39,7 @@ void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 s32 get_first_room_owner(s32 room);
 #endif
 #ifdef VERSION_F1
-void Enemy_StartReactionTimer(Thing *t);
+void Enemy_StartSetTimer(Thing *t);
 #endif
 #ifdef VERSION_F1
 void GiantSpider_StartDownAfterHit(Thing *t);

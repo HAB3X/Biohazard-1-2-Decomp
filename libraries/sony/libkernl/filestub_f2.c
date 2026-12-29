@@ -3,8 +3,7 @@
 /* Sony's kernel library (libkernl): file calls that the sound processor carries out.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
    src/sony/libkernl/filestub.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define __ps2_klibinfo__ D_001F0320
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/sif.h"
@@ -81,9 +80,7 @@ int _sceCallCode(const char *name, int cmd);
    match or either side accepts any version; non-zero when they differ.
    Name: Sony's, from Monster Hunter's symbol list.
    sceOpen runs it before the first file is opened, so the game finds out at once if the disc's file service is the
-   wrong one.
-   Games: File 2 only.
-   Versions: Japanese. */
+   wrong one. */
 // src: DW4 src/sony/libkernl/filestub.c _fs_version
 int _fs_version(void) {
     /* The library's version letters sit 12 bytes into a short text the kernel library keeps about itself (its name and
@@ -104,9 +101,7 @@ int _fs_version(void) {
    Out: a file number from 0 to 31 for the other file functions, or a negative error number.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
    The game opens every disc and hard-disk file with it: loading data files, the hard-disk install, and the developer's
-   debug files.
-   Games: File 2 only.
-   Versions: Japanese. */
+   debug files. */
 // src: DW4 src/sony/libkernl/filestub.c sceOpen
 int sceOpen(const char *name, int flag, ...) {
     FsOpenCallRequest *req = (FsOpenCallRequest *)&_send_data;
@@ -193,9 +188,7 @@ int sceOpen(const char *name, int flag, ...) {
 
 /* Removes an empty folder. In: `name`. Out: 0, or a negative error number.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   No code in File 2 calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   No code in File 2 calls it. */
 // src: DW4 src/sony/libkernl/filestub.c sceRmdir
 int sceRmdir(const char *name) {
     return _sceCallCode(name, FS_RMDIR);
@@ -204,9 +197,7 @@ int sceRmdir(const char *name) {
 /* Removes a device driver (the small program on the second processor that looks after one device) from the file
    system. In: `name`. Out: 0, or a negative error number.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   No code in File 2 calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   No code in File 2 calls it. */
 // src: DW4 src/sony/libkernl/filestub.c sceDelDrv
 int sceDelDrv(const char *name) {
     return _sceCallCode(name, FS_DELDRV);
@@ -214,9 +205,7 @@ int sceDelDrv(const char *name) {
 
 /* Changes the folder that names without a full path are looked up in. In: `name`. Out: 0, or a negative error number.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   No code in File 2 calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   No code in File 2 calls it. */
 // src: DW4 src/sony/libkernl/filestub.c sceChdir
 int sceChdir(const char *name) {
     return _sceCallCode(name, FS_CHDIR);
@@ -224,9 +213,7 @@ int sceChdir(const char *name) {
 
 /* Detaches a storage device attached with sceMount. In: `device`, its name. Out: 0, or a negative error number.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   The hard-disk code calls it (unmount_pfs0) when it has finished with the game's hard-disk area.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The hard-disk code calls it (unmount_pfs0) when it has finished with the game's hard-disk area. */
 // src: DW4 src/sony/libkernl/filestub.c sceUmount
 int sceUmount(const char *device) {
     return _sceCallCode(device, FS_UMOUNT);

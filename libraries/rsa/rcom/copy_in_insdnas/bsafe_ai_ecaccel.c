@@ -5,9 +5,7 @@
    disc and network check, run before File 2 goes online) uses this library to scramble, unscramble and check its
    data; the player sees only the check's progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the
    published source of Sony's BB Navigator). Words such as descriptor and record are explained in
-   libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_ecaccel.c
 /* This overlay's C already defines these under their address names. */
@@ -22,9 +20,7 @@ extern unsigned char AIT_ECAcceleratorTablePointer[12];
 /* Hands back the descriptor for "a speed-up table for elliptic-curve sums". A caller hands a descriptor and its
    settings to an algorithm record to pick an algorithm. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int AI_ECAcceleratorTable(void **info)
 {
     *info = &AIT_ECAcceleratorTable;
@@ -35,9 +31,7 @@ int AI_ECAcceleratorTable(void **info)
    the record, and the table's bytes and length. Out: 0 (also when a table is already there), BE_ALGORITHM_NOT_SET
    when the record's algorithm has no place for a table, or an error when memory runs out. Runs during the DNAS
    check, when a scrambler that takes such a table is set up.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int AIT_ECAcceleratorTableAddInfo(void *key, BsafeAlgorithmObj *obj, void **header)
 {
     void *existing;

@@ -22,38 +22,39 @@ s32 Enemy_TakeHitAndMarkDead(ActorF2 *o) {
     request_spatial_actor_sound_bank12(o, 0, 0);
     gHitEffects[o->hitKind](o, 0x33);
     by = Enemy_FindAttacker(o);
-    o->unk11C = (s32)by;
+    o->partner = by;
     Player_ClearFrameCounterD2C(by);
     Enemy_ResetKindBAndEDelays();
     Enemy_PickShotSpots(o);
-    func_00595390(0, 0, 2.0f, 6, 0);
+    Camera_ShakeByKeys(0, 0, 2.0f, 6, 0);
     result = (s8)Enemy_ApplyHitDamage(o, by, 1000);
     if (result == 1) {
-        gEnemySetsDead[o->set].v = 1;
+        gEnemySets[o->set].dead = 1;
     }
-    o->unkC54 = 2;
+    o->tellOthers = 2;
     return result;
 }
 
 /* Starts an enemy's death at sub-step 0: health to -1 (its set's too), no more hits, three sounds and flag 0x800 of
-   the room; sub-step 0xFF, already dead when the room loads, only sets the health.
+   the room. Sub-step 0xFF, a fresh start, takes the health, notes the message for the other players and goes on to
+   sub-step 0.
    File 2 only. */
 void Enemy_StartDeathWithSounds(ActorF2 *o) {
     switch (o->act[2]) {
     case 0xFF:
         o->act[2] = 0;
         o->hp = -1;
-        D_0071A04C[o->set].hp = -1;
-        o->unkC54 = 0x36;
+        gEnemySets[o->set].hp = -1;
+        o->tellOthers = 0x36;
         break;
     case 0:
         o->act[0] = 4;
         o->act[1] = 0;
         o->noHitTimer = 0xFF;
         o->hp = -1;
-        D_0071A04C[o->set].hp = -1;
-        Sound_StartFromBank(o, 0x98, 1);
-        Sound_StartFromBank(o, 0x25, 1);
+        gEnemySets[o->set].hp = -1;
+        Attack_StartFromList(o, 0x98, 1);
+        Attack_StartFromList(o, 0x25, 1);
         Effect_SpawnForEnemy(o, 0);
         request_spatial_actor_sound_bank12(o, 0, 0);
         gWorldState.flags[1] |= 0x800;
@@ -67,10 +68,10 @@ void Enemy_StartDeathWithSounds(ActorF2 *o) {
 s32 Enemy_ReactToHitAndRelease(ActorF2 *o) {
     ActorF2 *by = Enemy_FindAttacker(o);
 
-    o->unk11C = (s32)by;
-    if (o->unkB36 == 1) {
-        o->unkB36 = 0;
-        by->unkB36 = 6;
+    o->partner = by;
+    if (o->grabAnswer == 1) {
+        o->grabAnswer = 0;
+        by->grabAnswer = 6;
     }
     gHitEffects[o->hitKind](o, 0xC);
     request_spatial_actor_sound_bank12(o, 6, 0);
@@ -78,9 +79,9 @@ s32 Enemy_ReactToHitAndRelease(ActorF2 *o) {
         if (o->act[1] == 1) {
             ActorF2 *held = o->held;
             if (held != NULL) {
-                held->unkB36 = 6;
+                held->grabAnswer = 6;
             }
-            Net_ReportHit(o);
+            Log_NoteHelpfulHit(o);
         } else {
             o->contactFlags |= 1;
         }
@@ -89,12 +90,12 @@ s32 Enemy_ReactToHitAndRelease(ActorF2 *o) {
             o->timer1 = 480 / gFrameStep;
         }
     }
-    Knockback_StartRandomPair(&D_249748, &o->unkCF0);
+    Knockback_StartRandomPair(&D_249748, &o->knockSlots);
     return 2;
 }
 
-/* Picks the side (act[3], 0 ahead or 1 behind) for the turn an enemy is about to make: from its turn so far in step 4,
-   from the way to the nearest item in step 7. In action 2, step 1 act[3] is made of two saved half-bytes instead.
+/* Picks the side (act[3], 0 ahead or 1 behind) for the turn an enemy is about to make: from where its target is in step
+   4, from the way to the nearest item in step 7. In action 2, step 1 act[3] is made of two saved half-bytes instead.
    File 2 only. */
 void Enemy_ChooseTurnSide(ActorF2 *o) {
     s16 turn;
@@ -129,7 +130,7 @@ void Enemy_ChooseTurnSide(ActorF2 *o) {
    is 1 or 6, 7 when it is 2, 3 or 4. Motion 0x34 goes back to standing when it ends.
    File 2 only. */
 void Zombie_ChooseStepByDoorStatus(ActorF2 *o) {
-    o->unkC9E = 1;
+    o->skipRootMotion = 1;
     if (o->motion == 0x34) {
         if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) > 0) {
             Zombie_SetMotionBlend(o, 0, 0);
@@ -137,7 +138,7 @@ void Zombie_ChooseStepByDoorStatus(ActorF2 *o) {
     } else {
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
     }
-    switch (Switch_GetStatus(D_0071A054[o->set].v)) {
+    switch (Switch_GetStatus(gEnemySets[o->set].place)) {
     case 1:
     case 6:
         o->act[2] = 11;
@@ -194,9 +195,9 @@ void Enemy_UpdateTouchSounds(ActorF2 *o) {
         if (--o->timer2 <= 0) {
             o->contactFlags &= 0xFE;
             if (random_number(1) & 1) {
-                Sound_StartFromBank(o, 0x91, 1);
+                Attack_StartFromList(o, 0x91, 1);
             } else {
-                Sound_StartFromBank(o, 0xD0, 1);
+                Attack_StartFromList(o, 0xD0, 1);
             }
         }
     } else if (Enemy_HasTouchedCharacter(o)) {
@@ -208,22 +209,23 @@ void Enemy_UpdateTouchSounds(ActorF2 *o) {
     D_0074E938[o->act[1]](o);
 }
 
-/* Runs an enemy that goes for a target; with no target it does what func_00701FE0 does instead. When it notices the
-   target within 200 units during step 1 it starts action 2, step 4; else the handler of its step runs.
+/* Runs an enemy that goes for a target; with no target it does what Enemy41_ChooseNext does instead. When it notices
+   the target within 200 units it starts action 2, step 4 (from step 1) or tries a close attack (from any other step);
+   else the handler of its step runs.
    File 2 only. */
 void Enemy_RunWithTarget(ActorF2 *o) {
-    if ((D_0024B2C4 = o->target) == NULL) {
-        func_00701FE0(o);
+    if ((gEnemy41Target = o->target) == NULL) {
+        Enemy41_ChooseNext(o);
         return;
     }
-    if (func_00701F00(o) && Enemy_NoticesIfRunHere((Thing *)o, D_0024B2C4, 0x8000, 0xE, 200.0f)) {
+    if (Enemy41_IsRunHere(o) && Enemy_NoticesIfRunHere((Thing *)o, gEnemy41Target, 0x8000, 0xE, 200.0f)) {
         if (o->act[1] == 1) {
             o->act[0] = 2;
             o->act[1] = 4;
             o->act[2] = 0xFF;
             o->act[3] = 0;
             o->contactFlags |= 1;
-            Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeedsColumn1[((u8 *)&o->unkBB8)[1]].speed);
+            Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeedsColumn1[o->speedRow].speed);
             return;
         }
         if (Enemy41_PickCloseAttack(o)) {
@@ -241,12 +243,13 @@ s32 Enemy_TestViewAndHeadingA(ActorF2 *o) {
     u32 low;
     u32 high;
 
-    if (Enemy_IsInView(&o->actor, o->unkD20, 0x6AA4)) {
+    if (Enemy_IsInView(&o->actor, o->savedPoint, 0x6AA4)) {
         return 1;
     }
     low = (u16)(o->standHeading - 0x4000);
     high = (u16)(o->standHeading + 0x4000);
     yaw = o->rot[1];
+    //! @bug Both ends wrap round: for a heading within a quarter turn of 0, low is above high and this never holds.
     if (yaw >= low && yaw <= high) {
         return 2;
     }
@@ -260,12 +263,13 @@ s32 Enemy_TestViewAndHeadingB(ActorF2 *o) {
     u32 low;
     u32 high;
 
-    if (Enemy_IsInView(&o->actor, o->unkD20, 0x6AA4)) {
+    if (Enemy_IsInView(&o->actor, o->savedPoint, 0x6AA4)) {
         return 1;
     }
     low = (u16)(o->standHeading - 0x4000);
     high = (u16)(o->standHeading + 0x4000);
     yaw = o->rot[1];
+    //! @bug Both ends wrap round: for a heading within a quarter turn of 0, low is above high and this never holds.
     if (yaw >= low && yaw <= high) {
         return 2;
     }

@@ -2,8 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > system > DTR_Create_f1.c */
 /* CRI DTR: data transfers between two stream joints (SJ).
    From a matched decomp.me scratch (decomp.me/scratch/Vw9SM).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define NULL 0
 #define DTR_MAX_OBJ 32
 
@@ -54,9 +53,7 @@ void scePrintf(const char *fmt, ...);
    `sj`, the pipe the data comes from; `sjd`, the pipe on the second processor's side it goes to. Out: the transfer,
    or 0 when all 32 records are in use.
    Name: CRI's, from Monster Hunter's symbol list.
-   The sound output (PS2RNA_Create) makes one per sound channel when the game sets up its sound.
-   Games: File 1 only.
-   Versions: Japanese. */
+   The sound output (PS2RNA_Create) makes one per sound channel when the game sets up its sound. */
 // src: DECOMPME Vw9SM.c DTR_Create
 DTR DTR_Create(SJ sj, SJ sjd) {
     DTR dtr;

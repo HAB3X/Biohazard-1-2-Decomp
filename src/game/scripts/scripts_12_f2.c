@@ -2,9 +2,7 @@
 /* File 2's room script ifs and ops (instructions of the small program each room carries to run its events): a coin
    toss, random flags, room objects, players, reactions, items and partners; plus Thanatos and other enemy steps,
    the code entry screen's digits and an effect job placed here. Each op gets the numbers after its code (args[0],
-   args[1] ...) and answers 0 to go on, or 2 when an if failed and it jumped.
-   Games: File 2 only.
-   Versions: Japanese. */
+   args[1] ...) and answers 0 to go on, or 2 when an if failed and it jumped. */
 
 #include "common.h"
 #include "world_state.h"
@@ -34,9 +32,10 @@
 #include "menus_in_game_decls.h"
 #include "game_enemies_thanatos_decls.h"
 #include "enums/scenario.h"
+#include "room_objects.h"
+#include "game_rooms_objects_types.h"
 
-extern s8 D_397B20[][4];    /* per id: [3] its room object, -1 for none */
-extern RoomObjRec gRoomObjects[];
+extern RoomExtra gRoomGrid;
 
 typedef struct {
     s32 packed; /* 0x00: a base flag in the low byte and a random span in the high byte */
@@ -94,10 +93,7 @@ void f2_func_005521B0(s32 a, f32 *m, Vec3 *pos, s32 id);
 /* Room script op 0x05, an if on a coin toss (args[0] picks which of the game's random-number series it draws from):
    passes on heads (1) when args[1] is not 0, on
    tails when args[1] is 0. When the test fails it skips to the matching else or endif and returns 2 (the script reads
-   on from there); when it passes it returns 0.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   on from there); when it passes it returns 0. */
 s32 Scr_IfCoinToss(s32 *args) {
     s32 n = args[0];
     s32 v = args[1];
@@ -121,10 +117,7 @@ s32 Scr_IfCoinToss(s32 *args) {
    story items use so they happen only once). args[0] holds two numbers: its lowest 8 bits are the first flag of a
    run, and its top 8 bits say how far past it the random pick may go (a random number is cut down to those bits and
    added). Passes when the picked flag is set and args[1] is not 0, or clear and args[1] is 0. When the test fails it
-   skips to the matching else or endif and returns 2 (the script reads on from there); when it passes it returns 0.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   skips to the matching else or endif and returns 2 (the script reads on from there); when it passes it returns 0. */
 s32 Scr_IfRandomFlag(FlagRandOp *op) {
     s32 packed;
     s32 roll;
@@ -148,45 +141,37 @@ s32 Scr_IfRandomFlag(FlagRandOp *op) {
     return 0;
 }
 
-/* Room script op 0xC2, an if: passes when room object args[0] (a moving piece of the room, such as a door or a lift;
-   a fixed table turns the script's number into the object) exists, is in state args[1] and is not moving. When the
-   test fails it skips to the matching else or endif and returns 2 (the script reads on from there); when it passes
-   it returns 0.
-   Name: worked out from what it does. "Room part" in the name stands for this room object.
-   How the games differ: File 1's op 0xC2 is script_op_condition_mapped_resource_type.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Scr_IfRoomPart(s8 *args) {
+/* Room script op 0xC2, an if: passes when the room object with number args[1] stands still on marked square args[0] of
+   the room's grid. When the test fails it skips to the matching else or endif and returns 2 (the script reads on from
+   there); when it passes it returns 0. */
+s32 Scr_IfMarkedSquareHoldsF2(s8 *args) {
     s32 x;
     s32 a = args[0];
     s8 k = args[4];
 
     gScript.ifDepth[(u8)gScript.cur]++;
-    x = D_397B20[a][3];
+    x = gRoomGrid.e[a].object;
     if (x < 0) {
         Script_SkipFalseIf();
         return 2;
     }
-    if (k != gRoomObjects[x].unk2 || (gRoomObjects[x].flags & 2)) {
+    if (k != gRoomObjects[x].id || (gRoomObjects[x].flags & 2)) {
         Script_SkipFalseIf();
         return 2;
     }
     return 0;
 }
 
-/* Room script op 0xC3, an if on room object args[0] (a moving piece of the room): with args[1] not 0 it passes when
-   the object exists; with 0 it passes when it does not exist or is moving. When the test fails it skips to the
-   matching else or endif and returns 2 (the script reads on from there); when it passes it returns 0.
-   Name: worked out from what it does. "Grid" in the name: room objects sit on the room's floor grid.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Script_IfGridPresent(s8 *args) {
+/* Room script op 0xC3, an if on marked square args[0] of the room's grid: with args[1] not 0 it passes when a room
+   object stands there; with 0 it passes when none does or it is moving. When the test fails it skips to the matching
+   else or endif and returns 2 (the script reads on from there); when it passes it returns 0. */
+s32 Scr_IfMarkedSquareTaken(s8 *args) {
     s32 x;
     s32 a = args[0];
     u8 v = args[4];
 
     gScript.ifDepth[(u8)gScript.cur]++;
-    x = D_397B20[a][3];
+    x = gRoomGrid.e[a].object;
     if (v != 0) {
         if ((s8)x < 0) {
             Script_SkipFalseIf();
@@ -204,11 +189,9 @@ s32 Script_IfGridPresent(s8 *args) {
 /* Room script op 0xEA, an if: passes when some player plays character args[0] and args[1] is 1, or none does and
    args[1] is 0. When the test fails it skips to the matching else or endif and returns 2 (the script reads on from
    there); when it passes it returns 0.
-   Name: worked out from what it does.
-   How the games differ: File 1's copy is in scripts.c.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Scr_IfKindInGame(u8 *args) {
+
+   How the games differ: File 1's copy is in scripts.c. */
+s32 Scr_IfCharacterInGame(u8 *args) {
     u8 kind = args[0];
     u32 i;
     u8 want = args[4];
@@ -230,9 +213,7 @@ s32 Scr_IfKindInGame(u8 *args) {
 
 /* Room script op 0x109: our character plays reaction args[0] (a short action, by its number), with args[1] as the
    number that goes with it. Which reactions the scripts use is not known yet. Returns 0 (the script goes on). You
-   see your character act.
-   Games: File 2 only.
-   Versions: Japanese. */
+   see your character act. */
 s32 func_00671D60(s32 *args) {
     s32 owner = args[0];
     s32 off = gGamePlayerNo[0] * 0x1100;
@@ -245,10 +226,7 @@ s32 func_00671D60(s32 *args) {
 
 /* Room script op 0x152, an if: with args[0] not 0 it passes when no player is out of the game ("all players in");
    with 0 it passes when at least one is. When the test fails it skips to the matching else or endif and returns 2
-   (the script reads on from there); when it passes it returns 0.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (the script reads on from there); when it passes it returns 0. */
 s32 Scr_IfAllPlayersIn(s32 *op) {
     s32 i;
     s32 any;
@@ -276,11 +254,9 @@ s32 Scr_IfAllPlayersIn(s32 *op) {
 /* Room script op 0x155, an if: passes when our character is character args[0] and args[1] is not 0, or is not and
    args[1] is 0. When the test fails it skips to the matching else or endif and returns 2 (the script reads on from
    there); when it passes it returns 0.
-   Name: worked out from what it does.
-   How the games differ: File 1's copy is in scripts.c.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Scr_IfOurKind(u32 *args) {
+
+   How the games differ: File 1's copy is in scripts.c. */
+s32 Scr_IfOurCharacter(u32 *args) {
     u8 kind = *(u8 *)&args[0];
     s32 v = args[1];
 
@@ -301,10 +277,7 @@ s32 Scr_IfOurKind(u32 *args) {
 
 /* Room script op 0x159, an if: passes when our character is dead (status mark 0x20) and args[0] is not 0, or is not
    and args[0] is 0. When the test fails it skips to the matching else or endif and returns 2 (the script reads on
-   from there); when it passes it returns 0.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   from there); when it passes it returns 0. */
 s32 Script_IfPlayerStatus20(s32 *args) {
     s32 v = args[0];
 
@@ -325,10 +298,7 @@ s32 Script_IfPlayerStatus20(s32 *args) {
 
 /* Room script op 0x178, an if: passes when at least one item with id args[1] lies in room args[0] and args[2] is not 0,
    or none does and args[2] is 0. When the test fails it skips to the matching else or endif and returns 2 (the script
-   reads on from there); when it passes it returns 0.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   reads on from there); when it passes it returns 0. */
 s32 Scr_IfItemInRoom(u8 *args) {
     u8 room = args[0];
     u16 id = *(u16 *)(args + 4);
@@ -352,10 +322,7 @@ s32 Scr_IfItemInRoom(u8 *args) {
 }
 
 /* Room script op 0x179: takes item args[1] from player args[0] (4 is ours), as if used up. Returns 0 (the script goes
-   on).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   on). */
 s32 Script_RemoveItemFromPlayer(s32 *args) {
     s32 who = args[0];
     s32 item = args[1];
@@ -367,14 +334,12 @@ s32 Script_RemoveItemFromPlayer(s32 *args) {
     return 0;
 }
 
-/* File 2's Thanatos while he wanders: once his own step number (act[2]) is past its start (not 255 or 0), and a mark
-   of his is clear (what that mark stands for is not known yet), he looks for a target up to 250 (0xFA) game units
-   away; when he finds one he goes on to Thanatos_PickSpottedAction. Otherwise he runs this frame's wander sub-step
-   (from his list of wander steps, by act[1]) and, outside the Showdown scenarios (1 to 3), the game sets player flag
-   0x50 (what it does is not known yet). Runs every frame while he wanders: you see him roam until he spots you.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2's Thanatos while he wanders: once his own step number (act[2]) is past its start (not 255 or 0), and a mark of
+   his is clear (what that mark stands for is not known yet), he looks for a target that holds 250 (0xFA) or more of his
+   interest, away; when he finds one he goes on to Thanatos_PickSpottedAction. Otherwise he runs this frame's wander
+   sub-step (from his list of wander steps, by act[1]) and, outside the Showdown scenarios (1 to 3), the game sets
+   player flag 0x50 (what it does is not known yet). Runs every frame while he wanders: you see him roam until he spots
+   you. */
 void Thanatos_StepMain(Thing *t) {
     if (t->act[2] != 0xFF && t->act[2] != 0 && t->unkD65 == 0 && Enemy_PickTarget(t, 0xFA)) {
         Thanatos_PickSpottedAction(t);
@@ -390,9 +355,7 @@ void Thanatos_StepMain(Thing *t) {
 /* As Thanatos goes through a door (Thanatos_OpenAndCrossDoor), moves his enemy set (the game's record of where he
    is) on to the next room of its route, picks a route point in the next room (a point it does not then use), and
    moves the set through door link b, telling the other players (with event 0x23 and a random number 0 to 7).
-   You may later see him come through a door elsewhere.
-   Games: File 2 only.
-   Versions: Japanese. */
+   You may later see him come through a door elsewhere. */
 void func_006D35A0(Thing *t, s8 a, void *b) {
     void *seq;
     Vec3 pt;
@@ -410,10 +373,7 @@ void func_006D35A0(Thing *t, s8 a, void *b) {
    at a fixed position and heading for that room. In rooms 83 and 91 the spot depends on an event flag. Answers 0 for
    the room's usual spot, 1 for the other spot of rooms 83 and 91 (their flag not set yet); in any other room it
    starts the door or pose for door id (Char_StartDoorOrPose) and answers 2. Positions are in game units; -0x8000 is
-   a half turn (0x10000 a full turn). Runs from both games' door breakthrough steps: you see him burst in.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   a half turn (0x10000 a full turn). Runs from Thanatos_StepDoorBreakthrough: you see him burst in. */
 s32 Thanatos_PlaceAtRoomEntry(Thing *t, u8 id) {
     switch (t->room) {
     case 0x51:
@@ -463,10 +423,7 @@ s32 Thanatos_PlaceAtRoomEntry(Thing *t, u8 id) {
 /* Thanatos waits 3 seconds, then chooses what to do next (Thanatos_ChooseNext) and forgets his targets. The wait is
    0xB4 (180) sixtieths of a second divided by gFrameStep: 90 frames at 30 a second in normal play. Outside the
    Showdown scenarios (1 to 3) it keeps player flag 0x50 set (what that flag does is not known yet). Runs every frame
-   while he waits: you see him stand, still moving his body.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   while he waits: you see him stand, still moving his body. */
 void Thanatos_WaitThenChooseNext(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -492,10 +449,7 @@ void Thanatos_WaitThenChooseNext(Thing *t) {
    then plays motion 3 or 4). Else 0. One of the enemy pose checks (gEnemyPoseChecks): it decides whether he slides
    back to his post.
    Enemy_IsInBusyAction is called with no value written here, but the machine still holds this enemy in the place the
-   first value goes, so it tests this same enemy (the original does the same).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   first value goes, so it tests this same enemy (the original does the same). */
 s32 Enemy_CheckNearSavedPoint(ActorF2 *a) {
     f32 len;
 
@@ -519,9 +473,7 @@ s32 Enemy_CheckNearSavedPoint(ActorF2 *a) {
 /* Room script op 0x1A5 (421, found only in the per-player table used in single play): for each computer-controlled
    partner sets one of its settings to 1 when args[0] is 1, else to 0. What that setting changes in the partner is not
    known yet. Returns 0 (the script goes on).
-   Name: worked out from what it does (its number is the setting's place in the partner's record).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (its number is the setting's place in the partner's record). */
 s32 Script_SetPlayerFlag1050(s32 *args) {
     ActorF2 *row;
     s32 i;
@@ -543,10 +495,7 @@ s32 Script_SetPlayerFlag1050(s32 *args) {
 /* Room script op 0x1A9 (425, found only in the per-player table used in single play): takes computer-controlled
    partner args[0] out of the game: it sets five of its status marks (0x1F0: marks 0x10 to 0x100, among them dying
    and dead), drops what it holds, and stops it being in play or drawn. Nothing happens for a character a person plays.
-   Returns 0. You see the partner vanish, leaving its items.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Returns 0. You see the partner vanish, leaving its items. */
 s32 Scr_RemovePartner(u32 *args) {
     DrawObjFull *p = &gPlayers[args[0]];
 
@@ -561,10 +510,7 @@ s32 Scr_RemovePartner(u32 *args) {
 }
 
 /* Waits out the enemy's second timer (frames, counting down by 1 each frame at 30 a second) in its current motion,
-   then runs Enemy_RecoverFromHit. Runs every frame while it waits; nothing can hit it meanwhile.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   then runs Enemy_RecoverFromHit. Runs every frame while it waits; nothing can hit it meanwhile. */
 void Enemy_StepWaitThenAct(Thing *t) {
     t->moveFlags = 0xB;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -582,12 +528,10 @@ void Enemy_StepWaitThenAct(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
-/* The room script Thanatos's version of Thanatos_StepMain: once his own step number (act[2]) is past its start, and
-   a mark of his is clear (not known yet), he looks for a target up to 250 game units away and, on finding one, goes
-   on to his spotted step (Thanatos_PickActionFromTable). Otherwise it sets one of his contact marks and runs this
-   frame's sub-step (from his list of steps, by act[1]). Runs every frame while he is in this action.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The room script Thanatos's version of Thanatos_StepMain: once his own step number (act[2]) is past its start, and a
+   mark of his is clear (not known yet), he looks for a target that holds 250 or more of his interest and, on finding
+   one, goes on to his spotted step (Thanatos_PickActionFromTable). Otherwise it sets one of his contact marks and runs
+   this frame's sub-step (from his list of steps, by act[1]). Runs every frame while he is in this action. */
 void func_006DB4C0(Thing *t) {
     if (t->act[2] != 0xFF && t->act[2] != 0 && t->unkD65 == 0 && Enemy_PickTarget(t, 0xFA)) {
         Thanatos_PickActionFromTable(t);
@@ -606,9 +550,7 @@ void func_006DB4C0(Thing *t) {
                  step 1 (act[1])
      2           the attack, until it ends; then Enemy_RecoverFromHit. When his target comes into view (within 0x1554
                  of his heading, about 30 degrees; 0x10000 is a full turn) timer0 is set to -1
-     3           as piece 2, without watching for the target; this step never sets it
-   Games: File 2 only.
-   Versions: Japanese. */
+     3           as piece 2, without watching for the target; this step never sets it */
 void func_006D1360(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
@@ -654,9 +596,7 @@ void func_006D1360(Thing *t) {
 
 /* Starts motion 5 (a reaction motion, by its number; blended over 5 motion frames) on the room script's Thanatos and
    plays it to its end, then hands over to Enemy_RecoverFromHit. Starting from 255 (0xFF) also tells the other players
-   (message 0x43). Runs every frame while he is in this action.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (message 0x43). Runs every frame while he is in this action. */
 void func_006DCF50(Thing *t) {
     switch (t->act[2]) {
     default:
@@ -682,9 +622,7 @@ void func_006DCF50(Thing *t) {
    starts its wait, unless another player's game runs him (func_006D4380 then sends him to wait). It also asks
    func_006DE4B0 (whether a player is behind him) and does not use the answer. The wait is one of four from a small
    fixed table, in 60ths of a second, divided by gFrameStep (2 in normal play), so it counts down at 30 a second.
-   Runs when he recovers from a hit (Enemy_RecoverFromHit): you see him choose his next move.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when he recovers from a hit (Enemy_RecoverFromHit): you see him choose his next move. */
 void func_006DDFB0(Thing *t) {
     s32 i;
 
@@ -704,9 +642,7 @@ void func_006DDFB0(Thing *t) {
 
 /* When another player's game runs this enemy (online, each enemy is run by one player's PlayStation and the others
    copy it), sends it to action 5 (waiting) with a random wait (60ths of a second, divided by gFrameStep); returns 1
-   when it did, else 0. The room script Thanatos's pick steps ask it first.
-   Games: File 2 only.
-   Versions: Japanese. */
+   when it did, else 0. The room script Thanatos's pick steps ask it first. */
 s32 func_006D4380(Thing *t) {
     if ((u8)func_006DE5A0(t) == 0) {
         t->act[0] = 5;
@@ -724,10 +660,8 @@ s32 func_006D4380(Thing *t) {
    Thanatos_PlayMotionEvents hands them here): the
    sounds and attacks tied to frames of each animation. In: t, Thanatos; speed, how fast its animation plays. Out:
    nothing. Runs every frame its animation plays.
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 1 has its own copy in scripts_2.c.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 1 has its own copy in scripts_2.c. */
 void MotionActor_PlayFrameSounds(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0xD2:
@@ -800,10 +734,7 @@ void MotionActor_PlayFrameSounds(MotionActor *t, f32 speed) {
 
 /* Builds the four entries of the code menu's table: a mark that shows the selected one and a picture of a character
    (a glyph) for each digit. Runs while the code entry screen (four digits to type in) shows, each time a digit
-   changes (CodeInput_EditDigits).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   changes (CodeInput_EditDigits). */
 void CodeMenu_BuildEntries(CodeMenu *m) {
     s32 i;
     u8 *tbl;
@@ -837,10 +768,7 @@ void CodeMenu_BuildEntries(CodeMenu *m) {
 }
 
 /* A File 2 room job (one of its scenario jobs): starts effect 3 (a visual effect, by its number; which one is not
-   known yet) at the position chosen by the job's first value, then ends the job. You see the effect appear.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   known yet) at the position chosen by the job's first value, then ends the job. You see the effect appear. */
 void EffectJob_SpawnAtPosition(EffectJob *job) {
     f32 m[16];
     Vec3 pos[1];

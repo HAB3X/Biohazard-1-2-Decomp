@@ -6,8 +6,8 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    load_ciphers: finds the scrambling and fingerprint methods by name, once.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD7300.c.
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -38,9 +38,7 @@ extern char D_0071F420[];
 /* Looks up, once, the scrambling and fingerprint methods the cipher choices use, by name, and keeps them in two
    tables.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BD7300.c func_00BD7300
 void load_ciphers(void) {
     /* Mark the tables as filled, then look each method up by its short name. The places follow ssl_cipher_get_evp's

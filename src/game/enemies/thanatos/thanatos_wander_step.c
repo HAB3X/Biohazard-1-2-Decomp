@@ -10,10 +10,7 @@
    game units of a point it picks the next (2 times in 16 it stops to wait instead, action 5). When the first point
    is behind it, it turns round first. When Thanatos_ShouldLeaveForTarget says so it goes to a jump spot (step 4).
    When its walk time (timer1, from D_0023B2F8: 2 to 10 seconds) runs out it chooses again.
-   Runs every frame it is in action 1, step 0 (from Thanatos_Roam).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 0 (from Thanatos_Roam). */
 void Thanatos_WanderStep(Thing *t) {
     GoalView *g = (GoalView *)t;
     f32 speed;
@@ -61,7 +58,7 @@ void Thanatos_WanderStep(Thing *t) {
         t->unkD65 = 1;
         calm->frames = 30 / gFrameStep;
 #endif
-        t->nextNode = flGetHierarchySI(t->pos, Thanatos_GetRoomFloorBand(t->room, t->pos));
+        t->nextNode = Nav_NearestNodeInGroup(t->pos, Thanatos_GetRoomFloorBand(t->room, t->pos));
         Nav_GetNodePos(&g->goal.x, t->nextNode);
         if (t->nextNode == 0xFF) {
             Thanatos_ChooseNext(t);

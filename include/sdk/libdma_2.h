@@ -1,7 +1,6 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* libdma.h - Sony libdma: the calls made from outside the library (Sony libdma.h). */
 #ifndef DW4_SONY_LIBDMA_H
 #define DW4_SONY_LIBDMA_H

@@ -12,10 +12,9 @@
    lets two sides agree a shared key over an open line; stack (sk_): SSL-C's growable list of pointers; error report
    a/b/c: a note kept in a list for a developer (no player sees it); a is the library part, b the function, c the fault,
    and a fault of 2048 or more is one passed up from another part (2048 plus that part's number). Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
-/* PAL DSA_verify, adapted from SSLeay 0.9.1b, crypto/dsa/dsa_vrf.c. See THIRD_PARTY.md. */
+/* DSA_verify, adapted from SSLeay 0.9.1b, crypto/dsa/dsa_vrf.c. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -122,9 +121,7 @@ extern void ASN1_STRING_free(ASN1_STRING *value);
    @bug: c.error is never set, so the ASN.1 error path reports a reason from uninitialised stack.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in ssl_lib_dsa.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in ssl_lib_dsa.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BD5398.c func_00BD5398
 int dsa_verify_cb(int type, const unsigned char *digest, unsigned int digestLength, const unsigned char *signature,
                   unsigned int signatureLength, void *opaqueKey) {

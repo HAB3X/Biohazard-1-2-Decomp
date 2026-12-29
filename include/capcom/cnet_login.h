@@ -1,7 +1,7 @@
 #ifndef CNET_LOGIN_H
 #define CNET_LOGIN_H
-/* The two records a lobby login sends, apart from lbnet.h so that files that take CNET_RES from lobby_b.h can use them
- * too. */
+/* The two records a lobby login sends, apart from lbnet.h so that files that have their own CNET_RES can use
+ * them too. */
 #include "capcom/types_4.h"
 
 /* The first data, the client's answer to the server's 6103 (__cnet_SendSet_FirstData sends it field by field); copied

@@ -37,11 +37,9 @@ typedef struct {
 
 extern u16 gOptionsRoom[];
 extern u8 gEffectMasks[];
-extern EnemyRowByte D_0071A052[];
 extern u8 D_006DE4B7[];
 extern s8 D_006D7BD0[][2];
-extern SplashingBone D_0074EDA0[];    /* the five bones */
-extern u8 D_0071F5D2[];
+extern SplashingBone gStepSplashBones[];    /* the five bones */
 
 u16 random_number(s32 n);
 s32 Effect_Free();

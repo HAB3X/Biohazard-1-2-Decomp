@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > stream joint > sjx_0_SJX_Init.c */
 /* CRI joint exchange between the EE and the IOP (SJX): setting it up.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjx.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define SJX_EEWK_SIZE 2256
 #define SJX_DTX_WKLEN 2176
 #define SJX_DTX_ID 0
@@ -37,9 +36,7 @@ extern char D_0021F7A8[];
    link itself, and the two functions that fill and empty its messages. If memory or the link cannot be had it prints a
    message and halts.
    Name: CRI's, from Monster Hunter's symbol list. Runs once, when the sound output starts (PS2RNA_Init); a halt here
-   stops the game before it starts.
-   Games: Both games.
-   Versions: Japanese. */
+   stops the game before it starts. */
 // src: DW4 src/cri/sjx.c SJX_Init
 void SJX_Init(void) {
     if (sjx_init_cnt == 0) {

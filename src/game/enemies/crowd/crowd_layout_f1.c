@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > crowd > crowd_layout_f1.c */
-/* Where the crowds stand, File 1.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Where the crowds stand, File 1. */
 #include "crowd_place.h"
 #include "low_detail_zombie.h"
 

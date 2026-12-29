@@ -1,11 +1,8 @@
 /* FILE 2 ONLY | game > player > motion events > motion_set2_events_f2.c */
-/* File 2's motion-event list of motion set 2. File 1's is in motion_events_set2.c.
+/* File 2's motion-event list of motion set 2. File 1's is in motion_set2_events_f1.c.
 
    The lists follow motion_events.c's file top (an animation is a "motion"; an event fires on the game frame the
-   animation passes its animation frame; the comment over each case counts what fires).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   animation passes its animation frame; the comment over each case counts what fires). */
 
 #include "common.h"
 #include "motionbank.h"
@@ -23,11 +20,7 @@
 /* File 2's motion events of motion set 2: footsteps, sounds, attack events and effects of the layer-1 animations, then
    the footsteps of the layer-0 animations. The empty cases are kept because the original has them.
    When the game runs it: once a frame for a character on motion set 2 (MotionEvents_Dispatch, motion_events.c).
-   In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: the character; speed, animation frames this frame. Out: nothing. */
 void MotionEvents_Set2(BankMotionActor *t, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch ((u16)t->layers[1].motion) {

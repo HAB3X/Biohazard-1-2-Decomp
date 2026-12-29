@@ -7,8 +7,7 @@
    EVP_PKEY_bits: the key size in bits: the RSA modulus or the DSA prime.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA280.c.
    Words: RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two
-   sides agree a shared key over an open line. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   sides agree a shared key over an open line. Other words: libraries/README.md. */
 
 typedef struct bignum_st BIGNUM;
 
@@ -39,9 +38,7 @@ extern int RSA_size(RSA *);
 /* Gives a key's strength in bits: the modulus for RSA, the number p for DSA; 0 for other kinds.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Called by SSL_EVP_PKEY_bits and
-   X509_get_pubkey_bits.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   X509_get_pubkey_bits. */
 // src: PES6 src/overlays/https/func_00BBA280.c func_00BBA280
 int EVP_PKEY_bits(EVP_PKEY *pkey) {
     if (pkey->type == 6) {

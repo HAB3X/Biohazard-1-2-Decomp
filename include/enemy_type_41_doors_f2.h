@@ -37,16 +37,15 @@ extern f32 D_0024B2E4;
 extern f32 D_0024B2E0;
 extern f32 D_0024B2DC;
 extern EnemyRowShort D_0071A0A4[];
-extern EnemyRowByte D_0071A054[];
 
 Obj250L *Effect_Spawn();
 void Effect_UpdateStandard(Obj250L *e);
 void Effect_UpdateSimple();
-void func_0055FC40();
+void Effect_RunFallingStep();
 s32 Enemy_TestViewAndHeadingA();
 s32 Enemy_TestViewAndHeadingB();
-s32 Npc_IsInSpecialMotion();
-s32 Npc_IsInSpecialMotion2();
+s32 Enemy41_IsInSpecialMotion();
+s32 Enemy41_IsInSpecialMotionB();
 /* match: declared here with a short result, as the original's caller saw it. */
 s16 step_actor_heading_to_point();
 f32 Math_SafeSqrt(f32 x);
@@ -57,7 +56,7 @@ void Switch_SetUpFromZone();
 s32 read_zone_link_endpoint();
 void Char_StartDoorOrPose();
 void Actor_StartDoorModelProgram();
-void func_00707740();
+void Enemy_MoveGroupThroughDoorB();
 void Enemy41_GlideToDoorB();
 void Actor_ClearTrackRestartMarks();
 void Actor_SetTrackRestartMarks();

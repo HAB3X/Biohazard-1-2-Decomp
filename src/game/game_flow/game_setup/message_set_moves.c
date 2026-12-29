@@ -48,17 +48,14 @@ typedef struct {
     s32 b[16];          /* 0x184: MsgSet.b */
 } MsgSetFromWorkStart;
 
-/* Lists the face animations one character of a message (cutscene) needs, so the loader can read their files: copies
-   up to 15 entries (cut number and face set) from the character's fourth move list into its set and counts them.
-   The list ends early at an entry whose time is 0xFFFF.
-   When it runs: while a message loads; the loader's staging step (at 0x005BF950, not named yet) calls it for each
-   character, then Msg_LoadResources hands every entry to Char_LoadFaceMotion. The player sees nothing yet.
+/* Lists the face animations one character of a message (cutscene) needs, so the loader can read their files: copies up
+   to 15 entries (cut number and face set) from the character's fourth move list into its set and counts them. The list
+   ends early at an entry whose time is 0xFFFF.
+   When it runs: while a message loads; Msg_SetUpCast calls it for each character, then Msg_LoadResources hands every
+   entry to Char_LoadFaceMotion. The player sees nothing yet.
    In: slot, the character's set (0 to 15).
    Code note (match): the set is reached from the start of the work area (MsgSetFromWorkStart); through
-   gMsgWork.sets[slot] the code comes out one instruction longer.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   gMsgWork.sets[slot] the code comes out one instruction longer. */
 void MsgSet_LoadMoves(s32 slot) {
     MsgSetFaceMove *e;
     s32 i;
@@ -90,24 +87,22 @@ void MsgSet_LoadMoves(s32 slot) {
    loads its own model instead: the player's model slot is freed and the player leaves the message's list.
    When it runs: while a message loads; Msg_ReserveCharacters calls it for each character the message lists.
    In: o, the character to fill (its character number is already set); set, its record; form, which model it uses.
-   Name: worked out from what it does.
-   How the games differ: File 2 has its own copy, which does the same (configure_scene_actor_f2.c).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: File 2 has its own copy, which does the same (configure_scene_actor_f2.c). */
 void configure_scene_actor(Character *o, MsgSet *set, s8 form) {
     s32 i;
     s32 character;
     s8 player;
-    u8 savedKind;
+    u8 savedStep;
 
     player = -1;
     character = o->character;
     for (i = 0; i < 8; i++) {
         if (gMsgWork.chr[i] == o->character) {
             set->loaded = 0;
-            savedKind = o->kind;
+            savedStep = o->kind;
             memcpy(o, &gPlayers[i], CHARACTER_SIZE);
-            o->kind = savedKind;
+            o->kind = savedStep;
             player = i;
             /* match: jumps past the "not found" line, as the original does. */
             goto placed;
@@ -127,7 +122,7 @@ placed:
     o->room = gOptions.room;
     memset(o->cueKinds, 0, 80); /* what the message's commands kept about it */
     set->type = 0;
-    set->id = (s32)o;
+    set->character = (s32)o;
     set->form = form;
     o->form = form;
     set->player = player;

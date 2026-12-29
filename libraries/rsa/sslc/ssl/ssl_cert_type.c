@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_cert_type.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_cert_type.c).
    ssl_set_cert_type: records which key type a certificate set holds.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* ssl/ssl_cert.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -70,9 +69,7 @@
 
 /* Sets the kind of a side's certificate record. Out: 1.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_set_certificate.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_set_certificate. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_cert_type.c ssl_set_cert_type
 int ssl_set_cert_type(c, type)
 CERT *c;

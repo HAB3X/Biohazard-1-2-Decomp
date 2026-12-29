@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_http_status_has_no_body.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c).
    must_without_content: whether a response status carries no body.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <ctype.h>
 #include <pthread.h>
@@ -18,9 +17,7 @@
    `conn`. Out: 1 for those, 0 otherwise. read_response and hashed_recv (scehttp.c) call it before they read a body.
    The name is Sony's, in their English: "must be without content". The other codes are listed only to say they
    change nothing.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttp.c http_status_has_no_body
 int must_without_content(struct sceHTTPClient *conn) {
     switch (conn->response.status_code / 100) {

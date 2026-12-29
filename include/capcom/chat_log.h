@@ -1,6 +1,9 @@
 #ifndef CHAT_LOG_H
 #define CHAT_LOG_H
 
+/* From Monster Hunter 2's decomp (mh2-decomp). It describes that game; Outbreak's shared Capcom code uses
+   parts of it. */
+
 #include "capcom/common_9.h"
 
 /*
@@ -15,7 +18,7 @@ typedef struct ChatWindow {
     u8 count;                   /* 0x4: the log: lines in it (at most 64) */
     u8 scroll;                  /* 0x5: the log: lines scrolled back */
     u8 atEnd;                   /* 0x6: the log: 1 at the newest page */
-    u8 flags;                   /* 0x7: 0x80: closed by the player (Chat_ToggleWindow); the log: flag 0x80 and its arrows (2 up, 1 more above, 4 scrolled up, 8 down) */
+    u8 flags;                   /* 0x7: 0x80: closed by the player (Chat_ToggleWindow); the log: CHAT_WIN_* */
 } ChatWindow;
 
 /*

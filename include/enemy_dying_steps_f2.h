@@ -8,8 +8,6 @@
 #include "row_views_f2.h"
 
 extern u8 gFrameStep;
-extern EnemyRowByte D_0071A074[];
-extern EnemyRowByte D_0071A05A[];
 
 void spawn_linked_effects_72_73_74();
 void request_spatial_actor_sound_bank12();

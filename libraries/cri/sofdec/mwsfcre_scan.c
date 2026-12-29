@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan.c */
 /* CRI Sofdec player, creation: the stream joint it reads from, the picture user buffer and its memory blocks.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -39,9 +38,7 @@ void mwsfcre_AllFree(MwsfdPly *ply);
    pipe of its own. With no pipe at all it does nothing. A failure stores error code -312 (the data source could not
    be set) and is reported. It runs each time a movie starts (mwPlyStartSeamless, mwSfdStartSj, mwSfdStartMem and
    mwsfsvr_StartStream call it).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c MWSFCRE_SetSupplySj
 void MWSFCRE_SetSupplySj(MwsfdPly *ply) {
     SfdSj *sj = ply->sj;
@@ -84,9 +81,7 @@ void mwsfcre_AttachPicUsrBuf(MwsfdPly *ply);
 /* Makes an area the game supplies the place where pictures' extra data is kept; with no area given, the player's own
    one is used again. An area too small for the pictures that can be waiting (plus 4) is reported and refused. No code
    in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c mwPlyAttachPicUsrBuf
 void mwPlyAttachPicUsrBuf(MwsfdPly *ply, char *buf, int size, int unit) {
     MwsfdPicUsrBuf *ub = &ply->attPicUsrBuf;
@@ -112,9 +107,7 @@ void mwPlyAttachPicUsrBuf(MwsfdPly *ply, char *buf, int size, int unit) {
 
 /* Makes the ring pipe over a player's input area: a queue of bytes over memory used round and round (after its end,
    writing goes on from its start). mwPlyCreateSofdec calls it when the game makes a movie player.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CreateSj
 SfdSj *mwsfcre_CreateSj(MwsfdPly *ply) {
     return SJRBF_Create(ply->inputBuf, ply->inputBufSize, ply->inputXSize);
@@ -122,9 +115,7 @@ SfdSj *mwsfcre_CreateSj(MwsfdPly *ply) {
 
 /* Sets up a new player's memory book-keeping: the work area from the settings becomes the place blocks are taken
    from, with none taken yet. mwPlyCreateSofdec calls it when the game makes a movie player.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_InitMemMng
 void mwsfcre_InitMemMng(MwsfdPly *ply, MwsfdCreInf *cprm) {
     MwsfdMemPool *pool = &ply->pool;
@@ -144,9 +135,7 @@ void mwsfcre_InitMemMng(MwsfdPly *ply, MwsfdCreInf *cprm) {
 /* Takes the memory for a player's picture converter and, when in use, 0x20000 bytes (128 KB) for the extra-data pipe
    (extra data a movie can carry besides pictures and sound). Out: 0, or -1 after an error report when memory runs out
    (everything taken so far is given back). mwPlyCreateSofdec calls it when the game makes a movie player.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_MallocCompoWork
 int mwsfcre_MallocCompoWork(MwsfdPly *ply) {
     MwsfdCreInf *cre = &ply->cre;
@@ -178,9 +167,7 @@ int mwsfcre_MallocCompoWork(MwsfdPly *ply) {
 }
 
 /* Counts one more memory block as held by a player. Out: the new count. MWSFD_Malloc calls it for each block taken.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_IncMallocCnt
 int mwsfcre_IncMallocCnt(MwsfdPly *ply) {
     return ++ply->mallocCnt;
@@ -188,18 +175,14 @@ int mwsfcre_IncMallocCnt(MwsfdPly *ply) {
 
 /* Counts one memory block fewer as held by a player. Out: the new count. MWSFD_Free calls it for each block given
    back.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_DecMallocCnt
 int mwsfcre_DecMallocCnt(MwsfdPly *ply) {
     return --ply->mallocCnt;
 }
 
 /* Gives how many memory blocks a player holds. mwSfdDestroy asks it when the game removes a movie player.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_GetMallocCnt
 int mwsfcre_GetMallocCnt(MwsfdPly *ply) {
     return ply->mallocCnt;

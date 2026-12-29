@@ -26,7 +26,7 @@ void Zombie_StartAtDoor(Thing *t) {
     }
     t->doorPending = 0;
     t->doorAction = 0;
-    place = door = D_0071A054[t->set].v;
+    place = door = gEnemySets[t->set].place;
     if (read_zone_link_endpoint(door, &kind, &room, &bit) == 0) {
         return;
     }

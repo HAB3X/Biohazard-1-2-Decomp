@@ -7,8 +7,7 @@
    SHA1_Final: pads the message, appends its bit length and writes the 20-byte digest.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD65F0.c.
    Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways). Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 typedef struct SHAstate_st {
     unsigned long h0;
@@ -27,9 +26,7 @@ typedef struct SHAstate_st {
    count of waiting bytes back to 0 (nothing is wiped).
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Nothing calls it by name; it sits in a table of
-   functions (in obj_001530E0.gcc_10.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   functions (in obj_001530E0.gcc_10.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BD65F0.c func_00BD65F0
 void SHA1_Final(unsigned char *md, SHA_CTX *c) {
     register int i;

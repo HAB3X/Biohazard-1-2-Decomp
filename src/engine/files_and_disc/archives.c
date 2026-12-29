@@ -8,9 +8,7 @@
 
    Start with load_netbio_partitions, which set_up_files_and_sound calls when the game starts. The long tables below
    are the names of the files inside ROMDATA.AFS, stored with every bit flipped (~c) so they cannot be read on the
-   disc; the comment beside each gives the name.
-   Games: Both games.
-   Versions: Japanese. */
+   disc; the comment beside each gives the name. */
 #include "cri.h"
 #include "sce.h"
 #include "fs.h"
@@ -20,9 +18,6 @@
 
 extern char gSoundPrefix[16];     /* device prefix for the sound/movie archives */
 extern char gRoomPrefix[16];      /* device prefix for the room archive */
-#ifdef VERSION_F2   /* File 2's names for the loader's strings and buffers */
-#define ADXF_LoadPartitionNw func_001283D0
-#endif
 
 extern u8 gNetbio00Partition[];          /* partition 10: NETBIO00.DAT */
 extern u8 gNetbio01Partition[];          /* partition 13: NETBIO01.DAT */
@@ -128,32 +123,29 @@ const char *gNetbio02Names[6] = {
    each archive as a "partition": a numbered slot it reads that archive's files through. NETBIO00 gets slot 10, NETBIO01
    slot 13 and NETBIO02 slot 14; the game waits until each reports state 3 (open). Then it sets up the two records for
    the room files (slots 11 and 12) and opens the default room's archive and the sound archives. Also runs when the game
-   switches between reading from the hard disk and the disc (switch_file_source_hdd_or_disc).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   switches between reading from the hard disk and the disc (switch_file_source_hdd_or_disc). */
 void load_netbio_partitions(void) {
     char path[256];
 
     sprintf(path, "%snetbio00.dat", gRoomPrefix);
-    ADXF_LoadPartitionNw(10, path, NULL, gNetbio00Partition);
+    ADXF_LoadPartitionFmgLongNw(10, path, NULL, (AdxfPtInfo *)gNetbio00Partition);
     do {
     } while (ADXF_GetPtStat(10) != 3);
     sprintf(path, "%snetbio01.dat", gSoundPrefix);
-    ADXF_LoadPartitionNw(13, path, NULL, gNetbio01Partition);
+    ADXF_LoadPartitionFmgLongNw(13, path, NULL, (AdxfPtInfo *)gNetbio01Partition);
     do {
     } while (ADXF_GetPtStat(13) != 3);
 #ifndef VERSION_F2
     sprintf(path, "%snetbio02.dat", gSoundPrefix);
-    ADXF_LoadPartitionNw(14, path, NULL, gNetbio02Partition);
+    ADXF_LoadPartitionFmgLongNw(14, path, NULL, (AdxfPtInfo *)gNetbio02Partition);
     do {
     } while (ADXF_GetPtStat(14) != 3);
 #endif
     memset(gRoomParts, 0, sizeof(gRoomParts));
-    gRoomPartition = &gRoomParts[0];
+    gDefaultArchive = &gRoomParts[0];
     gRoomArchive = &gRoomParts[1];
-    gRoomPartition->kind = 0;
-    gRoomPartition->ptid = 11;
+    gDefaultArchive->kind = 0;
+    gDefaultArchive->ptid = 11;
     gRoomArchive->kind = 1;
     gRoomArchive->ptid = 12;
     start_default_room_archive();
@@ -163,9 +155,7 @@ void load_netbio_partitions(void) {
    underscore ("r001.afs" is looked up as "R001_AFS"). Out: its place in the list gNetbio00Names, or -1 when it is not
    there. Asked when a scenario's or a room part's archive is opened (select_room_archive,
    load_nested_archive_partition).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 find_data_archive_member(const char *path) {
     char name[32];
     char *p;
@@ -202,9 +192,7 @@ s32 find_data_archive_member(const char *path) {
    the library keeps its notes on the archive, and waits until it is open. Does nothing when the name is not in that
    file's list. Runs when the game starts (the room and sound archives), when a scenario loads (its effects and movie
    archives) and when the online lobby opens.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_nested_archive_partition(const char *name, void *ptinfo, s32 ptid, s32 afs) {
     s32 fid;
 
@@ -214,21 +202,21 @@ void load_nested_archive_partition(const char *name, void *ptinfo, s32 ptid, s32
         if (fid < 0) {
             return;
         }
-        ADXF_LoadPtFromAfsNw(ptid, 10, fid, ptinfo);
+        ADXF_LoadPartitionFromAfsFmgLongNw(ptid, 10, fid, ptinfo);
         break;
     case 1:
         fid = find_audio_archive_member(name);
         if (fid < 0) {
             return;
         }
-        ADXF_LoadPtFromAfsNw(ptid, 13, fid, ptinfo);
+        ADXF_LoadPartitionFromAfsFmgLongNw(ptid, 13, fid, ptinfo);
         break;
     case 2:
         fid = find_movie_archive_member(name);
         if (fid < 0) {
             return;
         }
-        ADXF_LoadPtFromAfsNw(ptid, 14, fid, ptinfo);
+        ADXF_LoadPartitionFromAfsFmgLongNw(ptid, 14, fid, ptinfo);
         break;
     }
     do {
@@ -237,9 +225,7 @@ void load_nested_archive_partition(const char *name, void *ptinfo, s32 ptid, s32
 
 /* As find_data_archive_member, for the sound archives inside NETBIO01.DAT (gNetbio01Names). Out: the place, or -1.
    Asked each time a sound archive opens (load_nested_archive_partition with afs 1).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 find_audio_archive_member(const char *path) {
     char name[32];
     char *p;
@@ -272,19 +258,17 @@ s32 find_audio_archive_member(const char *path) {
 }
 
 #ifdef VERSION_F2
-/* As find_data_archive_member, for the movie archives inside NETBIO02.DAT (gNetbio02Names). Out: the place, or -1.
-   Name: worked out from what it does (first given by a fan's label list). Asked when a movie archive is to be opened
+/* File 2 has no movie archive, so this always answers -1. Asked when a movie archive is to be opened
    (load_nested_archive_partition with afs 2).
-   Games: File 2 only.
-   Versions: Japanese. File 2 has no movie archive and always answers -1. */
+   Name: from a fan's label list. */
 s32 find_movie_archive_member(const char *path) {
     return -1;
 }
 #else
 /* As find_data_archive_member, for the movie archives inside NETBIO02.DAT (gNetbio02Names). Out: the place, or -1.
-   Name: worked out from what it does (first given by a fan's label list). Asked each time a movie archive opens
+   Name: from a fan's label list. Asked each time a movie archive opens
    (load_nested_archive_partition with afs 2), before a scenario's movies play.
-   Games: File 1 only.
+
    Versions: Japanese. File 2 has no movie archive and always answers -1. */
 s32 find_movie_archive_member(const char *path) {
     char name[32];
@@ -321,9 +305,7 @@ s32 find_movie_archive_member(const char *path) {
 /* Opens the archive holding a room part's files (name, from inside NETBIO00.DAT) as that part's partition (the slot the
    file library reads it through). The third value is not used (both callers pass 0x6000). Runs at start-up for
    ROMDATA.AFS and when a new scenario's archive is opened (select_room_archive).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_room_part_partition(const char *name, RoomPart *part, s32 unused) {
     load_nested_archive_partition(name, part->ptinfo, part->ptid, 0);
 }
@@ -5384,11 +5366,10 @@ const char *gRoomPartNames[1344] = {
    archive (the block D_00306618's first word points at). If the room records or that memory are missing, the game stops
    here for good (an endless loop), as there is nothing it could load. Runs once when the game starts, at the end of
    load_netbio_partitions.
-   Name: worked out from what it does.
-   Games: Both games.
+
    Versions: Japanese. File 2 opens the sound effects before the music and voices; File 1 after. */
 void start_default_room_archive(void) {
-    if (gRoomPartition == NULL) {
+    if (gDefaultArchive == NULL) {
         while (1) {
         }
     }
@@ -5396,24 +5377,24 @@ void start_default_room_archive(void) {
         while (1) {
         }
     }
-    gRoomPartition->ptinfo = D_00306618[0];
-    gRoomPartition->scenario = 0;
-    gRoomPartition->names = gRoomPartNames;
-    gRoomPartition->base = 0;
+    gDefaultArchive->ptinfo = D_00306618[0];
+    gDefaultArchive->scenario = 0;
+    gDefaultArchive->names = gRoomPartNames;
+    gDefaultArchive->base = 0;
 #if defined(VERSION_F2_US)
-    gRoomPartition->count = 1087;
+    gDefaultArchive->count = 1087;
 #elif defined(VERSION_F2_PAL)
-    gRoomPartition->count = 1122;
+    gDefaultArchive->count = 1122;
 #elif defined(VERSION_F1_US)
-    gRoomPartition->count = 1342;
+    gDefaultArchive->count = 1342;
 #elif defined(VERSION_F1_PAL)
-    gRoomPartition->count = 1367;
+    gDefaultArchive->count = 1367;
 #elif defined(VERSION_F2)
-    gRoomPartition->count = 1397;
+    gDefaultArchive->count = 1397;
 #else
-    gRoomPartition->count = 1344;
+    gDefaultArchive->count = 1344;
 #endif
-    load_room_part_partition("romdata.afs", gRoomPartition, 0x6000);
+    load_room_part_partition("romdata.afs", gDefaultArchive, 0x6000);
 #ifdef VERSION_F2 /* File 2 loads the sound effects first */
     initialize_adxsnd_archive_descriptor();
     init_bgm_and_voice_archives();
@@ -5425,9 +5406,7 @@ void start_default_room_archive(void) {
 
 /* Opens the sound effects archive, ADXSND.AFS, as partition 3 (the file library's slot for it). Runs once when the game
    starts (start_default_room_archive).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void initialize_adxsnd_archive_descriptor(void) {
     load_nested_archive_partition("adxsnd.afs", gAdxsndPartition, 3, 1);
 }
@@ -5439,9 +5418,7 @@ s32 gSoundArchiveCounts[2] = { 96, 1024 };
    file library's slots for them). Runs once when the game starts (start_default_room_archive). Each gets its share of
    gSoundPartitions, the memory where the library keeps its notes: 4 bytes per file plus one, and 0x11C (284) bytes more
    for the archive itself, rounded down to a whole 4 bytes.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void init_bgm_and_voice_archives(void) {
     s32 i;
     u8 *ptinfo = gSoundPartitions;
@@ -5454,8 +5431,6 @@ void init_bgm_and_voice_archives(void) {
 
 /* Does nothing in the shipped game. The start-up, the network settings and the online game call it after the
    archives are open.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void empty_adjacent_archive_startup_hook(void) {
 }

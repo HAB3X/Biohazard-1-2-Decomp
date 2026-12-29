@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > kit_rsapublic.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_rsapublic.c).
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_rsapublic.c
 /*
@@ -20,9 +19,7 @@ extern B_KeyInfoType KIT_RSAPublic;
 
 /* Hands back the descriptor for a key given as an RSA public key (modulus and public exponent). (A key is put into a
    key record, or read back from it, by naming one of these forms.) Out: 1.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int KI_RSAPublic(void **info)
 {
     *info = &KIT_RSAPublic;
@@ -30,9 +27,7 @@ int KI_RSAPublic(void **info)
 }
 
 /* Stores an RSA public key, its modulus and public exponent, in a key record. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int KIT_RSAPublicAddInfo(void *ctx, void *header)
 {
     void *buf;
@@ -54,9 +49,7 @@ int KIT_RSAPublicAddInfo(void *ctx, void *header)
 }
 
 /* Gives the public half of a key record's RSA private key: its modulus and public exponent. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int KIT_RSAPublicMakeInfo(void **out, void *key)
 {
     unsigned int *data;

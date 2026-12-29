@@ -5,10 +5,7 @@
    blocks are in vram.c, the choice of what to throw out in vram_slots.c.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/main/fl/vr01.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   LICENSES/borrowed-mh1.txt): src/main/fl/vr01.c. */
 #include "system.h"
 
 /* vram.c's definition takes no arguments.
@@ -23,9 +20,7 @@ void flPS2ChainVramWork(TexEntry *after, TexEntry *w);
    0), at the first address after it that is a whole multiple of t's alignment (both counted in 256-byte units). Notes
    the texture as in VRAM at that address. Answers 1, or 0 when no record is free. Runs when a texture is loaded into
    VRAM (flPS2GetVramFreeArea, flPS2ReloadTexture); the player then sees it drawn.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0018B5F0
 s32 flPS2AddVramList(TexEntry *after, FlTexture *t) {
     TexEntry *w;
@@ -48,13 +43,13 @@ s32 flPS2AddVramList(TexEntry *after, FlTexture *t) {
         /* Just after the record before, rounded up to the texture's lining-up. */
         addr = ~a & (a + (after->addr + after->size));
     }
-    /* The texture's VRAM address and "in VRAM" mark; the record keeps the texture, its kind and owner marks, its
-       place, size and alignment. */
+    /* The texture's VRAM address and "in VRAM" mark; the record keeps the texture, its kind and upload mode, its place,
+       size and alignment. */
     t->tbp = addr;
     t->vram_on_flag = 1;
     w->tex = t;
     w->flags = t->desc;
-    w->owner = t->flag;
+    w->mode = t->flag;
     w->addr = addr;
     w->size = t->block_size;
     w->align = t->block_align;
@@ -65,9 +60,7 @@ s32 flPS2AddVramList(TexEntry *after, FlTexture *t) {
    records after it, one by one, until t fits before the next one. With no record given, it takes a new one at the
    start of the texture room. Answers 1, or 0 when no record is free. Runs when a texture is loaded again over others
    (flPS2ReloadTexture).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0018B6F0
 s32 flPS2RewriteVramList(TexEntry *at, FlTexture *t) {
     if (at == NULL) {
@@ -96,7 +89,7 @@ s32 flPS2RewriteVramList(TexEntry *at, FlTexture *t) {
     t->vram_on_flag = 1;
     at->tex = t;
     at->flags = t->desc;
-    at->owner = t->flag;
+    at->mode = t->flag;
     at->size = t->block_size;
     at->align = t->block_align;
     return 1;
@@ -107,9 +100,7 @@ s32 flPS2RewriteVramList(TexEntry *at, FlTexture *t) {
    when the list is empty or the gap is before its first record (at the start of the texture room); -1 when there is
    no such gap before VRAM's end (0x4000). Runs when a texture needs room before it can be drawn
    (flPS2GetVramFreeArea, flPS2ReloadTexture).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0018BA00
 TexEntry *flPS2SearchVramSpace(u32 len, s32 align) {
     TexEntry *p = flVramList;

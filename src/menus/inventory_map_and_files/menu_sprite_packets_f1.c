@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 1 ONLY | menus > inventory map and files > menu_sprite_packets_f1.c */
-/* File 1's item menu: the "pick this item up?" question and the item model shown in the menu.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* File 1's item menu: the "pick this item up?" question and the item model shown in the menu. */
 
 #include "common.h"
 #include "ver.h"
@@ -66,7 +64,6 @@ extern u16 D_00723EA0[];
 void func_005C3950(DrawObjFull *o, s32 a);
 
 /* The question "pick this item up?" that comes up when the player's bag is open on an item lying in the room.
-   Name: worked out from what it does.
 
    What the player sees: the item screen with the found item waiting. The player either takes it into a slot or
    backs out, and the item stays on the floor.
@@ -76,7 +73,6 @@ void func_005C3950(DrawObjFull *o, s32 a);
    Out, mode 0: 1 when the player backed out (the question is over), 0 while it is still up.
    Out, mode 1: always 1; the item has been taken.
 
-   Games: File 1 only.
    Versions: Japanese. File 2's copy is in item_pickup_prompt_f2.c; it differs only in where the two stage bytes
    are kept. */
 s32 update_item_prompt(DrawObjFull *o, s32 mode) {
@@ -135,10 +131,7 @@ s32 update_item_prompt(DrawObjFull *o, s32 mode) {
 /* Sets up the model slot that shows an item in the menu: its bones' positions and turns (each kept as a matrix, a
    4 by 4 table of numbers) from the room model, its scale, its tilt
    and the spin you turn it by (itemSpin; angles are in 0x10000 a full turn), all from the item's own settings, and its
-   place (raised by the item's height, 100 game units back). The menu calls it when it shows an item. Name: worked out
-   from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   place (raised by the item's height, 100 game units back). The menu calls it when it shows an item. */
 void setup_item_preview_model(ModelSlotActor *o, ItemRef *item, s8 mode) {
     Mat44 m;
     u16 id;

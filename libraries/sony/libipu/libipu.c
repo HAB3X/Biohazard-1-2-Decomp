@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define setD4_CHCR setD4_CHCR_IpuDma
 #include "sdk/libipu.h"
@@ -28,14 +27,12 @@
 #define D_ENABLEW (*(volatile unsigned int *)0x1000f590)
 #define D_CHCR_STR 0x100 /* a channel's "start" bit */
 #define D_ENABLE_CPND 0x10000
-#define IPU_CTRL_IFC_FP_MASK 0xf0 /* IPU_CTRL bits 4-7: finished pieces still waiting to go out (the manual's OFC) */
+#define IPU_CTRL_OFC_MASK 0xf0 /* IPU_CTRL bits 4-7: finished pieces still waiting to go out */
 
 /* Sets the control value of the data channel that carries unpacked movie pictures out of the movie chip. All copying
    is held for a moment and interruptions are off while it is changed, as the hardware requires. In: `chcr`, the new
    value.
-   Name: from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: DW4 src/sony/libipu/libipu.c setD3_CHCR
 void setD3_CHCR(unsigned int chcr)  {
     int intr = DIntr();
@@ -51,9 +48,7 @@ void setD3_CHCR(unsigned int chcr)  {
    sceIpuRestartDMA call it, around the movie decoder's work on each picture (decode_movie_next_picture, libmpeg).
    Name: Sony's setD4_CHCR, from Monster Hunter's symbol list. Sony's library has a private copy of it in each of its
    parts, and the movie library has a third (sfmpvps2.c, which holds the plain name), so the symbol lists call this
-   copy, the one in the copy-control part, setD4_CHCR_IpuDma.
-   Games: Both games.
-   Versions: Japanese. */
+   copy, the one in the copy-control part, setD4_CHCR_IpuDma. */
 // src: DW4 src/sony/libipu/libipu.c setD4_CHCR
 void setD4_CHCR(unsigned int chcr)  {
     int intr = DIntr();
@@ -67,9 +62,7 @@ void setD4_CHCR(unsigned int chcr)  {
 /* Pauses the flow of movie data in and out of the movie chip, and writes down exactly where it stopped so
    sceIpuRestartDMA can carry on later. The movie player uses it when something else needs the chip for a moment. In:
    `env`, where to write it down.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libipu/libipu.c sceIpuStopDMA
 void sceIpuStopDMA(sceIpuDmaEnv *env)  {
     /* Step 1. Stop the input channel and note its place, remaining size and settings. */
@@ -79,7 +72,7 @@ void sceIpuStopDMA(sceIpuDmaEnv *env)  {
     env->d4qwc = D4_QWC;
     env->d4chcr = D4_CHCR;
     /* Step 2. Wait until the chip has no finished pieces waiting to go out. */
-    while (IPU_CTRL & IPU_CTRL_IFC_FP_MASK);
+    while (IPU_CTRL & IPU_CTRL_OFC_MASK);
     /* Step 3. Stop the output channel and note the same things. */
     setD3_CHCR(0);
     env->d3madr = D3_MADR;
@@ -91,9 +84,7 @@ void sceIpuStopDMA(sceIpuDmaEnv *env)  {
 }
 
 /* Carries on the flow of movie data that sceIpuStopDMA paused. In: `env`, what sceIpuStopDMA wrote down.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libipu/libipu.c sceIpuRestartDMA
 void sceIpuRestartDMA(sceIpuDmaEnv *env)  {
     /* Some data had been fed in but not used when the flow stopped. Work out how much, and back the input up by that
@@ -127,9 +118,7 @@ void sceIpuRestartDMA(sceIpuDmaEnv *env)  {
 
 /* Waits for the movie chip to finish its command, or checks whether it has. In: `mode`, 0 to wait, 1 to check;
    `timeout` is not used. Out: 0 when finished; non-zero when checking and it is still busy.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libipu/libipu.c sceIpuSync
 int sceIpuSync(int mode, unsigned short timeout)  {
     int busy = 0;

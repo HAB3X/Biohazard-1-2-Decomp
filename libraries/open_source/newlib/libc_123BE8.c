@@ -3,12 +3,8 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libc/libc_123BE8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
-#define Newlib_MallocLock __malloc_lock
-#define Newlib_MallocTrimR _malloc_trim_r
-#define Newlib_MallocUnlock __malloc_unlock
 
 typedef struct reent_X { char pad[0x3C]; void (*__cleanup)(void); } reent_X;
 
@@ -19,9 +15,7 @@ extern void* memcpy(void*, const void*, unsigned int);
 extern int __srefill(FILE_X* fp);
 
 /* Reads a number of items of a given size from a file into memory (the C library's fread). In: `buf`, where to put
-   them; `size`, `count`; `fp`, the file. Out: how many whole items were read.
-   Games: Both games.
-   Versions: Japanese. */
+   them; `size`, `count`; `fp`, the file. Out: how many whole items were read. */
 // src: SYPHON src/lib/libc/libc_123BE8.c fread
 unsigned int fread(void *buf, unsigned int size, unsigned int count, FILE_X * fp)  {
   register unsigned int resid;
@@ -75,11 +69,11 @@ extern unsigned long __malloc_trim_threshold;
 
 extern unsigned long __malloc_top_pad;
 
-extern void Newlib_MallocLock(void *);
+extern void __malloc_lock(void *);
 
-extern void Newlib_MallocUnlock(void *);
+extern void __malloc_unlock(void *);
 
-extern int Newlib_MallocTrimR(void *, unsigned int);
+extern int _malloc_trim_r(void *, unsigned int);
 
 #define av_ __malloc_av_
 #define SIZE_SZ 4
@@ -145,9 +139,7 @@ extern int Newlib_MallocTrimR(void *, unsigned int);
    with it, so that the space can be used again as one larger block. In: `reent_ptr`, the library's working record;
    `mem`, the block (0 does nothing).
    Name: newlib's own name, as Syphon Filter's decomp has it. The C library's free calls it, so it runs whenever the
-   game gives back memory from that pool.
-   Games: Both games.
-   Versions: Japanese. */
+   game gives back memory from that pool. */
 // src: SYPHON src/lib/libc/libc_123BE8.c _free_r
 void _free_r(void *reent_ptr, void *mem)  {
     mchunkptr p;
@@ -165,7 +157,7 @@ void _free_r(void *reent_ptr, void *mem)  {
         return;
 
     /* Step 1. Lock the pool. Find the block's header, its size and the block after it. */
-    Newlib_MallocLock(reent_ptr);
+    __malloc_lock(reent_ptr);
 
     p = mem2chunk(mem);
     hd = p->size;
@@ -187,8 +179,8 @@ void _free_r(void *reent_ptr, void *mem)  {
         set_head(p, sz | PREV_INUSE);
         top = p;
         if ((unsigned long)(sz) >= (unsigned long)__malloc_trim_threshold)
-            Newlib_MallocTrimR(reent_ptr, __malloc_top_pad);
-        Newlib_MallocUnlock(reent_ptr);
+            _malloc_trim_r(reent_ptr, __malloc_top_pad);
+        __malloc_unlock(reent_ptr);
         return;
     }
 
@@ -218,11 +210,12 @@ void _free_r(void *reent_ptr, void *mem)  {
             unlink(next, bck, fwd);
     }
 
-    /* Step 6. Write the joined block's size at both ends and file it in the list of free blocks for its size. Unlock. */
+    /* Step 6. Write the joined block's size at both ends and file it in the list of free blocks for its size.
+       Unlock. */
     set_head(p, sz | PREV_INUSE);
     set_foot(p, sz);
     if (!islr)
         frontlink(p, sz, idx, bck, fwd);
 
-    Newlib_MallocUnlock(reent_ptr);
+    __malloc_unlock(reent_ptr);
 }

@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c).
    BER_ITEMS_encode writes a BER item tree as bytes, walking it without recursion; ber_header_write writes one item's
    header.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
@@ -20,9 +19,7 @@ int ber_header_write(unsigned char *buf, BER_ITEM *item);
    (the "prefix"); flags 0x8, the item is written as it is, with no header of its own; flags 0x20 (a container) or
    0x04, the item holds child items.
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. OP_CTX_encode calls it while
-   the online security code packs a certificate request or key.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the online security code packs a certificate request or key. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c BER_ITEMS_encode
 int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
     BER_ITEM *cur;
@@ -98,9 +95,7 @@ int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
    number follows"; 0x7f takes 7 bits of the kind number; flag 0x2 marks an open-ended length; 0x80 added to the
    count byte says "a count of length bytes follows".
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BER_ITEMS_encode calls it for
-   each item.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   each item. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c ber_header_write
 int ber_header_write(unsigned char *buf, BER_ITEM *item) {
     unsigned char *p = buf;

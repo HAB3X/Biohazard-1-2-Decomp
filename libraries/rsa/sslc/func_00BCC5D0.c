@@ -8,8 +8,7 @@
    Words: RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two
    sides agree a shared key over an open line; error report a/b/c: a note kept in a list for a developer (no player sees
    it); a is the library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another
-   part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -27,9 +26,7 @@ extern void ERR_put_error(s32, s32, s32, const char *, s32);
    1, or 0 with an error noted.
    @bug: when DH_generate_key fails, the duplicate made just before is not freed.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BCC5D0.c func_00BCC5D0
 s32 set_dh(TemporaryKey **slot, const TemporaryKey *key) {
     TemporaryKey *copy = DH_params_dup(key);

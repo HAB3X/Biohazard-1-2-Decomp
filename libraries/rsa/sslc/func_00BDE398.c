@@ -10,8 +10,7 @@
    stack (sk_): SSL-C's growable list of pointers; object number (NID): SSL-C's own number for one standard name, such
    as an algorithm or a certificate field; error report a/b/c: a note kept in a list for a developer (no player sees
    it); a is the library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another
-   part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -79,9 +78,7 @@ typedef struct X509_name_st {
    Characters that cannot be shown are written as a backslash,
    the letter x and two hexadecimal digits. Out: the text, or nothing with an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by d2i_X509 and print_name_info.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by d2i_X509 and print_name_info. */
 // src: PES6 src/overlays/https/func_00BDE398.c func_00BDE398
 char *X509_NAME_oneline(X509_NAME *a, char *buf, int len) {
     X509_NAME_ENTRY *ne;

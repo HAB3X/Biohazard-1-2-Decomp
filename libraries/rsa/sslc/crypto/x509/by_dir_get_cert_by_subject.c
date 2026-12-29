@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > x509 > by_dir_get_cert_by_subject.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (by_dir.c).
    get_cert_by_subject: the directory lookup, loading files named after the subject's hash until the certificate
-   appears in the store.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   appears in the store. */
 
 /* crypto/x509/by_dir.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

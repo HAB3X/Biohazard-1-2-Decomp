@@ -5,10 +5,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,7 +17,7 @@
 
 
 /* Functions from other files. */
-s32 Npc_MayInteractWith(Thing *t, void *p, u32 range, s32 a, f32 far);
+s32 Enemy_NoticesCharacter(Thing *t, void *p, u32 range, s32 a, f32 far);
 void Enemy30_PickRandomStep(Thing *t);
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);   /* > 0: the motion has ended */
 void set_action_and_step_keeping_previous(Thing *t, s32 act, s32 step);
@@ -31,12 +28,9 @@ void choose_approach_or_contact_step(Thing *t);
     animations 7, 0xC and 0xF; in an attack (action 2) only from animation 8. 10 frames is a third of a second. When it
    is already playing that animation, it just moves on a frame.
    Runs as most of its steps begin. In: t, the enemy; motion, the animation's number. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   How the games differ: File 2 has its own, in type_30_switch_motion_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in type_30_switch_motion_f2.c. */
 void switch_motion_with_action_blend(Thing *t, s32 motion) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
@@ -67,10 +61,7 @@ void switch_motion_with_action_blend(Thing *t, s32 motion) {
     Else it stands and waits (step 4), or turns to the target (step 7) when the target is more than 0x800 (about 11
     degrees) off to either side.
    Runs when a wait runs out, from many of its steps; you see it pick what to do next. In: t, the enemy. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void choose_approach_or_contact_step(Thing *t) {
     s8 next = 0;
     void *p = t->target;
@@ -85,9 +76,9 @@ void choose_approach_or_contact_step(Thing *t) {
         Enemy30_PickRandomStep(t);
         return;
     }
-    /* Does it notice the target? Npc_MayInteractWith asks Enemy_Notices: the target must be within 300 game units and
-       inside a view 0x3FFC wide (about a quarter of the way round; 0x10000 is all round). The 0xB is not read. */
-    if (Npc_MayInteractWith(t, p, 0x3FFC, 0xB, 300.0f)) {
+    /* Does it notice the target? Enemy_NoticesCharacter asks Enemy_Notices: the target must be within 300 game units
+       and inside a view 0x3FFC wide (about a quarter of the way round; 0x10000 is all round). The 0xB is not read. */
+    if (Enemy_NoticesCharacter(t, p, 0x3FFC, 0xB, 300.0f)) {
         next = 4;
     } else if (!(t->targetDist <= 300.0f)) {
         next = 1;
@@ -129,10 +120,7 @@ void choose_approach_or_contact_step(Thing *t) {
    players' machines.
 
     Runs from the enemy's steps, when one ends. In: t, the enemy; act and step. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void set_action_and_step_keeping_previous(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -148,14 +136,11 @@ void set_action_and_step_keeping_previous(Thing *t, s32 act, s32 step) {
    the fall ends, and gravity takes 2 game units a frame off the speed each frame (gFrameStep, 2 in play). The answer,
    how many frames it takes, goes in timer1.
    Runs as a fall or a leap starts, from set_flight_rate and the fall steps. In: t, the enemy; h; v. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void init_vertical_flight_frames(Thing *t, f32 h, f32 v) {
     f32 step = gFrameStep;
 
-    FIELD(t, f32, VER(0xD04, 0xD1C)) = v; /* the upward speed: velocity.y, at 0xD04 in File 1, 0xD1C in File 2 */
+    FIELD(t, f32, ENM_VER(0xD04, 0xD1C)) = v; /* the upward speed: velocity.y, at 0xD04 in File 1, 0xD1C in File 2 */
     t->unkD0 = step; /* the pull of gravity each frame (unkD0 is accel[1]) */
     /* How many frames until it is h below where it started: it rises while its speed lasts and comes back down,
        faster each frame. The school formula for that (v plus the square root of v squared plus twice gravity times
@@ -167,10 +152,7 @@ void init_vertical_flight_frames(Thing *t, f32 h, f32 v) {
    step 2 (Enemy30_FallWithEffectsStep, falling one way). From step 4 (fallen down): alive, get up (step 5); dead,
    step 6 (Enemy30_FallOtherWayStep, falling the other way).
    Runs when a fall animation ends. In: t, the enemy. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Enemy30_GetUpOrDie(Thing *t) {
     if (t->hp <= 0) {
         if (t->act[1] == 0) {
@@ -192,10 +174,7 @@ void Enemy30_GetUpOrDie(Thing *t) {
    target.
 
    Runs when the flinch ends (Enemy30_PlayHurtMotion). In: t, the enemy. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void select_action_4_by_hp_or_knockdown(Thing *t) {
     if (t->hp <= 0 || t->knockDown >= 1000) {
         if (t->hp < 0) {
@@ -217,15 +196,12 @@ void select_action_4_by_hp_or_knockdown(Thing *t) {
 
    Runs as a leap starts, from Enemy30_LeapAtTarget. In: t, the enemy; h; v. Out: 2 times n, the frames the whole leap
    takes.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 f32 derive_ballistic_duration_and_step(Thing *t, f32 h, f32 v) {
     f32 step = gFrameStep;
     f32 n = (s32)((-v + Math_SafeSqrt(v * v + 2.0f * step * h)) / step);
 
     t->unkD0 = step;
-    FIELD(t, f32, VER(0xD04, 0xD1C)) = n * step;
+    FIELD(t, f32, ENM_VER(0xD04, 0xD1C)) = n * step;
     return 2.0f * n;
 }

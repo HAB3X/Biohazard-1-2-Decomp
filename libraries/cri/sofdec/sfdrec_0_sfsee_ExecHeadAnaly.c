@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdrec_0_sfsee_ExecHeadAnaly.c */
 /* CRI Sofdec seeking (SFSEE): ending the analysis.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 
@@ -20,9 +19,7 @@ int sfsee_UpdateEByteRate(SfdPly *hn);
    file, scaled by 2,048/2,018 when the file was made by CRI's tool before version 1.08 (number 108).
    For pictures only or sound only: that track's own rate.
    Runs from SFSEE_ExecServer, only for a movie with a jump record; neither game gives one.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdrec.c sfsee_ExecHeadAnaly
 void sfsee_ExecHeadAnaly(SfdPly *hn) {
     SfdRec *record = hn->see.rec;
@@ -32,7 +29,7 @@ void sfsee_ExecHeadAnaly(SfdPly *hn) {
     SfdRecAudio *audio = &record->audio;
     int audioStatus;
     int videoStatus;
-    int time;
+    int byteRate;
     int unit;
 
     /* Step 1. Only while the rates are still being read, and only once both tracks' rates are in. */
@@ -49,34 +46,34 @@ void sfsee_ExecHeadAnaly(SfdPly *hn) {
     if (sfsee_IsMpsStream(hn) != 0) {
         sys->valid = 1;
         if (hdr->valid == 0) {
-            time = sys->time;
+            byteRate = sys->time;
         } else if (hdr->muxRate > 0) {
             int headerRate = hdr->muxRate;
             int fileSize = record->fsize;
-            int totalTime = hdr->mux.totalTime;
+            int totalTime = hdr->mux.maxPlyLenVid;
             if (fileSize > 0 && totalTime > 0) {
-                time = UTY_MulDiv(fileSize, 1000, totalTime);
+                byteRate = UTY_MulDiv(fileSize, 1000, totalTime);
             } else {
-                time = headerRate;
+                byteRate = headerRate;
             }
         } else if (SFHDS_GetMuxVerNum(hn) < 108) {
-            time = (sys->time << 11) / 2018;
+            byteRate = (sys->time << 11) / 2018;
         } else {
-            time = sys->time;
+            byteRate = sys->time;
         }
         unit = sys->unit;
     /* Step 3. Pictures only or sound only: that track's rate. */
     } else if (videoStatus != 0) {
-        time = video->time;
+        byteRate = video->time;
         unit = video->unit;
     } else if (audioStatus != 0) {
-        time = audio->time;
+        byteRate = audio->byteRate;
         unit = audio->unit;
     } else {
         return;
     }
     /* Step 4. Store it, mark the reading finished, and work out the rate used for jumping. */
-    record->time = time;
+    record->byteRate = byteRate;
     record->unit = unit;
     record->state = 1;
     sfsee_UpdateEByteRate(hn);

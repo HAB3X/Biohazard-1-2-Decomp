@@ -126,7 +126,7 @@ void Char_RunHurtStep(HurtCharacter *o) {
         Char_StepKnockedDownByHitter(o);
         break;
     case 0x4A:
-        Char_ForwardSetModel(o);
+        Char_StepStruckOnly(o);
         break;
     case 0x4B:
         Char_DieFromAttackC(o);

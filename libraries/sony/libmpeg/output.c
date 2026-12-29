@@ -1,12 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libmpeg > output.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libmpeg/output.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl.h"
 #include "cri/stdio_2.h"
@@ -21,9 +18,7 @@ extern char D_0021FC40[];
 /* Checks that the game's picture memory is big enough for the picture about to be handed out, and reports an error
    when it is not. In: `dec`, the decoder; `picture`. Out: 1 when it fits.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs for each picture the game shows while a movie plays (_outputFrame and _outputFieldPair call it).
-   Games: Both games.
-   Versions: Japanese. */
+   Runs for each picture the game shows while a movie plays (_outputFrame and _outputFieldPair call it). */
 // src: DW4 src/sony/libmpeg/output.c _checkImageBuffer
 int _checkImageBuffer(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
     char message[256];
@@ -48,9 +43,7 @@ int _checkImageBuffer(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
    In: `dec`, the decoder; `picture`.
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each picture the game shows while a movie plays (_outputFrame and _outputFieldPair call it), when the
-   movie is asked for unconverted pictures.
-   Games: Both games.
-   Versions: Japanese. */
+   movie is asked for unconverted pictures. */
 // src: DW4 src/sony/libmpeg/output.c _cpr8
 void _cpr8(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
     int fields;
@@ -120,9 +113,7 @@ void _cpr8(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
    decoder's progress number not yet 2, "a picture has been shown") it also remembers the frame number, so later
    frames can be counted from it. In: `dec`, the decoder.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs for each picture the game shows while a movie plays (_outputFrame and _outputFieldPair call it).
-   Games: Both games.
-   Versions: Japanese. */
+   Runs for each picture the game shows while a movie plays (_outputFrame and _outputFieldPair call it). */
 // src: DW4 src/sony/libmpeg/output.c _endPicture
 void _endPicture(_sceMpegDecoder *dec) {
     if (dec->seq_state != 2) {
@@ -139,9 +130,7 @@ void _pictureTimeStamp(_sceMpegDecoder *dec, _sceMpegPicture *picture, long *pts
    used).
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each whole-frame picture while the game plays a movie (_sceMpegOutputFrame, and _flushLastPicture at the
-   end); you see that picture.
-   Games: Both games.
-   Versions: Japanese. */
+   end); you see that picture. */
 // src: DW4 src/sony/libmpeg/output.c _outputFrame
 void _outputFrame(_sceMpegDecoder *dec, _sceMpegPicture *picture, int frameNo) {
     sceMpeg *mp;
@@ -181,9 +170,7 @@ void _outputFrame(_sceMpegDecoder *dec, _sceMpegPicture *picture, int frameNo) {
    `bottom`, the two halves; `frameNo`, its number (not used).
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each frame of two halves while the game plays a movie (_sceMpegOutputFrame, and _flushLastPicture at the
-   end); you see that frame.
-   Games: Both games.
-   Versions: Japanese. */
+   end); you see that frame. */
 // src: DW4 src/sony/libmpeg/output.c _outputFieldPair
 void _outputFieldPair(_sceMpegDecoder *dec, _sceMpegPicture *top, _sceMpegPicture *bottom, int frameNo) {
     _sceMpegPicture *first;

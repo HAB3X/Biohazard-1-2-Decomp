@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > dog_rush_target_step_f1_decls.h */
+/* FILE 1 ONLY | include > dog_rush_target_step_f1_decls.h */
 #ifndef DOG_RUSH_TARGET_STEP_F1_DECLS_H
 #define DOG_RUSH_TARGET_STEP_F1_DECLS_H
 

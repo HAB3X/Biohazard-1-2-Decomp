@@ -4,8 +4,7 @@
    top of the time_mi_* functions; R_mtime_set_all installs them in R_time. Each one copies the 12-byte time to or from
    a scratch whose time follows an 8-byte header.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "rcom/r_com.h"
 #include <string.h>
@@ -13,9 +12,7 @@
 
 /* Installs the library's own time routines for all five time operations. Out: 0.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/r_mtime.c R_mtime_set_all
 int R_mtime_set_all(void) {
     R_mtime_set();

@@ -121,7 +121,7 @@ void Ncm_spr_DNAS_set(void);
 extern s32 gCurrentUpdatePatch[], gCurrentUpdatePatchWork[], gCurrentUpdatePatchInfo[];
 s32 func_006AF1D0();
 s32 SaveScreen_RunF2();
-extern u8 D_006357CC[], D_006357DC[], D_00672AB0[];
+extern u8 D_006357CC[], D_006357DC[], gLoginUpdatePatch[];
 extern s32 D_006357C8[];
 
 #endif

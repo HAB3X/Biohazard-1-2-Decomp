@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > asn_alloc.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn_alloc.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/asn_alloc.c
 /* This overlay's C already defines these under their address names. */
@@ -23,9 +22,7 @@ extern AsnOutStreamVtbl asn_alloc_asn_alloc_stream_vtable;
 /* Packs values by a template into freshly taken memory. Out: 0 with the bytes in `out`, or an error.
    Name: RCOM's own name, from its published source (asn_alloc.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 int ASN_EncodeAlloc(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM *out)
 {
     AsnAllocStream stream;
@@ -50,9 +47,7 @@ int ASN_EncodeAlloc(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM 
 /* Packs values by a template into freshly taken memory, and on failure also gives the name of the item that failed.
    Name: RCOM's own name, from its published source (asn_alloc.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 int ASN_EncodeAllocX(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM *out,
                      char **extraOut)
 {
@@ -74,9 +69,7 @@ int ASN_EncodeAllocX(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM
 /* Sets up an output that puts whatever is written to it into freshly taken memory.
    Name: RCOM's own name, from its published source (asn_alloc.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 void ASN_AllocStreamConstructor(AsnAllocStream *ctx, ITEM *out)
 {
     ctx->out = out;
@@ -89,9 +82,7 @@ void ASN_AllocStreamConstructor(AsnAllocStream *ctx, ITEM *out)
    packing job writes everything at once.
    Name: RCOM's own name, from its published source (asn_alloc.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 int ASN_AllocStreamWrite(AsnAllocStream *ctx, void *data, unsigned int len)
 {
     void *p;

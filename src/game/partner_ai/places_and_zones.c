@@ -9,10 +9,7 @@
    four ways (a way has a kind: 0 floor, 1 to 13 doors, climbs and zones). Zones are the room's trigger areas
    (gZoneList, zone.h). A "zone way" is a way of kind 12: it goes through one of those trigger areas. Each place also
    has a group number (who); the "group 0" places are the ones the partners' own questions ask for. Distances are in
-   game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   game units. */
 #include "partner_ai.h"
 #include "actor_step.h"
 #include "engine_maths_decls.h"
@@ -30,10 +27,7 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
    distance `which` (0 near, 1 middle, 2 far; the danger table D_00838D60 by the enemy's class, in hundreds of game
    units) from the
    partner, the nearest to pos with a clear line to pos. Answers the place, or -1. Used when the partner keeps its
-   distance from an enemy (aiming_and_keeping_distance.c).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   distance from an enemy (aiming_and_keeping_distance.c). */
 s8 find_clear_room_node_beyond_range(DrawObjFull *obj, const f32 *pos, s32 which) {
     s32 nplaces;
     s32 r;
@@ -99,9 +93,7 @@ s8 find_clear_room_node_beyond_range(DrawObjFull *obj, const f32 *pos, s32 which
 /* Whether place `place` of room id has a way of kind 12 (a zone way: one that goes through a trigger area of the
    room). Answers 1 or 0. The follow goals will not walk
    to such a place (following_and_waiting.c).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 room_node_has_action_twelve(DrawObjFull *obj, s32 id, s32 unused, s32 place) {
     s32 i;
     SglPlace *pl;
@@ -120,10 +112,7 @@ s32 room_node_has_action_twelve(DrawObjFull *obj, s32 id, s32 unused, s32 place)
 #pragma pop
 
 /* Whether pos is at least r game units from to: 1 yes, 0 nearer. The walking code uses it to walk, not run, near the
-   end of a route.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   end of a route. */
 s32 Dist_AtLeast(f32 r, f32 *pos, f32 *to) {
     return !(flvecCalcDistance(pos, to) < r);
 }
@@ -132,15 +121,13 @@ s32 Dist_AtLeast(f32 r, f32 *pos, f32 *to) {
    n + 1. When the switch does not concern this partner (resolve_actor_applicable_room_condition answers -1), it looks
    for a zone whose switch byte is 0 (a zone with no switch) instead, and may answer that one. Answers nothing (NULL)
    when no zone fits. Used by the walking code on a zone way (walking.c), for the heading the zone asks for.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 Zone *Partner_FindChosenZone(DrawObjFull *obj, s32 n) {
     Zone *found = NULL;
     Zone *z;
 
     n = resolve_actor_applicable_room_condition(obj, n, obj->room);
-    for (z = gZoneList; z != NULL; z = z->next) {
+    for (z = gZoneList; z != NULL; z = z->prev) {
         if ((s8)z->unk3F == n + 1) {
             found = z;
             break;
@@ -153,9 +140,7 @@ Zone *Partner_FindChosenZone(DrawObjFull *obj, s32 n) {
    the zone list D_0084E0A0) instead of the whole room: the first whose switch byte (byte 0x3F) is sw + 1; when the
    switch does not concern this partner, the first whose switch byte is 0. Answers the zone, or nothing (NULL).
    The walking code calls it on a zone way.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 Zone *find_region_for_actor_condition(DrawObjFull *obj, Zone **zones, s32 n, s32 sw) {
     Zone *found = NULL;
     s32 i;
@@ -172,9 +157,7 @@ Zone *find_region_for_actor_condition(DrawObjFull *obj, Zone **zones, s32 n, s32
 }
 
 /* How many places room id has. Partner_ChooseGoal picks no goal in a room with none.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 get_single_room_node_count(s32 id) {
     return gPartnerRooms[id].nplaces;
 }
@@ -184,17 +167,14 @@ s32 get_single_room_node_count(s32 id) {
    `not` (the place it stands at); with check 1 not doors into another room either. Answers the place, or -1 when there
    is none. Used by the wander goals (following_and_waiting.c) and the fight (fighting_plans.c).
    It first forgets the doors and places this partner has already tried (clear_link_visits_and_occupancy). Each
-   place's weight is one number (0 to 255) in the room's layout (variant) data, at byte 0x20 of the place's 64-byte
-   entry.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   place has one weight (0 to 255) for each layout (variant) of the room, from byte 0x20 of its 64-byte entry.
+   Name: from a fan's label list. */
 s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 check) {
     s32 i;
     s32 n;
     s32 total;
     SglPlace *p;
-    s32 off;
+    s32 variant;
     SglPlace *base;
 #ifndef VERSION_F2_PAL
     u8 *rv;
@@ -219,7 +199,7 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
 
     /* The places it may pick, and the sum of their weights. */
     clear_link_visits_and_occupancy(obj->kind);
-    off = get_single_resource_variant_or_minus_one(obj->room, gWorldState.roomVariant[obj->room]);
+    variant = get_single_resource_variant_or_minus_one(obj->room, gWorldState.roomVariant[obj->room]);
     n = 0;
     total = 0;
     base = gPartnerRooms[room].places;
@@ -233,7 +213,7 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
 #endif
     for (p = base; i < *np; i++, p++) {
         if (p->used != 0) {
-            wt = (u8 *)(off + (s32)p + 0x20);
+            wt = (u8 *)(variant + (s32)p + 0x20);
             if (*wt != 0) {
                 if (check == 1 && find_single_cross_room_link_by_triplet(room, *rv, i) != 0) {
                     continue;
@@ -251,7 +231,7 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
         return -1;
     }
     /* Heaviest first. */
-    for (i = 0, wts = (u8 *)base + off; i < n - 1; i++) {
+    for (i = 0, wts = (u8 *)base + variant; i < n - 1; i++) {
         pi = &list[i];
         for (j = i + 1; j < n; j++) {
             a = *pi;
@@ -273,7 +253,7 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
     r = 0;
     for (i = 0; i < n; i++) {
         place = list[i];
-        r += ((u8 *)&base[place] + off)[0x20];
+        r += ((u8 *)&base[place] + variant)[0x20];
         if (total <= r) {
             pick = place;
             break;
@@ -284,9 +264,7 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
 
 /* Copies the point of place `place` of room id into out (x, y, z, in game units). Used wherever a partner sets off
    for a place.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void copy_single_room_node_xyz(f32 *out, s32 id, s32 place) {
     *(F3 *)out = *(F3 *)gPartnerRooms[id].places[place].pos;
 }
@@ -300,11 +278,9 @@ void copy_single_room_node_xyz(f32 *out, s32 id, s32 place) {
    the place it is moving. With mark 1 and no clear way, it answers -1 only when the sort moved nothing, else the
    last place moved. Without mark 1 and no place at all, it answers idx[0], a list entry never filled in.
    @bug: both are slips: callers expect -1 for "none".
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: File 2 with flags bit 2 (the partner climbing, motion kind 0x1A) looks only at places within
-   50 game units of pos on the floor plan and picks the nearest in height; the others count as 100000 away.
-   Games: Both games.
-   Versions: Japanese. */
+   50 game units of pos on the floor plan and picks the nearest in height; the others count as 100000 away. */
 s8 sort_nearest_active_room_nodes(f32 *pos, s8 who, s32 room, s32 flags) {
     SglPlace *p;
     s32 n;
@@ -392,9 +368,7 @@ s8 sort_nearest_active_room_nodes(f32 *pos, s8 who, s32 room, s32 flags) {
 /* The place of group 0 nearest to pos with a clear way from pos (sort_nearest_active_room_nodes with mark 1); how 1
    (climbing) also turns on mark 2 (nearest by height). Answers the place, or what that function answers when there
    is none (see its @bug).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 find_group_zero_node_with_segment_filter(f32 *pos, s32 id, s32 how) {
     s32 flags = 1;
 
@@ -406,9 +380,7 @@ s8 find_group_zero_node_with_segment_filter(f32 *pos, s32 id, s32 how) {
 #else
 /* File 1's copy: the place of group 0 nearest to pos with a clear way from pos (sort_nearest_active_room_nodes with
    mark 1). Answers the place, or what that function answers when there is none (see its @bug).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 find_group_zero_node_with_segment_filter(f32 *pos, s32 id) {
     return sort_nearest_active_room_nodes(pos, 0, id, 1);
 }
@@ -418,9 +390,7 @@ s8 find_group_zero_node_with_segment_filter(f32 *pos, s32 id) {
 /* The place of group 0 nearest to pos, clear way or not; how 1 (climbing) turns on mark 2 (nearest by height).
    Answers the place; with no group 0 place it passes on sort_nearest_active_room_nodes's unset answer, not -1 (see
    its @bug). Used when a partner off screen goes through a door (Partner_TakeWayToRoom).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 find_nearest_group_zero_room_node(f32 *pos, s32 id, s32 how) {
     s32 flags = 0;
 
@@ -433,9 +403,7 @@ s8 find_nearest_group_zero_room_node(f32 *pos, s32 id, s32 how) {
 /* File 1's copy: the place of group 0 nearest to pos, clear way or not. Answers the place; with no group 0 place
    it passes on sort_nearest_active_room_nodes's unset answer, not -1 (see its @bug). Used when a partner off screen
    goes through a door (Partner_TakeWayToRoom).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 find_nearest_group_zero_room_node(f32 *pos, s32 id) {
     return sort_nearest_active_room_nodes(pos, 0, id, 0);
 }
@@ -447,9 +415,7 @@ s8 find_nearest_group_zero_room_node(f32 *pos, s32 id) {
    when clear or when what it hit is of a kind it can pass (the kinds 0x4 to 0x100, File 1 also 0x200, 0x800, 0x1000,
    File 2 0x1000 and 0x8000; the collision grid's numbers for kinds of surface, not named yet). The kind it hit is
    written to `hit`. Called when a partner picks a place it can walk to in a straight line.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 test_nav_segment_collision(f32 *from, f32 *to, u16 *hit) {
     f32 a[4];
     f32 b[4];
@@ -490,11 +456,9 @@ s32 test_nav_segment_collision(f32 *from, f32 *to, u16 *hit) {
    for motion kinds 1
    to 3, its health class (fine or caution, danger, dying). Half as many frames at half rate (30 a second; the
    speeds are per 60th of a second). Used while the partner moves in a room off screen (going_to_other_rooms.c).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    Written this way so it rebuilds the original exactly; the game plays the same. Code note: each choice by health
-   names Fine and Caution beside the "any other" case, so the original's own test for Caution is kept.
-   Games: Both games.
-   Versions: Japanese. */
+   names Fine and Caution beside the "any other" case, so the original's own test for Caution is kept. */
 u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, const f32 *to) {
     f32 d;
     f32 t;
@@ -590,9 +554,7 @@ u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, c
    stands; else the zones within 50 of a point 46 game units plus its body's reach (the first number at unk1B4, its
    reach) ahead of it. The code has two more choices that never run (the choice is only ever 0 or 1); the first of
    them would answer a count never set.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 collect_actor_current_or_forward_regions(DrawObjFull *obj, Zone **a) {
     s32 r;
     f32 v[3];
@@ -640,9 +602,7 @@ s32 collect_actor_current_or_forward_regions(DrawObjFull *obj, Zone **a) {
    spots (zone kinds 0x80 and 0x81) count within r game units of pos; kind 0x85 (a zone tied to a switch) counts
    when the partner itself stands inside it; every other kind when pos is inside it.
    @bug: the sort never compares against the last zone in the list, so that zone is never moved up.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **out) {
     s32 ok;
     Zone *z;
@@ -662,15 +622,15 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
     p[1] = pos[2];
     while (z != NULL) {
         if (z->on == 0) {
-            z = z->next;
+            z = z->prev;
         } else if (z->unk3D != 0) {
-            z = z->next;
+            z = z->prev;
         } else {
             switch (z->kind) {
             case 0x80:
             case 0x81:
                 if (Polygon_IsPointInsideOrNear(z->corner, p, r, 4) == 0) {
-                    z = z->next;
+                    z = z->prev;
                     continue;
                 }
                 break;
@@ -678,13 +638,13 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
                 q[0] = obj->pos[0];
                 q[1] = obj->pos[2];
                 if (Polygon_ContainsPointInt(z->corner, q, 4) == 0) {
-                    z = z->next;
+                    z = z->prev;
                     continue;
                 }
                 break;
             default:
                 if (Polygon_ContainsPointInt(z->corner, p, 4) == 0) {
-                    z = z->next;
+                    z = z->prev;
                     continue;
                 }
                 break;
@@ -706,7 +666,7 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
             if (ok != 0) {
                 out[n++] = z;
             }
-            z = z->next;
+            z = z->prev;
         }
     }
     for (i = 0; i < n - 1; i++) {
@@ -731,12 +691,10 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
      mode 1: the nearest, clear or not; when there is none, waitPlace gets the nearest clear one;
      mode 0: as mode 1 while the partner is busy or in a room off screen (the off-screen mark unk105B), else as mode
              2 falling back to the nearest.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: File 2 asks for the nearest by height (how 1) while the partner climbs (motion kind 0x1A).
    Written this way so it rebuilds the original exactly; the game plays the same. Code note: mode 0 is named beside
-   the "any other mode" case, which keeps the original's order of steps.
-   Games: Both games.
-   Versions: Japanese. */
+   the "any other mode" case, which keeps the original's order of steps. */
 s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode) {
     s32 m = 0;
 #ifdef VERSION_F2
@@ -789,9 +747,7 @@ s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode) {
 /* Two steps on from place: the place its first way leads to, then the place that place's zone way (kind 12)
    leads to (the last such way when there are more). Answers -1 when either step is missing. Used when a partner goes
    through a door off screen (going_to_other_rooms.c), for where it ends up in the next room.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 find_chained_action_twelve_neighbor(DrawObjFull *obj, s32 room, s32 place) {
     SglPlace *places = gPartnerRooms[room].places;
     SglPlace *p = &places[place];
@@ -821,9 +777,7 @@ s32 find_chained_action_twelve_neighbor(DrawObjFull *obj, s32 room, s32 place) {
 
 /* The place the partner heads for: its goal place when it is in its goal room, else the place of the door it is
    walking to (the door's number kept in unk10AA). Partner_TakeWayToRoom asks it on a two-step door.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 get_actor_destination_node(DrawObjFull *obj) {
     if (obj->room == obj->goalRoom) {
         return obj->goalPlace;
@@ -834,9 +788,7 @@ s32 get_actor_destination_node(DrawObjFull *obj) {
 }
 
 /* The point of the place the partner heads for (get_actor_destination_node), into out. No code we have calls it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void copy_actor_destination_xyz(f32 *out, DrawObjFull *obj) {
     copy_single_room_node_xyz(out, obj->room, get_actor_destination_node(obj));
 }

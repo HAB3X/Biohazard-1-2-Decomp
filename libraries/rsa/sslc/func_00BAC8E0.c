@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAC8E0.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    callback: a function handed over to be run later, when something happens; provider (slot N): the table of certificate
-   functions SSLCERT_normal_setup installs, one numbered slot per job. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   functions SSLCERT_normal_setup installs, one numbered slot per job. Other words: libraries/README.md. */
 
 #include "http/rcom_certificate.h"
 
@@ -20,9 +19,7 @@ extern RcomApiFunction D_007204B4[];
    the table's entry for the job. Out: the entry's answer, or 0 when none is installed.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing in the game calls it; it came with
-   the library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the library. */
 // src: PES6 src/overlays/https/func_00BAC8E0.c func_00BAC8E0
 s32 SSLCERT_STORE_set_verify_cb(void *context, s32 value) {
     typedef s32 (*SetValue)(void *, s32);

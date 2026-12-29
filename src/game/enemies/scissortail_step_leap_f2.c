@@ -5,10 +5,11 @@
 #include "common.h"
 #include "scissortail_step_leap_f2.h"
 
-/* Leaps at its target: takes off, flies in an arc, and lands or falls off a wall.
+/* Leaps at its target: takes off and flies in an arc. It grabs the target if it touches it in the air;
+   else it lands and reacts to it.
    File 2 only. */
 void Scissortail_StepLeap(ScissortailLeaper *o) {
-    LeapSpeeds speed = D_00249CD8;
+    LeapLengths reach = D_00249CD8;
     Vec3 v = {0.0f, 0.0f, 0.0f};
     f32 up;
 
@@ -23,13 +24,13 @@ void Scissortail_StepLeap(ScissortailLeaper *o) {
         if (--o->timer1 < 0) {
             o->act[2]++;
             Scissortail_StartMotion(o, 0x14);
-            v.z = (f32)(u32)D_0024B1D0 * (speed.v[o->act[3]] / 32.0f);
+            v.z = (f32)(u32)D_0024B1D0 * (reach.v[o->act[3]] / 32.0f);
             flvecRotY((f32 *)&v, D_0024928C * (f32)(s32)(u16)o->rot[1] / 65536.0f);
             o->step = v;
             o->unkC5C = o->act[3] == 0 ? 1.5f : 1.0f;
             o->timer0 = 0;
             o->unk115 &= ~1;
-            Sound_StartFromBank(o, 0x18, 1);
+            Attack_StartFromList(o, 0x18, 1);
         } else {
             Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         }
@@ -45,7 +46,7 @@ void Scissortail_StepLeap(ScissortailLeaper *o) {
                 o->timer0 = 1;
             } else if (o->timer0 == 1) {
                 o->unk115 &= ~1;
-                Sound_StartFromBank(o, 0x19, 1);
+                Attack_StartFromList(o, 0x19, 1);
                 o->timer0 = 2;
             }
         } else if (o->unk1E4 > 16.0f && up < D_002492CC) {
@@ -54,13 +55,13 @@ void Scissortail_StepLeap(ScissortailLeaper *o) {
                 o->timer0 = 3;
             } else if (o->timer0 == 3) {
                 o->unk115 &= ~1;
-                Sound_StartFromBank(o, 0x18, 1);
+                Attack_StartFromList(o, 0x18, 1);
                 o->timer0 = 4;
             }
         }
         if (o->unk1E4 < 16.0f) {
             o->rot[1] += S16_ClampAbs(o->unkBF4, 0x71C);
-            v.z = (f32)(u32)D_0024B1D0 * (speed.v[o->act[3]] / 32.0f);
+            v.z = (f32)(u32)D_0024B1D0 * (reach.v[o->act[3]] / 32.0f);
             flvecRotY((f32 *)&v, D_0024928C * (f32)(s32)(u16)o->rot[1] / 65536.0f);
             o->step = v;
         }
@@ -78,7 +79,7 @@ void Scissortail_StepLeap(ScissortailLeaper *o) {
         o->pos[1] = o->floorY;
         Scissortail_StartMotion(o, 0x15);
         o->unk115 &= ~1;
-        Sound_StartFromBank(o, 0x18, 1);
+        Attack_StartFromList(o, 0x18, 1);
         break;
     case 4:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) > 0) {

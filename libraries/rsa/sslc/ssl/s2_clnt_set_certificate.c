@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_clnt_set_certificate.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_clnt.c).
    ssl2_set_certificate: decodes and verifies the server's certificate and stores it in a new certificate set on the
-   session.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   session. */
 
 /* ssl/s2_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -77,9 +76,7 @@
 /* SSL 2: takes in the certificate the server sent: unpacks it, checks it against the trusted store, and keeps it
    (and its public key) for the session. Out: 1 when accepted; 0 or less with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by get_server_hello.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by get_server_hello. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c ssl2_set_certificate
 #line 952
 
@@ -97,7 +94,8 @@ unsigned char *data;
     int ret = 0;
     void (*cb)() = NULL;
     void *cbarg = NULL;
-    /* Find the alert watcher; each failure below tells it 16388 (0x4004, "alert read") before stopping. */
+    /* Find the alert watcher; most failures below tell it 16388 (0x4004, "alert read") before
+       stopping; no memory for the record and a failed kind check do not. */
     if (s->alert_info_cb != NULL) {
         cb = s->alert_info_cb;
         cbarg = s->alert_info_cb_arg;

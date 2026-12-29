@@ -2,10 +2,9 @@
 /* Loading a room's data file (.rdt, named rSSSRRVV.rdt from the scenario, room and room variant numbers): it starts
    with up to 32 parts, each an {offset, size} pair, and a table (D_00218F20) says, for each part, where it is copied
    and which function (its handler) is handed it. Also loading the scenario's event file (dmSSS.bin). With
-   gOptions.useArchives 0 the files are read loose from data/rdt and data/edit/eve; else from the archives by name.
-   Games: Both games.
-   Versions: Japanese. */
+   gOptions.useArchives 0 the files are read loose from data/rdt and data/edit/eve; else from the archives by name. */
 #include "common.h"
+#include "localized_name.h"
 #include "options.h"
 #include "collection_f2.h"
 #include "gamedecl.h"
@@ -24,12 +23,6 @@ typedef struct {
 
 extern RoomDataRoomPart D_00218F20[];
 void load_relocate_dispatch_room_sections(void);
-#ifdef VERSION_F2_PAL
-char *localize_file_name(char *name);   /* adds the language to a file name */
-#define LOCALIZED(name) localize_file_name(name)
-#else
-#define LOCALIZED(name) (name)
-#endif
 #ifdef VERSION_F1_PAL
 extern char *gLanguageBinSuffixes[];   /* (scenario.c) */
 #endif
@@ -40,16 +33,14 @@ char D_00238748[] = "dm%03d.bin";
 /* Reads the current room's .rdt file (the room's data: its parts, see load_relocate_dispatch_room_sections) into the
    room memory area (gOptions.unk60) and keeps its size in gOptions.rdtSize. It reads a loose file under data/rdt in
    development, else the copy in the archive. load_relocate_dispatch_room_sections runs it when a room loads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void read_room_rdt(void) {
     char name[256];
     Options *o = &gOptions;
 
     if (gOptions.useArchives == 0) {
         sprintf(name, D_00238590, D_002385A8, o->scenario, o->room, o->roomVariant);
-        o->rdtSize = gfx_decode_image_dispatch(name, o->unk60, 1, 0);
+        o->rdtSize = Archive_ReadFile(name, o->unk60, 1, 0);
     } else {
         sprintf(name, D_002385C0, o->scenario, o->room, o->roomVariant);
         o->rdtSize = read_room_file(name, o->unk60);
@@ -76,10 +67,7 @@ void read_room_rdt(void) {
         a part that is missing or empty counts as size 0.
      4  call the row's function: call code 0 gives it copy 0 and its size, 1 copy 1, 2 both, 99 nothing; a function
         whose copy is empty is not called.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_relocate_dispatch_room_sections(void) {
     u8 *copy[2];
     s32 size[2];
@@ -156,9 +144,7 @@ void load_relocate_dispatch_room_sections(void) {
    mode 1 64 KB (0x10000 bytes) into the messages' work area (gOptions.unk6C), mode 0 into the speech area
    (gOptions.speech). With no file it marks the area empty (first word 0). Msg_LoadResources and Msg_LoadShown run it
    when a message or scene loads. What the file holds is not known yet.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_scenario_dm_event_file(s32 mode) {
     char name[128];
     Options *o = &gOptions;
@@ -176,7 +162,7 @@ void load_scenario_dm_event_file(s32 mode) {
 #else
         sprintf(name, D_00238728, D_00238738, o->scenario);
 #endif
-        size = gfx_decode_image_dispatch(LOCALIZED(name), buf, 1, 0);
+        size = Archive_ReadFile(LOCALIZED(name), buf, 1, 0);
     } else {
 #ifdef VERSION_F1_PAL
         sprintf(name, D_00238748, o->scenario, gLanguageBinSuffixes[o->language]);

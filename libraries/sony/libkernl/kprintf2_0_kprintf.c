@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/kprintf2.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl.h"
 
@@ -18,9 +17,7 @@ void kvprintf(const char *fmt, va_list ap);
    for a developer's cable). Only developers can see it.
    Sony's code calls it to report problems: printfloat, the helper job (topThread), InitTLB32MB and the debug text
    handler.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/kprintf2.c kprintf
 void kprintf(const char *format, ...)  {
     va_list ap;

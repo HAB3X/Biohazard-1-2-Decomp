@@ -4,9 +4,7 @@
    sphere, the hit list, looking for enemies in view, moving by the velocity, the world matrix, the item in hand,
    which way another faces, and picking what to aim at.
    Words: an NPC is a computer-run person. A "matrix" is the 16 numbers that place and turn a model in the room. The
-   "collision sphere" is the ball the game uses as a character's body when it bumps into things.
-   Games: Both games.
-   Versions: Japanese. */
+   "collision sphere" is the ball the game uses as a character's body when it bumps into things. */
 
 #include "common.h"
 #include "ver.h"
@@ -48,10 +46,7 @@ s32 Char_PickAimTarget(DrawObjFull *o);
 /* Keeps a copy of last frame's collision sphere (its centre and size), and, while a change of sphere is under way,
    moves the sphere one step toward the new one each frame for the frames
    left (a counter in the character's record); on the last frame it takes the new sphere whole.
-   Players_Update and Npcs_RunFrame call it every frame for each player and computer-run person.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Players_Update and Npcs_RunFrame call it every frame for each player and computer-run person. */
 void Char_StepCollSphere(DrawObjFull *o) {
     *(F32x4 *)o->unk1BC = *(F32x4 *)o->unk1AC;
     if (o->unkCB1[1] == 0) {
@@ -69,11 +64,9 @@ void Char_StepCollSphere(DrawObjFull *o) {
 /* Puts a player or computer-run person on this frame's hit list (the list of who an attack can hit this frame;
    register_hit_entry, group 1, the people): a computer-run person, or online another player, with tag 0; our own
    player with tag 3 (what the two tags change is not worked out yet). It does nothing while a message scene plays
-   (gGame.msgPlaying) or when movement flag 4 ("nothing can hit it") is on. Players_Update and Npcs_RunFrame call it
+   (gGame.msgPlaying) or when movement flag 4 ("nobody pushes it") is on. Players_Update and Npcs_RunFrame call it
    every frame.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Actor_QueueTagged(Actor *o) {
     if (gGame.msgPlaying != 1 && !(o->moveFlags & 4)) {
         if (is_session_offline() == 0 && o->type == ACTOR_TYPE_PLAYER && o->kind != gGame.playerNo) {
@@ -91,9 +84,7 @@ void Actor_QueueTagged(Actor *o) {
    lines): turned by its angles, scaled by its width and depth unless movement flag 8 ("skip the size scaling") is on
    (the flag is cleared after), and times its speed factor (moveScale). Many enemy and character updates call it
    every frame (AlphaHunter_Update, Moth_Update and others).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Char_RotatedDisplacement(DrawObjFull *o) {
     f32 v[4];
     f32 m[16];
@@ -119,10 +110,7 @@ void Char_RotatedDisplacement(DrawObjFull *o) {
    position, and its facing direction (one step forward along its heading), after it adds this frame's pushes (one
    given along its own lines, pushLocal, one along the room's, pushWorld) to its position and clears them; then it
    tilts it to the ground (Char_TiltToGround). Enemy_UpdateAll, ScriptedEnemy_Update and the player updates call it
-   every frame, so the model is drawn where the character is.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   every frame, so the model is drawn where the character is. */
 void Char_UpdateMatrix(DrawObjFull *o) {
     f32 d[4];
     f32 z[4];
@@ -157,10 +145,7 @@ void Char_UpdateMatrix(DrawObjFull *o) {
    own player uses the item when apply_item_use_result allows; a computer-run person first asks whether it may
    (ItemSlot_CanUseByTypeFlag: 0 plays a refusal sound, 1 needs apply_item_use_result too); another player's character
    (online) uses it at once. The use itself is Char_FireHeldWeapon. Players_AfterUpdate and Actors_UpdateInOurRoom call
-   it every frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   it every frame. */
 void Char_UpdateHeldItem(DrawObjFull *o) {
     u8 item = o->handItem;
 
@@ -199,10 +184,7 @@ void Char_UpdateHeldItem(DrawObjFull *o) {
 /* Answers 1 or 0 by one of two tests, picked by how: how 0, "does p face the same way as o", within a quarter turn
    (0x4000; 0x10000 a full turn) of o's heading; how 1, "is p in front of o": the direction from o to p is within a
    quarter turn of o's heading. The grab steps call it
-   (Char_HeldByZombie, Char_HeldByDog, Char_HeldByLeechman, Char_StepSideDrop and others).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (Char_HeldByZombie, Char_HeldByDog, Char_HeldByLeechman, Char_StepSideDrop and others). */
 s32 Char_IsInFrontOf(DrawObjFull *o, DrawObjFull *p, s8 how) {
     s16 ang[4];
 
@@ -217,14 +199,10 @@ s32 Char_IsInFrontOf(DrawObjFull *o, DrawObjFull *p, s8 how) {
 
 /* For our own player only: notes that the item in hand was used: it records it as the item in use (useItem, with the
    player's number kept beside it) and sets the note 0x20 ("used the item in hand") in its item news (o->itemEvents),
-   which its next update message carries to the other machines. Nothing is put away: the name says "put away", which
-   it does not do (a rename is proposed: Player_NoteHandItemUsed). The fire steps (Char_StepFire, Char_StepBurstFire,
-   Char_StepStyleShot, Char_StepShotFollowUp), Char_TakePendingHit and motion events (MotEvent_Effect) call it, so
-   each use is passed on to the others.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Player_PutAwayHandItem(DrawObjFull *o) {
+   which its next update message carries to the other machines. The fire steps (Char_StepFire, Char_StepBurstFire,
+   Char_StepStyleShot, Char_StepShotFollowUp), Char_TakePendingHit and motion events (MotEvent_Effect) call it, so each
+   use is passed on to the others. */
+void Player_NoteHandItemUsed(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && o->kind == gGame.playerNo) {
         o->useItem = o->handItem;
         o->itemEvents |= 0x20;
@@ -239,13 +217,11 @@ ActorF2 *Char_PickEnemyInReach(ActorF2 *o, f32 range);
 /* Picks what a character aims at: the nearest enemy within its weapon's range (the weapon's range number in the
    weapon table gWeapons, times 100 game units). Answers the target, or 0 for none. Char_StepReadyWeapon, the aim
    checks and Npc_WayFireRepeatedly call it when a gun is raised.
-   Name: worked out from what it does.
+
    How the games differ: this is File 2's copy: for the four capsule shooters (blue, red, green and white, items
    0xF-0x12) and the first aid spray (0x135) it looks with func_0063A6B0 instead (not turned into C yet; it is asked
    for kind 5), and keeps the target's number with the top bit added (0x80; 0xFF: none). File 1's copy is the one
-   below.
-   Games: File 2 only.
-   Versions: Japanese. */
+   below. */
 s32 Char_PickAimTarget(DrawObjFull *o) {
     u8 *t;
 
@@ -269,10 +245,7 @@ s32 Char_PickAimTarget(DrawObjFull *o) {
 }
 #else
 /* File 1's copy of Char_PickAimTarget (File 2's is above): the nearest enemy within the weapon's range, by
-   Char_FindAimTarget.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Char_FindAimTarget. */
 s32 Char_PickAimTarget(DrawObjFull *o) {
     return Char_FindAimTarget(o, 100.0f * gWeapons[(u16)o->weaponKind].unk6[4]);
 }

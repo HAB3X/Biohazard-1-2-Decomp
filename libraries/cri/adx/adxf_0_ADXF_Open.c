@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_Open.c */
 /* CRI ADXF: opening a file.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxf.h"
 
 void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2);
@@ -14,9 +13,7 @@ int adxf_SetFileInfoEx(AdxfHandle *adxf, const char *fname, void *dir);
    no record is free or the file is not found. The call is noted before and after in the history for developers.
    The game opens files with it when it loads program parts and memory card icons (read_whole_file_polled,
    read_card_icon_asset, load_network_card_icon_asset).
-   Name: from the game's own text ("illigal parameter fname=null.(ADXF_Open)").
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the game's own text ("illigal parameter fname=null.(ADXF_Open)"). */
 // src: DW4 src/cri/adxf.c ADXF_Open
 AdxfHandle *ADXF_Open(const char *fname, void *dir) {
     AdxfHandle *adxf;

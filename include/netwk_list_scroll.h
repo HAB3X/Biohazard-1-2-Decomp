@@ -13,7 +13,7 @@ typedef struct ListScroll {
     s8 page;                        /* 0x4: the list shown (FrontMenu_MoveCursor switches it) */
     u8 unk5[2];
     s8 top;                         /* 0x7: the first row shown */
-    s8 lineHeight;                  /* 0x8: how far the pad scrolls it a frame */
+    s8 scrollSpeed;                 /* 0x8: how far the pad scrolls it a frame */
     s8 rows;                        /* 0x9: its rows */
     u8 shown;                       /* 0xA: the rows on screen */
     u8 unkB[0x14 - 0xB];

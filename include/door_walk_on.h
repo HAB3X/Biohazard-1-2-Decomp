@@ -29,23 +29,17 @@ typedef struct {
 } WeaponRaiseRow;
 
 typedef struct {
-    u8 v;
-    u8 pad[0x60 - 1];
-} EnemySlotRow;
-
-typedef struct {
     u8 pad[VER(0xFDC, 0xFFC)];
     f32 goal[3];
 } NpcAimGoal;
 
-extern f32 D_006E78FC[][4];
+extern f32 gDoorTimings[][4];
 extern f32 D_00239D30;
 extern f32 D_002491B4;
 extern void (*D_006DF100[])(DrawObjFull *o);
 extern WeaponRaiseRow D_006F17B0[];
 extern void *D_006F16F0[][2];
 extern void *D_003967EC[][15];
-extern EnemySlotRow D_0071A031[];
 extern Thing gEnemyPool[];
 
 void plmatMakeLookDir(f32 *m, f32 *dir, f32 *up);

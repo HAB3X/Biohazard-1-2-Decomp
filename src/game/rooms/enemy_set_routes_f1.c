@@ -82,7 +82,7 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
                     Route_FindNearestPoint(pos, *p1, *p2, node[0]);
                 place->endPoint = Route_PickPointNearby(
                     pos, *p1, *p2, node[0], (s8)place->nearestPoint);
-                place->wait = *(s16 *)&rec->unk3Ba[1] * 30;
+                place->wait = rec->roomWait * 30;
                 rec->dead &= 0xFC;
                 EnemySet_SetPoseResetAndTell(rec, pos, rec->maxHp, rec->dead, at);
             }

@@ -7,8 +7,6 @@ Run from the repo root. They read your `orig/` and `asm/` (never committed).
 | `show.py asm/.../text.s func...` | a function's instructions (`MAXL=n` lines) |
 | `difftest.py f1.game --file file.c` | runs a draft and the game's function on the same made-up memory: does it behave alike? A lead, never a match |
 | `declperm.py f1.game file.c func` | tries every order of the function's leading declarations; keeps the first match |
-| `nonmatch.py file.c func "note"` | wraps a definition in `#ifdef NON_MATCHING /* note */` |
-| `unnm.py file.c func` | removes that wrapper once it matches |
 | `str.py addr...` / `ostr.py OVL addr...` | C strings at addresses in the main executable / an overlay |
 
 `tools/draft.py f1.game func` gives the m2c first draft (m2c cloned next to the repo).

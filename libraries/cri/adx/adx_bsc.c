@@ -3,8 +3,7 @@
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_bsc.c.
    Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a channel is one track of a sound,
    such as the left or the right.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/types_3.h"
 
 typedef void (*AdxGetWriteInfo)(void *, s32 *, s32 *, s32 *);
@@ -64,9 +63,7 @@ typedef struct AdxBasicDecoder {
 } AdxBasicDecoder;
 
 /* Gives how many channels the sound has: 1 for mono, 2 for stereo.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_80045588 (the same bytes as this function, under the donor's name)
 s32 ADXB_GetNumChan(AdxBasicDecoder *arg0) {
     return arg0->channel_count;

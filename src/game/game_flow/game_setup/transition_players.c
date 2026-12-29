@@ -1,7 +1,6 @@
 /* BOTH GAMES | game > game flow > game setup > transition_players.c */
-/* Posing the players and finishing the faces of the players and NPCs while a message (cutscene) plays in a room.
-   Games: Both games.
-   Versions: Japanese. */
+/* Posing the message's own 8 characters, and finishing their faces and the partners', while a message (cutscene) plays
+   in a room. */
 
 #include "common.h"
 #include "game_setup.h"
@@ -26,20 +25,17 @@
 #include "player_25_f1_decls.h"
 #include "game_game_flow_game_setup_decls.h"
 
-extern DrawObjFull *D_00360100[];
+extern DrawObjFull *gMsgCharacters[];
 extern DrawObjFull *gNpcList;
 
 /* Poses the skeleton (the set of joints, or bones, that moves a model) of each of the message's 8 characters in use,
    so they are drawn in this frame's pose: once a frame while a message (cutscene) plays in a room
-   (GamePhase_PlayMessage). The name is older: it poses the characters, nothing more.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-void Players_RunTransition(void) {
+   (GamePhase_PlayMessage). */
+void Msg_PoseCharacters(void) {
     s32 i;
     DrawObjFull *p;
 
-    p = D_00360100[0];
+    p = gMsgCharacters[0];
     if (p != NULL) {
         for (i = 0; i < 8; i++, p++) {
             if (p->active != 0) {
@@ -49,16 +45,13 @@ void Players_RunTransition(void) {
     }
 }
 
-/* Finishes the head turn and the face of every visible player and NPC, once a frame while a message (cutscene) plays
-   (GamePhase_PlayMessage); the player sees them look and change expression.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-void Players_FinishFaces(void) {
+/* Finishes the head turn and the face of every visible cutscene character (the message's 8) and partner (NPC), once a
+   frame while a message (cutscene) plays (GamePhase_PlayMessage); the player sees them look and change expression. */
+void Msg_FinishFaces(void) {
     s32 i;
     DrawObjFull *p;
 
-    p = D_00360100[0];
+    p = gMsgCharacters[0];
     if (p != NULL) {
         for (i = 0; i < 8; i++, p++) {
             if (p->active != 0 && p->visible != 0) {

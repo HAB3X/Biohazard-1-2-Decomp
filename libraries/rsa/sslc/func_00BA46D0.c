@@ -8,8 +8,7 @@
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
      first.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/bn/bn_lib.c (BN_copy). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -78,9 +77,7 @@ extern void *memcpy(void *dst, const void *src, unsigned int length);
    0 when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA46D0.c func_00BA46D0
 BIGNUM *BN_copy(BIGNUM *to, const BIGNUM *from) {
     if (to == from) {

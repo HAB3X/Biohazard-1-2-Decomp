@@ -21,7 +21,7 @@ typedef struct {
     f32 gravity;        /* 0xD0: downward acceleration per frame */
     u8 padD4[0x11C - 0xD4];
     Thing *hitBy;       /* 0x11C: actor that struck the licker */
-    u8 pad120[VER(0xBA3, 0xBBB) - 0x120];
+    u8 pad120[ENM_VER(0xBA3, 0xBBB) - 0x120];
     u8 alignStep;       /* 0xBA3: 0 to probe cardinal walls, 1 to face refVec */
     u8 padBA4;
     s8 airborne;        /* 0xBA5: set while dropping or recoiling through the air */
@@ -36,7 +36,7 @@ typedef struct {
 } LickerReactView;
 
 typedef struct {
-    u8 pad0[VER(0xD34, 0xD4C)];
+    u8 pad0[ENM_VER(0xD34, 0xD4C)];
     s16 trackTimer;     /* 0xD34: head-track interpolation frame counter */
     s16 stepX;          /* 0xD36: per-frame X rotation step */
     s16 stepZ;          /* 0xD38: per-frame Z rotation step */
@@ -86,7 +86,7 @@ void Licker_LeaveRestingPoseStep(Thing *t);
 void Licker_ChooseNextAction(Thing *t);
 void Licker_AfterHitStep(Thing *t);
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
-void Sound_StartFromBank(struct SndOwner *owner, s32 id, u8 table);
+void Attack_StartFromList(struct SndOwner *owner, s32 id, u8 table);
 
 f32 Coll_GetFloorHeight(const f32 *pos, u8 *kind, s32 want);
 void flCalcTransSISub(FlBone *bone, f32 *parent, f32 sx, f32 sy, f32 sz);
@@ -96,12 +96,12 @@ void Licker_TurnToSurface(Thing *t);
 void Licker_StepHeadTrack(Actor *t, s16 *angles);
 void Licker_PitchToSlope(Thing *t);
 typedef struct {
-    u8 pad0[VER(0xBA0, 0xBB8)];
+    u8 pad0[ENM_VER(0xBA0, 0xBB8)];
     u32 targetFlags;   /* 0xBA0 / 0xBB8 */
 } LickerTargetFlags;
 
 typedef struct {
-    u8 pad0[VER(0xD33, 0xD4B)];
+    u8 pad0[ENM_VER(0xD33, 0xD4B)];
     u8 trackStep;       /* 0xD33 / 0xD4B: two-axis random head-track state */
     s16 trackTimer;     /* 0xD34 / 0xD4C */
     s16 stepX;          /* 0xD36 / 0xD4E */

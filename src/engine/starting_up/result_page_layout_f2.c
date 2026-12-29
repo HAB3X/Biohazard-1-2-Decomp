@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | engine > starting up > result_page_layout_f2.c */
 /* Where the result screen's pages put their words, and in which colour. File 2 keeps these in the main program because
-   they are small; the pages themselves are in src/game/game_flow/room_change.
-   Games: File 2 only.
-   Versions: Japanese. */
+   they are small; the pages themselves are in src/game/game_flow/room_change. */
 #include "common.h"
 #include "result_page_layout_f2_decls.h"
 

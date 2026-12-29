@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > kit_integer_items.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_integer_items.c).
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_integer_items.c
 /*
@@ -16,9 +15,7 @@
 
 /* Copies a set of big numbers that make up a key (each stored highest byte first) from the caller's record into a key
    record's own memory, without leading zero bytes. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int AllocAndCopyIntegerItems(void *outBuf, void *header, ITEM *layoutBase,
                              ITEM **items, unsigned int count, void *ctx)
 {

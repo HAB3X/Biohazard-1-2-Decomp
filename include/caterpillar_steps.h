@@ -31,7 +31,7 @@ void Caterpillar_Attack(Thing *t);
 void Caterpillar_RunHurtAction(Thing *t);
 void Caterpillar_Die(ActorF2 *a);
 void Caterpillar_StepWatchForPrey();
-void Caterpillar_RunAction6(Thing *t);
+void Caterpillar_RunAppearAction(Thing *t);
 void Caterpillar_GlideToSentPose(ActorF2 *a);
 void Caterpillar_Hide(ActorF2 *a);
 

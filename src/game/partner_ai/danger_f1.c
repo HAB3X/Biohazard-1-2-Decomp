@@ -2,10 +2,7 @@
 /* FILE 1 ONLY | game > partner ai > danger_f1.c */
 /* SINGLE.BIN, File 1: which characters count as in danger. Every frame Players_UpdateDanger looks at the eight players
    and sets each one's danger mark (inDanger: 1 in danger, 0 not); the partners' ad-lib chances (talking_f1.c) and
-   goals read it.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   goals read it. */
 #include "partner_ai.h"
 #include "partner_ai_talking.h"
 
@@ -13,10 +10,7 @@
    level, and sets its danger mark (inDanger, 1 or 0) from the rules for its character: by health level, by virus
    level, or by being poisoned or bleeding. Runs every frame of play (30 a second); you see its result when a partner
    rushes to help or calls out. The rules (gDangerRules) come in two sets per character: one for a person the player
-   controls, one for a computer-controlled one (isNpc).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   controls, one for a computer-controlled one (isNpc). */
 void Players_UpdateDanger(void) {
     s32 i;
     DrawObjFull *p;

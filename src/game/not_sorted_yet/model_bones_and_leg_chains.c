@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > not sorted yet > model_bones_and_leg_chains.c */
 /* A model's skeleton: each bone's place in the world from its parent's, walked from the root bone, and the two-bone
-   leg chains that bend so a foot rests on the floor.
-   Games: Both games.
-   Versions: Japanese. */
+   leg chains that bend so a foot rests on the floor. */
 
 #include "common.h"
 #include "ver.h"
@@ -66,9 +64,7 @@ void walk_model_node_child(u8 *bone, f32 *parent, f32 sx, f32 sy, f32 sz);
    `scale` for its children), its turn (the turn matrix at 0x40), its place (at 0x70) with the parent's size
    (`px`, `py`, `pz`) undone so a big parent does not stretch the child, and the parent's matrix.
    walk_model_node_child runs it for each ordinary bone, and the chain code runs it for a chain's last bone.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void compose_model_node_matrix(u8 *bone, f32 *parent, f32 *scale, f32 px, f32 py, f32 pz) {
     f32 m110[16];
     f32 mD0[16];
@@ -99,9 +95,7 @@ void compose_model_node_matrix(u8 *bone, f32 *parent, f32 *scale, f32 px, f32 py
 /* Places every bone of a skeleton again, starting at its root bone (the first bone, which all others hang from) under
    the model's own place and turn in the world (`m`), through walk_model_node_child. Char_PoseSkeletonWithFootIk calls
    it after it has lifted a foot.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void update_model_hierarchy(void *root, f32 *m) {
     walk_model_node_child(root, m, 1.0f, 1.0f, 1.0f);
 }
@@ -110,9 +104,7 @@ void update_model_hierarchy(void *root, f32 *m) {
    after another. Only a bone whose chain record (at 0x17C) is there and switched on is placed here: it runs the
    function its chain stored (at 0x178), which is compose_model_node_matrix for an ordinary bone (that also hands the
    bone's size to its children). A bone without a switched-on record keeps its old place.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void walk_model_node_child(u8 *bone, f32 *parent, f32 sx, f32 sy, f32 sz) {
     IkChain *ik;
     void (*cb)();
@@ -144,26 +136,21 @@ void walk_model_node_child(u8 *bone, f32 *parent, f32 sx, f32 sy, f32 sz) {
 
 /* Does nothing: a leg chain's middle bone (the knee) is placed by the chain's first bone
    (solve_two_link_model_constraint). construct_two_link_constraint_frames stores this as the knee's bone function, so
-   the skeleton walk leaves the knee alone.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the skeleton walk leaves the knee alone. */
 void IkMiddleBone_NoOp(IkChain *ik, u8 *bone, f32 *parent) {
 }
 
 /* Bends a two-bone limb (an arm or a leg) so its end reaches a target: the first bone turns toward the target and the
    limb folds at the middle joint by just enough, worked out with the cosine rule from the two bone lengths and the
    distance. A target further away than both bones together leaves the limb straight, pointing at it.
-   When it runs: construct_two_link_constraint_frames calls it each frame a model with such a chain is posed; the
-   player sees a hand or foot stay on its mark while the body moves.
+   When it runs: walk_model_node_child calls it each frame a model with such a chain is posed; the player sees a hand or
+   foot stay on its mark while the body moves.
    In: ik, the chain (target, bend direction and its mode, roll angle, the two bone lengths, each bone's own
    matrix m0 and m1); bone, the first bone's node; parent, the parent's matrix. Out: the two bones' matrices (ik->b0,
    ik->b1).
    Code note (match): some parts of the vectors and of the bend matrix are reached through pointers taken once; that
    gives the original's code.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent) {
     f32 u[3];
     f32 d[3];
@@ -290,24 +277,19 @@ static inline void Ik_Vec3Add(Vec3 *dst, Vec3 *a, Vec3 *b) {
     dst->z = a->z + b->z;
 }
 
+void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2,
+                                          f32 *scale, f32 x, f32 y, f32 z);
+void Actor_PoseSkeleton(void *p);
+void walk_model_node_child(u8 *bone, f32 *parent, f32 sx, f32 sy, f32 sz);
+
 /* Sets up a two-bone chain (a leg) on bones b0, b1 and b2 (hip, knee and foot) from how the model stands now: the two
    bone lengths, how each bone sits against the line from hip to foot (so the bend keeps the model's own look), the
    way the knee points (`mode` and the direction or point x, y, z) and the chain's angle. It stores the chain's
    functions on the three bones (solve_two_link_model_constraint on the hip, IkMiddleBone_NoOp on the knee,
    compose_model_node_matrix on the foot) and switches the chain on. Char_SetupLegIk calls it once per leg when a
    model is set up.
-   Name: worked out from what it does.
-   Code note: `angle` is listed third, so the callers load it first, as the original does.
-   Games: Both games.
-   Versions: Japanese. */
-void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2,
-                                          f32 *scale, f32 x, f32 y, f32 z);
-void Actor_PoseSkeleton(void *p);
-void walk_model_node_child(u8 *bone, f32 *parent, f32 sx, f32 sy, f32 sz);
 
-/* Runs the route of a record of kind 0: y 0 starts it, y 1 moves it on. Other kinds return 0.
-   Games: Both games.
-   Versions: Japanese. */
+   Code note: `angle` is listed third, so the callers load it first, as the original does. */
 void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2,
                                           f32 *scale, f32 x, f32 y, f32 z) {
     Vec3 sc;
@@ -395,10 +377,7 @@ void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *
    and players and NPCs in condition 3 (set while status bit 8 is on; not named yet) use a second table. While a
    message scene (a scripted cutscene) plays (gGame.msgPlaying, seen here as D_0048BF88), or with no chain on, it only
    poses the skeleton. Players_PoseSkeletons and Enemies_PoseSkeletons call it every frame; the player sees feet rest
-   on stairs and slopes.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   on stairs and slopes. */
 void Char_PoseSkeletonWithFootIk(DrawObjFull *o) {
     f32 m110[16];
     f32 mD0[16];
@@ -431,13 +410,13 @@ void Char_PoseSkeletonWithFootIk(DrawObjFull *o) {
     case ACTOR_TYPE_NPC:
         D_0023BE78 = o->condition == 3 ? D_006D7580[o->character] : D_006D7560[o->character];
         D_0023BE78 +=
-            o->gravity * (o->scale[1] / (o->npcModel ? gNpcModelTable[o->npcModel - 1].scale
+            o->heightOffset * (o->scale[1] / (o->npcModel ? gNpcModelTable[o->npcModel - 1].scale
                     : gCharacterScales[o->character][0]));
         D_0023BE74 = 0.0f;
         break;
     default:
         D_0023BE78 = 10.0f;
-        D_0023BE78 += o->gravity;
+        D_0023BE78 += o->heightOffset;
         D_0023BE74 = 0.0f;
         break;
     }
@@ -517,10 +496,7 @@ void Char_PoseSkeletonWithFootIk(DrawObjFull *o) {
    with the knee hints 1 and -1 across (Char_PoseSkeletonWithFootIk sets new ones each frame) and the chains' angles
    D_00239E00 and D_00239E04 (turns in radians; their values are not listed here). It does nothing while a message
    scene plays. Model set-up calls it: initialize_or_restore_actor_slot_models and Msg_ApplyActorCommand (both
-   games).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   games). */
 void Char_SetupLegIk(DrawObjFull *obj) {
     u8 *bones;
 

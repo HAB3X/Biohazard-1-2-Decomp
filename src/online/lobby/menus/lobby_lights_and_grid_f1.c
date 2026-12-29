@@ -3,9 +3,7 @@
 /* NETWK.BIN, File 1: three helpers of the 3D lobby's avatars, built with compiler 3.0b38 at -O3 (the rest of the
    lobby's front end uses 3.0b52). LobbyLights_PickTwo lights an avatar with the two strongest of the scene's eight
    lights where it stands (a smaller copy of the game's select_top_two_eligible_lights). AvatarGrid_SlideStep keeps a
-   walking avatar inside the scene's fifty-unit grid; func_00549C10 is a light's strength at a point.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   walking avatar inside the scene's fifty-unit grid; func_00549C10 is a light's strength at a point. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "capcom/types_4.h"
@@ -33,7 +31,6 @@
 #include "lobby_web_pages_browser_steps_decls.h"
 #include "shared_decls.h"
 #include "shared_types.h"
-#include "capcom/lobby_f.h"
 #include "cri/string_2.h"
 #include "src/engine/memory_cards/save_work.h"
 #include "lobby_lights_and_grid_f1_decls.h"
@@ -50,9 +47,7 @@
    of a quarter turn times the share of the reach), times the light's brightest colour part (red, green or blue).
    Answers -1 when the light or the point is missing. It is the same code as the game's
    evaluate_cosine_radial_light_weight, at another address. LobbyLights_PickTwo asks it for each light, every frame
-   for each lobby figure drawn.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   for each lobby figure drawn. */
 f32 func_00549C10(f32 *l, f32 *p) {
     f32 r = 0.0f;
     f32 d;
@@ -66,7 +61,7 @@ f32 func_00549C10(f32 *l, f32 *p) {
     }
     d = flvecCalcDistance(l + 8, p);
     if (d <= l[12]) {
-        r = flCos(D_00239CDC * (d / l[12]));
+        r = flCos(gQuarterTurn * (d / l[12]));
         m = l[0];
         if (m < l[1]) {
             m = l[1];
@@ -82,10 +77,7 @@ f32 func_00549C10(f32 *l, f32 *p) {
 /* Lights a lobby figure standing at p: of the lobby's eight lights, the two that shine strongest on that spot light
    the figure (they become the drawing code's lights 2 and 3), each colour scaled to its strength there; when fewer
    than two lights reach it, the missing one is sent as all zeros (no light). Runs every frame
-   for each avatar drawn in the 3D lobby.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   for each avatar drawn in the 3D lobby. */
 void LobbyLights_PickTwo(u8 *p, u32 pool) {
     f32 best[2];
     Light lights[2];
@@ -153,10 +145,7 @@ void LobbyLights_PickTwo(u8 *p, u32 pool) {
 /* Where a lobby figure that wants to step from prev to want ends up on the lobby's grid g (cells 50 game units square,
    each open or blocked). When the step is clear it lands on want. When it meets a blocked cell, the figure does not
    walk through: the step is followed one cell edge at a time (four at most), and at the blocked edge the figure slides
-   along it instead, as a person brushing along a wall. Runs every frame while a figure walks in the 3D lobby.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   along it instead, as a person brushing along a wall. Runs every frame while a figure walks in the 3D lobby. */
 void AvatarGrid_SlideStep(f32 *want, f32 *prev, f32 *out, s32 grid) {
     NetGridMap *g = (NetGridMap *)grid;
     Vec3 dir;

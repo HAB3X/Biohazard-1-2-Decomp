@@ -2,9 +2,7 @@
 /* NETWK.BIN, File 2: small parts of being in an online room: closing the user search, restarting the room entry, the
    room's waiting steps, the answer to going back to the plaza, and the room screen's member and blink widgets. A
    screen's place is kept in four step counters (work->step, step2, step3, step4), from the biggest stage to the
-   smallest.
-   Games: File 2 only.
-   Versions: Japanese. */
+   smallest. */
 #include "common.h"
 #include "netwk_f2.h"
 #include "netwk_widget.h"
@@ -21,10 +19,7 @@
 /* Closes the user search and goes back to the page it was opened from: to that page's start (how 0), or to its step
    0, part 6 (how 1; the room page, RoomScreen_Run, passes 1). how 2 (no call passes it) goes to step 3 with the
    cursor at the top, restoring the kept cursor from the front end's work. Runs when the player leaves the user search
-   (RoomScreen_Run, FrontEnd_RunSecondScreen, run_lobby_subscreen).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (RoomScreen_Run, FrontEnd_RunSecondScreen, run_lobby_subscreen). */
 void UserSearch_Close(NetF2Work *work, s32 how) {
     work->unk1 = 0;
     if (how != 2) {
@@ -54,10 +49,7 @@ void UserSearch_Close(NetF2Work *work, s32 how) {
    leaving the room); else at part 2 (going back to the plaza, Room_StepReturnToPlaza), with two work marks set whose
    use is not known yet. It also restarts the background exchange with the server, sets one of its notes to 2 (what 2
    is is not known yet) and stops the room's one-minute timer. Runs on the automatic room choice (screen 14) when a
-   request from the server cut in (FrontEnd_HandleRequests).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   request from the server cut in (FrontEnd_HandleRequests). */
 void RoomEntry_Restart(NetF2Work *work, s32 how) {
     if (how == 0) {
         work->unk1 = 0;
@@ -83,10 +75,7 @@ void RoomEntry_Restart(NetF2Work *work, s32 how) {
 /* Runs the part of waiting in a room that w->step2 says: 0 read the room's members from the server, 1 the start choice
    (only while the chat line is not in use: busy is the chat line's answer, 0 when it is closed), 2 go back to the
    plaza, 3 leave the room. Runs every frame while the player waits in a room the automatic room choice entered
-   (dispatch_auto_room_flow).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (dispatch_auto_room_flow). */
 void Room_RunWaiting(NetF2Work *w, s32 busy) {
     switch (w->step2) {
     case 0:
@@ -106,25 +95,18 @@ void Room_RunWaiting(NetF2Work *w, s32 busy) {
     }
 }
 
-/* Does nothing (empty in the original). The automatic room choice calls it (dispatch_auto_room_flow).
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Does nothing (empty in the original). The automatic room choice calls it (dispatch_auto_room_flow). */
 void func_005D2B80(void) {
 }
 
-/* Does nothing (empty in the original). The room's start choice calls it (Room_StepStartChoice).
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Does nothing (empty in the original). The room's start choice calls it (Room_StepStartChoice). */
 void func_005D2B90(void) {
 }
 
 /* Takes the server's answer to going back to the plaza (awaited request 0x23, sent by Room_StepReturnToPlaza, which
    asks to enter only the plaza level; hence the name): the step moves on and the result is noted for it (1 it went
    through, 2 it did not). Ignored once the connection has ended (screen 6) or when that request is not the one
-   waited for. Runs when the server answers.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   waited for. Runs when the server answers. */
 void Room_TakeEnterLevelsAnswer(NetResult res) {
     NetF2Work *w = (NetF2Work *)gNetFront;
 
@@ -143,13 +125,10 @@ void Room_TakeEnterLevelsAnswer(NetResult res) {
    the name of the player's pick (picture 0x121, RoomSlots_DrawMember), then two blinking marks (pictures 0xD9 and
    0xDA, RoomSlots_DrawBlinkMark). owner is the place of a switch the widgets read each frame: while it is not 0 they
    show; at 0 they end. All three get a widget setting of -31 (-0x1F) whose use is not known yet. Runs when the
-   automatic room choice opens its character pick (LobbyList_StepChoose).
+   automatic room choice opens its character pick (AutoRoom_ChooseCharacter).
 
    Only the first widget is checked for a free slot; the two marks are not.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void Room_UiBuildTasks(void *owner) {
     NetWidget *w;
     s32 i;
@@ -161,7 +140,7 @@ void Room_UiBuildTasks(void *owner) {
         w->task = RoomSlots_DrawMember;
         w->pic = 0x121;
         w->unk10 = owner;
-        w->unk34 = -0x1F;
+        w->depth = -0x1F;
         for (i = 0; i < 2; i++) {
             w = (NetWidget *)allocate_first_free_overlay_callback();
             w->inUse = 1;
@@ -171,7 +150,7 @@ void Room_UiBuildTasks(void *owner) {
             w->pic = i + 0xD9;
             w->task = RoomSlots_DrawBlinkMark;
             w->unk10 = owner;
-            w->unk34 = -0x1F;
+            w->depth = -0x1F;
         }
     }
 }

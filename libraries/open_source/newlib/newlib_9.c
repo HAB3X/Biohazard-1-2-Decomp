@@ -4,15 +4,12 @@
    that assembly pasted into C, not C the compiler turned into it. The arguments are read from the registers they arrive
    in ($4 and $5).
    How the wide loops test 8 or 16 bytes at once: (x - 0x0101...) & ~x & 0x8080... is 0 only when no byte of x is 0.
-   From Dark Ages of the Rose's decomp (kira-502/dotr-decomp, CC0): src/sdk/newlib_3.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   From The Duelists of the Roses' decomp (kira-502/dotr-decomp, CC0): src/sdk/newlib_3.c.
+   The words these comments use are explained in libraries/README.md. */
 
 /* Puts the text `src` behind the text in `dst` (the C library's strcat). It finds the end of `dst` 16 or 8 bytes at a
    time when `dst` is aligned, else byte by byte; then strcpy copies `src` there. Out: `dst`.
-   Name: the C library's own name, as Dark Ages of the Rose's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: the C library's own name, as The Duelists of the Roses' decomp has it. */
 /* match: pasted assembly. The makers wrote this function in assembly with the EE's 128-bit instructions (pcpyld, psubb,
    pnor and others), and the compiler has no C form for those. */
 // src: DOTR src/sdk/newlib_3.c strcat

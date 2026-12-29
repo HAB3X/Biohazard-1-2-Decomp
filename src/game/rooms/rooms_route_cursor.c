@@ -11,10 +11,7 @@
 
    How the games differ: the route steps (EnemySet_PlaceInRoom to EnemySet_RunRouteWork) are File 1's; File 2 has its
    own copies in enemy_set_routes_f2.c. File 2 keeps the switches further into the room's work area (0x4F40, not
-   0x4730).
-
-   Games: Both games.
-   Versions: Japanese. */
+   0x4730). */
 
 #include "common.h"
 #include "world_state.h"
@@ -60,21 +57,17 @@ extern u8 *D_006D71F0[];             /* by route node: a count, then one byte pe
    see it: the enemy is in another room; later it may walk in through a door.
    In: rec, the enemy set; w, its route work; publish, 1 to record its new position too (0: only clear the set's
    "hidden" step). Out: nothing. It picks the route point nearest to where it stands and the point it walks to, and
-   starts its wait: its wait number from the set, times 30 frames (1 second each at 30 frames a second).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   starts its wait: its wait number from the set, times 30 frames (1 second each at 30 frames a second). */
 void EnemySet_PlaceInRoom(EnemySet *rec, EnemySetRouteWork *w, s32 publish) {
     f32 pos[3];
-    s8 count;
+    s8 to;
     s8 from;
 
-    /* Two numbers per room from the game's route tables: how many route points the room has (0 or less: none), and
-       the point the search starts from (0 or less: use the room number). */
-    count = D_006D71B0[rec->room];
-    if (count > 0) {
-        from = D_006D71C0[rec->room];
+    /* The rooms on each side of this one on the enemy's path: the one it leads to (0 or less: none) and the one it
+       comes from (0 or less: use this room). */
+    to = gRouteRoomAfter[rec->room];
+    if (to > 0) {
+        from = gRouteRoomBefore[rec->room];
         if (from <= 0) {
             from = rec->room;
         }
@@ -82,9 +75,8 @@ void EnemySet_PlaceInRoom(EnemySet *rec, EnemySetRouteWork *w, s32 publish) {
         pos[1] = rec->pos[1];
         pos[2] = rec->pos[2];
         /* The nearest route point, then the point it walks to (pos is moved there). */
-        w->nearestPoint = Route_FindNearestPoint(pos, rec->room, count, from);
-        w->endPoint = Route_PickPointNearby(pos, rec->room, count,
-                                                                                             from, (s8)w->nearestPoint);
+        w->nearestPoint = Route_FindNearestPoint(pos, rec->room, to, from);
+        w->endPoint = Route_PickPointNearby(pos, rec->room, to, from, (s8)w->nearestPoint);
         w->wait = FIELD(rec, s16, 0x3C) * 30;
         /* Record where it is now (and tell the other players), or only clear its hidden step. */
         if (publish) {
@@ -100,12 +92,9 @@ void EnemySet_PlaceInRoom(EnemySet *rec, EnemySetRouteWork *w, s32 publish) {
    13 open once the story has set one event flag each (bits 14, 15, 16 and 22 of the first word of the game's event
    flags; which story events these are is not known yet); every other node is closed.
 
-   Runs while File 1 moves an enemy set along its route (service_record_route_substates_...). You see it only later,
+   Runs while File 1 moves an enemy set along its route (Leechman_MoveToNextRoom). You see it only later,
    when an enemy comes through a door it could not pass before.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 EnemySet_CanPassNode(s8 n) {
     s8 r = 0;
 
@@ -137,23 +126,19 @@ s8 EnemySet_CanPassNode(s8 n) {
     return r;
 }
 
-/* Reads route node node's byte for the point a character has reached (its timer2 counts the points), from the
-   game's list of route bytes (per node: how many points, then one byte each). Out: that byte, or 0 past the last
-   point or for a node with no list. What the byte tells the enemy is not known yet.
+/* Reads route node node's byte for the point an enemy set has reached (its route work w counts them), from the game's
+   list of route bytes (per node: how many points, then one byte each). Out: that byte, or 0 past the last point or for
+   a node with no list. What the byte tells the enemy is not known yet.
 
    On node 5's fourth point (number 3) it also sets event flags 4, 16 and 17 for this player, when flag bank 6 of the
    game's saved flags has bit 3 set and bits 4, 16 and 17 clear (the same numbers it sets; which story events these
    are is not known yet).
 
-   Runs while File 1 moves an enemy set along its route (service_record_route_substates_...).
-   Name: worked out from what it does.
+   Runs while File 1 moves an enemy set along its route (Leechman_MoveToNextRoom).
 
    Code note: match: (kept this way to rebuild the original exactly) the `goto done` for the past-the-end answer; a
-   plain `return 0` there builds different code.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-u8 RouteNode_PointByte(DrawObjFull *o, s8 node) {
+   plain `return 0` there builds different code. */
+u8 RouteNode_PointByte(EnemySetRouteWork *w, s8 node) {
     u8 *tbl;
     u16 idx;
     u8 r;
@@ -161,7 +146,7 @@ u8 RouteNode_PointByte(DrawObjFull *o, s8 node) {
 
     tbl = D_006D71F0[node];
     if (tbl != NULL) {
-        idx = (u16)o->timer2;
+        idx = (u16)w->nearestPoint;
         if (idx >= tbl[0]) {
             r = 0;
             goto done;
@@ -190,10 +175,7 @@ done:
    It sends a random number 0 to 7 with it; what the other side does with it is not known yet.
 
    Runs from the two door waits below, when the wait is over. You may see the enemy walk in through the door.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 EnemySet_SendIntoRoom(EnemySet *e, EnemySetRouteWork *w, s8 to) {
     f32 pos[3];
     s8 edge;
@@ -206,7 +188,7 @@ s32 EnemySet_SendIntoRoom(EnemySet *e, EnemySetRouteWork *w, s8 to) {
     w->step = 0;
     Enemy_SetScenarioEventFlag(e->index, 1);
     from = e->room;
-    a = D_006D71B0[to];
+    a = gRouteRoomAfter[to];
     /* Where it comes in, then (when the room has route points) the nearest point and the point it walks to. */
     w->endPoint = Enemy_PickRoutePoint(pos, to, from);
     if (a >= 0 && w->endPoint >= 0) {
@@ -220,16 +202,13 @@ s32 EnemySet_SendIntoRoom(EnemySet *e, EnemySetRouteWork *w, s8 to) {
 
 /* A wandering enemy waits by the door, then goes through it on its way to room to.
 
-   When the game runs it: each frame while the enemy set waits (called from service_record_route_substates_...).
+   When the game runs it: each frame while the enemy set waits (called from Leechman_MoveToNextRoom).
    You see nothing until it comes through the door.
    In: e, the enemy set; w, its route work; to, the room it is heading for. Out: 0 while it waits (or when there is
    no way), 1 once it went through, -1 when its wait ended but the door is in use (the room's saved state marks that
    door, in its first or fourth column of door bits): it then waits again, for its type's wait (30 frames, 1 second,
    for most types; 90 frames, 3 seconds, for type 1).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 EnemySet_WaitThenSendIntoRoom(EnemySet *e, EnemySetRouteWork *w, s8 to) {
     s8 from = e->room;
     s32 r = 0;
@@ -252,37 +231,36 @@ s32 EnemySet_WaitThenSendIntoRoom(EnemySet *e, EnemySetRouteWork *w, s8 to) {
 
 /* A wandering enemy held up at a door on its way to room to: it pushes at the door and goes through once it is free.
 
-   When the game runs it: each frame while the enemy set waits at the door (called from
-   service_record_route_substates_...). In online play it also holds the door for the other players.
+   When the game runs it: each frame while the enemy set waits at the door (called from Leechman_MoveToNextRoom). In
+   online play it also holds the door for the other players.
    In: e, the enemy set; w, its route work; to, the next room. Out: 1 once it went through, else 0. Each time its
    wait ends it starts the wait again and holds the door's counter on both sides with a number for its enemy type
    (60 for most types; the unit is the counter's own). It goes through once the next room's saved state no longer
    marks that door in use (its first and fourth columns of door bits both clear).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 EnemySet_WaitAtDoor(EnemySet *e, EnemySetRouteWork *w, s8 to) {
     s8 from = e->room;
     s32 r = 0;
-    u8 edgeA;
-    u8 edgeB;
+    u8 farDoor;
+    u8 nearDoor;
     s32 aux;
 
-    if (Room_NextRoomOnRoute(from, to, (s8 *)&edgeA) < 0) {
+    if (Room_NextRoomOnRoute(from, to, (s8 *)&farDoor) < 0) {
         return 0;
     }
-    if (Room_NextRoomOnRoute(to, from, (s8 *)&edgeB) < 0) {
+    if (Room_NextRoomOnRoute(to, from, (s8 *)&nearDoor) < 0) {
         return 0;
     }
     if (--w->wait <= 0) {
         aux = (s16)get_enemy_type_route_value(e);
         w->wait = EnemySet_RouteWaitValue(e);
-        Switch_HoldCounter(from, edgeA, aux);
-        Switch_HoldCounter(to, edgeB, aux);
+        /* @bug: each room gets the other room's number for the door, so another door's counter may be held.
+           File 2's copy (func_006B2B60) pairs them right. */
+        Switch_HoldCounter(from, farDoor, aux);
+        Switch_HoldCounter(to, nearDoor, aux);
     }
-    if (Route_Word3BitSet((u16)to, edgeA) == 0 &&
-        Route_Word0BitSet((u16)to, edgeA) == 0) {
+    if (Route_Word3BitSet((u16)to, farDoor) == 0 &&
+        Route_Word0BitSet((u16)to, farDoor) == 0) {
         if (EnemySet_SendIntoRoom(e, w, to) != 0) {
             r = 1;
         }
@@ -299,10 +277,7 @@ s32 EnemySet_WaitAtDoor(EnemySet *e, EnemySetRouteWork *w, s8 to) {
    frame the timer counts up and, past its limit, sets the set's event flag and stops); 2 an enemy at a fixed place
    (the scenario's fixed position is written into it, once); 3 the other route kind (its route work starts a phase,
    then moves on phase by phase and picks the next stretch of the route).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 EnemySet_RunRouteWork(void *a, void *b, u8 kind, u8 mode) {
     s32 r = 0;
 
@@ -342,10 +317,7 @@ s32 EnemySet_RunRouteWork(void *a, void *b, u8 kind, u8 mode) {
 }
 
 /* Does nothing. The game calls it every frame of play, between building the blocked-squares grid and the attacks
-   (game_phase_playing.c); it is empty in both games. Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (game_phase_playing.c); it is empty in both games. */
 void Play_DoNothingEachFrame(void) {
 }
 
@@ -358,10 +330,7 @@ void Play_DoNothingEachFrame(void) {
    A "program" is one entry of the game's list of door moves (each a move kind, then curves); which swing each
    number plays is not known yet. Type 0 doors play program "the zone's base number + 7"; type 1 program 9; type 3
    program 23 (type 2: the program is left as it was).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Switch_SetUpFromZone(s32 unused, u8 n) {
     RoomSwitch *e;
     SwitchZone *z;
@@ -415,10 +384,7 @@ void Switch_SetUpFromZone(s32 unused, u8 n) {
 /* Starts switch i moving again on the curve its program has reached (its program and step stay as they are).
 
    Runs from the once-a-frame switch update (Switch_UpdateAll) when a switch's program moves on to its next curve:
-   you see the door's next movement. Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   you see the door's next movement. */
 void Switch_RestartCurve(u8 i) {
     RoomSwitch *e = SWITCH(i);
 
@@ -428,11 +394,7 @@ void Switch_RestartCurve(u8 i) {
 
 /* Starts switch i moving on curve v, whatever its program says (a fixed list in the game turns v into the curve).
 
-   Runs from the once-a-frame switch update (Switch_UpdateAll). You see the door or lift move.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs from the once-a-frame switch update (Switch_UpdateAll). You see the door or lift move. */
 void Switch_StartCurveNumber(u8 v, u8 i) {
     RoomSwitch *e = SWITCH(i);
 
@@ -444,16 +406,11 @@ void Switch_StartCurveNumber(u8 v, u8 i) {
 
    When the game runs it: when an enemy set goes through a door on its route (EnemySet_SendIntoRoom, and both games'
    advance_enemy_set_route). In online play, the others' games then show it in the new room.
-   In: rec, the enemy set; node, the room it goes into; place, which of that room's places it comes in at; aux, a
-   number sent with it (a random 0 to 7 from EnemySet_SendIntoRoom). Out: nothing.
-   Only while the game session's sub-mode is 1 or 2 (a session setting; which play modes those are is not known
-   yet), and not for a set a script moves. It picks the point it comes in at (its old position when there is none),
-   sends the other players network message 58 (0x3A) with the set, room, place, aux and position,
-   then writes them into the set; when the enemy is in play its record is brought up to date too.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: rec, the enemy set; node, the room it goes into; place, which of that room's places it comes in at; aux, a number
+   sent with it (a random 0 to 7 from EnemySet_SendIntoRoom). Out: nothing. Only in an online game, and not for a set a
+   script moves. It picks the point it comes in at (its old position when there is none), sends the other players
+   network message 58 (0x3A) with the set, room, place, aux and position, then writes them into the set; when the enemy
+   is in play its record is brought up to date too. */
 void EnemySet_ArriveInRoomAndTell(EnemySet *rec, s32 node, s32 place, s16 aux) {
     f32 pos[3];
     s8 spare;

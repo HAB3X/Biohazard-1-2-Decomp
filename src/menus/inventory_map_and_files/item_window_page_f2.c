@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O3 -str readonly -sdatathreshold 0
 /* FILE 2 ONLY | menus > inventory map and files > item_window_page_f2.c */
-/* The item window's page callback, in its own file: it addresses its bytes without gp.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The item window's page callback, in its own file: it addresses its bytes without gp. */
 #include "common.h"
 #include "collection_f2.h"
 #include "ui_page_cb.h"
@@ -18,11 +16,7 @@
    draws the virus percentage when the game's event-scene mark is 0 and File 2's copy of the game's first state byte is
    2 (what these two notes are is not known yet). The pages are drawn from four pictures (numbers 0x2600 to 0x2603 in
    the picture store). They are looked up every frame and kept in the menu's four picture places (gMenu.tex); until
-   all four are loaded, nothing but the backdrop is drawn. File 1's copy is in item_window_page_f1.c.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   all four are loaded, nothing but the backdrop is drawn. File 1's copy is in item_window_page_f1.c. */
 void draw_menu_page(void) {
     if (gOpenMenuPage != 5) {
         draw_menu_backdrop();
@@ -48,7 +42,7 @@ void draw_menu_page(void) {
         draw_menu_page_five();
         break;
     default:
-        if (D_0048BF88[0] == 0 && *(s8 *)0x4912A0 == 2) {
+        if (gGame.msgPlaying == 0 && gGame.state == 2) {
             Inventory_DrawVirusPercent();
         }
         break;

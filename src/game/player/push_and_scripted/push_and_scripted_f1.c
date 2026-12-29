@@ -10,10 +10,7 @@
    kind 8 is pushing. Grid_ClassifyPush (objects.c) answers 0 when the object can move the way the character faces, 1
    when it cannot move (gone, or blocked), 2 when it already moves another way, 3 or 4 for two object flags (0x20 and
    2; what they are is not known yet). Steps (written in hex, base 16): 0xAF at the object, 0xB0 shoves with a sound,
-   0xB1 sends message 4 and stands, 0xB2 pushes together, 0xB4 ends the push.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   0xB1 sends message 4 and stands, 0xB2 pushes together, 0xB4 ends the push. */
 
 #include "common.h"
 #include "ver.h"
@@ -27,18 +24,16 @@
 
 /* The member these checks read that object.h does not name: unkCB0, the pushed object's slot (pushObject). */
 typedef struct {
-    u8 pad0[0xCB0];
+    u8 pad0[CHR(0xCB0)];
     u8 unkCB0;
 } ActorUnnamedMembers;
 
+/* match: objects.c has it as s32 (s32, Actor *); declared that way, two of the checks below differ in 142 and 174
+   instructions. */
 s8 Grid_ClassifyPush(u8 id, Actor *o);
 
 /* Puts the character in action 1 (normal moving about) at the given step, from its first piece, and remembers where it
-   stands. The push checks below call it whenever they move the character on to its next push step.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   stands. The push checks below call it whenever they move the character on to its next push step. */
 static inline void Char_StartAction1Step(DrawObjFull *o, u8 step) {
     o->act[0] = 1;
     o->act[1] = step;
@@ -53,10 +48,7 @@ static inline void Char_StartAction1Step(DrawObjFull *o, u8 step) {
    What the player sees: the character joins a push another player leads, or, alone, pushes, shoves or lets go.
    When the game runs it: once a frame beside step 0xAF.
    In: o, the character. Out: 1 when it started a new step (the old step ends), else 0.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Grid_SettleSharedPusher(DrawObjFull *o) {
     u8 i;
     u8 id = ((ActorUnnamedMembers *)o)->unkCB0;
@@ -154,11 +146,7 @@ s32 Grid_SettleSharedPusher(DrawObjFull *o) {
    What the player sees: two players push one object together; one of them keeps leading it, and the push ends when
    the animation does.
    When the game runs it: once a frame beside step 0xB2.
-   In: o, the character. Out: 1 when it started a new step, else 0.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the character. Out: 1 when it started a new step, else 0. */
 s32 Char_YieldSharedGrid(DrawObjFull *o) {
     u8 i;
     DrawObjFull *other;
@@ -209,11 +197,7 @@ s32 Char_YieldSharedGrid(DrawObjFull *o) {
    When the game runs it: once a frame beside step 0xB4.
    In: o, the character. Out: 1 when it started a new step, else 0.
    What the player sees: holding forward keeps the object moving, alone or behind the player who leads; letting go
-   ends the push (step 0xB1, the character stands).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   ends the push (step 0xB1, the character stands). */
 s32 Char_JoinSharedGridPush(DrawObjFull *o) {
     u8 i;
     u8 id = ((ActorUnnamedMembers *)o)->unkCB0;

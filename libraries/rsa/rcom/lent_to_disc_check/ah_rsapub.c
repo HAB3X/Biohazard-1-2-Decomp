@@ -4,8 +4,7 @@
    RSA's scrambling library (BSAFE). RSA is a public-key scrambler: the public key, which anyone may hold, scrambles
    data for the key's owner or checks the owner's signature. RSA works on one block the size of the key; the filling is
    the extra bytes the standard adds to fill the block out.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_rsapub.c
 #include "rcom/ah.h"
@@ -24,9 +23,7 @@ extern AHRsaMethods ah_rsapub_ahRsaPublicMethods;
    memory runs out.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 void *AH_RSAEncrypPublicConstructor(void *this_, BsafeExtendedError *extError)
 {
     AH_RSAEncryption *t = this_;
@@ -46,9 +43,7 @@ void *AH_RSAEncrypPublicConstructor(void *this_, BsafeExtendedError *extError)
    data leaves less than 3 bytes of room; or the random-byte maker's error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrender)
 {
     unsigned char b;
@@ -84,9 +79,7 @@ static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrende
    signed value starts and its length; or the wrong-data error for wrong filling.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 static int AHRsaPkcsUnpad(AH_RSAEncryption *this_, ITEM *out, unsigned int len)
 {
     unsigned int i;

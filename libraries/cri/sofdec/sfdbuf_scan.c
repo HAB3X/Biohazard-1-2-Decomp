@@ -2,10 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdbuf_scan.c */
 /* CRI Sofdec buffers (SFBUF): supplies, user outputs, delimiters, totals, audio rings and frames.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdbuf.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define sfd_Lock SFLIB_LockCs
-#define sfd_Unlock SFLIB_UnlockCs
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 
@@ -23,9 +20,7 @@ void sfbuf_SetSupSj(SfdBufRing *body, void *src, SfdBufEnt *ent, int flag);
 
 /* Frees one ring area's pipe, if the area made its own (kind 5); a pipe the game supplied (kind 4) is the game's to
    free. SFBUF_DestroySj calls it for each of the three rings.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c sfbuf_DestroySjSub
 void sfbuf_DestroySjSub(SfdPly *h, int index) {
     SfdBufEnt *ents = h->buf;
@@ -42,12 +37,10 @@ void sfbuf_DestroySjSub(SfdPly *h, int index) {
 }
 
 /* Gives a sound area its layout once the sound's details are known: `bits` for each sound value and `count` channels.
-   With two channels or more the memory is cut in half, one half for each of the first two channels. The details go into
+   With two channels or more the memory is divided evenly by the number of channels. The details go into
    fields the sound area uses for them though they are named for a ring's details (size, xsize, buf, p0). No code in
    either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_FixAringBuf
 void SFBUF_FixAringBuf(SfdPly *h, int index, int bits, int count, int value) {
     SfdBufEnt *ents = h->buf;
@@ -74,9 +67,7 @@ void SFBUF_FixAringBuf(SfdPly *h, int index, int bits, int count, int value) {
 /* Puts a supplied input into a ring area that has no memory of its own (kind 4). Supplying one to an area that has its
    own is a mistake: it records error 0xFF000409 (part 0x00, the movie decoder) and gives it back. SFBUF_SetSupplySj
    calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c sfbuf_SetSupplySjSub
 int sfbuf_SetSupplySjSub(SfdPly *h, SfdBufInf *inf, int index) {
     SfdBufEnt *ents = h->buf;
@@ -89,13 +80,11 @@ int sfbuf_SetSupplySjSub(SfdPly *h, SfdBufInf *inf, int index) {
     return 0;
 }
 
-/* Stores one extra output's details (its pipe and the stretch it covers) in area `index`'s list of 3. sfuo_InitInf,
-   SFD_SetSystemUsrSj and SFD_SetUsrSj call it.
+/* Stores one extra output's details (its pipe and the functions to call as each piece begins and ends) in area
+   `index`'s list of 3. sfuo_InitInf, SFD_SetSystemUsrSj and SFD_SetUsrSj call it.
    Code note: the place in the list is reached by adding `slot` to the list's start, not with [slot], only so the
    rebuild matches the original byte for byte; the game behaves the same.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_SetUoch
 void SFBUF_SetUoch(void *sfd, int index, int slot, void *uoch) {
     SfdPly *h = sfd;
@@ -110,9 +99,7 @@ void SFBUF_SetUoch(void *sfd, int index, int slot, void *uoch) {
 /* Reads one extra output's details from area `index`'s list of 3. sfmps_PutUoch calls it when the splitter hands extra
    data on.
    Code note: written as in SFBUF_SetUoch, for the same reason.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetUoch
 void SFBUF_GetUoch(void *sfd, int index, int slot, void *uoch) {
     SfdPly *h = sfd;
@@ -125,9 +112,7 @@ void SFBUF_GetUoch(void *sfd, int index, int slot, void *uoch) {
 }
 
 /* Gives a ring area's pipe. No code in either game calls it.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetRingSj
 void SFBUF_GetRingSj(SfdPly *h, int index, SfdSj **out) {
     SfdBufEnt *ents = h->buf;
@@ -138,42 +123,36 @@ void SFBUF_GetRingSj(SfdPly *h, int index, SfdSj **out) {
 /* Gives the start mark the reading stage last found in a ring area, and how far the data was searched for it. It holds
    the decoder's lock (a marker only one job can hold at a time) while it reads, so the two values always belong
    together. sfmpv_GetActiveSize calls it while a movie plays.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingGetDlm
 void SFBUF_RingGetDlm(void *sfd, int index, char **pos, char **end) {
     SfdPly *h = sfd;
     int lock;
     SfdBufDlm *cur = &h->buf[index].u.ring.dlm;
-    sfd_Lock(&lock);
+    SFLIB_LockCs(&lock);
     *pos = cur->pos;
     *end = cur->end;
-    sfd_Unlock(&lock);
+    SFLIB_UnlockCs(&lock);
 }
 
 /* Keeps the start mark the reading stage found in a ring area, and how far the data was searched for it, holding the
    decoder's lock while it writes. sfmpv_GetActiveSize calls it while a movie plays.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingSetDlm
 void SFBUF_RingSetDlm(void *sfd, int index, char *pos, char *end) {
     SfdPly *h = sfd;
     int lock;
     SfdBufDlm *cur = &h->buf[index].u.ring.dlm;
-    sfd_Lock(&lock);
+    SFLIB_LockCs(&lock);
     cur->pos = pos;
     cur->end = end;
-    sfd_Unlock(&lock);
+    SFLIB_UnlockCs(&lock);
 }
 
 /* Gives how many bytes have been written to a ring area in all. When only the reads were counted, the answer is the
    bytes read plus what is still waiting. A count that has run past the largest whole number (gone negative) gives the
    largest, 0x7FFFFFFF. sfply_FixAvPlay, sfmps_IsPrepEnd and sfmpv_IsVbvEnough ask it while a movie gets ready.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetWTot
 int SFBUF_GetWTot(void *sfd, int index) {
     SfdPly *h = sfd;
@@ -181,7 +160,7 @@ int SFBUF_GetWTot(void *sfd, int index) {
     SfdBufRing *body = &h->buf[index].u.ring;
     int count;
     int pending;
-    sfd_Lock(&lock);
+    SFLIB_LockCs(&lock);
     count = body->wtot;
     pending = body->rtot;
     if (count == 0 && pending != 0) {
@@ -190,15 +169,13 @@ int SFBUF_GetWTot(void *sfd, int index) {
     if (count < 0) {
         count = 0x7FFFFFFF;
     }
-    sfd_Unlock(&lock);
+    SFLIB_UnlockCs(&lock);
     return count;
 }
 
 /* Gives a ring area's pipe. Out: 0; error 0xFF000401 (part 0x00, the movie decoder: the area is not in use), recorded
    and given back, with the pipe set to 0. sfmpv_DecodeOneUnit calls it while a movie plays.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingGetSj
 int SFBUF_RingGetSj(void *sfd, int index, SfdSj **out) {
     SfdPly *h = sfd;
@@ -215,9 +192,7 @@ int SFBUF_RingGetSj(void *sfd, int index, SfdSj **out) {
 
 /* Adds `len` to a ring area's count of bytes read, for data a stage took straight from the pipe. A count that has run
    past the largest whole number (gone negative) is left alone. sfmpv_AddRtotSj calls it while a movie plays.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_AddRtotSj
 void SFBUF_AddRtotSj(void *sfd, int index, int len) {
     SfdPly *h = sfd;
@@ -231,9 +206,7 @@ void SFBUF_AddRtotSj(void *sfd, int index, int len) {
    marks the decoder as having work to do. Writing past what has not been read yet is a mistake: error 0xFF000406 (part
    0x00, the movie decoder). Out: 0; that error; or error 0xFF000401 for an area that is not in use. No code in either
    game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_AringAddWrite
 int SFBUF_AringAddWrite(SfdPly *h, int index, int n) {
     SfdBufEnt *ents = h->buf;
@@ -249,7 +222,7 @@ int SFBUF_AringAddWrite(SfdPly *h, int index, int n) {
         return SFLIB_SetErr(h, 0xFF000401);
     }
     body = &ent->u.aring;
-    sfd_Lock(&lock);
+    SFLIB_LockCs(&lock);
     pos = body->wpos + n;
     body->wpos = pos;
     if (pos >= body->ch1.len) {
@@ -260,16 +233,14 @@ int SFBUF_AringAddWrite(SfdPly *h, int index, int n) {
         ret = SFLIB_SetErr(h, 0xFF000406);
     }
     h->pending = 1;
-    sfd_Unlock(&lock);
+    SFLIB_UnlockCs(&lock);
     return ret;
 }
 
 /* Says where new sound values can be written in a sound area: up to two pieces (the area is a ring), with a place for
    each of the two channels in each piece. A full area gives two empty pieces. Out: 0; error 0xFF000401 (part 0x00, the
    movie decoder) for an area that is not in use. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_AringGetWrite
 int SFBUF_AringGetWrite(SfdPly *h, int index, SfdBufAringInf *ar) {
     SfdBufEnt *ents = h->buf;
@@ -291,7 +262,7 @@ int SFBUF_AringGetWrite(SfdPly *h, int index, SfdBufAringInf *ar) {
     }
     body = &ent->u.aring;
     /* Step 1. Take a copy of the area's details with the lock held. */
-    sfd_Lock(&lock);
+    SFLIB_LockCs(&lock);
     buf = body->sup.buf;
     size = body->sup.size;
     xsize = body->sup.xsize;
@@ -302,7 +273,7 @@ int SFBUF_AringGetWrite(SfdPly *h, int index, SfdBufAringInf *ar) {
     rpos = body->rpos;
     wtot = body->wtot;
     rtot = body->rtot;
-    sfd_Unlock(&lock);
+    SFLIB_UnlockCs(&lock);
     ar->buf = buf;
     ar->size = size;
     ar->xsize = xsize;
@@ -338,9 +309,7 @@ int SFBUF_AringGetWrite(SfdPly *h, int index, SfdBufAringInf *ar) {
 /* Says where the waiting sound values lie in a sound area: up to two pieces (the area is a ring), with a place for each
    of the two channels in each piece. An empty area gives two empty pieces. Out: 0; error 0xFF000401 (part 0x00, the
    movie decoder) for an area that is not in use. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_AringGetRead
 int SFBUF_AringGetRead(SfdPly *h, int index, SfdBufAringInf *ar) {
     SfdBufEnt *ents = h->buf;
@@ -362,7 +331,7 @@ int SFBUF_AringGetRead(SfdPly *h, int index, SfdBufAringInf *ar) {
     }
     body = &ent->u.aring;
     /* Step 1. Take a copy of the area's details with the lock held. */
-    sfd_Lock(&lock);
+    SFLIB_LockCs(&lock);
     buf = body->sup.buf;
     size = body->sup.size;
     xsize = body->sup.xsize;
@@ -373,7 +342,7 @@ int SFBUF_AringGetRead(SfdPly *h, int index, SfdBufAringInf *ar) {
     rpos = body->rpos;
     wtot = body->wtot;
     rtot = body->rtot;
-    sfd_Unlock(&lock);
+    SFLIB_UnlockCs(&lock);
     ar->buf = buf;
     ar->size = size;
     ar->xsize = xsize;
@@ -410,9 +379,7 @@ int SFBUF_AringGetRead(SfdPly *h, int index, SfdBufAringInf *ar) {
    marks the decoder as having work to do. Reading past what has been written is a mistake: error 0xFF000407 (part 0x00,
    the movie decoder). Out: 0; that error; or error 0xFF000401 for an area that is not in use. No code in either game
    calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_AringAddRead
 int SFBUF_AringAddRead(SfdPly *h, int index, int n) {
     SfdBufEnt *ents = h->buf;
@@ -428,7 +395,7 @@ int SFBUF_AringAddRead(SfdPly *h, int index, int n) {
         return SFLIB_SetErr(h, 0xFF000401);
     }
     body = &ent->u.aring;
-    sfd_Lock(&lock);
+    SFLIB_LockCs(&lock);
     pos = body->rpos + n;
     body->rpos = pos;
     if (pos >= body->ch1.len) {
@@ -439,7 +406,7 @@ int SFBUF_AringAddRead(SfdPly *h, int index, int n) {
         ret = SFLIB_SetErr(h, 0xFF000407);
     }
     h->pending = 1;
-    sfd_Unlock(&lock);
+    SFLIB_UnlockCs(&lock);
     return ret;
 }
 
@@ -447,9 +414,7 @@ int SFBUF_AringAddRead(SfdPly *h, int index, int n) {
    makes the pictures for one, through step 11 of that stage's table of steps ("give a picture"); an area in use gives
    nothing here. Out: what that stage answers, else 0. SFVOM_GetRead calls it when the game asks for the next picture to
    show.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_VfrmGetRead
 int SFBUF_VfrmGetRead(void *sfd, int index, SfdFrameInfo **frm) {
     SfdPly *h = sfd;
@@ -465,9 +430,7 @@ int SFBUF_VfrmGetRead(void *sfd, int index, SfdFrameInfo **frm) {
    that made it, through step 12 of that stage's table of steps ("picture done"). Either way it marks the decoder as
    having work to do. Out: what that stage answers, else 0. fn_12_2FB5C (SFVOM_AddRead, which spells it fn_12_21D70)
    calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_VfrmAddRead
 int SFBUF_VfrmAddRead(void *sfd, int index, SfdFrameInfo *frm) {
     SfdPly *h = sfd;
@@ -483,9 +446,7 @@ int SFBUF_VfrmAddRead(void *sfd, int index, SfdFrameInfo *frm) {
 
 /* Says whether an area is marked ready (enough in it for the movie to start): 1 when it is. The stages' ready checks
    (sfadxt_ChkPrepFlg, sfuo_ChkPrepFlg, sfvom_ChkPrepFlg and others) ask it while a movie gets ready.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetPrepFlg
 int SFBUF_GetPrepFlg(void *sfd, int index) {
     SfdPly *h = sfd;

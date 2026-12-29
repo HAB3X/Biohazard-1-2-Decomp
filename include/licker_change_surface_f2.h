@@ -16,9 +16,7 @@ typedef struct {
     u8 unk115;
     u8 pad116[0x1E8 - 0x116];/* 0x116 */
     f32 unk1E8;
-    u8 pad1EC[0xB99 - 0x1EC];/* 0x1EC */
-    u8 unkB99;
-    u8 padB9A[0xD18 - 0xB9A];/* 0xB9A */
+    u8 pad1EC[0xD18 - 0x1EC];/* 0x1EC */
     f32 normal[3];      /* 0xD18 */
     u8 padD0C[0xD30 - 0xD24];/* 0xD24 */
     f32 tilt[4];        /* 0xD30 */

@@ -1,5 +1,5 @@
 /* FILE 1 ONLY | game > player > motion events > mot_event_effect_f1.c */
-/* MotEvent_Effect: Mot stands for motion. */
+/* File 1's effect event of the motion-event lists. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,15 +33,12 @@
    - 5: an effect of kind b that follows the item in hand and plays its sound;
    - 6: in scenario 35 (Below Freezing Point) only, the character's own effect b.
    What the player sees: the effect (a burst, a splash, a trail) at that moment of the animation.
-   When it runs: from the motion-event lists of both games, once a frame while the animation plays.
-   In: frame; o, the character; a; b; c; speed. Out: nothing.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When it runs: from File 1's motion-event lists, once a frame while the animation plays.
+   In: frame; o, the character; a; b; c; speed. Out: nothing. */
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, u16 b, s32 c, f32 speed) {
-    Mat44 **bones = (Mat44 **)((u8 *)o->model + 0x820);
+    Mat44 **bones = (Mat44 **)((Slot1468 *)o->model)->bones;
     u8 *obj;
-    u32 *e;
+    Obj250L *e;
     f32 pos[4];
     Mat44 m;
 
@@ -52,10 +49,10 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, u16 b, s32 c, f32 speed) 
                 b = 0x12;
             }
             flmatInit(&m);
-            flmatSetXYZ33(&m, D_006D5C40[(u16)c].rx, D_006D5C40[(u16)c].ry, 0.0f);
-            ((f32 (*)[4])&m)[3][0] = D_006D5C40[(u16)c].ofs[0];
-            ((f32 (*)[4])&m)[3][1] = D_006D5C40[(u16)c].ofs[1];
-            ((f32 (*)[4])&m)[3][2] = D_006D5C40[(u16)c].ofs[2] + D_006D5C40[(u16)c].dy;
+            flmatSetXYZ33(&m, gContactEffectOffsets[(u16)c].rx, gContactEffectOffsets[(u16)c].ry, 0.0f);
+            ((f32 (*)[4])&m)[3][0] = gContactEffectOffsets[(u16)c].ofs[0];
+            ((f32 (*)[4])&m)[3][1] = gContactEffectOffsets[(u16)c].ofs[1];
+            ((f32 (*)[4])&m)[3][2] = gContactEffectOffsets[(u16)c].ofs[2] + gContactEffectOffsets[(u16)c].dy;
             flmatMul2(&m, bones[(u16)b]);
             flmatGetTrans(pos, &m);
             flmatMakeScale(&m, 1.0f, 1.0f, 1.0f);
@@ -64,7 +61,7 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, u16 b, s32 c, f32 speed) 
             return;
         case 1:
             o->status |= 0x80000000;
-            Player_PutAwayHandItem(o);
+            Player_NoteHandItemUsed(o);
             break;
         case 6:
             if (gOptions.scenario == SCENARIO_BELOW_FREEZING_POINT) {
@@ -86,11 +83,11 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, u16 b, s32 c, f32 speed) 
             obj = gRoomItems[o->handItem].obj;
             if (obj != NULL) {
                 flmatInit(&m);
-                flmatCopy33(&m, (u8 *)o + 0x50);
-                e = (u32 *)Effect_Spawn(&m, pos, 0xFF, (u16)b, 0, 0x1A193, Effect_FollowParentAndPlaySound);
+                flmatCopy33(&m, o->mtx);
+                e = Effect_Spawn(&m, pos, 0xFF, (u16)b, 0, 0x1A193, Effect_FollowParentAndPlaySound);
                 if (e != NULL) {
-                    e[9] = (u32)o;
-                    e[10] = (u32)obj;
+                    e->target = o;
+                    e->unk_28 = obj;
                 }
             }
             break;

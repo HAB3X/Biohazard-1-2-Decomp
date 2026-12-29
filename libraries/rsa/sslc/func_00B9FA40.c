@@ -10,8 +10,7 @@
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
    - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
      vouches for it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 typedef unsigned int size_t;
 
@@ -37,9 +36,7 @@ extern int i2d_X509_NAME_entries(X509_NAME *a);
    in bytes, or below 0 when the copy cannot be made.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9FA40.c func_00B9FA40
 int i2d_X509_NAME(X509_NAME *a, unsigned char **pp) {
     int ret;

@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libkernel/func_001AD9A8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef unsigned int u32;
 typedef unsigned long u64;
@@ -27,9 +26,7 @@ extern u64 __umoddi3(u64, u64);
    In: `reent_ptr`, the library's state; `alignment`, the boundary; `bytes`, the size. Out: the block, or 0 when there
    is no memory.
    memalign (calloc.c) calls it when the game asks for memory on a boundary.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/_memalign_r.c _memalign_r
 void *_memalign_r(s32 reent_ptr, u32 alignment, u32 bytes) {
     u32 nb;

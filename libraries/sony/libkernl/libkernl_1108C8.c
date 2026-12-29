@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libkernl/libkernl_1108C8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #if 0 /* merge_units */
 #endif /* merge_units */
@@ -27,9 +26,7 @@ extern int _fs_fsq_semid;
 /* Makes the two locks that guard the file library's table of open files and its list of no-wait requests, the first
    time they are needed.
    The file library (sceFsInit, and the open-file table's get_iob and new_iob) calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SYPHON src/lib/libkernl/libkernl_1108C8.c _sceFsIobSemaMK
 void _sceFsIobSemaMK(void)  {
     SemaParam0C50 p;

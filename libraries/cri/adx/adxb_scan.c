@@ -7,8 +7,7 @@
    loop points and so on); the decoder (unpacker) turns packed sound data back into sound values; AHX and AC-3 are two
    other ways of packing sound (AHX mostly for speech, AC-3 for surround sound); a loop is a stretch of a sound that
    plays again and again, as music does.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define adxb_ahx_setextfunc ahxsetextfunc
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/adxdcd.h"
@@ -31,9 +30,7 @@ int adxb_get_key(AdxbObj *adx, unsigned char ver, unsigned char type, int nsmpl,
    call (the Init parts here, the Finish parts there).
    ADXSJD_Init calls it when the sound library starts (ADXT_Init, at start-up).
    Name: from Digimon World 4's decomp (CRI's own name).
-   How the games differ: File 2 also has its own copy in adxb_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in adxb_f2.c. */
 // src: DW4 src/cri/adxb.c ADXB_Finish (the same bytes as this function, under the donor's name)
 void ADXB_Init(void) {
     ADXPD_Init();
@@ -43,9 +40,7 @@ void ADXB_Init(void) {
 
 /* Frees an unpacker and its expanding worker.
    ADXSJD_Destroy calls it when a sound player is freed, and ADXB_Create to undo a half-made unpacker.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_Destroy
 void ADXB_Destroy(AdxbObj *rec) {
     if (rec != 0) {
@@ -61,9 +56,7 @@ void ADXB_Destroy(AdxbObj *rec) {
    `obj`, the unpacker; `hdr`, `size`, the data. Out: the header's length; 0 when more data is needed; -1 when the sound
    cannot be played by this unpacker or no key for it can be found. ADXB_DecodeHeader calls it at the start of every ADX
    or AHX sound.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_DecodeHeaderAdx
 int ADXB_DecodeHeaderAdx(AdxbObj *obj, unsigned char *hdr, int size) {
     unsigned short dly1[2];
@@ -149,9 +142,7 @@ int ADXB_DecodeHeaderAdx(AdxbObj *obj, unsigned char *hdr, int size) {
 
 /* Does one round of work for every unpacker in use.
    No code in either game calls it.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_ExecServer
 void ADXB_ExecServer(void) {
     AdxbObj *slot = adxb_obj;

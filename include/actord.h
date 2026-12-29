@@ -72,7 +72,7 @@ typedef struct ActorD {
     u8 pad114[0x115 - 0x114];
     u8 contactFlags; /* 0x115 */
     u8 pad116[0x11C - 0x116];
-    void *unk11C; /* 0x11C */
+    union { void *unk11C; void *partner; }; /* 0x11C: who did the last thing to it, such as a hit (Enemy.partner) */
     u8 pad120[0x138 - 0x120];
     s32 damage; /* 0x138 */
     u8 pad13C[0x13E - 0x13C];
@@ -103,7 +103,7 @@ typedef struct ActorD {
     s32 shadowDef; /* 0x1A8 */
     u8 pad1AC[0x1E2 - 0x1AC];
     u16 room; /* 0x1E2 */
-    f32 unk1E4; /* 0x1E4 */
+    union { f32 unk1E4; f32 motionFrame; }; /* 0x1E4: the frame its motion is on (motionTracks[0].frame) */
     u8 pad1E8[0x1F2 - 0x1E8];
     u16 unk1F2; /* 0x1F2: the second motion's id */
     u8 pad1F4[0x200 - 0x1F4];
@@ -141,7 +141,7 @@ typedef struct ActorD {
     u8 padAD1[0xB35 - 0xAD1];
     u8 grabPartner; /* 0xB35: the row of gEnemySets of the enemy that holds it */
     u8 padB36[0xB37 - 0xB36];
-    u8 unkB37; /* 0xB37 */
+    union { u8 unkB37; u8 hitWhere; }; /* 0xB37: Enemy.hitWhere */
     u8 padB38[0xB4C - 0xB38];
     u8 unkB4C; /* 0xB4C */
     u8 unkB4D; /* 0xB4D */
@@ -153,17 +153,20 @@ typedef struct ActorD {
     u8 unkBB2; /* 0xBB2 */
     u8 padBB3[0xBB4 - 0xBB3];
     u8 unkBB4; /* 0xBB4 */
-    u8 unkBB5; /* 0xBB5 */
+    union { u8 unkBB5; u8 routeGroup; }; /* 0xBB5: Enemy.routeGroup */
     u8 unkBB6; /* 0xBB6 */
     u8 padBB7[0xBB8 - 0xBB7];
-    FlagWord unkBB8; /* 0xBB8: status flags; byte 3 at 0xBBB */
-    FlagWord unkBBC; /* 0xBBC: status flags; byte 1 at 0xBBD */
+    union {
+        FlagWord unkBB8;
+        struct { u8 unkBB8a; u8 speedRow; u8 unkBBA; u8 posture; }; /* 0xBB8: status flags; posture (Enemy) */
+    };
+    union { FlagWord unkBBC; struct { u8 unkBBCa; u8 noFloor; u8 unkBBE[2]; }; }; /* 0xBBC: Enemy.noFloor at 0xBBD */
     f32 unkBC0; /* 0xBC0 */
     FlagWord unkBC4; /* 0xBC4: byte 1 at 0xBC5, byte 3 at 0xBC7 */
     u16 unkBC8; /* 0xBC8 */
     u8 padBCA[0xBCC - 0xBCA];
     u8 unkBCC; /* 0xBCC */
-    u8 unkBCD; /* 0xBCD */
+    union { u8 unkBCD; u8 respawnPoint; }; /* 0xBCD: (enemies) which respawn point it uses: Enemy.params[9] */
     u8 unkBCE[4]; /* 0xBCE */
     u8 padBD2[0xBD4 - 0xBD2];
     f32 unkBD4; /* 0xBD4 */
@@ -174,37 +177,42 @@ typedef struct ActorD {
     u8 padBE9[0xBEC - 0xBE9];
     f32 targetDist; /* 0xBEC: how far its target is */
     u8 padBF0[0xBF4 - 0xBF0];
-    s16 unkBF4; /* 0xBF4 */
-    s16 unkBF6; /* 0xBF6 */
+    union { s16 unkBF4; s16 targetAngle; }; /* 0xBF4: the turn it takes to face its target */
+    union { s16 unkBF6; s16 turnSpeed; }; /* 0xBF6: Enemy.turnSpeed */
     s16 unkBF8; /* 0xBF8 */
     u8 padBFA[0xBFC - 0xBFA];
-    u8 unkBFC; /* 0xBFC */
-    u8 unkBFD; /* 0xBFD */
+    union {
+        struct {
+            u8 unkBFC; /* 0xBFC */
+            u8 unkBFD; /* 0xBFD */
+        };
+        u8 prevAct[2]; /* 0xBFC: act before this action (Enemy.prevAct) */
+    };
     u8 padBFE[0xC00 - 0xBFE];
     s16 unkC00[2][10]; /* 0xC00 */
     s16 unkC28; /* 0xC28 */
     u8 padC2A[0xC41 - 0xC2A];
     u8 unkC41; /* 0xC41 */
-    u8 unkC42; /* 0xC42 */
+    union { u8 unkC42; u8 targetIsNpc; }; /* 0xC42: 0 a player, 1 an NPC, 2 another enemy (Enemy.targetIsNpc) */
     u8 unkC43; /* 0xC43 */
     u8 padC44[0xC46 - 0xC44];
     u8 unkC46; /* 0xC46 */
     u8 padC47[0xC48 - 0xC47];
-    u8 unkC48; /* 0xC48 */
+    union { u8 unkC48; u8 hiddenStep; }; /* 0xC48: 0 not hidden, else its step of action 5 plus 1 (Enemy.hiddenStep) */
     u8 padC49[0xC4A - 0xC49];
     u8 unkC4A; /* 0xC4A */
     u8 padC4B[0xC4C - 0xC4B];
-    u16 unkC4C; /* 0xC4C */
+    union { u16 unkC4C; u16 knockDown; }; /* 0xC4C: builds up with hits until it is knocked down (Enemy.knockDown) */
     s16 unkC4E; /* 0xC4E */
     s16 unkC50; /* 0xC50 */
     u8 padC52[0xC54 - 0xC52];
-    u8 unkC54; /* 0xC54 */
+    union { u8 unkC54; u8 tellOthers; }; /* 0xC54: (online) the message to send (Enemy.tellOthers) */
     u8 unkC55; /* 0xC55 */
     u8 unkC56; /* 0xC56 */
     u8 padC57[0xC58 - 0xC57];
     f32 unkC58; /* 0xC58 */
     f32 unkC5C; /* 0xC5C */
-    f32 unkC60[3]; /* 0xC60 */
+    union { f32 unkC60[3]; f32 goalPos[3]; }; /* 0xC60: Enemy.goalPos */
     u8 padC6C[0xC8C - 0xC6C];
     u8 unkC8C; /* 0xC8C */
     u8 padC8D[0xC8F - 0xC8D];
@@ -212,14 +220,14 @@ typedef struct ActorD {
     u8 padC90[0xC92 - 0xC90];
     u8 unkC92; /* 0xC92 */
     u8 padC93[0xC9E - 0xC93];
-    u8 unkC9E; /* 0xC9E */
+    union { u8 unkC9E; u8 skipRootMotion; }; /* 0xC9E: 1: its animation does not move it this frame */
     u8 unkC9F; /* 0xC9F */
     u8 padCA0[0xCA2 - 0xCA0];
-    u8 unkCA2; /* 0xCA2 */
+    union { u8 unkCA2; u8 waitRow; }; /* 0xCA2: Enemy.waitRow */
     u8 padCA3[0xCA8 - 0xCA3];
     s32 unkCA8; /* 0xCA8 */
     u8 padCAC[0xCB0 - 0xCAC];
-    u32 unkCB0; /* 0xCB0 */
+    union { u32 unkCB0; u32 enemyFlags; }; /* 0xCB0: Enemy.enemyFlags */
     u8 padCB4[0xCB7 - 0xCB4];
     u8 unkCB7; /* 0xCB7 */
     u16 unkCB8; /* 0xCB8 */
@@ -241,10 +249,15 @@ typedef struct ActorD {
     s16 unkCE0; /* 0xCE0 */
     u8 unkCE2; /* 0xCE2 */
     u8 unkCE3; /* 0xCE3 */
-    u8 unkCE4; /* 0xCE4 */
-    u8 unkCE5; /* 0xCE5 */
-    u8 unkCE6; /* 0xCE6 */
-    u8 unkCE7; /* 0xCE7 */
+    union {
+        struct {
+            u8 unkCE4; /* 0xCE4 */
+            union { u8 unkCE5; u8 struggle; }; /* 0xCE5: (characters) presses still needed to get free */
+            u8 unkCE6; /* 0xCE6 */
+            u8 unkCE7; /* 0xCE7 */
+        };
+        u8 color[4]; /* 0xCE4: r, g, b, opacity (Enemy.color) */
+    };
     u8 padCE8[0xCEA - 0xCE8];
     u8 unkCEA; /* 0xCEA */
     u8 padCEB[0xCF0 - 0xCEB];
@@ -335,7 +348,5 @@ typedef struct ActorD {
         };
     };
 } ActorD; /* 0x1100 bytes */
-
-/* File 2's own version of the first-active-player search (File 1: find_first_active_player_index_from_...). */
 
 #endif

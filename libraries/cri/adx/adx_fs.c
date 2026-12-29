@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
    Words used here: the error numbers and texts are CRI's (listed in libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/structs_2.h"
@@ -52,9 +51,7 @@ void adxf_SetCmdHstry(Sint32 cmdid, Sint32 fg, intptr_t prm_0, intptr_t prm_1, i
 #endif
 
 /* Closes the file being used to load an archive's table of contents, and forgets the loading in progress.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c adxf_CloseLdptnwHn
 void adxf_CloseLdptnwHn()  {
     ADXF_Close(adxf_ldptnw_hn);
@@ -81,9 +78,7 @@ const char D_0021BAB8[] = "E2122501:AFS file has 128MB or more of inside file.(A
    is not the archive being loaded.
    Code note: it rebuilds the game's exact bytes only in a file that has adxf_CloseLdptnwHn above it, as here, and
    with the build setting on this file's first line; the game works the same either way.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DECOMPME 6aCmv.c ADXF_GetPtStatEx (decomp.me/scratch/6aCmv)
 Sint32 ADXF_GetPtStatEx(Sint32 ptid)  {
     ADXF_PTINFO *ptinfo;
@@ -193,9 +188,7 @@ Sint32 ADXF_GetPtStatEx(Sint32 ptid)  {
 }
 
 /* Carries on loading an AFS archive's table of contents and gives its state; see ADXF_GetPtStatEx.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c ADXF_GetPtStat
 Sint32 ADXF_GetPtStat(Sint32 ptid)  {
     return ADXF_GetPtStatEx(ptid);
@@ -217,9 +210,7 @@ const char D_0021BB00[] = "E02111001:can't create stm handle (adxf_CreateAdxFs)"
 
 /* Makes an open-file record for the sound library with a disc reader of its own. Out: the record, stopped and empty,
    or 0 when none is free or the reader could not be made (reported).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c adxf_CreateAdxFs
 ADXF adxf_CreateAdxFs()  {
     ADXF adxf;
@@ -255,9 +246,7 @@ ADXF adxf_CreateAdxFs()  {
 /* Points an open-file record at one file inside an AFS archive: works out where in the archive the file sits and ties
    the record's reader to that stretch. In: `adxf`, the record; `ptid`, the archive; `flid`, the file's number in it.
    Out: 0; a negative error for a bad number or when the archive cannot be opened.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c adxf_SetAfsFileInfo
 Sint32 adxf_SetAfsFileInfo(ADX_FS* adxf, Sint32 ptid, Sint32 flid)  {
     Char8 fname[256];
@@ -292,9 +281,7 @@ Sint32 adxf_SetAfsFileInfo(ADX_FS* adxf, Sint32 ptid, Sint32 flid)  {
 
 /* Opens one file inside an AFS archive. The game calls it to get at one sound by its number. In: `ptid`, the archive;
    `flid`, the file's number. Out: the open-file record, or 0 on failure. The call is noted before and after in the
-   library's history for developers.
-   Games: Both games.
-   Versions: Japanese. */
+   library's history for developers. */
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c ADXF_OpenAfs
 ADXF ADXF_OpenAfs(Sint32 ptid, Sint32 flid)  {
     ADXF adxf;

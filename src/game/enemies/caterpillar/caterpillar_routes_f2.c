@@ -13,7 +13,7 @@ static inline void keep_chasing(ActorF2 *o) {
         Caterpillar_SetMotion(o, 3, 0, 0.0f, 10.0f);
         if (o->def == 0) {
             o->contactFlags = 0;
-            Sound_StartFromBank(o, 0x92, 1);
+            Attack_StartFromList(o, 0x92, 1);
         }
     } else {
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
@@ -21,10 +21,7 @@ static inline void keep_chasing(ActorF2 *o) {
 }
 
 /* Crawls to its goal from one nav node to the next and looks for a target on the way.
-   Runs as entry 0 of the table that Caterpillar_RunMoveActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Caterpillar_RunMoveActionF2 reads. */
 void Caterpillar_CrawlAlongRoute(ActorF2 *o) {
     s16 yaw;
     s16 turn;
@@ -87,7 +84,7 @@ void Caterpillar_CrawlAlongRoute(ActorF2 *o) {
     case 0:
         o->act[2]++;
         if (gCaterpillarCrawlMotion[0] != o->unk1F2) {
-            Caterpillar_SetMotion(o, 2, 0, (u32)Caterpillar_PickByMotionFrame(o), 20.0f);
+            Caterpillar_SetMotion(o, 2, 0, (u32)Caterpillar_MatchCrawlFrame(o), 20.0f);
         } else {
             Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         }
@@ -97,9 +94,9 @@ void Caterpillar_CrawlAlongRoute(ActorF2 *o) {
         o->timer1 += (s16)(120 / gFrameStep);
         return;
     case 1:
-        D_24B1EC = o->unkC60[0] - o->pos[0];
-        D_24B1E8 = o->unkC60[2] - o->pos[2];
-        far = Math_SafeSqrt(D_24B1EC * D_24B1EC + D_24B1E8 * D_24B1E8);
+        gGoalGapX = o->unkC60[0] - o->pos[0];
+        gGoalGapZ = o->unkC60[2] - o->pos[2];
+        far = Math_SafeSqrt(gGoalGapX * gGoalGapX + gGoalGapZ * gGoalGapZ);
         if (far < 50.0f) {
             o->unkD83 = 0;
             if (o->unkBC4 != 0xFF) {
@@ -140,12 +137,12 @@ void Caterpillar_CrawlAlongRoute(ActorF2 *o) {
         case 1:
             o->act[2] = 2;
             ((CrawlState *)o)->turnStep = 0x1D4;
-            Caterpillar_SetMotion(o, 6, 0, (u32)Caterpillar_PickByMotionFrameKind(o, 6), 20.0f);
+            Caterpillar_SetMotion(o, 6, 0, (u32)Caterpillar_MatchTurnFrame(o, 6), 20.0f);
             break;
         case -1:
             o->act[2] = 2;
             ((CrawlState *)o)->turnStep = 0xFE2C;
-            Caterpillar_SetMotion(o, 5, 0, (u32)Caterpillar_PickByMotionFrameKind(o, 5), 20.0f);
+            Caterpillar_SetMotion(o, 5, 0, (u32)Caterpillar_MatchTurnFrame(o, 5), 20.0f);
             return;
         }
         break;
@@ -154,7 +151,7 @@ void Caterpillar_CrawlAlongRoute(ActorF2 *o) {
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         if (Enemy_IsInView((Actor *)o, o->unkC60, 0x4718) != 0) {
             o->act[2] = 1;
-            Caterpillar_SetMotion(o, 2, 0, (u32)Caterpillar_PickByMotionFrame(o), 20.0f);
+            Caterpillar_SetMotion(o, 2, 0, (u32)Caterpillar_MatchCrawlFrame(o), 20.0f);
         }
         return;
     }
@@ -163,10 +160,7 @@ void Caterpillar_CrawlAlongRoute(ActorF2 *o) {
 
 /* Goes after its target, round what is in the way. It attacks when it can, turns to catch another player, and begins
    its run after three seconds.
-   Runs as entry 1 of the table that Caterpillar_RunMoveActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that Caterpillar_RunMoveActionF2 reads. */
 void Caterpillar_CrawlAfterTarget(ActorF2 *o) {
     CrawlState *s = (CrawlState *)o;
     u16 found;
@@ -243,12 +237,12 @@ void Caterpillar_CrawlAfterTarget(ActorF2 *o) {
         case 1:
             o->act[2] = 2;
             s->turnStep = 0x1D4;
-            Caterpillar_SetMotion(o, 6, 0, (u32)Caterpillar_PickByMotionFrameKind(o, 6), 20.0f);
+            Caterpillar_SetMotion(o, 6, 0, (u32)Caterpillar_MatchTurnFrame(o, 6), 20.0f);
             return;
         case -1:
             o->act[2] = 2;
             s->turnStep = 0xFE2C;
-            Caterpillar_SetMotion(o, 5, 0, (u32)Caterpillar_PickByMotionFrameKind(o, 5), 20.0f);
+            Caterpillar_SetMotion(o, 5, 0, (u32)Caterpillar_MatchTurnFrame(o, 5), 20.0f);
             return;
         }
         if (gCaterpillarCrawlMotion[0] != o->unk1F2) {
@@ -267,7 +261,7 @@ void Caterpillar_CrawlAfterTarget(ActorF2 *o) {
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         if (Enemy_IsInView((Actor *)o, o->unkC60, 0x6AA4) != 0) {
             o->act[2] = 1;
-            Caterpillar_SetMotion(o, 2, 0, (u32)Caterpillar_PickByMotionFrame(o), 20.0f);
+            Caterpillar_SetMotion(o, 2, 0, (u32)Caterpillar_MatchCrawlFrame(o), 20.0f);
         }
         return;
     case 3:
@@ -279,9 +273,9 @@ void Caterpillar_CrawlAfterTarget(ActorF2 *o) {
     }
     if (Caterpillar_IsPathBlocked(o, ((ActorF2 *)gCaterpillarTarget)->kind) != 0) {
         if (o->unkD84 != 0) {
-            D_24B1EC = o->unkC60[0] - o->pos[0];
-            D_24B1E8 = o->unkC60[2] - o->pos[2];
-            gCaterpillarGoalDistance = Math_SafeSqrt(D_24B1EC * D_24B1EC + D_24B1E8 * D_24B1E8);
+            gGoalGapX = o->unkC60[0] - o->pos[0];
+            gGoalGapZ = o->unkC60[2] - o->pos[2];
+            gCaterpillarGoalDistance = Math_SafeSqrt(gGoalGapX * gGoalGapX + gGoalGapZ * gGoalGapZ);
         } else {
             gCaterpillarGoalDistance = 0.0f;
         }
@@ -294,9 +288,9 @@ void Caterpillar_CrawlAfterTarget(ActorF2 *o) {
         o->unkD84 = 1;
     } else {
         o->unkD84 = 0;
-        D_24B1EC = o->unkC60[0] - o->pos[0];
-        D_24B1E8 = o->unkC60[2] - o->pos[2];
-        far = Math_SafeSqrt(D_24B1EC * D_24B1EC + D_24B1E8 * D_24B1E8);
+        gGoalGapX = o->unkC60[0] - o->pos[0];
+        gGoalGapZ = o->unkC60[2] - o->pos[2];
+        far = Math_SafeSqrt(gGoalGapX * gGoalGapX + gGoalGapZ * gGoalGapZ);
         if (Caterpillar_ShouldDropTarget(o) != 0 && o->targetDist < 200.0f &&
             Enemy_IsInView((Actor *)o, ((ActorF2 *)gCaterpillarTarget)->pos, 0x5550) != 0) {
             o->act[2] = 3;
@@ -337,10 +331,7 @@ void Caterpillar_CrawlAfterTarget(ActorF2 *o) {
 }
 
 /* Runs to a spot by the nav nodes. At its saved place it slides into it and goes on with step 4 of its moves.
-   Runs as entry 6 of the table that Caterpillar_RunMoveActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 6 of the table that Caterpillar_RunMoveActionF2 reads. */
 void Caterpillar_RunToSpot(ActorF2 *o) {
     s32 hit;
     s16 turn;
@@ -369,14 +360,14 @@ void Caterpillar_RunToSpot(ActorF2 *o) {
         keep_chasing(o);
         break;
     case 1:
-        D_24B1EC = o->unkC60[0] - o->pos[0];
-        D_24B1E8 = o->unkC60[2] - o->pos[2];
-        far = Math_SafeSqrt(D_24B1EC * D_24B1EC + D_24B1E8 * D_24B1E8);
+        gGoalGapX = o->unkC60[0] - o->pos[0];
+        gGoalGapZ = o->unkC60[2] - o->pos[2];
+        far = Math_SafeSqrt(gGoalGapX * gGoalGapX + gGoalGapZ * gGoalGapZ);
         if (far <= 50.0f) {
             o->unkCB6 = o->unkCB7;
             if (Caterpillar_IsGoalSavedPoint(o) != 0) {
                 if (Caterpillar_IsInZBandAtHeading(o) != 0) {
-                    Caterpillar_StartMoveStep4(o);
+                    Caterpillar_StartClimbAway(o);
                     return;
                 }
                 o->act[2] = 4;
@@ -403,14 +394,14 @@ void Caterpillar_RunToSpot(ActorF2 *o) {
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         o->unkC9E = 1;
         if (Caterpillar_SlideToSpot(o, o->unkC60, o->unkD78, 60) != 0) {
-            Caterpillar_StartMoveStep4(o);
+            Caterpillar_StartClimbAway(o);
             return;
         }
-        D_24B1EC = o->unkC60[0] - o->pos[0];
-        D_24B1E8 = o->unkC60[2] - o->pos[2];
-        far = Math_SafeSqrt(D_24B1EC * D_24B1EC + D_24B1E8 * D_24B1E8);
+        gGoalGapX = o->unkC60[0] - o->pos[0];
+        gGoalGapZ = o->unkC60[2] - o->pos[2];
+        far = Math_SafeSqrt(gGoalGapX * gGoalGapX + gGoalGapZ * gGoalGapZ);
         if (far <= 10.0f) {
-            Caterpillar_StartMoveStep4(o);
+            Caterpillar_StartClimbAway(o);
         }
         return;
     }

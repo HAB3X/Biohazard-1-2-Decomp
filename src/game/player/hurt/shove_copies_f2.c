@@ -8,11 +8,8 @@
 
    Words used here: "who shoved it" comes from the character's hit record (hitterType, hitterIndex). The root bone is
    bone 1 of the skeleton, the one the whole body hangs from; turning it turns the picture of the body without moving
-   the character. A quarter turn is 0x4000 (0x10000 is a full turn); D_00239DD8 holds minus a quarter turn in radians
-   (the unit the matrix code takes) and D_00239CDC plus a quarter turn.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   the character. A quarter turn is 0x4000 (0x10000 is a full turn); gMinusQuarterTurn holds minus a quarter turn in
+   radians (the unit the matrix code takes) and gQuarterTurn plus a quarter turn. */
 
 #include "common.h"
 #include "ver.h"
@@ -45,12 +42,9 @@
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
 
-/* A second, older set of names for some of a character's fields (see hurt.c). */
-#define V(o) ((CharView *)(o))
 #define CHAR_KIND(o) ((u8)(o)->motionGroup)
-/* The root bone's own turn (bone 1's local matrix, 0x40 into the bone the skeleton list at 0x824 of the model
-   points to). */
-#define ROOT_BONE_MATRIX(o) ((f32 *)(*(u8 **)((u8 *)(o)->model + 0x824) + 0x40))
+/* The root bone's own turn (bone 1's local matrix). */
+#define ROOT_BONE_MATRIX(o) ((f32 *)((Slot1468 *)(o)->model)->bones[1]->local)
 
 /* A character is shoved by someone, staggers and falls over: hurt step 0x50, with its own table of stagger
    animations (two for each kind of character, one for each side).
@@ -61,11 +55,7 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    In: o, the character. Out: nothing; at the end File 2's knock-down function (Char_KnockDownF2) takes over.
 
    The pieces, by the number in o->act[2]: 0 find who did it, turn, pick the side, start the stagger; 1 play it; 2 turn
-   the body a quarter turn and knock it down.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   the body a quarter turn and knock it down. */
 void Char_StepShoved2(DrawObjFull *o) {
     s16 side; /* which side it staggers to: 0 or 1 */
     s16 yaw; /* the direction to whoever shoved it */
@@ -100,9 +90,9 @@ void Char_StepShoved2(DrawObjFull *o) {
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
-        /* Side 1 unless the hit record marks the shove as from behind (facingFlags 0x80). In front (within a quarter
+        /* Side 1 unless the hit's own angle (hitTurn) is half a turn or more. In front (within a quarter
            turn): face them and swap the side. Behind: turn its back to them. */
-        side = !(V(o)->facingFlags & 0x80);
+        side = !(o->hitTurn & 0x80);
         yaw = Geom_HeadingTo(o->pos, ((DrawObjFull *)t)->pos);
         if (flAbs((f32)(s16)(yaw - o->rot[1])) < 16384.0f) {
             side = !side;
@@ -113,7 +103,7 @@ void Char_StepShoved2(DrawObjFull *o) {
             idx = side + CHAR_KIND(o) * 2;
             o->rot[1] = yaw + 0x8000;
         }
-        Char_StartMotionRef(o, 0.0f, 10.0f, D_007190A0 + idx * 8);
+        Char_StartMotionRef(o, 0.0f, 10.0f, &gShoved2Motions[idx]);
         request_random_actor_sound_variant(o); /* one of two sounds, at random */
         /* the hit effect on a random part of the body */
         Effect_HitOnRandomBodyPart(o);
@@ -130,10 +120,10 @@ void Char_StepShoved2(DrawObjFull *o) {
     case 2:
         if (o->act[3] == 0) {
             o->rot[1] += 0x4000;
-            flmatRotY33(ROOT_BONE_MATRIX(o), D_00239DD8);
+            flmatRotY33(ROOT_BONE_MATRIX(o), gMinusQuarterTurn);
         } else {
             o->rot[1] -= 0x4000;
-            flmatRotY33(ROOT_BONE_MATRIX(o), D_00239CDC);
+            flmatRotY33(ROOT_BONE_MATRIX(o), gQuarterTurn);
         }
         Char_KnockDownF2(o, 1);
         break;
@@ -148,11 +138,7 @@ void Char_StepShoved2(DrawObjFull *o) {
    "root bone" every other part of the skeleton hangs from) as its present pose, so the next frame's animation starts
    from the turned pose. On screen this is not known to look any different.
    When the game runs it: once a frame while the character is in hurt step 0x41.
-   In: o, the character. Out: nothing; at the end Char_KnockDownF2 takes over.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: o, the character. Out: nothing; at the end Char_KnockDownF2 takes over. */
 void Char_StepShoved4(DrawObjFull *o) {
     s16 side;
     s16 yaw;
@@ -186,7 +172,7 @@ void Char_StepShoved4(DrawObjFull *o) {
             return;
         }
         /* Side 1 unless the "from behind" bit is set; in front, face them and swap the side; behind, turn its back. */
-        side = !(V(o)->facingFlags & 0x80);
+        side = !(o->hitTurn & 0x80);
         yaw = Geom_HeadingTo(o->pos, ((DrawObjFull *)t)->pos);
         if (flAbs((f32)(s16)(yaw - o->rot[1])) < 16384.0f) {
             side = !side;
@@ -197,7 +183,7 @@ void Char_StepShoved4(DrawObjFull *o) {
             idx = side + CHAR_KIND(o) * 2;
             o->rot[1] = yaw + 0x8000;
         }
-        Char_StartMotionRef(o, 0.0f, 10.0f, D_00718F30 + idx * 8);
+        Char_StartMotionRef(o, 0.0f, 10.0f, &gShoved4Motions[idx]);
         request_random_actor_sound_variant(o); /* one of two sounds, at random */
         /* the hit effect on a random part of the body */
         Effect_HitOnRandomBodyPart(o);
@@ -214,12 +200,12 @@ void Char_StepShoved4(DrawObjFull *o) {
     case 2:
         if (o->act[3] == 0) {
             o->rot[1] += 0x4000;
-            flmatRotY33(((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local[0], D_00239DD8);
-            ((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->cur[1][1] = D_00239DD8;
+            flmatRotY33(((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local[0], gMinusQuarterTurn);
+            ((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->cur[1][1] = gMinusQuarterTurn;
         } else {
             o->rot[1] -= 0x4000;
-            flmatRotY33(((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local[0], D_00239CDC);
-            ((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->cur[1][1] = D_00239CDC;
+            flmatRotY33(((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local[0], gQuarterTurn);
+            ((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->cur[1][1] = gQuarterTurn;
         }
         Char_KnockDownF2(o, 1);
         break;
@@ -230,11 +216,7 @@ void Char_StepShoved4(DrawObjFull *o) {
    What the player sees: the character turns to face whoever shoved it (or its back), staggers to one side and is
    knocked flat.
    When the game runs it: once a frame while the character is in hurt step 0x53.
-   In: o, the character. Out: nothing; at the end Char_KnockDownF2 takes over.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: o, the character. Out: nothing; at the end Char_KnockDownF2 takes over. */
 void Char_StepShoved3(DrawObjFull *o) {
     s16 side;
     s16 yaw;
@@ -268,7 +250,7 @@ void Char_StepShoved3(DrawObjFull *o) {
             return;
         }
         /* Side 1 unless the "from behind" bit is set; in front, face them and swap the side; behind, turn its back. */
-        side = !(V(o)->facingFlags & 0x80);
+        side = !(o->hitTurn & 0x80);
         yaw = Geom_HeadingTo(o->pos, ((DrawObjFull *)t)->pos);
         if (flAbs((f32)(s16)(yaw - o->rot[1])) < 16384.0f) {
             side = !side;
@@ -279,7 +261,7 @@ void Char_StepShoved3(DrawObjFull *o) {
             idx = side + CHAR_KIND(o) * 2;
             o->rot[1] = yaw + 0x8000;
         }
-        Char_StartMotionRef(o, 0.0f, 10.0f, D_00719100 + idx * 8);
+        Char_StartMotionRef(o, 0.0f, 10.0f, &gShoved3Motions[idx]);
         request_random_actor_sound_variant(o); /* one of two sounds, at random */
         /* the hit effect on a random part of the body */
         Effect_HitOnRandomBodyPart(o);
@@ -295,10 +277,10 @@ void Char_StepShoved3(DrawObjFull *o) {
     case 2:
         if (o->act[3] == 0) {
             o->rot[1] += 0x4000;
-            flmatRotY33(ROOT_BONE_MATRIX(o), D_00239DD8);
+            flmatRotY33(ROOT_BONE_MATRIX(o), gMinusQuarterTurn);
         } else {
             o->rot[1] -= 0x4000;
-            flmatRotY33(ROOT_BONE_MATRIX(o), D_00239CDC);
+            flmatRotY33(ROOT_BONE_MATRIX(o), gQuarterTurn);
         }
         Char_KnockDownF2(o, 1);
         break;

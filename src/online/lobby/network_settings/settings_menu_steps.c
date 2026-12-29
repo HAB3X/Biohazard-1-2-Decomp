@@ -5,14 +5,13 @@
    settings_list_steps.c, reading the memory card in settings_list.c, and the drawing in settings_drawing.c.
    It is part of NETWK.BIN, the program the disc loads for the online lobby, and was built with an older compiler
    (3.0.3) than the rest.
-   Games: Both games.
+
    Versions: Japanese (File 1's European disc has no online play, so it will not have this file). */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "ctrl.h"
 #include "ctrl_bits.h"
 #include "netwk_yn.h"
-#include "capcom/yn.h"
 #include "collection_f2.h"
 #include "online_lobby_menus_decls.h"
 #include "online_lobby_network_settings_decls.h"
@@ -29,7 +28,7 @@
    want to leave?".
 
    When the game runs it. Once every frame (one picture the game draws) while these screens are up. The online menu
-   calls it; set_yn_font starts it off by putting the step back to 0.
+   calls it; NetSettings_SetStartMode starts it off by putting the step back to 0.
 
    How it works. The screens are a row of numbered steps. gNetSettingsStep remembers which step we are at, so that
    the next frame carries on where this one stopped. Each frame does one small piece of the current step and may
@@ -55,9 +54,7 @@
    What comes out. 0: the screens are still up, call again next frame. 1: a setting was chosen and it is the same as
    the one saved before. 2: a setting was chosen and it is a different one. -1: the player left without choosing, or
    an error closed the screens.
-   Name: worked out from what it does.
 
-   Games: Both games.
    Versions: Japanese. The code is the same in both games, with no version switches. File 1's European disc has no
    online play, so it will not have this function. */
 s32 run_settings_screens(void) {
@@ -81,8 +78,8 @@ s32 run_settings_screens(void) {
         shutdown_net_interface();
         /* Fetch the saved proxy settings (a proxy is a go-between computer some connections must use). */
         yn_proxy_wk_load();
-        /* The caller chose how to begin (set_yn_font's value). 0: show the list for the player to pick from, with
-           the background colour set to black. Anything else: try the settings used last time first. */
+        /* The caller chose how to begin (NetSettings_SetStartMode's value). 0: show the list for the player to pick
+           from, with the background colour set to black. Anything else: try the settings used last time first. */
         if (gNetSettingsStartMode == 0) {
             flSetRenderState(RS_BG_COLOR, 0xFF000000);     /* the background colour: black */
             gNetSettingsStep = NETSET_STEP_READ_LIST;
@@ -136,11 +133,11 @@ s32 run_settings_screens(void) {
             gNetSettingsWork->msg = YN_MSG_FILE_ERROR;
             eft26_e();
             /* Draw the list screen behind the message: its picture parts (1), its row of button names (set 4), its
-               text (screen 1) and its help line (line 1, first wording). What unk4C is for is not known; the list
-               screen always has 1 there. */
+               text (screen 1) and its help line (line 1, first wording). Its title is number
+               1. */
             gNetSettingsWork->drawnParts = 1;
             gNetSettingsWork->buttonSet = 4;
-            gNetSettingsWork->unk4C = 1;
+            gNetSettingsWork->title = 1;
             gNetSettingsWork->screen = 1;
             gNetSettingsWork->help = 1;
             gNetSettingsWork->helpVariant = 0;
@@ -159,7 +156,7 @@ s32 run_settings_screens(void) {
             gNetSettingsWork->step = 0;
             gNetSettingsWork->drawnParts = 0;
             gNetSettingsWork->buttonSet = 0;
-            gNetSettingsWork->unk4C = 0;
+            gNetSettingsWork->title = 0;
             gNetSettingsWork->screen = 0;
             gNetSettingsWork->help = 0;
             gNetSettingsWork->helpVariant = 0;
@@ -219,7 +216,7 @@ s32 run_settings_screens(void) {
             gNetSettingsWork->step = 0;
             gNetSettingsWork->drawnParts = 0;
             gNetSettingsWork->buttonSet = 0;
-            gNetSettingsWork->unk4C = 0;
+            gNetSettingsWork->title = 0;
             gNetSettingsWork->screen = 0;
             gNetSettingsWork->help = 0;
             gNetSettingsWork->helpVariant = 0;

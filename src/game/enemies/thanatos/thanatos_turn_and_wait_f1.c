@@ -8,11 +8,9 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
+   units. */
 
-   Games: File 1 only.
-   Versions: Japanese. */
-
+#include "ver.h"
 #include "common.h"
 #include "thing.h"
 #include "object.h"
@@ -35,10 +33,7 @@ void Vec3_Sub();
 
 /* Action 1, step 1: Thanatos turns round. It plays its turning motion (7) to its end, stands one frame more, then
    faces the opposite way (it is turned half round, 0x8000, as the motion ends) and waits (action 5, step 0).
-   Runs every frame it is in action 1, step 1 (from Thanatos_Roam); you see it turn on the spot.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 1 (from Thanatos_Roam); you see it turn on the spot. */
 void Thanatos_TurnAndWaitStep(Thing *t) {
     t->parts[33] |= 1; /* its attack is off: mark 1 of parts[33] on (motion_events.c switches attacks the same way) */
     switch (t->act[2]) {
@@ -76,12 +71,9 @@ void Thanatos_TurnAndWaitStep(Thing *t) {
 
 /* Starts Thanatos going for its target (action 7, at piece 0xFF so it tells the others) from the place and heading it
    saved (the place in the three numbers at 0xD14, the heading at 0xD4C). In rooms 80 and 86 (0x50 and 0x56) a table
-   (D_0023B2EE in room 80, D_0023B310 in room 86), read at the route point number kept at 0xD6C, picks step 0 (walk at
-   it) when the entry is 1, else step 1 (Thanatos_JumpInRoomStep, a jump to another level); elsewhere it is step 0.
-   Called by Thanatos_StepGoToSpot (action 1, step 4) when it reaches its jump spot.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (D_0023B2EE in room 80, D_0023B310 in room 86), read at the route point number kept at 0xD6C, picks step 0
+   (Thanatos_JumpHigherInRoomStep) when the entry is 1, else step 1 (Thanatos_JumpInRoomStep); elsewhere it is step 0.
+   Called by Thanatos_StepGoToSpot (action 1, step 4) when it reaches its jump spot. */
 void func_006C0840(Thing *t) {
     t->act[0] = THANATOS_ACT_RUN_TARGET_ACTION;
     t->act[1] = 0;
@@ -89,46 +81,40 @@ void func_006C0840(Thing *t) {
     t->act[3] = 0;
     switch (t->room) {
     case 0x50:
-        if (D_0023B2EE[FIELD(t, u8, 0xD6C)] == 1) {
+        if (D_0023B2EE[FIELD(t, u8, ENM(0xD6C))] == 1) {
             t->act[1] = 0;
         } else {
             t->act[1] = 1;
         }
         break;
     case 0x56:
-        if (D_0023B310[FIELD(t, u8, 0xD6C)] == 1) {
+        if (D_0023B310[FIELD(t, u8, ENM(0xD6C))] == 1) {
             t->act[1] = 0;
         } else {
             t->act[1] = 1;
         }
         break;
     }
-    *(Vec3 *)t->pos = FIELD(t, Vec3, 0xD14);
-    t->rot[1] = FIELD(t, s16, 0xD4C);
+    *(Vec3 *)t->pos = FIELD(t, Vec3, ENM(0xD14));
+    t->rot[1] = FIELD(t, s16, ENM(0xD4C));
 }
 
 /* Whether its route point (goalPos) is the place it saved (the three numbers at 0xD14, which func_006C0840 starts
    it from). Out: 1 when the two are the same place, else 0.
-   Called by Thanatos_StepGoToSpot (action 1, step 4).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Thanatos_StepGoToSpot (action 1, step 4). */
 u8 Thanatos_IsRouteSetToSavedPlace(Thing *t) {
-    if (FIELD(t, f32, 0xD14) != (t->goalPos)[0]) {
+    if (FIELD(t, f32, ENM(0xD14)) != (t->goalPos)[0]) {
         return 0;
     }
-    if (FIELD(t, f32, 0xD18) != (t->goalPos)[1]) {
+    if (FIELD(t, f32, ENM(0xD18)) != (t->goalPos)[1]) {
         return 0;
     }
-    return FIELD(t, f32, 0xD1C) == (t->goalPos)[2];
+    return FIELD(t, f32, ENM(0xD1C)) == (t->goalPos)[2];
 }
 
 /* Whether its route point (goalPos) is where to stand for the door it is heading for (standPos, the three numbers
    at 0xABC; this function reads the second and third as 0xAC0 and 0xAC4). Out: 1 when they are the same place, else 0.
-   Called by Thanatos_WalkToDoorStep, to know whether it is walking to the door yet.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Thanatos_WalkToDoorStep, to know whether it is walking to the door yet. */
 u8 Thanatos_IsRouteSetToDoor(Thing *t) {
     if (t->standPos[0] != (t->goalPos)[0]) {
         return 0;
@@ -143,10 +129,7 @@ u8 Thanatos_IsRouteSetToDoor(Thing *t) {
    more; interest builds up to 8191 as it sees and hears someone) it picks what to do about them. Else it runs its wait
    step (all three steps are Thanatos_WaitStep, from the table D_00707AF8) and sets player flag 0x50 (what that flag
    marks is not known yet; Thanatos's chase and attack actions set it too).
-   Runs every frame it is in action 5, from its action table; you see it stand and look about.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5, from its action table; you see it stand and look about. */
 void Thanatos_Wait(Thing *t) {
     if (Enemy_PickTarget(t, 0xFA) != 0) {
         Thanatos_PickSpottedAction(t);
@@ -168,10 +151,7 @@ s8 Enemy_FindNextRouteDoorPose(Thing *t, s8 *id, s32 *yaw, Vec3 *pos);
         no door was found, or a level is not known. It chooses again.
      1  the door is on its level (in any room but 80 and 86 always 1): it heads for the next room (action 8).
      2  the door is higher; 3  the door is lower: it should jump across to the other level first.
-   Called by Thanatos_WaitStep.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Thanatos_WaitStep. */
 s32 Thanatos_CompareFloorWithDoor(Thing *t) {
     s16 i;
     s8 mine;
@@ -219,10 +199,7 @@ s32 Thanatos_CompareFloorWithDoor(Thing *t) {
 /* Action 7, going for its target: runs its step (the table D_0023B290: step 0
    Thanatos_JumpHigherInRoomStep, step 1 Thanatos_JumpInRoomStep) and sets player flag 0x50 (not known yet). With no
    target it chooses again.
-   Runs every frame it is in action 7, from its action table.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 7, from its action table. */
 void Thanatos_RunTargetAction(Thing *t) {
     Thing *target = t->target;
 
@@ -238,10 +215,7 @@ void Thanatos_RunTargetAction(Thing *t) {
 /* Which of the four players Thanatos would notice behind it, within 500 game units, or -1 for none. It turns itself
    half round for the test and back after it. The view it tests is 0x5550 wide (about 120 degrees; 0x10000 is all
    round); the 0x14 is passed on to Enemy_Notices, which does not read it.
-   Called by Thanatos_PickCalmAction, before it picks a calm action.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Thanatos_PickCalmAction, before it picks a calm action. */
 s8 Thanatos_FindPlayerBehind(Thing *t) {
     DrawObjFull *p = gPlayers;
 
@@ -262,14 +236,12 @@ s8 Thanatos_FindPlayerBehind(Thing *t) {
    whether the place is more than 200 game units away (farBand). Out: 1 when the place is less than 500 game units
    away, else 0. The name says "target range"; what it measures is the way to the sent place.
    Runs from row 43 of the table of saved-pose checks (enemy_handlers_f1.c) when a place arrives from another machine.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 test_actor_6f18a0_cached_target_range(Thing *t) {
     SavedTargetThing *v = (SavedTargetThing *)t;
     f32 d;
 
-    if (test_actor_6f18a0_target_class_is_one(t) != 0) {
+    if (Thanatos_CanSlideIntoSentAction(t) != 0) {
         Vec3_Sub((Vec3 *)v->toTarget, (Vec3 *)v->savedPos, (Vec3 *)t->pos);
         d = flvecCalcLength((Vec3 *)v->toTarget);
         v->turnError = v->savedYaw - v->yaw;

@@ -1,16 +1,16 @@
 /* FILE 2 ONLY | game > snd_def_tables_f2.c */
-/* GAME.BIN: sound effect parameter and bank-routing definition table (32 bytes per entry). */
+/* The second list of attacks in File 2 (gAttackDefsSecond), 32 bytes each, laid out as the first (sound_tables.c). */
 #include "common.h"
 
 typedef struct {
-    u8 flags[14];
-    u8 bank;
+    u8 head[14];
+    u8 shape;           /* 0x0E: in gAttackShapesSecond */
     u8 params[4];
-    u8 soundId;
+    u8 weapon;          /* 0x13 */
     u8 tail[12];
-} SoundDefEntryF2;
+} AttackDefEntryF2;
 
-SoundDefEntryF2 gSoundDefsSecond[210] = {
+AttackDefEntryF2 gAttackDefsSecond[210] = {
     { { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, 0,
       { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
     { { 0, 1, 0, 0, 129, 0, 2, 0, 0, 0, 0, 0, 5, 0 }, 0,

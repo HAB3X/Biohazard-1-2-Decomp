@@ -3,6 +3,7 @@
 /* The splashes of a character that wades in File 2. */
 
 #include "common.h"
+#include "effect.h"
 #include "effect_spawn_character_splashes_f2.h"
 #include "effect_switches.h"
 #include "enums/floor_kind.h"
@@ -40,7 +41,7 @@ void Effect_SpawnCharacterSplashes(Obj250L *e) {
         Effect_Free(e);
         return;
     }
-    n = D_0071A7F0[e->unk4].n;
+    n = gSplashBoneSets[e->unk4].n;
     if (e->act[0] == 0) {
         if (!(D_0048AEAA[0] & 1)) {
             Effect_Free(e);
@@ -57,7 +58,7 @@ void Effect_SpawnCharacterSplashes(Obj250L *e) {
     if (floorKind != FLOOR_KIND_WATER) {
         return;
     }
-    bone = &D_0071A370[D_0071A7F0[e->unk4].first];
+    bone = &gSplashBones[gSplashBoneSets[e->unk4].first];
     top = 3.0f + water;
     for (i = 0; i < n; bone++, i++) {
         m = ((WadingModel *)who->model)->bones[bone->bone];
@@ -101,7 +102,8 @@ void Effect_SpawnCharacterSplashes(Obj250L *e) {
             }
             turn = random_number(1);
             if (does & BONE_RING_DUE) {
-                made = Effect_Spawn(NULL, &splash.x, gEffectMasks[0x36], 0x36, 0, 0x1A193, Effect_UpdateSimple);
+                made = Effect_Spawn(NULL, &splash.x, gEffectMasks[0x36], 0x36, 0,
+                                    EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
                 if (made != NULL) {
                     made->size = *(Vec3 *)bone->size;
                     made->rot[1] = turn;
@@ -111,7 +113,8 @@ void Effect_SpawnCharacterSplashes(Obj250L *e) {
                 }
             }
             if (does & BONE_SPLASHES) {
-                made = Effect_Spawn(NULL, &splash.x, gEffectMasks[0x33], 0x33, 0, 0x1A193, Effect_UpdateSimple);
+                made = Effect_Spawn(NULL, &splash.x, gEffectMasks[0x33], 0x33, 0,
+                                    EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
                 if (made != NULL) {
                     made->size = *(Vec3 *)bone->size;
                     made->placeFlags = EFFECT_PLACE_SCALED;
@@ -123,7 +126,5 @@ void Effect_SpawnCharacterSplashes(Obj250L *e) {
     }
 }
 
-/* For each kind of character: its first splash bone, and how many it has.
-   Games: File 2 only.
-   Versions: Japanese. */
-SplashBoneSet D_0071A7F0[6] = { { 0, 6 }, { 6, 8 }, { 14, 11 }, { 25, 11 }, { 36, 8 }, { 0, 0 } };
+/* For each kind of character: its first splash bone, and how many it has. */
+SplashBoneSet gSplashBoneSets[6] = { { 0, 6 }, { 6, 8 }, { 14, 11 }, { 25, 11 }, { 36, 8 }, { 0, 0 } };

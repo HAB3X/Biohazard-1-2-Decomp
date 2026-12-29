@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_mont.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_mont.c).
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_mont.c
 /*
@@ -17,9 +16,7 @@
 /* Puts a big number into Montgomery form for a given modulus. Montgomery form is a way of writing numbers for one fixed
    modulus (the number remainders are taken by) that lets the library multiply and take remainders without slow
    division. Out: 0; 0x108 (too large) when the number is not smaller than the modulus.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_ConvertToMont(CMPInt *a, CMPInt *n, CMPInt *out)
 {
     CMPInt t;
@@ -56,9 +53,7 @@ int CMP_ConvertToMont(CMPInt *a, CMPInt *n, CMPInt *out)
 }
 
 /* Takes a big number out of Montgomery form (see CMP_ConvertToMont) back to ordinary form. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_ConvertFromMont(CMPInt *mont_in, CMPInt *n, unsigned long n0, CMPInt *out)
 {
     CMPInt one;
@@ -79,11 +74,10 @@ int CMP_ConvertFromMont(CMPInt *mont_in, CMPInt *n, unsigned long n0, CMPInt *ou
 
 /* Works out, bit by bit, the one helper number the Montgomery speed-up needs for a modulus: multiplying by it cancels
    the modulus's lowest piece, so remainders can be taken by moving pieces instead of dividing. The modulus must be odd.
+   It starts with 2 bits and adds 62 more, as a piece is 64 bits (open-bn's source counts for 32-bit pieces).
    Out: 0; 0x107 (bad modulus) when it is even.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
-int CMP_ComputeMontCoeff(CMPInt *n, int *out)
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
+int CMP_ComputeMontCoeff(CMPInt *n, unsigned long *out)
 {
     unsigned long lsw = n->value[0];
     unsigned long bit, mask, inv, prod;
@@ -99,7 +93,7 @@ int CMP_ComputeMontCoeff(CMPInt *n, int *out)
     if (bit < prod)
         inv += bit;
 
-    for (i = 0x1d; i >= 0; i--) {
+    for (i = 61; i >= 0; i--) {
         bit <<= 1;
         mask |= bit;
         prod = (lsw * inv) & mask;
@@ -113,9 +107,7 @@ int CMP_ComputeMontCoeff(CMPInt *n, int *out)
 /* Squares a big number in Montgomery form. Each product of two different pieces appears twice in a square, so it is
    worked out once and doubled; the squares of single pieces are added; then the remainder is taken the Montgomery way.
    Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_MontSquare(CMPInt *a, CMPInt *n, unsigned long n0, CMPInt *out)
 {
     int nlen = n->length;
@@ -164,9 +156,7 @@ int CMP_MontSquare(CMPInt *a, CMPInt *n, unsigned long n0, CMPInt *out)
 
 /* Multiplies two big numbers in Montgomery form and takes the remainder by the modulus, piece by piece, without any
    division. The power sum spends most of its time here. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_MontProduct(CMPInt *a, CMPInt *b, CMPInt *n, unsigned long n0, CMPInt *out)
 {
     int nlen = n->length;

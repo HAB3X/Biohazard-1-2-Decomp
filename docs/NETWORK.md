@@ -1,77 +1,62 @@
-# Online play and Obsrv
+# Online play
 
-What the PC build has to do to play on [Obsrv](https://www.obsrv.org/) with PS2 and PCSX2 players. This is
-from reading the open-source server (ghostline's BioServer 1/2, AGPL-3.0, mirrored at
-[corbin-zip/bioserver](https://github.com/corbin-zip/bioserver)) and the [Obsrv wiki](https://wiki.obsrv.org).
-The live Obsrv server may differ from the published source.
+[Obsrv](https://www.obsrv.org/) runs the Japanese online service for PS2 and PCSX2. The protocol below comes from the
+published server, ghostline's BioServer 1 and 2 (AGPL-3.0, mirrored at
+[corbin-zip/bioserver](https://github.com/corbin-zip/bioserver)), and the [Obsrv wiki](https://wiki.obsrv.org). The live
+server may differ. The USA and European games used another service (SNAP), which nobody emulates.
 
-## Versions
-
-Only the Japanese games work online. US/EU used a different service (SNAP) that nobody emulates.
-
-| | f1 Biohazard Outbreak | f2 Biohazard Outbreak File 2 |
+| | File 1 | File 2 |
 |---|---|---|
-| Disc | SLPM-65428 (v1.00; v1.01 comes from the server) | SLPM-65692 |
+| Disc | SLPM-65428 (v1.00; the server sends v1.01) | SLPM-65692 |
 | KDDI title directory | `/00000002/` | `/00000010/` |
 | Lobby (TCP) | 8300 | 8200 |
 | Game relay (TCP) | 8690 | 8590 |
 
-## Connection sequence
+## Connection
 
-1. **DNS.** The game resolves `gate1.jp.dnas.playstation.org` (DNAS) and `www01.kddi-mmbb.jp` / `kddi-mmbb.jp`
-   (login + lobby). Obsrv players point these at Obsrv: DNAS → 153.121.44.150, KDDI → 208.72.237.15
-   (current per the wiki; they have changed before, so make them configurable).
-2. **DNAS (HTTPS 443).** Very old TLS: the PS2 offers `EDH-RSA-DES-CBC3-SHA` / `EDH-DSS-DES-CBC3-SHA`, sends
-   User-Agent `open sesame asdfjkl` and needs an HTTP/1.0 reply. Endpoints under `/gai-gw/`: `v2.5_i-connect`,
-   `v2.5_d-connect`, `v2.5_others`. (The English patch re-enables DNAS checks.)
-3. **KDDI login pages (HTTPS 443, self-signed OK).** HTML pages whose answers sit in comments as CSV, in EUC-JP:
-   `<!--CRS-game-start-->` gives `"OK","<8-digit session>",<next URLs>`;
-   `<!--CRS-lbs-info-get-->` gives the lobby `host:port`.
-4. **Lobby (plain TCP).** 12-byte big-endian header: `who` (0x18 server, 0x81 client, 0x28 game server,
-   0x82 game client), `qsw` (0x01 query, 0x02 answer, 0x10 broadcast), `cmd` (2), payload length (2),
-   packet id (2), `err` (1), `FF FF FF`, then the payload. About 90 commands are known (LOGIN 0x6101,
-   HEARTBEAT 0x6202 every 30 s, CONNCHECK 0x6001 every 60 s, CHATIN/OUT 0x6701/0x6702, GSINFO 0x6916 …);
-   several are still unknown. Strings (names, chat, passwords) are XOR-scrambled with a key derived from the
-   packet id, not encrypted. The session id travels as two 5-digit halves offset by the packet id.
-5. **Game relay (plain TCP).** First packet GSLOGIN 0x1031 with the session. After that the server copies
-   every packet unchanged to everyone else in the same game. It never parses or validates gameplay.
+1. DNS. The game looks up `gate1.jp.dnas.playstation.org` (DNAS), and `www01.kddi-mmbb.jp` and `kddi-mmbb.jp` (login and
+   lobby). Obsrv players point them at 153.121.44.150 and 208.72.237.15. These have changed before.
+2. DNAS, HTTPS 443. The PS2 offers `EDH-RSA-DES-CBC3-SHA` and `EDH-DSS-DES-CBC3-SHA`, sends the User-Agent
+   `open sesame asdfjkl` and needs an HTTP/1.0 reply. Endpoints under `/gai-gw/`: `v2.5_i-connect`, `v2.5_d-connect`,
+   `v2.5_others`.
+3. KDDI login pages, HTTPS 443, self-signed certificate accepted. The answers are CSV in HTML comments, in EUC-JP:
+   `<!--CRS-game-start-->` gives `"OK","<8-digit session>",<next URLs>`, and `<!--CRS-lbs-info-get-->` gives the lobby's
+   `host:port`.
+4. Lobby, plain TCP. Header below, then the payload. Names, chat and passwords are XORed with a key made from the packet
+   id. The session id is sent as two 5-digit halves offset by the packet id.
+5. Game relay, plain TCP. The first packet is GSLOGIN 0x1031 with the session. After that the server copies every packet
+   unchanged to the others in the game and never reads it.
 
-## What this means for the PC build
+Lobby header, 12 bytes, big-endian:
 
-- **In-game traffic is undocumented and peer-interpreted.** PS2 peers read the PC's packets directly. The only
-  safe way to be compatible is to run the game's own message code, built from the decompiled source, with the
-  original 30 Hz logic tick. Do not "rewrite the netcode".
-- **Replace the transport, not the protocol.** The decompiled game calls Sony's network library (socket API on
-  the IOP side via the DEV9 network adapter). On PC, that layer becomes native sockets plus an HTTPS client
-  that can still speak the legacy ciphers (a bundled OpenSSL 1.0.2-era build or a small custom TLS1.0 client).
-  DNAS could be stubbed locally only if the later login steps don't depend on its result; verify first.
-- **f1 v1.01 patch.** BioServer 1 sends a 0x7AA0-byte binary patch (code) in 0x100-byte chunks when the client
-  reports an old patch level. The PC build must behave as v1.01: decompile the patch payload too, from a
-  capture of your own session, and build it in.
-- **Hosts and ports configurable**, defaulting to Obsrv's.
-- **No cheats online.** Obsrv bans cheating; PC-only options (60 fps, widescreen, mods) must be off or
-  provably non-gameplay when connected.
+| Field | Bytes | Values |
+|---|---|---|
+| `who` | 1 | 0x18 server, 0x81 client, 0x28 game server, 0x82 game client |
+| `qsw` | 1 | 0x01 query, 0x02 answer, 0x10 broadcast |
+| `cmd` | 2 | command |
+| length | 2 | payload length |
+| packet id | 2 | |
+| `err` | 1 | |
+| | 3 | `FF FF FF` |
 
-## Testing plan
+About 90 commands are known, for example LOGIN 0x6101, HEARTBEAT 0x6202 (every 30 s), CONNCHECK 0x6001 (every 60 s),
+CHATIN 0x6701, CHATOUT 0x6702 and GSINFO 0x6916.
 
-1. Run BioServer 2 locally (Docker images exist: `yabab/bioserver-docker`, `TAB64-K/ps2-outbreak-server`).
-2. Connect two PCSX2 instances (DEV9 sockets mode, DNS pointed at the local server) and record traffic with
-   Wireshark: this is the reference for every PC test.
-3. Replay and compare: the PC build's lobby and game packets must match PCSX2's byte-for-byte for the same inputs.
-4. Mixed PC + PCSX2 rooms on the local server; then ask the Obsrv admins (Discord / forum) before testing live.
+File 1's server sends a 0x7AA0-byte code patch in 0x100-byte pieces when the client reports an old patch level.
 
-## The lobby client in the decomp
+## Rules for a port
 
-`netwk`'s lobby client is Capcom's, shared with Monster Hunter 1 and 2; most of it now comes from MH1's C
-(`src/online/lobby/talking_to_the_server/`). Two things there are Outbreak's own:
+- Other consoles read the game packets directly, so keep the game's own message code and its 30 Hz tick.
+- Replace only the transport under it: Sony's network library and the HTTPS client, with the old ciphers.
+- File 1 has to behave as v1.01.
+- Obsrv bans cheating. Test on a local server first and ask the Obsrv admins before testing on theirs.
 
-- **The client's work area**, `CnetSys_w` at 0x64B6B0, is laid out differently from MH1's: `include/online/cnet_outbreak.h`
-  (users carry 0xF0 bytes of mini data, member lists hold 4 users, the tables hold 2 plazas, 20 areas and 30 rooms).
-- **The command table.** A request is sent by its index: `SetSendCommand(&send_work, index)` (0x558B10) reads the
-  command's high byte, low byte and category from three tables at 0x5E1140, 0x5E1240 and 0x5E1440; 0x5E1540 holds the
-  receive handler of each index. The categories are the header's `qsw` above (1 query, 2 answer, 0x10 broadcast), and
-  the commands are bioserver's (index 0x0C is 0x6101 LOGIN, 0xAB is 0x6916 GSINFO). Outbreak's indices are not
-  MH1's, so a function ported from MH1 carries Outbreak's index, noted above it.
+## The lobby client in the code
 
-The workspace's `map/online-map.csv` lists every `netwk` and `netaq` function by part, with the command each
-sender or handler deals with.
+`src/online/lobby/talking_to_the_server/`. It is Capcom's and shared with Monster Hunter 1 and 2.
+
+- `CnetSys_w` (0x64B6B0 in File 1) is the work area. Its layout differs from Monster Hunter 1's:
+  `include/online/cnet_outbreak.h`.
+- `SetSendCommand(&send_work, index)` sends a request. The index selects a row of `lbs_command_tbl_h`,
+  `lbs_command_tbl_l` (the command's bytes) and `lbs_category_tbl` (`qsw`). `gLobbyCmdHandler` has the receive handlers.
+- Index 0x0C is LOGIN and 0xAB is GSINFO. The indices are not Monster Hunter 1's.

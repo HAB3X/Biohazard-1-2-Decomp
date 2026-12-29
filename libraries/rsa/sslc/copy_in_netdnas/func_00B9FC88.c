@@ -4,8 +4,7 @@
    from, and keeps a copy of the encoded bytes. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9FC88.c.
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E3848 func_006D2F80
@@ -43,9 +42,7 @@ extern void *memcpy(void *to, const void *from, size_t length);
    part. Out: the record, or 0 with an error noted. SSL-C's d2i_X509_NAME: the disc check's list of names it shares with
    the secure web program (netdnas.lib.txt) gives d2i_X509_NAME this address. That list already holds the name, so the C
    keeps the address name.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00B9FC88.c func_00B9FC88
 X509_NAME *func_006D0620(X509_NAME **a, unsigned char **pp, long length) {
     int set = 0;

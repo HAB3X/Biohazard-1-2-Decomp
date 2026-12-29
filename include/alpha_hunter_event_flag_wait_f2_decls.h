@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > alpha_hunter_event_flag_wait_f2_decls.h */
+/* FILE 2 ONLY | include > alpha_hunter_event_flag_wait_f2_decls.h */
 #ifndef ALPHA_HUNTER_EVENT_FLAG_WAIT_F2_DECLS_H
 #define ALPHA_HUNTER_EVENT_FLAG_WAIT_F2_DECLS_H
 
@@ -8,7 +8,7 @@
 
 extern HunterWork *gHunterWork;
 
-extern Vec3 D_006DAF18;
+extern Vec3 gHunterLeapStep;
 
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion);
 

@@ -6,17 +6,14 @@
    online servers.
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    crypto_sslc_rsa_set_info: accepts property 1 and rejects the others with 0x2722, without storing anything.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/key_object.h"
 
 /* Accepts setting number 1 for an RSA record and refuses the rest. Out: 0, or the "not supported" error number.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Nothing calls it by name; it sits in a table of
-   functions (in crypto_access.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   functions (in crypto_access.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BAE2B8.c func_00BAE2B8
 s32 crypto_sslc_rsa_set_info(KeyOwner *owner, s32 property, void *value) {
     return property == 1 ? 0 : 0x2722;

@@ -4,6 +4,7 @@
    shot of its own. */
 
 #include "common.h"
+#include "effect.h"
 #include "options.h"
 #include "vu0.h"
 #include "effect_followers_f2.h"
@@ -69,7 +70,7 @@ void Effect_SpawnAboveActor(ActorF2 *o) {
                            match: with two vectors the function takes more of the stack. */
     Obj250L *e;
 
-    e = Effect_Spawn(o->mtx, &above, 0, 0x83, 0, 0x1A193, Effect_UpdateSimple);
+    e = Effect_Spawn(o->mtx, &above, 0, 0x83, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
     if (e != NULL) {
         flmatInit(&e->mtxCopy);
         Mtx_RotAngles(0xC000, 0, 0, (f32 *)&e->mtxCopy); /* three quarters of a turn: flat */

@@ -16,7 +16,6 @@
 #include "enums/actor_type.h"
 
 
-/* match: (his file gives no note for these settings) */
 #pragma push
 #pragma optimization_level 4
 #pragma optimize_for_size on
@@ -24,10 +23,7 @@
    wall and floor segment hits to bounce or settle, plays throttled impact sounds on its owner, and frees it once its
    timer expires.
    match: level 4 size optimization shares the translation vector's y and z addresses across both segment tests, and
-   the f32 casts preserve the offset additions' load order.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the f32 casts preserve the offset additions' load order. */
 void Effect_UpdateLocalFlight(void *arg) {
     FlightFx7 *p = (FlightFx7 *)arg;
     u8 triKind;

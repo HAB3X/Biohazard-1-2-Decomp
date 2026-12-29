@@ -7,9 +7,7 @@
    SaveScreen_RunF2); Card_SetUpScreen (File 2: Card_SetUpScreenF2) opens a screen. Only screens 1 and 3 (the card
    check and loading) are built for both games. The other screens are each game's own; File 2's message numbers are
    those of its own text table (get_save_screen_text), and each is named in words where it is used. Places on the
-   screen are in dots (pixels) of the 640 by 448 picture; frame counts run at 30 a second.
-   Games: Both games.
-   Versions: Japanese. */
+   screen are in dots (pixels) of the 640 by 448 picture; frame counts run at 30 a second. */
 #include "common.h"
 #include "menu_ver.h"
 #include "ctrl_bits.h"
@@ -77,10 +75,7 @@ void set_text_no_shadow(s32 on);
    a scenario, 3 a scenario save (written during play, continued from the select screen), 4 the network screens, 5 the
    COLLECTION's data carry-over between the two games; kind, the job: 0 the boot check, 1 save, 2 load, 3 save once auto
    save is turned on, 5 "save your play so far?". Mode 4 kind 2 also clears the update patch in use.
-   Runs when one of those menus opens a card screen; you then see the card message box.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when one of those menus opens a card screen; you then see the card message box. */
 void Card_SetUpScreenF2(s32 mode, s32 kind) {
     /* The work goes in the work memory: further in during a game than on the menus. */
     if (gOptions.inGame) {
@@ -127,7 +122,7 @@ void Card_SetUpScreenF2(s32 mode, s32 kind) {
             break;
         case 1:
         case 2:
-            gSaveScreenWorkF2->wide = 1;
+            gSaveScreenWorkF2->asksToLeave = 1;
             gSaveScreenWorkF2->x = 0x50;
             gSaveScreenWorkF2->y = 0x8C;
             break;
@@ -144,7 +139,7 @@ void Card_SetUpScreenF2(s32 mode, s32 kind) {
         case 3:
         case 1:
         case 2:
-            gSaveScreenWorkF2->wide = 1;
+            gSaveScreenWorkF2->asksToLeave = 1;
             gSaveScreenWorkF2->x = 0x50;
             gSaveScreenWorkF2->y = 0x8C;
             break;
@@ -158,7 +153,7 @@ void Card_SetUpScreenF2(s32 mode, s32 kind) {
             break;
         case 1:
         case 2:
-            gSaveScreenWorkF2->wide = 1;
+            gSaveScreenWorkF2->asksToLeave = 1;
             gSaveScreenWorkF2->x = 0x50;
             gSaveScreenWorkF2->y = 0x8C;
             break;
@@ -175,13 +170,13 @@ void Card_SetUpScreenF2(s32 mode, s32 kind) {
         case 3:
             break;
         case 1:
-            gSaveScreenWorkF2->wide = 1;
+            gSaveScreenWorkF2->asksToLeave = 1;
             gSaveScreenWorkF2->x = 0x50;
             gSaveScreenWorkF2->y = 0x5C;
             break;
         case 2:
         case 4:
-            gSaveScreenWorkF2->wide = 1;
+            gSaveScreenWorkF2->asksToLeave = 1;
             gSaveScreenWorkF2->x = 0x50;
             gSaveScreenWorkF2->y = 0x60;
             break;
@@ -195,7 +190,7 @@ void Card_SetUpScreenF2(s32 mode, s32 kind) {
         case 4:
             break;
         case 1:
-            gSaveScreenWorkF2->wide = 1;
+            gSaveScreenWorkF2->asksToLeave = 1;
             gSaveScreenWorkF2->x = PATCH_TEXT_X;
             gSaveScreenWorkF2->y = PATCH_TEXT_Y;
             break;
@@ -243,10 +238,7 @@ void Card_SetUpScreenF2(s32 mode, s32 kind) {
    each frame. In: mode, who opened it: 0 the boot check, 1 the options, 2 the COLLECTION, 3 the select screen or the
    save in the game's own menu (files_and_map_3.c), 4 the network screens; kind, the job: 0 the boot check, 1 save,
    2 load, 3 save once auto save is turned on (options), 4 the suspended game (select screen).
-   Runs when one of those menus opens a card screen; you then see the card message box.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when one of those menus opens a card screen; you then see the card message box. */
 void Card_SetUpScreen(s32 mode, s32 kind) {
     /* The work goes in the work memory: 0xA0000 in during a game, 0x2BF000 in on the menus. */
     if (gOptions.inGame) {
@@ -273,7 +265,7 @@ void Card_SetUpScreen(s32 mode, s32 kind) {
             break;
         case 1:
         case 2:
-            gSaveScreenWork->wide = 1;
+            gSaveScreenWork->asksToLeave = 1;
             gSaveScreenWork->x = SAVE_TEXT_X;
             gSaveScreenWork->y = 0x8C;
             break;
@@ -290,7 +282,7 @@ void Card_SetUpScreen(s32 mode, s32 kind) {
         case 3:
         case 1:
         case 2:
-            gSaveScreenWork->wide = 1;
+            gSaveScreenWork->asksToLeave = 1;
             gSaveScreenWork->x = SAVE_TEXT_X;
             gSaveScreenWork->y = 0x8C;
             break;
@@ -304,7 +296,7 @@ void Card_SetUpScreen(s32 mode, s32 kind) {
             break;
         case 1:
         case 2:
-            gSaveScreenWork->wide = 1;
+            gSaveScreenWork->asksToLeave = 1;
             gSaveScreenWork->x = SAVE_TEXT_X;
             gSaveScreenWork->y = 0x8C;
             break;
@@ -336,7 +328,7 @@ void Card_SetUpScreen(s32 mode, s32 kind) {
             break;
         case 1:
         case 2:
-            gSaveScreenWork->wide = 1;
+            gSaveScreenWork->asksToLeave = 1;
             gSaveScreenWork->x = SAVE_TEXT_X;
             gSaveScreenWork->y = 0x8C;
             break;
@@ -363,11 +355,7 @@ void Card_SetUpScreen(s32 mode, s32 kind) {
 
    Steps: 0 read the card; 1 what it found; 2 the question; 4 format; 5 make the save file; 7 write the save; then
    SAVE_STEP_DONE (30 frames, 1 second), SAVE_STEP_FAILED or SAVE_STEP_ERROR (any button ends them). Steps 3 and 6 do
-   nothing (no step leads to them).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   nothing (no step leads to them). */
 s32 SaveScreen_Overwrite(SaveScreenWork *w) {
     s32 r;
 
@@ -669,10 +657,7 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
    the scenario part into the game (load_save_sections_from_block); No ends with nothing loaded. Out: 1 while it runs,
    0 when it ends.
    Buttons: O answers, left and right move between Yes and No, any button but the directions ends an error message.
-   Steps: 0 start reading; 1 what the card held; 10 the question; SAVE_STEP_ERROR a message that any button ends.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Steps: 0 start reading; 1 what the card held; 10 the question; SAVE_STEP_ERROR a message that any button ends. */
 s32 SaveScreen_LoadTakeOver(SaveScreenWork *w) {
     s32 r;
 
@@ -793,10 +778,7 @@ s32 SaveScreen_LoadTakeOver(SaveScreenWork *w) {
    9 "quit without loading?" (card_confirm_msg38); 10 carry File 2's COLLECTION data into File 1's save
    (SaveScreen_Rewrite); 11 carry File 1's COLLECTION data into File 2 (SaveScreen_LoadFlags); 12 and 13 the same two
    questions after those (the _twin copies); 14 "save your play so far?" after a scenario
-   (card_confirm_msg47_with_list).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (card_confirm_msg47_with_list). */
 s32 SaveScreen_RunF2(void) {
     SaveScreenWork *w = gSaveScreenWorkF2;
     char *name;
@@ -922,7 +904,7 @@ s32 SaveScreen_RunF2(void) {
         break;
     case 2:
         if (SaveScreen_SavingF2(w) == 0) {
-            if (w->wide == 0) {
+            if (w->asksToLeave == 0) {
                 goto end;
             }
             if (McActResult() == 0 && w->cardRemoved == 0) {
@@ -934,7 +916,7 @@ s32 SaveScreen_RunF2(void) {
         break;
     case 3:
         if (SaveScreen_Loading(w) == 0) {
-            if (w->wide == 0) {
+            if (w->asksToLeave == 0) {
                 goto end;
             }
             if (McActResult() == 0 && w->cardRemoved == 0) {
@@ -976,7 +958,7 @@ s32 SaveScreen_RunF2(void) {
         break;
     case 10:
         if (SaveScreen_Rewrite(w) == 0) {
-            if (w->wide == 0) {
+            if (w->asksToLeave == 0) {
                 goto end;
             }
             if (McActResult() == 0 && w->cardRemoved == 0) {
@@ -988,7 +970,7 @@ s32 SaveScreen_RunF2(void) {
         break;
     case 11:
         if (SaveScreen_LoadFlags(w) == 0) {
-            if (w->wide == 0) {
+            if (w->asksToLeave == 0) {
                 goto end;
             }
             if (McActResult() == 0 && w->cardRemoved == 0) {
@@ -1031,17 +1013,13 @@ end:
 #endif
 
 /* File 1's memory card screens, once a frame. On the first frame it picks the screen from the mode and kind that
-   Card_SetUpScreen noted, and loads the save icon file (MCICON.BIN); then it runs that screen. When a wide save or load
-   ends because it failed or the card was pulled out, it asks whether to leave without saving (screen 8) or without
-   loading (screen 9). Out: 1 while a screen runs, 0 when it has ended.
+   Card_SetUpScreen noted, and loads the save icon file (MCICON.BIN); then it runs that screen. When a save or load
+   marked asksToLeave ends because it failed or the card was pulled out, it asks whether to leave without saving (screen
+   8) or without loading (screen 9). Out: 1 while a screen runs, 0 when it has ended.
 
    Screens (w->state): 1 the boot check; 2 save; 3 load; 4 automatic save; 5 save after auto save is turned on; 6 load
    from the select screen; 7 load and erase the suspended game; 8 "leave without saving?"; 9 "leave without loading?".
-   Kind 1 opens screen 2, or 4 when auto save is on.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Kind 1 opens screen 2, or 4 when auto save is on. */
 s32 SaveScreen_Run(void) {
     SaveScreenWork *w = gSaveScreenWork;
 
@@ -1148,12 +1126,12 @@ s32 SaveScreen_Run(void) {
         }
         break;
     case 2:
-        /* Screen 2: save. A failed wide save asks whether to leave (screen 8). */
+        /* Screen 2: save. A failed save marked asksToLeave asks whether to leave (screen 8). */
         if (SaveScreen_Saving(w) == 0) {
         /* Code note: one copy of these lines, which other steps jump to (goto), as in the original;
            written out twice the rebuilt code grows (tried). */
         save_end:
-            if (w->wide == 0) {
+            if (w->asksToLeave == 0) {
                 return 0;
             }
             if (McActResult() == 0 && w->cardRemoved == 0) {
@@ -1164,9 +1142,9 @@ s32 SaveScreen_Run(void) {
         }
         break;
     case 3:
-        /* Screen 3: load. A failed wide load asks whether to leave (screen 9). */
+        /* Screen 3: load. A failed load marked asksToLeave asks whether to leave (screen 9). */
         if (SaveScreen_Loading(w) == 0) {
-            if (w->wide == 0) {
+            if (w->asksToLeave == 0) {
                 return 0;
             }
             if (McActResult() == 0 && w->cardRemoved == 0) {
@@ -1225,13 +1203,9 @@ s32 SaveScreen_Run(void) {
 
    Steps: 0 start the check; 1 the check's answer; 2 the load's answer; 3 the question; 4 wait, then end; 5 a message
    that any button ends (nothing leads to this step); 6 (File 2) the update patch file's answer.
-   Name: worked out from what it does.
 
    How the games differ: File 2's check reads the save at once and checks its sections; then it also reads the save's
-   update patch file and takes it in (step 6). File 1 loads the save in step 2.
-
-   Games: Both games.
-   Versions: Japanese. */
+   update patch file and takes it in (step 6). File 1 loads the save in step 2. */
 s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w) {
     s32 r;
 
@@ -1495,16 +1469,12 @@ s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w) {
 /* Screen 3 (both games), loading: checks the card, asks before loading, loads the save and takes it into the game
    (restore_loaded_save). When no save is there or the card is not usable, it says so. Out: 1 while it runs, 0 when it
    ends.
-   Name: worked out from what it does.
 
    How the games differ: File 2 checks with buffer 2. When it was opened from the options (mode 1), after the load it
    also reads the save's update patch file and takes it in (step 6); 0x20 is its "the load is finished" message.
    Runs every frame while the load screen is up, after you pick Load. Any end message (step 4) also turns automatic
    saving off. Buttons: 0x20 (O) answers, 8 (right) and 4 (left) move, any button but the directions (0xFFF0) ends a
-   message.
-
-   Games: Both games.
-   Versions: Japanese. */
+   message. */
 s32 SaveScreen_Loading(SaveScreenWork *w) {
     s32 r;
 
@@ -1637,7 +1607,7 @@ s32 SaveScreen_Loading(SaveScreenWork *w) {
             } else {
                 w->msg = CARD_MSG_LOAD_FAILED;
                 w->error = 5;   /* Code note: the original sets 5 here and at once 1 below;
-                without this line File 2 rebuilds shorter. */
+                without this line the rebuilt code is 2 instructions shorter. */
                 w->error = 1;
                 w->cardRemoved = 1;
                 w->step = 4;
@@ -1713,10 +1683,7 @@ s32 SaveScreen_Loading(SaveScreenWork *w) {
 
 /* File 1's screen 7: runs when you answer the select screen's suspended game question. It checks the card and loads
    the save. When the save holds a suspended game, it clears it (gHasSuspendedGame) and writes the save back to the
-   card, so the suspended game can be played only once. Out: 1 while it runs, 0 when it ends.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   card, so the suspended game can be played only once. Out: 1 while it runs, 0 when it ends. */
 s32 SaveScreen_LoadAndRewrite(SaveScreenWork *w) {
     s32 r;
 
@@ -1798,7 +1765,7 @@ s32 SaveScreen_LoadAndRewrite(SaveScreenWork *w) {
                 gAutosaveOn[0] = 0;
                 w->msg = CARD_MSG_LOAD_FAILED_3;
                 w->error = 5;   /* Code note: the original sets 5 here and at once 1 below;
-                without this line File 2 rebuilds shorter. */
+                without this line the rebuilt code is 2 instructions shorter. */
                 w->error = 1;
                 w->step = SAVE_STEP_ERROR;
             }
@@ -1873,10 +1840,7 @@ s32 SaveScreen_LoadAndRewrite(SaveScreenWork *w) {
 
 /* File 1's screen 6: the select screen's load. It checks the card and loads the save, then the select screen reads it.
    With no card, no save or an unformatted card it ends at once with no message. Out: 1 while it runs, 0 when it ends.
-   Runs every frame while the select screen loads.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame while the select screen loads. */
 s32 SaveScreen_LoadFromSelect(SaveScreenWork *w) {
     s32 r;
 #ifdef VERSION_F1_US
@@ -1949,7 +1913,7 @@ s32 SaveScreen_LoadFromSelect(SaveScreenWork *w) {
             gAutosaveOn[0] = 0;
             w->msg = CARD_MSG_LOAD_FAILED_3;
             w->error = 5;   /* Code note: the original sets 5 here and at once 1 below;
-            without this line File 2 rebuilds shorter. */
+            without this line the rebuilt code is 2 instructions shorter. */
             w->error = 1;
             w->step = SAVE_STEP_ERROR;
             break;
@@ -1996,10 +1960,7 @@ s32 SaveScreen_LoadFromSelect(SaveScreenWork *w) {
 
 /* Answers 1 when the decide button (0x20, O) is pressed this frame, else 0. In mode 3 (the select screen or the
    game's own menu) it reads the menus' buttons (D_48C020), otherwise the card screen's own.
-   Called each frame while a save question waits for its answer.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called each frame while a save question waits for its answer. */
 s32 decide_button_pressed(SaveScreenWork *w) {
     switch (w->mode) {
     case 3:
@@ -2031,10 +1992,7 @@ s32 decide_button_pressed(SaveScreenWork *w) {
    save", 0x17 "not enough free space". Buttons: 0x20 (O) answers, 8 (right) and 4 (left) move, any button but the
    directions (0xFFF0) ends the last message.
    Steps: 0 start; 0xA the first read's answer; 1 what the card holds; 2 the question; 4 format; 5 the main write;
-   7 the scenario part's write; 6 and SAVE_STEP_ERROR the end messages. Step 3 is not used.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   7 the scenario part's write; 6 and SAVE_STEP_ERROR the end messages. Step 3 is not used. */
 s32 SaveScreen_SavingF2(SaveScreenWork *w) {
     s32 r;
 
@@ -2356,11 +2314,8 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
    data was carried over to FILE 2"; on a fault 0x28 "no main data of the first OUTBREAK on the card", 0x29 "no card;
    put in one holding the first OUTBREAK's main data", 0x2A "the first OUTBREAK's main data is damaged", 9 "access to
    the card failed".
-   Every ending, the good one too, goes through the message step SAVE_STEP_ERROR with error 1; any button but the
-   directions (0xFFF0) closes it and turns automatic saving off.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Every ending, the good one too, goes through the message step SAVE_STEP_ERROR, with error 1 or the card error; any
+   button but the directions (0xFFF0) closes it and turns automatic saving off. */
 s32 SaveScreen_LoadFlags(SaveScreenWork *w) {
     s32 r;
 
@@ -2368,14 +2323,14 @@ s32 SaveScreen_LoadFlags(SaveScreenWork *w) {
     case 0:
         /* Step 0: start reading the card. */
         w->step = 1;
-        w->msg = CARD_MSG_RESUMED;
+        w->msg = CARD_MSG_LOADING_FILE1;
         McActSave0Set(w->port, w->buf2, 1);
     case 1:
         /* Step 1: what the card held. A good save is checked; a sound one has its unlocks added to the game. */
         switch (r = McActResult()) {
         case MC_NO_SAVE:
         case MC_UNFORMATTED:
-            w->msg = CARD_MSG_ASK_ERASE_SUSPENDED;
+            w->msg = CARD_MSG_NO_FILE1_SAVE;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
@@ -2389,9 +2344,9 @@ s32 SaveScreen_LoadFlags(SaveScreenWork *w) {
 #ifndef VERSION_F2_PAL
                 restore_flag_sets_from_save(w);
 #endif
-                w->msg = 0x42;
+                w->msg = CARD_MSG_CARRIED_OVER;
             } else {
-                w->msg = CARD_MSG_AUTOSAVE_ON;
+                w->msg = CARD_MSG_FILE1_DAMAGED;
                 MemcardWork.result = MC_BROKEN;
             }
             w->step = SAVE_STEP_ERROR;
@@ -2409,12 +2364,12 @@ s32 SaveScreen_LoadFlags(SaveScreenWork *w) {
             w->error = r & 0xFF;
             switch (w->error) {
             case CARD_ERR_NO_CARD:
-                w->msg = CARD_MSG_ERASING_SUSPENDED;
+                w->msg = CARD_MSG_NO_FILE1_CARD;
                 break;
             case CARD_ERR_UNFORMATTED:
             case CARD_ERR_NO_ROOM:
             case CARD_ERR_NO_SAVE:
-                w->msg = CARD_MSG_ASK_ERASE_SUSPENDED;
+                w->msg = CARD_MSG_NO_FILE1_SAVE;
                 break;
             }
             break;
@@ -2433,7 +2388,7 @@ s32 SaveScreen_LoadFlags(SaveScreenWork *w) {
 
 /* File 2's screen 10: carries File 2's COLLECTION data into File 1's save. It runs when you pick DATA CONVERT in the
    COLLECTION and choose to give File 2's data to the first game (mode 5, kind 1). It reads File 1's save ("OUTBREAK")
-   from the card and checks it; a sound one is copied with File 2's unlocks added (verify_and_restore_save_block).
+   from the card and checks it; a sound one is copied with File 2's unlocks added (SaveData_RewriteWithUnlocks).
    Then it asks "the first OUTBREAK's main data is already there: write over it?" and, on Yes, writes the copy back.
    Out: 1 while it runs, 0 when it ends.
    Messages (File 2's text table): 8 "accessing the card", 0x2C the question, 0x2B "saving the first OUTBREAK's main
@@ -2442,10 +2397,7 @@ s32 SaveScreen_LoadFlags(SaveScreenWork *w) {
    data is damaged", 9 "access to the card failed", 0x16 "could not save". Buttons: 0x20 (O) answers, 8 (right) and 4
    (left) move, any button but the directions (0xFFF0) ends the last message.
    Steps: 0 start reading; 1 what the card held; 2 the question; 3 the write's answer; SAVE_STEP_ERROR the end
-   message (the good ending too).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   message (the good ending too). */
 s32 SaveScreen_Rewrite(SaveScreenWork *w) {
     s32 r;
 
@@ -2466,7 +2418,7 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
         switch (r = McActResult()) {
         case MC_NO_SAVE:
         case MC_UNFORMATTED:
-            w->msg = CARD_MSG_ASK_ERASE_SUSPENDED;
+            w->msg = CARD_MSG_NO_FILE1_SAVE;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
@@ -2481,8 +2433,8 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
             w->error = 1;
             break;
         case 0:
-            if (verify_and_restore_save_block(w) == 0) {
-                w->msg = CARD_MSG_NO_CARD_AUTOSAVE_OFF;
+            if (SaveData_RewriteWithUnlocks(w) == 0) {
+                w->msg = CARD_MSG_ASK_OVERWRITE_FILE1;
                 w->step = 2;
                 w->yesNo = 1;
                 w->cursor = 1;
@@ -2490,7 +2442,7 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
                 McActCheckSet();
                 w->cardRemoved = 0;
             } else {
-                w->msg = CARD_MSG_AUTOSAVE_ON;
+                w->msg = CARD_MSG_FILE1_DAMAGED;
                 w->step = SAVE_STEP_ERROR;
                 w->error = 1;
             }
@@ -2505,12 +2457,12 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
             w->error = r & 0xFF;
             switch (w->error) {
             case CARD_ERR_NO_CARD:
-                w->msg = CARD_MSG_ERASING_SUSPENDED;
+                w->msg = CARD_MSG_NO_FILE1_CARD;
                 break;
             case CARD_ERR_UNFORMATTED:
             case CARD_ERR_NO_ROOM:
             case CARD_ERR_NO_SAVE:
-                w->msg = CARD_MSG_ASK_ERASE_SUSPENDED;
+                w->msg = CARD_MSG_NO_FILE1_SAVE;
                 break;
             }
             break;
@@ -2521,7 +2473,7 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
         if (McActConChk(0) == 0) {
             w->yesNo = 0;
             w->cardRemoved = 1;
-            w->msg = 0x44;
+            w->msg = CARD_MSG_CARRY_OVER_CARD_MOVED;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
@@ -2531,10 +2483,10 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
             w->yesNo = 0;
             if (w->cursor == 0) {
                 w->step = 3;
-                w->msg = CARD_MSG_AUTOSAVE_OFF;
+                w->msg = CARD_MSG_SAVING_FILE1;
                 McActSaveSet(w->port, w->buf1);
             } else {
-                w->msg = 0x45;
+                w->msg = CARD_MSG_CARRY_OVER_STOPPED;
                 w->step = SAVE_STEP_ERROR;
                 w->error = 1;
             }
@@ -2589,10 +2541,7 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
    button", below the message; one ending in "%t" (a message shown while the card works) adds text 0x49, the warning
    not to take out the card or controller or turn the console off. The network screens (mode 4) use their own text
    drawing.
-   How the games differ: File 1's form knows no "%t" and adds only the first line of its "press any button".
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's form knows no "%t" and adds only the first line of its "press any button". */
 void draw_card_screen_message(void) {
     char num[16];
     char *text;
@@ -2689,7 +2638,7 @@ void draw_card_screen_message(void) {
                 /* "%r": cut it off; "press any button" follows the message. */
                 *q = 0;
                 more = 1;
-            } else if ((q = strstr(p, gTagTimeF2)) != NULL) {
+            } else if ((q = strstr(p, gCardTagKeepCardIn)) != NULL) {
                 /* "%t": cut it off; the "do not take the card out" warning follows the message. */
                 *q = 0;
                 more = 2;
@@ -2769,10 +2718,7 @@ typedef struct {
    SaveScreen_LoadTakeOver set it to run). The lines, each with its label from text 0x41: the difficulty; up to two
    "mode" lines for the extra rules played with (bits 0 and 3 of extras); the scenario's name, the room's name, the
    character; and the play time as hours:minutes:seconds. The panel starts 0x28 (40) dots right of and 0x78 (120)
-   dots below the message box, with letters 0x14 (20) dots square and lines 0x14 (20) dots apart.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   dots below the message box, with letters 0x14 (20) dots square and lines 0x14 (20) dots apart. */
 void draw_save_summary_panel(void) {
     char time[16];
     s32 hours, minutes, seconds;
@@ -2850,10 +2796,7 @@ void draw_save_summary_panel(void) {
 
 /* File 1's screen 8: asks whether to leave without saving ("end the game without saving?" during a game). It runs
    every frame after a save failed or its card was taken out. No opens the save screen again (kind 1); Yes ends the
-   screen. Buttons: 0x20 (O) answers, 8 (right) and 4 (left) move between Yes and No (the cursor starts on No).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   screen. Buttons: 0x20 (O) answers, 8 (right) and 4 (left) move between Yes and No (the cursor starts on No). */
 s32 SaveScreen_AskQuitUnsaved(SaveScreenWork *w) {
     switch (w->step) {
     case 0:
@@ -2893,10 +2836,7 @@ s32 SaveScreen_AskQuitUnsaved(SaveScreenWork *w) {
 
 /* File 1's screen 9: asks whether to leave without loading. It runs every frame after a load failed or its card was
    taken out. No opens the load screen again (kind 2); Yes ends the screen. Buttons: 0x20 (O) answers, 8 (right) and
-   4 (left) move between Yes and No (the cursor starts on No).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   4 (left) move between Yes and No (the cursor starts on No). */
 s32 SaveScreen_AskQuitUnloaded(SaveScreenWork *w) {
     switch (w->step) {
     case 0:
@@ -2939,10 +2879,7 @@ s32 SaveScreen_AskQuitUnloaded(SaveScreenWork *w) {
    Each line is drawn 0x16 (22) dots below the last, in letters 0x14 (20) dots square, starting at the box's place.
    "%s" becomes the card slot's number, 1, in red; "%a" the room the save needs, in KB, in red; a line ending in "%r"
    adds "press any button" below the message. The numbers are drawn in full-width Japanese digits when the options'
-   byte 3 (gOptions.unk3, not named yet) is 0. The network screens (mode 4) use their own text drawing.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   byte 3 (gOptions.unk3, not named yet) is 0. The network screens (mode 4) use their own text drawing. */
 void draw_card_message(SaveScreenWork *w) {
     s32 y;
     char *text;
@@ -3034,10 +2971,7 @@ void draw_card_message(SaveScreenWork *w) {
     }
 }
 
-/* Draws the yes/no choice, the chosen one in red.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Draws the yes/no choice, the chosen one in red. */
 void draw_yes_no_choice(SaveScreenWork *w) {
     char **m;
 
@@ -3075,9 +3009,7 @@ void draw_yes_no_choice(SaveScreenWork *w) {
    all read, and takes the save's files from it; returns the card clusters (1 KB each) the save needs. The disc is read
    through ADXF, CRI's file reader (the sound library's own way of reading files); status 3 is "read finished". The
    network screens call it before a save, to show how much room it needs.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 load_network_card_icon_asset(void *buf) {
     char *name = gSaveIconPackName;
     ADXF adxf;
@@ -3094,9 +3026,7 @@ s32 load_network_card_icon_asset(void *buf) {
 /* Loads the file named name (a save pack, MCICON.BIN or its File 2 forms) from the disc into buf, waiting until it is
    all read (status 3, "read finished"), then takes the save's files from it and notes the room the save needs. The
    disc is read through ADXF, CRI's file reader. The card screen runners call it on a screen's first frame.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void read_card_icon_asset(SaveScreenWork *w, s32 buf, char *name) {
     ADXF adxf;
 

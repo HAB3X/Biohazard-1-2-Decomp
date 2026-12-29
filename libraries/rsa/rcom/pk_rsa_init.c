@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_init.c).
    pk_rsa_sslc_init: builds the RSA implementation record from the value list: the factors and their exponentiation
    contexts for the private key, and the modulus and public exponent.
-   It runs when the game opens a secure connection (a scrambled link to its online servers).
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers). */
 
 /* the donor headers' and sources' names for these */
 #define g_rsa_full_types D_007185C8
@@ -26,9 +25,7 @@ extern int g_rsa_min_types[3];
    @bug: when there is no memory for the list of working records, the memory already taken for the primes is never
    freed; and several values are used without checking that they were found.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_init.c pk_rsa_sslc_init
 int pk_rsa_sslc_init(PK_CTX *ctxArg, void *eitems, int unused3, int unused4) {
     R_EITEM *item;

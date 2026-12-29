@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > color_prog_tick_global_f1_decls.h */
+/* FILE 1 ONLY | include > color_prog_tick_global_f1_decls.h */
 #ifndef COLOR_PROG_TICK_GLOBAL_F1_DECLS_H
 #define COLOR_PROG_TICK_GLOBAL_F1_DECLS_H
 

@@ -1,7 +1,5 @@
 /* BOTH GAMES | game > scripts > camera_step_sequence.c */
-/* GAME.BIN: a scripted actor's camera move of three timed shots.
-   Games: Both games.
-   Versions: Japanese. */
+/* GAME.BIN: a scripted actor's camera move of three timed shots. */
 
 #include "common.h"
 #include "ver.h"
@@ -11,7 +9,7 @@
 
 void Camera_AskForKind5View(f32 a, s32 b, s32 c, s8 d);
 #ifdef VERSION_F2
-void func_00595390(f32 a, s32 b, s32 c, s8 d, s32 e);
+void Camera_ShakeByKeys(f32 a, s32 b, s32 c, s8 d, s32 e);
 #endif
 
 /* The camera sequence's mode and countdown. */
@@ -27,11 +25,9 @@ typedef struct {
    of a second and is divided by gFrameStep (2 in normal play), so the countdown runs at 30 a second. A "jolt" is the
    room camera's kind 5 view: a short up-and-down move of the camera's height, as when Thanatos bursts in.
    Runs each frame while Thanatos plays a scripted scene (Thanatos_UpdateScripted): you see the camera shake three
-   times. Name: worked out from what it does.
+   times.
    How the games differ: File 2 keeps the mode and countdown 0x1C bytes further on in the actor's record and asks for
-   the jolt with its own function, which takes one more value (0).
-   Games: Both games.
-   Versions: Japanese. */
+   the jolt with its own function, which takes one more value (0). */
 void Actor_StepCameraSequence(Thing *t) {
     CamView *v = (CamView *)t;
 
@@ -46,7 +42,7 @@ void Actor_StepCameraSequence(Thing *t) {
             v->timer = D_0023B3B1[v->mode * 2];
             v->timer = v->timer / gFrameStep;
 #ifdef VERSION_F2
-            func_00595390((f32)D_0023B3B0[v->mode * 2], 0, 0, v->timer, 0);
+            Camera_ShakeByKeys((f32)D_0023B3B0[v->mode * 2], 0, 0, v->timer, 0);
 #else
             Camera_AskForKind5View((f32)D_0023B3B0[v->mode * 2], 0, 0,
                                                                              v->timer);

@@ -2,6 +2,7 @@
 #ifndef GAMMA_HUNTER_RESUME_AND_TURN_DECLS_H
 #define GAMMA_HUNTER_RESUME_AND_TURN_DECLS_H
 
+#include "ver.h"
 #include "common.h"
 #include "thing.h"
 #include "capcom/motion_2.h"
@@ -11,7 +12,7 @@
 typedef struct {
     u8 pad0[0x1EC];
     f32 endFrame;       /* 0x1EC: its motion's last frame */
-    u8 pad1F0[VER(0xD08, 0xD20) - VER(0x1F0, 0x1F0)];
+    u8 pad1F0[ENM_VER(0xD08, 0xD20) - VER(0x1F0, 0x1F0)];
     f32 fallSpeed;      /* 0xD08 (File 2: 0xD20) */
 } GammaJumpView;
 

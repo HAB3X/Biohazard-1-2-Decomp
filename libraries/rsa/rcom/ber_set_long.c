@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_set_long.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_set_long.c). BER_ITEM_set_long: encodes a long as
    the contents of a BER INTEGER item.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
@@ -18,9 +17,7 @@ extern const unsigned char D_0071B3C0[1];
    @bug: a negative value is written as its size with the top bit set, not in the standard form BER_ITEM_get_long
    reads (two's complement, where -1 is all ones: 0xff).
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. op_asn1_encode calls it while
-   the online security code packs a certificate request or key.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the online security code packs a certificate request or key. */
 // src: OPENBN ref/rcom-1.1.0/ber_set_long.c BER_ITEM_set_long
 int BER_ITEM_set_long(BER_ITEM *item, long value, void *outBufArg) {
     int isNeg;

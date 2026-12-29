@@ -6,8 +6,7 @@
    kind of setting) and holds the routines that store its settings and build it; a caller picks a scrambler by giving an
    algorithm record (the record of one job) a descriptor and its settings, which are stored in the record's store of
    settings.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_cbc_iv8.c
 #include "rcom/bsafe.h"
@@ -19,9 +18,7 @@ extern B_AlgorithmInfoType AIT_CBC_IV8;
 /* Gives the descriptor for the CBC chaining rule with an 8-byte starting value. Out: 0.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AI_CBC_IV8(void **info)
 {
     *info = &AIT_CBC_IV8;
@@ -33,9 +30,7 @@ int AI_CBC_IV8(void **info)
    scrambler yet.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AIT_CBC_IV8AddInfo(void *unused, BsafeAlgorithmObj *obj, void *iv)
 {
     if (!(obj->flags & 2))

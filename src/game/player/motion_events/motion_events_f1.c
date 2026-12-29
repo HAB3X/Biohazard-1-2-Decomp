@@ -2,52 +2,27 @@
 /* File 1's motion-event list of other-character kind 1 (Char_RunMotionEvents, motion_events.c).
 
    The lists follow motion_events.c's file top (an animation is a "motion"; an event fires on the game frame the
-   animation passes its animation frame; the comment over each case counts what fires).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   animation passes its animation frame; the comment over each case counts what fires). */
 
 #include "common.h"
+#include "object.h"
 #include "thing.h"
 #include "gamedecl.h"
 
-/* An actor as the motion dispatchers read it: its motion layers and the few members their conditions test. */
-typedef struct {
-    u8 pad0[0x2 - 0x0];
-    u8 unk2;                    /* 0x2 */
-    u8 pad3[0x8 - 0x3];
-    u8 unk8;                    /* 0x8 */
-    u8 pad9[0x92 - 0x9];
-    s16 unk92;                  /* 0x92 */
-    u8 pad94[0x148 - 0x94];
-    u8 unk148;                  /* 0x148 */
-    u8 pad149[0x1E4 - 0x149];
-    ThingLayer layers[4];       /* 0x1E4 */
-    u8 pad264[0x520 - 0x264];
-    s16 unk520;                 /* 0x520 */
-    u8 pad522[0x54F - 0x522];
-    u8 unk54F;                  /* 0x54F */
-    u8 pad550[CHR(0xCA8) - CHR(0x550)];
-    u16 unkCA8;                 /* 0xCA8: the weapon in hand */
-} MotionActor;
-
-void MotEvent_Attack(s32 frame, MotionActor *t, s32 what, s32 b, f32 speed);
-void MotEvent_Effect(s32 frame, MotionActor *t, s32 a, s32 b, s32 c, f32 speed);
-void MotEvent_Footstep(s32 frame, MotionActor *t, s32 se, f32 speed);
-void MotEvent_Sound(s32 frame, MotionActor *t, s32 n, s32 base, f32 speed);
+void MotEvent_Attack(s32 frame, DrawObjFull *t, s32 what, s32 b, f32 speed);
+void MotEvent_Effect(s32 frame, DrawObjFull *t, s32 a, s32 b, s32 c, f32 speed);
+void MotEvent_Footstep(s32 frame, DrawObjFull *t, s32 se, f32 speed);
+void MotEvent_Sound(s32 frame, DrawObjFull *t, s32 n, s32 base, f32 speed);
 
 /* File 1's motion events of kind 1 (a zombie: a character paired with or hit by a zombie plays animations from the
    zombie's set; see Char_RunMotionEvents): footsteps, sounds, attack events and effects of eighteen animations (4 to
    0x20) and their twins 0x32 higher.
    When the game runs it: once a frame for a character playing that kind's animations (Char_RunMotionEvents).
-   In: t, the character; speed. Out: nothing. File 2's copy is MotionEvents_005764C0 (motion_events_f2.c).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void MotEvent_RunEighteenPairedMotions(MotionActor *t, f32 speed) {
+   In: t, the character; speed. Out: nothing. File 2's copy is MotionEvents_Zombie (motion_events_f2.c).
+   Name: from a fan's label list. */
+void MotEvent_RunEighteenPairedMotions(DrawObjFull *t, f32 speed) {
     /* the events of the animation now on layer 1 */
-    switch ((u16)t->layers[1].motion) {
+    switch ((u16)t->motionTracks[1].motion) {
     /* 1 sound, 1 attack event. */
     case 4:
     case 0x36:

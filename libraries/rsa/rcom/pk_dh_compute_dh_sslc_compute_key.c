@@ -1,9 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_dh_compute_dh_sslc_compute_key.c */
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_dh_compute.c). pk_dh_sslc_compute_key,
-   pk_dh_sslc_final and pk_dh_sslc_get.
-   It runs when the game opens a secure connection (a scrambled link to its online servers).
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_dh_compute.c). pk_dh_sslc_compute_key
+   and pk_dh_sslc_get.
+   It runs when the game opens a secure connection (a scrambled link to its online servers). */
 
 #include "nethttp/rcom-1.1.0/pk_dh_impl.h"
 
@@ -11,9 +10,7 @@
    taken by the prime. (Diffie-Hellman lets two sides agree on a shared secret over an open line: each sends a public
    value made from a secret of its own.) Out: 0, or an error.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/pk_dh_compute.c pk_dh_sslc_compute_key
 int pk_dh_sslc_compute_key(PK_CTX *ctxArg, int op, void *outBuf, int *outLenPtr, unsigned int bufCap,
                            unsigned char *peerBytes, int peerLen) {
@@ -61,8 +58,7 @@ int pk_dh_sslc_compute_key(PK_CTX *ctxArg, int op, void *outBuf, int *outLenPtr,
     }
 
     ret = BN_ME_CTX_mod_exp(dh->modExpCtx, &secret, &peerPub, &dh->privKey, 0, ctx);
-    if (ret != 0) {
-    } else {
+    if (ret == 0) {
         pubLen = (BN_num_bits(&secret) + 7) / 8;
         padLen = pLen - pubLen;
         if (padLen != 0) {
@@ -87,12 +83,10 @@ extern char D_0071D3D8[];
 
 /* Gives a detail of a Diffie-Hellman record, by number: 257 hands back one of its numbers (4 the secret, 3 the public
    value, 1 the prime, 2 the base) as a named value in fresh memory; 258 the name of its power-sum method ("-" for
-   none); 259 the size of its prime in bytes. Out: 0; 2 for a missing record or unknown number; 3 when the number is
-   missing; 1 when memory runs out.
+   none); 259 the size of its prime in bytes. Out: 0, also for any other detail, with nothing written; 2 for a missing
+   record or an unknown number under 257; 1 when memory runs out.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/pk_dh_compute.c pk_dh_sslc_get
 #line 97
 

@@ -266,8 +266,8 @@ main,0x1D8CC0,SnapGameEntries_ToHost,regional/network/snap_messages.c
 main,0x1D8D70,SnapGames_ToHost,regional/network/snap_messages.c
 main,0x1D8E20,SnapIds_ToHost,regional/network/snap_messages.c
 main,0x1D8ED8,SnapNewId_ToHost,regional/network/snap_messages.c
-main,0x1D8F58,SnapReport_ToHost,regional/network/snap_messages.c
-main,0x1D90EC,SnapReports_ToHost,regional/network/snap_messages.c
+main,0x1D8F58,SnapRecord25_ToHost,regional/network/snap_messages.c
+main,0x1D90EC,SnapRecords25_ToHost,regional/network/snap_messages.c
 main,0x1D91C0,SnapFourWords_ToHost,regional/network/snap_messages.c
 main,0x1D9354,SnapEvent_ToHost,regional/network/snap_messages.c
 main,0x1D93D4,SnapTwoWords_ToHost,regional/network/snap_messages.c
@@ -432,8 +432,8 @@ main,0x1ED2C0,NetBuffer_Extend,regional/network/net_buffer.c
 main,0x1ED360,NetBuffer_HasRoom,regional/network/net_buffer.c
 main,0x1ED3F4,NetBuffer_SentTime,regional/network/net_buffer.c
 main,0x1ED41C,NetBuffer_SetSentTime,regional/network/net_buffer.c
-main,0x1ED44C,NetBuffer_Sequence,regional/network/net_buffer.c
-main,0x1ED474,NetBuffer_SetSequence,regional/network/net_buffer.c
+main,0x1ED44C,NetBuffer_ResendWait,regional/network/net_buffer.c
+main,0x1ED474,NetBuffer_SetResendWait,regional/network/net_buffer.c
 main,0x1ED4A4,NetBuffer_FirstSent,regional/network/net_buffer.c
 main,0x1ED4CC,NetBuffer_SetFirstSent,regional/network/net_buffer.c
 main,0x1ED4FC,NetBuffer_Deadline,regional/network/net_buffer.c
@@ -586,7 +586,7 @@ main,0x35B7D0,gAppExtraSize,
 main,0x35B7E0,gAppExtraText,
 main,0x35B8E0,gWebAddress,
 main,0x35B9E0,gUsNetState,
-main,0x35B9E8,gWebPort,
+main,0x35B9E8,gNetBytesPerMs,
 main,0x35B9F0,gAppTicketSize,
 main,0x35BA00,gAppTicket,
 main,0x35BA80,gAppLanguage,
@@ -820,7 +820,7 @@ netwk,0x5C0AE0,UsLobby_OnRoomMembers,regional/online/lobby_us_f1.c
 netwk,0x5C0DC0,__cnet_SendReq_RoomMember,
 netwk,0x5C0E30,LobbyReq_EnterLevels,regional/online/lobby_us_f1.c
 netwk,0x5C0F60,Lobby_AskRoomTimeLeft,regional/online/lobby_us_f1.c
-netwk,0x5C0FD0,UsAnnex_GetPlayerCount,regional/online/lobby_us_f1.c
+netwk,0x5C0FD0,UsRoom_GetTimeLeft,regional/online/lobby_us_f1.c
 netwk,0x5C0FF0,__cnet_bgProg_ReadPlazaAllocation,regional/online/lobby_us_f1.c
 netwk,0x5C14A0,__cnet_bgProg_ReadLobbyAllocation,regional/online/lobby_us_f1.c
 netwk,0x5C1770,__cnet_bgProg_ReadRoomAllocation,regional/online/lobby_us_f1.c
@@ -858,9 +858,9 @@ netwk,0x6FEBE8,gUsGameHandle,
 netwk,0x6FEBEC,gUsGameTime,
 netwk,0x6FEBFC,gUsTimeDone,
 netwk,0x6FF2AF,gUsGameReady,
-netwk,0x6FF2B0,gUsInGame,
+netwk,0x6FF2B0,gUsIsHost,
 netwk,0x6FF2B1,gUsGameState,
-netwk,0x86F820,gUsServerName,
+netwk,0x86F820,gUsLoginName,
 netwk,0x86F848,gUsPingResultLost,
 netwk,0x86F850,gUsPingResultAnswers,
 netwk,0x86F858,gUsPingResultTotal,
@@ -927,9 +927,9 @@ netwk,0x6FEBF4,gUsRoomCountdown,
 netwk,0x5C2250,__cnet_SendReq_AnnexEntry,
 netwk,0x6FF2B2,gUsRoomEntered,
 netwk,0x5BDF90,_cnetEvent_JumpCallBack,
-netwk,0x5BC790,UsLobby_OnRoomChatF2,regional/online/lobby_us_f1.c
+netwk,0x5BC790,UsLobby_OnChosenChatF2,regional/online/lobby_us_f1.c
 netwk,0x5C7E30,UsLobby_SetServerMessage,regional/online/lobby_us_f1.c
-netwk,0x5BC360,UsLobby_Unused5839E0,regional/online/lobby_us_f1.c
+netwk,0x5BC360,UsLobby_IgnoreNotice,regional/online/lobby_us_f1.c
 netwk,0x5BBB90,UsNotice_Invitation,regional/online/lobby_us_f1.c
 netwk,0x5BBC20,UsNotice_JoinMatch,regional/online/lobby_us_f1.c
 netwk,0x5BBE00,UsNotice_MatchAnswer,regional/online/lobby_us_f1.c
@@ -956,7 +956,6 @@ netwk,0x5C6050,UsFront_5B4330,
 netwk,0x5C60D0,UsFront_5B43B0,
 netwk,0x6C4B90,D_006D8DB0,
 netwk,0x6FEC00,gUsMatchDone,
-netwk,0x6FF2B0,gUsIsHost,
 netwk,0x7006A5,gUsMatchSize,
 netwk,0x7006D4,gUsSeats,
 netwk,0x6928D0,.rodata.UsLobby_OnGameNotice,regional/online/lobby_us_f1.c
@@ -1091,8 +1090,8 @@ netwk,0x7005D0,gUsChosen,
 netwk,0x6FEBF0,gUsGameTimeStart,
 netwk,0x7006A4,gUsMatchMin,
 netwk,0x7006A6,gUsMatchMinOn,
-netwk,0x640570,gUsPingFlags,
-netwk,0x7006B0,gUsPingLimit,
+netwk,0x640570,gUsKindFlags,
+netwk,0x7006B0,gUsFewestPlayers,
 netwk,0x640528,gUsPlayerLimits2,
 netwk,0x64054C,gUsPlazaFlags,
 netwk,0x6CA888,gUsRoomPlayers,
@@ -1128,7 +1127,6 @@ netwk,0x5C6D60,UsFront_59BA00,
 main,0x1CA8C0,func_001CB140,
 netwk,0x639F30,gUsAddressFormat,
 netwk,0x86F7E8,gUsLoginStarted,
-main,0x35BA98,gUsNetAddress,
 netwk,0x86F810,gUsPassword,
 netwk,0x639F10,gUsSnapTable,
 netwk,0x86F7E0,gUsWrongVersion,
@@ -1137,8 +1135,8 @@ main,0x1AE3E0,measure_text_width,
 netwk,0x5BCFD0,UsLobby_OnConnect,regional/online/lobby_us_f1.c
 main,0x1BF030,func_001C7270,
 netwk,0x639E68,gUsConnectErrorCode,
-netwk,0x5BF410,UsLobby_StartPingJob,regional/online/lobby_us_f1.c
-netwk,0x5BF470,UsLobby_PingJob,regional/online/lobby_us_f1.c
+netwk,0x5BF410,UsLobby_StartCountPlayers,regional/online/lobby_us_f1.c
+netwk,0x5BF470,UsLobby_CountPlayersJob,regional/online/lobby_us_f1.c
 netwk,0x5BF740,UsLobby_OnPlazaPlayers,regional/online/lobby_us_f1.c
 netwk,0x5BF830,UsLobby_OnPlazaGames,regional/online/lobby_us_f1.c
 netwk,0x5BFA70,cnLBS_PlazaEntry,regional/online/lobby_us_f1.c
@@ -1148,7 +1146,7 @@ netwk,0x5C0250,UsLobby_Unused5A0010,regional/online/lobby_us_f1.c
 netwk,0x5C1F30,__cnet_SendReq_PieceEntry,
 netwk,0x5C2340,cnLBS_LobbyExit,regional/online/lobby_us_f1.c
 netwk,0x640500,gUsGameKinds,
-netwk,0x692940,.rodata.UsLobby_PingJob,regional/online/lobby_us_f1.c
+netwk,0x692940,.rodata.UsLobby_CountPlayersJob,regional/online/lobby_us_f1.c
 netwk,0x6404C0,gUsLobbyKinds,
 netwk,0x6404F0,gUsRoomKinds,
 netwk,0x5C5FF0,UsFront_AskMatchEntry,

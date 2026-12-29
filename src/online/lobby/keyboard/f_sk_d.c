@@ -4,10 +4,7 @@
    and its second key box, which marks the key for the board shown (a board, "palette" in Capcom's names, is one set of
    letters: hiragana, katakana, the alphabet and so on).
 
-   Names: Capcom's, from Monster Hunter's symbol list.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   Names: Capcom's, from Monster Hunter's symbol list. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "keyboard_functions.h"
@@ -19,9 +16,7 @@
 /* Draws a see-through box (in color) round the key that picks the board shown, so the player sees which board is up;
    nothing when the key cursor is already on that key. y and x are where the keyboard is on screen (dots).
    DispSoftkeyboard runs it each frame the keyboard is open.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void disp_keybase2(s16 y, s32 color, f32 x) {
     SkQuad q;
     SoftKeyboard *kbd;
@@ -49,13 +44,11 @@ void disp_keybase2(s16 y, s32 color, f32 x) {
     Browser_EmitSolidRect(&q, -0x1C);
 }
 
-/* Answers 1 when a key is drawn as refused (a blank in the barred colour): no key at all, a board key whose board the
+/* Answers 1 when a key is drawn as refused (a dash in the barred colour): no key at all, a board key whose board the
    input mode bars, or, in a name, a letter yn_mask_char_check refuses; else 0. File 2 has its own copy,
    SoftKeyboard_IsKeyRefused.
    Called every frame for each key of the on-screen keyboard.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 #ifndef VERSION_F2
 static inline s32 key_mask_check(KbdKey *key) {
     s32 refused = 0;
@@ -87,12 +80,9 @@ static inline s32 key_mask_check(KbdKey *key) {
 
    Step map: the frame (488 by 104 dots); the line for the text being typed (lit when the cursor is on it); a box for
    each key; the key cursor, which pulses (barred colour on a key the input mode refuses); the mark on the board's key;
-   each key's letter (a refused key shows a blank in the barred colour); the twelve free phrase keys' texts; then the
+   each key's letter (a refused key shows a dash in the barred colour); the twelve free phrase keys' texts; then the
    text being typed and the kanji choices (kanji: Chinese characters picked from the typed sounds).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void DispSoftkeyboard(s32 scale) {
     KbdKey *cur;
     SkQuad q;
@@ -181,7 +171,7 @@ void DispSoftkeyboard(s32 scale) {
     SoftkeyTextureSet();
     SetFilterMode(1);
 
-    /* Each key's letter from the font picture, centred on its key; a refused key shows a blank. */
+    /* Each key's letter from the font picture, centred on its key; a refused key shows a dash (glyph 0xC5). */
     pos = lpSKey->layout->cursors;
     key = lpSKey->layout->keys;
     for (i = 0; i < (layout = lpSKey->layout)->nKeys; i++, pos++, key++) {

@@ -1,11 +1,12 @@
 /* FILE 2 ONLY | menus > in game > game_ptr_tables_f2.c */
-/* GAME.BIN: initialized non-enemy dispatch, script opcode, and data pointer tables. */
+/* GAME.BIN: the tables of functions the characters, jobs, zones and scripts run by number, the steps of many enemies,
+   and lists of places of other data. */
 #include "common.h"
 #include "src/menus/in_game/game_ptr_tables_f2.h"
 #include "enums/script_op.h"
 
 void (*D_00715BA0[4])() = {
-    Eff_StepSpinShrinkFade, Effect_UpdateSpinParticle, Effect_FreePartsAndSlotBF2, NULL,
+    Eff_WaitThenLaunch, Effect_UpdateSpinParticle, Effect_FreePartsAndSlotBF2, NULL,
 };
 
 void (*D_00715C60[4])() = {
@@ -20,7 +21,7 @@ void (*D_007173F0[4])() = {
 void (*D_006D5680[4])() = {
     init_model_bound_effect, Effect_UpdateModelWork,
     JointEffect_UpdateParts,
-    release_room_gated_effect_resources,
+    Effect_End,
 };
 
 void (*D_00717830[16])() = {
@@ -43,7 +44,7 @@ void (*D_00717830[16])() = {
 };
 
 void (*D_00717900[8])() = {
-    func_0055B2F0, Enemy_WaitForCharacterInView, Enemy_StartDeathWithSounds, Enemy_WaitForCharacterInView,
+    Enemy_InitOneHealth, Enemy_WaitForCharacterInView, Enemy_StartDeathWithSounds, Enemy_WaitForCharacterInView,
     EnemySet_HideAndMarkDead,
     NULL, NULL, NULL,
 };
@@ -55,7 +56,8 @@ u32 D_007179C0[8] = {
 };
 
 u32 D_00717C20[20] = {
-    (u32)Enemy13_Start, (u32)Enemy13_RunIdleAction, (u32)func_00561D50, (u32)Enemy13_RunHurtAction, (u32)func_005620F0,
+    (u32)Enemy13_Start, (u32)Enemy13_RunIdleAction, (u32)func_00561D50, (u32)Enemy13_RunHurtAction,
+    (u32)Enemy13_RunDownAction,
     0x00000000U, 0x00561EE0U, (u32)Enemy_StepHitReact1, (u32)func_00562040, 0x00000000U, 0x00562110U,
     (u32)func_00562250, (u32)Enemy13_StepDie, 0x00000000U, 0x0EA61770U, 0xE8900006U, 0x0006F15AU, 0x00000000U,
     0x00000000U, 0x00000000U,
@@ -69,8 +71,8 @@ u32 D_006D61E0[4] = {
     (u32)D_00718210, (u32)D_00755AF0, (u32)D_00718250, (u32)D_00718290,
 };
 
-void (*D_007186C0[8])() = {
-    Enemy16_Start, func_0058B9D0, func_0058C570, func_0058CFA0, func_0058D130,
+void (*gEnemy16Actions[8])() = {
+    Enemy16_Start, Enemy16_RunMoveAction, Enemy16_RunAttackAction, func_0058CFA0, func_0058D130,
     NULL, NULL, NULL,
 };
 
@@ -103,11 +105,11 @@ void (*D_006D67A0[4])() = {
 
 void (*gZoneKind3Jobs[4])() = {
     Job_RunStandAtSpot, Job_StepPromptWait,
-            admit_flag68_timer_callback, func_0058F690,
+            Job_ShowTimerWhileFlag, func_0058F690,
 };
 
 void (*D_00718820[4])() = {
-    Item_RunTextTask, Job_AskToResetSetCounter, Job_RunClaimSteps, Job_ShowObtainedFile,
+    Item_RunTextTask, Job_AskToStepSetCounter, Job_RunClaimSteps, Job_ShowObtainedFile,
 };
 
 void (*D_006D67D0[12])() = {
@@ -164,7 +166,7 @@ void (*D_006D6D40[8])() = {
     NULL,
 };
 
-u32 D_007190A0[8] = {
+u32 gShoved2Motions[8] = {
     0x00000090U, 0x000A000AU, 0x00000090U, 0x00090009U, 0x00000090U, 0x003C003CU, 0x00000090U, 0x003B003BU,
 };
 
@@ -183,14 +185,14 @@ u32 D_0071A090[4] = {
 u32 D_0071A1E0[8] = {
     0x005B8520U, (u32)Crow_HurtAndTakeOffStepF2, (u32)Crow_HurtAndTakeOffStepF2, (u32)Crow_RecoilAndFlyOff,
                   (u32)Crow_DiveAndLand,
-    (u32)Crow_DiveAndLand, (u32)func_005B8B20, (u32)Crow_DropToFloorF2,
+    (u32)Crow_DiveAndLand, (u32)Crow_FallDeadStepF2, (u32)Crow_DropToFloorF2,
 };
 
 u32 D_0071A200[4] = {
     0x005B9310U, 0x005B9310U, (u32)Crow_WaitReleaseTakeOff, (u32)Crow_HideStepF2,
 };
 
-u32 D_0071A340[4] = {
+u32 gOwnerJointOffset[4] = {
     0x00000000U, 0x00000000U, 0x41700000U, 0x00000000U,
 };
 
@@ -218,20 +220,21 @@ u32 D_006D8B30[8] = {
 };
 
 void (*D_0071C3E0[8])() = {
-    Enemy32_Init, func_005D4E30, func_005D6D30, func_005D79A0, func_005D7BF0,
-    Boss_UpdateTable1, NULL, NULL,
+    Enemy32_Init, Enemy32_RunMoveAction, Enemy32_RunAttackAction, func_005D79A0, func_005D7BF0,
+    Enemy32_RunAction5, NULL, NULL,
 };
 
 void (*D_0071C400[20])() = {
     Enemy_StepIdle, Enemy_StepFollowRoute, Enemy_StartMotion1, Enemy_WaitThenFinish, Enemy32_StepChase,
-    func_005D5510, Enemy32_StepTurnToRoute, Enemy_StepTurnToFace, Enemy_StartMotionC, Enemy32_StepWalkToPerch,
+    Enemy32_PlayMotion2ThenChoose, Enemy32_StepTurnToRoute, Enemy_StepTurnToFace, Enemy_StartMotionC,
+    Enemy32_StepWalkToPerch,
     Enemy32_StepLeaveAtSpot, Enemy32_StepWalkToSpot, func_005D6240, func_005D6320, Enemy32_StepGoToOpenSpot,
     func_005D6720, func_005D67B0, Enemy32_StepAlongEdge, func_005D6BB0, NULL,
 };
 
 void (*D_0071C450[8])() = {
-    Enemy32_StepWindUpAttack, func_005D6F60, func_005D7060, Enemy32_StepLieInWait, Actor_RunDash,
-    Enemy32_StepLieInWaitForFlag, Actor_RunStrike, func_005D7900,
+    Enemy32_StepWindUpAttack, func_005D6F60, func_005D7060, Enemy32_StepCharge, Actor_RunDash,
+    Enemy32_StepChargeAtSpot, Actor_RunStrike, func_005D7900,
 };
 
 void (*D_0071C470[8])() = {
@@ -283,28 +286,33 @@ u32 D_0071ED30[296] = {
     (u32)Char_ChooseActionTurningRunning,
     (u32)Char_ChooseActionTurningRunning, (u32)func_00620E30,
     (u32)Char_ChooseActionTurningBackingAway, (u32)Char_ChooseActionTurningBackingAway,
-    (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2,
     (u32)Char_ChooseActionSteps0F1034,
-    (u32)Char_ChooseActionSteps0F1034, (u32)route_actor_by_stick, (u32)func_006A3F90,
+    (u32)Char_ChooseActionSteps0F1034, (u32)route_actor_by_stick, (u32)Char_ChooseNoActionInStep12,
     (u32)Char_WakeOnButton, (u32)Char_WakeOnButton, (u32)Char_ChooseActionStopping, (u32)func_006212A0,
-    (u32)func_00620110,
-    (u32)func_00620110, (u32)func_00620110, (u32)Char_CheckStep1AConfirm,
-    (u32)func_00620110, (u32)func_00620110, (u32)Char_CheckStep1DConfirm,
-    (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)check_player_zones_and_idle,
+    (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_CheckStep1AConfirm,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_CheckStep1DConfirm,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2,
+    (u32)check_player_zones_and_idle,
             (u32)check_player_zones_and_idle,
-    (u32)func_00620110, (u32)Char_CheckTakeItemStep, (u32)check_player_zones_and_idle, (u32)func_00620110,
-    (u32)func_00620110,
-    (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)Char_CheckStep2CInterrupt_f2,
-    (u32)func_00620110, (u32)func_00620110, (u32)check_player_zones_and_idle, (u32)func_00620110,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_CheckTakeItemStep, (u32)check_player_zones_and_idle,
+    (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_CheckStep2CInterrupt_f2,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)check_player_zones_and_idle,
+    (u32)Char_StepAlwaysZeroF2,
             (u32)check_player_zones_and_idle,
-    (u32)func_00620110, (u32)func_00620110, (u32)Char_ChooseActionSteps0F1034,
-    (u32)func_00620110, (u32)func_00621630, (u32)func_00620110, (u32)check_player_zones_and_idle,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_ChooseActionSteps0F1034,
+    (u32)Char_StepAlwaysZeroF2, (u32)func_00621630, (u32)Char_StepAlwaysZeroF2, (u32)check_player_zones_and_idle,
     (u32)func_006213F0,
-    (u32)Char_CheckObstacleInStep3A, (u32)func_00620110,
-    (u32)func_00604CA0, (u32)func_00620110, (u32)Char_CheckStepEndButton,
-    (u32)Char_CheckStepEndButton, (u32)Char_CheckStepEndButton, (u32)func_00620110,
-    (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
-    (u32)Char_WakeOnButton, (u32)func_00620110, (u32)func_00620110, (u32)Char_PrioritizeControlsF2,
+    (u32)Char_CheckObstacleInStep3A, (u32)Char_StepAlwaysZeroF2,
+    (u32)func_00604CA0, (u32)Char_StepAlwaysZeroF2, (u32)Char_CheckStepEndButton,
+    (u32)Char_CheckStepEndButton, (u32)Char_CheckStepEndButton, (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_WakeOnButton, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_PrioritizeControlsF2,
      (u32)Char_ChooseActionReadyTurningOnSpot,
     (u32)Char_ChooseActionReadyTurningOnSpot, (u32)Char_ChooseActionReadyWalking,
             (u32)Char_ChooseActionReadyTurningWalking, (u32)Char_ChooseActionReadyTurningWalking,
@@ -312,47 +320,64 @@ u32 D_0071ED30[296] = {
     (u32)Char_ChooseActionReadyTurningRunning, (u32)Char_ChooseActionReadyTurningRunning,
     (u32)func_006222E0,
      (u32)func_00622430, (u32)func_00622430,
-    (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00622570,
-    (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
-    (u32)func_00604B00, (u32)func_00604B80, (u32)Char_WakeOnButton, (u32)func_00620110, (u32)func_00620110,
-    (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
-    (u32)func_00620110, (u32)func_00601D60, (u32)func_00601D70, (u32)func_00601D80, (u32)func_00601E60,
-    (u32)func_00601E70, (u32)func_00601E80, (u32)func_00601EA0, (u32)func_00601EA0, (u32)func_00601EA0,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepClip101CRelease,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2,
+    (u32)func_00604B00, (u32)func_00604B80, (u32)Char_WakeOnButton, (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_ChooseNoActionInStep6B, (u32)Char_ChooseNoActionInStep6C, (u32)func_00601D80,
+    (u32)Char_ChooseNoActionInStep6E,
+    (u32)Char_ChooseNoActionInStep6F, (u32)Char_ChooseNoActionInStep70, (u32)Char_ChooseNoActionInStep71,
+    (u32)Char_ChooseNoActionInStep71, (u32)Char_ChooseNoActionInStep71,
     (u32)Player_CheckIdleActions, (u32)preempt_actor_control_chain,
     (u32)preempt_actor_control_chain,
     (u32)Player_CheckUpReleasedStep74,
     (u32)preempt_actor_control_chain_or_select, (u32)preempt_actor_control_chain_or_select,
     (u32)Player_CheckDownReleasedStep74,
     (u32)Player_CheckDownStep74Or7A,
-    (u32)Player_CheckDownStep74Or7A, (u32)func_00602590,
-    (u32)func_006025A0, (u32)init_actor_frame_counts, (u32)func_00602600, (u32)Char_CheckStruggleFree,
-    (u32)func_00602810, (u32)func_00602860, (u32)func_0055BEF0, (u32)func_00620110, (u32)func_00620110,
-    (u32)func_00620110, (u32)func_006028B0, (u32)func_006028C0, (u32)func_00602910, (u32)func_00602920,
-    (u32)func_00602970, (u32)func_00602980, (u32)func_00602990, (u32)func_00602990,
-    (u32)handle_zone_action_phase, (u32)handle_zone_action_phase, (u32)func_00602AC0, (u32)func_00602AC0,
-    (u32)func_00602AC0, (u32)func_00602AC0, (u32)func_00620110, (u32)func_00620110, (u32)Char_SteerPair,
+    (u32)Player_CheckDownStep74Or7A, (u32)Char_ChooseNoActionInStep7D,
+    (u32)Char_ChooseNoActionInStep7E, (u32)Char_StartMashCount, (u32)Char_ChooseNoActionInStep80,
+    (u32)Char_CheckStruggleFree,
+    (u32)Npc_StartStep81OnRightReleasedF2, (u32)Npc_StartStep81OnLeftReleasedF2, (u32)Char_ChooseNoActionInStep84,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_ChooseNoActionInStep88, (u32)Npc_StartStep8AWithoutUpF2,
+    (u32)Char_ChooseNoActionInStep8A, (u32)Npc_StartStep8AWithoutUpViaAdapterF2,
+    (u32)Char_ChooseNoActionInStep8C, (u32)Char_ChooseNoActionInStep8D, (u32)Char_ChooseNoActionInStep8E,
+    (u32)Char_ChooseNoActionInStep8E,
+    (u32)handle_zone_action_phase, (u32)handle_zone_action_phase, (u32)Char_ChooseNoActionInStep92,
+    (u32)Char_ChooseNoActionInStep92,
+    (u32)Char_ChooseNoActionInStep92, (u32)Char_ChooseNoActionInStep92, (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_SteerPair,
     (u32)Char_SteerPair, (u32)Char_SteerPair, (u32)Char_SteerPair, (u32)Char_SteerPair, (u32)Char_SteerPair,
-    (u32)Char_SteerPair, (u32)Char_SteerPair, (u32)Char_SteerPair, (u32)Char_SteerPair, (u32)func_00620110,
+    (u32)Char_SteerPair, (u32)Char_SteerPair, (u32)Char_SteerPair, (u32)Char_SteerPair, (u32)Char_StepAlwaysZeroF2,
     (u32)Char_CheckShoulderedStep, (u32)Char_CheckShoulderedStep, (u32)Char_CheckShoulderedStep,
     (u32)Char_CheckShoulderedStep, (u32)Char_CheckShoulderedStep,
     (u32)Char_CheckShoulderedStep, (u32)Char_CheckShoulderedStep, (u32)Char_CheckShoulderedStep,
     (u32)Char_CheckShoulderedStep, (u32)Char_CheckShoulderedStep,
     (u32)check_player_zones_and_idle, (u32)Char_CheckPushAnswer, (u32)Char_CheckPushWhileHolding, (u32)func_00604230,
     (u32)func_00604240,
-    (u32)Char_CheckPushWhilePushing, (u32)func_00620110, (u32)Char_CheckPushTogether, (u32)Char_SteerPair,
+    (u32)Char_CheckPushWhilePushing, (u32)Char_StepAlwaysZeroF2, (u32)Char_CheckPushTogether, (u32)Char_SteerPair,
     (u32)Player_RollCritChance,
-    (u32)func_00604AC0, (u32)func_00604B40, (u32)func_00620110, (u32)check_virus_gauge_full,
-    (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
+    (u32)func_00604AC0, (u32)func_00604B40, (u32)Char_StepAlwaysZeroF2, (u32)check_virus_gauge_full,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2,
     (u32)choose_step_3_or_4_by_chance_or_frames,
-    (u32)func_0055BA30, (u32)func_0055BA40, (u32)func_0055BA50, (u32)func_0055BA60, (u32)Char_WaitForPartner,
-    (u32)func_0055BB50, (u32)Char_StepStruggle, (u32)func_0055BCA0, (u32)func_0055BCB0, (u32)Char_CheckHeldByMany,
-    (u32)func_0055BED0, (u32)func_0055BEE0, (u32)func_00620110, (u32)func_00620110,
-    (u32)Player_ReadControlsWhileWaiting, (u32)func_00620110,
-    (u32)func_00620110, (u32)func_005582B0, (u32)func_00558300, (u32)func_00620110, (u32)func_00620110,
-    (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)Player_GrabbedMash,
+    (u32)Char_ChooseNoActionInStepBFF2, (u32)Char_ChooseNoActionInStepC0F2, (u32)Char_ChooseNoActionInStepC1F2,
+    (u32)Char_ChooseNoActionInStepC2F2, (u32)Char_WaitForPartnerF2,
+    (u32)Char_ChooseNoActionInStepC4F2, (u32)Char_StepStruggle, (u32)Char_ChooseNoActionInStepC6F2,
+    (u32)Char_ChooseNoActionInStepC7F2, (u32)Char_CheckHeldByMany,
+    (u32)Char_ChooseNoActionInStepC9F2, (u32)Char_ChooseNoActionInStepCAF2, (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2,
+    (u32)Player_ReadControlsWhileWaiting, (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2, (u32)Player_StartStepCDOnRightReleasedF2, (u32)Player_StartStepCDOnLeftReleasedF2,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Char_StepAlwaysZeroF2, (u32)Player_GrabbedMash,
     (u32)Player_GrabbedBreakFree, (u32)Char_ChooseNoActionInStepD9, (u32)Char_ChooseNoActionInStepDA,
-            (u32)func_00620110,
-    (u32)func_00620110, (u32)Char_SteerPair, (u32)func_006025B0, (u32)Char_ChooseNoActionInStepDF, (u32)func_00601E90,
+            (u32)Char_StepAlwaysZeroF2,
+    (u32)Char_StepAlwaysZeroF2, (u32)Char_SteerPair, (u32)Char_ChooseNoActionInStepDE,
+    (u32)Char_ChooseNoActionInStepDF, (u32)Char_ChooseNoActionInStepE0,
     (u32)func_006DEF60, 0x00000000U, 0x00000000U, 0x00140001U, 0xFF1CFF11U, 0x00000000U, 0xC1200000U,
     0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0xC1200000U, 0x00000000U, 0x00000000U,
     0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00140001U, 0xFF1CFF10U, 0x00000000U, 0xC1200000U,
@@ -376,16 +401,17 @@ u32 D_0071F920[4] = {
 };
 
 void (*D_006DEC90[16])() = {
-    func_00640860, Char_RunActionOneChecks, Char_CheckAimStep, func_00567840, func_00640860,
-    (void (*)())Struggle_RunStepF2, func_00640860, func_00640860, func_00640860, func_00640860,
-    func_00640860, func_00640860, func_00640860, NULL, NULL, NULL,
+    Char_StepNothing, Char_RunActionOneChecks, Char_CheckAimStep, func_00567840, Char_StepNothing,
+    (void (*)())Struggle_RunStepF2, Char_StepNothing, Char_StepNothing, Char_StepNothing, Char_StepNothing,
+    Char_StepNothing, Char_StepNothing, Char_StepNothing, NULL, NULL, NULL,
 };
 
 u32 D_0071FFB0[20] = {
     0x0064D600U, (u32)Char_StepAim, (u32)Char_StepFire, (u32)Char_StepStyleShotF2, (u32)Char_StepUseItem,
     (u32)Char_StepAimTurnNeg, (u32)Char_StepAimTurnPos, (u32)Char_StepShotEnd, (u32)Char_StepAimMotion,
     (u32)Char_StepAimBlend, (u32)Char_StepAimAtTarget, (u32)Char_StepSingleShot, (u32)Char_StepBurstFire,
-    (u32)Char_StepRowOfBlows, (u32)Char_StepStyleShotF2, (u32)Player_DuckOrCrouchReact, (u32)Player_DuckOrCrouchReact,
+    (u32)Char_StepRowOfBlows, (u32)Char_StepStyleShotF2, (u32)Player_Action2Steps0FAnd10F2,
+    (u32)Player_Action2Steps0FAnd10F2,
     (u32)actor_action_two_step11, (u32)Char_StepSingleShot, (u32)Char_StepWaitForTouchF2,
 };
 
@@ -432,26 +458,26 @@ void (*D_00720090[4])() = {
     Enemy_InitFollower, func_006538F0, Enemy18_StepFallOutInTurn, func_00653E60,
 };
 
-void (*D_00720110[8])() = {
-    Enemy18_Init, Enemy_Update, Enemy_UpdateClassA, Enemy_UpdateClassB, Enemy_UpdateClassC,
+void (*gEnemy18Actions[8])() = {
+    Enemy18_Init, Enemy_Update, Enemy18_RunAttackAction, Enemy18_RunHurtAction, Enemy18_RunDeathAction,
     Enemy_RunAction, NULL, NULL,
 };
 
 void (*f2_D_00720130[16])() = {
     func_00654A80, Enemy_FollowRoute, Enemy18_StepJump, func_00654FD0, Enemy18_StepJumpToSide,
     Enemy_ChaseGoal, Enemy_ChaseGoal, Enemy18_StepJumpToNearItem, Enemy18_StepGoToItem, Enemy_EatNearestItem,
-    func_00655F50, Boss_PlayMoveClamped, Boss_PlayMoveClamped, Enemy_ChargeToLimit, Enemy_SlideToSavedPos10,
+    Enemy_Grow, Enemy18_PlayMoveClamped, Enemy18_PlayMoveClamped, Enemy_ChargeToLimit, Enemy_SlideToSavedPos10,
     NULL,
 };
 
 void (*D_00720170[8])() = {
     Enemy18_StepJumpAtTarget, Enemy18_StepClingToTarget, func_00654FD0, func_00656BF0,
-    Enemy_StepDropToFloor, func_00656E00, Enemy_WakeUp, NULL,
+    Enemy_StepDropToFloor, func_00656E00, Enemy_CallHiddenOnes, NULL,
 };
 
 void (*D_00720190[8])() = {
-    func_00657120, Enemy18_StepJumpDown, func_00657410, func_006574B0, f2_func_00657550,
-    Enemy18_StepJumpDown, func_006575E0, NULL,
+    func_00657120, Enemy18_StepKnockedFromJump, func_00657410, func_006574B0, f2_func_00657550,
+    Enemy18_StepKnockedFromJump, func_006575E0, NULL,
 };
 
 void (*D_007201B0[8])() = {
@@ -611,7 +637,7 @@ u32 gScriptOpHandlers[432] = {
     [SCR_OP_GIVE_ITEM_TO_CHARACTER] = (u32)Scr_GiveItemToCharacter,
     [SCR_OP_GIVE_ITEM_TO_NPC] = (u32)Scr_GiveItemToNpc,
     [SCR_OP_SELECT_ITEM_BY_ID] = (u32)Scr_SelectItemById,
-    [SCR_OP_SELECT_ITEM_BY_TYPE] = (u32)Scr_SelectItemByType,
+    [SCR_OP_SELECT_ITEM_BY_TYPE] = (u32)Scr_SelectItemByCharacter,
     [SCR_OP_NPC_HOLD_ITEM] = (u32)Scr_NpcHoldItem,
     [62] = (u32)func_0066D4F0,
     [63] = (u32)func_0066D590,
@@ -622,13 +648,13 @@ u32 gScriptOpHandlers[432] = {
     [68] = (u32)Script_SetFlag,
     [SCR_OP_SET_OPTION] = (u32)Scr_SetOption,
     [SCR_OP_CLAIM_REQUEST_OR_RELEASE] = (u32)Script_ClaimRequestOrRelease,
-    [71] = (u32)script_op_condition_predicate_nonzero,
-    [72] = (u32)script_op_condition_predicate_equals_one,
+    [71] = (u32)Scr_IfClaimHeld,
+    [72] = (u32)Scr_IfClaimHeldByOther,
     [SCR_OP_IF_RANDOM_FLAG] = (u32)Scr_IfRandomFlag,
     [SCR_OP_SET_ZONE_FLAGS] = (u32)Scr_SetZoneFlags,
     [75] = (u32)script_op_set_type_one_packed_parameter,
     [SCR_OP_SHOW_MAP_LEVEL] = (u32)Scr_ShowMapLevel,
-    [77] = (u32)Script_IfGlobalMaskBit,
+    [77] = (u32)Scr_IfMapLevelShown,
     [78] = (u32)Script_SetRoomBit,
     [79] = NOP,   /* 79: unused */
     [80] = (u32)Script_SetDoorValue,
@@ -652,14 +678,14 @@ u32 gScriptOpHandlers[432] = {
     [SCR_OP_MESSAGE] = (u32)Scr_MessageF2,
     [99] = (u32)script_op_select_paired_control_action,
     [100] = (u32)Script_SetAllPlayersForm,
-    [101] = (u32)script_op_store_global_byte_4b9d17,
+    [101] = (u32)Scr_SetWorldByte,
     [102] = NOP,   /* 102: unused */
     [103] = (u32)func_0066E730,
     [104] = (u32)Script_SetPlayerRow,
-    [SCR_OP_BOOK_START_POINT] = (u32)Scr_BookStartPoint,
+    [SCR_OP_BOOK_START_POINT] = (u32)Scr_SendPlayer,
     [SCR_OP_CLEAR_START_POINTS] = (u32)func_0066E940,
     [107] = (u32)script_op_raise_global_request_4bae30,
-    [SCR_OP_BOOK_START_POINT_AND_REACT] = (u32)Scr_BookStartPointAndReact,
+    [SCR_OP_BOOK_START_POINT_AND_REACT] = (u32)Scr_SendPlayerAndReact,
     [109] = NOP, NOP, NOP,   /* 109-111: unused */
     [SCR_OP_PLAY_MUSIC] = (u32)Scr_PlayMusic,
     [SCR_OP_STOP_STREAM] = (u32)script_op_call_1ae190_zero,
@@ -672,7 +698,7 @@ u32 gScriptOpHandlers[432] = {
     [126] = (u32)script_op_set_record32_flag1,
     [127] = (u32)script_op_clear_record32_flag1,
     [SCR_OP_PLACE_NPC_MODEL] = (u32)Script_PlaceNpc,
-    [SCR_OP_UNPLACE_NPC_MODEL] = (u32)script_op_object_release_and_notify,
+    [SCR_OP_UNPLACE_NPC_MODEL] = (u32)Scr_RemoveNpc,
     [130] = (u32)Scr_NpcAction,
     [131] = (u32)func_0066F2A0,
     [SCR_OP_REMAP_ABSENT_CHARACTERS] = (u32)Scr_RemapAbsentChars,
@@ -688,7 +714,7 @@ u32 gScriptOpHandlers[432] = {
     [142] = (u32)Script_RemoveNpc,
     [143] = NOP,   /* 143: unused */
     [144] = (u32)Script_StartColorFade,
-    [145] = (u32)script_op_store_global_word_49f784,
+    [145] = (u32)Scr_SetScreenTint,
     [146] = NOP,   /* 146: unused */
     [SCR_OP_NEW_MODEL_CALLBACK_TASK] = (u32)Scr_NewModelCallbackTask,
     [148] = (u32)script_op_create_linked_task_type_five,
@@ -699,7 +725,7 @@ u32 gScriptOpHandlers[432] = {
     [161] = (u32)Script_ClearGlobalMaskBit,
     [162] = (u32)script_op_set_global_mask_all,
     [163] = (u32)script_op_clear_global_mask_all,
-    [SCR_OP_SET_EXTENDED_FLAG_BIT] = (u32)Scr_SetEnemyGroupGone,
+    [SCR_OP_SET_EXTENDED_FLAG_BIT] = (u32)Scr_SwitchOnEnemyGroup,
     [SCR_OP_CLEAR_EXTENDED_FLAG_BIT] = (u32)script_op_clear_extended_flag_bit,
     [SCR_OP_START_EFFECT] = (u32)Scr_StartEffect,
     [SCR_OP_END_EFFECTS] = (u32)Scr_EndEffects,
@@ -710,16 +736,16 @@ u32 gScriptOpHandlers[432] = {
     [SCR_OP_HIDE_ROOM_PART] = (u32)func_0066FC90,
     [178] = (u32)func_0066FCD0,
     [179] = (u32)func_0066FD10,
-    [180] = (u32)script_op_adjust_actor_matrix,
+    [180] = (u32)Scr_AdjustRoomModel,
     [181] = (u32)Scr_SetZoneSwitchValue,
     [182] = NOP,   /* 182: unused */
-    [183] = (u32)script_op_condition_strided_halfword,
+    [183] = (u32)Scr_IfDoorMark,
     [SCR_OP_IF_FLAG_WORD] = (u32)func_0066FFF0,
     [185] = NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 185-191: unused */
     [SCR_OP_ENABLE_GRID_PART] = (u32)Scr_EnableGridPart,
     [SCR_OP_DISABLE_GRID_PART] = (u32)Scr_DisableGridPart,
-    [SCR_OP_IF_ROOM_PART] = (u32)Scr_IfRoomPart,
-    [195] = (u32)Script_IfGridPresent,
+    [SCR_OP_IF_ROOM_PART] = (u32)Scr_IfMarkedSquareHoldsF2,
+    [195] = (u32)Scr_IfMarkedSquareTaken,
     [SCR_OP_MOVE_GRID_PART] = (u32)script_op_set_grid_object_pos,
     [SCR_OP_SET_ROOM_OBJECT_FLAG_10] = (u32)Script_SetGridFlag10,
     [SCR_OP_CLEAR_ROOM_OBJECT_FLAG_10] = (u32)Script_ClearGridFlag10,
@@ -739,8 +765,8 @@ u32 gScriptOpHandlers[432] = {
     [SCR_OP_SET_FLAG_BY_ZONE] = (u32)Scr_SetFlagByZone,
     [SCR_OP_SET_PLAYER_COUNTER] = (u32)script_op_store_session_counter,
     [233] = (u32)script_op_condition_use_counter,
-    [SCR_OP_IF_CHARACTER_IN_GAME] = (u32)Scr_IfKindInGame,
-    [SCR_OP_FLAG_IF_CHARACTER_IN] = (u32)Scr_FlagIfCharacterIn,
+    [SCR_OP_IF_CHARACTER_IN_GAME] = (u32)Scr_IfCharacterInGame,
+    [SCR_OP_FLAG_IF_CHARACTER_IN] = (u32)Scr_FlagIfLastHitBy,
     [SCR_OP_IF_EVENT_FLAG_ONLY] = (u32)Scr_IfFlagAB,
     [SCR_OP_IF_FLAG_PAIR] = (u32)Scr_IfFlagPair,
     [SCR_OP_IF_DIFFICULTY] = (u32)Scr_IfDifficulty,
@@ -749,7 +775,7 @@ u32 gScriptOpHandlers[432] = {
     [SCR_OP_SET_RENDER_MASK_BIT] = (u32)f2_func_00671430,
     [SCR_OP_SET_ROOM_COUNTER] = (u32)Scr_SetCounterByDifficulty,
     [243] = (u32)Script_SetDoorValueBySub,
-    [SCR_OP_SET_FLAG_ROW_BIT] = (u32)script_op_set_strided_halfword_bank,
+    [SCR_OP_SET_FLAG_ROW_BIT] = (u32)Scr_HoldRoomSwitch,
     [SCR_OP_CLEAR_FLAG_ROW_BIT] = (u32)Script_ClearRowBit,
     [246] = (u32)Script_EnableZoneD,
     [247] = (u32)func_00671690,
@@ -765,7 +791,7 @@ u32 gScriptOpHandlers[432] = {
     [263] = (u32)Script_SetZone4Value,
     [SCR_OP_CLOSE_MENUS] = (u32)Scr_CloseMenus,
     [265] = (u32)func_00671D60,
-    [266] = (u32)script_op_set_global_byte_4bae89_bit1,
+    [266] = (u32)Scr_SetGameByteBit0,
     [267] = (u32)Script_SetPlayerFlag80000,
     [268] = NOP, NOP, NOP, NOP,   /* 268-271: unused */
     [SCR_OP_SET_VAR] = (u32)Scr_SetVar,
@@ -775,8 +801,8 @@ u32 gScriptOpHandlers[432] = {
     [SCR_OP_CLEAR_VARS] = (u32)Scr_ClearVars,
     [277] = (u32)Script_ClearPlayerTally,
     [278] = (u32)Script_SumPlayerTally,
-    [SCR_OP_CLEAR_FACTS] = (u32)Scr_ClearFacts,
-    [SCR_OP_SET_LAST_PICKED_ITEM] = (u32)Scr_SetLastPickedItem,
+    [SCR_OP_CLEAR_FACTS] = (u32)Scr_ClearItemUseCounts,
+    [SCR_OP_SET_LAST_PICKED_ITEM] = (u32)Scr_SetCountedItem,
     [281] = NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 281-287: unused */
     [SCR_OP_TIMER_ON] = (u32)Scr_TimerOn,
     [SCR_OP_TIMER_OFF] = (u32)Scr_TimerOff,
@@ -789,7 +815,7 @@ u32 gScriptOpHandlers[432] = {
     [SCR_OP_SHOW_TEXT] = (u32)Script_ShowTimedText,
     [SCR_OP_DRAW_TICK_TIMER] = (u32)ScriptOp_DrawTickTimer,
     [308] = (u32)Scr_RestartKind5ZoneFull,
-    [309] = (u32)Scr_ArmZoneRandom,
+    [309] = (u32)Scr_PlaceFileByDifficulty,
     [310] = (u32)Scr_ArmZoneA,
     [311] = NOP, NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 311-318: unused */
     [319] = NOP,   /* 319: unused */
@@ -801,7 +827,7 @@ u32 gScriptOpHandlers[432] = {
     [SCR_OP_IF_NOBODY_OUT] = (u32)Scr_IfAllPlayersIn,
     [SCR_OP_IF_PLAYER_COUNT] = (u32)Scr_IfPlayerCount,
     [340] = NOP,   /* 340: unused */
-    [SCR_OP_IF_OUR_CHARACTER] = (u32)Scr_IfOurKind,
+    [SCR_OP_IF_OUR_CHARACTER] = (u32)Scr_IfOurCharacter,
     [SCR_OP_IF_PLAYER_TEST] = (u32)Scr_IfPlayerTestF2,
     [SCR_OP_SET_FLAG_WHEN_IN_ZONE] = (u32)Scr_SetFlagWhenInZone,
     [SCR_OP_IF_TRUE] = (u32)Script_EnterAlwaysTrueIf,
@@ -811,8 +837,8 @@ u32 gScriptOpHandlers[432] = {
     [SCR_OP_MOVE_ENEMY] = (u32)Scr_MoveEnemy,
     [353] = NOP, NOP,   /* 353-354: unused */
     [355] = (u32)script_op_arm_type35_records,
-    [SCR_OP_SET_ENEMY_GROUP_GONE] = (u32)Script_SetBit,
-    [SCR_OP_BRING_BACK_ENEMY_GROUP] = (u32)Scr_ReleaseEnemyGroup,
+    [SCR_OP_SWITCH_ON_ENEMY_GROUP] = (u32)Scr_AddEnemyGroup,
+    [SCR_OP_SWITCH_OFF_ENEMY_GROUP] = (u32)Scr_RemoveEnemyGroup,
     [358] = (u32)func_00673B40,
     [SCR_OP_SET_FLAG_WHEN_ENEMIES_IN_ZONE] = (u32)Scr_SetFlagWhenEnemiesInZone,
     [360] = (u32)script_op_update_record_transform,
@@ -1078,7 +1104,7 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(SCR_OP_GIVE_ITEM_TO_CHARACTER, (u32)Scr_GiveItemToCharacter, SKIP_ALL),
     ROW(SCR_OP_GIVE_ITEM_TO_NPC, (u32)Scr_GiveItemToNpc, SKIP_ALL),
     ROW(SCR_OP_SELECT_ITEM_BY_ID, (u32)Scr_SelectItemById, SKIP_ALL),
-    ROW(SCR_OP_SELECT_ITEM_BY_TYPE, (u32)Scr_SelectItemByType, SKIP_ALL),
+    ROW(SCR_OP_SELECT_ITEM_BY_TYPE, (u32)Scr_SelectItemByCharacter, SKIP_ALL),
     ROW(SCR_OP_NPC_HOLD_ITEM, (u32)Scr_NpcHoldItem, SKIP_ALL),
     ROW(62, (u32)func_0066D4F0, SKIP_ALL),
     ROW(63, (u32)func_0066D590, SKIP_ALL),
@@ -1089,13 +1115,13 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(68, (u32)Script_SetFlag, SKIP_GUESTS),
     ROW(SCR_OP_SET_OPTION, (u32)Scr_SetOption, SKIP_ALL),
     ROW(SCR_OP_CLAIM_REQUEST_OR_RELEASE, (u32)Script_ClaimRequestOrRelease, SKIP_ALL),
-    ROW(71, (u32)script_op_condition_predicate_nonzero, SKIP_ALL),
-    ROW(72, (u32)script_op_condition_predicate_equals_one, SKIP_ALL),
+    ROW(71, (u32)Scr_IfClaimHeld, SKIP_ALL),
+    ROW(72, (u32)Scr_IfClaimHeldByOther, SKIP_ALL),
     ROW(SCR_OP_IF_RANDOM_FLAG, (u32)Scr_IfRandomFlag, SKIP_ALL),
     ROW(SCR_OP_SET_ZONE_FLAGS, (u32)Scr_SetZoneFlags, SKIP_ALL),
     ROW(75, (u32)script_op_set_type_one_packed_parameter, SKIP_ALL),
     ROW(SCR_OP_SHOW_MAP_LEVEL, (u32)Scr_ShowMapLevel, SKIP_GUESTS),
-    ROW(77, (u32)Script_IfGlobalMaskBit, SKIP_GUESTS),
+    ROW(77, (u32)Scr_IfMapLevelShown, SKIP_GUESTS),
     ROW(78, (u32)Script_SetRoomBit, SKIP_GUESTS),
     ROW(79, NOP, 0),
     ROW(80, (u32)ScriptOp_SetZoneValue, SKIP_GUESTS),
@@ -1119,14 +1145,14 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(SCR_OP_MESSAGE, (u32)Scr_MessageF2, SKIP_GUESTS),
     ROW(99, (u32)script_op_select_paired_control_action, SKIP_GUESTS),
     ROW(100, (u32)Script_SetAllPlayersForm, SKIP_GUESTS),
-    ROW(101, (u32)script_op_store_global_byte_4b9d17, SKIP_GUESTS),
+    ROW(101, (u32)Scr_SetWorldByte, SKIP_GUESTS),
     ROW(102, NOP, 0),
     ROW(103, (u32)func_0066E730, SKIP_GUESTS),
     ROW(104, (u32)Script_SetPlayerRow, SKIP_GUESTS),
-    ROW(SCR_OP_BOOK_START_POINT, (u32)Scr_BookStartPoint, SKIP_GUESTS),
+    ROW(SCR_OP_BOOK_START_POINT, (u32)Scr_SendPlayer, SKIP_GUESTS),
     ROW(SCR_OP_CLEAR_START_POINTS, (u32)func_0066E940, SKIP_GUESTS),
     ROW(107, (u32)script_op_raise_global_request_4bae30, SKIP_GUESTS),
-    ROW(SCR_OP_BOOK_START_POINT_AND_REACT, (u32)Scr_BookStartPointAndReact, SKIP_ALL),
+    ROW(SCR_OP_BOOK_START_POINT_AND_REACT, (u32)Scr_SendPlayerAndReact, SKIP_ALL),
     ROW(109, NOP, 0),
     ROW(110, NOP, 0),
     ROW(111, NOP, 0),
@@ -1147,7 +1173,7 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(126, (u32)script_op_set_record32_flag1, SKIP_ALL),
     ROW(127, (u32)script_op_clear_record32_flag1, SKIP_ALL),
     ROW(SCR_OP_PLACE_NPC_MODEL, (u32)Script_PlaceNpc, SKIP_ALL),
-    ROW(SCR_OP_UNPLACE_NPC_MODEL, (u32)script_op_object_release_and_notify, SKIP_ALL),
+    ROW(SCR_OP_UNPLACE_NPC_MODEL, (u32)Scr_RemoveNpc, SKIP_ALL),
     ROW(130, (u32)Scr_NpcAction, SKIP_ALL),
     ROW(131, (u32)func_0066F2A0, SKIP_ALL),
     ROW(SCR_OP_REMAP_ABSENT_CHARACTERS, (u32)Scr_RemapAbsentChars, SKIP_ALL),
@@ -1163,11 +1189,11 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(142, (u32)Script_RemoveNpc, SKIP_ALL),
     ROW(143, NOP, 0),
     ROW(144, (u32)Script_StartColorFade, SKIP_ALL),
-    ROW(145, (u32)script_op_store_global_word_49f784, SKIP_ALL),
+    ROW(145, (u32)Scr_SetScreenTint, SKIP_ALL),
     ROW(146, NOP, 0),
     ROW(SCR_OP_NEW_MODEL_CALLBACK_TASK, (u32)Scr_NewModelCallbackTask, SKIP_ALL),
     ROW(148, (u32)script_op_create_linked_task_type_five, SKIP_ALL),
-    ROW(SCR_OP_TRIGGER_ROOM_MODEL_TURN, (u32)script_op_start_actor_callback, SKIP_OTHERS | SKIP_SELF),
+    ROW(SCR_OP_TRIGGER_ROOM_MODEL_TURN, (u32)Scr_TriggerRoomModelTurnOffline, SKIP_OTHERS | SKIP_SELF),
     ROW(150, NOP, 0),
     ROW(151, NOP, 0),
     ROW(152, NOP, 0),
@@ -1182,7 +1208,7 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(161, (u32)Script_ClearGlobalMaskBit, SKIP_ALL),
     ROW(162, (u32)script_op_set_global_mask_all, SKIP_ALL),
     ROW(163, (u32)script_op_clear_global_mask_all, SKIP_ALL),
-    ROW(SCR_OP_SET_EXTENDED_FLAG_BIT, (u32)Scr_SetEnemyGroupGone, SKIP_ALL),
+    ROW(SCR_OP_SET_EXTENDED_FLAG_BIT, (u32)Scr_SwitchOnEnemyGroup, SKIP_ALL),
     ROW(SCR_OP_CLEAR_EXTENDED_FLAG_BIT, (u32)script_op_clear_extended_flag_bit, SKIP_ALL),
     ROW(SCR_OP_START_EFFECT, (u32)Scr_StartEffect, SKIP_ALL),
     ROW(SCR_OP_END_EFFECTS, (u32)Scr_EndEffects, SKIP_ALL),
@@ -1198,10 +1224,10 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(SCR_OP_HIDE_ROOM_PART, (u32)func_0066FC90, SKIP_ALL),
     ROW(178, (u32)func_0066FCD0, SKIP_ALL),
     ROW(179, (u32)func_0066FD10, SKIP_ALL),
-    ROW(180, (u32)script_op_adjust_actor_matrix, SKIP_ALL),
+    ROW(180, (u32)Scr_AdjustRoomModel, SKIP_ALL),
     ROW(181, (u32)Scr_SetZoneSwitchValue, SKIP_ALL),
     ROW(182, NOP, 0),
-    ROW(183, (u32)script_op_condition_strided_halfword, SKIP_ALL),
+    ROW(183, (u32)Scr_IfDoorMark, SKIP_ALL),
     ROW(SCR_OP_IF_FLAG_WORD, (u32)func_0066FFF0, SKIP_ALL),
     ROW(185, NOP, 0),
     ROW(186, NOP, 0),
@@ -1212,8 +1238,8 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(191, NOP, 0),
     ROW(SCR_OP_ENABLE_GRID_PART, (u32)Scr_EnableGridPart, SKIP_ALL),
     ROW(SCR_OP_DISABLE_GRID_PART, (u32)Scr_DisableGridPart, SKIP_ALL),
-    ROW(SCR_OP_IF_ROOM_PART, (u32)Scr_IfRoomPart, SKIP_ALL),
-    ROW(195, (u32)Script_IfGridPresent, SKIP_ALL),
+    ROW(SCR_OP_IF_ROOM_PART, (u32)Scr_IfMarkedSquareHoldsF2, SKIP_ALL),
+    ROW(195, (u32)Scr_IfMarkedSquareTaken, SKIP_ALL),
     ROW(SCR_OP_MOVE_GRID_PART, (u32)script_op_set_grid_object_pos, SKIP_ALL),
     ROW(SCR_OP_SET_ROOM_OBJECT_FLAG_10, (u32)Script_SetGridFlag10, SKIP_ALL),
     ROW(SCR_OP_CLEAR_ROOM_OBJECT_FLAG_10, (u32)Script_ClearGridFlag10, SKIP_ALL),
@@ -1252,8 +1278,8 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(SCR_OP_SET_FLAG_BY_ZONE, (u32)Scr_SetFlagByZone, SKIP_OTHERS | SKIP_SELF),
     ROW(SCR_OP_SET_PLAYER_COUNTER, (u32)script_op_store_session_counter, 0),
     ROW(233, (u32)script_op_condition_use_counter, 0),
-    ROW(SCR_OP_IF_CHARACTER_IN_GAME, (u32)Scr_IfKindInGame, 0),
-    ROW(SCR_OP_FLAG_IF_CHARACTER_IN, (u32)Scr_FlagIfCharacterIn, 0),
+    ROW(SCR_OP_IF_CHARACTER_IN_GAME, (u32)Scr_IfCharacterInGame, 0),
+    ROW(SCR_OP_FLAG_IF_CHARACTER_IN, (u32)Scr_FlagIfLastHitBy, 0),
     ROW(SCR_OP_IF_EVENT_FLAG_ONLY, (u32)Scr_IfFlagAB, 0),
     ROW(SCR_OP_IF_FLAG_PAIR, (u32)script_op_ed_condition_first_flag, 0),
     ROW(SCR_OP_IF_DIFFICULTY, (u32)Scr_IfDifficulty, 0),
@@ -1262,9 +1288,9 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(SCR_OP_SET_RENDER_MASK_BIT, (u32)script_op_f1_set_room_mask_byte, SKIP_GUESTS),
     ROW(SCR_OP_SET_ROOM_COUNTER, (u32)Scr_SetCounterByDifficulty, SKIP_GUESTS),
     ROW(243, (u32)script_op_f3_set_scene_half_66, SKIP_GUESTS),
-    ROW(SCR_OP_SET_FLAG_ROW_BIT, (u32)script_op_set_strided_halfword_bank, SKIP_GUESTS),
+    ROW(SCR_OP_SET_FLAG_ROW_BIT, (u32)Scr_HoldRoomSwitch, SKIP_GUESTS),
     ROW(SCR_OP_CLEAR_FLAG_ROW_BIT, (u32)Script_ClearRowBit, SKIP_GUESTS),
-    ROW(246, (u32)script_op_f6_activate_category_d_scene, SKIP_GUESTS),
+    ROW(246, (u32)Scr_EnableShutterZones, SKIP_GUESTS),
     ROW(247, (u32)func_00671690, SKIP_ALL),
     ROW(SCR_OP_SET_DOOR_ZONE, (u32)func_006D8C10, SKIP_GUESTS),
     ROW(249, NOP, 0),
@@ -1284,7 +1310,7 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(263, (u32)Script_SetZone4Value, SKIP_ALL),
     ROW(SCR_OP_CLOSE_MENUS, (u32)Scr_CloseMenus, SKIP_ALL),
     ROW(265, (u32)func_00671D60, SKIP_OTHERS | SKIP_SELF),
-    ROW(266, (u32)script_op_set_global_byte_4bae89_bit1, SKIP_ALL),
+    ROW(266, (u32)Scr_SetGameByteBit0, SKIP_ALL),
     ROW(267, (u32)Script_SetPlayerFlag80000, 0),
     ROW(268, NOP, 0),
     ROW(269, NOP, 0),
@@ -1297,8 +1323,8 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(SCR_OP_CLEAR_VARS, (u32)Scr_ClearVars, SKIP_GUESTS),
     ROW(277, (u32)Script_ClearPlayerTally, SKIP_GUESTS),
     ROW(278, (u32)Script_SumPlayerTally, SKIP_GUESTS),
-    ROW(SCR_OP_CLEAR_FACTS, (u32)Scr_ClearFacts, SKIP_GUESTS),
-    ROW(SCR_OP_SET_LAST_PICKED_ITEM, (u32)Scr_SetLastPickedItem, SKIP_GUESTS),
+    ROW(SCR_OP_CLEAR_FACTS, (u32)Scr_ClearItemUseCounts, SKIP_GUESTS),
+    ROW(SCR_OP_SET_LAST_PICKED_ITEM, (u32)Scr_SetCountedItem, SKIP_GUESTS),
     ROW(281, NOP, 0),
     ROW(282, NOP, 0),
     ROW(283, NOP, 0),
@@ -1327,7 +1353,7 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(SCR_OP_SHOW_TEXT, (u32)Script_ShowTimedText, SKIP_ALL),
     ROW(SCR_OP_DRAW_TICK_TIMER, (u32)ScriptOp_DrawTickTimer, SKIP_ALL),
     ROW(308, (u32)Scr_RestartKind5ZoneFull, SKIP_ALL),
-    ROW(309, (u32)Scr_ArmZoneRandom, SKIP_ALL),
+    ROW(309, (u32)Scr_PlaceFileByDifficulty, SKIP_ALL),
     ROW(310, (u32)Scr_ArmZoneA, SKIP_ALL),
     ROW(311, NOP, 0),
     ROW(312, NOP, 0),
@@ -1359,7 +1385,7 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(SCR_OP_IF_NOBODY_OUT, (u32)Scr_IfAllPlayersIn, SKIP_GUESTS),
     ROW(SCR_OP_IF_PLAYER_COUNT, (u32)Scr_IfPlayerCount, SKIP_GUESTS),
     ROW(340, NOP, 0),
-    ROW(SCR_OP_IF_OUR_CHARACTER, (u32)Scr_IfOurKind, SKIP_GUESTS),
+    ROW(SCR_OP_IF_OUR_CHARACTER, (u32)Scr_IfOurCharacter, SKIP_GUESTS),
     ROW(SCR_OP_IF_PLAYER_TEST, (u32)Scr_IfPlayerTestF2, 0),
     ROW(SCR_OP_SET_FLAG_WHEN_IN_ZONE, (u32)Scr_SetFlagWhenInZone, SKIP_ALL),
     ROW(SCR_OP_IF_TRUE, (u32)Script_EnterAlwaysTrueIf, SKIP_GUESTS),
@@ -1374,8 +1400,8 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(353, NOP, 0),
     ROW(354, NOP, 0),
     ROW(355, (u32)script_op_arm_type35_records, SKIP_ALL),
-    ROW(SCR_OP_SET_ENEMY_GROUP_GONE, (u32)Script_SetBit, SKIP_ALL),
-    ROW(SCR_OP_BRING_BACK_ENEMY_GROUP, (u32)Scr_ReleaseEnemyGroup, SKIP_ALL),
+    ROW(SCR_OP_SWITCH_ON_ENEMY_GROUP, (u32)Scr_AddEnemyGroup, SKIP_ALL),
+    ROW(SCR_OP_SWITCH_OFF_ENEMY_GROUP, (u32)Scr_RemoveEnemyGroup, SKIP_ALL),
     ROW(358, (u32)func_00673B40, SKIP_ALL),
     ROW(SCR_OP_SET_FLAG_WHEN_ENEMIES_IN_ZONE, (u32)Scr_SetFlagWhenEnemiesInZone, SKIP_ALL),
     ROW(360, (u32)script_op_update_record_transform, SKIP_ALL),
@@ -1438,7 +1464,7 @@ u32 gScriptOpHandlersPerPlayer[864] = {
     ROW(417, (u32)Script_CallForPlayers, SKIP_ALL),
     ROW(418, (u32)script_op_warp_partner_to_room, SKIP_ALL),
     ROW(419, (u32)script_op_set_partner_action, SKIP_ALL),
-    ROW(420, (u32)script_op_1a4_set_active_single_actor, SKIP_ALL),
+    ROW(420, (u32)Scr_SetPartnerStopped, SKIP_ALL),
     ROW(421, (u32)Script_SetPlayerFlag1050, 0),
     ROW(422, (u32)script_op_1a6_set_single_actor, 0),
     ROW(423, (u32)func_006D9760, 0),
@@ -1487,7 +1513,7 @@ void (*D_0074DAD0[4])() = {
 void (*D_0074DE40[24])() = {
     Job_AskThenTryToOpen,
     Job_ShowCameraWithTwoSounds,
-    Job_RunLetterLock,
+    Job_RunSignLock,
     Job_AskThenSetFlag,
     Job_AskWhenFlag35IsUpC,
     Job_RaiseModelWithCamera,
@@ -1516,7 +1542,7 @@ u32 D_0074DFF0[12] = {
     0x000A0008U, 0x00050003U, 0x00060005U, 0x00080006U,
 };
 
-u32 D_0074E570[4] = {
+u32 gShotPlaces[4] = {
     (u32)D_0074E4D0, (u32)D_0074E500, (u32)D_0074E520, (u32)D_0074E550,
 };
 
@@ -1560,12 +1586,13 @@ void (*D_0074EE20[20])() = {
     Job_RunFourDigitLockB, Job_AskWithCameraOnce, Job_ShowCameraUntilFlag, Job_FadeRoomParts, func_006FB020,
     Job_AskToUseItemHere, Job_OfferOneOfFourItems, Job_AskWithCameraAndLine, func_006FB9F0, Job_RunSwitchedLamps,
     Job_PlayTwoChanceSounds, PoseJob_Run, Job_TurnToNextFlag, Job_AskWithCamera,
-    Job_FlickerModelByFlag, Job_RunFourDigitLock, Job_AlternateTwoSounds, func_006FCFF0, tick_message64_then_flag60,
+    Job_FlickerModelByFlag, Job_RunFourDigitLock, Job_AlternateTwoSounds, Job_RaiseFlagAfterTime,
+    Job_AskThenFlag,
     Job_SpawnFourEffects,
 };
 
 void (*D_006D5E70[4])() = {
-    func_006FC0C0, func_006FC0F0, Job_End, Job_WaitForActor,
+    func_006FC0C0, func_006FC0F0, Job_End, Job_ContinueIfActorReady,
 };
 
 u32 D_0074F040[12] = {
@@ -1721,9 +1748,9 @@ u32 D_0074FEB0[4] = {
 };
 
 void (*D_0074FF30[12])() = {
-    func_006FE170, func_006FE890, func_006FF230, func_00701A70, func_00701BC0,
-    Enemy_UpdateBrain, Enemy_RunWithTarget, func_00700190, Enemy41_StepComeThroughDoor, func_006FE870,
-    Enemy_SlideToSavedPos10B, func_006FE5E0,
+    Enemy41_RunSetUpAction, Enemy41_RunMoveAction, Enemy41_RunAttackAction, func_00701A70, Enemy41_RunDeadAction,
+    Enemy_UpdateBrain, Enemy_RunWithTarget, Enemy41_RunDoorAction, Enemy41_StepComeThroughDoor, func_006FE870,
+    Enemy_SlideToSavedPos10B, Enemy41_RunDropInAction,
 };
 
 void (*D_0074FF60[4])() = {
@@ -1753,9 +1780,9 @@ void (*D_0074FFD0[4])() = {
 };
 
 void (*D_00750110[12])() = {
-    func_00703ED0, func_007046C0, func_00705060, func_00707EC0, func_00708010,
-    Npc_UpdateBrainA, Npc_UpdateBrainB, Enemy_StepAction, Enemy41_StepComeThroughDoorB, func_007046A0,
-    Enemy_SlideToSavedPos10C, func_007043D0,
+    Enemy41_RunSetUpActionB, Enemy41_RunMoveActionB, Enemy41_RunAttackActionB, func_00707EC0, Enemy41_RunDeadActionB,
+    Enemy41_RunAction5, Enemy41_RunAction6, Enemy_StepAction, Enemy41_StepComeThroughDoorB, func_007046A0,
+    Enemy_SlideToSavedPos10C, Enemy41_RunDropInActionB,
 };
 
 void (*D_00750140[4])() = {
@@ -1795,7 +1822,7 @@ void (*D_00750340[8])() = {
 };
 
 void (*D_007507D0[8])() = {
-    Enemy44_Start, Enemy_RunStepAndCountDown, Enemy44_RunUntouchableAction, func_0070D200, Enemy44_RunHurtAction,
+    Enemy44_Start, Enemy_RunStepAndCountDown, Enemy44_RunAttackAction, func_0070D200, Enemy44_RunHurtAction,
     NULL, NULL, NULL,
 };
 
@@ -1805,23 +1832,23 @@ void (*D_007507F0[12])() = {
     NULL, NULL,
 };
 
-u32 D_00750820[4] = {
+u32 gEnemy44AttackSteps[4] = {
     0x0070C7D0U, (u32)Enemy44_StepGrabMotion, (u32)Enemy44_StepHoldTarget, (u32)Enemy44_StepSendParts,
 };
 
-u32 D_00750830[4] = {
+u32 gEnemy44HurtSteps[4] = {
     0x0070D2D0U, (u32)Enemy_StepGetUpAgain, (u32)Enemy44_StepDie, 0x00000000U,
 };
 
 void (*D_00750AF0[16])() = {
-    Job_RollFlagByDifficulty, Job_ClaimSpot, Job_OfferItemLeftAtSpot, Job_RunSignLock, Job_EnableZonesOfRoom,
+    Job_RollFlagByCharacter, Job_ClaimSpot, Job_OfferCarriedItem, Job_RunLetterLock, Job_EnableZonesOfRoom,
     Job_RollOneOfThree, Job_AskThenToggleFlag, Job_EndAtOnceD, Job_RunPlatePuzzle, Job_EndAtOnceE,
     Job_AskThenShowTwoCameras, Job_RepeatEffectWhileFlags, Job_SetFlagIfPlayerInZone, Job_StartThreeEffects, NULL,
     NULL,
 };
 
 void (*D_00750F80[8])() = {
-    Job_SetFlagsWhenListedGone, func_00714160, Job_WalkThroughList, Job_SpawnEffectOnRoomPlayers, Job_CountTimeLeft,
+    Job_SetFlagsWhenEnemiesGone, func_00714160, Job_WalkThroughList, Job_SpawnEffectOnRoomPlayers, Job_CountTimeLeft,
     NULL, NULL, NULL,
 };
 
@@ -1840,7 +1867,7 @@ void (*D_007510B0[8])() = {
     Job_DoNothing, NULL, NULL,
 };
 
-/* The table at 0x007513C0 is the jump table of Char_StepSideRoll, built from C. */
+/* The table at 0x007513C0 is the jump table of Char_StepSideMove, built from C. */
 
 /* The table at 0x00751480 is Effect_SampleTrackPose's jump table, built from C. */
 

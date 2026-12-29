@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libcdvd/func_00192560.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef signed short s16;
 typedef unsigned short u16;
@@ -39,9 +38,7 @@ extern const char D_0021A248[];
    size; `horizontal_offset`, `vertical_offset`, a shift of the picture on the screen.
    Step map: (1) read the TV mode and the screen-position setting the console's owner chose; (2) set the common values;
    (3) work out the picture's place for NTSC, PAL or the 480-line progressive mode.
-   Name: Sony's, from Pro Evolution Soccer 6's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Pro Evolution Soccer 6's decomp. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/sceGsSetDefDispEnv.c sceGsSetDefDispEnv
 void sceGsSetDefDispEnv(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 width, s16 height,
                    s16 horizontal_offset, s16 vertical_offset) {
@@ -167,6 +164,7 @@ void sceGsSetDefDispEnv(struct sceGsDispEnv *output, s16 pixel_storage_format, s
             (((u64)((s64)((width * 2) - 1))) << 32);
     /* Any other mode is not supported: print a message for developers. */
     } else {
+        /* @bug: the message prints the mode, but the call does not pass it. */
         scePrintf(D_0021A248);
     }
     /* The colour shown outside the picture is black. */

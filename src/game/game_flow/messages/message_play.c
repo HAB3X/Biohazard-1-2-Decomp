@@ -33,7 +33,7 @@ s32 Movie_GetState(void);
 void Msg_Play(void);   /* File 2's own Msg_Play */
 s32 func_1BB080(void);       /* File 2's LevelFade_IsDone */
 #endif
-void Item_SendAck(s16 *m);
+void Msg_SendSkip(s16 *m);
 
 /* File 1: resumes stream channel 1 (File 2's twin is StreamChannel0_Resume in event_messages_f2.c).
    File 1 only. */
@@ -66,16 +66,13 @@ void Msg_CheckSkipRequest(void) {
         end >>= 1;
     }
     if (now >= 0x20 && end - now >= 0x20 && (gCtrl[0] & 0x8000)) {
-        Item_SendAck(m);
+        Msg_SendSkip(m);
     }
 }
 
 /* Plays a message, one step per call: (0) starts the stream or movie, (1) waits for the stream, (2) waits for the
    movie to start, (3) runs each frame until the message ends or is skipped.
-   Runs when Msg_PlayQueued calls it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when Msg_PlayQueued calls it. */
 void Msg_Play(void) {
     s32 end;
     s32 i;
@@ -140,7 +137,7 @@ void Msg_Play(void) {
 #ifdef VERSION_F2
         Msg_LoadAckFlags();
 #endif
-        if (Msg_AllSeenToEnd() != 0) {
+        if (Msg_AllAskedToSkip() != 0) {
             gMsgWorkPtr->step++;
             gMsgWorkPtr->sub = 0;
             gMsgWorkPtr->sub2 = 0;
@@ -176,7 +173,7 @@ void Msg_Play(void) {
             }
             MsgCam_UpdateKeys();
             for (i = 0; i < gMsgWork.unk1C; i++) {
-                VER(LightKey_Interpolate, Light_SetFromKeys)(i);
+                LightKey_Interpolate(i);
             }
             MsgCam_UpdateCut();
             Backdrop_UpdateColour();
@@ -234,10 +231,10 @@ s32 Msg_PlayQueued(void) {
         stop_stream_channel(VER(1, 0));
         stop_stream_channel(VER(2, 1));
         Msg_ShowNext();
-        if (gMsgWork.item == 0) {
+        if (gMsgWork.flag == 0) {
             gMsgWork.owner = 0;
         } else {
-            gMsgWork.owner = gWorldState.flagOwner[gMsgWork.item];
+            gMsgWork.owner = gWorldState.flagOwner[gMsgWork.flag];
         }
         memset(gMsgWork.sets, 0, 0x9D8);
         Msg_ReleaseRoomAndListChars();
@@ -258,12 +255,9 @@ s32 Msg_PlayQueued(void) {
     return r;
 }
 
-/* Takes the next queued message: collects the players it is for (those in the room of its item's owner, or all),
-   loads it and starts the fade.
-   Runs when GamePhase_PlayMessage calls it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Takes the next queued message: collects the players it is for (those in the room of the player who raised its event
+   flag, or all), loads it and starts the fade.
+   Runs when GamePhase_PlayMessage calls it. */
 void Msg_BeginNext(void) {
     s32 i;
     s32 n;
@@ -285,10 +279,10 @@ void Msg_BeginNext(void) {
     gGame.msgPlaying = 1;
     VER(gGame.unkCA, D_0048C02A[0]) = 1;
     Msg_ClearActors();
-    if (gMsgWork.item == 0) {
+    if (gMsgWork.flag == 0) {
         gMsgWork.owner = 0;
     } else {
-        gMsgWork.owner = gWorldState.flagOwner[gMsgWork.item];
+        gMsgWork.owner = gWorldState.flagOwner[gMsgWork.flag];
     }
     cnt = gCharacterCount;
     gMsgWork.n = 0;
@@ -336,7 +330,7 @@ void Msg_BeginNext(void) {
     } else {
         MessageScreen_StartForMessage();
     }
-    D_003AEF6C[0] = 0;
+    gShownEffectMask[0] = 0;
     D_003AEF70[0] = -1;
     if (Msg_LoadResources() != 0) {
         gGame.msgPlaying = 0;

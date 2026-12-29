@@ -21,8 +21,6 @@
 
 extern DrawObjFull gPlayers[];
 extern u32 gEventFlags[];
-extern PlayerByte D_47C804[];
-extern PlayerWord D_47C8E8[];
 extern u8 gGamePlayerNo[];
 
 void Actor_QueueReaction(DrawObjFull *o, u8 code);

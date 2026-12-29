@@ -11,10 +11,8 @@
 #include "door_walk_on.h"
 #include "char_step_walk_on_through_door_f1_decls.h"
 
-/* Lowers the weapon back to action 1 idle motion over blend frames.
-   Games: File 1 only.
-   Versions: Japanese. */
-static inline void lower_raised_weapon(DrawObjFull *o, s16 idle, f32 blend) {
+/* Lets the character stand again, its motion blended in over so many frames. */
+static inline void stand_again(DrawObjFull *o, s16 idle, f32 blend) {
     o->motionKind = 0;
     o->actionFlags &= ~1;
     o->act[0] = 1;
@@ -27,12 +25,9 @@ static inline void lower_raised_weapon(DrawObjFull *o, s16 idle, f32 blend) {
 }
 
 
-/* Steps crawling under an obstacle (action 1 steps 0x43 and 0x66): shifts pos forward by walkOn, plays motion 0x2021
-   while pulling the model's root and bone Z back by the remaining moveSum[2], then stands up with motion 0x2024 in
-   step 0x43 or switches to step 0x74 in step 0x66 before returning to idle.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Goes on on the other side of a door while its model catches up (action 1, steps 0x43 and 0x66): shifts pos forward by
+   walkOn, plays motion 0x2021 while pulling the model's root and bone Z back by the remaining moveSum[2], then stands
+   up with motion 0x2024 in step 0x43 or switches to step 0x74 in step 0x66 before returning to idle. */
 void Char_StepWalkOnThroughDoor(DrawObjFull *o) {
     f32 v[3];
     ObjModel *mdl;
@@ -134,7 +129,7 @@ void Char_StepWalkOnThroughDoor(DrawObjFull *o) {
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
-        lower_raised_weapon(o, 0x2050, 10.0f);
+        stand_again(o, 0x2050, 10.0f);
         break;
     }
 }

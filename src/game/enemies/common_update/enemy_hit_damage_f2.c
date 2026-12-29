@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > enemies > common update > enemy_hit_damage_f2.c */
 /* File 2's version of the function that applies damage to an enemy, which also credits the kill and tells the other
-   players when it kills (File 1's is in enemy_damage_and_route_goal.c).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   players when it kills (File 1's is in enemy_damage_and_route_goal.c). */
 #include "common.h"
 #include "object.h"
 #include "thing.h"
@@ -36,10 +33,7 @@ typedef struct {
    On a kill it counts the kill for the player who made it, marks the enemy as killed here, and, when the killer is a
    player, tells the other players who it was (message 4).
 
-   Runs from each enemy type's hit answer when it is hit; you see it flinch, fall or die by what it answers.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs from each enemy type's hit answer when it is hit; you see it flinch, fall or die by what it answers. */
 s32 Enemy_ApplyHitDamage(Thing *t, s32 player, s16 lim) {
     DamageView *info = (DamageView *)t;
     s16 hp = t->hp;

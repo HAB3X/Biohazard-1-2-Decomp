@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > scripts > script_ops_pair_flag_and_room_pick_f1.c */
 /* GAME.BIN, File 1: a room script op that sets an event flag by what last hit a player, and a draft op that moves a
-   leech-man enemy set to a player's room.
-   Games: File 1 only.
-   Versions: Japanese. */
+   leech-man enemy set to a player's room. */
 
 #include "common.h"
 #include "ver.h"
@@ -27,9 +25,7 @@ DrawObjFull *Char_Get(s32 kind, s32 id);
    by a character of the kind the script names (its first number) whose record holds the script's second number in
    its fifth byte (what that byte holds is not known yet). The "last hitter" is the character that hit that player
    last. Returns 0 (the script goes on). Runs from a room's script; the flag then lets the story react to who hurt you.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 script_op_set_flag_on_actor_pair_match(s32 *args) {
     s32 flag = args[2];
     u8 a = args[0];
@@ -55,9 +51,7 @@ s32 script_op_set_flag_on_actor_pair_match(s32 *args) {
    Runs from The Hive's room scripts: you may meet a leech man in the room you are in.
    Code note: the player count is a byte that can be below 0 as this function reads it, and not as
    script_op_set_flag_on_actor_pair_match above does.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 ScriptOp_MoveEnemySetToPlayer(u8 *op) {
     u8 room;
     s16 i;

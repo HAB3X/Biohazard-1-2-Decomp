@@ -3,10 +3,7 @@
    dead and waiting hidden for its enemy set's signal.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -45,12 +42,10 @@ void Licker_ChooseNextAction(Thing *t);
 /* Action 5 (hidden), step 3: a licker that died comes back by walking in at the room's respawn point
    (Licker_ReturnFromHidingStep picks this step). You see it appear and crawl in (motion 6) for five seconds (300
    60ths of a second); then it is no longer hidden and starts moving about (action 1, step 0).
-   Name: worked out from what it does.
-   File 2 does not use it: its hidden step 3 does nothing.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   File 2 does not use it: its hidden step 3 does nothing. */
 void Licker_WalkInStep(Thing *t) {
-    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -77,12 +72,8 @@ void Licker_WalkInStep(Thing *t) {
    when act[3], the step's variant, is set; else motion 11, the other side) while turning to face you, until its time
    (timer1) runs out; then it picks its next move. The code is the same as step 7: the original has it twice. Pieces
    10 and 11 first stand it up from its resting crouch.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in licker_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in licker_steps_f2.c. */
 void Licker_SideStepTurnRepeatStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -112,10 +103,7 @@ void Licker_SideStepTurnRepeatStep(Thing *t) {
 
 /* Action 1 (moving about), step 10: the licker turns its back on its target. You see it turn on the spot (its turning
    motions, 13 when act[3] is set, else 12) until it faces away or its time (timer1) runs out; then it backs away
-   (step 11). Pieces 10 and 11 first stand it up from its resting crouch.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (step 11). Pieces 10 and 11 first stand it up from its resting crouch. */
 void Licker_TurnAwayStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -147,10 +135,7 @@ void Licker_TurnAwayStep(Thing *t) {
 
 /* Action 1 (moving about), step 3: one of the licker's idle steps. You see it turn on the spot (act[3], the step's
    variant, set: one way with motion 12; else the other way with motion 13), about 3 degrees a 60th of a second,
-   until its time (timer1) runs out; then it picks another idle step. Meanwhile, when it finds a target it reacts.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   until its time (timer1) runs out; then it picks another idle step. Meanwhile, when it finds a target it reacts. */
 void tick_spin_in_place(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -190,19 +175,15 @@ void tick_spin_in_place(Thing *t) {
 /* Action 4 (down), step 8: a dead licker that comes back later fades away. You see its body fade out over one second
    (60 60ths); then it is hidden (action 5, step 1), its enemy set records that, and online the other players are
    told.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in licker_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in licker_steps_f2.c. */
 void Licker_FadeOutStep(Thing *t) {
     s16 frames;
     u8 level;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -234,14 +215,10 @@ void Licker_FadeOutStep(Thing *t) {
    step. It stays hidden until the room's script releases its enemy set (the group of enemies it was placed with), then
    you see it for params[5] seconds (a number set by the room) in motion 6, its shown pose. Then it hides (piece 3)
    and its hidden step becomes 5; online, the other players are told.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in licker_hidden_and_react_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in licker_hidden_and_react_f2.c. */
 void Licker_HiddenSignalStep(Thing *t) {
-    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nobody pushes it */
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:

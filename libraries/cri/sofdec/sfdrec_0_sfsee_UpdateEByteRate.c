@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdrec_0_sfsee_UpdateEByteRate.c */
 /* CRI Sofdec seeking (SFSEE): the byte rate.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 
@@ -13,9 +12,7 @@
    Code note: the two jumps (goto) to the one store at the end are needed; with the store written in both places the
    function comes out longer than the game's.
    Runs whenever a size, length or rate goes into the jump record; nothing in either game gives one.
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfdrec.c sfsee_UpdateEByteRate
 int sfsee_UpdateEByteRate(SfdPly *hn) {
     SfdRec *record = hn->see.rec;
@@ -29,7 +26,7 @@ int sfsee_UpdateEByteRate(SfdPly *hn) {
         time = record->tottime;
         unit = record->tunit;
         if (size <= 0 || time <= 0) {
-            rate = record->time;
+            rate = record->byteRate;
             if (rate > 0) {
                 goto store;
             }

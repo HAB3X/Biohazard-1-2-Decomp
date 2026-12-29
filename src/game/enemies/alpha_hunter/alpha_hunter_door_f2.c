@@ -3,10 +3,7 @@
 /* The alpha hunter, MA-124 (enemy type 22): coming into the room by a door.
 
    When the game runs it: every frame the hunter is in action 7 (coming in), step 3. Timers count frames, 30 a
-   second in play. Distances are game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   second in play. Distances are game units. */
 
 #include "common.h"
 #include "object.h"
@@ -45,10 +42,7 @@
             motion, taking part in hits and collision; at its end idle or roam
 
    Code note: the door's number is kept twice, as a small number for most calls and as a full-size one for
-   Char_StartDoorOrPose and Char_FindPosePlace, as the original does, so it rebuilds exactly.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Char_StartDoorOrPose and Char_FindPosePlace, as the original does, so it rebuilds exactly. */
 void AlphaHunter_ComeThroughDoor(Thing *t) {
     u8 kind;
     u8 room;
@@ -69,7 +63,7 @@ void AlphaHunter_ComeThroughDoor(Thing *t) {
     case 0:
         t->visible = 1; /* drawn */
         AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 0);
-        place = door = D_0071A054[t->set].v;
+        place = door = gEnemySets[t->set].place;
         if (read_zone_link_endpoint(door, &kind, &room, &bit) == 0) {
             return;
         }
@@ -135,7 +129,7 @@ void AlphaHunter_ComeThroughDoor(Thing *t) {
         t->timer1 = 50;
         AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 1);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-        Switch_SetUpFromZone((s32)t, D_0071A054[t->set].v);
+        Switch_SetUpFromZone((s32)t, gEnemySets[t->set].place);
         return;
     case 2:
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
@@ -149,7 +143,7 @@ void AlphaHunter_ComeThroughDoor(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         return;
     case 4:
-        switch (Switch_GetStatus(D_0071A054[t->set].v)) {
+        switch (Switch_GetStatus(gEnemySets[t->set].place)) {
         case 1:
         case 6:
             t->act[2] = 11;
@@ -185,7 +179,7 @@ void AlphaHunter_ComeThroughDoor(Thing *t) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->doorPending = 0;
         t->doorAction = 0;
-        place = door = D_0071A054[t->set].v;
+        place = door = gEnemySets[t->set].place;
         Char_StartDoorOrPose(1, place, (DrawObjFull *)t);
         STAND_BEFORE_DOOR();
         status = Switch_GetStatus((u8)door);
@@ -238,10 +232,7 @@ void AlphaHunter_ComeThroughDoor(Thing *t) {
 }
 
 /* As AlphaHunter_ComeThroughDoor, for a door that is always one of this room.
-   Runs as entry 0 of the table that AlphaHunter_RunEntryAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that AlphaHunter_RunEntryAction reads. */
 void AlphaHunter_ComeThroughDoorB(Thing *t) {
     Vec3 back;
     Vec3 step;
@@ -250,7 +241,7 @@ void AlphaHunter_ComeThroughDoorB(Thing *t) {
     s32 status;
 
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER;
     t->enemyFlags |= 0x201;
     t->noFloor = 0;
     switch (t->act[2]) {
@@ -259,7 +250,7 @@ void AlphaHunter_ComeThroughDoorB(Thing *t) {
         AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 0);
         t->doorPending = 0;
         t->doorAction = 0;
-        place = door = D_0071A054[t->set].v;
+        place = door = gEnemySets[t->set].place;
         Char_StartDoorOrPose(1, place, (DrawObjFull *)t);
         STAND_BEFORE_DOOR();
         if (t->doorPending != 0) {
@@ -305,7 +296,7 @@ void AlphaHunter_ComeThroughDoorB(Thing *t) {
         t->timer1 = 50;
         AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 1);
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
-        Switch_SetUpFromZone((s32)t, D_0071A054[t->set].v);
+        Switch_SetUpFromZone((s32)t, gEnemySets[t->set].place);
         return;
     case 2:
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
@@ -319,7 +310,7 @@ void AlphaHunter_ComeThroughDoorB(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
         return;
     case 4:
-        switch (Switch_GetStatus(D_0071A054[t->set].v)) {
+        switch (Switch_GetStatus(gEnemySets[t->set].place)) {
         case 1:
         case 6:
             t->act[2] = 11;
@@ -355,7 +346,7 @@ void AlphaHunter_ComeThroughDoorB(Thing *t) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         t->doorPending = 0;
         t->doorAction = 0;
-        place = door = D_0071A054[t->set].v;
+        place = door = gEnemySets[t->set].place;
         Char_StartDoorOrPose(1, place, (DrawObjFull *)t);
         STAND_BEFORE_DOOR();
         status = Switch_GetStatus((u8)door);
@@ -408,17 +399,14 @@ void AlphaHunter_ComeThroughDoorB(Thing *t) {
 }
 
 /* The action in which it comes into the room: runs the step, without a glide.
-   Runs as entry 7 of the table that AlphaHunter_Update reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 7 of the table that AlphaHunter_Update reads. */
 void AlphaHunter_RunEntryAction(Thing *t) {
     ((ActorF2 *)t)->unkC4A = 0;
-    D_0071CFC0[t->act[1]](t);
+    gAlphaHunterEntranceStepsF2[t->act[1]](t);
 }
 
 /* The ways the alpha hunter comes into a room. */
-void (*D_0071CFC0[4])() = {
+void (*gAlphaHunterEntranceStepsF2[4])() = {
     AlphaHunter_ComeThroughDoorB, AlphaHunter_AppearAtStoredPlace, AlphaHunter_EntranceStep2F2,
     AlphaHunter_ComeThroughDoor,
 };

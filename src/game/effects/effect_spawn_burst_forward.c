@@ -3,14 +3,12 @@
 /* A handful of pieces that fly one way. */
 
 #include "common.h"
+#include "effect.h"
 #include "effect_spawn_burst_forward.h"
 #include "enums/scenario.h"
 
-/* Throws a handful of pieces about a spot in direction `dir`. Row `how` says how many and which. Row 5 lets them fly
-   off.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Puts a handful of pieces about a spot. Row `how` of the table says how many and which. Those of row 5 fly off in
+   direction `dir`, except in the scenario Outbreak; the others only keep the direction. */
 void Effect_SpawnBurstForward(Vec3 *at, s32 dir, s32 how) {
     Vec3 unused;
     Mat44 m;
@@ -26,10 +24,10 @@ void Effect_SpawnBurstForward(Vec3 *at, s32 dir, s32 how) {
 
     ClearBytes(&unused, 12);
     thrown = gOptions.scenario != SCENARIO_OUTBREAK;
-    row = &D_006D7D20[how];
+    row = &gForwardBursts[how];
     id = row->effect;
     n = random_number(1);
-    n = D_006D7D20[how].count + (n & D_006D7D20[how].more);
+    n = gForwardBursts[how].count + (n & gForwardBursts[how].more);
     flmatInit(&m);
     Mtx_RotAngles(0, (s16)dir, 0, &m);
     kind = (u16)id;
@@ -39,12 +37,12 @@ void Effect_SpawnBurstForward(Vec3 *at, s32 dir, s32 how) {
             e->active = 1;
             e->visible = 0;
             e->kind = 0x19;
-            e->update = func_0055F560;
+            e->update = Effect_RunFragmentStep;
             e->draw = Actor_DrawByKind;
             e->kind = 0x19;
             e->unk5 = thrown;
             e->flags = 0x8193;
-            e->unk1F4 = D_00363950;
+            e->unk1F4 = gEffectData;
             e->home = *at;
             e->unk1F0 = 0;
             e->noHit = how;
@@ -56,7 +54,7 @@ void Effect_SpawnBurstForward(Vec3 *at, s32 dir, s32 how) {
             }
             side = (f32)(random_number(1) % 101) - 50.0f;
             e->pos[1] = e->home.y + up;
-            look = D_006D7D20[how].looks[random_number(1) & 7];
+            look = gForwardBursts[how].looks[random_number(1) & 7];
             if (thrown == 0) {
                 e->pos[0] = e->home.x;
                 e->pos[2] = e->home.z + side;
@@ -79,6 +77,6 @@ void Effect_SpawnBurstForward(Vec3 *at, s32 dir, s32 how) {
         }
     } while (--n != 0);
     if (how == 4) {
-        Effect_SpawnStandard(NULL, at, 0, 0x2D, 0, 0x1A193);
+        Effect_SpawnStandard(NULL, at, 0, 0x2D, 0, EFFECT_FLAGS_STANDARD);
     }
 }

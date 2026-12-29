@@ -5,8 +5,7 @@
    certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB1A28.c.
    Words: reference count: how many parts of the program still use a record; it is freed when that reaches 0. Other
-   words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   words: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -33,9 +32,7 @@ extern char D_0071C110[];
    its list of values and itself.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by DH_params_dup, EVP_PKEY_free_it
-   and 3 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   and 3 more. */
 // src: PES6 src/overlays/https/func_00BB1A28.c func_00BB1A28
 void DH_free(void *dh) {
     s32 pkCtx;

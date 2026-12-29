@@ -15,8 +15,7 @@
    - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
      game's exact code.
    - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 /* Stolen from tjh's ssl/ssl_trc.c stuff. */
 
 /* crypto/bio/b_print.c */
@@ -77,8 +76,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
-   library's own name. */
+/* The library's name for this address. */
 #define R_DIAG_count D_00715370
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -100,9 +98,7 @@ extern char D_0071B3A8[];
    the memory after it. SSLeay does the same.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/b_print.c BIO_printf
 int BIO_printf(BIO *bio, ...) {
     VAR_BDEFN(args, BIO *, bio);

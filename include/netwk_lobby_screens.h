@@ -45,7 +45,11 @@ typedef struct {
     s32 unk18;
 } NetLobbySel;
 extern NetLobbySel gLobbySelection[];
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
+typedef struct { u8 unk0[0x10]; s8 used; u8 pad[0x27]; } ObSlot30;    /* 0x38 bytes: the ids are longer */
+#else
 typedef struct { s8 used; u8 pad1[0x2F]; } ObSlot30;
+#endif
 #include "netwk_list_name.h"
 typedef struct { u8 unk0[F2_WEST(0x18, 0x20)]; s32 unk18; u8 unk1C[0x14 + F1_US(0, 8)]; } ObUser30b;
 extern ObUser30b D_006A7330[];
@@ -112,7 +116,7 @@ extern u8 D_0062DCC2[];
 /* views of the room list's entries (0x15C bytes) at their members' addresses */
 extern NetRoomAttr D_00629614[];
 /* match: the function returns s8; its callers here were built against this declaration. */
-s32 read_profile_signed_mode_byte(void);
+s32 LobbyScenario_GetSetting(void);
 extern WidgetDef *D_005E9A00[], D_005E9820[];
 extern NetMenuPos D_005E9A10[];
 extern u8 gNetFrontServerMessage[];
@@ -138,14 +142,14 @@ void run_member_page(u8 *);
 void service_member_lookup_modal(u8 *);
 void func_005A9930(u8 *);
 extern u8 D_005FFF52[], D_005FFF92[], gNetPasswordBoxOn[];
-extern NetPlazaInfo PlazaInfo[];
+extern NetPlazaInfo gRoomRecords[];
 void cnLBS_Read_RoomMemberList(u16, void (*)());
 void cnLBS_Read_RoomRuleAllocation(u16, void (*)());
-void snapshot_area_data_block(u16, void *);
+void RoomRule_CopyTable(u16, void *);
 void start_request_timeout(void);
 s32 cursor_nav_byte(s8 *, s32, s32);
 void ChatWindow_DrawRows(s32);
-void Room_RequestTiming();
+void Room_RequestAnnexEntry();
 void Room_FillOwnRecord();
 extern u16 D_0062E66A[], D_0062E682[], D_0062E684[];
 extern s8 D_0062E680[];
@@ -160,7 +164,7 @@ typedef struct { u16 v; u8 pad[0x15A]; } NetRoomCount;
 extern NetRoomCount D_0062960A[];
 s32 cnLbc_CheckInFloorOrder(s32);
 extern s32 gScreenWorkMem[];
-extern u8 D_0062EB7E[], D_0062EB7D[];
+extern u8 gMadeRoom[], D_0062EB7D[];
 void AnnexCount_OnResult();
 extern s16 D_0023C1C8;
 extern s32 gRoomRestTime[];
@@ -169,7 +173,7 @@ void Caption_Spawn(s32, s32, void *);
 void alloc_chat_row_marker_cbs(u8);
 void Widget_PickPicture();
 void draw_room_time_or_short_time_warning();
-void select_preview_icon();
+void Widget_PickCharacterPicture();
 extern s8 D_006A72B0[];
 extern s16 D_005E9AD0[];
 extern s8 gMemberLineCount[];
@@ -208,7 +212,7 @@ extern u8 gNetUsbMods[], gNetUsbKey[], ClassInfo_by39[], gLobbyArea[], gLobbyFlo
 extern s8 gNetFrontAwaitedRequest[], D_0062EB02[];
 extern u8 gLobbyListOpen[];
 extern u16 gMemberFoundLevel[], gMemberFoundArea[];
-void enter_screen_mode(s32);
+void ConnEnded_Open(s32);
 void cnLBS_Get_ServerMessage(void *);
 extern u16 gMemberFoundFloor[];
 extern s8 gNetFrontStep[], gNetFrontStep2[];
@@ -237,13 +241,13 @@ extern s16 D_0023B800[4], D_005E9C60[];
 void enable_special_black_overlay_pass(void);
 extern s8 D_00630E54[], gNetFront[], D_0062EB06[], *D_005DDFD8[];
 extern char D_005FA838[], D_005FA840[], *D_005DE358[];
-char *get_scenario_name(s32);
+char *Character_GetCapitalName(s32);
 char *get_alternate_character_name(s32);
 s32 lookup_id_to_index(s32);
 extern u8 D_005FFF42[];
 extern char **D_005DE1E4[], **D_005DE254[], **D_005DE264[], **D_005DE1E8[], **D_005DE250[], D_005FA848[];
-extern s16 gLobbyDialogGrow[];
-char *resolve_profile_record_name(s8);
+extern s16 gPickedRoomScenario[];
+char *LobbyScenario_GetName(s8);
 extern s16 gLobbyTcpStatus[];
 extern u16 D_0031E83A[];
 extern s32 gLobbyRecvSize, gLobbyRecvGot;
@@ -302,7 +306,7 @@ u32 strlen(const char *);
 extern u8 gBrowserTopMode;
 extern s8 D_0023C1E8;
 extern struct BrowserState *gBrowserState;
-extern char gSignInUrl[], D_005FA930[], gBrowserStartUrl[], D_008B5CCD[];
+extern char gSignInUrl[], D_005FA930[], gBrowserStartUrl[], gNextUrl[];
 extern s32 gOptionsWorkMemory[];
 void InetDisconnect_Start(void);
 void AccountScreens_Restart(void);

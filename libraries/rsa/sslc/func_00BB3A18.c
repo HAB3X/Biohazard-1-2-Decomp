@@ -6,8 +6,8 @@
    File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    ERR_add_error_data: concatenates count strings and attaches the result to the newest error. Derived from SSLeay /
    OpenSSL (notice below).
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_add_error_data).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -92,9 +92,7 @@ extern char *strcat(char *destination, const char *source);
 
 /* Joins several texts into one and attaches it to the newest error.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by asn1_add_error.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by asn1_add_error. */
 // src: PES6 src/overlays/https/func_00BB3A18.c func_00BB3A18
 void ERR_add_error_data(int count, ...) {
     va_list args;

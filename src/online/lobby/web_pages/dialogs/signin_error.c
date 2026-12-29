@@ -8,7 +8,7 @@
    gSignInErr102_0002 and on. File 2 gives every error page a back button.
 
    Portal_ShowErrorPage is not in a step table: lay_out_arrived_page calls it.
-   Games: File 1 JP/US + File 2 only.
+
    Versions: Japanese. File 1's European disc has no online play. */
 
 #include "common.h"
@@ -31,7 +31,7 @@
    What the player sees: going online, the game talks to Capcom's sign-in service (the "portal"). When that refuses
    (wrong password, account in use, service closed...), a page comes up with a message, the error's code such as
    "102-0002", and on most errors a Back button.
-   When the game runs it: each time an answer from the service has arrived (lay_out_arrived_page).
+   When the game runs it: when a data page brings an error answer (lay_out_arrived_page).
    How it works: the answer's code is compared with 15 known codes. Each picks one of 7 message texts, numbered 0
    to 6, from the lobby's text list number 6 (BsStrtblGet(6, n); what each says has not been copied here), and says
    whether the page gets a Back button. An unknown code gets message 6. The page is then written as a small web
@@ -40,11 +40,9 @@
    places in the block of memory that holds the player's account texts (gBrowserAccount).
    Out: 1 when the error page was made. 0 when the answer was a sign-in reply itself (session or account data):
    those are left alone. -1 when there is no code (fewer than 8 characters) or the answer is of another kind.
-   Name: worked out from what it does.
 
    How the games differ: File 2 gives every error page a Back button.
 
-   Games: Both games.
    Versions: Japanese. File 1's European disc has no online play. */
 s32 Portal_ShowErrorPage(void) {
     char url[256];

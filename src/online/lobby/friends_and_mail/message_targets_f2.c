@@ -2,9 +2,7 @@
 /* NETWK.BIN, File 2 (the online part of the game): the lobby's mail screens' target dialogs. A target is a player you
    send mail to or search for, by id and name (up to three). This file takes the name entry's answer, runs the friend
    picker and its frames, asks "go to this lobby?" and draws the mail screens' texts. Places are in screen dots; waits
-   in frames.
-   Games: File 2 only.
-   Versions: Japanese. */
+   in frames. */
 #include "common.h"
 #include "menu_ver.h"
 #include "capcom/types_4.h"
@@ -27,10 +25,7 @@ void Menu_MoveListCursor(s16 *, s16 *, u8, s32, s32);
    list. Confirm (CTRL_CONFIRM, 0x20) takes the chosen friend as the target (with its id and name), cancel
    (CTRL_MENU_CANCEL, 0x10) leaves (answers 1), and button 0x200 (not yet tied to a named button) goes to the delete
    question (part 3). A check is running while the lobby work's byte unk44F (gFriendCheckWaiting) is set. Answers 0
-   while it asks, else -1. Runs every frame while the friends page's picker is up (FriendPage_Run). Name: worked out
-   from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   while it asks, else -1. Runs every frame while the friends page's picker is up (FriendPage_Run). */
 s32 MsgTarget_StepFriendPicker(NetF2Work *w, NetF2Dialog *d) {
     s32 i;
     s32 m;
@@ -60,7 +55,7 @@ s32 MsgTarget_StepFriendPicker(NetF2Work *w, NetF2Dialog *d) {
         d->state++;
         d->step = 0;
         request_bank12_sound_by_event(1);
-        strncpy(w->edit.id, tmp_friend_data[d->top + d->sel].id, 8);
+        strncpy(w->edit.id, tmp_friend_data[d->top + d->sel].id, NETF2_ID_LEN);
         strncpy(w->edit.name, tmp_friend_data[d->top + d->sel].name, 0x10);
     } else if (input_pressed(PAD_BACK) != 0) {
         request_bank12_sound_by_event(2);
@@ -76,10 +71,8 @@ s32 MsgTarget_StepFriendPicker(NetF2Work *w, NetF2Dialog *d) {
 
 /* Takes the name entry's answer (Recipient_Pick) for the message screen: rebuilds the list, gives a target with the
    same id the new name, clears the chosen target when the entry was left empty, and otherwise fills the chosen target
-   with the id and name typed. Answers 0. Name: worked out from what it does.
-   Runs once the player has picked or typed a recipient.
-   Games: File 2 only.
-   Versions: Japanese. */
+   with the id and name typed. Answers 0.
+   Runs once the player has picked or typed a recipient. */
 s32 MessageTargets_TakeName(NetF2Work *w, NetF2Dialog *d) {
     s32 i;
     s32 found;
@@ -100,7 +93,7 @@ s32 MessageTargets_TakeName(NetF2Work *w, NetF2Dialog *d) {
             }
         }
         if (gMsgTarget.id[0] == 0) {
-            memset(w->target[d->sel].id, 0, 8);
+            memset(w->target[d->sel].id, 0, NETF2_ID_LEN);
             memset(w->target[d->sel].name, 0, 0x14);
         }
         if (found == 0) {
@@ -112,10 +105,7 @@ s32 MessageTargets_TakeName(NetF2Work *w, NetF2Dialog *d) {
 }
 
 /* Widget task, once a frame: puts the frame on the chosen row of the dialog, 40 dots from the left (row 4 at 256). Rows
-   0 to 2 and 4 get a glowing orange frame (its glow steps each frame); row 3 a different, faint blue one. Name: worked
-   out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   0 to 2 and 4 get a glowing orange frame (its glow steps each frame); row 3 a different, faint blue one. */
 void MsgDialog_DrawLineFrame(NetWidget *w) {
     NetF2Dialog *d = w->unk10;
 
@@ -124,7 +114,7 @@ void MsgDialog_DrawLineFrame(NetWidget *w) {
         if (w->index != 0 && d->sel != 3) {
             w->flags |= 0x400;
             w->colour = 0xFF804000;
-            w->fadeSpeed = 1;
+            w->slideSpeed = 1;
         }
     }
     w->drawn = 1;
@@ -150,8 +140,8 @@ void MsgDialog_DrawLineFrame(NetWidget *w) {
             w->unk42 = 0;
             w->unk44 = 0x40;
             w->unk46 = 0x40;
-            w->fade = w->fade - w->fadeSpeed;
-            w->fade &= 0x3F;
+            w->picX = w->picX - w->slideSpeed;
+            w->picX &= 0x3F;
             w->colour = 0xFF804000;
         } else {
             w->colour = 0x32003CFF;
@@ -161,10 +151,8 @@ void MsgDialog_DrawLineFrame(NetWidget *w) {
 }
 
 /* Takes the name entry's answer for the user search's three ids, as MessageTargets_TakeName does for the message screen
-   (it rebuilds the search's rows instead). Answers 0. Name: worked out from what it does.
-   Runs once the player has picked or typed an id for the user search.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (it rebuilds the search's rows instead). Answers 0.
+   Runs once the player has picked or typed an id for the user search. */
 s32 UserSearch_TakeNameIds(NetF2Work *w, NetF2Dialog *d) {
     s32 i;
     s32 found;
@@ -186,7 +174,7 @@ s32 UserSearch_TakeNameIds(NetF2Work *w, NetF2Dialog *d) {
             }
         }
         if (gMsgTarget.id[0] == 0) {
-            memset(w->target[d->sel].id, 0, 8);
+            memset(w->target[d->sel].id, 0, NETF2_ID_LEN);
             memset(w->target[d->sel].name, 0, 0x14);
         }
         if (found == 0) {
@@ -201,10 +189,8 @@ s32 UserSearch_TakeNameIds(NetF2Work *w, NetF2Dialog *d) {
    or Shift and Tab) picks yes, right (right arrow or Tab) picks no; cancel moves to no. Confirm on yes closes the
    question and, after 8 frames (about a quarter of a second), shows message 0x34 for 0x2E (46) frames (about 1.5
    seconds); confirm on no goes back to the list. Runs every frame while that question is up, after the user search
-   found the target (JoinFound_Run). (The "kbd_menu3" in the label is not explained by the code.) Name: worked out
-   from what it does (first given by the PAL server project's labels).
-   Games: File 2 only.
-   Versions: Japanese. */
+   found the target (JoinFound_Run). (The "kbd_menu3" in the label is not explained by the code.) Name: from the PAL
+   server project's labels. */
 void name_entry_kbd_menu3(NetF2Work *w, NetF2Dialog *d) {
     switch (d->sub) {
     case 0:
@@ -258,15 +244,13 @@ void name_entry_kbd_menu3(NetF2Work *w, NetF2Dialog *d) {
 #pragma optimization_level 4
 /* Widget task of the mail screens' texts, once a frame, by the widget's number: 0 the received list (number, the
    sender's id and name, the unread count and the two rows below), 1 the mail being read, 2 the mail being written (its
-   targets, its body and the send row), 3 the targets and the next row, 4 each target's lobby. Long text is cut into
-   lines of 0x30 (48) bytes, which is 24 full-width (two-byte) letters, 22 dots apart. The body being written is the
-   work's unkF6C. The screen's widget maker (ui_alloc_render_record) sets it up when a mail screen opens.
+   targets, its body and the send row), 3 the targets and the next row, 4 the server's message about each id searched.
+   Long text is cut into lines of 0x30 (48) bytes, which is 24 full-width (two-byte) letters, 22 dots apart. The body
+   being written is the work's mailText. The screen's widget maker (ui_alloc_render_record) sets it up when a mail
+   screen opens.
 
    Code note, match: the original was built at optimization level 4 for this function (the #pragma lines),
-   and its targets' loop starts `k = 0, line = 0` in that order; ours does the same so it rebuilds byte for byte.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   and its targets' loop starts `k = 0, line = 0` in that order; ours does the same so it rebuilds byte for byte. */
 void func_005CDE80(NetWidget *o) {
     char buf[128];
     s32 k;
@@ -386,16 +370,16 @@ void func_005CDE80(NetWidget *o) {
         if (o->index == 2) {
             ui_draw_set_size(0x14);
             ui_draw_set_color(0);
-            len = strlen(w->unkF6C);
+            len = strlen(w->mailText);
             for (i = 0; i < 4; i++) {
                 memset(buf, 0, sizeof(buf));
                 if (len <= 0) {
                     break;
                 }
                 if (len < 0x30) {
-                    strncpy(buf, &w->unkF6C[i * 0x30], len);
+                    strncpy(buf, &w->mailText[i * 0x30], len);
                 } else {
-                    strncpy(buf, &w->unkF6C[i * 0x30], 0x30);
+                    strncpy(buf, &w->mailText[i * 0x30], 0x30);
                 }
                 len -= 0x30;
                 draw_lobby_text(D_005EBDD8[2][0], D_005EBDD8[2][1] + 22.0f * i, 0, buf);
@@ -422,7 +406,7 @@ void func_005CDE80(NetWidget *o) {
         ui_draw_set_size(0x14);
         ui_draw_set_color(0);
         for (k = 0, line = 0; k < 3; k++) {
-            if (w->entry[k].name[0] != 0) {
+            if (w->entry[k].message[0] != 0) {
                 ui_draw_set_size(0x12);
                 if (w->target[k].name[0] != 0) {
                     sprintf(buf, D_005FD110, w->target[k].id, w->target[k].name);
@@ -430,7 +414,7 @@ void func_005CDE80(NetWidget *o) {
                     sprintf(buf, D_005FD120, w->target[k].id, w->target[k].name);
                 }
                 draw_lobby_text(D_005EBDD8[2][0], D_005EBDD8[2][1] + 22.0f * line, 0, buf);
-                draw_tagged_text_default_font((u8 *)w->entry[k].name, D_005EBDD8[2][0],
+                draw_tagged_text_default_font((u8 *)w->entry[k].message, D_005EBDD8[2][0],
                                               D_005EBDD8[2][1] + 22.0f * (line + 1), 0.0f);
                 line += 2;
             }

@@ -3,9 +3,8 @@
 /* File 1's two puzzle jobs for Decisions, Decisions (scenario 41; jobs 10 and 12 of its list, D_00708230): three pieces
    that open something once all are in their places, and a dial that must be turned to two numbers in turn. A job is a
    small program a room's script starts; it runs every frame (30 a second) until it ends. The room models these jobs
-   show and hide are numbered as the room lists them (resolve_resource_byte_id_table32 turns the number into the model).
-   Games: File 1 only.
-   Versions: Japanese. */
+   show and hide are numbered as the room lists them (resolve_resource_byte_id_table32 turns the number into the
+   model). */
 
 #include "common.h"
 #include "room_puzzle_jobs_f1.h"
@@ -30,10 +29,7 @@
    the flags; 1 watch the three places; 2 a short wait (15 frames, half a second); 3 start the turn and the first lift;
    4 wait 120 frames (4 seconds), then set event flag 0x81; 5 a piece was just put in: show it for 30 frames (1 second),
    then back to 1; 6 wait for event flag 0x82; 7 start the turn and the second lift; 8 wait 300 frames (10 seconds),
-   then show two more models (9 and 11); 9 and 10 done (the job stays, doing nothing).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   then show two more models (9 and 11); 9 and 10 done (the job stays, doing nothing). */
 void Job_RunThreePieces(PiecesJob *j) {
     PiecesWork *w = &j->w;
     PuzzleModels *models = &D_00470090;
@@ -219,7 +215,7 @@ void Job_RunThreePieces(PiecesJob *j) {
 
 /* The player at this machine.
    File 1 only. */
-#define OUR_PLAYER ((DrawObjFull *)((u8 *)gPlayers + gGamePlayerNo[0] * 0x10E0))
+#define OUR_PLAYER ((DrawObjFull *)((u8 *)gPlayers + gGamePlayerNo[0] * CHARACTER_SIZE))
 
 /* Puts the dial's own matrix where the model stands, but not turned.
    File 1 only. */
@@ -250,10 +246,7 @@ void Job_RunThreePieces(PiecesJob *j) {
    holds slides open, and then event flags 0x23 and 0x87 (opened) are set. The job also ends after 18000 frames (10
    minutes) at the dial, on cancel, when our player is busy (status bit 0x20000), or when another player has
    opened it (event flag 0x87). When it ends early with player flag 0x34 set, it clears 0x34 and sets 0x35. It then
-   gives our player and the camera back.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   gives our player and the camera back. */
 void Job_RunDialPuzzle(DialJob *j) {
     DialWork *w = &j->w;
     PuzzleModels *models = &D_00470090;

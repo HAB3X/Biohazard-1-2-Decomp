@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > dog > dog_update_head_track.c */
-/* The dog: turning its head and neck to look at something.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The dog: turning its head and neck to look at something. */
 
 #include "common.h"
 #include "ver.h"
@@ -23,12 +20,9 @@
    When the game runs it: once a frame from the dog's steps.
    In: e, the dog; a, where to look: 0 straight ahead, 1 at the target, 2 and 3 about 34 degrees to one side or the
    other. Out: nothing. A target more than an eighth of a turn off straight ahead is not looked at: the head goes
-   straight. When the kind of look changes, the time for the head to get there is set from how far it has to turn (the
-   bigger of the up-down and sideways angles; half as many frames when the game runs at 30 frames a second).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   straight. When the dog starts to look at something, or goes back to looking straight ahead, the time for the head to
+   get there is set from how far it has to turn (the bigger of the up-down
+   and sideways angles; half as many frames when the game runs at 30 frames a second). */
 void Dog_UpdateHeadTrack(Thing *e, s32 a) {
     DogHeadTrackView *t = (DogHeadTrackView *)e;
     s16 ang[4] = { 0 };

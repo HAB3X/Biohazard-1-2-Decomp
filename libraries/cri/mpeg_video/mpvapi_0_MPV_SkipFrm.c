@@ -5,17 +5,14 @@
    Words used here: a marker is the 4 bytes that start each header of a movie: 0, 0, 1 and one byte for its kind; a
    header is the short description in front of each part of a movie (the whole movie, a group of pictures, one picture);
    error numbers starting 0xFF are CRI's (listed in libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define mpv_ReportError MPVERR_SetCode
 #include "cri/mpv.h"
 
 /* Finds where the next picture, group of pictures, main header or end marker starts in a block of movie data. In:
    `buf`, the block; `ofst`, where to put the offset (the block's length when there is none). Out: 0 when found; error
    0xFF030305 when not; 0xFF03020A for a record that is not a valid decoder. Nothing in the game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpvapi.c MPV_SkipFrm
 int MPV_SkipFrm(MpvHn *mpv, SfdSjChunk *buf, int *ofst) {
     char *data;

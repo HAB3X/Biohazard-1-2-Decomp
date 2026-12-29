@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > speech_update_f1_decls.h */
+/* FILE 1 ONLY | include > speech_update_f1_decls.h */
 #ifndef SPEECH_UPDATE_F1_DECLS_H
 #define SPEECH_UPDATE_F1_DECLS_H
 
@@ -7,7 +7,7 @@
 
 typedef struct {
     u8 unk0[0xA8];
-    u16 unkA8;          /* 0xA8: (the speech playing on channel 0) its unk60 */
+    u16 unkA8;          /* 0xA8: (the speech playing on channel 0) its talkEntry */
     u16 unkAA;          /* 0xAA: (channel 1) */
     u8 unkAC[0xB4 - 0xAC];
     DrawObjFull *unkB4; /* 0xB4: the last to talk to us */
@@ -16,8 +16,8 @@ typedef struct {
     s32 unkC4[8];       /* 0xC4: per kind */
     s32 unkE4[0x20];    /* 0xE4 */
     u8 unk164[4];
-    u32 said[0x10];     /* 0x168: a bit per talk entry: said this frame */
-    s32 since[0x200];   /* 0x1A8: per talk entry, frames it has been said for */
+    u32 timerRunning[16]; /* 0x168: a bit per script timer: it runs (the same words as gTimerRunningBits) */
+    s32 timerFrames[512]; /* 0x1A8: per script timer, the frames it has run (the same words as gTimerFrames) */
 } TalkWork;
 
 typedef struct {
@@ -55,7 +55,7 @@ typedef struct {
 extern TalkWork gTalkWork;
 extern f32 D_00239CF0;
 extern u8 *D_0023AFB8;
-extern s16 D_0023BF78;
+extern s16 gSpeechQueued[2];
 extern Speech *D_00718AC0[2][0x10];
 s32 request_actor_voice_stream(DrawObjFull *who, s32 a, s32 b);
 void deactivate_queued_messages_by_text(u8 *buf);

@@ -2,9 +2,7 @@
 /* FILE 1 ONLY | online > game session > keeping players in step > enemy_message_apply_f1.c */
 /* File 1's online play: taking in another console's news about an enemy. In an online game each enemy is run by one
    console, which sends a message each time the enemy does something (enemy_message_write_f1.c writes them,
-   enemy_message_send_f1.c sends them). The other consoles copy it here, so every player sees the same enemy.
-   Games: File 1 only.
-   Versions: Japanese. */
+   enemy_message_send_f1.c sends them). The other consoles copy it here, so every player sees the same enemy. */
 
 #include "enemy_net_message_f1.h"
 #include "enums/enemy_type.h"
@@ -34,11 +32,7 @@
    target, and whom it is watching (6 and 7: for an enemy on walls, also which way its floor faces); 2, 0x2A, 0x2D,
    0x11, 0x1D a hit, with who hit it and how; 8, 0x3F, 0x45 health; 0xA, 0x1F, 0x20, 0x21 place, health and action;
    0x23, 0x33, 0x3A a move to another room; 0x50 to 0x54 bring it back, move it, hurt it or kill it, when its set may
-   take them; 0x55 it comes back at a return place.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   take them; 0x55 it comes back at a return place. */
 void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
     s8 end;
     s32 pos[3];
@@ -436,6 +430,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x12:
+        /* Kind 0x12: place, heading, target, and three values of the enemy's kind. */
         set->rot[1] = m->h[4];
         set->pos[0] = m->h[0];
         set->pos[1] = m->h[1];
@@ -588,7 +583,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
             e->pos[2] = pos[2];
             e->rot[1] = m->h[4];
             e->hp = m->h[5];
-            e->unkD7B = m->b[0x16];
+            e->scriptStep = m->b[0x16];
             for (i = 0; i < 4; i++) {
                 e->act[i] = m->b[i];
             }
@@ -640,7 +635,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x22:
-        /* Kind 0x22: action, heading and place (a zombie also keeps it as its place before). */
+        /* Kind 0x22: action, heading and place (a zombie also keeps it as the spot in front of its door). */
         end = 0;
         decode_int_xyz(pos, &m->b[6], 0, &end);
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
@@ -653,7 +648,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
             e->pos[2] = pos[2];
             switch (set->type) {
             case ENEMY_ZOMBIE:
-                *(EnemyVec *)ZOMBIE_PART(e)->placeBefore = *(EnemyVec *)e->pos;
+                *(EnemyVec *)ZOMBIE_PART(e)->doorSpot = *(EnemyVec *)e->pos;
                 break;
             }
         }
@@ -668,7 +663,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         set->room = m->b[0];
         set->place = m->b[1];
         /* the set's 2-byte value at 0x3E (no name yet); Code note: written through its place, as the original does */
-        *(s16 *)&set->unk3B[3] = m->h[1];
+        set->walkTimeRow = m->h[1];
         set->routeNode = m->b[0xB];
         set->unk39 = 0;
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
@@ -985,9 +980,11 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x34:
+        /* Kind 0x34: the set's script step (unk39). */
         set->unk39 = m->b[1];
         break;
     case 0x35:
+        /* Kind 0x35: only the set: place, with its script step (unk39) back to 0. */
         end = 0;
         decode_int_xyz(pos, &m->b[0], 0, &end);
         set->pos[0] = pos[0];
@@ -1042,7 +1039,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         set->room = m->b[0];
         set->place = m->b[1];
         /* the set's 2-byte value at 0x3E (no name yet); Code note: written through its place, as the original does */
-        *(s16 *)&set->unk3B[3] = m->h[1];
+        set->walkTimeRow = m->h[1];
         set->unk39 = 0;
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             e->pos[0] = pos[0];
@@ -1053,6 +1050,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x3B:
+        /* Kind 0x3B: place, heading, timer, action and the next route point; it slides there when it can. */
         set->pos[0] = m->h[0];
         set->pos[1] = m->h[1];
         set->pos[2] = m->h[2];
@@ -1088,6 +1086,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x3C:
+        /* Kind 0x3C: place, heading and action (Thanatos: one more value). */
         set->pos[0] = m->h[0];
         set->pos[1] = m->h[1];
         set->pos[2] = m->h[2];
@@ -1107,6 +1106,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x3D:
+        /* Kind 0x3D: place, heading, timer and action; it slides there when it can. */
         set->pos[0] = m->h[0];
         set->pos[1] = m->h[1];
         set->pos[2] = m->h[2];
@@ -1180,6 +1180,8 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x40:
+        /* Kind 0x40: place, heading, health, timer, action, target and whom it is watching; it slides there when it
+           can. */
         set->pos[0] = m->h[0];
         set->pos[1] = m->h[1];
         set->pos[2] = m->h[2];
@@ -1214,6 +1216,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x41:
+        /* Kind 0x41: action 2, with place, heading, timer and the next route point (Thanatos: one more value). */
         set->pos[0] = m->h[0];
         set->pos[1] = m->h[1];
         set->pos[2] = m->h[2];
@@ -1252,6 +1255,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x43:
+        /* Kind 0x43: action 1 at a place, facing a heading; it slides there when it can. */
         set->pos[0] = m->h[0];
         set->pos[1] = m->h[1];
         set->pos[2] = m->h[2];
@@ -1279,6 +1283,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x44:
+        /* Kind 0x44: the next route point and the one it is at. */
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             e->nextNode = m->b[0];
             e->node = m->b[1];
@@ -1322,6 +1327,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x47:
+        /* Kind 0x47: action, place, heading and the door it goes through; it slides there when it can. */
         set->pos[0] = m->h[0];
         set->pos[1] = m->h[1];
         set->pos[2] = m->h[2];
@@ -1351,6 +1357,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x48:
+        /* Kind 0x48: action. */
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             e->act[0] = m->b[0];
             e->act[1] = m->b[1];
@@ -1363,6 +1370,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         gEnemySetTimer[set->index] = m->b[0];
         break;
     case 0x4A:
+        /* Kind 0x4A: action 2, with place, heading and timer. */
         set->pos[0] = m->h[0];
         set->pos[1] = m->h[1];
         set->pos[2] = m->h[2];
@@ -1520,16 +1528,16 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
                 flvecNormalize(&dirA);
                 switch ((m->b[3] >> 3) & 3) {
                 case 0:
-                    def = &gSoundDefsMain[m->b[2]];
+                    def = &gAttackDefsMain[m->b[2]];
                     break;
                 case 1:
-                    def = &gSoundDefsSecond[m->b[2]];
+                    def = &gAttackDefsSecond[m->b[2]];
                     break;
                 case 2:
-                    def = &gSoundDefsThird[m->b[2]];
+                    def = &gAttackDefsThird[m->b[2]];
                     break;
                 default:
-                    def = &gSoundDefsMain[m->b[2]];
+                    def = &gAttackDefsMain[m->b[2]];
                     break;
                 }
                 e->partner = by;
@@ -1549,7 +1557,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
                 e->hitWeapon = m->b[2];
                 e->hitFlags = def->hitFlags;
                 *(s32 *)e->unk144 = 0;
-                e->unk14C = 0;
+                e->hitTurn = 0;
                 e->unk14D = 0;
                 e->staggerDamage = 0;
                 Enemy_DispatchHitReaction(e);
@@ -1610,16 +1618,16 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
                 flvecNormalize(&dirB);
                 switch ((m->b[3] >> 3) & 3) {
                 case 0:
-                    def = &gSoundDefsMain[m->b[2]];
+                    def = &gAttackDefsMain[m->b[2]];
                     break;
                 case 1:
-                    def = &gSoundDefsSecond[m->b[2]];
+                    def = &gAttackDefsSecond[m->b[2]];
                     break;
                 case 2:
-                    def = &gSoundDefsThird[m->b[2]];
+                    def = &gAttackDefsThird[m->b[2]];
                     break;
                 default:
-                    def = &gSoundDefsMain[m->b[2]];
+                    def = &gAttackDefsMain[m->b[2]];
                     break;
                 }
                 e->partner = killer;
@@ -1639,7 +1647,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
                 e->hitWeapon = m->b[2];
                 e->hitFlags = def->hitFlags;
                 *(s32 *)e->unk144 = 0;
-                e->unk14C = 0;
+                e->hitTurn = 0;
                 e->unk14D = 0;
                 e->staggerDamage = 0;
                 Enemy_DispatchHitReaction(e);

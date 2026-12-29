@@ -5,13 +5,11 @@
 #include "spider_tilt_to_floor_decls.h"
 
 /* Tilts the spider to the slope of the floor under it, while it stands on the floor and is held by it (or attacks). It
-   reads the floor height 60 game units in front of it and 60 behind (D_006FD1F0, D_006FD200, turned to its heading). It
-   stays level when either reading misses the floor (kind 0xFF), or when the front reading is less than 5 or more than
-   99 game units from its own height and neither floor is a slope (floor kind 1).
-   Runs every frame from the spider's update; you see it lie along a slope.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   reads the floor height in front of it and behind (D_006FD1F0, D_006FD200, turned to its heading): 85 game units away
+   in File 1, 60 in File 2. When either reading misses the floor (kind 0xFF) it keeps the tilt it has. It is put level
+   when neither floor is a slope (floor kind 1) and the step is 5 game units or less, or 99 or more. The step is from
+   the front reading to its own height in File 1, and to the reading behind in File 2.
+   Runs every frame from the spider's update; you see it lie along a slope. */
 void Spider_TiltToFloor(Thing *t) {
     u8 kindA;
     u8 kindB;

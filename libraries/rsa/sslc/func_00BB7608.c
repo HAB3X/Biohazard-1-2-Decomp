@@ -6,8 +6,7 @@
    MD5: one-shot MD5, into md or a static buffer.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7608.c.
    Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways). Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 extern unsigned char D_00720710[16];
 
@@ -34,9 +33,7 @@ extern void MD5_Final(unsigned char *md, MD5_CTX *c);
 
 /* Works out the MD5 fingerprint of a block of data in one call. Out: where the 16 bytes were put.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called by X509_NAME_hash.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by X509_NAME_hash. */
 // src: PES6 src/overlays/https/func_00BB7608.c func_00BB7608
 unsigned char *MD5(unsigned char *d, unsigned int n, unsigned char *md) {
     MD5_CTX c;

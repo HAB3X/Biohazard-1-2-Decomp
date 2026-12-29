@@ -1,11 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g -fno-builtin
 /* BOTH GAMES | libraries > open source > newlib > findfp_0___sfp.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/findfp.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. Their names are the ones Outbreak's lists use. The donor
+   file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
@@ -19,9 +17,7 @@ struct _glue *__sfmoreglue(struct _reent *d, int n);
    records when all are taken, and sets it to its starting state. fopen calls it. In: `d`, the library's working
    record. Out: the record, or 0 with "out of memory" noted.
    Name: newlib's own name, as Digimon World 4's decomp has it. In this game the online code's security library (SSL)
-   opens files with fopen.
-   Games: Both games.
-   Versions: Japanese. */
+   opens files with fopen. */
 // src: DW4 src/newlib/findfp.c __sfp
 FILE *__sfp(struct _reent *d)  {
     FILE *fp;

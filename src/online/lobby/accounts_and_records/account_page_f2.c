@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | online > lobby > accounts and records > account_page_f2.c */
-/* NETWK.BIN, File 2: the account page of the lobby entry picked (File 1's AccountPage_Draw in
-   account_screens.c draws a page of the mail folders).
-   Games: File 2 only.
-   Versions: Japanese. */
+/* NETWK.BIN, File 2: the account page of the lobby entry picked (File 1's AccountPage_Draw is in
+   account_screens.c). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "collection_f2.h"
@@ -10,7 +8,6 @@
 #include "netwk_ranking.h"
 #include "account_page_f2_decls.h"
 
-/* Code note: the choosing state (NetF2Choice) is kept as a type of its own here, which rebuilds the original's code. */
 void draw_tagged_text_default_font(f32, f32, f32, u8 *);
 u32 strlen(const char *);
 
@@ -19,11 +16,7 @@ u32 strlen(const char *);
    What the player sees: two lines of text about the account, the account's name centred near the top, two amounts
    each with a label, and "n / total" (which account of how many) centred below. When the game runs it: once a frame
    while the page is up. The numbers in the calls are places on the 640 by 448 screen and letter sizes in dots; a
-   line is centred by starting it half its own width left of the middle (0x140, 320).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   line is centred by starting it half its own width left of the middle (0x140, 320). */
 void AccountPage_Draw(void) {
     char buf[32];
     char *rec;

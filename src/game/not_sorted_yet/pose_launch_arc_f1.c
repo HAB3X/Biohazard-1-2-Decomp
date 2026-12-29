@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > not sorted yet > pose_launch_arc_f1.c */
 /* File 1's thing thrown in an arc at a target (a shot step). File 2's matched code, with File 1's offsets and
-   numbers.
-   Games: File 1 only.
-   Versions: Japanese. */
+   numbers. */
 #include "effect.h"
 #include "thing.h"
 #include "vu0.h"
@@ -32,7 +30,7 @@ typedef struct {
 } PoseFx;
 
 extern f32 D_00239CCC;
-void Sound_StartFromBank(Thing *t, s32 id, u8 flag);
+void Attack_StartFromList(Thing *t, s32 id, u8 flag);
 void Effect_SpawnThrownLiquid();
 void request_spatial_actor_sound_bank12(DrawObjFull *owner, s32 a, s32 b);
 void Actor_AddRotatedVelocity(Obj250L *t);
@@ -45,9 +43,7 @@ void Shot_HideAndFree(void *w);
    (D_00239CCC) until it stops. Step 1: it moves along that arc until it reaches the floor; there it plays the spider's
    landing sound, leaves four still shots of kind 7 (the splash: they do nothing each frame but live out their time) and
    ends.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Pose_LaunchArc(PoseFx *e) {
     u8 kind;
     s16 angle[4];
@@ -68,9 +64,9 @@ void Pose_LaunchArc(PoseFx *e) {
         e->rot[1] = angle[1];
         e->rot[0] = 0;
         e->rot[2] = 0;
-        /* The throwing sound (sound 0x1B of sound table 1), and two extra parts the shot carries (numbers 0 and 1,
+        /* The throw (attack 0x1B of attack list 1), and two extra parts the shot carries (numbers 0 and 1,
            added by Effect_SpawnThrownLiquid, still in assembly). */
-        Sound_StartFromBank((Thing *)e, 0x1B, 1);
+        Attack_StartFromList((Thing *)e, 0x1B, 1);
         Effect_SpawnThrownLiquid(e->owner, e, 0, 0, 0);
         Effect_SpawnThrownLiquid(e->owner, e, 1, 0, 0);
         break;

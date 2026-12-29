@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_sfply_StatStop.c */
 /* CRI Sofdec handles: the step of a stopped movie.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 /* The movie decoder's step for a stopped movie. (The decoder is the part of CRI's movie library that plays one movie
@@ -13,9 +12,7 @@
    waiting to start), 4 playing, 6 finished.
    Runs when the game starts a movie (the opening, title, ending or another of its movies): sfply_ExecOne calls it on
    each round while the decoder is stopped.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdply.c sfply_StatStop
 int sfply_StatStop(SfdPly *h) {
     int req = h->reqStat;

@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > regis licker > regis_licker_anchor_task.c */
-/* The Regis Licker (enemy type 20): the small task that keeps a caught victim on the end of its tongue.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The Regis Licker (enemy type 20): the small task that keeps a caught victim on the end of its tongue. */
 
 #include "common.h"
 #include "contact_basis.h"
@@ -31,11 +28,7 @@
 
    Code note: passing them through it makes the compiler add the parts of each address in the original's order, so the
    rebuilt code is the same (match: IdU32 is an identity inline around the model pointers; the pointer joins the slot
-   address after the index, like the original).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   address after the index, like the original). */
 static inline u32 IdU32(u32 v) { return v; }
 
 /* Keeps a caught victim fixed to the Regis Licker's tongue while the holding animations play.
@@ -56,12 +49,9 @@ static inline u32 IdU32(u32 v) { return v; }
    the tongue part.
    The task's owner (at 0x28) is the licker; its target (unk24) is the victim. The licker's unk1F2 is its animation
    and unk1E4 that animation's frame.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   How the games differ: the "let go" byte is at 0xD32 in File 1 and 0xD4A in File 2.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: the "let go" byte is at 0xD32 in File 1 and 0xD4A in File 2. */
 void Task_CopyTargetAnchor(DrawObjFull *o) {
     f32 scale = 1.0f;
     Vec3 v = D_006D54A0;
@@ -124,12 +114,12 @@ void Task_CopyTargetAnchor(DrawObjFull *o) {
             (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[13] += v.y * target->scale[1];
             (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[14] += v.z * target->scale[2];
         }
-        if (FIELD(owner, s8, VER(0xD32, 0xD4A)) != 0) {
+        if (FIELD(owner, s8, ENM_VER(0xD32, 0xD4A)) != 0) {
             o->act[0] = 0xFF;
         }
         break;
     default:
-        FIELD(owner, u8, VER(0xD32, 0xD4A)) = 1;
+        FIELD(owner, u8, ENM_VER(0xD32, 0xD4A)) = 1;
         owner->partShown[2] = 0;
         Task_Free(o);
         break;

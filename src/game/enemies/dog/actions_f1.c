@@ -2,10 +2,7 @@
 /* Cerberus, the zombie dog (enemy type 2), File 1: biting a character it holds, being knocked through the air, lying
    down and twitching, choosing how to go at its target, taking a hit, and dropping in from above.
 
-   The action and step lists are in dog.c's file top.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   The action and step lists are in dog.c's file top. */
 
 #include "dog_f1.h"
 #include "crow_actions.h"
@@ -35,10 +32,7 @@
      3  when the animation ends: on a slope, tumble off it (action 3, step 5); else go down (Dog_StartDown)
    In pieces 0 and 1 walls do not stop it.
    Runs once a frame while the dog holds someone in its jaws (action 2, step 2, after Dog_LungeAndGrabStep).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Dog_BiteHeldTarget(Thing *t) {
     Thing *target = t->target;
     Vec3 ofs;
@@ -46,7 +40,7 @@ void Dog_BiteHeldTarget(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->moveFlags |= 1; /* for this frame: walls do not stop it */
@@ -58,7 +52,7 @@ void Dog_BiteHeldTarget(Thing *t) {
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             t->timer1 = 4;
             ofs = gDogBiteOffset;
-            if (target->set == 1) {
+            if (target->set == 1) { /* for a player this byte is the character's number */
                 ofs.z = -166.0f;
             } else if (target->set == 6) {
                 ofs.z = -178.0f;
@@ -114,10 +108,7 @@ void Dog_BiteHeldTarget(Thing *t) {
      1  fly: the pull of the floor slows its rise; the flight animation runs to fit the fall. At its end, land (0x23)
      2  when the landing ends: on a slope, tumble off it (action 3, step 5); else go down (Dog_StartDown)
    Runs once a frame while the dog is in that hurt step, after a hit during a leap (Dog_TakeHit).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Dog_StepBallisticRecoil(Thing *t) {
     DogRecoilView *dog = (DogRecoilView *)t;
     Thing *hit = t->partner;
@@ -158,7 +149,7 @@ void Dog_StepBallisticRecoil(Thing *t) {
         t->noFloor = 1; /* it is not put on the floor */
         dog->recoilVel[1] -= t->accel[1];
         Vec3_Add(t->pos, t->pos, dog->recoilVel);
-        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 18.0f / (f32)t->timer1) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, DOG_FLIGHT_FRAMES / (f32)t->timer1) > 0) {
             t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 0x23, 0.0f);
         }
@@ -193,23 +184,19 @@ void Dog_StepBallisticRecoil(Thing *t) {
      2  (dead) when timer3 runs out, twitch (piece 4); when its set's wait timer has stopped (it reads 255, "off"),
         get up (step 2)
      3, 4  the twitch; when it ends, back to lying (piece 1 or 2), next twitch in 1 to 3 seconds
-     5  (a dog set up already down) lie down, as piece 2
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     5  (a dog set up already down) lie down, as piece 2 */
 void Dog_LieDownAndTwitch(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
         if (t->motion == 0x1F) {
-            t->rot[1] -= 0x4000;
+            t->rot[1] -= 0x4000; /* 90 degrees */
         } else if (t->motion == 0x23) {
-            t->rot[1] += 0x16C1;
+            t->rot[1] += 0x16C1; /* about 32 degrees */
         } else if (t->motion == 0x25) {
-            t->rot[1] -= 0x24F9;
+            t->rot[1] -= 0x24F9; /* about 52 degrees */
         } else if (t->motion == 0x19 || t->motion == 0x1B) {
             t->rot[0] = -t->rot[0];
             t->rot[1] += -0x8000;
@@ -217,7 +204,7 @@ void Dog_LieDownAndTwitch(Thing *t) {
         Dog_ChangeMotion(t, 0x2B, 102.0f);
         Enemy_ForgetTargets(t);
         if (t->timer1 < 0) {
-            Enemy_StartReactionTimer(t);
+            Enemy_StartSetTimer(t);
             t->act[2] = 2;
             t->hp = 0; /* no health left */
         }
@@ -264,7 +251,7 @@ void Dog_LieDownAndTwitch(Thing *t) {
    In: t, the dog. Out: nothing. Without a target it does nothing.
 
    In order (distances in game units):
-   - the target has status mark 0x02000000 (its use is not known yet): watch the target (action 1, step 10 or 11, at
+   - the target has status mark 0x02000000 (out of the fight): watch the target (action 1, step 10 or 11, at
      random);
    - the target 300 game units or more away but within reach (500 game units, within 30 degrees): leap at it (action
      2, step 0);
@@ -276,10 +263,7 @@ void Dog_LieDownAndTwitch(Thing *t) {
      units and facing the dog; idle, step 0, when they are not both on unmarked floor), or watch it (step 10, 3 in 8;
      step 11, 3 in 8).
    Called when the dog picks its next move at a target (Dog_ChooseNextAction).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Dog_ChooseTargetAction(Thing *t) {
     s16 diff;
     s32 r;
@@ -288,7 +272,7 @@ void Dog_ChooseTargetAction(Thing *t) {
     if (target == NULL) {
         return;
     }
-    if (((DogTargetFlags *)target)->targetFlags & 0x02000000) {
+    if (((Character *)target)->status & 0x02000000) {
         t->act[0] = DOG_ACT_RUN_MOVE_ACTION;
         if (random_number(1) & 1) {
             t->act[1] = 10;
@@ -299,11 +283,11 @@ void Dog_ChooseTargetAction(Thing *t) {
     }
     diff = Enemy_GetAngleFromPlayer(&t->actor, (s8)target->kind) - target->rot[1];
     if (!(t->targetDist < 300.0f) &&
-        Npc_MayInteractWith(
+        Enemy_NoticesCharacter(
             t, (DrawObjFull *)target, 0x1554, 0x11, 500.0f) != 0) {
         t->act[0] = DOG_ACT_ATTACK;
         t->act[1] = 0;
-    } else if (Npc_MayInteractWith(
+    } else if (Enemy_NoticesCharacter(
                    t, (DrawObjFull *)target, 0x2AA8, 0x11, 200.0f) != 0) {
         t->act[0] = DOG_ACT_ATTACK;
         if (Enemy_BothOnUnmarkedFloor(t) == 0) {
@@ -355,18 +339,16 @@ void Dog_ChooseTargetAction(Thing *t) {
    toward it:
    - 1: rush (step 5) or chase (step 4), by the target's motion kind and distance;
    - 2: step 7 or 8, at random;
-   - 3: lunge (action 2, step 1) at a target within 200 game units, level with the dog, in front of it and facing it;
-     leap (step 0) within 500; else watch it (step 10 or 11). A target with status mark 0x02000000 is only watched;
+   - 3: lunge (action 2, step 1) at a target within 200 game units, level with the dog, in front of it and facing it,
+     but never at one with status mark 0x800000; leap (step 0) at one within 500 and about 67 degrees of straight
+     ahead; else watch it (step 10 or 11, at random). A target with status mark 0x02000000 is only watched;
    - 4: Dog_ChooseTargetAction;
    - anything else: Dog_ChooseTargetAction, or watch the target while the dog's byte 0xC27 is set (its use is
      not known).
    A dog that was circling (step 9), or whose target is not ahead of it, turns to the target first (step 12, which keeps
    the chosen step in piece 3); one that was rushing slows down first (step 6). It then starts the step's timers.
    Runs when the dog has finished a step and has a target.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Dog_ChooseNextAction(Thing *t) {
     s8 code;
     Thing *target = t->target;
@@ -493,17 +475,13 @@ void Dog_ChooseNextAction(Thing *t) {
    - attacking (its bite stops hurting): biting, answer 0 or 2 as above; leaping, knocked through the air (action 3,
      step 4); lunging, thrown back (step 1);
    - hurt: thrown back (step 1) when the damage counted, else knocked about (answer 2);
-   - down: falls again (action 4, step 0) when the damage counted and it was lying or getting up; else goes down (step
-     4);
+   - down: falls again (action 4, step 0) when the hit killed it and it was lying, getting up or going down (steps 1
+     to 3); else goes down (step 4);
    - rushing (action 1, step 5): falls over (action 3, step 3);
    - anything else: a flinch (action 3, step 0) for a light hit, thrown back (step 1) for a strong one.
    On every hit, before any of that: when the dog had just grabbed someone (its grab answer 1), the one who hit it is
    sent grab answer 6 (the grab was broken from outside), and the set is marked with Enemy_ApplyHitDamage's answer (1
-   killed, 2 knocked down).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   killed, 2 knocked down). */
 s32 Dog_TakeHit(Thing *t) {
     Thing *hit;
     s8 res;
@@ -536,10 +514,10 @@ s32 Dog_TakeHit(Thing *t) {
                 if (t->found != NULL) {
                     ((Thing *)t->found)->grabAnswer = 6;
                 }
-                Net_ReportHit((DrawObjFull *)t);
+                Log_NoteHelpfulHit((DrawObjFull *)t);
                 return 0;
             }
-            Knockback_StartRandomPair(D_0023AB10, (Knock *)t->unkCD8);
+            Knockback_StartRandomPair(gDogKnockbackPairs, (Knock *)t->unkCD8);
             return 2;
         }
         if (t->act[1] == 0) {
@@ -554,7 +532,7 @@ s32 Dog_TakeHit(Thing *t) {
             t->act[0] = DOG_ACT_RUN_HURT_ACTION;
             t->act[1] = 1;
         } else {
-            Knockback_StartRandomPair(D_0023AB10, (Knock *)t->unkCD8);
+            Knockback_StartRandomPair(gDogKnockbackPairs, (Knock *)t->unkCD8);
             return 2;
         }
     } else if (act0 == DOG_ACT_RUN_DOWN_ACTION) {
@@ -588,8 +566,8 @@ s32 Dog_TakeHit(Thing *t) {
 
 /* Action 5, step 3: the dog drops in from above.
 
-   What the player sees: a dog appears (animation 0x14) and drops to the floor (animation 0x15), then rushes at its
-   target. In: t, the dog. Out: nothing.
+   What the player sees: a dog comes in at the end of a leap (animation 0x14, from frame 18) and lands (animation 0x15,
+   run to fit the fall), then rushes at its target. In: t, the dog. Out: nothing.
 
    Pieces:
      0  show it and start the animation at frame 18. Its event mark (the number in its sixth set-up value) is set if
@@ -604,11 +582,7 @@ s32 Dog_TakeHit(Thing *t) {
    Runs once a frame while a hidden dog drops in (action 5, step 3).
 
    Code note: the event-mark word, then the floor height and the animation speed, are read into a working value first,
-   as the original did, so the rebuilt game matches byte for byte; the game plays the same.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   as the original did, so the rebuilt game matches byte for byte; the game plays the same. */
 void Dog_DropInStep(Thing *t) {
     DogRecoilView *dog = (DogRecoilView *)t;
     f32 dy;
@@ -616,7 +590,7 @@ void Dog_DropInStep(Thing *t) {
     u32 w;
     f32 rate;
 
-    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    /* For this frame: walls do not stop it, nobody pushes it, it moves as far as its animation does. */
     t->moveFlags |= 0xD;
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
@@ -651,22 +625,22 @@ void Dog_DropInStep(Thing *t) {
             Dog_StartJumpTimer(t, dy, 0.0f);
         } else {
             t->accel[1] = (u32)gFrameStep;
-            t->timer1 = 14;
+            t->timer1 = DOG_LANDING_FRAMES;
         }
-        if (t->timer1 < 14) {
-            t->timer1 = 14;
+        if (t->timer1 < DOG_LANDING_FRAMES) {
+            t->timer1 = DOG_LANDING_FRAMES;
         }
         break;
     case 3:
         floorY = t->floorY;
-        rate = 14.0f / (f32)t->timer1;
+        rate = (f32)DOG_LANDING_FRAMES / (f32)t->timer1;
         dog->recoilVel[1] -= t->accel[1];
         t->pos[1] += dog->recoilVel[1];
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, rate) > 0) {
             t->pos[1] = floorY;
             Dog_StartAction(t, 1, 5);
-            t->unkC2B = 0;
-            D_0071A05A[t->set * 0x60] = 0;
+            t->hiddenStep = 0;
+            gEnemySets[t->set].hiddenStep = 0;
             Enemy_SendChangedMessage(t, 0x32);
         }
         if (t->pos[1] < floorY) {

@@ -4,21 +4,19 @@
 #include "common.h"
 #include "vu0.h"
 #include "grid_is_push_path_free_f1_decls.h"
+#include "room_objects.h"
 
 
 /* Whether the grid object in slot id can move one cell towards dir (1 +y, 2 +x, 4 -y, 8 -x): the strip of mask
-   cells it would enter is free and no other object takes the matching real cells.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   cells it would enter is free and no other object takes the matching real cells. */
 s32 Grid_IsPushPathFree(s32 id, s32 dir) {
     s8 px;
     s8 py;
-    GridObject *s = &gRoomObjects[(u8)id & 0x1F];
+    RoomExtraSlot *s = &gRoomObjects[(u8)id & 0x1F];
     s32 n;
     s32 ret = 0;
 
-    if (s == 0 || s->active == 0) {
+    if (s == 0 || s->used == 0) {
         return 0;
     }
     if (s->x < 0 || s->x >= gRoomGrid.width) {
@@ -32,7 +30,7 @@ s32 Grid_IsPushPathFree(s32 id, s32 dir) {
     switch ((u8)dir) {
     case 2:
         px += s->w;
-        for (n = 0; n < s->h; n++, py++) {
+        for (n = 0; n < s->depth; n++, py++) {
             if (gRoomGrid.taken[px][py >> 5] & (1 << (py & 0x1F))) {
                 return 0;
             }
@@ -43,7 +41,7 @@ s32 Grid_IsPushPathFree(s32 id, s32 dir) {
         ret = 1;
         break;
     case 1:
-        py += s->h;
+        py += s->depth;
         for (n = 0; n < s->w; n++, px++) {
             if (gRoomGrid.taken[px][py >> 5] & (1 << (py & 0x1F))) {
                 return 0;
@@ -56,7 +54,7 @@ s32 Grid_IsPushPathFree(s32 id, s32 dir) {
         break;
     case 8:
         px--;
-        for (n = 0; n < s->h; n++, py++) {
+        for (n = 0; n < s->depth; n++, py++) {
             if (gRoomGrid.taken[px][py >> 5] & (1 << (py & 0x1F))) {
                 return 0;
             }

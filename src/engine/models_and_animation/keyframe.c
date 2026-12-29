@@ -4,15 +4,13 @@
    (linear), or along a smooth curve shaped by each key's in and out tangents (Hermite, the slope as the curve arrives
    at and leaves the key), or by each key's own choice (complex: type 0x10000 linear, 0x20000 curved). Keys come as
    decimal numbers (floats, 4 bytes each) or as short whole numbers (2 bytes each: the Short forms). A channel remembers
-   the key it was last at (state) to find the next one fast. Frames are motion frames.
-   Games: Both games.
-   Versions: Japanese. */
+   the key it was last at (state) to find the next one fast. Frames are motion frames. */
 #include "common.h"
 #include "vu0.h"
 
 typedef struct {
     u8 kind;            /* 0x0: 0x2X float keys, 0x1X 16-bit; X: 1 linear, 2 tangents, 3 mixed */
-    u8 value;           /* 0x1 */
+    u8 channel;         /* 0x1: which of the bone's values it moves */
     u16 nkeys;          /* 0x2 */
     s32 keys;           /* 0x4: offset in the motion's data */
 } MotionChannel;
@@ -63,9 +61,7 @@ f32 flFCVGetValueComplexShort(f32 frame, MotionChannel *c, s16 *state);
 /* flFCVGetValue2: fl stands for Capcom's low-level library, FCV for animation curve.
    Gives a channel's value at a frame, by the channel's kind (0x21 to 0x23 decimal-number keys, 0x11 to 0x13 short
    whole-number keys; 1 linear, 2 curved, 3 each key's own choice). The game calls it for each bone's moving value every
-   frame a motion plays (flGetFcurveValue). Name: from Monster Hunter 1's symbols (the same library).
-   Games: Both games.
-   Versions: Japanese. */
+   frame a motion plays (flGetFcurveValue). Name: from Monster Hunter 1's symbols (the same library). */
 // src: MH1-SYM 0x00170240
 f32 flFCVGetValue2(f32 frame, MotionChannel *c, s16 *state) {
     f32 v;
@@ -96,9 +92,7 @@ f32 flFCVGetValue2(f32 frame, MotionChannel *c, s16 *state) {
 /* flFCVGetValueLinear: fl stands for Capcom's low-level library, FCV for animation curve.
    A float channel's value at a frame, along straight lines between its keys {value, frame}; on or outside the keys, the
    nearest key's value. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called every frame for each animated channel of a pose (through flFCVGetValue2).
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame for each animated channel of a pose (through flFCVGetValue2). */
 // src: MH1 0x00170300
 f32 flFCVGetValueLinear(f32 frame, MotionChannel *c, s16 *state) {
     KeyF1 *a = NULL;
@@ -114,9 +108,7 @@ f32 flFCVGetValueLinear(f32 frame, MotionChannel *c, s16 *state) {
 /* flFCVGetValueHermite: fl stands for Capcom's low-level library, FCV for animation curve.
    A float channel's value at a frame, along curves between its keys {value, frame, in, out}: from the first key's out
    tangent to the next key's in tangent. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called every frame for each animated channel of a pose (through flFCVGetValue2).
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame for each animated channel of a pose (through flFCVGetValue2). */
 // src: MH1 0x00170390
 f32 flFCVGetValueHermite(f32 frame, MotionChannel *c, s16 *state) {
     KeyF2 *a = NULL;
@@ -132,9 +124,7 @@ f32 flFCVGetValueHermite(f32 frame, MotionChannel *c, s16 *state) {
 /* flFCVGetValueComplex: fl stands for Capcom's low-level library, FCV for animation curve.
    A float channel's value at a frame, each key choosing straight (0x10000) or curved (0x20000) to the next; any other
    type gives 0. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called every frame for each animated channel of a pose (through flFCVGetValue2).
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame for each animated channel of a pose (through flFCVGetValue2). */
 // src: MH1 0x00170420
 f32 flFCVGetValueComplex(f32 frame, MotionChannel *c, s16 *state) {
     KeyF3 *a = NULL;
@@ -155,9 +145,7 @@ f32 flFCVGetValueComplex(f32 frame, MotionChannel *c, s16 *state) {
 
 /* flFCVGetValueLinearShort: fl stands for Capcom's low-level library, FCV for animation curve.
    As flFCVGetValueLinear, with 16-bit keys. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called every frame for each animated channel of a pose (through flFCVGetValue2).
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame for each animated channel of a pose (through flFCVGetValue2). */
 // src: MH1 0x00170500
 f32 flFCVGetValueLinearShort(f32 frame, MotionChannel *c, s16 *state) {
     KeyS1 *a = NULL;
@@ -172,9 +160,7 @@ f32 flFCVGetValueLinearShort(f32 frame, MotionChannel *c, s16 *state) {
 
 /* flFCVGetValueHermiteShort: fl stands for Capcom's low-level library, FCV for animation curve.
    As flFCVGetValueHermite, with 16-bit keys. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called every frame for each animated channel of a pose (through flFCVGetValue2).
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame for each animated channel of a pose (through flFCVGetValue2). */
 // src: MH1 0x001705B0
 f32 flFCVGetValueHermiteShort(f32 frame, MotionChannel *c, s16 *state) {
     KeyS2 *a = NULL;
@@ -189,9 +175,7 @@ f32 flFCVGetValueHermiteShort(f32 frame, MotionChannel *c, s16 *state) {
 
 /* flFCVGetValueComplexShort: fl stands for Capcom's low-level library, FCV for animation curve.
    As flFCVGetValueComplex, with 16-bit keys. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called every frame for each animated channel of a pose (through flFCVGetValue2).
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame for each animated channel of a pose (through flFCVGetValue2). */
 // src: MH1 0x00170680
 f32 flFCVGetValueComplexShort(f32 frame, MotionChannel *c, s16 *state) {
     KeyS3 *a = NULL;
@@ -214,9 +198,7 @@ f32 flFCVGetValueComplexShort(f32 frame, MotionChannel *c, s16 *state) {
    (nothing, NULL, when the frame is on a key, before the first or after the last). It looks from key at (where the
    last lookup ended), one key at a time forward or back, so a motion played in order finds its keys at once. Out:
    where it ended, kept for next time. Called by flFCVGetValueLinear, every frame a motion plays.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x001707E0
 s16 flFCVSeekFcurveKeyLinear(MotionChannel *c, KeyF1 **a, KeyF1 **b, s16 at, f32 frame) {
     KeyF1 *k = (KeyF1 *)(c->keys + (u32)gMotionData);
@@ -264,9 +246,7 @@ s16 flFCVSeekFcurveKeyLinear(MotionChannel *c, KeyF1 **a, KeyF1 **b, s16 at, f32
 }
 
 /* As flFCVSeekFcurveKeyLinear, for a float curved channel. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called by flFCVGetValueHermite.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by flFCVGetValueHermite. */
 // src: MH1 0x00170940
 s16 flFCVSeekFcurveKeyHermite(MotionChannel *c, KeyF2 **a, KeyF2 **b, s16 at, f32 frame) {
     KeyF2 *k = (KeyF2 *)(c->keys + (u32)gMotionData);
@@ -311,9 +291,7 @@ s16 flFCVSeekFcurveKeyHermite(MotionChannel *c, KeyF2 **a, KeyF2 **b, s16 at, f3
 }
 
 /* As flFCVSeekFcurveKeyLinear, for a float channel of mixed keys. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called by flFCVGetValueComplex.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by flFCVGetValueComplex. */
 // src: MH1 0x00170AA0
 s16 flFCVSeekFcurveKeyComplex(MotionChannel *c, KeyF3 **a, KeyF3 **b, s16 at, f32 frame) {
     KeyF3 *k = (KeyF3 *)(c->keys + (u32)gMotionData);
@@ -358,9 +336,7 @@ s16 flFCVSeekFcurveKeyComplex(MotionChannel *c, KeyF3 **a, KeyF3 **b, s16 at, f3
 }
 
 /* As flFCVSeekFcurveKeyLinear, for 16-bit keys. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called by flFCVGetValueLinearShort.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by flFCVGetValueLinearShort. */
 // src: MH1 0x00170C10
 s16 flFCVSeekFcurveKeyLinearShort(MotionChannel *c, KeyS1 **a, KeyS1 **b, s16 at, f32 frame) {
     KeyS1 *k = (KeyS1 *)(c->keys + (u32)gMotionData);
@@ -405,9 +381,7 @@ s16 flFCVSeekFcurveKeyLinearShort(MotionChannel *c, KeyS1 **a, KeyS1 **b, s16 at
 }
 
 /* As flFCVSeekFcurveKeyLinear, for a 16-bit curved channel. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called by flFCVGetValueHermiteShort.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by flFCVGetValueHermiteShort. */
 // src: MH1 0x00170DA0
 s16 flFCVSeekFcurveKeyHermiteShort(MotionChannel *c, KeyS2 **a, KeyS2 **b, s16 at, f32 frame) {
     KeyS2 *k = (KeyS2 *)(c->keys + (u32)gMotionData);
@@ -452,9 +426,7 @@ s16 flFCVSeekFcurveKeyHermiteShort(MotionChannel *c, KeyS2 **a, KeyS2 **b, s16 a
 }
 
 /* As flFCVSeekFcurveKeyLinear, for a 16-bit channel of mixed keys. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called by flFCVGetValueComplexShort.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by flFCVGetValueComplexShort. */
 // src: MH1 0x00170F30
 s16 flFCVSeekFcurveKeyComplexShort(MotionChannel *c, KeyS3 **a, KeyS3 **b, s16 at, f32 frame) {
     KeyS3 *k = (KeyS3 *)(c->keys + (u32)gMotionData);

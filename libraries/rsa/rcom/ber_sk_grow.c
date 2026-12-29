@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_sk_grow.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_sk_grow.c). BER_ITEMS_SK_grow: grows a vector of
-   BER items.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   BER items. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
@@ -14,9 +13,7 @@
    its memory and so cannot grow.
    @bug: the new block is cleared before it is tested, so when no memory is left the clearing writes to address 0.
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BER_ITEMS_SK_get calls it when
-   a list is full.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   a list is full. */
 // src: OPENBN ref/rcom-1.1.0/ber_sk_grow.c BER_ITEMS_SK_grow
 #line 18
 

@@ -35,7 +35,7 @@ f32 Enemy_GetScale();
 u8 ItemActor_FindNearestToPos(f32 *pos, f32 *out);
 s32 Coll_DoorLockAhead(ActorF2 *a, Vec3 *off, s16 ang, Vec3 *hit,
                                                                   Vec3 *normal);
-s32 Npc_MayInteractWith(ActorF2 *a, void *p, u32 range, s32 n, f32 far);
+s32 Enemy_NoticesCharacter(ActorF2 *a, void *p, u32 range, s32 n, f32 far);
 
 /* match: no prototype, the callers pass two to four of its arguments. */
 void Enemy_SendChangedMessage();

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > account_page_f2_decls.h */
+/* FILE 2 ONLY | include > account_page_f2_decls.h */
 #ifndef ACCOUNT_PAGE_F2_DECLS_H
 #define ACCOUNT_PAGE_F2_DECLS_H
 

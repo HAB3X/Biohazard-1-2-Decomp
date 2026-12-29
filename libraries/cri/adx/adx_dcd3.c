@@ -6,8 +6,7 @@
    sound to about a quarter of its size; a sound value (a sample) is one measurement of the sound wave (tens of
    thousands make a second); a channel is one track of a sound, such as the left or the right; a header is the short
    description at the front of a sound file (its rate, channels, loop points and so on); the decoder (unpacker) turns
-   packed sound data back into sound values. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   packed sound data back into sound values. The words these comments use are explained in libraries/README.md. */
 
 typedef signed char Sint8;
 typedef unsigned char Uint8;
@@ -97,9 +96,7 @@ const Float32 AdxQtblFloat1[256] = {
    bits times the scale. In: `ibuf`, `nblk`, the packed blocks; `obuf_l`, where the sound goes; `dly_l`, the two
    carried-over values, updated; `k0`, `k1`, the guess's weights. Out: the blocks done; fewer when the end-of-data mark
    is met.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: RECVX src/cri/mwlib/ee/lib/libadxe/adx_dcd3.c ADX_DecodeMonoFloat
 Sint32 ADX_DecodeMonoFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly_l, Sint16 k0, Sint16 k1)
 {
@@ -182,9 +179,7 @@ Sint32 ADX_DecodeMonoFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly
    same formula as ADX_DecodeMonoFloat. ADX_DecodeSteFloat runs it while the mono switch is off. In: `ibuf`, `nblk`, the
    packed blocks; output and carried-over values for left and right; `k0`, `k1`, the guess's weights. Out: the blocks
    done; fewer when the end-of-data mark is met.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: RECVX src/cri/mwlib/ee/lib/libadxe/adx_dcd3.c ADX_DecodeSteFloatAsSte
 Sint32 ADX_DecodeSteFloatAsSte(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly_l, Sint16 *obuf_r, Sint16 *dly_r, Sint16 k0, Sint16 k1) 
 {
@@ -315,9 +310,7 @@ Sint32 ADX_DecodeSteFloatAsSte(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 
    times 0.7. The same value is written to both outputs. ADX_DecodeSteFloat runs it while the mono switch is on (the
    game's options set it through ADXT_SetOutputMono). In: as ADX_DecodeSteFloatAsSte. Out: the blocks done; fewer
    when the end-of-data mark is met.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: RECVX src/cri/mwlib/ee/lib/libadxe/adx_dcd3.c ADX_DecodeSteFloatAsMono
 Sint32 ADX_DecodeSteFloatAsMono(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly_l, Sint16 *obuf_r, Sint16 *dly_r, Sint16 k0, Sint16 k1) 
 {

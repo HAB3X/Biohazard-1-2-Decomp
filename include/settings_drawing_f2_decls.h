@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > settings_drawing_f2_decls.h */
+/* FILE 2 ONLY | include > settings_drawing_f2_decls.h */
 #ifndef SETTINGS_DRAWING_F2_DECLS_H
 #define SETTINGS_DRAWING_F2_DECLS_H
 

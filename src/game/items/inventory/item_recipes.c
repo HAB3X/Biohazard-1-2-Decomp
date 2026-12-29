@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > items > inventory > item_recipes.c */
-/* What David (character 4) can make with his vinyl tape.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* What David (character 4) can make with his vinyl tape. */
 
 #include "common.h"
 #include "object.h"
@@ -28,10 +25,7 @@
    item, new item": the pesticide spray 1
    pair, the kitchen knife 2, the iron pipe 2, the long pole 1, the wooden stick 2, the concrete piece 1, the lighter 1,
    the battery 1); look for b there.
-   Name: worked out from what it does (finds David's vinyl tape combinations); one name in both games.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (finds David's vinyl tape combinations); one name in both games. */
 s16 Item_FindTapeCombine(ItemSlot *a, ItemSlot *b, s16 *result) {
     s32 hasKit;
     s32 i;

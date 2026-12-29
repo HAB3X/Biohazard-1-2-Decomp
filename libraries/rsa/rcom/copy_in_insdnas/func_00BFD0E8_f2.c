@@ -5,9 +5,7 @@
    dnas2m11_des.c. File 2's copy of netdnas's func_0072F790; the matching C came from Pro Evolution Soccer 6's decomp
    (the // src: tag). Words such as block, triple DES and starting value are explained in libraries/README.md and
    bsafe_am_desedeenc.c. The direction, read from the game's code: the routine that runs the blocks (func_006D40D8,
-   passing on to func_006D4058) goes through B_EncryptUpdate (func_006C2AE0), so this one scrambles.
-   Games: File 2 only.
-   Versions: Japanese. */
+   passing on to func_006D4058) goes through B_EncryptUpdate (func_006C2AE0), so this one scrambles. */
 
 #include "rcom/netdnas_bsafe.h"
 
@@ -18,9 +16,7 @@ extern s32 func_006D4158(DnasCipher *cipher);
 /* Scrambles a number of 8-byte blocks with triple DES (three 8-byte keys) and an 8-byte starting value, in one call:
    sets a scrambler up (func_006D3EC8), runs the data through (func_006D40D8), and finishes and destroys it
    (func_006D4158). Out: 0, or -1 on any failure. func_006D4D88 (bsafe_thunks_f2.c) uses it for two-key triple DES;
-   no other caller was found in the C or the asm.
-   Games: File 2 only.
-   Versions: Japanese. */
+   no other caller was found in the C or the asm. */
 // src: PES6 src/overlays/https/func_00BFD0E8.c func_00BFD0E8
 s32 func_006D4C18(const u8 *input, const u8 key1[8], const u8 key2[8], const u8 key3[8], u8 *output, const u8 iv[8],
                   s32 blocks) {

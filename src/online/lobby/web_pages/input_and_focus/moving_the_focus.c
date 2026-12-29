@@ -1,9 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > input and focus > moving_the_focus.c */
 /* NETWK.BIN: moves the focus to a page item and scrolls to show it.
    One function, Page_ScrollToItem: it keeps the pointer's place on the screen and
-   the page's scroll position together.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   the page's scroll position together. */
 #include "common.h"
 #include "web_pages.h"
 #include "capcom/browser.h"
@@ -23,14 +21,10 @@
    scrolls on and the pointer stays at the edge; if it is above or left of the margins, the page scrolls back. Out: 1
    when the pointer is on the thing. Runs when PageObj_Activate gives a thing the focus (its FOLLOW_ITEM step): the
    player sees the pointer jump to the link or box, and the page scroll to it.
-   Name: worked out from what it does.
 
    @bug: the test for "left of the margin" compares the across place with the top margin (marginTop), not the left
    one; the fix-up after it uses the left margin. Most likely the original's slip: a page whose two margins differ
-   scrolls back at the wrong place.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   scrolls back at the wrong place. */
 s32 Page_ScrollToItem(u16 index, s8 scrollToIt) {
     if (scrollToIt == 0) {
         if (!(ITEM(index)->y <= 0x19C - gBrowserState->marginBottom)) {

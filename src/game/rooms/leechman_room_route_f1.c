@@ -18,11 +18,8 @@
 #include "leechman_room_route_f1_decls.h"
 
 
-/* When the record's wait runs out, moves its leechman to another room on its list: one that is open and holds
-   fewer than two other leechmen; with no such room it waits again.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Moves a leechman on along its list of rooms: once the story has opened the room it is in, it walks that room's points
+   one wait at a time, then goes on to the next room when the door between is free. */
 s32 Leechman_MoveToNextRoom(void *arg0, RouteSubWork *w) {
     EnemySet *rec = arg0;
     s8 tri[3];
@@ -69,13 +66,13 @@ s32 Leechman_MoveToNextRoom(void *arg0, RouteSubWork *w) {
         p1 = &tri[1];
         if (EnemySet_CanPassNode(*p1)) {
             if (--w->unk12 <= 0) {
-                w->unk12 = *(s16 *)&rec->unk3Ba[1] * 30;
+                w->unk12 = rec->roomWait * 30;
                 if (w->unk16 == 0) {
                     w->unk10++;
                     w->unk16 = Route_PickPointNearby(
                         pos, *p1, tri[2], tri[0], (s8)w->unk10);
                     EnemySet_MoveAndTell(rec, pos);
-                    prog = RouteNode_PointByte((DrawObjFull *)w, *p1);
+                    prog = RouteNode_PointByte((EnemySetRouteWork *)w, *p1);
                     if (rec->unk39 < prog) {
                         rec->unk39 = prog;
                         write_record39_and_optionally_send(rec, rec->unk39);

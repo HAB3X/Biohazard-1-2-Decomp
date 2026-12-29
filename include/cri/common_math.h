@@ -1,10 +1,8 @@
-/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
-   lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* Maths for library code from the Kingdom Hearts decomp: pi, cosine, arc tangent and square root.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #include "cri/common_8.h"
 
-// Kingdom Hearts universally uses a slightly incorrect value for Pi (3.1415927)
+// Kingdom Hearts universally uses a slightly incorrect value for Pi (3.1415928)
 #define PI 3.1415928f
 
 f32 cosf(f32);

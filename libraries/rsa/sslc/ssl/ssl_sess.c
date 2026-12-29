@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_sess.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_sess.c).
-   Session and context timeout accessors.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Session and context timeout accessors. */
 
 /* ssl/ssl_sess.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -72,9 +71,7 @@
 /* Sets how long a session stays usable, in seconds. Out: 1; 0 for no session.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 #line 157 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_SESSION_set_timeout
@@ -92,9 +89,7 @@ long t;
 /* Gives how long a session stays usable, in seconds; 0 for no session.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_SESSION_get_timeout
 long SSL_SESSION_get_timeout(s)
 SSL_SESSION *s;
@@ -111,9 +106,7 @@ SSL_SESSION *s;
 /* Sets how long new sessions of a settings record stay usable, in seconds. Out: the earlier value; 0 for no record.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_CTX_set_timeout
 long SSL_CTX_set_timeout(ctx, t)
 SSL_CTX *ctx;
@@ -132,9 +125,7 @@ long t;
 /* Gives how long new sessions of a settings record stay usable, in seconds; 0 for no record.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_CTX_get_timeout
 long SSL_CTX_get_timeout(ctx)
 SSL_CTX *ctx;

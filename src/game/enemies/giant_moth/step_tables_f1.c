@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > enemies > giant moth > step_tables_f1.c */
 /* The giant moth's lists of functions. The game finds the function to run by number: the first list by the moth's
-   action (act[0]), the others by the step of that action (act[1]). The functions are in moth_f1.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   action (act[0]), the others by the step of that action (act[1]). The functions are in moth_f1.c. */
 #include "giant_moth_steps.h"
 
 /* By action: 0 set up, 1 moving about, 2 attacking, 3 hurt, 4 gone. */

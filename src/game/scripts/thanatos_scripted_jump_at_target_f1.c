@@ -17,16 +17,12 @@
 #include "thanatos_scripted_jump_at_target_f1_decls.h"
 
 
-/* A scripted Thanatos's leap onto its target: it crouches (motion 5) unless already standing in motion 4, jumps up
-   and forward with motion 0x11 (rising at 150, falling by 5 a frame), hangs over its target for a time that grows
-   with the distance, comes down on it with sound 0x33, then lands with motion 0x12, a dust effect (0x81) and a camera
-   shake, and ends the action (Enemy_RecoverFromHit) when the landing motion ends. Sub-step 3 (act[3]) may move it
-   over its
-   target's spot once more after a random wait.
-   File 2 keeps its goal at 0xC60 and its speed at 0xD74, and its camera call takes one more value.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* A scripted Thanatos's leap onto its target: it crouches first (motion 5) only when it was in motion 4, jumps up and
+   forward with motion 0x11 (rising at 150, falling by 5 a frame), hangs over its target for a time that grows with the
+   distance, comes down on it with sound 0x33, then lands with motion 0x12, a dust effect (0x81) and a camera shake, and
+   ends the action (Enemy_RecoverFromHit) when the landing motion ends. It is moved over its target's spot once (act[3]
+   keeps count): after a random wait, or as it starts to come down.
+   File 2 keeps its goal at 0xC60 and its speed at 0xD74, and its camera call takes one more value. */
 void Thanatos_ScriptedJumpAtTarget(Thing *t) {
     JumpAtView *v = (JumpAtView *)t;
     Mat44 m;
@@ -145,7 +141,7 @@ void Thanatos_ScriptedJumpAtTarget(Thing *t) {
             flmatInit(&m);
             Effect_SpawnWithCounter(0x81, &m, t->pos, 0);
 #ifdef VERSION_F2
-            func_00595390(2.0f, 0, 0, 30 / gFrameStep, 0); /* File 2's camera call takes one more value */
+            Camera_ShakeByKeys(2.0f, 0, 0, 30 / gFrameStep, 0); /* File 2's camera call takes one more value */
 #else
             Camera_AskForKind5View(2.0f, 0, 0, 30 / gFrameStep);
 #endif

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > speech_5_f1_decls.h */
+/* FILE 1 ONLY | include > speech_5_f1_decls.h */
 #ifndef SPEECH_5_F1_DECLS_H
 #define SPEECH_5_F1_DECLS_H
 

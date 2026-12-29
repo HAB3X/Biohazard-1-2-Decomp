@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > regis licker > regis_licker_init_f1.c */
-/* The Regis Licker (enemy type 20), File 1: setting it up.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The Regis Licker (enemy type 20), File 1: setting it up. */
 
 #include "common.h"
 #include "regis_licker.h"
@@ -23,12 +20,8 @@ void RegisLicker_StartFirstMotion(void *o);
         the room's record gives it a start delay in seconds: waiting that long (action 1, step 2)
         otherwise: idle (action 1, step 0)
    In Hellfire (scenario 2), room 0x23, its height is fixed: 300 game units when dead, 611 when alive.
-   Name: worked out from what it does.
 
-   How the games differ: File 2's copy is RegisLicker_InitF2.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is RegisLicker_InitF2. */
 void RegisLicker_Init(RegisInitView *o) {
     u8 seconds;
 
@@ -49,11 +42,11 @@ void RegisLicker_Init(RegisInitView *o) {
     o->flagsC94 |= 0x40;
     o->flagsC94 |= 0x201;
     /* What it bumps into (drawFlags: the collision mask, the same 0x20FFFF the other enemies use; unk194 the second
-       mask, 0). unk551 is 4 (not known yet); others look at its bone 14 (0xE). unkCE8, unkCFC and unkF6 start at 0
+       mask, 0). Others aim at bone 4 (aimBone) and look at its bone 14 (0xE). unkCE8, unkCFC and unkF6 start at 0
        (not known yet). */
     o->drawFlags = 0x20FFFF;
     o->unk194 = 0;
-    o->unk551 = 4;
+    o->aimBone = 4;
     o->lookBone = 0xE;
     o->unkCE8 = 0;
     o->unkCFC = 0;

@@ -16,9 +16,7 @@
    mail's first byte is 0 and picture 0x7B (0x83) when it is not; the mail rows (D_0062EBB4) are 0x9D bytes each. The
    fan label calls it the unread mark; which picture is which state is not yet checked on screen. Step 2 frees the
    widget. The mail list's table of widget tasks (lobby_ptr_tables_f2.c) names it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void update_unread_marker(s8 *w) {
     switch (w[4]) {
     case 0:
@@ -49,15 +47,12 @@ s32 find_empty_name_slot(ObSlot30 *, u8);
    comment their display name (kept in the row's comment field, 16 letters): the callers pass the ID and the name.
    Answers 0 if the ID was already there (only its display name is written again), 1 if a free row was taken (its
    count, unk18, starts at 0), -1 if the list is full.
-   Called when the player adds a friend (the member page, a mail's sender, the friends found by a search).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called when the player adds a friend (the member page, a mail's sender, the friends found by a search). */
 s32 FriendList_PutName(NetFriendRow *list, char *name, char *comment) {
     s32 i;
     s32 isNew;
 
-    if ((i = find_first_name_row((NetListName *)list, 0x32, name)) != -1) {
+    if ((i = find_first_name_row((NetListName *)list, 0x32, NET_KEY_OFS != 0 ? comment : name)) != -1) {
         isNew = 0;
     } else if ((i = find_empty_name_slot((ObSlot30 *)list, 0x32)) != -1) {
         isNew = 1;
@@ -73,10 +68,7 @@ s32 FriendList_PutName(NetFriendRow *list, char *name, char *comment) {
 /* Adds one to the count kept with the friend whose ID is name (the row's unk18; what it counts is not yet worked out,
    and -1 there stops it counting); returns 1 if the friend is in the list, else -1.
    Called when the player adds friends from the member page opened in a room (the room's member screen, front end
-   screen 0xE; File 2 0xC), and when found friends are merged in (FriendList_MergeFound).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   screen 0xE; File 2 0xC), and when found friends are merged in (FriendList_MergeFound). */
 s32 FriendList_CountName(NetFriendRow *list, char *name) {
     s32 i = find_first_name_row((NetListName *)list, 0x32, name);
 
@@ -91,10 +83,7 @@ s32 FriendList_CountName(NetFriendRow *list, char *name) {
 
 /* Returns 0 when the player ID name is already on the member page's list (D_006A7330: the up to 50 players who have
    a line in the chat window) or is the player's own (D_0062FC0C), otherwise 1. Called for each chat line when that
-   list is filled (MemberList_FillFromChat), so each player is listed once.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   list is filled (MemberList_FillFromChat), so each player is listed once. */
 s32 FriendList_IsNewName(char *name) {
     s32 i;
 
@@ -111,9 +100,7 @@ s32 FriendList_IsNewName(char *name) {
 
 /* Counts the rows in use from the start of a list; it stops at the first unused row.
    Called when a friend or member list is built or drawn.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 s32 count_nonempty_names(ObSlot30 *p, u8 n) {
     s32 count = 0;
     s32 i;
@@ -129,9 +116,7 @@ s32 count_nonempty_names(ObSlot30 *p, u8 n) {
 
 /* Returns the first row whose name matches the first 8 characters of the given name, or -1.
    Called whenever the game looks a name up in the friend list.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 s32 find_first_name_row(NetListName *list, u8 count, char *name) {
     s32 i;
 
@@ -145,9 +130,7 @@ s32 find_first_name_row(NetListName *list, u8 count, char *name) {
 
 /* Returns the first unused row of the list, or -1 when every row is in use.
    Called when a name is added to a list.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 s32 find_empty_name_slot(ObSlot30 *p, u8 n) {
     s32 i;
 
@@ -164,9 +147,7 @@ s32 find_empty_name_slot(ObSlot30 *p, u8 n) {
    marked to add, else 2 when any is a friend under another name, else 0.
    Called when the player presses cancel on the member page (MemberPage_AddFriends): 1 asks "add them?", 2 adds
    them at once, 0 ends the page.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 s32 classify_pending_names(void) {
     s32 i;
     s32 found;
@@ -189,13 +170,10 @@ void draw_friend_list_heading();
    its frame, a row picture and a name line for each friend shown (up to 7; the page's count of players, byte 0x8D5
    of the lobby's work), the two caption widgets and, with players listed, the menu; then the room header and the
    black backdrop. Every widget gets 1 in its unk30 (what reads it is not yet worked out). Runs when the member page
-   opens (MemberList_FillFromChat). Name: worked out from what it does.
+   opens (MemberList_FillFromChat).
 
    How the games differ: the pictures are numbered 4 higher in File 2 (0x6B to 0x6E and 0x64 for File 1's 0x67 to 0x6A
-   and 0x60), and the menu's work sits one byte later.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   and 0x60), and the menu's work sits one byte later. */
 void spawn_friend_list_widgets(NetFrontWork *w) {
     NetWidget *o;
     s32 i;
@@ -208,7 +186,7 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
     o->inUse = 1;
     o->drawn = 1;
     o->pic = BY_GAME(0x67, 0x6B);
-    o->unk30 = 1;
+    o->layer = 1;
     o->channel = 0;
     n = (s8)w->unk8D0[5];
     if (n > 7) {
@@ -223,7 +201,7 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
         o->inUse = 1;
         o->drawn = 1;
         o->pic = BY_GAME(0x68, 0x6C);
-        o->unk30 = 1;
+        o->layer = 1;
         o->x = 0x28;
         o->y = D_005E9C30[i];
         o->task = (void *)show_friend_row;
@@ -235,7 +213,7 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
         o->inUse = 1;
         o->drawn = 1;
         o->pic = BY_GAME(0x60, 0x64);
-        o->unk30 = 1;
+        o->layer = 1;
         o->task = (void *)UserList_DrawLine;
         o->index = i;
     }
@@ -246,7 +224,7 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
     o->inUse = 1;
     o->drawn = 0;
     o->pic = BY_GAME(0x69, 0x6D);
-    o->unk30 = 1;
+    o->layer = 1;
     o->channel = 0;
     /* The captions (channel 0) and the shine over the chosen row (channel 1), both drawn by draw_friend_list_heading.
        */
@@ -258,7 +236,7 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
     o->inUse = 1;
     o->drawn = 0;
     o->pic = BY_GAME(0x6A, 0x6E);
-    o->unk30 = 1;
+    o->layer = 1;
     o->channel = 1;
     o->task = (void *)draw_friend_list_heading;
     if ((s8)w->unk8D0[5] != 0) {
@@ -273,13 +251,10 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
    friend (state, unk18, over 1), shown otherwise; its see-through amount follows a sine wave, a 0x400 step a frame
    of a 0x8000 half turn (so 32 frames, about a second, from clear to full and back). When the widget's unk9 is set
    the pulse jumps to full (0x4000, a quarter turn, where the sine is 1). Runs every frame while the page is up; the
-   lobby's tables of widget tasks name it. Name: worked out from what it does.
+   lobby's tables of widget tasks name it.
 
    How the games differ: File 1 stops after setting up (step 0) and starts pulsing the next frame; File 2 goes straight
-   on to step 1.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   on to step 1. */
 void animate_friend_cursor(NetWidget *w) {
     s32 n;
     s32 k;
@@ -291,7 +266,7 @@ void animate_friend_cursor(NetWidget *w) {
         w->unk8 = 0x14;
         w->unk9 = 0;
         *(s8 *)&w->unkA = -1;
-        w->fadeSpeed = 0;
+        w->pulseAngle = 0;
         w->flags |= 0x80;
 #ifndef VERSION_F2
         break;
@@ -314,13 +289,13 @@ void animate_friend_cursor(NetWidget *w) {
         /* Code note: the row is read through the lobby's work (gNetFront) as the original does, so the rebuilt code
            matches. */
         w->y = D_005E9C40[((NetListedView *)gNetFront)->choice];
-        *(u16 *)&w->fadeSpeed += 0x400;
-        *(u16 *)&w->fadeSpeed &= 0x7FFF;
+        *(u16 *)&w->pulseAngle += 0x400;
+        *(u16 *)&w->pulseAngle &= 0x7FFF;
         if (w->unk9 != 0) {
-            w->fadeSpeed = 0x4000;
+            w->pulseAngle = 0x4000;
             w->unk9 = 0;
         }
-        s = flSin(kTwoPi * (s32)*(u16 *)&w->fadeSpeed / 65536.0f);
+        s = flSin(kTwoPi * (s32)*(u16 *)&w->pulseAngle / 65536.0f);
         w->colour &= 0xFFFFFF;
         w->colour |= (u32)(255.0f * s) << 24;
         break;
@@ -331,10 +306,7 @@ void animate_friend_cursor(NetWidget *w) {
    the lobby's work) with the page number when there is one (D_0062EB14, byte 0x8E4), the number of friends saved (of
    50), and the fixed lines after them, each line built with a text pattern (D_005FA808, D_005FA818, D_005FA828). Its
    second widget (channel 1) is the shine over the chosen row (D_0062EB06, byte 0x8D6), in the colour 0xFF804000,
-   fading in a loop of 64 frames (about 2 seconds). Runs every frame while the page is up. Name: worked out from what
-   it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   fading in a loop of 64 frames (about 2 seconds). Runs every frame while the page is up. */
 void draw_friend_list_heading(NetWidget *w) {
     char buf[128];
     NetListLine *line;
@@ -352,7 +324,7 @@ void draw_friend_list_heading(NetWidget *w) {
         if (w->channel != 0) {
             w->flags |= 0x400;
             w->colour = 0xFF804000;
-            w->fadeSpeed = 1;
+            w->slideSpeed = 1;
         }
         /* fallthrough */
     case 1:
@@ -373,16 +345,16 @@ void draw_friend_list_heading(NetWidget *w) {
             } else {
                 sprintf(buf, D_005FA818, line[0].text, (s8)D_0062EB05[0], line[1].text, D_005DE1D4[0][0]);
             }
-            draw_lobby_text(line[0].x, line[0].y, line[0].align, buf);
+            draw_lobby_text(line[0].x, line[0].y, line[0].layer, buf);
             ui_draw_set_size(line[4].size);
             ui_draw_set_color((s8)line[4].unk2);
             sprintf(buf, D_005FA828, line[4].text, count_nonempty_names((ObSlot30 *)tmp_friend_data, 0x32),
                     line[5].text);
-            draw_lobby_text(line[4].x, line[4].y, line[4].align, buf);
+            draw_lobby_text(line[4].x, line[4].y, line[4].layer, buf);
             for (line += 6;; line++) {
                 ui_draw_set_size(line->size);
                 ui_draw_set_color((s8)line->unk2);
-                draw_lobby_text(line->x, line->y, line->align, line->text);
+                draw_lobby_text(line->x, line->y, line->layer, line->text);
                 if ((s8)line->unk0 != 0) {
                     break;
                 }
@@ -391,8 +363,8 @@ void draw_friend_list_heading(NetWidget *w) {
             w->unk42 = 0;
             w->unk44 = 0x40;
             w->unk46 = 0x40;
-            w->fade = w->fade - w->fadeSpeed;
-            w->fade &= 0x3F;
+            w->picX = w->picX - w->slideSpeed;
+            w->picX &= 0x3F;
         }
         break;
     }
@@ -400,10 +372,7 @@ void draw_friend_list_heading(NetWidget *w) {
 
 /* The task (the code a widget runs every frame) of a member page row's picture, set when spawn_friend_list_widgets
    makes the rows. Step 0 goes straight on to step 1; step 1 keeps the picture shown, every frame while the page is
-   up; step 2 does nothing.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   up; step 2 does nothing. */
 void show_friend_row(u8 *o) {
     s8 k = o[4];
 

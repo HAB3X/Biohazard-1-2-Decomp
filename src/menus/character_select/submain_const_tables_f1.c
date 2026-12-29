@@ -1,5 +1,6 @@
 /* FILE 1 ONLY | menus > character select > submain_const_tables_f1.c */
-/* SUBMAIN.BIN: initialized character select and menu constants. */
+/* SUBMAIN.BIN: the level of each logged event, which event lists a scenario uses, the scores' difficulty factors, the
+   paths of the enemies' motion tables, and the movies' file names and debug texts. */
 #include "common.h"
 
 s8 D_00359350[48] = {

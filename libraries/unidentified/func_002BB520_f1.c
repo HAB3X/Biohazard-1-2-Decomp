@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BB520.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 /* One answer area from the card driver, 128 bytes: `gen` its running number, `x8` the result (0: no answer). */
 typedef struct { int gen; int x4; int x8; char pad[0x74]; } E2BB520;
 extern E2BB520 D_0026FE80[];
@@ -18,9 +17,7 @@ extern int sceDbcGetConnection(int);
    newer answer. In: `a`, the card connection. Out: the answer area; when neither number is above 0, the first area
    with its result set to 0 (no answer).
    Name: Sony's, from Viewtiful Joe's symbol list.
-   The game reaches it during every save or load, while the card worker waits for the card.
-   Games: File 1 only.
-   Versions: Japanese. */
+   The game reaches it during every save or load, while the card worker waits for the card. */
 // src: SYPHON src/lib/func_002BB520.c SyncDma
 E2BB520 *SyncDma(int a) {
     E2BB520 *p = D_0026FE80;

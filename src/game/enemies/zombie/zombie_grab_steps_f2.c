@@ -1,6 +1,6 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_grab_steps_f2.c */
 /* The zombie's first kind of grab of a player (File 2): pieces of action 2, step 0, which
-   Enemy_RunStepWhileTargetInMotionB0 (enemies_f2.c) runs from D_00726A60 by act[2].
+   Enemy_RunStepWhileTargetInMotionB0 (enemies_f2.c) runs from gZombieGrabPieces by act[2].
 
    The zombie and the player it grabs talk through a byte each (unkB36, their grab answer): the zombie writes the
    player's, the player writes the zombie's. Zombie_FirstGrabConnect waits until the player is in their being-held
@@ -10,10 +10,7 @@
    grabs have their own copies of these pieces (Zombie_SecondGrabConnect and the rest, in zombie_chase_f2.c).
 
    When the game runs them: every frame the zombie is in that piece. Times: a count set as N / gFrameStep is N 60ths
-   of a second; a plain count lowered by 1 a frame counts 30 a second. Distances are game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   of a second; a plain count lowered by 1 a frame counts 30 a second. Distances are game units. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -26,10 +23,7 @@
    the zombie faces; spread over five frames), tells the player they are caught (answer 0x62) and goes on to the next
    piece. When its reach timer runs out first (timer2, one second from Zombie_StartGrabPull) it misses: it picks
    another move and no longer holds anyone (enemy flag 0x2000 off). You see it reach for you and pull you in.
-   Runs every frame it is in action 2, step 0, piece 1.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 2, step 0, piece 1. */
 void Zombie_FirstGrabConnect(ActorF2 *a) {
     ActorF2 *target;
     Vec3 off;
@@ -58,12 +52,9 @@ void Zombie_FirstGrabConnect(ActorF2 *a) {
 
 /* Piece 2 of the first grab: the zombie makes the move Zombie_FirstGrabConnect worked out, a fifth of it a frame for
    five frames, and when its pull motion 0x1D ends it starts motion 0x1F and goes on to the next piece, with a count
-   of four bites (timer1) for Zombie_GrabHold and timer2 back to 0. When the player answers 6 (they shake it off) it
+   of four (timer1) for Enemy_HoldTarget and timer2 back to 0. When the player answers 6 (they shake it off) it
    goes to piece 6 (Zombie_ShakenOffStep) with motion 0x20 instead. You see it pull you close.
-   Runs every frame it is in action 2, step 0, piece 2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 2, step 0, piece 2. */
 void Zombie_FirstGrabPullIn(ActorF2 *a) {
     s16 left;
 
@@ -94,10 +85,7 @@ void Zombie_FirstGrabPullIn(ActorF2 *a) {
    Zombie_ShakenOffStep, with motion 0x2B or 0x2E). Without an answer its two bite motions, 0x29 and 0x2A, take turns,
    one a loop, until the count in timer1 runs out; then it tells the player it lets go (answer 2) and goes to piece
    7 (Zombie_StayBesideTarget) with motion 0x2D. You see it bite you until you break free or it lets go.
-   Runs every frame it is in action 2, step 0, piece 5.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 2, step 0, piece 5. */
 void Zombie_GrabHold(ActorF2 *a) {
     ActorF2 *target;
     Vec3 off;

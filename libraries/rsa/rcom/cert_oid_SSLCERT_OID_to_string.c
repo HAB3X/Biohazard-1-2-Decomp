@@ -2,16 +2,13 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > cert_oid_SSLCERT_OID_to_string.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert_oid.c).
    SSLCERT_OID_to_string: the long or short attribute name of a 2.5.4.x object identifier, or null.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* Turns the 3-byte packed label of a name part into its usual name, long ("commonName") or short ("CN"). The label
    must start 0x55, 4 (the standard "2.5.4" family of name parts); the third byte picks the part. Out: the name, or 0
    for a label it does not know.
    Name: RCOM's own name, from its published source (cert_oid.c of RCOM 1.1.0). The online security code uses it to
-   name the parts of a certificate's names.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   name the parts of a certificate's names. */
 // src: OPENBN ref/rcom-1.1.0/cert_oid.c SSLCERT_OID_to_string
 const char *SSLCERT_OID_to_string(oid, len, shortform) const unsigned char *oid;
 long len;

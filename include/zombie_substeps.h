@@ -71,6 +71,6 @@ void Zombie_ChooseStepByHomeDistance(Thing *t);
 void Zombie_ChooseLieOrSlowWalk(Thing *t);
 
 /* A helper the route walk calls (zombie_steps.c). */
-s32 Zombie_PickRandomMotion(Thing *t);
+s32 Zombie_WalkVariantOffset(Thing *t);
 
 #endif

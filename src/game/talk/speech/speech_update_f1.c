@@ -32,10 +32,7 @@ s32 classify_font_char_span(u8 *s);
    the original's is 409, with numbers in other working slots and some steps in another order, so the game uses
    the original's code.
    Steps (s->unk2): 0 count the lines, then on into 1; 1 set up a line (length, centre, voice, garble), then on
-   into 2; 2 fade in; 3 hold until all letters show and the time runs out; 4 fade out, then the next line or the end.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   into 2; 2 fade in; 3 hold until all letters show and the time runs out; 4 fade out, then the next line or the end. */
 void Speech_Update(Speech *s, s32 ch) {
     u8 *p;
     DrawObjFull *who = s->who;
@@ -222,7 +219,7 @@ void Speech_Update(Speech *s, s32 ch) {
             create_priority1_text_message_alpha(s->x, 0x15A, 1, 0x14, s->buf, s->alpha);
         }
     }
-    if (s->unk4 < 0x1E && (&D_0023BF78)[ch] > 1) {
+    if (s->unk4 < 0x1E && gSpeechQueued[ch] > 1) {
         Speech *t = D_00718AC0[ch][1];
         if (t != NULL && t->active != 0) {
             s->unk4 = 0;

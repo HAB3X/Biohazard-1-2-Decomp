@@ -14,9 +14,9 @@ void MotionEvents_Set9(DrawObjFull *o, f32 speed);
 void Task_KeepItemInHand(u8*);
 void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item);
 void create_random_surface_mark(DrawObjFull *o);
-void Player_PutAwayHandItem(DrawObjFull *o);
+void Player_NoteHandItemUsed(DrawObjFull *o);
 void Player_UpdateGunElevation(DrawObjFull *o, s32 a);
-void Effect_NewPoisonEffect(DrawObjFull *o);
+void Effect_NewBleedingEffect(DrawObjFull *o);
 s32 Char_TiltToGround(DrawObjFull *o);
 s32 Char_FindAimTarget(DrawObjFull *o, f32 range);
 s32 Polygon_ContainsPointInt();
@@ -39,7 +39,7 @@ void Char_ConsumeItemById(DrawObjFull *o, u16 item);
 s32 Effect_SamplePartPose(Obj250L *p, void *part, s32 id);
 void start_pad0_vibration(s32 pattern);
 void Effect_SpawnUnderOwnerPeriodically(Obj250L *p);
-s32 single_actor_special_reason_or_slot_flag(DrawObjFull *o);
+s32 Partner_KeepsGunLevel(DrawObjFull *o);
 void get_angles_between_bones();
 
 #endif

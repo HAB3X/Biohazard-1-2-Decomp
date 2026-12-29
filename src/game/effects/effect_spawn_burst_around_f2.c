@@ -19,11 +19,11 @@ void Effect_SpawnBurstAround(Vec3 *at, s32 dir, s32 burst) {
     s32 n;
     AroundBurst *row;
 
-    row = &D_00719CF0[burst];
+    row = &gBurstsAround[burst];
     id = row->effect;
     /* match: the counts are read through the table again; read through row, the function is 7 instructions short. */
     n = random_number(1);
-    n = D_00719CF0[burst].count + (n & D_00719CF0[burst].more);
+    n = gBurstsAround[burst].count + (n & gBurstsAround[burst].more);
     /* match: the masked number is worked out here, before the loop; in the call it swaps two registers. */
     kind = (u16)id;
     do {
@@ -32,12 +32,12 @@ void Effect_SpawnBurstAround(Vec3 *at, s32 dir, s32 burst) {
             e->active = 1;
             e->visible = 0;
             e->kind = 0x19; /* match: the original sets this twice; once is one instruction short */
-            e->update = func_0055F560;
+            e->update = Effect_RunFragmentStep;
             e->draw = Actor_DrawByKind;
             e->kind = 0x19;
             e->unk5 = 2;
             e->flags = 0x8193;
-            e->unk1F4 = D_00363950;
+            e->unk1F4 = gEffectData;
             *(Vec3 *)e->boneOfs = *at;
             e->mtx = NULL;
             e->unk32[0] = 0xFF; /* 5 or more: the piece keeps the speed given here (Effect_InitSpinningParticle) */

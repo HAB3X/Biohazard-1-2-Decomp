@@ -38,6 +38,6 @@ void Char_StepHitTurned(DrawObjFull *o);
 void Char_GoToSpotThenPlayMotionF2(DrawObjFull *c);
 void Char_EndInteractionAndWaitF2(DrawObjFull *o);
 void Char_StepStunned(DrawObjFull *c);
-void Char_StepScriptedStand(DrawObjFull *o);
+void Char_StepStruggleInsideEnemy(DrawObjFull *o);
 
 #endif

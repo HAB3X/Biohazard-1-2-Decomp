@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_me_word_mont_ctx_set_word.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_me_word.c).
    bn_mont_ctx_set_word: the word method's set function: sets the Montgomery context for a modulus, or stores an
-   exponent's program.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   exponent's program. */
 
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/bn/bn.h"
@@ -19,9 +18,7 @@ void bn_zexpand(BIGNUM *a, int words);
    (in this library 0 is success); 1 on failure (mode 1: BN_MONT_CTX_set_word failed; mode 3: no program, or no
    memory) and for any other mode.
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The method table calls it
-   through a stored function, while the game sets up a secure connection to the online servers.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   through a stored function, while the game sets up a secure connection to the online servers. */
 // src: OPENBN ref/rcom-1.1.0/bn_me_word.c bn_mont_ctx_set_word
 #line 65
 

@@ -53,7 +53,7 @@ void Npc_Hide();
 f32 flAbs(f32 x);
 s32 world_position_to_grid_cell(s32 *out, f32 *pos);
 s8 Grid_FindOccupant(s8 x, s8 y);
-f32 func_0068B270(u8 idx);
+f32 Grid_GetTopHeight(u8 idx);
 s32 Char_GetItemRoom();
 ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id);
 void Char_AddItem();

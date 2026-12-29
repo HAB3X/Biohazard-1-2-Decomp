@@ -38,8 +38,6 @@ extern u8 D_006D5978[];
 
 extern u8 D_006D5990[];
 
-#define FINISH_ACTION30(a) \
-
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 
 #endif

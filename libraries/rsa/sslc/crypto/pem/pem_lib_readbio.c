@@ -14,8 +14,7 @@
      base-64 writes any 3 bytes as 4 letters or digits.
    - @bug: a mistake in the original code, kept because the game has it.
    - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
-     must stay.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     must stay. */
 
 /* crypto/pem/pem_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -96,12 +95,10 @@ extern char D_0071D3C8[];
    body, and the matching END line. Lines are read up to 254 characters each (into a 256-byte area); the body is kept in
    an area that starts at 1024 bytes and grows. Every full body line is 64 characters plus its line end (65); a shorter
    one is the last. The body is then turned back into bytes. Out: 1 with the name, headings and bytes handed back, or 0
-   with an error noted.
+   with an error noted (an empty body gives 0 with none).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/pem/pem_lib_readbio.c PEM_read_bio
 #line 75
 
@@ -284,8 +281,8 @@ long *len;
     EVP_ENCODE_CTX_free(ctx);
     return (1);
 err:
-    /* @bug: the check before freeing the heading area tests the name area instead; it does no harm, because
-       BUF_MEM_free does nothing when given nothing. */
+    /* @bug: the check before freeing the heading area tests the name area instead, so the
+       heading area is never freed when the name area could not be made. */
     if (ctx != NULL) {
         EVP_ENCODE_CTX_free(ctx);
     }

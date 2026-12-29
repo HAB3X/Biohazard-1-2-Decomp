@@ -3,8 +3,7 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libpad2.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. Its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libpad2_port.h"
 
@@ -21,9 +20,7 @@ int scePad2LinkDriver(int port);
    controller reports. Out: the list's size in
    bytes, or -1 when no controller is answering.
    Called by read_pad_socket.
-   Name: from Sony's library names (Syphon Filter's decomp).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Sony's library names (Syphon Filter's decomp). */
 // src: SOCOM2 src/lib/sdk/libpad2.c scePad2GetButtonProfile
 int scePad2GetButtonProfile(int port, u_char *profile)  {
 	Pad2Reading *b;

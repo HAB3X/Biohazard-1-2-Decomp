@@ -1,9 +1,6 @@
 # Progress
 
-A function counts as matching when its C rebuilds the original machine code byte for byte. Functions that were written in assembly
-from the start are counted apart. "Left" includes
-functions with draft C that isn't byte-exact yet. DNAS, Sony's online disc check, is
-partly decompiled; its code is reproduced as it is, with nothing bypassed or changed.
+Japanese versions. A function matches when its C builds the original bytes.
 
 <!-- progress -->
 | Game | Functions | Hand-written | Matching | Left |
@@ -41,9 +38,20 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 | Other | 35 / 35 (100.0%) | 0 | 112 / 112 (100.0%) | 0 | 0 / 0 |
 <!-- /progress -->
 
-## Left to do
+## USA and Europe
 
-1. Capcom's game code: gameplay, enemies, items, rooms and scenarios. Most of the remaining work.
-2. 163 further library matches found in other PS2 decomps (72 for File 1, 91 for File 2), not yet brought in.
-3. Near matches needing small fixes: 353 in File 1, 416 in File 2.
-4. File 2's own online data layout (it uses File 1's for now).
+Functions matching, without DNAS. These discs have no function list, so the totals are estimates.
+
+| Version | Matching | Total | |
+| --- | --- | --- | --- |
+| Outbreak, USA 1.01 | 14,099 | 14,575 | 96.7% |
+| Outbreak, USA 2.00 | 14,099 | 14,585 | 96.7% |
+| Outbreak, Europe | 9,646 | 9,880 | 97.6% |
+| File 2, USA | 14,877 | 15,626 | 95.2% |
+| File 2, Europe | 13,947 | 15,255 | 91.4% |
+
+## Left
+
+- DNAS: about a third of `NETDNAS` and most of `INSDNAS`, not in the tables above
+- A few library functions, see [docs/KNOWN_GAPS.md](docs/KNOWN_GAPS.md)
+- About 25 library functions per game are pasted assembly

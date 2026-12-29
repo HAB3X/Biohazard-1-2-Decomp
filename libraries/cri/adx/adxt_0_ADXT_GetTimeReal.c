@@ -2,13 +2,10 @@
 /* BOTH GAMES | libraries > cri > adx > adxt_0_ADXT_GetTimeReal.c */
 /* CRI ADX player: the time played, in hundredths of a second.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxt.h"
 
-/* Gives how far a sound has played, in hundredths of a second.
-   Games: Both games.
-   Versions: Japanese. */
+/* Gives how far a sound has played, in hundredths of a second. */
 // src: DW4 src/cri/adxt.c ADXT_GetTimeReal
 int ADXT_GetTimeReal(AdxtObj *adxt) {
     int ncount;

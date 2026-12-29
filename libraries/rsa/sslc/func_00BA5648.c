@@ -11,8 +11,7 @@
    - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
      first.
    - Montgomery speed-up: a way of doing many multiply-and-take-remainder sums against the same number quickly.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -31,12 +30,10 @@ typedef struct {
 extern void BN_init(s32);
 
 /* Clears a Montgomery speed-up record (see BN_MONT_CTX_new): its numbers and marks to 0, and its three big numbers
-   (at bytes 12, 32 and 52 of the record, not yet named) to empty.
+   (RR, N and Ni, at bytes 12, 32 and 52 of the record) to empty.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA5648.c func_00BA5648
 void BN_MONT_CTX_init(s32 mont) {
     ((MontCtx *)mont)->ri = 0;

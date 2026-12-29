@@ -3,15 +3,12 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/printf.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "libc/newlib_stdio.h"
 
 
 /* Writes formatted text to the standard output, for a given working record of the C library. Out: how many characters
-   were written.
-   Games: Both games.
-   Versions: Japanese. */
+   were written. */
 // src: DW4 src/newlib/printf.c _printf_r
 int _printf_r(struct _reent *ptr, const char *fmt, ...) {
     va_list ap;
@@ -27,9 +24,7 @@ int _printf_r(struct _reent *ptr, const char *fmt, ...) {
 /* Writes formatted text to the standard output, which on this console is the developers' console. A player never sees
    it. In: `fmt`, the text with places for values; then the values. Out: how many characters were written.
    Name: the C library's own name, as Digimon World 4's decomp has it. Many parts of the game print developer
-   messages with it (start-up, settings, file systems).
-   Games: Both games.
-   Versions: Japanese. */
+   messages with it (start-up, settings, file systems). */
 // src: DW4 src/newlib/printf.c printf
 int printf(const char *fmt, ...) {
     va_list ap;

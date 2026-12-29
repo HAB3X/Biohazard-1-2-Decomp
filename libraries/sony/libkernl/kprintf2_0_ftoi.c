@@ -5,8 +5,7 @@
    code; the game's symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl.h"
 
@@ -18,9 +17,7 @@ typedef unsigned long u_long;
    stored form (see its @bug). In: `bits`. Out: the number; 0 for anything under one half; 9999 for anything of 2 to
    the power 65 or more.
    Only printfloat calls it, for debug text with "%f" in it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/kprintf2.c ftoi
 int ftoi(u_long bits)  {
     long exponent;

@@ -14,8 +14,7 @@ extern f32 D_00239DCC;
 s32 FlagBank_Test(u32 n);
 extern u8 D_006D54B0[];
 extern u8 D_006D54B8[];
-void create_class_two_actor_callback(s32 frame, DrawObjFull *o, f32 speed);
-/* The character's two arm chains (obj + 0x560 and + 0x620), when its skeleton is loaded. */
+void MotEvent_StartJimItemMove(s32 frame, DrawObjFull *o, f32 speed);
 extern f32 D_00239E00;
 extern f32 D_00239E04;
 extern f32 D_006D7560[]; /* per character: its feet's height above the floor */

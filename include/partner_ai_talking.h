@@ -38,8 +38,8 @@
 #define CAPSULE_RANK_NONE 0xFF
 
 /* Where Partner_TakeItem puts an item: into one of the character's own item slots, or into Yoko's extra slots. */
-#define TAKE_FROM_ITEMS 1
-#define TAKE_FROM_EXTRA_ITEMS 2
+#define PUT_IN_ITEMS 1
+#define PUT_IN_EXTRA_ITEMS 2
 
 /* A roll at or over this (30%) swaps the table's ad-lib for the next one. */
 #define ADLIB_SWAP_ROLL 70
@@ -70,7 +70,7 @@ extern DangerRule gOwnDangerRules[];        /* by the partner's character: is th
 extern s8 gObeyPercent[8][4][3];            /* by the player's character, ad-lib kind and the partner's danger level */
 extern AdLibEntry gAdLibEntries[];          /* by situation */
 
-extern f32 D_002492A4;      /* 0.6: the health share at or under which the player needs recovery medicine */
+extern f32 gSwellFullRed;      /* 0.6: the health share at or under which the player needs recovery medicine */
 extern f32 D_00249154;      /* 0.3: the virus share over which the player needs the antivirus */
 extern f32 D_0024925C;      /* 1.3: the boost to the chance of obeying when the player is in danger */
 extern f32 D_00249238;      /* 0.7: the cut to it when the partner is in danger */

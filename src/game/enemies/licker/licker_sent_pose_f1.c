@@ -3,10 +3,7 @@
    start in one Hellfire room.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,12 +33,10 @@ void Licker_ChangeAction(DrawObjFull *o, s32 act, s32 step);
    for it, so it looks the same on every screen. It runs every frame of the step. Over 20 frames (two thirds of a
    second at 30 a second) it moves an equal part of the way each frame in its walking motion (6), or its running
    motion (7) when the message says to run (slideRun). Then it takes the sent place, heading, action and timers.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Licker_GlideToSentPose(Thing *t) {
 
-    t->moveFlags = 5; /* for this frame: walls do not stop it (1), nothing can hit it (4) */
+    t->moveFlags = 5; /* for this frame: walls do not stop it (1), nobody pushes it (4) */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
@@ -81,10 +76,7 @@ void Licker_GlideToSentPose(Thing *t) {
    that flag's goal point (action 1, step 18, Licker_WalkToGoalStep; the flag's number goes in act[3]). Its idle and
    next-move code ask it first (Licker_ChooseNextAction, Licker_PickIdleStep, Licker_ReactToTarget). It only does so
    on the floor, and not while it changes surface (step 15) or is already on a goal step (18 and up).
-   Returns 1 when it started the walk, else 0.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Returns 1 when it started the walk, else 0. */
 s32 Licker_StartEventAction(DrawObjFull *o) {
     if (gOptionsScenario[0] != 2 || gOptionsRoom[0] != 0x23) {
         return 0;

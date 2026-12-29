@@ -2,11 +2,11 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyMaxPlyLenVid_f1.c */
 /* CRI Sofdec movies: the video length in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/BRuLH).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define TRUE	(1)
 
 typedef unsigned char Uint8;
+typedef short int Sint16;
 typedef int Sint32;
 typedef Sint32 Bool;
 
@@ -19,8 +19,10 @@ typedef struct {
 
 typedef struct {
     /* 0x0 */ Sint32 header_size;
-    /* 0x4 */ Sint32 pack_type;
-    /* 0x8 */ Sint32 pack_size_len;
+    /* 0x4 */ Uint8 pack_type;
+    char _pad1[3];
+    /* 0x8 */ Sint16 pack_size_len;
+    char _pad[2];
     /* 0xC */ Sint32 pack_size;
 } SFD_PACKET_HEADER;
 
@@ -62,9 +64,7 @@ typedef struct {
    unit is not known yet). Runs as a movie starts, when the movie decoder reads the movie file's header
    (SFHDS_ProcessHdr). In: the header reader's record; where to put the answer. Out: 1 when read; 0 when the header is
    not a version this library reads.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME BRuLH.c SFH_AnlyMaxPlyLenVid
 Bool SFH_AnlyMaxPlyLenVid(SfhObj* sfh, Sint32* max_ply_len_vid) {
     Bool is_ok;

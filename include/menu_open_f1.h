@@ -22,7 +22,7 @@ extern u8 gItemCursor[];
 extern MapView *gMapDefinition;
 extern DrawObjFull gPlayers[];
 extern u8 gGamePlayerNo[];
-extern u8 D_0048BF7E[];
+extern u8 gMapOpenPlayer[];
 extern u8 D_0048BFC1[];
 extern u8 D_0048C019[];
 extern u8 D_0048C01C[];
@@ -43,10 +43,10 @@ void register_menu_draw(void);
 void request_bank_zero_sound_event_four(void);
 void reset_files_background_tint(void);
 void clear_timed_messages(void);
-void func_006AE3D0(u8 *map);
+void MapView_Reset(MapView *map);
 s32 disabled_feature_query_zero();
 #ifdef VERSION_F1_PAL
-s32 scenario_silences_map_close(void);
+s32 Scenario_HasNoMap(void);
 #endif
 
 #endif

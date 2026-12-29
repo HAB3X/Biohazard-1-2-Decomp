@@ -3,9 +3,8 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_0027CE58.c (the same request with another number).
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
-void Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
+   The words these comments use are explained in libraries/README.md. */
+void strcpy(char *, const char *);
 #include "sdk/sif.h"
 extern sceSifClientData netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
 #include "sdk/libnetcnfif.h"
@@ -17,15 +16,13 @@ extern int sce_call_rpc(sceSifClientData *, NetcnfifRequest *, int);
    room for a network settings file at `name` on the memory card (request 8). No C or asm code in the game calls it.
    The driver is first made ready if it is not. In: `name`, the path the request works on. Out: the
    driver's answer.
-   Name: from Monster Hunter's symbol table, by File 1's copy (the same request).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table, by File 1's copy (the same request). */
 // src: SYPHON src/lib/func_0027CE58.c sceNetcnfifCheckAdditionalAT (with another request number)
 int sceNetcnfifCheckCapacity(const char *name) {
     NetcnfifRequest *p;
     /* Wipe the request area, put the path in and send the request. */
     sceNetcnfifInit();
     p = &buf;
-    Libc_Strcpy__as_strcpy(p->fname, name);
+    strcpy(p->fname, name);
     return sce_call_rpc(&netcnfif_driver, p, NETCNFIF_REQ_CHECK_CAPACITY);  /* the donor's copy sends 9 */
 }

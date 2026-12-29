@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_0027D1D0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int status; void* func; void* stack; int stack_size; void* gp_reg; int initial_priority; int current_priority; unsigned int attr; unsigned int option; } TP27D1D0;
 typedef struct { unsigned char b[16]; } B27D1D0;
 extern char _gp[];
@@ -18,9 +17,7 @@ extern int DeleteThread(int th);
    and close steps to use; `stack` and `size`, the job's working memory (its "stack", where it keeps its own notes);
    `prio`, its priority (which jobs run first). Out: the job's number, or -1.
    Called by sceNetcnfifCreateCallbackThread.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/func_0027D1D0.c sce_create_callback_thread
 int sce_create_callback_thread(B27D1D0* arg, void* stack, int size, int prio) {
     TP27D1D0 tp;

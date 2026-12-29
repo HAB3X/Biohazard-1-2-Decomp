@@ -1,19 +1,16 @@
 /* BOTH GAMES | online > connection > ave_wrap.c */
-/* The game's side of AVE, Sony's network module on the IOP (the PlayStation 2's second processor, which runs the
-   network adapter and modem). Each function here asks the module to do one thing (bring the network up, open a
-   connection, dial, ask the network for an address, look a name up) by a remote call (RPC: a request sent across to the
-   IOP, which runs it and sends back its answer, the module's answer each function returns). The AVE_FN_ numbers say
-   which job. TCP is the internet's way of sending data; PPP the dial-up login; NDG the Ethernet link; DHCP the network
-   giving the console an address; DNS the look-up that turns a name into an address.
+/* The game's side of AVE, the network module (Capcom's wrapper round ACCESS's AVE-TCP library) on the IOP (the
+   PlayStation 2's second processor, which runs the network adapter and modem). Each function here asks the module to do
+   one thing (bring the network up, open a connection, dial, ask the network for an address, look a name up) by a remote
+   call (RPC: a request sent across to the IOP, which runs it and sends back its answer, the module's answer each
+   function returns). The AVE_FN_ numbers say which job. TCP is the internet's way of sending data; PPP the dial-up
+   login; NDG the Ethernet link; DHCP the network giving the console an address; DNS the look-up that turns a name into
+   an address.
 
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/ave_wrap.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/ave_wrap.c. */
 
 #include "capcom/common_9.h"
 #include "capcom/sif_2.h"
-#include "capcom/ave.h"
 #include "capcom/libkernl_2.h"
 #include "collection_f2.h"
 #include "open_source_newlib_decls.h"
@@ -25,9 +22,7 @@ char *strcpy(char *dst, char *src);
 
 /* Forgets the link to AVE (the record Ave_SifBindRpc filled in so that requests can reach the network program on the
    second processor) by clearing it. Returns 0. CpInetTerminate calls it when the game shuts its network code down.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00305F30
 // src: MH1 0x00233BE0
 s32 Ave_SifUnBindRpc(void) {
@@ -37,24 +32,23 @@ s32 Ave_SifUnBindRpc(void) {
 
 /* Returns 1 when no request to AVE (the network program on the second processor) is in progress, 0 while one is.
    Ave_SifCallRpcNb and CpInetTcpNbCallEnd ask it while they wait for a request that does not wait for its answer.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00306160
 // src: MH1 0x00233DA0
 s32 Ave_SifCallRpcEnd(void) {
     return (s16)!sceSifCheckStatRpc(&Ave_wrap_sif);
 }
 
-#ifdef VERSION_F1_US
-/* The US and PAL builds have an earlier form of this wrapper (see AVE_US_CALL in ave.h): what is sent and what comes
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
+/* The USA builds have an earlier form of this wrapper (see AVE_US_CALL in ave.h): what is sent and what comes
    back are two buffers, every function reads the result from the reply itself, and none stops at an error before
    copying the reply out. Ave_SetOpt and Ave_GetOpt are not in those builds; Ave_TcpOpen is with the rest of the
    library's TCP calls in regional/network. */
 
 /* Ave_TcpInitialize: AVE TCP network module, TCP initialize.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_TcpInitialize(void) {
     s16 callResult;
 
@@ -66,10 +60,11 @@ s16 Ave_TcpInitialize(void) {
 }
 
 /* Ave_TcpTerminate: AVE TCP network module, TCP terminate.
-   Takes the network interface down (AVE_FN_TCP_TERMINATE). Returns the wrapper result. This is the US and PAL
+   Takes the network interface down (AVE_FN_TCP_TERMINATE). Returns the wrapper result. This is the USA
    form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_TcpTerminate(void) {
     s16 callResult;
 
@@ -81,9 +76,10 @@ s16 Ave_TcpTerminate(void) {
 }
 
 /* Gives the interface its address, netmask and broadcast address (AVE_FN_IFCONFIG). Returns the wrapper result.
-   This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_Ifconfig(s32 address, s32 netmask, s32 broadcast) {
     AvePayload *payload;
     s16 callResult;
@@ -99,9 +95,10 @@ s16 Ave_Ifconfig(s32 address, s32 netmask, s32 broadcast) {
     return callResult;
 }
 
-/* Removes the address of the interface (AVE_FN_IFDOWN). Returns the wrapper result. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+/* Removes the address of the interface (AVE_FN_IFDOWN). Returns the wrapper result. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_Ifdown(void) {
     s16 callResult;
 
@@ -113,9 +110,10 @@ s16 Ave_Ifdown(void) {
 }
 
 /* Ave_TcpAbort: AVE TCP network module, TCP abort.
-   Aborts TCP connection sock (AVE_FN_TCP_ABORT). Returns the wrapper result. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   Aborts TCP connection sock (AVE_FN_TCP_ABORT). Returns the wrapper result. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_TcpAbort(s16 sock) {
     s16 callResult;
 
@@ -128,10 +126,11 @@ s16 Ave_TcpAbort(s16 sock) {
 }
 
 /* Ave_TcpDelete: AVE TCP network module, TCP delete.
-   Frees the handle of TCP connection sock (AVE_FN_TCP_DELETE). Returns the wrapper result. This is the US and PAL
+   Frees the handle of TCP connection sock (AVE_FN_TCP_DELETE). Returns the wrapper result. This is the USA
    form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_TcpDelete(s16 sock) {
     s16 callResult;
 
@@ -145,9 +144,10 @@ s16 Ave_TcpDelete(s16 sock) {
 
 /* Ave_RouteAdd: AVE TCP network module, route add.
    Adds a route to dest through gateway (AVE_FN_ROUTE_ADD; seen: dest 0, the default route). Returns the wrapper
-   result. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   result. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_RouteAdd(s32 dest, s32 gateway) {
     AvePayload *payload;
     s16 callResult;
@@ -162,10 +162,11 @@ s16 Ave_RouteAdd(s32 dest, s32 gateway) {
     return callResult;
 }
 
-/* Removes the route Ave_RouteAdd made (AVE_FN_ROUTE_DEL). Returns the wrapper result. This is the US and PAL
+/* Removes the route Ave_RouteAdd made (AVE_FN_ROUTE_DEL). Returns the wrapper result. This is the USA
    form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_RouteDel(s32 dest, s32 gateway) {
     AvePayload *payload;
     s16 callResult;
@@ -181,9 +182,10 @@ s16 Ave_RouteDel(s32 dest, s32 gateway) {
 }
 
 /* Ave_PppInit: AVE TCP network module, dial-up connection (PPP) set up.
-   Starts the PPP layer of the wrapper (AVE_FN_PPP_INIT). Returns the wrapper result. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   Starts the PPP layer of the wrapper (AVE_FN_PPP_INIT). Returns the wrapper result. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_PppInit(void) {
     s16 callResult;
 
@@ -194,10 +196,12 @@ s16 Ave_PppInit(void) {
     return callResult;
 }
 
-/* Ave_PppDisp: AVE TCP network module, draw dial-up connection (PPP).
-   Stops the PPP layer of the wrapper (AVE_FN_PPP_DISP). Returns the wrapper result. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+/* Ave_PppDisp: Ave_ stands for the AVE TCP network module, Ppp for the dial-up connection (PPP) and Disp for "dispose"
+   (shut down), not draw. Stops the PPP layer of the wrapper (AVE_FN_PPP_DISP). Returns the wrapper result. This is the
+   USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_PppDisp(void) {
     s16 callResult;
 
@@ -211,9 +215,10 @@ s16 Ave_PppDisp(void) {
 /* Ave_PppStart: AVE TCP network module, dial-up connection (PPP) start.
    Starts the dial-up connection. Here the caller passes each setting by itself: the two flags, the five texts
    (0x100 bytes each in what is sent) and the three argument words.
-   Games: File 1 only.
-   Versions: The USA releases only. */
-s16 Ave_PppStart(s16 alwaysOne, s16 authFlag, char *confText, char *authName, char *authKey, char *authText,
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
+s16 Ave_PppStart(s16 alwaysOne, s16 dialType, char *dialNumber, char *authName, char *authKey, char *outsideLine,
                  char *chat0, s16 isPppoe, s32 phyMode, s16 lineMode) {
     AveUsConfigArgs *payload;
     s16 callResult;
@@ -224,11 +229,11 @@ s16 Ave_PppStart(s16 alwaysOne, s16 authFlag, char *confText, char *authName, ch
     SifRpcSend.arg[2] = lineMode;
     payload = (AveUsConfigArgs *)&SifRpcSend.data;
     payload->alwaysOne = alwaysOne;
-    payload->authFlag = authFlag;
-    strcpy(payload->text[0], confText);
+    payload->dialType = dialType;
+    strcpy(payload->text[0], dialNumber);
     strcpy(payload->text[1], authName);
     strcpy(payload->text[2], authKey);
-    strcpy(payload->text[3], authText);
+    strcpy(payload->text[3], outsideLine);
     strcpy(payload->text[4], chat0);
     AVE_US_CALL(AVE_FN_PPP_START, 1316, 32);
     callResult = SifRpcRecv.result.code;
@@ -237,9 +242,10 @@ s16 Ave_PppStart(s16 alwaysOne, s16 authFlag, char *confText, char *authName, ch
 }
 
 /* Ave_PppFinish: AVE TCP network module, dial-up connection (PPP) finish.
-   Hangs up the PPP connection (AVE_FN_PPP_FINISH). Returns the wrapper result. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   Hangs up the PPP connection (AVE_FN_PPP_FINISH). Returns the wrapper result. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_PppFinish(void) {
     s16 callResult;
 
@@ -252,9 +258,10 @@ s16 Ave_PppFinish(void) {
 
 /* Ave_PppSetOption: AVE TCP network module, dial-up connection (PPP) set option.
    Sets PPP option number option to the len bytes at src (AVE_FN_PPP_SET_OPTION; at most 256 bytes fit; seen:
-   option 1 with a 4-byte value). Returns the wrapper result. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   option 1 with a 4-byte value). Returns the wrapper result. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_PppSetOption(s16 option, s16 len, void *src) {
     AvePayload *payload;
     s16 callResult;
@@ -271,10 +278,11 @@ s16 Ave_PppSetOption(s16 option, s16 len, void *src) {
 }
 
 /* Ave_NdgInit: AVE TCP network module, Ethernet (NDG) set up.
-   Starts the Ethernet layer of the wrapper (AVE_FN_NDG_INIT). Returns the wrapper result. This is the US and PAL
+   Starts the Ethernet layer of the wrapper (AVE_FN_NDG_INIT). Returns the wrapper result. This is the USA
    form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_NdgInit(void) {
     s16 callResult;
 
@@ -285,11 +293,12 @@ s16 Ave_NdgInit(void) {
     return callResult;
 }
 
-/* Ave_NdgDisp: AVE TCP network module, draw Ethernet (NDG).
-   Stops the Ethernet layer of the wrapper (AVE_FN_NDG_DISP). Returns the wrapper result. This is the US and PAL
-   form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+/* Ave_NdgDisp: Ave_ stands for the AVE TCP network module, Ndg for the cable (Ethernet) connection and Disp for
+   "dispose" (shut down), not draw. Stops the Ethernet layer of the wrapper (AVE_FN_NDG_DISP). Returns the wrapper
+   result. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_NdgDisp(void) {
     s16 callResult;
 
@@ -302,9 +311,10 @@ s16 Ave_NdgDisp(void) {
 
 /* Ave_NdgStart: AVE TCP network module, Ethernet (NDG) start.
    Starts the Ethernet link in mode phyMode (sent in the first argument word; AVE_FN_NDG_START). Returns the
-   wrapper result. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   wrapper result. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_NdgStart(s32 phyMode) {
     s16 callResult;
 
@@ -318,9 +328,10 @@ s16 Ave_NdgStart(s32 phyMode) {
 
 /* Ave_NdgPolling: AVE TCP network module, Ethernet (NDG) polling.
    Asks whether the Ethernet link is up (AVE_FN_NDG_POLLING). Returns the wrapper result: nonzero once the link is
-   up (seen: the connect steps wait for nonzero). This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   up (seen: the connect steps wait for nonzero). This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_NdgPolling(void) {
     s16 callResult;
 
@@ -332,9 +343,10 @@ s16 Ave_NdgPolling(void) {
 }
 
 /* Ave_NdgFinish: AVE TCP network module, Ethernet (NDG) finish.
-   Stops the Ethernet link (AVE_FN_NDG_FINISH). Returns the wrapper result. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   Stops the Ethernet link (AVE_FN_NDG_FINISH). Returns the wrapper result. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_NdgFinish(void) {
     s16 callResult;
 
@@ -346,10 +358,11 @@ s16 Ave_NdgFinish(void) {
 }
 
 /* Ave_DhcpInit: AVE TCP network module, automatic network address (DHCP) set up.
-   Starts the DHCP client of the wrapper (AVE_FN_DHCP_INIT). Returns the wrapper result. This is the US and PAL
+   Starts the DHCP client of the wrapper (AVE_FN_DHCP_INIT). Returns the wrapper result. This is the USA
    form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_DhcpInit(void) {
     s16 callResult;
 
@@ -360,11 +373,12 @@ s16 Ave_DhcpInit(void) {
     return callResult;
 }
 
-/* Ave_DhcpDisp: AVE TCP network module, draw automatic network address (DHCP).
-   Stops the DHCP client of the wrapper (AVE_FN_DHCP_DISP). Returns the wrapper result. This is the US and PAL
-   form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+/* Ave_DhcpDisp: Ave_ stands for the AVE TCP network module, Dhcp for the automatic network address (DHCP) and Disp for
+   "dispose" (shut down), not draw. Stops the DHCP client of the wrapper (AVE_FN_DHCP_DISP). Returns the wrapper result.
+   This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_DhcpDisp(void) {
     s16 callResult;
 
@@ -377,9 +391,10 @@ s16 Ave_DhcpDisp(void) {
 
 /* Ave_DhcpTimer: AVE TCP network module, automatic network address (DHCP) timer.
    Returns the state of the DHCP client (AVE_FN_DHCP_TIMER); seen: the connect steps take 3 as address obtained
-   and negative as failed. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   and negative as failed. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_DhcpTimer(void) {
     s16 callResult;
 
@@ -391,9 +406,10 @@ s16 Ave_DhcpTimer(void) {
 }
 
 /* Gives the leased address back (AVE_FN_DHCP_RELEASE_NB); dhcpArg is sent as given (seen: 5). Returns the wrapper
-   result. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   result. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_DhcpReleaseNb(s32 address, s32 dhcpArg) {
     AvePayload *payload;
     s16 callResult;
@@ -408,10 +424,11 @@ s16 Ave_DhcpReleaseNb(s32 address, s32 dhcpArg) {
     return callResult;
 }
 
-/* Ave_DnsDisp: AVE TCP network module, draw DNS.
-   Stops the resolver (AVE_FN_DNS_DISP). Returns the wrapper result. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+/* Ave_DnsDisp: Ave_ stands for the AVE TCP network module, Dns for the name look-up and Disp for "dispose" (shut down),
+   not draw. Stops the resolver (AVE_FN_DNS_DISP). Returns the wrapper result. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_DnsDisp(void) {
     s16 callResult;
 
@@ -425,9 +442,10 @@ s16 Ave_DnsDisp(void) {
 /* Ave_DnsGetTicket: AVE TCP network module, DNS get ticket.
    Starts looking up host name name (copied with at most 511 characters and always terminated;
    AVE_FN_DNS_GET_TICKET). Returns the wrapper result: the id of the request for Ave_DnsLookUp and
-   Ave_DnsReleaseTicket, or negative on error. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   Ave_DnsReleaseTicket, or negative on error. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_DnsGetTicket(char *name) {
     AvePayload *payload;
     s16 callResult;
@@ -443,9 +461,10 @@ s16 Ave_DnsGetTicket(char *name) {
 }
 
 /* Ave_DnsReleaseTicket: AVE TCP network module, DNS release ticket.
-   Frees DNS request id (AVE_FN_DNS_RELEASE_TICKET). Returns the wrapper result. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   Frees DNS request id (AVE_FN_DNS_RELEASE_TICKET). Returns the wrapper result. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_DnsReleaseTicket(s16 id) {
     s16 callResult;
 
@@ -458,11 +477,12 @@ s16 Ave_DnsReleaseTicket(s16 id) {
 }
 
 /* Ave_DnsLookUp: AVE TCP network module, DNS look up.
-   Asks for the answer to DNS request id (AVE_FN_DNS_LOOK_UP); when the result is not negative stores the address
-   found in *addr. Returns the wrapper result (seen: CpInetDnsLookUp tells -6 and -2 apart from other errors).
-   This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   Asks for the answer to DNS request id (AVE_FN_DNS_LOOK_UP) and stores the reply's address in *addr, whatever the
+   result. Returns the wrapper result (seen: CpInetDnsLookUp tells -6 and -2 apart from other errors).
+   This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_DnsLookUp(s16 id, s32 *addr) {
     s16 callResult;
 
@@ -477,8 +497,9 @@ s16 Ave_DnsLookUp(s16 id, s32 *addr) {
 
 /* Copies the records of the network devices to dst: the result is their count, and each record is 0x30C bytes.
    Returns -1 when count is over 4 or the call fails.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_DgGetDeviceInfo(void *dst, s32 count) {
     AvePayload *payload;
     s32 n;
@@ -500,9 +521,10 @@ s16 Ave_DgGetDeviceInfo(void *dst, s32 count) {
 }
 
 /* Tells the AVE module to use the device with this id, the one Ave_DgGetDeviceInfo read
-   (AVE_FN_DG_SELECT_DEVICE). Returns the wrapper result, 0 on success. This is the US and PAL form.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   (AVE_FN_DG_SELECT_DEVICE). Returns the wrapper result, 0 on success. This is the USA form.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 s16 Ave_DgSelectDevice(s32 deviceId) {
     s16 callResult;
 
@@ -521,8 +543,9 @@ s16 Ave_DgSelectDevice(s32 deviceId) {
    that runs it); ifFlag is 1 only for the two Ethernet adapters' drivers, AN986 and LANEGG. Returns AVE's answer.
    It runs during the steps that connect the console to the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x003061B0
 // src: MH1 0x00233DF0
 s16 Ave_TcpInitialize(s32 ifFlag, s32 ifKind) {
@@ -539,8 +562,9 @@ s16 Ave_TcpInitialize(s32 ifFlag, s32 ifKind) {
 /* Stops AVE's internet part on the network connection (AVE_FN_TCP_TERMINATE). Returns AVE's answer.
    CpInetTcpTerminate calls it when the game leaves the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306210
 // src: MH1 0x00233E50
 s16 Ave_TcpTerminate(void) {
@@ -557,8 +581,9 @@ s16 Ave_TcpTerminate(void) {
    network) (AVE_FN_IFCONFIG). The request carries 44 bytes and asks for 32 back. Returns AVE's answer.
    CpInetNdgSetConfig calls it when a cable connection is set up by hand.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306250
 // src: MH1 0x00233E90
 s16 Ave_Ifconfig(s32 address, s32 netmask, s32 broadcast) {
@@ -578,8 +603,9 @@ s16 Ave_Ifconfig(s32 address, s32 netmask, s32 broadcast) {
 /* Removes the network connection's address (AVE_FN_IFDOWN). Returns AVE's answer. CpInetNdgIfDown calls it when a
    cable connection is taken down.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x003062C0
 // src: MH1 0x00233F00
 s16 Ave_Ifdown(void) {
@@ -595,8 +621,9 @@ s16 Ave_Ifdown(void) {
    at most 256 bytes fit, so the request carries 294 bytes: 38 of header and 256 of value). Returns AVE's answer.
    CpInetTcpSetOption calls it as the game opens its connection to the game server.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306300
 // src: MH1 0x00233F40
 s16 Ave_SetOpt(s16 sock, s16 option, s16 len, void *src) {
@@ -619,8 +646,9 @@ s16 Ave_SetOpt(s16 sock, s16 option, s16 len, void *src) {
    (seen: 0, or NetAddr.openArg). Returns AVE's answer: the new connection's number (its handle, used to name it
    later), or below 0 on error. The game calls it when it connects to the lobby or game server.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306460
 // src: MH1 0x002340A0
 s16 Ave_TcpOpen(s32 addr, u16 port, u16 openArg) {
@@ -641,8 +669,9 @@ s16 Ave_TcpOpen(s32 addr, u16 port, u16 openArg) {
    (which lets the other side finish first). Returns AVE's answer. The game calls it when a connection is lost or
    given up.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x003064D0
 // src: MH1 0x00234160
 s16 Ave_TcpAbort(s16 sock) {
@@ -660,8 +689,9 @@ s16 Ave_TcpAbort(s16 sock) {
 /* Frees connection number sock (its handle) once the connection is closed, so AVE can use the number again
    (AVE_FN_TCP_DELETE). Returns AVE's answer. The game calls it after closing or cutting off a connection.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306850
 // src: MH1 0x002344F0
 s16 Ave_TcpDelete(s16 sock) {
@@ -681,8 +711,9 @@ s16 Ave_TcpDelete(s16 sock) {
    it on to the internet (AVE_FN_ROUTE_ADD; seen: dest 0, every address not on the local network). Returns AVE's
    answer. CpInetRouteAdd calls it during the steps that connect the console to the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x003068A0
 // src: MH1 0x00234540
 s16 Ave_RouteAdd(s32 dest, s32 gateway) {
@@ -701,8 +732,9 @@ s16 Ave_RouteAdd(s32 dest, s32 gateway) {
 /* Removes the route Ave_RouteAdd made (the way out to the internet through gateway) (AVE_FN_ROUTE_DEL). Returns
    AVE's answer. CpInetRouteDel calls it when the game leaves the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306900
 // src: MH1 0x002345A0
 s16 Ave_RouteDel(s32 dest, s32 gateway) {
@@ -722,8 +754,9 @@ s16 Ave_RouteDel(s32 dest, s32 gateway) {
    Starts AVE's dial-up part (AVE_FN_PPP_INIT). Returns AVE's answer. CpInetPppInitialize calls it during the
    dial-up connect steps.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306960
 // src: MH1 0x00234600
 s16 Ave_PppInit(void) {
@@ -735,13 +768,13 @@ s16 Ave_PppInit(void) {
     return callResult;
 }
 
-/* Ave_PppDisp: Ave_ stands for AVE TCP network module, Ppp for dial-up connection (PPP), Disp for draw.
-   Ave_PppDisp: Ave_ stands for AVE, the network program; Ppp for the dial-up login (PPP); Disp for "dispose" (shut
-   down): it stops AVE's dial-up part (AVE_FN_PPP_DISP). Nothing is drawn. Returns AVE's answer. CpInetPppCleanup
-   calls it when the game disconnects.
+/* Ave_PppDisp: Ave_ stands for the AVE TCP network module, Ppp for the dial-up connection (PPP) and Disp for "dispose"
+   (shut down), not draw: it stops AVE's dial-up part (AVE_FN_PPP_DISP). Returns AVE's answer. CpInetPppCleanup calls it
+   when the game disconnects.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x003069A0
 // src: MH1 0x00234640
 s16 Ave_PppDisp(void) {
@@ -753,16 +786,16 @@ s16 Ave_PppDisp(void) {
     return callResult;
 }
 
-/* Ave_PppStart: Ave_ stands for AVE, the network program; Ppp for the dial-up login (PPP).
-   Dials and logs in with the player's connection settings: the line kind (phyMode), whether it is a broadband login
-   (isPppoe) and lineMode go as the request's three numbers; the request's data (AveConfigArgs) gets the two modem
-   scripts (what to send the modem and what to wait for), the settings text, the account name and password (key), the
-   login text, the login switch and the five modem options, copied from settings; unk0 is copied too, its use not
-   known yet (AVE_FN_PPP_START). The request carries 814 bytes. Returns AVE's answer. CpInetPppStart calls it during
-   the dial-up connect steps.
+/* Ave_PppStart: Ave_ stands for AVE, the network program; Ppp for the dial-up login (PPP). Dials and logs in with the
+   player's connection settings: the line kind (phyMode), whether it is a broadband login (isPppoe) and lineMode go as
+   the request's three numbers; the request's data (AveConfigArgs) gets the two modem scripts (what to send the modem
+   and what to wait for), the phone number, the account name and password (key), the outside line text, the dial type
+   and the five modem options, copied from settings; unk0 is copied too, its use not known yet (AVE_FN_PPP_START). The
+   request carries 814 bytes. Returns AVE's answer. CpInetPppStart calls it during the dial-up connect steps.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x003069E0
 // src: MH1 0x00234680
 s16 Ave_PppStart(AveConfig *settings) {
@@ -778,11 +811,11 @@ s16 Ave_PppStart(AveConfig *settings) {
     payload->pppConfig.unk0 = settings->unk0;
     strcpy(payload->pppConfig.chat0, settings->chat0);
     strcpy(payload->pppConfig.chat1, settings->chat1);
-    strcpy(payload->pppConfig.confText, settings->confText);
+    strcpy(payload->pppConfig.dialNumber, settings->dialNumber);
     strcpy(payload->pppConfig.authName, settings->authName);
     strcpy(payload->pppConfig.authKey, settings->authKey);
-    payload->pppConfig.authFlag = settings->authFlag;
-    strcpy(payload->pppConfig.authText, settings->authText);
+    payload->pppConfig.dialType = settings->dialType;
+    strcpy(payload->pppConfig.outsideLine, settings->outsideLine);
     payload->pppConfig.modemOpt[0] = settings->modemOpt[0];
     payload->pppConfig.modemOpt[1] = settings->modemOpt[1];
     payload->pppConfig.modemOpt[2] = settings->modemOpt[2];
@@ -797,8 +830,9 @@ s16 Ave_PppStart(AveConfig *settings) {
    Hangs up the dial-up connection (AVE_FN_PPP_FINISH). Returns AVE's answer. CpInetPppFinish calls it when the game
    disconnects.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306AF0
 // src: MH1 0x00234790
 s16 Ave_PppFinish(void) {
@@ -815,8 +849,9 @@ s16 Ave_PppFinish(void) {
    most 256 bytes fit; seen: option 1 with a 4-byte value). Returns AVE's answer. CpInetPppSetOption calls it during
    the dial-up connect steps.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306C80
 // src: MH1 0x00234920
 s16 Ave_PppSetOption(s16 option, s16 len, void *src) {
@@ -837,8 +872,9 @@ s16 Ave_PppSetOption(s16 option, s16 len, void *src) {
    Starts AVE's cable part (AVE_FN_NDG_INIT). Returns AVE's answer. CpInetNdgInitialize calls it during the cable
    connect steps.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306D00
 // src: MH1 0x002349A0
 s16 Ave_NdgInit(void) {
@@ -850,13 +886,13 @@ s16 Ave_NdgInit(void) {
     return callResult;
 }
 
-/* Ave_NdgDisp: Ave_ stands for AVE TCP network module, Ndg for Ethernet (NDG), Disp for draw.
-   Ave_NdgDisp: Ave_ stands for AVE, the network program; Ndg for the cable (Ethernet) connection; Disp for "dispose"
-   (shut down): it stops AVE's cable part (AVE_FN_NDG_DISP). Nothing is drawn. Returns AVE's answer. CpInetNdgCleanup
+/* Ave_NdgDisp: Ave_ stands for the AVE TCP network module, Ndg for the cable (Ethernet) connection and Disp for
+   "dispose" (shut down), not draw: it stops AVE's cable part (AVE_FN_NDG_DISP). Returns AVE's answer. CpInetNdgCleanup
    calls it when the game disconnects.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306D40
 // src: MH1 0x002349E0
 s16 Ave_NdgDisp(void) {
@@ -872,8 +908,9 @@ s16 Ave_NdgDisp(void) {
    Starts the cable link in line mode phyMode (its speed and kind, sent as the request's first number;
    AVE_FN_NDG_START). Returns AVE's answer. CpInetNdgStart calls it during the cable connect steps.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306D80
 // src: MH1 0x00234A20
 s16 Ave_NdgStart(s16 phyMode) {
@@ -890,8 +927,9 @@ s16 Ave_NdgStart(s16 phyMode) {
    Asks whether the cable link is working yet (AVE_FN_NDG_POLLING). Returns AVE's answer: not 0 once it is.
    CpInetNdgPolling calls it each frame while the cable connect steps wait for the link.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306DE0
 // src: MH1 0x00234A80
 s16 Ave_NdgPolling(void) {
@@ -907,8 +945,9 @@ s16 Ave_NdgPolling(void) {
    Stops the cable link (AVE_FN_NDG_FINISH). Returns AVE's answer. CpInetNdgFinish calls it when the game
    disconnects.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306E20
 // src: MH1 0x00234AC0
 s16 Ave_NdgFinish(void) {
@@ -924,8 +963,9 @@ s16 Ave_NdgFinish(void) {
    (DHCP). Starts AVE's part that asks the network for an address (AVE_FN_DHCP_INIT). Returns AVE's answer.
    CpInetDhcpInitialize calls it during the cable connect steps.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306E60
 // src: MH1 0x00234B00
 s16 Ave_DhcpInit(void) {
@@ -937,13 +977,13 @@ s16 Ave_DhcpInit(void) {
     return callResult;
 }
 
-/* Ave_DhcpDisp: Ave_ stands for AVE TCP network module, Dhcp for automatic network address (DHCP), Disp for draw.
-   Ave_DhcpDisp: Ave_ stands for AVE, the network program; Dhcp for getting an address from the network (DHCP); Disp
-   for "dispose" (shut down): it stops AVE's part that asks for an address (AVE_FN_DHCP_DISP). Nothing is drawn.
+/* Ave_DhcpDisp: Ave_ stands for the AVE TCP network module, Dhcp for the automatic network address (DHCP) and Disp for
+   "dispose" (shut down), not draw: it stops AVE's part that asks for an address (AVE_FN_DHCP_DISP).
    Returns AVE's answer. CpInetDhcpDispose calls it when the game leaves the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00306EA0
 // src: MH1 0x00234B40
 s16 Ave_DhcpDisp(void) {
@@ -959,8 +999,9 @@ s16 Ave_DhcpDisp(void) {
    Despite "Timer" in its name, it gives the state of the address request (AVE_FN_DHCP_TIMER): the connect steps take
    3 as "address obtained" and below 0 as failed. CpInetDhcpTimer calls it each frame while they wait.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00307110
 // src: MH1 0x00234DB0
 s16 Ave_DhcpTimer(void) {
@@ -979,8 +1020,9 @@ s16 Ave_DhcpTimer(void) {
    not known), and asks for job AVE_FN_DHCP_RELEASE_NB. "Nb" is "non-blocking": the call does not wait for the network
    to finish. What comes out: the answer of the call to AVE, as the other Ave_ functions give it.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00307150
 // src: MH1 0x00234DF0
 s16 Ave_DhcpReleaseNb(s32 address, s32 dhcpArg) {
@@ -996,13 +1038,13 @@ s16 Ave_DhcpReleaseNb(s32 address, s32 dhcpArg) {
     return callResult;
 }
 
-/* Ave_DnsDisp: Ave_ stands for AVE TCP network module, Disp for draw.
-   Ave_DnsDisp: Ave_ stands for AVE, the network program; Disp for "dispose" (shut down).
-   Stops the name look-up part (AVE_FN_DNS_DISP), the part that turns a server's name into its address. Nothing is
-   drawn. Returns AVE's answer. CpInetDnsDispose calls it when the game leaves the network.
+/* Ave_DnsDisp: Ave_ stands for the AVE TCP network module and Disp for "dispose" (shut down), not draw. It stops the
+   name look-up part (AVE_FN_DNS_DISP), the part that turns a server's name into its address.  Returns AVE's answer.
+   CpInetDnsDispose calls it when the game leaves the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00307250
 // src: MH1 0x00234EF0
 s16 Ave_DnsDisp(void) {
@@ -1019,8 +1061,9 @@ s16 Ave_DnsDisp(void) {
    AVE_FN_DNS_GET_TICKET). Returns AVE's answer: the request's number (its ticket) for Ave_DnsLookUp and
    Ave_DnsReleaseTicket, or below 0 on error. The game calls it when it connects to a server by name.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00307290
 // src: MH1 0x00234F30
 s16 Ave_DnsGetTicket(char *name) {
@@ -1040,8 +1083,9 @@ s16 Ave_DnsGetTicket(char *name) {
    Frees name look-up request number id once its answer has been read (AVE_FN_DNS_RELEASE_TICKET). Returns AVE's
    answer.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x003072F0
 // src: MH1 0x00234F90
 s16 Ave_DnsReleaseTicket(s16 id) {
@@ -1061,8 +1105,9 @@ s16 Ave_DnsReleaseTicket(s16 id) {
    the address found in the place addr points to. Returns AVE's answer (seen: CpInetDnsLookUp tells -6 and -2 apart
    from other errors). The game asks it while it waits for a server's address.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00307340
 // src: MH1 0x00234FE0
 s16 Ave_DnsLookUp(s16 id, s32 *addr) {
@@ -1086,8 +1131,9 @@ s16 Ave_DnsLookUp(s16 id, s32 *addr) {
    table and does not use the other two. The request asks for 812 bytes back. Returns AVE's answer, above 0 when a
    record was read. CpInetDevGetStatus calls it when the game checks what is plugged in.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00307430
 // src: MH1 0x002350D0
 s16 Ave_DgGetDeviceInfo(s32 selector, s32 *deviceId, s32 *unk4, s32 *unk8) {
@@ -1109,8 +1155,9 @@ s16 Ave_DgGetDeviceInfo(s32 selector, s32 *deviceId, s32 *unk4, s32 *unk8) {
    (AVE_FN_DG_SELECT_DEVICE). Returns AVE's answer, 0 on success. CpInetDevSelect calls it before the game
    connects.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x003074C0
 // src: MH1 0x00235160
 s16 Ave_DgSelectDevice(s32 deviceId) {

@@ -1,10 +1,5 @@
 /* BOTH GAMES | game > enemies > giant bee > wander_in_air.c */
-/* The giant bee (enemy type 6): wandering in the air, dying in the air (File 1), and taking a hit.
-
-   How the games differ: File 2's death in the air is still in assembly.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The giant bee (enemy type 6): wandering in the air, dying in the air, and taking a hit. */
 
 #include "vu0.h"
 #include "giant_bee.h"
@@ -18,13 +13,9 @@
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
    Pieces: 0 start; 1 pick a turn, running on into 2; 2 fly.
-   Name: worked out from what it does.
 
    How the games differ: File 2 looks for a wall only when the bee's unk5 (a byte from its enemy set, not known yet) is
-   0.
-
-   Games: Both games.
-   Versions: Japanese. */
+   0. */
 void GiantBee_WanderInAir(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
     f32 zero[3] = { 0.0f, 0.0f, 0.0f };
@@ -96,19 +87,18 @@ void GiantBee_WanderInAir(Thing *t) {
 }
 
 /* Action 3, step 10: a bee killed in the air falls (motion 0x10), lands on the floor (motion 0x13), plays its death
-   motion (0x16) and goes to action 4: step 2 (respawn) when its set's respawn byte is 1, else step 0 (fade away).
-   With no floor below it, it falls for 40 frames and then lands where it is.
+   motion (0x16) and goes to action 4: step 2 (respawn) when its set's respawn byte is 1, else step 0 (fade away). With
+   no floor below it, it falls for 40 frames more (piece 5) and then, in File 1, lands where it is.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
    Pieces: 0 start the fall; 1 until frame 18; 2 drop; 3 land; 4 die; 5 fall with no floor.
 
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: in File 2 a bee with no floor below it fades to black in the air after those 40 frames and goes
+   straight to action 4, with no landing. File 2 also plays a splash when the bee falls into water. */
 void GiantBee_DieInAir(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
 
-    t->moveFlags |= MOVE_NO_HITS; /* for this frame */
+    t->moveFlags |= MOVE_NOT_PUSHED; /* for this frame */
     t->noHitTimer = 0xFF; /* nothing can hit it */
     t->enemyFlags |= 1; /* players' aim skips it */
     switch (t->act[2]) {
@@ -207,12 +197,8 @@ void GiantBee_DieInAir(Thing *t) {
    3, step 0. A kill marks its enemy set dead and starts the set's timer at step 2 (respawn 1) or step 0.
 
    When the game runs it: from the bee's update when a hit is waiting. In: t, the bee. Out: always 1.
-   Name: worked out from what it does.
 
-   How the games differ: File 1 stops after a hit while hurt; File 2 goes on to mark a kill there too.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 1 stops after a hit while hurt; File 2 goes on to mark a kill there too. */
 s32 GiantBee_TakeHit(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
     Thing *attacker;
@@ -243,7 +229,7 @@ s32 GiantBee_TakeHit(Thing *t) {
         if (t->found != NULL) {
             ((Thing *)t->found)->grabAnswer = 6;
         }
-        Net_ReportHit((DrawObjFull *)t);
+        Log_NoteHelpfulHit((DrawObjFull *)t);
         t->contactFlags |= 1;
         if (res != 0) {
             GiantBee_ChooseHitStep(t);
@@ -276,7 +262,7 @@ s32 GiantBee_TakeHit(Thing *t) {
         } else {
             sub = 0;
         }
-        Enemy_StartReactionTimerAtStep((Thing *)t, sub);
+        Enemy_StartSetTimerAtStep((Thing *)t, sub);
         gEnemySets[t->set].dead = 1;
     }
     return 1;

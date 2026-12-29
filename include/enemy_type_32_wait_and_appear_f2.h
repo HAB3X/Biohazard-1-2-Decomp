@@ -17,9 +17,7 @@ typedef struct {
 extern u8 gFrameStep;
 extern u32 gEventFlags[];
 extern SpeedRow gEnemySpeeds[];
-extern EnemyRowByte D_0071A05A[];
 extern SpeedRow gEnemySpeedsColumn1[];
-extern EnemyRowByte D_0071A052[];
 extern Vec3 D_0071C4B0[];    /* by its number: the spot it faces */
 extern PerchTurn D_007530B2[];
 
@@ -28,7 +26,7 @@ void EvFlag_PutAsOurs(s32 id, s32 on);
 void PlayerFlag_Put(u32 n, s32 on, u8 player);
 void Enemy_ForgetTargets();
 void Actor_ChangeMotionSlow(ActorD *, s32, f32);
-s32 func_005DA710();
+s32 Enemy32_GetNextDoorSpot();
 s8 Nav_NextPoint();
 void Enemy32_ChooseNextAction();
 s16 Geom_HeadingTo();
@@ -36,12 +34,12 @@ s16 S16_ClampAbs(s16 v, s16 lim);
 void Actor_SetAction();
 s8 Enemy32_CheckWallAhead(ActorF2 *o, s32 a, f32 far);
 void Actor_SetTrackRestartMarks();
-void Sound_StartFromBank();
+void Attack_StartFromList();
 s32 Room_ActorIsOurs();
 
 void Enemy32_StepLeaveAtSpot(ActorF2 *o);
-void Enemy32_StepLieInWait(ActorF2 *o);
-void Enemy32_StepLieInWaitForFlag(ActorF2 *o);
+void Enemy32_StepCharge(ActorF2 *o);
+void Enemy32_StepChargeAtSpot(ActorF2 *o);
 void Enemy32_StepShowItself(ActorF2 *o);
 
 void *Char_Get();

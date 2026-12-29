@@ -19,10 +19,7 @@
    and room on the other side. The zone's kind (0 to 8) picks the start spot: 0, 7 and 8 the zone's own place (8 with
    no reach), 1 an offset by the character's size class (D_006D7740), 2 to 5 another offset (D_006D7760).
    A draft: it does not rebuild the original yet (42 machine words differ: the original writes the repeated stores of
-   each case in another order), so the game uses the original's code.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   each case in another order), so the game uses the original's code. */
 void Zone_StartDoorWalkFromKind1(ProxyZone *z) {
     ZoneActor *a = z->who;
     f32 mat[16];
@@ -32,12 +29,12 @@ void Zone_StartDoorWalkFromKind1(ProxyZone *z) {
     case 0:
         a->doorId = z->id + 0x10;
         a->unkAD1 = 0xFF;
+        a->doorPending = 1;
+        a->doorAction = D_006D6D70[z->kind];
         a->atDoor = 1;
-        a->motion = D_006D6D70[z->kind];
-        a->unkABA = 1;
         if (is_locally_controlled_actor(a) != 0) {
-            gGame.unk35 = z->id2;
-            gGame.unk37 = 2;
+            gGame.entryDoor = z->id2;
+            gGame.entryKind = 2;
             gOptionsScenario[3] = gOptionsScenario[0];
             gOptionsScenario[4] = z->room2;
         }
@@ -45,18 +42,18 @@ void Zone_StartDoorWalkFromKind1(ProxyZone *z) {
     case 1:
         a->doorId = z->id;
         a->unkAD1 = 0xFF;
+        a->doorPending = 1;
+        a->doorAction = D_006D6D70[z->kind];
         a->atDoor = 1;
-        a->motion = D_006D6D70[z->kind];
-        a->unkABA = 1;
         a->unk102D = z->id2;
         a->unk115C = z->room2;
         break;
     case 2:
         a->doorId = z->id;
         a->unkAD1 = 0xFF;
+        a->doorPending = 1;
+        a->doorAction = D_006D6D70[z->kind];
         a->atDoor = 1;
-        a->motion = D_006D6D70[z->kind];
-        a->unkABA = 1;
         break;
     }
 

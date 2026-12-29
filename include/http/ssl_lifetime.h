@@ -1,7 +1,6 @@
 /* Declarations for Sony's web pages library (libhttp): the names, record layouts and function lists that the code in
    libraries/sony/libhttp shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* PAL SSL object layouts used by ssl/ssl_lib.c. See THIRD_PARTY.md. */
 #ifndef PES6_HTTPS_SSL_LIFETIME_H
 #define PES6_HTTPS_SSL_LIFETIME_H
@@ -18,10 +17,13 @@ typedef struct {
 } ExtraMethods;
 
 typedef struct ssl_session_st {
-    u8 reserved00[0x98];
-    int references;
+    u8 reserved00[0x44];
+    u32 sessionIdLength; /* 0x44 */
+    u8 sessionId[32];    /* 0x48 */
+    u8 reserved68[0x98 - 0x68];
+    int references; /* 0x98 */
     u8 reserved9c[4];
-    s64 timeout;
+    s64 timeout; /* 0xA0 */
 } SSL_SESSION;
 
 typedef struct {
@@ -68,9 +70,13 @@ struct ssl_ctx_st {
     u8 reserved00[0x10];
     STACK *cipherList, *cipherListById;
     void *certStore, *sessions;
-    u8 reserved20[0x38 - 0x20];
-    s64 sessionTimeout;
-    u8 reserved40[0x78 - 0x40];
+    u8 reserved20[0x2c - 0x20];
+    SSL_SESSION *sessionCacheTail; /* 0x2C: the oldest saved session */
+    u8 reserved30[0x38 - 0x30];
+    s64 sessionTimeout; /* 0x38 */
+    u8 reserved40[0x6c - 0x40];
+    int sessionCacheFull; /* 0x6C: how many sessions were dropped because the store was full */
+    u8 reserved70[0x78 - 0x70];
     int references;
     u8 reserved7c[0xa0 - 0x7c];
     Cert *defaultCert;

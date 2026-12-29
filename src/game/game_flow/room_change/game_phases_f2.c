@@ -1,7 +1,5 @@
 /* FILE 2 ONLY | game > game flow > room change > game_phases_f2.c */
-/* File 2's game phase for leaving the game (15) and its scenario opening music.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2's game phase for leaving the game (15) and its scenario opening music. */
 
 #include "common.h"
 #include "enums/scenario.h"
@@ -33,10 +31,7 @@
 
 /* Loads the map file just after the speech data in memory, at the next place whose number divides by 64 (the loader
    needs that). func_1D6FE0 (not named yet) does the load; func_1D6FA0 gives the speech data's size.
-   GamePhase_LeaveGame calls it before the network screens.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   GamePhase_LeaveGame calls it before the network screens. */
 void Game_LoadMapAfterSpeech(void) {
     s32 at = (s32)gOptions.speech;
 
@@ -45,10 +40,7 @@ void Game_LoadMapAfterSpeech(void) {
 
 /* Phase 15, leaving the game after a scenario: it stops the fades, clears the screen and the game's tasks; online it
    loads the map and goes to the network screens, offline it frees the front end's work and goes to the front end;
-   then it clears the picture memory. GameTask_RunPhase runs it, and go_to_network_screens starts it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   then it clears the picture memory. GameTask_RunPhase runs it, and go_to_network_screens starts it. */
 void GamePhase_LeaveGame(void) {
     func_1AEDF0();
     LevelFade_Stop();
@@ -70,24 +62,20 @@ void GamePhase_LeaveGame(void) {
 
 /* Starts the opening music of End of the Road, Wild Things, Underbelly, Desperate Times and Flashback, streamed from
    the disc on the first sound channel (channel 0), from a file named by the scenario's number; nothing for the others.
-   File 2's scenario opening phase calls it (that phase is still kept as the original machine code); you hear the
-   scenario's opening music.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2's scenario opening phase calls it (GamePhase_ScenarioIntro); you hear the scenario's opening music. */
 void ScenarioIntro_StartMusic(void) {
     char name[256];
-    u16 room = gOptions.scenario;
+    u16 scenario = gOptions.scenario;
 
-    switch (room) {
+    switch (scenario) {
     case SCENARIO_END_OF_THE_ROAD:
     case SCENARIO_WILD_THINGS:
-        sprintf(name, D_007526E0, room);
+        sprintf(name, D_007526E0, scenario);
         break;
     case SCENARIO_UNDERBELLY:
     case SCENARIO_DESPERATE_TIMES:
     case SCENARIO_FLASHBACK:
-        sprintf(name, D_00752700, room);
+        sprintf(name, D_00752700, scenario);
         break;
     default:
         /* Any other scenario: no music. Code note: match: the jump to the end, not a return, as in the original. */

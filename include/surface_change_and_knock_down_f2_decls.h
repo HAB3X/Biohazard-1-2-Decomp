@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > surface_change_and_knock_down_f2_decls.h */
+/* FILE 2 ONLY | include > surface_change_and_knock_down_f2_decls.h */
 #ifndef SURFACE_CHANGE_AND_KNOCK_DOWN_F2_DECLS_H
 #define SURFACE_CHANGE_AND_KNOCK_DOWN_F2_DECLS_H
 

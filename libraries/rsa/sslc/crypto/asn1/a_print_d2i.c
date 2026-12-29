@@ -12,8 +12,7 @@
    - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
      vouches for it.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -23,9 +22,7 @@
    7-bit text, and others), into a string record that keeps the kind it found. Out: the record, or nothing.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_print_d2i.c d2i_ASN1_PRINTABLE
 ASN1_STRING *d2i_ASN1_PRINTABLE(a, pp, l)
 ASN1_STRING **a;

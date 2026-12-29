@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libmpeg > csc.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libmpeg/csc.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl/eekernel.h"
@@ -17,7 +15,7 @@ void _doCSC2(_sceMpegDecoder *dec, unsigned int addr, int count);
 
 typedef struct {
     volatile int count;
-    int done;
+    int error;      /* set by the handler when a copy did not finish */
     int remain;
     unsigned int addr;
     int total;
@@ -44,9 +42,7 @@ typedef struct {
 /* Starts a fast memory copy of the movie chip's output into the processor's fast scratch memory. In: `addr`, where in
    that memory; `size`, how many bytes.
    _skipMB0 calls it while a film picture is decoded.
-   Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/sony/libmpeg/csc.c receiveDataFromIPU
 void receiveDataFromIPU(unsigned int addr, int size)  {
     /* With interruptions off, set up copy channel 3 (out of the movie chip): where to (marked as the fast scratch
@@ -64,9 +60,7 @@ void receiveDataFromIPU(unsigned int addr, int size)  {
    separately; the screen wants red, green and blue.) Used for pictures of fewer than 1,024 blocks. In: `dec`, the
    decoder; `addr`, where the finished picture goes; `count`, how many blocks.
    _cscStoreImage calls it for small film pictures.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/csc.c _doCSC
 void _doCSC(_sceMpegDecoder *dec, unsigned int addr, int count)  {
     sceMpegCbData cbdata;
@@ -102,9 +96,7 @@ extern char D_0021FC70[];
    each next piece while this waits.
    In: `dec`, the decoder; `addr`, where the finished picture goes; `count`, how many blocks.
    _cscStoreImage calls it for large film pictures.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/csc.c _doCSC2
 void _doCSC2(_sceMpegDecoder *dec, unsigned int addr, int count)  {
     sceMpegCbData cbdata;
@@ -116,7 +108,7 @@ void _doCSC2(_sceMpegDecoder *dec, unsigned int addr, int count)  {
 
     /* Step 1. Work out how many pieces there are and set up the progress record. */
     state.total = count / 1023 + 1;
-    state.done = 0;
+    state.error = 0;
     state.count = 0;
     state.remain = count;
     state.addr = (addr + 0xFFC00) & 0x0FFFFFFF;
@@ -139,7 +131,7 @@ void _doCSC2(_sceMpegDecoder *dec, unsigned int addr, int count)  {
     _sceMpegDispatchMpegCallback(dec->mp, &cbdata);
     while (state.count < state.total);
     /* Step 5. Report a handler fault, wait for the chip, and remove the handler. */
-    if (state.done) {
+    if (state.error) {
         _sceMpegError(dec, D_0021FC70 /* "CSC handler error\n" */);
     }
     while (IPU_CTRL < 0);
@@ -153,9 +145,7 @@ int _ch4dma(int channel, DmaChunk *chunk);
    colour data to the movie chip and collects the converted result.
    In: `dec`, the decoder; `picture`, the decoded picture.
    _outputFrame and _outputFieldPair call it for every film picture that is shown.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/csc.c _cscStoreImage
 void _cscStoreImage(_sceMpegDecoder *dec, _sceMpegPicture *picture)  {
     sceMpegCbData cbdata;
@@ -164,7 +154,8 @@ void _cscStoreImage(_sceMpegDecoder *dec, _sceMpegPicture *picture)  {
     int handler;
     int intr;
 
-    /* Step 1. Ask the game to pause the flow of movie data into the chip, since the chip is needed for the conversion. */
+    /* Step 1. Ask the game to pause the flow of movie data into the chip, since the chip is needed for the
+       conversion. */
     cbdata.type = sceMpegCbStopDMA;
     _sceMpegDispatchMpegCallback(dec->mp, &cbdata);
     /* Step 2. Reset the chip if it is showing an error, and clear its input. */

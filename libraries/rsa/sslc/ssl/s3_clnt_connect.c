@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_clnt_connect.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_clnt.c).
    The SSL 3 and TLS client handshake: ssl3_connect's state machine, CLIENT-HELLO, SERVER-HELLO and
-   CERTIFICATE-VERIFY.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   CERTIFICATE-VERIFY. */
 
 /* ssl/s3_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -127,9 +126,7 @@ int ssl3_check_cert_and_algorithm();
    picked-up (resumed) session skips from the server's greeting straight to its "finished".
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); SSLv3_client_method and
-   TLSv1_client_method pass it on to be called.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   TLSv1_client_method pass it on to be called. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_connect
 #line 131
 
@@ -164,7 +161,7 @@ SSL *s;
         switch (s->state) {
         /* Start (or start again for fresh keys): make the 2,048-byte message area and the read and write areas. */
         case SSL_ST_RENEGOTIATE:
-            s->quiet_shutdown = 1;
+            s->renegotiating = 1;
             s->state = SSL_ST_CONNECT;
             s->ctx->sess_connect_renegotiate++;
             /* break */ /* runs on into the start step */
@@ -173,7 +170,7 @@ SSL *s;
         case SSL_ST_BEFORE | SSL_ST_CONNECT:
         case SSL_ST_OK | SSL_ST_CONNECT:
 
-            s->new_session = 0;
+            s->server = 0;
 
             if (cb != NULL) {
                 cb(s, SSL_CB_HANDSHAKE_START, 1);
@@ -479,7 +476,7 @@ SSL *s;
                 /* else do it later */
 
                 s->init_num = 0;
-                s->quiet_shutdown = 0;
+                s->renegotiating = 0;
 
                 ssl_update_cache(s, SSL_SESS_CACHE_CLIENT);
                 if (s->hit) {
@@ -546,9 +543,7 @@ end:
 /* SSL 3: builds and sends the client's greeting: version, 32 fresh random bytes (the first ones hold the time), the
    identity of a session to pick up, the cipher choices offered, and "no compression".
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_client_hello
 #line 494
 
@@ -596,8 +591,8 @@ SSL *s;
         memcpy(p, s->s3->client_random, SSL3_RANDOM_SIZE);
         p += SSL3_RANDOM_SIZE;
 
-        /* the old session's identity (1-byte length first; none after a quiet close), */
-        if (s->quiet_shutdown) {
+        /* the old session's identity (1-byte length first; none when agreeing fresh keys), */
+        if (s->renegotiating) {
             i = 0;
         } else {
             i = s->session->session_id_length;
@@ -645,9 +640,7 @@ err:
    server picked is one we offered. Out: 1 when done; 0 or less while more data is needed or on an error (an alert
    goes to the server first).
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_server_hello
 #line 582
 
@@ -794,9 +787,7 @@ int ssl3_send_client_key_exchange();
 /* SSL 3: sends proof that the client holds the private key of the certificate it sent: a signature over the
    fingerprints of the exchange so far.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_send_client_verify
 #line 1552
 

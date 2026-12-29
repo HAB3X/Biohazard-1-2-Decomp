@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/timeralarm.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl.h"
 
@@ -25,9 +24,7 @@ extern Alarm *freeAlarms;
    Out: what the stopwatch service should do next. -1: the alarm is finished and its stopwatch can go back. Any other
    number: ring again after that many ticks.
    SetTimerAlarm and iSetTimerAlarm give it to the stopwatch service as the alarm's function.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timeralarm.c AlarmHandler
 int AlarmHandler(int counter, int schedule, int actual, Alarm *alarm)  {
     int next;

@@ -2,8 +2,8 @@
 /* FILE 2 ONLY | menus > results > results_f2.c */
 /* SINGLE.BIN, File 2 only: the results screen shown after an offline game. File 1's is in results_f1.c; both draw
    with the text-screen routines of sgltext.c (the work is gSglText). In the order of the file:
-   - draw_single_item_list_page_f2 draws the screen: the chapter, the share of items found, the item list and the
-     facts, with the facts boxes File 2 added;
+   - draw_single_item_list_page_f2 draws the screen: the chapter, the share of events found, the event list and
+     the special items, with the facts boxes File 2 added;
    - run_results_screen_f2 runs it a frame at a time by the work's state: set up, the stats and item pages, each
      note found, then the close;
    - draw_single_stats_page_f2 draws one stats page (time, clear rank, people, points, percentages) with the
@@ -12,6 +12,7 @@
 #include "capcom/render_state.h"
 #include "sgltext.h"
 #include "options.h"
+#include "object.h"
 #include "collection_f2.h"
 #include "gamedecl.h"
 #include "room_change_decls.h"
@@ -92,13 +93,9 @@ char *get_message_table_entry_text(u16 id);
    found, and the chapter's two captions. Chapters 6 to 11 (scenarios with no facts) get eight empty boxes in place of
    the facts. It runs every frame while the screen is up (ResultsScreen_Draw). Positions are screen pixels; letter sizes
    in pixels.
-   Name: worked out from what it does.
 
    How the games differ: File 2 writes the share's line by language (a full-width form for Japanese) and adds the boxes
-   for chapters 6 to 11 and the two captions.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   for chapters 6 to 11 and the two captions. */
 void draw_single_item_list_page_f2(void) {
     s32 i;
     s32 place;
@@ -141,7 +138,7 @@ void draw_single_item_list_page_f2(void) {
     set_active_font_packed_rgba(0x80808080);
     set_font_square_size(0x14);
     set_active_font_palette_index(0);
-    /* The first line: the scenario's name and the share of events found, size 20. */
+    /* The first line: the heading for the share of events found (unk30 of the headings), and the share, size 20. */
     info = get_results_heading_group(0);
     text = buf;   /* match: the pointer is a variable of its own, as the original. */
     if (D_003137DD[0] == 0) {
@@ -177,8 +174,8 @@ void draw_single_item_list_page_f2(void) {
     }
     set_font_square_size(0x10);
     factPlace = 6;
-    /* The facts, size 16: chapters 6 to 11 draw eight 160-pixel boxes (one a place); the others write each fact found
-       (gWorldState.files). */
+    /* The facts, size 16: chapters 6 to 11 draw eight 160-pixel boxes (one a place); the others write the name of each
+       special item found (gWorldState.files). */
     if (gSglText->chapter >= 6 && gSglText->chapter < 12) {
 #ifdef VERSION_F2_PAL
         for (k = 0; k < 8; k++, factPlace++) {
@@ -235,17 +232,18 @@ void draw_single_item_list_page_f2(void) {
     }
     flSetRenderState(RS_ZWRITE, 1);
 }
+#ifdef NETFRONT_REGIONAL
+#define PAGE_BUTTON 0x20
+#else
 #define PAGE_BUTTON 0x200
+#endif
 
 /* match: built at the compiler's level 4, as the original. */
 #pragma push
 #pragma optimization_level 4
 /* Runs one frame of the results screen after an offline game (File 2's run_results_screen; the drawing function
    ResultsScreen_Draw draws it each frame). Returns 1 when the screen is done, else 0. States (gSglText->state): 0 set
-   up, 1 the stats page and the item list, 2 each new note found, 3 close.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   up, 1 the stats page and the item list, 2 each new note found, 3 close. */
 s32 run_results_screen_f2(void) {
     s32 i;
     s32 n;
@@ -485,9 +483,7 @@ SglPos gStatsValuePlaces[12] = {
    those two ranges again and again.
    Names not yet known are kept as addresses (D_...); each is explained where it is used.
    match: the locals are declared in this order, as the original's code needs.
-   Name: worked out from what it does.
 
-   Games: File 2 only.
    Versions: Japanese. File 1's page is draw_single_stats_page (results_f1.c): the same idea with no chapter tests. */
 void draw_single_stats_page_f2(void) {
     char **head;
@@ -628,18 +624,18 @@ void draw_single_stats_page_f2(void) {
         set_active_font_packed_rgba(gResultsColours[0]);
         switch (j) {
         case 0:
-            /* Value 0, a name. When D_0047C8F8 holds a character number (it is kept one too high, so 0 can stand
-               for "none"), look that character up and show its name; 0x3E7 (999) is the answer "not found", and
-               then a fixed text (D_007F26D8) is shown. With no character number, show the scenario's name. */
-            if (D_0047C8F8[0] != 0) {
-                id = find_single_picture_index((u16)((D_0047C8F8[0] & 0xFFFF) - 1));
+            /* Value 0, the player's character. When it wears another character's look (npcModel, kept one too high, so
+               0 can stand for "none"), look that one up and show its name; 0x3E7 (999) is the answer "not found",
+               and then a fixed text (D_007F26D8) is shown. With no such look, show the character's own name. */
+            if (gPlayers[0].npcModel != 0) {
+                id = NpcRecord_FindIndexOffline((u16)((gPlayers[0].npcModel & 0xFFFF) - 1));
                 if (id != 0x3E7) {
                     text = get_alternate_character_name(id);
                 } else {
                     sprintf(text = buf, D_007F26D8);
                 }
             } else {
-                text = get_scenario_name(D_0047C8E0[0]);
+                text = Character_GetCapitalName(gPlayers[0].character);
             }
             break;
         case 1:
@@ -701,7 +697,7 @@ void draw_single_stats_page_f2(void) {
             }
             break;
         case 7:
-            /* Value 7, how many facts were collected (D_00490109). Scenarios 6 to 11 show nothing here. */
+            /* Value 7, how many special items were found (D_00490109). Scenarios 6 to 11 show nothing here. */
             if (gSglText->chapter >= 6 && gSglText->chapter <= 11) {
                 buf[0] = 0;
                 text = buf;

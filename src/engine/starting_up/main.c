@@ -1,7 +1,5 @@
 /* BOTH GAMES | engine > starting up > main.c */
-/* Where the game begins: main, the function the console runs first once the program is in memory.
-   Games: Both games.
-   Versions: Japanese. */
+/* Where the game begins: main, the function the console runs first once the program is in memory. */
 #include "sce.h"
 #include "online_connection_decls.h"
 #include "shared_decls.h"
@@ -19,9 +17,7 @@ extern char gBootArguments[3][0x40];   /* the program's first three arguments */
    When the game runs it: once. The console's start-up code calls it and it never comes back.
    In: argc and argv, the words the console started the program with; the first is the program's own place on the
    disc. Out: nothing, because it never ends.
-   Name: from Monster Hunter 1's symbols (mh1-xbox); every C program's first function has this name.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols (mh1-xbox); every C program's first function has this name. */
 // src: MH1-SYM 0x0022FDD0
 s32 main(s32 argc, char **argv) {
 #ifdef VERSION_F2_PAL

@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0.3-020716 -O3 -str readonly
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > item_label.c */
-/* NETWK.BIN: the text of an item's label.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* NETWK.BIN: the text of an item's label. */
 #include "common.h"
 #include "netwk_lobby_screens.h"
 #include "online_lobby_chat_decls.h"
@@ -25,10 +23,7 @@ typedef struct {
    into gItemLabel. Out: the name; 0 when the file is not loaded or has no such item.
    Runs when the lobby writes a line of the player's play records that names an item (Result_FormatRecordLines, in
    the game session code, calls it by its address).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 char *lookup_item_label(u16 id) {
     s32 last;
     s32 item; /* the item's number, as a whole number of its own

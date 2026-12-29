@@ -6,21 +6,12 @@
 #include "game.h"
 #include "player_head_look_f2.h"
 #include "row_views_f2.h"
+#include "shared_types.h"
 
 typedef struct {
     u16 v;
     u8 unk2[0x10FE];
 } PlayerHalf;
-
-/* Message 13: an item one player gave or asks for. */
-typedef struct {
-    u8 kind;            /* 0x00 */
-    u8 size;            /* 0x01 */
-    u8 unk2;
-    u8 to;              /* 0x03 */
-    s16 item;           /* 0x04 */
-    u8 guest;           /* 0x06 */
-} ItemNoticeMsg;
 
 extern u8 D_00720890[];
 extern u8 D_00755098[];

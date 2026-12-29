@@ -6,10 +6,7 @@
 #include "crow_drop_f2.h"
 
 /* Falls from the air after a hit, to the floor or far below it, and goes to action 4 there.
-   Runs as entry 7 of the table that Crow_RunHurtAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 7 of the table that Crow_RunHurtAction reads. */
 void Crow_DropToFloorF2(Thing *t) {
     CrowWork *cw = (CrowWork *)t;
     CrowFallView *dv = (CrowFallView *)t;
@@ -51,7 +48,7 @@ void Crow_DropToFloorF2(Thing *t) {
             Crow_SetMotion(t, 0x14, 0.0f);
         }
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
-        Crow_LandWhenOnFloor(t);
+        Crow_SplashOnWater(t);
         break;
     case 3:
         Vec3_Add(t->pos, t->pos, t->accel);
@@ -65,7 +62,7 @@ void Crow_DropToFloorF2(Thing *t) {
             t->pos[1] = dv->dropY;
             Crow_SetMotion(t, 0x17, 0.0f);
         }
-        Crow_LandWhenOnFloor(t);
+        Crow_SplashOnWater(t);
         break;
     case 4:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
@@ -80,10 +77,7 @@ void Crow_DropToFloorF2(Thing *t) {
 }
 
 /* As Crow_DropToFloorF2, for the second kind of crow.
-   Runs as entry 7 of the table that func_006F5A10 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 7 of the table that func_006F5A10 reads. */
 void Crow_DropToFloorCopyF2(Thing *t) {
     CrowWork *cw = (CrowWork *)t;
     CrowFallView *dv = (CrowFallView *)t;

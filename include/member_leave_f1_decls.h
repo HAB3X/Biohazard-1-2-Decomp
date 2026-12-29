@@ -1,11 +1,11 @@
-/* BOTH GAMES | include > member_leave_f1_decls.h */
+/* FILE 1 ONLY | include > member_leave_f1_decls.h */
 #ifndef MEMBER_LEAVE_F1_DECLS_H
 #define MEMBER_LEAVE_F1_DECLS_H
 
 #include "common.h"
 
 extern s8 gNetFront[]; /* the front end work; its first byte is the screen */
-extern s8 D_0062EB7E[];
+extern s8 gMadeRoom[];
 extern u8 D_00306645[];
 int cnLBS_Set_RoomProperty(int attr, int callback);
 int cnLBS_Send_ChatBinaryTU();

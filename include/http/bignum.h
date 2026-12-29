@@ -1,8 +1,8 @@
 /* Declarations for Sony's web pages library (libhttp): the names, record layouts and function lists that the code in
    libraries/sony/libhttp shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-/* PAL word sizes and interfaces adapted from SSLeay crypto/bn/bn.h. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
+/* Big number word sizes and functions, adapted from SSLeay's crypto/bn/bn.h. Carried over from Pro Evolution Soccer 6's
+   decomp. */
 #ifndef PES6_HTTPS_BIGNUM_H
 #define PES6_HTTPS_BIGNUM_H
 

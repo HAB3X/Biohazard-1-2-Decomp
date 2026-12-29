@@ -7,10 +7,7 @@
 
 /* Is thrown on its back or its front, with dust where it comes down, leans with the floor, and then gets up or lies
    dead.
-   Runs as entry 2 of the table that AlphaHunter_RunHurtActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that AlphaHunter_RunHurtActionF2 reads. */
 void AlphaHunter_KnockBackStepF2(ActorF2 *o) {
     FourFrames at;
     f32 before;
@@ -27,7 +24,7 @@ void AlphaHunter_KnockBackStepF2(ActorF2 *o) {
         AlphaHunter_ChangeMotionF2(o, (o->timer2 = o->unkB37) ? 0xD : 0xC);
         break;
     case 1:
-        before = o->motionTracks;
+        before = o->motionFrame;
         if ((s8)Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) > 0) {
             if (o->hp <= 0) {
                 o->act[2]++;
@@ -42,7 +39,7 @@ void AlphaHunter_KnockBackStepF2(ActorF2 *o) {
                 AlphaHunter_ChangeAction(o, 4, 1);
             }
         } else {
-            at = D_0071CF30;
+            at = gHunterKnockBackLandings;
             if (o->timer2 != 0) {
                 from = 1;
                 end = from;
@@ -52,11 +49,11 @@ void AlphaHunter_KnockBackStepF2(ActorF2 *o) {
             }
             from *= 2;
             for (i = 0; i < end; i++) {
-                if (at.at[i + from] > before && at.at[i + from] <= o->motionTracks) {
+                if (at.at[i + from] > before && at.at[i + from] <= o->motionFrame) {
                     Effect_Spawn41AtBone((Actor *)o, 3, 5.0f);
                 }
             }
-            if (o->floorKind == 1 && !(o->motionTracks <= 30.0f)) {
+            if (o->floorKind == 1 && !(o->motionFrame <= 30.0f)) {
                 AlphaHunter_LeanWithFloor((Thing *)o, o->timer2 & 1, 0);
             }
         }
@@ -65,13 +62,13 @@ void AlphaHunter_KnockBackStepF2(ActorF2 *o) {
         o->moveFlags = 4;
         if ((s8)Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) > 0) {
             if (o->timer2 != 0) {
-                if (D_0071A074[o->set].v == 1) {
+                if (gEnemySets[o->set].respawn == 1) {
                     AlphaHunter_ChangeAction(o, 4, 4);
                 } else {
                     AlphaHunter_ChangeAction(o, 4, 2);
                 }
             } else {
-                if (D_0071A074[o->set].v == 1) {
+                if (gEnemySets[o->set].respawn == 1) {
                     AlphaHunter_ChangeAction(o, 4, 4);
                 } else {
                     AlphaHunter_ChangeAction(o, 4, 0);

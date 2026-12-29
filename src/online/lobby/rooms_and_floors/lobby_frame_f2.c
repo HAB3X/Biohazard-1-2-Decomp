@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > lobby_frame_f2.c */
 /* NETWK.BIN, File 2: the lobby's frame (File 1's Lobby_RunFrame in the shared online_front_end_short.c has two
-   screens fewer and another keyboard call).
-   Games: File 2 only.
-   Versions: Japanese. */
+   screens fewer and another keyboard call). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "prompt_wait_step.h"
@@ -26,10 +24,7 @@
    Callers: CnfWork_RunLobby and go_to_lobby each frame, and the lobby's task (Lobby_RunTaskFrame).
    Out: screen 5's answer; 0 for every other screen.
 
-   File 1's Lobby_RunFrame (online_front_end_short.c) has two screens fewer and another keyboard call.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 1's Lobby_RunFrame (online_front_end_short.c) has two screens fewer and another keyboard call. */
 s32 Lobby_RunFrame(void) {
     UsbKbd_Poll();
     f2_D_0062E23E[0] = 0;           /* a mark of the lobby, cleared every frame; not named yet */

@@ -8,8 +8,7 @@
    head and tail fields.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9518.c.
    Words: session: the keys agreed with one server, kept so the next link can reuse them. Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 typedef struct ssl_session_st {
     unsigned char reserved_00[196];
@@ -26,9 +25,7 @@ typedef struct ssl_ctx_st {
 
 /* Takes a session out of the store's chain of sessions in order of age.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by SSL_SESSION_list_add and SSL_SESSION_new.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by SSL_SESSION_list_add and SSL_SESSION_new. */
 // src: PES6 src/overlays/https/func_00BD9518.c func_00BD9518
 void SSL_SESSION_list_remove(SSL_CTX *ctx, SSL_SESSION *s) {
     if ((s->next == ((void *)0)) || (s->prev == ((void *)0))) {

@@ -1,9 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > combat > attacks_in_progress.c */
-/* Attacks in progress: each a list node with its attacker, the attack's definition, a delay,
-   a count of hits and the interval between them. Damage done by us goes into the room's
-   per-target totals (halved, or fifthed for the others' attacks, on the targets the
-   scenario marks). */
+/* Attacks in progress: the list of them, run once a frame, and the balls each actor can be hit at. An attack has its
+   attacker, its record (gAttackDefsMain and the two lists after it), a delay, the frames it lasts, how many hits it may
+   make and the frames between them. Damage to the room's doors is added up for each door; on the doors the scenario
+   marks, only half of a player's attack counts and a fifth of any other. */
 
 #include "common.h"
 #include "options.h"
@@ -12,6 +12,8 @@
 #include "enemy.h"
 #include "gamedecl.h"
 #include "vu0.h"
+#include "model.h"
+#include "enums/actor_type.h"
 #include "attacks_in_progress_decls.h"
 
 typedef struct {
@@ -33,7 +35,7 @@ typedef struct {
 typedef struct Hit {
     struct Hit *next;   /* 0x00 */
     u8 unk4[4];
-    u8 *owner;          /* 0x08: the attacker */
+    DrawObjFull *owner; /* 0x08: the attacker */
     u8 active;          /* 0x0C */
     u8 unkD;
     u8 delay;           /* 0x0E */
@@ -47,9 +49,11 @@ typedef struct Hit {
     u8 wait;            /* 0x29 */
     u8 unk2A;
     u8 unk2B;           /* 0x2B */
-    u8 *target;         /* 0x2C */
+    DrawObjFull *user;  /* 0x2C: (an attack made by a shot) who fired it */
 } Hit;
 
+/* Counts a byte down by one frame, by two at 30 frames a second. A byte at 1 that loses 2 runs round to 0xFF, and is
+   put at 0. */
 #define TICK(x)                                 \
     if (gOptions.halfRate != 0) {                 \
         (x) -= 2;                               \
@@ -83,18 +87,16 @@ typedef struct Hit {
 #define NOTE_DOOR_HIT(k)
 #endif
 
-/* A character's hit spheres (0x1D8, ended by radius -1): offset from a bone, radius, bone. */
+#define MAX_HIT_BALLS 6     /* (File 2) */
+
+/* One of the balls an actor can be hit at (hitShape, a list ended by radius -1): offset from a bone, radius, bone. */
 typedef struct {
     f32 off[3];         /* 0x00 */
     f32 r;              /* 0x0C */
     s32 bone;           /* 0x10 */
 } HitSphere;
 
-typedef struct {
-    f32 x, y, z;
-} Vec3f;
-
-extern Hit *D_0023BDA0;
+extern Hit *gAttackList; /* the first attack in progress */
 /* A door of the room, as far as whether its damage has to be sent: 1 a player of ours did it, 0x80 one we run. */
 typedef struct {
     u8 unk0[0x55];
@@ -110,56 +112,53 @@ extern struct {
 } D_00470090;
 /* The room's doors and other targets, as this file sees them. */
 #define ROOM_HITS D_00470090
-extern u8 *D_003937A0[0x40];    /* the objects that can be hit this frame */
+extern DrawObjFull *gHitTargets[64];    /* the actors that can be hit this frame */
 
-void ShotPool2_Release(Hit *h);
-s32 Contact_SweepSegment(Hit *h, u8 *o,
+void Attack_Release(Hit *h);
+s32 Contact_SweepSegment(Hit *h, DrawObjFull *o,
         HitDef *d, s32 *k, s32 *done);
-s32 Contact_SweepTrackedPoint(Hit *h, u8 *o, HitDef *d, s32 *k,
+s32 Contact_SweepTrackedPoint(Hit *h, DrawObjFull *o, HitDef *d, s32 *k,
         s32 *done);
 s32 Contact_SweepSegmentWithMargin();
 s32 Contact_SweepCone();
 void restore_packet_response_serial(Hit *h);
-void route_packed_sound_byte(u8 *o, u8 sound);
+void route_packed_sound_byte(DrawObjFull *o, u8 sound);
 
 /* Once a frame: runs each attack's hit test, books its damage and ends the spent ones.
-   Runs when Game_UpdateFrame calls it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when Game_UpdateFrame calls it. */
 void Attacks_UpdateInProgress(void) {
-    Hit *h = D_0023BDA0;
+    Hit *h = gAttackList;
     Hit *next;
-    u8 *o;
-    u8 *t;
-    s32 r;
-    s32 k;
+    DrawObjFull *owner;
+    DrawObjFull *user;
+    s32 hitDoor;        /* not 0: a door or its like was hit, number doorNo */
+    s32 doorNo;
     s32 done;
-    u8 fl;
-    HitDef *d;
+    u8 contactFlags;
+    HitDef *shape;
 
     while (h != NULL) {
-        o = h->owner;
-        if (o == NULL) {
+        owner = h->owner;
+        if (owner == NULL) {
             next = h->next;
-            ShotPool2_Release(h);
+            Attack_Release(h);
             h = next;
             continue;
         }
-        if (*(s8 *)o == 0) {
+        if (owner->active == 0) {
             next = h->next;
-            ShotPool2_Release(h);
+            Attack_Release(h);
             h = next;
             continue;
         }
-        fl = o[0x115];
-        if (fl & 1) {
+        contactFlags = owner->contactFlags;
+        if (contactFlags & 1) {
             next = h->next;
-            ShotPool2_Release(h);
+            Attack_Release(h);
             h = next;
             continue;
         }
-        if (fl & 2) {
+        if (contactFlags & 2) {
             h->unk2B = 0;
             h = h->next;
             continue;
@@ -181,7 +180,7 @@ void Attacks_UpdateInProgress(void) {
             }
         } else {
             next = h->next;
-            ShotPool2_Release(h);
+            Attack_Release(h);
             h = next;
             continue;
         }
@@ -191,26 +190,26 @@ void Attacks_UpdateInProgress(void) {
             h = h->next;
             continue;
         }
-        d = h->def;
+        shape = h->def;
         h->result = 0;
         done = 0;
-        switch (d->kind) {
+        switch (shape->kind) {
         case 1:
-            r = Contact_SweepSegment(h, o, d, &k,
+            hitDoor = Contact_SweepSegment(h, owner, shape, &doorNo,
                     &done);
             break;
         case 2:
-            r = Contact_SweepTrackedPoint(h, o, d, &k, &done);
+            hitDoor = Contact_SweepTrackedPoint(h, owner, shape, &doorNo, &done);
             break;
         case 3:
-            r = Contact_SweepSegmentWithMargin(h, o, d, &k, &done);
+            hitDoor = Contact_SweepSegmentWithMargin(h, owner, shape, &doorNo, &done);
             break;
         case 4:
-            r = Contact_SweepCone(h, o, d, &k, &done);
+            hitDoor = Contact_SweepCone(h, owner, shape, &doorNo, &done);
             break;
         default:
             next = h->next;
-            ShotPool2_Release(h);
+            Attack_Release(h);
             h = next;
             continue;
         }
@@ -219,47 +218,47 @@ void Attacks_UpdateInProgress(void) {
         }
         if (done != 0) {
             if (h->result == 1) {
-                route_packed_sound_byte(o, h->def2->hitSound);
+                route_packed_sound_byte(owner, h->def2->hitSound);
             }
-            if (r != 0) {
-                if (o != NULL) {
-                    switch (o[2]) {
-                    case 0:
-                        if (o[3] == gGame.playerNo) {
-                            ADD_DAMAGE(h, k, 2.0f);
-                            NOTE_DOOR_HIT(k);
+            if (hitDoor != 0) {
+                if (owner != NULL) {
+                    switch (owner->type) {
+                    case ACTOR_TYPE_PLAYER:
+                        if (owner->kind == gGame.playerNo) {
+                            ADD_DAMAGE(h, doorNo, 2.0f);
+                            NOTE_DOOR_HIT(doorNo);
                         }
                         break;
-                    case 9:
-                        t = h->target;
-                        if (t == NULL) {
+                    case 9: /* a shot or a held weapon: it counts as its user's */
+                        user = h->user;
+                        if (user == NULL) {
                             break;
                         }
-                        if (t[2] == 0) {
-                            if (t[3] == gGame.playerNo) {
-                                ADD_DAMAGE(h, k, 2.0f);
-                                NOTE_DOOR_HIT(k);
+                        if (user->type == ACTOR_TYPE_PLAYER) {
+                            if (user->kind == gGame.playerNo) {
+                                ADD_DAMAGE(h, doorNo, 2.0f);
+                                NOTE_DOOR_HIT(doorNo);
                             }
                             break;
                         }
                     default:
                         if (test_first_room_owner_by_session_mode(gGame.playerNo) != 0) {
-                            ADD_DAMAGE(h, k, 5.0f);
+                            ADD_DAMAGE(h, doorNo, 5.0f);
 #ifdef VERSION_F2
-                            if (k < 0x10) {
-                                ROOM_HITS.doors[k].send = 0x80;
+                            if (doorNo < 0x10) {
+                                ROOM_HITS.doors[doorNo].send = 0x80;
                             }
 #endif
                         }
                         break;
                     }
                 }
-            } else if (h->result == 0 && is_owner_active(o) != 0) {
-                route_packed_sound_byte(o, h->def2->missSound);
+            } else if (h->result == 0 && is_owner_active(owner) != 0) {
+                route_packed_sound_byte(owner, h->def2->missSound);
             }
             if (h->def2->hits < h->hits) {
                 next = h->next;
-                ShotPool2_Release(h);
+                Attack_Release(h);
                 h = next;
                 continue;
             }
@@ -270,55 +269,55 @@ void Attacks_UpdateInProgress(void) {
         h = h->next;
     }
     RoomSwitches_BroadcastChanges();
-    D_0023BE08 = 0;
+    gHitTargetCount = 0;
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
-/* Clears o's hits for the frame and, unless it is still in its hit wait (0x32; 0xFF: never),
-   lists it among the targets (when it has a hit shape, 0x1D8).
-   File 1 only. */
-void Actor_ClearContactsAndQueueShape(u8 *o) {
-    u8 w;
+/* Once a frame for an actor: forgets the hits of the last frame and lists the actor among those that can be hit, when
+   it has balls to be hit at. While its no-hit timer runs it is not listed, and the timer goes down by one (0xFF: it
+   never ends). */
+void Actor_ClearContactsAndQueueShape(DrawObjFull *o) {
+    u8 noHit;
 
-    *(s32 *)(o + 0x138) = 0;
-    *(s16 *)(o + 0x14E) = 0;
-    o[0x13C] = 0;
-    o[0x13F] = 0;
-    o[0x116] = 0;
-    w = o[0x32];
-    if (w != 0) {
-        if ((w & 0xFF) != 0xFF) {
-            o[0x32] = w - 1;
+    o->damage = 0;
+    o->staggerDamage = 0;
+    o->hitStop = 0;
+    o->hitPending = 0;
+    o->touched = 0;
+    noHit = o->noHitTimer;
+    if (noHit != 0) {
+        if ((noHit & 0xFF) != 0xFF) {
+            o->noHitTimer = noHit - 1;
         }
         return;
     }
-    if ((u16)D_0023BE08 < 0x40 && *(s32 *)(o + 0x1D8) != 0) {
-        D_003937A0[(u16)D_0023BE08] = o;
-        (*(u16 *)&D_0023BE08)++;
+    if ((u16)gHitTargetCount < 64 && o->hitShape != NULL) {
+        gHitTargets[(u16)gHitTargetCount] = o;
+        (*(u16 *)&gHitTargetCount)++;
         return;
     }
 }
 
-/* Where o's hit spheres are this frame (into 0x1DC, their number into 0x1E0), by its bones.
-   Both games. */
-void Char_UpdateContactSpheres(u8 *o) {
-    HitSphere *h = *(HitSphere **)(o + 0x1D8);
+/* Works out where a character's or an enemy's hit balls are this frame, each from the bone it sits on, and how many
+   there are. The sweeps of the attacks test them. File 2 takes the first six at most. */
+void Char_UpdateContactSpheres(DrawObjFull *o) {
+    HitSphere *h = (HitSphere *)o->hitShape;
     f32 *out;
     s32 n;
     f32 *m;
-    Vec3f p;
+    Vec3 p;
 
     if (h == NULL) {
         return;
     }
-    out = *(f32 **)(o + 0x1DC);
+    out = (f32 *)o->hitPlaces;
 #ifdef VERSION_F2
     n = 0;
     while (h->r != -1.0f) {
-        if (n >= 6) {
+        if (n >= MAX_HIT_BALLS) {
             h++;
         } else {
-            m = *(f32 **)(*(u8 **)(o + 0x34) + 0x820 + h->bone * 4);
+            m = (f32 *)((Slot1468 *)o->model)->bones[h->bone];
             flvecApplyMat33(&p.x, h->off, m);
             n++;
             h++;
@@ -330,7 +329,7 @@ void Char_UpdateContactSpheres(u8 *o) {
     }
 #else
     for (n = 0; h->r != -1.0f; h++, out += 3) {
-        m = *(f32 **)(*(u8 **)(o + 0x34) + 0x820 + h->bone * 4);
+        m = (f32 *)((Slot1468 *)o->model)->bones[h->bone];
         flvecApplyMat33(&p.x, h->off, m);
         n++;
         out[0] = p.x + m[12];
@@ -338,29 +337,29 @@ void Char_UpdateContactSpheres(u8 *o) {
         out[2] = p.z + m[14];
     }
 #endif
-    o[0x1E0] = n;
+    o->hitPlaceCount = n;
 }
 
-/* The same for a thing, by its own matrix (0x50).
-   Both games. */
-void Actor_UpdateContactSpheres(u8 *o) {
-    HitSphere *h = *(HitSphere **)(o + 0x1D8);
+/* Works out where an actor's hit balls are this frame when it has no bones, such as an object: all from its own place
+   and turn. File 2 takes the first six at most. */
+void Actor_UpdateContactSpheres(DrawObjFull *o) {
+    HitSphere *h = (HitSphere *)o->hitShape;
     f32 *out;
     f32 *m;
     s32 n;
-    Vec3f p;
+    Vec3 p;
 
     if (h == NULL) {
         return;
     }
-    out = *(f32 **)(o + 0x1DC);
+    out = (f32 *)o->hitPlaces;
 #ifdef VERSION_F2
     n = 0;
     while (h->r != -1.0f) {
-        if (n >= 6) {
+        if (n >= MAX_HIT_BALLS) {
             h++;
         } else {
-            m = (f32 *)(o + 0x50);
+            m = (f32 *)o->mtx;
             flvecApplyMat33(&p.x, h->off, m);
             n++;
             h++;
@@ -372,7 +371,7 @@ void Actor_UpdateContactSpheres(u8 *o) {
     }
 #else
     for (n = 0; h->r != -1.0f; h++, out += 3) {
-        m = (f32 *)(o + 0x50);
+        m = (f32 *)o->mtx;
         flvecApplyMat33(&p.x, h->off, m);
         n++;
         out[0] = p.x + m[12];
@@ -380,5 +379,5 @@ void Actor_UpdateContactSpheres(u8 *o) {
         out[2] = p.z + m[14];
     }
 #endif
-    o[0x1E0] = n;
+    o->hitPlaceCount = n;
 }

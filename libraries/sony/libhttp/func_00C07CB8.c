@@ -3,17 +3,14 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    sceHTTPFreeHeaderList: frees a list of headers.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C07CB8.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00C07CB8 sceHTTPFreeHeaderList
 #define func_00C0B7D0 xfree
 #include "http/client_state.h"
 
-/* Frees a whole list of web headers, each with its name and value. In: `header`, the first one. Out: 0.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+/* Frees a whole list of web headers, each with its name and value. In: `header`, the first one. Out: 0. */
 // src: PES6 src/overlays/https/func_00C07CB8.c func_00C07CB8
 s32 sceHTTPFreeHeaderList(HttpHeader *header) {
     HttpHeader *next;

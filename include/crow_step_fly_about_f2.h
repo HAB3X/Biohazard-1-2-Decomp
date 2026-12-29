@@ -51,7 +51,7 @@ extern f32 D_47507C[];
 
 void Crow_SetMotion(Thing*, s32, f32);
 void Actor_SetTrackRestartMarks();
-s8 flGetHierarchySI();
+s8 Nav_NearestNodeInGroup();
 s8 Nav_NeighbourToward();
 u16 random_number();
 void request_spatial_actor_sound_bank12();

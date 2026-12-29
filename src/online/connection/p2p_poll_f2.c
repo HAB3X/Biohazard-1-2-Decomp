@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0.1-020123 -O3 -str readonly
 /* FILE 2 ONLY | online > connection > p2p_poll_f2.c */
 /* File 2's copy of the peer-to-peer session's frame update. It is built with the compiler of File 1's copy
-   (session_exit_f1.c), not File 2's usual one, so it has a file of its own.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (session_exit_f1.c), not File 2's usual one, so it has a file of its own. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
 #include "cngnet.h"
@@ -27,7 +25,6 @@
    Runs every frame of online play, from the packet queue's poll (CngNetAQPoll).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   Games: File 2 only.
    Versions: Japanese. File 1's copy (session_exit_f1.c) does not record the serious session error. */
 // src: File 1's CngNetMcsP2PPoll (MH1 0x0022E450)
 void CngNetMcsP2PPoll(CNGP2P *p) {

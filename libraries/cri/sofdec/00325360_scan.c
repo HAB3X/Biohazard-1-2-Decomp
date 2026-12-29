@@ -1,11 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > 00325360_scan.c */
-/* From God Hand's decomp (god-hand-decomp, MIT): src/cod/00325360.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* CRI Sofdec movies: what a movie header says about the whole movie, and more about its picture tracks. From God Hand's
+   decomp (god-hand-decomp, MIT): src/cod/00325360.c.
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/MpvHandle.h"
 #include "cri/eeKernel_3.h"
@@ -36,9 +33,7 @@ typedef struct {
    decoder takes 2 when the header does not say). Runs as a movie starts, when the movie decoder reads the movie file's
    header (SFHDS_ProcessHdr). In: the header reader's record; where to put the answer. Out: 1 when read; 0 when the
    header is not a version this library reads.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 1 also has its own copy in SFH_AnlyPketSizLen_f1.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00325360.c SFH_AnlyPketSizLen
 int SFH_AnlyPketSizLen(CGObj_t_0035DCB0 *a0, int *a1)  {
     CVerData_t_0035DCB0 *s0;
@@ -71,9 +66,7 @@ typedef struct {
    not proven yet). Runs as a movie starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In:
    the header reader's record; where to put the answer. Out: 1 when read; 0 when the header is not a version this
    library reads.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 1 also has its own copy in SFH_AnlyPackSiz_f1.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00325360.c SFH_AnlyPackSiz
 int SFH_AnlyPackSiz(CGObj_t_0035DD00 *a0, int *a1)  {
     CVerData_t_0035DD00 *s0;
@@ -110,9 +103,7 @@ typedef struct {
    the movie player works out a movie's total number of pictures, which it takes this to be (mwsffrm_AnalyTotalFrm). In:
    the header reader's record; where to put the answer. Out: 1 when read; 0 when the header is not a version this
    library reads.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 1 also has its own copy in SFH_AnlyMaxFrmNum_f1.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00325360.c SFH_AnlyMaxFrmNum
 int SFH_AnlyMaxFrmNum(CGObj_t_0035E080 *a0, int *a1)  {
     CVerData_t_0035E080 *s0;
@@ -133,9 +124,7 @@ int SFH_AnlyMaxFrmNum(CGObj_t_0035E080 *a0, int *a1)  {
    decoder reads the movie file's header (sfhds_DoProcessHdr). In: the header reader's record; where to put the answer.
    Out: 1 when read; 0 when the header is not a version this library reads, or the file was made by a tool older than
    version 1.10 (stored as 110).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 2 also has its own copy in SFH_AnlyByteRate_f2.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00325360.c SFH_AnlyByteRate
 int SFH_AnlyByteRate(void *a0, int *a1)  {
     char *s0 = (char *)a0;
@@ -161,9 +150,7 @@ int SFH_AnlyByteRate(void *a0, int *a1)  {
    known yet). Runs as a movie starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the
    header reader's record; the track's number; where to put the answer. Out: 1 when read; 0 when the header has no such
    track or the track carries no such details.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 1 also has its own copy in SFH_AnlyFtrExpand_f1.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00325360.c SFH_AnlyFtrExpand
 int SFH_AnlyFtrExpand(int a0, int a1, int *a2)  {
     void *s1;
@@ -185,9 +172,7 @@ int SFH_AnlyFtrExpand(int a0, int a1, int *a2)  {
    stored (what each number stands for is not known yet). Runs when the movie player checks whether a movie's colours
    need adjusting (mwsffrm_SfhColAdj). In: the header reader's record; the track's number; where to put the answer. Out:
    1 when read; 0 when the header has no such track or the track carries no such details.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 2 also has its own copy in SFH_AnlyFtrColType_f2.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00325360.c SFH_AnlyFtrColType
 int SFH_AnlyFtrColType(int a0, int a1, int *a2)  {
     int s0;
@@ -210,9 +195,7 @@ int SFH_AnlyFtrColType(int a0, int a1, int *a2)  {
    known yet). Runs as a movie starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the
    header reader's record; the track's number; where to put the answer. Out: 1 when read; 0 when the header has no such
    track or the track carries no such details.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 1 also has its own copy in SFH_AnlyFtrPicType_f1.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00325360.c SFH_AnlyFtrPicType
 int SFH_AnlyFtrPicType(int a0, int a1, int *a2)  {
     int s0;
@@ -235,9 +218,7 @@ int SFH_AnlyFtrPicType(int a0, int a1, int *a2)  {
    one byte of the track's details (what it marks as fixed is not known yet). Runs as a movie starts, when the movie
    decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the track's number; where
    to put the answer. Out: 1 when read; 0 when the header has no such track or the track carries no such details.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 1 also has its own copy in SFH_AnlyFtrFixFlg_f1.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00325360.c SFH_AnlyFtrFixFlg
 int SFH_AnlyFtrFixFlg(int a0, int a1, int *a2)  {
     int s0;

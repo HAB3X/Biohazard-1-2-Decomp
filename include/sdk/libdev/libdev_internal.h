@@ -1,7 +1,6 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * sce/libdev/libdev_internal.h
  *
@@ -177,7 +176,6 @@ int sceDevVu0GetDbf(void);
 int sceDevVu0GetStat(void);
 void sceDevVu0Start(unsigned int addr);
 unsigned int sceDevVu0GetTpc(void);
-int sceDevVu0ChkIdle(void);
 void sceDevVu0PutMem(unsigned short address, LibdevQuadword quadword);
 void *sceDevVu0GetMem(void *dst, unsigned int addr);
 unsigned short sceDevVu0GetTop(void);
@@ -200,7 +198,7 @@ int sceDevVif0Pause(int mode);
 int sceDevVif0Continue(void);
 int sceDevVif0PutErr(int mask_interrupt, int mask_dmatag, int mask_vifcode);
 unsigned int sceDevVif0GetErr(void);
-int sceDevVif0GetStat(void);
+int classify_VIF0_status(void);
 int sceDevVif0GetRegs(LibdevVif0Registers *registers);
 int sceDevVif0PutFifo(LibdevUint128 *source, int quadword_count);
 void sceDevVif1Reset(void);
@@ -208,7 +206,7 @@ int sceDevVif1Pause(int mode);
 int sceDevVif1Continue(void);
 int sceDevVif1PutErr(int mask_interrupt, int mask_dmatag, int mask_vifcode);
 unsigned int sceDevVif1GetErr(void);
-int sceDevVif1GetStat(void);
+int classify_VIF1_status(void);
 int sceDevVif1GetRegs(LibdevVif1Registers *registers);
 int sceDevVif1PutFifo(LibdevUint128 *source, int quadword_count);
 int sceDevVif1GetFifo(LibdevUint128 *destination, int quadword_count);

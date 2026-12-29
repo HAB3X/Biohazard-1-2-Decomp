@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define _data_table D_0023EEC0
 #include "sdk/sif.h"
@@ -49,9 +48,7 @@ void _request_rdata(sceSifRpcOtherDataPkt *request, sceSifRpcState *state);
    only the first call does anything.
    In: `mode` is not used.
    The disc, sound, film, controller and network libraries call it before their first request.
-   Name: Sony's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Digimon World 4's decomp. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifInitRpc
 void sceSifInitRpc(unsigned int mode)  {
     sceSifCmdHdr *packet;

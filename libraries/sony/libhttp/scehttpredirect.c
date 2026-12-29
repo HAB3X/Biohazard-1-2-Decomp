@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpredirect.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpredirect.c). HTTP redirection: the Location headers of a response
-   and the redirection option of a connection.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   and the redirection option of a connection. */
 
 #include "http/scehttp_2.h"
 
@@ -11,9 +10,7 @@
    `flag`, which address to change: 0 the page's own (sceHTTPSetOption's setting 3, SCE_HTTP_OPT_URI), anything else
    the proxy's (setting 4, SCE_HTTP_OPT_PROXY; a proxy is a go-between server). Out: 0, or -1 on failure. Nothing in
    the game's C calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpredirect.c sceHTTPSetRedirection
 #line 59
 

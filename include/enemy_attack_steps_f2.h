@@ -11,14 +11,6 @@
 #include "vu0.h"
 #include "actor_f2.h"
 
-/* The place of an enemy set's row (0x60 bytes). */
-typedef struct {
-    s32 x;              /* 0x00 */
-    s32 y;              /* 0x04 */
-    s32 z;              /* 0x08 */
-    u8 unkC[0x54];
-} EnemyRowPlace;
-
 /* An attack: action, step and two more. */
 typedef struct {
     u8 v[4];
@@ -36,11 +28,10 @@ extern u8 gFrameStep;
 extern f32 D_002492E0;
 extern s32 gNavNodeCount;
 extern Vec3 D_006E5548;    /* from its set's place */
-extern EnemyRowPlace D_0071A040[];
 extern s32 D_00249CB4[];
 extern SpeedRow gEnemySpeeds[];
-extern s16 D_0024B2D0;
-extern u8 D_0024B2C8;
+extern s16 gEnemy41Loop;
+extern u8 gEnemy41Roll;
 extern AttackChance D_00750090[][16];    /* by distance and chance */
 extern u8 D_00750093[][16][4];
 extern s16 D_24A598[4];    /* by chance: the wait */
@@ -57,15 +48,15 @@ void request_spatial_actor_sound_bank12();
 s32 Enemy_TakeCachedTarget();
 void Enemy_EnterAction();
 void Dog_ChangeMotion(Thing *, s32, f32);
-void Sound_StartFromBank();
+void Attack_StartFromList();
 void Dog_ChooseNextAction();
 s32 Enemy_HasTouchedCharacter();
 void Enemy16_ChooseStep();
-void func_0058D5F0();
-s32 func_00701F00();
+void Enemy16_SetAction();
+s32 Enemy41_IsRunHere();
 s16 Enemy_PickRandomWait(u8 row);
 void Enemy45_ChooseNextStep();
-s8 flGetHierarchySI();
+s8 Nav_NearestNodeInGroup();
 void Nav_GetNodePos();
 void Enemy45_GoOnWithMotion();
 s32 Zombie_CanAttackTarget();

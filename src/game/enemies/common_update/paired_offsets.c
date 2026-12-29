@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > enemies > common update > paired_offsets.c */
 /* Where a held character is put against the enemy holding it, in game units from that enemy (or from one of its
-   bones), turned the way the enemy faces.
-
-   Games: Both games.
-   Versions: Japanese. */
+   bones), turned the way the enemy faces. */
 #include "common.h"
 
 /* A leech man's catch and fall: 35 game units in front of it (held_by_leechman.c). */

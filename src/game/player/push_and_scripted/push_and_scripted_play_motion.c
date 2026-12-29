@@ -2,10 +2,7 @@
 /* Three steps that play set animations: George's own special action (File 1), a walk to a spot with a wait (File 1),
    and one animation with a sound (both games).
 
-   Frames: the game runs at 30 a second; the wait counts those frames. Blends count animation frames.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Frames: the game runs at 30 a second; the wait counts those frames. Blends count animation frames. */
 
 #include "common.h"
 #include "ver.h"
@@ -44,7 +41,7 @@ void Char_StartMotion(DrawObjFull *o, s32 id, f32 start, f32 blend);
    In: o, the character. Out: nothing. For this machine's own character it adds one to D_00389660, a count the unarmed
    attack (aiming_and_firing.c) also adds to. Entered at piece 5 instead, it goes on to action 2, step 0xF as soon as
    the animation is past frame 40. File 2's copy is func_0060D7E0 (push_and_scripted_play_to_end_f2.c).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    Pieces (act[2]):
      0  start; count the action (runs on into 1)
@@ -52,10 +49,7 @@ void Char_StartMotion(DrawObjFull *o, s32 id, f32 start, f32 blend);
      2  play it to frame 40
      3  play it to its end
      4  go on to action 2, step 0x10
-     5  (entered from outside) play to frame 40, then action 2, step 0xF
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     5  (entered from outside) play to frame 40, then action 2, step 0xF */
 void Char_PlayMotionThenStep10(DrawObjFull *o) {
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -80,7 +74,7 @@ void Char_PlayMotionThenStep10(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4A0); /* start the animation D_006DC4A0, blended in over 10 frames */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -129,18 +123,15 @@ void Char_PlayMotionThenStep10(DrawObjFull *o) {
    In: o, the character. standPos and standHeading are the spot; unkAEA (two bytes at 0xAEA) is the wait, counted at
    30 a second (30 is one second; 0: no wait); walkOn the distance to walk after, in game units. Out: nothing; at the
    end it stands in the normal action.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    Pieces (act[3]):
      0, 1  walk to the spot (Char_StepToDoorSpot)
      2     snap exactly onto the spot; with a wait, start the standing animation 0x2051 (the unhurt standing pose)
      3     wait
-     4     walk on until the distance is covered; then stand
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     4     walk on until the distance is covered; then stand */
 void align_scripted_target_wait_then_move(DrawObjFull *o) {
-    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    /* For this frame: walls do not stop it, nobody pushes it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
@@ -173,7 +164,7 @@ void align_scripted_target_wait_then_move(DrawObjFull *o) {
         *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
         o->rot[1] = o->moveHeading;
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         o->act[2] = 0;
         o->moveSum[2] = o->walkOn; /* the distance still to walk after the wait */
@@ -224,8 +215,7 @@ void align_scripted_target_wait_then_move(DrawObjFull *o) {
    action or lean break it off.
    In: o, the character. Out: nothing. The sound's frame comes from D_006E76F0 (a list of frames, one row per shared
    animation set, one column per condition: frame 26 to 48). File 1 always plays sound 0x28 of sound bank 1 there.
-   Name: worked out from what it does (first given by a fan's label list; 0x3F is its motion kind, 0x2034 its
-   animation).
+   Name: a fan's label list; 0x3F is its motion kind, 0x2034 its animation.
 
    Pieces (act[2]):
      0  start (runs on into 1)
@@ -233,13 +223,10 @@ void align_scripted_target_wait_then_move(DrawObjFull *o) {
      2  play it; the sound at its frame
      3  stand
 
-   How the games differ: File 2 picks the sound by a two-byte value the character keeps (unkCAE; what it holds is not
-   worked out yet): 0x3201 or 0x2B02 play sound 0x28 of bank 1, 0x2CF4 plays sound 0x38, 0xA0 plays none.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 picks the sound by the item the character uses (usedItemId): 0x3201 or 0x2B02 play sound
+   0x28 of bank 1, 0x2CF4 plays sound 0x38, 0xA0 plays none. */
 void play_visual3f_motion2034_and_emit_sound(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -259,7 +246,7 @@ void play_visual3f_motion2034_and_emit_sound(DrawObjFull *o) {
         /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, D_006E77E0[0], 0.0f, 10.0f); /* blended in over 10 frames */
         break;
@@ -268,7 +255,7 @@ void play_visual3f_motion2034_and_emit_sound(DrawObjFull *o) {
         if (Motion_PassesFrame(
                 o, 0, D_006E76F0[(u8)o->motionGroup].e[o->condition].frame, 1.0f)) {
 #ifdef VERSION_F2
-            switch (o->unkCAE) {
+            switch (o->usedItemId) {
             case 0x3201:
             case 0x2B02:
                 request_bank1_sound_no_owner(o->pos, 0x28);

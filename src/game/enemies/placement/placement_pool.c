@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > enemies > placement > placement_pool.c */
-/* The pool the room's enemies come from: 50 enemies, a list of the free ones and the list of those in use.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The pool the room's enemies come from: 50 enemies, a list of the free ones and the list of those in use. */
 
 #include "common.h"
 #include "thing.h"
@@ -21,12 +18,8 @@ extern Thing *D_00386AD0[50];
 
    When the game runs it: as the game clears everything for a new game, before the next scene's message, and when it
    frees a room's enemy models (Game_ClearAllSubsystems, Msg_ReleaseForNext, Room_ReleaseEnemyModels).
-   Name: worked out from what it does.
 
-   How the games differ: File 2's copy is in placement_frame_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is in placement_frame_f2.c. */
 void Enemy_EmptyPool(void) {
     u8 i;
 

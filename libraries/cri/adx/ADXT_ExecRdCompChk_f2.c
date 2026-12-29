@@ -1,13 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > adx > ADXT_ExecRdCompChk_f2.c */
-/* From a matched decomp.me scratch (decomp.me/scratch/yHHqA): yHHqA.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+/* CRI ADX player: noticing that a sound's file has been read to its end.
+   From a matched decomp.me scratch (decomp.me/scratch/yHHqA): yHHqA.c.
    Words used here: the decoder (unpacker) turns packed sound data back into sound values; the sound player (ADXT) plays
    one sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define NULL 0
 
@@ -38,9 +35,7 @@ Sint32 ADXSTM_GetStat(ADXSTM stm);
    player, ADXT, is what the game uses to play one piece of music or one voice line.) ADXT_ExecHndl runs it on each
    round of the sound library's work while a sound plays. The play modes (pmode): 0 a file named on the disc, 1 a file
    inside an AFS archive (one big file holding many), 2 sound in memory, 3 a pipe, 4 a run of files played as one.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DECOMPME yHHqA.c ADXT_ExecRdCompChk
 void ADXT_ExecRdCompChk(ADXT adxt)  {
     Sint8 pmode;

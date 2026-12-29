@@ -8,13 +8,10 @@
 #include "enums/actor_type.h"
 
 /* In a paired action, bends node 13 of the character o as the pair's timer runs down. The timer (timer0)
-   is first held to two seconds and counted down. When o is the first of the pair (unkB99 0) and its partner the
-   second, or when o's partner is shorter (scale[1] under D_00239DE0) and o is not, o turns 360 - 15 / timer degrees
-   about z; when o is the second, it leans 31 / timer degrees about y, unless its partner is an NPC of model 0x1D.
-   File 2 has its own.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   is first held to two seconds and counted down. When o has motionGroup 0 and its partner
+   1, or when o's partner is shorter (scale[1] under D_00239DE0) and o is not, o turns 360 - 15 / timer degrees
+   about z; when o has group 1 and the partner 0, it leans 31 / timer degrees about y, unless its partner is an NPC of
+   model 0x1D. File 2 has its own. */
 void Pair_TurnBoneByTimer(DrawObjFull *o) {
     DrawObjFull *other;
     s16 ang[3];

@@ -1,20 +1,13 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* FILE 1 ONLY | game > enemies > low_detail_zombie_f1.c */
-/* Far-off crowds, File 1: setting up and running the simple walking zombies (enemy type 37).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Far-off crowds, File 1: setting up and running the simple walking zombies (enemy type 37). */
 
 #include "low_detail_zombie.h"
 
 /* Takes the next free record of the 32 that the simple zombies share, clears it (64 bytes, 0x40) and writes its type
    in. LowZombie_UpdateCrowd calls it once for each zombie when a crowd is set up.
 
-   In: id, the type. Out: the record; NULL when all 32 are in use.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: id, the type. Out: the record; NULL when all 32 are in use. */
 s8 *Crowd_TakeRecord(s8 id) {
     s8 *e;
 
@@ -33,10 +26,7 @@ s8 *Crowd_TakeRecord(s8 id) {
 
    In: heading; radius. Out: out, the point, measured from the starting place. @bug (the original's): the height of the
    point is never set, so it is whatever was in memory.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Crowd_PickRandomPointAhead(s32 heading, f32 *out, f32 radius) {
     f32 v[3]; /* @bug: v[1] is never set, so out gets whatever was left in that memory (the function's scratch
                  space). */
@@ -59,11 +49,7 @@ void Crowd_PickRandomPointAhead(s32 heading, f32 *out, f32 radius) {
         code), a random starting key on each animation curve, a wait of 300 to 480 frames (10 to 16 seconds at 30 a
         second), and a point up to 250 game units from home to wander to
         after that: LowZombie_SwayAndWander (the per-frame wander code) moves their animation and
-        their wandering on
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+        their wandering on */
 void LowZombie_UpdateCrowd(Enemy *t) {
     s8 i;
     s8 n;
@@ -77,7 +63,7 @@ void LowZombie_UpdateCrowd(Enemy *t) {
     case 0:
         t->act[0]++;
         t->visible = 1; /* drawn */
-        t->moveFlags = 7; /* walls do not stop it, it keeps its floor, nothing can hit it */
+        t->moveFlags = 7; /* walls do not stop it, it keeps its floor, nobody pushes it */
         t->hitShape = NULL; /* no hit shape: nothing touches it */
         t->enemyFlags |= 1; /* players' aim skips it */
         t->crowdFirst = gLowZombieCount;

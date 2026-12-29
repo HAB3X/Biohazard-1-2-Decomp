@@ -4,8 +4,7 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
    Words used here: the decoder (unpacker) turns packed sound data back into sound values; the sound player (ADXT) plays
    one sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxt.h"
 #include "cri/adxerrs.h"
 
@@ -16,9 +15,7 @@ extern char E02080813_ADXT_Stop_parameter_error[];
    its file queue and its sound output. The game calls it to cut music or a voice off. A missing player is reported as
    an error on the debug console (a developer's screen no player sees). The players' start functions (ADXT_StartFname,
    ADXT_StartAfs and the rest) call it first, and ADXT_Destroy calls it when a player is freed.
-   Name: from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: DW4 src/cri/adxt.c ADXT_Stop
 void ADXT_Stop(AdxtObj *adxt) {
     if (adxt == 0) {

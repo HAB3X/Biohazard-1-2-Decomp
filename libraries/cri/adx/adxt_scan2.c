@@ -4,8 +4,7 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
    Words used here: a channel is one track of a sound, such as the left or the right; the sound player (ADXT) plays one
    sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define ADXRNA_GetOutBalance func_0012C5D0
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 #include "cri/adxrna.h"
@@ -19,9 +18,7 @@ extern char E02080870_ADXT_SetOutBalance_parameter_error[];
    player keeps `pan` plus the position the sound's own header asks for, which ADXT_GetOutPan gives back. A missing
    player is reported as an error, as is a channel the sound player does not have. The movie player's sound part calls
    it (SFADXT_SetOutPan).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxt.c ADXT_SetOutPan
 void ADXT_SetOutPan(AdxtObj *adxt, int ch, int pan) {
     int defpan;
@@ -45,9 +42,7 @@ void ADXT_SetOutPan(AdxtObj *adxt, int ch, int pan) {
 /* Passes a left-right balance on to a sound player's sound output and keeps what that reports back, which on this
    console is always 0. A missing player is reported as an error. The balance would run from -15 (all left) to 15 (all
    right). No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxt.c ADXT_SetOutBalance
 void ADXT_SetOutBalance(AdxtObj *adxt, int balance) {
     if (adxt == 0) {

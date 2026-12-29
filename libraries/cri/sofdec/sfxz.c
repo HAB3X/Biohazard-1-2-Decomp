@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfxz.c */
 /* CRI SFX, depth part (SFXZ): its handles, the depth range and the tables from brightness to depth.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxz.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/sj.h"
 
@@ -31,9 +30,7 @@ extern char D_00222D40[];
 
 /* Takes a free depth record with its starting settings. Out: the record, or 0 when none is free.
    Name: CRI's, from Monster Hunter's symbol list. Runs when a movie opens and the movie player makes its picture
-   converter (SFX_Create).
-   Games: Both games.
-   Versions: Japanese. */
+   converter (SFX_Create). */
 // src: DW4 src/cri/sfxz.c SFXZ_Create
 SfxZHn *SFXZ_Create(void) {
     SfxZHn *zhn = sfxzmv_SearchFreeHn();
@@ -49,10 +46,7 @@ SfxZHn *SFXZ_Create(void) {
 /* Frees a depth record.
    Code note: the record's in-use word is `volatile` (written to memory every time), which leaves the same order of
    machine steps after the test as the original program (see sfx.c, sfx_SearchFreeHn).
-   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie closes; only machine code not yet turned into C
-   calls it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie closes (SFX_Destroy). */
 // src: DW4 src/cri/sfxz.c SFXZ_Destroy
 void SFXZ_Destroy(SfxZHn *zhn) {
     if (zhn != 0) {
@@ -63,9 +57,7 @@ void SFXZ_Destroy(SfxZHn *zhn) {
 
 /* Gives a depth record the movie's tagged information, which holds the depth ranges, and finds the two groups in it.
    Name: CRI's, from Monster Hunter's symbol list. Runs when the movie's tagged information is set (SFX_SetTagInf), as a
-   depth movie opens.
-   Games: Both games.
-   Versions: Japanese. */
+   depth movie opens. */
 // src: DW4 src/cri/sfxz.c SFXZ_SetTagInf
 void SFXZ_SetTagInf(SfxZHn *zhn, char *data, int size) {
     SfxChunk *info = &zhn->info;
@@ -77,9 +69,7 @@ void SFXZ_SetTagInf(SfxZHn *zhn, char *data, int size) {
 
 /* Finds the two groups of depth information in a movie's tagged information: the header group ("ZMHDR") and the
    group with each picture's range ("ZMVFRM"). With no information, both are noted as empty.
-   Name: CRI's, from Monster Hunter's symbol list. SFXZ_SetTagInf calls it as a depth movie opens.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. SFXZ_SetTagInf calls it as a depth movie opens. */
 // src: DW4 src/cri/sfxz.c sfxzmv_SetTagGrp
 void sfxzmv_SetTagGrp(SfxZHn *zhn) {
     SfxChunk *hdr = &zhn->hdr;
@@ -110,8 +100,7 @@ void sfxzmv_SetTagGrp(SfxZHn *zhn) {
 
 /* Gives where a depth movie's tag information is and how long; nothing and 0 unless it has been set.
    Name: CRI's, from Capcom Fighting Evolution's symbol list. Nothing in the game calls it.
-   Games: Both games; File 2 also has a second copy of it at another place in its program.
-   Versions: Japanese. */
+   Games: Both games; File 2 also has a second copy of it at another place in its program. */
 // src: DW4 src/cri/sfxz.c SFXZ_GetTagInf
 void SFXZ_GetTagInf(SfxZHn *zhn, char **data, int *size) {
     SfxChunk *info = &zhn->info;
@@ -126,9 +115,7 @@ void SFXZ_GetTagInf(SfxZHn *zhn, char **data, int *size) {
 }
 
 /* Builds the table from a depth movie's brightness values to the movie's own 32-bit depth, for one picture's range.
-   Name: from Digimon World 4's decomp. The depth table builders call it for each picture of a depth movie.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. The depth table builders call it for each picture of a depth movie. */
 // src: DW4 src/cri/sfxz.c sfxzmv_MakeOrgZTbl
 void sfxzmv_MakeOrgZTbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
     sfxzmv_MakeOrgZ32TblByDirect(zhn, lo, hi, tbl);
@@ -137,9 +124,7 @@ void sfxzmv_MakeOrgZTbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
 /* Builds the table from brightness to the movie's own 32-bit depth, for one picture's nearest (`lo`) and farthest
    (`hi`) depth: brightness up to 8 is 0, up to 16 is the nearest, 17 to 223 runs evenly from nearest to farthest,
    224 to 239 is the farthest, and above that is "infinitely far".
-   Name: CRI's, from Monster Hunter's symbol list. sfxzmv_MakeOrgZTbl calls it for each picture of a depth movie.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. sfxzmv_MakeOrgZTbl calls it for each picture of a depth movie. */
 // src: DW4 src/cri/sfxz.c sfxzmv_MakeOrgZ32Tbl (the same bytes as this function, under the donor's name)
 void sfxzmv_MakeOrgZ32TblByDirect(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
     int i;
@@ -174,9 +159,7 @@ void sfxzmv_MakeOrgZ32TblByDirect(SfxZHn *zhn, int lo, int hi, unsigned int *tbl
 /* Builds the table from brightness to the movie's own 32-bit depth for movies in the television brightness range:
    brightness 16 to 235 is first stretched to 0 to 255, then looked up as in the direct table.
    Name: worked out from what it does: it is the television-range twin of sfxzmv_MakeOrgZ32TblByDirect (CRI's name, from
-   Monster Hunter's symbol list). Nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese. */
+   Monster Hunter's symbol list). Nothing in the game calls it. */
 void sfxzmv_MakeOrgZ32TblByCcir(SfxZHn *zhn, int lo, int hi, unsigned int *buf) {
     unsigned char *lvl;
     unsigned int *tbl;
@@ -231,9 +214,7 @@ void sfxzmv_MakeOrgZ32TblByCcir(SfxZHn *zhn, int lo, int hi, unsigned int *buf) 
 /* Turns the movie's own depth values into the 32-bit values the screen's depth memory uses. One kind of depth memory
    takes them scaled directly; the other takes the reciprocal, scaled by the farthest depth (a depth of 0 is treated
    as 1 to avoid dividing by zero).
-   Name: CRI's, from Monster Hunter's symbol list. sfxzmv_MakeCnvZ32Tbl calls it for each picture of a depth movie.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. sfxzmv_MakeCnvZ32Tbl calls it for each picture of a depth movie. */
 // src: DW4 src/cri/sfxz.c sfxzmv_MakeZ32TblFromOrgZ32
 void sfxzmv_MakeZ32TblFromOrgZ32(SfxZHn *zhn, unsigned int *src, unsigned int *dst) {
     float scale = zhn->zmax;
@@ -255,9 +236,7 @@ void sfxzmv_MakeZ32TblFromOrgZ32(SfxZHn *zhn, unsigned int *src, unsigned int *d
 }
 
 /* Sets the nearest and farthest depth for a depth record.
-   Name: CRI's, from Monster Hunter's symbol list. The movie player sets it through SFX_SetZclip.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. The movie player sets it through SFX_SetZclip. */
 // src: DW4 src/cri/sfxz.c SFXZ_SetZclip
 void SFXZ_SetZclip(SfxZHn *zhn, float zmin, float zmax) {
     /* @bug: an invalid range is reported and then set all the same. */
@@ -269,9 +248,7 @@ void SFXZ_SetZclip(SfxZHn *zhn, float zmin, float zmax) {
 }
 
 /* Checks a depth range: the farthest must lie beyond the nearest. Out: 1 when fine.
-   Name: CRI's, from Monster Hunter's symbol list. SFXZ_SetZclip checks each range with it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. SFXZ_SetZclip checks each range with it. */
 // src: DW4 src/cri/sfxz.c sfxzmv_IsOkZclip
 int sfxzmv_IsOkZclip(float zmin, float zmax) {
     int ok;
@@ -286,9 +263,7 @@ int sfxzmv_IsOkZclip(float zmin, float zmax) {
 }
 
 /* Gives a depth record's nearest and farthest depth.
-   Name: CRI's, from Monster Hunter's symbol list. The movie player asks it through SFX_GetZclip.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. The movie player asks it through SFX_GetZclip. */
 // src: DW4 src/cri/sfxz.c SFXZ_GetZclip
 void SFXZ_GetZclip(SfxZHn *zhn, float *zmin, float *zmax) {
     *zmin = zhn->zmin;
@@ -296,9 +271,7 @@ void SFXZ_GetZclip(SfxZHn *zhn, float *zmin, float *zmax) {
 }
 
 /* Says whether a depth record's range has been set (not both values 0).
-   Name: CRI's, from Monster Hunter's symbol list. The depth copy steps ask it for each picture of a depth movie.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. The depth copy steps ask it for each picture of a depth movie. */
 // src: DW4 src/cri/sfxz.c SFXZ_IsSetZclip
 int SFXZ_IsSetZclip(SfxZHn *zhn) {
     float a = zhn->zmin;
@@ -311,18 +284,14 @@ int SFXZ_IsSetZclip(SfxZHn *zhn) {
 }
 
 /* Sets, for all depth records, which kind of depth memory the screen uses.
-   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the depth part starts (sfxzmv_InitLibWork).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the depth part starts (sfxzmv_InitLibWork). */
 // src: DW4 src/cri/sfxz.c SFXZ_SetZbufType
 void SFXZ_SetZbufType(int value) {
     sfxz_work.zbufType = value;
 }
 
 /* Gives which kind of depth memory the screen uses.
-   Name: CRI's, from Monster Hunter's symbol list. The depth table builders ask it for each picture of a depth movie.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. The depth table builders ask it for each picture of a depth movie. */
 // src: DW4 src/cri/sfxz.c SFXZ_GetZbufType
 int SFXZ_GetZbufType(void) {
     return sfxz_work.zbufType;
@@ -330,9 +299,7 @@ int SFXZ_GetZbufType(void) {
 
 /* Turns a depth size in bits (16, 24 or 32) into the colour converter's code for it. Another size is reported as an
    error.
-   Name: CRI's, from Monster Hunter's symbol list. The depth copy steps call it for each picture of a depth movie.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. The depth copy steps call it for each picture of a depth movie. */
 // src: DW4 src/cri/sfxz.c sfxcnv_CnvZbitToCft
 CftZFmt sfxcnv_CnvZbitToCft(int zbit) {
     CftZFmt r;
@@ -357,9 +324,7 @@ CftZFmt sfxcnv_CnvZbitToCft(int zbit) {
 
 /* Builds the table from brightness to 16-bit screen depth. The movie's own depths are worked out first, in the
    memory just behind the table.
-   Name: CRI's, from Monster Hunter's symbol list. SFXZ_MakeCnvZ16Tbl calls it for each picture of a depth movie.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. SFXZ_MakeCnvZ16Tbl calls it for each picture of a depth movie. */
 void sfxzmv_MakeCnvZ16Tbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
     sfxzmv_MakeOrgZTbl(zhn, lo, hi, tbl + 0x80);
     sfxzmv_MakeZ16TblFromOrgZ32(zhn, tbl + 0x80, (void *)tbl);
@@ -367,9 +332,7 @@ void sfxzmv_MakeCnvZ16Tbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
 
 /* Builds the table from brightness to 32-bit screen depth. The movie's own depths are worked out first, in the
    memory just behind the table.
-   Name: CRI's, from Monster Hunter's symbol list. SFXZ_MakeCnvZ32Tbl calls it for each picture of a depth movie.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. SFXZ_MakeCnvZ32Tbl calls it for each picture of a depth movie. */
 void sfxzmv_MakeCnvZ32Tbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
     sfxzmv_MakeOrgZTbl(zhn, lo, hi, tbl + 0x100);
     sfxzmv_MakeZ32TblFromOrgZ32(zhn, tbl + 0x100, tbl);
@@ -378,9 +341,7 @@ void sfxzmv_MakeCnvZ32Tbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
 /* Builds the 16-bit depth table for one picture of a depth movie, from that picture's range in the tagged
    information.
    Name: CRI's, from Monster Hunter's symbol list. The converter's table step (sfxcnv_MakeZ16Tbl) calls it for each
-   picture of a depth movie.
-   Games: Both games.
-   Versions: Japanese. */
+   picture of a depth movie. */
 void SFXZ_MakeCnvZ16Tbl(SfxZHn *zhn, int frame, short *out) {
     int lo;
     int hi;
@@ -393,9 +354,7 @@ void SFXZ_MakeCnvZ16Tbl(SfxZHn *zhn, int frame, short *out) {
 /* Builds the 32-bit depth table for one picture of a depth movie, from that picture's range in the tagged
    information.
    Name: CRI's, from Monster Hunter's symbol list. The converter's table step (sfxcnv_MakeZ32Tbl) calls it for each
-   picture of a depth movie.
-   Games: Both games.
-   Versions: Japanese. */
+   picture of a depth movie. */
 void SFXZ_MakeCnvZ32Tbl(SfxZHn *zhn, int frame, int *out) {
     int lo;
     int hi;
@@ -408,9 +367,7 @@ void SFXZ_MakeCnvZ32Tbl(SfxZHn *zhn, int frame, int *out) {
 /* Turns the movie's own 32-bit depth values into the 16-bit values the screen's depth memory uses. One kind of depth
    memory takes the top bits directly; the other takes a value worked out from the reciprocal of the depth and the
    nearest and farthest depths set (a depth of 0 is treated as 1 to avoid dividing by zero).
-   Name: CRI's, from Monster Hunter's symbol list. sfxzmv_MakeCnvZ16Tbl calls it for each picture of a depth movie.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. sfxzmv_MakeCnvZ16Tbl calls it for each picture of a depth movie. */
 // src: DW4 src/cri/sfxz.c sfxzmv_MakeZ16TblFromOrgZ32
 void sfxzmv_MakeZ16TblFromOrgZ32(SfxZHn *zhn, unsigned int *src, unsigned short *dst) {
     float zmin = zhn->zmin;

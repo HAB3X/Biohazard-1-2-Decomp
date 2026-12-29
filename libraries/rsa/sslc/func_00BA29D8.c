@@ -11,8 +11,7 @@
    - error noted: the library writes a fault number to its error list; no player ever sees it.
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -61,9 +60,7 @@ extern int BIO_set(BIO *bio, BIO_METHOD *method);
    the channel, or nothing with an error noted.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA29D8.c func_00BA29D8
 BIO *BIO_new(BIO_METHOD *method) {
     BIO *ret = (void *)0;

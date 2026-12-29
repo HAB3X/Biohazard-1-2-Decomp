@@ -3,10 +3,7 @@
    staggering from a hit (hurt step 1).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count frames, 30 a second in play. Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Timers count frames, 30 a second in play. Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -41,10 +38,7 @@ void Licker_ChangeAction(Thing *t, s32 act, s32 step);
    unk23[1], unsigned; 16 and up, lower ones are doors): Char_StartDoorOrPose starts it there, and it stands where its
    record then says (standPos, standHeading). All the while walls do not stop it, it keeps the floor, nothing can hit
    it, its motion's move is unscaled, and players' aim and partners skip it.
-   Runs every frame it is in that step.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in that step. */
 void AlphaHunter_AppearAtStoredPlace(Thing *t) {
     t->moveFlags = 1 | 2 | 4 | 8; /* no walls, keep the floor, no hits, unscaled motion */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -75,10 +69,7 @@ void AlphaHunter_AppearAtStoredPlace(Thing *t) {
    units, or idles or roams. When the hit landed in the one special place the game marks (hitWhere not 0) it plays
    motion 0xB and looks for a wall within 150 game units ahead; otherwise motion 0xA, looking behind. What it found is
    kept in timer2 for other code to read: 1 a wall ahead, 2 a wall behind, 0 none.
-   Runs every frame it is in that step.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in that step. */
 void AlphaHunter_StaggerFromHit(Thing *t) {
     f32 normal[3];
     f32 hit[3];
@@ -120,13 +111,9 @@ void AlphaHunter_StaggerFromHit(Thing *t) {
 /* Step 3 of the hurt action, File 2's copy (File 1's is in alpha_hunter_f1.c): turns to face whoever hit it (its
    attacker, kept in the hunter's partner slot), or away from them when the hit landed in the special place
    (hitWhere), and hops away from them at 5 game units a frame, backward or forward, rising at 12 game units a frame at
-   first (motion 0x1A or 0x1B). Each frame 3.2 game units a frame are taken off the rising speed (the word D_00239E3C),
-   so it comes down. It lands on the floor with motion 5, snapping straight into it, and then picks a target and its
-   next action, or idles. The #else branch at the landing is File 1's form; inside this File 2-only block it never
-   builds.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   first (motion 0x1A or 0x1B). Each frame 3.2 game units a frame are taken off the rising speed (the word
+   gHunterHopGravity), so it comes down. It lands on the floor with motion 5, snapping straight into it, and then picks
+   a target and its next action, or idles. */
 void AlphaHunter_HopFromHit(Thing *t) {
     Thing *target = t->partner;
     s16 yaw;
@@ -138,47 +125,43 @@ void AlphaHunter_HopFromHit(Thing *t) {
     case 0:
         /* Its body turn (a quaternion, four numbers for a turn; File 2's record names these sphere and prevSphere)
            comes from the hunters' shared pose, with nothing left over to blend; then the hop's speed, and in the air
-           (unk10 0). */
-        t->postureQuat = *gHunterPoseSources[0]->pose;
-        *(ThingVec4 *)t->sphere = t->postureQuat;
+           (timer2 0). */
+        t->bodySphere = *gHunterPoseSources[0]->pose;
+        *(ThingVec4 *)t->sphere = t->bodySphere;
         *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
         t->act[2]++; /* on to the next piece */
         yaw = Enemy_BearingFromTarget(t, target);
         if (t->hitWhere != 0) {
             t->rot[1] = yaw ^ 0x8000;
-            t->unkD4 = 5.0f;
+            t->accel[2] = 5.0f;
             motion = 0x1B;
         } else {
             t->rot[1] = yaw;
-            t->unkD4 = -5.0f;
+            t->accel[2] = -5.0f;
             motion = 0x1A;
         }
-        t->unkD0 = 0.0f;
-        t->unkCC = 0.0f;
-        flvecRotY(&t->unkCC, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
-        t->unkD0 = 12.0f;
-        *(s16 *)t->unk10 = 0;
+        t->accel[1] = 0.0f;
+        t->accel[0] = 0.0f;
+        flvecRotY(t->accel, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
+        t->accel[1] = 12.0f;
+        t->timer2 = 0;
         AlphaHunter_ChangeMotion(t, motion);
         break;
     case 1:
-        /* In the air: the same shared body turn, move, fall; on reaching the floor, land (unk10 1) with motion 5. */
-        t->postureQuat = *gHunterPoseSources[0]->pose;
-        *(ThingVec4 *)t->sphere = t->postureQuat;
+        /* In the air: the same shared body turn, move, fall; on reaching the floor, land (timer2 1) with motion 5. */
+        t->bodySphere = *gHunterPoseSources[0]->pose;
+        *(ThingVec4 *)t->sphere = t->bodySphere;
         *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
-        Vec3_Add(t->pos, t->pos, &t->unkCC);
-        t->unkD0 += D_00239E3C;
+        Vec3_Add(t->pos, t->pos, t->accel);
+        t->accel[1] += gHunterHopGravity;
         floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
         if (!(floorY < t->pos[1])) {
             t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             t->pos[1] = floorY;
-            *(s16 *)t->unk10 = 1;
-#ifdef VERSION_F2
+            t->timer2 = 1;
             AlphaHunter_ChangeMotionNoBlend(t, 5); /* File 2 lands without the blend */
-#else
-            AlphaHunter_ChangeMotion(t, 5);
-#endif
         }
         break;
     case 2:

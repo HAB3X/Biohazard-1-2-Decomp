@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > crowd_debug_move_figure_f1_decls.h */
+/* FILE 1 ONLY | include > crowd_debug_move_figure_f1_decls.h */
 #ifndef CROWD_DEBUG_MOVE_FIGURE_F1_DECLS_H
 #define CROWD_DEBUG_MOVE_FIGURE_F1_DECLS_H
 

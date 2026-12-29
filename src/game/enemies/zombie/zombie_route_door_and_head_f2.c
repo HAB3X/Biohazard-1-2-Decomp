@@ -11,12 +11,9 @@ static inline s16 Angle_FromRadians(f32 r) {
     return (s16)(0.5f + 65536.0f * r / D_002492E0) & 0xFFFF;
 }
 
-/* Goes to the next door of its route, by a nav point when something is in the way, and there on with action 7; before a
-   wall it turns instead.
-   Runs as entry 32 of the table that Zombie_MoveKind7, Zombie_MoveStepOffFloor and Zombie_RunMoveStep read.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Goes to the next door of its route, by a nav point when something is in the way, and there on with action 7; when it
+   meets a door it can open on the way it goes to open that one (action 1, step 18).
+   Runs as entry 32 of the table that Zombie_MoveKind7, Zombie_MoveStepOffFloor and Zombie_RunMoveStep read. */
 /* match: Coll_IsBlockedOnGrid0 has no prototype here: the original takes its result as a full int. */
 void Zombie_StepGoToRouteDoor(ActorF2 *o) {
     RouteWalker *w = (RouteWalker *)o;
@@ -89,12 +86,9 @@ void Zombie_StepGoToRouteDoor(ActorF2 *o) {
     }
 }
 
-/* Turns the head by the angles in `turn`, no more than 67 degrees and sideways by 5.6 degrees a frame, on top of its
-   motion.
-   Runs when Zombie_PickHeadTurn calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Turns the head sideways to the angle turn[1], no more than 67 degrees and by 5.6 degrees a frame, on top of its
+   motion. The up-down and tilt angles in `turn` are not followed.
+   Runs when Zombie_PickHeadTurn calls it. */
 void Zombie_TurnHeadBy(DrawObjFull *o, s16 *turn) {
     s16 off;
     ModelOfHead *model;

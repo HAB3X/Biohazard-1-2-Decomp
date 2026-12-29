@@ -16,8 +16,7 @@
    - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
      vouches for it.
    - open-bn: the published source of Sony's BB Navigator, which includes this library's source.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006EDD20 func_006DD458
@@ -37,9 +36,7 @@ extern char D_00777618[]; /* "./pubkey/rsa/../../pubkey/rsa/rsa_pk.c" */
    areas and an extra-data area, not yet named) and the record.
    Likely library name: RSA_free (the library's published source, kept in open-bn, has the same function; the
    certificate-record release, func_006FD3A0, frees its spare RSA keys with it).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BC6730.c func_00BC6730
 void func_006F66E8(SslcRsa *rsa) {
     if (rsa != NULL) {

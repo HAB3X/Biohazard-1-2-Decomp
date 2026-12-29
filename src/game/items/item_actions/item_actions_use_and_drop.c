@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > items > item actions > item_actions_use_and_drop.c */
-/* A character letting go of everything it carries, and the use of one item with another.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* A character letting go of everything it carries, and the use of one item with another. */
 
 #include "common.h"
 #include "doormot.h"
@@ -53,11 +50,7 @@ typedef struct {
    How the games differ: File 2 also runs func_00631CE0 (not turned into C yet; what it does is not known) on o's own
    machine, and for a character the computer plays lets go of the three items it holds and its extra one (kept in
    File 2's longer character record at 0x10AC and 0x10B6; HeldView names those two places).
-   Runs when a character dies: killed, held down by an enemy, or sinking.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when a character dies: killed, held down by an enemy, or sinking. */
 s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
 #ifdef VERSION_F2
     HeldView *view = (HeldView *)o;
@@ -127,11 +120,7 @@ s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
 
 /* Closes the status screen and clears the "player busy with a screen" mark (gGame.unk1E[0]: while it holds a player's
    number + 1, room scripts treat that player as busy and ask it nothing).
-   Runs when a door, a shutter or a story event cuts the status screen short.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when a door, a shutter or a story event cuts the status screen short. */
 void ItemMenu_CloseStatus(void) {
     gGame.unk1E[0] = 0;
     close_status_menu();
@@ -144,11 +133,7 @@ void ItemMenu_CloseStatus(void) {
    Out: 0 nothing moved; 1 done; 3 other was used up (o lets go of it); -1 when this machine skips it. The code also
    handles 2 (item used up), but the move functions never answer 2. Except in mode 1, o sets the note 0x1000 ("used an
    item with another") in its item news (itemEvents), which its next update message carries to the other machines.
-   Runs during the loading actions, and when another player's machine reports one.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs during the loading actions, and when another player's machine reports one. */
 s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, s16 holder) {
     s8 r = 0;
     s8 k;
@@ -196,14 +181,11 @@ s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, s16 holder) {
 }
 
 /* Lets player o move again once the map screen closes. While a screen keeps a player busy, gGame.unk1E[0] (read
-   here as D_0048BF7E[0]) holds that player's number + 1 (1-4); when it is o's and the map screen is no longer up
+   here as gMapOpenPlayer[0]) holds that player's number + 1 (1-4); when it is o's and the map screen is no longer up
    (func_006AC490, which other code reads as "map screen up"), the mark is cleared. With the debug switch D_0023BB98
    at 1 nothing happens: that path closes the status screen only for a mark of 0, which cannot be the case there.
    When it runs: once a frame for each character this machine runs (Player_Step).
-   @bug: the debug path's close_status_menu can never run (the mark is 1-4 there, never 0).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   @bug: the debug path's close_status_menu can never run (the mark is 1-4 there, never 0). */
 void func_005C41A0(DrawObjFull *o) {
     s32 w;
     s32 k;
@@ -211,7 +193,7 @@ void func_005C41A0(DrawObjFull *o) {
     if (o->type != ACTOR_TYPE_PLAYER) {
         return;
     }
-    w = D_0048BF7E[0];
+    w = gMapOpenPlayer[0];
     k = o->kind + 1;
     if (k != w) {
         return;
@@ -226,7 +208,7 @@ void func_005C41A0(DrawObjFull *o) {
             goto one;
         default:
             if (k == w && !func_006AC490()) {
-                D_0048BF7E[0] = 0;
+                gMapOpenPlayer[0] = 0;
             }
             return;
         }

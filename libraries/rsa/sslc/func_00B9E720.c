@@ -9,10 +9,9 @@
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
    - read position: how far the reader has got in the packed bytes; it moves on past each item read.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
-/* PAL d2i_ASN1_OBJECT, adapted from SSLeay 0.9.1b, crypto/asn1/a_object.c.
+/* d2i_ASN1_OBJECT, adapted from SSLeay 0.9.1b, crypto/asn1/a_object.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -86,9 +85,7 @@ extern void ASN1_OBJECT_free(ASN1_OBJECT *object);
    made by the library, and moves the read position past it. Out: the record, or nothing with an error noted.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9E720.c func_00B9E720
 ASN1_OBJECT *d2i_ASN1_OBJECT(ASN1_OBJECT **out, unsigned char **input, long length) {
     ASN1_OBJECT *ret = 0;

@@ -11,8 +11,7 @@
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
    - Diffie-Hellman (DH): a way for two sides to agree a shared secret number over an open line.
-   - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   - error noted: the library writes a fault number to its error list; no player ever sees it. */
 
 #include <string.h>
 #include <stdio.h>
@@ -28,9 +27,7 @@
    or no memory).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_meth_new.c DH_new_meth
 #line 16
 

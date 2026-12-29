@@ -1,7 +1,6 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* libkernl_patch.h - the system-call table row libkernl's kernel patches and the EE-side files that
  * install them share. The patches run in the kernel and name kernel routines (InitTimer, ...) that
  * the EE library also defines, so they include this, not libkernl.h. */

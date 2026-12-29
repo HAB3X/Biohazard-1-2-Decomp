@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > receive_char_update.c */
-/* Online: taking over what another machine tells about a character it runs (Char_SendUpdate, char_update_msg.h).
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Online: taking over what another machine tells about a character it runs (Char_SendUpdate, char_update_msg.h). */
 
 #include "common.h"
 #include "ver.h"
@@ -58,14 +55,10 @@
    When the game runs it: when a character message arrives from another machine. In: from; msg, the message; own.
    Out: nothing. After any kind, the character's last place is set to its place (no jump is drawn), and the item in
    its hand is shown there and owned by it.
-   Name: worked out from what it does.
 
    How the games differ: as in Char_SendUpdate (the message layouts); File 2 also takes the weapon's hit chance for
    some aiming steps (kind 1), keeps the grab record of a dying character (kind 5), marks who leads a box push (kind
-   9), and sets an item's flag (FlagBank_Set) when an item with flag 0x10 reaches this machine's player (kind 7).
-
-   Games: Both games.
-   Versions: Japanese. */
+   9), and sets an item's flag (FlagBank_Set) when an item with flag 0x10 reaches this machine's player (kind 7). */
 void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
     DrawObjFull *o;
     DrawObjFull *who;
@@ -150,15 +143,15 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         who->handItem = u->state.handItem;
         who->useItem = u->state.useItem;
         who->unkC80[0] = u->state.unkC80;
-        who->unkCB0 = u->state.unkCB0;
+        who->pushObject = u->state.pushObject;
         who->aimPitch = u->state.aimPitch;
 #ifndef VERSION_F2
         who->aimPitchAdd = u->state.aimPitchAdd;
 #endif
-        who->unkCDC = u->state.unkCDC;
+        who->aimedAt = u->state.aimedAt;
         who->virus = Virus_PointsForLevel(who, u->state.virusBand);
-        who->loadItem = u->state.unkCAA[0];
-        who->loadWith = u->state.unkCAA[1];
+        who->loadItem = u->state.load[0];
+        who->loadWith = u->state.load[1];
         if (!Char_GetHeldWeaponKind(who) && (u16)who->weaponKind != 0) {
             who->weaponKind = 0;
         }
@@ -284,7 +277,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         who->hitterOwnerIndex = u->hit.hitterOwnerIndex;
         who->hitStrength = u->hit.hitStrength;
         who->hitMotion = u->hit.hitMotion;
-        who->unk14C = u->hit.unk14C;
+        who->hitTurn = u->hit.hitTurn;
         who->hitKind = u->hit.hitKind;
 #ifdef VERSION_F2
         who->hitWeapon = u->hit.hitWeapon;
@@ -322,7 +315,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
          2 swap with a room item     4 swap with another character (and tell the holder)
          0x10, 0x20 use an item on a character         0x80 combine two items
          0x100 combine a room item with a held one     0x200 throw the held item
-         0x400 consume_actor_content_one_nine_eight_... (not named yet)   0x800 remove an item from the room
+         0x400 throw item 0x198 (Char_ThrowItem198)   0x800 remove an item from the room
          0x1000 use an item     0x2000 drop what it holds
          0x4000 remove a stored item (remove_bank_item)   0x8000 change an item's contents (remap_item_content)
        (gRoomItems' flag 1 marks an item as changed.) */
@@ -493,7 +486,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
     /* Kind 8: a joint action: copied into the sender and into the other character (a player, or a computer
        character by model when bit 0x8000 is set). */
     case 8:
-        *(CharJointMsg *)&o->unkC64 = u->joint;
+        *(CharJointMsg *)&o->jointRequest = u->joint;
         switch ((u->joint.with & 0x8000) >> 15) {
         case 0:
             other = &gPlayers[u->joint.with & 0x7FFF];
@@ -505,7 +498,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         if (other == NULL) {
             return;
         }
-        *(CharJointMsg *)&other->unkC64 = u->joint;
+        *(CharJointMsg *)&other->jointRequest = u->joint;
         other->unkC66 = o->kind;
         break;
     /* Kind 9: the room object it pushes. File 1 moves the object to the sent place. File 2 does that only outside our
@@ -517,37 +510,37 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         s32 i;
 
 #endif
-        o->unkCB0 = u->push.object;
+        o->pushObject = u->push.object;
 #ifdef VERSION_F2
         if (o->room != gOptions.room) {
-            gRoomObjects[o->unkCB0].x = u->push.x;
-            gRoomObjects[o->unkCB0].y = u->push.y;
+            gRoomObjects[o->pushObject].x = u->push.x;
+            gRoomObjects[o->pushObject].y = u->push.y;
         } else {
-            gRoomObjects[o->unkCB0].unk1B = u->push.unk3;
+            gRoomObjects[o->pushObject].unk1B = u->push.unk3;
             /* A debug line (not shown in the game): the frame, the player, and BOX MASTER when it leads the push.
                match: (kept this way to rebuild the original exactly) the blank text is written five characters long,
                as the original keeps it. */
             printf("%08x : Res09 : nboStartMove    PLID %02d %s\n", gGame.playFrames, o->kind,
                    o->status & 0x20000000 ? "BOX MASTER" : " \0\0\0");
-            Grid_MarkFlag80(o->unkCB0);
+            Grid_MarkFlag80(o->pushObject);
         }
         for (i = 0; i < gCharacterCount; i++) {
             if (i == o->kind) {
                 o->status |= 0x20000000;
-            } else if ((1 << i) & gRoomObjects[o->unkCB0].unk1B) {
+            } else if ((1 << i) & gRoomObjects[o->pushObject].unk1B) {
                 gPlayers[i].status &= ~0x20000000;
             }
         }
 #else
-        gRoomObjects[o->unkCB0].x = u->push.x;
-        gRoomObjects[o->unkCB0].y = u->push.y;
+        gRoomObjects[o->pushObject].x = u->push.x;
+        gRoomObjects[o->pushObject].y = u->push.y;
 #endif
         break;
     }
     /* Kinds 10, 12 and 15: what it carries (the item being loaded and what with, its four items, its extra four). */
     case 10:
-        o->loadItem = u->carry.unkCAA[0];
-        o->loadWith = u->carry.unkCAA[1];
+        o->loadItem = u->carry.load[0];
+        o->loadWith = u->carry.load[1];
         flMemcpy(o->items, u->carry.items, 4);
         break;
     /* Kind 11: what it says; taken when it is a command, or when the speaker is in our room. */
@@ -556,7 +549,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         if ((o->talkCmd = u->talk.cmd) != 0 || o->room == gOptions.room) {
             o->talkEntry = u->talk.entry;
             o->listener = u->talk.listener;
-            o->listenerPlayer = u->talk.listenerPlayer;
+            o->listenerIsNpc = u->talk.listenerIsNpc;
             o->unkDC1 = u->talk.unkDC1;
             o->talkPicked = u->talk.picked;
             o->unk_DB8 = u->talk.infected;

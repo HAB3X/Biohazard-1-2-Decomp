@@ -9,8 +9,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD2C8.c.
    Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); object number (NID): SSL-C's own
    number for one standard name, such as an algorithm or a certificate field; extra data (ex_data): numbered places
-   where the program using the library can hang its own values on a record. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   where the program using the library can hang its own values on a record. Other words: libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -22,9 +21,7 @@ extern void EVP_OBJ_cleanup(void), R_rand_free(void *), OBJ_NAME_cleanup(s32), O
 /* Shuts the secure-connection library down: empties the method tables, the random-number source and the error lists.
    Out: 1.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by sceHTTPSTerminate.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by sceHTTPSTerminate. */
 // src: PES6 src/overlays/https/func_00BCD2C8.c func_00BCD2C8
 s32 SSL_library_cleanup(void) {
     EVP_OBJ_cleanup();

@@ -7,10 +7,8 @@
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/layout_text.c.
 
-   The names are those projects'; a #define gives the one the game's symbol lists use (Monster Hunter 1's symbol table).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   The names are those projects'; a #define gives the one the game's symbol lists use (Monster Hunter 1's symbol
+   table). */
 #define Layout_Anchor Set_AnchorName
 #define Layout_CellAlign set_align_data
 #define Layout_CenterOffset get_center_data
@@ -53,9 +51,8 @@ s32 Html_ParseColor(char *s);
    line, by what they are: plain, struck through or underlined text, or a link (to a place on the page or to an
    address) in the link colour. Text in an <A NAME> is drawn plain. It draws nothing when the run is empty (outside a
    frame). Runs on the drawing pass each time a run of words is ready, on the page or in a table cell (Layout_PlaceRun
-   and Layout_CellPlaceRun call it); the player sees the page's words and links. Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   and Layout_CellPlaceRun call it); the player sees the page's words and links. Name: from Monster Hunter 2's
+   decomp. */
 // src: MH2 0x00749AA0
 void Layout_DrawRun(u16 x, u16 y, HtmlLine *line) {
     u8 bold;
@@ -122,9 +119,7 @@ void Layout_DrawRun(u16 x, u16 y, HtmlLine *line) {
 
 /* <A NAME=...>: on the drawing pass, marks the place name at the pen, so a link can jump there. Name: from the game's
    symbols (Monster Hunter 1's symbol table: Set_AnchorName); Layout_Anchor is Monster Hunter 2's decomp's name.
-   Called while the lobby's web browser lays out a page.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called while the lobby's web browser lays out a page. */
 // src: MH2 0x00749FE0
 void Layout_Anchor(char *name) {
     HtmlCell *cell;
@@ -132,7 +127,7 @@ void Layout_Anchor(char *name) {
     u16 x;
     u16 y;
 
-    if (gHtml->measure == HTML_PASS_DRAW) {
+    if (gHtml->pass == HTML_PASS_DRAW) {
         line = &gHtml->lines[gHtml->lineNo];
         /* The pen's place: on the page (centred when the line is), or in the table cell (with the cell's alignment). */
         if (gHtml->tableDepth == 0) {
@@ -155,14 +150,12 @@ void Layout_Anchor(char *name) {
 
 /* On the drawing pass, draws the current run of text at the pen (centred when the line is). Runs each time a run of
    words outside a table is ready (break_text_line and place_line_text call it). Name: from the game's
-   symbols (Monster Hunter 1's symbol table: Disp_Text); Layout_PlaceRun is Monster Hunter 2's decomp's name.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   symbols (Monster Hunter 1's symbol table: Disp_Text); Layout_PlaceRun is Monster Hunter 2's decomp's name. */
 // src: MH2 0x0074A180
 void Layout_PlaceRun(HtmlLine *line) {
     u16 x;
 
-    if (gHtml->measure == HTML_PASS_DRAW) {
+    if (gHtml->pass == HTML_PASS_DRAW) {
         x = gHtml->pen.runX + (gHtml->indent + gHtml->pen.left);
         x += Layout_CenterOffset(line);
         Layout_DrawRun(x, gHtml->pen.h + gHtml->pen.runY, line);
@@ -173,9 +166,7 @@ void Layout_PlaceRun(HtmlLine *line) {
    centred when center is set, on a line of its own with 10 dots above and below. In a table, Layout_CellRule does it.
    Called while the lobby's web browser lays out a page.
    Name: from the game's symbols (Monster Hunter 1's symbol table: DISP_HR_LINE); Layout_Rule is Monster Hunter 2's
-   decomp's name.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   decomp's name. */
 // src: MH2 0x0074A2C0
 void Layout_Rule(s32 center) {
     HtmlLine *line;
@@ -192,7 +183,7 @@ void Layout_Rule(s32 center) {
     x = gHtml->indent + gHtml->pen.runX;
     w = &gHtml->hrWidth;
     if (*w == 0) {
-        if (gHtml->measure != HTML_PASS_DRAW) {
+        if (gHtml->pass != HTML_PASS_DRAW) {
             *w = PAGE_VIEW_W;
         } else {
             *w = gHtml->width;
@@ -202,7 +193,7 @@ void Layout_Rule(s32 center) {
     }
     /* 10 dots down, then (drawing) the rule; then down past it and 10 more. */
     gHtml->pen.runY += 10;
-    if (gHtml->measure == HTML_PASS_DRAW) {
+    if (gHtml->pass == HTML_PASS_DRAW) {
         if (center != 0) {
             room = gHtml->width - gHtml->indent;
             if (line->w < room) {
@@ -218,7 +209,7 @@ void Layout_Rule(s32 center) {
     gHtml->pen.y = gHtml->pen.runY;
     Html_NoteBottom(&gHtml->pen);
     /* Laying out: the line is as wide as the rule and 20 dots higher. */
-    if (gHtml->measure == HTML_PASS_LAYOUT) {
+    if (gHtml->pass == HTML_PASS_LAYOUT) {
         line->w = x + gHtml->hrWidth;
         line->h = gHtml->hrSize + 20;
     }
@@ -227,18 +218,16 @@ void Layout_Rule(s32 center) {
 }
 
 /* On the drawing pass, draws an <IMG> at x, y on its line: a plain picture (one with USEMAP also keeps its place for
-   its image map's areas), or, in a link, a picture you can pick (Draw_ImageMap), with its access key (a button that
-   picks it). Name: from Monster Hunter 2's decomp.
-   Called while the lobby's web browser lays out a page; the player sees the picture.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   its image map's areas), or, in a link, a picture you can pick (Draw_ImageMap), with its field mark (Html_MapKeyCode).
+   Name: from Monster Hunter 2's decomp. Called while the lobby's web browser lays out a page; the player sees the
+   picture. */
 // src: MH2 0x0074B220
 void Layout_DrawImage(u16 x, u16 y, HtmlLine *line) {
     s32 key;
     s32 b;
     s32 b2;
 
-    if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+    if (gHtml->pass == HTML_PASS_DRAW && gHtml->inFrame == 0) {
         switch (gHtml->link) {
         case 0:
             Draw_Image(x, y + line->h - gHtml->imgHeight, x + gHtml->imgWidth, y + line->h,
@@ -269,15 +258,13 @@ void Layout_DrawImage(u16 x, u16 y, HtmlLine *line) {
 /* On the drawing pass, draws an <AREA> (a part of a picture you can pick, like a link) of the image map named by the
    <MAP> tag being read (gHtml->mapName, the map's name) as a link over the picture that uses that map (of the 16 kept),
    with its field mark (Html_MapKeyCode). Runs when an <AREA> tag ends (Html_TagAreaEnd calls it). Name: from Monster
-   Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Hunter 2's decomp. */
 // src: MH2 0x0074B470
 void Layout_MapArea(void) {
     s32 key;
     s32 i;
 
-    if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+    if (gHtml->pass == HTML_PASS_DRAW && gHtml->inFrame == 0) {
         for (i = 0; i < 16; i++) {
             if (strcmp(&gHtml->maps[i].usemap[1], gHtml->mapName) == 0) {
                 key = Html_MapKeyCode(&gHtml->accessKey);
@@ -295,9 +282,7 @@ void Layout_MapArea(void) {
 /* <IMG>'s end (">"): places the picture at the pen (on a new line when it does not fit), draws it on the drawing pass,
    moves the pen past it, and grows the line to hold it. In a table, Layout_CellImage does it. Name: from Monster Hunter
    2's decomp.
-   Called while the lobby's web browser lays out a page.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called while the lobby's web browser lays out a page. */
 // src: MH2 0x0074B610
 void Layout_Image(void) {
     HtmlLine *line;
@@ -309,24 +294,24 @@ void Layout_Image(void) {
     }
     line = &gHtml->lines[gHtml->lineNo];
     x = gHtml->indent + gHtml->pen.runX;
-    if (gHtml->measure == HTML_PASS_DRAW) {
+    if (gHtml->pass == HTML_PASS_DRAW) {
         x += Layout_CenterOffset(line);
     }
     if (gHtml->pen.runX != 0 && gHtml->width < x + gHtml->imgWidth) {
         x = Layout_Wrap(&line, x);
-        if (gHtml->measure == HTML_PASS_DRAW) {
+        if (gHtml->pass == HTML_PASS_DRAW) {
             x += Layout_CenterOffset(line);
         }
     } else {
         x += gHtml->pen.left;
     }
-    if (gHtml->measure == HTML_PASS_MEASURE) {
+    if (gHtml->pass == HTML_PASS_MEASURE) {
         Html_MaxU16(&gHtml->pageWidth, x + gHtml->imgWidth);
     }
     Layout_DrawImage(x, gHtml->pen.h + gHtml->pen.runY, line);
     gHtml->pen.runX = gHtml->pen.x = gHtml->pen.runX + gHtml->imgWidth;
     gHtml->pen.lineUsed = 1;
-    if (gHtml->measure == HTML_PASS_LAYOUT) {
+    if (gHtml->pass == HTML_PASS_LAYOUT) {
         Html_MaxU16(&line->w, gHtml->pen.x);
         if (line->h < gHtml->imgHeight) {
             line->h = gHtml->imgHeight;
@@ -340,9 +325,7 @@ void Layout_Image(void) {
    the no-break space (halfW wide) each have their own adder. Answers -1 when there is nothing but spaces, else 0. Runs
    for the text of the page outside tables (tagoutprintf3, tagoutprintf4 and tagoutprintf6 call it), on every pass.
    Name: from the game's symbols (Monster Hunter 1's symbol table: tagprintf);
-   Layout_Text is Monster Hunter 2's decomp's name.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Layout_Text is Monster Hunter 2's decomp's name. */
 // src: MH2 0x0074BA80
 s32 Layout_Text(u8 *text, HtmlLine **linePtr) {
     u8 *src;
@@ -385,7 +368,7 @@ s32 Layout_Text(u8 *text, HtmlLine **linePtr) {
             Layout_AddChar(&src, &gHtml->pen);
         }
         /* Laying out: the line is at least one letter high. */
-        if (gHtml->measure == HTML_PASS_LAYOUT) {
+        if (gHtml->pass == HTML_PASS_LAYOUT) {
             if ((*linePtr)->h < gHtml->charW) {
                 (*linePtr)->h = gHtml->charW;
             }
@@ -397,12 +380,10 @@ s32 Layout_Text(u8 *text, HtmlLine **linePtr) {
 /* Ends a line: measuring, the page is at least as wide as the pen went; laying out, the line keeps its width (and is at
    least one letter high). Then the pen goes to the next line. Name: from the game's symbols (Monster Hunter 1's symbol
    table: tagoutprintf_cr); Layout_EndLine is Monster Hunter 2's decomp's name.
-   Called while the lobby's web browser lays out a page.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called while the lobby's web browser lays out a page. */
 // src: MH2 0x0074BD90
 void Layout_EndLine(HtmlLine **linePtr) {
-    s8 pass = gHtml->measure;
+    s8 pass = gHtml->pass;
 
     /* -10 is the measuring pass (HTML_PASS_MEASURE), 1 the layout pass (HTML_PASS_LAYOUT). */
     if (pass == -10) {
@@ -421,9 +402,7 @@ void Layout_EndLine(HtmlLine **linePtr) {
 
 /* Clears the <FONT> tag's colour and size read so far. Name: from the game's symbols (Monster Hunter 1's symbol table:
    font_data_clear); Html_ClearFontAttrs is Monster Hunter 2's decomp's name.
-   Called while the lobby's web browser lays out a page.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called while the lobby's web browser lays out a page. */
 // src: MH2 0x0074C210
 void Html_ClearFontAttrs(void) {
     memset(&gHtml->fontAttr, 0, sizeof(HtmlFontAttr));
@@ -432,9 +411,7 @@ void Html_ClearFontAttrs(void) {
 /* Pushes a font (<FONT>, <Hn>, <SMALL>, <BIG>): the colour and size the tag gave, else the current ones, onto the stack
    of 15, and sets the letter widths for it. Name: from the game's symbols (Monster Hunter 1's symbol table:
    font_data_set); Html_PushFont is Monster Hunter 2's decomp's name.
-   Called while the lobby's web browser reads a page.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called while the lobby's web browser reads a page. */
 // src: MH2 0x0074C230
 void Html_PushFont(void) {
     u8 bold;
@@ -477,9 +454,7 @@ void Html_PushFont(void) {
 
 /* Pops a font (</FONT>, </Hn>, </SMALL>, </BIG>): back to the one before (never below the first) and its letter widths.
    Called while the lobby's web browser reads a page.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x0074C3B0
 void Html_PopFont(void) {
     u8 bold;

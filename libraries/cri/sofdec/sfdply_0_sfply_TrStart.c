@@ -2,15 +2,12 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_sfply_TrStart.c */
 /* CRI Sofdec handles: starting the outputs.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 /* Starts the movie's sound: it calls function 6 ("Start") of stage 7, the sound output. Out: 0, or the stage's error.
    Runs once as a movie leaves standby and starts to play (sfply_StatPrep, sfply_StatStby).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdply.c sfply_TrStart
 int sfply_TrStart(SfdPly *h) {
     int result = SFTRN_CallTrtTrif(h, 7, 6, 0, 0);

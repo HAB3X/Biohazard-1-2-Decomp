@@ -3,6 +3,7 @@
 /* File 2's characters who are held, thrown or struggle: the steps, and the checks that end them. */
 
 #include "common.h"
+#include "motion_ref.h"
 #include "enums/actor_type.h"
 #include "held_and_struggle_steps_f2.h"
 #include "ctrl_bits.h"
@@ -34,10 +35,7 @@ static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
 }
 
 /* Motion kinds 0x27 and 0x31: is thrown down, in one of two ways, then gets up or stands again.
-   Runs as entry 214 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 214 of the table that Char_RunKindStep reads. */
 void Char_StepThrownDown(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->status |= 0x2000;
@@ -64,13 +62,13 @@ void Char_StepThrownDown(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, 10.0f, &D_006D57D0[o->act[3] != 0 ? 13 : 10]);
+        Char_StartMotionRef(o, 0.0f, 10.0f, &gCharSharedMotions[o->act[3] != 0 ? 13 : 10]);
         break;
     case 2:
         if ((s8)Actor_AdvanceMotionTracks((ActorF2 *)o, 1.0f) > 0) {
             o->act[2] = 0xFF;
         }
-        if (((ActorF2 *)o)->motionTracks >= 300.0f) {
+        if (((ActorF2 *)o)->motionFrame >= 300.0f) {
             o->noHitTimer = 0xFF;
         }
         break;
@@ -86,12 +84,9 @@ void Char_StepThrownDown(DrawObjFull *o) {
     }
 }
 
-/* Step 0x81's check: mashing frees the character, to the side its wall leaves open. Up and down go on to steps 0x82 and
-   0x83. Returns 1 for a new step.
-   Runs as entry 129 of the table that Char_RunActionOneChecks reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Step 0x81's check: mashing frees the character, to the side its wall leaves open. Right and left go on to steps 0x82
+   and 0x83. Returns 1 for a new step.
+   Runs as entry 129 of the table that Char_RunActionOneChecks reads. */
 s32 Char_CheckStruggleFree(DrawObjFull *o) {
     u8 before;
     u32 cur;
@@ -145,12 +140,10 @@ s32 Char_CheckStruggleFree(DrawObjFull *o) {
     return 0;
 }
 
-/* Step 0xC8's check: a player nearby who helps, mashing, or the time running out ends it, the last by the scenario.
+/* Step 0xC8's check: any character in the helping step 0xC3, mashing, or the time running out ends it, the last by the
+   scenario.
    Returns 1 for a new step.
-   Runs as entry 200 of the table that Char_RunActionOneChecks reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 200 of the table that Char_RunActionOneChecks reads. */
 s32 Char_CheckHeldByMany(DrawObjFull *o) {
     u8 i;
     u8 before;
@@ -203,10 +196,7 @@ s32 Char_CheckHeldByMany(DrawObjFull *o) {
 
 /* Answers a hit by the motion kind the character is in: a new step for one who is held, crawls or hangs, or no health
    left. Returns 1 when that was all.
-   Runs when Char_TakePendingHit calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_TakePendingHit calls it. */
 s32 Char_AnswerHitByMotion(DrawObjFull *o) {
     switch (o->motionKind) {
     case 0xB:
@@ -259,10 +249,7 @@ s32 Char_AnswerHitByMotion(DrawObjFull *o) {
 }
 
 /* Motion kind 0x43: goes to its spot, plays a motion with the item in its hand put away, and stands again.
-   Runs as entry 225 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 225 of the table that Char_RunKindStep reads. */
 void Char_StepPlayAtSpot(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->noHitTimer = 0xFF;
@@ -310,10 +297,7 @@ void Char_StepPlayAtSpot(DrawObjFull *o) {
 
 /* Step 0x4A's check of a player: what it may go on to, from nothing at all to a walk or a turn. Returns 1 for a new
    step.
-   Runs as entry 74 of the table that Char_RunActionOneChecks reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 74 of the table that Char_RunActionOneChecks reads. */
 s32 Char_PrioritizeControlsF2(DrawObjFull *o) {
     if (o->type != ACTOR_TYPE_PLAYER) {
         return 0;

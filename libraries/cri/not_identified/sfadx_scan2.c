@@ -4,8 +4,7 @@
    plays the game's films (the opening and the cut-scenes), and this part looks after a film's sound track. The
    player calls these while a film plays.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_adxt.h"
 
@@ -15,9 +14,7 @@ void sfadxt_WtPause(AdxtObj *adxt, SfdTst *blk, int value);
    sampling rate (sound values a second) for the film's clock, which keeps picture and sound together. In: `h`, the
    film player.
    Runs while a movie plays, in each round of the movie's sound work (sfadxt_ExecServerSub).
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/sfadx.c sfadxt_HeadDecCallBack
 void sfadxt_HeadDecCallBack(SfdPly *h) {
     SfdTim *tim = &h->tim;
@@ -38,9 +35,7 @@ void sfadxt_HeadDecCallBack(SfdPly *h) {
 
 /* Says whether all of a film's sound data has come in (the input's "ended" mark). Runs while a movie plays, as the
    movie's sound part checks whether its sound has ended (sfadxt_ChkTermFlg). Out: the mark (0: not ended).
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetTermSrc
 int sfadxt_GetTermSrc(SfdPly *h) {
     return SFBUF_GetTermFlg(h, h->trn[3].bufIn);
@@ -48,9 +43,7 @@ int sfadxt_GetTermSrc(SfdPly *h) {
 
 /* Says whether a film's sound output is marked as ended (all of it played). Runs while a movie plays, at the start of
    each round of the movie's sound work (sfadxt_ExecServerSub). Out: the mark (0: not ended).
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetTermDst
 int sfadxt_GetTermDst(SfdPly *h) {
     return SFBUF_GetTermFlg(h, h->trn[3].bufOut[0]);
@@ -58,9 +51,7 @@ int sfadxt_GetTermDst(SfdPly *h) {
 
 /* Sets or clears the "ended" mark of a film's sound output. Runs while a movie plays, when the movie's sound part finds
    its sound has ended (sfadxt_ChkTermFlg). In: `value`, 1 ended, 0 not.
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/sfadx.c sfadxt_SetTermDst
 void sfadxt_SetTermDst(SfdPly *h, int value) {
     SFBUF_SetTermFlg(h, h->trn[3].bufOut[0], value);
@@ -69,9 +60,7 @@ void sfadxt_SetTermDst(SfdPly *h, int value) {
 /* Pauses a film's sound or lets it carry on, as the film is paused or carries on. In: `value`, 1 pause, 0 carry on.
    Sound being held back for the start of the film stays held.
    Runs when the game pauses a movie or lets it carry on (SFADXT_Pause).
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/sfadx.c sfadxt_DoPause
 void sfadxt_DoPause(SfdPly *h, int value) {
     SfdAdxCtx *ctx = h->trn[3].hn.adxt;
@@ -88,9 +77,7 @@ void sfadxt_DoPause(SfdPly *h, int value) {
    there is no record or the sound has no header. Runs as a movie starts and while it plays, when the movie's sound part
    needs the sound's settings (sfadxt_SetAdxtHd, sfadxt_GetNchSfreq), and when a movie jumps to another place
    (SFADXT_Seek).
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetHd
 SfdRecAudio *sfadxt_GetHd(SfdPly *h) {
     SfdRec *work = h->see.rec;

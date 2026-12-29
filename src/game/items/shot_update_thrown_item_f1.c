@@ -9,10 +9,8 @@
 /* Moves a thrown item each frame for up to 60 counts: it falls, turns, bounces off what it meets and slows. A firebomb
    breaks into fire on the floor; the bottles make the sound of what they hit and stop. At the
    end the item is marked as settled. Shot_Update calls it while the item flies.
-   Name: worked out from what it does.
-   match: the table of sounds is volatile (in the header), so its number is read again after the mark is cleared.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   match: the table of sounds is volatile (in the header), so its number is read again after the mark is cleared. */
 void Shot_UpdateThrownItem(Shot *shot) {
     ThrownHeldWork *w = (ThrownHeldWork *)shot;
     u8 kind;
@@ -63,7 +61,7 @@ void Shot_UpdateThrownItem(Shot *shot) {
                         }
                         if (D_006D55F0[i][1] != 0) {
                             w->hitInfo[1] &= 0xFE;
-                            Sound_StartFromBank(w, D_006D55F0[i][1], 0);
+                            Attack_StartFromList(w, D_006D55F0[i][1], 0);
                         }
                         break;
                     }
@@ -104,7 +102,7 @@ void Shot_UpdateThrownItem(Shot *shot) {
         /* fallthrough */
     default:
         w->hitInfo[1] |= 1;
-        w->done = 1;
+        w->life = 1;
         break;
     }
 }

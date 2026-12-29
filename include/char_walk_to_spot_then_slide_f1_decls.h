@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > char_walk_to_spot_then_slide_f1_decls.h */
+/* FILE 1 ONLY | include > char_walk_to_spot_then_slide_f1_decls.h */
 #ifndef CHAR_WALK_TO_SPOT_THEN_SLIDE_F1_DECLS_H
 #define CHAR_WALK_TO_SPOT_THEN_SLIDE_F1_DECLS_H
 

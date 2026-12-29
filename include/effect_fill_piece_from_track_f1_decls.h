@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > effect_fill_piece_from_track_f1_decls.h */
+/* FILE 1 ONLY | include > effect_fill_piece_from_track_f1_decls.h */
 #ifndef EFFECT_FILL_PIECE_FROM_TRACK_F1_DECLS_H
 #define EFFECT_FILL_PIECE_FROM_TRACK_F1_DECLS_H
 

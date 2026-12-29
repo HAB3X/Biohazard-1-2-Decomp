@@ -4,10 +4,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "ver.h"
@@ -32,12 +29,8 @@
    view (D_0023B2B0); with the target in view it stops looking (act[3] 99, a value no case handles).
    As the blow starts it sets its reach going (as File 1's Thanatos_StrikeStep): the ramp Thanatos_StepRampValue moves,
    so the collision sphere reaches out with the blow. Its motions come from D_0024A2C8 and the reach (a limit, kept in
-   postureQuat.v[2] at 0xC94, and a step a frame, unkC68) from D_0024A2D0, by step.
-   How the games differ: File 1's piece 1 moves on when the target is IN view; this one when it is out of view.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   bodySphere.v[2] at 0xC94, and a step a frame, unkC68) from D_0024A2D0, by step.
+   How the games differ: File 1's piece 1 moves on when the target is IN view; this one when it is out of view. */
 void Thanatos_StrikeStepF2(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
@@ -52,7 +45,7 @@ void Thanatos_StrikeStepF2(Thing *t) {
         /* The reach of this blow: the ramp on (unkC80 and unkC81), its limit and its step from the table, by step. */
         t->unkC80 = 1;
         t->unkC81 = 1;
-        t->postureQuat.v[2] = D_0024A2D0[t->act[1]][0];
+        t->bodySphere.v[2] = D_0024A2D0[t->act[1]][0];
         t->unkC68 = D_0024A2D0[t->act[1]][1];
         t->tellOthers = 0x3C;
         break;
@@ -63,7 +56,7 @@ void Thanatos_StrikeStepF2(Thing *t) {
         }
         t->unkC80 = 1;
         t->unkC81 = 1;
-        t->postureQuat.v[2] = D_0024A2D0[t->act[1]][0];
+        t->bodySphere.v[2] = D_0024A2D0[t->act[1]][0];
         t->unkC68 = D_0024A2D0[t->act[1]][1];
         Thanatos_SetMotion(t, D_0024A2C8[t->act[1]], 0, 0.0f, 10.0f);
         Actor_ClearTrackRestartMarks((Actor *)t);

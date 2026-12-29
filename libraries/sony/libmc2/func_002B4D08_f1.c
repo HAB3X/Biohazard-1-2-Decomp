@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B4D08.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libdbc/ee_kernel_types.h"
 
 typedef struct { int status; void* func; void* stack; int stack_size; void* gp_reg; int initial_priority; int current_priority; unsigned int attr; unsigned int option; int pad[15]; } TP2B4D08;
@@ -26,9 +25,7 @@ extern int StartThread(int th, void* arg);
    worker job, which does the slow card work so the game can keep drawing.
    In: `mode`, which must be 0. Out: 0 when started (or already started). 0x81010016 for a bad mode. 0x81018003 when a
    lock could not be made. 0x81018004 when the worker job could not be made.
-   Name: Sony's, from Viewtiful Joe's symbol list. The game's MemcardInit calls it.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. The game's MemcardInit calls it. */
 // src: SYPHON src/lib/func_002B4D08.c sceMc2Init
 int sceMc2Init(int mode) {
     TP2B4D08 tp;

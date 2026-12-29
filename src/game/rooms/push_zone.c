@@ -5,10 +5,7 @@
    rows 1 to 3 of the zone table D_006D6D40 (File 1): the area round it (zone kind 0x81, Count_PushContact), its two
    side areas (0x82, Zone_MarkTouchingCharacter: climbing on) and the area on top of it (0x83,
    Char_TurnToGridExitSide: climbing down). gPushForward is the way a character faces before it is turned (straight
-   ahead along z).
-
-   Games: Both games.
-   Versions: Japanese. */
+   ahead along z). */
 #include "push_zone.h"
 #include "vu0.h"
 #include "enums/actor_type.h"
@@ -21,11 +18,7 @@ Vec3 gPushForward = { 0.0f, 0.0f, 1.0f };
    An enemy in the zone only notes that it touches a push object.
    What the player sees: walking into a box and holding against it starts a push.
    When the game runs it: every frame a character is in the area round a pushable object (zone kind 0x81).
-   In: data, the zone.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: data, the zone. */
 void Count_PushContact(void *data) {
     Vec3 forward = gPushForward;
     f32 toObject[3];
@@ -61,19 +54,16 @@ void Count_PushContact(void *data) {
 
 /* Offers the character in an object's side area a climb onto it: it asks for action kind 1 (actionAskedKind; the
    action button then starts step 0x36, climbing on, Char_CheckActionButton) with the zone's argument, and remembers
-   the object, when the object has room for one more on it (File 1: Grid_HasCapacity; File 2: Grid_CanStartPush, which
+   the object, when the object has room for one more on it (File 1: Grid_HasCapacity; File 2: Grid_CanClimbOnto, which
    also wants the character's square free), unless the character already stands on that object (mark 0x4000 of its
    status in File 1, 0x1000000 in File 2: standing on an object).
    What the player sees: at the side of a box, the action button climbs onto it.
    When the game runs it: every frame a character is in an object's side area (zone kind 0x82).
    In: data, the zone.
-   Name: worked out from what it does (first given by a fan's label list; "touching" is the character in the zone).
+   Name: a fan's label list; "touching" is the character in the zone.
 
-   How the games differ: File 1 asks Grid_HasCapacity, File 2 Grid_CanStartPush; the "standing on an object" mark is
-   0x4000 in File 1 and 0x1000000 in File 2.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 1 asks Grid_HasCapacity, File 2 Grid_CanClimbOnto; the "standing on an object" mark is
+   0x4000 in File 1 and 0x1000000 in File 2. */
 void Zone_MarkTouchingCharacter(void *data) {
     Character *who;
     Zone *z = data;
@@ -83,7 +73,7 @@ void Zone_MarkTouchingCharacter(void *data) {
 #ifdef VERSION_F1
     allowed = (s8)Grid_HasCapacity(z->push.id);
 #else
-    allowed = (s8)Grid_CanStartPush(z->push.id, who->pos, who->kind);
+    allowed = (s8)Grid_CanClimbOnto(z->push.id, who->pos, who->kind);
 #endif
     if (allowed) {
         if (who->status & VER(0x4000, 0x1000000)) {
@@ -110,10 +100,7 @@ void Zone_MarkTouchingCharacter(void *data) {
    Name: worked out from what it does (the exit side is the side it climbs down).
 
    How the games differ: File 1 asks Grid_IsPushPathFree, File 2 Grid_CanPushFromCell; the "standing on an object"
-   mark is 0x4000 in File 1 and 0x1000000 in File 2.
-
-   Games: Both games.
-   Versions: Japanese. */
+   mark is 0x4000 in File 1 and 0x1000000 in File 2. */
 void Char_TurnToGridExitSide(void *data) {
     Character *who;
     Zone *z = data;

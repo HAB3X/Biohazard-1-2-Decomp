@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > timeralarm_0_iSetTimerAlarm.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/timeralarm.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl.h"
 
@@ -32,9 +30,7 @@ int AlarmHandler(int counter, int schedule, int actual, Alarm *alarm);
    ticket, or an error number.
    The request link calls it from inside its message handlers (_request_bind, _request_rdata) to try a reply again when
    the link is full.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timeralarm.c iSetTimerAlarm
 int iSetTimerAlarm(u_long clocks, AlarmCallback callback, void *arg)  {
     Alarm *alarm;

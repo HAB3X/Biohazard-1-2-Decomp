@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > crow > crow_forward_probe_f2.c */
-/* File 2 code that has no folder of its own yet: the crow's forward probe against the room.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* How File 2's flying crow looks for a wall ahead of it. */
 #include "object.h"
 #include "vu0.h"
 #include "enemy_ai.h"
@@ -13,11 +10,8 @@
    crow, pointing the way it faces (tilted by its nose-up or nose-down angle, and turned by an extra angle it is given),
    against the room's walls and floors. When the line hits one it returns 1, with the point it hit and the direction
    that surface faces (so the crow can swerve away); else 0.
-   File 2's copy of probe_variant_e_forward, which File 1's flying steps use to swerve from walls. No C code calls this
-   copy; File 2's flying steps that do are still machine code.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2's copy of probe_variant_e_forward, which File 1's flying steps use to swerve from walls. File 2's
+   Crow_StepFlyAbout and Crow_StepFollowTarget call this one. */
 s32 Crow_ProbeForward(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset, f32 length) {
     s32 kind;
     f32 point[3];

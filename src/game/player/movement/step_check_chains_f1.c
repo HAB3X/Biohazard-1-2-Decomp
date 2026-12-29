@@ -1,10 +1,7 @@
 /* FILE 1 ONLY | game > player > movement > step_check_chains_f1.c */
 /* File 1's own control checks for two steps of action 1: waiting for the server's answer (step 0x36) and letting go of
    back while backing away. File 2's copies are in step_check_chains_f2.c; the other control checks are in
-   step_check_chains.c and action_checks.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   step_check_chains.c and action_checks.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -28,12 +25,8 @@
    blended in.
    What the player sees: the character waits a moment at the thing; then it opens or moves, or the character gives up
    and stands.
-   Name: worked out from what it does.
 
-   How the games differ: File 2's copy is in step_check_chains_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is in step_check_chains_f2.c. */
 s32 Char_WaitForServerAnswer(DrawObjFull *o) {
     s16 left;
 
@@ -80,12 +73,8 @@ s32 Char_WaitForServerAnswer(DrawObjFull *o) {
    list 0), or else stops (its backing-away step is marked finished: sub-step 0xFF). First it asks Char_StepAlwaysOne,
    which always answers 1, so that test never stops it. Returns 1 when it turned or stopped, 0 while back is held.
    When it runs: from the control check of the backing-away step.
-   Name: worked out from what it does.
 
-   How the games differ: File 2's copy is in step_check_chains_f2.c; it does not list motion kind 4.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is in step_check_chains_f2.c; it does not list motion kind 4. */
 s32 Char_CheckBackAwayRelease(DrawObjFull *o) {
     u8 row;
 

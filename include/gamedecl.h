@@ -28,47 +28,48 @@ extern s16 D_0023BB98;
 extern s16 gMsgQueueWritePos;   /* a queue's read and write positions */
 extern s16 gMsgQueueReadPos;
 extern s16 gFreeZoneCount;   /* how many */
-extern s16 D_0023BD94;   /* how many */
+extern s16 gPushEntryCount;   /* how many */
 extern s16 gFreeShotCount;   /* shots free */
 extern s16 D_0023BDB0;   /* how many */
-extern s16 D_0023BDBC;   /* effect parts free */
-extern s16 D_0023BDC0;   /* free */
-extern s16 D_0023BDCC[2];   /* objects in each list */
+extern s16 gFreeEffectPartCount;   /* effect parts free */
+extern s16 gFreeEffectCount;   /* free */
+extern s16 gEffectListCounts[2];   /* objects in each list */
 extern s16 D_0023BDEC;   /* free */
 extern s16 D_0023BDFC;   /* free */
-extern s16 D_0023BE08;
+extern s16 gHitTargetCount;
 extern s32 gObjectTriCount;   /* the objects' triangles in use */
 extern s32 gNavNodeCount;   /* nodes */
 extern s8 gGridHasFloors;   /* (the objects' grid has floors) */
 extern s8 gRoomObjectsPlaced;   /* objects placed */
-extern s8 D_0023BF54;   /* objects placed */
+extern s8 gRoomObjectCount;   /* objects placed */
 extern s32 D_0023BF5C;
 extern u8 *D_0023BFC4;   /* the room's */
 extern u8 D_002F88D0[];
 extern s8 D_003062BD[];   /* the set in use (-1: none) */
 extern f32 gCameraPos[3];   /* the camera */
+extern u8 gOptionsVramKind[];    /* what the menus have set the video memory up for (1: the item menu) */
 extern u8 gOptionsHalfRate[];
 extern u16 gOptionsScenario[];   /* the scenario */
 extern u32 D_0048FFF4[];   /* the global event flags */
 extern u8 D_00341EB0[];   /* the things' draw function */
 extern u8 D_0036397C[];
 extern u8 gItemCursor[0x10];
-extern s32 D_003AEF6C[];
+extern s32 gShownEffectMask[];
 extern u8 D_00476DC5[];   /* per player */
 extern s32 gScriptGlobalMask[];
 extern u8 D_0048AEA0[];
 extern u8 D_0048AEA9[];   /* (in gWorldState) how many of ids are set */
 extern u8 gRoomVariant[];
 extern u16 gRoomState[][6];   /* per room: [0] open, [1] seen, [2] locked, [3] ..., [5] ... */
-extern u32 gEnemyGroupsGone[];
+extern u32 gEnemyGroupsOn[];
 extern u8 gEventFlagOwners[];   /* per event flag: who set it + 1 */
 extern s8 D_0048BF50[];
 extern u8 gGamePlayerNo[];   /* our player number */
-extern u8 D_0048BF7E[];
+extern u8 gMapOpenPlayer[];
 extern u8 gGameTimeF[];   /* counts frames */
 extern u8 gGameDifficulty[];   /* the difficulty */
-extern u8 D_004B7BA0[];
-extern u8 D_004B9AF0[];
+extern u8 gSharedMotionSet[];
+extern u8 gPlayerMotionSet[];
 extern u8 D_004BBA40[];
 extern u8 gEffectMasks[];   /* per effect: its mask */
 extern u32 gVirusMax[];   /* per character: the virus count that is 100% */
@@ -79,7 +80,6 @@ extern s8 gItemTypeById[600];
 extern u32 gTimerRunningBits[];   /* the timers running (a bit each) */
 extern u8 D_0071A005[];
 extern s16 D_0071A006[];
-extern u8 D_0071A074[];
 extern u8 gEnemySetsDead[];
 
 /* Functions, by address. */
@@ -94,7 +94,7 @@ void stop_three_stream_channels(void);
 void prepare_stream_channel_afs_start(s32 n, s32 byId, s32 file, s32 ptid);
 u16 random_number(s32 n);
 void set_blend_mode(s32 a, s32 b);
-void route_session_op_810AC0_or_812B80(void);
+void Session_End(void);
 s32 is_session_up(void);
 void route_session_op_two_zero_args(u8 player);
 void announce_own_player_left_room(s32 player);
@@ -179,9 +179,9 @@ void Grid_MoveChar(s8 now, s8 prev);
 s8 Grid_AtCell(s8 x, s8 z);
 f32 Grid_GetLift(u8 area);
 void RoomLight_SetCurrent(u8 kind);
-void Switch_StartFromZone(u8 n);
+void Switch_RestFromZone(u8 n);
 void Talk_Update(void);
-void set_or_clear_auxiliary_spk_bit(s32 n, s32 on);
+void TimerRunningBit_Switch(s32 n, s32 on);
 void Enemy_EmptyPool(void);
 void Placement_LoadEnemyList(void);
 void Placement_CreateRoomEnemies(void);
@@ -201,9 +201,9 @@ void flCompact(void);
 s8 flGetMotionSetLoopInfo(s32 motion, f32 *out);
 f32 flGetMotionSetTime(s32 motion);
 void flSndAllStop(void);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
+s32 Archive_ReadFile(const char *name, void *buf, s32 flags, s32 unused);
 s32 is_session_offline(void);
-void load_room_script(void);
+void Scenario_LoadScript(void);
 f32 plFCVFcurveInterpolateHermite(f32 t, f32 p0, f32 t0, f32 m0, f32 p1, f32 t1, f32 m1);
 s32 rescache_lookup_current(s32 id);
 

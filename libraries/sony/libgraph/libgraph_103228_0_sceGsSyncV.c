@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgraph/libgraph_103228.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct { short sceGsInterMode; short sceGsOutMode; short sceGsFFMode; short sceGsVersion; } sceGsGParam;
 
@@ -33,9 +32,7 @@ extern long VSync2(void);
 /* Waits until the TV has finished the current picture. That is the safe moment to swap screens, and it holds the game
    to the TV's speed: 60 pictures a second for NTSC. The game calls it once a frame.
    In: `mode` is not used. Out: on an interlaced screen, which half-picture is showing (0 or 1); otherwise 1.
-   Name: Sony's, from Syphon Filter's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Syphon Filter's decomp. */
 // src: SYPHON src/lib/libgraph/libgraph_103228.c sceGsSyncV
 int sceGsSyncV(int mode)  {
     GsInfo3710 *g = sceGsGetGParam();

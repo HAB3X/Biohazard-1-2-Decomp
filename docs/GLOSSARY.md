@@ -148,7 +148,7 @@ those, the tables only say what the code does.
 | disp | draw on the screen (disp_keybase2) |
 | ck | check: a test that answers yes or no (sk_zenkaku_ck) |
 | clr | clear (clr_set_work) |
-| eft | effect: sparks, smoke and the like (eft01_set) |
+| eft | effect: sparks, smoke and the like (Partner_FightWalkToSpot) |
 | Se, Bgm | sound effect, background music (SdrSeMasterVol, Bgm_TownUpdate) |
 | mot, Mot | motion: an animation a model plays (WeaponMot, MotEvent_Footstep) |
 | plt, pal | a palette: a set of colours, or on the keyboard a group of boards (sk_pltchange) |

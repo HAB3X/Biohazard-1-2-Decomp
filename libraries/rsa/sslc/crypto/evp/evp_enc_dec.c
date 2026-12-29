@@ -10,8 +10,7 @@
      read it.
    - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
    - starting value (IV): extra bytes mixed into the first block, so the same message scrambles differently each time.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/evp/evp_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -78,9 +77,7 @@
    bytes mixed into the first block) and empties the part-block store. Out: 1, or 0 when the method cannot be set.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_enc_dec.c EVP_EncryptInit
 int EVP_EncryptInit(ctx, cipher, key, iv)
 EVP_CIPHER_CTX *ctx;
@@ -104,9 +101,7 @@ unsigned char *iv;
    last whole block is held back each time: it may be the final one, and the end step must strip the filling from it.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_enc_dec.c EVP_DecryptUpdate
 void EVP_DecryptUpdate(ctx, out, outl, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;

@@ -12,10 +12,7 @@
 
     When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece. The
    game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by gFrameStep (2
-   in play), that number is in sixtieths of a second. Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   in play), that number is in sixtieths of a second. Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -31,7 +28,7 @@
 
 /* Functions from other files that this file calls. */
 f32 Enemy_GetScale(Thing *t);
-void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
+void TentacleTip_PlayOrContinueMotion(Thing *t, s32 motion, f32 start);
 void TentacleTip_ChooseAction(Thing *t);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
 void TentacleTip_StartActionSavingOld(Thing *t, s32 act, s32 step);
@@ -41,12 +38,8 @@ void TentacleTip_PickStepVariant(Thing *t);
 
    Runs every frame while it is in action 1 (act[0] is 1), from the action table (step_tables_f1.c); you see it idle,
    turn and crawl. In: t, the tentacle tip. Out: nothing.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 runs Enemy_StepWithInterest4 for action 1 instead (step_tables_f2.c).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 runs Enemy_StepWithInterest4 for action 1 instead (step_tables_f2.c). */
 void TentacleTip_RunMoveAction(Thing *t) {
     f32 s;
 
@@ -80,18 +73,14 @@ void TentacleTip_RunMoveAction(Thing *t) {
 
    Runs every frame it is in action 1, step 3; you see it sit still facing its target. In: t, the tentacle tip.
    Out: nothing.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in tentacle_tip_wait_step_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in tentacle_tip_wait_step_f2.c. */
 void TentacleTip_WaitStep(Thing *t) {
     switch (t->act[2]) {
     /* Piece 0: start the standing animation. */
     case 0:
         t->act[2]++; /* on to the next piece */
-        Variant_KeepOrPickMotion(t, 0, 0.0f);
+        TentacleTip_PlayOrContinueMotion(t, 0, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     /* Piece 1: count the wait down, one a frame; when it runs out, choose the next action. */
@@ -108,11 +97,7 @@ void TentacleTip_WaitStep(Thing *t) {
    leap (step 0) or clinging and biting (step 1).
 
    Runs every frame while it is in action 2, from the action table; you see it leap at and cling to a player. In: t,
-   the tentacle tip. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   the tentacle tip. Out: nothing. */
 void TentacleTip_RunAttackAction(Thing *t) {
     f32 s;
 
@@ -136,10 +121,7 @@ void TentacleTip_RunAttackAction(Thing *t) {
 
    Runs every frame while it is in action 4, from the action table; you see it die and fade away. In: t, the
    tentacle tip. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void TentacleTip_RunDyingAction(Thing *t) {
     f32 s;
 
@@ -163,10 +145,7 @@ void TentacleTip_RunDyingAction(Thing *t) {
 
    Runs every frame while it is in action 5, from the action table; while hidden you see nothing, then it drops in.
    In: t, the tentacle tip. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void TentacleTip_RunHiddenAction(Thing *t) {
     f32 s;
 
@@ -190,11 +169,7 @@ void TentacleTip_RunHiddenAction(Thing *t) {
    (step 7) and tells the other players' machines.
 
    Runs every frame it is in action 5, step 6; you see nothing until a player comes close. In: t, the tentacle tip.
-   Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Out: nothing. */
 void TentacleTip_WaitHiddenForTarget(Thing *t) {
     t->moveFlags |= 1; /* for this frame: walls do not stop it */
     t->noFloor = 1; /* it is not put on the floor */
@@ -223,12 +198,9 @@ void TentacleTip_WaitHiddenForTarget(Thing *t) {
    nothing touches it.
 
    Runs every frame it is in that step; you no longer see it. In: t, the tentacle tip. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void TentacleTip_Hide(Thing *t) {
-    /* for this frame, five on/off move marks (0x1F): walls do not stop it, it keeps its floor, nothing can hit it,
+    /* for this frame, five on/off move marks (0x1F): walls do not stop it, it keeps its floor, nobody pushes it,
        it moves as far as its animation does, and the 0x10 mark, whose use is not known yet */
     t->moveFlags |= 0x1F;
     t->noFloor = 1; /* it is not put on the floor */
@@ -244,10 +216,7 @@ void TentacleTip_Hide(Thing *t) {
    on that player's body (attachNode, 0 to 9) into one number: the player times 16, plus the point.
 
    Runs as each step starts, from TentacleTip_SetStepTimers. In: t, the tentacle tip. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void TentacleTip_PickStepVariant(Thing *t) {
     u16 r;
 
@@ -256,7 +225,7 @@ void TentacleTip_PickStepVariant(Thing *t) {
         t->act[3] = r & 1; /* 0 or 1: which way to turn */
     } else if (t->act[0] == TENTACLE_TIP_ACT_RUN_ATTACK_ACTION && t->act[1] == 1) {
         /* attachPlayer (the byte at 0xD0C in File 1, 0xD24 in File 2) times 16, plus attachNode (the next byte) */
-        t->act[3] = ((FIELD(t, u8, VER(0xD0C, 0xD24)) & 0xF) << 4) | (FIELD(t, u8, VER(0xD0D, 0xD25)) & 0xF);
+        t->act[3] = ((FIELD(t, u8, ENM_VER(0xD0C, 0xD24)) & 0xF) << 4) | (FIELD(t, u8, ENM_VER(0xD0D, 0xD25)) & 0xF);
     }
 }
 
@@ -267,12 +236,8 @@ void TentacleTip_PickStepVariant(Thing *t) {
 
      Runs as each step starts, from TentacleTip_StartActionSavingOld, TentacleTip_ChooseAction,
    Enemy_StartRandomAction1Step, TentacleTip_Init and TentacleTip_Update. In: t, the tentacle tip. Out: nothing.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in motion_set9_and_room_records_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in motion_set9_and_room_records_f2.c. */
 void TentacleTip_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     *(s16 *)t->unkC = 0; /* a second timer (the two bytes at unkC), cleared too */

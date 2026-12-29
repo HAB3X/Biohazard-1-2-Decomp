@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnasmsg.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* netdnas: small routines of the DNAS library's message building: each lays one part of a message into a buffer. */
 
 #include "dnas2.h"
@@ -30,10 +29,7 @@ s32 func_006C7B20(s32 arg);
    (func_006C34A0) fetches the 16-byte record the worker reads the kind of check from (see dnas2.c), the second
    (func_006C5260) works `a` and `b` into it, the third (func_006C2E20) writes from byte 4 on. In: `a`, `b`, values
    for the second; `out`, where to build it. Out: 40, the bytes built.
-   Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
-   one of the steps that read Sony's server's answer.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet. */
 s32 func_006C5388(void *a, void *b, u8 *out) {
     func_006C34A0(out);
     func_006C5260(a, b, out);
@@ -45,9 +41,7 @@ s32 func_006C5388(void *a, void *b, u8 *out) {
    (0x90, the size in bytes of what it produced) on success, or its error. The routine (func_0072AB00, not yet
    decompiled) gets the working data and three places in it: 65,536, 65,840 and 65,792 bytes in (0x10000, 0x10130, 0x10100).
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
-   one of the steps that build or read messages for Sony's server.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   one of the steps that build or read messages for Sony's server. */
 s32 func_006C54D8(s32 arg) {
     u8 *p = D_00744564;
     s32 r = func_0072AB00(p, p + 0x10000, p + 0x10130, arg, p + 0x10100);
@@ -59,9 +53,7 @@ s32 func_006C54D8(s32 arg) {
    (func_006C35A0 writes the first; func_006C3688 writes the second from `b`); each gives the bytes it wrote. In:
    `a`, where to write; `b`, a value for the second part. Out: the bytes used in all.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
-   one of the steps that build or read messages for Sony's server.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   one of the steps that build or read messages for Sony's server. */
 s32 func_006C5530(u8 *a, void *b) {
     u8 *p = a + func_006C35A0(a);
 
@@ -73,9 +65,7 @@ s32 func_006C5530(u8 *a, void *b) {
    server expects (the order a number's bytes are stored in), turned by a routine still named by its address
    (func_006C7B20). In: `obj`, the message; `arg`, the length in bytes.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
-   one of the steps that build or read messages for Sony's server.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   one of the steps that build or read messages for Sony's server. */
 void func_006C55C0(s32 *obj, s32 arg) {
     obj[9] = func_006C7B20(arg);
 }

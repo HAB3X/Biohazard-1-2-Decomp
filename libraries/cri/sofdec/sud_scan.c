@@ -1,11 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sud_scan.c */
-/* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sud.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* CRI SUD: building a picture's block of marks, and starting the timer.
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sud.c.
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/stdio_2.h"
 #include "cri/stdlib_2.h"
@@ -26,9 +23,7 @@ extern char D_002231A0[];
 
 /* Builds this library's extra-data block for a picture: the opening tag, the version number, the format number "02",
    the three one-letter marks, and a line end.
-   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it. */
 // src: DW4 src/cri/sud.c SUD_MakePicUsrDat
 void SUD_MakePicUsrDat(char *out, int unused, int *flags)  {
     char number[16];
@@ -65,9 +60,7 @@ extern volatile int D_00258684;
    counter does nothing.
    Code note: the timer's words are `volatile` (written to memory every time), which keeps the last two stores after the
    copy of the starting record, as in the original program.
-   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie's sound part is set up (sfadxt_InitInf).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie's sound part is set up (sfadxt_InitInf). */
 void UTY_InitTmr(int channel) {
     if (D_00211F08 != 0 && D_00258658 == channel) {
         return;

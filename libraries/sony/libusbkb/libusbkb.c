@@ -5,8 +5,7 @@
    Everything else of the file is a declaration here. Its data stays in the game's data.
    Each function here sends one numbered request to the keyboard driver on the second processor and returns at once;
    sceUsbKbSync (usbkb_5.c) collects the answer. The record, the request numbers and the sizes are in
-   include/sdk/libusbkb.h. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   include/sdk/libusbkb.h. The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libusbkb.h"
 
@@ -35,9 +34,7 @@ const char D_00238D98[] = "libusbkb.a : RemoveIntcHandler() --> error\n";
 const char D_00238DC8[] = "libusbkb.a : DeleteSema() --> error\n";
 
 /* Shuts the USB keyboard library down. Nothing in the game calls it. Out: 0 when all went well, -1 when a step
-   failed. Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   failed. Name: from Monster Hunter's symbol table. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbEnd
 int sceUsbKbEnd(void)  {
 	int err = 0;
@@ -73,9 +70,7 @@ const char D_00238DF0[] = "sceUsbKbGetInfo: sceSifCallRpc -> %d\n";
 /* Starts asking the keyboard driver on the second processor which keyboards are plugged in. sceUsbKbInit and the
    game's keyboard set-up at start-up call it. It returns at once; sceUsbKbSync collects the answer. In: `info`, where
    the answer will go. Out: 0 when sent, -1 when the library is not started, -2 when sending failed.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbGetInfo
 int sceUsbKbGetInfo(UsbKbInfo *info)  {
 	int ret;
@@ -102,9 +97,7 @@ const char D_00238E18[] = "sceUsbKbRead: sceSifCallRpc -> %d\n";
 /* Starts asking for the keys pressed on one keyboard. The game's keyboard reading (UsbKb_Poll) calls it for keyboard
    0 once the keyboard is set up. It returns at once; sceUsbKbSync collects the answer. In: `no`, which keyboard;
    `data`, where the keys will go (a UsbKbData). Out: 0 when sent, -1 not started, -11 no such keyboard, -2 sending
-   failed. Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   failed. Name: from Monster Hunter's symbol table. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbRead
 int sceUsbKbRead(u_int no, void *data)  {
 	int ret;
@@ -134,9 +127,7 @@ const char D_00238E40[] = "sceUsbKbGetLocation: sceSifCallRpc -> %d\n";
 
 /* Starts asking which USB port a keyboard is plugged into. Nothing in the game calls it. In: `no`, which keyboard;
    `location`, where the 7-byte answer will go (SetResult_GetLocation copies it). Out: 0 when sent, -1 not started,
-   -11 no such keyboard, -2 sending failed. Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   -11 no such keyboard, -2 sending failed. Name: from Monster Hunter's symbol table. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbGetLocation
 int sceUsbKbGetLocation(int no, void *location)  {
 	int ret;
@@ -165,9 +156,7 @@ const char D_00238E70[] = "sceUsbKbSetLEDStatus: sceSifCallRpc -> %d\n";
 
 /* Starts switching a keyboard's lock lights on or off. Nothing in the game calls it. In: `no`, which keyboard; `led`,
    the lights to have on (1 Num Lock, 2 Caps Lock, added together). Out: 0 when sent, -1 not started, -11 no such
-   keyboard, -2 sending failed. Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   keyboard, -2 sending failed. Name: from Monster Hunter's symbol table. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbSetLEDStatus
 int sceUsbKbSetLEDStatus(int no, u_char led)  {
 	int ret;
@@ -198,9 +187,7 @@ const char D_00238EA0[] = "sceUsbKbSetLEDMode: sceSifCallRpc -> %d\n";
 /* Chooses who works a keyboard's lock lights. The game's keyboard set-up at start-up asks for mode 2. In: `no`, which
    keyboard; `mode`, 0, 1 or 2 (sceUsbKbInit sets 1 for every keyboard; what each does is decided in the driver, not
    in this code). Out: 0 when sent, -1 not started, -11 no such keyboard, -12 bad mode, -2 sending failed.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbSetLEDMode
 int sceUsbKbSetLEDMode(int no, u_int mode)  {
 	int ret;

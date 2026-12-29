@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > game flow > game setup > scenario_load_f2.c */
-/* File 2's Scenario_LoadAllResources (File 1's is in game_setup.c): loads what a scenario needs before it starts.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2's Scenario_LoadAllResources (File 1's is in game_setup.c): loads what a scenario needs before it starts. */
 
 #include "common.h"
 #include "game_setup.h"
@@ -24,10 +22,7 @@ void load_character_voice_bank(DrawObjFull *o);
    motions, the item and room-object placements, the scenario's enemy, route, script and message files, the cockpit
    pictures (after freeing the two pieces filed under 0x2600) and its door records. Last it asks for each player's
    voice: the voice of its character, or character 6's for a player using partner model 0x5B (a model that speaks with
-   that character's voice), and one more request, voice slot 4 for character 8. File 1's copy is in game_setup.c.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   that character's voice), and one more request, voice slot 4 for character 8. File 1's copy is in game_setup.c. */
 void Scenario_LoadAllResources(void) {
     s32 i;
     s32 model;
@@ -52,7 +47,7 @@ void Scenario_LoadAllResources(void) {
     Grid_LoadPlacementsF2();
     decode_npc_set_file_to_spawns();
     Placement_LoadEnemyList();
-    load_room_script();
+    Scenario_LoadScript();
     Script_RunRoomRoutine1();
     load_single_player_script();
     Prompt_CachePromptStrings();

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpuri.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpuri.c). URI parsing, rebuilding, cloning and resolution of a
    relative URI.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the donor headers' and sources' names for these */
 #define _ctype_ D_002193E8
@@ -24,9 +23,7 @@ const char D_0071A308[] = "/";
    page, and a query: the "?..." part with extra values.)
    In: `uri`, the address; `flags`, switches: 0x40 to keep the query and 0x20 to keep the path. Out: a record of the
    parts (free it with sceHTTPFreeURI), or 0 when the address does not have that form or memory ran out.
-   Name: from Monster Hunter's decomp.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's decomp. */
 // src: OPENBN src/http/scehttpuri.c sceHTTPParseURI
 struct sceHTTPParsedURI *sceHTTPParseURI(const char *uri, int flags) {
     struct sceHTTPParsedURI *out;
@@ -167,9 +164,7 @@ const char D_0071A330[] = "?";
 
 /* Joins the parts of a web address back into one text: scheme, "://", user and password, host, port, path, "?" and
    query. In: `uri`, the parts. Out: the text in newly got memory (the caller frees it), or 0 when memory ran out.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpuri.c sceHTTPUnparseURI
 char *sceHTTPUnparseURI(struct sceHTTPParsedURI *uri) {
     char *result = 0;
@@ -276,9 +271,7 @@ const char D_0071A338[] = "http";
    with the address of the page it was found on: a link starting with "/" replaces that page's whole path; any other
    link replaces only the last part of it.
    In: `uri`, the link; `base`, the page's address. Out: the full address in newly got memory, or 0 on failure.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpuri.c sceHTTPFindAbsoluteURI
 char *sceHTTPFindAbsoluteURI(char *uri, char *base) {
     struct sceHTTPParsedURI u;

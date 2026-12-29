@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_hwchooser.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_hwchooser.c).
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_hwchooser.c
 /*
@@ -13,6 +12,7 @@
 
 #include "rcom/bsafe.h"
 #include "rcom/bsafe_amtype.h"
+#include "rcom/hwchooser.h"
 
 /* The hardware algorithm method that a template entry describes. */
 typedef struct BsafeAmMeth {
@@ -25,41 +25,15 @@ typedef struct BsafeAmDesc {
 	BsafeAmMeth *meth;  /* 0x04 */
 } BsafeAmDesc;
 
-struct HwChooserObj;
-
-/* An entry of a hardware chooser: an algorithm method and its device. In a template entry
- * am.algorithmInfoType is the chooser object and am.alga a BsafeAmDesc; the entry with
- * AM_FAUX_AIT closes the entries of the chooser and points to the device. */
-typedef struct HwAlgorithmMethod {
-	B_AlgorithmMethod am;  /* 0x00 */
-	union {
-		struct HwDevice *device;           /* in the AM_FAUX_AIT entry */
-		struct HwAlgorithmMethod *faux;    /* in an entry it installed: the AM_FAUX_AIT entry */
-	} link;                /* 0x10 */
-	int unk_14;            /* 0x14 */
-} HwAlgorithmMethod; /* size = 0x18 */
-
-/* The device of a hardware chooser, allocated with the chooser array. */
-typedef struct HwDevice {
-	BsafeMemoryPool pool;          /* 0x00: holds the array and the new entries */
-	HwAlgorithmMethod **chooser;   /* 0x0C */
-	int *addedFlags;               /* 0x10: one per entry, 1 = installed by the device */
-	ITEM name;                     /* 0x14 */
-	struct HwChooserObj *obj;      /* 0x1C */
-	void *handle;                  /* 0x20 */
-} HwDevice; /* size = 0x24 */
-
 /* Puts one version of an algorithm (its set of routines) into the list being built for a hardware device. (The library
    can hand its sums to an add-on chip, a "hardware device". The game has none, so in practice the software versions are
    used.) When the device answered with nothing (nextStatus is not 0), it looks for the software version of the same
    algorithm and uses that; otherwise it copies the device's routine table into new memory and marks the place as the
    device's. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
-int InstallNewAM(amList, index, outIndex, src, nextStatus, searchList, chooserFn, chooserArg, chooserObj, pAdded)
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
+int InstallNewAM(amList, listLen, outIndex, src, nextStatus, searchList, chooserFn, chooserArg, chooserObj, pAdded)
 	HwAlgorithmMethod **amList;
-	int index;
+	int listLen;
 	int outIndex;
 	HwAlgorithmMethod *src;
 	int nextStatus;
@@ -77,7 +51,7 @@ int InstallNewAM(amList, index, outIndex, src, nextStatus, searchList, chooserFn
 	B_AlgorithmInfoType *id;
 	int status;
 
-	parent = amList[index - 2];
+	parent = amList[listLen - 2];
 	meth = ((BsafeAmDesc *)src->am.alga)->meth;
 	device = parent->link.device;
 	id = meth->id;
@@ -116,18 +90,6 @@ int InstallNewAM(amList, index, outIndex, src, nextStatus, searchList, chooserFn
 
 /* B_CreateHardwareChooser and its helpers. AM_FAUX_AIT tags the closing entries of the arrays. */
 
-typedef struct HwChooserOps {
-	int (*init)(struct HwChooserObj *, int, void *);   /* +0 */
-} HwChooserOps;
-
-typedef struct HwChooserObj {
-	HwChooserOps *ops;                    /* +0 */
-	char pad_04[8];  /* unused, but part of the layout */
-	int (*open)(void **, void *);          /* +12 */
-	int (*next)(void *, ITEM **);           /* +16 */
-	int (*close)(void *);                    /* +20 */
-} HwChooserObj;
-
 typedef int (*HwChooserFn)(void **);
 
 /* AM_FAUX_AIT tags the closing entry of an array; the device name "software" is what B_GetDevice
@@ -148,9 +110,7 @@ static int PrepareAmEntry(HwAlgorithmMethod *entry, int n, HwAlgorithmMethod **t
    copies the 1s from the template list's own row of marks, and ends the row with two -1 marks. (The library can hand
    its sums to an add-on chip, a "hardware device". The game has none, so in practice the software versions are used.)
    Out: 0.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 static int PrepareAmEntry(entry, n, templateList, obj)
 	HwAlgorithmMethod *entry;
 	int n;
@@ -191,9 +151,7 @@ found:
    itself, its closing entry (the last real place, which points to the device) and its row of marks. (The library can
    hand its sums to an add-on chip, a "hardware device". The game has none, so in practice the software versions are
    used.) Out: 0, or an error when memory runs out.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 static int BuildAmArray(pOut, n, obj, handle, deviceName)
 	HwAlgorithmMethod ***pOut;
 	int n;
@@ -247,9 +205,7 @@ static int BuildAmArray(pOut, n, obj, handle, deviceName)
    (The library can hand its sums to an add-on chip, a "hardware device". The game has none, so in practice the software
    versions are used.) Out: the number of places; 0 when the device has nothing to add, or when the software list
    already ends in a hardware list's closing entry.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 static int CountAmList(templateList, softwareList, obj, pCount)
 	HwAlgorithmMethod **templateList;
 	HwAlgorithmMethod **softwareList;
@@ -288,9 +244,7 @@ static int CountAmList(templateList, softwareList, obj, pCount)
 /* Builds a list of algorithm versions in which a hardware device's own versions replace the software ones where it has
    them. (The library can hand its sums to an add-on chip, a "hardware device". The game has none, so in practice the
    software versions are used.) Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int B_CreateHardwareChooser(templateList, pOut, softwareList, chooser, chooserArg)
 	HwAlgorithmMethod **templateList;
 	HwAlgorithmMethod ***pOut;
@@ -385,9 +339,7 @@ destroy:
 
 
 /* Frees a hardware list: finds its closing entry, closes the device, and frees the memory.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 void B_DestroyHardwareChooser(HwAlgorithmMethod ***pObj)
 {
     HwAlgorithmMethod **obj = *pObj;
@@ -420,9 +372,7 @@ void B_DestroyHardwareChooser(HwAlgorithmMethod ***pObj)
 
 /* Notes in an algorithm record the name of the hardware device whose version was chosen, if one was. Out: 0, or an
    error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int SetDeviceName(BsafeAlgorithmObj *algorithm, B_AlgorithmInfoType *infoType, int encryptFlag, void *alga,
                   HwAlgorithmMethod **array)
 {
@@ -452,9 +402,7 @@ int SetDeviceName(BsafeAlgorithmObj *algorithm, B_AlgorithmInfoType *infoType, i
 }
 
 /* Gives the name of the device an algorithm record is using; "software" when it uses none. Out: 0.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int B_GetDevice(ITEM *outInfo, BsafeInfoCache *cache)
 {
     ITEM *found;

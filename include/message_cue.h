@@ -6,7 +6,7 @@
 
 /* The commands a message gives its actors, and the actor they act on (game_flow/messages/message_actors_f*.c). */
 
-/* What one of a message's cast is (CastEntry.kind): how Msg_ReserveCharacters and Msg_PlaceCast get it. */
+/* What one of a message's cast is (CastEntry.kind): how Msg_ReserveCharacters and Msg_SetUpCast get it. */
 enum CastKind {
     CAST_CHARACTER = 0,     /* the character `param` names */
     CAST_NPC = 1,           /* an NPC of model `param` */

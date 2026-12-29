@@ -29,7 +29,6 @@ extern void (*gLickerHiddenSteps[])(Thing *t);
 void Licker_ReactToTarget(Thing *t);
 extern f32 gEnemySpeedsColumn2[][3];
 void Licker_ChooseLieStepByHealth(Thing *t);
-extern u8 D_0071A05A[];
 extern u8 gEnemySetsReleased[];
 u8 Licker_TickBlendedMotion(DrawObjFull *o, f32 speed);
 extern Vec3 D_0071D9F0;

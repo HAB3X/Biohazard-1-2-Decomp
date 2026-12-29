@@ -28,7 +28,7 @@ typedef struct {
     u8 unk0[ENM(0xD3F)];
     u8 hitByMessage;    /* 0xD3F: a message told of a hit */
     u8 unkD40[8];
-    f32 placeBefore[3]; /* 0xD48 */
+    f32 doorSpot[3];    /* 0xD48: where to stand in front of its door */
 } EnemyZombiePart;
 
 /* What a hit of a weapon does (0x20 bytes, the entries of the three effect tables). */
@@ -61,9 +61,9 @@ extern EnemySet gEnemySets[];
 extern u8 gEnemySetTimer[];
 extern u8 gEnemyMessageLengths[];
 extern s32 gSharedHitShapes[];
-extern EnemyHitDef gSoundDefsMain[];
-extern EnemyHitDef gSoundDefsSecond[];
-extern EnemyHitDef gSoundDefsThird[];
+extern EnemyHitDef gAttackDefsMain[];
+extern EnemyHitDef gAttackDefsSecond[];
+extern EnemyHitDef gAttackDefsThird[];
 extern DrawObjFull gPlayers[];
 extern Npc gNpcPool[];
 

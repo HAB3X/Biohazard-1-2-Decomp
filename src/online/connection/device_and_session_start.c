@@ -2,9 +2,7 @@
 /* Start-up of the network devices (loading the IOP modules and reading the device list, blocking), and the start of
    the peer-to-peer session of an online game (CngNetMcsP2PInit, CngSessionStart_online).
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev12.c.
-   Games: Both games.
-   Versions: Japanese. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev12.c. */
 #include "capcom/types_4.h"
 
 #include "cngnet.h"
@@ -21,10 +19,7 @@ void module_load_00232F60();
    It resets the saved network settings and the device choice, loads the network program itself (AVE's TCP module),
    notes Sony's own network adaptor in the device table if its driver is loaded, loads the small program that looks
    for USB network devices, links to it, and reads which devices are plugged in. Out: always 0.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00233A00
 int DeviceModuleInitialize_blocking(void) {
     /* Clear the saved settings and the device choice. */
@@ -57,9 +52,7 @@ int DeviceModuleInitialize_blocking(void) {
    stores of 8 KB each (received, to send, and received for the game), state 0, and "which player am I" not yet known
    (-1). In: p, the link's notes. File 2 first calls mcsls_preinit, which does nothing.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Runs when the game readies its online message queues (CngNetAQInit), before an online game starts.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when the game readies its online message queues (CngNetAQInit), before an online game starts. */
 // src: MH1 0x0022E2D0
 void CngNetMcsP2PInit(CNGP2P *p) {
 #ifdef VERSION_F2
@@ -85,10 +78,7 @@ void CngNetMcsP2PInit(CNGP2P *p) {
    and which one this console is (InetGame's two bytes), sets the order of play, makes this console the host if it is
    player 0, starts the session on the game's connection and marks the link as running (state 3).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Runs once, when the online game's message queues start their session (CngNetAQSessionInit_online).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs once, when the online game's message queues start their session (CngNetAQSessionInit_online). */
 // src: MH1 0x0022E350
 void CngSessionStart_online(CNGP2P *p) {
     int i;

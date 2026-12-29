@@ -3,9 +3,7 @@
    Player_StartYawModelTask (both games) and Player_StartZModelTask (File 1 only, for the local z curve) each create a
    task for a character of type 0 and fill in the model slot, a second byte and the owner.
    Door_SetLockedAndBindPose (door_flags.c) binds the slot the same way. Actor_StartDoorModelProgram only hands the
-   model slot of a door to the function that picks the program for it.
-   Games: Both games.
-   Versions: Japanese. */
+   model slot of a door to the function that picks the program for it. */
 
 #include "common.h"
 #include "ver.h"
@@ -26,10 +24,8 @@ void task_slide_door_slot_along_z();
 
 /* Passes actor o and a door's model number on to the function that picks the model's program: the list of moves
    that swing or slide the door. Zombies call it with their door model, so you see the door open as a zombie comes
-   through. That function is RoomModel_StartDoorProgram in File 2 and start_door_slot_program_for_character in File 1.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   through. That function is RoomModel_StartDoorProgram in File 2 and start_door_slot_program_for_character in File
+   1. */
 void Actor_StartDoorModelProgram(void *o, u8 model) {
 #ifdef VERSION_F2
     RoomModel_StartDoorProgram(o, model);
@@ -41,10 +37,7 @@ void Actor_StartDoorModelProgram(void *o, u8 model) {
 /* For a player (type 0): starts a small job (a task: code the game runs each frame) that holds the door's model
    (model, its number in the room) in the job's own pose and turns it round its upright line (its yaw) with the
    player, so a door the player swings turns with them. b, the turn's mode from the room script (room_model_turn.c
-   passes 0 or 6), goes in the task's byte 4 for the job to read.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   passes 0 or 6), goes in the task's byte 4 for the job to read. */
 void Player_StartYawModelTask(u8 *o, u8 model, u8 b) {
     u8 *e;
 
@@ -60,10 +53,7 @@ void Player_StartYawModelTask(u8 *o, u8 model, u8 b) {
 
 #ifndef VERSION_F2
 /* Like Player_StartYawModelTask, with the job that slides the model straight along its own forward line (a sliding
-   door) as the player goes through. b goes in the task's byte 4 (the door walk passes 0).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   door) as the player goes through. b goes in the task's byte 4 (the door walk passes 0). */
 void Player_StartZModelTask(DrawObjFull *o, u8 slot, s32 b) {
     u8 *t;
 

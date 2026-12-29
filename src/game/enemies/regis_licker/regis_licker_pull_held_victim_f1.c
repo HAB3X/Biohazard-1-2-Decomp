@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > regis licker > regis_licker_pull_held_victim_f1.c */
-/* The Regis Licker (enemy type 20), File 1: catching a victim with its tongue and pulling them in.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The Regis Licker (enemy type 20), File 1: catching a victim with its tongue and pulling them in. */
 
 #include "common.h"
 #include "ver.h"
@@ -32,16 +29,12 @@
 
    The pieces, by the number in act[2]:
         0  start the tongue animation (5); aim at one bone of the target; work out how long the tongue must stretch
-           (up to 300 game units); its tongue can catch now (its tongue sound, 0x3F of its bank, plays)
+           (up to 300 game units); its tongue can catch now (its tongue attack, 0x3F of its list, starts)
         1  play it. Caught someone it can take: step 2 (the pull). The animation ended first: choose the next
            action. Each frame the head bone is turned at the aim point and the tongue bone is stretched: out until
            frame 36, then back
-   Name: worked out from what it does.
 
-   How the games differ: File 2's copy is RegisLicker_TongueSnareF2.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is RegisLicker_TongueSnareF2. */
 void RegisLicker_TongueSnare(Thing *t) {
     RegisVec3 baseAxis = D_006D64F0;
     f32 dir[3];
@@ -73,7 +66,7 @@ void RegisLicker_TongueSnare(Thing *t) {
         t->unkC40 = dist / (headPos.v[1] - t->goalPos[1]); /* the tongue's stretch (1 is its own length) */
         t->grabAnswer = 0;
         t->contactFlags &= ~1;
-        Sound_StartFromBank(t, 0x3F, 1);
+        Attack_StartFromList(t, 0x3F, 1);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
@@ -127,11 +120,7 @@ void RegisLicker_TongueSnare(Thing *t) {
         2  the tongue shrinks back as the letting-go animation plays; then choose the next action, or die if it has
            no health left
 
-   In Hellfire (scenario 2), room 0x23, the licker also turns toward heading 0 while it holds.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In Hellfire (scenario 2), room 0x23, the licker also turns toward heading 0 while it holds. */
 void RegisLicker_PullHeldVictim(Thing *t) {
     Thing *target = t->target;
     s16 diff;

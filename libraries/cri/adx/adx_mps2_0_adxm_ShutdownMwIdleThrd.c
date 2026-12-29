@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define adxm_id_mwidle adxm_id_usridle
 #define adxm_mwidle_exit adxm_usridle_exit
@@ -61,9 +60,7 @@ void adxm_delete_usridle_thrd();
    priority 1 (the highest: a lower number runs first) and keeps waking it until it reports it has ended. It runs when
    the sound library shuts its background jobs down (ADXM_ShutdownThrdEx). The code is the donor's
    adxm_ShutdownMwIdleThrd; the #define lines at the top of this file swap its names for the user idle job's.
-   Name: from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_ShutdownMwIdleThrd (the same bytes as this function, under the donor's name)
 void adxm_delete_usridle_thrd()  {
     while (adxm_mwidle_exit == 0) {

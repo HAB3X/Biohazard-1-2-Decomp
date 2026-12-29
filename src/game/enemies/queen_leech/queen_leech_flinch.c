@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > queen leech > queen_leech_flinch.c */
-/* The Queen Leech (enemy type 19): flinching from a hit.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The Queen Leech (enemy type 19): flinching from a hit. */
 
 #include "common.h"
 #include "thing.h"
@@ -18,16 +15,12 @@ void QueenLeech_ChooseNext(Thing *t, s32 a);
 
    What the player sees: it recoils from the hit (row 12 of its animations), then carries on.
    When the game runs it: once a frame in action 3, steps 0, 1 and 3 to 6.
-   In: t, the Queen Leech. Out: nothing; when the animation ends it chooses its next step.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the Queen Leech. Out: nothing; when the animation ends it chooses its next step. */
 void QueenLeech_Flinch(Thing *t) {
     switch (t->act[2]) {
-    /* Piece 0: the hit landed on this machine (QueenLeech_AnswerHit set the step here): run the usual reaction to a hit
-       (its effect and sound), then go straight on into piece 0xFF. Piece 0xFF: the step was started some other way,
-       such as by another player's machine. Both start the animation, fading in over 10 frames. */
+    /* Piece 0xFF: the hit landed on this machine (QueenLeech_AnswerHit started the step). Piece 0: another player's
+       machine passed the hit on (message 0x3E), so the usual reaction to a hit (its effect and sound) runs here first.
+       Both start the animation, fading in over 10 frames. */
     case 0:
         Enemy_RunHitReaction(t, t->kind);
     case 0xFF:

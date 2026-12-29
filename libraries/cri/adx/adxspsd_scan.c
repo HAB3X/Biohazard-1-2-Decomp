@@ -5,8 +5,7 @@
    Words used here: a header is the short description at the front of a sound file (its rate, channels, loop points and
    so on); the decoder (unpacker) turns packed sound data back into sound values; a loop is a stretch of a sound that
    plays again and again, as music does.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
 typedef struct AdxbSpsdHeader {
@@ -27,10 +26,7 @@ int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char
 /* Reads the header of a sound in the SPSD format and sets the unpacker up for it, with no loop.
    In: `adxb`, the unpacker; the data and its length. Out: the header's length, or 0 when it cannot be read.
    ADXB_DecodeHeader calls it for an SPSD sound.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in ADXB_DecodeHeaderSpsd_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxspsd.c ADXB_DecodeHeaderSpsd
 int ADXB_DecodeHeaderSpsd(AdxbObj *adxb, unsigned char *hdr, int size) {
     short hdrlen;

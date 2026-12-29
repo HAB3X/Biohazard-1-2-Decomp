@@ -5,10 +5,7 @@
    error code and the stage it stopped at, and moves it to state 0xB (the end state).
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_dr2.c.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_dr2.c. */
 #include "nethttp/cp_http.h"
 #include "collection_f2.h"
 #include "sce.h"
@@ -28,9 +25,7 @@ void KanjiEuc2SjisEx();
    came. Runs once a frame during a page fetch, after the request is sent (http_test_proc calls it from the state
    table).
    Name: from Monster Hunter 1's decomp (mh1-xbox); the "test" in the name is Monster Hunter's naming for these states,
-   not a test.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   not a test. */
 // src: MH1 0x005DA880
 void http_test_06(CpHttp *http) {
     CpResponse *response;
@@ -82,9 +77,7 @@ void http_test_06(CpHttp *http) {
    of its own runs first and turns off the network's problem watch (CpInetInterfaceProblemEnable(0)). Errors: 0x11
    when the transfer was stopped, 1 when an address cannot be read. Runs once a frame at the start of a page fetch
    (http_test_proc calls it from the state table).
-   Name: from Monster Hunter 1's decomp (mh1-xbox); "test" is Monster Hunter's naming for these states.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox); "test" is Monster Hunter's naming for these states. */
 // src: MH1 0x005D9B20
 void http_test_01(CpHttp *http) {
     int flags;

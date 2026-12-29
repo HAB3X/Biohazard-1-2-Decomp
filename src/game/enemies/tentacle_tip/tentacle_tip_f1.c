@@ -7,10 +7,7 @@
 
     When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece. The
    game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by gFrameStep (2
-   in play), that number is in sixtieths of a second. Distances are game units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   in play), that number is in sixtieths of a second. Distances are game units. */
 
 #include "common.h"
 #include "enemy.h"
@@ -40,7 +37,7 @@ s32 get_first_room_owner(s32 room);
 u8 ItemActor_FindNearestToPos(f32 *pos, f32 *out);
 void Actor_SetTrackRestartMarks(Thing *t);
 s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
-void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
+void TentacleTip_PlayOrContinueMotion(Thing *t, s32 motion, f32 start);
 void TentacleTip_StartActionSavingOld(Thing *t, s32 act, s32 step);
 void Enemy_SendChangedMessage(Thing *t, s32 n);
 void request_spatial_actor_sound_bank12(Thing *t, s32 sound, s32 a);
@@ -59,11 +56,7 @@ void spawn_linked_effects_72_73_74(Thing *t);
    and tells the other players' machines.
 
    Runs every frame it is in action 5, step 4; you see it sit still until it springs for an item. In: t, the tentacle
-   tip. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   tip. Out: nothing. */
 void TentacleTip_WaitForItem(Thing *t) {
     u8 pick;
     u8 owner;
@@ -76,7 +69,7 @@ void TentacleTip_WaitForItem(Thing *t) {
     case 0:
         t->act[2]++; /* on to the next piece */
         t->visible = 1; /* drawn */
-        Variant_KeepOrPickMotion(t, 0, 0.0f);
+        TentacleTip_PlayOrContinueMotion(t, 0, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     /* Piece 1: the first player in the room runs it (the others only copy it). Is its set let loose, and is an item
@@ -106,19 +99,15 @@ void TentacleTip_WaitForItem(Thing *t) {
    nearest. When that changes, as when a player picks the item up, it waits, then goes for the new item (action 1,
    step 7), or chooses another action if no item is left.
 
-   Runs every frame it is in action 1, step 8; you see it sit by the item. In: t, the tentacle tip. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void TentacleTip_HeadForItem(Thing *t) {
+   Runs every frame it is in action 1, step 8; you see it sit by the item. In: t, the tentacle tip. Out: nothing. */
+void TentacleTip_WaitByItem(Thing *t) {
     u8 pick;
 
     switch (t->act[2]) {
     case 0:
         /* Piece 0: start the standing animation and aim at the item. */
         t->act[2]++; /* on to the next piece */
-        Variant_KeepOrPickMotion(t, 0, 0.0f);
+        TentacleTip_PlayOrContinueMotion(t, 0, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->pickup = t->act[3];
         /* where the item lies: D_3967D8 is the game's table of items lying in the rooms, each row starting with
@@ -159,11 +148,7 @@ void TentacleTip_HeadForItem(Thing *t) {
     players'
    machines what changed.
    Runs every frame for each tentacle tip in the room, from the enemy update's table of types (row 55); everything
-   you see it do starts here. In: t, the tentacle tip. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   you see it do starts here. In: t, the tentacle tip. Out: nothing. */
 void TentacleTip_Update(Thing *t) {
     s32 r;
     void *target;
@@ -171,7 +156,7 @@ void TentacleTip_Update(Thing *t) {
     /* Remember last frame's position and angles (all four angle numbers copied at once). */
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(TentacleRot4 *)t->prevRot = *(TentacleRot4 *)t->rot;
-    /* This frame's move marks start afresh: 0x14 is two on/off marks, "nothing can hit it" (4) and 0x10, whose use is
+    /* This frame's move marks start afresh: 0x14 is two on/off marks, "nobody pushes it" (4) and 0x10, whose use is
        not known yet. */
     t->moveFlags = 0x14;
     t->noFloor = 0;
@@ -219,11 +204,7 @@ void TentacleTip_Update(Thing *t) {
    into the room.
 
    Runs every frame it is in action 5, step 8; you see nothing until it drops back in. In: t, the tentacle tip. Out:
-   nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   nothing. */
 void TentacleTip_Respawn(Thing *t) {
     SpawnRecord *record;
     f32 f;
@@ -273,11 +254,7 @@ void TentacleTip_Respawn(Thing *t) {
    effect list) and sound 0xC of its sound bank.
 
    Runs every frame it is in action 4, step 3; you see it darken and flatten away. In: t, the tentacle tip. Out:
-   nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   nothing. */
 void TentacleTip_FadeOut(Thing *t) {
     f32 f;
     s32 n;
@@ -321,12 +298,9 @@ void TentacleTip_FadeOut(Thing *t) {
    step that fits: step 2 if it was attacking, step 4 if it was waiting for an item, else step 0 for the strongest hit
    and step 1 for the others.
 
-    Runs from TentacleTip_Update, on a frame when a hit landed; you see it flinch or die. In: t, the tentacle tip.
-   Out: 1 when the hit killed it; 0 when it lives on, the hit did no damage, or it was dying already.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+    Runs from TentacleTip_Update, on a frame when a hit landed; a hit that does not kill it shows only its
+   effect and sound. In: t, the tentacle tip.
+   Out: 1 when the hit killed it; 0 when it lives on, the hit did no damage, or it was dying already. */
 s32 TentacleTip_HandleHit(Thing *t) {
     void *held = Enemy_FindAttacker(t);
 

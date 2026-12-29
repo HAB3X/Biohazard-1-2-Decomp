@@ -4,9 +4,7 @@
    Each message is known by a short text key, "AA_BB_C": its two message numbers and who speaks. A table per scenario
    (D_006FE340) lists key and file name. Three fixed texts are used below: D_0070D868 is the key's pattern
    "%02d_%02d_%d", D_0070D888 is the folder "demo\", and D_0070D878 is the pattern "%s%s.adx" that joins folder, name
-   and ".adx" (the sound files' type).
-   Games: Both games.
-   Versions: Japanese. */
+   and ".adx" (the sound files' type). */
 
 #include "common.h"
 #include "ver.h"
@@ -24,17 +22,6 @@
 #include "sce.h"
 #include "menus_in_game_decls.h"
 
-/* Per scenario, its demo streams by message key. */
-typedef struct {
-    char *key;
-    char *name;
-} DemoName;
-
-typedef struct {
-    s32 room;           /* the scenario number; negative ends the list */
-    DemoName *names;    /* NULL key ends it */
-} DemoRoom;
-extern DemoRoom D_006FE340[];
 char *find_demo_stream_name(char *key);
 
 /* prepare_message_demo_stream: gets the voice of the message on screen ready to play.
@@ -44,11 +31,7 @@ char *find_demo_stream_name(char *key);
    In: nothing (it reads the message being shown, gMsgWork). Out: nothing. Sound channel 1 is the channel the
    game plays spoken lines on.
    The file is in both games, but File 2 keeps its own version of this one function, prepare_message_demo_stream_f2
-   (files_and_map_f2.c), which builds the key from the scenario and scene instead.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   (files_and_map_f2.c), which reads the message's numbers from another place and uses channel 0. */
 void prepare_message_demo_stream(void) {
     char file[128];
     char key[128];
@@ -66,24 +49,20 @@ void prepare_message_demo_stream(void) {
    ready (prepare_message_demo_stream, its File 2 twin, and select_demo_streams_for_messages).
 
    In: key, the message's key ("AA_BB_C").
-   Out: the sound file's name, or NULL (nothing) when the message has no voice or no scenario is being played.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Out: the sound file's name, or NULL (nothing) when the message has no voice or no scenario is being played. */
 char *find_demo_stream_name(char *key) {
-    DemoRoom *r;
+    ScenarioVoices *r;
     DemoName *n;
-    u16 room;       /* the scenario's number (the table's member is called "room", but it holds scenarios) */
+    u16 scenario;
 
     /* Scenario 0 is "none". */
-    room = gOptions.scenario;
-    if (room == 0) {
+    scenario = gOptions.scenario;
+    if (scenario == 0) {
         return NULL;
     }
     /* Find this scenario's list of keys; the table ends with a negative number. */
-    for (r = D_006FE340, n = NULL; r->room >= 0; r++) {
-        if (r->room == (room & 0xFFFF)) {
+    for (r = D_006FE340, n = NULL; r->scenario >= 0; r++) {
+        if (r->scenario == (scenario & 0xFFFF)) {
             n = r->names;
             break;
         }
@@ -105,9 +84,7 @@ char *find_demo_stream_name(char *key) {
    The player hears the lines of a scene spoken one after the other without a pause for loading. The game runs this
    when a scene's list of messages (gGame.msgs) is set up.
    In: nothing. Out: nothing.
-   Name: worked out from what it does.
 
-   Games: Both games.
    Versions: Japanese. File 1 uses sound channel 1 and File 2 channel 0 (the VER(1, 0) below: first value File 1's,
    second File 2's). */
 void select_demo_streams_for_messages(void) {
@@ -123,7 +100,7 @@ void select_demo_streams_for_messages(void) {
         name = find_demo_stream_name(buf1);
         if (name != NULL) {
             sprintf(buf2, D_0070D878, D_0070D888, name);
-            select_stream_backend_afs_entry_by_name(VER(1, 0), buf2);
+            Stream_AppendPlaylistFile(VER(1, 0), buf2);
         }
     }
     /* Start the channel again with its new list and hold it paused, so the first line can start at once. */
@@ -134,23 +111,20 @@ void select_demo_streams_for_messages(void) {
 
 /* Which demo stream of this scenario belongs to a message key (its first five letters count): its place in the list, or
    -1 when there is none. The first argument is not used.
-   Runs when Msg_LoadAckFlags and Msg_MarkPlayerAcknowledged call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Msg_LoadAckFlags and Msg_MarkPlayerAcknowledged call it. */
 s32 Msg_FindDemoStreamIndex(s32 unused, char *key) {
     char name[8];
-    DemoRoom *r;
+    ScenarioVoices *r;
     DemoName *n;
-    u16 room;
+    u16 scenario;
     s32 i;
 
-    room = gOptions.scenario;
-    if (room == 0) {
+    scenario = gOptions.scenario;
+    if (scenario == 0) {
         return -1;
     }
-    for (r = D_006FE340, n = NULL; r->room >= 0; r++) {
-        if (r->room == (room & 0xFFFF)) {
+    for (r = D_006FE340, n = NULL; r->scenario >= 0; r++) {
+        if (r->scenario == (scenario & 0xFFFF)) {
             n = r->names;
             break;
         }

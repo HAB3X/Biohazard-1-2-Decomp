@@ -5,9 +5,7 @@
    name). The DNAS check (Sony's disc and network check, run before File 2 goes online) uses them to scramble,
    unscramble and check its data; the player sees only the check's progress. Names are RSA's, from the RCOM 1.1.0
    source in open-bn (the published source of Sony's BB Navigator). Words such as algorithm record, pool and pointer
-   are explained in libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   are explained in libraries/README.md. */
 
 #define B_MemoryPoolAdoptData func_006BCDD8
 
@@ -18,9 +16,7 @@ extern char bsafe_alg_bsafeAlgObjTag[];
 /* Checks that a pointer really leads to an algorithm record: the record's address of itself must be its own address,
    and its mark the library's (B_CreateAlgorithmObject stamps both). Out: 0, or BE_ALGORITHM_OBJ. Runs during the
    DNAS check, at the start of every scrambling step.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 AlgorithmWrapCheck
 int AlgorithmWrapCheck(BsafeAlgorithmObj *obj)
 {
@@ -40,9 +36,7 @@ done:
 
 /* Checks an optional random-number maker: none at all is allowed; one that is given must be a real algorithm record.
    Out: 0, or BE_RANDOM_OBJ. Runs during the DNAS check, at each scrambling step that may add random filling.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 RandomAlgorithmCheck
 int RandomAlgorithmCheck(BsafeAlgorithmObj *randomAlg)
 {
@@ -55,9 +49,7 @@ int RandomAlgorithmCheck(BsafeAlgorithmObj *randomAlg)
 
 /* Takes a block of memory that the pool will own. Out: 0, or BE_ALLOC when memory runs out. Runs during the DNAS
    check, whenever a record stores a setting.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolAlloc
 int B_MemoryPoolAlloc(BsafeMemoryPool *pool, void **outPtr, unsigned int size)
 {
@@ -71,9 +63,7 @@ int B_MemoryPoolAlloc(BsafeMemoryPool *pool, void **outPtr, unsigned int size)
 /* Changes the size of a block in a pool; a block the pool does not own yet is taken into it. When memory runs out
    the old block is gone (the resize frees it) and the caller's pointer is 0, so the pool's entry is emptied too.
    Out: 0, or BE_ALLOC. Runs during the DNAS check, when a store of settings grows.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolRealloc
 int B_MemoryPoolRealloc(BsafeMemoryPool *pool, void **pData, unsigned int newSize)
 {

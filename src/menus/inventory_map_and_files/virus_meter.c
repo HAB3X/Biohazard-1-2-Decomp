@@ -1,7 +1,5 @@
 /* BOTH GAMES | menus > inventory map and files > virus_meter.c */
-/* Showing the virus meter.
-   Games: Both games.
-   Versions: Japanese. */
+/* Showing the virus meter. */
 
 #include "common.h"
 #include "files_background.h"
@@ -27,12 +25,8 @@
    seconds start again. It does not appear when one of the options (byte 0x12, not named yet) is on, when the game has
    the meter switched off (gGame.unkBD), or while the in-game menu is open. When the game runs it: from
    update_virus_meter (files_and_map.c), when the percentage reaches a mark, and when the player is hit
-   (Char_TakePendingHit, Net_ReportHit).
-   The game's notes: unkB0 is 1 while the meter is up, unkB1 is set when it first shows, unkB2 is the frames left.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (Char_TakePendingHit, Log_NoteHelpfulHit).
+   The game's notes: unkB0 is 1 while the meter is up, unkB1 is set when it first shows, unkB2 is the frames left. */
 void show_virus_meter(void) {
     GameState *g = &gGame;
 

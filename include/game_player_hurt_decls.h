@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern f32 D_00239DD8;
+extern f32 gMinusQuarterTurn;
 void Actor_DieVisibleB(DrawObjFull *o);
 void Actor_DieVisible(DrawObjFull *o);
 void Char_StepStruck(DrawObjFull *o);
@@ -19,7 +19,7 @@ void Char_StepCollapse(DrawObjFull *o);
 void Char_StepDeathFall(DrawObjFull *o);
 void Char_StepDead(DrawObjFull *o);
 void Char_RemoveDeadFromGame(DrawObjFull *o);
-void Player_DieAsIfHitFromBehind(DrawObjFull *o);
+void Player_DieAsIfHitFromFront(DrawObjFull *o);
 void request_random_actor_sound_variant(DrawObjFull *o);
 
 #endif

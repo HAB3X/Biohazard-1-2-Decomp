@@ -10,10 +10,7 @@
 
    The "Runs every frame" lines give each step's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
-
-   Games: Both games.
-   Versions: Japanese. */
+   pieces are numbered from 0. */
 
 #include "common.h"
 #include "ver.h"
@@ -35,12 +32,8 @@
    Runs every frame it is in action 2; you see it lash out, reach, pounce or hold you.
    Steps (gLickerAttackSteps): 0 Licker_MeleeAttackStep, 1 Licker_ReachForTargetStep, 2 Licker_PounceStep, 3
    Licker_HoldTargetStep.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in licker_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in licker_steps_f2.c. */
 void Licker_RunAttackAction(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1;
@@ -58,12 +51,8 @@ void Licker_RunAttackAction(Thing *t) {
    Runs every frame it is in action 4; you see it fall, lie, get up or die.
    Steps (gLickerDownSteps): 0 Licker_FallDownStep, 1 Licker_ReviveA, 2 Licker_CollapseA, 3 Licker_LieStep, 4
    Licker_LieDownStep, 5 Licker_ReviveB, 6 Licker_CollapseB, 7 Licker_LieOtherSideStep, 8 Licker_FadeOutStep.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in licker_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in licker_steps_f2.c. */
 void Licker_RunDownAction(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1;
@@ -84,12 +73,8 @@ void Licker_RunDownAction(Thing *t) {
    Runs every frame it is in action 3; you see it flinch, recoil or fall off its surface.
    Steps (gLickerHurtSteps): 0 Licker_Flinch, 1 Licker_RecoilStep, 2 Licker_RecoilFallStep, 3
    Licker_KnockedOffSurfaceStep, 4 Licker_FallFromSurfaceStep, 5 Licker_RecoilAndFall.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in licker_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in licker_steps_f2.c. */
 void Licker_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     if (t->act[2] == 0) {
@@ -109,12 +94,8 @@ void Licker_RunHurtAction(Thing *t) {
    Runs every frame it is in action 5, before the licker comes into play; you see nothing, or it dropping or walking in.
    Steps (gLickerHiddenSteps): 0 Licker_WaitToComeOutStep, 1 Licker_ReturnFromHidingStep, 2 Licker_DropInStep, 3
    Licker_WalkInStep, 4 Licker_HiddenSignalStep, 5 Licker_HideStep.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in licker_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in licker_steps_f2.c. */
 void Licker_RunHiddenAction(Thing *t) {
     t->noHitTimer = 0xFF;
     t->noFloor = 1;
@@ -138,17 +119,13 @@ void Licker_SetMotion(Thing *t, s32 motion, f32 start);
 void Licker_ChooseNextAction(Thing *t);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_steps_f2.c. */
-/* Action 2, step 0: the licker's close attack: one of two swipes, by the variant in act[3] (motion 0x18 with sound 4,
-   or 0x19 with sound 5). Its attack can hurt while the motion plays (bit 0 of its contact byte off); when the motion
+/* Action 2, step 0: the licker's close attack: one of two swipes, by the variant in act[3] (motion 0x18 with attack 4,
+   or 0x19 with attack 5). Its attack can hurt while the motion plays (bit 0 of its contact byte off); when the motion
    ends it stops hurting (the bit on again) and the licker picks its next action. Piece 0xC (12) only sends it back to
    piece 0.
    Runs every frame it is in action 2, step 0; you see it lash out at you.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in licker_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in licker_steps_f2.c. */
 void Licker_MeleeAttackStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -156,10 +133,10 @@ void Licker_MeleeAttackStep(Thing *t) {
         t->parts[33] &= 0xFE;
         if (t->act[3] != 0) {
             Licker_SetMotion(t, 0x18, 0.0f);
-            Sound_StartFromBank(t, 4, 1);
+            Attack_StartFromList(t, 4, 1);
         } else {
             Licker_SetMotion(t, 0x19, 0.0f);
-            Sound_StartFromBank(t, 5, 1);
+            Attack_StartFromList(t, 5, 1);
         }
         Actor_SetTrackRestartMarks(t);
         break;
@@ -183,12 +160,8 @@ void Licker_PickIdleStep(Thing *t);
    round first when it fell in its recoil-and-fall motion (0x23), and plays its fall (0x29); then it lies down: step 3
    alive, step 2 dead (Licker_ChooseLieStepByHealth).
    Runs every frame it is in action 4, step 0; you see it hit the floor.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in licker_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in licker_steps_f2.c. */
 void Licker_FallDownStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -210,12 +183,9 @@ void Licker_FallDownStep(Thing *t) {
 /* Action 5, step 0: the licker waits in its idle motion (the ceiling idle, 1, on the ceiling) until its enemy set is
    released (gEnemySets[].released: the room's script lets it into play). Then, on the player's machine that runs the
    room (the first owner of the room), it clears its hidden step (unkC2B) and the matching byte of its enemy set
-   (D_0071A05A: byte 0x2A of each set's 0x60-byte record), tells the other players' machines it has come out (message
+   (its hiddenStep), tells the other players' machines it has come out (message
    0x32) and starts idling. Walls do not stop it and nothing can hit it while it waits (moveFlags 5).
-   Runs every frame it is in action 5, step 0; you see it appear and start moving.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5, step 0; you see it appear and start moving. */
 void Licker_WaitToComeOutStep(Thing *t) {
     t->moveFlags |= 5;
     switch (t->act[2]) {
@@ -239,7 +209,7 @@ void Licker_WaitToComeOutStep(Thing *t) {
         if (gGame.playerNo == get_first_room_owner(t->room)) {
             if (gEnemySets[t->set].released != 0) {
                 t->unkC2B = 0;
-                D_0071A05A[t->set * 0x60] = 0;
+                gEnemySets[t->set].hiddenStep = 0;
                 Enemy_SendChangedMessage(t, 0x32);
                 Licker_PickIdleStep(t);
             }
@@ -254,12 +224,8 @@ void Licker_AfterHitStep(Thing *t);
 /* Action 3, step 0: the licker flinches with one of its reaction motions: 0x1F plus the variant Licker_PickStepVariant
    chose (act[3]); then it goes on by its health (Licker_AfterHitStep).
    Runs every frame it is in action 3, step 0, after a light hit; you see it jerk back.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in licker_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in licker_steps_f2.c. */
 void Licker_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -281,10 +247,7 @@ extern f32 gEnemySpeeds[][3];
 /* Action 1, step 8: the licker plays its idle motion once (the ceiling idle, 1, on the ceiling), then picks its next
    action. Pieces 0xA and 0xB (10 and 11) take it out of its resting crouch first (Licker_LeaveRestingPoseStep);
    Licker_ChooseNextAction and Licker_PickIdleStep start them when it was crouching.
-   Runs every frame it is in action 1, step 8; you see it pause, then act.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 8; you see it pause, then act. */
 void Licker_IdleThenChooseStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -316,10 +279,7 @@ void Licker_IdleThenChooseStep(Thing *t) {
 /* Action 1, step 9: the licker side-steps, to the side its variant says (act[3]: not 0 motion 0xB, 0 motion 0xA; which
    is left is not known yet), until its wait (2 to 5 seconds) ends, then picks its next action. Pieces 0xA and 0xB (10
    and 11) take it out of its resting crouch first.
-   Runs every frame it is in action 1, step 9; you see it shuffle sideways.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 9; you see it shuffle sideways. */
 void Licker_SideStepOppositeStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -350,10 +310,7 @@ void Licker_SideStepOppositeStep(Thing *t) {
    uses up one of its idle loops; when they run out it picks an idle step. Someone it holds an interest of at least 250
    in (0xFA, out of 8191) makes it answer them (Licker_ReactToTarget). Pieces 0xA and 0xB (10 and 11) take it out of its
    resting crouch first.
-   Runs every frame it is in action 1, step 0; you see it crouch and twitch.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 0; you see it crouch and twitch. */
 void Licker_IdleStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -402,16 +359,11 @@ void Licker_ChangeAction(Thing *t, s32 act, s32 step);
    The pieces, by the number in t->act[2]:
         0           start the side-step animation
         1           turn towards the target and play the animation until the wait (timer1) runs out
-        0xA, 0xB    the Licker was resting on a wall or ceiling: leave that pose first
-
+        0xA, 0xB    the Licker was crouching: leave the crouch first
 
    Runs every frame it is in action 1 (Licker_RunMovingAction), step 7.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in licker_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in licker_steps_f2.c. */
 void Licker_SideStepTurnStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -438,7 +390,7 @@ void Licker_SideStepTurnStep(Thing *t) {
         break;
     case 0xA:
     case 0xB:
-        /* Pieces 0xA and 0xB: handled by the step that takes it out of its resting pose. */
+        /* Pieces 0xA and 0xB: handled by the step that takes it out of its crouch. */
         Licker_LeaveRestingPoseStep(t);
         break;
     }
@@ -449,10 +401,7 @@ void Licker_SideStepTurnStep(Thing *t) {
    faces it (within 0x800 either side, about 11 degrees) or its wait ends; then it carries on with the step
    Licker_ChooseNextAction picked (kept in act[3]). Its animation does not move it. Pieces 0xA and 0xB (10 and 11) take
    it out of its resting crouch first.
-   Runs every frame it is in action 1, step 4; you see it swing round to face you.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 4; you see it swing round to face you. */
 void Licker_TurnToFaceTargetStep(Thing *t) {
     s16 n;
 

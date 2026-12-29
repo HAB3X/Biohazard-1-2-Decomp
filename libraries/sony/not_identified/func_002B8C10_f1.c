@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B8C10.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { unsigned char b[8]; } MCDate;
 typedef struct { char b[32]; } MCName;
 typedef struct {
@@ -36,9 +35,7 @@ extern int _SetEntryByPos(int,MCEnt*,int,int);
    In: `dev`, the card; `entry`, the new entry; `cl`, the folder's first block; `skip`, how many entries the folder
    has; `err`, where to put an error code. Out: the place the entry went to, or -1 with `err` set.
    Called by _sceMcFatCreateFile, when the game saves a new file or folder on a memory card.
-   Name: from Syphon Filter's decomp.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002B8C10.c _CreateEntry
 int _CreateEntry(int dev, MCEnt *entry, int cl, int skip, int *err) {
     MCEnt buf;

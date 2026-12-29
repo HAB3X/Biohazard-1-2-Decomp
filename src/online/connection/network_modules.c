@@ -2,9 +2,7 @@
 /* BOTH GAMES | online > connection > network_modules.c */
 /* Loading and unloading IOP modules for the network, trying again while the IOP refuses. The IOP is the PlayStation 2's
    second processor, which runs the drivers for the network adaptor, the modem and USB; a module is one such driver
-   program, loaded from a file. Runs when the game picks and loads a network device's drivers.
-   Games: Both games.
-   Versions: Japanese. */
+   program, loaded from a file. Runs when the game picks and loads a network device's drivers. */
 #include "common.h"
 #include "sce.h"
 #include "kernel.h"
@@ -28,9 +26,7 @@
    devices), then unloads it, trying each step again until it works. id is the module's number. Answers the unload's
    result. Runs when the game takes the USB device searcher out before it loads a driver (DeviceLoadDriver,
    DeviceLoadDriver2) and when it takes a driver out (DeviceRollbackDriver).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 module_unload_00232D00(s32 id) {
     s32 r;
     s32 res;
@@ -53,10 +49,7 @@ s32 module_unload_00232D00(s32 id) {
    times, or until it loads when tries is 0. Answers the module's number, or the last error (below 0). Runs when the
    game loads a network device's driver (DeviceLoadDriver and the start-up's module loading).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   match: the pragma around it turns one compiler setting off, as the original was built.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: the pragma around it turns one compiler setting off, as the original was built. */
 s32 module_load_00232F60(const char *path, s32 len, const char *args, s32 *result, s32 tries) {
     s32 r;
     s32 i;
@@ -106,10 +99,7 @@ s32 module_load_00232F60(const char *path, s32 len, const char *args, s32 *resul
    and answers 0. Runs when the game loads a network device's driver (DeviceLoadDriver2), the USB device searcher, and
    the start-up's modules.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   match: the pragmas around it turn two compiler settings off, as the original was built.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: the pragmas around it turn two compiler settings off, as the original was built. */
 s32 module_loadhigh(const char *path, s32 len, const char *args, u32 *id, s32 tries) {
     char buf[251] = "";
     s32 res;

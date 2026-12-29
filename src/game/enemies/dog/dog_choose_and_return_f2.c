@@ -7,20 +7,18 @@
 #include "dog_choose_and_return_f2.h"
 #include "enums/act_dog.h"
 
-/* Sets how the enemy's set stands, here and for the others.
+/* Sets the enemy's hidden step, here, in its set and for the other players (message 0x32); 0: not hidden.
    File 2 only. */
-static inline void EnemySet_SetStepAndTell(ActorF2 *o, u8 n) {
-    o->unkC48 = n;
-    D_0071A05A[o->set].v = n;
+static inline void Enemy_SetHiddenStepAndTell(ActorF2 *o, u8 n) {
+    o->hiddenStep = n;
+    gEnemySets[o->set].hiddenStep = n;
     Enemy_SendChangedMessage(o, 0x32);
 }
 
-/* Chooses its next action by how far its target is and how it stands to it: a bite, a leap, a run, or a walk round one
-   who is out of the game.
-   Runs when Dog_ChooseNextAction calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Chooses its next action by how far its target is and how it stands to it: a leap, a lunge to grab it, a chase, a run,
+   or a wait beside a target that is out of play. Enemy type 0x41, which shares the dog's code, has a leap of its own
+   (step 3) where the dog lunges.
+   Runs when Dog_ChooseNextAction calls it. */
 void Dog_ChooseAction(ActorF2 *o) {
     f32 up;
     s16 turn;
@@ -29,10 +27,10 @@ void Dog_ChooseAction(ActorF2 *o) {
     up = flAbs(o->pos[1] - who->pos[1]);
     turn = (u16)Enemy_GetAngleFromPlayer((Actor *)o, who->kind) - who->rot[1];
 
-    if (!(o->targetDist < 300.0f) && Npc_MayInteractWith(o, who, 0x2AA8, 0x11, 500.0f) != 0) {
+    if (!(o->targetDist < 300.0f) && Enemy_NoticesCharacter(o, who, 0x2AA8, 0x11, 500.0f) != 0) {
         o->act[0] = 2;
         o->act[1] = 0;
-    } else if (Npc_MayInteractWith(o, who, 0x8000, 0x11, 200.0f) != 0) {
+    } else if (Enemy_NoticesCharacter(o, who, 0x8000, 0x11, 200.0f) != 0) {
         o->act[0] = 2;
         if (o->kind == 0x41) {
             o->act[1] = 3;
@@ -48,7 +46,7 @@ void Dog_ChooseAction(ActorF2 *o) {
     } else if (o->targetDist > 200.0f) {
         o->act[0] = DOG_ACT_RUN_MOVE_ACTION_F2;
         o->act[1] = 3;
-    } else if (who->unkBB8 & 0x8DC8) {
+    } else if (who->status & 0x8DC8) {
         o->act[0] = DOG_ACT_RUN_MOVE_ACTION_F2;
         o->act[1] = 6;
         o->act[3] = random_number(1) & 1;
@@ -63,16 +61,14 @@ void Dog_ChooseAction(ActorF2 *o) {
             o->act[1] = 0;
         }
     }
+    /* never true: both places that set step 1 have already given enemy type 0x41 step 3 */
     if (o->kind == 0x41 && o->act[0] == 2 && o->act[1] == 1) {
         o->act[1] = 3;
     }
 }
 
-/* Comes back with full health: jumps in, falls to the floor and goes on with its step 4.
-   Runs as entry 3 of the table that Dog_RunHiddenActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Comes back with full health: jumps in, falls to the floor and runs at its target (action 1, step 4).
+   Runs as entry 3 of the table that Dog_RunHiddenActionF2 reads. */
 void Dog_DropInStepF2(ActorF2 *o) {
     f32 h;
     f32 rate;
@@ -89,10 +85,10 @@ void Dog_DropInStepF2(ActorF2 *o) {
         Dog_ChangeMotion((Thing *)o, 0x10, 18.0f);
         o->hp = o->maxHp;
         Enemy_SendChangedMessage(o, 8);
-        o->unkC4C = 0;
-        gEnemySetsDead[o->set].v = 0;
+        o->knockDown = 0;
+        gEnemySets[o->set].dead = 0;
         speed = *(FourFloatsAligned *)gDogDropInReach;
-        o->unkC5C = speed.v[o->unkBCA & 3] / 400.0f;
+        o->unkC5C = speed.v[o->params[6] & 3] / 400.0f;
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks((ActorF2 *)o, 1.0f) > 0) {
@@ -109,8 +105,8 @@ void Dog_DropInStepF2(ActorF2 *o) {
             }
             Dog_StartJumpTimer((Thing *)o, h, 0.0f);
         } else {
-            o->unkD20[2] = 0.0f;
-            o->unkD0 = 0.0f;
+            o->recoilVel[1] = 0.0f;
+            o->accel[1] = 0.0f;
             o->timer1 = 14;
         }
         if (o->timer1 < 14) {
@@ -120,21 +116,21 @@ void Dog_DropInStepF2(ActorF2 *o) {
     case 3:
         floor = o->floorY;
         rate = 14.0f / o->timer1;
-        o->unkD20[2] -= o->unkD0;
-        o->pos[1] += o->unkD20[2];
+        o->recoilVel[1] -= o->accel[1];
+        o->pos[1] += o->recoilVel[1];
         if ((s8)Actor_AdvanceMotionTracks((ActorF2 *)o, rate) > 0) {
             o->pos[1] = floor;
             Dog_StartAction(o, 1, 4);
-            EnemySet_SetStepAndTell(o, 0);
+            Enemy_SetHiddenStepAndTell(o, 0);
         }
         break;
     }
     if (o->floorKind != FLOOR_KIND_NONE) {
         if (o->pos[1] < o->floorY) {
             o->pos[1] = o->floorY;
-            o->unkD0 = 0.0f;
+            o->accel[1] = 0.0f;
             ((DrawObjFull *)o)->rootMove[1] = 0.0f;
-            o->unkD20[2] = 0.0f;
+            o->recoilVel[1] = 0.0f;
             o->noFloor = 0;
         }
     }

@@ -3,10 +3,7 @@
 /* The scissortail going round the edges of the surface it clings to.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "gamedecl.h"
 #include "scissortail.h"
@@ -24,9 +21,7 @@
 
 /* Remembers what the scissortail was doing and starts turning onto another surface, at the given piece of its
    surface-turn step (Scissortail_StepSurfaceTurn). Scissortail_FollowSurfaceEdge calls it when it meets a new surface.
-   Name: worked out from what it does (an early name, still in lower case).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (an early name, still in lower case). */
 static inline void start_surface_turn(Thing *t, s32 step) {
     ScissortailWork *v = (ScissortailWork *)t;
 
@@ -44,16 +39,13 @@ static inline void start_surface_turn(Thing *t, s32 step) {
    that side.
    Steps: it looks 101 game units (times its size) ahead along the way it moves. Below the floor's height: it steps
    down onto the floor (surface-turn piece 2, straight on, or pieces 12 and 22 at a slant). Else it tests three lines,
-   one after another, each kept 20 game units into the wall: the way ahead (a wall in front: piece 0, side 2), down
-   into the wall at the end (still on its wall: side 1), and back along the wall (round the wall's edge: piece 1, side
-   3). Then it turns: straight on when the new surface is within 0x1000 (about 22 degrees) of its heading; an eighth
-   of a turn (0x2000) at a slant within 0x3000 or 0x4000 (about 67 or 90 degrees), placed 1.4 times nearer. With no
-   surface found it goes back to where it was, forgets its targets, sticks to the wall again and holds (step 4).
+   one after another: the way ahead, along the wall's face (a wall in front: piece 0, side 2), from its end 20 game
+   units into the wall (still on its wall: side 1), and back along that inner line (round the wall's edge: piece 1,
+   side 3). Then it turns: straight on when the new surface is within 0x1000 (about 22 degrees) of its heading; an
+   eighth of a turn (0x2000) at a slant within 0x3000 or 0x4000 (about 67 or 90 degrees), placed 1.4 times nearer. With
+   no surface found it goes back to where it was, forgets its targets, sticks to the wall again and holds (step 4).
    Code note: written with `goto align`, as GiantSpider_FollowSurfaceEdge is, so the rebuilt code is the same (match:
-   `goto align` as in GiantSpider_FollowSurfaceEdge: the probes share one end).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   `goto align` as in GiantSpider_FollowSurfaceEdge: the probes share one end). */
 void Scissortail_FollowSurfaceEdge(Thing *t) {
     ScissortailWork *v = (ScissortailWork *)t;
     s32 kind;
@@ -248,10 +240,7 @@ align:
 #ifdef VERSION_F2
 /* Turns the scissortail onto the wall it walks into: straight up it, or by an eighth to one side first when it meets
    the wall at a slant and that side has room.
-   Runs when Scissortail_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Scissortail_Update calls it. */
 void Scissortail_TurnOntoWallAhead(Thing *t) {
     ScissortailWork *v = (ScissortailWork *)t;
     s32 kind;
@@ -270,7 +259,7 @@ void Scissortail_TurnOntoWallAhead(Thing *t) {
     if (t->pickup & 2) {
         return;
     }
-    if (D_0071A069[t->set][0] != 0) {
+    if (gEnemySets[t->set].ownState != 0) {
         return;
     }
     length = flvecCalcLength(t->vel);

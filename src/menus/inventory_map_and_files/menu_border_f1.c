@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | menus > inventory map and files > menu_border_f1.c */
 /* File 1's menu border (four black rectangles around the screen) and the character name and help text of the item
-   screen.
-   Games: File 1 only.
-   Versions: Japanese. */
+   screen. */
 
 #include "common.h"
 #include "capcom/render_state.h"
@@ -34,10 +32,8 @@ void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, u8
    bottom, left and right of the 640 by 448 screen (screen places in dots, written in hex below: 0x280 is 640,
    0x1C0 is 448, 0x1B0 is 432, 0x270 is 624, 0x10 is 16). The depth record (the graphics chip's note of how near each
    dot is, which decides what hides what) is not written while the bars are drawn, so they hide nothing drawn later.
-   Name: worked out from what it does.
-   Runs each frame a menu page is drawn (the item, file and options pages).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   Runs each frame a menu page is drawn (the item, file and options pages). */
 void draw_menu_border(void) {
     ScreenRect r;
 
@@ -87,11 +83,7 @@ extern u8 gItemUseLineFormatUs[];
    In: o, the character; mode, 0 for help text number 19 (0x13), anything else for number 22 (0x16). The name: the
    character's own (by its character number) when it wears its own look (its look number is 0), else the name that
    goes with the other look (the look number minus 1). The line is centred, 10 dots a letter,
-   at 380 dots down.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   at 380 dots down. */
 void show_item_use_message(u8 *o, u8 mode) {
     u8 name[64];
     u16 sel = FIELD(o, u16, 0xBB4);

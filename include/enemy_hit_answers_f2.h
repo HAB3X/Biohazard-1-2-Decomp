@@ -14,12 +14,12 @@ extern u8 D_249760[2];
 
 void request_spatial_actor_sound_bank12();
 /* match: declared here with a byte, as the original's caller saw it. */
-void Enemy_StartReactionTimerAtStep(ActorF2 *o, u8 step);
+void Enemy_StartSetTimerAtStep(ActorF2 *o, u8 step);
 void Knockback_StartRandomPair();
 s32 Enemy_ApplyHitDamage();
 void *Enemy_FindAttacker();
 void Player_ClearFrameCounterD2C();
-void Net_ReportHit();
+void Log_NoteHelpfulHit();
 
 s32 Enemy13_TakeHit(ActorF2 *o);
 s32 Enemy35_TakeHit(ActorF2 *o);

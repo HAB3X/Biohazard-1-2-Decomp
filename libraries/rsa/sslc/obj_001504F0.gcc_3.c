@@ -2,15 +2,12 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > obj_001504F0.gcc_3.c */
 /* NETHTTP.BIN: SSL-C's crypto_sslc_null_cipher_decrypt_init, which has nothing to do and returns 0.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_001504F0.gcc.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* A step this build has no work for; it is there because the table of functions for the method needs an entry. Out:
    0.
-   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
-   online disc check); the library reaches it through a table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); the library reaches it through a table of functions. */
 // src: DMC3 src/lib/cri/adx/obj_001504F0.gcc.c func_00150540
 int crypto_sslc_null_cipher_decrypt_init(void) {
     return 0;

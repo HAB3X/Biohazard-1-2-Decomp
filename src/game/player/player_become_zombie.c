@@ -12,10 +12,8 @@
    free to fall at once (in our room with flag 0x100, or elsewhere in a normal action 1 step), else the dead action's
    step 8 with status bit 0x1000 (what that bit is for is not known yet). This machine's own player tells the others.
    What the player sees: the character collapses and dies; that player is out.
-   Name: worked out from what it does.
 
-   Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese. File 1's PAL and US versions also leave out a player with flag 0x20000000. */
 void Player_BecomeZombie(DrawObjFull *o) {
     u8 area;
 
@@ -23,21 +21,21 @@ void Player_BecomeZombie(DrawObjFull *o) {
         announce_player_left_room(o->kind);
         ItemSlot_ClearReservations(o->kind);
         if (o->motionKind == 8) {
-            s32 held = o->unkCB0;
+            s32 held = o->pushObject;
             if (held != 0) {
                 u8 me = gGamePlayerNo[0];
                 u8 *slot = VER(D_00477A80[me], &D_47C9F0[me].v);
                 if ((u8)held == *slot) {
                     *slot = 0;
                 }
-                VER(Grid_ResetRequest, Grid_ResetPush)(o->unkCB0);
-                o->unkCB0 = 0;
+                VER(Grid_ResetRequest, Grid_ResetPush)(o->pushObject);
+                o->pushObject = 0;
                 o->status &= ~VER(0x4000000, 0x20000000);
             }
         }
         if (o->status & VER(0x4000, 0x1000000)) {
             o->status &= ~VER(0x4000, 0x1000000);
-            o->unkCB0 = 0;
+            o->pushObject = 0;
             if (o->room == gOptions.room) {
                 if (VER(Grid_FindUnder((s8 *)&area, o->pos), Grid_FindOccupantUnder(&area, o->pos)) != 0) {
 #ifdef VERSION_F2
@@ -81,7 +79,7 @@ void Player_BecomeZombie(DrawObjFull *o) {
                 o->act[2] = 0;
                 o->act[3] = 0;
                 Char_SaveStart(o); /* remember where it stands as this begins */
-                o->status |= VER(0x1000, 0x400000);
+                o->status |= VER(0x1000, 0x400000); /* set again, as the original does */
             }
         } else {
             switch (o->act[0]) {
@@ -117,7 +115,7 @@ void Player_BecomeZombie(DrawObjFull *o) {
                     o->act[2] = 0;
                     o->act[3] = 0;
                     Char_SaveStart(o); /* remember where it stands as this begins */
-                    o->status |= VER(0x1000, 0x400000);
+                    o->status |= VER(0x1000, 0x400000); /* set again, as the original does */
                     break;
                 }
                 break;
@@ -132,7 +130,7 @@ void Player_BecomeZombie(DrawObjFull *o) {
                 o->act[2] = 0;
                 o->act[3] = 0;
                 Char_SaveStart(o); /* remember where it stands as this begins */
-                o->status |= VER(0x1000, 0x400000);
+                o->status |= VER(0x1000, 0x400000); /* set again, as the original does */
                 break;
             }
         }

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > zombie_choose_step_by_home_distance_f1_decls.h */
+/* FILE 1 ONLY | include > zombie_choose_step_by_home_distance_f1_decls.h */
 #ifndef ZOMBIE_CHOOSE_STEP_BY_HOME_DISTANCE_F1_DECLS_H
 #define ZOMBIE_CHOOSE_STEP_BY_HOME_DISTANCE_F1_DECLS_H
 

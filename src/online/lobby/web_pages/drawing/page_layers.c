@@ -2,9 +2,7 @@
 /* NETWK.BIN: the page's two layers: the background picture, and the page's objects.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_ak.c.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_ak.c. */
 #include "capcom/browser.h"
 #include "capcom/html.h"
 #include "netwk_browser.h"
@@ -12,9 +10,7 @@
 /* BsBgImgTrans: draws the back layer of the lobby's web page viewer: the page's background picture. Runs once a
    frame while a page is up: MoveAndTransSet (queueing_the_passes.c) puts it first on the frame's draw list, and the
    leave step (BsQuit01_Push1) does too.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void BsBgImgTrans(void) {
     PageObj_DrawLayer(0);
 }
@@ -23,10 +19,7 @@ void BsBgImgTrans(void) {
    picture behind the page. The viewer calls it once when it builds its frame (Page_CreateFrame, with mode 1); other
    modes do nothing, as in Monster Hunter's code, which has more of them. The piece starts hidden, at the page's top
    left, and the viewer's background state becomes "waiting for the picture to load" (BDLG_BACK_FIND); its update and
-   draw (the two jobs it runs each frame) show the picture once it has loaded.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   draw (the two jobs it runs each frame) show the picture once it has loaded. */
 void DlgBackImg_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -60,19 +53,14 @@ void DlgBackImg_Create(s32 mode) {
 /* BsPageObjTrans: draws the second layer: the things on the page (text, pictures, links). Runs once a frame while a
    page is up: MoveAndTransSet (queueing_the_passes.c) puts it on the frame's draw list, and the leave step
    (BsQuit01_Push1) does too.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void BsPageObjTrans(void) {
     PageObj_DrawLayer(1);
 }
 
 /* DlgPage_Create: makes the page viewer's page piece, the object that draws the page's text, pictures and links. The
    viewer calls it once when it builds its frame (Page_CreateFrame, with mode 1); other modes do nothing. The piece
-   starts shown, and the viewer's page state becomes "shown" (BDLG_PAGE_SHOWN).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   starts shown, and the viewer's page state becomes "shown" (BDLG_PAGE_SHOWN). */
 void DlgPage_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -103,10 +91,7 @@ void DlgPage_Create(s32 mode) {
 }
 
 /* DlgPage_Update: each frame, keeps the page's piece shown, or frees it (BOBJ_STATE_FREE) when the viewer has asked for
-   the page to go. In: obj, the piece.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the page to go. In: obj, the piece. */
 void DlgPage_Update(BrowserObj *obj) {
     switch (gBrowserWork->dlgPageState) {
     case BDLG_PAGE_SHOWN:

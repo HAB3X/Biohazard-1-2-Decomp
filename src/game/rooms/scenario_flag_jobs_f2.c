@@ -15,14 +15,11 @@ static inline s32 EvFlag_IsSetU(u32 n) {
 
 /* Finds which flag of a row has changed, or turns to the next one when it is time, and starts what belongs to it. The
    rows depend on the difficulty.
-   Runs as entry 12 of the table that ScenarioTask_RunTypeHandlerA reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 12 of the table that ScenarioTask_RunTypeHandlerA reads. */
 void Job_TurnToNextFlag(Job *j) {
     DrawObjFull *who;
-    PlaceNumberRow **sets;
-    PlaceNumberRow *rows;
+    RoomVariantStep **sets;
+    RoomVariantStep *rows;
     s32 base;
     s32 k;
     u16 i;
@@ -43,7 +40,7 @@ void Job_TurnToNextFlag(Job *j) {
     }
     sets = D_0074FD30[gGameDifficulty[0]];
     rows = sets[random_number(0) & 3];
-    for (n = 0; rows[n].a >= 0; n++) {
+    for (n = 0; rows[n].delay >= 0; n++) {
     }
     base = ((s32 *)j)[0x60 / 4];
     found = 0;
@@ -94,10 +91,7 @@ void Job_TurnToNextFlag(Job *j) {
 }
 
 /* Asks whether to throw a switch, with a camera of the room, and turns its event flag on or off.
-   Runs as entry 6 of the table that Job_DispatchB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 6 of the table that Job_DispatchB reads. */
 void Job_AskThenToggleFlag(FlagSwitchJob *j) {
     if (Player_IsBusyOrFlagged() != 0) {
         j->step = 5;
@@ -109,7 +103,7 @@ void Job_AskThenToggleFlag(FlagSwitchJob *j) {
         j->step = 1;
         ((u8 *)j)[3] = 5;
         Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 5);
-        D_47C804[gGamePlayerNo[0]].v = 2;
+        gPlayers[gGamePlayerNo[0]].reactionPending = 2;
         Claim_RequestOrRelease(j->claim, 1, 300);
         break;
     case 1:
@@ -160,11 +154,8 @@ void Job_AskThenToggleFlag(FlagSwitchJob *j) {
     }
 }
 
-/* Swings a model of the room by a table of keys, with a sound as it starts.
-   Runs as entry 0 of the table that resolve_scenario_callback_pointer reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Swings a model of the room by a table of keys, with a sound 12 frames in.
+   Runs as entry 0 of the table that resolve_scenario_callback_pointer reads. */
 void ModelTask_SwingByKeys(SwingTask *t) {
     AngleKey *key;
     Mat44 turn;

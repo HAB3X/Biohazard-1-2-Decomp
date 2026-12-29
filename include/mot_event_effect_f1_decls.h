@@ -1,9 +1,10 @@
-/* BOTH GAMES | include > mot_event_effect_f1_decls.h */
+/* FILE 1 ONLY | include > mot_event_effect_f1_decls.h */
 #ifndef MOT_EVENT_EFFECT_F1_DECLS_H
 #define MOT_EVENT_EFFECT_F1_DECLS_H
 
 #include "common.h"
 #include "thing.h"
+#include "contact_effect_offsets.h"
 
 typedef struct {
     u8 unk0[0x1C];
@@ -11,15 +12,7 @@ typedef struct {
     u8 unk20[0x3C - 0x20];
 } HeldItem;
 
-typedef struct {
-    f32 ry;
-    f32 rx;
-    f32 dy;
-    f32 ofs[3];
-} MuzzleDef;            /* 0x18 */
-
-extern MuzzleDef D_006D5C40[];
-void Player_PutAwayHandItem(DrawObjFull *o);
+void Player_NoteHandItemUsed(DrawObjFull *o);
 extern HeldItem gRoomItems[];
 void Effect_StartLocalFlight(DrawObjFull *o, void *mtx, s32 n);
 void Effect_FollowParentAndPlaySound(void *e);

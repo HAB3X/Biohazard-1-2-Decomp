@@ -1,9 +1,9 @@
 # PC port
 
-A native PC build compiles the C in `src/` directly, alongside the PS2 build.
+The PC port is [OpenOutbreak](https://github.com/HAB3X/OpenOutbreak).
 
-Rules for C written here, so it works in both builds:
-- Refer to game data through its symbols (`extern char gDiscPrefix[];`), never through a hard-coded address.
-  The PC build turns the user's data into linkable assembly and gives every symbol a native address.
-- Keep structs as the game lays them out (the PC build is 32-bit, so pointers stay 4 bytes).
-- Code that only makes sense on one side goes under `#ifdef PLATFORM_PC`.
+Rules that keep the C here usable on PC:
+
+- Use a symbol for game data (`extern char gDiscPrefix[];`), not a fixed address.
+- Keep structs as the game lays them out. Pointers are 4 bytes.
+- Put code for one side only under `#ifdef PLATFORM_PC`.

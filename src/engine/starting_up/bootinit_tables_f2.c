@@ -1,6 +1,6 @@
 /* FILE 2 ONLY | engine > starting up > bootinit_tables_f2.c */
-/* File 2 enemy texture and model path tables indexed by character and boss model IDs
-   during boot and scenario preload. */
+/* File 2's enemy picture and model file names, by enemy model number (D_0021F420, D_0021F710) and by the number of the
+   enemy's HE model (D_0021F680, D_0021F9A0). build_texture_file_name reads them. */
 
 #include "common.h"
 

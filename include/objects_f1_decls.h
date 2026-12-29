@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > objects_f1_decls.h */
+/* FILE 1 ONLY | include > objects_f1_decls.h */
 #ifndef OBJECTS_F1_DECLS_H
 #define OBJECTS_F1_DECLS_H
 

@@ -14,8 +14,7 @@
      private one's holder can unscramble or sign.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
    - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/asn1/x_pubkey.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -82,9 +81,7 @@
    as a string of bits. With no output given it only works out the length. Out: the length in bytes.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/x_pubkey.c i2d_X509_PUBKEY
 int i2d_X509_PUBKEY(a, pp)
 X509_PUBKEY *a;

@@ -10,25 +10,11 @@
 #include "actor_f2.h"
 #include "player_head_look_f2.h"
 
-/* By enemy set: whether it is dead, its health kept for the room, and the door it uses (rows of 0x60 bytes). */
-typedef struct {
-    u8 v;
-    u8 unk1[0x5F];
-} SetByte;
-
-typedef struct {
-    s16 hp;
-    u8 unk2[0x5E];
-} SetHp;
-
 extern u8 gFrameStep;
 extern WeaponFlags gWeapons[];
-extern SetByte gEnemySetsDead[];
-extern SetByte D_0071A054[];            /* the switch of the door the set's enemy uses */
-extern SetHp D_0071A04C[];
 extern SpeedRow gEnemySpeedsColumn1[];
 extern s16 D_249748[4];                 /* pairs of pushes to choose from */
-extern Character *D_0024B2C4;           /* the target of the enemy being run */
+extern Character *gEnemy41Target;           /* the target of the enemy being run */
 extern void (*gHitEffects[])(ActorF2 *o, s32 enemyKind);
 extern void (*D_0074E938[])(ActorF2 *o);
 extern void (*D_0074FF80[])(ActorF2 *o);
@@ -48,15 +34,15 @@ void Zombie_SetMotionBlend();
 void Player_ClearFrameCounterD2C();
 void Enemy_ResetKindBAndEDelays(void);
 void Effect_SpawnAtFloorBelow(f32 *pos);
-void Net_ReportHit();
+void Log_NoteHelpfulHit();
 void Knockback_StartRandomPair();
-void Sound_StartFromBank();
+void Attack_StartFromList();
 void request_spatial_actor_sound_bank12();
 void Enemy_PickShotSpots(ActorF2 *o);
-void func_00595390(s16 a, u8 b, f32 d, s16 c, s32 mode);
+void Camera_ShakeByKeys(s16 a, u8 b, f32 d, s16 c, s32 mode);
 void Effect_SpawnForEnemy();
-s32 func_00701F00();
-void func_00701FE0(ActorF2 *o);
+s32 Enemy41_IsRunHere();
+void Enemy41_ChooseNext(ActorF2 *o);
 s32 Enemy41_PickCloseAttack(ActorF2 *o);
 
 s32 Enemy_TestViewAndHeadingA(ActorF2 *o);

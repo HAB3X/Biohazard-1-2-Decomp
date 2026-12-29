@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c).
    HTTPS debug traces: the SSL state and alert callbacks, which print one character per step, the BIO byte capture
    and the layer's shutdown.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <errno.h>
 #include <stdio.h>
@@ -60,9 +59,7 @@ extern char D_0071ACA0[];
    up. sceHTTPSOpen hands it to the SSL library, which calls it at each stage of the opening exchange with the server.
    It passes one character for each stage to flowpoint_output, which does nothing in the released game, so a player
    never sees any of it. In: `ssl`, the connection; `where`, `ret`, the SSL library's details of the event.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttps.c https_info_cb
 void ssl_info_cb(SSL *ssl, int where, int ret) {
     int state;
@@ -223,9 +220,7 @@ void ssl_alert_cb(SSL *ssl, int where, int ret);
    the SSL library, which calls it for every event; only alerts are traced, each as one character passed to
    flowpoint_output (which does nothing in the released game).
    In: `ssl`, the connection; `where`, what kind of event; `ret`, the alert's number.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttps.c ssl_alert_cb
 void ssl_alert_cb(SSL *ssl, int where, int ret) {
     /* Not an alert (the SSL library sets the value 0x4000 in `where` for an alert): nothing to trace. */
@@ -447,9 +442,7 @@ void ssl_alert_cb(SSL *ssl, int where, int ret) {
 /* A developers' trace: keeps a copy of the first 255 bytes moving through a secure connection, received bytes in one
    area and sent bytes in another. The SSL library calls it on every read and write. In: `type`, 130 for a read and 131
    for a write; `src`, `len`, the bytes; `ret`, the read or write's result. Out: `ret`, unchanged.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttps.c https_accum
 int bio_dump_cb(void *unused1, int type, const char *src, int len, int unused5, int ret) {
     int n;
@@ -508,9 +501,7 @@ extern void (*free_func)(void *);
    signed statement of who a server is; the library holds those of the authorities it trusts.) The lobby's web browser
    calls it when the game leaves the online lobby (HttpTaskCleanup, lb_z07.c); the start-up functions call it to undo
    a failed start. Out: 0.
-   Name: from Monster Hunter's decomp.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's decomp. */
 // src: OPENBN src/http/scehttps.c sceHTTPSTerminate
 int sceHTTPSTerminate(void) {
     int i;

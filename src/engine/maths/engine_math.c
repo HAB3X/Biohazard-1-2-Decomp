@@ -12,10 +12,7 @@
    flvec01.c and flmat08.c); the ones marked as guesses in the symbol list follow their pattern. Most bodies are VU0
    instructions, which C cannot write: some are asm functions (written in the processor's own instructions), the rest C
    with an asm block. The code was first written for Monster Hunter 2's decomp (mh2-decomp, CC0):
-   src/sub_main/engine_math.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   src/sub_main/engine_math.c. */
 #include "capcom/common_9.h"
 #include "capcom/syswork.h"
 #include "capcom/model_2.h"
@@ -38,10 +35,7 @@
    Name: from Monster Hunter 1's symbols.
 
    match: the game's copy is hand-written machine instructions for VU0 (the vector unit: the console's maths helper that
-   works on four numbers at once); the C copy says the same for reading and for ports.
-
-   Games: Both games.
-   Versions: Japanese. */
+   works on four numbers at once); the C copy says the same for reading and for ports. */
 #ifdef NON_MATCHING   /* the same in C, for reading and ports; the original is hand-written VU0 */
 static void flPS2SinCosFast(f32 *out, f32 x) {
     f32 x2, x4, p;
@@ -129,10 +123,7 @@ L_sub:
     addu $a3, $zero, $zero
 }
 
-/* The second half of File 2's flPS2SinCosFast: the sum of powers and the sine. Only flPS2SinCosFast jumps into it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The second half of File 2's flPS2SinCosFast: the sum of powers and the sine. Only flPS2SinCosFast jumps into it. */
 asm void flPS2SinCosFastTail(void) {
     .set noreorder
     /* The sum of powers: with x the folded angle, x - x^3/6 + x^5/120 - ... (the four numbers from gSinCosSeries) gives
@@ -264,9 +255,7 @@ L_store:
 /* flSinCos: fl stands for Capcom's low-level library. Gives the sine (s) and cosine (c) of angle x, through the fast
    routine above (flPS2SinCosFast). The game uses it to turn directions (flvecRotX/Y/Z) and to set up the camera's lens
    (flmatMakeProjection).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1-SYM 0x00173620
 void flSinCos(f32 *s, f32 *c, f32 x) {
     f32 sinCos[4];
@@ -282,10 +271,7 @@ void flSinCos(f32 *s, f32 *c, f32 x) {
    go. The game starts most matrices this way (166 places: effects, models, bones) before turning and moving them.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   match: written as machine instructions, as the original is: C cannot place the last store where it sits.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: written as machine instructions, as the original is: C cannot place the last store where it sits. */
 // src: MH2 0x002ECDD0
 // src: MH1 0x00171CE0
 asm void flmatInit(void *lpmat) {
@@ -307,10 +293,7 @@ asm void flmatInit(void *lpmat) {
    the move. The angle setters below (flmatSetXYZ33 and the rest) start from it.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   match: written as machine instructions, as the original is: C cannot place the last store where it sits.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: written as machine instructions, as the original is: C cannot place the last store where it sits. */
 // src: MH2 0x002ECE00
 // src: MH1 0x00171D10
 asm void flmatInit33(void *lpmat) {
@@ -335,10 +318,7 @@ asm void flmatInit33(void *lpmat) {
    character's motion step is sized (compute_node_matrix_at_time, Actor_MoveByMotionStep and others).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   match: written as machine instructions, as the original is: C cannot place the last store where it sits.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: written as machine instructions, as the original is: C cannot place the last store where it sits. */
 // src: MH2 0x002ECE40
 // src: MH1 0x00171D50
 asm void flmatMakeScale(void *lpmat, f32 scale_x, f32 scale_y, f32 scale_z) {
@@ -368,10 +348,7 @@ asm void flmatMakeScale(void *lpmat, f32 scale_x, f32 scale_y, f32 scale_z) {
    and z (no turn) and keeps its move. Used by flmatScaleVector33 and flmatScaleFactor33.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   match: written as machine instructions, as the original is: C cannot place the last store where it sits.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: written as machine instructions, as the original is: C cannot place the last store where it sits. */
 // src: MH2 0x002ECE90
 // src: MH1 0x00171DA0
 asm void flmatMakeScale33(void *lpmat, f32 scale_x, f32 scale_y, f32 scale_z) {
@@ -405,10 +382,7 @@ asm void flmatMakeScale33(void *lpmat, f32 scale_x, f32 scale_y, f32 scale_z) {
    shine on shiny parts (Model_DrawParts, Effect_Draw and others).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   match: written as machine instructions, as the original is: C cannot place the last store where it sits.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: written as machine instructions, as the original is: C cannot place the last store where it sits. */
 // src: MH2 0x002ECEF0
 // src: MH1 0x00171E00
 asm void flmatMakeTrans(void *lpmat, f32 trans_x, f32 trans_y, f32 trans_z) {
@@ -440,13 +414,9 @@ asm void flmatMakeTrans(void *lpmat, f32 trans_x, f32 trans_y, f32 trans_z) {
 /* Turns matrix m further by angle (in radians) about the x axis, the left-right line, so a nod up or down: m's 3x3 part
    (the turn and size numbers) becomes m times the turn. The turn's rows are (1, 0, 0), (0, cos, sin), (0, -sin, cos),
    with cos and sin the angle's cosine and sine (flPS2SinCosFast). Every rotation below is built from these three.
-   Name: worked out from what it does.
 
    match: the sums use the instructions of VU0 (the vector unit: the console's maths helper that works on four numbers
-   at once); the C compiler cannot write them, so they are given as machine instructions.
-
-   Games: Both games.
-   Versions: Japanese. */
+   at once); the C compiler cannot write them, so they are given as machine instructions. */
 static inline void RotateX(f32 *m, f32 angle) {
     f32 sinCos[4];
     f32 s;
@@ -493,13 +463,9 @@ static inline void RotateX(f32 *m, f32 angle) {
 }
 
 /* Turns matrix m further by angle about the y axis (a turn left or right): m's 3x3 part becomes m times the turn.
-   Name: worked out from what it does.
 
    match: the sums use the instructions of VU0 (the vector unit: the console's maths helper that works on four numbers
-   at once); the C compiler cannot write them, so they are given as machine instructions.
-
-   Games: Both games.
-   Versions: Japanese. */
+   at once); the C compiler cannot write them, so they are given as machine instructions. */
 static inline void RotateY(f32 *m, f32 angle) {
     f32 sinCos[4];
     f32 s;
@@ -545,13 +511,9 @@ static inline void RotateY(f32 *m, f32 angle) {
 }
 
 /* Turns matrix m further by angle about the z axis (a roll): m's 3x3 part becomes m times the turn.
-   Name: worked out from what it does.
 
    match: the sums use the instructions of VU0 (the vector unit: the console's maths helper that works on four numbers
-   at once); the C compiler cannot write them, so they are given as machine instructions.
-
-   Games: Both games.
-   Versions: Japanese. */
+   at once); the C compiler cannot write them, so they are given as machine instructions. */
 static inline void RotateZ(f32 *m, f32 angle) {
     f32 sinCos[4];
     f32 s;
@@ -599,9 +561,7 @@ static inline void RotateZ(f32 *m, f32 angle) {
 
 /* Turns matrix m further by angle about the x axis (3x3 part only). Used to tip effects and items up or down, and for
    the eyes' movement (Face_UpdateEyes).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x002ECFF0
 // src: MH1 0x00171F70
 void flmatRotX33(void *lpmat, f32 angle) {
@@ -610,9 +570,7 @@ void flmatRotX33(void *lpmat, f32 angle) {
 
 /* Turns matrix m further by angle about the y axis, the up-down line (3x3 part only). Used to turn effects and doors'
    checks left or right (Effect_Draw, Coll_DoorLockAhead and others).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x002ED090
 // src: MH1 0x00172010
 void flmatRotY33(void *lpmat, f32 angle) {
@@ -621,9 +579,7 @@ void flmatRotY33(void *lpmat, f32 angle) {
 
 /* Turns matrix m further by angle about the z axis, the front-back line (3x3 part only). Used for the eyes
    (Face_UpdateEyes) and an enemy's bone tilt (Enemy_TiltBone).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x002ED130
 // src: MH1 0x001720B0
 void flmatRotZ33(void *lpmat, f32 angle) {
@@ -632,9 +588,7 @@ void flmatRotZ33(void *lpmat, f32 angle) {
 
 /* Sets m's turn to angle x about the x axis, then y about y, then z about z, from no turn. The move stays. The drawing
    code uses it to set a model's or effect's facing from its three angles (Model_DrawParts, Effect_Draw, Mtx_SetAngles).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x002ED1C0
 // src: MH1 0x00172140
 void flmatSetXYZ33(void *lpmat, f32 x, f32 y, f32 z) {
@@ -646,9 +600,7 @@ void flmatSetXYZ33(void *lpmat, f32 x, f32 y, f32 z) {
 
 /* Sets m's turn to angle x about the x axis, then z about z, then y about y, from no turn. The move stays. Used once,
    for items lying in a room (ItemActor_Update).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void flmatSetXZY33(void *lpmat, f32 x, f32 y, f32 z) {
     flmatInit33(lpmat);
     RotateX(lpmat, x);
@@ -658,9 +610,7 @@ void flmatSetXZY33(void *lpmat, f32 x, f32 y, f32 z) {
 
 /* Sets m's turn to angle y about the y axis, then x about x, then z about z, from no turn. The move stays. Used by the
    scene paths that move things during cut-scenes (SceneCurve_StepSlotMatrix, CurveTask_StepSlotMatrix).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void flmatSetYXZ33(void *lpmat, f32 x, f32 y, f32 z) {
     flmatInit33(lpmat);
     RotateY(lpmat, y);
@@ -670,9 +620,7 @@ void flmatSetYXZ33(void *lpmat, f32 x, f32 y, f32 z) {
 
 /* Sets m's turn to angle z about the z axis, then y about y, then x about x, from no turn. The move stays. Used by
    build_zyx_rotation_matrix in the in-game drawing code.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x002ED390
 // src: MH1 0x00172310
 void flmatSetZYX33(void *lpmat, f32 x, f32 y, f32 z) {
@@ -684,9 +632,7 @@ void flmatSetZYX33(void *lpmat, f32 x, f32 y, f32 z) {
 
 /* Turns m further: angle x about the x axis, then y about y, then z about z. Used for bones, held items and scripted
    moves (compute_node_matrix_at_time, Mtx_RotAngles and others).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x002ED560
 // src: MH1 0x001724E0
 void flmatRotXYZ33(void *lpmat, f32 x, f32 y, f32 z) {
@@ -697,9 +643,7 @@ void flmatRotXYZ33(void *lpmat, f32 x, f32 y, f32 z) {
 
 /* Turns m further: angle x about the x axis, then z about z, then y about y. Used once, for the item picture in the
    menus (setup_item_preview_model).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x002ED6F0
 void flmatRotXZY33(void *lpmat, f32 x, f32 y, f32 z) {
     RotateX(lpmat, x);
@@ -709,9 +653,7 @@ void flmatRotXZY33(void *lpmat, f32 x, f32 y, f32 z) {
 
 /* Turns m further: angle z about the z axis, then y about y, then x about x. Used by Mtx_RotAnglesZYX in the in-game
    drawing code.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void flmatRotZYX33(void *lpmat, f32 x, f32 y, f32 z) {
     RotateZ(lpmat, z);
     RotateY(lpmat, y);
@@ -720,9 +662,7 @@ void flmatRotZYX33(void *lpmat, f32 x, f32 y, f32 z) {
 
 /* Turns m further: angle z about the z axis, then x about x, then y about y. Used to turn a character from its three
    angles (Actor_BuildRotationFromTurns).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x002EDA20
 // src: MH1 0x00172670
 void flmatRotZXY33(void *lpmat, f32 x, f32 y, f32 z) {
@@ -733,9 +673,7 @@ void flmatRotZXY33(void *lpmat, f32 x, f32 y, f32 z) {
 
 /* Makes the camera's view matrix: a camera at eye looking at target, with up as roughly "up". Drawing puts every point
    through it to see it from the camera.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x002EDBC0
 // src: MH1 0x00172810
 void flmatMakeLookAt(void *lpmat, const void *posi, const void *lptarget, const void *lpup) {
@@ -787,10 +725,7 @@ void flmatMakeLookAt(void *lpmat, const void *posi, const void *lptarget, const 
    turn back the other way. Used once, by Mat_InvertRigid.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   match: written as machine instructions, as the original is: C cannot place the last store where it sits.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: written as machine instructions, as the original is: C cannot place the last store where it sits. */
 // src: MH2 0x002EDD20
 // src: MH1 0x001729E0
 asm void flmatTranspose33(void *lpmat) {
@@ -826,10 +761,7 @@ asm void flmatTranspose33(void *lpmat) {
    Name: from Monster Hunter 2's decomp.
 
    match: the sums use the instructions of VU0 (the vector unit: the console's maths helper that works on four numbers
-   at once); the C compiler cannot write them, so they are given as machine instructions.
-
-   Games: Both games.
-   Versions: Japanese. */
+   at once); the C compiler cannot write them, so they are given as machine instructions. */
 // src: MH2 0x002EDD70
 void flmatMul(void *lpdst, const void *lpsrc1, const void *lpsrc2) {
     asm {
@@ -873,10 +805,7 @@ void flmatMul(void *lpdst, const void *lpsrc1, const void *lpsrc2) {
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: the sums use the instructions of VU0 (the vector unit: the console's maths helper that works on four numbers
-   at once); the C compiler cannot write them, so they are given as machine instructions.
-
-   Games: Both games.
-   Versions: Japanese. */
+   at once); the C compiler cannot write them, so they are given as machine instructions. */
 // src: MH2 0x002EDDF0
 // src: MH1 0x00172AB0
 void flmatMul2(void *lpsrc1andres, const void *lpsrc2) {
@@ -922,10 +851,7 @@ void flmatMul2(void *lpsrc1andres, const void *lpsrc2) {
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: the sums use the instructions of VU0 (the vector unit: the console's maths helper that works on four numbers
-   at once); the C compiler cannot write them, so they are given as machine instructions.
-
-   Games: Both games.
-   Versions: Japanese. */
+   at once); the C compiler cannot write them, so they are given as machine instructions. */
 // src: MH2 0x002EDE70
 // src: MH1 0x00172B30
 void flmatMul33(void *lpdst, const void *lpsrc1, const void *lpsrc2) {
@@ -963,10 +889,7 @@ void flmatMul33(void *lpdst, const void *lpsrc1, const void *lpsrc2) {
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: the sums use the instructions of VU0 (the vector unit: the console's maths helper that works on four numbers
-   at once); the C compiler cannot write them, so they are given as machine instructions.
-
-   Games: Both games.
-   Versions: Japanese. */
+   at once); the C compiler cannot write them, so they are given as machine instructions. */
 // src: MH2 0x002EDED0
 // src: MH1 0x00172B90
 void flmatMul33_2(void *lpsrc1andres, const void *lpsrc2) {
@@ -999,13 +922,10 @@ void flmatMul33_2(void *lpsrc1andres, const void *lpsrc2) {
 /* Makes dst the inverse of src: the matrix that undoes it. It works for a turn with a size and a move: the 3x3 part is
    swapped across its diagonal and each row divided by its squared length (its length times itself), and the move is
    turned back through it. Used to see a point from a bone's, an enemy's or the camera's own place (Effect_Draw,
-   RoomCamera_RunItemOrDoorView and others).
+   RoomCamera_RunDoorView and others).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   match: written as machine instructions, as the original is: C cannot place the last store where it sits.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: written as machine instructions, as the original is: C cannot place the last store where it sits. */
 // src: MH2 0x002EDF20
 // src: MH1 0x00172BE0
 asm void flmatInvert(void *lpdst, const void *lpsrc) {
@@ -1074,10 +994,7 @@ asm void flmatInvert(void *lpdst, const void *lpsrc) {
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: written as machine instructions, as the original is (all four 16-byte reads before the four writes); no way of
-   writing it in C gave the same bytes.
-
-   Games: Both games.
-   Versions: Japanese. */
+   writing it in C gave the same bytes. */
 // src: MH2 0x002EDFF0
 // src: MH1 0x00172CB0
 asm void flmatCopy(void *lpdst, const void *lpsrc) {
@@ -1097,10 +1014,7 @@ asm void flmatCopy(void *lpdst, const void *lpsrc) {
    made one unit long, row 2 and then row 1 rebuilt at right angles). The animation code (anim.c) and player.c use it.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   match: written as machine instructions, as the original is: C cannot place the last store where it sits.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: written as machine instructions, as the original is: C cannot place the last store where it sits. */
 // src: MH2 0x002EE070
 // src: MH1 0x00172D30
 asm void flmatBlend(void *lpdst, const void *lpsrc1, const void *lpsrc2, f32 weight1, f32 weight2) {
@@ -1169,10 +1083,7 @@ asm void flmatBlend(void *lpdst, const void *lpsrc1, const void *lpsrc2, f32 wei
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: written as machine instructions, as the original is: the original works out one address twice, which the C
-   compiler will not do.
-
-   Games: Both games.
-   Versions: Japanese. */
+   compiler will not do. */
 // src: MH2 0x002EE140
 // src: MH1 0x00172E00
 asm void flvecApplyMat33(void *vertex_out, const void *vertex_in, const void *lpmat) {
@@ -1209,10 +1120,7 @@ asm void flvecApplyMat33(void *vertex_out, const void *vertex_in, const void *lp
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: written as machine instructions, as the original is: the original works out one address twice, which the C
-   compiler will not do.
-
-   Games: Both games.
-   Versions: Japanese. */
+   compiler will not do. */
 // src: MH2 0x002EE1B0
 // src: MH1 0x00172E70
 asm void flvecApplyMat33_2(void *lpvec, const void *lpmat) {
@@ -1244,15 +1152,13 @@ asm void flvecApplyMat33_2(void *lpvec, const void *lpmat) {
     addiu sp, sp, 0x10
 }
 
-/* Puts a point through a whole matrix: out = vec turned and sized by m's 3x3 part, then moved by its row 3. Used to
-   place points on screen for sprites and lines (project_and_emit_flat_sprite and others).
+/* Puts a point through a whole matrix: out = vec turned and sized by m's 3x3 part, then moved by its row 3 and divided
+   by the w that gives, as a perspective matrix needs. out gets four numbers. Used to place points on screen for sprites
+   and lines (project_and_emit_flat_sprite and others).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: written as machine instructions, as the original is: the original works out one address twice, which the C
-   compiler will not do.
-
-   Games: Both games.
-   Versions: Japanese. */
+   compiler will not do. */
 // src: MH2 0x002EE320
 // src: MH1 0x00172F60
 asm void flvecApplyMatTrans(void *vertex_out, const void *vertex_in, const void *lpmat) {
@@ -1296,9 +1202,7 @@ asm void flvecApplyMatTrans(void *vertex_out, const void *vertex_in, const void 
 /* clang-format on */
 
 /* Turns vec by angle about the x axis. Used to draw the map screen (Map_DrawScreen).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x002EE3B0
 // src: MH1 0x00172FF0
 void flvecRotX(void *lpvec, f32 angle) {
@@ -1315,9 +1219,7 @@ void flvecRotX(void *lpvec, f32 angle) {
 
 /* Turns vec by angle about the y axis. The enemies' and characters' code uses it to turn a direction left or right (128
    places, such as Dog_BiteHeldTarget).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x002EE430
 // src: MH1 0x00173070
 void flvecRotY(void *lpvec, f32 angle) {
@@ -1333,9 +1235,7 @@ void flvecRotY(void *lpvec, f32 angle) {
 }
 
 /* Turns vec by angle about the z axis. Used to draw the map screen (Map_DrawScreen, Map_DrawDoors).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x002EE4B0
 void flvecRotZ(f32 *vec, f32 angle) {
     f32 s;
@@ -1354,10 +1254,7 @@ void flvecRotZ(f32 *vec, f32 angle) {
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: the sums use the instructions of VU0 (the vector unit: the console's maths helper that works on four numbers
-   at once); the C compiler cannot write them, so they are given as machine instructions.
-
-   Games: Both games.
-   Versions: Japanese. */
+   at once); the C compiler cannot write them, so they are given as machine instructions. */
 // src: MH2 0x002EE530
 // src: MH1 0x001730F0
 f32 flvecCalcLength(const void *lpvec) {
@@ -1387,10 +1284,7 @@ f32 flvecCalcLength(const void *lpvec) {
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: the sums use the instructions of VU0 (the vector unit: the console's maths helper that works on four numbers
-   at once); the C compiler cannot write them, so they are given as machine instructions.
-
-   Games: Both games.
-   Versions: Japanese. */
+   at once); the C compiler cannot write them, so they are given as machine instructions. */
 // src: MH2 0x002EE580
 // src: MH1 0x00173140
 f32 flvecCalcDistance(const void *lpvec1, const void *lpvec2) {
@@ -1426,10 +1320,7 @@ f32 flvecCalcDistance(const void *lpvec1, const void *lpvec2) {
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: written as machine instructions, as the original is: the original works out one address twice, which the C
-   compiler will not do.
-
-   Games: Both games.
-   Versions: Japanese. */
+   compiler will not do. */
 // src: MH2 0x002EE5F0
 // src: MH1 0x001731B0
 asm void flvecNormalize(void *lpvec) {
@@ -1467,10 +1358,7 @@ asm void flvecNormalize(void *lpvec) {
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: the sums use the instructions of VU0 (the vector unit: the console's maths helper that works on four numbers
-   at once); the C compiler cannot write them, so they are given as machine instructions.
-
-   Games: Both games.
-   Versions: Japanese. */
+   at once); the C compiler cannot write them, so they are given as machine instructions. */
 // src: MH2 0x002EE660
 // src: MH1 0x00173220
 f32 flvecInnerProduct(const void *lpvec1, const void *lpvec2) {
@@ -1503,10 +1391,7 @@ f32 flvecInnerProduct(const void *lpvec1, const void *lpvec2) {
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: written as machine instructions, as the original is: the original works out one address twice, which the C
-   compiler will not do.
-
-   Games: Both games.
-   Versions: Japanese. */
+   compiler will not do. */
 // src: MH2 0x002EE6C0
 // src: MH1 0x00173280
 asm void flvecOuterProduct(void *lpdst, const void *lpvec1, const void *lpvec2) {
@@ -1547,10 +1432,7 @@ asm void flvecOuterProduct(void *lpdst, const void *lpvec1, const void *lpvec2) 
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: the sums use the instructions of VU0 (the vector unit: the console's maths helper that works on four numbers
-   at once); the C compiler cannot write them, so they are given as machine instructions.
-
-   Games: Both games.
-   Versions: Japanese. */
+   at once); the C compiler cannot write them, so they are given as machine instructions. */
 // src: MH2 0x002EEAD0
 // src: MH1 0x00173680
 f32 flSqrt(f32 x) {
@@ -1573,9 +1455,7 @@ f32 flSqrt(f32 x) {
 
 /* Turns a quaternion (four numbers x, y, z, w that hold a turn; animations use them) into a matrix with that turn and
    no move. The quaternion need not be one unit long; all zeros gives no turn.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x002EEB00
 // src: MH1-SYM 0x001736B0
 void flQuatCnv(const f32 *lpquat, void *lpmat) {
@@ -1611,9 +1491,7 @@ void flQuatCnv(const f32 *lpquat, void *lpmat) {
 
 /* Multiplies two quaternions (four numbers that hold a turn: see flQuatCnv): out = a * b, the turn b followed by the
    turn a. Enemies use it to turn toward a point (Licker_GetHeadingToPoint and others).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void flQuatMul(const f32 *a, const f32 *b, f32 *out) {
     out[3] = a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2];
     out[0] = a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1];

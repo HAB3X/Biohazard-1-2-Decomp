@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > items > reserve_item_slot_for_player_f2.c */
-/* Items, File 2: reserving an item for the player who is picking it up.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Items, File 2: reserving an item for the player who is picking it up. */
 
 #include "common.h"
 #include "thing.h"
@@ -18,12 +15,7 @@
    player's items have already been dropped (flag 0x2000000, which Char_DropHeldItems sets when the player goes down).
 
    How the games differ: File 1's is ItemSlot_Reserve.
-   When it runs: when a player swaps items with another player (called only from File 2 code not yet turned into C,
-   Char_SwapItemWithPlayer).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When it runs: when a player swaps items with another player (Char_SwapItemWithPlayer). */
 void reserve_item_slot_for_player(u8 slot, u8 player) {
     ItemSlot *e = &gRoomItems[slot];
 

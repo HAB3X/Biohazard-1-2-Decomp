@@ -9,8 +9,7 @@
    Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways); cipher: one
    way of scrambling data with a key (DES, RC2 and RC4 are three); SSL, TLS, handshake: the agreed way two computers set
    up a scrambled link; the opening exchange of keys and certificates is the handshake. SSL 2, SSL 3 and TLS 1 are its
-   versions. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   versions. Other words: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -36,9 +35,7 @@ SslCipherEntry D_00718A20[8] = {
 
 /* Gives one of SSL 2's 8 cipher choices by its place.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by ssl23_get_cipher.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by ssl23_get_cipher. */
 // src: PES6 src/overlays/https/func_00BCA090.c func_00BCA090
 void *ssl2_get_cipher(u32 index) {
     if (index < 8U) {

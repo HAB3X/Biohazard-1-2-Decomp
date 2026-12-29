@@ -1,17 +1,14 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > enemy_head_spot_and_entry_f2.c */
-/* Single steps of three of File 2's enemies. */
+/* Two steps of File 2's enemies: how the caterpillar turns its head to its target, and how enemy type 32 goes to a
+   free spot. */
 
 #include "common.h"
 #include "enemy_head_spot_and_entry_f2.h"
 
 /* Turns the head to the target, some way each frame; straight ahead when it goes for nobody, in some motions, and when
    the target is behind it.
-   match: a goto here, as the original jumps the same way.
-   Runs when Caterpillar_UpdateF2 calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Caterpillar_UpdateF2 calls it. */
 void Caterpillar_TurnHeadToTarget(LookingActor *o, u8 fixed) {
     s16 ang[3];
     s16 motion;
@@ -19,18 +16,18 @@ void Caterpillar_TurnHeadToTarget(LookingActor *o, u8 fixed) {
     Mat44 *head;
     Mat44 *neck;
 
-    D_0024B1F4 = o->target;
-    if (D_0024B1F4 == NULL) {
+    gCaterpillarTarget = o->target;
+    if (gCaterpillarTarget == NULL) {
         ang[0] = ang[1] = ang[2] = 0;
     } else if ((u8)Caterpillar_CanGoForPlayer() == 0) {
         ang[0] = ang[1] = ang[2] = 0;
     } else {
-        for (D_0024B200 = 0;; D_0024B200++) {
+        for (gCaterpillarLoop = 0;; gCaterpillarLoop++) {
             if (fixed == 0) {
-                if (D_0073C910[D_0024B200] == 0xFFFF) {
+                if (D_0073C910[gCaterpillarLoop] == 0xFFFF) {
                     break;
                 }
-                motion = D_0073C520[D_0073C910[D_0024B200]].motion;
+                motion = D_0073C520[D_0073C910[gCaterpillarLoop]].motion;
             }
             if (motion == o->motion) {
                 ang[0] = ang[1] = ang[2] = 0;
@@ -38,7 +35,7 @@ void Caterpillar_TurnHeadToTarget(LookingActor *o, u8 fixed) {
             }
         }
         head = o->model->head;
-        neck = D_0024B1F4->model->neck;
+        neck = gCaterpillarTarget->model->neck;
         y = head->m[3][1];
         head->m[3][1] = neck->m[3][1];
         neck->m[3][1] = y;
@@ -93,10 +90,7 @@ done:
 }
 
 /* Goes to the one of two spots whose event flag is set, the nearer one when both are, and starts the next step there.
-   Runs as entry 14 of the table that func_005D4E30 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 14 of the table that Enemy32_RunMoveAction reads. */
 void Enemy32_StepGoToOpenSpot(Walker32 *o) {
     s32 hit;
     s32 open;

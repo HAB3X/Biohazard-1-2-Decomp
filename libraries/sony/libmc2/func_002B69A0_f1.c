@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B69A0.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int buf[0x200]; int f800; int f804; char cwd[0x80]; int f888; int f88C; int f890; int f894; } MC2Cache69A0;
 extern MC2Cache69A0 D_00268048[];
 extern void* memcpy(void*, const void*, unsigned int);
@@ -12,9 +11,7 @@ extern char D_00223448[2];
 
 /* Resets what the library remembers about both memory cards: nothing held in memory, the card still to be looked at,
    and the current folder back at the top ("/"). Runs when the library starts. Out: 1.
-   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2Init calls it.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2Init calls it. */
 // src: SYPHON src/lib/func_002B69A0.c _sceMcFatInit
 int _sceMcFatInit(void) {
     int i;

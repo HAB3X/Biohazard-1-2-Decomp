@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_mempool.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_mempool.c).
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_mempool.c
 /*
@@ -13,9 +12,7 @@
 
 /* Sets up an empty memory pool. (A pool remembers every block taken through it, so all can be wiped and freed
    together.)
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0/bsafe_mempool.c
 void B_MemoryPoolConstructor(BsafeMemoryPool *pool)
 {
@@ -23,9 +20,7 @@ void B_MemoryPoolConstructor(BsafeMemoryPool *pool)
 }
 
 /* Frees a pool's blocks and its list of them.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 void B_MemoryPoolDestructor(BsafeMemoryPool *pool)
 {
     B_MemoryPoolReset(pool);
@@ -33,9 +28,7 @@ void B_MemoryPoolDestructor(BsafeMemoryPool *pool)
 }
 
 /* Frees every block a pool holds: through the block's own clean-up function if it has one, otherwise wiped first.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 void B_MemoryPoolReset(BsafeMemoryPool *pool)
 {
     unsigned int i;
@@ -59,9 +52,7 @@ void B_MemoryPoolReset(BsafeMemoryPool *pool)
 }
 
 /* Takes a block of memory that the pool will own. Out: 0, or an error when memory runs out.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int B_MemoryPoolAlloc(BsafeMemoryPool *pool, void **outPtr, unsigned int size)
 {
     void *p = T_malloc(size);
@@ -72,9 +63,7 @@ int B_MemoryPoolAlloc(BsafeMemoryPool *pool, void **outPtr, unsigned int size)
 }
 
 /* Takes a block the pool will own and copies data into it. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int B_MemoryPoolAllocAndCopy(BsafeMemoryPool *pool, void **outPtr, const void *src, unsigned int size)
 {
     int status = B_MemoryPoolAlloc(pool, outPtr, size);
@@ -86,9 +75,7 @@ int B_MemoryPoolAllocAndCopy(BsafeMemoryPool *pool, void **outPtr, const void *s
 
 /* Puts an existing block under a pool's care, with no clean-up function of its own. If the pool's list cannot grow, the
    block is wiped and freed here. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int B_MemoryPoolAdoptData(BsafeMemoryPool *pool, void **pData, unsigned int size)
 {
     int status;
@@ -104,9 +91,7 @@ int B_MemoryPoolAdoptData(BsafeMemoryPool *pool, void **pData, unsigned int size
 }
 
 /* Adds a block and its clean-up function to a pool's list, which grows ten places at a time. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int B_MemoryPoolAdoptHelper(BsafeMemoryPool *pool, void *data, unsigned int size, BsafeDestructorFn destructor)
 {
     if (pool->capacity < pool->count + 1) {
@@ -130,9 +115,7 @@ int B_MemoryPoolAdoptHelper(BsafeMemoryPool *pool, void *data, unsigned int size
 }
 
 /* Changes the size of a block in a pool; a block the pool does not own yet is adopted. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int B_MemoryPoolRealloc(BsafeMemoryPool *pool, void **pData, unsigned int newSize)
 {
     BsafePoolEntry *entry = B_MemoryPoolFindAllocedObject(pool, *pData);
@@ -151,9 +134,7 @@ int B_MemoryPoolRealloc(BsafeMemoryPool *pool, void **pData, unsigned int newSiz
 }
 
 /* Frees one block of a pool and clears the caller's note of where it was. A block the pool does not own is left alone.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 void B_MemoryPoolFree(BsafeMemoryPool *pool, void **pData)
 {
     BsafePoolEntry *entry = B_MemoryPoolFindAllocedObject(pool, *pData);
@@ -170,9 +151,7 @@ void B_MemoryPoolFree(BsafeMemoryPool *pool, void **pData)
 }
 
 /* Finds a pool's entry for a block. Out: the entry, or 0 when the pool does not own it.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 BsafePoolEntry *B_MemoryPoolFindAllocedObject(BsafeMemoryPool *pool, void *dataPtr)
 {
     unsigned int i;

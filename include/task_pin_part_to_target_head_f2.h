@@ -20,7 +20,7 @@ typedef struct {
     BonePlace *head;    /* 0x874 */
 } TargetHeadModel;
 
-extern Vec3 D_00715CB0;
+extern Vec3 gHeadPinOffset;
 
 s32 Task_Free();
 

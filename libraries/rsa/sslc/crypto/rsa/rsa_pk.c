@@ -13,8 +13,7 @@
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #define RSA_PK_FILE "./pubkey/rsa/../../pubkey/rsa/rsa_pk.c"
 #include <stdio.h>
@@ -29,9 +28,7 @@
 /* Gives an RSA key record's option marks (single bits that switch its options), all as one number; 0 for no record.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_pk.c RSA_flags
 int RSA_flags(RSA *r) {
     return (r != 0) ? r->flags : 0;
@@ -42,9 +39,7 @@ int RSA_flags(RSA *r) {
    area, or 0 when it cannot be made.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_pk.c rsa_get_pk_ctx
 void *rsa_get_pk_ctx(RSA *rsa) {
     void *ctx = 0;

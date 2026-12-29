@@ -5,8 +5,7 @@
    Words used here: a header is the short description at the front of a sound file (its rate, channels, loop points and
    so on); the decoder (unpacker) turns packed sound data back into sound values; a loop is a stretch of a sound that
    plays again and again, as music does.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
 int ADX_DecodeInfoAu(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
@@ -15,9 +14,7 @@ int ADX_DecodeInfoAu(unsigned char *buf, int len, short *hdrlen, signed char *hd
 /* Reads an AU sound's header and sets the unpacker up for it, with no loop. Out: where the sound data starts, or 0
    for a bad header.
    ADXB_DecodeHeader calls it when a sound's header is an AU one.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxau.c ADXB_DecodeHeaderAu
 int ADXB_DecodeHeaderAu(AdxbObj *adxb, unsigned char *hdr, int size) {
     short hdrlen;

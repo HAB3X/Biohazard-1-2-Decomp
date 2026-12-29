@@ -8,10 +8,7 @@
 
    The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   pieces are numbered from 0. */
 
 #include "common.h"
 #include "enums/scenario.h"
@@ -51,14 +48,9 @@
 
 /* Attack step 0 of the crow, the dive and peck: runs the piece it is in. The six pieces: set up the climb
    (Crow_AttackSetUp), climb toward the target (Crow_AttackClimb), tip over and dive (Crow_StartDiveAtTarget and
-   Crow_CheckDiveEnd,
-   still machine code), tumble after the dive (Crow_AttackSpinFall), and fly off to come round again
-   (Crow_AttackTurnAway).
+   Crow_CheckDiveEnd), pull out of the dive (Crow_AttackPullOut), and fly off to come round again (Crow_AttackTurnAway).
    Runs once a frame while File 2's crow is in this step; you see it rise, dive at someone and pull away.
-   Where it sits: action 2, step 0 in File 2's crow tables (step_tables_f2.c).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Where it sits: action 2, step 0 in File 2's crow tables (step_tables_f2.c). */
 void Crow_AttackStep0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -74,7 +66,7 @@ void Crow_AttackStep0(Thing *t) {
         Crow_CheckDiveEnd(t);
         break;
     case 4:
-        Crow_AttackSpinFall(t);
+        Crow_AttackPullOut(t);
         break;
     case 5:
         Crow_AttackTurnAway(t);
@@ -84,10 +76,7 @@ void Crow_AttackStep0(Thing *t) {
 
 /* Attack piece 0 of the crow: clears its tilt, sets a half-second countdown, a climb of 4 game units a frame, and
    starts motion 9 (rising).
-   Called by Crow_AttackStep0 and Crow_AttackStep1.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Crow_AttackStep0 and Crow_AttackStep1. */
 void Crow_AttackSetUp(Thing *t) {
     t->act[2]++; /* on to the next piece */
     t->rot[2] = 0;
@@ -101,10 +90,7 @@ void Crow_AttackSetUp(Thing *t) {
 /* Attack piece 1 of the crow: it climbs before its dive, by the climb speed Crow_AttackSetUp gave it (unkD0; its
    motion does not move it), and turns toward its target. A crow whose unk_4 is not 0 stays 20 game units under the
    room's ceiling (D_0047092C). When the half-second countdown runs out it tips over (motion 10) with a cry (sound 8)
-   and goes on to piece 2. Runs once a frame in that piece of attack steps 0 and 1.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   and goes on to piece 2. Runs once a frame in that piece of attack steps 0 and 1. */
 void Crow_AttackClimb(Thing *t) {
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->pos[1] += t->unkD0;
@@ -122,28 +108,24 @@ void Crow_AttackClimb(Thing *t) {
 }
 
 /* Starts the crow pulling out of its dive: moves on to the next piece, stops it touching anything, sets a timer of
-   10 / frame step frames (5 frames at the normal 30 a second), and works out how much to slow down and how far to
-   tip the nose back up each frame so both are done when the timer ends. The same as Actor_BeginSlide.
-   Called only from code still in machine code (the dive pieces).
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_005B7DE0(ActorF2 *a) {
+   10 / frame step frames (5 frames at the normal 30 a second), and works out the change of speed and how far to tip the
+   nose back up each frame, so that it is level when the timer ends. The same as Actor_BeginSlide.
+   Runs when a dive ends (enemy_type_updates_f2.c). */
+void Crow_BeginPullOut(ActorF2 *a) {
     a->act[2]++; /* on to the next piece */
     a->contactFlags |= 1;
     a->timer1 = 0xA / gFrameStep;
+    /* @bug: the share of the speed is added, not taken off, so the crow speeds up as it pulls out (as in File 1's
+       dives, crow.c). */
     Vec3_Scale(((ActorAltF2 *)a)->accel, &a->unkD18, 1.0f / (f32)(a->timer1 + 1));
     a->unk98 = (f32)-a->rot[0] / (f32)a->timer1;
 }
 
-/* Attack step 1 of the crow, the dive that clings on: runs the piece it is in, the same six pieces as step 0. How it
-   differs in the game is in the dive pieces themselves (Crow_StartDiveAtTarget and Crow_CheckDiveEnd, still machine
-   code); in File
-   1 the clinging dive aims lower and holds on when it touches (Crow_DiveLatchStep).
+/* Attack step 1 of the crow, the dive that clings on: runs the piece it is in, the same six pieces as step 0. The
+   difference is in how the dive ends (Crow_CheckDiveEnd): this one takes hold of a character it touches and goes on to
+   step 2, the pecking.
    Runs once a frame while File 2's crow is in this step; you see it dive at someone.
-   Where it sits: action 2, step 1 in File 2's crow tables (step_tables_f2.c).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Where it sits: action 2, step 1 in File 2's crow tables (step_tables_f2.c). */
 void Crow_AttackStep1(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -159,7 +141,7 @@ void Crow_AttackStep1(Thing *t) {
         Crow_CheckDiveEnd(t);
         break;
     case 4:
-        Crow_AttackSpinFall(t);
+        Crow_AttackPullOut(t);
         break;
     case 5:
         Crow_AttackTurnAway(t);
@@ -177,9 +159,7 @@ void Crow_AttackStep1(Thing *t) {
    How the games differ: File 2 sets the crow's "holding" mark while it runs (so Enemy_HasActionTwoFlag answers 1 and
    the character stays held) and clears it when the crow lets go, and it does not first check that it has a target.
    Where it sits: action 2, step 2 in File 2's crow tables (step_tables_f2.c).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Crow_PeckGrabbedPlayer(Thing *t) {
     Thing *target = t->target;
     f32 bonePos[4];
@@ -251,10 +231,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
 
 /* The second copy of the crow holds on to the player it caught and pecks: three pecks (motions 14 and 9) kept at the
    player's head by Enemy_StayAtTargetHead, then it lets go in motion 15 and goes back to action 1, step 8.
-   Runs as entry 2 of the table that func_006F4D00 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that func_006F4D00 reads. */
 void Crow_PeckGrabbedPlayer2(Thing *t) {
     Thing *target = t->target;
 
@@ -323,10 +300,7 @@ void Crow_PeckGrabbedPlayer2(Thing *t) {
    rows of three standing steps (its variant picks the row). From a step in its row it moves at random to one of the
    other two; from any step of 7 or more (flying) it goes to step 9 (coming down to land).
    Runs when a standing crow's wait is over; you see it change to another fidget, or land.
-   Called by Crow_IdlePeckOrLook, Crow_MoveStep0, Crow_MoveStep0F2 and 12 others.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Crow_IdlePeckOrLook, Crow_MoveStep0, Crow_MoveStep0F2 and 12 others. */
 void Crow_ChooseNextMoveStep(Thing *t) {
     s8 i;
 
@@ -363,10 +337,7 @@ void Crow_ChooseNextMoveStep(Thing *t) {
 /* With a target, takes off (action 1, step 7); but when its interest in the target is under 250 (of 8191) and its
    stir timer is 0, it only goes on to its next standing step.
    Runs when a standing crow has watched someone for a while; you see it take off, or carry on standing.
-   Called by Crow_MoveStep0F2, Crow_MoveStep1F2, Crow_MoveStep2F2 and 3 others.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Crow_MoveStep0F2, Crow_MoveStep1F2, Crow_MoveStep2F2 and 3 others. */
 void Crow_TakeOffOrChooseNextStepF2(Thing *t) {
     if (t->target == NULL) {
         return;
@@ -389,10 +360,7 @@ void Crow_TakeOffOrChooseNextStepF2(Thing *t) {
 /* Starts an action at a step: it remembers the action and step it was in, starts the new step's timers and tells the
    other players: with message 32 (0x20) for action 10, with message 1 for any other.
    Runs whenever File 2's crow moves to a new action, such as back to flying after an attack.
-   Called by Crow_AttackTurnAway, Crow_HurtAndTakeOffStepF2, Crow_PeckGrabbedPlayer and 4 others.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Crow_AttackTurnAway, Crow_HurtAndTakeOffStepF2, Crow_PeckGrabbedPlayer and 4 others. */
 void Crow_StartActionF2(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -410,10 +378,7 @@ void Crow_StartActionF2(Thing *t, s32 act, s32 step) {
 
 /* Puts the crow in step 13 of action 1, the glide to the place another player's machine sent (Crow_GlideToSentPose).
    Runs online when another machine sends where the crow is.
-   Held in row 5 of gEnemySlideStarts, which Enemy_StartSlideToSavedPose runs.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Held in row 5 of gEnemySlideStarts, which Enemy_StartSlideToSavedPose runs. */
 void Crow_StartSlideToSavedPose(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 0xD;
@@ -428,10 +393,7 @@ void Crow_StartSlideToSavedPose(ActorF2 *a) {
    Runs once a frame for each tentacle tip in play; you see it move.
    How the games differ: File 1's copy also checks the floor of the pool it sits in, hides it and asks whether the game
    is online; File 2 uses its own action table and its own way of moving by its animation.
-   Where it sits: row 36 of File 2's table of enemy updates (update_slots_f2.c).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Where it sits: row 36 of File 2's table of enemy updates (update_slots_f2.c). */
 void TentacleTip_Update(Thing *t) {
     s32 r;
     void *target;
@@ -470,10 +432,7 @@ void TentacleTip_Update(Thing *t) {
 
 /* Sets up the tentacle tip when it first appears: the way it is turned, the shapes the game tests hits and bumps
    against, its size, whether it is drawn, and its starting action (hidden, action 5, or moving about, action 1).
-   Runs on its first frame (action 0); you see it appear, or not, as its set says.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs on its first frame (action 0); you see it appear, or not, as its set says. */
 void TentacleTip_Init(Thing *t) {
     f32 s;
 
@@ -485,14 +444,14 @@ void TentacleTip_Init(Thing *t) {
     t->motion = -1;
     t->shadowDef = D_0023ABF8[0];
     t->hitShape = D_0023ABFC[0];
-    t->postureQuat = *D_0023AC00[0];
-    *(ThingVec4 *)t->sphere = t->postureQuat;
+    t->bodySphere = *D_0023AC00[0];
+    *(ThingVec4 *)t->sphere = t->bodySphere;
     *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
     t->enemyFlags |= 0x40;
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
-    t->unk551 = 5;
+    t->aimBone = 5;
     t->lookBone = 4;
     memset(t->prevAct, 0, 4);
     memset(&t->timer0, 0, 8);

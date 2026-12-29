@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > dsa > dsa_internal.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dsa_internal.c). DSA_new_internal and DSA_free_internal: the
-   default constructor and destructor of the DSA method table. SSL-C adds flags (1 at creation), method_mont_p (a
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dsa_internal.c). DSA_new_internal: the default
+   constructor of the DSA method table. SSL-C adds flags (1 at creation), method_mont_p (a
    Montgomery context, freed with BN_MONT_CTX_free) and moves references after them.
    Words used here:
    - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
@@ -12,8 +12,7 @@
    - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
      first.
    - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
-   - @bug: a mistake in the original code, kept because the game has it.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   - @bug: a mistake in the original code, kept because the game has it. */
 
 #include <stdio.h>
 #include "rcom/r_com.h"
@@ -27,9 +26,7 @@
    @bug: it never checks that the memory was given; with none, the game would crash here.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dsa/dsa_internal.c DSA_new_internal
 DSA *DSA_new_internal(void) {
     DSA *ret;

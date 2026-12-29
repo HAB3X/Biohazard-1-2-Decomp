@@ -6,9 +6,7 @@
    network check, run before File 2 goes online) uses them to scramble, unscramble and check its data; the player
    sees only the check's progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of
    Sony's BB Navigator). Words such as block scrambler, chaining rule, pool and RSA are explained in
-   libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   libraries/README.md. */
 
 #define AHFeedbackCipherEncryptInit func_006B2CF8
 #define AH_RSAEncryptionInitCommon func_006B49F8
@@ -27,9 +25,7 @@ int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt);
    scrambler and the chaining rule, checks they use the same block size, and takes holding memory of two blocks. Out:
    0, BE_INPUT_DATA when the block sizes differ, BE_ALLOC when memory runs out, or the starts' errors. Runs during
    the DNAS check, when it starts scrambling with DES or another block scrambler.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 AHFeedbackCipherEncryptInit
 int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *chooser, void *surrender)
 {
@@ -67,9 +63,7 @@ int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *choose
 
 /* Frees one block of a pool, through its clean-up function or wiped with zeros first, and sets the caller's pointer
    to nothing. The same code as RSA's B_MemoryPoolFree, but this copy answers. Out: 0, or 600 when the pool does not
-   own the block. No caller was found in the C or the asm.
-   Games: File 2 only.
-   Versions: Japanese. */
+   own the block. No caller was found in the C or the asm. */
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolFree (the same code, but this copy returns a status)
 int func_006C4C10(BsafeMemoryPool *pool, void **pData)
 {
@@ -91,9 +85,7 @@ int func_006C4C10(BsafeMemoryPool *pool, void **pData)
    (isEncrypt 1) the data it may collect is 11 bytes less, the room the standard filling needs; for unscrambling (0)
    the whole block. Blocks under 12 bytes are refused (no room for filling and data). Out: 0, BE_NOT_SUPPORTED for a
    block under 12 bytes, or BE_ALLOC when memory runs out. Runs during the DNAS check, when an RSA scrambler starts.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionInitCommon
 int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
 {
@@ -123,9 +115,7 @@ int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
 
 /* Finds a pool's entry for a block. Out: the entry, or 0 when the pool does not own it. Runs during the DNAS check,
    when a block is resized or freed.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolFindAllocedObject
 BsafePoolEntry *B_MemoryPoolFindAllocedObject(BsafeMemoryPool *pool, void *dataPtr)
 {
@@ -146,9 +136,7 @@ BsafePoolEntry *B_MemoryPoolFindAllocedObject(BsafeMemoryPool *pool, void *dataP
 
 /* Takes memory for the crypto library, from the program's own memory (malloc); a request for 0 bytes is treated as
    1. Out: the memory, or 0 when there is none. Runs during the DNAS check, whenever the library takes memory.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 T_malloc
 void *T_malloc(unsigned int size)
 {
@@ -160,9 +148,7 @@ void *T_malloc(unsigned int size)
 /* Changes the size of a block of the crypto library's memory; with no block given, takes a new one. When there is
    not enough memory, the old block is freed too and the answer is 0, so the caller has nothing left. Runs during the
    DNAS check, when the library resizes memory.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 T_realloc
 void *T_realloc(void *ptr, unsigned int size)
 {

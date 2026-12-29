@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > not sorted yet > follow_tasks_f1.c */
 /* File 1's every-frame tasks that follow a room model: one plays a sound at it, one turns a room model with its
-   owner.
-   Games: File 1 only.
-   Versions: Japanese. */
+   owner. */
 
 #include "common.h"
 #include "ver.h"
@@ -41,10 +39,7 @@ typedef struct {
    while that part's value (its float at 0x214; what it holds is not known yet) is at or above a set level
    (D_00239DC4), plays one of two bank-2 sounds, 0x39 or 0x3A (picked at random), at the part. Steps: 0 find the part
    (none: go to 2); 1 play while the value is high enough; 2 end. It is row 1 of the task table D_00707F30. Which part
-   and which sounds those are in the game is not known yet.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   and which sounds those are in the game is not known yet. */
 void Task_PlaySoundAtFollowedPart(ActorTask *task) {
     DrawObjFull *o;
     FollowedActor *thing;
@@ -116,10 +111,7 @@ void Model_ClearSlotFlag(u8 n);
    while it is 2; tasks of other kinds do not turn. It keeps the model at the slot's table place (lifted by the
    owner's height) and lets go of the model when the owner's count reaches 255. A full turn takes 256 frames, about
    8.5 seconds at 30 a second. Steps: 0 take the model's slot (its place in the list of movable models); 1 turn; 2
-   let go. Job_TurnRoomModelsAndBack starts one for each model; the player sees the model turn.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   let go. Job_TurnRoomModelsAndBack starts one for each model; the player sees the model turn. */
 void Task_TurnRoomModelWithOwner(SlotTurnTask *task) {
     Thing *owner = task->owner;
 

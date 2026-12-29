@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-s8 Browser_IsDialogIdle(void);
+s8 Browser_HasNoPage(void);
 s32 CheckAllImages(void);
 extern u8 gPersonalData[];
 

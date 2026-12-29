@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | game > weapons > aiming_curve_tables_f2.c */
-/* Two-handed weapon part 6-axis animation curve tracks by character kind and model. */
+/* Two-handed weapon part 6-axis animation curve tracks by condition (health) and motion group. */
 
 #include "common.h"
 

@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > items > item actions > item_actions_pre_use.c */
-/* Loading a weapon from the item screen: the character takes the weapon into its hand first, then loads it.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Loading a weapon from the item screen: the character takes the weapon into its hand first, then loads it. */
 #include "common.h"
 #include "ver.h"
 #include "object.h"
@@ -22,11 +19,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind);
 
 /* Starts step number sub of action 1 (the normal actions: walking, using items and the like) for character o and
    tells the other players' machines.
-   Used by Char_DrawItemForUse.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Used by Char_DrawItemForUse. */
 static inline void StartAction(DrawObjFull *o, s8 sub) {
     o->act[0] = 1;
     o->act[1] = sub;
@@ -51,11 +44,7 @@ static inline void StartAction(DrawObjFull *o, s8 sub) {
 
    How the games differ: File 2 sets both steps up at once in step 0: it starts the take-in-hand step and writes the
    load step (0x3E) into the last number of the character's action state (act[3]) as the step to follow; File 1
-   starts loading only in step 1.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   starts loading only in step 1. */
 s32 Char_DrawItemForUse(DrawObjFull *o, u8 *item) {
     if (Char_ItemActionBlocked(o, 3)) {
         D_00389745[0] = 0xFF;

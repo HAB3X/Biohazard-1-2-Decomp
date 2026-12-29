@@ -10,8 +10,7 @@
      look the same through it. Channels can be chained, each passing data on to the next.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
    - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
-     must stay.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     must stay. */
 
 /* crypto/asn1/f_int.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -78,10 +77,10 @@
    data channel into a number record. The text may run over several lines; a line ending in a backslash (\) goes on
    to the next. Each line is read into `buf` (room for `size` characters), cut at its first character that is not a
    hex digit, and each pair of digits becomes one byte. Out: 1, or 0 on bad text (an error noted).
+   @bug: the cut already drops the backslash, but one more character is taken off for it. So a line that goes on is
+   refused when its number of digits is even, and loses its last digit when it is odd.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 #line 53 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/f_int.c a2i_ASN1_INTEGER

@@ -11,8 +11,7 @@
    - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
    - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
-     must stay.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     must stay. */
 
 #include <string.h>
 #include <stdio.h>
@@ -28,9 +27,7 @@
    part 3. Out: the record, or 0 with an error noted (no table given, or no memory).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_new.c RSA_new_meth
 #line 15
 

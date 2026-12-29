@@ -7,9 +7,7 @@
    1.1.0 source in open-bn (the published source of Sony's BB Navigator). Words such as big number, piece and error
    code are explained in libraries/README.md. The CMP error number here: 0x100 (256) out of memory.
    Built into the game: CMP_Constructor, CMP_Destructor and CMP_free. INSDNAS's own CMP_realloc and CMP_reallocNoCopy
-   are in rcom_extra_r8e_f2.c.
-   Games: File 2 only.
-   Versions: Japanese. */
+   are in rcom_extra_r8e_f2.c. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_realloc.c
 /* This overlay's C already defines these under their address names. */
@@ -21,9 +19,7 @@
 
 /* Clears a new big number's record: no memory, length 0. Runs during the DNAS check, at the start of every sum that
    uses a working number.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void CMP_Constructor(CMPInt *x)
 {
     x->allocated = 0;
@@ -33,9 +29,7 @@ void CMP_Constructor(CMPInt *x)
 
 /* Frees a big number: wipes its pieces first, since they may be secret, then frees them and clears the record. Runs
    during the DNAS check, at the end of every sum that used a working number.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void CMP_Destructor(CMPInt *x)
 {
     if (x->value != 0) {
@@ -51,9 +45,7 @@ void CMP_Destructor(CMPInt *x)
    memory runs out the value is lost: the old pieces are wiped and freed too, and the number is left empty. Out: 0,
    or 0x100 when memory runs out.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_r8e_f2.c (this one's bytes differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_realloc(int newAllocated, CMPInt *x)
 {
     unsigned long *p;
@@ -94,9 +86,7 @@ int CMP_realloc(int newAllocated, CMPInt *x)
    wiped before it is freed, also when memory runs out (the number is then empty). Out: 0, or 0x100 when memory runs
    out.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_r8e_f2.c (this one's bytes differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_reallocNoCopy(int newAllocated, CMPInt *x)
 {
     unsigned long *p;
@@ -133,9 +123,7 @@ int CMP_reallocNoCopy(int newAllocated, CMPInt *x)
 /* Frees a big number: wipes its pieces, frees them, and clears the record. It does the same as CMP_Destructor; RSA's
    code has both names, and different callers use each. Runs during the DNAS check, when a key's numbers are thrown
    away.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void CMP_free(CMPInt *x)
 {
     if (x->value != 0) {

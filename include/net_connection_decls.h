@@ -8,7 +8,7 @@
 
 extern NetDevice *CurDevice;
 extern NetMsgState InetSys;
-extern struct NetAuthCfg Ppp_dial_param;
+extern struct NetDialParam Ppp_dial_param;
 extern NetDialArg Ppp_start_param;
 extern NetModemCfg Ppp_serial_param;
 extern NetDialCfg Ppp_open_param;

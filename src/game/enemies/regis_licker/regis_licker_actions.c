@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > enemies > regis licker > regis_licker_actions.c */
 /* The Regis Licker (enemy type 20): starting an action and an animation, the waits a step starts with, going on after a
-   hit, and its three-slash attack.
-
-   Games: Both games.
-   Versions: Japanese. */
+   hit, and its three-slash attack. */
 
 #include "common.h"
 #include "thing.h"
@@ -18,11 +15,7 @@
    In: t, the licker; act, the action; step, the step. Out: nothing; the action it was in is kept in prevAct, the new
    step's wait is set, and (online) the other players are told.
    When the game runs it: whenever one of its steps hands over to the next (its idle, attack, snare and after-hit
-   steps).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   steps). */
 void RegisLicker_SetAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -39,17 +32,11 @@ void RegisLicker_SetAction(Thing *t, s32 act, s32 step) {
    frame.
 
    In: t, the licker; motion, the animation's number; start, the frame to start at. Out: nothing. The holding animation
-   (6) starts 16 frames back; while idling (action 1) a new animation blends in over 10 frames; otherwise it starts at
-   once.
-   When the game runs it: each frame of its steps that play an animation. Blending mixes the old and new animation over
-   a number of frames so the change looks smooth; the -16 the game passes for the holding animation starts it 16 frames
-   back instead (how the game reads a negative blend is not checked yet).
-   Name: worked out from what it does.
+   (6) is given a blend of -16 (what a negative blend does is not known yet); while idling (action 1) a new animation
+   blends in over 10 frames; otherwise it starts at once.
+   When the game runs it: each frame of its steps that play an animation.
 
-   How the games differ: File 2's copy is in regis_licker_actions_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is in regis_licker_actions_f2.c. */
 void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
@@ -68,11 +55,7 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
 
 /* Sets what a new step starts with: a wait of one second when the licker goes from the aimed slash back to idling, and
    one of three variants at random for the first hurt step.
-   When the game runs it: as a step starts (RegisLicker_SetAction, the set-up and its next-action choice).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: as a step starts (RegisLicker_SetAction, the set-up and its next-action choice). */
 void RegisLicker_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     if (t->act[0] == REGIS_LICKER_ACT_RUN_IDLE_ACTION && t->act[1] == 0 && t->prevAct[0] == 2 && t->prevAct[1] == 0) {
@@ -85,11 +68,7 @@ void RegisLicker_SetStepTimers(Thing *t) {
 
 /* Sends the Regis Licker on after a hit: with no health left it starts to die (action 4, step 0); otherwise it chooses
    its next action.
-   When the game runs it: when one of its flinch or recoil animations ends.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: when one of its flinch or recoil animations ends. */
 void RegisLicker_AfterHitStep(Thing *t) {
     if (t->hp <= 0) {
         if (t->hp < 0) {
@@ -105,12 +84,8 @@ void RegisLicker_AfterHitStep(Thing *t) {
 /* Starts the first animation of a Regis Licker that has just been set up: lying dead (0x11) if it starts dead (action
    4), else its resting animation (0).
    When the game runs it: once, when the room sets it up (RegisLicker_Init).
-   Name: worked out from what it does.
 
-   How the games differ: File 2's copy is in regis_licker_actions_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is in regis_licker_actions_f2.c. */
 void RegisLicker_StartFirstMotion(Thing *t) {
     if (t->act[0] == 4) {
         Enemy_StartMotion(t, 0x11, 0.0f, 0.0f);
@@ -128,11 +103,7 @@ void RegisLicker_StartFirstMotion(Thing *t) {
    In: t, the licker. Out: nothing; after the last slash it chooses its next action. Nothing can hit it meanwhile.
 
    The pieces, by the number in act[2]: 0 and 1 the wind-up; 2 and 3 the first slashes, which can hurt (its slash
-   sounds 0x58 and 0x84, numbers in its sound bank, play); 4 and 5 the last slash (sounds 0x59 and 0x85).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   attacks 0x58 and 0x84 of its list start); 4 and 5 the last slash (attacks 0x59 and 0x85). */
 void RegisLicker_TripleSlash(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
@@ -152,8 +123,8 @@ void RegisLicker_TripleSlash(Thing *t) {
         RegisLicker_StartMotion(t, 9, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->contactFlags &= ~1;
-        Sound_StartFromBank(t, 0x58, 1);
-        Sound_StartFromBank(t, 0x84, 1);
+        Attack_StartFromList(t, 0x58, 1);
+        Attack_StartFromList(t, 0x84, 1);
         t->timer0 = 0;
         t->timer1 = 2;
         break;
@@ -167,8 +138,8 @@ void RegisLicker_TripleSlash(Thing *t) {
         t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 10, 0.0f);
         t->contactFlags &= ~1;
-        Sound_StartFromBank(t, 0x59, 1);
-        Sound_StartFromBank(t, 0x85, 1);
+        Attack_StartFromList(t, 0x59, 1);
+        Attack_StartFromList(t, 0x85, 1);
         return;
     case 5:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {

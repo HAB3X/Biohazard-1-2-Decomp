@@ -6,11 +6,9 @@
 #include "enums/character.h"
 #include "item_log_place_use_f2.h"
 
-/* Notes in the log of events which item George or David used, when he is ours, at one of the places where that counts.
-   Runs when Item_Combine calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Notes in the log of events which item George or David used, when he is ours, at one of the places where that counts,
+   and item 0x72 used by any character of ours at places 9 and 10.
+   Runs when Item_Combine calls it. */
 void Item_LogPlaceUse(s32 where, s16 item, s16 count, DrawObjFull *who) {
     if (is_locally_controlled_actor(who) != 0) {
         if (who->character == CHARACTER_GEORGE && (where == 15 || where == 16)) {

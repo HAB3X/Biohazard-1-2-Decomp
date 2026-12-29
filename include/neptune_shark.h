@@ -10,8 +10,8 @@
 extern f32 D_00239CF0;
 extern f32 D_00239D14;
 extern f32 D_00239E38;
-extern void *D_0023B0B8[];
-extern void *D_0023B0C0[];
+extern void *gNeptuneShadowDefs[];
+extern void *gNeptuneHitShapes[];
 extern Thing *gNeptuneTarget;
 extern s16 gNeptuneLoop;
 
@@ -23,11 +23,12 @@ s32 Enemy_IsInView(Actor *t, f32 *to, u32 range);
 s32 Enemy_TurnTowardPos(Thing *t, SeePos *pos, s32 a, u16 view,
                                                                                 s8 frames);
 void Vec_RotateByAngles(Angles16 ang, f32 *v, f32 *out);
-void Enemy_AddToHittableList(Thing *t);
+void Enemy_AddToPushList(Thing *t);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
 #ifdef VERSION_F1
-s32 Neptune_TargetPlayerInAction21(Thing *t);
+s32 Neptune_TargetPlayerInWater(Thing *t);
+void Neptune_ForceDepth(Thing *t);
 void Neptune_ResetForNextAttack(Thing *t);
 void Neptune_StartIdleAction(Thing *t);
 void Neptune_StartIdleOrAttackAction(Thing *t);

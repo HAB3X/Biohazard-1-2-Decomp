@@ -20,7 +20,7 @@ void Enemy_ForgetTargets();
 s16 Geom_HeadingTo();
 s16 S16_ClampAbs(s16 v, s16 lim);
 f32 Math_SafeSqrt(f32 x);
-void func_0070DE40();
+void Enemy44_SetAction();
 s16 Enemy44_GetTurnTo();
 s32 Enemy_CheckDeathOrHit();
 s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);

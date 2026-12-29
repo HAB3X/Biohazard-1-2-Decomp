@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_div.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_div.c).
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_div.c
 /*
@@ -16,9 +15,7 @@
 
 /* Multiplies two big numbers the schoolbook way: one pass over the second number for each piece of the first, then
    leading zero pieces are trimmed. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_Multiply(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
     int blen = b->length;
@@ -50,9 +47,7 @@ int CMP_Multiply(CMPInt *a, CMPInt *b, CMPInt *dst)
 
 /* Divides one big number by another by long division, giving both the quotient and the remainder. Out: 0; 0x106 (bad
    divisor) when the divisor's top piece is 0; or another error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_Divide(CMPInt *x, CMPInt *modulus, CMPInt *quot, CMPInt *rem)
 {
     CMPInt A;
@@ -157,9 +152,7 @@ int CMP_Divide(CMPInt *x, CMPInt *modulus, CMPInt *quot, CMPInt *rem)
 
 /* Works out the remainder of one big number divided by another, by long division with the quotient thrown away. The
    power sum does this constantly. Out: 0; 0x107 (bad modulus) when the divisor's top piece is 0; or another error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_ModularReduce(CMPInt *x, CMPInt *modulus, CMPInt *out)
 {
     CMPInt q;
@@ -245,9 +238,7 @@ int CMP_ModularReduce(CMPInt *x, CMPInt *modulus, CMPInt *out)
 
 /* Puts a new lowest piece under a big number, moving the others up one place (multiplying it by 2 to the 64 and adding
    the piece). Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_AppendWord(unsigned long word, CMPInt *x)
 {
     int len = x->length;
@@ -274,9 +265,7 @@ int CMP_AppendWord(unsigned long word, CMPInt *x)
 /* Makes one guess at the next piece of a long division's quotient, from the top pieces of the remainder and the
    divisor, and gives the guess times the divisor for the caller to check and subtract. CMP_ModularReduce and CMP_Divide
    use it. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *prod)
 {
     CMPInt topRem;
@@ -343,9 +332,7 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
 /* Divides a number made of two 32-bit halves (hi, then lo) by a 32-bit divisor, in two steps of 16 bits each, giving
    quotient and remainder. When hi is not smaller than the divisor the quotient would not fit, so it gives 0xFFFFFFFF
    (the largest 32-bit number) and remainder 0. This routine treats a piece as 32 bits.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 void CMP_DivideTwoWordsByWord(unsigned long divisor, unsigned long hi,
                               unsigned long lo, unsigned long *quot,
                               unsigned long *rem)
@@ -367,9 +354,7 @@ void CMP_DivideTwoWordsByWord(unsigned long divisor, unsigned long hi,
 /* One 16-bit step of CMP_DivideTwoWordsByWord: guesses the next 16 bits of the quotient by dividing by the divisor's
    top 16 bits, works out guess times divisor, then lowers the guess while that product is too big. Gives the quotient
    and the remainder.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 void CMP_DivOneAndHalfWordsByWord(unsigned long divisor, unsigned long hi,
                                   unsigned long lo, unsigned long *quot,
                                   unsigned long *rem)
@@ -417,9 +402,7 @@ void CMP_DivOneAndHalfWordsByWord(unsigned long divisor, unsigned long hi,
 /* Works out the remainder of a big number divided by one small number, working down from the top piece 16 bits at a
    time. The short way is taken when bits 16 to 31 of the divisor are 0; any other divisor goes to the fuller routine.
    This routine treats a piece as 32 bits. Out: 0; 0x107 (bad modulus) for a divisor of 0.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_CMPWordModularReduce(CMPInt *x, unsigned long word, unsigned long *out)
 {
     unsigned long R;
@@ -457,9 +440,7 @@ int CMP_CMPWordModularReduce(CMPInt *x, unsigned long word, unsigned long *out)
 
 /* Works out the remainder of a big number divided by one 64-bit number, using big-number sums so nothing overflows.
    Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_FullCMPWordModReduce(CMPInt *x, unsigned long word, unsigned long *out)
 {
     CMPInt A;
@@ -515,9 +496,7 @@ int CMP_FullCMPWordModReduce(CMPInt *x, unsigned long word, unsigned long *out)
 
 /* Finds the largest number that divides two big numbers exactly, by Euclid's method: keep replacing the larger by its
    remainder on division by the smaller. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
 {
     CMPInt A;
@@ -582,9 +561,7 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
 /* Euclid's method (above) with two extra numbers that say how to build the largest common divisor from the two inputs.
    Finding an inverse needs them: the inverse of a, for a modulus m, is the number that times a leaves 1 after dividing
    by m. Out: 0; 0x10A (both numbers are 0); or another error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_ComputeExtendedGCD(CMPInt *a, CMPInt *b, CMPInt *u, CMPInt *v,
                            CMPInt *gcd)
 {
@@ -732,9 +709,7 @@ int CMP_ComputeExtendedGCD(CMPInt *a, CMPInt *b, CMPInt *u, CMPInt *v,
 
 /* One step of keeping the two extra numbers up to date in the extended Euclid method. Big numbers here have no sign, so
    the signs are carried alongside. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
                            int *signB, CMPInt *C, CMPInt *T)
 {
@@ -767,9 +742,7 @@ int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
 
 /* Subtracts the smaller of two big numbers from the larger; `sign` says which was larger (-1 when the first was
    smaller). Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_AbsDifference(CMPInt *a, CMPInt *b, int *sign, CMPInt *dst)
 {
     int cmp = CMP_Compare(a, b);

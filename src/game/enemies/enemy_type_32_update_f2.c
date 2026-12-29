@@ -7,26 +7,23 @@
 
 /* Runs one frame: a hit it takes, the action, its movement, the event flags that go with the room, and what the others
    are told.
-   Runs as entry 21 of the table that Placement_CreateRoomEnemies reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 21 of the table that Placement_CreateRoomEnemies reads. */
 void Enemy32_Update(ActorF2 *o) {
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
     *(ShortVec4 *)o->prevRot = *(ShortVec4 *)o->rot;
     o->moveFlags = 0x10;
     o->noFloor = 0;
-    o->unkC9E = 0;
+    o->skipRootMotion = 0;
     o->noHitTimer = 0;
-    o->unkC54 = 0;
+    o->tellOthers = 0;
     o->enemyFlags &= ~0x2100;
-    if (o->unkBB2 != 0) {
+    if (o->always != 0) {
         if (o->hp <= 0) {
-            o->unkBC4 = 0;
+            o->params[0] = 0;
         } else if (o->visible != 0) {
-            o->unkBC4 = 1;
+            o->params[0] = 1;
         } else {
-            o->unkBC4 = 0;
+            o->params[0] = 0;
         }
     }
     if (gOptionsRoom[0] == 27 && o->act[2] == 0) {
@@ -50,26 +47,26 @@ void Enemy32_Update(ActorF2 *o) {
         o->enemyFlags &= ~0x201;
     }
     D_0071C3E0[o->act[0]](o);
-    if (o->unkC9E == 0) {
+    if (o->skipRootMotion == 0) {
         Char_RotatedDisplacement(o);
     }
     if (gOptionsRoom[0] == 7) {
         o->noFloor = 1;
-    } else if (o->unkBB2 != 0 && o->hp <= 0) {
+    } else if (o->always != 0 && o->hp <= 0) {
         PlayerFlag_Put(43, 1, 0);
     } else if (gOptionsRoom[0] == 12) {
-        if (o->pos[2] < (f32)0x1194) {
+        if (o->pos[2] < 4500.0f) {
             PlayerFlag_Put(43, 1, 0);
         } else {
             PlayerFlag_Put(43, 0, 0);
         }
     }
-    if (o->unkBB2 != 0 && (o->unk4 == 0 || o->unk4 == 2)) {
-        if (o->unkBC6 > 0) {
-            o->unkBC6--;
+    if (o->always != 0 && (o->unk4 == 0 || o->unk4 == 2)) {
+        if (o->params[2] > 0) {
+            o->params[2]--;
         }
-        if (o->unkBC6 <= 0) {
-            if (o->unkBC4 != 0) {
+        if (o->params[2] <= 0) {
+            if (o->params[0] != 0) {
                 PlayerFlag_Put(95, 1, 0);
             } else {
                 PlayerFlag_Put(96, 1, 0);
@@ -85,7 +82,7 @@ void Enemy32_Update(ActorF2 *o) {
             o->sphere[2] = 0.0f;
         }
     }
-    Enemy_AddToHittableList(o);
-    Enemy_SendChangedMessage(o, (s8)o->unkC54);
+    Enemy_AddToPushList(o);
+    Enemy_SendChangedMessage(o, (s8)o->tellOthers);
     Enemy_SendScenarioMessageOnce(o, 3);
 }

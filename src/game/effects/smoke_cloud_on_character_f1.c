@@ -32,12 +32,10 @@ static inline u32 Sparks_NextRandom(u32 seed) {
 
 /* Lets electric sparks fly round a character or an enemy that was shocked: one big flash (effect 0x8F) with a light,
    and up to twelve small ones (effect 0x90) at random places within 70 units of it, each starting a random 0 to 15
-   frames late. On a character they sit at bone 10; on an enemy the table D_006D7E10 gives the bone, the number and the
-   size by the enemy's type, and a type that is not in it gets none. File 2's twin is Effect_SpawnShockSparks.
-   Name: a guess from what it does, not checked.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Effect_SpawnSmokeCloudOnChar(DrawObjFull *o) {
+   frames late. On a character they sit at bone 10; on an enemy the table gShockedEnemies gives the bone, the number and
+   the size by the enemy's type, and a type that is not in it gets none. File 2 has its own copy in
+   effects_weapon_hit_and_shock_f2.c. */
+void Effect_SpawnShockSparks(DrawObjFull *o) {
     ShockSizePairs sizes = D_006D7E60;
     Vec3 p;
     Vec3 at;
@@ -60,14 +58,14 @@ void Effect_SpawnSmokeCloudOnChar(DrawObjFull *o) {
             i = 0;
             bone = -1;
             do {
-                if (o->kind == D_006D7E10[i].kind) {
-                    bone = D_006D7E10[i].bone;
-                    count = D_006D7E10[i].count;
+                if (o->kind == gShockedEnemies[i].kind) {
+                    bone = gShockedEnemies[i].bone;
+                    count = gShockedEnemies[i].count;
                     size = sizes.size[i][0];
                     break;
                 }
                 i++;
-            } while (D_006D7E10[i].kind != -1);
+            } while (gShockedEnemies[i].kind != -1);
         }
     }
     if (bone == -1) {

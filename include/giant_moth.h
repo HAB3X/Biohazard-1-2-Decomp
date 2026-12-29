@@ -67,7 +67,7 @@ void Enemy_SendChangedMessage(Thing *t, s32 a);
 void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
 void Enemy_DecayKnockDown(Thing *t);
-void Enemy_AddToHittableList(Thing *t);
+void Enemy_AddToPushList(Thing *t);
 s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 a, s32 b, f32 range);
 s32 Grid_ShortenSegment(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 a, s32 *kind);
@@ -90,9 +90,9 @@ s16 Enemy_RandomWaitFrames(void);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 a, s32 b, f32 c, s32 d);
 /* match: declared u32 so the comparison uses sltu without a 16-bit mask. */
 u32 Enemy_BearingToPlayer(DrawObjFull *o, u8 *t);
-void Enemy_StartReactionTimerAtStep(Thing *t, s32 sub);
+void Enemy_StartSetTimerAtStep(Thing *t, s32 sub);
 s16 S16_ClampAbs(s16 v, s16 lim);
-void Sound_StartFromBank(SndOwner *owner, s32 id, u8 table);
+void Attack_StartFromList(SndOwner *owner, s32 id, u8 table);
 s32 Enemy_HasTouchedCharacter(Thing *t);
 /* match: declared s32 so Moth_SwoopAcrossPit checks its non-zero return. */
 /* match: the function returns u8; this caller was built against an s32 declaration (u8 would mask the result). */

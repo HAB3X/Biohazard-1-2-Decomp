@@ -2,9 +2,7 @@
 /* FILE 2 ONLY | menus > collection > collection_subtitles_f2.c */
 /* DEMO.BIN, File 2 only: the movie subtitles of the Collection (the gallery of unlocked extras): loading their files
    and showing them frame by frame while a movie plays; and the card message box. Times are in frames: the subtitle
-   files count 60 a second, halved when the game runs at its half rate (30 a second).
-   Games: File 2 only.
-   Versions: Japanese. */
+   files count 60 a second, halved when the game runs at its half rate (30 a second). */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "options.h"
@@ -24,11 +22,11 @@ extern s32 gOptionsWorkMemory[];        /* File 2's gOptions (Options) at 0x5C; 
 #if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
 #define WORK_MEMORY gOptionsWorkMemory[0]
 #else
-#define WORK_MEMORY (*(s32 *)0x3137FC)
+#define WORK_MEMORY gOptionsWorkMemory[0]
 #endif
 void flMemcpy(void *dst, const void *src, s32 n);
 
-/* A packed table being appended to (24-byte records, their offsets relative to its base). */
+/* A packed table being appended to (24-byte records, their times counted from its start). */
 /* A movie's subtitle record (24 bytes). */
 typedef struct {
     u16 unk0;
@@ -50,20 +48,22 @@ void clear_message_queue(void);
 void create_text_message_unless_suppressed(s32 a, s32 b, u8 *c, s32 d, s32 e, u8 *f);
 char **QuitConfirm_GetText(void);
 void MovieSubtitles_RunFrame(void);
+#ifdef VERSION_F2_PAL
+#define SUB_ENTRY entry[-1]
+#define LOCAL_NAME(name) localize_file_name(name)
+#else
 #define SUB_ENTRY *entry
 #define LOCAL_NAME(name) (name)
+#endif
 
 /* Loads the chosen scenario's subtitle text file (the folder D_0056C040 names, then "dm", the scenario's number and
-   ".bin") into out; with no file it marks out empty (its first 4 bytes 0). Its name says picture, but it loads the text
-   the subtitles show. MovieSubtitles_Start calls it before a COLLECTION movie plays.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Scenario_LoadPicture(s32 *out) {
+   ".bin") into out; with no file it marks out empty (its first 4 bytes 0).
+   MovieSubtitles_Start calls it before a COLLECTION movie plays. */
+void SubtitleText_Load(s32 *out) {
     char path[256];
 
     sprintf(path, D_0056C030, D_0056C040, gOptionsScenario[0]);
-    if (gfx_decode_image_dispatch(LOCAL_NAME(path), out, 0x10001, 0) <= 0) {
+    if (Archive_ReadFile(LOCAL_NAME(path), out, 0x10001, 0) <= 0) {
         *out = 0;
     }
 }
@@ -84,11 +84,7 @@ void Scenario_LoadPicture(s32 *out) {
      nameFirst, nameSecond   the two numbers in the file's name
      nameLetter the letter in the file's name: 0 is "a", 1 is "b", and so on
    Out: nothing. gCollectionWork->unk22D4 (the subtitles' state) is left at 1 (timed text), 0 (no subtitles) or the
-   place of the first subtitle record.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   place of the first subtitle record. */
 void MovieSubtitles_Start(s32 scenario, s32 nameFirst, s32 nameSecond, s32 nameLetter) {
     char path[256];     /* the file name being built */
     PackTable t;        /* the list read from one file */
@@ -110,7 +106,7 @@ void MovieSubtitles_Start(s32 scenario, s32 nameFirst, s32 nameSecond, s32 nameL
         /* Start with no subtitles and an empty joined list, kept in the first 0x3000 bytes of the memory the
            options menu lends us. */
         gCollectionWork->unk22D4 = 0;
-        pack.base = 0;
+        pack.length = 0;
         pack.n = 0;
         pack.unk8 = 0;
         pack.unkC = 0;
@@ -148,7 +144,7 @@ void MovieSubtitles_Start(s32 scenario, s32 nameFirst, s32 nameSecond, s32 nameL
         file = (u8 *)(gOptionsWorkMemory[0] + 0x10000);
         sprintf(path, D_0056C050, nameFirst, nameSecond, nameLetter + 0x61);
         p = path;
-        if (gfx_decode_image_dispatch(p, file, 0x10001, 0) == 0) {
+        if (Archive_ReadFile(p, file, 0x10001, 0) == 0) {
             return;
         }
         /* Read the file's list and add it to the joined list. */
@@ -172,7 +168,7 @@ void MovieSubtitles_Start(s32 scenario, s32 nameFirst, s32 nameSecond, s32 nameL
                 }
                 sprintf(path, D_0056C050, mb, mc, md + 0x61);
             }
-            if (gfx_decode_image_dispatch(p, file, 0x10001, 0) == 0) {
+            if (Archive_ReadFile(p, file, 0x10001, 0) == 0) {
                 return;
             }
             if (SubtitlePack_ReadHeader(file, &t) == 0) {
@@ -186,7 +182,7 @@ void MovieSubtitles_Start(s32 scenario, s32 nameFirst, s32 nameSecond, s32 nameL
         memcpy(copy, pack.rec, pack.n * 0x18);
         if (pack.n != 0) {
             gCollectionWork->unk22D4 = (s32)copy;
-            Scenario_LoadPicture(gCollectionWork->subtitleFile);
+            SubtitleText_Load(gCollectionWork->subtitleFile);
         }
     }
     /* Load the letters' pictures (font 6) and empty the list of lines waiting to be shown. */
@@ -199,19 +195,16 @@ void MovieSubtitles_Start(s32 scenario, s32 nameFirst, s32 nameSecond, s32 nameL
 #endif
 
 /* Appends the source list's subtitle records (24 bytes each) to the joined list and moves each record's time (at byte
-   2) on by the joined list's base (the sum of the earlier files' bases), so the new file's subtitles come after them.
+   2) on by the length of the earlier files together, so the new file's subtitles come after them.
    A time of 0xFFFF ends a list and is not moved; a last record of the joined list that only ends it is dropped first.
-   Always answers 0. MovieSubtitles_Start runs it for each subtitle file of a movie, before the movie plays.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Always answers 0. MovieSubtitles_Start runs it for each subtitle file of a movie, before the movie plays. */
 s32 SubtitlePack_Append(PackTable *src, PackTable *dst) {
-    s32 base;
+    s32 start;
     s32 i;
     u8 *r;
 
-    base = dst->base;
-    dst->base = base + src->base;
+    start = dst->length;
+    dst->length = start + src->length;
     r = dst->rec + dst->n * 0x18;
     if (dst->n != 0 && *(u16 *)(r - 0x16) == 0xFFFF) {
         r -= 0x18;
@@ -220,28 +213,31 @@ s32 SubtitlePack_Append(PackTable *src, PackTable *dst) {
     for (i = 0; i < src->n; i++, r += 0x18) {
         flMemcpy(r, src->rec + i * 0x18, 0x18);
         if (*(u16 *)(r + 2) != 0xFFFF) {
-            *(u16 *)(r + 2) += base;
+            *(u16 *)(r + 2) += start;
         }
     }
     dst->n += src->n;
     return 0;
 }
 
-/* Reads a subtitle file's header into t: where its lists start (the place kept at byte 32, 0x20), then it steps past
-   the file's groups of lists to the number of subtitle records and the records themselves (56 bytes, 0x38, each).
-   Always answers 0. MovieSubtitles_Start runs it on each file it loads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Reads a subtitle file's header into t: how long this part of the movie lasts (at byte 32, 0x20), then it steps past
+   the file's groups of lists (56 bytes an entry) to the number of subtitle records and the records (24 bytes each).
+   Always answers 0. MovieSubtitles_Start runs it on each file it loads. */
 s32 SubtitlePack_ReadHeader(u8 *file, PackTable *t) {
     s32 n;
     s32 i;
     s32 j;
     s32 v;
 
-    t->base = *(s32 *)(file + 0x20);
+#ifdef VERSION_F2_PAL
+    file += 0x20;
+    t->length = *((s32 *)file)++;
+    n = *((s32 *)file)++;
+#else
+    t->length = *(s32 *)(file + 0x20);
     n = *(s32 *)(file + 0x24);
     file += 0x28;
+#endif
     file += (n << 4) & ~3;
     /* Skip the chunk lists: each block has two, of 0x38 bytes an entry. */
     for (i = 0; i < n - 1; i++) {
@@ -256,9 +252,7 @@ s32 SubtitlePack_ReadHeader(u8 *file, PackTable *t) {
     return 0;
 }
 #ifdef VERSION_F2_US
-/* The US build has an empty function here.
-   Games: File 2 only.
-   Versions: The USA release only. */
+/* The US build has an empty function here. */
 void MovieSubtitles_RunFrame(void) {
 }
 #else
@@ -266,10 +260,7 @@ void MovieSubtitles_RunFrame(void) {
 /* Once a frame while a COLLECTION movie plays: when the movie's frame count reaches the next record's time, it shows
    that record's lines for the record's length, at the places the list D_002496A0 gives; after the last record it lets
    the last lines stay twice as long, then clears them. unk22D4 1 and 2 are the other way of timing text
-   (start_timed_text). MovieSubtitles_Tick runs it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese; not in the USA release. */
+   (start_timed_text). MovieSubtitles_Tick runs it. */
 void MovieSubtitles_RunFrame(void) {
     SubtitleRec *r = (SubtitleRec *)gCollectionWork->unk22D4;
     u16 time;
@@ -282,7 +273,7 @@ void MovieSubtitles_RunFrame(void) {
 
     /* Timed text: start it once (1), then run it each frame (2). */
     if ((s32)r == 1) {
-        func_001C2920();
+        TimedText_Start();
         gCollectionWork->unk22D4 = 2;
         return;
     }
@@ -354,9 +345,7 @@ extern u8 gOptionsPictureRate[], D_0034363F[];
 
 /* Once a frame: counts frames (two at 30 fps) and runs the notice's timer, a second time when PAL plays at
    60 Hz.
-   PAL File 2 only.
-   Games: File 2 only.
-   Versions: The PAL release only. */
+   PAL File 2 only. */
 void MovieSubtitles_Tick(void) {
     u8 *note;
 
@@ -386,10 +375,7 @@ void MovieSubtitles_Tick(void) {
 
 /* Once a frame while a COLLECTION movie plays: counts the movie's frames (two a frame at the half rate, so it counts 60
    a second either way), runs the subtitles, and counts down the frames left on the notice (unk22C0's notice: a line
-   shown for a set time, its frames left in noticeFrames). Shop_PlayMovie runs it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese; not in the PAL release. */
+   shown for a set time, its frames left in noticeFrames). Shop_PlayMovie runs it. */
 void MovieSubtitles_Tick(void) {
     u8 *note;
 
@@ -412,10 +398,7 @@ void MovieSubtitles_Tick(void) {
 /* Draws the card message box, a box on the title menu that shows lines of the quit question's texts: its 15 picture
    pieces (from loaded picture 12, 0xC), then three lines of text at x 100, y 330 in screen pixels (size 20): lines 7 to
    9 of the quit question's texts when the box's kind (unkC) is 0, else lines 10 to 12. Runs every frame while the box
-   shows; the title menu's parts draw it (Title_DrawMenuParts).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   shows; the title menu's parts draw it (Title_DrawMenuParts). */
 void CardMessageBox_Draw(CardMsgWork *w) {
     s32 tex;
     SpriteBox s;

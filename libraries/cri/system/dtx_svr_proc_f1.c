@@ -3,8 +3,7 @@
 /* CRI DTX (message links): the thread that answers the second processor's calls. A thread is a job the processor
    runs beside the game, switching between them.
    From a matched decomp.me scratch (decomp.me/scratch/wZhJw).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct _sif_rpc_data {
 	void		*paddr;	/* packet address */
@@ -71,9 +70,7 @@ void *dtx_rpc_func(unsigned int fno, void *data, int size);
 /* The whole life of the thread that answers the second processor's calls about message links. It registers the
    service and then answers calls for ever (dtx_rpc_func does each one). It never returns.
    Name: CRI's, from Monster Hunter's symbol list.
-   No starter found in the C code (nothing sets it running there).
-   Games: File 1 only.
-   Versions: Japanese. */
+   No starter found in the C code (nothing sets it running there). */
 // src: DECOMPME wZhJw.c dtx_svr_proc
 int dtx_svr_proc(void) {
     sceSifQueueData qd;

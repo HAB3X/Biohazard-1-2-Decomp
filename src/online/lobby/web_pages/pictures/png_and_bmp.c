@@ -5,10 +5,7 @@
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/image_decode.c.
 
-   Some names are still listed by address or under another name; a #define gives each the name used here.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   Some names are still listed by address or under another name; a #define gives each the name used here. */
 #define zcalloc _zlib_calloc
 #define Mem_GetAddr flPS2GetSystemBuffAdrs
 #define Mem_Free flPS2ReleaseSystemMemory
@@ -20,7 +17,6 @@
 
 #include "capcom/common_9.h"
 #include "capcom/html.h"
-#include "capcom/texture.h"
 #include "capcom/heap.h"
 #include "online_lobby_menus_decls.h"
 #include "capcom/mem_util.h"
@@ -60,38 +56,34 @@ u8 gClutOrder[32] = {
 
 /* Finds a free cell of the image heap's list (64 cells); 0 (none) when all are used. The image heap is the memory the
    picture reader borrows while it unpacks a picture. Runs each time the unpacker asks for memory (zcalloc calls it).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-static ObPoolSlot *pool_find_free_slot(void) {
+   Name: from the PAL server project's labels. */
+static NetMemCell *pool_find_free_slot(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        if (gImageHeapCells[i].used == 0) {
+        if (gImageHeapCells[i].size == 0) {
             return &gImageHeapCells[i];
         }
     }
     return NULL;
 }
 
-/* Gives back the image heap's block with the given address (id) by taking its cell out of the list (the browser's
+/* Gives back the image heap's block with the given address (addr) by taking its cell out of the list (the browser's
    BsMemFree, for this heap). In: a0, the unpacker's own first input, not read. Runs when the unpacker gives memory
    back (zcfree calls it).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void pool_free(s32 a0, s32 id) {
-    ObPoolSlot *prev = gImageHeapCells;
-    ObPoolSlot *c = prev;
+   Name: from the PAL server project's labels. */
+void pool_free(s32 a0, s32 addr) {
+    NetMemCell *prev = gImageHeapCells;
+    NetMemCell *c = prev;
 
     while (1) {
         if (c->next == gImageHeapEnd) {
             break;
         }
         c = prev->next;
-        if (c->id == id) {
-            c->used = 0;
-            c->id = 0;
+        if (c->addr == addr) {
+            c->size = 0;
+            c->addr = 0;
             prev->next = c->next;
             c->next = 0;
             break;
@@ -101,13 +93,9 @@ void pool_free(s32 a0, s32 id) {
 }
 
 /* Gives v back unchanged: it does nothing in the game. zcalloc uses it once.
-   Name: worked out from what it does.
 
    Code note: it is there only so the program comes out the same as the original (it makes the cell's address be read
-   before its size).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   before its size). */
 static inline u32 U32Val(u32 v) {
     return v;
 }
@@ -116,14 +104,12 @@ static inline u32 U32Val(u32 v) {
    gap between two blocks (in address order) big enough, takes a free cell for it and links it in. n is rounded up to
    the next 16 (always at least one more byte). Out: the block, or 0 (none) when n is 0, no cell is free or no gap is
    big enough. Runs while a PNG picture is unpacked (zlib's inflateInit2_ and _png_malloc call it).
-   Name: from Monster Hunter 1's symbols, which call it _zlib_calloc (the #define at the top).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols, which call it _zlib_calloc (the #define at the top). */
 void *zcalloc(void *opaque, u32 items, u32 size) {
     u32 n;
-    ObPoolSlot *c;
-    ObPoolSlot *nx;
-    ObPoolSlot *slot;
+    NetMemCell *c;
+    NetMemCell *nx;
+    NetMemCell *slot;
 
     n = items * size;
     if (n == 0) {
@@ -135,18 +121,18 @@ void *zcalloc(void *opaque, u32 items, u32 size) {
     /* Walk the blocks: a gap between this block's end and the next one's start that holds n. */
     while (1) {
         nx = c->next;
-        if (n <= (u32)(nx->id - (c->id + c->used))) {
+        if (n <= (u32)(nx->addr - (c->addr + c->size))) {
             /* Take a free cell, link it after this block, clear the memory. */
             slot = pool_find_free_slot();
             if (slot == NULL) {
                 return NULL;
             }
-            slot->used = n;
-            slot->id = c->id + c->used;
+            slot->size = n;
+            slot->addr = c->addr + c->size;
             slot->next = c->next;
             c->next = slot;
-            memset((void *)U32Val(slot->id), 0, slot->used);
-            return (void *)slot->id;
+            memset((void *)U32Val(slot->addr), 0, slot->size);
+            return (void *)slot->addr;
         }
         /* The last block: no room. */
         if (nx == gImageHeapEnd) {
@@ -158,9 +144,7 @@ void *zcalloc(void *opaque, u32 items, u32 size) {
 
 /* Gives n cleared bytes of the image heap. Runs while a PNG picture is read (the PNG reader's functions call it for
    their working memory).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x007513D0
 // src: MH1 0x005ED930
 void *_png_malloc(u32 n) {
@@ -170,9 +154,7 @@ void *_png_malloc(u32 n) {
 /* Copies the next n bytes of the PNG file into dst (fewer at its end). Out: the bytes copied; at the end of the file,
    0, with the reader's error set to -3 ("the file ran out"). Runs while a PNG picture's pixels are unpacked
    (Png_DecodeIdat calls it).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x007513F0
 s32 Png_ReadInto(PngState *s, u8 *dst, s32 n) {
     s32 left = s->left;
@@ -192,9 +174,7 @@ s32 Png_ReadInto(PngState *s, u8 *dst, s32 n) {
 /* Steps over the next n bytes of the PNG file (fewer at its end) and leaves the reader's place marker (s->ptr) on them,
    without copying (not a PNG chunk, whatever Capcom's name says). Out: the bytes stepped over; at the end of the file,
    0 and error -3. Runs while a PNG picture's header and parts are read (plPNGSetContextFromImage, Png_DecodeIdat).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00751480
 // src: MH1 0x005ED9E0
 static s32 _png_read_chunk(PngState *s, s32 n) {
@@ -217,9 +197,7 @@ static s32 _png_read_chunk(PngState *s, s32 n) {
    the average of the two (Average), 4 from whichever of left, above and above-left is nearest a guess (Paeth). In: row,
    the row's bytes; prev, the row above (zeros for the first row). An unknown filter clears the row's first byte. Runs
    for each row as a PNG picture is unpacked (Png_DecodeIdat calls it).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x007514E0
 void Png_FilterRow(PngRowInfo *info, u8 *row, u8 *prev, s32 filter) {
     switch (filter) {
@@ -312,9 +290,7 @@ void Png_FilterRow(PngRowInfo *info, u8 *row, u8 *prev, s32 filter) {
 /* Gets ready to read a PNG picture's rows: notes the rows and width, and takes memory for one row (with 32 bytes of
    room before it) and a cleared copy of the previous row. Runs before a PNG picture's first row is unpacked
    (Png_DecodeIdat calls it).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x00751C60
 // src: MH1-SYM lobby 0x005EE1C0
 void _png_read_start_row(void) {
@@ -339,9 +315,7 @@ void _png_read_start_row(void) {
 
 /* Moves on to the next row; after the last one, resets zlib (the unpacking library) so it is ready for the next
    picture. Runs after each row of a PNG picture is unpacked (Png_DecodeIdat calls it).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x00751D50
 // src: MH1-SYM lobby 0x005EE2B0
 void _png_read_finish_row(void) {
@@ -359,9 +333,7 @@ void _png_read_finish_row(void) {
    a 4-byte name, the data and a 4-byte check value); this feeds them to zlib until a whole row is unpacked, then undoes
    the row's filter. When the file ends early it stops; an unpacking error is kept in gPng.err. Runs for each row of a
    PNG picture on a lobby web page (Png_ReadImage calls it).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 // src: MH2 Png_ReadRow (mh2-decomp image_decode.c, CC0): the same steps
 void Png_DecodeIdat(u8 *dst) {
     s32 ret;
@@ -405,7 +377,7 @@ void Png_DecodeIdat(u8 *dst) {
             gPng.idatLeft -= gPng.zs.avail_in;
         }
         /* Unpack; stop at the end of the data or on an error. */
-        ret = inflate_blocks_statemachine(&gPng.zs, Z_PARTIAL_FLUSH);
+        ret = inflate(&gPng.zs, Z_PARTIAL_FLUSH);
         if (ret == Z_STREAM_END) {
             break;
         }
@@ -433,9 +405,7 @@ done:
 /* Gives the texture width for a picture w wide: as Img_TexSize, except that a palette picture (8 bits, one byte, a
    pixel) whose height is not 32 or 64 gets at least 128; the code shows no reason. Runs as a PNG or BMP picture's
    texture is described (plPNGSetContextFromImage, load_bmp_texture).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x007520C0
 s32 Img_TexWidth(s32 w, s32 h) {
     s32 r;
@@ -465,9 +435,7 @@ s32 Img_TexWidth(s32 w, s32 h) {
    see-through colour), PLTE (the palette). The texture's size is rounded up to 32, 64, 128, 256 or 512 pixels. Out: 1,
    or 0 when it is not a PNG, zlib fails, the file is cut short, or the picture is not one this reads (8 bits a colour
    part, at most 256 by 256 pixels, and colour, palette or grey with one byte a pixel). Called by load_png_texture.
-   Name: from the game's own text ("@plPNGSetContextFromImage").
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the game's own text ("@plPNGSetContextFromImage"). */
 // src: MH2 plPNGSetContextFromImage (mh2-decomp image_decode.c, CC0): the same steps
 s32 plPNGSetContextFromImage(Image *img, u8 *data) {
     u32 len;
@@ -604,9 +572,7 @@ s32 plPNGSetContextFromImage(Image *img, u8 *data) {
 
 /* Gives a texture size for n pixels: n itself for 32, 64, 128, 256 or 512, else the next of them up (512 at most). Runs
    as a PNG or BMP picture's texture is described (plPNGSetContextFromImage, Img_TexWidth, load_bmp_texture).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x00752860
 static s32 Img_TexSize(s32 n) {
     s32 r;
@@ -638,9 +604,7 @@ static s32 Img_TexSize(s32 n) {
    saying how see-through it is (0x80 fully shown, 0 for the see-through colour); a palette picture stays 1 byte a
    pixel. The texture's room past the picture is cleared (black). It stops on an unpacking error. Called by
    load_png_texture.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 Png_ReadImage (mh2-decomp image_decode.c, CC0): the same steps
 void Png_ReadImage(Image *img, u8 *dst) {
     u8 *row;
@@ -740,14 +704,10 @@ void Png_ReadImage(Image *img, u8 *dst) {
    texture's number (the number the game knows it by; the palette's number sits in the top 16 bits) and the picture's
    size in w and h; -1 no free texture, -2 not a PNG this reads (or bad data), -3 the texture could not be described.
    ImgCache_MakeTexture calls it for each PNG a page shows.
-   Name: worked out from what it does.
 
    How the games differ: File 1 frees the pixels' memory once the texture is made, and gives the texture back at once
    (-1) when its record is of mode 4; File 2 keeps the pixels' memory, and gives up (-1) when the memory or the palette
-   fails.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   fails. */
 // src: MH2 Png_CreateTexture (mh2-decomp, CC0): the same steps
 s32 load_png_texture(u8 *data, s32 size, s32 mode, u16 *w, u16 *h) {
     Image img;
@@ -833,9 +793,7 @@ s32 load_png_texture(u8 *data, s32 size, s32 mode, u16 *w, u16 *h) {
 
 /* Reads a BMP picture's header and describes it in img: colour at 3 bytes a pixel (24 bits), or a palette picture at 1
    byte a pixel (8 bits). Out: 1, or 0 when it is not a BMP ("BM") or has another depth. Called by load_bmp_texture.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x00753040
 s32 plBMPSetContextFromImage(Image *img, BmpHeader *bmp) {
     u16 bits;
@@ -879,10 +837,8 @@ s32 plBMPSetContextFromImage(Image *img, BmpHeader *bmp) {
 
 /* Gives where the pixels of the BMP at p start (the file keeps how far in, in bytes, at byte 10); 0 (none) when it is
    not a BMP. Called by load_bmp_texture.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-u8 *bmp_pixel_data_offset(u8 *p) {
+   Name: from the PAL server project's labels. */
+u8 *Bmp_GetPixelData(u8 *p) {
     if (((BmpHeader *)p)->type != 0x4D42) {
         return NULL;
     }
@@ -892,9 +848,7 @@ u8 *bmp_pixel_data_offset(u8 *p) {
 /* Copies a BMP's pixels into the texture dst. A BMP keeps its rows bottom to top, each padded to 4 bytes; this turns
    them top to bottom. 24-bit pixels go from BGR to RGB; 8-bit palette numbers are copied. Room past the picture's w by
    h is cleared. Called by load_bmp_texture.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void copy_bmp_rows_bottom_up(Image *img, u8 *dst, u8 *src, s32 depth, u16 w, u16 h, BmpHeader *bmp) {
     s32 pad;
     s32 x;
@@ -974,13 +928,10 @@ void copy_bmp_rows_bottom_up(Image *img, u8 *dst, u8 *src, s32 depth, u16 w, u16
    graphics chip wants (gClutOrder), each fully shown (0x80 in its see-through byte). Out: the palette's number in the
    top 16 bits (the number the game knows it by); 0 only when File 2 finds no memory (see the @bug below). Called by
    load_bmp_texture.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    How the games differ: File 2 also gives up (0) when there is no memory, and keeps the memory afterwards; File 1
-   frees it once the palette is sent to the chip.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   frees it once the palette is sent to the chip. */
 u32 upload_bmp_palette_to_clut(s32 mode, u8 *bmp) {
     Image img;
     u32 handle;
@@ -1043,10 +994,7 @@ u32 upload_bmp_palette_to_clut(s32 mode, u8 *bmp) {
    Code note (match:): the original used other compiler settings for this function (the pragma lines).
 
    How the games differ: File 2 also gives up (0) when there is no memory, and keeps the memory afterwards; File 1
-   frees it once the palette is sent to the chip.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   frees it once the palette is sent to the chip. */
 // src: MH2 src/lobby/image_decode.c Png_CreatePalette (mh2-decomp, CC0)
 u32 Png_CreatePalette(s32 mode) {
     Image img;
@@ -1110,15 +1058,11 @@ u32 Png_CreatePalette(s32 mode) {
    pages show a BMP (ImgCache_MakeTexture calls it). Out: the texture's number (the number the game knows it by; the
    palette's in the top 16 bits) and the picture's size in w and h; -1 no free texture (or it cannot be used), -2 not
    a BMP, -3 the texture could not be described.
-   Name: worked out from what it does.
 
    Code note: Img_TexSize is kept private to this file, as in the original, so the program comes out the same.
 
    How the games differ: File 1 gives the texture back at once (-1) when its record is of mode 4; File 2 keeps the
-   pixels and gives up when the memory or the palette fails.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   pixels and gives up when the memory or the palette fails. */
 s32 load_bmp_texture(u8 *bmp, s32 mode, u16 *w, u16 *h) {
     Image img;
     u16 width;
@@ -1154,7 +1098,7 @@ s32 load_bmp_texture(u8 *bmp, s32 mode, u16 *w, u16 *h) {
         return -1;
     }
 #endif
-    copy_bmp_rows_bottom_up(&img, Mem_GetAddr(t->mem), bmp_pixel_data_offset(bmp),
+    copy_bmp_rows_bottom_up(&img, Mem_GetAddr(t->mem), Bmp_GetPixelData(bmp),
         bits = ((BmpHeader *)bmp)->bitCount, width, height, (BmpHeader *)bmp);
     /* Make the texture; an 8-bit picture also gets its palette. */
     flPS2CreateTextureHandle(handle, mode);
@@ -1199,9 +1143,7 @@ s32 load_bmp_texture(u8 *bmp, s32 mode, u16 *w, u16 *h) {
    for up to 10 seconds; 6 done. 10 to 12 no card; 20 to 22 no file; 30 to 32 a broken save; 40 to 42 the other port's
    card is broken (0x86, then 0x7E). In each, wait holds the card job's answer and the first step counts it down before
    the message's wait. ms_net_patch_set calls it once a frame.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 NetAutoLoad (mh1-xbox netfile2l.c): the same steps for one card port
 s32 NetAutoLoad(void) {
     s32 r = 0;

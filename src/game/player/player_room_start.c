@@ -1,11 +1,9 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > player > player_room_start.c */
 /* The players when a room starts (set up, placed at the start points, their following effects), and the players'
-   update once a frame and after it. Frames are 30 a second.
+   update once a frame and after it. Frames are 30 a second. */
 
-   Games: Both games.
-   Versions: Japanese. */
-
+#include "ver.h"
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -59,12 +57,9 @@ void collect_item_positions(u16 scenario);
      7. Flag 1 (it was just put at a start point): it starts fresh, standing (action 1, step 0).
      8. Otherwise flag 4 is set.
    In: p, the player. Out: nothing.
-   Name: worked out from what it does.
-   How the games differ: File 2 clears the reservations and box pushes only for a player (not a partner), also resets
-   the partners' modes for the room (Partner_SetModesForRoom), and uses its own status bits (in brackets above).
 
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 clears the reservations and box pushes only for a player (not a partner), also resets
+   the partners' modes for the room (Partner_SetModesForRoom), and uses its own status bits (in brackets above). */
 void Player_RoomStartOwn(DrawObjFull *p) {
     p->room = gOptions.room;
     p->visible = 1; /* drawn */
@@ -107,7 +102,7 @@ void Player_RoomStartOwn(DrawObjFull *p) {
             return;
         }
         if (p->status & VER(0x40000, 0x100000)) {
-            VER(Player_ForceDead, kill_player_actor)(0);
+            VER(Player_ForceDead, Player_ForceDeadF2)(0);
             Char_SendUpdate(p, 1); /* (online) send its new step to the other players' machines */
             return;
         }
@@ -156,11 +151,7 @@ void Player_RoomStartOwn(DrawObjFull *p) {
         step 0x60 (both carry on: flag 4), or in action 6 (a scripted motion) or 7 (the empty action), which are left
         as they are. Without flag 1 it carries on (flag 4).
      5. In another room: flag 1 (with status bit 0x40) or flags 1 and 0x80 are dropped.
-   In: p, the player. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: p, the player. Out: nothing. */
 void Player_RoomStartOther(DrawObjFull *p) {
     /* 1. Not online: here, shown, standing. */
     if (is_session_submode_1_or_2() == 0) {
@@ -246,11 +237,8 @@ void Player_RoomStartOther(DrawObjFull *p) {
    offline stand-in) is told the player is in the room: its "enter" message (route_session_op_two_zero_args).
    When it runs: once for each player each time a room starts (Players_RoomStart). Players not in the game are skipped.
    In: p, the player. Out: nothing.
-   Name: worked out from what it does.
-   How the games differ: File 2 does this in Char_ResetForRoomChange (player_34_f2.c).
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 does this in Char_ResetForRoomChange (player_34_f2.c). */
 void Player_RoomStart(DrawObjFull *p) {
     u8 i;
 
@@ -260,20 +248,20 @@ void Player_RoomStart(DrawObjFull *p) {
     /* Clear what belongs to the last room: the "walking through a door" status (0x10000), what it fired, its
        animation links and its 12 animation layers' records (32 bytes each, from 0x1E4), its scripted reaction, its
        colour fade, the status bits 0x24280000 (the mask 0xDBD7FFFF keeps the rest; which bits those are is not known
-       yet), its tilt, its animation number, one byte at 0x13F and a waiting request (unkC64). Flag 0x08000000 asks for
-       its collision sphere to be placed again. */
+       yet), its tilt, its animation number, a hit not answered yet and a waiting request (jointRequest). Flag
+       0x08000000 asks for its collision sphere to be placed again. */
     p->status &= ~0x10000;
     p->fired = 0;
-    clear_motion_links_over_node_tree(*(void **)((u8 *)p->model + 0x820));
+    clear_motion_links_over_node_tree(((Slot1468 *)p->model)->bones[0]);
     /* The animation must not move it this frame. */
     p->rootMove[0] = 0;
     p->rootMove[1] = 0;
     p->rootMove[2] = 0;
     for (i = 0; i < 12; i++) {
-        memset((u8 *)p + 0x1E4 + i * 0x20, 0, 0x20);
+        memset(&p->motionTracks[i], 0, sizeof(MotionTrack));
     }
     p->flags |= 0x08000000;
-    p->unkBD0 = 0;
+    p->scriptedReaction = 0;
     p->fadeColor = -1;
     p->fadeStep = 0;
     p->fadeTime = 0;
@@ -282,8 +270,8 @@ void Player_RoomStart(DrawObjFull *p) {
     p->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
     p->tilt = 0;
     p->motion = 0;
-    p->unkF4[0x13F - 0xF4] = 0;
-    p->unkC64 = 0;
+    p->hitPending = 0;
+    p->jointRequest = 0;
     if ((p->flags & 0x80) && p->reactionPending == 2) {
         p->reactionPending = 0;
     }
@@ -307,15 +295,12 @@ void Player_RoomStart(DrawObjFull *p) {
 
 /* Sets up all the players as a new room starts, then what goes with them: offline, the offline stand-in session's
    room work runs before and after it (func_00825E30 in single.c, with 2 and then 0; what each does is in that
-   function). Each player in the room shown gets its following effects (File 1 only), a poisoned one its poison
+   function). Each player in the room shown gets its following effects (File 1 only), a bleeding one its bleeding
    effect, and our player counts one more of each enemy type now in the room, (a counter per enemy type kept in the
    player's record, from byte 0xFB0 in File 1, 0xFCC in File 2; it stops at 255). When it runs: once each time a room
    starts (game_setup.c).
-   Name: worked out from what it does.
-   How the games differ: File 2 resets each player with Char_ResetForRoomChange and has no following effects here.
 
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 resets each player with Char_ResetForRoomChange and has no following effects here. */
 void Players_RoomStart(void) {
     DrawObjFull *p;
     Thing *t;
@@ -334,7 +319,7 @@ void Players_RoomStart(void) {
     if (is_session_offline() == 1) {
         func_00825E30(0);
     }
-    /* Following effects (File 1) and poison effects. */
+    /* Following effects (File 1) and bleeding effects. */
     for (i = 0; i < gCharacterCount; i++) {
         p = &gPlayers[i];
 #ifndef VERSION_F2
@@ -343,15 +328,15 @@ void Players_RoomStart(void) {
         }
 #endif
         if (p->status & 2) {
-            Effect_NewPoisonEffect(p);
+            Effect_NewBleedingEffect(p);
         }
     }
     /* Our player counts each enemy type it meets in this room (one byte per type, up to 0xFF). */
     p = &gPlayers[gGame.playerNo];
     for (t = gEnemyList; t != NULL; t = t->next) {
         if (t->active != 0 && t->visible != 0) {
-            if (*(u8 *)((s32)p + t->kind + VER(0xFB0, 0xFCC)) != 0xFF) {
-                (*(u8 *)((s32)p + t->kind + VER(0xFB0, 0xFCC)))++;
+            if (*(u8 *)((s32)p + t->kind + CHR_VER(0xFB0, 0xFCC)) != 0xFF) {
+                (*(u8 *)((s32)p + t->kind + CHR_VER(0xFB0, 0xFCC)))++;
             }
         }
     }
@@ -383,18 +368,14 @@ void nudge_actor_by_surface_offset(DrawObjFull *p);
      stop it; on stepping off (or at once with status bit 0x100, which keeps it hidden as well; not named yet), players
         the object lists send the server notice kind 6 (clear_answer_and_send_item_message).
      5. Its colour fade; the item events of the frame are sent to the others (update kind 7).
-     6. Last, for the next frame: one byte at 0x10D1 cleared; status bit 0x10000000 (cannot be hurt) set or cleared by
-        what disabled_feature_query_zero answers for feature 8;
-        func_0063E070 (not turned into C yet); and, for our player, the game-wide byte gGame.unkB9 cleared (not known
-        yet).
+     6. Last, for the next frame: pushedBack cleared; status bit 0x10000000 (cannot be hurt) set or cleared by
+        what disabled_feature_query_zero answers for feature 8; func_0063E070 (not named yet); and, for our player, the
+        game-wide byte gGame.unkB9 cleared (not known yet).
    The status and flag masks at the frame's start (0xFBFF77FF and the like) keep what lasts and clear the bits that
    only last one frame; which bit is which is not known yet for most of them.
-   Name: worked out from what it does.
-   How the games differ: File 1's copy (below) moves the box grid itself (Grid_FindUnder, Grid_MoveChar) and has no
-   notices.
 
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy (below) moves the box grid itself (Grid_FindUnder, Grid_MoveChar) and has no
+   notices. */
 void Players_Update(void) {
     u8 i;
     DrawObjFull *p;
@@ -461,7 +442,7 @@ void Players_Update(void) {
         Player_Step(p);
         if (Player_StepBeingMoved(p) != 0) {
             Char_UpdateMatrix(p);
-            p->moveFlags |= 4; /* for this frame: nothing can hit it */
+            p->moveFlags |= 4; /* for this frame: nobody pushes it */
         } else {
             Char_RotatedDisplacement(p);
             Char_UpdateMatrix(p);
@@ -475,21 +456,21 @@ void Players_Update(void) {
         nudge_actor_by_surface_offset(p);
         /* 4. On a room object: its height, and the notice when the player steps off. */
         if (Grid_FindOccupantUnder(&area, p->pos) != 0) {
-            p->floorY += func_0068B270(p->unkCB0);
+            p->floorY += Grid_GetTopHeight(p->pushObject);
             p->moveFlags |= 1; /* for this frame: walls do not stop it */
             if (p->status & 0x100) {
                 p->status &= 0xFEFFFFFF;
-                if ((1 << (p->kind & 3)) & gRoomObjects[p->unkCB0].who) {
-                    func_0068AA90(p->unkCB0, p->kind);
-                    clear_answer_and_send_item_message(p, 6, p->unkCB0);
+                if ((1 << (p->kind & 3)) & gRoomObjects[p->pushObject].who) {
+                    func_0068AA90(p->pushObject, p->kind);
+                    clear_answer_and_send_item_message(p, 6, p->pushObject);
                 }
             } else {
                 p->status |= 0x1000000;
             }
         } else if ((p->status & 0x1000000) && !(p->moveFlags & 2)) {
-            if ((1 << (p->kind & 3)) & gRoomObjects[p->unkCB0].who) {
-                func_0068AA90(p->unkCB0, p->kind);
-                clear_answer_and_send_item_message(p, 6, p->unkCB0);
+            if ((1 << (p->kind & 3)) & gRoomObjects[p->pushObject].who) {
+                func_0068AA90(p->pushObject, p->kind);
+                clear_answer_and_send_item_message(p, 6, p->pushObject);
             }
             p->status &= 0xFEFFFFFF;
         }
@@ -500,7 +481,7 @@ void Players_Update(void) {
             p->itemEvents = 0;
         }
         p->hasTarget = 0;
-        FIELD(p, u8, CHR(0x10D1)) = 0;   /* (its pushedBack: File 2's fields past 0xFB0 aren't all mapped) */
+        p->pushedBack = 0;
         if (disabled_feature_query_zero(8)) {
             p->status |= 0x10000000;
         } else {
@@ -528,11 +509,7 @@ void Players_Update(void) {
         and drawing.
      4. Standing on a box (Grid_FindUnder): status bit 0x4000, the box's height added, walls do not stop it, and the
         box list knows who stands where (Grid_MoveChar). Stepping off clears it.
-     5. Its colour fade; the item events of the frame are sent to the others (update kind 7).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     5. Its colour fade; the item events of the frame are sent to the others (update kind 7). */
 void Players_Update(void) {
     u8 i;
     DrawObjFull *p;
@@ -596,7 +573,7 @@ void Players_Update(void) {
         Player_Step(p);
         if (Char_StepNetPush(p) != 0) {
             Char_UpdateMatrix(p);
-            p->moveFlags |= 4; /* for this frame: nothing can hit it */
+            p->moveFlags |= 4; /* for this frame: nobody pushes it */
         } else {
             Char_RotatedDisplacement(p);
             Char_UpdateMatrix(p);
@@ -610,16 +587,16 @@ void Players_Update(void) {
         /* 4. On a box: its height, and the box list follows who stands on it. */
         if (Grid_FindUnder(&area, p->pos) != 0) {
             p->status |= 0x4000;
-            if (p->unkCB0 != area) {
-                Grid_MoveChar(area, p->unkCB0);
-                p->unkCB0 = area;
+            if (p->pushObject != area) {
+                Grid_MoveChar(area, p->pushObject);
+                p->pushObject = area;
             }
-            p->floorY += Grid_GetLift(p->unkCB0);
+            p->floorY += Grid_GetLift(p->pushObject);
             p->moveFlags |= 1; /* for this frame: walls do not stop it */
         } else {
             if ((p->status & 0x4000) && !(p->moveFlags & 2)) {
-                Grid_MoveChar(-1, p->unkCB0);
-                p->unkCB0 = 0;
+                Grid_MoveChar(-1, p->pushObject);
+                p->pushObject = 0;
             }
             p->status &= ~0x4000;
         }
@@ -650,16 +627,12 @@ void Players_Update(void) {
 }
 #endif
 
-/* Takes the room's start points (the list `f` points to holds a count, then the points) and puts each player that is
-   in the game, not placed yet (its world-state place, gWorldState.players, says so) and not out of play (status bits
-   0x5E0: dead and down among them) at its own start point (the number its world-state place gives), facing the
-   point's way. The room's points are kept for later in D_00489C10, with their count in D_0023BE10. Each one placed gets
+/* Takes the room's start points (the list `f` points to holds a count, then the points) and puts each player that is in
+   the game, not placed yet (its world-state place, gWorldState.players, says so) and not out of play (status bits
+   0x5E0: dead and down among them) at its own start point (the number its world-state place gives), facing the point's
+   way. The room's points are kept for later in gStartPoints, with their count in gStartPointCount. Each one placed gets
    flag 1, so its room start makes it stand fresh (Player_RoomStartOwn). When it runs: when a room's start points are
-   loaded (no caller in our C yet).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   loaded (no C code calls it). */
 void Players_PlaceAtStartPoints(s32 *f) {
     DrawObjFull *p;
     StartPoint *s;
@@ -667,14 +640,14 @@ void Players_PlaceAtStartPoints(s32 *f) {
     u32 n;
 
     /* Keep the room's start points. */
-    D_0023BE10 = f[0];
-    flMemcpy(D_00489C10, f + 1, D_0023BE10 * sizeof(StartPoint));
+    gStartPointCount = f[0];
+    flMemcpy(gStartPoints, f + 1, gStartPointCount * sizeof(StartPoint));
     n = gCharacterCount;
     for (i = 0; i < n; i++) {
         p = &gPlayers[i];
         if (p->active != 0 && gWorldState.players[i].placed == 0 && !(p->status & 0x5E0)) {
             /* At its own point, facing the point's way; flag 1 for its room start. */
-            s = &D_00489C10[gWorldState.players[i].point];
+            s = &gStartPoints[gWorldState.players[i].point];
             p->pos[0] = s->x;
             p->pos[1] = s->y;
             p->pos[2] = s->z;

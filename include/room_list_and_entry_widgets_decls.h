@@ -10,7 +10,7 @@ void create_progress_overlay(s32);
 void progress_gauge_advance(void);
 void progress_gauge_dismiss(void);
 void RoomEntry_PulseArrows();
-s8 read_profile_record_byte_one_when_valid(s8);
+s8 LobbyScenario_GetPicture(s8);
 s32 Cnet_GetRoomCount(u16 *);
 extern char **D_005DE258[], **D_005DE25C[], **D_005DE260[], **D_005DE1F8[];
 extern char D_005FA4B8[];
@@ -27,7 +27,7 @@ extern char D_005FA4A0[], D_005FA4A8[], D_005FA4B0[], D_005FA4C0[];
 extern char f2_D_005F8F40[], f2_D_005F8F48[], f2_D_005F8F50[];
 extern char **D_005DE2F0[], **D_005DE2F4[], **D_005DCE90[], **D_005DCE94[];
 extern u8 D_00629602[], D_00628DA2[], D_00629604[];
-char *resolve_profile_record_resource(s8 i);
+char *LobbyScenario_GetLongText(s8 i);
 void draw_tagged_text_sized(f32 x, f32 y, f32 unk8, f32 a, f32 b, u8 *text);
 char **func_001C1A40(s32 n);    /* File 2, in the main program: a description's lines, ended by NULL */
 

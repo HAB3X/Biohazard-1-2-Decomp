@@ -1,16 +1,14 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > ps2_rna_scan.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/ps2_rna.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The functions below compile to the same bytes as Outbreak's. The donor file's other parts are only
+   declared here.
    Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
    channel is one track of a sound, such as the left or the right; a pipe is CRI's queue of data (SJ) between two parts
    of the library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns
    packed sound data back into sound values; a loop is a stretch of a sound that plays again and again, as music does;
    the sound player (ADXT) plays one sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define RNACRS_Lock SJCRS_BeginSvr
 #define RNACRS_Unlock SJCRS_EndSvr
@@ -31,13 +29,9 @@
 
 ADXRNA_OBJ ps2rna_obj[PS2RNA_MAX_OBJ] = {0};
 
-extern ;
-
 /* Switches the flow of sound across to the second processor on or off for a sound output. Switching off stops every
    channel's transfer. PS2RNA_Stop and ADXRNA_SetTransSw call it when a sound player starts or stops sending sound.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_SetTransSw
 void PS2RNA_SetTransSw(ADXRNA rna, Sint32 sw)  {
     Sint32 i;
@@ -59,19 +53,15 @@ void PS2RNA_SetTransSw(ADXRNA rna, Sint32 sw)  {
 
 /* Switches a sound output's playing on or off; the change is sent to the second processor with the next message.
    ADXRNA_SetPlaySw and PS2RNA_Stop call it when a sound player starts, pauses or stops.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_SetPlaySw
 void PS2RNA_SetPlaySw(ADXRNA rna, Sint32 sw)  {
     rna->play_sw = sw;
 }
 
-/* Sets a sound output's "throw the waiting sound away" switch; sent to the second processor with the next message. Only
-   code not yet turned into C calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+/* Sets a sound output's "throw the waiting sound away" switch; sent to the second processor with the next message.
+   ADXT_StopWithoutLsc and adxt_stat_decend call it.
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_SetDiscardSw
 void PS2RNA_SetDiscardSw(ADXRNA rna, Sint32 sw)  {
     rna->discard_sw = sw;
@@ -82,9 +72,7 @@ void PS2RNA_SetDiscardSw(ADXRNA rna, Sint32 sw)  {
    room is joined back into one piece (a ring's free room can lie in two pieces, at its end and its start) and the
    transfers are started again. `var_s2` counts the channels that are idle and empty. PS2RNA_ExecServer runs it for each
    sound output in use, each time the sound server runs.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_ExecHndl
 void PS2RNA_ExecHndl(ADXRNA rna)  {
     SJCK chunk;
@@ -139,9 +127,7 @@ void PS2RNA_ExecHndl(ADXRNA rna)  {
 
 /* Does one pass of work for the sound output part: every output in use, then the transfers and the pipes to the second
    processor (the sound chip's processor). ADXRNA_ExecServer runs it each time the sound library's server runs.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_ExecServer
 void PS2RNA_ExecServer()  {
     ADXRNA rna;
@@ -162,9 +148,7 @@ void PS2RNA_ExecServer()  {
     SJX_ExecServer();
 }
 
-/* Sets how many channels a sound output plays.
-   Games: Both games.
-   Versions: Japanese. */
+/* Sets how many channels a sound output plays. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_SetNumChan
 void PS2RNA_SetNumChan(ADXRNA rna, Sint32 num_chan)  {
     rna->num_chan = num_chan;
@@ -175,9 +159,7 @@ extern char D_0021F540[];
 /* Sets a sound output's rate in sound values (samples) a second. Only 48,000, or a rate that 48,000 divides by an even
    number (24,000, 12,000, 8,000 and so on), is accepted; any other rate prints the rate and freezes the game (an
    endless wait). ADXRNA_SetSfreq calls it when a sound's header has been read.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_SetSfreq
 void PS2RNA_SetSfreq(ADXRNA rna, Sint32 sfreq)  {
     if ((ADXT_MAX_SFREQ % sfreq) != 0) {
@@ -199,18 +181,14 @@ void scePrintf(const char *fmt, ...);
 
 /* Would set where in the sound a sound output starts; not provided here, it only prints a note for developers.
    ADXRNA_SetStartSmpl calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void PS2RNA_SetStartSmpl(void) {
     scePrintf(D_0021F518);
 }
 
 /* Would give where in the sound a sound output starts; not provided here, it prints a note for developers. Out: 0. No
    code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 int PS2RNA_GetStartSmpl(void) {
     scePrintf(D_0021F590);
     return 0;
@@ -218,9 +196,7 @@ int PS2RNA_GetStartSmpl(void) {
 
 /* Sets a sound output's volume (`out_vol`), kept within -999 (silent) to 0 (full), in tenths of a decibel; the next
    message to the second processor carries it. ADXRNA_SetOutVol passes it on whenever a sound player's volume changes.
-   Name: from Monster Hunter's and Auto Modellista's symbol tables (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's and Auto Modellista's symbol tables (CRI's own name). */
 void PS2RNA_SetOutVol(ADXRNA rna, Sint32 vol) {
     if (vol > 0) {
         vol = 0;
@@ -232,19 +208,15 @@ void PS2RNA_SetOutVol(ADXRNA rna, Sint32 vol) {
 }
 
 /* Gives the left-right position of one channel of a sound output (`pan`, from -15, far left, to 15, far right). In:
-   `rna`, the sound output; `n`, the channel (0 left, 1 right). No code in either game calls it by name.
-   Name: from Monster Hunter's and Auto Modellista's symbol tables (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   `rna`, the sound output; `n`, the channel (0 left, 1 right). ADXRNA_GetOutPan calls it.
+   Name: from Monster Hunter's and Auto Modellista's symbol tables (CRI's own name). */
 int PS2RNA_GetOutPan(ADXRNA rna, Sint32 n) {
     return rna->pan[n];
 }
 
 /* Gives how many bits (the 0s and 1s a number is stored as) each sound value has in the sound output: always 16.
    ADXRNA_GetBitPerSmpl calls it.
-   Name: from a Capcom game's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a Capcom game's symbol table (CRI's own name). */
 int PS2RNA_GetBitPerSmpl(void) {
     return 16;
 }
@@ -253,9 +225,7 @@ int PS2RNA_GetBitPerSmpl(void) {
    the second processor (the sound chip's processor). The sound output keeps one channel link per channel, and the near
    pipe is one of the link's parts. In: `rna`, the sound output; `n`, the channel. Out: the pipe. adxt_disp_rna_stat
    runs it to print the pipe's fill for developers.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 int PS2RNA_GetSjtmp(char *rna, int n) {
     int **sj = (int **)(rna + n * 4);
 
@@ -265,9 +235,7 @@ int PS2RNA_GetSjtmp(char *rna, int n) {
 /* Gives the record of one channel's far pipe: the pipe on the second processor's side (the sound chip's processor),
    another part of the channel link (see PS2RNA_GetSjtmp). In: `rna`, the sound output; `n`, the channel. Out: the
    record. adxt_disp_rna_stat runs it to print the pipe's fill for developers.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 int PS2RNA_GetSjiop(char *rna, int n) {
     int **sj = (int **)(rna + n * 4);
 
@@ -286,9 +254,7 @@ extern char D_0021F430[], D_0021F458[], D_0021F480[]; /* the three error message
    make its side (D_0021F458) and when a transfer cannot be made (D_0021F480), go to the debug console, a developer's
    screen no player sees. Each channel link has two ends: `unk4`, the far pipe on the second processor, and `unk8`, the
    near pipe on this side.
-   Name: from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_Create
 ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
     intptr_t snd_buf[4];
@@ -390,8 +356,8 @@ ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
     rna->sent_num_chan = maxnch;
     rna->out_vol = 0;
     rna->sent_out_vol = 0;
-    rna->cmd10_value = 0;
-    rna->sent_cmd10_value = 0;
+    rna->aux_sw = 0;
+    rna->sent_aux_sw = 0;
     rna->discard_sw = 0;
     rna->sent_discard_sw = 0;
 
@@ -431,7 +397,7 @@ typedef struct {
 #define PS2RNA_CMD_VOLUME 5     /* the volume, in the sound chip's scale */
 #define PS2RNA_CMD_DISCARD 8    /* throw the waiting sound away */
 #define PS2RNA_CMD_PAN 9        /* one channel's left-right position */
-#define PS2RNA_CMD_10 10        /* not known yet (taken to be the extra Dolby output) */
+#define PS2RNA_CMD_AUX_SW 10    /* the extra Dolby output, on or off (PS2RNA_SetAuxSw) */
 #define PS2RNA_MAX_CMDS 0x80    /* a message holds 128 commands at most */
 
 extern Sint32 D_00202A18[];             /* ps2rna_dbtbl: the IOP volume for each attenuation */
@@ -441,9 +407,7 @@ extern Sint32 D_00202A18[];             /* ps2rna_dbtbl: the IOP volume for each
    volume, left-right positions, and start playing. A message holds 128 commands at most. Stopping is sent before the
    other changes and starting after them, so the changes never take effect mid-sound. The message link calls it each
    time it sends its regular message; no code calls it by name.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c ps2rna_sndcbf
 void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
     ADXRNA rna;
@@ -492,12 +456,12 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
             goto end;
         }
 
-        /* Command 10 (taken to be the extra Dolby output; its value only ever changes in PS2RNA_Create). */
-        if (rna->cmd10_value != rna->sent_cmd10_value) {
-            items[j].cmd = PS2RNA_CMD_10;
+        /* Command 10 (the extra Dolby output, which PS2RNA_SetAuxSw switches). */
+        if (rna->aux_sw != rna->sent_aux_sw) {
+            items[j].cmd = PS2RNA_CMD_AUX_SW;
             items[j].iop_id = rna->iop_id;
-            items[j].value = rna->cmd10_value;
-            rna->sent_cmd10_value = rna->cmd10_value;
+            items[j].value = rna->aux_sw;
+            rna->sent_aux_sw = rna->aux_sw;
             j += 1;
         }
 

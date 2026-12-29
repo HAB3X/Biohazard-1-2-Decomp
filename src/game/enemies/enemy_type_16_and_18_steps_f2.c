@@ -15,10 +15,7 @@ static inline f32 Geom_FlatDistance(const f32 *a, const f32 *b) {
 }
 
 /* Holds its target and bites it until that one gets free or dies, then goes back into the water.
-   Runs as entry 4 of the table that func_0058C570 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that Enemy16_RunAttackAction reads. */
 void Enemy16_StepBiteHeldTarget(ActorF2 *o) {
     ActorF2 *who = o->target;
 
@@ -44,11 +41,11 @@ void Enemy16_StepBiteHeldTarget(ActorF2 *o) {
         o->moveFlags |= 1;
         if (Enemy_BothOnUnmarkedFloor(o) == 0) {
             o->act[2] = 3;
-            who->unkB36 = 0x63;
+            who->grabAnswer = 0x63;
             Char_StartMotionIfNew((DrawObjFull *)o, 0xD, 0.0f);
             break;
         }
-        if (o->unkB36 == 4 || who->motionKind != 0xB0) {
+        if (o->grabAnswer == 4 || who->motionKind != 0xB0) {
             o->act[2] = 3;
             Char_StartMotionIfNew((DrawObjFull *)o, 0xD, 0.0f);
             break;
@@ -56,14 +53,14 @@ void Enemy16_StepBiteHeldTarget(ActorF2 *o) {
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             if (--o->timer1 <= 0) {
                 o->act[2] = 2;
-                who->unkB36 = 0x63;
+                who->grabAnswer = 0x63;
             }
         }
         break;
     case 2:
         if (who->hp < 2) {
             o->act[2] = 5;
-            o->unkC9E = 1;
+            o->skipRootMotion = 1;
             Char_StartMotionIfNew((DrawObjFull *)o, 0xC, 0.0f);
         } else {
             o->act[2] = 3;
@@ -73,9 +70,9 @@ void Enemy16_StepBiteHeldTarget(ActorF2 *o) {
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             if (o->hp > 0) {
-                func_0058D5F0(o, 1, 2);
+                Enemy16_SetAction(o, 1, 2);
             } else {
-                func_0058D5F0(o, 3, 1);
+                Enemy16_SetAction(o, 3, 1);
             }
         }
         break;
@@ -89,19 +86,16 @@ void Enemy16_StepBiteHeldTarget(ActorF2 *o) {
         }
         break;
     case 6:
-        o->unkC9E = 1;
+        o->skipRootMotion = 1;
         if (--o->timer1 < 0) {
-            func_0058D5F0(o, 1, 6);
+            Enemy16_SetAction(o, 1, 6);
         }
         break;
     }
 }
 
 /* Goes to the nearest item in the room, by the nav points on the way, to eat it.
-   Runs as entry 8 of the table that Enemy_Update reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 8 of the table that Enemy_Update reads. */
 void Enemy18_StepGoToItem(ActorF2 *o) {
     u8 item;
 
@@ -116,9 +110,9 @@ void Enemy18_StepGoToItem(ActorF2 *o) {
         Actor_ChangeMotion(o, 2, 0.0f);
         Actor_SetTrackRestartMarks(o);
         *(Vec3 *)o->unkD54 = D_003967D8[o->unkC56].at;
-        o->unkCB6 = 0xFF;
-        o->unkCB7 = Nav_NextPoint(o->unkC60, o->unkD54, o->pos);
-        if (o->unkCB7 != 0xFF) {
+        o->node = 0xFF;
+        o->nextNode = Nav_NextPoint(o->goalPos, o->unkD54, o->pos);
+        if (o->nextNode != 0xFF) {
             Enemy_SendChangedMessage(o, 0x38);
         }
         break;
@@ -128,33 +122,34 @@ void Enemy18_StepGoToItem(ActorF2 *o) {
             o->act[2]++;
             break;
         }
+        /* match: the test; the copy alone is three instructions shorter. */
         if (o->unkC56 != item) {
             o->unkC56 = item;
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->unkBB8_bytes[1]].speed);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].speed);
         if (Geom_FlatDistance(o->unkD54, o->pos) < 50.0f) {
             Enemy_ChangeAction(o, 1, 9);
             o->act[3] = o->unkC56;
             break;
         }
-        if (o->unkCB7 != 0xFF && o->unkCB6 != o->unkCB7) {
-            if (Geom_FlatDistance(o->unkC60, o->pos) < 50.0f) {
-                o->unkCB6 = o->unkCB7;
-                o->unkCB7 = Nav_NextPoint(o->unkC60, o->unkD54, o->pos);
-                if (o->unkCB7 != 0xFF) {
+        if (o->nextNode != 0xFF && o->node != o->nextNode) {
+            if (Geom_FlatDistance(o->goalPos, o->pos) < 50.0f) {
+                o->node = o->nextNode;
+                o->nextNode = Nav_NextPoint(o->goalPos, o->unkD54, o->pos);
+                if (o->nextNode != 0xFF) {
                     Enemy_SendChangedMessage(o, 0x38);
                 }
             }
         } else {
-            *(Vec3 *)o->unkC60 = *(Vec3 *)o->unkD54;
+            *(Vec3 *)o->goalPos = *(Vec3 *)o->unkD54;
         }
-        o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], o->unkBF8);
+        o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->goalPos) - o->rot[1], o->turnSpeed2);
         break;
     case 2:
         if (--o->timer1 < 0) {
             hand_actor_over_to_target(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->unkBB8_bytes[1]].speed);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].speed);
         break;
     }
 }

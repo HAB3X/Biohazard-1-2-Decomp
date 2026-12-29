@@ -1,10 +1,7 @@
 /* BOTH GAMES | game > player > player_11.c */
 /* Players: raising and lowering File 1's virus gauge, the "use item" pose start, standing and walking (action 1, steps
    0 and 9 to 0xB), lining up at a lift, two weapon steps of action 2, clearing the claim slots and script timers, and
-   a sort by distance. Frames are 30 a second.
-
-   Games: Both games.
-   Versions: Japanese. */
+   a sort by distance. Frames are 30 a second. */
 
 #include "common.h"
 #include "script.h"
@@ -31,7 +28,7 @@
 #include "player_11_decls.h"
 #include "game_player_types.h"
 #ifdef VERSION_F2
-#include "player_11_f2_names.h"
+#include "actor_f2.h"
 #endif
 
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
@@ -60,7 +57,7 @@ void Rel_SortByDistance(f32 *dist, s32 n, u8 *ids);
 /* Raises or lowers the virus gauge of this machine's player by amount (virus points). A hit calls it with the virus the
    hit gives (player.c). Mode 0 adds: not while one of the three medicines still holds the virus back (virusHold1 to 3),
    nor when the character is infected for good (flag 0x1000), nor with status bit 0x400000 (what that bit is for is
-   not known yet). It records the 50%, 70% and 90% events on the way (Virus_SendThresholdMessages) and, once the gauge
+   not known yet). It records the 50%, 70% and 90% events on the way (Virus_LogThresholds) and, once the gauge
    is at the "full" percentage kept in the game's data (the number player.c's gauge-full test also uses), calls
    actor_gauge_threshold (its answer is not used).
    What the player sees: the virus gauge on the status screen rises or falls.
@@ -68,10 +65,7 @@ void Rel_SortByDistance(f32 *dist, s32 n, u8 *ids);
    it sets flag 0x10000000 and records event 0x24. Mode 1 takes amount off, down to 0.
    In: o; amount; mode. Out: 1 when mode 0 filled the gauge, else 0. Another machine's player and NPCs are left alone
    (0).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 adjust_virus_gauge_with_gates(DrawObjFull *o, u16 amount,
         s8 mode) {
     u32 gauge;
@@ -102,7 +96,7 @@ s32 adjust_virus_gauge_with_gates(DrawObjFull *o, u16 amount,
         }
         /* Record the 50/70/90% events passed, add, and check the set point. */
         gauge = o->virus;
-        Virus_SendThresholdMessages(o, gauge, gauge + amount);
+        Virus_LogThresholds(o, gauge, gauge + amount);
         o->virus += amount;
         if (!(Player_GetVirusPercent() < D_00239DC8)) {
             actor_gauge_threshold(o, 100.0f);
@@ -143,12 +137,9 @@ s32 adjust_virus_gauge_with_gates(DrawObjFull *o, u16 amount,
    animation (unless motion 0x2001 plays) and goes on to 0xB, which plays that. An animation change ordered from outside
    starts again at piece 0; a change of condition (fine, caution, danger) hands over to step 0x62 at once
    (Char_CheckConditionChange).
-   Name: worked out from what it does.
-   How the games differ: File 2 also plays the new condition's animation at once (Char_PlayConditionMotion). File 2's
-   tables use their own copies for some of these steps (docs/VALUES.md).
 
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also plays the new condition's animation at once (Char_PlayConditionMotion). File 2's
+   tables use their own copies for some of these steps (docs/VALUES.md). */
 void Char_StepStand(DrawObjFull *o) {
     o->flags |= 0x100;
     o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
@@ -213,13 +204,9 @@ void Char_StepStand(DrawObjFull *o) {
    Pieces: 0 starts the walking animation, unless it already plays; 1 marks the start and runs straight on into 2, which
    moves the walk and its animation on. An animation change ordered from outside, or piece 0xFF, goes back to standing
    (step 0).
-   Name: worked out from what it does (first given by a fan's label list: "states 09 0a 0b" are its three step
-   numbers).
+   Name: a fan's label list: "states 09 0a 0b" are its three step numbers.
    How the games differ: File 1 also keeps animation 0x2009 when it already plays; File 2 sets the walking speed every
-   frame.
-
-   Games: Both games.
-   Versions: Japanese. */
+   frame. */
 void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
     f32 probe[3];
     u8 floorAhead;
@@ -263,7 +250,7 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         switch (o->motion) {
         case 0x2004:
@@ -338,18 +325,15 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
    (Char_StepToDoorSpot), then goes on. 1 starts the animation: in step 0x33 animation 0x205B, while the character eases
    onto the spot and its heading over 10 frames (a third of a second at 30 a second); in step 0x5D it turns half round
    (0x8000; 0x10000 is a full turn) and plays animation 0x205C. 2 plays it to its end; 3 starts step 0x34.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    Code note: the case for step 0x64 is never reached: File 1's table puts Char_GoToDoorAndTurnAround at step 0x64.
-   How the games differ: File 2's copy is Char_StepDoorAlignF2.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is Char_StepDoorAlignF2. */
 void Char_StepDoorAlign(DrawObjFull *o) {
     AlignFramesView *v = (AlignFramesView *)o;
     f32 n;
     s32 frames;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does */
     o->moveFlags |= 0xF;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -386,7 +370,7 @@ void Char_StepDoorAlign(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         /* 0x33: animation 0x205B and the ease onto the spot (10 frames, a third of a second). 0x5D: half a turn and
            animation 0x205C. */
@@ -457,12 +441,9 @@ void Char_StepDoorAlign(DrawObjFull *o) {
    which starts the animation; 2 plays it (to its end: standing; touched: clears the touch, turns its contact flag 1 on
    and goes to 3); 3 starts animation 0x3089; 4 plays it, then standing. An animation change ordered from outside goes
    straight back to standing.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    Code note: the "touched" note is read by its name and cleared through its place in memory; written this way so it
-   rebuilds the original exactly; the game plays the same.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   rebuilds the original exactly; the game plays the same. */
 void Player_Action2Steps0FAnd10(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */
@@ -493,7 +474,7 @@ void Player_Action2Steps0FAnd10(DrawObjFull *o) {
         o->aimPitch = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4A8);
         break;
@@ -519,7 +500,7 @@ void Player_Action2Steps0FAnd10(DrawObjFull *o) {
         break;
     case 3:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x3089, 0.0f, 10.0f); /* blended in over 10 animation frames */
         break;
@@ -545,11 +526,8 @@ void Player_Action2Steps0FAnd10(DrawObjFull *o) {
    the script timers. The game calls it when a game starts (game_start.c). Each list cleared is 16 bytes long, enough
    for 16 claims of one byte each; world_state.h gives the time, stamp and count two bytes for each claim, so if that
    is right only claims 0 to 7 of those lists are cleared (not checked in the game).
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2's copy does not clear the script timers (player_32_f2.c).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2's copy does not clear the script timers (player_32_f2.c). */
 void initialize_claim_owner_arrays(void) {
     memset(gClaimHolders, 0xFF, sizeof(gClaimHolders));
     memset(gClaimTimes, 0, sizeof(gClaimTimes));
@@ -559,21 +537,13 @@ void initialize_claim_owner_arrays(void) {
 }
 
 /* Clears the room script's four timers (gScriptTimers). Runs when a game starts, from initialize_claim_owner_arrays
-   above. The player sees nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   above. The player sees nothing. */
 void ScriptTimers_Clear(void) {
     memset(gScriptTimers, 0, sizeof(gScriptTimers));
 }
 
 /* Sorts n distances from nearest to farthest, and moves the character numbers in ids along with them. The nearness
-   lists (nearness_lists.c) use it once a frame to order who is closest to whom.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   lists (nearness_lists.c) use it once a frame to order who is closest to whom. */
 void Rel_SortByDistance(f32 *dist, s32 n, u8 *ids) {
     s32 i;
     s32 j;

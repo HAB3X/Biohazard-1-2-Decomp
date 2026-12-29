@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > player_36_f2_decls.h */
+/* FILE 2 ONLY | include > player_36_f2_decls.h */
 #ifndef PLAYER_36_F2_DECLS_H
 #define PLAYER_36_F2_DECLS_H
 
@@ -19,28 +19,29 @@ void Enemy_ChangeShape(ActorF2 *o, u8 shape);
 extern NpcRecord gNpcRecords[];
 extern ActorFlagsF2 *gNpcList;
 void Thanatos_PickAttackSecondCopy(ActorF2 *a);
-void func_0070DE40(ActorF2 *a, u8 x, u8 y);
+void Enemy44_SetAction(ActorF2 *a, u8 x, u8 y);
 s32 Enemy44_HurtSecondPart();
 void Enemy_PickRoutePoint(void *out, s32 node, s32 scen);
 extern ActorF2 *gEnemyList;
 void Npc_StartConversation(ActorF2 *t);
-void func_007038F0(ActorF2 *t);
+void Npc_SetUpConversation(ActorF2 *t);
 void func_00703A00(ActorF2 *t);
 s32 Enemy_NoticeBrainTargetB(ActorF2 *a, s32 x, f32 y);
-void func_007086A0(ActorF2 *a);
-/* match: func_006F6F10 reads the answer as an int (as the crow's Crow_ChooseActionF2 does). */
+void Enemy41_PickSpottedActionB(ActorF2 *a);
+/* match: Crow_ChooseActionOnTarget reads the answer as an int (as the crow's Crow_ChooseActionF2 does). */
 s32 Enemy_Notices(Thing *t, void *p, s32 range, s32 b, f32 far);
 void Enemy_InitStepTimer(Thing *t);
-/* match: func_00705AA0 uses the result unmasked, as Caterpillar_ShouldDropTarget does in File 2. */
+/* match: Enemy41_ShouldDropTargetB uses the result unmasked, as Caterpillar_ShouldDropTarget does in File 2. */
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 typedef struct {
     u8 pad[0xDB0];
 } ThingSlot;
 extern ThingSlot gEnemyPool[];
 
-/* The two copies of Thanatos_PickSpottedAction (func_00702220, func_007086A0): their tables and waits. */
-extern u8 D_24B2C8;
-extern s16 D_24B2D0;
+/* The two copies of Thanatos_PickSpottedAction (Enemy41_PickSpottedAction, Enemy41_PickSpottedActionB): their tables
+   and waits. */
+extern u8 gEnemy41Roll;
+extern s16 gEnemy41Loop;
 extern u8 D_24B2F0;
 extern s16 D_24B2F8;
 extern u8 D_00750050[][4];

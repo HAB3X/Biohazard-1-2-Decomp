@@ -4,6 +4,7 @@
 
 /* Shared types and declarations for actor, shutter-zone, face-motion, and effect step routines. */
 
+#include "ver.h"
 #include "common.h"
 #include "contact_basis.h"
 #include "actor.h"
@@ -103,7 +104,7 @@ void Effect_SelectVariant(Obj250L *p, u16 id, s16 variant);
 void Effect_FindDefinition(s32 unused, void **out, s32 n);
 void Effect_FollowThenFallOff(Obj250L *e);
 void Coll_PutOnFloor(const f32 *p, f32 *out, s32 want);
-void Effect_RunStepByType(Obj250L *e);
+void Effect_StepBloodDrop(Obj250L *e);
 
 s32 ScriptOp_DrawTickTimer(s32 *args);
 void Char_BindFaceMotionSlot(void *owner, u16 kind, u16 group, u16 id);
@@ -127,7 +128,7 @@ typedef struct HitPairActor {
     u8 unk0[2]; u8 kind; u8 unk3[3]; u8 id; u8 unk7[33];
     struct HitPairActor *parent;
     u8 unk2C[232]; HitSendLog send; u8 unk11B; HitRecvLog recv;
-    u8 unk151[VER(0xB98, 0xBB0) - 0x151]; u8 set;
+    u8 unk151[ENM_VER(0xB98, 0xBB0) - 0x151]; u8 set;
 } HitPairActor;
 typedef struct { u8 unk0[8]; HitPairActor *owner; u8 unkC[30]; u8 group; } HitPairPacket;
 typedef struct {
@@ -157,7 +158,7 @@ typedef struct {
 extern Vec3 D_006D5628;
 typedef struct {
     u8 unk0; u8 model; u8 unk2; u8 active; u8 visible; u8 unk5;
-    u8 doorModel; u8 prog; u8 step; u8 flags9; u8 motion;
+    u8 doorModel; u8 prog; u8 step; u8 curve; u8 mode;
     u8 unkB[21]; Mat44 pose;
 } DoorSlotEntry;
 typedef struct { u8 unk0[VER(0x4730, 0x4F40)]; DoorSlotEntry entries[16]; } DoorSlotWork;
@@ -168,7 +169,7 @@ typedef struct {
 
 extern Vec3 D_006D7DB0[];
 extern u8 Actor_DrawByKind[];
-extern u8 D_00363950[];
+extern u8 gEffectData[];
 extern f32 D_00239D20;
 extern f32 D_00239D24;
 void build_matrix_from_rotation_and_position(Thing *t);
@@ -196,8 +197,8 @@ s32 Hit_TestSegmentSphere(f32 radius, const f32 *a, const f32 *b,
         const f32 *center, f32 *out);
 void Hit_RecordActorPair(void *target, void *packet);
 void Eff_StepParentDelayedUvGrid(Obj250L *p);
-void Eff_StepSpinShrinkFade(Obj250L *p);
+void Eff_WaitThenLaunch(Obj250L *p);
 void Shot_StepDropBelowFloor(LaunchPoseWork *e);
 
-void Effect_RunSparkStep(Thing *e);
+void Effect_RunSparkStep(Obj250L *e);
 #endif

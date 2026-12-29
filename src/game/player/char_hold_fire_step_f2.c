@@ -8,10 +8,7 @@
 
 /* While a weapon of hold style 9 is fired: stops when it is empty or the button is let go, and sets an event flag when
    enemies of two types were close for long enough. Returns 1 when another action was started.
-   Runs when Char_CheckAimStep calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_CheckAimStep calls it. */
 s32 Char_StepHoldFire(ActorF2 *o) {
     u32 i;
     Thing *e;
@@ -26,7 +23,7 @@ s32 Char_StepHoldFire(ActorF2 *o) {
             if (gRoomItemCount[c->held][0] <= 0) {
                 o->act[2] = 0x16;
                 Char_SendUpdate(o, 1);
-            } else if (!(o->motionTracks < 24.0f) && !(o->unkF90 & 0x20)) {
+            } else if (!(o->motionFrame < 24.0f) && !(o->unkF90 & 0x20)) {
                 o->act[2] = 0x16;
                 Char_SendUpdate(o, 1);
             } else if (is_locally_controlled_actor(o) == 1 && gRoomItemId[c->held][0] == 0x6C &&

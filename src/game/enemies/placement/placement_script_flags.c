@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* BOTH GAMES | game > enemies > placement > placement_script_flags.c */
-/* The on/off flags (gTimerRunningBits) that the room's message file switches when a scene starts.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The on/off flags (gTimerRunningBits) that the room's message file switches when a scene starts. */
 
 #include "common.h"
 #include "options.h"
@@ -19,11 +16,8 @@ void Room_ApplyScriptFlagRow(s32 mode, s32 n);
    In: mode, 2 to do nothing (0 and 1 do the same); n, the row. Out: nothing. Each of the row's eight entries is a flag
    number in its lower 15 bits; its top mark (0x8000) set switches the flag on, clear switches it off; 0xFFFF is "no
    flag". The flags are gTimerRunningBits: one per scenario timer, set while that timer runs.
-   When the game runs it: as a scene's text is shown (Text_DrawBankAndApplyFlags, display_at_most_two_indexed_resource).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: as a scene's text is shown (Text_DrawBankAndApplyFlags,
+   display_at_most_two_indexed_resource). */
 void Room_ApplyScriptFlagRow(s32 mode, s32 n) {
     u16 *p;
     s32 i;
@@ -48,22 +42,17 @@ void Room_ApplyScriptFlagRow(s32 mode, s32 n) {
         if (v != 0xFFFF) {
             id = v & 0x7FFF;
             if (v & 0x8000) {
-                set_or_clear_auxiliary_spk_bit(id, 1);
+                TimerRunningBit_Switch(id, 1);
             } else {
-                set_or_clear_auxiliary_spk_bit(id, 0);
+                TimerRunningBit_Switch(id, 0);
             }
         }
     }
 }
 
 /* Switches timer flag n (gTimerRunningBits, set while scenario timer n runs) on (on not 0) or off. The scripts' timer
-   commands (Scr_TimerOn, Scr_TimerOff), talks (Talk_ApplyFlags) and Room_ApplyScriptFlagRow use it.
-   Name: worked out from what it does (first given by a fan's label list; the "spk bit" in it does not fit what it
-   does).
-
-   Games: Both games.
-   Versions: Japanese. */
-void set_or_clear_auxiliary_spk_bit(s32 n, s32 on) {
+   commands (Scr_TimerOn, Scr_TimerOff), talks (Talk_ApplyFlags) and Room_ApplyScriptFlagRow use it. */
+void TimerRunningBit_Switch(s32 n, s32 on) {
     if (on) {
         TimerRunningBit_Set(n);
     } else {

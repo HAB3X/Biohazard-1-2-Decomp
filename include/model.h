@@ -7,7 +7,7 @@
 /* A loaded model: 16 slots of 0x1468 bytes (the characters' are gCharacterModelSlots[4]), each with a
    0x1300-byte buffer after them. */
 typedef struct {
-    u32 *blocks;          /* 0x000: nblocks blocks (-> unk820) */
+    u32 *blocks;          /* 0x000: nblocks blocks (-> blockTable) */
     u32 *unk4;          /* 0x004: (-> unkA20) */
     u16 ids[0x400];     /* 0x008: nids entries of gMaterialInUse / gMaterials */
     u8 *buf;            /* 0x808: nparts entries of 0x98 bytes (word 0: a packet group) */
@@ -17,7 +17,7 @@ typedef struct {
     u16 nids;           /* 0x814 */
     u16 nblocks;        /* 0x816 */
     u8 *unk818;         /* -> unkC20 */
-    u8 unk81C;          /* 0x81C: 1: unk4's blocks are shared */
+    u8 blocksShared;    /* 0x81C: 1: unk4's blocks are shared */
     u8 unk81D[3];
     union {
         u8 blockTable[0x200];
@@ -54,7 +54,7 @@ typedef struct {
     s32 power;          /* 0x48 */
 } Material;             /* 0x4C */
 
-/* A bone of a model's skeleton (0x190-byte blocks, Slot1468.unk0's entries). */
+/* A bone of a model's skeleton (0x190-byte blocks, Slot1468.blocks' entries). */
 typedef struct FlBone {
     f32 world[4][4];    /* 0x000: (BONE_POS reads its translation) */
     f32 local[4][4];    /* 0x040: from its rotation and translation */
@@ -90,7 +90,7 @@ typedef struct {
     s32 group;          /* 0x00: its packet group (-1: none) */
     s32 nmats;          /* 0x04 */
     s32 mats[0x20];     /* 0x08: indices into the model's material ids */
-    u8 lit;             /* 0x88: it has a render block (write_part_render_commands) */
+    u8 hasRenderState;  /* 0x88: it has drawing settings of its own (write_part_render_commands) */
     s8 unk89;           /* 0x89: from the block's 0x2C, 0x30, 0x34 */
     s8 unk8A;
     s8 unk8B;
@@ -134,7 +134,7 @@ extern GameWork gModelPartPool;
 
 /* A part's own placement: its bone and the offset from it. */
 typedef struct {
-    s32 bone;           /* 0x0: index into the model's bones (Slot1468.unk0) */
+    s32 bone;           /* 0x0: index into the model's bones (Slot1468.blocks) */
     f32 v[3];           /* 0x4 */
 } PartXf;
 
@@ -148,12 +148,12 @@ typedef struct {
     s16 nglow;          /* 0x0A */
     PartXf *alphaXf;    /* 0x0C: per alpha part */
     PartXf *glowXf;     /* 0x10: per glow part */
-} MotionEntry;          /* 0x14 */
+} SpecialParts;          /* 0x14 */
 
 /* One set of pictures a model's materials can be switched to. */
 typedef struct {
     u16 id;
-    s8 mat;             /* the model's part the materials are taken from */
+    s8 part;            /* the model's part the materials are taken from */
     s8 n;               /* how many materials */
 } PictureSet;
 

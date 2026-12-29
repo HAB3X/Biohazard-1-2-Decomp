@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB1C98.c.
    Words: reference count: how many parts of the program still use a record; it is freed when that reaches 0. Other
-   words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   words: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -27,9 +26,7 @@ s32 PK_phase1(s32, M2C_UNK);
 
 /* Makes this side's secret number and public number for a Diffie-Hellman agreement. Out: 1 when it worked.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used inside the secure-connection library the game's HTTPS link runs on. Called by set_dh.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used inside the secure-connection library the game's HTTPS link runs on. Called by set_dh. */
 // src: PES6 src/overlays/https/func_00BB1C98.c func_00BB1C98
 s32 DH_generate_key(DhKey *dh) {
     s32 flags;

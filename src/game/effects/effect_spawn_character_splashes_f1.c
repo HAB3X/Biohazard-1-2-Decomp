@@ -1,8 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* FILE 1 ONLY | game > effects > effect_spawn_character_splashes_f1.c */
-/* One function of File 1: Effect_SpawnCharacterSplashes. */
+/* The splashes a character or an enemy makes in water, in File 1. File 2's copy is
+   effect_spawn_character_splashes_f2.c; a player's own are in effect_big_body_splashes.c. */
 
 #include "common.h"
+#include "effect_switches.h"
 #include "options.h"
 #include "scene.h"
 #include "object.h"
@@ -19,11 +21,7 @@
 
 /* The splashes a character makes: for each of its bones in the table of splash bones (the effect's kind picks the
    set), one splash where the bone is in the water's band and one where it crosses the surface or moves along it,
-   each with its own wait.
-   Both games.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   each with its own wait. */
 void Effect_SpawnCharacterSplashes(Obj250L *e) {
     DrawObjFull *o = e->target;
 #if defined(VERSION_F2) || defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
@@ -51,7 +49,7 @@ void Effect_SpawnCharacterSplashes(Obj250L *e) {
         Effect_Free(e);
         return;
     }
-    n = D_0023A940[e->unk4][1];
+    n = gSplashBoneSets[e->unk4][1];
     if (e->act[0] == 0) {
         if (!(D_0048AEAA[0] & 1)) {
             Effect_Free(e);
@@ -68,7 +66,7 @@ void Effect_SpawnCharacterSplashes(Obj250L *e) {
     if (k != 0x81) {
         return;
     }
-    d = &D_006D8220[D_0023A940[e->unk4][0]];
+    d = &gSplashBones[gSplashBoneSets[e->unk4][0]];
     top = 3.0f + w;
     for (i = 0; i < n; d++, i++) {
         fl = 0;
@@ -113,22 +111,22 @@ void Effect_SpawnCharacterSplashes(Obj250L *e) {
         }
         r = random_number(1);
         if (fl & 1) {
-            x = Effect_Spawn(NULL, c, D_006DE4B6[0], 0x36, 0,
-                0x1A193, Effect_UpdateSimple);
+            x = Effect_Spawn(NULL, c, gEffectMasks[0x36], 0x36, 0,
+                EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
             if (x != NULL) {
-                *(Vec3 *)x->velocity = *(Vec3 *)d->size;
-                x->unk92 = r;
-                x->unk23E = 6;
+                x->size = *(Vec3 *)d->size;
+                x->rot[1] = r;
+                x->placeFlags = EFFECT_PLACE_TURNED | EFFECT_PLACE_SCALED;
                 Effect_SetDefaultTint(x);
                 st->waitA[i] = 10;
             }
         }
         if (fl & 2) {
-            x = Effect_Spawn(NULL, c, D_006DE4B3[0], 0x33, 0,
-                0x1A193, Effect_UpdateSimple);
+            x = Effect_Spawn(NULL, c, gEffectMasks[0x33], 0x33, 0,
+                EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
             if (x != NULL) {
-                *(Vec3 *)x->velocity = *(Vec3 *)d->size;
-                x->unk23E = 4;
+                x->size = *(Vec3 *)d->size;
+                x->placeFlags = EFFECT_PLACE_SCALED;
                 Effect_SetDefaultTint(x);
                 st->waitB[i] = 15;
             }

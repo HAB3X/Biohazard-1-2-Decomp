@@ -23,12 +23,11 @@ typedef struct {
 extern s8 D_48BF88[];                   /* not 0 while the screen fades */
 extern UiScreen *gUiScreen;
 extern MapView *gMapDefinition;
-extern u8 *gMapData[];
 extern u8 *D_00767018[];
 extern u8 gPositionRecords[];
 extern s32 D_0076A710[];                /* where the item pictures go in memory */
 extern s32 D_0076A6B8[];                /* not 0 once the file texts are loaded */
-extern u8 *D_0024B224;                  /* the file texts: a chain, each file starting with the next one's offset */
+extern u8 *gFileTexts;                  /* the file texts: a chain, each file starting with the next one's offset */
 extern u8 gMapScreen[];
 extern u8 gOpenMenuPage[];
 extern u8 D_00723F9E[];                 /* the part of the first page that is open */

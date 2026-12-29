@@ -83,7 +83,7 @@ void CCnNetMsg_CnWrite();
 void CCnNetMsg_CnWriteU8(CCnNetMsg *queue, int value);
 void CCnNetMsg_CnWriteU16(CCnNetMsg *queue, u16 value);
 
-void SessionSocket_Set(int handle);
+int SessionSocket_Set(int handle);
 int SessionSocket_SendReliable(u8 *data, int size);
 int SessionSocket_SendPlain(u8 *data, int size);
 int SessionSocket_Receive(u8 *data, s16 room);
@@ -240,7 +240,7 @@ void mcsls_r0_error(void) {
 void mcsls_r0_close(void) {
 }
 
-/* Tells whether the send queue has room for this many bytes of the game's data. */
+/* Tells whether the game may queue this many bytes: there must be room, and during play at most 200 bytes waiting. */
 int mcsls_app_push_is_ready(int size) {
     if (mcsls_w.state == MCSLS_ST_GAME && CCnNetMsg_CnGetMsgSize(&app_send_que) > 200) {
         return 0;

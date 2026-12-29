@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ah.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/ah.c
 /* This overlay's C already defines these under their address names. */
@@ -22,9 +21,7 @@ extern BsafeAlgMethods ah_ahFeedbackCipherMethods;
    the chaining rule, and how the last block is filled. Out: the record, or 0 when memory runs out.
    Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0), whose code has the same bytes. File 2's
    disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 void *AHFeedbackCipherConstructor(void *this_, BsafeExtendedError *extError, void *encryptionAIT, void *encryptionInfo,
                                     void *feedbackAIT, void *feedbackInfo, int paddingType, int feedbackType)
 {
@@ -47,9 +44,7 @@ void *AHFeedbackCipherConstructor(void *this_, BsafeExtendedError *extError, voi
 /* Frees a chained scrambler: its chaining rule, its block scrambler, and its holding memory, which is wiped first.
    Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0), whose code has the same bytes. File 2's
    disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 void AHFeedbackCipherDestructor(AHFeedbackCipher *this_)
 {
     AHChooseFeedbackDestructor(&this_->feedback);
@@ -61,11 +56,8 @@ void AHFeedbackCipherDestructor(AHFeedbackCipher *this_)
 }
 
 /* Gives a chained scrambler's block size, as found when it was started. Out: 0.
-   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0). */
 int AHFeedbackCipherGetBlockLen(AHFeedbackCipher *this_, unsigned int *outLen)
 {
     *outLen = this_->blockLen;
@@ -74,11 +66,8 @@ int AHFeedbackCipherGetBlockLen(AHFeedbackCipher *this_, unsigned int *outLen)
 
 /* Starts a chained scrambler for scrambling, with a key: starts the block scrambler and the chaining rule, checks
    they use the same block size, and takes holding memory of two blocks. Out: 0, or an error.
-   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: the disc check installer uses its own copy, func_006B2CF8, in rcom_extra_plain_r8b_f2.c.
+   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0). */
 int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *chooser, void *surrender)
 {
     unsigned int blockLenA, blockLenB;
@@ -113,11 +102,8 @@ int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *choose
 
 /* Starts a chained scrambler for unscrambling, with a key. (Some chaining rules run the block scrambler forwards
    even when unscrambling.) Out: 0, or an error.
-   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0). */
 int AHFeedbackCipherDecryptInit(AHFeedbackCipher *this_, void *key, void *chooser, void *surrender)
 {
     unsigned int blockLenA, blockLenB;
@@ -156,11 +142,8 @@ int AHFeedbackCipherDecryptInit(AHFeedbackCipher *this_, void *key, void *choose
 /* Scrambles more data. Data is collected into whole blocks: a short piece is only held; a longer one first completes
    the held block, then whole blocks go through, and the rest is held. Stream-style scramblers pass data straight
    through. Out: 0, or an error when the output room is too small.
-   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0). */
 int AHFeedbackCipherEncryptUpdate(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *in, unsigned int inLen, void *randomAlg, void *surrender)
 {
@@ -234,11 +217,8 @@ int AHFeedbackCipherEncryptUpdate(AHFeedbackCipher *this_, void *output, unsigne
 
 /* Finishes scrambling, by the filling rule: none (the held data must be exactly empty), standard filling (the last
    block is filled with bytes that each say how many were added), or stream (nothing to do). Out: 0, or an error.
-   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0). */
 int AHFeedbackCipherEncryptFinal(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                    void *randomAlg, void *surrender)
 {
@@ -283,11 +263,8 @@ int AHFeedbackCipherEncryptFinal(AHFeedbackCipher *this_, void *output, unsigned
    style (any length, no blocks held). With the standard filling the last whole block is held back for the finishing
    step, which takes the filling off it; with no filling every whole block is unscrambled now and only a part block
    waits. Out: 0, or an error.
-   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0). */
 int AHFeedbackCipherDecryptUpdate(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *in, unsigned int inLen, void *randomAlg, void *surrender)
 {
@@ -372,11 +349,8 @@ int AHFeedbackCipherDecryptUpdate(AHFeedbackCipher *this_, void *output, unsigne
 
 /* Finishes unscrambling: with standard filling, unscrambles the held last block, checks that its last bytes all name
    the same count, and removes them. Wrong filling is an error (usually a wrong key). Out: 0, or an error.
-   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0). */
 int AHFeedbackCipherDecryptFinal(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                    void *randomAlg, void *surrender)
 {
@@ -428,9 +402,7 @@ int AHFeedbackCipherDecryptFinal(AHFeedbackCipher *this_, void *output, unsigned
    error when the length differs.
    Name: RCOM's own name, from its published source (ah.c of RCOM 1.1.0), whose code has the same bytes. File 2's
    disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 int AHFeedbackCipherReInitIV(AHFeedbackCipher *this_, ITEM *curInfo, ITEM *newInfo)
 {
     unsigned int len = curInfo->len;

@@ -2,10 +2,7 @@
 /* The Leech Man (enemy type 27), File 1: choosing what to do next, and the small jobs that go with it (starting a
    motion, starting an action, and two tests).
 
-   The list of the Leech Man's actions and steps, and the words used, are at the top of leechman_steps_f1.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   The list of the Leech Man's actions and steps, and the words used, are at the top of leechman_steps_f1.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -46,10 +43,7 @@ s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended 
    into standing (0) or motion 14, two settings go on the main animation first (bits 2 and 0x80; what they change is not
    known yet).
 
-   When the game runs it: from the Leech Man's steps, whenever it changes what it does.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: from the Leech Man's steps, whenever it changes what it does. */
 void Leechman_PlayMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 40.0f; /* how many frames the change takes */
     s16 cur = t->motion; /* the motion playing now */
@@ -82,11 +76,7 @@ void Leechman_PlayMotion(Thing *t, s32 motion, f32 start) {
       it should leave the room (Leechman_ShouldLeaveRoom)   step 11, walking to the leaving point
       it was in an idle step (0 to 3)                       one time in 16 each: step 0 (stand), 1 (listen) or
                                                             2 (turn); else step 3 (wander)
-      it was doing something else                           step 0, and its minimum stay of a minute starts again
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+      it was doing something else                           step 0, and its minimum stay of a minute starts again */
 void Leechman_ChooseIdleStep(Thing *t) {
     /* Remember what it was doing; the new step starts from its first piece; the time spent on a target is cleared. */
     t->prevAct[0] = t->act[0];
@@ -146,7 +136,7 @@ void Leechman_ChooseIdleStep(Thing *t) {
 
    How it chooses, in this order:
       it finds no target or item any more                     idle (Leechman_ChooseIdleStep)
-      it is going for an item (step 8)                        nothing changes
+      it is going for an item (step 8)                        it starts that step again
       the target has status bit 0x20000000 (not known yet),
       is within 350 units, and a test 120 units ahead
       towards it meets a surface of kind 2 (not known yet)    step 14: it beats on what is in the way
@@ -158,11 +148,7 @@ void Leechman_ChooseIdleStep(Thing *t) {
       otherwise                                               chase, or wait within 100 units
    Then two changes: after the reach (0xE) or the end of a grab (0x12, 0x16) the standing and waiting steps start at
    piece 10; and a chase or wait towards a target more than a quarter turn to the side becomes a turn on the spot (step
-   6).
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   6). */
 void Leechman_ChooseAction(Thing *t) {
     f32 hit[3]; /* where a wall was found */
     f32 normal[3]; /* which way that wall faces */
@@ -202,7 +188,7 @@ void Leechman_ChooseAction(Thing *t) {
         }
     /* In front of it (a half turn wide, seen from bone 0x15) within 350 units: the swipe, unless it has just
        attacked or its first timer is still running; else chase (step 5), or wait (step 4) within 100 units. */
-    } else if (Npc_MayInteractWith(t, p, 0x8000, 0x15, 350.0f)) {
+    } else if (Enemy_NoticesCharacter(t, p, 0x8000, 0x15, 350.0f)) {
         if (t->prevAct[0] != 2 && t->timer0 == 0) {
             t->act[0] = LEECHMAN_ACT_ATTACK;
             t->act[1] = 0;
@@ -244,10 +230,7 @@ void Leechman_ChooseAction(Thing *t) {
 
    When the game runs it: whenever a step of the Leech Man decides what comes next.
    In: t, the Leech Man; act, the action; step, the step.
-   Out: nothing; the old action and step are remembered, the new step's timers are set, and the others are told.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Out: nothing; the old action and step are remembered, the new step's timers are set, and the others are told. */
 void Leechman_StartAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -269,11 +252,7 @@ s32 Enemy_BothOnUnmarkedFloor(Thing *t);
 
    Offline, room 0x1B (27) is closed to every Leech Man (Leechman_Init also clears its points), and room 0x20 to all
    but the Leech Man whose group is 2. The group is a number its enemy set gives it; which rooms of The Hive 0x1B and
-   0x20 are is not known yet.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   0x20 are is not known yet. */
 s32 Leechman_IsRoomClosed(u8 flag, u16 room) {
     if (!is_session_offline()) {
         return 0;
@@ -298,10 +277,7 @@ s32 Leechman_IsRoomClosed(u8 flag, u16 room) {
 
    Code note: the three tests stay three separate "return" lines so it rebuilds exactly; the game plays the same.
 
-   When the game runs it: from Leechman_ChooseAction, when it decides whether to attack.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: from Leechman_ChooseAction, when it decides whether to attack. */
 s32 Leechman_CanAttackNearTarget(Thing *t) {
     DrawObjFull *target = t->target; /* who it is after */
 
@@ -311,7 +287,7 @@ s32 Leechman_CanAttackNearTarget(Thing *t) {
     if (!(s8)Enemy_BothOnUnmarkedFloor(t)) {
         return 0;
     }
-    if ((s8)Npc_MayInteractWith(t, target, 0x8000, 0x15, 100.0f)) {
+    if ((s8)Enemy_NoticesCharacter(t, target, 0x8000, 0x15, 100.0f)) {
         return 1;
     }
     return 0;

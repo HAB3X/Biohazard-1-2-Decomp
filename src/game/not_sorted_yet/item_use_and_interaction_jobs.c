@@ -22,7 +22,7 @@
  * Enemy sets told to the other players (online): EnemySet_MoveAndTell, write_record_position_flag,
  * EnemySet_SetPoseResetAndTell, write_record_pose, write_record_position_flags, EnemySet_MoveToRoomAndTell. Effects:
  * tick_surface_mark, JointEffect_FadeOutWhenOwnerGone, Effect_SpawnFloorBurst and others. Pools: Shot_Free,
- * ShotPool2_Release. The four-digit code lock's editing is CodeInput_EditDigits. */
+ * Attack_Release. The four-digit code lock's editing is CodeInput_EditDigits. */
 
 #include "common.h"
 #include "world_state.h"
@@ -99,13 +99,11 @@ typedef struct {
 typedef struct PhaseView {
     u8 pad0[0x28];
     struct PhaseView *unk28;
-    u8 pad2C[0xD24 - 0x2C];
+    u8 pad2C[ENM(0xD24) - 0x2C];
     f32 unkD24;
     f32 unkD28;
 } PhaseView;
-/* The sliding model's speeds.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The sliding model's speeds. */
 #ifdef VERSION_F2
 extern Vec3 D_006D5F38;
 #else
@@ -113,7 +111,7 @@ Vec3 D_006D5F38 = { 500.0f, 400.0f, 150.0f };
 #endif
 
 Obj250L *Effect_SpawnStandard();
-void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
+void Attack_StartFromList(DrawObjFull *o, s32 a, s32 b);
 void request_bank2_sound_remapped(f32 *pos, s32 a);
 
 typedef struct {
@@ -135,7 +133,7 @@ void Licker_AlignAndMove(void *a);
 #ifdef VERSION_F2
 void Actor_DrawByKind(void *obj);
 #endif
-void Char_ShowHeldItem(u8 *t);
+void Task_ShowLoaderInHand(u8 *t);
 u16 random_number(s32 n);
 extern EnemySet gEnemySets[];
 
@@ -160,7 +158,7 @@ s32 actor_action_two_default_zero_stub(DrawObjFull *o);
 s32 Char_MayBreakOffActionNarrow(DrawObjFull *o);
 s32 Item_SelectUseAction();
 s32 Char_StartOwnSpecialStep(DrawObjFull *o);
-void Char_StartMotionRef(DrawObjFull *o, void *m);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
 
 /* A record of the pool Shot_Free gives back to. */
@@ -171,7 +169,7 @@ typedef struct PoolRecA {
     struct PoolRecA *prev; /* 0x20 */
 } PoolRecA;
 
-/* A record of the pool ShotPool2_Release gives back to. */
+/* A record of the pool Attack_Release gives back to. */
 typedef struct PoolRecB {
     struct PoolRecB *next; /* 0x00 */
     struct PoolRecB *prev; /* 0x04 */
@@ -184,7 +182,7 @@ extern PoolRecA *gShotFirst;
 extern PoolRecA *gFreeShotStack[];
 extern s16 D_0023BD98;
 extern PoolRecB *D_0023BD9C;
-extern PoolRecB *D_0023BDA0;
+extern PoolRecB *gAttackList;
 extern PoolRecB *D_00386750[];
 void Shot_CreateFromItem(s32 a, f32 *m, Vec3 *pos, s32 b);
 void Shot_HideAndFree(void *w);
@@ -370,7 +368,7 @@ void *resolve_scenario_callback_pointer(u8 idx) {
 
 /* Flips a material's texture through a run of pictures, holding each picture for a set number of frames.
    Both games. */
-void Material_AnimateFrames(DrawObjFull *o) {
+void Material_AnimateFrames(MaterialAnim *o) {
     u8 *a;
     u8 *row;
     s32 v;
@@ -378,25 +376,25 @@ void Material_AnimateFrames(DrawObjFull *o) {
     switch (o->act[0]) {
     case 0:
         o->act[0]++;
-        o->timer0 = o->timer1 = D_0023A7C0[o->hitStop];
+        o->timer0 = o->timer1 = D_0023A7C0[o->hold];
         /* @bug: overwrites the time just taken from the table, which is then never used. */
-        o->timer0 = o->timer1 = o->hitStop;
+        o->timer0 = o->timer1 = o->hold;
     case 1:
-        if (--*(s16 *)o->unk10 <= 0) {
+        if (--o->wait <= 0) {
             o->act[0]++;
-            *(s16 *)o->unk10 = 0;
+            o->wait = 0;
         } else {
             break;
         }
     case 2:
         if (o->timer0 <= 0) {
             o->timer0 = o->timer1;
-            a = &o->hitPending;
+            a = &o->current;
             ++*a;
-            if (o->hitPending > o->hitMotion) {
-                *a = FIELD(o, u8, 0x13D);
+            if (o->current > o->last) {
+                *a = o->first;
             }
-            row = gMaterials + D_0038E77C[FIELD(o, u8, 0x13B)] * 0x4C;
+            row = gMaterials + D_0038E77C[o->texture] * 0x4C;
             v = rescache_lookup_current((gRoomAssetBank << 7) + 0x1800 + *a);
             if (v != 0) {
                 FIELD(row, s32, 0x44) = v;
@@ -407,9 +405,9 @@ void Material_AnimateFrames(DrawObjFull *o) {
     }
 }
 
-/* Runs an effect's current step from the table for its type.
+/* Runs the current step (act[0]) of a drop of blood (effect 0x69, from Enemy_DripBlood) from its list of steps.
    Both games. */
-void Effect_RunStepByType(Obj250L *e) {
+void Effect_StepBloodDrop(Obj250L *e) {
     jtbl_006D53B8[e->act[0]](e);
 }
 
@@ -453,7 +451,7 @@ void Effect_InitScaledAndTinted(Obj250L *e, u8 type, s16 id, f32 *params) {
         e->timer0 = id;
         if (params[0] != 1.0f) {
             e->unk23E = 4;
-            e->velocity[0] = e->velocity[1] = e->velocity[2] = params[0];
+            e->size.x = e->size.y = e->size.z = params[0];
         } else {
             e->unk23E = 0;
         }
@@ -518,7 +516,8 @@ s32 Shot_Free(PoolRecA *n) {
     return 1;
 }
 
-/* Waits until a shot has finished its work, then marks it done and gives it back to its pool.
+/* A shot of kind 10, every frame: shows it, waits until it hits something, then marks it done and gives it back to its
+   pool.
    File 1 only. */
 void Shot_FreeWhenHit(DrawObjFull *o) {
     switch (o->act[0]) {
@@ -577,7 +576,7 @@ s32 Char_RunItemActionStep(DrawObjFull *o) {
     case 5:
         return Char_StepAimCheck(o);
     case 6:
-        return Npc_BreakOffAction4(o);
+        return Char_StepAimCheckButton4(o);
     case 7:
         return Char_ItemStepLeaveOnControl(o);
     case 8:
@@ -698,7 +697,7 @@ s32 Char_ItemStepRepeatUseBroad(DrawObjFull *o) {
     return 0;
 }
 
-/* The same as Char_ItemStepRepeatUseBroad, but only the use controls interrupt.
+/* The same as Char_ItemStepRepeatUseBroad, but only the aim controls interrupt.
    Both games. */
 s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o) {
     u32 f;
@@ -1090,13 +1089,14 @@ void CameraJob_Finish(Job *job) {
     Job_Clear(job);
 }
 
-/* Shows the first n (one or two) lines of tbl as text, for msg frames.
+/* Shows the first n (one or two) lines of tbl as text, for `frames` frames, at priority `prio`.
+   Name: worked out from what it does (Monster Hunter 1's decomp calls the same code str_play_sub).
    Both games. */
-void str_play_sub(s32 *tbl, u16 msg, u8 n, s32 a) {
+void Text_ShowLinesWithPriority(s32 *tbl, u16 frames, u8 n, s32 prio) {
     if (n--) {
-        create_text_message_unless_suppressed(a, 0x50, 0x17C, msg, 0x18, tbl[0]);
+        create_text_message_unless_suppressed(prio, 0x50, 0x17C, frames, 0x18, tbl[0]);
         if (n) {
-            create_text_message_unless_suppressed(a, 0x50, 0x198, msg, 0x18, tbl[1]);
+            create_text_message_unless_suppressed(prio, 0x50, 0x198, frames, 0x18, tbl[1]);
         }
     }
 }
@@ -1104,12 +1104,9 @@ void str_play_sub(s32 *tbl, u16 msg, u8 n, s32 a) {
 /* Action 1 of the sliding model (sliding_model_f1.c): waits until the room's switch starts it, then starts a slide.
 
    What the player sees: once bit 0 of D_0048ADDC is set (by the room's script; which switch that is is not known
-   yet), the sliding piece of the room starts to move, with three looping sounds and sound 0x7A.
+   yet), the sliding piece of the room starts to move with sound 0x7A, and hurts whom it touches (attacks 0x20 to 0x22).
    When the game runs it: once a frame while the sliding model is in action 1.
-   In: o, the sliding model. Out: nothing; when it starts, the model is in action 2 (slide).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the sliding model. Out: nothing; when it starts, the model is in action 2 (slide). */
 void start_sliding(DrawObjFull *o) {
     SlidingModel *s = (SlidingModel *)o; /* the same object, as the sliding model's own type */
 
@@ -1118,9 +1115,9 @@ void start_sliding(DrawObjFull *o) {
         o->act[1] = 0;
         o->act[3] = 0;
         s->contactFlags &= 0xFE; /* contact flag 1 off: it takes part in hits and collision again */
-        Sound_StartFromBank(o, 0x20, 1); /* three sounds from its sound bank */
-        Sound_StartFromBank(o, 0x21, 1);
-        Sound_StartFromBank(o, 0x22, 1);
+        Attack_StartFromList(o, 0x20, 1); /* three attacks: it hurts whom it touches */
+        Attack_StartFromList(o, 0x21, 1);
+        Attack_StartFromList(o, 0x22, 1);
         s->bound->unk54 = 0;
         s->bound->unk50 = 0;
         s->bound->unk4C = 0;
@@ -1222,7 +1219,7 @@ void EnemySet_SetPoseResetAndTell(EnemySet *rec, f32 *pos, s16 hp, u8 b, u8 c) {
     rec->pos[2] = pos[2];
     rec->hp = hp;
     rec->dead = b;
-    rec->unk3B[5] = c;
+    rec->routeNode = c;
     if (rec->type == ENEMY_ZOMBIE && rec->unk46 == 1) {
         rec->unk39 = 0;
     }
@@ -1252,7 +1249,7 @@ void write_record_pose(EnemySet *rec, f32 *pos, s16 hp, u8 b, u8 c) {
     rec->pos[2] = pos[2];
     rec->hp = hp;
     rec->dead = b;
-    rec->unk3B[5] = c;
+    rec->routeNode = c;
 }
 
 /* The same for the position and two flag bytes, with event 0x4F.
@@ -1277,11 +1274,11 @@ void write_record_position_flags(EnemySet *rec, f32 *pos, u8 a, u8 b) {
     rec->pos[1] = pos[1];
     rec->pos[2] = pos[2];
     rec->hiddenStep = a;
-    rec->unk3B[5] = b;
+    rec->routeNode = b;
 }
 
-/* In an online game, stores a position, room and flag in an enemy set that this machine runs, tells the other
-   players (event 0x33) and brings the live enemy up to date when it has one.
+/* In an online game, stores a position, room and flag in an enemy set unless it is scripted, tells the other players
+   (event 0x33) and brings the live enemy up to date when it has one.
    Both games. */
 void EnemySet_MoveToRoomAndTell(EnemySet *rec, s32 room, f32 *pos, s32 value) {
     s8 end;
@@ -1340,10 +1337,8 @@ void Enemy_AlignToFloorByType(Thing *t) {
    under a message.
    match: each limit is tested the original's way round (limit <= digit, 0 >= digit), and max is passed as an s32 and
    cut to 16 bits where it is compared.
-   Runs when Job_RunLetterLock calls it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when one of the code menus is open (tick_four_decimal_digit_code_menu, tick_four_alphanumeric_code_menu and
+   Job_RunCodeMenuForTwoFlags call it). */
 void CodeInput_EditDigits(CodeInput *e, s32 max, s32 back, s32 msg) {
     if ((gMenuPadRepeat[0] & 3) || (gMenuPad.pressed & 0xC)) {
         play_bank_sound_default(0xB, 0);
@@ -1381,9 +1376,6 @@ void Job_SpawnEffectsOnPlayer(Job *j) {
         &gPlayers[gGame.playerNo], m, &pos, 1);
     Job_Clear(j);
 }
-
-/* 21 words off: only the saved registers differ (the original keeps the loop index in s5, the job in s1 and the
-   matrix, then the effect, in s4) */
 
 /* Waits for one of eight random times and then sets a player flag; a time of 0 ends the job without the flag.
    File 1 only. */
@@ -1514,13 +1506,13 @@ void Char_SetRenderOffset(DrawObjFull *o, s32 which) {
 /* Replaces the standing and walking motions by one motion and the running and turning ones by another. Returns
    whether the motion id was one of them.
    File 1 only. */
-s32 Char_StartOverrideMotion(DrawObjFull *o, s16 id) {
+s32 Char_StartOverrideMotion(DrawObjFull *o, s16 id, f32 start, f32 blend) {
     switch (id) {
     case 0x2050:
     case 0x2002:
     case 0x2051:
         if (o->unk1F2 != D_006DC3CE[0]) {
-            Char_StartMotionRef(o, D_006DC3C8);
+            Char_StartMotionRef(o, start, blend, D_006DC3C8);
         }
         return 1;
     case 0x2003:
@@ -1532,7 +1524,7 @@ s32 Char_StartOverrideMotion(DrawObjFull *o, s16 id) {
     case 0x2014:
     case 0x2015:
         if (o->unk1F2 != D_006DC3D6[0]) {
-            Char_StartMotionRef(o, D_006DC3D0);
+            Char_StartMotionRef(o, start, blend, D_006DC3D0);
         }
         return 1;
     }
@@ -1555,7 +1547,7 @@ void Task_KeepItemInHand(u8 *t) {
                                owner->act[1] != 0x40)) {
         t[8] = 0xFF;
     } else {
-        Char_ShowHeldItem(t);
+        Task_ShowLoaderInHand(t);
     }
     if (t[8] == 0xFF) {
         if (*(void **)(t + 0x2C) != NULL) {
@@ -1565,30 +1557,30 @@ void Task_KeepItemInHand(u8 *t) {
     }
 }
 
-/* Gives a sound slot back to its pool of 64 and unlinks it from the active list; returns 0 when the pool is already
-   full.
+/* Ends an attack (Attacks_UpdateInProgress calls it): gives its record back to the pool of 64 and unlinks it from the
+   list of attacks in progress; returns 0 when the pool is already full.
    Both games. */
-s32 ShotPool2_Release(PoolRecB *n) {
+s32 Attack_Release(PoolRecB *n) {
     if (D_0023BD98 == 0x40) {
         return 0;
     }
     n->active = 0;
     D_00386750[D_0023BD98] = n;
     D_0023BD98++;
-    if (D_0023BDA0 == n) {
+    if (gAttackList == n) {
         if (n->next == NULL) {
             D_0023BD9C = NULL;
-            D_0023BDA0 = NULL;
+            gAttackList = NULL;
         } else {
             n->next->prev = NULL;
-            D_0023BDA0 = n->next;
+            gAttackList = n->next;
         }
         return 1;
     }
     if (D_0023BD9C == n) {
         if (n->prev == NULL) {
             D_0023BD9C = NULL;
-            D_0023BDA0 = NULL;
+            gAttackList = NULL;
         } else {
             n->prev->next = NULL;
             D_0023BD9C = n->prev;
@@ -1658,9 +1650,7 @@ u8 trace_contact_surface(f32 *from, f32 *to, f32 *hit, Mat44 *basis) {
    Written this way so it rebuilds the original exactly; the game plays the same. match: the pointers to p.y and p.z
    are set before the loop of kind 12. File 1 only.
    Runs when Effect_HitOnRandomBodyPart, Effect_StartContactEffect0, Enemy_ShowHitEffect and 1 more call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Effect_SpawnContactByKind(DrawObjFull *o, Mat44 *m, f32 *pos, s32 kind) {
     Vec3 p;
     s32 i;
@@ -1682,7 +1672,7 @@ void Effect_SpawnContactByKind(DrawObjFull *o, Mat44 *m, f32 *pos, s32 kind) {
         }
         break;
     case 3:
-        create_delayed_sample_effect(m, pos, 0);
+        Effect_SpawnContact1(m, pos, 0);
         break;
     case 4:
         Effect_SpawnStandard(m, pos, 0, 0x84, 0, 0x1A193);
@@ -1703,9 +1693,9 @@ void Effect_SpawnContactByKind(DrawObjFull *o, Mat44 *m, f32 *pos, s32 kind) {
         e = Effect_Spawn(m, pos, 0, 0x73, 0, 0x1A193, Effect_UpdateSimple);
         if (e != NULL) {
             s = (f32)(random_number(1) % 6 + 10) / 10.0f;
-            e->velocity[2] = s;
-            e->velocity[1] = s;
-            e->velocity[0] = s;
+            e->size.z = s;
+            e->size.y = s;
+            e->size.x = s;
             e->unk23E = 0x24;
             e->unkEC = 15.0f;
         }
@@ -1713,7 +1703,7 @@ void Effect_SpawnContactByKind(DrawObjFull *o, Mat44 *m, f32 *pos, s32 kind) {
     case 9:
         break;
     case 10:
-        Effect_SpawnSmokeCloudOnChar(o, m, pos);
+        Effect_SpawnShockSparks(o, m, pos);
         break;
     case 12:
         i = 0;
@@ -1744,7 +1734,7 @@ void Effect_NewHiddenPerPlayer(void) {
         if (e != NULL) {
             e->active = 1;
             e->visible = 0; /* not drawn */
-            e->update = Effect_UpdateBigBodySplashes;
+            e->update = Effect_UpdatePlayerSplashes;
 #ifdef VERSION_F2
             e->draw = Actor_DrawByKind;
 #else
@@ -1787,7 +1777,7 @@ void Effect_SpawnCeilingDebris(DrawObjFull *o) {
             e->kind = 0x24;
             e->mtx = NULL;
             e->flags = 0x8193;
-            e->unk1F4 = &D_00363950;
+            e->unk1F4 = &gEffectData;
             e->unk30 = 0;
             e->pos.x = o->pos[0] + (f32)(random_number(1) & 0x3F) - 32.0f;
             e->pos.y = 120.0f + (o->pos[1] + (f32)(random_number(1) & 0x3F) - 32.0f);
@@ -1808,9 +1798,7 @@ void Effect_SpawnCeilingDebris(DrawObjFull *o) {
    its sound 0xBC there, and ten pieces of effect 0x53 at random places in front of it, each starting at a random
    time.
    Written this way so it rebuilds the original exactly; the game plays the same. match: the pointers to at.y and
-   at.z, and the locals in this order, give the original's registers. File 1 only.
-   Games: File 1 only.
-   Versions: Japanese. */
+   at.z, and the locals in this order, give the original's registers. File 1 only. */
 void Effect_SpawnDoorBreak(u8 model) {
     Vec3 at = D_006D7DE0;
     Mat44 *pose;
@@ -1907,7 +1895,7 @@ s32 Char_TooBusyToUseItem(DrawObjFull *o) {
    refreshes the actor's room.
    Both games. */
 void Actor_PlaceFromRoomData(Thing *t, s16 id, void *rec, s32 kind) {
-    if (*(u16 *)VER(0x3065AC, 0x3137BC) == (u16)id) {
+    if (gOptionsRoom[0] == (u16)id) {
         switch ((u8)kind) {
         case 1:
         case 5:

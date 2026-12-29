@@ -4,7 +4,7 @@
 #include "enemy_ai.h"
 
 /* Each knockback table gives four pairs for Knockback_StartRandomPair. */
-u8 D_00249AF0[8] = { 16, 0xFF, 16, 0xFF, 16, 17, 16, 17 };
+u8 gDogKnockbackPairs[8] = { 16, 0xFF, 16, 0xFF, 16, 17, 16, 17 };
 u8 D_0023AB30[8] = { 3, 0xFF, 12, 0xFF, 3, 4, 3, 7 };
 u8 D_00249B28[8] = { 10, 0xFF, 10, 0xFF, 10, 12, 10, 16 };
 u8 D_00249B30[8] = { 13, 0xFF, 13, 0xFF, 13, 14, 13, 18 };
@@ -14,8 +14,8 @@ s8 D_00249B20[4] = { 1, 2, 3, 3 };
 
 /* Alpha Hunter's initial motions when downed or waiting for its set,
    then the four attack choices. */
-u8 D_00249B38[] = { 15, 15, 14, 14, 15 };
-u8 D_00249B40[] = { 0, 0, 0, 0, 0, 0, 32 };
+u8 gHunterDownMotions[] = { 15, 15, 14, 14, 15 };
+u8 gHunterHiddenMotions[] = { 0, 0, 0, 0, 0, 0, 32 };
 HunterStepSet D_00249B50 = { { 0, 1, 5, 5 } };
 
 /* G-Mutant knockback choices, route delays and scale slot by group. */

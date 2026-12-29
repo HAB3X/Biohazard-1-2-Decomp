@@ -2,10 +2,7 @@
 /* File 1's pieces of the player and NPC code not yet sorted: special hurt steps, firing while held, facing a wall,
    a player whose virus gauge filled, a player's once-a-frame update and what runs after all players moved (head,
    face, play record), round-by-round loading, member notices, and the update of NPC models 0x64 and 0x6A. Frames: 30 a
-   second. Distances are in game units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   second. Distances are in game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -40,31 +37,11 @@
 
 /* A weapon kind's record: its flags. */
 
-/* An actor as the hit reactions see it: the height class of the hit, in what object.h has as the last part flags. */
-typedef struct {
-    u8 pad0[0x140];
-    s8 heightClass;
-} HitView;
-
 /* A custom actor's record: its id and the table indexes of its health, size and speed bands. */
 
 /* A health band: the least and the most health an actor of the band can have. */
 
 /* Per actor id (0x14 bytes each): two bytes and two floats copied into the actor. */
-
-/* The members of an actor that object.h does not name yet: bytes and floats at 0xAA8, 0xB99, 0xBBE, 0xBC0 and 0xBC4. */
-typedef struct {
-    u8 pad0[0xAA8];
-    f32 unkAA8;
-    u8 padAAC[CHR(0xB99) - CHR(0xAAC)];
-    u8 unkB99;
-    u8 unkB9A;
-    u8 padB9B[0xBBE - 0xB9B];
-    u8 unkBBE;
-    u8 padBBF;
-    f32 unkBC0;
-    f32 unkBC4;
-} CustomView;
 
 /* The alignment target of an actor, which object.h does not name yet. */
 typedef struct {
@@ -99,28 +76,24 @@ s16 IdList_IndexOf(s32 id);
 void show_item_notice_lines(u16 a, u8 b, u8 c);
 
 void Npc64_UpdateNormal(Npc *n);
-s32 Player_StepReduced(Npc *n);
+s32 Npc_StepReduced(Npc *n);
 
 s32 Npc_GetLifeStatus(Npc *n);
 void dispatch_class64_script_phases(Npc *n);
 s32 Npc_StepConversationTurn(Npc *n, u8 *c);
 
 /* When a character is hit during some special animations, this picks the hurt step at once instead of the usual one,
-   and answers 1 (player.c's hit handling calls it): motionKind 0xB in step 0x47 falls (action 3, step 0, height class
+   and answers 1 (player.c's hit handling calls it): motionKind 0xB in step 0x47 falls (action 3, step 0, hit strength
    2); 0x31 goes to hurt step 0x15; 0x27 to 0x14; 0x1A to 0x12; 0x30 in step 0xC5 or 0xC8 goes on to step 0xC7 or 0xCA
    of action 1; 0x28 only loses all health. Else it answers 0. (motionKind is what others see the character doing:
    0x1A going through a door or lift, 0x27 the cry-and-animation step, 0x31 falling off an edge.)
    What the player sees: a character hit in one of these moves reacts in the move's own way, for example falling from
-   the edge it stood on, instead of the usual flinch.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   the edge it stood on, instead of the usual flinch. */
 s32 override_hit_reaction(DrawObjFull *o) {
     switch (o->motionKind) {
     case 0xB:
         if (o->act[1] == 0x47) {
-            ((HitView *)o)->heightClass = 2;
+            o->hitStrength = 2;
             o->act[0] = 3;
             o->act[1] = 0;
             o->act[2] = 0;
@@ -179,11 +152,7 @@ s32 override_hit_reaction(DrawObjFull *o) {
    whether the gun in hand can be fired while held (weapon flag 0x800) and has rounds: then it marks the character's
    struggle count (the presses still needed to get free) with its top bit, the note that a shot is wanted, and
    answers 1, else 0. player.c and File 2's copy call it.
-   What the player sees: a held character can shoot its way free instead of struggling.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   What the player sees: a held character can shoot its way free instead of struggling. */
 s32 ready_held_item_use(DrawObjFull *o) {
     s32 item;
 
@@ -210,11 +179,7 @@ s32 ready_held_item_use(DrawObjFull *o) {
 
 /* Works out where a character should stand to face the wall it touches: `radius` game units out from the touch point,
    facing the wall. With a `tolerance` (an angle; 0x10000 is a full turn) it answers 0 when the character faces further
-   than that from the wall, else 1. action_checks.c uses it before pushing or using a wall.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   than that from the wall, else 1. action_checks.c uses it before pushing or using a wall. */
 s32 prepare_contact_alignment(DrawObjFull *o, s32 tolerance, f32 radius) {
     AlignView *v = (AlignView *)o;
     s32 zero[3];
@@ -237,22 +202,18 @@ s32 prepare_contact_alignment(DrawObjFull *o, s32 tolerance, f32 radius) {
 }
 
 
-/* Sets up an NPC that has a custom id (o->npcModel, counted from 1): gives it its health, its three modifiers and
-   its size from the tables for that id.
+/* Sets up an NPC that has a custom id (o->npcModel, counted from 1): gives it its health, its virus,
+   walking and damage rates and its size from the tables for that id.
    When it runs: when an NPC or a picture model is set up (player_model_slots.c, screen_pictures.c); the player sees
    the NPC at its own size.
    In: o, the NPC. Nothing happens when npcModel is 0.
    The id's record (gNpcIdRecords, which ends at id 999) names a health band; the full health is drawn at random
    between the band's lowest and highest (D_006E6C10), and the health it starts with is that times a fraction
-   (D_0023AE68). unkBBE, unkBC0 and unkBC4 come from the record, unkB99, unkB9A, unkAA8 and the size (the same on
-   all three axes) from the id's row of gNpcModelTable; what the unk members are for is not known yet.
+   (D_0023AE68). The record also gives how fast the virus grows, how fast it walks and how much damage it does; the id's
+   row of gNpcModelTable gives its motion group, unkB9A (not known yet), its gravity and its size (on all three axes).
    Code note (match): the id is narrowed to 16 bits before 1 is taken off, the random number is used as 16 bits, and
-   the row is indexed again at each use; all three give the original's code.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the row is indexed again at each use; all three give the original's code. */
 void initialize_custom_actor(DrawObjFull *o) {
-    CustomView *v = (CustomView *)o;
     CustomRecord *rec = gNpcIdRecords;
     s32 npc;
     s32 id;
@@ -275,25 +236,22 @@ void initialize_custom_actor(DrawObjFull *o) {
         o->maxHp = lo + (u16)random_number(0) % (D_006E6C10[band].hi - lo + 1);
         o->hp = (f32)o->maxHp * D_0023AE68[rec->healthFraction & 7];
         /* Modifiers from the record and from the id's row. */
-        v->unkBBE = rec->flagByte;
-        v->unkBC0 = D_006E6BD0[rec->speedBand & 7];
-        v->unkBC4 = rec->turnRate;
-        v->unkB99 = gNpcModelTable[id].byte2;
-        v->unkB9A = gNpcModelTable[id].byte3;
-        v->unkAA8 = gNpcModelTable[id].value;
+        o->virusRate = rec->virus;
+        o->walkScale = D_006E6BD0[rec->speed & 7];
+        o->damageScale = rec->damage;
+        o->motionGroup = gNpcModelTable[id].byte2;
+        o->unkB9A = gNpcModelTable[id].byte3;
+        o->heightOffset = gNpcModelTable[id].value;
         /* Size, the same on all three axes. */
         o->scale[0] = o->scale[1] = o->scale[2] = gNpcModelTable[id].size;
     }
 }
 
 /* A player's once-a-frame update: clears the things that last one frame (item events, used slot, move flags, head turn,
-   being hit), gives it a shadow unless the room has none, wipes another machine's player's controls online (they come
-   by message), then runs its step (Player_Step), its move and its matrix (the numbers that place and turn its model).
-   What the player sees: each character moving, one frame at a time.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   being hit), gives it a shadow unless a message scene plays, wipes another machine's player's controls online (they
+   come by message), then runs its step (Player_Step), its move and its matrix (the numbers that place and turn its
+   model).
+   What the player sees: each character moving, one frame at a time. */
 void reset_player_frame_and_step(DrawObjFull *o) {
     D_0023BF0C = 0;
     o->collMask = 0x1FFFF;
@@ -304,7 +262,7 @@ void reset_player_frame_and_step(DrawObjFull *o) {
     o->moveFlags = 0;
     o->headAngleSet[0] = 0;
     o->headAngleSet[1] = 0;
-    if (D_0048BF88[0] == 0) {
+    if (gGame.msgPlaying == 0) {
         o->castsShadow = 1;
     }
     if (is_session_submode_1_or_2() == 1) {
@@ -320,16 +278,13 @@ void reset_player_frame_and_step(DrawObjFull *o) {
 
 /* Runs once a frame after all the players have moved: for each player in our room it checks floor switches, turns the
    head (by what it is doing), updates the face, and adds to this player's play record (distance walked, and frames
-   spent in each health state: Fine, Caution, Danger, or bleeding or poisoned, status 1 or 2). It also swaps the
+   spent in each health state: Fine, Caution, Danger, or poisoned or bleeding, status 1 or 2). It also swaps the
    walking steps for water (Char_RemapStep) and, for a character holding an item ready (status bit 0x80000000),
    updates the held item (Char_UpdateHeldItem). Both the play phase and the room start call it.
    What the player sees: characters turn their heads to look about, and the results screen's play record grows.
    Code note: match: (kept this way to rebuild the original exactly) some head calls pass one number fewer than the
    function takes, as the original does; the game plays the same.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Players_AfterUpdate(void) {
     DrawObjFull *p;
     f32 h;
@@ -390,9 +345,9 @@ void Players_AfterUpdate(void) {
         if (is_locally_controlled_actor(p) == 1 && !(p->status & 4)) {
             gScoreRecords.dist += flAbs(*(f32 *)&p->rootMove[2]);
             if (p->status & 1) {
-                gScoreRecords.status1++;
+                gScoreRecords.poisoned++;
             } else if (p->status & 2) {
-                gScoreRecords.status2++;
+                gScoreRecords.bleeding++;
             } else {
                 h = (f32)p->hp / (f32)(p->maxHp >= p->hp ? p->maxHp : p->hp);
                 if (h >= 0.75f) {
@@ -417,11 +372,7 @@ void Players_AfterUpdate(void) {
    when the gun is full, the rounds ran out, or this machine's player let go of the use-item button.
    What the player sees: the character pushes rounds in one at a time until full or you let go.
    Code note: match: (kept this way to rebuild the original exactly) the let-go case ends in a way of its own, as in
-   the original.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   the original. */
 void advance_item_use_phase_a(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     MotionView *v = (MotionView *)o;
 
@@ -451,10 +402,7 @@ void advance_item_use_phase_a(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
    place and turn its model), turns it to stand along a direction the character keeps (a three-number direction, with
    a mode number beside it that says how) and builds the matrix again. item_use_and_interaction_jobs.c calls it. The
    player sees the character stand along the slope or lift it is on.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void align_actor_up_and_build_matrix(Thing *t) {
     if (t->act[0] == 1 && t->act[1] == 0xF) {
         t->mtx[12] = t->pos[0];
@@ -469,10 +417,7 @@ void align_actor_up_and_build_matrix(Thing *t) {
    item's notice lines at once; online, for this machine's player, it sends the notice to the others (a short message,
    kind 0xD, "an item was used on you"), and offline with the other player in the same room it keeps `value` in that
    player's record for 150 frames (5 seconds at 30 a second). The player sees the notice of the item used.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void route_item_notice_to_peers(s32 actor, s32 other, s32 id, s32 value,
                                                                           s32 extra) {
     u8 m[8];
@@ -500,10 +445,7 @@ void route_item_notice_to_peers(s32 actor, s32 other, s32 id, s32 value,
 
 /* Tells the other players' machines that this player is in the game (a short member message, kind 6 with notice kind
    1, "I am here"). File 1's scenario start (game_phase_scenario_intro_f1.c) sends it. The player sees nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Room_SendMemberNotice(void) {
     u8 m[8];
 
@@ -518,10 +460,7 @@ void Room_SendMemberNotice(void) {
 /* Marks a player as present in the session's list of members (a set of yes/no marks, one bit for each player, kept in
    game memory); the player's number is the fifth byte of the member notice p. aq09.c calls it when a member notice
    arrives online. The player sees nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void mark_member_bit(u8 *p) {
     u16 bit = 1 << p[4];
 
@@ -532,10 +471,7 @@ void mark_member_bit(u8 *p) {
 /* Makes an effect from the game's list of effect pictures and models (the entry for `id`), with its size and colour
    reset. Out: the effect, or NULL when none is free. player_4.c uses it; the player sees that effect appear. File 2's
    copy is Effect_AllocFromId.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void *allocate_render_work(s16 id) {
     void *r;
     s16 k = IdList_IndexOf(id);
@@ -551,11 +487,7 @@ void *allocate_render_work(s16 id) {
 
 /* The once-a-frame update of NPC models 0x64 and 0x6A (the NPC pool picks it by model): runs the step for the NPC's
    command state (0 set up, 1 start, 2 normal, 3 hurt, 4 dead, 5 put the saved pose back, 6 walk to the next room, 7
-   talk), then the updates every NPC gets. The player sees that person move about, talk and react.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   talk), then the updates every NPC gets. The player sees that person move about, talk and react. */
 void Npc64_Update(Npc *n) {
     switch (n->state) {
     case 0:
@@ -583,7 +515,7 @@ void Npc64_Update(Npc *n) {
         Npc_DeadNoop(n);
         break;
     }
-    Player_StepReduced(n);
+    Npc_StepReduced(n);
     Npc_PlayQueuedTransitionMessage(n);
     send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);
@@ -591,11 +523,7 @@ void Npc64_Update(Npc *n) {
 
 /* Command state 2 of NPC models 0x64 and 0x6A: while the NPC is well it runs its room-script phases and its
    conversation turn; when it is hurt (Npc_GetLifeStatus answers 1) it goes to state 3, when dead (any other answer
-   but 0, well) to state 4 with no health, and tells the others.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   but 0, well) to state 4 with no health, and tells the others. */
 void Npc64_UpdateNormal(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
@@ -615,13 +543,10 @@ void Npc64_UpdateNormal(Npc *n) {
 }
 
 /* Mode 0: unless `gate` is set, rolls the timers of the enemies that move between rooms (roll_relocation_timers); mode
-   1: unless `gate` is set, passes a and b (two numbers its callers give; what they are is not known yet) to
-   func_0069C4C0, a function not decompiled yet. Out: what that answered, else 0. The leech man's target search and
+   1: unless `gate` is set, passes a (the enemy set) and b (its timers) on to
+   func_0069C4C0. Out: what that answered, else 0. The leech man's target search and
    player_3.c and player_4.c call it. The player sees enemies wander between rooms when their timers run out.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 dispatch_relocation_query(s32 a, s32 b, s32 gate, s32 mode) {
     s32 ret = 0;
     s32 m = mode & 0xFF;
@@ -630,7 +555,7 @@ s32 dispatch_relocation_query(s32 a, s32 b, s32 gate, s32 mode) {
         if (gate & 0xFF) {
             ret = 0;
         } else {
-            ret = roll_relocation_timers();
+            ret = roll_relocation_timers(a, (struct RelocTimers *)b);
         }
     }
     if (m == 1) {

@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > scripts > start_zone_interaction.c */
 /* What a zone asks of the character that steps into it: where to stand and which way to face, the flags it sets, and
-   the action it then starts.
-   Games: Both games.
-   Versions: Japanese. */
+   the action it then starts. */
 
 #include "common.h"
 #include "ver.h"
@@ -40,10 +38,8 @@
    Every number that does not stop early then queues the number as the player's reaction (the move the player
    plays next). Which thing each other number is in the game (a ladder, a switch, a box) has not been checked.
    Flags: mode 1 an event flag, mode 2 a flag of the player who touched it (player 0 online).
-   Name: worked out from what it does.
-   How the games differ: in File 2, kinds 13 and 14 first check a condition on the character.
-   Games: Both games.
-   Versions: Japanese. */
+
+   How the games differ: in File 2, kinds 13 and 14 first check a condition on the character. */
 void Zone_StartInteractionForCharacter(ProxyCmd *c) {
     f32 offset[3];
     f32 facing[3];

@@ -1,15 +1,11 @@
 /* BOTH GAMES | engine > controllers and keyboard > pad_memory.c */
-/* Wiping a block of memory for the controller code.
-   Games: Both games.
-   Versions: Japanese. */
+/* Wiping a block of memory for the controller code. */
 #include "common.h"
 
 /* flpad_ram_clear: fills a block of memory with zeros, for the controller code: flPADWorkClear and ps2PADWorkClear use
    it to wipe the controllers' records when the controllers start or stop. In: dst, where the block starts; size, how
    many bytes. It clears four bytes at a time, then the one to three bytes left over.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0018E430
 void flpad_ram_clear(u32 *dst, s32 size) {
     s32 i;

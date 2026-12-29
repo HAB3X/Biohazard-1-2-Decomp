@@ -1,2 +1,0 @@
-- CRI's MPEG video decoder: turns the movies' packed pictures into plain ones, frame by frame.
-- Sofdec (libraries/cri/sofdec) feeds it, and the game's movie code (src/engine/movies) draws what comes out.

@@ -1,11 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > stream joint > sj_mem_0_SJMEM_Create.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/sj_mem.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. Their names are the ones Outbreak's lists use. The donor
+   file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/sj_err.h"
@@ -45,9 +43,7 @@ void SJMEM_Error(void* obj, Sint32 ecode);
    memory. The data can be taken out once, from start to end. In: `data`, `bsize`, the block. Out: the pipe, or 0 when
    all the records are in use.
    Name: CRI's, from Monster Hunter's symbol list. The sound player makes one when it plays a sound held whole in memory
-   (ADXT_StartMem2, ADXT_StartMemIdx), and the movie decoder for each picture's data (MPV_DecodeFrm).
-   Games: Both games.
-   Versions: Japanese. */
+   (ADXT_StartMem2, ADXT_StartMemIdx), and the movie decoder for each picture's data (MPV_DecodeFrm). */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Create
 SJ SJMEM_Create(Sint8* data, Sint32 bsize)  {
     SJMEM sjmem;

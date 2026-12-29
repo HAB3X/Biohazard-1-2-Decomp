@@ -1,13 +1,15 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > combat > contact_sweep_cone_f2.c */
-/* How File 2 looks for a hit in a cone. */
+/* The hit test of an attack that spreads in a cone from its attacker, such as a spray, in File 2. */
 
 #include "common.h"
 #include "contact_sweep_cone_f2.h"
 
-/* Looks for the first thing in a cone from a bone, or from the body: a wall or a door shortens it, then the room, then
-   the characters in it. Returns 1 or 2 when a door or its like is hit, and tells which in `k`.
-   File 2 only. */
+/* Runs an attack's cone, from a bone or from the body. First it looks along the cone's middle line for a door or a wall
+   on the room's grid, which cuts that line short; then along what is left for one of the room's surfaces, and only that
+   cuts the cone itself short, narrower to match. Last it hits the characters in the cone, and one of them counts before
+   the room. Returns 1 when a door is hit (one whose damage counts) or 2 for the other targets like it, with its number
+   in `k`; 0 when neither is. */
 s32 Contact_SweepCone(SegHit *h, SegOwner *o, ConeShapeRef *d, s32 *k, s32 *done) {
     ConeShape *s = d->seg;
     f32 *m;
@@ -61,7 +63,7 @@ s32 Contact_SweepCone(SegHit *h, SegOwner *o, ConeShapeRef *d, s32 *k, s32 *done
                 to = *(Vec3 *)h->end;
                 h->result = 1;
                 *done = 1;
-                if (o != NULL && (kind & 0x4000) && ((s16 (*)[0x20])D_004776E0)[gOptionsRoom[0]][*k] != 0) {
+                if (o != NULL && (kind & 0x4000) && ((s16 (*)[0x20])gRoomCountersF2)[gOptionsRoom[0]][*k] != 0) {
                     ((u8 *)o)[0x11B] |= 1;
                 }
             } else {

@@ -1,10 +1,7 @@
 /* FILE 2 ONLY | game > enemies > licker > licker_motion_and_heading_f2.c */
 /* Licker (type 0), File 2: starting a motion
    (Licker_SetMotionF2) and finding the heading to a
-   point.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   point. */
 
 #include "common.h"
 #include "thing.h"
@@ -28,10 +25,7 @@ void flQuatMul(f32 *a, f32 *b, f32 *out);
      is not known yet);
    - moving about (action 1): 10 frames, except from the motions 8, 9, 0xE to 0x11, 0x13 and 0x26, which cut
      straight to the new one;
-   - else no blend.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   - else no blend. */
 void Licker_SetMotionF2(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
@@ -50,13 +44,10 @@ void Licker_SetMotionF2(Thing *t, s32 motion, f32 start) {
 }
 
 /* Returns the direction (0x10000 is a full turn) from the licker to a point, as the licker sees it on the surface it
-   clings to. No decompiled code in either game calls it yet. On the floor it is the plain direction. On a wall or
-   ceiling the game first turns the point round into the licker's own surface, so
-   "ahead" follows the wall: it makes a turn (a quaternion, four numbers for a rotation) from the surface's out
-   direction to straight up, and uses it as a turning table (matrix) on the point.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   clings to. Licker_UpdateF2 calls it every frame, for its target's direction. On the floor it is the plain direction.
+   On a wall or ceiling the game first turns the point round into the licker's own surface, so "ahead" follows the
+   wall: it makes a turn (a quaternion, four numbers for a rotation) from the surface's out direction to straight up,
+   and uses it as a turning table (matrix) on the point. */
 s16 Licker_GetHeadingToPoint(ActorD *t, f32 *target) {
     Vec3 rel;
     Vec3 origin = {0};

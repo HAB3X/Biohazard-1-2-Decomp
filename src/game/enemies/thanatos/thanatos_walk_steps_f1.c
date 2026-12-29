@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > enemies > thanatos > thanatos_walk_steps_f1.c */
 /* Thanatos Tyrant (enemy type 43), File 1: walking about from route point to route point, and walking back to the place
-   it has saved. File 2's two are in thanatos_walk_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   it has saved. File 2's two are in thanatos_walk_steps_f2.c. */
 
 #include "common.h"
 #include "thing.h"
@@ -20,10 +17,7 @@
    Name: worked out from what it does (its twin in File 2 has it).
 
    How the games differ: File 2 gives the first piece 120 more frames, and counts down only on the machine that runs
-   the enemy.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   the enemy. */
 void Thanatos_StepWalkAbout(Thing *t) {
     HomeView *g = (HomeView *)t;
     u8 started;
@@ -116,10 +110,7 @@ void Thanatos_StepWalkAbout(Thing *t) {
    Name: worked out from what it does (its twin in File 2 has it).
 
    How the games differ: File 2 gives the first piece 120 more frames, and counts down only on the machine that runs
-   the enemy.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   the enemy. */
 void Thanatos_StepGoToSpot(Thing *t) {
     HomeView *g = (HomeView *)t;
     s32 hit;

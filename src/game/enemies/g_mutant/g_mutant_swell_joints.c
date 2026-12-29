@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > enemies > g mutant > g_mutant_swell_joints.c */
-/* The G mutant (enemy type 29): its flesh swells and shrinks, joint by joint, along the tracks of joint_scale.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The G mutant (enemy type 29): its flesh swells and shrinks, joint by joint, along the tracks of joint_scale.c. */
 
 #include "g_mutant_actions.h"
 #include "engine_maths_decls.h"
@@ -19,12 +16,9 @@
      1  wait out the delay; then take the first entry of each of its three tracks
      2  each frame, for each direction: grow or shrink a step towards the entry's size; when the entry's time is up,
         take the next entry (after the last, start the track again)
-   After a hit (its "hit" mark, stopFlag, is set) the joint runs the hit set once in the same way: the fifth set of
-   three tracks, which starts at track 12 of the track table (the code's "group 12"). Then it starts over from piece 0.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   A joint that a G-Larva is about to come from (GMutant_Update sets its mark, stopFlag) runs the throwing set once in
+   the same way: the fifth set of three tracks, which starts at track 12 of the track table (the code's "group 12").
+   Then it starts over from piece 0. */
 void GMutant_SwellJoint(Thing *t, u8 no) {
     GMutantModelView *model;
     s8 k;
@@ -104,7 +98,7 @@ void GMutant_SwellJoint(Thing *t, u8 no) {
             }
             break;
         }
-    /* After a hit: the hit set (group 12), once. */
+    /* A G-Larva comes from this joint: the throwing set (group 12), once. */
     } else {
         switch (gGMutantJointScales[no].stepIdx) {
         case 0:

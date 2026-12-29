@@ -11,10 +11,7 @@
 /* One frame of entering the code: any arrow press plays the click (sound 0xB); up and down change the digit under the
    cursor (0 to `max`, wrapping round), left and right move the cursor, the confirm button goes on to the check with
    sound 0xC and the cancel button goes to `cancelStep`. Then it draws the code line again and shows message `msg`.
-   Task_RunCodeEntry calls it. CodeEntry_EditDigitsAndWriteGlyphs is its twin for the other kind of code line.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Task_RunCodeEntry calls it. CodeEntry_EditDigitsAndWriteGlyphs is its twin for the other kind of code line. */
 void CodeEntry_EditDigitsAndRedrawLine(DigitEntry *j, s32 max, s32 cancelStep, s32 msg) {
     if (gMenuPadRepeat[0] & 0xF) {
         play_bank_sound_default(0xB, 0);

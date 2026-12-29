@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. The code uses Outbreak's names for them.
    Everything else of the file is a
    declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/types_5.h"
 
 
@@ -15,9 +14,7 @@
    memory-mover functions (sceDmaSend, sceDmaRecvN and the rest) call it for every transfer.
    The same bytes appear in Ratchet & Clank 3's decomp (vetusmagnus/rac3-uya-decomp at fc118a0b,
    src/boot_elf/core/12A948.c) under another function's name; config/cross_project_matches.json records it.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019A5A0.c func_0019A5A0 (the same bytes as this function, under the donor's name)
 u32 CheckAddress(u32 a) {
     if ((a >> 28) == 7) {

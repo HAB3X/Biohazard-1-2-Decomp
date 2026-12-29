@@ -3,9 +3,8 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B7360.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
-int Libc_Strncmp__as_strncmp(const char *, const char *, int) __asm__("strncmp");
+   The words these comments use are explained in libraries/README.md. */
+int strncmp(const char *, const char *, int);
 typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0x80]; int f888; int f88C; int f890; int f894; } MC2Cache;
 typedef struct { char magic[0x1C]; char ver[0x14]; int f30; int f34; int f38; int f3C; char pad[0x130]; int f170; char pad2[0x10]; } MC2Super;
 typedef struct { unsigned short mode; char pad[0x3E]; char name[0x20]; char rest[0x1A0]; } MC2Dirent;
@@ -37,9 +36,7 @@ extern int _sceMcFatGetFreeClustSize(int, int *);
    names the format and says where everything is) and check it; (4)
    report; (5) tell the caller once about a change.
    The card worker (basic_thread) runs it for the "look at the card" job.
-   Name: Sony's, from Viewtiful Joe's symbol list.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. */
 // src: SYPHON src/lib/func_002B7360.c _sceMcFatGetInfo
 int _sceMcFatGetInfo(int idx, MC2Info *info) {
     int tmp[2];
@@ -74,14 +71,14 @@ int _sceMcFatGetInfo(int idx, MC2Info *info) {
         if (!_sceMcpReadSysInfo(idx)) return 0x8101006F;
         if (info) info->type = 2;
         /* The header must start with Sony's format words; if not, the card is not formatted. */
-        if (Libc_Strncmp__as_strncmp(sb->magic, D_00223450, 0x1B)) {
+        if (strncmp(sb->magic, D_00223450, 0x1B)) {
             if (info) info->f4 = 0;
             return 0x8101002F;
         }
         /* The format version must be 1.1 or later. */
         n = (sb->ver[0] - '0') * 10 + (sb->ver[2] - '0');
         if (n < 11) return 0x81010086;
-        /* Repair the header if an earlier, interrupted write left it half done, and write that back. */
+        /* Take the card's measurements from the header and tell the card driver about them. */
         _reset_problem_patch(idx, sb);
         _sceMcCoreWriteBack(idx);
         /* Count the usable blocks, and note where the usable area ends. */

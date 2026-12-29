@@ -6,8 +6,7 @@
    X509_get_notAfter_buf: prints a certificate's end time into a buffer.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDCEB8.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -26,9 +25,7 @@ s32 X509_get_notAfter(s32);
 /* Writes the date a certificate stops being valid into the caller's memory in a readable form. Out: that memory, or
    nothing on failure.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by print_cert_info.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by print_cert_info. */
 // src: PES6 src/overlays/https/func_00BDCEB8.c func_00BDCEB8
 s8 *X509_get_notAfter_buf(s32 cert, s8 *buffer, s32 size) {
     s32 bio;

@@ -3,9 +3,7 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/libmpeg/func_0010B690.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. Its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define _nextHeader _sceMpegNextHeader
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libmpeg.h"
 
 extern void scePrintf(const char *);
@@ -18,9 +16,7 @@ extern char D_0021FD58[]; /* "sceMpegGetPicture is aborted\n" */
 /* Decodes the movie until one picture is ready to show. This is the heart of playing a movie: the game calls it once
    for every picture it shows (through sceMpegGetPicture).
    In: `mp`, the movie. Out: 1 when a picture is ready or the movie has ended, -1 on an error.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/libmpeg/func_0010B690.c _getpic
 int _getpic(sceMpeg *mp) {
     _sceMpegDecoder *p;
@@ -50,7 +46,7 @@ int _getpic(sceMpeg *mp) {
     do {
         if (ret != -1) {
             do {
-                code = _nextHeader(p);
+                code = _sceMpegNextHeader(p);
                 if (code < 0)
                     return -1;
                 if (code == 0)

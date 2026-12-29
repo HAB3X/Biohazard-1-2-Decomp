@@ -4,8 +4,7 @@
    has it). A big number is one too long for the processor, kept as a row of 8-byte pieces (64 bits each; a bit is one
    on-off digit), lowest piece first. The power sum raises a number to a power (the exponent) and keeps only the
    remainder after dividing by the modulus, the sum RSA scrambling is built on. The words these comments use are
-   explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   explained in libraries/README.md. */
 
 #define CMP_BitLengthOfCMPInt func_0071CD90
 #define CMP_ComputeWindowTable func_0071E0D0
@@ -40,15 +39,14 @@
 
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ComputeWindowTable
-/* Cuts a power (the exponent) into windows: groups of up to a few bits each, read from the top bit down, so the power
-   sum can handle several bits in one step. The window size in bits depends on how long the power is. For each window
-   the table gets two 4-byte entries: how many bits it used and the value of those bits; the largest value is given too.
+/* Cuts a power (the exponent) into windows: groups of up to a few bits each, read downwards from the bit below the top
+   one (the power sum starts from the top bit), so the power sum can handle several bits in one step. The window size in
+   bits depends on how long the power is. For each window the table gets two 4-byte entries: how many bits it used and
+   the value of those bits; the largest value is given too.
    Out: 0 with the table in newly taken memory; 260 (0x104) when the caller already gave a table; 256 (0x100) when
    memory runs out.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0 CMP_ComputeWindowTable
 int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
                            int *tableLen, int *maxWindow)
@@ -106,9 +104,7 @@ int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
    take away. When the divisor has as many pieces as the remainder or more, the guess is 0. Out: 0, or an error number
    (when memory runs out).
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0 CMP_EstimateMSWQuotient
 int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *prod)
 {
@@ -183,9 +179,7 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
    takes the bits left over, 0 to 63, from the piece above it. When the top piece becomes 0 the number is one piece
    shorter. Out: 0. File 1 only: File 2's DNAS program does not have it.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: File 1 only.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0 CMP_ShiftRightByBits
 int CMP_ShiftRightByBits(int bits, CMPInt *x)
 {

@@ -6,16 +6,13 @@
 #include "raise_model_job_f2.h"
 
 /* Raises a model of the room in front of a camera while the player is held; at once when its event was over before.
-   Runs as entry 12 of the table that dispatch_guest_callback_category reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 12 of the table that dispatch_guest_callback_category reads. */
 void Job_RaiseModelAsEventRuns(Job *j) {
     TaskTimerWork *w = (TaskTimerWork *)j->args;
     s32 cam;
     SwayTask *task;
 
-    if (D_47C8E8[gGame.playerNo].v & 0x4000000) {
+    if (gPlayers[gGame.playerNo].status & 0x4000000) {
         cam = gRoomCamerasCurrent[0];
         if (cam == j->args[2]) {
             gForcedCameraTime[0] = 0;
@@ -29,7 +26,7 @@ void Job_RaiseModelAsEventRuns(Job *j) {
     case 0:
         j->step++;
         Actor_QueueReaction(&gPlayers[gGame.playerNo], 5);
-        D_47C804[gGame.playerNo].v = 2;
+        gPlayers[gGame.playerNo].reactionPending = 2;
         PlayerFlag_Put(j->args[0], 1, j->player);
         w->count = 10;
         break;

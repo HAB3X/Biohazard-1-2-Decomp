@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > severed arms > severed_arms_f1.c */
-/* The pair of severed arms (enemy type 59), File 1: the grab, and the waits each step starts with.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pair of severed arms (enemy type 59), File 1: the grab, and the waits each step starts with. */
 
 #include "common.h"
 #include "thing.h"
@@ -18,18 +15,14 @@
    What the player sees: the arms take hold of a character, hold, and let go (see the pieces in step_tables_f1.c).
    When the game runs it: once a frame in action 2, step 1.
    In: t, the arms. Out: nothing.
-   Name: worked out from what it does.
 
-   How the games differ: File 2's is SeveredArms_HoldStep.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's is SeveredArms_HoldStep. */
 void SeveredArms_GrabStep(Thing *t) {
     DrawObjFull *target = t->target;
 
-    /* For this frame: nothing can hit it (4), its animation moves it by the animation's own distance (8), and it is
+    /* For this frame: nobody pushes it (4), its animation moves it by the animation's own distance (8), and it is
        carried along with its victim (0x20). */
-    t->moveFlags = MOVE_NO_HITS | MOVE_UNSCALED | MOVE_CARRIED;
+    t->moveFlags = MOVE_NOT_PUSHED | MOVE_UNSCALED | MOVE_CARRIED;
     /* In pieces 2 to 4 the victim must be in its "being held" state (0xB0). If it has left it, the arms draw back
        (action 3). */
     if (target->motionKind != 0xB0 && t->act[2] > 1 && t->act[2] < 5) {
@@ -42,12 +35,9 @@ void SeveredArms_GrabStep(Thing *t) {
 
    In: t, the arms. Out: nothing.
    When the game runs it: every frame of piece 1 of the grab (the grab step's table of pieces).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   How the games differ: File 2's is SeveredArms_WaitForHoldStep.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's is SeveredArms_WaitForHoldStep. */
 void SeveredArms_WaitForHold(Thing *t) {
     DrawObjFull *target = t->target;
 
@@ -76,11 +66,7 @@ void SeveredArms_WaitForHold(Thing *t) {
    When the game runs it: from SeveredArms_SetStepTimers, which reads its answer for nothing.
    Code note: it is written as a small private function above its caller, as the original has it, so the rebuilt code
    is the same (match: it must be a static function written above its caller, or the caller's numbers are kept in
-   other places).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   other places). */
 static void SeveredArms_UnusedStepRead(Thing *t) {
     if (t->target != NULL) {
         /* An empty choice on the piece number: the game only reads the number. Written this way so it rebuilds the
@@ -97,11 +83,7 @@ static void SeveredArms_UnusedStepRead(Thing *t) {
    When the game runs it: each time the arms start an action or step.
    In: t, the arms. Out: nothing. The arms' wait (timer1) is a random wait for action 1 step 0 (Enemy_RandomWaitFrames)
    and 90 frames (three seconds at 30 a second, counted once a frame) for action 1 step 1; 0 for everything else.
-   timer0 is cleared too.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   timer0 is cleared too. */
 void SeveredArms_SetStepTimers(Thing *t) {
     u8 action;
 
@@ -121,7 +103,7 @@ void SeveredArms_SetStepTimers(Thing *t) {
     case SEVERED_ARMS_ACT_RUN_ATTACK_ACTION:
     case SEVERED_ARMS_ACT_HURT:
     case 4:
-    case SEVERED_ARMS_ACT_RESET:
+    case SEVERED_ARMS_ACT_RUN_PUT_AWAY_ACTION:
         break;
     }
     SeveredArms_UnusedStepRead(t);

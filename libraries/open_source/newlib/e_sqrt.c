@@ -1,11 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g -fno-builtin
 /* BOTH GAMES | libraries > open source > newlib > e_sqrt.c */
-/* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/e_sqrt.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* newlib: the square root of a double.
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/e_sqrt.c.
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libc/ieee_words.h"
 #include "libc/newlib_math.h"
@@ -17,9 +14,7 @@
    are; a negative number, minus infinity included, gives "not a number". The number is stored in two 4-byte halves:
    the high one holds the sign, the exponent and the top 20 digits; the low one the other 32 digits.
    Name: newlib's own name, as Digimon World 4's decomp has it. The C library's sqrt hands its work to it (the pad
-   code uses sqrt for how far an analog stick is pushed).
-   Games: Both games.
-   Versions: Japanese. */
+   code uses sqrt for how far an analog stick is pushed). */
 // src: DW4 src/newlib/e_sqrt.c __ieee754_sqrt
 double __ieee754_sqrt(double x)  {
     double z;

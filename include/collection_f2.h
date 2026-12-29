@@ -8,7 +8,7 @@
 /* DEMO.BIN, File 2 only: the declarations the Collection menu's files (collection_f2.c, collection_subtitles_f2.c and
    collection_unlocks_f2.c) share. */
 
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
+s32 Archive_ReadFile(const char *name, void *buf, s32 flags, s32 unused);
 void set_font_square_size(s32 a);
 void set_active_font_cursor_xy(s32 x, s32 y);
 void set_active_font_palette_index(s32 a);

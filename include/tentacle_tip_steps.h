@@ -28,7 +28,7 @@ void TentacleTip_Hide(Thing *t);
 void TentacleTip_RunMoveAction(Thing *t);
 
 /* Movement. */
-void TentacleTip_HeadForItem(Thing *t);
+void TentacleTip_WaitByItem(Thing *t);
 void TentacleTip_GlideToSentPose(Thing *t);
 
 /* Death. */

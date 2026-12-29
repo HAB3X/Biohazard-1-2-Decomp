@@ -15,8 +15,7 @@
    - look-up table (hash table): a table that finds an entry fast through a number worked out from the entry (its
      look-up number).
    - @bug: a mistake in the original code, kept because the game has it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define D_00757B70 f2_D_00743970
@@ -46,9 +45,7 @@ extern ASN1_OBJECT *func_006E89B8(ASN1_OBJECT *o); /* likely OBJ_dup */
    (0x01, 0x04, 0x08: parts the library made and must free later) are cleared, so the table keeps them for good.
    Out: the name's number, or 0 on failure.
    Likely library name: OBJ_add_object (SSLeay's obj_dat.c function, the same error path included).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BB7FF0.c func_00BB7FF0
 int func_006E7FE0(ASN1_OBJECT *obj) {
     ASN1_OBJECT *o;

@@ -7,11 +7,11 @@
 #include "effect.h"
 
 void *create_callback_task();
-void tick_item_action_nine_task();
+void Task_ShowItemAndSpeakLine();
 void Eff_StepBonePeriodicD0(Obj250L *fxIn);
 void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item);
 s32 Item_RemoveFromRoomForActor();
 
-void Char_StepUseHandItem(DrawObjFull *o);
+void Char_StepHoldOutItem(DrawObjFull *o);
 
 #endif

@@ -27,7 +27,7 @@
 
 #ifdef VERSION_F2
 #define evaluate_curve_matrix Curve_SetOwnerMatrixF2
-#define Player_PutAwayHandItem func_00631C50
+#define Player_NoteHandItemUsed func_00631C50
 #define Char_EndItemUse func_00557680
 #endif
 
@@ -35,7 +35,7 @@
 #define MOTION_IDLE 0x2050
 #define MOTION_IDLE_AFTER_SHOT VER(0x2050, 0x2051)
 
-/* The aim's elevation; File 1 adds the gun's own (unkCD4). */
+/* The aim's elevation; File 1 adds the gun's own (aimPitchAdd). */
 #define AIM_PITCH(o) VER((o)->aimPitchAdd + (o)->aimPitch, (o)->aimPitch)
 
 /* The weapon's hold style (WeaponInfo.hold). */
@@ -43,7 +43,7 @@
 
 typedef struct {
     u8 v;
-    u8 pad[VER(0xD90, 0xDB0) - 1];
+    u8 pad[ENEMY_SIZE - 1];
 } ActorByte;
 
 extern ActorByte D_004001F1[];      /* a thing's bone others aim at */
@@ -54,7 +54,7 @@ extern u8 D_006DC470[];
 u8 Char_StepDirectionalPose(DrawObjFull *o, f32 speed);
 void Char_StartAimPose(DrawObjFull *o, u8 mode);
 u8 evaluate_curve_matrix(void *model, void *curves, f32 time);
-void Player_PutAwayHandItem(DrawObjFull *o);
+void Player_NoteHandItemUsed(DrawObjFull *o);
 s32 Char_ThrowHeldItem();
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
@@ -65,7 +65,7 @@ void get_angles_between_bones(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbon
 #else
 void get_angles_between_bones(DrawObjFull *o, s32 bone, Thing *t, u8 at, s16 *angle);
 #endif
-void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
+void Attack_StartFromList(DrawObjFull *o, s32 a, s32 b);
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: s32, so the slot loads into the
    argument register. */
 u8 Char_GetItemPlace(DrawObjFull *o, s32 slot);
@@ -110,16 +110,16 @@ static inline void pick_exact_height(DrawObjFull *o) {
     }
 }
 
-/* Takes the motion's event byte: 0 none, 2 or more when no other event came with it, 1 otherwise.
+/* Takes what the blow touched: 0 nothing, 1 a character or enemy, 2 or more anything else, such as a wall.
    Both games. */
-static inline u8 take_motion_event(DrawObjFull *o) {
+static inline u8 take_touch(DrawObjFull *o) {
     u8 event = 0;
 
-    if (o->unkF4[0x116 - 0xF4]) {
-        event = o->unkF4[0x116 - 0xF4];
-        o->unkF4[0x116 - 0xF4] = 0;
-        if (o->unkF4[0x117 - 0xF4] == 0xFF && o->unkF4[0x118 - 0xF4] == 0xFF && o->unkF4[0x119 - 0xF4] == 0xFF &&
-            o->unkF4[0x11A - 0xF4] == 0xFF) {
+    if (o->touched) {
+        event = o->touched;
+        o->touched = 0;
+        if (o->touch1Type == 0xFF && o->touch1Index == 0xFF && o->touch2Type == 0xFF &&
+            o->touch2Index == 0xFF) {
             event++;
         } else {
             event = 1;
@@ -128,12 +128,12 @@ static inline u8 take_motion_event(DrawObjFull *o) {
     return event;
 }
 
-/* Puts the hand item away if the character is our own.
+/* Notes that the item in hand was used, if the character is our own.
    Both games. */
-static inline void put_away_if_ours(DrawObjFull *o) {
+static inline void note_use_if_ours(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && o->kind == gGamePlayerNo[0]) {
         o->status |= 0x80000000;
-        Player_PutAwayHandItem(o);
+        Player_NoteHandItemUsed(o);
     }
 }
 
@@ -334,7 +334,7 @@ void Char_StepAim(DrawObjFull *o) {
     }
 }
 
-/* Fires: the volley's motion, then holds it for flagged weapons (one more volley per D_0023ACC8 frames) or goes back
+/* Fires: the volley's motion, then holds it for flagged weapons (one more volley every 4 frames) or goes back
    to aiming. An empty weapon clicks instead.
    Both games. */
 void Char_StepFire(DrawObjFull *o) {
@@ -380,7 +380,7 @@ void Char_StepFire(DrawObjFull *o) {
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
         o->status |= 0x80000000;
-        Player_PutAwayHandItem(o);
+        Player_NoteHandItemUsed(o);
         o->act[3] = 0;
         o->timer0 = 0;
         o->act[2]++; /* on to the next piece */
@@ -409,7 +409,7 @@ void Char_StepFire(DrawObjFull *o) {
             }
             if (o->timer0++ >= VER(D_0023ACC8, 3)) {
                 o->status |= 0x80000000;
-                Player_PutAwayHandItem(o);
+                Player_NoteHandItemUsed(o);
 #ifdef VERSION_F2
                 if (o->act[3] < 0xFF) {
                     o->act[3]++;
@@ -466,7 +466,7 @@ void Char_StepFire(DrawObjFull *o) {
 }
 
 #ifndef VERSION_F2
-/* Fires by hold style: steps 3 and 0xE. The motion's event byte sends some styles on to a second part, where the
+/* Fires by hold style: steps 3 and 0xE. What the blow touches sends some styles on to a second part, where the
    aim's height picks its motion; style 0 can go straight back to aiming while the button is held.
    File 1 only. */
 void Char_StepStyleShot(DrawObjFull *o) {
@@ -514,7 +514,7 @@ void Char_StepStyleShot(DrawObjFull *o) {
         break;
     case 0x15:
         done = Actor_AdvanceMotionTracks(o, o->motionSpeed);
-        event = take_motion_event(o);
+        event = take_touch(o);
         switch (style) {
         case 0:
             if (event && o->aimHeight != 2) {
@@ -527,7 +527,7 @@ void Char_StepStyleShot(DrawObjFull *o) {
                 break;
             case 2:
                 o->act[2] = 0x16;
-                o->unkF4[0x115 - 0xF4] |= 1;
+                o->contactFlags |= 1;
                 break;
             case 3:
                 break;
@@ -536,15 +536,15 @@ void Char_StepStyleShot(DrawObjFull *o) {
         case 4:
             switch (event) {
             case 1:
-                o->unkF4[0x115 - 0xF4] &= ~1;
-                Sound_StartFromBank(o, 0x7A, 0);
+                o->contactFlags &= ~1;
+                Attack_StartFromList(o, 0x7A, 0);
                 o->act[2] = 0x18;
-                put_away_if_ours(o);
+                note_use_if_ours(o);
                 break;
             case 2:
                 o->act[2] = 0x16;
-                o->unkF4[0x115 - 0xF4] |= 1;
-                put_away_if_ours(o);
+                o->contactFlags |= 1;
+                note_use_if_ours(o);
                 break;
             case 3:
                 break;
@@ -553,12 +553,12 @@ void Char_StepStyleShot(DrawObjFull *o) {
         case 5:
             switch (event) {
             case 1:
-                put_away_if_ours(o);
+                note_use_if_ours(o);
                 break;
             case 2:
                 o->act[2] = 0x16;
-                o->unkF4[0x115 - 0xF4] |= 1;
-                put_away_if_ours(o);
+                o->contactFlags |= 1;
+                note_use_if_ours(o);
                 break;
             case 3:
                 break;
@@ -616,7 +616,8 @@ void Char_StepStyleShot(DrawObjFull *o) {
 }
 #else
 /* Fires by hold style: steps 3 and 0xE. As in File 1, but a swing without a gun (style 0) that touches something stops
-   with a motion of its own, the fists go through a closing motion, and going back to stand is told to the others.
+   with a motion of its own, Kevin has a closing motion unless he aims low, and going back to stand is told to the
+   others.
    @bug: another player's character starts aiming again after a stopped swing (sub-step 0x19), but is made to stand at
    once.
    File 2 only. */
@@ -668,7 +669,7 @@ void Char_StepStyleShotF2(DrawObjFull *o) {
         break;
     case 0x15:
         done = Actor_AdvanceMotionTracks(o, o->motionSpeed);
-        event = take_motion_event(o);
+        event = take_touch(o);
         switch (style) {
         case 0:
             if (event && o->aimHeight != 2 && (o->character != CHARACTER_KEVIN || o->motionTracks[0].frame < 40.0f)) {
@@ -687,7 +688,7 @@ void Char_StepStyleShotF2(DrawObjFull *o) {
                 break;
             case 2:
                 o->act[2] = 0x16;
-                o->unkF4[0x115 - 0xF4] |= 1;
+                o->contactFlags |= 1;
                 Player_StartVibration(o, 5);
                 break;
             case 3:
@@ -697,15 +698,15 @@ void Char_StepStyleShotF2(DrawObjFull *o) {
         case 4:
             switch (event) {
             case 1:
-                o->unkF4[0x115 - 0xF4] &= ~1;
-                Sound_StartFromBank(o, 0x7A, 0);
+                o->contactFlags &= ~1;
+                Attack_StartFromList(o, 0x7A, 0);
                 o->act[2] = 0x18;
-                put_away_if_ours(o);
+                note_use_if_ours(o);
                 break;
             case 2:
                 o->act[2] = 0x16;
-                o->unkF4[0x115 - 0xF4] |= 1;
-                put_away_if_ours(o);
+                o->contactFlags |= 1;
+                note_use_if_ours(o);
                 break;
             case 3:
                 break;
@@ -714,12 +715,12 @@ void Char_StepStyleShotF2(DrawObjFull *o) {
         case 5:
             switch (event) {
             case 1:
-                put_away_if_ours(o);
+                note_use_if_ours(o);
                 break;
             case 2:
                 o->act[2] = 0x16;
-                o->unkF4[0x115 - 0xF4] |= 1;
-                put_away_if_ours(o);
+                o->contactFlags |= 1;
+                note_use_if_ours(o);
                 break;
             case 3:
                 break;
@@ -830,7 +831,7 @@ void Char_StepAimAtTarget(DrawObjFull *o) {
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->unkCDC != 0xFF) {
-            k = D_0071A031[o->unkCDC].v;
+            k = gEnemySets[o->unkCDC].obj;
             get_angles_between_bones(o, 0xB, &gEnemyPool[k], D_004001F1[k].v, ang);
             if (o->type == ACTOR_TYPE_PLAYER && is_session_offline() == 1 && o->isNpc) {
                 o->aimPitch = ang[0];
@@ -878,8 +879,7 @@ void Char_StepAimAtTarget(DrawObjFull *o) {
 }
 #else
 /* Turns toward the target over 10 frames (5 at 30 frames a second) without a motion of its own. The gun's elevation
-   eases toward the target for another player's character, and for ours when is_session_offline() holds and it is not a
-   computer-controlled partner.
+   eases toward the target for an NPC, and offline for a player's character that is not a computer partner.
    File 2 only. */
 void Char_StepAimAtTarget(DrawObjFull *o) {
     Rot4 aim = *(Rot4 *)&o->unk90;
@@ -943,7 +943,7 @@ void Char_StepAimAtTarget(DrawObjFull *o) {
 }
 #endif
 
-/* Uses the held item: plays its hold style's motion, uses the item at frame 32 (36 with the character's own motion
+/* Throws the held item: plays its hold style's motion, lets the item go at frame 32 (36 with the character's own motion
    set) for hold styles 0, 1, 4 and 5, then stands.
    Both games. */
 void Char_StepUseItem(DrawObjFull *o) {
@@ -1120,10 +1120,7 @@ void Char_StepAimTurnPos(DrawObjFull *o) {
 }
 
 /* Action 2, the weapon: sets the flag of someone who holds a weapon and runs the step.
-   Runs as entry 2 of the table that Char_RunSecondaryAction and Player_Step read.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Char_RunSecondaryAction and Player_Step read. */
 void Char_RunWeaponAction(DrawObjFull *o) {
 #ifdef VERSION_F2
     o->status &= ~0x400;
@@ -1134,10 +1131,7 @@ void Char_RunWeaponAction(DrawObjFull *o) {
 
 /* Action 2, step 0: takes the weapon up while it turns to who it was told to aim at (or, for a partner told to shoot
    at a place, to that place), with the sound of the weapon, and goes on to aiming. A change of motion ends it.
-   Runs as entry 0 of the table that Char_RunWeaponAction reads.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Char_RunWeaponAction reads. */
 void Char_StepRaiseWeapon(DrawObjFull *o) {
     s16 ang[3];
     DrawObjFull *to;
@@ -1262,7 +1256,7 @@ void Char_StepRaiseWeapon(DrawObjFull *o) {
    Both games. */
 void Char_StepShotEnd(DrawObjFull *o) {
     f32 end = o->unk1E8;
-    u8 model = o->condition;
+    u8 condition = o->condition;
 
     if (Char_TakeMotionChange(o)) {
         lower_weapon(o, MOTION_IDLE, 10.0f);
@@ -1302,7 +1296,7 @@ void Char_StepShotEnd(DrawObjFull *o) {
         }
         switch (HOLD_STYLE(o)) {
         case 1:
-            switch (model) {
+            switch (condition) {
             case CONDITION_FINE:
             case CONDITION_CAUTION:
                 end = 50.0f;
@@ -1401,10 +1395,8 @@ void Char_StepAimBlend(DrawObjFull *o) {
     }
 }
 
-/* Not decompiled yet for File 2: Char_StepSingleShot (times the status by a setting and reads event byte 0x116). */
-
-/* A shot with a follow-up: fires at the aim's height, puts the hand item away if it was our own, then plays the
-   recovery (the first weapon adds one more motion before lowering).
+/* A shot with a follow-up: fires at the aim's height, notes the use if it was our own, then plays the
+   recovery (empty hands add one more motion before lowering).
    File 1 only. */
 void Char_StepShotFollowUp(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
@@ -1435,13 +1427,13 @@ void Char_StepShotFollowUp(DrawObjFull *o) {
             o->act[2]++; /* on to the next piece */
             if (o->type == ACTOR_TYPE_PLAYER && o->kind == gGamePlayerNo[0]) {
                 o->status |= 0x80000000;
-                Player_PutAwayHandItem(o);
+                Player_NoteHandItemUsed(o);
             }
         }
         break;
     case 0x16:
         o->act[2]++; /* on to the next piece */
-        o->unkF4[0x115 - 0xF4] |= 1;
+        o->contactFlags |= 1;
         Char_StartMotion(o, D_006F1884[o->aimHeight], 0.0f, 10.0f);
         break;
     case 0x17:
@@ -1511,7 +1503,7 @@ void Char_StepBurstFire(DrawObjFull *o) {
             o->motionSpeed = 1.0f; /* animations play at normal speed */
             Char_StartAimPose(o, 1);
             o->status |= 0x80000000;
-            Player_PutAwayHandItem(o);
+            Player_NoteHandItemUsed(o);
             o->act[2]++; /* on to the next piece */
         }
         break;
@@ -1532,9 +1524,7 @@ void Char_StepBurstFire(DrawObjFull *o) {
     }
 }
 
-/* Not decompiled yet for File 2: Char_StepRowOfBlows (also looks up a per-character table and runs to 0x14 steps). */
-
-/* Up to three shots in a row, each counted; the motion's event byte (0x116) cuts it over to the last part.
+/* Up to three blows in a row, each counted; touching a wall or the like cuts it over to the last part.
    File 1 only. */
 void Char_StepMultiShot(DrawObjFull *o) {
     u16 style = HOLD_STYLE(o);
@@ -1550,17 +1540,17 @@ void Char_StepMultiShot(DrawObjFull *o) {
     }
     pick_aim_height(o);
     if (o->act[2] >= 2 && o->act[2] < 0xC) {
-        event = o->unkF4[0x116 - 0xF4];
+        event = o->touched;
         if (event != 0) {
-            o->unkF4[0x116 - 0xF4] = 0;
-            if (o->unkF4[0x117 - 0xF4] == 0xFF && o->unkF4[0x118 - 0xF4] == 0xFF &&
-                o->unkF4[0x119 - 0xF4] == 0xFF && o->unkF4[0x11A - 0xF4] == 0xFF) {
+            o->touched = 0;
+            if (o->touch1Type == 0xFF && o->touch1Index == 0xFF &&
+                o->touch2Type == 0xFF && o->touch2Index == 0xFF) {
                 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the cast re-
                    masks the byte, as the original does. */
                 switch ((u8)event) {
                 case 1:
                     o->act[2] = 0x14;
-                    o->unkF4[0x115 - 0xF4] |= 1;
+                    o->contactFlags |= 1;
                     break;
                 case 2:
                     break;
@@ -1610,7 +1600,7 @@ void Char_StepMultiShot(DrawObjFull *o) {
         break;
     case 4:
         o->act[2]++; /* on to the next piece */
-        o->unkF4[0x115 - 0xF4] |= 1;
+        o->contactFlags |= 1;
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4C0);
         if (is_locally_controlled_actor(o) == 1) {
             D_00389695[0] = 1;
@@ -1632,7 +1622,7 @@ void Char_StepMultiShot(DrawObjFull *o) {
         break;
     case 7:
         o->act[2]++; /* on to the next piece */
-        o->unkF4[0x115 - 0xF4] |= 1;
+        o->contactFlags |= 1;
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4C8);
         if (is_locally_controlled_actor(o) == 1) {
             D_00389695[0] = 1;

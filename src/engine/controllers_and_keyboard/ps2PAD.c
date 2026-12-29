@@ -2,40 +2,20 @@
 /* BOTH GAMES | engine > controllers and keyboard > ps2PAD.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
    src/anniversary/sf33rd/AcrSDK/ps2/ps2PAD.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names. The rest of the donor's file is not part of the game: only its
-   declarations are kept here, and most of them are not used.
-   Games: Both games.
-   Versions: Japanese. */
+   It holds flPADShockSet, which compiles to the same bytes as Outbreak's and keeps the donor's name. */
 #include "capcom/ps2PAD.h"
 #include "cri/common_11.h"
 #include "capcom/mlPAD.h"
 #include "capcom/flPADUSR.h"
 #include "capcom/flps2etc.h"
-#include "capcom/structs_3.h"
 
 #include "capcom/libdbc.h"
-#include "capcom/libpad2_2.h"
 #include "capcom/libvib.h"
 
 #include "capcom/math_3.h"
 #include "ps2PAD_decls.h"
 
-
-
-
-
-u8 lever_analog_to_digital(PAD_STICK* st);
 s32 flPADShockSet(s32 pad_id, u32 level, u32 time);
-void PADPortOpen(s32 port, s32 slot, PS2Slot* adrs);
-void PADDeviceDestroy();
-
-u8 lever_analog_to_digital(PAD_STICK* st);
-
-void PADPortOpen(s32 port, s32 slot, PS2Slot* adrs);
-
-void PADDeviceDestroy();
-
 
 /* flPADShockSet: Capcom's low-level library, controller shock set. Makes the controller shake, or stops it. In this
    game only the controller reader calls it: read_pad_socket stops the shaking (time 0) when a shake's frame count runs
@@ -51,10 +31,7 @@ void PADDeviceDestroy();
    @bug (a fault in the original game's code): the test of the controller's shake type writes 3 into it where it meant
    to compare it with 3 (one = where == was meant). So every call sets the type to 3 and the other way (type 2, one
    byte) never runs. A controller of type 2 would be sent the wrong bytes; with the standard DualShock 2 (type 3) the
-   player sees no fault.
-
-   Games: Both games.
-   Versions: Japanese. */
+   player sees no fault. */
 // src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/ps2PAD.c flPADShockSet
 s32 flPADShockSet(s32 pad_id, u32 level, u32 time) {
     s32 vib_data_size;

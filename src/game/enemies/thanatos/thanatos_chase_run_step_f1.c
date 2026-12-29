@@ -23,10 +23,7 @@
    - 5: run on to the next frame of the stride it can leap from (14, 30 or 44), then leap with a cry (sound 51);
    - 6: the leap carries it forward from frame 36, slower and slower, until its motion's event ends it
      (Thanatos_ChooseNext).
-   In parts 0, 1 and 5 it steers as the walk step does.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   In parts 0, 1 and 5 it steers as the walk step does. */
 void Thanatos_ChaseRunStep(Thing *t) {
     ThanatosRecord *r = (ThanatosRecord *)t;
     f32 dist;

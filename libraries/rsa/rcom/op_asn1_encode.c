@@ -4,8 +4,7 @@
    op_asn1_encode: the coder opcode that creates or changes a BER item, from the callback, an integer, a boolean or
    immediate values.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the donor headers' and sources' names for these */
 #define s_derFalse D_0071D1E8
@@ -24,9 +23,7 @@ extern const unsigned char s_derFalse[1];
    @bug: in mode 4 (a true-or-false item) it returns before hanging the new item in the item tree, so the item is made
    but never placed.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN src/rcom/op.c op_asn1_encode
 int op_asn1_encode(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     int status;

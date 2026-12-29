@@ -9,8 +9,7 @@
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    PEM: a certificate or key written as plain text, between '-----BEGIN' and '-----END' lines; DER: the plain binary
    layout of a certificate or key; d2i_ functions read it, i2d_ functions write it; BIO: SSL-C's stand-in for a file or
-   a network line, so code reads and writes without caring which. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   a network line, so code reads and writes without caring which. Other words: libraries/README.md. */
 
 typedef struct bio_st BIO;
 
@@ -24,9 +23,7 @@ extern char D_0071D278[];
    nothing.
    Name: from SSLeay's source (the free library SSL-C grew out of).
    Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_load_cert_file, sceHTTPSInit
-   and 1 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   and 1 more. */
 // src: PES6 src/overlays/https/func_00BBAB90.c func_00BBAB90
 X509 *PEM_read_bio_X509(BIO *input, X509 **x, int (*cb)()) {
     return (X509 *)PEM_ASN1_read_bio((char *(*)())d2i_X509, D_0071D278 /* "CERTIFICATE" */, input, (char **)x, cb);

@@ -1,10 +1,7 @@
 /* FILE 2 ONLY | game > items > inventory > inventory_11_f2.c */
 /* Small File 2 item helpers: swapping two counts, spending a placed item 0x2B01, and removing a placed item.
    Item 0x2B01 is a scenario's own item (the item list gives numbers from 10000 up no name): put down (it starts as
-   item 0x2B02), it is the item File 2's enemies go for and eat (Enemy_EatNearestItem).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   item 0x2B02), it is the item File 2's enemies go for and eat (Enemy_EatNearestItem). */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -28,10 +25,7 @@ void RoomItem_SendRemove(u8 i, u16 item, ItemSlot *slot);
    from the scenario's item table, not the code.
 
    When it runs: when File 2's player combines two items (Item_Combine, ItemSlot_MovePairQuantity).
-   Out: always 1.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Out: always 1. */
 s32 func_00587A50(ItemSlot *a, ItemSlot *b) {
     s16 count = b->count;
 
@@ -45,11 +39,8 @@ s32 func_00587A50(ItemSlot *a, ItemSlot *b) {
 
    When it runs: when an enemy eats the item nearest to it (Enemy_EatNearestItem, player_9_f2.c); the player sees the
    pile shrink and then vanish.
-   In: i, the item slot. Out: nothing. Any other item is left alone.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_0058A460(u16 i) {
+   In: i, the item slot. Out: nothing. Any other item is left alone. */
+void RoomItem_SpendPile(u16 i) {
     ItemSlot *slot = &gRoomItems[i];
     u16 item;
 
@@ -67,13 +58,9 @@ void func_0058A460(u16 i) {
 /* Takes a placed item out of the game (RoomItem_RemoveSingleUse) and tells the other players' machines (operation 4,
    "remove a single-use item"), so it vanishes on every screen.
 
-   When it runs: when an enemy has eaten the last of item 0x2B01 (func_0058A460), and in Desperate Times when the
+   When it runs: when an enemy has eaten the last of item 0x2B01 (RoomItem_SpendPile), and in Desperate Times when the
    placed item 0x2CF7's time runs out (func_00566DA0).
-   In: i, the item slot; the other two values are passed but never read. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: i, the item slot; the other two values are passed but never read. Out: nothing. */
 void RoomItem_SendRemove(u8 i, u16 item, ItemSlot *slot) {
     if (gRoomItems[i].active != 0) {
         Item_SendOperation(i, 0, 4);

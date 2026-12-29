@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_if.c).
    op_maths: the coder's register arithmetic.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
@@ -13,9 +12,7 @@
    in their standard packed form. Registers are the script runner's numbered slots for values; the present item is the
    packed value the script is at.) Out: 0; 5 for division by zero; 2 for a bad step.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN src/rcom/op_if.c op_maths
 int op_maths(OpCtx *ctx, int mode, unsigned int dst, unsigned int lhs, unsigned int rhs) {
     long lhsVal;

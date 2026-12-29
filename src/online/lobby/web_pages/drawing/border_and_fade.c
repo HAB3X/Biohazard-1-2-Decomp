@@ -1,9 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > drawing > border_and_fade.c */
 /* NETWK.BIN: the lobby browser's frame around the page, and its fade. The frame has two looks: plain black borders, or
    a title bar with the page's title picture and its message buttons. A fade to or from black is drawn over whichever is
-   shown. Places are pixels of the 640 by 448 screen; colours are written 0xAARRGGBB (how solid, then red, green, blue).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   shown. Places are pixels of the 640 by 448 screen; colours are written 0xAARRGGBB (how solid, then red, green,
+   blue). */
 #include "common.h"
 #include "netwk_browser.h"
 #include "web_pages.h"
@@ -22,13 +21,9 @@
    Browser_CloseAllDialogs): plain borders, or the title bar, the title picture for the page's look (its style mode,
    which Page_SetStyle sets: 0 no title bar) and the message buttons, then the screen filter (the page dimmed with
    half-see-through black, behind a menu or box) and any fade.
-   Name: worked out from what it does.
 
    How the games differ: File 2's title bar draws one wide picture for each style (and has style 7); File 1 puts two or
-   three pieces together.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   three pieces together. */
 void draw_page_frame_and_fade(void) {
     BrowserState *state = gBrowserState;
     s16 bottom;

@@ -6,10 +6,7 @@
 
 /* Starts character `a` walking through the door whose switch is `doorId`: picks its motion and the offset it starts
    from by the door's state and shape, and remembers where it began. `opener` 5 is a player opening the door.
-   Runs when Char_StartDoorOrPose and Switch_PlaceById call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when Char_StartDoorOrPose and Switch_PlaceById call it. */
 void Char_StartThroughDoor(u8 opener, s32 doorId, DoorActor *a) {
     DoorTrigger *z;
     DoorTrigger *door;

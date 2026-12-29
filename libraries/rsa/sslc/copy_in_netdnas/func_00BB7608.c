@@ -16,8 +16,7 @@
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
    - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
      one.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E6DB0 func_006D64E8
@@ -50,9 +49,7 @@ extern void *memset(void *to, int value, size_t length);
 /* Likely library name: MD5 (SSLeay's md5_one.c function does the same three steps into a shared memory area). */
 /* Works out the MD5 fingerprint of a run of data in one call: starts a sum, feeds in the data, finishes, then wipes
    the working record. Out: where the 16-byte fingerprint was put (the library's own shared area when none is given).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BB7608.c func_00BB7608
 unsigned char *func_006E75F8(unsigned char *d, unsigned int n, unsigned char *md) {
     MD5_CTX c;

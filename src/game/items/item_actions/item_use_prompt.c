@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > items > item actions > item_use_prompt.c */
-/* The yes-or-no question a story item asks before it is used, such as "Use the key?".
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The yes-or-no question asked before the player takes a file. */
 #include "common.h"
 #include "job.h"
 #include "ver.h"
@@ -31,7 +28,7 @@ typedef struct PromptJob {
     s32 args[2];                /* 0x60: the story flag to set on yes, the question */
 } PromptJob;
 
-void Job_WaitIfPlayerBusy(PromptJob *j, s32 phase, s32 mode);
+void Job_LeaveIfPlayerBusy(PromptJob *j, s32 phase, s32 mode);
 void Prompt_StartChoice(PromptJob *j, s8 side);
 s8 Prompt_StepChoice(PromptJob *j, s8 yes, s8 no);
 void display_two_cached_confirmation_strings(u16 color);
@@ -52,16 +49,12 @@ void Job_Clear(Job *j);
      3  no: show the game's short message 24 (0x18, the "nothing happened" line) for 60 frames (2 seconds at 30 a
         second)
      4  free the character and end the job (also at once whenever the byte D_0048C01D[0] is set; what sets it is not
-        worked out yet)
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+        worked out yet) */
 void Job_StepStoryFlagQuestion(PromptJob *j) {
     s32 *args = j->args;
     DrawObjFull *player;
 
-    Job_WaitIfPlayerBusy(j, 4, 1);
+    Job_LeaveIfPlayerBusy(j, 4, 1);
     if (D_0048C01D[0] != 0) {
         j->step = 4;
     }

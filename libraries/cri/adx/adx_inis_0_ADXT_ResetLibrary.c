@@ -3,8 +3,7 @@
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_inis.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/structs_2.h" // This import shouldn't be necessary, but right now it is
@@ -27,9 +26,7 @@ extern Sint32 adxt_init_cnt;
 
 void ADXT_Init();
 
-/* Starts the sound library afresh as if it had never been started.
-   Games: Both games.
-   Versions: Japanese. */
+/* Starts the sound library afresh as if it had never been started. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c ADXT_ResetLibrary
 void ADXT_ResetLibrary()  {
     adxt_init_cnt = 0;

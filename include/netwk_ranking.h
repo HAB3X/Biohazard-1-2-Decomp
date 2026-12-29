@@ -69,13 +69,13 @@ extern char gTimeFormat[];
 extern char **D_005DE2E8[];
 extern char **D_005DE2EC[];
 
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
-void func_005C0490(NetRankRow *, NetWidget *, s32, s8);
+void draw_lobby_text(s32 x, s32 y, s8 layer, void *s);
+void Lobby_DrawNoRecord(void *row, NetWidget *w, s32 slot, s8 view);
 void func_005C0E70(void *row, NetWidget *w, s32 slot, s8 view);
 char *get_alternate_character_name(s32);
-char *get_scenario_name(s32);
+char *Character_GetCapitalName(s32);
 s32 lookup_id_to_index(s32);
-char *resolve_profile_record_name(s8);
+char *LobbyScenario_GetName(s8);
 s32 sprintf(char *, const char *, ...);
 void ui_draw_set_color(s16);
 void ui_draw_set_size(s32);
@@ -99,7 +99,6 @@ typedef struct {
 #endif
 
 #ifdef VERSION_F2
-void Widget_DrawTitle(void *row, NetWidget *w, s32 slot, s8 view);
 extern s16 D_24AA38[2];
 extern s16 D_24AA40[2];
 extern s16 D_005E8BC0[][3];

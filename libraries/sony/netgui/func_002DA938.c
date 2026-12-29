@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DA938.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/m2c.h"
 M2C_UNK sceNetcnfifInit();
 #include "sdk/libnetcnfif.h"
@@ -15,12 +14,10 @@ extern char buf[];        /* the request area (NetcnfifRequest) */
 
 
 /* Tells the network settings driver to let go of the memory it was given to work in (sceNetcnfifAllocWorkarea).
-   Called by sceNetcnfifTerm.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Out: the request's result. Called by sceNetcnfifTerm.
+   Name: from Monster Hunter's symbol table. */
 // src: PES6 src/sdk/netcnfif/func_002DA938.c func_002DA938
-void sceNetcnfifFreeWorkarea(void) {
+M2C_UNK sceNetcnfifFreeWorkarea(void) {
     sceNetcnfifInit();
-    sce_call_rpc(&netcnfif_driver, ((void *)buf), NETCNFIF_REQ_FREE_WORKAREA);
+    return sce_call_rpc(&netcnfif_driver, ((void *)buf), NETCNFIF_REQ_FREE_WORKAREA);
 }

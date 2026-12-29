@@ -19,7 +19,7 @@ void GamePhase_RunEnding(void) {
     g = &gGame;
     switch (D_4912A1[0]) {
     case 0:
-        route_session_op_810AC0_or_812B80();
+        Session_End();
         D_308073[0] = D_3137BA[0];
         D_308076[0] = Score_FindResultPage(D_3137BA[0]);
         if (g->unkA6 != 0 && g->unkA7 != 0) {
@@ -131,7 +131,7 @@ void GamePhase_RunEnding(void) {
             flSndAllStop();
             stop_three_stream_channels();
             Effect_ReleaseMovie();
-            route_session_op_810AC0_or_812B80();
+            Session_End();
             GamePhase_Enter(0xD);
         }
         break;
@@ -187,7 +187,7 @@ void GamePhase_RunEnding(void) {
     case 16:
         g->timer--;
         if (Movie_GetState() == 2 || g->timer == 0) {
-            func_1C2920();
+            TimedText_Start();
             conditionally_release_stream_start_wait(0);
             g->step++;
         }

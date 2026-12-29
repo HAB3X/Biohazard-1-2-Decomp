@@ -6,10 +6,10 @@
 #include "object.h"
 #include "motion_ref.h"
 
-extern f32 D_00397214[];
+extern Vec3 gRoomGrid;      /* where the grid starts */
 
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
-f32 func_0068B270(u8 idx);
+f32 Grid_GetTopHeight(u8 idx);
 f32 Angle_Sin16(s16 a);
 f32 Angle_Cos16(s16 a);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);

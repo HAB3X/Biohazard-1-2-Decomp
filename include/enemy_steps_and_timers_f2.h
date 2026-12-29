@@ -25,21 +25,17 @@ typedef struct {
 } ChaserModel;
 
 extern u8 gFrameStep;
-extern u16 gOptionsScenario[];
-extern EnemyRowByte D_0071A069[];
 extern EnemyRowByte D_00760670[];
 extern f32 D_0024928C;
-extern EnemyRowByte D_0071A05A[];
-extern EnemyRowByte D_0071A054[];
 extern EnemyRowByte D_00760650[];
 extern HideSpot D_007530B0[];    /* the spots to hide in */
 extern Vec3 D_0071F728;
 extern Vec3 D_00717D90;
-extern f32 D_002492E0;
+extern f32 kTwoPi;
 extern s8 D_0024B26C;    /* 1 while its motion ended this frame */
 
 s16 Enemy_RollWaitByDifficulty(Thing *t, u8 p);
-void func_005D8C20();
+void Enemy32_ChooseStepByVariant();
 void PointToPoint(f32 *out, const f32 *a, const f32 *b);
 void Thanatos_SetMotion(Thing *, s32, u8, f32, f32);
 void Thanatos_ChooseNext();
@@ -54,7 +50,7 @@ void Actor_ChangeMotionSlow(ActorD *, s32, f32);
 s16 Enemy_RandomWaitFrames();
 void Licker_PickStepVariant();
 s32 Spots_Get();
-s32 func_005DA920();
+s32 Spots_GetHeading();
 void Effect_SpawnForEnemy();
 void Scissortail_SetAction();
 void Quat_FromDirections();
@@ -79,12 +75,12 @@ typedef struct BiteSizes {
 extern BiteSizes D_00717D70;
 
 void Actor_PlayMotionOnAllTracks();
-void func_0056A330(ActorF2 *a, u8 act, u8 step);
+void Enemy12_SetAction(ActorF2 *a, u8 act, u8 step);
 void *create_callback_task();
 void Task_PinPartToTargetHead();
 void request_spatial_actor_sound_bank12();
 void Enemy12_StepHoldAndBite(ActorF2 *o);
-void Sound_StartFromBank();
+void Attack_StartFromList();
 s32 Enemy_TakeCachedTarget();
 void Enemy12_StepStretchToTarget(ActorF2 *o);
 

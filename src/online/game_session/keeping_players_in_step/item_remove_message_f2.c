@@ -1,7 +1,5 @@
 /* FILE 2 ONLY | online > game session > keeping players in step > item_remove_message_f2.c */
-/* GAME.BIN, File 2: the network messages of the actors, both ways, and a few effect jobs.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* GAME.BIN, File 2: the job that takes an item away from a player and sets one of the level's event marks. */
 #include "common.h"
 #include "ver.h"
 #include "actor_f2.h"
@@ -24,10 +22,8 @@ void Job_Clear(void *j);
 /* ItemJob_TakeItemAndSetFlag: a small job (one of the game's short tasks, run once and then cleared) that takes an item
    away from a player and switches on one of the level's event marks (gWorldState.flags, a long row of on/off marks, 32
    to each number). In: job, the job's notes: which player, which item, and the number of the mark. The job then ends.
-   It is one entry of File 2's table of in-game jobs (game_extra_tables_f2.c); which event starts it is not known yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   It is one entry of File 2's table of in-game jobs (game_extra_tables_f2.c); which event starts it is not known
+   yet. */
 void ItemJob_TakeItemAndSetFlag(ItemJob *job) {
     u32 id;
 

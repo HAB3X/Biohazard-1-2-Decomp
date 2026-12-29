@@ -7,8 +7,7 @@
      change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
-     must stay.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     must stay. */
 
 /* crypto/ex_data.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -78,9 +77,7 @@
    values on the library's records; see CRYPTO_get_ex_new_index).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/ex_data.c CRYPTO_EX_DATA_FUNCS_free
 void CRYPTO_EX_DATA_FUNCS_free(a) char *a;
 {

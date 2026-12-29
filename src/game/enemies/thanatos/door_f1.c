@@ -5,10 +5,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   units. */
 
 #include "thanatos_door.h"
 
@@ -18,7 +15,7 @@
    Runs every frame while Thanatos is in action 9, step 0 (from Thanatos_ComeIntoRoom). In: t, Thanatos. Out: nothing;
    at the end it chooses what to do next and forgets its targets.
 
-   Its enemy set's entry in D_0071A054 says how it comes in: a number under 16 is a door of the room; 16 or more is
+   Its enemy set's place says how it comes in: a number under 16 is a door of the room; 16 or more is
    another way in, which Thanatos_PlaceAtRoomEntry handles.
 
    The pieces, by the number in act[2]:
@@ -26,10 +23,7 @@
         1  wait (timer0), standing still; then start bursting in (motion 0x12)
         2  play the burst to its end; then choose what to do next
 
-   How the games differ: File 2's copy skips player flag 0x50 in scenarios 21 to 23.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy skips player flag 0x50 in scenarios 21 to 23. */
 void Thanatos_StepDoorBreakthrough(Thing *t) {
     s32 door;
 
@@ -42,7 +36,7 @@ void Thanatos_StepDoorBreakthrough(Thing *t) {
         t->castsShadow = 1;
         t->doorPending = 0;
         t->doorAction = 0;
-        door = D_0071A054[t->set].v; /* how it comes in, from its enemy set's entry */
+        door = gEnemySets[t->set].place; /* how it comes in, from its enemy set's entry */
         PlayerFlag_Put(0x50, 1, 0); /* player flag 0x50 on (what it marks is not known yet) */
         if ((u8)door < 16) {
             /* Through door number `door`: put it on the door's spot, facing in (mode 1 of Char_StartDoorOrPose,

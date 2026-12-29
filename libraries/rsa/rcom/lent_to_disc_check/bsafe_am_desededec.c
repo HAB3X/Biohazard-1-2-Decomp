@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_am_desededec.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_am_desededec.c).
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_am_desededec.c
 /*
@@ -20,9 +19,7 @@
 /* Triple DES scrambles each 8-byte block with DES (a standard scrambler) three times, with three keys. One of the
    triple DES unscrambler's routines, which the library calls from a list: says how much working memory it needs (384
    bytes). Out: 0.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 static int DESEDEDecryptQuery(unsigned int *contextLen)
 {
     *contextLen = 384;
@@ -33,9 +30,7 @@ static int DESEDEDecryptQuery(unsigned int *contextLen)
    keys (the 16 working keys DES makes from each key), in the order that undoes the scrambling: third key, second,
    first. The middle set is built the scrambling way, because triple DES unscrambles, scrambles, then unscrambles again.
    Out: 0.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 static int DESEDEDecryptSetup(DES_LONG *ctx, DES_LONG *key)
 {
     DESDecryptInit(ctx + 64, key);
@@ -46,9 +41,7 @@ static int DESEDEDecryptSetup(DES_LONG *ctx, DES_LONG *key)
 
 /* One of the triple DES unscrambler's routines, which the library calls from a list: unscrambles one 8-byte block. Out:
    0.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 static int DESEDEDecryptBlock(void *ctx, void *out, void *in)
 {
     DES_EDE(ctx, out, in);
@@ -57,9 +50,7 @@ static int DESEDEDecryptBlock(void *ctx, void *out, void *in)
 
 /* One of the triple DES unscrambler's routines, which the library calls from a list: takes the place of the scrambling
    routine, which this half does not have, and only answers 9 ("not supported"). RSA named it Restart.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 static int DESEDEDecryptRestart(void)
 {
     return 9;
@@ -67,9 +58,7 @@ static int DESEDEDecryptRestart(void)
 
 /* One of the triple DES unscrambler's routines, which the library calls from a list: gives its block size, 8 bytes.
    Out: 0.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 static int DESEDEDecryptBlockLen(void *ctx, unsigned int *blockLen)
 {
     *blockLen = 8;

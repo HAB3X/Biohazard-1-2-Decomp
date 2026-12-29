@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BBD00.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int x0, x4, x8, xC, x10, x14, x18; } E2BBD00;
 extern E2BBD00 D_0026DDC8[];
 extern char D_0026FE80[];
@@ -19,9 +18,7 @@ extern char *SyncDma(int);
 
 /* Asks whether the card in a slot has been changed since the last time this was asked. In: `i`, the card connection.
    Out: non-zero when it is a new card; 0 when it is the same one or nothing answers.
-   Name: Sony's, from Viewtiful Joe's symbol list. delegate_libmc2_card_device_status_query calls it.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. delegate_libmc2_card_device_status_query calls it. */
 // src: SYPHON src/lib/func_002BBD00.c _sceMcCoreCheckNewCard
 int _sceMcCoreCheckNewCard(int i) {
     int hdr[4];

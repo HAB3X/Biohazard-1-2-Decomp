@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > scripted_steps_f1_decls.h */
+/* FILE 1 ONLY | include > scripted_steps_f1_decls.h */
 /* What the lists of scripted_steps_f1.c point at. */
 #ifndef SCRIPTED_STEPS_F1_DECLS_H
 #define SCRIPTED_STEPS_F1_DECLS_H

@@ -12,11 +12,11 @@
 #include "vu0.h"
 #include "enums/floor_kind.h"
 
-extern void (*jtbl_249720[1])();
-extern void (*jtbl_00717C38[])();
+extern void (*gEnemy13IdleSteps[1])();
+extern void (*gEnemy13HurtSteps[])();
 
 void Actor_StartMotionIfNew();
-void func_005625B0();
+void Enemy13_SetAction();
 s8 Actor_AdvanceMotionTracks(DrawObjFull *, f32);
 u16 random_number(s32 n);
 

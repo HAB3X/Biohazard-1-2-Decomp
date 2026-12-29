@@ -5,12 +5,12 @@
 #include "common.h"
 #include "effect.h"
 
-extern Obj250L *gRenderWorkHead[2];
+extern Obj250L *gEffectListHead[2];
 extern u8 D_003AEF77[];
 extern s16 D_003AEF7C[];
 extern s16 D_003AEF7E[];
 extern f32 D_003AEF80[];
-void Effect_UpdateRoomMotionTrack();
+void Effect_UpdateSpitDrop();
 extern u8 D_0023A7D0;
 extern u8 D_0023A7D8;
 void SlidingModel_PushActorsOut(Thing *t);

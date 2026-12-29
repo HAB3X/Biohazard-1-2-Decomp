@@ -46,8 +46,8 @@ void Job_ShowFiveModelPairs(Job *job) {
     }
 }
 
-/* Plays sound 0x68 or 0x69 by chance, twice, 32 frames apart, then sound 0x6A, and ends the job. A player who is out
-   ends it at once.
+/* Plays sound 0x68 or 0x69 by chance, twice, 32 frames apart, then sound 0x6A, and ends the job. A computer-controlled
+   partner's job ends at once.
    File 2 only. */
 void Job_PlayTwoChanceSounds(Job *job) {
     TwoSounds sounds = D_0024A420;
@@ -84,7 +84,7 @@ void Job_PlayTwoChanceSounds(Job *job) {
     }
 }
 
-/* Plays sounds 0x6D and 0x6E by turns, 150 and 900 frames apart. A player who is out ends the job.
+/* Plays sounds 0x6D and 0x6E by turns, 150 and 900 frames apart. A computer-controlled partner's job ends at once.
    @bug: the place is copied only in the first step, so every later sound gets whatever is on the stack.
    File 2 only. */
 void Job_AlternateTwoSounds(Job *job) {
@@ -195,7 +195,7 @@ void Job_SetFlagIfPlayerInZone(Job *job) {
     s32 i;
 
     if (gFreeZoneCount != 0x80) {
-        for (z = gZoneList; z != NULL; z = z->next) {
+        for (z = gZoneList; z != NULL; z = z->prev) {
             if (z->kind == 0xC && z->u.id == 0 && z->unk44 == job->args[0]) {
                 break;
             }

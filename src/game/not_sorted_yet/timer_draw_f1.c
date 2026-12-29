@@ -21,10 +21,7 @@
 
 /* Draws the scenario's countdown on the screen: minutes, seconds and hundredths, from the script timer its job names
    (the job's third flag picks which of two), or, once the job's fourth flag is on, one sign that fades in and out
-   instead. The time is counted in frames, 30 a second.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   instead. The time is counted in frames, 30 a second. */
 void Timer_Draw(Job *unused) {
     Job *j = gJobHooks[1].j;
     u32 tex;

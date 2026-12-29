@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > player_vibration_f1_decls.h */
+/* FILE 1 ONLY | include > player_vibration_f1_decls.h */
 #ifndef PLAYER_VIBRATION_F1_DECLS_H
 #define PLAYER_VIBRATION_F1_DECLS_H
 

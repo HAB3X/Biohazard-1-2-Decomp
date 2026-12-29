@@ -12,8 +12,7 @@
    - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
    - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
      read it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* Address names (func_...) of the functions this file calls, as the shared headers spell them; each line ties one
    to this copy's address, and its comment gives the library's likely name. */
@@ -27,9 +26,7 @@
 /* Finds a scrambling method (such as DES or RC4) by its number: turns the number into the method's short name
    (func_006E8210, OBJ_nid2sn), then looks that name up in the table of scrambling methods (func_006E4F98, this copy's
    EVP_OBJ_get_cipherbyname). Out: the method, or nothing when the number is unknown.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BB4BE8.c func_00BB4BE8
 const EVP_CIPHER *func_006E50B0(int nid) {
     return func_006E4F98(func_006E8210(nid));

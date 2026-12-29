@@ -34,10 +34,7 @@ static inline s32 OwnRow(void) {
 
 /* Whether step `step` of what the players are guided through is done: an item, a partner, a flag or the zombies.
    Returns the step, or 0.
-   Runs when Job_RunFirstUnsetStep calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Job_RunFirstUnsetStep calls it. */
 s32 Job_CheckGuideStep(GuideWork *j, s32 step) {
     u16 *ids = j->ids;
     DrawObjFull *me = gPlayers;
@@ -184,26 +181,23 @@ s32 Job_CheckGuideStep(GuideWork *j, s32 step) {
 
 /* Watches the health of a door: makes a sound and an effect at each blow, sets a flag at half of it and another when it
    breaks.
-   Runs as entry 21 of the table that dispatch_guest_callback_category reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 21 of the table that dispatch_guest_callback_category reads. */
 void Job_WatchDoorDamage(Job *j) {
     DoorWatchArgs *a = (DoorWatchArgs *)j->args;
     s32 left;
 
     j->unk3 = j->step;
     if (EvFlag_IsSet(a->flag)) {
-        D_004776E0[a->room][a->slot] = 0;
+        gRoomCountersF2[a->room][a->slot] = 0;
     }
     switch (j->step) {
     case 0:
         j->step++;
-        a->half = D_004776E0[a->room][a->slot] / 2;
-        a->last = D_004776E0[a->room][a->slot];
+        a->half = gRoomCountersF2[a->room][a->slot] / 2;
+        a->last = gRoomCountersF2[a->room][a->slot];
         break;
     case 1:
-        left = D_004776E0[a->room][a->slot];
+        left = gRoomCountersF2[a->room][a->slot];
         if (left <= 0) {
             j->step = 3;
             request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x56);
@@ -219,11 +213,11 @@ void Job_WatchDoorDamage(Job *j) {
                 request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x58);
                 Door_SpawnSplinters(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 0);
             }
-            a->last = D_004776E0[a->room][a->slot];
+            a->last = gRoomCountersF2[a->room][a->slot];
         }
         break;
     case 2:
-        left = D_004776E0[a->room][a->slot];
+        left = gRoomCountersF2[a->room][a->slot];
         if (left <= 0) {
             j->step = 3;
             request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x56);
@@ -234,7 +228,7 @@ void Job_WatchDoorDamage(Job *j) {
                 request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x58);
                 Door_SpawnSplinters(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 0);
             }
-            a->last = D_004776E0[a->room][a->slot];
+            a->last = gRoomCountersF2[a->room][a->slot];
         }
         break;
     case 3:
@@ -244,10 +238,7 @@ void Job_WatchDoorDamage(Job *j) {
 }
 
 /* Sets the flag of player 1 or 2 when he is below 30 units in one of three rooms, and ends when both are set.
-   Runs as entry 16 of the table that RoomJob_RunByKind reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 16 of the table that RoomJob_RunByKind reads. */
 void Job_FlagPlayersLowInRooms(Job *job) {
     s32 i;
 
@@ -265,12 +256,9 @@ void Job_FlagPlayersLowInRooms(Job *job) {
     }
 }
 
-/* Counts the enemy sets of the kinds that count: `all` of them and those that are `gone`. Returns 1 while one is alive.
-   Runs when Job_SetFlagsWhenListedGone and Timer_Draw call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-u8 EnemySets_CountListed(s32 *all, s32 *gone) {
+/* Counts the enemy sets whose kind is not in the list of kinds left out (Enemy_IsInListedTypes): `all` of them and
+   those that are `gone`. Returns 1 while one is alive. Runs when Job_SetFlagsWhenEnemiesGone and Timer_Draw call it. */
+u8 EnemySets_CountUnlisted(s32 *all, s32 *gone) {
     u16 i;
     u8 alive;
     s32 total;
@@ -296,12 +284,9 @@ u8 EnemySets_CountListed(s32 *all, s32 *gone) {
     return alive ? 1 : 0;
 }
 
-/* Sets as many flags as there are players, and one more when no enemy that counts is left.
-   Runs as entry 0 of the table that ScenarioTask_RunTypeHandlerB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Job_SetFlagsWhenListedGone(Job *j) {
+/* Sets a flag for each enemy our player has killed, and one more when no enemy that counts is left.
+   Runs as entry 0 of the table that ScenarioTask_RunTypeHandlerB reads. */
+void Job_SetFlagsWhenEnemiesGone(Job *j) {
     s32 all;
     s32 gone;
     u16 i;
@@ -312,8 +297,8 @@ void Job_SetFlagsWhenListedGone(Job *j) {
         Job_Clear(j);
         return;
     }
-    alive = EnemySets_CountListed(&all, &gone);
-    n = D_49010C[gGame.playerNo];
+    alive = EnemySets_CountUnlisted(&all, &gone);
+    n = gKillCounts[gGame.playerNo];
     for (i = 0; i < n; i++) {
         PlayerFlag_Put(j->args[1] + i, 1, j->player);
     }
@@ -324,10 +309,7 @@ void Job_SetFlagsWhenListedGone(Job *j) {
 }
 
 /* Works out how many frames of the half hour are left and keeps them; the last three minutes set a flag.
-   Runs as entry 4 of the table that ScenarioTask_RunTypeHandlerB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that ScenarioTask_RunTypeHandlerB reads. */
 void Job_CountTimeLeft(void *who) {
     s32 left;
     Job *j = who;
@@ -349,10 +331,7 @@ void Job_CountTimeLeft(void *who) {
 }
 
 /* Turns on zones of this room, one of each eight by chance, by the difficulty.
-   Runs as entry 4 of the table that Job_DispatchB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that Job_DispatchB reads. */
 void Job_EnableZonesOfRoom(Job *j) {
     s32 id;
     ZonePickTable a = D_00750BF0;
@@ -392,10 +371,7 @@ void Job_EnableZonesOfRoom(Job *j) {
 }
 
 /* Starts the sounds that go with the room, then ends.
-   Runs as entry 0 of the table that resolve_scenario_callback_pointer reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that resolve_scenario_callback_pointer reads. */
 void Task_StartRoomSounds(Job *j) {
     switch (gOptions.room) {
     case 6:
@@ -431,10 +407,7 @@ void Task_StartRoomSounds(Job *j) {
 }
 
 /* Goes through the list that its argument names, and does nothing with it.
-   Runs as entry 2 of the table that ScenarioTask_RunTypeHandlerB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that ScenarioTask_RunTypeHandlerB reads. */
 void Job_WalkThroughList(Job *j) {
     ShortList rows = D_00750FE0;
     ShortListRow *lists[1] = {rows.rows};
@@ -448,10 +421,7 @@ void Job_WalkThroughList(Job *j) {
 /* Keeps effect 0x1F going at the head of every player who is in the room: each player has a countdown, and at its end
    the effect is made again and the countdown set to half the effect's life and up to 15 frames more. A player who is
    dead or down (status 0x1C0) gets none.
-   Runs as entry 3 of the table that ScenarioTask_RunTypeHandlerB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 3 of the table that ScenarioTask_RunTypeHandlerB reads. */
 void Job_SpawnEffectOnRoomPlayers(Job *j) {
     Vec3 at;
     DrawObjFull *p;

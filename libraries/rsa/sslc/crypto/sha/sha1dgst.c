@@ -14,8 +14,7 @@
      game's exact code.
    - starting value (IV): extra bytes mixed into the first block, so the same message scrambles differently each time.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 /* crypto/sha/sha1dgst.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -126,9 +125,7 @@ void sha1_block();
    place of the standard sha1_block. Out: 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Setup
 int SHA1_Setup(c, block)
 SHA_CTX *c;
@@ -142,9 +139,7 @@ void (*block)();
    the count of bits fed in and the held part-block to empty, and the block step to the standard one (sha1_block).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Init
 void SHA1_Init(c) SHA_CTX *c;
 {
@@ -165,9 +160,7 @@ void SHA1_Init(c) SHA_CTX *c;
    Code: two locals nothing uses (`unused0`, `unused1`) are needed to rebuild the game's exact code, as in
    MD5_Transform; the original's two are not known.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Update (its plain C path only)
 void SHA1_Update(c, data, len)
 SHA_CTX *c;
@@ -269,9 +262,7 @@ unsigned long len;
    which keeps words lowest byte first, that turns each word's bytes around), then calls the block step.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Transform
 void SHA1_Transform(c, b) SHA_CTX *c;
 unsigned char *b;
@@ -323,9 +314,7 @@ void sha1_block();
    Our C writes SSLeay's long run of steps as loops, as the game's code has them.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c sha1_block, rolled into loops (the game's code; SSLeay's macros)
 void sha1_block(c, W, num)
 SHA_CTX *c;

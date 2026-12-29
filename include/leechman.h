@@ -45,7 +45,7 @@ s8 Nav_NextPoint(f32 *out, f32 *to, f32 *from);
 void Enemy_SendChangedMessage(Thing *t, s32 se);
 s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *out);
 s32 Enemy_HasTouchedCharacter(Thing *t);
-void Sound_StartFromBank(SndOwner *owner, s32 id, u8 table);
+void Attack_StartFromList(SndOwner *owner, s32 id, u8 table);
 s8 Room_StartPairCurveOnce(s8 room, s8 other);
 void Leechman_SpawnLeechEffects(Thing *t);
 s32 Leechman_GetSpawnPoint(f32 *out, u8 room, s8 index);

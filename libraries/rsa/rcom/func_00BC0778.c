@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: part of RSA's library under SSL-C (RSA's secure-connection library). A lock lets only one job at a time
    use something shared.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC0778.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 extern int (*D_00718604)(int *pointer, int amount, int type, char *file, int line);
 
@@ -15,9 +14,7 @@ extern int R_lock_ctrl(int mode, int type, char *file, int line);
    new count, or -1 when taking or giving back the lock failed.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by NETHTTP.BIN, the program the online lobby's web browser fetches pages with, for its secure (https)
-   connections.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   connections. */
 // src: PES6 src/overlays/https/func_00BC0778.c func_00BC0778
 int R_locked_add(int *pointer, int amount, int type, char *file, int line) {
     int ret;

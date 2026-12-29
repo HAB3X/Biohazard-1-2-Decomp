@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libmc/func_001972D8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef int s32;
 typedef unsigned int u32;
@@ -17,9 +16,7 @@ void GetOsdConfigParam(u32 *);
 
 /* Gives the screen shape chosen in the console's settings: 4:3, full or 16:9. It does what Sony's sceScfGetAspect
    does. On a developer's test console a fixed value is given.
-   Name: Sony's, from Monster Hunter's symbol list. No code in the game calls it; it comes with the library.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. No code in the game calls it; it comes with the library. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/sceScfGetAspect.c sceScfGetAspect
 s32 sceScfGetAspect(void) {
     u32 cfg[4];

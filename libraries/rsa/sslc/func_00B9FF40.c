@@ -13,8 +13,7 @@
    - @bug: a mistake in the original code, kept because the game has it.
    - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -42,9 +41,7 @@ typedef struct X509_name_st {
    memory leak) and no error is noted.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9FF40.c func_00B9FF40
 X509_NAME *X509_NAME_new(void) {
     X509_NAME *ret = (void *)0;

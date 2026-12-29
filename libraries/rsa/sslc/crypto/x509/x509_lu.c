@@ -17,8 +17,7 @@
    - error noted: the library writes a fault number to its error list; no player ever sees it.
    - Diffie-Hellman (DH): a way for two sides to agree a shared secret number over an open line.
    - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/x509/x509_lu.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -78,8 +77,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
-   library's own name. */
+/* The code uses readable names; each line below ties one to the address name the symbol lists have for it. */
 #define x509_store_meth D_00719AB0
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -92,9 +90,7 @@ extern STACK *x509_store_meth;
    name of the certificate's owner. Out: the number; 0 for an entry that is not a certificate.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c x509_object_hash
 unsigned long x509_object_hash(a)
 X509_OBJECT *a;
@@ -119,9 +115,7 @@ X509_OBJECT *a;
    when they match, else below or above 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c x509_object_cmp
 int x509_object_cmp(a, b)
 X509_OBJECT *a, *b;
@@ -150,9 +144,7 @@ X509_OBJECT *a, *b;
    the store, or nothing when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_STORE_new
 X509_STORE *X509_STORE_new() {
     X509_STORE *ret;
@@ -175,9 +167,7 @@ X509_STORE *X509_STORE_new() {
    src tag names X509_OBJECT_free_contents because the game's copy sits where SSLeay's file has that function.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_OBJECT_free_contents
 void X509_OBJECT_up_ref_count(a) X509_OBJECT *a;
 {
@@ -194,9 +184,7 @@ void X509_OBJECT_up_ref_count(a) X509_OBJECT *a;
    error is noted).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_check_private_key
 int X509_check_private_key(x, k)
 X509 *x;

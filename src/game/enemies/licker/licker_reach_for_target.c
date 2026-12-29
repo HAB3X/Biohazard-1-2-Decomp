@@ -2,10 +2,7 @@
 /* Licker (type 0): action 2, the step in which it reaches for its target (Licker_ReachForTargetStep).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -23,7 +20,7 @@
 typedef struct {
     u8 pad0[0x115];
     u8 unk115; /* 0x115: the actor's contactFlags; mark 1 leaves it out of hits and touching */
-    u8 pad116[VER(0xBA1, 0xBB9) - 0x116];
+    u8 pad116[ENM_VER(0xBA1, 0xBB9) - 0x116];
     u8 animSet;
     u8 padBA2[VER(0xC40, 0xC5C) - VER(0xBA2, 0xBBA)];
     f32 scale;
@@ -37,7 +34,7 @@ typedef struct {
     Mat44 *unk890;
 } ReachModelBones;
 
-void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
+void Attack_StartFromList(DrawObjFull *o, s32 a, s32 b);
 void Licker_LeaveRestingPoseStep(DrawObjFull *t);
 void Licker_ChangeAction(DrawObjFull *t, s32 a, s32 b);
 
@@ -48,10 +45,7 @@ void Licker_StartReach();
    licker's own bones (scale; 1 is its own size). When the motion ends it crouches and waits (action 1, step 13; step
    10 in File 2).
    Pieces: 0 start; 1 the reach; 2 the same with two motions mixed (Licker_TickBlendedMotion); 12 and 13 first crouch
-   (Licker_LeaveRestingPoseStep).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (Licker_LeaveRestingPoseStep). */
 void Licker_ReachForTargetStep(DrawObjFull *o) {
     ScaledView *v = (ScaledView *)o;
     DrawObjFull *target = (DrawObjFull *)o->unk24; /* its target (the actor's target, at 0x24) */
@@ -66,7 +60,7 @@ void Licker_ReachForTargetStep(DrawObjFull *o) {
             o, ((ReachModelBones *)target->model)->unk82C + 0x30);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         v->unk115 &= 0xFE; /* its reach may touch someone now */
-        Sound_StartFromBank(o, 6, 1); /* its cry (sound 6 of its bank) */
+        Attack_StartFromList(o, 6, 1); /* its reaching attack */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn2[v->animSet][0]) > 0) {

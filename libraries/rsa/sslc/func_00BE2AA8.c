@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_SIG_new: allocates a DigestInfo.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE2AA8.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -50,9 +49,7 @@ extern X509_ALGOR *X509_ALGOR_new(void);
 
 /* Makes an empty signature record. Out: the record, or nothing with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by d2i_X509_SIG.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by d2i_X509_SIG. */
 // src: PES6 src/overlays/https/func_00BE2AA8.c func_00BE2AA8
 X509_SIG *X509_SIG_new() {
     X509_SIG *ret = (void *)0;

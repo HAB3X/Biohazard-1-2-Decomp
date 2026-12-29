@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > member_lookup_screens_f1_decls.h */
+/* FILE 1 ONLY | include > member_lookup_screens_f1_decls.h */
 #ifndef MEMBER_LOOKUP_SCREENS_F1_DECLS_H
 #define MEMBER_LOOKUP_SCREENS_F1_DECLS_H
 
@@ -13,7 +13,7 @@ void MemberList_FillFromChat(u8 *);
 
 void FriendList_DrawSaved();
 void FriendWidget_Light();
-void MailView_Draw();
+void UserSearch_DrawTexts();
 void func_005B9290();
 
 #endif

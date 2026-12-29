@@ -10,9 +10,7 @@
    caller's entries, each device entry followed by the device's own version; then the software list; then a closing
    entry (marked AM_FAUX_AIT) that leads to the device; then an end mark (0). A table of marks kept with the list
    says, for each place, whether the device put that version in (1).
-   Built into the game: InstallNewAM, SetDeviceName and B_GetDevice. The others are not (each says why).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Built into the game: InstallNewAM, SetDeviceName and B_GetDevice. The others are not (each says why). */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_hwchooser.c
 /* This overlay's C already defines these under their address names. */
@@ -56,18 +54,16 @@ typedef struct HwDevice {
 } HwDevice; /* size = 0x24 */
 
 /* Puts one version into the hardware list being built, after a device entry: the device's own version when it offers
-   one, otherwise the matching software version. In: amList, the list being built; index, its full length; outIndex,
+   one, otherwise the matching software version. In: amList, the list being built; listLen, its full length; outIndex,
    the place to fill; src, the device entry; nextStatus, the device's answer when asked for its versions (0: it has
    them); searchList, the software list; chooserFn, chooserArg and chooserObj, the device's chooser (unused here);
    pAdded, the mark to set when the device's version went in. Out: 0, nextStatus when no software version matches, or
    an error when memory runs out. Runs during the DNAS check only if a hardware chooser is built; the game builds
    none.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
-int InstallNewAM(amList, index, outIndex, src, nextStatus, searchList, chooserFn, chooserArg, chooserObj, pAdded)
+   Name: RSA's, from the RCOM source in open-bn. */
+int InstallNewAM(amList, listLen, outIndex, src, nextStatus, searchList, chooserFn, chooserArg, chooserObj, pAdded)
 	HwAlgorithmMethod **amList;
-	int index;
+	int listLen;
 	int outIndex;
 	HwAlgorithmMethod *src;
 	int nextStatus;
@@ -86,7 +82,7 @@ int InstallNewAM(amList, index, outIndex, src, nextStatus, searchList, chooserFn
 	int status;
 
 	/* The closing entry sits second from the end (the end mark is last); it leads to the device. */
-	parent = amList[index - 2];
+	parent = amList[listLen - 2];
 	meth = ((BsafeAmDesc *)src->am.alga)->meth;
 	device = parent->link.device;
 	id = meth->id;
@@ -151,9 +147,7 @@ extern int DEVICE_NAME_FLAG;
    the closing entry of the template list and copies that list's marks across, where each 1 is a version the device
    put in. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int PrepareAmEntry(entry, n, templateList, obj)
 	HwAlgorithmMethod *entry;
 	int n;
@@ -199,9 +193,7 @@ found:
    closing entry second from the end and the end mark (0) last. In: where to put the list, n (its places), the
    device, its open handle and its name. Out: 0, or BE_ALLOC when memory runs out.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int BuildAmArray(pOut, n, obj, handle, deviceName)
 	HwAlgorithmMethod ***pOut;
 	int n;
@@ -264,9 +256,7 @@ static int BuildAmArray(pOut, n, obj, handle, deviceName)
    template's entries, plus one place for each device version, plus 2 (the closing entry and the end mark); *pCount
    gets the number of software entries.
    Not built into the game: INSDNAS uses its own copy, func_006C3280, in hwchooser_f2.c.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int CountAmList(templateList, softwareList, obj, pCount)
 	HwAlgorithmMethod **templateList;
 	HwAlgorithmMethod **softwareList;
@@ -316,10 +306,7 @@ static int CountAmList(templateList, softwareList, obj, pCount)
 
    Step map: 1 get the device; 2 start it, open it and ask its name and versions; 3 count the places needed (close
    the device and stop on any error); 4 take the memory; 5 copy the marks; 6 copy the template's entries, putting
-   each device version after its device entry; 7 add the software entries; on an error, free it all.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   each device version after its device entry; 7 add the software entries; on an error, free it all. */
 int B_CreateHardwareChooser(templateList, pOut, softwareList, chooser, chooserArg)
 	HwAlgorithmMethod **templateList;
 	HwAlgorithmMethod ***pOut;
@@ -429,9 +416,7 @@ destroy:
    device, and frees the device record and the closing entry's block. A list whose last entry is not a closing entry
    (an ordinary chooser) is left alone and nothing is freed.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void B_DestroyHardwareChooser(HwAlgorithmMethod ***pObj)
 {
     HwAlgorithmMethod **obj = *pObj;
@@ -468,9 +453,7 @@ void B_DestroyHardwareChooser(HwAlgorithmMethod ***pObj)
    device did. In: the record, the algorithm's descriptor, its direction (scramble or unscramble), its function
    table, and the chooser list. Out: 0, or an error when memory runs out. Runs during the DNAS check, when a
    scrambler starts; with the game's ordinary lists it finds no device and notes nothing.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int SetDeviceName(BsafeAlgorithmObj *algorithm, B_AlgorithmInfoType *infoType, int encryptFlag, void *alga,
                   HwAlgorithmMethod **array)
 {
@@ -504,9 +487,7 @@ int SetDeviceName(BsafeAlgorithmObj *algorithm, B_AlgorithmInfoType *infoType, i
 
 /* Gives the name of the device an algorithm record is using: "software" (9 bytes with the closing zero) when it uses
    none. Out: 0. Runs during the DNAS check when a caller asks which device a scrambler uses.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_GetDevice(ITEM *outInfo, BsafeInfoCache *cache)
 {
     ITEM *found;

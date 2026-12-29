@@ -1,5 +1,5 @@
 /* BOTH GAMES | game > enemies > type 30 > enemy30_actions.c */
-/* Enemy type 30 (probably the small creatures the G mutant lets loose: GMutant_MoveWaitingOne in g_mutant.c places
+/* Enemy type 30 (probably the small creatures the G mutant lets loose: GMutant_ReleaseLarva in g_mutant.c places
    waiting type 30 enemies): its move, attack, hurt and dying actions, the idle, walk and turn steps, the steps after a
    hit, and the timers each step starts with.
 
@@ -11,12 +11,9 @@
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
    units.
 
-   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
-   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
-
-   Games: Both games.
-   Versions: Japanese. */
+   The "Runs every frame it is in" lines give each function's place in the enemy's tables: act[0] is the action, act[1]
+   the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and pieces are numbered
+   from 0. */
 
 #include "common.h"
 #include "ver.h"
@@ -61,14 +58,11 @@ void Enemy30_PickActionDetail(Thing *t);
    Enemy30_GlideToSentPose. File 2: Steps (gEnemy30MoveSteps): 0 Enemy30_JumpIn, 1 Enemy30_Idle, 2 Enemy30_IdleTwoPart,
    3 Enemy30_Roam, 4 Enemy30_StandAndWait, 5 Enemy30_ApproachStep, 6 Enemy30_ChaseTurn, 7 Enemy30_TurnToTargetStep, 8
    Enemy30_GlideToSentPoseF2.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Enemy30_RunMoveAction(Thing *t) {
     /* Keep track of how interested it is in each player: how far it sees, how wide its view is, and how near someone
        must be to be sensed outside the view (unkBD0, a second range copied from its enemy set). The last number, 0xB,
-       is passed on to Enemy_UpdatePlayerInterest (what it picks there has not been checked). */
+       is the bone it looks from. */
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0xB);
     if (t->act[1] >= 4 && t->act[1] < 8) {
         Enemy_PickTarget(t, 0xFA); /* a player it is 250 or more interested in becomes its target */
@@ -84,11 +78,7 @@ void Enemy30_RunMoveAction(Thing *t) {
    finds a target first, it chooses what to do about it.
 
    When the game runs it: once a frame in that step. In: t, the enemy; timer1 is the loops left. Out: nothing.
-   Runs every frame it is in action 1 (Enemy30_RunMoveAction), step 1.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Enemy30_RunMoveAction), step 1. */
 void Enemy30_Idle(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -116,11 +106,7 @@ void Enemy30_Idle(Thing *t) {
    something else at random. If it finds a target first, it chooses what to do about it.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
-   Runs every frame it is in action 1 (Enemy30_RunMoveAction), step 2.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Enemy30_RunMoveAction), step 2. */
 void Enemy30_IdleTwoPart(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -150,11 +136,7 @@ void Enemy30_IdleTwoPart(Thing *t) {
    is within 150 game units. Then it chooses again.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
-   Runs every frame it is in action 1 (Enemy30_RunMoveAction), step 5.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Enemy30_RunMoveAction), step 5. */
 void Enemy30_ApproachStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -184,11 +166,7 @@ void Enemy30_ApproachStep(Thing *t) {
    side, or its wait runs out. Then it chooses again.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
-   Runs every frame it is in action 1 (Enemy30_RunMoveAction), step 7.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Enemy30_RunMoveAction), step 7. */
 void Enemy30_TurnToTargetStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -216,11 +194,7 @@ void Enemy30_TurnToTargetStep(Thing *t) {
 
    When the game runs it: once a frame while act[0] is 2. In: t, the enemy. Out: nothing.
    Runs every frame it is in action 2.
-   Steps (gEnemy30AttackSteps): 0 Enemy30_LeapAtTarget, 1 Enemy30_HoldOn, 2 Enemy30_JumpAndLatch.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Steps (gEnemy30AttackSteps): 0 Enemy30_LeapAtTarget, 1 Enemy30_HoldOn, 2 Enemy30_JumpAndLatch. */
 void Enemy30_Attack(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1; /* drawn */
@@ -235,11 +209,7 @@ void Enemy30_Attack(Thing *t) {
 
    When the game runs it: once a frame while act[0] is 3. In: t, the enemy. Out: nothing.
    Runs every frame it is in action 3.
-   Steps (gEnemy30HurtSteps): 0 Enemy30_PlayHurtMotion, 1 Enemy30_Recoil, 2 Enemy30_FallOffTarget.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Steps (gEnemy30HurtSteps): 0 Enemy30_PlayHurtMotion, 1 Enemy30_Recoil, 2 Enemy30_FallOffTarget. */
 void Enemy30_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     if (t->act[2] == 0) {
@@ -253,11 +223,7 @@ void Enemy30_RunHurtAction(Thing *t) {
    dead or worn down, or else chooses what to do about its target.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
-   Runs every frame it is in action 3 (Enemy30_RunHurtAction), step 0.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 3 (Enemy30_RunHurtAction), step 0. */
 void Enemy30_PlayHurtMotion(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -276,11 +242,7 @@ void Enemy30_PlayHurtMotion(Thing *t) {
    lie and get up (action 4 step 0, Enemy30_LieDown) if alive, or to die (action 4 step 3, Enemy30_ShrinkAway).
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
-   Runs every frame it is in action 3 (Enemy30_RunHurtAction), step 1.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 3 (Enemy30_RunHurtAction), step 1. */
 void Enemy30_Recoil(Thing *t) {
     Thing *ref = (Enemy *)t->partner;
 
@@ -309,12 +271,8 @@ void Enemy30_Recoil(Thing *t) {
    When the game runs it: once a frame while act[0] is 4. In: t, the enemy. Out: nothing.
    Runs every frame it is in action 4.
    Steps (gEnemy30DownSteps): 0 Enemy30_LieDown, 1 Enemy30_GetUp, 2 Enemy30_FallWithEffectsStep, 3 Enemy30_ShrinkAway, 4
-   Enemy30_FallDown, 5 Enemy30_Recover, 6 Enemy30_FallOtherWayStep, 7 Enemy30_ShrinkAwayKeepHealth.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
-void Enemy30_Die(Thing *t) {
+   Enemy30_FallDown, 5 Enemy30_Recover, 6 Enemy30_FallOtherWayStep, 7 Enemy30_ShrinkAwayKeepHealth. */
+void Enemy30_RunDownAction(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1; /* drawn */
         t->scale[1] = Enemy_GetScale(t);
@@ -326,11 +284,7 @@ void Enemy30_Die(Thing *t) {
    1, step 4).
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
-   Runs every frame it is in action 4 (Enemy30_Die), step 1.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 4 (Enemy30_RunDownAction), step 1. */
 void Enemy30_GetUp(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -354,11 +308,7 @@ void Enemy30_GetUp(Thing *t) {
 /* Action 4, step 4: the enemy falls down (animation 0x11), then lies and gets up or dies, by its health.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
-   Runs every frame it is in action 4 (Enemy30_Die), step 4.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 4 (Enemy30_RunDownAction), step 4. */
 void Enemy30_FallDown(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -376,11 +326,7 @@ void Enemy30_FallDown(Thing *t) {
 /* Action 4, step 5: the enemy gets up (animation 0x12) and chooses what to do about its target.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
-   Runs every frame it is in action 4 (Enemy30_Die), step 5.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 4 (Enemy30_RunDownAction), step 5. */
 void Enemy30_Recover(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -405,11 +351,7 @@ void Enemy30_Recover(Thing *t) {
    as long whatever the frame rate.
 
    When the game runs it: as each step starts. In: t, the enemy. Out: nothing.
-   Called by Enemy30_Init, Enemy30_PickRandomStep, Enemy30_Update and 3 others.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Enemy30_Init, Enemy30_PickRandomStep, Enemy30_Update and 3 others. */
 void Enemy30_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     *(s16 *)t->unkC = 0; /* a second timer, cleared too */
@@ -435,7 +377,7 @@ void Enemy30_SetStepTimers(Thing *t) {
         break;
     case TYPE_30_ACT_RUN_HURT_ACTION:
         if (t->act[1] == 0) {
-            t->timer1 = random_number(1) % 3; /* flinch: which of three hurt animations */
+            t->timer1 = random_number(1) % 3; /* flinch: rolled, but Enemy30_PlayHurtMotion picks by act[3] */
         }
         break;
     }

@@ -70,16 +70,13 @@ u8 test_sphere_overlap(f32 radiusA, f32 radiusB, f32 *centerA, f32 *centerB, f32
 
 /* Tests a capsule against a sphere (given by its radius and centre); when they overlap, writes in `push` the move that
    takes the capsule out of the sphere: sideways along the capsule's perpendicular, or away from the nearer end.
-   Returns 1 on overlap. File 1's takes the radius first and returns a byte.
+   Returns 1 on overlap (File 1 as a byte).
    Written this way so it rebuilds the original exactly; the game plays the same. match: the axis is copied as one
-   struct, and the sum of the radii is negated in place when the push goes the other way. File 2 only.
-   Games: File 2 only.
-   Versions: Japanese. */
+   struct, and the sum of the radii is negated in place when the push goes the other way. */
 #ifdef VERSION_F2
 s32 test_capsule_sphere_overlap(HitShape *capsule, const f32 *center, f32 *push, f32 radius) {
 #else
-/* File 1's: the same test, with a byte for the result.
-   File 1 only. */
+/* File 1's opening of the same test: it answers with a byte. */
 u8 test_capsule_sphere_overlap(HitShape *capsule, const f32 *center, f32 *push, f32 radius) {
 #endif
     f32 axis[3];
@@ -138,7 +135,8 @@ u8 test_capsule_sphere_overlap(HitShape *capsule, const f32 *center, f32 *push, 
    that takes B out of A. It looks at where the two axes come closest: for parallel
    axes by their distance and their ends, otherwise at the closest points, each clamped to its own segment
    (regionA and regionB are 0, 1 or 2: before the segment, along it, past its end).
-   Both games. */
+   Its vectors and `len` are used again for one thing after another: d and c are the way from A to B, p and q the points
+   on the axes, and len is what the last sum gave (a square, a length or a share). */
 u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push) {
     Vec3 dirA;
     Vec3 dirB;
@@ -192,6 +190,8 @@ u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push) {
             return 0;
         }
         if (dist < EPSILON) {
+            /* The axes lie on one line, so any way across will do: 5 added to one part of the direction gives a
+               vector that is not along it, unless it points along x; then 5 goes on the next part too. */
             c.x = 5.0f + dirA.x;
             c.y = dirA.y;
             c.z = dirA.z;
@@ -232,6 +232,10 @@ u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push) {
             }
             return 0;
         }
+        /* dotA runs along A from its start, so A's own length is what one would look for here. Written as the original
+           has it.
+           @bug: B's length is used instead, so for parallel capsules of different lengths the push can be chosen for
+           the wrong part of A. */
         if (dotA <= lengthB) {
             flvecCopy(push, &n.x);
             return 1;
@@ -445,7 +449,7 @@ void find_closest_point_on_segment(f32 length, f32 *start, f32 *end, f32 *dir, f
     Vec3_Add(out, start, &offset.x);
 }
 
-/* Vec3_PushPastSphere: collision, push out of sphere along. Works out how to push a point forward along `dir` until it
+/* Works out how to push a point forward along `dir` until it
    is clear of a sphere (radius `radius`, centre `center`): writes the push in `out` and returns 1, or returns 0 when
    the point is already past the sphere (further along `dir` than the centre by more than the radius). The only caller,
    Face_UpdateEyes (face_update_eyes.c), uses it to push an eye's look-target out of the head sphere (bone 0x15).

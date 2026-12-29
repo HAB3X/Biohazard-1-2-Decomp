@@ -5,8 +5,7 @@
    power (the key's exponent) and only the remainder after dividing by the key's modulus is kept, the way a clock wraps
    around at 12. This is the power sum. The inner routines use their own error numbers (6 input too short, 10 no room
    for output, 16 out of memory, 17 an exponent of 1), which ALG_ErrorCode turns into the library's.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/alg.c
 
@@ -27,9 +26,7 @@ static int alg_rsa_block(ALG_RSAContext *ctx, unsigned char *out,
    the data as it was). Out: 0, or an error number (out of memory, or exponent of 1).
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ALG_RSAInit(ALG_RSAContext *ctx, A_RSA_KEY *key)
 {
 	CMPInt one;
@@ -73,9 +70,7 @@ int ALG_RSAInit(ALG_RSAContext *ctx, A_RSA_KEY *key)
    bytes left over are held. Out: 0, or an error number (no room for output, say).
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 		  unsigned int *outlen, int outmax, const unsigned char *in,
 		  unsigned int inlen, void *surrender)
@@ -132,9 +127,7 @@ int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 /* Finishes RSA. Data left over that never filled a block is an error. Out: 0, or 6 (input too short).
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ALG_RSAFinal(ALG_RSAContext *ctx)
 {
 	if (ctx->used != 0)
@@ -148,9 +141,7 @@ int ALG_RSAFinal(ALG_RSAContext *ctx)
    0, or an error number (10 when the output room is smaller than a block).
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 static int alg_rsa_block(ALG_RSAContext *ctx, unsigned char *out,
 			 unsigned int *produced, int outmax,
 			 const unsigned char *in, void *surrender)
@@ -190,9 +181,7 @@ static int alg_rsa_block(ALG_RSAContext *ctx, unsigned char *out,
    before giving it back.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 void ALG_RSAContextDestroy(ALG_RSAContext *ctx)
 {
 	CMP_Destructor(&ctx->modulus);

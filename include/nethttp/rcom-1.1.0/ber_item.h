@@ -1,7 +1,6 @@
 /* Declarations for the web and secure-connection code in the game's network programs: the names, record layouts and
    function lists that its files share.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * The BER item tree of RCOM: BER_parse builds it in a vector of items, the OP_CTX interpreter walks
  * and edits it, BER_ITEMS_encode writes it back.
@@ -9,8 +8,8 @@
 #ifndef BER_ITEM_H
 #define BER_ITEM_H
 
-/* One node of the tree (28 bytes). */
-/* NETHTTP.BIN: 0x28 bytes (BER_ITEM_set_data, BER_ITEM_cmp_tag and BER_ITEMS_SK_free reach these offsets). */
+/* One node of the tree. NETHTTP.BIN: 0x28 bytes (BER_ITEM_set_data, BER_ITEM_cmp_tag and BER_ITEMS_SK_free reach
+   these offsets). */
 typedef struct BER_ITEM {
     /* 0x00 */ unsigned long len;    /* content length (summed over the children of a constructed item) */
     /* 0x08 */ unsigned char *data;  /* content bytes */
@@ -18,7 +17,7 @@ typedef struct BER_ITEM {
     /* 0x10 */ int tag;
     /* 0x14 */ unsigned char flags;  /* bits 7-6 class, bit 5 constructed */
     /* 0x15 */ unsigned char lenOfLen;  /* length of the long-form length, 0 in short form */
-    /* 0x16 */ unsigned char state;  /* 0x8 header set, 0x4 prefix byte cached, 0x1 data owned */
+    /* 0x16 */ unsigned char state;  /* 0x8 length still to work out, 0x4 prefix byte cached, 0x1 data owned */
     /* 0x17 */ unsigned char prefix;  /* cached prefix byte */
     /* 0x18 */ struct BER_ITEM *parent;
     /* 0x1C */ struct BER_ITEM *next;

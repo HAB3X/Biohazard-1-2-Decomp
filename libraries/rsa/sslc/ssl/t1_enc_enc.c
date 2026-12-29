@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > t1_enc_enc.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
-   tls1_enc: encrypts or decrypts one TLS record, adding or checking its padding.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   tls1_enc: encrypts or decrypts one TLS record, adding or checking its padding. */
 
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -71,9 +70,7 @@
    sent).
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
-   table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   table of functions. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_enc
 #line 393
 

@@ -1,11 +1,9 @@
 /* BOTH GAMES | game > player > motion_bind_and_door_walk.c */
 /* Characters: lining up for a quarter-turn move (File 2), placing an object from animation curves (File 2), walking out
-   through a door, and (online, File 1) telling the other players what our character is doing.
-
-   Games: Both games.
-   Versions: Japanese. */
+   through a door, and (online, File 1) telling the other players what our character is doing. */
 
 #include "common.h"
+#include "motion_ref.h"
 #include "ver.h"
 #include "object.h"
 #include "item.h"
@@ -46,13 +44,9 @@
    0xCF). The first blends in from the pose before it over 16 sixtieths of a second (about a quarter of a second)
    when the character is in danger, else over 8 (about a seventh of a second); the minus sign the code gives these
    numbers picks the other of the game's two blend styles (what differs on screen is not known yet). Status mark
-   0x2000 is set meanwhile.
-   Name: worked out from what it does (it was Char_AlignToSavedGoalF2).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   0x2000 is set meanwhile. */
 void Char_PlayQuarterTurnAtSpotF2(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, its animation moves it unscaled,
        and movement flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->status |= VER(0x800000, 0x2000); /* status mark 0x2000 (what it does is not known yet) */
@@ -87,8 +81,8 @@ void Char_PlayQuarterTurnAtSpotF2(DrawObjFull *o) {
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         /* blend in over 16 sixtieths of a second in danger, else 8 (the minus sign: the other blend style) */
-        Char_StartMotionRef(o, 0.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f, (MotRef *)(D_006D57D0
-            + (o->act[1] == 0xCE ? 1 : 2) * 8));
+        Char_StartMotionRef(o, 0.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f,
+                            &gCharSharedMotions[o->act[1] == 0xCE ? 1 : 2]);
         break;
     case 2:
         /* Piece 2: play it to its end. */
@@ -102,7 +96,7 @@ void Char_PlayQuarterTurnAtSpotF2(DrawObjFull *o) {
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->rot[1] += (s16)(o->act[1] == 0xCE ? 0x4000 : 0xC000);
-        Char_StartMotionRef(o, 0.0f, 0.0f, (MotRef *)(D_006D57D0 + (o->act[1] == 0xCE ? 3 : 4) * 8));
+        Char_StartMotionRef(o, 0.0f, 0.0f, &gCharSharedMotions[o->act[1] == 0xCE ? 3 : 4]);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 4:
@@ -137,11 +131,7 @@ void Char_PlayQuarterTurnAtSpotF2(DrawObjFull *o) {
    When the game runs it: File 2's item-handling steps (aiming_and_firing.c) call it for the item in a character's
    hand when the character holds it in hold style 0xC; you see the item move along its recorded path in the hand.
    In: owner, the object; curves, the six curves; time, the frame to read them at. Out: 1 once any curve has passed
-   its last point, or when there is no object; 0 otherwise.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   its last point, or when there is no object; 0 otherwise. */
 u8 Curve_SetOwnerMatrixF2(CurveMatrixOwner *owner, CurveRef *curves, f32 time) {
     f32 v[6];
     s32 i;
@@ -187,13 +177,9 @@ u8 Curve_SetOwnerMatrixF2(CurveMatrixOwner *owner, CurveRef *curves, f32 time) {
         7     a partner (NPC) stands; a player, once the fade is done, changes rooms and takes its partners along
 
    How the games differ: File 2 blends the door animation in by condition (a blend of -16 in danger, else -8; File 1
-   blends over 3 sixtieths of a second), and keeps the "walking through" status mark in another place.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   blends over 3 sixtieths of a second), and keeps the "walking through" status mark in another place. */
 void Char_WalkOutThroughDoor(DrawObjFull *o) {
-    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does, and movement
+    /* For this frame: walls do not stop it, nobody pushes it, it moves as far as its animation does, and movement
        flag 0x10 (what that one does is not known yet). */
     o->moveFlags |= 0x1D;
     o->flags |= 0x10000; /* mark 0x10000 of flags (what it does is not known yet) */
@@ -291,7 +277,7 @@ void Char_WalkOutThroughDoor(DrawObjFull *o) {
         /* Piece 5: a player at a door counts frames (30 a second); at the door kind's own number of frames (the first
            of the four numbers each kind of door action has in a table of door timings) it is marked "stopped" and
            goes to piece 6. */
-        if (o->type == ACTOR_TYPE_PLAYER && o->atDoor && !((f32)o->timer0++ < D_006E78FC[o->doorAction * 4])) {
+        if (o->type == ACTOR_TYPE_PLAYER && o->atDoor && !((f32)o->timer0++ < gDoorTimings[o->doorAction * 4])) {
             o->act[2]++; /* on to the next piece */
             Char_SetStopStatus(o);
         }
@@ -340,11 +326,8 @@ void Char_WalkOutThroughDoor(DrawObjFull *o) {
 /* Online, tells the other players' machines what our own character is doing, so that they show it move and act. Kind 1
    is its whole state, sent when it changes action; kind 7 is what it did with items this frame; kind 0 sends nothing.
    Any other kind sends a message with only its two spare bytes filled in. Only the player of this machine is sent.
-   Name: worked out from what it does.
-   How the games differ: File 2 has its own copy (char_send_update_f2.c).
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own copy (char_send_update_f2.c). */
 void Char_SendOwnUpdate(DrawObjFull *o, u8 kind) {
     CharUpdateMsg m;
     s32 pri = 4;
@@ -387,13 +370,13 @@ void Char_SendOwnUpdate(DrawObjFull *o, u8 kind) {
         m.u.state.handItem = o->handItem;
         m.u.state.useItem = o->useItem;
         m.u.state.unkC80 = o->unk_C80;
-        m.u.state.unkCB0 = o->pushObject;
+        m.u.state.pushObject = o->pushObject;
         m.u.state.aimPitch = o->aimPitch;
         m.u.state.aimPitchAdd = o->aimPitchAdd;
-        m.u.state.unkCDC = o->aimedAt;
+        m.u.state.aimedAt = o->aimedAt;
         m.u.state.virusBand = Player_GetVirusBandLocal();
-        m.u.state.unkCAA[0] = o->loadItem;
-        m.u.state.unkCAA[1] = o->loadWith;
+        m.u.state.load[0] = o->loadItem;
+        m.u.state.load[1] = o->loadWith;
         if (o->flags & 0x20000000) {
             m.u.state.flag29 = 1;
         } else {

@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > items > inventory > item_combine_lookup_f2.c */
-/* Finding how two items combine (File 2's copy of the lookup).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Finding how two items combine (File 2's copy of the lookup). */
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -25,11 +22,7 @@ s16 Item_FindTapeCombine(ItemSlot *a, ItemSlot *b, s16 *arg);
    (Item_FindTapeCombine). Every other pair is looked up in a's rows of the combination list.
    When it runs: whenever File 2 checks or makes a combination (Item_Combine, ItemSlot_CombinePair and the like).
    In: a and b, the two item slots; arg, where the answer's extra number goes (usually the item the result becomes).
-   Out: the combination kind, or 0 when they do not combine.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Out: the combination kind, or 0 when they do not combine. */
 s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
     s16 kind = 0;
     s32 first;

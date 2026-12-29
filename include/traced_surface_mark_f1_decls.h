@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > traced_surface_mark_f1_decls.h */
+/* FILE 1 ONLY | include > traced_surface_mark_f1_decls.h */
 #ifndef TRACED_SURFACE_MARK_F1_DECLS_H
 #define TRACED_SURFACE_MARK_F1_DECLS_H
 
@@ -16,7 +16,7 @@ enum MarkSurface {
 
 void tick_surface_mark(Obj250L *e);
 extern u8 Actor_DrawByKind[];
-extern u8 D_00363950[];
+extern u8 gEffectData[];
 u8 trace_contact_surface(f32 *from, f32 *to, f32 *hit, Mat44 *basis);
 s32 Grid_FirstTriangleHit(f32 *start, f32 *end, f32 *hit, f32 *normal, s32 a, s32 b, s32 *triKind);
 void Coll_PutOnFloor(f32 *normal, Mat44 *m, s32 mask);

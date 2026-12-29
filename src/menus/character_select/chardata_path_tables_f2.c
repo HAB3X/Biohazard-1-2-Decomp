@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | menus > character select > chardata_path_tables_f2.c */
-/* File 2 character model and texture asset path table. */
+/* The path of each enemy type's motion file. */
 
 #include "common.h"
 

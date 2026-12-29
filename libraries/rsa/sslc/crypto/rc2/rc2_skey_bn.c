@@ -14,8 +14,7 @@
    - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
      one.
    - @bug: a mistake in the original code, kept because the game has it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/rc2/rc2_skey.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -75,8 +74,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
-   library's own name. */
+/* The code uses readable names; each line below ties one to the address name the symbol lists have for it. */
 #define key_table D_0071D670
 #define rc2_default_key D_00720738
 #include "nethttp/sslc-2.1.0/crypto/rc2/rc2.h"
@@ -110,9 +108,7 @@ extern unsigned char rc2_default_key[1];
    area; a key length of 0 also reads the byte before it. SSLeay caps the strength.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc2/rc2_skey_bn.c RC2_set_key
 void RC2_set_key(key, len, data, bits) RC2_KEY *key;
 int len;

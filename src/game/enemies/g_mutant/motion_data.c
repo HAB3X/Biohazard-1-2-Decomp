@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > g mutant > motion_data.c */
-/* The G mutant (enemy type 29): more animation tables, the joints that swell, and its patterns of moves.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The G mutant (enemy type 29): more animation tables, the joints that swell, and its patterns of moves. */
 #include "g_mutant_actions.h"
 
 /* Its stagger sequence (GMutant_StaggerSequence): three animations in a row, each with its blend time; 0x7FFF ends the
@@ -25,7 +22,7 @@ s8 gGMutantScaleDelays[22] = {
 
 /* Its patterns of moves: two random bits pick one of four rows (all four are the same); each number is a move, and the
    first 0xFF ends the row. */
-u8 D_006E0710[4][6] = {
+u8 gGMutantMovePatterns[4][6] = {
     { 2, 5, 3, 0, 0xFF, 0xFF },
     { 2, 5, 3, 0, 0xFF, 0xFF },
     { 2, 5, 3, 0, 0xFF, 0xFF },
@@ -33,7 +30,7 @@ u8 D_006E0710[4][6] = {
 };
 
 /* The patterns it uses while it follows a player. */
-u8 D_006E0730[4][6] = {
+u8 gGMutantFollowPatterns[4][6] = {
     { 0, 2, 0, 2, 1, 0xFF },
     { 0, 2, 0, 2, 1, 0xFF },
     { 0, 2, 0, 2, 1, 0xFF },

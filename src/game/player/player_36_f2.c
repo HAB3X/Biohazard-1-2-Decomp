@@ -6,10 +6,7 @@
 
    A character or monster runs one action at a time (act[0]), a step of that action (act[1]) and pieces of the step
    (act[2]). Frames: 30 a second; a count divided by gFrameStep (2 at 30 a second) is in 60ths of a second. Distances
-   and places are in game units; turns are 0x10000 to a full turn.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   and places are in game units; turns are 0x10000 to a full turn. */
 
 #include "common.h"
 #include "world_state.h"
@@ -52,11 +49,10 @@ void Actor_SetTrackRestartMarks(ActorD *a);
 void Enemy_SendChangedMessage(ActorD *a, s32 action);
 void Enemy_SetSpawnSpot(ActorD *a, s32 i);
 void Scissortail_StartMotion(ActorD *a, s32 motion);
-void Sound_StartFromBank(ActorD *a, s32 x, s32 y);
+void Attack_StartFromList(ActorD *a, s32 x, s32 y);
 void Scissortail_ReactToTarget(ActorD *a);
 
 f32 Virus_GetPercent(DrawObjFull *o);
-/* A thing in the room's pool: 0xDB0 bytes, 4 more than Thing has for File 2. */
 
 extern void (*f2_D_00720130[])(ActorF2 *a);
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
@@ -97,25 +93,21 @@ typedef struct {
     u8 pad00[0x60];
     s32 w[6]; /* 0x60 */
 } EffectJob;
-void func_00709C60(Thing *t, s32 motion, f32 start);
+void Enemy44Part_StartMotion(Thing *t, s32 motion, f32 start);
 s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *o, f32 speed);
 void EnemySet_MoveThroughLinkAndTell(ActorF2 *a, void *b, s32 c, s16 d);
 void Model_SetBoneAngles(Actor *t, u8 node, s16 *ang);
 extern void (*D_00750150[])(ActorF2 *);
 
-/* Action 5 of one File 2 monster (entry 5 of its action table D_0071C3E0; which monster is not worked out yet): once a
-   frame it runs the action's current step from the step table jtbl_0071C470 (hold_actor_hidden_until_scene_ready is
-   step 0). Nothing can hit the monster in this action. On a step's first frame (piece 0) it makes the monster fully
-   solid to see (unkCE7 255) and turns its touch test on (contactFlags 1).
-   In: a, the monster. Out: nothing.
-   Name: worked out from what it does (the "boss" in it is a guess; nothing shows which monster).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Boss_UpdateTable1(ActorD *a) {
+/* Action 5 of enemy type 32 (entry 5 of its action table D_0071C3E0): once a frame it runs the action's current step
+   from the step table jtbl_0071C470 (hold_actor_hidden_until_scene_ready is step 0). Nothing can hit the monster in
+   this action. On a step's first frame (piece 0) it makes the monster fully solid to see (color[3] 255) and turns its
+   touch test on (contactFlags 1).
+   In: a, the monster. Out: nothing. */
+void Enemy32_RunAction5(ActorD *a) {
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (a->act[2] == 0) {
-        a->unkCE7 = 0xFF;
+        a->color[3] = 0xFF;
         a->contactFlags |= 1;
     }
     jtbl_0071C470[a->act[1]](a);
@@ -128,19 +120,14 @@ void Boss_UpdateTable1(ActorD *a) {
      1     look at the scene's event flags (bank 6, flags 0x34, 0x3C, 0x36 and 0x37): with 0x34 or 0x3C up it stops for
            good (piece 0xFF, which does nothing); with 0x36 up and 0x37 down it keeps waiting. Otherwise, on the machine
            that runs the room, once its group is let out (gEnemySets released), it is put at spawn spot 2, the
-                others are
-           told (message 0x32), and it goes on to action 5, step 1
+           others are told (message 0x32), and it goes on to action 5, step 1
    (What scene these flags belong to is not worked out yet.)
-   In: a, the monster. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the monster. Out: nothing. */
 void hold_actor_hidden_until_scene_ready(ActorD *a) {
     u32 flags;
 
-    a->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
-    a->unkCB0 |= 0x301;
+    a->moveFlags |= 5; /* for this frame: walls do not stop it, nobody pushes it */
+    a->enemyFlags |= 0x301;
     switch (a->act[2]) {
     case 0:
         a->act[2]++; /* on to the next piece */
@@ -158,7 +145,7 @@ void hold_actor_hidden_until_scene_ready(ActorD *a) {
         if (gGamePlayerNo[0] == get_first_room_owner(a->room)) {
             if (gEnemySets[a->set].released != 0) {
                 Enemy_SetSpawnSpot(a, 2);
-                a->unkC48 = 2;
+                a->hiddenStep = 2;
                 gEnemySets[a->set].hiddenStep = 2;
                 Enemy_SendChangedMessage(a, 0x32);
                 Actor_SetAction(a, 5, 1);
@@ -170,16 +157,12 @@ void hold_actor_hidden_until_scene_ready(ActorD *a) {
 
 /* Runs once a frame for effect 0x24 or 0x25, which Effect_LinkRandomPairToActor ties to two characters so it follows
    their pose (Task_MoveItemAlongKeyCurves starts it). The player sees the effect sit on the character while that
-   character plays one animation. It first stays hidden for 60 frames (2 seconds: unkC drops by 1 each frame). Then it
+   character plays one animation. It first stays hidden for 60 frames (2 seconds: timer0 drops by 1 each frame). Then it
    shows only while the first character is in action 1, step 0xB6 or 0x40, playing motion 0x125; it takes its place from
    the other character's point (unk200) and moves each of its parts along their animation (Eff_SampleChildTrack). Its
-   life (unkE) drops by 2 each frame; when the character leaves that animation, or the life runs out, the effect is
+   life (timer1) drops by 2 each frame; when the character leaves that animation, or the life runs out, the effect is
    freed.
-   In: rw, the effect. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: rw, the effect. Out: nothing. */
 void update_pose_following_effect(RenderWork *rw) {
     ActorD *target;
     ActorD *src;
@@ -189,27 +172,27 @@ void update_pose_following_effect(RenderWork *rw) {
     if (rw->state == 0) {
         rw->state++;
         rw->visible = 0; /* not drawn */
-        rw->unkC = 0x3C;
+        rw->timer0 = 0x3C;
         rw->unk1F8 = (s32)rw->unk1F4->data;
         rw->unkBC = 0.5f;
         rw->unkB8 = 0.5f;
         rw->unkB4 = 0.5f;
     }
-    if (rw->unkC > 0) {
-        rw->unkC--;
+    if (rw->timer0 > 0) {
+        rw->timer0--;
         return;
     }
     src = rw->unk28;
     target = rw->unk24;
     if (src->act[0] != 1 || (src->act[1] != 0xB6 && src->act[1] != 0x40) || src->unk212 != 0x125) {
         rw->visible = 0; /* not drawn */
-        rw->unkE = -1;
+        rw->timer1 = -1;
     } else {
         rw->visible = 1; /* drawn */
         *(Vec3 *)rw->ofs = *(Vec3 *)target->unk200;
     }
     list = rw->list;
-    if (rw->unkE < 0) {
+    if (rw->timer1 < 0) {
         Effect_ReleaseParts(rw);
         Effect_Free(rw);
         return;
@@ -220,21 +203,17 @@ void update_pose_following_effect(RenderWork *rw) {
         rw->unkF4[i] = Eff_SampleChildTrack((Obj250L *)rw,
                 (ChildTrackPart *)list[i + 8], id, 4);
     }
-    rw->unkE -= 2;
+    rw->timer1 -= 2;
     rw->unk10 += 2;
 }
 
 /* The scissortail's attack (step 0 of its attack action, in both games' step tables), once a frame while it has a
-   target. The player sees it strike (motion 0x12) with its attack sound (sound 0x17).
+   target. The player sees it strike (motion 0x12) with its attack (0x17).
    Pieces (act[2]):
      0  turn its touch test off, start motion 0x12 and the sound
      1  play the animation at the speed its speed table gives; when it ends, choose what to do about the target
         (Scissortail_ReactToTarget)
-   In: a, the scissortail. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the scissortail. Out: nothing. */
 void Scissortail_AttackTarget(ActorD *a) {
     if (a->target != NULL) {
         switch (a->act[2]) {
@@ -242,10 +221,10 @@ void Scissortail_AttackTarget(ActorD *a) {
             a->act[2]++; /* on to the next piece */
             a->contactFlags &= 0xFE;
             Scissortail_StartMotion(a, 0x12);
-            Sound_StartFromBank(a, 0x17, 1);
+            Attack_StartFromList(a, 0x17, 1);
             break;
         case 1:
-            if (Actor_AdvanceMotionTracks(a, gEnemySpeedsColumn2[a->unkBB8.byte[1]][0]) > 0) {
+            if (Actor_AdvanceMotionTracks(a, gEnemySpeedsColumn2[a->speedRow][0]) > 0) {
                 Scissortail_ReactToTarget(a);
             }
             break;
@@ -256,33 +235,25 @@ void Scissortail_AttackTarget(ActorD *a) {
 /* The File 2 scissortail's action 3 (entry 3 of its action table D_0071F660): once a frame it runs the action's current
    step from jtbl_0071F6D0. Every frame it marks its group as hurt (gEnemySets flag 0x10), and once its health is gone
    nothing can hit it. On a step's first frame (piece 0) it shows it at full colour.
-   In: a, the scissortail. Out: nothing.
-   Name: worked out from what it does (the "boss" in it is wrong: it is the scissortail's).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Boss_UpdateTable2(ActorD *a) {
+   In: a, the scissortail. Out: nothing. */
+void Scissortail_RunHurtActionF2(ActorD *a) {
     if (a->hp <= 0) {
         a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     gEnemySets[a->set].dead |= 0x10;
     if (a->act[2] == 0) {
         a->visible = 1; /* drawn */
-        a->unkCE6 = 0xFF;
-        a->unkCE5 = 0xFF;
-        a->unkCE4 = 0xFF;
-        a->unkCE7 = 0xFF;
+        a->color[2] = 0xFF;
+        a->color[1] = 0xFF;
+        a->color[0] = 0xFF;
+        a->color[3] = 0xFF;
     }
     jtbl_0071F6D0[a->act[1]](a);
 }
 
 /* Step 0 of the File 2 scissortail's action 3: it plays one of its animations, motion 0x1C plus the way number
    (act[3]), then picks its next step (Scissortail_PickNextStep). Runs once a frame while the step lasts.
-   In: a, the scissortail. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the scissortail. Out: nothing. */
 void play_category_motion_then_follow_up(ActorD *a) {
     switch (a->act[2]) {
     case 0:
@@ -299,11 +270,7 @@ void play_category_motion_then_follow_up(ActorD *a) {
 
 /* The scissortail recoils (motion 0x21), then goes to action 4, step 0 (its dying action). Step 2 of its action 3 in
    File 2 (jtbl_0071F6D0) and of the File 1 table jtbl_006DE640. Runs once a frame while the step lasts.
-   In: a, the scissortail. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the scissortail. Out: nothing. */
 void Scissortail_RecoilThenFall(ActorD *a) {
     switch (a->act[2]) {
     case 0:
@@ -321,22 +288,18 @@ void Scissortail_RecoilThenFall(ActorD *a) {
 /* The File 2 scissortail's action 4, its dying (entry 4 of D_0071F660): once a frame it runs the action's current step
    from jtbl_0071F6F0. Once its health is gone nothing can hit it. On a step's first frame (piece 0) it shows it at full
    colour and clears the top byte of its flag word (unkBB8).
-   In: a, the scissortail. Out: nothing.
-   Name: worked out from what it does (the "boss" in it is wrong: it is the scissortail's).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Boss_UpdateTable3(ActorD *a) {
+   In: a, the scissortail. Out: nothing. */
+void Scissortail_RunDyingAction(ActorD *a) {
     if (a->hp <= 0) {
         a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     if (a->act[2] == 0) {
         a->visible = 1; /* drawn */
         a->unkBB8.byte[3] = 0;
-        a->unkCE6 = 0xFF;
-        a->unkCE5 = 0xFF;
-        a->unkCE4 = 0xFF;
-        a->unkCE7 = 0xFF;
+        a->color[2] = 0xFF;
+        a->color[1] = 0xFF;
+        a->color[0] = 0xFF;
+        a->color[3] = 0xFF;
     }
     jtbl_0071F6F0[a->act[1]](a);
 }
@@ -348,11 +311,7 @@ void Boss_UpdateTable3(ActorD *a) {
         with no health left it goes straight to piece 2
      1  count timer1 down (frames, 30 a second); when it passes 0, step 1 with health left, else step 2
      2  when the animation ends, step 2
-   In: a, the scissortail. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the scissortail. Out: nothing. */
 void run_reaction_motion_steps(ActorD *a) {
     switch (a->act[2]) {
     case 0:
@@ -389,11 +348,7 @@ void run_reaction_motion_steps(ActorD *a) {
    it is to die now (status bit 0x200000, or hit flag 8), it drops what it holds and starts dying (action 4, step 0,
    piece step); others see "dying" (motion kind 0xA0). Otherwise it is marked dying (status bit 8) and goes to action 1,
    step 0x60, piece step (not worked out yet).
-   In: o, the character; step, the piece to start at. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: o, the character; step, the piece to start at. Out: nothing. */
 void Char_PickEndAction(DrawObjFull *o, s32 step) {
     if ((o->status & 0x200000) || (o->hitFlags & 8)) {
         o->hp = 0; /* no health left */
@@ -422,22 +377,18 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
 
 /* Finds a person by kind and number, for code that only has the two numbers (an online message, a grab): kind 0 a
    player, 1 an NPC, 2 the enemy that enemy group n placed.
-   In: type, the kind; n, the number. Out: the person, or NULL for any other kind.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: type, the kind; n, the number. Out: the person, or NULL for any other kind. */
 void *Char_Get(u8 type, u8 n) {
     void *p = NULL;
 
     switch (type) {
-    case 0:
+    case ACTOR_TYPE_PLAYER:
         p = &gPlayers[n];
         break;
-    case 1:
+    case ACTOR_TYPE_NPC:
         p = &gNpcPool[n];
         break;
-    case 2:
+    case ACTOR_TYPE_ENEMY:
         p = &gEnemyPool[gEnemySets[n].obj];
         break;
     }
@@ -445,24 +396,17 @@ void *Char_Get(u8 type, u8 n) {
 }
 
 /* Gives this machine's player's virus gauge as a percentage, for the item screen's virus readout, the results screen
-   and the online updates.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   and the online updates. */
 f32 Player_GetVirusPercent(void) {
     return Virus_GetPercent(&gPlayers[gGame.playerNo]);
 }
 
 /* Says whether a monster may not latch onto or pick this character now (the tentacle tip, the type-30 monster ask): 1
    when it is hidden, down or dying (status bits 0x1C8), or in action 1 doing something that must not be broken off, by
-   what others see it doing (motion kind): going through a door or lift (0xB, 0xD, 0x1A, 0x21), and kinds 7, 8, 0xA,
-   0x22 to 0x24, 0x27, 0x2B, 0x30, 0x31, 0x44 and 0x46 (not named yet).
-   In: o, the character. Out: 1 when it must be left alone, else 0.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   what others see it doing (motion kind): busy at a door (0xA), going through a door or lift (0x1A), the
+   deep-water moves (0x21 to 0x24), the sideways stance (0x27), an interaction at a room spot (0x30, 0x31), the
+   struggle inside an enemy (0x46), and kinds 7, 8, 0xB, 0xD, 0x2B and 0x44 (not named yet).
+   In: o, the character. Out: 1 when it must be left alone, else 0. */
 s32 Char_CannotBeDisturbed(DrawObjFull *o) {
     if (o->visible == 0) {
         return 1;
@@ -497,15 +441,11 @@ s32 Char_CannotBeDisturbed(DrawObjFull *o) {
 
 /* Keeps a character on a room object that pushes it, once a frame from Players_Update. The player sees the character
    moved along by the object. It does nothing when the character's flags or this frame's moves forbid it, or when it
-   stands on no object (func_0063E290: one within 90 game units of its height) or on one with no model in the room. Else
-   it moves the character by the push: the move that keeps it 51 game units from the object (func_0063E440), when that
-   move points to no side with a wall next to it (Grid_FindBlockedSides); or else the way func_0063E650 finds
-   round the walls.
-   In: a, the character. Out: 1 when it moved the character, else 0.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   stands on no object (Grid_FindUnderActor: one within 90 game units of its height) or on one with no model in the
+   room. Else it moves the character by the push: the move that keeps it 51 game units from the object
+   (Grid_GetPushOff), when that move points to no side with a wall next to it (Grid_FindBlockedSides); or else the
+   way Grid_GetPushToClearSide finds round the walls.
+   In: a, the character. Out: 1 when it moved the character, else 0. */
 s32 nudge_actor_by_surface_offset(ActorD *a) {
     RoomExtraSlot *rec;
     Vec3 delta;
@@ -516,7 +456,7 @@ s32 nudge_actor_by_surface_offset(ActorD *a) {
     if ((a->moveFlags & 1) != 0) {
         return 0;
     }
-    rec = func_0063E290(a);
+    rec = Grid_FindUnderActor(a);
     if (rec == NULL) {
         return 0;
     }
@@ -529,7 +469,7 @@ s32 nudge_actor_by_surface_offset(ActorD *a) {
     delta.x = 0.0f;
     delta.y = 0.0f;
     delta.z = 0.0f;
-    if (func_0063E440(rec, &delta) == 0) {
+    if (Grid_GetPushOff(rec, &delta) == 0) {
         if (Grid_FindBlockedSides(rec, &delta) == 0) {
             a->pos[0] += delta.x;
             a->pos[1] += delta.y;
@@ -537,7 +477,7 @@ s32 nudge_actor_by_surface_offset(ActorD *a) {
             return 1;
         }
     }
-    if (func_0063E650(rec, (Vec3 *)a->pos, &delta) == 0) {
+    if (Grid_GetPushToClearSide(rec, (Vec3 *)a->pos, &delta) == 0) {
         a->pos[0] += delta.x;
         a->pos[1] += delta.y;
         a->pos[2] += delta.z;
@@ -546,30 +486,25 @@ s32 nudge_actor_by_surface_offset(ActorD *a) {
     return 0;
 }
 
-/* Action 1 of one File 2 monster family (entry 1 of its action table D_00720110): its moving about. Once a frame it
-   counts how often it came near each player (Enemy_UpdatePlayerInterest), looks for a target in steps 3 to 6, 0xB and
-   0xC, runs the current step from f2_D_00720130, and in steps below 7 may head for an item lying on the floor
-   (Enemy_GoToNearestItem). On a step's first frame (piece 0) it shows the monster, runs Enemy_ChangeShape
-   and sets its size from its type in steps below 0xA, offline its push weight, and for variant 0 its shadow
-   (D_00720940).
-   In: a, the monster. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Action 1 of one File 2 monster family (entry 1 of its action table gEnemy18Actions): its moving about. Once a frame
+   it counts how often it came near each player (Enemy_UpdatePlayerInterest), looks for a target in steps 3 to 6, 0xB
+   and 0xC, runs the current step from f2_D_00720130, and in steps below 7 may head for an item lying on the floor
+   (Enemy_GoToNearestItem). On a step's first frame (piece 0) it shows the monster, runs Enemy_ChangeShape and sets its
+   size from its type in steps below 0xA, offline its push weight, and for variant 0 its shadow (D_00720940). In: a, the
+   monster. Out: nothing. */
 void Enemy_Update(ActorF2 *a) {
     f32 size;
 
-    Enemy_UpdatePlayerInterest(a, a->unkBE4, a->unkCA8, a->unkBE8, 0x11);
+    Enemy_UpdatePlayerInterest(a, a->sightRange, a->sightAngle, a->senseRange, 0x11);
     if ((a->act[1] >= 3 && a->act[1] <= 6) || a->act[1] == 0xB || a->act[1] == 0xC) {
         Enemy_PickTarget(a, 0xFA);
     }
     if (a->act[2] == 0) {
         a->visible = 1; /* drawn */
         a->castsShadow = 1;
-        a->unkCE7 = 0xFF;
+        a->color[3] = 0xFF;
         if (a->unk5 != 2 && a->act[1] < 0xA) {
-            if (((ActorAltF2 *)a)->unkBBB >= a->unkBC4 + 1) {
+            if (a->itemsEaten >= a->itemsToGrow + 1) {
                 Enemy_ChangeShape(a, 1);
             } else {
                 Enemy_ChangeShape(a, 0);
@@ -593,11 +528,7 @@ void Enemy_Update(ActorF2 *a) {
 /* Once a frame (Game_UpdateFrame, and once as a room finishes loading), for each NPC in the room this machine's player
    is in: checks the floor switches it stands on, moves its held item (when it holds one), swaps its walk for the wading
    walk at deep water (Char_SwapWadingWalkF2), turns its head to look at this machine's player (look mode 6) and updates
-   its face. It also clears two marks each frame (unkBBC bit 0x80 and unkFBB; what they do is not known yet).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   its face. It also clears two marks each frame (flags bit 0x80 and unkFBB; what they do is not known yet). */
 void Actors_UpdateInOurRoom(void) {
     ActorFlagsF2 *n = gNpcList;
 
@@ -606,13 +537,13 @@ void Actors_UpdateInOurRoom(void) {
         if (n->active == 0) {
             continue;
         }
-        if (n->unk1E2 != gPlayers[gGamePlayerNo[0]].room) {
+        if (n->room != gPlayers[gGamePlayerNo[0]].room) {
             n = n->next;
             continue;
         }
         Zone_CheckFloorSwitches(n);
-        n->unkBBC &= ~0x80;
-        if (n->unkBB8 & 0x80000000) {
+        n->flags &= ~0x80;
+        if (n->status & 0x80000000) {
             update_held_item(n);
         }
         Char_SwapWadingWalkF2((struct Character *)n);
@@ -623,21 +554,17 @@ void Actors_UpdateInOurRoom(void) {
     }
 }
 
-/* Room script op 0x81's last part (script_op_object_release_and_notify): marks an NPC of the given model as not in the
-   room any more, so the room no longer places it. It clears bit 1 of the first of the 64 NPC records for that model
-   whose byte 3 is 0 (the records with byte 3 set are skipped).
-   In: model, the NPC's model. Out: 0.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Room script op 0x81's last part (Scr_RemoveNpc): marks an NPC of the given model as not in the
+   room any more, so the room no longer places it. It clears flag 1 (placed) of the first of the 64 NPC records for that
+   model whose variant is 0.
+   In: model, the NPC's model. Out: 0. */
 s32 Npc_UnplaceModel(u32 model) {
     u8 i;
 
     for (i = 0; i < 64; i++) {
-        if (model == gNpcRecords[i].unk4) {
-            if (gNpcRecords[i].unk3 == 0) {
-                gNpcRecords[i].unk7 &= 0xFE;
+        if (model == gNpcRecords[i].model) {
+            if (gNpcRecords[i].modelVariant == 0) {
+                gNpcRecords[i].placeFlags &= ~1;
                 break;
             }
         }
@@ -649,12 +576,8 @@ s32 Npc_UnplaceModel(u32 model) {
    (zone of kind 1) numbered proxy for the job's player (Zone_FindKind1ById; the answer is not used here), makes the
    player's own place and heading where it stands, sets its walk-on to 100 game units and starts reaction 0x1D
    (Actor_QueueReaction). Then the job waits 150 frames (5 seconds) and ends.
-   In: job, the job. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Job_PlacePlayerAtProxy(ProxyJob *job) {
+   In: job, the job. Out: nothing. */
+void Job_StartWalkOnReaction(ProxyJob *job) {
     ActorF2 *a;
 
     if (job->step == 0) {
@@ -663,7 +586,7 @@ void Job_PlacePlayerAtProxy(ProxyJob *job) {
         a->standHeading = a->rot[1];
         *(Vec3 *)a->standPos = *(Vec3 *)a->pos;
         a->walkOn = 100.0f;
-        a->unkAEA = 0;
+        a->spotWait = 0;
         Actor_QueueReaction(a, 0x1D);
         job->step = 1;
         job->timer = 0x96;
@@ -673,23 +596,19 @@ void Job_PlacePlayerAtProxy(ProxyJob *job) {
     }
 }
 
-/* Action 0 of a File 2 monster (which one is not worked out yet; nothing names this function): sets it up on its first
-   frame. It builds its place-and-turn table (matrix) from its angles, shows it, clears its counters and timers and
-   starts its first animation. When event flag 0x55 (bank 6) is up it goes straight to action 4 and is hidden, else to
-   action 1.
-   In: a, the monster. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Npc_InitActor(ActorF2 *a) {
+/* Action 0 of a File 2 monster (its action table jtbl_0074E9E0; which one is not worked out yet): sets it up on its
+   first frame. It builds its place-and-turn table (matrix) from its angles, shows it, clears its counters and timers
+   and starts its first animation. When event flag 0x55 (bank 6) is up it goes straight to action 4 and is hidden, else
+   to action 1.
+   In: a, the monster. Out: nothing. */
+void Enemy_InitByStoryFlag(ActorF2 *a) {
     Mtx_SetAngles(a->rot[0], a->rot[1], a->rot[2], (Mat44 *)a->mtx);
     a->visible = 1; /* drawn */
     a->unkC9C = 0;
     a->motion = -1;
     a->shadowDef = 0;
     a->hitShape = 0;
-    memset(&a->unkBFC, 0, 4);
+    memset(a->prevAct, 0, 4);
     memset(&a->timer0, 0, 8);
     Enemy_StartMotionBlended(a, 0);
     if (gWorldState.flagBanks[6][2] & 0x200000) {
@@ -708,29 +627,21 @@ void Npc_InitActor(ActorF2 *a) {
 
 /* Starts a monster's slide: moves it on to the next piece, turns its touch test on, and sets the slide's length to 10 /
    gFrameStep frames (a sixth of a second). Its speed (accel) is spread over that length, and its forward tilt is taken
-   off a part each frame until it is level. Nothing names this function in the code yet.
-   In: a, the monster. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   off a part each frame until it is level. Enemy_CheckDiveEnd calls it.
+   In: a, the monster. Out: nothing. */
 void Actor_BeginSlide(ActorF2 *a) {
     a->act[2]++; /* on to the next piece */
     a->contactFlags |= 1;
     a->timer1 = 0xA / gFrameStep;
-    Vec3_Scale(((ActorAltF2 *)a)->accel, &a->unkD18, 1.0f / (f32)(a->timer1 + 1));
-    a->unk98 = (f32)-a->rot[0] / (f32)a->timer1;
+    Vec3_Scale(a->accel, a->fallVel, 1.0f / (f32)(a->timer1 + 1));
+    a->pitchStep = (f32)-a->rot[0] / (f32)a->timer1;
 }
 
-/* While a monster is knocked back or thrown (Enemy_StepKnockedBack, Enemy_StepThrown), once a frame: keeps it from
+/* During the crow's take-off (Crow_TakeOffEnd, Crow_TakeOffPitch), once a frame: keeps it from
    sinking below its floor, then looks for a floor of kind 0x81 from 500 game units above it; when the monster has just
    passed down through that floor this frame, Effect_SpawnForEnemy runs. What a kind-0x81 floor is is not
    worked out yet.
-   In: a, the monster. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the monster. Out: nothing. */
 void Actor_CheckSpecialFloor(ActorF2 *a) {
     u8 kind;
     Vec3 probe;
@@ -750,16 +661,13 @@ void Actor_CheckSpecialFloor(ActorF2 *a) {
     }
 }
 
-/* Chooses what a monster does about its target, as Crow_ChooseActionF2 does for the crow: with its wait set (timer3),
+/* Chooses what the crow does about its target, as Crow_ChooseActionF2 does: with its wait set (timer3),
    it goes on its way (action 1, step 0xA); it keeps moving (action 1, step 8) when its interest in the target is under
    250, the target is down or dying (status bits 0x8DC8), or it does not notice the target within 800 game units; else
    it attacks: action 2, step 0 ten times in 16, step 1 otherwise. It sets the step's timer and tells the other
-   machines. Nothing names this function in the code yet.
-   In: t, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_006F6F10(Thing *t) {
+   machines. Crow_StepFlyAtTarget calls it.
+   In: t, the crow. Out: nothing. */
+void Crow_ChooseActionOnTarget(Thing *t) {
     DrawObjFull *target = t->target;
 
     if (target != NULL) {
@@ -771,7 +679,7 @@ void func_006F6F10(Thing *t) {
             t->act[0] = 1;
             t->act[1] = 0xA;
         } else {
-            if (t->interest[(u8)t->unkC25][t->targetIndex] < 250 || (target->status & 0x8DC8)) {
+            if (t->interest[t->targetIsNpc][t->targetIndex] < 250 || (target->status & 0x8DC8)) {
                 t->act[0] = 1;
                 t->act[1] = 8;
             } else if (Enemy_Notices(t, target, 0x10000, 10, 800.0f) == 0) {
@@ -793,11 +701,7 @@ void func_006F6F10(Thing *t) {
 /* Starts a monster on a new action and step from its first piece, keeping the old action and step, and sets the step's
    timer. It also marks the change to be sent to the other machines (tellOthers: 0x20 for action 10, 1 otherwise). Many
    monsters' steps call it (the crow, falls, knock-backs, lunges).
-   In: t, the monster; act, the action; step, the step. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the monster; act, the action; step, the step. Out: nothing. */
 void Enemy_EnterActionStep(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -815,11 +719,7 @@ void Enemy_EnterActionStep(Thing *t, s32 act, s32 step) {
 
 /* Entry 0x13 of the job table D_0074EE20: starts effect 12 at four fixed places (D_0074FD70), each given the job's
    first two numbers, then ends the job. What the effect looks like is not worked out yet.
-   In: job, the job. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: job, the job. Out: nothing. */
 void Job_SpawnFourEffects(EffectJob *job) {
     f32 m[16];
     s32 i;
@@ -836,25 +736,21 @@ void Job_SpawnFourEffects(EffectJob *job) {
     Job_Clear(job);
 }
 
-/* Says whether a monster's attack animation is at its striking frames: animation frames 0 to 28 of motion 0x82, or 150
-   to 168 of motion 0xD3 (animation frames; which monster is not worked out yet, and nothing names this function yet).
-   In: a, the monster. Out: 1 at those frames, else 0.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Says whether enemy type 41's attack animation is at its striking frames: animation frames 0 to 28 of motion 0x82, or
+   150 to 168 of motion 0xD3 (animation frames). Enemy41_StepAttack asks it.
+   In: a, the monster. Out: 1 at those frames, else 0. */
 s32 Motion_IsInHitWindow(ActorF2 *a) {
     f32 frame;
 
-    switch (a->unk1F2) {
+    switch (a->motionId) {
     case 0x82:
-        frame = a->motionTracks;
+        frame = a->motionFrame;
         if (!(frame < 0.0f) && frame <= 28.0f) {
             return 1;
         }
         break;
     case 0xD3:
-        frame = a->motionTracks;
+        frame = a->motionFrame;
         if (!(frame < 150.0f) && frame <= 168.0f) {
             return 1;
         }
@@ -866,12 +762,8 @@ s32 Motion_IsInHitWindow(ActorF2 *a) {
 /* A monster leaving by a door (Enemy_LeaveByDoor): it looks up the door's first route point (the answer is not used),
    then moves its group's entry to the room behind the door and tells the other machines
    (EnemySet_MoveThroughLinkAndTell, event 0x23, with a random 0 to 7).
-   In: a, the monster; node, the route node; slot, the door link. Out: nothing.
-   Name: worked out from what it does (the name says NPC; it is a monster's).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Npc_PickRouteSpot(ActorF2 *a, s32 node, s32 slot) {
+   In: a, the monster; node, the route node; slot, the door link. Out: nothing. */
+void Enemy_MoveGroupThroughDoor(ActorF2 *a, s32 node, s32 slot) {
     Vec3 pos;
 
     Enemy_PickRoutePoint(&pos, (s8)node, (s8)a->room);
@@ -881,38 +773,31 @@ void Npc_PickRouteSpot(ActorF2 *a, s32 node, s32 slot) {
 
 /* A copy of Thanatos's move picker (Thanatos_PickSpottedAction) for the monster that walks between rooms
    (Enemy_UpdateBrain): it picks one of sixteen moves at random from the table D_00750050 (action, step and piece; the
-   piece is then set to 0xFF, the move's start), the move's wait before it may pick again (unkD6B), and its time
+   piece is then set to 0xFF, the move's start), the move's wait before it may pick again (pickWait), and its time
    (timer1) from one of four in D_24A598, given in 60ths of a second (divided by gFrameStep). It keeps its random pick
-   and counter in D_24B2C8 and D_24B2D0. It skips Thanatos's room check.
-   In: a, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00702220(ActorF2 *a) {
+   and counter in gEnemy41Roll and gEnemy41Loop. It skips Thanatos's room check.
+   In: a, the monster. Out: nothing. */
+void Enemy41_PickSpottedAction(ActorF2 *a) {
     s32 i;
 
-    D_24B2C8 = random_number(1) & 0xF;
-    for (D_24B2D0 = 0; (i = D_24B2D0) < 3; D_24B2D0++) {
-        a->act[i] = D_00750050[D_24B2C8][i];
+    gEnemy41Roll = random_number(1) & 0xF;
+    for (gEnemy41Loop = 0; (i = gEnemy41Loop) < 3; gEnemy41Loop++) {
+        a->act[i] = D_00750050[gEnemy41Roll][i];
     }
     a->act[2] = 0xFF;
     a->act[3] = 0;
-    a->unkD6B = D_00750053[D_24B2C8 * 4];
+    a->pickWait = D_00750053[gEnemy41Roll * 4];
     a->timer1 = D_24A598[random_number(1) & 3];
     a->timer1 = a->timer1 / gFrameStep;
 }
 
-/* Says whether a monster has just changed to motion 0x6E, 0x6F or 0x70 (its new motion, unk1F2, differs from the last
-   one, unk212). Which monster, and what these animations are, is not worked out yet; nothing names this function yet.
-   In: a, the monster. Out: 1 or 0.
-   Name: worked out from what it does (the name says NPC; monsters use it).
+/* Says whether enemy type 41 plays animation 0x6E, 0x6F or 0x70 on its first animation layer (motionId) while the
+   second (unk212) plays another. What these animations are is not worked out yet. Its door steps ask it.
+   In: a, the monster. Out: 1 or 0. */
+s32 Enemy41_IsInSpecialMotion(ActorF2 *a) {
+    u16 second = a->motionId;
 
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Npc_IsInSpecialMotion(ActorF2 *a) {
-    u16 second = a->unk1F2;
-
-    if (second == a->unk212) {
+    if (second == a->secondMotionId) {
         return 0;
     }
     if ((u32)(second - 0x6E) <= 1U || second == 0x70) {
@@ -921,15 +806,11 @@ s32 Npc_IsInSpecialMotion(ActorF2 *a) {
     return 0;
 }
 
-/* Turns parts of a monster's model by turns it keeps: the first set (unkD2C) on the bone numbered unkD3D and on bone 4,
-   the second (unkD3E) on the bone numbered unkD4F. When unkD51 is 0 both are switched off. Which parts these are (a
-   head, a neck) is not worked out yet; nothing names this function yet.
-   In: a, the monster. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Npc_ApplyBoneAngles(ActorF2 *a) {
+/* Turns parts of enemy type 41's model by turns it keeps: the first set (unkD2C) on the bone numbered unkD3D and on
+   bone 4, the second (unkD3E) on the bone numbered unkD4F. When unkD51 is 0 both are switched off. Which parts these
+   are (a head, a neck) is not worked out yet. Enemy41_Update calls it once a frame.
+   In: a, the monster. Out: nothing. */
+void Enemy41_ApplyBoneAngles(ActorF2 *a) {
     if (a->unkD51 == 0) {
         a->unkD2C = 0;
         a->unkD3E = 0;
@@ -946,21 +827,19 @@ void Npc_ApplyBoneAngles(ActorF2 *a) {
 
 /* Runs the phase an NPC's conversation has reached (scriptPhase), once a frame from Npc_RunTalk: 0 waits for the story
    to reach the talk (Npc_StartConversation), 1 makes the NPC safe from hits and starts its scripted action
-   (func_007038F0), 2 waits for that action to end (func_007039B0), 3 keeps the NPC standing by (func_00703A00).
-   In: t, the NPC. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_007037C0(ActorF2 *t) {
+   (Npc_SetUpConversation), 2 waits for that action to end (Npc_WaitForTalkAction), 3 keeps the NPC standing by
+   (func_00703A00).
+   In: t, the NPC. Out: nothing. */
+void Npc_RunTalkPhase(ActorF2 *t) {
     switch (t->scriptPhase) {
     case 0:
         Npc_StartConversation(t);
         break;
     case 1:
-        func_007038F0(t);
+        Npc_SetUpConversation(t);
         break;
     case 2:
-        func_007039B0(t);
+        Npc_WaitForTalkAction((Npc *)t);
         break;
     case 3:
         func_00703A00(t);
@@ -969,68 +848,56 @@ void func_007037C0(ActorF2 *t) {
 }
 
 /* Action 5 of the monster whose action table is D_00750110 (one that walks between rooms; its steps are D_00750150).
-   Once a frame it runs the current step, but first, while it is free to pick (unkD6B 0) and finds a target
-   (Enemy_PickTarget, interest 250), it attacks (Thanatos_PickAttackSecondCopy) when the target is within 150 game units
-   and half a turn of its view (Enemy_NoticeBrainTargetB), else picks one of its random moves (func_007086A0).
-   In: a, the monster. Out: nothing.
-   Name: worked out from what it does (the name says NPC; it is a monster's).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Npc_UpdateBrainA(ActorF2 *a) {
-    if (a->unkD6B == 0 && Enemy_PickTarget(a, 0xFA) != 0) {
+   Once a frame it runs the current step, but first, while it is free to pick (pickWait 0) and finds a target
+   (Enemy_PickTarget, within 250 game units), it attacks (Thanatos_PickAttackSecondCopy) when the target is within 150
+   game units and half a turn of its view (Enemy_NoticeBrainTargetB), else picks one of its random moves
+   (Enemy41_PickSpottedActionB). In: a, the monster. Out: nothing. */
+void Enemy41_RunAction5(ActorF2 *a) {
+    if (a->pickWait == 0 && Enemy_PickTarget(a, 0xFA) != 0) {
         if (Enemy_NoticeBrainTargetB(a, 0x8000, 150.0f) != 0) {
             Thanatos_PickAttackSecondCopy(a);
             return;
         }
-        func_007086A0(a);
+        Enemy41_PickSpottedActionB(a);
         return;
     }
     D_00750150[a->act[1]](a);
 }
 
 /* Action 6 of the same monster (D_00750110, steps D_00750160), once a frame: with no target it runs
-   Enemy_ResetShapesAndDecide (not
-   named yet). When this machine runs the room, the monster is not in either of two animations (D_0071A140, D_0071A146)
-   and it notices its target within 100 game units, it attacks (Thanatos_PickAttackSecondCopy); else it runs the current
-   step.
-   In: a, the monster. Out: nothing.
-   Name: worked out from what it does (the name says NPC; it is a monster's).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Npc_UpdateBrainB(ActorF2 *a) {
+   Enemy_ResetShapesAndDecide. When this machine runs the room, the monster is not in either of two animations
+   (D_0071A140, D_0071A146) and it notices its target within 100 game units, it attacks (Thanatos_PickAttackSecondCopy);
+   else it runs the current step.
+   In: a, the monster. Out: nothing. */
+void Enemy41_RunAction6(ActorF2 *a) {
     void *target = a->target;
 
-    D_24B2EC = target;
+    gEnemy41TargetB = target;
     if (target == NULL) {
         Enemy_ResetShapesAndDecide(a);
         return;
     }
-    if (Player_OwnsActorRoom(a) != 0 && a->unk1F2 != D_0071A140[0] && a->unk1F2 != D_0071A146[0]
-        && Enemy_NoticesIfRunHere(a, D_24B2EC, 0x4718, 0xE, 100.0f) != 0) {
+    if (Player_OwnsActorRoom(a) != 0 && a->motionId != D_0071A140[0] && a->motionId != D_0071A146[0]
+        && Enemy_NoticesIfRunHere(a, gEnemy41TargetB, 0x4718, 0xE, 100.0f) != 0) {
         Thanatos_PickAttackSecondCopy(a);
         return;
     }
     D_00750160[a->act[1]](a);
 }
 
-/* Says whether a monster should let go of its target (kept in D_24B2EC), the same test as Caterpillar_ShouldDropTarget.
-   A player or NPC is let go when out of the game, down or dying (status bits 0x400 or 8) or in motion kind 0xA; any
-   other target when the monster's unkC4A is 0 (what it holds is not known yet).
-   In: a, the monster. Out: 1 to let go, else 0.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 func_00705AA0(ActorF2 *a) {
+/* Says whether a monster should let go of its target (kept in gEnemy41TargetB), the same test as
+   Caterpillar_ShouldDropTarget. A player or NPC is let go when out of the game, down or dying (status bits 0x400 or 8)
+   or in motion kind 0xA; any other target when the monster's toldOthers is 0. In: a, the
+   monster. Out: 1 to let go, else 0. */
+s32 Enemy41_ShouldDropTargetB(ActorF2 *a) {
     ActorF2 *t;
 
-    t = D_24B2EC;
+    t = gEnemy41TargetB;
     switch (t->type) {
     case ACTOR_TYPE_PLAYER:
     case ACTOR_TYPE_NPC:
         if (Char_IsOutOfGame((DrawObjFull *)t, 0) == 0) {
-            t = D_24B2EC;
+            t = gEnemy41TargetB;
             if (!(t->unkBB8 & 0x400)) {
                 if (t->motionKind != 0xA && !(t->unkBB8 & 8)) {
                     break;
@@ -1039,7 +906,7 @@ s32 func_00705AA0(ActorF2 *a) {
         }
         return 1;
     default:
-        if (a->unkC4A == 0) {
+        if (a->toldOthers == 0) {
             return 1;
         }
         break;
@@ -1047,14 +914,11 @@ s32 func_00705AA0(ActorF2 *a) {
     return 0;
 }
 
-/* The same copy of Thanatos's move picker as func_00702220, for the monster of D_00750110 (Npc_UpdateBrainA,
-   Enemy_StepAction): one of sixteen moves at random from D_00750240, the wait from D_00750243, the time from one of
-   four in D_24A5D0 in 60ths of a second (divided by gFrameStep); its random pick and counter are D_24B2F0 and D_24B2F8.
-   In: a, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_007086A0(ActorF2 *a) {
+/* The same copy of Thanatos's move picker as Enemy41_PickSpottedAction, for the monster of D_00750110
+   (Enemy41_RunAction5, Enemy_StepAction): one of sixteen moves at random from D_00750240, the wait from D_00750243, the
+   time from one of four in D_24A5D0 in 60ths of a second (divided by gFrameStep); its random pick and counter are
+   D_24B2F0 and D_24B2F8. In: a, the monster. Out: nothing. */
+void Enemy41_PickSpottedActionB(ActorF2 *a) {
     s32 i;
 
     D_24B2F0 = random_number(1) & 0xF;
@@ -1063,22 +927,17 @@ void func_007086A0(ActorF2 *a) {
     }
     a->act[2] = 0xFF;
     a->act[3] = 0;
-    a->unkD6B = D_00750243[D_24B2F0 * 4];
+    a->pickWait = D_00750243[D_24B2F0 * 4];
     a->timer1 = D_24A5D0[random_number(1) & 3];
     a->timer1 = a->timer1 / gFrameStep;
 }
 
-/* The same test as Npc_IsInSpecialMotion (just changed to motion 0x6E, 0x6F or 0x70), a second copy for another
-   monster. Nothing names this function yet.
-   In: a, the monster. Out: 1 or 0.
-   Name: worked out from what it does.
+/* The same test as Enemy41_IsInSpecialMotion (animation 0x6E, 0x6F or 0x70 on the first layer only), a second copy.
+   In: a, the monster. Out: 1 or 0. */
+s32 Enemy41_IsInSpecialMotionB(ActorF2 *a) {
+    u16 second = a->motionId;
 
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Npc_IsInSpecialMotion2(ActorF2 *a) {
-    u16 second = a->unk1F2;
-
-    if (second == a->unk212) {
+    if (second == a->secondMotionId) {
         return 0;
     }
     if ((u32)(second - 0x6E) <= 1U || second == 0x70) {
@@ -1088,31 +947,23 @@ s32 Npc_IsInSpecialMotion2(ActorF2 *a) {
 }
 
 /* Counts the frames while this machine runs the monster's room (Player_OwnsActorRoom); every 30 frames (1 second) it
-   sets the monster's message number (unkC54) to 0x47 to send to the others, and starts counting again. Runs once a
+   sets the monster's message number (tellOthers) to 0x47 to send to the others, and starts counting again. Runs once a
    frame from Enemy_StepAction.
-   In: a, the monster. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Npc_TickLoopTimer(ActorF2 *a) {
+   In: a, the monster. Out: nothing. */
+void Enemy41_SendEverySecond(ActorF2 *a) {
     if (Player_OwnsActorRoom(a) != 0) {
-        a->unkD66++;
-        if (a->unkD66 >= 0x1E) {
-            a->unkC54 = 0x47;
-            a->unkD66 = 0;
+        a->sendTimer++;
+        if (a->sendTimer >= 0x1E) {
+            a->tellOthers = 0x47;
+            a->sendTimer = 0;
         }
     }
 }
 
-/* The same as Npc_ApplyBoneAngles (turns two parts of the model by the turns it keeps), a second copy for another
-   monster. Nothing names this function yet.
-   In: a, the monster. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Npc_ApplyBoneAngles2(ActorF2 *a) {
+/* The same as Enemy41_ApplyBoneAngles (turns two parts of the model by the turns it keeps), a second copy, which
+   Enemy41_UpdateB calls.
+   In: a, the monster. Out: nothing. */
+void Enemy41_ApplyBoneAnglesB(ActorF2 *a) {
     if (a->unkD51 == 0) {
         a->unkD2C = 0;
         a->unkD3E = 0;
@@ -1128,20 +979,16 @@ void Npc_ApplyBoneAngles2(ActorF2 *a) {
 }
 
 /* Entry 1 of the action table D_007502E0 (a File 2 monster not worked out yet), once a frame. Its step number (act[1])
-   says what to do: 0 sets its width and depth sizes to 1, starts its first animation (func_00709C60) and moves on to
-   step 1; 1 plays the animation on (Enemy_AdvanceTracksAndLoop); any other step hides it.
-   In: a, the monster. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   says what to do: 0 sets its width and depth sizes to 1, starts its first animation (Enemy44Part_StartMotion) and
+   moves on to step 1; 1 plays the animation on (Enemy_AdvanceTracksAndLoop); any other step hides it. In: a, the
+   monster. Out: nothing. */
 void Actor_PlayThenHide(ActorF2 *a) {
     switch (a->act[1]) {
     case 0:
         a->act[1]++;
         a->scaleZ = 1.0f;
         a->scaleX = 1.0f;
-        func_00709C60((Thing *)a, 0, 0.0f);
+        Enemy44Part_StartMotion((Thing *)a, 0, 0.0f);
         break;
     case 1:
         Enemy_AdvanceTracksAndLoop((DrawObjFull *)a, 1.0f);
@@ -1152,54 +999,46 @@ void Actor_PlayThenHide(ActorF2 *a) {
     }
 }
 
-/* Finds the two monsters this one works with: the first live enemy of type 15 (kept in unkD38) and the first of type 42
-   (unkD3C), each when it has none yet. Which monsters these types are is not worked out yet; nothing names this
-   function yet.
-   In: a, the monster. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Finds the two monsters enemy type 44 works with: the first live enemy of type 15 (kept in partA) and the first of
+   type 42 (partB), each when it has none yet. Enemy44_Start calls it.
+   In: a, the monster. Out: nothing. */
 void Enemy_FindLinkedKinds(ActorLinksF2 *a) {
     ActorF2 *p;
 
-    if (a->unkD38 == NULL) {
+    if (a->partA == NULL) {
         for (p = gEnemyList; p != NULL; p = p->next) {
             if (p->active != 0 && p->kind == 0xF) {
-                a->unkD38 = p;
+                a->partA = p;
                 break;
             }
         }
     }
-    if (a->unkD3C == NULL) {
+    if (a->partB == NULL) {
         for (p = gEnemyList; p != NULL; p = p->next) {
             if (p->active != 0 && p->kind == 0x2A) {
-                a->unkD3C = p;
+                a->partB = p;
                 return;
             }
         }
     }
 }
 
-/* Says whether a monster in motion 0 or 1 is free to act: 1 when neither of its two partner monsters (types 15 and 42,
-   found by Enemy_FindLinkedKinds) is in motion 1 or 2; a missing partner counts as free. Nothing names this function
-   yet.
-   In: a, the monster. Out: 1 or 0.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 func_0070F8F0(ActorLinksF2 *a) {
+/* Says whether enemy type 44 in motion 0 or 1 is free to act: 1 when neither of its two partner monsters (types 15 and
+   42, found by Enemy_FindLinkedKinds) is in motion 1 or 2; a missing partner counts as free. Its chase, route walk and
+   return steps ask it.
+   In: a, the monster. Out: 1 or 0. */
+s32 Enemy44_ArePartsFree(ActorLinksF2 *a) {
     s8 n;
     ActorF2 *p;
 
     if (a->motion == 0 || a->motion == 1) {
         n = 0;
-        if ((p = a->unkD38) == NULL) {
+        if ((p = a->partA) == NULL) {
             n++;
         } else if (p->motion != 1 && p->motion != 2) {
             n++;
         }
-        if ((p = a->unkD3C) == NULL) {
+        if ((p = a->partB) == NULL) {
             n++;
         } else if (p->motion != 1 && p->motion != 2) {
             n++;
@@ -1211,21 +1050,16 @@ s32 func_0070F8F0(ActorLinksF2 *a) {
     return 0;
 }
 
-/* Sends a monster to its action 4 when it should be: with no health left to step 2 (its death), or when
-   Enemy44_HurtSecondPart says it was hit to step 0. Called by func_0070C2B0 and Enemy44_ChooseNextStep, two of its
-   steps.
-   In: a, the monster. Out: 1 when it changed action, else 0.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Sends enemy type 44 to its action 4 when it should be: with no health left to step 2 (its death), or when
+   Enemy44_HurtSecondPart says it was hit to step 0. Its steps call it.
+   In: a, the monster. Out: 1 when it changed action, else 0. */
 s32 Enemy_CheckDeathOrHit(ActorF2 *a) {
     if (a->hp <= 0) {
-        func_0070DE40(a, 4, 2);
+        Enemy44_SetAction(a, 4, 2);
         return 1;
     }
     if (Enemy44_HurtSecondPart(a, 0, 0) != 0) {
-        func_0070DE40(a, 4, 0);
+        Enemy44_SetAction(a, 4, 0);
         return 1;
     }
     return 0;
@@ -1233,12 +1067,9 @@ s32 Enemy_CheckDeathOrHit(ActorF2 *a) {
 
 /* Starts the first live enemy of type 62 whose number (unk4) is id: its timer one frame behind this monster's, its
    turns cleared, and, when this monster's player (unkC56) is in the game, facing that player; it then starts its action
-   3 from the beginning. Which monsters these are is not worked out yet; nothing names this function yet.
-   In: a, the monster; id, the number to look for. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_0070FDC0(ActorF2 *a, u8 id) {
+   3 from the beginning. Enemy44_StepSendParts calls it.
+   In: a, the monster; id, the number to look for. Out: nothing. */
+void Enemy44_WakeThrownPart(ActorF2 *a, u8 id) {
     ActorF2 *p;
     ActorF2 *found = NULL;
 

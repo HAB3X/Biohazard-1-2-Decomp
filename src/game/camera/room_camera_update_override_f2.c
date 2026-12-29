@@ -10,16 +10,14 @@
 /* Every frame of play (Game_UpdateFrame): runs the special view something asked for (gRoomCameras.view), or picks the
    room's normal camera when there is none or it has just ended. The special views:
    1 follow our player while they are busy at a door (motion kind 0xA) or in motion kind 0x3A;
-   2 look through the door they open (motion kind 0xA). Both start RoomCamera_RunItemOrDoorView and a door light, and
-   end when the motion ends; until then the normal camera is not picked;
+   2 look through the door they open (motion kind 0xA). Both start RoomCamera_RunDoorView and a door light, and
+   end when the motion ends; until then the normal camera is not picked, but for
+   once in the first frame of view 2;
    3 end a forced camera at once;
    4 count a forced camera's time down (frames, 30 a second; the times 0xFFFF and 0xFFFE never run out; any time but
      0xFFFE also ends when the player becomes busy, status bit 0x4000000); the map cannot be opened meanwhile.
    match: the views that end jump to the one call at the end; with the call written out at each place the function is
-   ten instructions longer.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   ten instructions longer. */
 void RoomCamera_UpdateOverride(void) {
     RoomCams *cams = &gRoomCameras;
     DrawObjFull *p = &gPlayers[gRoomCameras.playerNo];
@@ -33,12 +31,13 @@ void RoomCamera_UpdateOverride(void) {
                 goto choose;
             }
             cams->step++;
+            /* fall through */
         case 1:
             if (p->motionKind == MOTION_KIND_AT_DOOR || p->motionKind == MOTION_KIND_AT_DOOR_LOOK) {
-                t = create_callback_task(0, RoomCamera_RunItemOrDoorView);
+                t = create_callback_task(0, RoomCamera_RunDoorView);
                 if (t != NULL) {
                     t->kind = 1;
-                    create_callback_task(0, Task_LightFollowPlayer);
+                    create_callback_task(0, Task_LightFacePlayerOnce);
                     cams->now = CAMERA_NONE;
                     cams->step++;
                 } else {
@@ -63,12 +62,13 @@ void RoomCamera_UpdateOverride(void) {
         case 0:
             cams->step++;
             RoomCam_ChooseAndUpdate();
+            /* fall through */
         case 1:
             if (p->motionKind == MOTION_KIND_AT_DOOR) {
-                t = create_callback_task(0, RoomCamera_RunItemOrDoorView);
+                t = create_callback_task(0, RoomCamera_RunDoorView);
                 if (t != NULL) {
                     t->kind = 2;
-                    create_callback_task(0, Task_LightFollowPlayer);
+                    create_callback_task(0, Task_LightFacePlayerOnce);
                     cams->now = CAMERA_NONE;
                     cams->step++;
                 } else {

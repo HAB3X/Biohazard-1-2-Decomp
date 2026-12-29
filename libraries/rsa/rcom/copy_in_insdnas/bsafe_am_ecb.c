@@ -6,9 +6,7 @@
    to scramble, unscramble and check its data; the player sees only the check's progress. Names are RSA's, from the
    RCOM 1.1.0 source in open-bn (the published source of Sony's BB Navigator). Words such as function table, block
    and chaining rule are explained in libraries/README.md. Error numbers here are the inner ones (9 not supported, 11
-   not set up yet, 16 out of memory), listed in libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   not set up yet, 16 out of memory), listed in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_am_ecb.c
 /* This overlay's C already defines these under their address names. */
@@ -27,9 +25,7 @@ typedef struct EcbContext {
 /* Says how much working memory the "no chaining" rule needs: 8 bytes (where its block memory is, and the block
    size). Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int ECBQuery(unsigned int *contextLen)
 {
     *contextLen = 8;
@@ -38,9 +34,7 @@ static int ECBQuery(unsigned int *contextLen)
 
 /* Takes memory for one block. The block size in bytes is the first byte of the settings. Out: 0, or 16 when memory
    runs out. Runs during the DNAS check, when a scrambler with the "no chaining" rule starts.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int ECBInit(EcbContext *ctx, void *unused, const unsigned char *info)
 {
     unsigned int len = *info;
@@ -73,10 +67,7 @@ static int ECBInit(EcbContext *ctx, void *unused, const unsigned char *info)
    Name: RSA's, from the RCOM source in open-bn.
 
    Code note: the block copy helper is called CBC_COPY_BLOCK because this file shares it with the usual chaining rule
-   (CBC); it only copies.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   (CBC); it only copies. */
 static int ECBEncryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -106,9 +97,7 @@ static int ECBEncryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCt
 /* Unscrambles every whole block of the data, each on its own. A part block left at the end is not touched and not
    counted in the output length. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int ECBDecryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -137,9 +126,7 @@ static int ECBDecryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCt
 
 /* Finishes a message; the "no chaining" rule has nothing to finish. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int ECBFinal(EcbContext *ctx)
 {
     return 0;
@@ -147,9 +134,7 @@ static int ECBFinal(EcbContext *ctx)
 
 /* Gives the block size in bytes. Out: 0, or 11 ("not set up yet") when it has not been set.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int ECBGetBlockLen(EcbContext *ctx, unsigned int *blockLen)
 {
     unsigned int len = ctx->len;
@@ -163,9 +148,7 @@ static int ECBContextDestructor(EcbContext *ctx);
 /* Arranges for the block memory to be wiped and freed when the scrambler's working record (its working memory) is
    freed. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int ECBSetContextDestructor(BsafePoolEntry *entry)
 {
     entry->destructor = (BsafeDestructorFn)ECBContextDestructor;
@@ -174,9 +157,7 @@ static int ECBSetContextDestructor(BsafePoolEntry *entry)
 
 /* Wipes the block memory with zeros, so no data is left behind, and frees it. Out: 0. Runs during the DNAS check,
    when a scrambler with the "no chaining" rule is destroyed.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int ECBContextDestructor(EcbContext *ctx)
 {
     if (ctx == 0)
@@ -191,9 +172,7 @@ static int ECBContextDestructor(EcbContext *ctx)
 /* Fills the table's "change the starting value" place: the "no chaining" rule has no starting value (RSA named this
    stand-in Restart). Out: 9, "not supported".
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int ECBRestart(void)
 {
     return 9;

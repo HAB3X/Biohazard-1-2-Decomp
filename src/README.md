@@ -1,79 +1,63 @@
-# Start here: what do you want to look at?
+# Source
 
-One tree for both games. Folders are sorted by subject.
+One tree for both games, sorted by subject.
 
-| Folder | What it is |
+| Folder | Contents |
 |---|---|
-| **[game/](game)** | Playing the game: enemies, characters, the partners' AI, items, rooms. **Most people want this one** |
-| **[engine/](engine)** | Drawing, sound, files, memory, controllers, movies |
-| **[menus/](menus)** | The screens you see: title screen, character select, inventory, map and files, results |
-| **[online/](online)** | Everything for playing online: the lobby, the game session, the connection, the disc check |
-| **[offline_mode/](offline_mode)** | Playing offline: the game's messages without a network |
+| [game/](game) | gameplay: enemies, characters, partner AI, items, rooms |
+| [engine/](engine) | drawing, sound, files, memory, controllers, movies |
+| [menus/](menus) | title screen, character select, inventory, map and files, results |
+| [online/](online) | lobby, game session, connection, DNAS |
+| [offline_mode/](offline_mode) | the game's messages without a network |
 
-A folder called `not_sorted_yet/` is code whose place nobody has worked out yet. Help is welcome.
+Library code is in [libraries/](../libraries), code only the USA and Europe discs have in [regional/](../regional).
+`not_sorted_yet/` holds code without a known place. Each folder's README lists its files and functions.
 
-Every folder has its own page (its README). Many start with **How it works**: what that part does in the game, the
-data it reads, how it works in a few steps, its key numbers, what is not worked out yet, and where to read more.
+## File names
 
-Other companies' code the games were built with is not here but in [libraries/](../libraries). You can ignore it to work on
-the games.
-
-## Which game is a file for?
-
-The file's name says it, and so does its first line.
-
-| Name ends in | First line | Built for |
+| Ending | First comment | Built for |
 |---|---|---|
-| `_f1` (`moth_f1.c`) | `/* FILE 1 ONLY ... */` | Biohazard Outbreak (File 1) |
-| `_f2` (`movie_f2.c`) | `/* FILE 2 ONLY ... */` | Biohazard Outbreak File 2 |
-| neither (`movie.c`) | `/* BOTH GAMES ... */` | Both. Where the two differ, the code says `#ifdef VERSION_F2` |
+| `_f1` | `/* FILE 1 ONLY ... */` | Outbreak (File 1) |
+| `_f2` | `/* FILE 2 ONLY ... */` | Outbreak File 2 |
+| none | `/* BOTH GAMES ... */` | both, with `#ifdef VERSION_F2` where they differ |
 
-The files of the disc check installer have no ending, but only File 2 has that program, so they are File 2's.
+The DNAS installer's files have no ending, but only File 2 has that program. The first comment can also name a region,
+for example `/* FILE 1 JP/US ONLY ... */` ([docs/VERSIONS.md](../docs/VERSIONS.md)).
 
-So to read one game's code, read the files with no ending and the files with that game's ending.
+## Function comments
 
-## What a function's comment tells you
-
-Every finished function of the games has a comment above it in everyday words. It says what the function does, then a
-few labelled lines:
-
-| Line | What it says |
+| Label | Contents |
 |---|---|
-| `Name:` | where the function's name came from: worked out from what it does, or taken from another game's records, such as Monster Hunter 1's symbols |
-| `Games:` | File 1 only, File 2 only, or both games |
-| `Versions:` | which releases of the game the code is for ([docs/VERSIONS.md](../docs/VERSIONS.md)) |
-| `When it runs:` | when the game calls it, where that is known (for example every frame, or once when a room loads) |
-| `Code note:` | why a line is written oddly: only that spelling rebuilds the original program |
+| `Name:` | where the name comes from |
+| `Games:` | which games and regions build the function |
+| `Versions:` | which releases the code was written for, and how others differ |
+| `When it runs:` | when the game calls it |
+| `Code note:`, `match:` | why a line is written oddly: other forms give other bytes |
+| `@bug:` | a bug of the original game ([docs/ORIGINAL_BUGS.md](../docs/ORIGINAL_BUGS.md)) |
 
-Times are given in frames and in seconds. The game runs 30 frames a second, so 30 frames is one second. A bug that was
-already in the original game is marked `@bug:` and listed in [docs/ORIGINAL_BUGS.md](../docs/ORIGINAL_BUGS.md); the code
-keeps it, because it has to rebuild the original exactly. Words the comments use are in
-[docs/GLOSSARY.md](../docs/GLOSSARY.md), and the game's numbers are named in [docs/VALUES.md](../docs/VALUES.md).
+Gameplay runs at 30 frames a second. Terms are in [docs/GLOSSARY.md](../docs/GLOSSARY.md), numbers in
+[docs/VALUES.md](../docs/VALUES.md).
 
-## Things with no folder of their own
+## Things without a folder
 
-**Difficulty** has no code of its own: each part of the game looks its numbers up by the difficulty.
-
-| What changes with the difficulty | Where |
+| What | Where |
 |---|---|
-| Which enemies a room gets, and their hit points | [game/enemies/placement/placement_enemy_list.c](game/enemies/placement/placement_enemy_list.c) |
-| How long an enemy waits between actions | `EnemySet_StartRandomTimer` in [game/enemies/common_update/common_update.c](game/enemies/common_update/common_update.c); [game/enemies/targeting/targeting_interest_and_waits.c](game/enemies/targeting/targeting_interest_and_waits.c) |
-| The items in a room | [game/items/room_items/room_items.c](game/items/room_items/room_items.c) |
-| How much damage a player takes | `D_006F9BE0` in [game/player/player.c](game/player/player.c) |
-| A player's health (File 2) | [game/player/player_model_slots.c](game/player/player_model_slots.c) |
-| How far a lock-pick gets, by difficulty | `Lockpick_RollProgress` in [game/game_flow/flags_and_messages/door_flags.c](game/game_flow/flags_and_messages/door_flags.c) |
-| The difficulty's name on screen | `get_mode_and_difficulty_label` in [engine/text/text.c](engine/text/text.c) |
+| Enemies per room and their health, by difficulty | [placement_enemy_list.c](game/enemies/placement/placement_enemy_list.c) |
+| Enemy waits, by difficulty | `EnemySet_StartRandomTimer` in [common_update.c](game/enemies/common_update/common_update.c), [targeting_interest_and_waits.c](game/enemies/targeting/targeting_interest_and_waits.c) |
+| Items in a room, by difficulty | [room_items.c](game/items/room_items/room_items.c) |
+| Damage to players, by difficulty | `D_006F9BE0`, used in [player.c](game/player/player.c) |
+| Player health, by difficulty (File 2) | [player_model_slots.c](game/player/player_model_slots.c) |
+| Lock-picking, by difficulty | `Lockpick_RollProgress` in [door_flags.c](game/game_flow/flags_and_messages/door_flags.c) |
+| Difficulty names | `get_mode_and_difficulty_label` in [text.c](engine/text/text.c) |
+| Mixing herbs and other items | [carried_items_and_combining.c](game/items/inventory/carried_items_and_combining.c) |
+| Partners picking up items and ammunition | [picking_up_items.c](game/partner_ai/picking_up_items.c) |
 
-**Mixing herbs and other items** is in [game/items/inventory/carried_items_and_combining.c](game/items/inventory/carried_items_and_combining.c).
-**Weapons** are in `game/weapons/`; the partners' use of ammunition is in [game/partner_ai/picking_up_items.c](game/partner_ai/picking_up_items.c).
+## Finding code
 
-## Finding one thing
+- `python3 -I tools/where.py Moth_LeaveWall` takes a name, part of one, or an address.
+- `python3 -I tools/map.py` writes `build/map.html`.
+- [docs/FOLLOW_ONE_ENEMY.md](../docs/FOLLOW_ONE_ENEMY.md) goes through one enemy,
+  [docs/enemies/](../docs/enemies/README.md) has a page for each of eight types.
 
-- **One function:** `python tools/where.py Moth_LeaveWall` gives its file and what is next to it. Part of a name or an address
-  works too.
-- **Clicking around:** `python -I tools/map.py`, then open `build/map.html`. Pick File 1 or File 2 and go on from there.
-- **Learning how the game works:** [follow one enemy](../docs/FOLLOW_ONE_ENEMY.md) from the room loading to it dying, then
-  the [page for each enemy](../docs/enemies/README.md).
-
-After moving or adding files, run `python -I tools/signs.py`. It rewrites every folder's page and the sign at the top of each
-file. A new file is built into the program its folder is listed with in `tools/folders.py`.
+`python3 -I tools/signs.py` writes the folder READMEs and the first comment of each file. Run it after you add, move or
+rename files. `tools/folders.py` decides which program a folder is built into.

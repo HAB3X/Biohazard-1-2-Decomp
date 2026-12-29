@@ -13,7 +13,6 @@ extern s16 D_006F17C4[][16];
 extern s16 D_006F17CE[][16];
 extern void *D_006F1710[][2]; /* per character kind and model: the two-handed weapon's part curve */
 extern s16 D_006F17B0[][16]; /* per hold style: [8] the motion turning one way, [9] the other */
-extern SetSlotByte D_0071A031[]; /* an enemy set slot's thing */
 extern u16 D_0023ACC8; /* frames between the volleys of a held shot */
 extern u8 D_006DC478[];
 extern s32 D_00389660[];

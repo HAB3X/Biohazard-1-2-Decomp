@@ -3,17 +3,14 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc_26B3A0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libpad2_port.h"
 extern int sceDbcDeleteSocket(int port);
 
 /* Closes a controller connection. In: `port`, the connection's number. Out: 1 when closed, or the error from the
    controller-port library (libdbc).
    Called by Pad_EndLibs, scePad2End.
-   Name: from Sony's library names (Syphon Filter's decomp).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Sony's library names (Syphon Filter's decomp). */
 // src: SYPHON src/lib/libdbc/libdbc_26B3A0.c scePad2DeleteSocket
 int scePad2DeleteSocket(int port) {
     int r = sceDbcDeleteSocket(port);

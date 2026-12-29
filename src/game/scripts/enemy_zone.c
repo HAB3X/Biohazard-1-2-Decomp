@@ -1,7 +1,5 @@
 /* BOTH GAMES | game > scripts > enemy_zone.c */
-/* GAME.BIN: room script op 0x167 (359), a flag set when enemies are in a zone of kind 12 (a box in the room).
-   Games: Both games.
-   Versions: Japanese. */
+/* GAME.BIN: room script op 0x167 (359), a flag set when enemies are in a zone of kind 12 (a box in the room). */
 
 #include "common.h"
 #include "script_args.h"
@@ -12,9 +10,7 @@
    The script gives five numbers: the zone's number; 0 for an event flag or 1 for a scene flag; the flag; the
    enemies' group number (each enemy has one); and a mode. Mode 0 needs any one of those enemies inside; mode 1 needs
    every one of them inside. The room's script runs it, for example to open a way once the enemies are in a place.
-   Returns 0 (the script goes on). Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Returns 0 (the script goes on). */
 s32 Scr_SetFlagWhenEnemiesInZone(u32 *args) {
     s32 id;
     u32 flag;
@@ -35,7 +31,7 @@ s32 Scr_SetFlagWhenEnemiesInZone(u32 *args) {
     if (gFreeZoneCount == 0x80) {
         return 0;
     }
-    for (z = gZoneList; z != NULL; z = z->next) {
+    for (z = gZoneList; z != NULL; z = z->prev) {
         if (z->kind == 12 && z->u.id == 0 && z->unk44 == id) {
             z->on = 1;
             /* match: (kept this way to rebuild the original exactly) found is set to 0 only here, once the zone is

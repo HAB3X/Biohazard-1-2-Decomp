@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libmpeg > sendipu.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libmpeg/sendipu.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl.h"
@@ -21,9 +19,7 @@
    that size, a short list of the pieces is written, and one copy that works through the whole list is started. In:
    `dec`, the decoder; `data`, `size`, the data (in bytes).
    Name: from Sony's library names (Digimon World 4's decomp).
-   Only sceMpegAddBs calls it, and nothing in the game calls sceMpegAddBs, so this does not run in the game.
-   Games: Both games.
-   Versions: Japanese. */
+   Only sceMpegAddBs calls it, and nothing in the game calls sceMpegAddBs, so this does not run in the game. */
 // src: DW4 src/sony/libmpeg/sendipu.c _sendDataToIPU
 void _sendDataToIPU(_sceMpegDecoder *dec, unsigned char *data, int size)  {
     /* The list must start at an address that is a multiple of 16 bytes for the copy hardware: round up to the next

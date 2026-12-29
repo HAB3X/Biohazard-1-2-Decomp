@@ -17,11 +17,7 @@
    on bones 0 and 2 towards the matching points on the other, and is kept out of the capsules (rods) between bones
    0 and 1 and between 2 and 3. Her zombie form uses its own bone list.
    When the game runs it: once a frame for each character with a face (Char_UpdateFace).
-   In: o, the character. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the character. Out: nothing. */
 void Char_UpdateHangingBones(DrawObjFull *o) {
     f32 d[3];
     f32 v[3];

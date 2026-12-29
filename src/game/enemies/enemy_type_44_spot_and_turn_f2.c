@@ -8,10 +8,7 @@
 
 /* Walks to its spot for at most 30 seconds, until it is within 200 units or out of health, then plays its last motion
    there and ends the step.
-   Runs as entry 5 of the table that Enemy_RunStepAndCountDown reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 5 of the table that Enemy_RunStepAndCountDown reads. */
 void Enemy44_StepWalkToSpot(ActorF2 *o) {
     f32 dx;
     f32 dz;
@@ -22,8 +19,8 @@ void Enemy44_StepWalkToSpot(ActorF2 *o) {
         o->act[2]++;
         Enemy44_PickMotion(o, 0, 4);
         o->timer1 = 900 / gFrameStep;
-        *(FourFloats *)&o->unkC8C = *D_0024A60C[0];
-        *(FourFloats *)o->sphere = *(FourFloats *)&o->unkC8C;
+        *(FourFloats *)&o->bodySphere = *D_0024A60C[0];
+        *(FourFloats *)o->sphere = *(FourFloats *)&o->bodySphere;
         *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
         Enemy_ForgetTargets(o);
         break;
@@ -31,11 +28,11 @@ void Enemy44_StepWalkToSpot(ActorF2 *o) {
         dx = D_00750850.x - o->pos[0];
         dz = D_00750850.z - o->pos[2];
         d = Math_SafeSqrt(dx * dx + dz * dz);
-        if ((--o->timer1 < 0 || d < 200.0f || o->hp <= 0) && o->motionTracks >= o->unk1EC) {
+        if ((--o->timer1 < 0 || d < 200.0f || o->hp <= 0) && o->motionFrame >= o->motionLoopFrame) {
             o->act[2]++;
         } else {
             o->rot[1] +=
-                S16_ClampAbs((s16)((s16)Geom_HeadingTo(o->pos, &D_00750850.x) - o->rot[1]) + 0x7FFF + 1, o->unkBF8);
+                S16_ClampAbs((s16)((s16)Geom_HeadingTo(o->pos, &D_00750850.x) - o->rot[1]) + 0x8000, o->turnSpeed2);
         }
         Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         break;
@@ -53,10 +50,7 @@ void Enemy44_StepWalkToSpot(ActorF2 *o) {
 
 /* Watches the player its message names: more than 135 degrees off, it starts to turn round, and while it turns it
    follows the player. Its other way in plays motion 0x29 on its arms, then turns it round at once.
-   Runs as entry 7 of the table that Enemy_RunStepAndCountDown reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 7 of the table that Enemy_RunStepAndCountDown reads. */
 void Enemy44_StepTurnToPlayer(ActorF2 *o) {
     s32 turn;
     s16 motion;
@@ -73,11 +67,11 @@ void Enemy44_StepTurnToPlayer(ActorF2 *o) {
         motion = o->motion;
         if (motion == 0 || motion == 1) {
             if ((s16)turn <= -0x6000 || (s16)turn >= 0x6000) {
-                func_0070DE40(o, 2, 3);
+                Enemy44_SetAction(o, 2, 3);
                 o->act[3] = o->unkC56;
             }
         } else if (motion == 2 || motion == 3) {
-            o->rot[1] += S16_ClampAbs((s16)turn + 0x7FFF + 1, o->unkBF6);
+            o->rot[1] += S16_ClampAbs((s16)turn + 0x7FFF + 1, o->turnSpeed);
         }
         Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         break;
@@ -97,7 +91,7 @@ void Enemy44_StepTurnToPlayer(ActorF2 *o) {
         o->rot[1] += -0x8000;
         Enemy44_PickMotion(o, 0, 0);
         if ((s8)Enemy_CheckDeathOrHit(o) == 0) {
-            func_0070DE40(o, 2, 3);
+            Enemy44_SetAction(o, 2, 3);
             o->act[3] = o->unkC56;
         }
         break;
@@ -106,10 +100,7 @@ void Enemy44_StepTurnToPlayer(ActorF2 *o) {
 
 /* Starts a motion on one of its tracks, with a blend that fits what it does now, or lets the track run on when it plays
    that motion already. Notes the motion of the body and of either arm.
-   Runs when Enemy44_AdvanceMotions, Enemy44_PickMotion, Enemy44_StartGlowChange and 9 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy44_AdvanceMotions, Enemy44_PickMotion, Enemy44_StartGlowChange and 9 more call it. */
 void Enemy44_StartTrackMotion(DrawObjFull *o, s32 motion, u16 track, f32 start) {
     s32 id;
     s32 layer = track;
@@ -164,10 +155,7 @@ void Enemy44_StartTrackMotion(DrawObjFull *o, s32 motion, u16 track, f32 start) 
 }
 
 /* How far o has to turn to look at another: the turn it has noted when there is no other.
-   Runs when Enemy44_AnswerNearestPlayer, Enemy44_ChooseStep, Enemy44_SendPart and 3 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy44_AnswerNearestPlayer, Enemy44_ChooseStep, Enemy44_SendPart and 3 more call it. */
 s16 Enemy44_GetTurnTo(ActorF2 *o, ActorF2 *to) {
     s16 turn = o->targetAngle; /* @bug: reads o before it looks whether there is one */
 

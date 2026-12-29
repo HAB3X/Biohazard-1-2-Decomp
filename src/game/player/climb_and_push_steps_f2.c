@@ -6,10 +6,7 @@
 #include "climb_and_push_steps_f2.h"
 
 /* Steps 0x13 and 0x47: walks to its spot at an object and climbs over the low or the high one.
-   Runs as entries 19 and 71 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 19 and 71 of the table that Char_RunKindStep reads. */
 void Char_StepClimbOnto(DrawObjFull *o) {
     f32 v[3];
 
@@ -108,10 +105,7 @@ void Char_StepClimbOnto(DrawObjFull *o) {
 }
 
 /* Steps 0x14, 0x3B and 0x41: walks to its spot and climbs down, one motion for each.
-   Runs as entries 20, 59 and 65 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 20, 59 and 65 of the table that Char_RunKindStep reads. */
 void Char_StepClimbDown(DrawObjFull *o) {
     f32 v[3];
 
@@ -121,7 +115,7 @@ void Char_StepClimbDown(DrawObjFull *o) {
     o->castsShadow = 0;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
-        if (Char_IsAheadClear(o)) {
+        if (Char_HasOccupantAhead(o)) {
             func_0068AA90(o->unkCB0, o->kind);
         }
     }
@@ -132,7 +126,7 @@ void Char_StepClimbDown(DrawObjFull *o) {
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->motionPassed = 0;
-        if (Char_IsAheadClear(o)) {
+        if (Char_HasOccupantAhead(o)) {
             if (is_session_submode_1_or_2() == 1) {
                 if (is_session_offline() == 1) {
                     if (o->kind != 0) {
@@ -207,10 +201,7 @@ void Char_StepClimbDown(DrawObjFull *o) {
 
 /* Step 0x36: walks to the object it is to climb, waits until it may when others play along, and climbs onto it; by a
    height of 100 or 200 units.
-   Runs as entry 54 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 54 of the table that Char_RunKindStep reads. */
 void Char_StepClimbOntoRoomModel(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->noHitTimer = 0xFF;
@@ -246,7 +237,7 @@ void Char_StepClimbOntoRoomModel(DrawObjFull *o) {
             stop_root(o);
             or_primary_motion_track_flags_82(o);
             if (o->flags & 2) {
-                switch ((u32)func_0068B270(o->unkCB0)) {
+                switch ((u32)Grid_GetTopHeight(o->unkCB0)) {
                 case 100:
                 default:
                     Char_StartMotionRef(o, 0.0f, 10.0f, D_0071DF10);
@@ -299,7 +290,7 @@ void Char_StepClimbOntoRoomModel(DrawObjFull *o) {
             Grid_AddStander(o->unkCB0, o->kind);
         }
         or_primary_motion_track_flags_82(o);
-        switch ((u32)func_0068B270(o->unkCB0)) {
+        switch ((u32)Grid_GetTopHeight(o->unkCB0)) {
         case 100:
         default:
             Char_StartMotion(o, 0x202B, 0.0f, 10.0f);
@@ -322,10 +313,7 @@ void Char_StepClimbOntoRoomModel(DrawObjFull *o) {
 }
 
 /* Step 0xB2: pushes an object, faster when someone helps; whoever comes second keeps in step with the first.
-   Runs as entry 178 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 178 of the table that Char_RunKindStep reads. */
 void Char_StepPushRoomModel(DrawObjFull *o) {
     RoomObjRec *r = &gRoomObjects[o->unkCB0 & 0x1F];
     u8 j;
@@ -378,7 +366,7 @@ void Char_StepPushRoomModel(DrawObjFull *o) {
                 p = &gPlayers[j];
                 if ((p->status & 0x20000000) && o->unkCB0 == p->unkCB0) {
                     or_primary_motion_track_flags_82(o);
-                    Char_StartMotionRef(o, ((ActorF2 *)p)->motionTracks, 10.0f, D_0071DEB0);
+                    Char_StartMotionRef(o, ((ActorF2 *)p)->motionFrame, 10.0f, D_0071DEB0);
                     Actor_SetTrackRestartMarks(o);
                 }
             }
@@ -411,10 +399,7 @@ void Char_StepPushRoomModel(DrawObjFull *o) {
 
 /* Steps 0x35, 0x5E and 0x63: climbs the rungs that are left, then steps off the ladder.
    match: a goto here, as the original jumps the same way.
-   Runs as entries 53, 94 and 99 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 53, 94 and 99 of the table that Char_RunKindStep reads. */
 void Char_StepLeaveLadder(DrawObjFull *o) {
     f32 d;
 
@@ -511,10 +496,7 @@ play:
 }
 
 /* Step 0x60: lies down when it does not yet, waits, and gets up to the side its head is at.
-   Runs as entry 96 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 96 of the table that Char_RunKindStep reads. */
 void Char_StepLieThenGetUp(DrawObjFull *o) {
     f32 d;
 
@@ -635,10 +617,7 @@ void Char_StepLieThenGetUp(DrawObjFull *o) {
 }
 
 /* Step 0x2E: plays one of five motions up to a frame, waits there until it is told to go on, and plays the rest.
-   Runs as entry 46 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 46 of the table that Char_RunKindStep reads. */
 void Char_StepHoldMotionUntilTold(DrawObjFull *o) {
     u8 condition = o->condition;
 

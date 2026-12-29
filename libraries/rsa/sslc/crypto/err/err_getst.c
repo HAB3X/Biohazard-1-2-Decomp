@@ -10,8 +10,7 @@
    - look-up table (hash table): a table that finds an entry fast through a number worked out from the entry (its
      look-up number).
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/err/err.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -96,9 +95,7 @@ int pid_cmp();
    the job's number times 13, which spreads neighbouring numbers over the table. Out: that number.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_getst.c pid_hash
 unsigned long pid_hash(a)
 ERR_STATE *a;
@@ -109,9 +106,7 @@ ERR_STATE *a;
 /* Compares two jobs' error lists by their job numbers, for the look-up table. Out: 0 when they belong to the same job.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_getst.c pid_cmp
 int pid_cmp(a, b)
 ERR_STATE *a, *b;

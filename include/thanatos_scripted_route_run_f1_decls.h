@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > thanatos_scripted_route_run_f1_decls.h */
+/* FILE 1 ONLY | include > thanatos_scripted_route_run_f1_decls.h */
 #ifndef THANATOS_SCRIPTED_ROUTE_RUN_F1_DECLS_H
 #define THANATOS_SCRIPTED_ROUTE_RUN_F1_DECLS_H
 
@@ -21,7 +21,7 @@ s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 s32 Enemy_IsInView(Actor *t, f32 *to, u32 range);
 void or_primary_motion_track_flags_82(DrawObjFull *o);
 void Actor_ClearTrackRestartMarks(Actor *o);
-void Sound_StartFromBank(SndOwner *owner, s32 id, u8 table);
+void Attack_StartFromList(SndOwner *owner, s32 id, u8 table);
 void Enemy_RecoverFromHit(Thing *t);
 s16 Enemy_TurnTowardPos(Thing *t, void *pos, s16 a, u16 view, s8 b);
 s32 Enemy_IsTargetClose(Thing *t);

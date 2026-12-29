@@ -2,10 +2,7 @@
 /* FILE 1 ONLY | game > player > player_vibration_f1.c */
 /* Shaking this player's controller (File 1), and which online state messages may change a pair's step. The file
    builds with the older compiler mwcps2-3.0.3-020716 (its switch tables use `addi`, an add that stops the program on
-   overflow), as the original does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   overflow), as the original does. */
 
 #include "common.h"
 #include "ver.h"
@@ -29,14 +26,11 @@ u8 D_006DEC68[] = { 6, 6, 6, 7, 6, 7, 8, 6, 8 };
    start_pad0_vibration); how strong and how long each one is lives in that table, so the numbers here only pick one.
    Runs when the character is hurt, bleeds or is poisoned, mashes or breaks free in a hold, takes a health item's
    effect, and the like; you feel the controller shake. In: o, the character; a, as above. Out: nothing.
-   Name: worked out from what it does.
+
       Code note: match: (kept this way to rebuild the original exactly) the three-way choice for a hit is written as one
    expression that feeds one call, as the original does.
 
-   How the games differ: File 2's is in player_vibration_f2.c (its weapon row gives the shake directly).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's is in player_vibration_f2.c (its weapon row gives the shake directly). */
 void Player_StartVibration(DrawObjFull *o, s32 a) {
     s32 v;
     s32 p;
@@ -81,13 +75,9 @@ void Player_StartVibration(DrawObjFull *o, s32 a) {
    Runs when a whole-state or place message arrives (Char_ReceiveUpdate reads the answer as two yes-or-no parts: 1
    "keep our place", 2 "keep our step").
    In: t, the character; req. Out: 0, 1 or 3.
-   Name: worked out from what it does.
-      Code note: match: (kept this way to rebuild the original exactly) the step numbers that do nothing are listed
-   anyway, so the compiler builds the same table of jumps as the original.
-   The name is made of code words; it is listed for a rename.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+      Code note: match: (kept this way to rebuild the original exactly) the step numbers that do nothing are listed
+   anyway, so the compiler builds the same table of jumps as the original. */
 s32 classify_actor_action_A2(Thing *t, u8 *req) {
     s32 r = 1;
 

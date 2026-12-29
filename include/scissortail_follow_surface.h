@@ -13,7 +13,6 @@ s32 Scissortail_CannotStepSideways(
 void Quat_FromDirections(f32 *a, f32 *b, f32 *q);
 
 #ifdef VERSION_F2
-extern u8 D_0071A069[][0x60];   /* per set: whether its scissortail stays off the walls */
 #endif
 
 #endif

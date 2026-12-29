@@ -3,17 +3,12 @@
 #define SCENARIO_FLAG_JOBS_F2_H
 
 #include "common.h"
+#include "lamp_pattern_f2.h"
 #include "vu0.h"
 #include "job.h"
 #include "enemy_f2_steps.h"
 #include "row_views_f2.h"
 #include "effect.h"
-
-/* A row of a table of places (12 bytes), as far as its number. */
-typedef struct {
-    s16 a;
-    u8 unk2[10];
-} PlaceNumberRow;
 
 /* A job that asks whether to throw a switch. */
 typedef struct {
@@ -52,13 +47,12 @@ typedef struct {
 
 extern DrawObjFull gPlayers[];
 extern u32 gEventFlags[];
-extern PlayerByte D_47C804[];
 extern s8 D_00491359[];
 extern CameraByte gRoomCameraUse[];
 extern u8 gOptionsHalfRate[];
 extern RoomModelMats D_00470090;
 extern u8 gGameDifficulty[];
-extern PlaceNumberRow **D_0074FD30[];    /* by difficulty: four sets of rows */
+extern RoomVariantStep **D_0074FD30[];    /* by difficulty: four sets of rows */
 extern u8 D_003B31D5[];
 extern u16 D_003B31D6[][0x44];
 extern u32 D_0048FE78[];

@@ -36,11 +36,6 @@ typedef struct {
     s8 unk29;
 } BurstTail;
 
-typedef struct {
-    s32 id;
-    s32 flag;
-} CategorySixWork;
-
 typedef struct { u8 v[2]; } ChildKinds;
 
 typedef struct CodeCell {
@@ -136,8 +131,8 @@ typedef struct LiftedModel {
 typedef struct {
     s8 set;
     u8 pad1[7];
-    s16 frame1;
-    s16 frame0;
+    s16 motion1;
+    s16 motion0;
 } MotInfoCopy;
 
 typedef struct {

@@ -8,33 +8,26 @@
 #define AIM_PITCH(o) ((o)->aimPitchAdd + (o)->aimPitch)
 
 /* Gives weapon k's row in the table of throws (D_006E6A90).
-   match: it gives a byte back; a whole word loads the table in another order.
-   Games: File 1 only.
-   Versions: Japanese. */
+   match: it gives a byte back; a whole word loads the table in another order. */
 static inline u8 Weapon_ThrowRow(s32 k) {
     return D_006E5948[k][1];
 }
 
 /* match: gives v back. The original adds two of the three numbers in the other order, and only a call that is copied in
-   gives that.
-   Games: File 1 only.
-   Versions: Japanese. */
+   gives that. */
 static inline f32 IdF32(f32 v) {
     return v;
 }
 
 /* Lets the held item go: where it leaves the hand, how fast and turned how, by the kind of item and the aim. Puts it
    away when none are left. mode 0: our player throws, 1: another player's throw is copied. Returns -1 when it is not
-   ours to do.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   ours to do. */
 s32 Char_ThrowHeldItem(DrawObjFull *o, u8 mode) {
     ThrowAngles ang;
-    union { Vec3 v; f32 a[3]; struct { f32 x0, y1, z0; }; } pos;
+    union { Vec3 v; f32 a[3]; struct { f32 x0, y1, z0; }; } velocity;
     u8 *hand;
 
-    pos.v = *(Vec3 *)o->forward;
+    velocity.v = *(Vec3 *)o->forward;
     hand = &o->handItem;
     if (o->type != ACTOR_TYPE_NPC) {
         switch (mode) {
@@ -84,10 +77,10 @@ s32 Char_ThrowHeldItem(DrawObjFull *o, u8 mode) {
         o->aimHeight = 2;
     }
     ang = D_006E6A90[Weapon_ThrowRow((u16)o->weaponKind)].ang;
-    pos.a[0] *= D_006E6A90[Weapon_ThrowRow((u16)o->weaponKind)].speed;
-    pos.a[1] *= D_006E6A90[Weapon_ThrowRow((u16)o->weaponKind)].speed;
-    pos.a[2] *= D_006E6A90[Weapon_ThrowRow((u16)o->weaponKind)].speed;
-    pos.y1 = D_006E6A90[Weapon_ThrowRow((u16)o->weaponKind)].height[o->aimHeight];
+    velocity.a[0] *= D_006E6A90[Weapon_ThrowRow((u16)o->weaponKind)].speed;
+    velocity.a[1] *= D_006E6A90[Weapon_ThrowRow((u16)o->weaponKind)].speed;
+    velocity.a[2] *= D_006E6A90[Weapon_ThrowRow((u16)o->weaponKind)].speed;
+    velocity.y1 = D_006E6A90[Weapon_ThrowRow((u16)o->weaponKind)].height[o->aimHeight];
     if (D_003967EC[o->handItem].obj != NULL) {
         f32 off[3] = {0.0f, 0.0f, 0.0f};
         if ((u8)o->motionGroup == 0) {
@@ -100,11 +93,11 @@ s32 Char_ThrowHeldItem(DrawObjFull *o, u8 mode) {
         D_003967EC[o->handItem].obj->pos[1] = IdF32(off[1]) + D_003967EC[o->handItem].obj->pos[1];
         D_003967EC[o->handItem].obj->pos[2] = IdF32(off[2]) + D_003967EC[o->handItem].obj->pos[2];
     }
-    switch ((s8)ItemSlot_SpendAndLetGo(*hand, &pos, &ang)) {
+    switch ((s8)ItemSlot_SpendAndLetGo(*hand, &velocity, &ang)) {
     case 0:
         break;
     case 1:
-        Shot_Fire(o, o->mtx, pos.a, *hand);
+        Shot_Fire(o, o->mtx, velocity.a, *hand);
         request_actor_sound_or_class1_remap(o, 0);
         Char_TakeOutItem(o, *hand);
         *hand = 0;
@@ -112,7 +105,7 @@ s32 Char_ThrowHeldItem(DrawObjFull *o, u8 mode) {
         Char_TidyItems(o);
         break;
     case 2:
-        Shot_Fire(o, o->mtx, pos.a, *hand);
+        Shot_Fire(o, o->mtx, velocity.a, *hand);
         request_actor_sound_or_class1_remap(o, 0);
         *hand = 0;
         o->weaponKind = Char_GetHeldWeaponKind(o);
@@ -130,10 +123,7 @@ s32 Char_ThrowHeldItem(DrawObjFull *o, u8 mode) {
 }
 
 /* Takes one wrench (item 0x198) from the character's bag and lets it fly, as Char_ThrowHeldItem does with the held
-   item. Returns -1 when it is not ours to do.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   item. Returns -1 when it is not ours to do. */
 s32 Char_ThrowItem198(DrawObjFull *o, u8 mode) {
     ThrowAngles ang;
     union { Vec3 v; f32 a[3]; struct { f32 x0, y1, z0; }; } pos;

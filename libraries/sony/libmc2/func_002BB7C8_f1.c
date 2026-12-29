@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BB7C8.c.
    The function below compiles to the same bytes as Outbreak's, under the game's names. Everything else of
    the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libdbc/libdbc_rpc.h"
 typedef struct { int used; int sock; char pad[0x14]; } SBB7C8;
 extern SBB7C8 D_0026DDC8[];
@@ -15,9 +14,7 @@ extern void *memset(void *, int, unsigned int);
 /* Opens a connection to a memory card slot through the controller-port layer (cards and controllers share the same
    wiring). In: `in`, the port and slot, and the caller's options. Out: which of the library's two connection records was used, or -1 when both
    are taken or the port would not open.
-   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2CreateSocket calls it.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2CreateSocket calls it. */
 // src: SYPHON src/lib/func_002BB7C8.c _sceMcCoreCreateSocket
 int _sceMcCoreCreateSocket(DbcSocketParam *in) {
     DbcSocketParam s;

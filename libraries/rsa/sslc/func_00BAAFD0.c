@@ -13,8 +13,7 @@
      vouches for it.
    - text-armoured file (PEM), base-64: a key or certificate written as plain letters between BEGIN and END lines;
      base-64 writes any 3 bytes as 4 letters or digits.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -54,9 +53,7 @@ extern void X509_free(X509 *a);
    1 when no file is named; 0 on failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BAAFD0.c func_00BAAFD0
 int X509_load_cert_file(X509_LOOKUP *ctx, char *file, int type) {
     int ret = 0;

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > licker_start_reach_f1_decls.h */
+/* FILE 1 ONLY | include > licker_start_reach_f1_decls.h */
 #ifndef LICKER_START_REACH_F1_DECLS_H
 #define LICKER_START_REACH_F1_DECLS_H
 

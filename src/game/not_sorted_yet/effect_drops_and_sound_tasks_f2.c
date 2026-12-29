@@ -7,7 +7,7 @@
    functions a shot (any thing the game moves on its own each frame) can have; Shot_Update runs it every frame. Sound
    numbers name a sound of a sound bank (a numbered set of sounds); which sound each is has not been checked by ear.
    Callers named func_ plus an address are File 2 routines not yet turned into C. "@bug" marks a mistake in the original
-   game, kept so the game plays the same. Games: File 2 only. Versions: Japanese. */
+   game, kept so the game plays the same. */
 
 #include "common.h"
 #include "world_state.h"
@@ -121,18 +121,16 @@ typedef struct {
 } FollowTask;
 extern f32 D_00239CCC;
 
-/* Drops a shot straight down 51 game units a frame, starting below its owner (Effect_StartBelowActor also starts
-   effect 0x5F there on its first frame). Once it is below the floor it plays sound 1 of sound bank 12 for
-   its owner at that spot and ends. It is a shot step: Shot_Update runs it every frame. Which thing uses it in the game
-   is not worked out yet. Games: File 2 only. Versions: Japanese.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Drops a shot straight down 51 game units a frame from where it was made (on its first frame Effect_StartBelowActor
+   starts effect 0x5F below it). Once it is below the floor it plays sound 1 of sound bank 12 for its owner at that
+   spot and ends. It is a shot step: Shot_Update runs it every frame. Which thing uses it in the game is not worked out
+   yet. */
 void func_00553FE0(FallTask *t) {
     Thing *owner = t->owner;
     u8 kind;
 
     switch (t->state) {
-    /* first frame: start below the owner (falls through) */
+    /* first frame: start the effect below it (falls through) */
     case 0:
         t->state++;
         Effect_StartBelowActor(t);
@@ -154,9 +152,7 @@ void func_00553FE0(FallTask *t) {
 
 /* Plays sound 54 (0x36) of bank 2 at its place each time its trigger byte is set (by the code that touches it; that
    code is not traced yet), at most once every 15 frames (half a second at 30 a second), and ends when its story flag
-   (a flag of the world state's story flag bank) is set. It is a shot step: Shot_Update runs it every frame.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (a flag of the world state's story flag bank) is set. It is a shot step: Shot_Update runs it every frame. */
 void func_005540D0(FlagSoundFx *fx) {
     s16 id;
     u32 word;
@@ -186,9 +182,7 @@ void func_005540D0(FlagSoundFx *fx) {
 
 /* Plays sound 136 or 137 (0x88 or 0x89) of bank 2, picked at random, at its place each time its trigger byte is set
    (by code not traced yet), and ends when its timer (frames, 30 a second) runs out. It is a shot step: Shot_Update
-   runs it every frame.
-   Games: File 2 only.
-   Versions: Japanese. */
+   runs it every frame. */
 void func_005541A0(SoundFx *fx) {
     switch (fx->state) {
     case 0:
@@ -211,10 +205,7 @@ void func_005541A0(SoundFx *fx) {
    watched level, it plays one of two sounds of bank 2 (the task's sound number or the next one, at random) where the
    effect is, so the sound comes as the effect passes that height. Task_StartRoomSoundA
    and Task_StartRoomSoundB start it through File 2's room-sound starter (Sound_StartEffectTasks); it then runs every
-   frame.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   frame. */
 void Task_SoundWhenEffectDrops(FollowTask *t) {
     Obj250L *fx;
     Vec3 at;
@@ -247,10 +238,8 @@ void Task_SoundWhenEffectDrops(FollowTask *t) {
 /* A room sound task that follows an effect (found by its kind): every frame the effect's stage counter (a number in
    the effect's record that says how far through its play it is) equals the watched number, it plays one of two
    sounds of bank 2 (the task's sound number or the next one, at random). Task_StartRoomSoundA and
-   Task_StartRoomSoundB start it through File 2's room-sound starter (Sound_StartEffectTasks); it then runs every frame.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Task_StartRoomSoundB start it through File 2's room-sound starter (Sound_StartEffectTasks); it then runs every
+   frame. */
 void Task_SoundAtEffectStage(FollowTask *t) {
     Vec3 at;
 
@@ -276,10 +265,7 @@ void Task_SoundAtEffectStage(FollowTask *t) {
    scaled by scale unless that is 1 (full size). Actor_StartBoneEffectOnFrame (an animation event),
    Effect_Spawn41AtActor (the fall, knock-down and grab steps) and three File 2 routines not yet turned into C
    (AlphaHunter_KnockBackStepF2, AlphaHunter_StepThrown, Zombie_FallBySide) call it; which picture effect 0x41 is has
-   not been checked in the game.
-   Name: worked out from what it does. Games: File 2 only. Versions: Japanese.
-   Games: File 2 only.
-   Versions: Japanese. */
+   not been checked in the game. */
 void Effect_Spawn41AtBone(Actor *o, s32 bone, f32 scale) {
     f32 at[3];
     Obj250L *fx;
@@ -291,19 +277,16 @@ void Effect_Spawn41AtBone(Actor *o, s32 bone, f32 scale) {
     fx = Effect_Spawn(NULL, at, -1, 0x41, 0, 0x1A193,
         Effect_UpdateSimple);
     if (fx != NULL && scale != 1.0f) {
-        fx->velocity[2] = scale;
-        fx->velocity[1] = scale;
-        fx->velocity[0] = scale;
+        fx->size.z = scale;
+        fx->size.y = scale;
+        fx->size.x = scale;
     }
 }
 
 /* Starts effect 0x89 on the water below a point: it looks down from 300 game units above the point for a floor of
    kind 0x81 (water) and, only if it finds water, starts the effect 2 game units above it with the default tint.
    Enemy_SpawnFloorEffectAtFrame (an animation event),
-   RustedRods_StartDropAhead and a File 2 routine not yet turned into C (func_0058DBF0) call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   RustedRods_StartDropAhead and a File 2 routine not yet turned into C (Enemy16_SpawnSurfaceEffect) call it. */
 void spawn_surface_effect89(f32 *pos) {
     Vec3 p;
     u8 kind;
@@ -326,10 +309,7 @@ void spawn_surface_effect89(f32 *pos) {
 /* Starts a tinted effect 0x1E on the water below a point, when the character stands no higher than the water: it
    looks down from 200 game units above the point for a floor of kind 0x81 (water), starts the effect 3 game units
    above it, keeps it 300 frames (10 seconds at 30 a second) and then fades it. Character motion events call it
-   (MotEvent_Effect), and so does Effect_HitOnRandomBodyPart. Name: worked out from what it does. Games: File 2 only.
-   Versions: Japanese.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (MotEvent_Effect), and so does Effect_HitOnRandomBodyPart. */
 void Effect_SpawnTintedAtSurface(DrawObjFull *t, f32 *pos) {
     Vec3 p;
     u8 kind;
@@ -353,23 +333,19 @@ void Effect_SpawnTintedAtSurface(DrawObjFull *t, f32 *pos) {
     }
 }
 
-/* Starts an effect as Effect_SpawnWithDelay does, then scales it when scale is not 1 (full size), and tints it when
-   a tint is given. The tint is four numbers: three tint numbers and a fourth that, when not
-   1, sets the effect's drawn size too. Four File 2 routines not yet turned into C call it (Enemy18_StepFallOutInTurn,
-   Enemy_SpawnStepDustAtFrame, Enemy44_StepShrinkAndGrow and func_00710D60), so what the player sees is not worked out
-   yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Starts an effect as Effect_SpawnWithDelay does, then scales it when scale is not 1 (full size), and tints it when a
+   tint is given. The tint is four numbers: three tint numbers and a fourth that, when not 1, sets the effect's drawn
+   size too. Four File 2 routines not yet turned into C call it (Enemy18_StepFallOutInTurn, Enemy_SpawnStepDustAtFrame,
+   Enemy44_StepShrinkAndGrow and Enemy_StartEffectAtFrame), so what the player sees is not worked out yet. */
 void Effect_StartScaledAndTinted(s32 id, Mat44 *m, f32 *ofs, s16 life, f32 scale, f32 *tint) {
     Obj250L *fx;
 
     fx = Effect_SpawnWithDelay(id, m, ofs, life);
     if (fx != NULL) {
         if (scale != 1.0f) {
-            fx->velocity[2] = scale;
-            fx->velocity[1] = scale;
-            fx->velocity[0] = scale;
+            fx->size.z = scale;
+            fx->size.y = scale;
+            fx->size.x = scale;
             fx->unk23E = 4;
         }
         if (tint != NULL) {
@@ -383,13 +359,10 @@ void Effect_StartScaledAndTinted(s32 id, Mat44 *m, f32 *ofs, s16 life, f32 scale
 }
 
 /* Starts effect id at an offset from a place-and-turn (a matrix: the 16 numbers that hold a position and a turn; no
-   offset when ofs is NULL, none). A life other than 0 holds the start back by that many frames (30 a second). Answers
+   offset when ofs is NULL, none). A delay other than 0 holds the start back by that many frames (30 a second). Answers
    the effect, or nothing (NULL) when the effect pool (the game's fixed store of effects) is full.
-   Effect_StartScaledAndTinted and Effect_SpawnScaled call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-Obj250L *Effect_SpawnWithDelay(s32 id, Mat44 *m, f32 *ofs, s16 life) {
+   Effect_StartScaledAndTinted and Effect_SpawnScaled call it. */
+Obj250L *Effect_SpawnWithDelay(s32 id, Mat44 *m, f32 *ofs, s16 delay) {
     f32 zero[3] = {0.0f, 0.0f, 0.0f};
     Obj250L *fx;
 
@@ -397,9 +370,9 @@ Obj250L *Effect_SpawnWithDelay(s32 id, Mat44 *m, f32 *ofs, s16 life) {
         ofs = zero;
     }
     fx = Effect_Spawn(m, ofs, gEffectMasks[id], id, 0, 0x1A193,
-        life != 0 ? (void *)Effect_WaitThenStart : (void *)Effect_UpdateSimple);
+        delay != 0 ? (void *)Effect_WaitThenStart : (void *)Effect_UpdateSimple);
     if (fx != NULL) {
-        fx->timer0 = life;
+        fx->timer0 = delay;
     }
     return fx;
 }
@@ -407,10 +380,7 @@ Obj250L *Effect_SpawnWithDelay(s32 id, Mat44 *m, f32 *ofs, s16 life) {
 /* Starts effect 0x6D at a point and, with it, effect 0x75 (an effect of kind 0x35, moved each frame by
    Effect_UpdateFragmentShower), which waits a random 0 to 9 frames (30 a second) first. Two
    File 2 routines not yet turned into C call it (Scissortail_StepCallOut and Scissortail_StepComeOut), so what the
-   player sees is not worked out yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   player sees is not worked out yet. */
 void Effect_StartPairAtPoint(f32 *pos) {
     Obj250L *fx;
 
@@ -429,10 +399,7 @@ void Effect_StartPairAtPoint(f32 *pos) {
 
 /* Starts three effects at a point: 0x87 30 game units above it and two of 0x92 at it, the second held back for 3
    frames (0.1 seconds at 30 a second). A File 2 routine not yet turned into C calls it (Zombie_StepHideThenBurstUp),
-   so what the player sees is not worked out yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   so what the player sees is not worked out yet. */
 void Effect_StartThreeAroundPoint(f32 *pos) {
     Vec3 high;
     Obj250L *fx;

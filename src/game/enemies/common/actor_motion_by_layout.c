@@ -1,21 +1,21 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > enemies > common > actor_motion_by_layout.c */
-/* The start and advance of an actor's motion: when the motion is made for a smaller skeleton, the model's parts
-   lose their track numbers while it is read, and get them back after it. */
+/* The start and advance of an actor's motion. When a character or NPC plays a motion that moves 22 parts or the whole
+   model, the parts lose their track numbers while the motion is read, and get them back after it. */
 
 #include "actor_motion_by_layout.h"
 
 /* match: the three helpers here are static, for then the compiler knows which registers they leave alone. */
-/* Whether motion n is made for the smaller skeleton of a character's or an npc's model (or there is none).
-   match: a goto here, as the original jumps the same way.
+/* Whether motion n of a character or NPC moves 22 parts (0x16) or all the parts of its model (73 for form 1, else 36).
+   It answers yes, too, for any actor when there is no such motion.
+   match: the goto; with a plain return 0 in its place 2 of the 74 instructions differ, and with an if for the switch
+   the function is one instruction shorter.
    Runs when Motion_StartWithLayout and advance_motion_with_temp_track_ids call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 static s32 Motion_IsLayoutCompatible(Thing *t, s16 n) {
     MotionSlots *set = (MotionSlots *)t->motions[0];
     s16 *m;
-    s32 h = set->slot[(n / 100) * 200 + (n % 100) * set->stride - set->base];
+    s32 h = set->slot[(n / 100) * 200 + (n % 100) * set->stride - set->first];
 
     if (h == 0) {
         return 1;
@@ -45,15 +45,11 @@ no:
     return 0;
 }
 
-/* match: the count is read from the motion each time round. */
-#pragma push
-#pragma opt_loop_invariants off
-/* Takes the track number from each part of t's model that motion n lists.
+/* Takes the track number from the first parts of t's model, as many as motion n has.
    Both games. */
 static void Model_ClearBonePartsForMotion(Thing *t, s16 n) {
-    u8 *m = t->motions[0];
-    s32 k = ((n / 100) * 200 + (n % 100) * m[1] - m[0]) * 2;
-    MotionHead *r = (MotionHead *)mflRetrieve(((MotionSlots *)(k + (s32)m))->slot[0]);
+    MotionSlots *set = (MotionSlots *)t->motions[0];
+    MotionHead *r = (MotionHead *)mflRetrieve(set->slot[(n / 100) * 200 + (n % 100) * set->stride - set->first]);
     u32 i;
     TrackedPart **parts = ((ModelParts *)t->model)->parts;
 
@@ -61,7 +57,6 @@ static void Model_ClearBonePartsForMotion(Thing *t, s16 n) {
         parts[i]->track = 0;
     }
 }
-#pragma pop
 
 /* Gives each part of t's model its track number again.
    Both games. */
@@ -85,9 +80,7 @@ static void Model_RestoreBoneParts(Thing *t) {
 
 /* Advances the actor's motion by tick frames on every track. Returns whether the main one ended.
    Runs when Char_StepScriptedMotion calls it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 advance_motion_with_temp_track_ids(f32 tick, DrawObjFull *o) {
     MotionSlots *set = (MotionSlots *)((Thing *)o)->motions[0];
     s8 ended;
@@ -102,15 +95,16 @@ s8 advance_motion_with_temp_track_ids(f32 tick, DrawObjFull *o) {
             ended = Actor_AdvanceMainMotion((DrawObjFull *)o, tick);
         }
     } else {
-        for (i = set->base + 1; i < set->base + set->stride; i++) {
+        for (i = set->first + 1; i < set->first + set->stride; i++) {
             advance_track_and_extract_motion((DrawObjFull *)o, i, tick);
         }
-        ended = advance_track_and_extract_motion((DrawObjFull *)o, set->base, tick);
+        ended = advance_track_and_extract_motion((DrawObjFull *)o, set->first, tick);
     }
     return ended;
 }
 
-/* The id of a motion in a set; bit 0x8000 asks for the first track of a set of whole motions.
+/* The id of a motion in a set; bit 0x8000 asks for the first track of a set of whole motions. A set keeps 200 slots for
+   each hundred motion numbers; inside a hundred, each motion has one slot for each of its tracks (stride).
    Both games. */
 static inline u16 find_motion(MotionSlots *set, s16 motion) {
     if (motion & 0x8000) {
@@ -118,14 +112,11 @@ static inline u16 find_motion(MotionSlots *set, s16 motion) {
 
         return set->slot[(n / 100) * 200 + n % 100];
     }
-    return set->slot[(motion / 100) * 200 + (motion % 100) * set->stride - set->base];
+    return set->slot[(motion / 100) * 200 + (motion % 100) * set->stride - set->first];
 }
 
 /* Starts a motion on every track of the actor, blended in over blend frames, and notes where each one loops.
-   Runs when Char_StepScriptedMotion calls it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when Char_StepScriptedMotion calls it. */
 void Motion_StartWithLayout(f32 blend, DrawObjFull *o, s16 motion) {
     MotionSlots *set = (MotionSlots *)((Thing *)o)->motions[0];
     u32 flags;
@@ -151,16 +142,16 @@ void Motion_StartWithLayout(f32 blend, DrawObjFull *o, s16 motion) {
         }
     } else {
         for (i = 0; i < set->stride; i++) {
-            Actor_StartMotionTrack(o, (MotionSet *)set, motion, set->base + i, 0.0f, blend);
+            Actor_StartMotionTrack(o, (MotionSet *)set, motion, set->first + i, 0.0f, blend);
             if (motion & 0x8000) {
                 id = set->slot[((motion & 0x7FFF) / 100) * 200 + (motion & 0x7FFF) % 100];
             } else {
                 id = set->slot[(motion / 100) * 200 + (motion % 100) * set->stride + i];
             }
-            o->motionTracks[set->base + i].restart =
-                flGetMotionSetLoopInfo((u16)id, &o->motionTracks[set->base + i].unk8);
-            if (o->motionTracks[set->base + i].unk8 < 0.0f) {
-                o->motionTracks[set->base + i].unk8 = 0.0f;
+            o->motionTracks[set->first + i].restart =
+                flGetMotionSetLoopInfo((u16)id, &o->motionTracks[set->first + i].unk8);
+            if (o->motionTracks[set->first + i].unk8 < 0.0f) {
+                o->motionTracks[set->first + i].unk8 = 0.0f;
             }
         }
     }

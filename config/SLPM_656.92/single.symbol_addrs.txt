@@ -16,10 +16,12 @@ mark_partner_watching_other = 0x007E2270; // type:func guess
 can_partner_use_item_entry = 0x007E4B20; // type:func guess
 load_partner_carried_items = 0x007E5A60; // type:func guess
 pick_lowest_priority_item = 0x007E85E0; // type:func guess
-pick_lowest_priority_room_item = 0x007E8790; // type:func guess
+// src: BEHAVIOUR of a list of items, the best-ranked of items 15 to 18, the capsule shooters
+Partner_PickCapsuleShooter = 0x007E8790; // type:func
 // src: BEHAVIOUR its caller ranks the weapons the partner could hold by it, lowest first; for the four capsule shooters it ranks by what the player needs
 Partner_RankCapsuleShooter = 0x007E8930; // type:func
-choose_partner_item_to_load = 0x007E6EF0; // type:func guess
+// src: BEHAVIOUR picks the item goal 12 gives to the player
+Partner_ChooseItemToBring = 0x007E6EF0; // type:func
 choose_partner_item_for_lead = 0x007E7060; // type:func guess
 // src: BEHAVIOUR File 2's twin of Partner_TakeItem in File 1: the same steps and calls, its last argument is the place passed to ItemPlace_Take
 Partner_TakeItem = 0x007E9040; // type:func
@@ -82,3 +84,5 @@ gResultsHeadingColour = 0x007EE7F4; // guess
 gResultsMarkedColour = 0x007EE7F8; // guess
 gResultsGreyColour = 0x007EE7FC; // guess
 Partner_DoNothingF2 = 0x007DA6E0; // type:func guess
+// src: BEHAVIOUR by the partner's level with the player: whether it may help a held player (select_single_reference_state_five_task)
+gHelpWhenHeld = 0x007F1EB9;

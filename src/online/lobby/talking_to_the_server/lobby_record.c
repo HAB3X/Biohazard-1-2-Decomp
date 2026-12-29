@@ -1,10 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > lobby_record.c */
 /* NETWK.BIN: copying the player's record, as the server sent it (cnLBS_Read_PersonalRecord asked for it), into the
-   screen's own table (the answer handler PersonalRecord_OnAnswer passes D_00633E24). The record has up to 48 rows; each
-   row has seven numbers and the three players listed under it (who they are now and who they were). Start at
-   LobbyRecord_CopyPersonal.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   screen's own table (the answer handler PersonalRecord_OnAnswer passes D_00633E24). The record has up to 48 rows (File
+   2: 11); each row has seven numbers and the three players listed under it (who they are now and who they were). Start
+   at LobbyRecord_CopyPersonal. */
 #include "common.h"
 #include "netwk_ver.h"
 #include "open_source_newlib_decls.h"
@@ -59,7 +57,7 @@ typedef struct {
 typedef struct {
     u8 count;
     u8 unk1[BY_GAME(0xC, 4) - 1];
-    NetLobbyRecordRow rows[LOBBY_ROW_PARTS][48];
+    NetLobbyRecordRow rows[LOBBY_ROW_PARTS][BY_GAME(48, 11)];
 } NetLobbyRecord;
 
 /* Copies the player's personal record from the server's answer into table (the records screen's own table), when the
@@ -67,10 +65,8 @@ typedef struct {
    kind byte, the byte after it, the server's state byte and seven numbers (what each counts is not known yet), then the
    three players listed under each row (their state, team, 8-letter id and 16-letter handle, now and before). Always
    gives back 0.
-   Name: worked out from what it does.
-   How the games differ: File 1's rows have two parts (the players sit under the second); File 2's have one.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+
+   How the games differ: File 1's rows have two parts (the players sit under the second); File 2's have one. */
 s32 LobbyRecord_CopyPersonal(NetLobbyTable *table) {
     NetLobbyRecord *record = (NetLobbyRecord *)D_0067E7C4;
     s32 i;

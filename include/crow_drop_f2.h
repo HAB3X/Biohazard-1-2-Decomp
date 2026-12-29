@@ -12,7 +12,7 @@ typedef struct {
 
 extern EnemySet gEnemySets[];
 
-void Crow_LandWhenOnFloor(Thing *t);
+void Crow_SplashOnWater(Thing *t);
 void Crow_StartActionF2(Thing *t, s32 act, s32 step);
 void Enemy_EnterActionStep(Thing *t, s32 act, s32 step);
 void Enemy_SetMotion(Thing *t, s32 motion, f32 start);

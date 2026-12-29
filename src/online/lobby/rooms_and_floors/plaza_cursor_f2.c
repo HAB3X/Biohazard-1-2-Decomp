@@ -2,9 +2,7 @@
 /* NETWK.BIN (the online program), File 2: the plaza list's highlight bar and its two cursor lines (a plaza is the lobby
    server's top level; File 2's screens call plazas "areas"). Each is a widget (one moving picture on the screen) whose
    task runs every frame and follows the row the player has chosen (gLobbySelection.m.unk7). Frames are at 30 a second.
-   Colours are written 0xAABBGGRR: how solid first (0x80 is fully solid), then blue, green and red.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Colours are written 0xAABBGGRR: how solid first (0x80 is fully solid), then blue, green and red. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -24,11 +22,7 @@ typedef struct {
    over 8 back to its usual faint white. Runs every frame while the plaza list is on screen.
 
    Step map (w->step): 0 set up (picture 0x130, faint white: 0x4C solid, about 60% of fully solid), runs on into 1; 1
-   wait for a move; 2 brighten; 3 stay bright; 4 dim, then back to 1. A move during 2, 3 or 4 starts again from 1.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   wait for a move; 2 brighten; 3 stay bright; 4 dim, then back to 1. A move during 2, 3 or 4 starts again from 1. */
 void PlazaList_DrawBar(NetWidget *w) {
     F2BarRows rows = D_005D40E0;
     F2SlideWidget *f = (F2SlideWidget *)w;
@@ -51,7 +45,7 @@ void PlazaList_DrawBar(NetWidget *w) {
             w->step++;
             w->unk9 = 8;
             w->unkA = 8;
-            w->fadeSpeed = 0x16;
+            w->fadeStep = 0x16;
         }
         break;
     case 2:
@@ -68,11 +62,11 @@ void PlazaList_DrawBar(NetWidget *w) {
             w->colour = -1;
             w->unk8 = 0xE;
             w->unk9 = 8;
-            *(u16 *)&w->fadeSpeed = 0xFFEA;
+            *(u16 *)&w->fadeStep = 0xFFEA;
         } else {
             u32 c = (w->colour & 0xFF000000) >> 24;
 
-            c += (u16)w->fadeSpeed;
+            c += (u16)w->fadeStep;
             w->colour = ((c & 0xFF) << 24) | 0xFFFFFF;
         }
         break;
@@ -89,7 +83,7 @@ void PlazaList_DrawBar(NetWidget *w) {
         }
         break;
     case 4:
-        /* Step 4: grow fainter by 0x16 each frame (fadeSpeed is now -0x16) for 8 frames, then back to step 1. */
+        /* Step 4: grow fainter by 0x16 each frame (fadeStep is now -0x16) for 8 frames, then back to step 1. */
         if ((u8)w->unk38 != gLobbySelection.m.unk7) {
             w->unk38 = gLobbySelection.m.unk7;
             w->colour = 0x4CFFFFFF;
@@ -102,7 +96,7 @@ void PlazaList_DrawBar(NetWidget *w) {
         } else {
             u32 c = (w->colour & 0xFF000000) >> 24;
 
-            c += w->fadeSpeed;
+            c += w->fadeStep;
             w->colour = ((c & 0xFF) << 24) | 0xFFFFFF;
         }
         break;
@@ -119,10 +113,7 @@ void PlazaList_DrawBar(NetWidget *w) {
 
 /* One of the plaza list's two cursor lines: widget 0 a line across that follows the chosen row's y, widget 1 a line
    down that follows its x. When the row changes the line glides towards it (widget 0 after 5 frames) a sixteenth of the
-   way each frame for 8 frames, then jumps the rest. Runs every frame while the plaza list is on screen.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   way each frame for 8 frames, then jumps the rest. Runs every frame while the plaza list is on screen. */
 void PlazaList_DrawCursorLine(NetWidget *w) {
     F2CursorRows rows = D_005D41C0;
     F2SlideWidget *f = (F2SlideWidget *)w;

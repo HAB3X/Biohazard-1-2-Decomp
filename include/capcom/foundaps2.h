@@ -1,8 +1,9 @@
 #ifndef FOUNDAPS2_H
 #define FOUNDAPS2_H
 
+/* From 3rd Strike's decomp (sf33rd): the addresses in these comments are that game's. */
+
 #include "capcom/plcommon.h"
-#include "capcom/structs_3.h"
 #include "capcom/types_6.h"
 
 #define VRAM_CONTROL_SIZE 1344
@@ -14,7 +15,7 @@
 #define FL_TEXTURE_MAX 256
 
 extern u32 flLoadCheckColor[20];                             // size: 0x50, address: 0x57AA50
-extern u32 flLoadCheckTime[LOAD_CHECK_TIME_SIZE];            // size: 0x4, address: 0x57AAA0
+extern u32 flLoadCheckTime[LOAD_CHECK_TIME_SIZE];            // size: 0x50, address: 0x57AAA0
 extern s32 flLoadCheckTimeOld;                               // size: 0x4, address: 0x57AAF0
 extern s32 flLoadCheckCtr;                                   // size: 0x4, address: 0x57AAF4
 extern u32 flDebugTrueTimeFree[DEBUG_TRUE_TIME_SIZE];        // size: 0x10, address: 0x57AB00

@@ -2,33 +2,27 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan7.c */
 /* CRI Sofdec video: the length of a stream that has ended.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-/* The symbol lists still call SFCON_ReadTotSmplQue by a long made-up name; this line lets the code use CRI's name
-   (from Digimon World 4's decomp). */
-#define SFCON_ReadTotSmplQue Sofdec_try_dequeue_value_and_latest_shared_rate_candidate
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 
 /* Works out a file's length from its pictures: from the track's start to one picture after the last picture's time
    code, in the picture clock's units; 0 when no picture has been seen.
    Runs while a movie plays, at the join between two files played end to end (sfmpv_ConcatSub).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CalcVideoTotTime
 int sfmpv_CalcVideoTotTime(SfdPly *player) {
     SfdTimeRec *state = &player->tim.state;
     SfdTimeCode tc;
-    int position;
-    int size;
+    int time;
+    int unit;
     if (player->tim.best.valid == 0) {
         return 0;
     }
     tc = player->tim.best.tc;
     tc.add++;
-    SFTIM_Tc2Time(&tc, &position, &size);
-    return position - state->time;
+    SFTIM_Tc2Time(&tc, &time, &unit);
+    return time - state->time;
 }
 
 /* Works out a file's length from its sound: the time all the sound values so far take, less what was already counted
@@ -37,9 +31,7 @@ int sfmpv_CalcVideoTotTime(SfdPly *player) {
    of steps of CRI's ADX sound format), no values are added, at 44,100 a second. Out: the length; -1 when the sound's
    count is not in yet.
    Runs while a movie plays, at the join between two files played end to end (sfmpv_ConcatSub).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CalcAudioTotTime
 int sfmpv_CalcAudioTotTime(SfdPly *player) {
     SfdTim *timer = &player->tim;

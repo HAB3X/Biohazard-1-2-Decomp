@@ -14,7 +14,7 @@
 void Enemy30_RunMoveAction(Thing *t);
 void Enemy30_Attack(Thing *t);
 void Enemy30_RunHurtAction(Thing *t);
-void Enemy30_Die(Thing *t);
+void Enemy30_RunDownAction(Thing *t);
 
 /* Movement. */
 void Enemy30_JumpIn(Enemy *t);

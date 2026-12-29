@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > effects > effect_sample_part_channel11.c */
 /* Effects: starting a spinning particle, freeing an effect, reading a piece's fade channel, and the effect a
-   character's motion starts on it.
-   Games: Both games.
-   Versions: Japanese. */
+   character's motion starts on it. */
 
 #include "common.h"
 #include "world_state.h"
@@ -101,7 +99,7 @@ extern u8 Effect_DrawQueuedPart[];
 f32 Key_Interpolate(void *keys, s16 frame, s16 n, void *channel);
 void build_matrix_from_rotation_and_position(SpinFx *e);
 Obj250L *Effect_AllocForId(s16 id);
-void Effect_RunOwnerEffectStep(Thing *t);
+void Effect_RunOwnerEffectStep(Obj250L *e);
 void Effect_InitParts(Obj250L *p, void *def, void *parts, s32 mask);
 void Effect_ReleaseParts(Obj250L *p);
 void Effect_FindDefinition(Obj250L *p, void **out, u16 n);
@@ -114,10 +112,8 @@ void Effect_FindDefinition(Obj250L *p, void **out, u16 n);
    sideways 5 game units a frame (left or right at random); other variants go backwards 3 to 6 game units a frame,
    with a random change of -1.5 to +1.5 to the rising speed and a sideways drift of -0.15 to +0.15, unless mode is 5.
    No code calls it by name: it is reached through its effect's list of steps.
-   Name: worked out from what it does.
-   How the games differ: File 2 drifts only for modes below 5, and reads its own copy of the fade constant.
-   Games: Both games.
-   Versions: Japanese. */
+
+   How the games differ: File 2 drifts only for modes below 5, and reads its own copy of the fade constant. */
 void Effect_InitSpinningParticle(SpinFx *e) {
     f32 t;
 
@@ -168,10 +164,7 @@ void Effect_InitSpinningParticle(SpinFx *e) {
 /* Frees an effect's parts and gives the effect back to the pool when it ends (an effect's last step). The game
    has three copies of the same code at three addresses (Effect_Release, Effect_ReleaseCopyB and
    Effect_ReleaseCopyC), so all three are kept. No code calls it by name: effects reach it through their lists of
-   steps.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   steps. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
 void Effect_Release(Obj250L *p) {
     Effect_ReleaseParts(p);
@@ -179,10 +172,7 @@ void Effect_Release(Obj250L *p) {
 }
 
 /* The second of the three copies of Effect_Release (see there): frees an effect's parts and gives the effect back to
-   the pool at its last step. Effects reach it through their lists of steps.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the pool at its last step. Effects reach it through their lists of steps. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
 void Effect_ReleaseCopyB(Obj250L *p) {
     Effect_ReleaseParts(p);
@@ -190,10 +180,7 @@ void Effect_ReleaseCopyB(Obj250L *p) {
 }
 
 /* The third of the three copies of Effect_Release (see there): frees an effect's parts and gives the effect back to
-   the pool at its last step. Effects reach it through their lists of steps.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the pool at its last step. Effects reach it through their lists of steps. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
 void Effect_ReleaseCopyC(Obj250L *p) {
     Effect_ReleaseParts(p);
@@ -206,9 +193,7 @@ void Effect_ReleaseCopyC(Obj250L *p) {
    channel it keeps one minus the key value over 16, times scale (the effect's own level), in the piece's list of
    colour values (from 0, none, to 1, full: the list Effect_AdjustPartFade fades). Eff_SampleChildTrack calls it for
    each part, once a frame, when the effect's switch 0x100 is on.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Effect_SamplePartChannel11(PieceOwner *o, PieceState *st, f32 scale) {
     PieceSets *sets = o->sets;
     u8 *b = sets->b;
@@ -240,16 +225,14 @@ void Effect_SamplePartChannel11(PieceOwner *o, PieceState *st, f32 scale) {
    joint 8. Otherwise it sits 10 game units behind, turned half a turn, on joint 8 (the code also tests for mode 0x41
    there, which can never be true: a mode with bit 0x40 has already stopped). Effect_PlaceOnOwnerJoint reads both
    choices. In File 1 it starts only while one story flag (flag 18 of bank 7, bit 0x40000) is still off and the room
-   has a height in a table of one height for each room (D_006D8190; 0 is none).
-   Name: worked out from what it does.
-   How the games differ: File 2 has no flag or room test, and its update is func_005BD7D0 (File 1:
-   Effect_RunOwnerEffectStep).
-   Games: File 1 only.
-   Versions: Japanese. */
+   has a height in a table of one height for each room (gOwnerEffectRoomHeights; 0 is none).
+
+   How the games differ: File 2 has no flag or room test, and its update is its own copy (File 1:
+   Effect_RunOwnerEffectStep). */
 void Effect_StartOwnerEffect(void *owner, s32 mode) {
     Obj250L *fx;
     void *out[2];
-    f32 gate = D_006D8190[gOptionsRoom[0]];
+    f32 gate = gOwnerEffectRoomHeights[gOptionsRoom[0]];
 
     if (!(mode & 0x40) && !(gWorldState.flagBanks[7][0] & 0x40000) && gate != 0.0f && owner != NULL) {
         if ((fx = Effect_AllocForId(0x23)) != NULL) {
@@ -278,9 +261,7 @@ void Effect_StartOwnerEffect(void *owner, s32 mode) {
     }
 }
 #else
-/* File 2's copy of Effect_StartOwnerEffect (see the opening above the #ifdef).
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2's copy of Effect_StartOwnerEffect (see the opening above the #ifdef). */
 void Effect_StartOwnerEffect(void *owner, s32 mode) {
     Obj250L *fx;
     void *out[2];
@@ -296,7 +277,7 @@ void Effect_StartOwnerEffect(void *owner, s32 mode) {
             }
             fx->kind = 0x10;
             fx->visible = 0; /* not drawn */
-            fx->update = func_005BD7D0;
+            fx->update = Effect_RunOwnerEffectStep;
             fx->draw = Effect_DrawQueuedPart;
             fx->unk4 = mode;
             fx->mtx = &fx->mtxCopy;

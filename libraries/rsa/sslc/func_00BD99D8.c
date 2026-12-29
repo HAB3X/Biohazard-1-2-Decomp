@@ -5,8 +5,7 @@
    certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD99D8.c.
-   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -28,9 +27,7 @@ void *sk_new(s32);
 
 /* Makes a copy of a list (the list itself; the entries are shared). Out: the copy, or nothing when memory runs out.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used inside the secure-connection library the game's HTTPS link runs on. Called by X509_verify_cert.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used inside the secure-connection library the game's HTTPS link runs on. Called by X509_verify_cert. */
 // src: PES6 src/overlays/https/func_00BD99D8.c func_00BD99D8
 void *sk_dup(void *stack) {
     s32 data;

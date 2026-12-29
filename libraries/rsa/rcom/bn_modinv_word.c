@@ -4,8 +4,7 @@
    of the word base 2^64 modulo n (Ri, which BN_MONT_CTX_set_word uses) with the extended Euclidean algorithm on
    registers, starting from q = floor(2^64 / n) and r = 2^64 mod n computed from -n. The sign is tracked apart. Returns
    0 when n is not invertible.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -14,9 +13,7 @@
 /* Finds the number below `n` that, multiplied by 2 to the power 64, leaves a remainder of 1 when divided by `n` (the
    inverse of 2 to the power 64, taken by `n`). The Montgomery speed-up needs it once for each modulus. Out: that
    number, or 0 when there is none (`n` and 2 to the power 64 share a factor, as when `n` is even).
-   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BN_MONT_CTX_set_word calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BN_MONT_CTX_set_word calls it. */
 // src: OPENBN ref/rcom-1.1.0/bn_modinv_word.c BN_mod_inverse_word
 BN_ULONG BN_mod_inverse_word(n)
 BN_ULONG n;

@@ -36,6 +36,15 @@ typedef struct {
     f32 boundRadius;        /* 0x34: the radius of a sphere that holds the whole shape, round its middle */
 } HitShape;
 
+/* Which two shapes meet when two actors are tested: this actor's, then the other's. Bit 0 is set when this one's is a
+   capsule, bit 1 when the other's is. */
+enum HitShapePair {
+    PAIR_SPHERE_SPHERE = 0,
+    PAIR_CAPSULE_SPHERE = 1,
+    PAIR_SPHERE_CAPSULE = 2,
+    PAIR_CAPSULE_CAPSULE = 3
+};
+
 /* How far an actor was pushed sideways this frame (y is never used). */
 typedef struct {
     f32 x, y, z;
@@ -48,7 +57,7 @@ typedef struct {
     DrawObjFull *obj;       /* 0x4 */
 } HitEntry;
 
-extern HitEntry D_00386650[];      /* the actors registered this frame (D_0023BD94 of them, 32 at most) */
+extern HitEntry gPushEntries[];      /* the actors registered this frame (gPushEntryCount of them, 32 at most) */
 extern HitPush gHitPushes[];        /* per entry: how far it was pushed this frame */
 
 /* actor_pushing.c */

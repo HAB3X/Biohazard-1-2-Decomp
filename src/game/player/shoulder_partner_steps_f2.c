@@ -9,10 +9,7 @@
 
 /* Turns the two about the place between them, faster for a player with status flag 0x800000, and puts both where they
    belong.
-   Runs when Char_StepSupportPartner calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_StepSupportPartner calls it. */
 void Char_TurnWithPartner(DrawObjFull *o) {
     f32 m[4][4];
     Vec3 mid;
@@ -103,10 +100,7 @@ void Char_TurnWithPartner(DrawObjFull *o) {
 
 /* Steps 0xA3 to 0xAC: is held at the shoulder by its partner, with some health back when it lay on the floor, and comes
    off when the partner lets go.
-   Runs as entries 163 to 172 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 163 to 172 of the table that Char_RunKindStep reads. */
 void Char_StepLeanOnPartner(DrawObjFull *o) {
     DrawObjFull *p = Char_GetLinked(o);
 

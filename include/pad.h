@@ -10,14 +10,14 @@ typedef struct {
     u8 status;          /* 0xFF: nothing read */
     u8 unk1;
     u16 buttons;        /* active low as read; the game flips it */
-    u8 stick[4];        /* 0x04: left x, y, right x, y (0-255, 128 centre) */
+    u8 stick[4];        /* 0x04: right x, y, left x, y (0-255, 128 centre) */
     u8 pressure[12];    /* 0x08 */
     u8 unk14[0x20 - 0x14];
 } PadData;              /* 0x20 */
 
 typedef struct {
-    u8 state;           /* 0 none, 1 socket open, 2 connected */
-    u8 tries;           /* reads since connecting (the profile is read on the first) */
+    u8 state;           /* 0 not open, 1 settled (a controller was read, or none is there), 2 being identified */
+    u8 profileRead;     /* the button profile has been read since the controller was connected */
     u8 port;
     u8 slot;
     u8 unk4;
@@ -40,15 +40,15 @@ typedef struct {
 
 typedef struct {
     u8 status;          /* the socket's state */
-    u8 flags;           /* 0x20 right stick, 0x40 left stick */
+    u8 flags;           /* 0x20 left stick, 0x40 right stick */
     u16 type;           /* 0x02 */
     u8 port;
     u8 slot;
     u8 vibrate;         /* 0x06 */
     u8 unk7;
     u32 buttons;        /* 0x08: the game's button bits */
-    PadStick right;     /* 0x0C */
-    PadStick left;      /* 0x18 */
+    PadStick left;      /* 0x0C */
+    PadStick right;     /* 0x18 */
 } PadInfo;              /* 0x24 */
 
 typedef struct {
@@ -67,14 +67,14 @@ typedef struct {
     u32 pressed;        /* 0x10 */
     u32 released;       /* 0x14 */
     u32 changed;        /* 0x18 */
-    PadStick right;     /* 0x1C */
-    PadStick left;      /* 0x28 */
+    PadStick left;      /* 0x1C */
+    PadStick right;     /* 0x28 */
     u32 pressed2;       /* 0x34 */
     s16 hold[24];       /* 0x38: frames each button has been held (low byte, up to 255) */
     u8 unk68[0x78 - 0x68];
 } Input;                /* 0x78 */
 
-/* A pad's analog dead zones (tarpad): y for the right stick, z for the left. */
+/* A pad's analog dead zones (tarpad): y for the left stick, z for the right. */
 typedef struct {
     s16 x, y, z, w;
 } PadVec;

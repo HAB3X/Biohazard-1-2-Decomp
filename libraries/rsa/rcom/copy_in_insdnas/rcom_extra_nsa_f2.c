@@ -7,11 +7,8 @@
    the player sees only the check's progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published
    source of Sony's BB Navigator). Words such as RSA, power sum, window, piece and error code are explained in
    libraries/README.md. The standard filling (PKCS #1) puts at least 11 bytes before the message in an RSA block (two
-   set bytes, at least 8 random ones, a closing 0), so a message can be at most the block's size less 11 bytes.
-   Games: File 2 only.
-   Versions: Japanese. */
+   set bytes, at least 8 random ones, a closing 0), so a message can be at most the block's size less 11 bytes. */
 
-#define AHChooseEncryptDecryptFinal AHChooseEncryptEncryptFinal
 #define AHChooseEncryptDecryptUpdate func_006B39F0
 #define AH_RSAEncryptionDecryptFinal func_006B47F0
 #define AH_RSASignatureDecryptFinal func_006B48F0
@@ -32,9 +29,7 @@
    started, takes the standard filling off, and copies the message out. Out: 0, BE_INPUT_DATA when the filling is
    wrong or the message is longer than the block less 11 bytes, or BE_OUTPUT_LEN when the output room is too small.
    Runs during the DNAS check, when it unscrambles a message scrambled with its RSA key.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionDecryptFinal
 int AH_RSAEncryptionDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *randomAlg, void *surrender)
@@ -78,9 +73,7 @@ int AH_RSAEncryptionDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned
    key unscrambles to show who signed it): unscrambles the collected block into the output memory, takes the standard
    filling off, and leaves the signed value there. Out: 0, BE_INPUT_DATA when the filling is wrong or too short, or
    BE_OUTPUT_LEN when the output room is too small. Runs during the DNAS check, when it checks a signature.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 AH_RSASignatureDecryptFinal
 int AH_RSASignatureDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                    void *randomAlg, void *surrender)
@@ -127,9 +120,7 @@ int AH_RSASignatureDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned 
    here and the caller frees it. Out: 0, 0x104 (260) when a table was already given, or 0x100 (256) when memory runs
    out; the window size and the largest window value come back too. Runs during the DNAS check, at the start of each
    power sum.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 CMP_ComputeWindowTable
 int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
                            int *tableLen, int *maxWindow)
@@ -188,9 +179,7 @@ int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
    divisor, and gives the guess times the divisor for the caller to check and subtract. The guess may be too large by
    a little; never too small. Out: 0, or 0x100 (256) when memory runs out. Runs during the DNAS check, inside long
    division.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 CMP_EstimateMSWQuotient
 int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *prod)
 {
@@ -261,9 +250,7 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
 
 /* Moves a big number down by a number of bits, in place (dividing it by 2 to that power; the remainder is lost). It
    cannot fail: the answer is always 0. Runs during the DNAS check, inside long division.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 CMP_ShiftRightByBits
 int CMP_ShiftRightByBits(int bits, CMPInt *x)
 {
@@ -315,9 +302,7 @@ int CMP_ShiftRightByBits(int bits, CMPInt *x)
    time: a full list is copied into a new one with ten more places and the old one freed. The same code as RSA's
    B_MemoryPoolAdoptHelper, but this copy takes the size before the block. Out: 0, or 600 when the list cannot grow
    (600 is this copy's own "out of memory"). Runs during the DNAS check: func_006C4A08 and func_006C4D50
-   (bsafe_misc_f2.c) call it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (bsafe_misc_f2.c) call it. */
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolAdoptHelper (the same code; this copy takes the size before the block)
 int func_006C4A20(BsafeMemoryPool *pool, unsigned int size, void *data, BsafeDestructorFn destructor)
 {

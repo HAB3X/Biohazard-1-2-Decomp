@@ -191,7 +191,7 @@ void Speech_Update(SpeechNow *s, s32 ch) {
     case 6:
         break;
     }
-    if (!(s->unk4 >= 0x1E) && D_0023BF78[ch] > 1) {
+    if (!(s->unk4 >= 0x1E) && gSpeechQueued[ch] > 1) {
         SpeechNow *o = D_0075F0C4[ch][0];
 
         if (o != NULL && o->active != 0) {

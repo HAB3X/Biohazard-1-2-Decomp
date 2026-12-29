@@ -12,8 +12,8 @@ each function's prototype). Those files hold no code. Where one of our functions
 - code (--elf, the prototype's program itself): its functions compared with ours as tools/donors.py compares donors,
   by shape (opcodes, registers and addresses left out), the named functions both call, the texts both point at and
   the numbers both build, plus how alike the sizes are. A pair is kept only when each is the other's best;
-- map/names-<pack>.csv: the pairs an earlier run of the same kind of matcher found with the program (tools/names/ in
-  the workspace, December 2026), with the evidence it recorded;
+- map/names-<pack>.csv: the pairs an earlier run of the same kind of matcher found with the program (December
+  2026, not in this repository), with the evidence it recorded;
 - the name: our function already has the name of one of the pack's prototypes.
 For each pair with a prototype, the parameters our code reads through are compared with the struct the prototype says
 they point at: each load or store from a parameter register (or a copy of it) must land on a member's first byte, or
@@ -39,10 +39,10 @@ import functions  # noqa: E402
 import problems  # noqa: E402
 
 GAMES = functions.GAMES
-WORKSPACE = ROOT.parent.parent                             # <workspace>/repos/<checkout>
+WORKSPACE = ROOT.parent.parent                             # this checkout is <folder>/repos/<checkout>
 SYMBOLS = WORKSPACE.parent / "ps2-lib-matches" / "data" / "symbols"
 OUT = WORKSPACE / "api-run" / "rewrite" / "reports" / "phaseA-capcom-proposals"
-# key: (folder under SYMBOLS with symbols.tsv and types.txt, the earlier matcher's pairs under <workspace>/map)
+# key: (folder under SYMBOLS with symbols.tsv and types.txt, the earlier matcher's pairs under <folder>/map)
 PACKS = {
     "cfe": ("capcom-fighting-evolution-SLUS_209.50-2004-09-29", "names-cfe.csv"),
     "mmxcm": ("mega-man-x-command-mission-SLUS_209.03-2004-07-23/SLUS_209.03", "names-mmxcm.csv"),

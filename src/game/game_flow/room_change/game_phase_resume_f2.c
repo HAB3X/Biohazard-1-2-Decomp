@@ -7,10 +7,7 @@
 
 /* Loads the room of the suspended game, puts back what was saved of it, fades in and goes on to phase 2. The start
    screen's choices are filled in from it, and the suspended game itself is cleared.
-   Runs when GameTask_RunPhase calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when GameTask_RunPhase calls it. */
 void GamePhase_ResumeSuspendedGame(void) {
     DrawObjFull *o;
     s32 i;

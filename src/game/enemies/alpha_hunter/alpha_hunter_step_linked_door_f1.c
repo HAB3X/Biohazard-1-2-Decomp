@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > alpha hunter > alpha_hunter_step_linked_door_f1.c */
-/* The alpha hunter, File 1: coming into a room through a door that is linked to a trigger zone.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The alpha hunter, File 1: coming into a room through a door that is linked to a trigger zone. */
 
 #include "common.h"
 #include "thing.h"
@@ -25,11 +22,7 @@
    something when a character steps in) 55 game units ahead of it. While it stands at a shut door it tells the other
    players' machines (online, message 0x22) every third time its animation ends.
 
-   The pieces are numbered as in AlphaHunter_StepDoor.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   The pieces are numbered as in AlphaHunter_StepDoor. */
 void AlphaHunter_StepLinkedDoor(Thing *t) {
     AlphaHunterDoorView *v = (AlphaHunterDoorView *)t;
     u8 bank;
@@ -48,7 +41,7 @@ void AlphaHunter_StepLinkedDoor(Thing *t) {
     switch (t->act[2]) {
     case 0:
         v->active1 = 1;
-        id = D_0071A054[t->set * 0x60];
+        id = gEnemySets[t->set].place;
         if (read_zone_link_endpoint(id, &bank, &outId, &unused) == 0) {
             return;
         }
@@ -140,7 +133,7 @@ void AlphaHunter_StepLinkedDoor(Thing *t) {
         }
         break;
     case 2:
-        switch (Switch_GetStatus(D_0071A054[t->set * 0x60])) {
+        switch (Switch_GetStatus(gEnemySets[t->set].place)) {
         case 1:
         case 6:
             t->act[2] = 1;
@@ -177,7 +170,7 @@ void AlphaHunter_StepLinkedDoor(Thing *t) {
         }
         v->doorActive = 0;
         v->doorKind = 0;
-        id = D_0071A054[t->set * 0x60];
+        id = gEnemySets[t->set].place;
         Char_StartDoorOrPose(1, id, (DrawObjFull *)t);
         t->rot[1] = v->doorYaw;
         *(AlphaHunterVec3 *)t->pos = v->doorPos;

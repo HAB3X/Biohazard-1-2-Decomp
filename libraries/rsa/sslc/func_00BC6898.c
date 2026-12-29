@@ -7,8 +7,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC6898.c.
    Words: RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two
    sides agree a shared key over an open line; reference count: how many parts of the program still use a record; it is
-   freed when that reaches 0. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   freed when that reaches 0. Other words: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -27,9 +26,8 @@ s32 R_EITEMS_add(s32, M2C_UNK, s32, M2C_UNK, s32, s32, M2C_UNK);
 
 /* Stores one part of an RSA key in the record's list of named values. Out: 1 when stored.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into
+   C. */
 // src: PES6 src/overlays/https/func_00BC6898.c func_00BC6898
 s32 RSA_set(void *rsa, s32 id, s32 data, s32 length) {
     return R_EITEMS_add(((RsaKey *)rsa)->eitems, 0x10, id, 0, data, length, 0x12) == 0;

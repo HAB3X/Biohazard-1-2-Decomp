@@ -7,7 +7,7 @@
 #include "actord.h"
 #include "enemy.h"
 
-void Actor_TriggerOnMotionFrame(s32 frame, ActorD *a, s32 bit, f32 speed);
+void Actor_ShakeCameraByPower(s32 frame, ActorD *a, s32 bit, f32 speed);
 extern u8 D_00737A90[];
 void EnemySet_ClearFollowFlag(EnemySet *set);
 void Enemy_CountKillForPlayer(ActorD *rec, s32 a, s32 b, s32 c, s32 d, s32 e);

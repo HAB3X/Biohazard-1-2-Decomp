@@ -9,11 +9,7 @@
    follows walls while it walks about, keeps its height between floor and ceiling, settles its move and tells the
    other players what changed.
 
-   When the game runs it: every frame, for each giant bee in the room. In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: every frame, for each giant bee in the room. In: t, the bee. Out: nothing. */
 void GiantBee_Update(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
     f32 y;
@@ -48,10 +44,10 @@ void GiantBee_Update(Thing *t) {
         GiantBee_SetStepTimers(t);
         Enemy_SendChangedMessage(t, 2);
     }
-    /* Remember where it holds on; reset its turn; dead bees are skipped by everyone's aim. */
+    /* Remember where it holds on; reset its collision sphere; dead bees are skipped by everyone's aim. */
     t->unkC29 = t->posture; /* last frame's posture (unkC29) */
-    t->postureQuat = *D_006F4C98[0]->src;
-    t->quat = t->postureQuat;
+    t->bodySphere = *D_006F4C98[0]->src;
+    t->sphereVec = t->bodySphere;
     if (t->hp <= 0) {
         t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     } else {
@@ -66,7 +62,7 @@ void GiantBee_Update(Thing *t) {
         memset(t->vel, 0, 0xC);
     }
     /* Can be hit; run its knockbacks; off the floor it is never put on the floor. */
-    Enemy_AddToHittableList(t);
+    Enemy_AddToPushList(t);
     Enemy_RunKnockbacks(t, D_006FC1D8, bee->knocks); /* D_006FC1D8: its knockback shapes */
     if (t->posture != 0) {
         t->noFloor = 1; /* it is not put on the floor */

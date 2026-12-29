@@ -3,9 +3,7 @@
    system save's records (Results_AddToSystemSave); the COLLECTION's record pages turn those records into percentages.
    The suspended game is the save made from the in-game menu to carry on later: capture_game_state copies the whole game
    into gSuspendedGame, and three functions take it back when play resumes. The system save has two record blocks
-   (file[0] and file[1]); file 0 is filled after a normal game, file 1 after the offline results screen.
-   Games: Both games.
-   Versions: Japanese. */
+   (file[0] and file[1]); file 0 is filled after a normal game, file 1 after the offline results screen. */
 #include "common.h"
 #include "world_state.h"
 #include "object.h"
@@ -31,13 +29,15 @@ typedef struct {
     u32 unk0;           /* 0x00: added to the file block's unk4 each game */
     u32 total;          /* 0x04: the score */
     u32 unk8[4];        /* 0x08: added to the file block's unk1CAC each game */
-    u32 slotTally[8];   /* 0x18: a tally per slot (get_slot_share_percents turns it into percentages) */
+    /* 0x18: frames fine, in caution, in danger, poisoned and bleeding, and three more (get_slot_share_percents turns
+       them into percentages) */
+    u32 slotTally[8];
     u16 unk38[6];       /* 0x38: added to the file block's unk1CBC each game */
     u8 unk44;
     u8 unk45;
     u8 unk46;           /* 0x46: the scenario was cleared */
     u8 unk47;
-    s32 found[2];       /* 0x48: a bit per item kind found */
+    s32 found[2];       /* 0x48: a bit per event done (RoomEvent.id) */
     u8 unk50[5];
     s8 unk55;           /* 0x55: a new best score */
     s8 unk56;           /* 0x56: a new best time */
@@ -66,35 +66,35 @@ typedef struct {
 typedef struct {
     Vec3 pos;           /* 0x00: to o->unk38 */
     ScoresAngles unkC;        /* 0x0C: to o->unk90-96 */
-    u16 unk14;          /* to o->unk1E2; player 0's is also gOptionsRoom */
-    s16 unk16;          /* to o->unk544 */
-    u8 unk18;           /* to o->unkB98 */
-    u8 unk19;           /* to o->unkB9B */
-    u16 unk1A;          /* to o->unkBB4 */
+    u16 unk14;          /* to o->room; player 0's is also gOptionsRoom */
+    s16 unk16;          /* to o->hp */
+    u8 unk18;           /* to o->character */
+    u8 unk19;           /* to o->condition */
+    u16 unk1A;          /* to o->npcModel */
     u8 unk1C;           /* to o->costume */
     u8 unk1D;           /* to o->unk10A8 */
     u8 unk1E;           /* to o->mode, then Partner_SetProfile */
-    u8 unk1F;           /* to o->unkFF1 */
+    u8 unk1F;           /* to o->brainStopped */
     u32 unk20;          /* bits for o->status */
-    u32 unk24;          /* bits for o->unkBA4 */
-    s32 unk28;          /* to o->unkBAC */
-    f32 unk2C;          /* to o->unkBB0 */
-    u16 unk30;          /* to o->unkBB6 */
-    u16 unk32;          /* to o->unkBB8 */
+    u32 unk24;          /* bits for o->flags */
+    s32 unk28;          /* to o->virus */
+    f32 unk2C;          /* to o->critChance */
+    u16 unk30;          /* to o->virusHold1 */
+    u16 unk32;          /* to o->virusHold2 */
     u16 unk34;          /* to o->virusHold3 */
-    u16 unk36;          /* to o->unkC5A */
-    u16 unk38;          /* to o->unkC62 */
+    u16 unk36;          /* to o->bleedTimeLeft */
+    u16 unk38;          /* to o->turnTime (File 1 only) */
     u8 unk3A;           /* to o->handItem */
     s8 unk3B;           /* to o->waitPlace */
-    u8 unk3C[4];        /* to o->unkC84 */
-    u8 unk40[0x20];     /* to o->unkC88 */
+    u8 unk3C[4];        /* to o->items */
+    u8 unk40[0x20];     /* to o->extraItems */
     u16 unk60;          /* to o+0xD14 */
     u16 unk62;          /* to o+0xD16 */
     u8 unk64[0x10];     /* to o+0xD18 */
     s32 unk74;          /* to o->unkD28 */
     s32 unk78;          /* to o->unkD2C */
     u16 unk7C;          /* to o+0xD30 */
-    u8 unk7E;           /* to o->unkD32 */
+    u8 unk7E;           /* to o->fired */
     u8 unk7F;           /* to o+0xD33 */
     u8 unk80[0x20];     /* to o+0xD34 */
     u8 unkA0[0x20];     /* to o+0xD54 */
@@ -267,7 +267,7 @@ typedef struct {
     u8 unk926[0x400];   /* File 2: 0x0924: D_0048B5B0 */
     u8 unkD26[0x200];   /* File 2: 0x0D24: D_0048B9C0 */
     u8 unkF24[0x100];
-    u8 unkF28[0x20];    /* File 2: 0x1024: gEnemyGroupsGone */
+    u8 unkF28[0x20];    /* File 2: 0x1024: gEnemyGroupsOn */
     u16 unkF48;         /* File 2: 0x1044: gShownMapLevels */
     u8 unk1046[2];
     u8 unkF4A[0x20];    /* File 2: 0x1048: D_0048BDE2 */
@@ -304,7 +304,7 @@ typedef struct {
     u8 unk926[0x400];   /* 0x0926: D_0048B5B0 */
     u8 unkD26[0x200];   /* 0x0D26: D_0048B9C0 */
     u8 unkF26[2];
-    u8 unkF28[0x20];    /* 0x0F28: gEnemyGroupsGone */
+    u8 unkF28[0x20];    /* 0x0F28: gEnemyGroupsOn */
     u16 unkF48;         /* 0x0F48: gShownMapLevels */
     u8 unkF4A[0x20];    /* 0x0F4A: D_0048BDE2 */
     u8 unkF6A[0x10];    /* 0x0F6A: D_0048BE02 */
@@ -342,7 +342,7 @@ extern u16 D_0048AEAA[];
 extern u8 D_0048AF30[];
 extern u8 gRoomState[];
 extern u8 D_0048B5B0[];
-extern u8 gEnemyGroupsGone[];
+extern u8 gEnemyGroupsOn[];
 extern u8 D_0048BDE2[];
 extern u8 D_0048BE02[];
 
@@ -398,9 +398,7 @@ u8 D_0035A1C0[179] = {
 
 /* Finds a scenario's place in the title screen's scenario list (the order the scenario choice shows them) from its
    number, by the pairs of the list D_00358EE8 (place, number; 0xFF ends it). Answers -1 when the number is not in the
-   list. The title's select lists and the lobby's start use it.
-   Games: Both games.
-   Versions: Japanese. */
+   list. The title's select lists and the lobby's start use it. */
 s32 func_0034B080(s32 x) {
     u8 *p = D_00358EE8;
     s32 v;
@@ -418,9 +416,7 @@ s32 func_0034B080(s32 x) {
 
 /* Finds the scenario number at a place in the title screen's scenario list, by the pairs of the list D_00358EE8 (place,
    number; 0xFF ends it). Answers -1 when the place is not in the list. The scenario choice screens and the lobby use it
-   when the player picks a scenario.
-   Games: Both games.
-   Versions: Japanese. */
+   when the player picks a scenario. */
 s32 func_0034B0C0(s32 x) {
     u8 *p = D_00358EE8;
     s32 v;
@@ -448,12 +444,8 @@ s32 func_0034B0C0(s32 x) {
 
    Each total stops at its top value (AT_MOST, FROM_0_TO) so it never runs over: play time at 9,999 hours 59 minutes
    (1,079,998,200 frames at 30 a second), counts at 9,999, points at 999,999,999.
-   Name: worked out from what it does.
 
-   match: needs `optimization_level 4` and `sv`, a second name for the save, as in the original.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   match: needs `optimization_level 4` and `sv`, a second name for the save, as in the original. */
 void Results_AddToSystemSave(u8 file) {
     SystemSave *save = &gSystemSave;
     DrawObjFull *me;
@@ -515,7 +507,7 @@ void Results_AddToSystemSave(u8 file) {
     if (file == 0) {
         rec->total = Score_CalcScenario(scn);
         if (get_session_mode_byte() == 1) {
-            clamp_time_value(rec->total);
+            Session_SetScore(rec->total);
         }
     } else {
         rec->total = Score_CalcTotal(scn);
@@ -560,17 +552,17 @@ void Results_AddToSystemSave(u8 file) {
     for (i = 0; i < gWorldState.fileCount; i++) {
         gSystemSave.unk24[0][gWorldState.files[i] / 32] |= 1 << (gWorldState.files[i] % 32);
     }
-    gSystemSave.itemBits[scn][0] |= rec->found[0];
-    gSystemSave.itemBits[scn][1] |= rec->found[1];
-    gSystemSave.itemCount[scn] = D_003896A4[0];
+    gSystemSave.eventBits[scn][0] |= rec->found[0];
+    gSystemSave.eventBits[scn][1] |= rec->found[1];
+    gSystemSave.eventCount[scn] = D_003896A4[0];
     gSystemSave.value += rec->total;
     gSystemSave.value = AT_MOST(gSystemSave.value, 0x3B9AC9FF);
     gSystemSave.unk41B4 += rec->total;
     gSystemSave.unk41B4 = AT_MOST(gSystemSave.unk41B4, 0x3B9AC9FF);
     /* The scenario's record: one more game. */
     r = &save->file[file].record[scn];
-    r->unk0++;
-    r->unk0 = FROM_0_TO(r->unk0, 9999);
+    r->plays++;
+    r->plays = FROM_0_TO(r->plays, 9999);
     /* Block 1: long enough play time (the times in D_00359B20) unlocks the first four records (pages the COLLECTION
        then shows). */
     if (file == 1) {
@@ -626,8 +618,8 @@ void Results_AddToSystemSave(u8 file) {
         if (rec->unk45 == 0) {
             r->unk94 |= 1 << (gGame.difficulty % 4);
         }
-        r->unk2++;
-        r->unk2 = FROM_0_TO(r->unk2, 9999);
+        r->clears++;
+        r->clears = FROM_0_TO(r->clears, 9999);
         if (r->unk4[gGame.difficulty % 4][slot] != 0) {
             if (g->playFrames < r->unk4[gGame.difficulty % 4][slot]) {
                 r->unk4[gGame.difficulty % 4][slot] = g->playFrames;
@@ -667,9 +659,7 @@ void Results_AddToSystemSave(u8 file) {
 
 
 /* Answers 0 only when this game cleared the scenario (D_00389696 set), it is scenario 4, and block 1 holds exactly one
-   clear of it (this game was the first); else 1. No caller has been found in the C.
-   Games: File 1 only.
-   Versions: Japanese. */
+   clear of it (this game was the first); else 1. No caller has been found in the C. */
 s32 func_0034CA70(void) {
     if (D_00389696[0] == 0) {
         return 1;
@@ -677,24 +667,20 @@ s32 func_0034CA70(void) {
     if (D_002F88B6[0] != 4) {
         return 1;
     }
-    return gSystemSave.file[1].record[D_002F88B6[0]].unk2 != 1;
+    return gSystemSave.file[1].record[D_002F88B6[0]].clears != 1;
 }
-#endif
 
 #ifdef VERSION_F1_PAL
-#define SCORE_NETWORK 0
+#define SCORE_OFFLINE 0
 #else
-#define SCORE_NETWORK 1     /* Score_GetTimeFactor's mode for this score */
+#define SCORE_OFFLINE 1     /* Score_GetTimeFactor's mode for the offline score */
 #endif
 
 /* Works out the score shown after the offline results: the points, 10 for each file found, and 500 for a clear; scaled
    by the difficulty, by how many partners are still in the game, by how cleanly it was cleared (rec->unk44 and unk45,
    two marks set when the game was not cleared cleanly), by the time taken, and by a bonus when gGame.unkC6's lowest bit
    is set (a mark kept with the suspended game; what sets it is not known yet). Rounded to the nearest whole number.
-   Results_AddToSystemSave runs it when a scenario ends.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Results_AddToSystemSave runs it when a scenario ends. */
 s32 Score_CalcTotal(u8 k) {
     ItemRecords *rec = &gScoreRecords;
     f32 share;      /* match: this declaration order. */
@@ -703,7 +689,7 @@ s32 Score_CalcTotal(u8 k) {
     f32 points;
     f32 facts;
     f32 extra;
-    u8 down;
+    u8 partnersLeft;    /* 0 to 2; 3: no partners in this game, 4: not cleared */
     u8 flags;
     f32 time;
     f32 rate;
@@ -720,14 +706,14 @@ s32 Score_CalcTotal(u8 k) {
     if (D_00389696[0] != 0) {
         extra = 500.0f;
         if (gCharacterCount == 1) {
-            down = 3;
+            partnersLeft = 3;
         } else {
-            down = 0;
+            partnersLeft = 0;
             if ((u8)Char_IsOutOfGame(&gPlayers[1], 0) == 0) {
-                down++;
+                partnersLeft++;
             }
             if ((u8)Char_IsOutOfGame(&gPlayers[2], 0) == 0) {
-                down++;
+                partnersLeft++;
             }
         }
         if (rec->unk44 == 0) {
@@ -737,12 +723,12 @@ s32 Score_CalcTotal(u8 k) {
             flags |= 2;
         }
     } else {
-        down = 4;
+        partnersLeft = 4;
     }
     /* Multiply it all, then round. */
-    group = D_00359B70[down];
+    group = D_00359B70[partnersLeft];
     share = D_00359B40[flags];
-    time = Score_GetTimeFactor(SCORE_NETWORK, k);
+    time = Score_GetTimeFactor(SCORE_OFFLINE, k);
     rate = (gGame.unkC6 & 1) ? D_00239CF0 : 1.0f;
     total = rate * (share * (time * (scale * (group * (extra + (points + facts))))));
     score = total;
@@ -754,10 +740,7 @@ s32 Score_CalcTotal(u8 k) {
 
 /* Works out a scenario's score after a game: the points, 10 for each file found, and 500 for a clear; scaled by the
    difficulty, by how cleanly it was cleared (rec->unk44 and unk45, two marks set when the game was not cleared cleanly)
-   and by the time taken. Rounded to the nearest whole number. Results_AddToSystemSave runs it when a scenario ends.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   and by the time taken. Rounded to the nearest whole number. Results_AddToSystemSave runs it when a scenario ends. */
 s32 Score_CalcScenario(u8 k) {
     ItemRecords *rec = &gScoreRecords;
     f32 scale;     /* match: this declaration order. */
@@ -792,12 +775,11 @@ s32 Score_CalcScenario(u8 k) {
     return score;
 }
 
+#endif
+
 /* Turns this game's eight health tallies (gScoreRecords.slotTally: how long the player spent in each health state, such
    as fine, caution, danger, poison and bleed) into percentages for the results: out[1] to out[7] get each one's share;
-   out[0] (fine) gets what is left of 100. No caller has been found in the C.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   out[0] (fine) gets what is left of 100. No caller has been found in the C. */
 void get_slot_share_percents(u8 *out) {
     ItemRecords *rec = &gScoreRecords;
     u32 total = 0;
@@ -822,10 +804,7 @@ void get_slot_share_percents(u8 *out) {
 }
 
 /* Counts the players still in the game, for a cleared scenario (0 when it was not cleared). The results screen's stats
-   page shows it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   page shows it. */
 s8 Players_CountInPlay(void) {
     u32 i;
     s8 n = 0;
@@ -843,9 +822,7 @@ s8 Players_CountInPlay(void) {
 
 #ifndef VERSION_F2
 /* A record block's survival rate in percent: its scenarios' clears over its games. The COLLECTION's BASIC DATA page
-   shows it (block 1 single play, block 0 network play).
-   Games: File 1 only.
-   Versions: Japanese. */
+   shows it (block 1 single play, block 0 network play). */
 s8 func_0034D020(u8 n) {
     s8 r = 0;
     s32 a;
@@ -853,8 +830,8 @@ s8 func_0034D020(u8 n) {
     s32 i;
 
     for (b = 0, a = 0, i = 0; i < 48; i++) {
-        a += gSystemSave.file[n].record[i].unk0;
-        b += gSystemSave.file[n].record[i].unk2;
+        a += gSystemSave.file[n].record[i].plays;
+        b += gSystemSave.file[n].record[i].clears;
     }
     if (a != 0) {
         r = b * 100 / a;
@@ -865,10 +842,7 @@ s8 func_0034D020(u8 n) {
 
 /* Answers whether a player counts as still in the game (1 yes, 0 no), for the results screens: not when out of the game
    or marked gone by a status bit (0x80 in File 1, 0x20 in File 2), unless a flag bit (0x20000000) keeps them in. The
-   results screens ask it before they show a player.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   results screens ask it before they show a player. */
 s32 can_show_player(DrawObjFull *p) {
     if (Char_IsOutOfGame(p, 0) != 0 || (p->status & STATUS_BIT)) {
         if (p->flags & 0x20000000) {
@@ -881,43 +855,35 @@ s32 can_show_player(DrawObjFull *p) {
 
 #ifndef VERSION_F2
 /* How many games a record block holds: it adds up the games played (the first count) of its 48 scenario records.
-   func_0034D4C0 uses it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   func_0034D4C0 uses it. */
 static inline u32 Plays(u8 n) {
     u32 plays = 0;
     s32 i;
     SystemSave *save = &gSystemSave;
 
     for (i = 0; i < 48; i++) {
-        plays += save->file[n].record[i].unk0;
+        plays += save->file[n].record[i].plays;
     }
     return plays;
 }
 
 /* How many games a record block holds, the same sum as Plays, used by func_0034D120.
-   Name: worked out from what it does.
 
-   Code note: Plays with a smaller counter and without the save pointer, as func_0034D120 counts in the original.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Code note: Plays with a smaller counter and without the save pointer, as func_0034D120 counts in the original. */
 static inline u32 PlaysShort(u8 n) {
     u32 plays = 0;
     s16 i;
 
     for (i = 0; i < 48; i++) {
-        plays += gSystemSave.file[n].record[i].unk0;
+        plays += gSystemSave.file[n].record[i].plays;
     }
     return plays;
 }
 
 /* A record block's eight health tallies (unk1C88: how long the player spent in each health state) as percentages for
    the COLLECTION's BASIC DATA page: out[1] to out[7] each one's share (caution, danger, poison, bleed and the rest);
-   out[0] (fine) what is left of 100. All stay 0 before the first game. The page and the online play statistics use it.
-   Games: File 1 only.
-   Versions: Japanese. */
+   out[0] (fine) what is left of 100. All stay 0 before the first game. The page and the online play statistics use
+   it. */
 void func_0034D120(u8 n, u8 *out) {
     u32 total;
     s16 rest;
@@ -944,16 +910,14 @@ void func_0034D120(u8 n, u8 *out) {
 
 /* How often each character was played in a record block, in percent of all its games (out[0] to out[7] the eight
    playable characters, out[8] the stand-in kind, a character marked unkBB4). The COLLECTION's BASIC DATA page shows
-   them.
-   Games: File 1 only.
-   Versions: Japanese. */
+   them. */
 void func_0034D2B0(u8 n, u8 *out) {
     s32 plays = 0;
     s32 i;
     SystemSave *save = &gSystemSave;
 
     for (i = 0; i < 48; i++) {
-        plays += save->file[n].record[i].unk0;
+        plays += save->file[n].record[i].plays;
     }
     memset(out, 0, 9);
     if (plays != 0) {
@@ -965,9 +929,7 @@ void func_0034D2B0(u8 n, u8 *out) {
 }
 
 /* A record block's four attack tallies (unk1CAC: how often the player attacked with blunt weapons, firearms, bare hands
-   and other weapons) as percentages of their sum. The COLLECTION's BATTLE AND TEAMWORK DATA page shows them.
-   Games: File 1 only.
-   Versions: Japanese. */
+   and other weapons) as percentages of their sum. The COLLECTION's BATTLE AND TEAMWORK DATA page shows them. */
 void func_0034D3C0(u8 n, u8 *out) {
     u32 total = 0;
     s32 i;
@@ -986,9 +948,7 @@ void func_0034D3C0(u8 n, u8 *out) {
 }
 
 /* A record block's average virus percent per game (at most 100). The COLLECTION's BASIC DATA page shows it (block 1
-   single play, block 0 network play).
-   Games: File 1 only.
-   Versions: Japanese. */
+   single play, block 0 network play). */
 u8 func_0034D4C0(u8 n) {
     u32 plays = Plays(n);
     u8 r = 0;
@@ -1002,10 +962,7 @@ u8 func_0034D4C0(u8 n) {
 #endif
 
 /* How many of the scenario's events (the things to find and do, a bit each in gScoreRecords.found) were found this
-   game, in percent of the scenario's count (D_003896A4; 100 when it has none). The results screens show it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   game, in percent of the scenario's count (D_003896A4; 100 when it has none). The results screens show it. */
 u8 Score_GetEventsFoundPercent(void) {
     s32 i;
     u8 n = 0;
@@ -1021,13 +978,10 @@ u8 Score_GetEventsFoundPercent(void) {
     return 100;
 }
 
-/* How many of scenario n's items have ever been found, in percent; 0 when the scenario has no count yet (never played).
-   The title's select lists show it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-u8 Stats_GetItemsFoundPercent(u8 n) {
-    u8 total = gSystemSave.itemCount[n];
+/* How many of scenario n's events have ever been done, in percent; 0 when the scenario has no count yet (never played).
+   The title's select lists show it. */
+u8 Stats_GetEventsFoundPercent(u8 n) {
+    u8 total = gSystemSave.eventCount[n];
     s32 i;
     u8 found;
     u8 pct;
@@ -1036,8 +990,8 @@ u8 Stats_GetItemsFoundPercent(u8 n) {
         return 0;
     }
     found = 0;
-    for (i = 0; i < gSystemSave.itemCount[n]; i++) {
-        if (gSystemSave.itemBits[n][i >> 5] & (1 << (i & 0x1F))) {
+    for (i = 0; i < gSystemSave.eventCount[n]; i++) {
+        if (gSystemSave.eventBits[n][i >> 5] & (1 << (i & 0x1F))) {
             found++;
         }
     }
@@ -1046,12 +1000,9 @@ u8 Stats_GetItemsFoundPercent(u8 n) {
 }
 
 #ifndef VERSION_F2
-/* Answers 1 when every item of all five scenarios has been found; 0 otherwise, and also when a scenario has never been
-   played (its count is 0). Results_BuildGotList asks it for one achievement.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 are_all_items_found(void) {
+/* Answers 1 when every event of all five scenarios has been done; 0 otherwise, and also when a scenario has never been
+   played (its count is 0). Results_BuildGotList asks it for one achievement. */
+s32 Stats_AreAllEventsFound(void) {
     s32 i;
     s32 j;
     u16 total;
@@ -1060,14 +1011,14 @@ s32 are_all_items_found(void) {
 
     found = total = 0;
     for (i = 0; i < 5; i++) {
-        n = gSystemSave.itemCount[i];
+        n = gSystemSave.eventCount[i];
         if (n == 0) {
             return 0;
         }
         total += n;
         for (j = 0; j < n; j++) {
             /* match: the word read on its own. */
-            s32 w = gSystemSave.itemBits[i][j >> 5];
+            s32 w = gSystemSave.eventBits[i][j >> 5];
 
             if (w & (1 << (j & 0x1F))) {
                 found++;
@@ -1078,21 +1029,19 @@ s32 are_all_items_found(void) {
 }
 #endif
 
+#ifndef VERSION_F2
 /* The score's time factor for a cleared scenario: the faster the clear, the bigger it is. Each scenario has a list of
    time bands (play times in frames, 30 a second, from the longest down); it finds how far down the list the play time
    gets and notes that band in D_003896A7 for the results. In: mode, 1 for Score_CalcTotal's list, 0 for the scenario
    score's (a third list when the game runs from the hard disk, gFilesFromHddOption); k, the scenario. Uncleared games
-   use band 0.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   use band 0. */
 f32 Score_GetTimeFactor(u8 mode, u8 k) {
     s32 *p;
 
     D_003896A7[0] = 0;
     if (D_00389696[0] != 0) {
         D_003896A7[0]++;
-        if (mode == SCORE_NETWORK) {
+        if (mode == SCORE_OFFLINE) {
             p = D_00359DB0[k];
         } else if (gFilesFromHddOption[0] != 0) {
             p = D_00359DF0[k];
@@ -1104,20 +1053,15 @@ f32 Score_GetTimeFactor(u8 mode, u8 k) {
             D_003896A7[0]++;
         }
     }
-    return mode == SCORE_NETWORK ? D_00359D70[D_003896A7[0]] : D_00359D90[D_003896A7[0]];
+    return mode == SCORE_OFFLINE ? D_00359D70[D_003896A7[0]] : D_00359D90[D_003896A7[0]];
 }
 
-#ifndef VERSION_F2
 /* Fills the achievement list ("got list", D_0035D370: one byte per goal, 1 when it is reached, such as clearing a
    scenario at a difficulty or finding all of a group of files) at the end of a game, from the system save. Entry 0 is
    always 1. Then it adds the documents these open (add_found_documents_to_save), which the COLLECTION shows.
    Results_AddToSystemSave runs it when a scenario ends.
-   Name: worked out from what it does.
 
-   Code note: which local does which job follows the original.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Code note: which local does which job follows the original. */
 void Results_BuildGotList(void) {
     u16 scenariosAny;
     u16 scenariosC;
@@ -1243,7 +1187,7 @@ void Results_BuildGotList(void) {
     }
     /* Every item found; the score (D_00389654) of 3,000 and 500 points or more; the goals in the list D_00359EC0;
        the character played. */
-    D_0035D370[0x60] = are_all_items_found();
+    D_0035D370[0x60] = Stats_AreAllEventsFound();
     D_0035D370[0x5F] = 0;
     if ((u32)D_00389654[0] >= 3000) {
         D_0035D370[0x61] = 1;
@@ -1252,12 +1196,12 @@ void Results_BuildGotList(void) {
         D_0035D370[0x62] = 1;
     }
     for (e = D_00359EC0; (id = e->id) != 0xFFFF; e++) {
-        if (gSystemSave.itemBits[e->scenario][e->bit >> 5] & (1 << (e->bit & 0x1F))) {
+        if (gSystemSave.eventBits[e->scenario][e->bit >> 5] & (1 << (e->bit & 0x1F))) {
             D_0035D370[id] = 1;
         }
     }
     if (D_00389698[1] & 0x800) {
-        D_0035D370[0x6A + D_00477968[gGamePlayerNo[0] * 0x10E0]] = 1;
+        D_0035D370[0x6A + D_00477968[gGamePlayerNo[0] * CHARACTER_SIZE]] = 1;
     }
     add_found_documents_to_save();
 }
@@ -1266,10 +1210,7 @@ void Results_BuildGotList(void) {
 #ifndef VERSION_F2
 /* Finds the documents (the COLLECTION's unlockable items) the achievement list opens, notes the ones new to the system
    save in D_003896A8 (one bit per kind, from the list D_0035A1C0, for the results screen's "new" message), and adds
-   them to the save. Results_BuildGotList runs it when a scenario ends.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   them to the save. Results_BuildGotList runs it when a scenario ends. */
 void add_found_documents_to_save(void) {
     u8 *q;
     s32 i = 0;
@@ -1320,10 +1261,7 @@ void add_found_documents_to_save(void) {
 
 /* Takes the first part of the suspended game back when play resumes: the scenario, difficulty, random seed, room and
    time, the flags, gGame.unkC6, and the three players' rooms, characters, costumes, partner models (npcModel) and
-   status. GamePhase_Start runs it when the player carries on a suspended game.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   status. GamePhase_Start runs it when the player carries on a suspended game. */
 void restore_saved_players(void) {
     s32 i;
     DrawObjFull *o;
@@ -1365,10 +1303,7 @@ void restore_saved_players(void) {
 
 /* Takes the rest of the world back from the suspended game: the flags, the room states, the NPCs and other things, the
    enemies, the items lying about, what each player holds and the doors. File 2 keeps a few more things (points, flag
-   owners) and has 16 doors to File 1's 32. GamePhase_ReturnToRoom runs it when a suspended game is carried on.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   owners) and has 16 doors to File 1's 32. GamePhase_ReturnToRoom runs it when a suspended game is carried on. */
 void restore_saved_world(void) {
     ItemView *it;       /* match: this declaration order. */
     s32 i;
@@ -1400,13 +1335,13 @@ void restore_saved_world(void) {
     memcpy(D_0048B5B0, gSuspendedGame.unk926, 0x400);
     memcpy(D_0048B9C0, gSuspendedGame.unkD26, 0x200);
 #ifdef VERSION_F2
-    memcpy(gEnemyGroupsGone, gSuspendedGame.unkF28, 0x20);
+    memcpy(gEnemyGroupsOn, gSuspendedGame.unkF28, 0x20);
     memcpy(gWorldState.flagOwner, gSuspendedGame.unk1278, 0x200);
 #else
 #ifdef VERSION_F1_PAL
-    memcpy(gEnemyGroupsGone, gSuspendedGame.unkF28, 0x20);
+    memcpy(gEnemyGroupsOn, gSuspendedGame.unkF28, 0x20);
 #else
-    memcpy(gEnemyGroupsGone, gSuspendedGame.unkF28, 0x40);
+    memcpy(gEnemyGroupsOn, gSuspendedGame.unkF28, 0x40);
 #endif
 #endif
     gWorldState.shownMapLevels = gSuspendedGame.unkF48;
@@ -1540,10 +1475,7 @@ void MapData_LoadSnapshot(void *saved);
 /* Takes the players back from the suspended game: their place, health, condition, virus, items and the rest; then the
    session's counters, the enemies' list, the map, and each room's switches and timers. File 2 also takes back its 64
    extra bytes (D_0035D430) and writes D_0035D3F0's 64 bytes into the saved block. GamePhase_ReturnToRoom runs it when a
-   suspended game is carried on.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   suspended game is carried on. */
 void SuspendedGame_Restore(void) {
     SavedTimes *m;
     s32 i;
@@ -1568,7 +1500,7 @@ void SuspendedGame_Restore(void) {
         o->virusHold1 = p->unk30;
         o->virusHold2 = p->unk32;
         o->virusHold3 = p->unk34;
-        o->poisonTime = p->unk36;
+        o->bleedTimeLeft = p->unk36;
 #ifndef VERSION_F2
         o->turnTime = p->unk38;
 #endif
@@ -1591,8 +1523,8 @@ void SuspendedGame_Restore(void) {
         o->unk10A8 = p->unk1D;
         o->mode = p->unk1E;
         Partner_SetProfile(o, (u8)o->mode);
-        o->unkFF1 = p->unk1F;
-#ifdef VERSION_F2   /* File 2 puts these two 4 bytes further on */
+        o->brainStopped = p->unk1F;
+#ifdef VERSION_F2   /* File 2 keeps the first 4 bytes further on, the second at 0x10C8 */
         o->unk10A0 = p->unk100;
         o->f2_unk_10C8 = p->unk104;
 #else
@@ -1656,10 +1588,7 @@ s32 get_single_resource_variant_or_minus_one(s32 room, s32 entry);     /* SINGLE
 /* Saves the whole game into gSuspendedGame, for the in-game menu's suspend: the scenario, difficulty, time and flags,
    the rooms' states and timers (a room timer at 500 or below is marked, and comes back as 500), the records, the three
    players, the NPCs and other things, the enemies, the items and the doors, then the session's counters and the map.
-   SuspendScreen_Run runs it when the player chooses to suspend; play can carry on from it later.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   SuspendScreen_Run runs it when the player chooses to suspend; play can carry on from it later. */
 void capture_game_state(void) {
     s32 i;
     s32 j;
@@ -1707,7 +1636,7 @@ void capture_game_state(void) {
     memcpy(gSuspendedGame.unk326, gRoomState, 0x600);
     memcpy(gSuspendedGame.unk926, D_0048B5B0, 0x400);
     memcpy(gSuspendedGame.unkD26, D_0048B9C0, 0x200);
-    memcpy(gSuspendedGame.unkF28, gEnemyGroupsGone, 0x20);
+    memcpy(gSuspendedGame.unkF28, gEnemyGroupsOn, 0x20);
 #ifdef VERSION_F2
     memcpy(gSuspendedGame.unk1278, gWorldState.flagOwner, 0x200);
 #endif
@@ -1785,7 +1714,7 @@ again:
         p->unk30 = o->virusHold1;
         p->unk32 = o->virusHold2;
         p->unk34 = o->virusHold3;
-        p->unk36 = o->poisonTime;
+        p->unk36 = o->bleedTimeLeft;
 #ifndef VERSION_F2
         p->unk38 = o->turnTime;
 #endif
@@ -1806,8 +1735,8 @@ again:
         p->unk3B = o->waitPlace;
         p->unk1D = *(u8 *)&o->unk10A8;           /* (read unsigned) */
         p->unk1E = *(u8 *)&o->mode;
-        p->unk1F = o->unkFF1;
-#ifdef VERSION_F2   /* File 2 puts these two 4 bytes further on */
+        p->unk1F = o->brainStopped;
+#ifdef VERSION_F2   /* File 2 keeps the first 4 bytes further on, the second at 0x10C8 */
         p->unk100 = o->unk10A0;
         p->unk104 = o->f2_unk_10C8;
 #else
@@ -1914,10 +1843,7 @@ next:
 
 /* Copies the game's record log (what happened, in order) into the online program's 2 KB area (D_008B4C40) for the
    results; D_0023C28C counts the entries. Entries of kind 0x26 (38; what that kind records is not known yet) are left
-   out, except the last, which goes at the end. Results_AddToSystemSave runs it when a scenario ends.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   out, except the last, which goes at the end. Results_AddToSystemSave runs it when a scenario ends. */
 void Records_CopyLog(void) {
     RecordNode *n;
     RecordNode *last;

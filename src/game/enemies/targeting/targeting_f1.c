@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > enemies > targeting > targeting_f1.c */
 /* Enemies choosing a target, File 1: the angle to a point, picking a partner (NPC) as the target, and letting interest
-   fade.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   fade. */
 
 #include "common.h"
 #include "actord.h"
@@ -30,11 +27,7 @@ f32 Enemy_MeasureNpcDistance(Thing *t, s8 n);
 /* Returns the angle, seen from above, between the way an actor faces and the direction of a point.
 
    In: a, the actor; x and z, the point on the floor. Out: the angle (0x10000 is a full turn): small one way round, near
-   0x10000 the other way. No decompiled code calls it yet.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   0x10000 the other way. Enemy_ScoreTargetInView asks it. */
 s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
     f32 cosA;
     f32 sinA;
@@ -77,11 +70,7 @@ s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
    replaces it only if it is within 170 game units of the enemy's height, or the enemy has flag 0x40 (it skips the
    height test). D_0023BEE4 and D_0023BEE8 are shared scratch numbers: the distance and the height gap. The partner's
    height is its place's second number (at 0x3C of its data).
-   When the game runs it: as an enemy picks a target (Enemy_PickTarget).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: as an enemy picks a target (Enemy_PickTarget). */
 void Enemy_PickNpcTarget(Thing *t, s16 range) {
     u8 *npc;
     s16 i;

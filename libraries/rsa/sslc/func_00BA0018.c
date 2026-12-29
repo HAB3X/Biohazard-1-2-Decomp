@@ -11,8 +11,7 @@
      vouches for it.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
    - @bug: a mistake in the original code, kept because the game has it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -53,9 +52,7 @@ typedef struct X509_name_entry_st {
    leak) and no error is noted.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA0018.c func_00BA0018
 X509_NAME_ENTRY *X509_NAME_ENTRY_new() {
     X509_NAME_ENTRY *ret = (void *)0;

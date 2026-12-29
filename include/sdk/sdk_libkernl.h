@@ -1,7 +1,6 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SDK_LIBKERNL_H
 #define SDK_LIBKERNL_H
 
@@ -9,7 +8,6 @@
  * signatures come from retail call-site argument setup, the units' former local
  * declarations and PS2 SDK semantics. */
 
-#include "sdk/common_3.h"
 #include "sdk/sce_io.h"
 #include "sdk/sdf_kernel_thread_param.h"
 
@@ -140,12 +138,6 @@ s32 DisableDmac(s32 channel);
 #endif
 #ifndef SDK_SKIP_EnableDmac
 s32 EnableDmac(s32 channel);
-#endif
-
-#ifdef VERSION_DDS2
-#ifndef SDK_SKIP_sdfDevReadFileBytes
-s32 sceRead(s32 fileHandle, s32 buffer, s32 byteCount);
-#endif
 #endif
 
 #endif

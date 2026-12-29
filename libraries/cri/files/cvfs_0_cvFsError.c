@@ -3,17 +3,14 @@
 /* CRI file system (CVFS): reporting errors, and the calls by file or directory name: sizes, free space,
    directories, deleting.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
 /* Reports an error message of CRI's file system (CVFS: the part that lets the sound and movie players read files from
    any device, such as the disc or a developer's computer) to the game's error function, if the game stored one. Every
    file system call here uses it for each error it finds, so the game can show or log it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cvfs.c cvFsError
 void cvFsError(const char *msg) {
     cvFsCallUsrErrFn(&cvfs_errobj, msg, 0);
@@ -26,9 +23,7 @@ extern char cvFsGetFileSize_4_vtbl_error[];
 /* Asks how big a file is. The path may start with a device name ("CDV:" for the disc, as the ADX library names it);
    that device answers through its list of functions. In: `path`. Out: the size in bytes, or 0 on an error (reported).
    The ADX file reader asks it (ADXF_GetFileSize, ADXSTM_GetFsizeSct).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cvfs.c cvFsGetFileSize
 int cvFsGetFileSize(const char *path) {
     char devname[CVFS_PATH_SIZE];
@@ -68,9 +63,7 @@ extern char cvFsGetFileSizeEx_4_vtbl_error[];
 
 /* Asks how big a file is, with one extra value (`arg`) handed on to the device unchanged; what it does is up to the
    device. In: `path`; `arg`. Out: the size in bytes, or 0 on an error (reported). No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cvfs.c cvFsGetFileSizeEx
 int cvFsGetFileSizeEx(const char *path, int arg) {
     char devname[CVFS_PATH_SIZE];
@@ -110,9 +103,7 @@ extern char cvFsGetFreeSize_6_vtbl_error[];
 /* Asks how much free space a device has. In: `devname`, the device, or nothing for the usual one. Out: the free bytes,
    or 0 on an error or when the device cannot say. The search runs through every device and does not stop at the first
    whose name fits, so the last one that fits answers. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cvfs.c cvFsGetFreeSize
 int cvFsGetFreeSize(const char *devname) {
     char name[CVFS_PATH_SIZE];
@@ -160,9 +151,7 @@ extern char cvFsChangeDir_4_vtbl_error[];
 
 /* Changes the current folder on the device named in a path. In: `path`. Out: the device's answer, or -1 on an error
    (reported). No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cvfs.c cvFsChangeDir
 int cvFsChangeDir(const char *path) {
     char devname[CVFS_PATH_SIZE];
@@ -202,9 +191,7 @@ extern char cvFsMakeDir_4_vtbl_error[];
 
 /* Makes a folder on the device named in a path. In: `path`. Out: the device's answer, or -1 on an error (reported). No
    code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cvfs.c cvFsMakeDir
 int cvFsMakeDir(const char *path) {
     /* A mistake in CRI's code: room for 48 bytes only, but getDevName can write a device name of up to 297
@@ -246,9 +233,7 @@ extern char cvFsRemoveDir_4_vtbl_error[];
 
 /* Removes a folder on the device named in a path. In: `path`. Out: the device's answer, or -1 on an error (reported).
    No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cvfs.c cvFsRemoveDir
 int cvFsRemoveDir(const char *path) {
     char devname[CVFS_PATH_SIZE];
@@ -288,9 +273,7 @@ extern char cvFsDeleteFile_4_vtbl_error[];
 
 /* Deletes a file on the device named in a path. In: `path`. Out: the device's answer, or -1 on an error (reported). No
    code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cvfs.c cvFsDeleteFile
 int cvFsDeleteFile(const char *path) {
     char devname[CVFS_PATH_SIZE];

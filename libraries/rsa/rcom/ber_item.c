@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_item.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c).
    ber_header_len: the number of identifier and length bytes a BER item's header takes.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
@@ -13,9 +12,7 @@ int ber_header_len(BER_ITEM *item);
 
 /* Works out how many bytes a packed item's header takes: 1 to 4 bytes for the kind number and 1 to 5 for the length.
    BER_ITEMS_recalc_length calls it while the online security code packs a certificate request or key.
-   Name: from Monster Hunter's symbol table (the same code); RCOM's source calls this code ber_len_of_len.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's symbol table (the same code); RCOM's source calls this code ber_len_of_len. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c ber_len_of_len
 int ber_header_len(BER_ITEM *item) {
     int n;

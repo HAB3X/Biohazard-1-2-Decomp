@@ -17,10 +17,7 @@
 
 
 /* Evaluates an actor's timeline pose from its keyframe (single key when endFrame is 0xFFFF, else quadratic Bezier
-   position and linear degree-to-angle interpolation).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   position and linear degree-to-angle interpolation). */
 void Timeline_PosePart(TimelineObj *o0) {
     TimelineActor *o = (TimelineActor *)o0;
     TimelinePoseKey *k;

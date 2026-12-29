@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B5EA8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define sceMc2Sync2 func_00181D30
 typedef struct { int a; int op; int x8; } RQ;
 extern RQ D_0026AC80;
@@ -17,9 +16,7 @@ extern int PollSema(int);
    it is still running, -1 when no job was started.
    The card code calls it each time it waits for, or checks on, a card job (sceMc2CheckAsync, sceMc2WaitAsync and every
    waiting call).
-   Name: Sony's, from Viewtiful Joe's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. */
 // src: SYPHON src/lib/func_002B5EA8.c sceMc2Sync2
 int sceMc2Sync2(int poll, int *op, int *res) {
     RQ *r = &D_0026AC80;

@@ -7,17 +7,15 @@
 #include "dog_chase_and_lunge_f2.h"
 #include "enums/act_dog.h"
 
-/* Its value as it is: the original adds two of the three sums in the other order.
+/* match: gives back what it is given, so that the compiler adds two of the three sums in Dog_MoveByMotionStep in the
+   other order; without it those two additions take their numbers the wrong way round.
    File 2 only. */
 static inline f32 Identity_F32(f32 x) {
     return x;
 }
 
 /* Runs after its target; its time being up, the target close ahead or too far away, it chooses what to do next.
-   Runs as entry 3 of the table that Dog_RunMoveActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 3 of the table that Dog_RunMoveActionF2 reads. */
 void Dog_ChaseStepF2(ActorF2 *o) {
     ActorF2 *who = o->target;
 
@@ -29,7 +27,7 @@ void Dog_ChaseStepF2(ActorF2 *o) {
         o->act[2]++;
         Dog_ChangeMotion((Thing *)o, 6, 0.0f);
         Actor_SetTrackRestartMarks(o);
-        if (o->unkBFC != 1 || o->unkBFD != 3) {
+        if (o->prevAct[0] != 1 || o->prevAct[1] != 3) {
             Enemy_UpdateChaseGoal(o, 0);
         } else {
             Enemy_UpdateChaseGoal(o, 1);
@@ -44,49 +42,46 @@ void Dog_ChaseStepF2(ActorF2 *o) {
         } else if (o->targetDist > 500.0f) {
             Dog_ChooseNextAction(o);
         } else if (gNavNodeCount > 0) {
-            o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], 0x16C);
+            o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->goalPos) - o->rot[1], 0x16C);
             Enemy_UpdateChaseGoal(o, 1);
         } else {
             o->rot[1] += S16_ClampAbs(o->targetAngle, 0x16C);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].speed);
         break;
     }
     Dog_UpdateHeadTrack(o, 1);
 }
 
-/* Turns round to its target in one motion (frames 6 to 30), then goes on with an action it had chosen: a move, or from
-   step 10 an attack.
-   Runs as entry 7 of the table that Dog_RunMoveActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Turns round to its target in one motion (frames 6 to 30), then goes on with an action it had chosen: a move, or an
+   attack when the step began at its piece 10.
+   Runs as entry 7 of the table that Dog_RunMoveActionF2 reads. */
 void Dog_StepTurnRound(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
         Dog_ChangeMotion((Thing *)o, 0xF, 0.0f);
-        o->unk9A = o->targetAngle / 23 * gFrameStep;
+        o->turnStep = o->targetAngle / 23 * gFrameStep;
         break;
     case 1:
         Actor_AdvanceMotionTracks(o, 1.0f);
-        if (o->motionTracks >= 34.0f) {
+        if (o->motionFrame >= 34.0f) {
             Dog_StartAction(o, 1, o->act[3]);
-        } else if (o->motionTracks > 6.0f && o->motionTracks < 30.0f) {
-            o->rot[1] += o->unk9A;
+        } else if (o->motionFrame > 6.0f && o->motionFrame < 30.0f) {
+            o->rot[1] += o->turnStep;
         }
         break;
     case 10:
         o->act[2]++;
         Dog_ChangeMotion((Thing *)o, 0xF, 0.0f);
-        o->unk9A = o->targetAngle / 23 * gFrameStep;
+        o->turnStep = o->targetAngle / 23 * gFrameStep;
         break;
     case 11:
         Actor_AdvanceMotionTracks(o, 1.0f);
-        if (o->motionTracks >= 34.0f) {
+        if (o->motionFrame >= 34.0f) {
             Dog_StartAction(o, 2, o->act[3]);
-        } else if (o->motionTracks > 6.0f && o->motionTracks < 30.0f) {
-            o->rot[1] += o->unk9A;
+        } else if (o->motionFrame > 6.0f && o->motionFrame < 30.0f) {
+            o->rot[1] += o->turnStep;
         }
         break;
     }
@@ -94,10 +89,7 @@ void Dog_StepTurnRound(ActorF2 *o) {
 }
 
 /* Turns to its target, lunges at it, and holds it when it catches it.
-   Runs as entry 1 of the table that Dog_RunAttackActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that Dog_RunAttackActionF2 reads. */
 void Dog_StepTurnAndLunge(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
@@ -113,7 +105,7 @@ void Dog_StepTurnAndLunge(ActorF2 *o) {
     case 2:
         o->act[2]++;
         o->contactFlags &= 0xFE;
-        Sound_StartFromBank(o, 0x12, 1);
+        Attack_StartFromList(o, 0x12, 1);
         Dog_ChangeMotion((Thing *)o, 0x13, 0.0f);
         o->rot[1] += S16_ClampAbs(o->targetAngle, 0x71C);
         break;
@@ -121,39 +113,38 @@ void Dog_StepTurnAndLunge(ActorF2 *o) {
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->contactFlags |= 1;
             Dog_ChooseNextAction(o);
-        } else if (o->unkB36 == 1 && Enemy_TakeCachedTarget(o) != 0) {
+        } else if (o->grabAnswer == 1 && Enemy_TakeCachedTarget(o) != 0) {
             o->enemyFlags |= 0x2000;
             Dog_StartAction(o, 2, 2);
-        } else if (o->motionTracks < 12.0f) {
+        } else if (o->motionFrame < 12.0f) {
             o->rot[1] += S16_ClampAbs(o->targetAngle, 0x71C);
         }
         break;
     }
 }
 
-/* Chooses the next step: without a target that interests it, an idle one; after an attack at close range a short move;
-   else by distance, with a turn put before it when the target is behind.
+/* Chooses the next step: without a target that interests it, an idle one; after an attack on a target that is close and
+   in front of it, a wait; else by distance. After a run it slows down first (step 5), and a target more than an eighth
+   of a turn to either side has it turn first (step 7).
    Runs when Dog_BiteHeldTarget, Dog_ChaseStepF2, Dog_ChooseAfterHitF2 and 7 more call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Dog_ChooseNextAction(ActorF2 *o) {
-    if (o->target == NULL || ((s16 (*)[10])o->unkC00)[o->unkC42][o->targetIndex] <= 249) {
+    if (o->target == NULL || o->interest[o->targetIsNpc][o->targetIndex] <= 249) {
         Dog_PickIdleStepF2(o);
         return;
     }
-    o->unkBFC = o->act[0];
-    o->unkBFD = o->act[1];
+    o->prevAct[0] = o->act[0];
+    o->prevAct[1] = o->act[1];
     o->act[2] = 0;
     o->act[3] = 0;
-    if (o->unkBFC == 2 && o->targetDist < 200.0f && o->targetAngle <= 0x1FFF && o->targetAngle > -0x2000) {
+    if (o->prevAct[0] == 2 && o->targetDist < 200.0f && o->targetAngle <= 0x1FFF && o->targetAngle > -0x2000) {
         o->act[0] = DOG_ACT_RUN_MOVE_ACTION_F2;
         o->act[1] = 6;
         o->act[3] = random_number(1) & 1;
     } else {
         Dog_ChooseAction(o);
-        if (o->unkBFC == DOG_ACT_RUN_MOVE_ACTION_F2 && o->unkBFD == 4 && o->act[0] == DOG_ACT_RUN_MOVE_ACTION_F2 &&
-            o->act[1] != 4) {
+        if (o->prevAct[0] == DOG_ACT_RUN_MOVE_ACTION_F2 && o->prevAct[1] == 4 &&
+            o->act[0] == DOG_ACT_RUN_MOVE_ACTION_F2 && o->act[1] != 4) {
             o->act[3] = o->act[1];
             o->act[0] = DOG_ACT_RUN_MOVE_ACTION_F2;
             o->act[1] = 5;
@@ -170,15 +161,13 @@ void Dog_ChooseNextAction(ActorF2 *o) {
         }
     }
     Dog_StartStepTimers(o);
-    o->unkC54 = 1;
+    o->tellOthers = 1;
 }
 
-/* Moves the dog by its motion's step, turned by its heading and scaled by its size; while it leaps it keeps to the
-   height of the floor.
-   Runs when Dog_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Moves the dog by its motion's step, turned by its heading and scaled by its size (not when its step
+   says so); while it leaps it keeps to the height of the floor, and while it drops in it is drawn out or in along the
+   ground so that the leap covers the reach its set asks for.
+   Runs when Dog_Update calls it. */
 void Dog_MoveByMotionStep(ActorF2 *o) {
     Mat44 turn;
     Mat44 scale;
@@ -186,6 +175,7 @@ void Dog_MoveByMotionStep(ActorF2 *o) {
     flmatInit(&turn);
     if (o->act[0] == 2 && o->act[2] != 0 && (o->act[1] == 0 || o->motion == 0x26)) {
         Mtx_SetAngles(0, o->rot[1], o->rot[2], &turn);
+        /* here unkC5C is the floor height of the frame before */
         if (o->rot[0] != 0 && o->floorKind != FLOOR_KIND_NONE && o->unkC5C != o->floorY) {
             o->pos[1] += o->floorY - o->unkC5C;
             o->unkC5C = o->floorY;
@@ -194,7 +184,7 @@ void Dog_MoveByMotionStep(ActorF2 *o) {
         Mtx_SetAngles(o->rot[0], o->rot[1], o->rot[2], &turn);
     }
     if (o->act[0] == DOG_ACT_RUN_HIDDEN_ACTION_F2 && o->act[1] == 3) {
-        flmatMakeScale(&scale, o->unkC5C, 1.0f, o->unkC5C);
+        flmatMakeScale(&scale, o->unkC5C, 1.0f, o->unkC5C); /* and here the reach of the drop-in */
         flmatMul33_2(&turn, &scale);
     } else if (!(o->moveFlags & 8)) {
         flmatMakeScale(&scale, o->scaleX, 1.0f, o->scaleZ);
@@ -210,11 +200,10 @@ void Dog_MoveByMotionStep(ActorF2 *o) {
     o->pos[2] = Identity_F32(o->pos[2] + o->velocity[2]);
 }
 
-/* Holds on to a target that lies on the floor and bites it four times, until it is kicked off or the target gets free.
+/* Holds on to the target it has grabbed (motion kind 0xB0) and bites it four times, until it is kicked off or the
+   target gets free.
    Runs as entry 2 of the table that Dog_RunAttackActionF2 reads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Dog_BiteHeldTarget(ActorF2 *o) {
     ActorF2 *target = (ActorF2 *)o->target;
     Vec3 ofs;
@@ -231,7 +220,7 @@ void Dog_BiteHeldTarget(ActorF2 *o) {
             Dog_ChooseNextAction(o);
         } else {
             o->act[2]++;
-            o->unkC9E = 1;
+            o->skipRootMotion = 1;
             Dog_ChangeMotion((Thing *)o, 0x14, 24.0f);
             Actor_SetTrackRestartMarks(o);
             o->timer1 = 4;
@@ -250,7 +239,7 @@ void Dog_BiteHeldTarget(ActorF2 *o) {
         break;
     case 1:
         o->moveFlags |= 1;
-        if (o->unkB36 == 5) {
+        if (o->grabAnswer == 5) {
             o->act[2] = 3;
             o->hp -= 500;
             if (o->hp <= 0) {
@@ -258,23 +247,23 @@ void Dog_BiteHeldTarget(ActorF2 *o) {
             }
             Enemy_SendChangedMessage(o, 8);
             Dog_ChangeMotion((Thing *)o, 0x16, 0.0f);
-        } else if (o->unkB36 == 4 || target->motionKind != 0xB0) {
+        } else if (o->grabAnswer == 4 || target->motionKind != 0xB0) {
             o->act[2] = 3;
-            o->unkC9E = 1;
+            o->skipRootMotion = 1;
             Dog_ChangeMotion((Thing *)o, 0x15, 0.0f);
         } else if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) == 2 && --o->timer1 <= 0) {
             o->act[2] = 2;
-            target->unkB36 = 0x63;
+            target->grabAnswer = 0x63;
         }
         break;
     case 2:
         o->act[2]++;
-        o->unkC9E = 1;
+        o->skipRootMotion = 1;
         Dog_ChangeMotion((Thing *)o, 0x15, 0.0f);
         break;
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            if (o->hp <= 0 && D_0071A074[o->set].v == 1) {
+            if (o->hp <= 0 && gEnemySets[o->set].respawn == 1) {
                 Dog_StartAction(o, 4, 5);
             } else if (o->hp > 0 && o->motion == 0x15) {
                 o->act[2]++;
@@ -295,10 +284,7 @@ void Dog_BiteHeldTarget(ActorF2 *o) {
 
 /* Walks along its route until its time is up, then picks another idle step; a target it notices makes it choose what to
    do.
-   Runs as entry 1 of the table that Dog_RunMoveActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that Dog_RunMoveActionF2 reads. */
 void Dog_RoamStepF2(ActorF2 *o) {
     s16 add;
 
@@ -308,24 +294,24 @@ void Dog_RoamStepF2(ActorF2 *o) {
         Dog_ChangeMotion((Thing *)o, 5, 0.0f);
         Actor_SetTrackRestartMarks(o);
         if (o->motion != 5) {
-            add = o->unk1EC;
+            add = o->motionLoopFrame; /* the frames before the walk repeats */
             o->timer1 += add;
         }
-        if (o->unkBFC != 1 || o->unkBFD != 1) {
-            Enemy_UpdateRouteGoal(o, 0, o->unkBB5);
+        if (o->prevAct[0] != 1 || o->prevAct[1] != 1) {
+            Enemy_UpdateRouteGoal(o, 0, o->routeGroup);
         } else {
-            Enemy_UpdateRouteGoal(o, 1, o->unkBB5);
+            Enemy_UpdateRouteGoal(o, 1, o->routeGroup);
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
-        if (--o->timer1 < 0 && o->motionTracks == 70.0f) {
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].speed);
+        if (--o->timer1 < 0 && o->motionFrame == 70.0f) {
             Dog_PickIdleStepF2(o);
         } else if (Enemy_PickTarget(o, 0xFA) != 0) {
             Dog_ChooseByDistance(o);
         } else if (gNavNodeCount > 0) {
-            Enemy_UpdateRouteGoal(o, 1, o->unkBB5);
-            o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], 0x16C);
+            Enemy_UpdateRouteGoal(o, 1, o->routeGroup);
+            o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, o->goalPos) - o->rot[1], 0x16C);
         }
         break;
     }
@@ -333,10 +319,7 @@ void Dog_RoamStepF2(ActorF2 *o) {
 }
 
 /* Runs at its target; when it has run past it, it turns to it and runs on.
-   Runs as entry 4 of the table that Dog_RunMoveActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that Dog_RunMoveActionF2 reads. */
 void Dog_StepRunToTarget(ActorF2 *o) {
     ActorF2 *who = o->target;
     s32 hit;
@@ -348,20 +331,21 @@ void Dog_StepRunToTarget(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        if (o->motion == 13 || o->motion == 12) {
+        /* it comes out of an about-turn, whose animation ends facing the other way */
+        if (o->motion == 0xD || o->motion == 0xC) {
             o->rot[1] += -0x8000;
         }
         Dog_ChangeMotion((Thing *)o, 7, 0.0f);
         Actor_SetTrackRestartMarks(o);
         ((DogRun *)o)->runFrame = (u32)((TrackedCharF2 *)o)->track[0].unk8;
-        if (o->unkBFC != 1 || o->unkBFD != 4) {
+        if (o->prevAct[0] != 1 || o->prevAct[1] != 4) {
             Enemy_UpdateChaseGoal(o, 0);
         } else {
             Enemy_UpdateChaseGoal(o, 1);
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[((ActorAltF2 *)o)->unkBB9].speed);
+        Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[o->speedRow].speed);
         blocked = Coll_IsBlockedOnGrid0(o->pos, who->pos, 0x24FFFF, 0, &hit);
         if (--o->timer1 < 0) {
             Dog_ChooseNextAction(o);
@@ -377,14 +361,14 @@ void Dog_StepRunToTarget(ActorF2 *o) {
                 Dog_StartTurnToTargetSide(o);
             }
         } else if (gNavNodeCount > 0) {
-            o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], o->unkBF8);
+            o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->goalPos) - o->rot[1], o->turnSpeed2);
             Enemy_UpdateChaseGoal(o, 1);
         } else {
-            o->rot[1] += S16_ClampAbs(o->targetAngle, o->unkBF8);
+            o->rot[1] += S16_ClampAbs(o->targetAngle, o->turnSpeed2);
         }
         break;
     case 3:
-        o->rot[1] += o->unk9A;
+        o->rot[1] += o->turnStep;
         if (o->targetAngle < 0x2000 && o->targetAngle > -0x2000) {
             o->act[2] = 1;
             Dog_ChangeMotion((Thing *)o, 7, ((DogRun *)o)->runFrame);
@@ -394,10 +378,10 @@ void Dog_StepRunToTarget(ActorF2 *o) {
         }
         break;
     case 4:
-        if ((s8)Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[((ActorAltF2 *)o)->unkBB9].speed) > 0) {
+        if ((s8)Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[o->speedRow].speed) > 0) {
             o->act[2] = 1;
             o->rot[1] += -0x8000;
-            o->unkC9E = 1;
+            o->skipRootMotion = 1;
             Dog_ChangeMotion((Thing *)o, 7, ((DogRun *)o)->runFrame);
             Actor_SetTrackRestartMarks(o);
         }

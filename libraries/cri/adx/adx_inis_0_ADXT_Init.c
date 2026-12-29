@@ -5,8 +5,7 @@
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
    Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
    (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/structs_2.h" // This import shouldn't be necessary, but right now it is
@@ -57,9 +56,7 @@ Sint32 adxt_exec_fssvr(void* object);
 
 /* Starts the sound library. The game calls it once before any music or voice can play. The first caller starts every
    part and registers the library's regular rounds; later callers are only counted.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c ADXT_Init
 void ADXT_Init()  {
     Bool is_thread_setup;

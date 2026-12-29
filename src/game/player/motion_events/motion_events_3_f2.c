@@ -4,10 +4,7 @@
 
    Words: the lists here follow motion_events.c's file top (an animation is a "motion"; an event fires on the game
    frame the animation passes its animation frame; the comment over each case counts what fires). Animations 1 to 0x32
-   have twins 0x32 higher (0x33 to 0x64) with the same events.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   have twins 0x32 higher (0x33 to 0x64) with the same events. */
 
 #include "common.h"
 #include "motionm.h"
@@ -22,49 +19,49 @@
 #include "motion_events_3_f2_decls.h"
 #include "enums/scenario.h"
 
-void func_00576B10(void);
-void MotionEvents_005764C0(MotionActor *t, f32 speed);
-void MotionEvents_00576BA0(MotionActor *t, f32 speed);
-void MotionEvents_00576FC0(MotionActor *t, f32 speed);
-void MotionEvents_005775B0(MotionActor *t, f32 speed);
-void MotionEvents_005777D0(MotionActor *t, f32 speed);
-void MotionEvents_00577C20(MotionActor *t, f32 speed);
-void MotionEvents_00578280(MotionActor *t, f32 speed);
-void MotionEvents_005783B0(MotionActor *t, f32 speed);
-void MotionEvents_00578530(MotionActor *t, f32 speed);
+void MotionEvents_Crow(void);
+void MotionEvents_Zombie(MotionActor *t, f32 speed);
+void MotionEvents_Kind10(MotionActor *t, f32 speed);
+void MotionEvents_AlphaHunter(MotionActor *t, f32 speed);
+void MotionEvents_Kind20(MotionActor *t, f32 speed);
+void MotionEvents_Kind21(MotionActor *t, f32 speed);
+void MotionEvents_Kind29(MotionActor *t, f32 speed);
+void MotionEvents_Thanatos(MotionActor *t, f32 speed);
+void MotionEvents_Kind2C(MotionActor *t, f32 speed);
+void MotionEvents_Kind2D(MotionActor *t, f32 speed);
  void dispatch_five_paired_motion_node15(MotionActor *t, f32 speed);
  void dispatch_four_paired_motion_node14(MotionActor *t, f32 speed);
  void dispatch_six_paired_motion_node_audio(MotionActor *t, f32 speed);
  void dispatch_three_paired_motion_node(MotionActor *t, f32 speed);
- void func_00576470(MotionActor *t);
- void func_00576B20(MotionActor *t, f32 speed);
- void func_00576F70(MotionActor *t);
- void func_005772D0(MotionActor *t);
- void func_005774F0(MotionActor *t, f32 x);
- void func_00577AE0(MotionActor *t);
- void func_00578840(MotionActor *t, f32 x);
- void func_00578900(MotionActor *t, f32 x);
+ void MotionEvents_Licker(MotionActor *t, f32 speed);
+ void MotionEvents_Kind0C(MotionActor *t, f32 speed);
+ void MotionEvents_RegisLicker(MotionActor *t, f32 speed);
+ void MotionEvents_Neptune(MotionActor *t, f32 speed);
+ void MotionEvents_GMutant(MotionActor *t, f32 x);
+ void MotionEvents_Kind23(MotionActor *t, f32 speed);
+ void MotionEvents_Kind3F(MotionActor *t, f32 x);
+ void MotionEvents_Kind40(MotionActor *t, f32 x);
 
-void motion_event_callback_5a0920_no_op(MotionActor *t, f32 speed);
+void MotionEvents_Scenario0(MotionActor *t, f32 speed);
 void scenario_one_motion640_position_audio34(MotionActor *t, f32 speed);
-void motion_event_callback_5a0990_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a09a0_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a09b0_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a09c0_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a09d0_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a09e0_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a09f0_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a0a00_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a0a10_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a0a20_no_op(MotionActor *t, f32 speed);
+void MotionEvents_Scenario2(MotionActor *t, f32 speed);
+void MotionEvents_Scenario4(MotionActor *t, f32 speed);
+void MotionEvents_Scenario6(MotionActor *t, f32 speed);
+void MotionEvents_Scenario10(MotionActor *t, f32 speed);
+void MotionEvents_Scenario15(MotionActor *t, f32 speed);
+void MotionEvents_Scenario16(MotionActor *t, f32 speed);
+void MotionEvents_Scenario18(MotionActor *t, f32 speed);
+void MotionEvents_Scenario19(MotionActor *t, f32 speed);
+void MotionEvents_Scenario24(MotionActor *t, f32 speed);
+void MotionEvents_Scenario26(MotionActor *t, f32 speed);
 void Char_PlayMotion64A64BFootsteps(MotionActor *t, f32 speed);
-void motion_event_callback_5a0b30_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a0b40_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a0b50_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a0b60_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a0b70_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a0b80_no_op(MotionActor *t, f32 speed);
-void motion_event_callback_5a0b90_no_op(MotionActor *t, f32 speed);
+void MotionEvents_Scenario32(MotionActor *t, f32 speed);
+void MotionEvents_Scenario34(MotionActor *t, f32 speed);
+void MotionEvents_Scenario35(MotionActor *t, f32 speed);
+void MotionEvents_Scenario37(MotionActor *t, f32 speed);
+void MotionEvents_Scenario39(MotionActor *t, f32 speed);
+void MotionEvents_Scenario40(MotionActor *t, f32 speed);
+void MotionEvents_Scenario41(MotionActor *t, f32 speed);
 
 /* File 2's motion events of a character that plays another one's animations (motionSource 0xFF): a character paired
    with an enemy (held by it, for example) or hit by one plays animations from that enemy's set. The other one's kind
@@ -76,77 +73,74 @@ void motion_event_callback_5a0b90_no_op(MotionActor *t, f32 speed);
    motion_events_paired_long_f2.c and motion_events_f2.c.
    When the game runs it: once a frame, from MotionEvents_Dispatch (motion_events.c).
    In: t, the character; speed, animation frames this frame. Out: nothing. File 1's copy is in motion_events.c.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Char_RunMotionEvents(MotionActor *t, f32 speed) {
-    switch (t->unkCE9) {
+    switch (t->motionSourceArg) {
     case 0:
-        func_00576470(t);
+        MotionEvents_Licker(t, speed);
         break;
     case 1:
-        MotionEvents_005764C0(t, speed);
+        MotionEvents_Zombie(t, speed);
         break;
     case 2:
         dispatch_three_paired_motion_node(t, speed);
         break;
     case 5:
-        func_00576B10();
+        MotionEvents_Crow();
         break;
     case 0xC:
-        func_00576B20(t, speed);
+        MotionEvents_Kind0C(t, speed);
         break;
     case 0x10:
-        MotionEvents_00576BA0(t, speed);
+        MotionEvents_Kind10(t, speed);
         break;
     case 0x12:
         dispatch_five_paired_motion_node15(t, speed);
         break;
     case 0x14:
-        func_00576F70(t);
+        MotionEvents_RegisLicker(t, speed);
         break;
     case 0x16:
-        MotionEvents_00576FC0(t, speed);
+        MotionEvents_AlphaHunter(t, speed);
         break;
     case 0x1A:
-        func_005772D0(t);
+        MotionEvents_Neptune(t, speed);
         break;
     case 0x1B:
         dispatch_six_paired_motion_node_audio(t, speed);
         break;
     case 0x1D:
-        func_005774F0(t, speed);
+        MotionEvents_GMutant(t, speed);
         break;
     case 0x20:
-        MotionEvents_005775B0(t, speed);
+        MotionEvents_Kind20(t, speed);
         break;
     case 0x21:
-        MotionEvents_005777D0(t, speed);
+        MotionEvents_Kind21(t, speed);
         break;
     case 0x23:
-        func_00577AE0(t);
+        MotionEvents_Kind23(t, speed);
         break;
     case 0x24:
         dispatch_four_paired_motion_node14(t, speed);
         break;
     case 0x29:
-        MotionEvents_00577C20(t, speed);
+        MotionEvents_Kind29(t, speed);
         break;
     case 0x2B:
-        MotionEvents_00578280(t, speed);
+        MotionEvents_Thanatos(t, speed);
         break;
     case 0x2C:
-        MotionEvents_005783B0(t, speed);
+        MotionEvents_Kind2C(t, speed);
         break;
     case 0x2D:
-        MotionEvents_00578530(t, speed);
+        MotionEvents_Kind2D(t, speed);
         break;
     case 0x3F:
-        func_00578840(t, speed);
+        MotionEvents_Kind3F(t, speed);
         break;
     case 0x40:
-        func_00578900(t, speed);
+        MotionEvents_Kind40(t, speed);
         break;
     }
 }
@@ -156,11 +150,7 @@ void Char_RunMotionEvents(MotionActor *t, f32 speed) {
    person), or one of the n sounds from base at random. In: frame, the animation frame; o, the character; n; base;
    speed, how many animation frames the animation moves this frame. Out: nothing.
    What the player hears: that sound, at the moment the animation reaches the frame.
-   When it runs: from File 2's motion events of animation sets 0 and 1 (motion_set_events_f2.c).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When it runs: from File 2's motion events of animation sets 0 and 1 (motion_set_events_f2.c). */
 void Actor_RandomSoundAtFrame(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
     if (Motion_PassesFrame(o, 1, frame, speed)) {
         if (n != 0) {
@@ -172,11 +162,8 @@ void Actor_RandomSoundAtFrame(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 sp
 }
 
 /* Does nothing: the motion events of kind 5 (a crow; Char_RunMotionEvents; that kind has no events).
-   When it runs: once a frame for such a character (Char_RunMotionEvents).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00576B10(void) {
+   When it runs: once a frame for such a character (Char_RunMotionEvents). */
+void MotionEvents_Crow(void) {
 }
 
 /* File 2's scenario motion events (motion set 10): the scenario now played (gOptions.scenario) picks its own list.
@@ -186,72 +173,69 @@ void func_00576B10(void) {
    animation 0x640) and Char_PlayMotion64A64BFootsteps The Hive's (footsteps). Scenario numbers 4, 16, 18, 19, 24, 32,
    34, 37 and 39 are in neither game's list of scenario names; their lists are empty.
    When the game runs it: once a frame for a character on motion set 10 (MotionEvents_Dispatch).
-   In: t, the character; speed. Out: nothing. File 1's copy is in motion_events_one_enemy_f1.c.
-   Name: worked out from what it does (the address keeps it apart; the job is the scenario's events).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void MotionEvents_00570310(MotionActor *t, f32 speed) {
+   In: t, the character; speed. Out: nothing. File 1's copy is in motion_events_scenario_f1.c.
+   Name: worked out from what it does (the address keeps it apart; the job is the scenario's events). */
+void MotionEvents_RunScenario(MotionActor *t, f32 speed) {
     switch (gOptions.scenario) {
     case 0:
-        motion_event_callback_5a0920_no_op(t, speed);
+        MotionEvents_Scenario0(t, speed);
         break;
     case SCENARIO_OUTBREAK:
         scenario_one_motion640_position_audio34(t, speed);
         break;
     case SCENARIO_HELLFIRE:
-        motion_event_callback_5a0990_no_op(t, speed);
+        MotionEvents_Scenario2(t, speed);
         break;
     case 4:
-        motion_event_callback_5a09a0_no_op(t, speed);
+        MotionEvents_Scenario4(t, speed);
         break;
     case SCENARIO_END_OF_THE_ROAD:
-        motion_event_callback_5a09b0_no_op(t, speed);
+        MotionEvents_Scenario6(t, speed);
         break;
     case SCENARIO_UNDERBELLY:
-        motion_event_callback_5a09c0_no_op(t, speed);
+        MotionEvents_Scenario10(t, speed);
         break;
     case SCENARIO_DESPERATE_TIMES:
-        motion_event_callback_5a09d0_no_op(t, speed);
+        MotionEvents_Scenario15(t, speed);
         break;
     case 16:
-        motion_event_callback_5a09e0_no_op(t, speed);
+        MotionEvents_Scenario16(t, speed);
         break;
     case 18:
-        motion_event_callback_5a09f0_no_op(t, speed);
+        MotionEvents_Scenario18(t, speed);
         break;
     case 19:
-        motion_event_callback_5a0a00_no_op(t, speed);
+        MotionEvents_Scenario19(t, speed);
         break;
     case 24:
-        motion_event_callback_5a0a10_no_op(t, speed);
+        MotionEvents_Scenario24(t, speed);
         break;
     case SCENARIO_FLASHBACK:
-        motion_event_callback_5a0a20_no_op(t, speed);
+        MotionEvents_Scenario26(t, speed);
         break;
     case SCENARIO_THE_HIVE:
         Char_PlayMotion64A64BFootsteps(t, speed);
         break;
     case 32:
-        motion_event_callback_5a0b30_no_op(t, speed);
+        MotionEvents_Scenario32(t, speed);
         break;
     case 34:
-        motion_event_callback_5a0b40_no_op(t, speed);
+        MotionEvents_Scenario34(t, speed);
         break;
     case SCENARIO_BELOW_FREEZING_POINT:
-        motion_event_callback_5a0b50_no_op(t, speed);
+        MotionEvents_Scenario35(t, speed);
         break;
     case 37:
-        motion_event_callback_5a0b60_no_op(t, speed);
+        MotionEvents_Scenario37(t, speed);
         break;
     case 39:
-        motion_event_callback_5a0b70_no_op(t, speed);
+        MotionEvents_Scenario39(t, speed);
         break;
     case SCENARIO_WILD_THINGS:
-        motion_event_callback_5a0b80_no_op(t, speed);
+        MotionEvents_Scenario40(t, speed);
         break;
     case SCENARIO_DECISIONS_DECISIONS:
-        motion_event_callback_5a0b90_no_op(t, speed);
+        MotionEvents_Scenario41(t, speed);
         break;
     }
 }

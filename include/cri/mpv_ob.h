@@ -1,8 +1,7 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-/* The CRI MPV (M2V) decoder library's handle pool and work area (src/cri/mpv.c). */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
+/* The CRI MPV (M2V) decoder library's handle pool and work area (CRI's mpv.c). */
 #ifndef DW4_CRI_MPV_H
 #define DW4_CRI_MPV_H
 /* Outbreak's layout of the MPV decoder's handle (from dw4/cri/mpv.h, offsets from Outbreak's code: MPV_Create,
@@ -31,8 +30,8 @@ typedef enum MpvUdLevel {
 /* the sequence header values of a handle */
 typedef struct MpvSeqInf {
     char pad0[24];
-    int width;   /* 24 */
-    int height;  /* 28 */
+    int dctCnt0;  /* 24: two counts MPV_GetDctCnt gives */
+    int dctCnt1;  /* 28 */
 } MpvSeqInf;
 
 /* the motion vector range of one direction of a P or B picture */
@@ -55,9 +54,9 @@ typedef struct MpvErrObj {
 /* one entry of the handle pool; entries are 992 bytes apart */
 typedef struct MpvHn {
     char pad0[44];
-    char *mbBuf;              /* 44: pool + 4384 */
-    char *blkBuf;             /* 48: pool + 4352 */
-    char *dctBuf;             /* 52: pool + 4448 */
+    char *mbBuf;              /* 44: pool + 32 */
+    char *blkBuf;             /* 48: pool + 0 */
+    char *dctBuf;             /* 52: pool + 96 */
     char pad56[8];
     unsigned char *clampY;    /* 64: the saturation table centre */
     char pad68[52];
@@ -145,11 +144,11 @@ int MPV_Destroy(MpvHn *hn);
 int MPV_SetCond(MpvHn *hn, int no, int value);
 int MPV_GetCond(MpvHn *hn, int no, int *value);
 int MPVLIB_CheckHn(MpvHn *hn);
-int mpv_StartLower(MpvHn *hn, SfdSj *sj);
+int MPVM2V_DecodePicAtr(MpvHn *hn, SfdSj *sj);
 
 void mpv_InitLibErr(void);
 void mpv_ResetErr(MpvErrObj *err);
-int mpv_ReportError(MpvHn *mpv, int code);
+int MPVERR_SetCode(MpvHn *mpv, int code);
 void mpvapi_Init(void);
 struct SfdFrmPara;
 int MPV_DecPicSj(MpvHn *mpv, SfdSj *sj, struct SfdFrmPara *para);

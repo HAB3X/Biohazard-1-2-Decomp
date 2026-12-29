@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | online > lobby > menus > menu_screens_f2.c */
 /* NETWK.BIN, File 2: building the widgets of three lobby menu screens from their tables, with their captions and
    cursors, a widget task for the mail entries, the room detail page's text and two small screen starters. A widget is a
-   record in the lobby's pool of on-screen helpers; its task runs every frame while it is up.
-   Games: File 2 only.
-   Versions: Japanese. */
+   record in the lobby's pool of on-screen helpers; its task runs every frame while it is up. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -23,10 +21,7 @@
 /* Builds the page that sums up the room, the first view of File 2's room member screen: its ten on-screen pieces from
    their table, then its heading picture, caption and menu. The player who made the room gets their own heading (picture
    0x55), help line (caption 9) and four-entry menu; the others get picture 0x56, caption 10 and a three-entry menu.
-   The menu's cursor starts where the player left it. Runs once as the page opens (step 0 of RoomMembers_RunScreen).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The menu's cursor starts where the player left it. Runs once as the page opens (step 0 of RoomMembers_RunScreen). */
 void RoomMembers_BuildSummaryPage(NetF2Work *w) {
     s32 i;
     NetWidget *t;
@@ -44,9 +39,9 @@ void RoomMembers_BuildSummaryPage(NetF2Work *w) {
             t->drawn = 1;
             t->pic = d->pic;
             if (d->depth != 0) {
-                t->unk34 = d->depth;
+                t->depth = d->depth;
             }
-            t->unk30 = d->layer;
+            t->layer = d->layer;
             t->task = d->task;
             t->x = d->x;
             t->y = d->y;
@@ -63,7 +58,7 @@ void RoomMembers_BuildSummaryPage(NetF2Work *w) {
             t->pic = 0x56;
             Caption_Spawn(0xA, 2, &w->menuCursor);
         }
-        t->unk30 = 1;
+        t->layer = 1;
         if (w->madeRoom != 0) {
             spawn_menu_widgets_from_table(0xE, 0, &w->menuCursor, 4);
         } else {
@@ -76,10 +71,7 @@ void RoomMembers_BuildSummaryPage(NetF2Work *w) {
 /* Builds the page with one member's details, the second view of File 2's room member screen: its 12 on-screen pieces
    from their table (each on its own channel), then its heading picture, caption and menu. The player who made the room
    gets picture 0x55, caption 7 and a four-entry menu; the others get picture 0x56, caption 8 and a three-entry menu.
-   The menu's cursor starts where the player left it. Runs once as the page opens (step 0 of RoomMembers_RunScreen).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The menu's cursor starts where the player left it. Runs once as the page opens (step 0 of RoomMembers_RunScreen). */
 void RoomMembers_BuildDetailPage(NetF2Work *w) {
     s32 i;
     NetWidget *t;
@@ -96,9 +88,9 @@ void RoomMembers_BuildDetailPage(NetF2Work *w) {
             t->drawn = 1;
             t->pic = d->pic;
             if (d->depth != 0) {
-                t->unk34 = d->depth;
+                t->depth = d->depth;
             }
-            t->unk30 = d->layer;
+            t->layer = d->layer;
             t->task = d->task;
             t->channel = d->channel;
             t->x = d->x;
@@ -115,7 +107,7 @@ void RoomMembers_BuildDetailPage(NetF2Work *w) {
             t->pic = 0x56;
             Caption_Spawn(8, 4, &w->menuCursor);
         }
-        t->unk30 = 1;
+        t->layer = 1;
         if (w->madeRoom != 0) {
             spawn_menu_widgets_from_table(0x1E, 0, &w->menuCursor, 4);
         } else {
@@ -130,10 +122,7 @@ void RoomMembers_BuildDetailPage(NetF2Work *w) {
    open) and the mail entry is greyed. The mail entry shows picture 0x109, or 0x10A while a kept mail is unread. A
    room screen's table lists it for each entry (lobby_ptr_tables_f2.c), so it runs every frame while the menu is up.
 
-   Code note: the two ways into the unread count are written as one shared part, as the original has it.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Code note: the two ways into the unread count are written as one shared part, as the original has it. */
 void func_005AF8F0(NetWidget *w) {
     s32 i;
     s32 n;
@@ -171,10 +160,7 @@ void func_005AF8F0(NetWidget *w) {
 /* Builds the match details page of File 2's hand-over screen (the screen between the room and the game): its 12
    on-screen pieces from their table, caption 13 and a three-entry menu, with the cursor on the first entry. The member
    panel's index 1 has it show the number of players in the annex, where players wait before a match. Runs once as that
-   view opens (Handoff_RunMemberScreen).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   view opens (Handoff_RunMemberScreen). */
 void MatchDetails_BuildF2(NetF2Work *w) {
     s32 i;
     NetWidget *t;
@@ -195,9 +181,9 @@ void MatchDetails_BuildF2(NetF2Work *w) {
                 t->index = 1;
             }
             if (d->depth != 0) {
-                t->unk34 = d->depth;
+                t->depth = d->depth;
             }
-            t->unk30 = d->layer;
+            t->layer = d->layer;
             t->task = d->task;
             t->channel = d->channel;
             t->x = d->x;
@@ -214,10 +200,7 @@ void MatchDetails_BuildF2(NetF2Work *w) {
    the page title with the number of players, the heading, the two name lines with the names beside them, the entry line
    with the scenario and level (or, for a character entry, the character's second name from the character list), and up
    to five lines of the shown member's results, then the chat rows. Runs every frame while the page is up; step 2
-   removes it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   removes it. */
 void RoomDetail_DrawText(NetWidget *w) {
     char buf[128];
     NetListLine *line;
@@ -239,10 +222,10 @@ void RoomDetail_DrawText(NetWidget *w) {
         ui_draw_set_size(line[0].size);
         ui_draw_set_color((s8)line[0].unk2);
         sprintf(buf, f2_D_005F9088, (u16)gAnnexPlayerCount[0], line[0].text);
-        draw_lobby_text(line[0].x, line[0].y, line[0].align, buf);
+        draw_lobby_text(line[0].x, line[0].y, line[0].layer, buf);
         ui_draw_set_size(line[1].size);
         ui_draw_set_color((s8)line[1].unk2);
-        draw_lobby_text(line[1].x, line[1].y + 1, line[1].align, *D_005DE2D0[3]);
+        draw_lobby_text(line[1].x, line[1].y + 1, line[1].layer, *D_005DE2D0[3]);
         ui_draw_set_size(0x14);
         ui_draw_set_color(0);
         draw_lobby_text(line[2].x, line[2].y, 0, line[2].text);
@@ -260,7 +243,7 @@ void RoomDetail_DrawText(NetWidget *w) {
         ui_draw_set_color(0x15);
         n = strlen(buf);
         if (info->kind == 0) {
-            sprintf(buf, f2_D_005F9098, get_scenario_name(info->id), D_005DE358[info->sub]);
+            sprintf(buf, f2_D_005F9098, Character_GetCapitalName(info->id), D_005DE358[info->sub]);
             draw_lobby_text(line[4].x + line[4].size / 2 * n, line[4].y, 0, buf);
         } else {
             if ((k = lookup_id_to_index(info->id)) >= 0) {
@@ -290,10 +273,7 @@ void RoomDetail_DrawText(NetWidget *w) {
 
 /* Starts File 2's screen 10, a screen of two or three scrolling lists: sets its list (the scrolling box and its
    cursor) up and makes the on-screen pieces of its first list, which the player then sees. Runs as screen 10's first
-   step (func_005BF800); answers 1.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   step (func_005BF800); answers 1. */
 s32 FrontMenu_FirstStep(void *work, s8 *step) {
     step[0]++;
     step[4] = 0;
@@ -302,10 +282,7 @@ s32 FrontMenu_FirstStep(void *work, s8 *step) {
     return 1;
 }
 
-/* Goes to screen 10, at its first step. Runs when the player picks the plaza menu's fifth entry (plaza_menu_f2.c).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Goes to screen 10, at its first step. Runs when the player picks the plaza menu's fifth entry (plaza_menu_f2.c). */
 void MenuScreen_Open(NetF2Work *work) {
     work->unk0 = 0xA;
     work->unk1 = 0;

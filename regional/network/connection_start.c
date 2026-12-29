@@ -40,7 +40,7 @@ extern u32 gSnapHostAddress;
 extern u8 MyDialNumber[0xF0], MyDialOutline[0x10], MyDomain[0x100], MyUserName[0x100], MyPassword[0x100];
 extern s32 MyDns1, MyDns2, MyIPAddr, MyNetmask, MyGateway;
 extern s32 gUsNetState;
-extern s32 gWebPort;
+extern s32 gNetBytesPerMs;
 extern u8 gWebAddress[0x100];
 extern s16 Ppp_dial_param;
 
@@ -281,7 +281,7 @@ void InetSramInitialize(void) {
     gAppTicketSize = 0;
     gUsNetState = -1;
 #endif
-    gWebPort = 0;
+    gNetBytesPerMs = 0;
     memset(gWebAddress, 0, sizeof(gWebAddress));
 #ifdef VERSION_F2
 #ifdef VERSION_F2_PAL

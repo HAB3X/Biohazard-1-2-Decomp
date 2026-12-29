@@ -20,8 +20,7 @@
    - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
    - watcher function (callback): a function handed in by the caller for the library to call at certain steps.
    - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
-     must stay.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     must stay. */
 
 /* crypto/pem/pem_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -102,8 +101,8 @@ int load_iv();
 
 #endif
 
-/* Of SSLeay's pem_lib.c, the game keeps only PEM_do_header, PEM_get_EVP_CIPHER_CTX and load_iv here; PEM_read_bio is
-   in pem_lib_readbio.c, and the file's other functions are not in the game. */
+/* Of SSLeay's pem_lib.c, the game keeps only PEM_do_header and PEM_get_EVP_CIPHER_CTX here; load_iv has a file of its
+   own, PEM_read_bio is in pem_lib_readbio.c, and the file's other functions are not in the game. */
 
 /* Unscrambles the body of a text-armoured file that was scrambled with a password. `cipher` is a scrambling working
    record already set up with the method and the starting value from the file's heading lines (see
@@ -114,9 +113,7 @@ int load_iv();
    noted (no password, or the unscrambling failed, which a wrong password causes).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/pem/pem_lib.c PEM_do_header
 #line 91
 
@@ -185,9 +182,7 @@ extern char D_0071D3A0[];
    wrong, mostly with an error noted, though a version other than "4" or a missing comma after it give 0 with no error.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/pem/pem_lib.c PEM_get_EVP_CIPHER_CTX
 #line 140
 

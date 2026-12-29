@@ -1,10 +1,7 @@
 /* FILE 1 ONLY | game > enemies > placement > update_slots_f1.c */
 /* Putting enemies into a room, File 1: which function runs each enemy type every frame. The first table gives, for each
-   enemy type, a place in the second; the second holds the functions. A type not listed uses place 0, the do-nothing
-   enemy.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   enemy type, a place in the second; the second holds the functions. A type not listed uses place 0, an enemy that
+   only plays its motion 0x64. */
 #include "common.h"
 #include "enums/enemy_type.h"
 #include "enemy_room_update.h"

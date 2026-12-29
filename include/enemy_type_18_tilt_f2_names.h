@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > enemy_type_18_tilt_f2_names.h */
+/* FILE 2 ONLY | include > enemy_type_18_tilt_f2_names.h */
 #ifndef ENEMY_TYPE_18_TILT_F2_NAMES_H
 #define ENEMY_TYPE_18_TILT_F2_NAMES_H
 
@@ -17,7 +17,7 @@ f32 flArcCos(f32 x);
 f32 flAbs(f32 x);
 extern Vec3 D_007202A8;
 extern Vec3 D_007202B8;
-extern f32 D_002492A4;
+extern f32 gSwellFullRed;
 extern f32 D_0024928C;
 extern f32 kMinusPointEight;
 extern f32 kTinyX;
@@ -29,6 +29,6 @@ typedef struct {
     u8 padC56[0xC94 - 0xC56];
     f32 ahead;              /* 0xC94: added to both distances */
     f32 front;              /* 0xC98: scales them */
-} SpiderSpan;
+} Enemy18Reach;
 
 #endif

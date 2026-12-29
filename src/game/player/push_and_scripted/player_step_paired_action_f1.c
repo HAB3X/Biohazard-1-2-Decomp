@@ -12,11 +12,9 @@
    its own shoulder steps (0xA3 to 0xAC); when an NPC partner is dead; and, on our own machine, when an NPC partner's
    state is not 1 or 2. When a player partner reaches step 0xAD the character lets go of it (step 0xA2); an NPC partner
    that is standing or in step 0xAD is put back on the shoulder (0xA3) instead.
-   Name: worked out from what it does.
+
    How the games differ: File 2's copy (shoulder_partner_steps_f2.c) also breaks the pair when the two are in different
-   rooms.
-   Games: File 1 only.
-   Versions: Japanese. */
+   rooms. */
 void Char_StepSupportPartner(DrawObjFull *o) {
     u16 selfRow;
     u16 partnerRow;
@@ -180,6 +178,6 @@ void Char_StepSupportPartner(DrawObjFull *o) {
         stop_root(partner);
         break;
     }
-    Char_TurnLinkedPush(o);
+    Char_TurnWithPartner(o);
     Pair_TurnBoneByTimer(o);
 }

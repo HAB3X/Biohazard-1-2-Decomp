@@ -3,15 +3,12 @@
 /* CRI ADX decoder: telling an AC-3 stream.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxac3.c.
    Words used here: AHX and AC-3 are two other ways of packing sound (AHX mostly for speech, AC-3 for surround sound).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
 /* Says whether data is Dolby Digital (AC-3) sound, by its two marker bytes at the start or 16 bytes in. Out: 1 when
    it is.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/adxac3.c ADXB_CheckAc3
 int ADXB_CheckAc3(unsigned char *hdr) {
     if (hdr[0] == 0x0b && hdr[1] == 0x77) {

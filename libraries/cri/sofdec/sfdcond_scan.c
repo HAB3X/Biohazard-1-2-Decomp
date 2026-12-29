@@ -2,17 +2,14 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdcond_scan.c */
 /* CRI Sofdec: setting a condition, the server's times, an element's handle.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdcond.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfset_IsCondValid(SfdPly *hn, int index, int value);
 
 /* Stores one numbered setting in a decoder's working set, if sfset_IsCondValid allows the value. SFD_SetCond,
    SFD_SetAudioCh, SFD_SetVideoCh and the sound stage call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdcond.c SFSET_SetCond
 void SFSET_SetCond(void *sfd, int index, int value) {
     SfdPly *hn = sfd;
@@ -25,9 +22,7 @@ void SFSET_SetCond(void *sfd, int index, int value) {
    time and the count, in ticks of CRI's running clock, UTY_GetTmr), with the first entry made to cover the next three
    as well. Out: 0; error 0xFF00011A (part 0x00, the movie decoder) for a decoder record that is not real or not in use,
    recorded and given back. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdcond.c SFD_GetTmrInf
 int SFD_GetTmrInf(SfdPly *hn, SfdTmrInf *inf) {
     int i;
@@ -47,9 +42,7 @@ int SFD_GetTmrInf(SfdPly *hn, SfdTmrInf *inf) {
 
 /* Gives the record of the library underneath one of a decoder's stages; 0 when the stage has none. SFD_GetTrHn calls
    it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdcond.c SFSET_GetTrHn
 void SFSET_GetTrHn(SfdPly *hn, int index, int *out) {
     int *value = hn->trn[index].hn.obj;

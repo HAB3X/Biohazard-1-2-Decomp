@@ -1,14 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > libgcc > libgcc_2.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgcc/libgcc_2.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. Their names are the ones Outbreak's lists use. The donor
+   file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
-#define Libc_Atanf atanf
-#define SoftFloat_PackDouble __pack_d
 #include "libgcc/types_7.h"
 
 typedef unsigned long fractype;
@@ -26,21 +22,18 @@ typedef struct {
     union { fractype ll; halffractype l[2]; } fraction;
 } fp_number_type;
 
-extern DFtype SoftFloat_PackDouble(fp_number_type* src);
+extern DFtype __pack_d(fp_number_type* src);
 
 #if 0 /* merge_units */
 #endif /* merge_units */
 #undef SoftFloat_DoubleCompare /* merge_units */
 
-// src: SYPHON src/lib/libgcc/libgcc_2.c SoftFloat_IntToDouble
-DFtype SoftFloat_IntToDouble(int arg_a) __asm__("litodp");
-
 /* Turns a 4-byte whole number into a double (a decimal number stored in 8 bytes). The compiler (the program that
    turns our C into machine code) puts a call to it wherever C code does that; the game never calls it by name.
-   Name: from Syphon Filter's decomp; it is linked under the name litodp, and libgcc's source calls it __floatsidf.
-   Games: Both games.
-   Versions: Japanese. */
-DFtype SoftFloat_IntToDouble(int arg_a)  {
+   Name: the one it is linked under; libgcc's source calls it __floatsidf, Syphon Filter's decomp
+   SoftFloat_IntToDouble. */
+// src: SYPHON src/lib/libgcc/libgcc_2.c SoftFloat_IntToDouble
+DFtype litodp(int arg_a)  {
     fp_number_type in;
     in.class = CLASS_NUMBER;
     in.sign = arg_a < 0;
@@ -64,7 +57,7 @@ DFtype SoftFloat_IntToDouble(int arg_a)  {
             in.normal_exp -= 1;
         }
     }
-    return SoftFloat_PackDouble(&in);
+    return __pack_d(&in);
 }
 
 typedef union { float value; unsigned int word; } ieee_float_shape_type;
@@ -77,9 +70,7 @@ extern float Math_Sqrtf(float x);
 /* Works out the arc cosine: the angle whose cosine is the given number. newlib's __ieee754_acosf. In: `x`, from -1 to
    1. Out: the angle in radians, from 0 to half a turn (pi); "not a number" when `x` is outside that range. The C
    library's acosf calls it; the game's flArcCos uses that.
-   Name: newlib's own name for this code; Syphon Filter's decomp has the same bytes under the name Math_AcosKernel.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: newlib's own name for this code; Syphon Filter's decomp has the same bytes under the name Math_AcosKernel. */
 // src: SYPHON src/lib/libgcc/libgcc_2.c Math_AcosKernel (the same bytes as this function, under the donor's name)
 float __ieee754_acosf(float x)  {
 	const float
@@ -144,18 +135,18 @@ float __ieee754_acosf(float x)  {
 	}
 }
 
+/* match: a second C name for fabsf. Called as fabsf, the compiler puts its own inline steps in place of the call
+   (118 instructions, not 120, in __ieee754_atan2f). */
 float Libc_Fabsf__as_fabsf(float x) __asm__("fabsf");
 
 extern float Libc_Fabsf__as_fabsf(float x);
 
-extern float Libc_Atanf(float x);
+extern float atanf(float x);
 
 /* Works out the angle of the direction (x, y), over the full circle. The game uses it to find which way something
    faces, or the bearing from one thing to another. In: `y`, `x`. Out: the angle in radians, from minus half a turn to
    half a turn. The C library's atan2f calls it.
-   Name: newlib's own name for this code; Syphon Filter's decomp has the same bytes under the name Math_Atan2Kernel.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: newlib's own name for this code; Syphon Filter's decomp has the same bytes under the name Math_Atan2Kernel. */
 // src: SYPHON src/lib/libgcc/libgcc_2.c Math_Atan2Kernel (the same bytes as this function, under the donor's name)
 float __ieee754_atan2f(float y, float x)  {
 	const float
@@ -172,7 +163,7 @@ float __ieee754_atan2f(float y, float x)  {
 	GET_FLOAT_WORD(hy,y);
 	iy = hy&0x7fffffff;
 	/* When `x` is exactly 1 the plain arc tangent of `y` is the answer. */
-	if(hx==0x3f800000) return Libc_Atanf(y);
+	if(hx==0x3f800000) return atanf(y);
 	/* Step 2. Note the two signs: together they say which quarter of the circle the direction lies in. */
 	m = ((hy>>31)&1)|((hx>>30)&2);
 
@@ -195,7 +186,7 @@ float __ieee754_atan2f(float y, float x)  {
 	k = (iy-ix)>>23;
 	if(k > 60) z=pi_o_2+(float)0.5*pi_lo;
 	else if(hx<0&&k<-60) z=0.0;
-	else z=Libc_Atanf(Libc_Fabsf__as_fabsf(y/x));
+	else z=atanf(Libc_Fabsf__as_fabsf(y/x));
 	/* Step 5. Move the angle into the right quarter by the two signs. */
 	switch (m) {
 	    case 0: return       z  ;

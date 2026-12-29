@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    sn_cmp: orders objects by short name, for the built-in table.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/sn_cmp.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct {
     const char *sn, *ln;
@@ -18,9 +17,7 @@ extern int strcmp(const char *, const char *);
 /* Compares two method names by short name, for searching.
    Name: from SSLeay's source (the free library SSL-C grew out of).
    Used inside the secure-connection library the game's HTTPS link runs on. Nothing calls it by name; it sits in a table
-   of functions (in func_00BB84B0.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BB84B0.c) and runs from there. */
 // src: PES6 src/overlays/https/sn_cmp.c sn_cmp
 int sn_cmp(ASN1_OBJECT **ap, ASN1_OBJECT **bp) {
     return strcmp((*ap)->sn, (*bp)->sn);

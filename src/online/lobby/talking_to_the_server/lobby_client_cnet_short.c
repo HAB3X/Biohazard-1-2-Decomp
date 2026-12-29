@@ -7,10 +7,7 @@
    follow. The others stand alone.
 
    How the games differ: the battle result request and the two permission answers are in File 1 only. File 1 asks for up
-   to 48 records and two parts of each; File 2 for up to 11 and one part.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   to 48 records and two parts of each; File 2 for up to 11 and one part. */
 #include "capcom/lbnet_proto.h"
 #include "netwk_ver.h"
 #include "lobby_talking_to_the_server_decls.h"
@@ -21,9 +18,7 @@ void __cnet_bgProg_ReadPersonalRecord(int);
 /* The server's message 0x6138 asks for the record of the game just played: the game sends it (Lbs_AnswerMatchRecord),
    but only while the login job (burst job 0) runs. Runs when the message comes in, from the lobby client's message
    table (gLobbyCmdHandler).
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void _cnet_RecvFromLbs_RequestBattleResult(void) {
     if (CnetSys_w.burst[0].state != 0) {
         Lbs_AnswerMatchRecord();
@@ -36,11 +31,9 @@ void _cnet_RecvFromLbs_RequestBattleResult(void) {
    the function told when all the answers are in. The count is also written as the first byte of the place the answers
    go. Gives back 0 when the job started, -1 when it is already running. Runs on the last login screen
    (LoginFinish_RunStep).
-   Name: worked out from what it does.
+
    Code note: D_006876D9 is filled through CnetSys_w at its offset; written by its own name, the code is two
-   instructions shorter than the original.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   instructions shorter than the original. */
 s32 cnLBS_Read_PersonalRecord(u8 n, u8 *numbers, void (*cb)()) {
     s32 i;
 
@@ -71,10 +64,7 @@ s32 cnLBS_Read_PersonalRecord(u8 n, u8 *numbers, void (*cb)()) {
 /* __cnet_SendReq_PersonalRecord: __cnet_SendReq_ stands for request to the lobby server.
    Asks the server for one part (part: 0 or 1) of one of the player's personal records (entry; command 0x6145). File 1's
    records come in two parts (part 1 also lists the players of that result), File 2's in one. The record job
-   (__cnet_bgProg_ReadPersonalRecord) sends one or two each frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (__cnet_bgProg_ReadPersonalRecord) sends one or two each frame. */
 void __cnet_SendReq_PersonalRecord(s32 part, s32 entry) {
     SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PERSONAL_RECORD, 0x29));
     SetSendData8(&send_work, part);
@@ -86,9 +76,7 @@ void __cnet_SendReq_PersonalRecord(s32 part, s32 entry) {
 /* Clears the lobby client: marks it not connected, clears a few of its other numbers (their use is not known yet), and
    empties every waiting request and burst job. Always gives back 0. Runs when the online screens start or start again
    (FrontEnd_Reset, FrontEnd_Setup, FrontEnd_Restart).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 s32 reset_net_session_state(void) {
     CnetSys_w.active = 0;
     CnetSys_w.x14 = 0;
@@ -107,9 +95,7 @@ s32 reset_net_session_state(void) {
    The server's answer to entering a plaza (command 0x6207): when it worked (result 0), the plaza becomes the one the
    player is in. Either way the code that asked hears the result (_cnet_Return_CallBack). Runs when that answer arrives,
    after the player picks a plaza.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void _cnet_RecvFromLbs_AnswerPlazaEntry(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_SetEntryFloorInfo(0);
@@ -121,9 +107,7 @@ void _cnet_RecvFromLbs_AnswerPlazaEntry(void) {
    The server's answer to leaving the plaza (command 0x6306): when it worked, the player is in no plaza now. Either way
    the code that asked hears the result (_cnet_Return_CallBack). Runs when that answer arrives, after the player backs
    out of a plaza.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void _cnet_RecvFromLbs_AnswerPlazaExit(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_ClearEntryFloorInfo(0);
@@ -134,9 +118,7 @@ void _cnet_RecvFromLbs_AnswerPlazaExit(void) {
 /* The server's answer to entering a lobby (command 0x6305): when it worked, the lobby becomes the one the player is in.
    Either way the code that asked hears the result (_cnet_Return_CallBack). Runs when that answer arrives, after the
    player picks a lobby.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void _cnet_RecvFromLbs_AnswerLobbyEntry(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_SetEntryFloorInfo(1);
@@ -148,9 +130,7 @@ void _cnet_RecvFromLbs_AnswerLobbyEntry(void) {
    The server's answer to making a room (command 0x6407): when it worked, the new room becomes the one the player is in.
    Either way the code that asked hears the result (_cnet_Return_CallBack). Runs when that answer arrives, after the
    player makes a room.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void _cnet_RecvFromLbs_AnswerRoomCreate(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_SetEntryFloorInfo(2);
@@ -162,9 +142,7 @@ void _cnet_RecvFromLbs_AnswerRoomCreate(void) {
    (__cnet_bgProg_RoomSetRule), which sends them to the server, telling cb when it is done. Answers 0 when the job
    started, -1 when it is already running (the settings are copied either way). Runs when the player makes a room
    (Room_Make, and QuickEntry_MakeRoom for a quick game).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 s32 create_slot_sm_arm(NetRoomMake *settings, void (*cb)()) {
     CnetSys_w.rule = *settings;
     if (CnetSys_w.burst[6].state == 0) {
@@ -181,9 +159,7 @@ s32 create_slot_sm_arm(NetRoomMake *settings, void (*cb)()) {
    The server's answer to entering a room (command 0x6406): when it worked, the room becomes the one the player is in.
    Either way the code that asked hears the result (_cnet_Return_CallBack). Runs when that answer arrives, after the
    player picks a room.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void _cnet_RecvFromLbs_AnswerRoomEntry(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_SetEntryFloorInfo(2);
@@ -196,9 +172,7 @@ void _cnet_RecvFromLbs_AnswerRoomEntry(void) {
    answer) in the room rule table (the server's list of a room's rules and what may be set). Either way the code that
    asked hears the result (_cnet_Return_CallBack). Runs when that answer arrives, while the room settings screen fills
    in.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void _cnet_RecvFromLbs_AnswerRoomNamePermission(void) {
     u8 permission;
 
@@ -213,9 +187,7 @@ void _cnet_RecvFromLbs_AnswerRoomNamePermission(void) {
    The server's answer to "may a room's password be set?" (command 0x6602): when it worked, keeps its one byte (1: yes;
    making a room sends the password only then) in the room rule table. Either way the code that asked hears the result
    (_cnet_Return_CallBack). Runs when that answer arrives, while the room settings screen fills in.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void _cnet_RecvFromLbs_AnswerRoomPasswordPermission(void) {
     u8 permission;
 
@@ -232,12 +204,10 @@ void _cnet_RecvFromLbs_AnswerRoomPasswordPermission(void) {
    Step map: 0 clear the counts; 1 ask for one record a frame until all are asked; 2 wait until all answers are in; 3
    stop the job and tell the caller (result 0). Runs after cnLBS_Read_PersonalRecord starts it, on the last login
    screen.
-   Name: worked out from what it does.
+
    How the games differ: File 1 asks for parts 0 and 1 of each record (part 1 also lists the players of that result) by
    its number, so it waits for twice the count of answers; File 2 asks for part 0 only, by the record's place in the
-   list.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   list. */
 void __cnet_bgProg_ReadPersonalRecord(int slot) {
     CNET_RES res;
     s32 i;

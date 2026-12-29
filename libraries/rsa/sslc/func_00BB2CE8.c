@@ -5,17 +5,14 @@
    certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    EVP_EncodeBlock: base64 of a block, padded with '=' and ended with a zero; returns the character count.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2CE8.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 extern unsigned char D_00716938[65];
 
 /* Turns a block of bytes into base-64 text, three bytes to four characters, with "=" filling at the end. Out: the
    number of characters.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called by EVP_EncodeFinal.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by EVP_EncodeFinal. */
 // src: PES6 src/overlays/https/func_00BB2CE8.c func_00BB2CE8
 int EVP_EncodeBlock(unsigned char *t, unsigned char *f, int dlen) {
     int i;

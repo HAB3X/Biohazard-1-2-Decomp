@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > tentacle tip > step_tables_f2.c */
-/* The tentacle tip (enemy type 55), File 2: its table of actions, and the tables of steps inside three of them.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The tentacle tip (enemy type 55), File 2: its table of actions, and the tables of steps inside three of them. */
 #include "tentacle_tip_steps.h"
 
 /* The actions, by the number in act[0]. */

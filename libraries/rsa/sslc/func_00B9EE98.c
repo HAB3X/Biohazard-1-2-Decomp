@@ -7,8 +7,7 @@
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - string record: a record holding a run of bytes, its length and its kind.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -90,9 +89,7 @@ extern enum { UTC_TIME_TYPE = 23, UTC_BUFFER_SIZE = 17, UTC_ENCODE_LENGTH = 14 }
    error noted when the time cannot be written; 0 with no error when no time is given or memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9EE98.c func_00B9EE98
 ASN1_STRING *ASN1_UTCTIME_set(ASN1_STRING *value, const HttpsTime *time) {
     if (!time) {

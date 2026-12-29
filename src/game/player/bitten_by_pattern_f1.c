@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > player > bitten_by_pattern_f1.c */
 /* A character held from the front or the back and bitten with two animations in a set order (action 5, step 16 of
-   File 1).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   File 1). */
 
 #include "grabbed.h"
 #include "bitten_by_pattern_f1.h"
@@ -20,7 +17,6 @@
    Runs every frame while the character is in action 5, step 16 (entry 16 of File 1's paired-motion table
    D_006DD850, the table File 1 runs for a character held by an enemy); you see the enemy biting it. It starts when
    an enemy grabs with grab kind 20; which enemy that is, is not traced yet. In: o, the character. Out: nothing.
-   Name: worked out from what it does.
 
    Pieces (act[2]; act[3] is 1 when caught from behind):
      0          pairs with the enemy (its grab kind 20) and faces it
@@ -35,15 +31,12 @@
    and 2 bitten, 3 let go. Frames: 30 a second; a count halved under gOptions.halfRate is given in sixtieths of a
    second.
 
-   How the games differ: File 2's table (D_0071EA20) holds Char_ReturnToStanding at step 16.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's table (D_0071EA20) holds Char_ReturnToStanding at step 16. */
 void Char_BittenByPattern(DrawObjFull *o) {
     Enemy *by = NULL;
     u8 step = o->act[2];
 
-    o->moveFlags |= 0xC; /* this frame: nothing can hit it; its animation moves it its own distance */
+    o->moveFlags |= 0xC; /* this frame: nobody pushes it; its animation moves it its own distance */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* Something outside the step asked for a new animation: stand up at once, blending over 10 frames. */
     if (Char_TakeMotionChange(o)) {
@@ -228,5 +221,5 @@ void Char_BittenByPattern(DrawObjFull *o) {
     }
 }
 
-/* When the bites hurt: three rows, each ended by 0xFF. */
+/* Which animation each bite plays (0 the first, 1 the second): three rows, each a count, the bites and 0xFF. */
 u8 gBitePattern[24] = { 6, 0, 1, 0, 1, 0, 1, 0xFF, 6, 0, 1, 0, 1, 0, 1, 0xFF, 6, 0, 1, 0, 1, 0, 1, 0xFF };

@@ -7,10 +7,7 @@
 
 /* Phase 4, a message that is played: fades out, collects the characters, runs the message until it ends, then reloads
    the room and goes back to phase 2 (or leaves for phase 12 when the scenario ends).
-   Runs when GameTask_RunPhase calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when GameTask_RunPhase calls it. */
 void GamePhase_PlayMessage(void) {
     GameState *g = &gGame;
     DrawObjFull *p;
@@ -70,11 +67,11 @@ void GamePhase_PlayMessage(void) {
         if (D_0035FFFF[0] != 1) {
             MsgPlay_UpdateActors(D_0035FFFF[0]);
             Enemy_UpdateAll();
-            func_00652D20();
-            Players_RunTransition();
+            Face_UpdateMotion();
+            Msg_PoseCharacters();
             Npcs_PoseSkeletons();
             Enemies_PoseSkeletons();
-            Players_FinishFaces();
+            Msg_FinishFaces();
             Room_UpdateDoorsAndSwitches();
             Actor_UpdateActiveBank();
             func_005437C0();
@@ -120,8 +117,8 @@ void GamePhase_PlayMessage(void) {
         } else {
             g->charactersSetUp = 1;
         }
-        if (gGame.unk37 == 0) {
-            g->unk37 = 3;
+        if (gGame.entryKind == 0) {
+            g->entryKind = 3;
         }
         Room_Reload();
         gOptions.doorTaken = 0;

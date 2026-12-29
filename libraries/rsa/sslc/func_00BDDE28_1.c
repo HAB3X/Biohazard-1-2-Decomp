@@ -9,8 +9,7 @@
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    revocation list (CRL): a signed list of certificates withdrawn before they ran out; DER: the plain binary layout of a
    certificate or key; d2i_ functions read it, i2d_ functions write it; BIO: SSL-C's stand-in for a file or a network
-   line, so code reads and writes without caring which. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   line, so code reads and writes without caring which. Other words: libraries/README.md. */
 
 typedef struct bio_st BIO;
 typedef struct x509_crl_st X509_CRL;
@@ -21,9 +20,7 @@ char *ASN1_d2i_bio();
 
 /* Reads a packed list of withdrawn certificates from a data channel. Out: the list, or nothing.
    Name: from the PlayStation BB Navigator's symbols (open-bn's decomp, the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_load_crl_file.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_load_crl_file. */
 // src: PES6 src/overlays/https/func_00BDDE28.c func_00BDDE28
 X509_CRL *d2i_X509_CRL_bio(BIO *bp, X509_CRL **a) {
     return (X509_CRL *)ASN1_d2i_bio((char *(*)())X509_CRL_new, (char *(*)())d2i_X509_CRL, bp, (unsigned char **)a);

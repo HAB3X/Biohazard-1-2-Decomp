@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > placement > placement_draw_f2.c */
-/* Drawing the room's enemies, File 2.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Drawing the room's enemies, File 2. */
 #include "common.h"
 #include "actor_f2.h"
 #include "object.h"
@@ -19,12 +16,8 @@ s8 Camera_IsPointInRangeLongReach(f32 *pos, s8 range, s32 alive);
    yes/no setting of the room's camera, gWorldState.cameraSwitch).
    Camera_IsPointInRangeLongReach answers 1 when the enemy is nearer the camera than its type's draw distance (unkC of
    its variant picks the distance row); only an answer of 0 (not that near) lets it be drawn.
-   Name: worked out from what it does.
 
-   How the games differ: File 2's distance test also takes into account whether the enemy is alive.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 2's distance test also takes into account whether the enemy is alive. */
 void Enemies_DrawAll(void) {
     DrawObjFull *o;
     ThingDef *defs;

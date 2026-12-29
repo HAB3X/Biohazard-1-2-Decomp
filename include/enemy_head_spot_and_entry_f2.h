@@ -58,21 +58,15 @@ typedef struct {
 } Walker32;
 
 extern u8 gFrameStep;
-extern u16 gOptionsScenario[];
 extern u32 gEventFlags[];
 extern SpeedRow gEnemySpeeds[];
-extern EnemyRowByte D_0071A054[];
 extern Vec3 D_0071C4B0[];    /* the two spots */
-extern LookingActor *D_0024B1F4;
-extern s16 D_0024B200;
+extern LookingActor *gCaterpillarTarget;
+extern s16 gCaterpillarLoop;
 extern u16 D_0073C910[];    /* the rows of the motions in which it looks straight ahead; 0xFFFF ends them */
 extern MotionOfRow D_0073C520[];
 
 f32 Enemy32_SteerAlongNav();
-void Thanatos_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
-void Thanatos_ChooseNext();
-void PlayerFlag_Put(u32 n, s32 on, u8 player);
-void Enemy_ForgetTargets();
 void Actor_ChangeMotionSlow(ActorD *a, s32 motion, f32 start);
 void Enemy32_ChooseNextAction();
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
@@ -80,13 +74,8 @@ void Actor_SetAction();
 void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
 s32 Caterpillar_CanGoForPlayer();
 void Model_SetBoneAngles(Actor *o, u8 node, s16 *ang);
-s32 Switch_GetStatus(s32 id);
-void Char_StartDoorOrPose(u8 a, s32 b, DrawObjFull *player);
-void Switch_SetUpFromZone();
-s32 Thanatos_PlaceAtRoomEntry();
 
 void Caterpillar_TurnHeadToTarget(LookingActor *o, u8 fixed);
 void Enemy32_StepGoToOpenSpot(Walker32 *o);
-void Thanatos_StepDoorBreakthroughF2();
 
 #endif

@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > enemies > thanatos > action_data.c */
 /* The two motion lists select entries from different banks. The first
-   indexes D_00707E90, the second the six-byte motions below.
-
-   Games: Both games.
-   Versions: Japanese. */
+   indexes D_00707E90, the second the six-byte motions below. */
 #include "enemy_motion.h"
 
 u16 D_00707B48[] = { 1, 17, 18, 7, 0xFFFF };
@@ -16,7 +13,7 @@ f32 D_00707B74 = 32.0f;
 f32 D_00707B78 = -2.0f;
 f32 D_00707B7C = 0.25f;
 
-/* Animation bank for each of the five layers, by variation. */
+/* Which of the five animation layers keep what they are playing (1), by the set Thanatos_SetMotion is given. */
 u8 D_00707B88[3][5] = {
     { 0, 0, 0, 0, 0 },
     { 1, 0, 0, 0, 0 },

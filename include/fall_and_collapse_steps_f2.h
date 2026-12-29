@@ -26,7 +26,7 @@ void request_class0_actor_sound(DrawObjFull *o, s32 kind);
 void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which);
 void Actor_PlayKindSound();
 void Effect_HitOnRandomBodyPart();
-void set_head_node_height_by_mode();
+void Char_SetChestHeightByMode();
 void Player_StartVibration();
 f32 Player_GetVirusPercent(void);
 void Player_CollapseOfVirus();

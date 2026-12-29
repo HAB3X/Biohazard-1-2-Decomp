@@ -16,8 +16,7 @@
      look-up number).
    - list (stack): a growing list of entries.
    - @bug: a mistake in the original code, kept because the game has it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -83,9 +82,7 @@ extern char *func_006E6368(LHASH *table, char *key); /* lh_retrieve */
    certificate is issued to). It builds a stand-in entry with that name to search with. Out: the entry, or nothing.
    Likely library name: X509_OBJECT_retrieve_by_subject. The secure web program has the same code under that name; this
    copy keeps its address as its name, because that name is already taken.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BDD748.c func_00BDD748
 X509_OBJECT *func_0070CE58(LHASH *table, int type, X509_NAME *name) {
     X509_OBJECT key;

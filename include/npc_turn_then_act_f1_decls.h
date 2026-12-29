@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > npc_turn_then_act_f1_decls.h */
+/* FILE 1 ONLY | include > npc_turn_then_act_f1_decls.h */
 #ifndef NPC_TURN_THEN_ACT_F1_DECLS_H
 #define NPC_TURN_THEN_ACT_F1_DECLS_H
 

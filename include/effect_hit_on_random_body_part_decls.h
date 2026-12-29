@@ -23,9 +23,9 @@ typedef struct {
 
 /* By the hit's motion: four bones to choose from. */
 #ifdef VERSION_F2
-extern HitBone D_00728F80[][4];
+extern HitBone gHitEffectBones[][4];
 #else
-extern HitBone D_006E77F0[][4];
+extern HitBone gHitEffectBones[][4];
 #endif
 
 u16 random_number(s32 n);
@@ -36,7 +36,7 @@ void Effect_SpawnTintedAtSurface(DrawObjFull *o, f32 *pos);
 void Effect_SpawnShockSparks(ActorF2 *o, f32 *pos);
 #else
 void spawn_surface_effect1e(void *o, f32 *pos);
-void Effect_SpawnSmokeCloudOnChar(DrawObjFull *o);
+void Effect_SpawnShockSparks(DrawObjFull *o);
 #endif
 
 void Effect_HitOnRandomBodyPart(DrawObjFull *o);

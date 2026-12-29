@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_evp.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_evp.c). SSL_EVP_PKEY_* and SSL_X509_certificate_type*: SSL-C
    wrappers of the EVP_PKEY_* functions.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <stdio.h>
 #include "ssl/ssl/ssl_locl_2.h"
@@ -12,9 +11,7 @@
 /* Gives a key's strength in bits; 0 for a DSA key when DSA is switched off.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_EVP_PKEY_bits
 int SSL_EVP_PKEY_bits(EVP_PKEY *pkey) {
     if (pkey->type == SSL_EVP_GATED_TYPE) {
@@ -30,9 +27,7 @@ zero:
 /* Says whether a DSA key lacks shared numbers, when DSA is switched on. Out: 1 when some are missing; otherwise 0.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
-   ssl3_get_server_certificate.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl3_get_server_certificate. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_EVP_PKEY_missing_parameters
 int SSL_EVP_PKEY_missing_parameters(EVP_PKEY *pkey) {
     if (SSL_feature_test(2) != 0) {
@@ -44,12 +39,10 @@ int SSL_EVP_PKEY_missing_parameters(EVP_PKEY *pkey) {
 /* Gives the basic kind of key a key record holds.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
-   SSL_X509_certificate_type_ex.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   SSL_X509_certificate_type_ex. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_EVP_PKEY_key_type
-int SSL_EVP_PKEY_key_type(int type) {
-    return EVP_PKEY_key_type((EVP_PKEY *)type);
+int SSL_EVP_PKEY_key_type(EVP_PKEY *pkey) {
+    return EVP_PKEY_key_type(pkey);
 }
 
 /* Works out what a certificate's key can be used for, as a set of marks: the kind of key (RSA, DSA, Diffie-Hellman),
@@ -62,9 +55,7 @@ int SSL_EVP_PKEY_key_type(int type) {
    so keys up to 4,096 bits are marked export strength. SSLeay, the older library SSL-C grew from, does the same.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
-   SSL_X509_certificate_type and ssl3_check_cert_and_algorithm.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   SSL_X509_certificate_type and ssl3_check_cert_and_algorithm. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_X509_certificate_type_ex
 int SSL_X509_certificate_type_ex(sig_type, pkey)
 int sig_type;
@@ -77,7 +68,7 @@ EVP_PKEY *pkey;
         return (0);
     }
 
-    switch (SSL_EVP_PKEY_key_type((int)pkey)) {
+    switch (SSL_EVP_PKEY_key_type(pkey)) {
     case 6:
         ret = 0x11;
         ret |= 0x20;
@@ -114,9 +105,7 @@ EVP_PKEY *pkey;
    the marks; 0 on failure.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_X509_certificate_type
 int SSL_X509_certificate_type(x, pkey)
 X509 *x;

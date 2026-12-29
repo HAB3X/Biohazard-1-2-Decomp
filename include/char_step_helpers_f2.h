@@ -35,9 +35,7 @@ void Angle_Ease(s16 *, s16 *, s16 *, f32, f32);
 
 #define MOTION_STAND 0x2050     /* the standing animation */
 
-/* Lets the character stand again (action 1, moving about), the standing animation blended in over `blend` frames.
-   Games: Both games.
-   Versions: Japanese. */
+/* Lets the character stand again (action 1, moving about), the standing animation blended in over `blend` frames. */
 static inline void stand_again(DrawObjFull *o, f32 blend) {
     o->motionKind = 0;
     o->actionFlags &= ~1; /* it is no longer tilting to the ground */
@@ -50,9 +48,7 @@ static inline void stand_again(DrawObjFull *o, f32 blend) {
     Actor_SetTrackRestartMarks(o);
 }
 
-/* Stops the animation from moving the character this frame: clears the move of its root bone.
-   Games: Both games.
-   Versions: Japanese. */
+/* Stops the animation from moving the character this frame: clears the move of its root bone. */
 static inline void stop_root(DrawObjFull *o) {
     o->rootMove[0] = 0.0f;
     o->rootMove[1] = 0.0f;
@@ -69,9 +65,7 @@ static inline f32 Char_GetBlendByCondition(DrawObjFull *o) {
     return -8.0f;
 }
 
-/* Starts a step of an action from its first part, and notes where the character stands as it begins.
-   Games: Both games.
-   Versions: Japanese. */
+/* Starts a step of an action from its first part, and notes where the character stands as it begins. */
 static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
     o->act[0] = action;
     o->act[1] = step;

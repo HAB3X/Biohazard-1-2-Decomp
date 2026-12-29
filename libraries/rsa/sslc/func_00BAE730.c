@@ -11,8 +11,7 @@
    and lock data with a public and a secret key, DH lets two sides agree a shared key over an open line; error report
    a/b/c: a note kept in a list for a developer (no player sees it); a is the library part, b the function, c the fault,
    and a fault of 2048 or more is one passed up from another part (2048 plus that part's number). Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -47,9 +46,7 @@ extern void EVP_PKEY_free(EVP_PKEY *pkey);
    record, or nothing with an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in func_00BAB748.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BAB748.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BAE730.c func_00BAE730
 EVP_PKEY *d2i_PrivateKey(int type, EVP_PKEY **a, unsigned char **pp, long length) {
     EVP_PKEY *ret;

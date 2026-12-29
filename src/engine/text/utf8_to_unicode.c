@@ -4,9 +4,7 @@
    its code, or -1 when the bytes are not valid (a first byte of 0x80 to 0xBF or 0xF0 and above, or a missing or
    wrong follow-on byte). font.c and the text width code call it for fonts that use UTF-8. From Street Fighter III
    3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
-   src/anniversary/sf33rd/Source/PS2/mc/knjsub.c. It compiles to the same bytes as Outbreak's.
-   Games: Both games.
-   Versions: Japanese. */
+   src/anniversary/sf33rd/Source/PS2/mc/knjsub.c. It compiles to the same bytes as Outbreak's. */
 #include "capcom/knjsub.h"
 #include "knjsub_work.h"
 
@@ -22,10 +20,7 @@
    the last 6 of the second's. A first byte of 224 to 239 (0xE0 to 0xEF) has two: 4 bits, then 6, then 6.
    classify_font_char_span and File 2's text measuring call it for each letter of UTF-8 text, when a screen with such a
    font draws or centres its text.
-   Name: from Street Fighter III 3rd Strike's decomp.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp. */
 // src: SF3 src/anniversary/sf33rd/Source/PS2/mc/knjsub.c utf82unicode
 s32 utf82unicode(const u8** str) {
     s32 code;

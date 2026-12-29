@@ -6,8 +6,7 @@
    File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
       src/overlays/https/func_00BB3090.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 extern unsigned char D_00716980[128];
 
@@ -15,9 +14,7 @@ extern unsigned char D_00716980[128];
    bad text.
    @bug: the leading blanks are skipped with the byte read before n is tested, so n <= 0 still reads f[0].
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called by EVP_DecodeUpdate and EVP_DecodeFinal.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by EVP_DecodeUpdate and EVP_DecodeFinal. */
 // src: PES6 src/overlays/https/func_00BB3090.c func_00BB3090
 int EVP_DecodeBlock(unsigned char *t, unsigned char *f, int n) {
     int i;

@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > effects > effect_texture_offsets_and_spinners.c */
 /* Effects: sampled texture offsets, surface effects at a bone, falling spinners, trails that follow a parent, and
-   effects that fade on an event flag.
-   Games: Both games.
-   Versions: Japanese. */
+   effects that fade on an event flag. */
 
 #include "common.h"
 #include "effect_switches.h"
@@ -59,10 +57,7 @@ void Effect_AdjustPartFade(Obj250L *e, f32 delta);
 /* Gives a scene effect its picture shift for this frame. A texture is the picture painted on a model; shifting it
    across (u) and down (v) makes the picture slide over the surface, as in flowing water. It reads the two channels
    that hold these shifts (kinds 9 and 10) of a track at the effect's time; each key value is divided by 4096 (one
-   whole picture width) and only the part below one picture is kept. EnemySet_RecordRoomChangeAndTell calls it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   whole picture width) and only the part below one picture is kept. EnemySet_RecordRoomChangeAndTell calls it. */
 void Effect_SampleTextureOffsets(Obj250L *p, TextureOffsets *uv, u16 track, s32 group) {
     u8 *data = *(u8 **)((u8 *)p->unk1F4 + 0x1C);
     TrackGroup *g;
@@ -90,15 +85,12 @@ void Effect_SampleTextureOffsets(Obj250L *p, TextureOffsets *uv, u16 track, s32 
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/effects_npc_walk_and_room_cells_f2.c. */
 /* Starts surface effect kind (dust, a splash) on the floor under one joint of a model's skeleton (a moving point of
-   the model, number node). rot, when given, is not a turn but an offset from the joint, turned the way the joint
-   faces. In mode 0 only on a kind 0x81 floor, in mode 1 on any floor. vel, when given, sets its speed; the effect's
-   switch 4 is then set, which tells it to read those numbers as its size. An enemy's motion event starts it on the
-   right frame (Enemy_SpawnFloorEffectAtFrame).
-   Name: worked out from what it does.
-   How the games differ: File 2 uses its own copy in effects_npc_walk_and_room_cells_f2.c.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Effect_SpawnSurfaceEffectAtBone(Actor *o, s32 node, f32 *rot, f32 *vel, s32 kind, s32 mode) {
+   the model, number node). offset, when given, moves it from the joint, turned the way the joint faces. In mode 0 it
+   starts only on water, in mode 1 on any floor. size, when given, sets its size. An enemy's motion event starts it on
+   the right frame (Enemy_SpawnFloorEffectAtFrame).
+
+   How the games differ: File 2 uses its own copy in effects_npc_walk_and_room_cells_f2.c. */
+void Effect_SpawnSurfaceEffectAtBone(Actor *o, s32 node, f32 *offset, f32 *size, s32 kind, s32 mode) {
     EffectBoneModel *model = (EffectBoneModel *)o->model;
     f32 pos[3];
     f32 off[3];
@@ -108,8 +100,8 @@ void Effect_SpawnSurfaceEffectAtBone(Actor *o, s32 node, f32 *rot, f32 *vel, s32
     pos[0] = model->node[node][12];
     pos[1] = model->node[node][13];
     pos[2] = model->node[node][14];
-    if (rot != NULL) {
-        flvecApplyMat33(off, model->node[node], rot);
+    if (offset != NULL) {
+        flvecApplyMat33(off, model->node[node], offset);
         pos[0] = pos[0] + off[0];
         pos[1] = pos[1] + off[1];
         pos[2] = pos[2] + off[2];
@@ -122,9 +114,9 @@ void Effect_SpawnSurfaceEffectAtBone(Actor *o, s32 node, f32 *rot, f32 *vel, s32
     if (floor == 0x81 || (mode == 1 && floor != 0xFF)) {
         effect = Effect_SpawnSurfaceEffect(0, kind, pos);
         /* @bug: the spawn returns NULL when the effect pool is full; the write below has no test. */
-        if (vel != NULL) {
-            *(Vec3 *)effect->velocity = *(Vec3 *)vel;
-            effect->unk23E |= 4;
+        if (size != NULL) {
+            effect->size = *(Vec3 *)size;
+            effect->placeFlags |= EFFECT_PLACE_SCALED;
         }
     }
 }
@@ -135,10 +127,8 @@ void Effect_SpawnSurfaceEffectAtBone(Actor *o, s32 node, f32 *rot, f32 *vel, s32
    it gets a new random fall speed (1.6 to 3.7 game units a frame, downward) and pull (0 to 0.21 game units a frame,
    added to the fall speed each frame). It ends when its time runs out. No code calls it by name: the code that starts
    an effect stores it as that effect's every-frame update. Timers count in 60ths of a second, 2 a frame.
-   Name: worked out from what it does.
-   How the games differ: File 2 uses its own copy in effect_random_yaw_and_spinner_f2.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: File 2 uses its own copy in effect_random_yaw_and_spinner_f2.c. */
 void Effect_UpdateFallingSpinner(Obj250L *p) {
     EffectSpinFx *fx = (EffectSpinFx *)p;
     EffectPartTable *table;
@@ -155,7 +145,7 @@ void Effect_UpdateFallingSpinner(Obj250L *p) {
            them is not known yet. */
         p->kind = 0x12;
         p->visible = 0; /* not drawn */
-        p->flags |= 0x8000;
+        p->flags |= EFFECT_IN_WORLD;
         p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
         p->pos.x = p->ofs[0];
         p->pos.y = p->ofs[1];
@@ -164,6 +154,7 @@ void Effect_UpdateFallingSpinner(Obj250L *p) {
         fx->unk90 = 0;
         fx->unk92 = random_number(1);
         fx->spin = (random_number(1) & 0xFFF) - 0x800;
+        /* fall through */
     case 1:
         if (p->act[1] != 0) {
             p->act[1]--;
@@ -207,11 +198,9 @@ void Effect_UpdateFallingSpinner(Obj250L *p) {
 /* Runs one frame of the blood under an enemy that has gone down (the tentacle tip and enemy type 30): effect 0x74,
    which spawn_linked_effects_72_73_74 lays flat and red under the body. Its motion plays, it stays for 10 seconds (1
    second under a tentacle tip that lies in water), fades out over 100 frames and frees itself. Under type 30 it also
-   sends up small dark red puffs (effect 0x73) around it, six to nine frames apart, for the first second or so.
-   act[1] is what the puffs do: 0 wait for the first, 1 puff, 2 stop.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   sends up small dark red puffs (effect 0x73) around it, six to nine frames apart, for a second after a
+   wait of about two.
+   act[1] is what the puffs do: 0 wait for the first, 1 puff, 2 stop. */
 void Effect_UpdateBloodPool(Obj250L *e) {
     Vec3 pos;
     s16 rnd;
@@ -258,7 +247,7 @@ void Effect_UpdateBloodPool(Obj250L *e) {
         /* It stays. */
         if (--e->timer1 < 0) {
             e->act[0] = 3;
-            e->unkF0 = -0.01f;
+            e->fadeStep = -0.01f;
             e->timer1 = 100;
         }
         break;
@@ -268,7 +257,7 @@ void Effect_UpdateBloodPool(Obj250L *e) {
             Effect_ReleaseParts(e);
             Effect_Free(e);
         } else {
-            Effect_AdjustPartFade(e, e->unkF0);
+            Effect_AdjustPartFade(e, e->fadeStep);
         }
         break;
     }
@@ -299,10 +288,7 @@ void Effect_UpdateBloodPool(Obj250L *e) {
 /* Runs one frame of a trail: while the effect it follows is alive and of kind 15 (0xF) it copies that effect's turn
    and place (its matrix, a grid of numbers that holds both) and adds effect number 16 (0x10) there each frame, so a
    line of copies is left behind it; then it ends. What the two effects look like is not known yet.
-   Effect_NewFollowing1A starts it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Effect_NewFollowing1A starts it. */
 void Effect_UpdateTrailAfterParent(Obj250L *e) {
     Obj250L *parent;
 
@@ -321,10 +307,10 @@ void Effect_UpdateTrailAfterParent(Obj250L *e) {
         e->mtxCopy.m[3][0] = parent->pos.x;
         e->mtxCopy.m[3][1] = parent->pos.y;
         e->mtxCopy.m[3][2] = parent->pos.z;
-        /* The new copy's settings: the first entry of a table in the game's data, and the switches 0x1A193 that
-           standard effects are started with (what each switch does is not known yet). */
-        Effect_SpawnStandard(0, &parent->pos.x, D_006DE490[0], 0x10,
-                                                                              -1, 0x1A193);
+        /* The new copy's settings: the first entry of a table in the game's data, and the switches
+           EFFECT_FLAGS_STANDARD that standard effects are started with (what each switch does is not known yet). */
+        Effect_SpawnStandard(0, &parent->pos.x, gEffectMasks[0x10], 0x10,
+                                                                              -1, EFFECT_FLAGS_STANDARD);
         return;
     default:
     case 2:
@@ -339,10 +325,8 @@ void Effect_UpdateTrailAfterParent(Obj250L *e) {
    and it is freed.
    Effect_WaitThenStart and the splash and burst starters use it.
    Timers count in 60ths of a second, 2 a frame.
-   Name: worked out from what it does.
-   How the games differ: File 2 uses its own copy in effect_random_yaw_and_spinner_f2.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: File 2 uses its own copy in effect_random_yaw_and_spinner_f2.c. */
 void Effect_UpdateSimple(Obj250L *p) {
     EffectPartTable *table;
     void *part;
@@ -358,9 +342,9 @@ void Effect_UpdateSimple(Obj250L *p) {
         p->pos.y = p->ofs[1];
         p->pos.z = p->ofs[2];
         /* Switch 0x80: a random heading, and switch 2, which tells the part reader to use it. */
-        if (p->unk23E & 0x80) {
+        if (p->placeFlags & EFFECT_PLACE_RANDOM_YAW) {
             p->unk92 = random_number(1);
-            p->unk23E |= 2;
+            p->placeFlags |= EFFECT_PLACE_TURNED;
         }
     }
     if (p->timer1 < 0) {
@@ -372,7 +356,7 @@ void Effect_UpdateSimple(Obj250L *p) {
     for (i = 0; i < p->nparts; i++) {
         id = table->ids[i];
         part = table->parts[i];
-        p->unkF4[i] = Eff_SampleChildTrack(p, part, id, p->unk23E);
+        p->unkF4[i] = Eff_SampleChildTrack(p, part, id, p->placeFlags);
     }
     p->timer1 -= 2;
     p->timer2 += 2;
@@ -383,10 +367,7 @@ void Effect_UpdateSimple(Obj250L *p) {
    Which story event that is depends on the room that starts it. Then it plays sound 196 (0xC4) and fades out faster
    and faster over up to 30 frames (1 second), and is freed: its see-through level drops by a step that starts at
    1/60 and grows by 1/60 each frame (the word D_00239DB0 holds 1/60).
-   spawn_fade_effect51 starts it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   spawn_fade_effect51 starts it. */
 void Effect_UpdateThenFadeOnEventFlag(Obj250L *e) {
     Effect_UpdateStandard(e);
     if (e->act[3] == 0) {
@@ -400,13 +381,13 @@ void Effect_UpdateThenFadeOnEventFlag(Obj250L *e) {
             request_bank2_sound_remapped(NULL, 0xC4);
         }
     } else if (e->timer3-- != 0) {
-        FIELD(e, f32, 0x214) -= e->unkF0;
+        e->tint[3] -= e->fadeStep;
         e->unkF0 += D_00239DB0;
-        if (FIELD(e, f32, 0x214) < 0.0f) {
+        if (e->tint[3] < 0.0f) {
             Effect_ReleaseParts(e);
             Effect_Free(e);
         } else {
-            Effect_AdjustPartFade(e, -e->unkF0);
+            Effect_AdjustPartFade(e, -e->fadeStep);
         }
     }
 }

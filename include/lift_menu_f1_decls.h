@@ -1,10 +1,11 @@
-/* BOTH GAMES | include > lift_menu_f1_decls.h */
+/* FILE 1 ONLY | include > lift_menu_f1_decls.h */
 #ifndef LIFT_MENU_F1_DECLS_H
 #define LIFT_MENU_F1_DECLS_H
 
 #include "common.h"
 #include "thing.h"
 #include "world_state.h"
+#include "zone.h"
 
 typedef struct {
     u8 pad0[0x5C];
@@ -48,7 +49,7 @@ extern s32 D_0048C020[];
 extern char D_00709640[];
 extern s16 gForcedCameraTime[];
 void close_status_menu(void);
-struct ActorC4View *Zone_FindKind1ById(u8 id);
+Zone *Zone_FindKind1ById(u8 id);
 void set_actor_xyz_and_clear_delta(DrawObjFull *o, Vec3 *pos);
 void Actor_QueueReaction(DrawObjFull *o, u8 code);
 void Camera_ForceRoomCamera(u8 n, u16 v);
@@ -63,7 +64,7 @@ void Prompt_DrawLines(char **lines, u16 color, u8 n, s32 x, s32 y);
 void PlayerFlag_Put(u32 n, s32 on, u8 player);
 void Zone_RunKindCallback(void *proxy);
 void request_bank2_sound_remapped(f32 *pos, s32 id);
-void Char_ClearTransientCommand(DrawObjFull *o);
+void Char_ClearLiftChoiceBit(DrawObjFull *o);
 void EvFlag_Set(u32 n);
 void Job_Clear(void *j);
 

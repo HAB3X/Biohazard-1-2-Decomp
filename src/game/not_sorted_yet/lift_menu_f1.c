@@ -6,12 +6,9 @@
 #include "lift_menu_f1_decls.h"
 
 /* The lift menu: it takes our player into the lift's zone (reaction 41), dims the models of the rooms not unlocked
-   (player flags 0x10 to 0x15), shows message 0xE until a button or 31 frames, then lets up and down pick one of the
-   other unlocked rooms or cancel. Picking one sends the zone there (setting player flag args[2]); cancelling puts
-   the player back at the zone's spot, sets event flag args[1] and ends when the player is done.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (player flags 0x10 to 0x15), shows message 0xE until no direction is held (31 frames at most), then lets left and
+   right pick one of the other unlocked rooms or cancel. Picking one sends the zone there (setting player flag args[2]);
+   cancelling puts the player back at the zone's spot, sets event flag args[1] and ends when the player is done. */
 void Job_RunLiftMenu(LiftMenuJob *j) {
     DrawObjFull *p = &gPlayers[gGamePlayerNo[0]];
     s32 i;
@@ -132,7 +129,7 @@ void Job_RunLiftMenu(LiftMenuJob *j) {
         p->walkOn = (f32)*(u32 *)(z + 0x70);
         p->unkAEA = 0;
         Actor_QueueReaction(p, 0x1D);
-        Char_ClearTransientCommand(p);
+        Char_ClearLiftChoiceBit(p);
         gForcedCameraTime[0] = 0;
         EvFlag_Set(j->args[1]);
         j->step = j->next = 6;

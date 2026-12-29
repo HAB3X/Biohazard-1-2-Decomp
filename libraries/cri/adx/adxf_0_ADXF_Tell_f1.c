@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
@@ -39,9 +38,7 @@ extern char D_0021BDD8[];
 
 /* Gives an open file's read position in blocks; -3 with an error report when no file is given.
    No code in File 1 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxf.c ADXF_Tell
 int ADXF_Tell(AdxfHandle *adxf)  {
     if (adxf == 0) {

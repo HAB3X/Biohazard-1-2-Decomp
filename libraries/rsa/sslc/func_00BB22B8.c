@@ -8,8 +8,7 @@
    Words: RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two
    sides agree a shared key over an open line; error report a/b/c: a note kept in a list for a developer (no player sees
    it); a is the library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another
-   part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/common_global.h"
@@ -21,9 +20,7 @@ M2C_UNK ERR_put_error(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
    error noted when none is installed.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing in the game calls it; it came with
-   the library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the library. */
 // src: PES6 src/overlays/https/func_00BB22B8.c func_00BB22B8
 s32 DSA_params_dup(s32 dsa) {
     s32 (*method)(s32);

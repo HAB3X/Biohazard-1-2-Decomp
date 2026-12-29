@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | online > disc check > inetdnas2_f2.c */
 /* NETDNAS.BIN (File 2): runs the DNAS check for the game, one step per call. DNAS is Sony's online disc check: before
    the game may go online (or install to the hard disk), Sony's server checks that the disc is a real one. The caller
-   runs a step every frame and shows *progress (0 to 100 percent) while it waits.
-   Games: File 2 only.
-   Versions: Japanese. */
+   runs a step every frame and shows *progress (0 to 100 percent) while it waits. */
 #include "dnas2.h"
 #include "collection_f2.h"
 #include "online_connection_decls.h"
@@ -27,9 +25,7 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install);
 /* Answers the last error code of the DNAS check (Sony's online check that the disc is real), 0 when there was none, 127
    (0x7F) when the disc or the server took too long. The network screens (NetSetup_DnasF2, ms_net_patch_set) ask it
    after a failure, for the error message the player sees.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 s32 InetDNAS2ConnectGetError(void) {
     return D_24B4F0;
 }
@@ -37,9 +33,7 @@ s32 InetDNAS2ConnectGetError(void) {
 /* One step of the DNAS check (Sony's online check that the disc is real) before going online: the DNAS step function
    (func_006AF0B0) with install 0. The network screens (NetSetup_DnasF2, ms_net_patch_set) run it every frame, while the
    "checking" window shows, until it answers.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 s32 InetDNAS2ConnectNetStart(s8 *step, s16 *time, s16 *progress) {
     return func_006AF0B0(step, time, progress, 0);
 }
@@ -47,9 +41,7 @@ s32 InetDNAS2ConnectNetStart(s8 *step, s16 *time, s16 *progress) {
 /* One step of the DNAS check (Sony's online check that the disc is real) before an install to the hard disk: the DNAS
    step function (func_006AF0B0) with install 1. The install screen (ms_net_patch_set) runs it every frame until it
    answers.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 s32 InetDNAS2ConnectInstall(s8 *step, s16 *time, s16 *progress) {
     return func_006AF0B0(step, time, progress, 1);
 }
@@ -58,16 +50,14 @@ s32 InetDNAS2ConnectInstall(s8 *step, s16 *time, s16 *progress) {
    online or install to the hard disk; the player sees a "checking" window with a bar). Answers 1 when it passed, -1
    once it has failed and cleaned up, 0 while it goes on. *time is the caller's wait count, only read here: once it
    reaches 30 a waiting step gives up (error 127). Each step sets *progress (0 to 100 percent) for the bar.
-   Notes kept between calls: D_24B4EC is 1 for a special setup (a modem, device kind 2, while the pad data at
-   gPadInputPorts' 0x08 reads 0x4300, a value not known yet), which uses a fixed name server instead of the usual
+   Notes kept between calls: D_24B4EC is 1 for a special setup (a modem, device kind 2, while exactly the three
+   buttons 0x4300 are held on the first controller), which uses a fixed name server instead of the usual
    ones; D_24B4F0 holds the DNAS library's last answer (the error code InetDNAS2ConnectGetError gives); D_24B4E8 counts
    the tries of the disc steps; D_24B388 is the proxy setting from the network settings.
      Step map: 0 start; 16 to 18 spin the disc up and wait for it (300 tries each, one a frame: 10 seconds); 1 start
      the network's name lookup and web code; 2 start Sony's DNAS library; 3 set the
      web proxy when the settings have one; 4 ask the server (online or install); 10 wait for the answer; 90 an abort;
-     99 a failure; 98 and 101 put the name servers back; 100 shut the library down after a pass; 127 done.
-   Games: File 2 only.
-   Versions: Japanese. */
+     99 a failure; 98 and 101 put the name servers back; 100 shut the library down after a pass; 127 done. */
 s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
     DnasInitArg arg;
     DnasStatus status;
@@ -78,7 +68,7 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
         /* Step 0: start; turn off the network problem checks while the check runs. */
         D_24B4F0 = 0;
         D_24B4EC = 0;
-        if (*CurDevice == 2 && gPadInputPorts->unk8 == 0x4300) {
+        if (*CurDevice == 2 && gPadInputPorts->cur == 0x4300) {
             D_24B4EC = 1;
         }
         if (D_24B4EC != 0) {

@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > game flow > room change > results_players_f1.c */
 /* File 1's results screen after an online game: the page of the players, and the function that runs all its pages.
-   The other pages are in results_f1.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+   The other pages are in results_f1.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,7 +18,12 @@
 #include "results_players.h"
 #include "enums/scenario.h"
 #include "world_state.h"
+/* The button that confirms on this screen: the US discs use the other one. */
+#ifdef VERSION_F1_US
+#define RESULT_OK 0x10
+#else
 #define RESULT_OK 0x20
+#endif
 
 /* Runs an online game's results screen, a step a call: 0 sets the work up (time, events, players) and starts the
    music; 1 runs the pages (players, stats, events) by the pad, marks players for the address book, and closes after
@@ -31,10 +34,7 @@
    (30); ten minutes is 18,000 frames. Buttons (the menus' game bits, ctrl_bits.h): the action button (0x20) closes
    the screen or marks a player, bit 0x200 turns the page, up (CTRL_MENU_UP, 1) and down (CTRL_MENU_DOWN, 2) move the
    cursor. For the first second (holdFrames 30) the action button cannot close the screen; after that one press
-   closes it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   closes it. */
 s32 ResultScreen_RunOnline(void) {
     s32 i;
     s32 n;
@@ -257,10 +257,7 @@ s32 ResultScreen_RunOnline(void) {
    character was out at the end (ownCharOut); then how many more players the address book holds, and the other
    players: who they played, their ids and handles, and whether they are marked for the address book or in it
    already. ResultScreen_RunOnline calls it once a frame while the players page shows and the lobby byte D_008B90A3
-   is 0 (not known yet; the lobby's game start reads it too). Text sizes are 16 to 24 pixels.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   is 0 (not known yet; the lobby's game start reads it too). Text sizes are 16 to 24 pixels. */
 void ResultScreen_DrawPlayersPage(void) {
     s32 i;
     TextPos *at;
@@ -351,7 +348,7 @@ void ResultScreen_DrawPlayersPage(void) {
                     sprintf(text = buf, gPlayersPageBlank);
                 }
             } else {
-                text = get_scenario_name(who->character);
+                text = Character_GetCapitalName(who->character);
             }
             break;
         case 1:
@@ -402,7 +399,7 @@ void ResultScreen_DrawPlayersPage(void) {
 #endif
     set_active_font_cursor_xy(x, y);
     draw_text_at_cursor(text);
-    /* The other three players (or "nobody"): who they played, handle, id, shown or not, marked, and whether the
+    /* The other three players (or "nobody"): who they played, handle, id, alive or dead, marked, and whether the
        address book has them. */
     at = gPlayersListTextPos;
     set_active_font_packed_rgba(gResultTextColor[0]);
@@ -431,7 +428,7 @@ void ResultScreen_DrawPlayersPage(void) {
                     sprintf(text = buf, gPlayersPageBlank);
                 }
             } else {
-                text = get_scenario_name(who->character);
+                text = Character_GetCapitalName(who->character);
             }
             set_active_font_cursor_xy(x, y);
             draw_text_at_cursor(text);
@@ -452,9 +449,9 @@ void ResultScreen_DrawPlayersPage(void) {
             at++;
             text = buf;
             if (can_show_player((DrawObjFull *)&gPlayers[gResultWork->playerNo[i]])) {
-                sprintf(text, gPlayersListShownText);
+                sprintf(text, gPlayersListAliveText);
             } else {
-                sprintf(text, gPlayersListHiddenText);
+                sprintf(text, gPlayersListDeadText);
             }
             set_active_font_cursor_xy(x, y);
             draw_text_at_cursor(text);
@@ -494,10 +491,7 @@ void ResultScreen_DrawPlayersPage(void) {
 
 /* Draws the first page of an online game's results as ResultScreen_DrawPlayersPage does, with a row more for the
    mode and the difficulty. ResultScreen_RunOnline calls it once a frame while the players page shows and the lobby
-   byte D_008B90A3 (not known yet) is not 0.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   byte D_008B90A3 (not known yet) is not 0. */
 void ResultScreen_DrawPlayersDifficulty(void) {
     s32 i;
     TextPos *at;
@@ -588,7 +582,7 @@ void ResultScreen_DrawPlayersDifficulty(void) {
                     sprintf(text = buf, gPlayersPageBlank);
                 }
             } else {
-                text = get_scenario_name(who->character);
+                text = Character_GetCapitalName(who->character);
             }
             break;
         case 1:
@@ -668,7 +662,7 @@ void ResultScreen_DrawPlayersDifficulty(void) {
                     sprintf(text = buf, gPlayersPageBlank);
                 }
             } else {
-                text = get_scenario_name(who->character);
+                text = Character_GetCapitalName(who->character);
             }
             set_active_font_cursor_xy(x, y);
             draw_text_at_cursor(text);
@@ -689,9 +683,9 @@ void ResultScreen_DrawPlayersDifficulty(void) {
             at++;
             text = buf;
             if (can_show_player((DrawObjFull *)&gPlayers[gResultWork->playerNo[i]])) {
-                sprintf(text, gPlayersListShownText);
+                sprintf(text, gPlayersListAliveText);
             } else {
-                sprintf(text, gPlayersListHiddenText);
+                sprintf(text, gPlayersListDeadText);
             }
             set_active_font_cursor_xy(x, y);
             draw_text_at_cursor(text);
@@ -731,4 +725,4 @@ void ResultScreen_DrawPlayersDifficulty(void) {
 
 /* Texts this file uses. */
 char gPlayersPageNumberFmt[] = "%d";
-char gPlayersListShownText[] = "ALIVE";
+char gPlayersListAliveText[] = "ALIVE";

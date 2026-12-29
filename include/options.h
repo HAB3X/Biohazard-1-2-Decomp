@@ -36,7 +36,7 @@ typedef struct {
     u16 scenario;       /* 0x1A: the scenario (r%03d files; numbers in enums/scenario.h) */
     u16 room;          /* 0x1C: the room (second number of r%03d%02d%02d) */
     u16 roomVariant;
-    u16 unk20;
+    u16 nextScenario;
     u16 nextRoom;
     u16 unk24;
     u16 unk26;
@@ -66,7 +66,8 @@ typedef struct {
     u8 unk40[2];
     u8 filter;          /* 0x42: the texture filter mode (SetFilterMode) */
     u8 unk43[2];
-    u8 unk45;           /* 0x45: 1 draws the screen effects (Shadow_DrawQueued) */
+    u8 unk45;           /* 0x45: what its block of graphics memory is held for (gOptionsVramKind): 0 none,
+                           1 the in-game pictures, 2 a movie */
     u16 unk_46;                      /* 0x46 / 0x56 */
     s32 unk48;          /* 0x48: a work area (the message area is 0x236000 after it) */
     s32 workMemory;          /* 0x4C: a big work area (in game: +0x2CF000 is the frame's scratch) */
@@ -75,7 +76,7 @@ typedef struct {
     u16 unk_56;                      /* 0x56 / 0x66 */
     u8 unk58[4];
     s32 rdtSize;        /* 0x5C: the room's .rdt file */
-    u8 *unk60;          /* 0x60: (the same work memory as unk4C; the room's .rdt) */
+    u8 *unk60;          /* 0x60: (the same work memory as workMemory; the room's .rdt) */
     u8 *script;         /* 0x64: the room script buffer (r%03d.evb) */
     u8 *unk68;          /* 0x68: work memory (+0x40000: the messages' data, offline) */
     u8 *unk6C;          /* 0x6C: work memory (the messages' data and files, the other mode) */

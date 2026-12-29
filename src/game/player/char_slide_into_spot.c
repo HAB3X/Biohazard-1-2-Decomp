@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > player > char_slide_into_spot.c */
-/* Characters: walking to a spot, settling onto it with one long animation, and going on to a following step.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Characters: walking to a spot, settling onto it with one long animation, and going on to a following step. */
 
 #include "common.h"
 #include "ver.h"
@@ -39,23 +36,19 @@
                   with no shadow and goes on to step 0xC8. Piece 1 always goes on to piece 2: pieces 3 and 4 run
                   only when other code puts the character there (none of our C does).
 
-   The motion kind it shows others is 0x30 (a special move, not named yet). Every frame it also sets unk31[1] to
-   0xFF and keeps unk4E4 at 0 (two of the character's working values, not named yet); unkD10[0] is set to 1 as the
-   step starts. On arrival at the spot, timer0 is set to 300 frames (10 seconds), which this step does not read.
-   Name: worked out from what it does.
+   The motion kind it shows others is 0x30 (a special move, not named yet). Nothing can hit it (noHitTimer), and its
+   animation does not move it (rootMove) as the step starts and while it eases into place; unkD10[0] is set to 1 as
+   the step starts. On arrival at the spot, timer0 is set to 300 frames (10 seconds), which this step does not read.
 
    How the games differ: File 2 blends into the animation by the character's condition, and reads its own copy of
-   the number two pi (used to turn a heading into an angle).
-
-   Games: Both games.
-   Versions: Japanese. */
+   the number two pi (used to turn a heading into an angle). */
 void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
     f32 w[3];
     f32 v[3];
     f32 nf;
 
     o->moveFlags |= 0x1F; /* for this frame: nothing stops, moves or hits it */
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */
         o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
@@ -74,9 +67,9 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
         o->unkD10[0] = 1;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
+        o->rootMove[0] = 0.0f;
+        o->rootMove[1] = 0.0f;
+        o->rootMove[2] = 0.0f;
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
         o->moveStart[1] = o->pos[1];
@@ -121,9 +114,9 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, nf - (f32)o->timer3, nf);
             Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, nf - (f32)o->timer3, nf);
-            o->unk4E4[0] = 0;
-            o->unk4E4[1] = 0;
-            o->unk4E4[2] = 0;
+            o->rootMove[0] = 0.0f;
+            o->rootMove[1] = 0.0f;
+            o->rootMove[2] = 0.0f;
             if (o->timer3 == 0) {
                 *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
                 o->rot[1] = o->moveHeading;
@@ -144,9 +137,9 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, nf - (f32)o->timer3, nf);
             Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, nf - (f32)o->timer3, nf);
-            o->unk4E4[0] = 0;
-            o->unk4E4[1] = 0;
-            o->unk4E4[2] = 0;
+            o->rootMove[0] = 0.0f;
+            o->rootMove[1] = 0.0f;
+            o->rootMove[2] = 0.0f;
             if (o->timer3 == 0) {
                 *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
                 o->rot[1] = o->moveHeading;
@@ -169,9 +162,9 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, nf - (f32)o->timer3, nf);
             Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, nf - (f32)o->timer3, nf);
-            o->unk4E4[0] = 0;
-            o->unk4E4[1] = 0;
-            o->unk4E4[2] = 0;
+            o->rootMove[0] = 0.0f;
+            o->rootMove[1] = 0.0f;
+            o->rootMove[2] = 0.0f;
             if (o->timer3 == 0) {
                 *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
                 o->rot[1] = o->moveHeading;

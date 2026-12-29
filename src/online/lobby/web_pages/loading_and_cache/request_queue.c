@@ -7,13 +7,9 @@
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
    LICENSES/borrowed-mh1.txt): src/lobby/f/lb_tu_browser.c, src/lobby/f/lb_am.c.
 
-   The names are those projects'; a #define gives the one the game's symbol lists use.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Most names are those projects'; a #define gives the one the game's symbol lists use. */
 #define BsProxyUseFlag D_0023C0B8
 
-#include "capcom/nethttp.h"
 #include "capcom/common_9.h"
 #include "capcom/browser.h"
 #include "netwk_browser.h"
@@ -24,21 +20,19 @@
 
 
 extern s8 BsProxyUseFlag;
-extern u8 *BcImageBuf[1];           /* the buffer of each HTTP request, by its number (0x46 in it) */
+extern u8 *BcImageBuf[1];           /* the buffer of each HTTP request, by its number */
 
 /* The running request of a queue entry: BrowserReqNode.req with Outbreak's layout. */
 #define RUNNING(r) ((NetBsReqHandler *)(r)->req)
 
 /* Takes node off the queue that starts at head, clears it (its address, 256 bytes) and puts it back at the queue's end,
    where it is free again. The browser runs it when a request has ended (reset_browser_request_slot). Name: from Monster
-   Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Hunter 1's symbols. */
 // src: MH1 0x005E5FF0
-void bs_request_queue_free_node(BSNODE *head, BSNODE *node) {
-    BSNODE *before;
-    BSNODE *p;
-    BSNODE *n;
+void bs_request_queue_free_node(BrowserNode *head, BrowserNode *node) {
+    BrowserNode *before;
+    BrowserNode *p;
+    BrowserNode *n;
 
     p = head;
     before = 0;
@@ -61,18 +55,15 @@ void bs_request_queue_free_node(BSNODE *head, BSNODE *node) {
             p->next = node;
             node->next = 0;
         }
-        memset(node->url, 0, 0x100);
-        node->used = 0;
-        /* x108: the node's tag (its load number and marks, BrowserNode.tag at the same place), 2 bytes. */
-        memset(&node->x108, 0, 2);
+        memset(node->name, 0, 0x100);
+        node->status = 0;
+        memset(&node->tag, 0, 2);
     }
 }
 
 /* Answers the address of the page the lobby's browser shows now; new requests resolve their addresses against it. Name:
    from Monster Hunter 1's symbols.
-   Called each time the browser asks for a page, a picture or a form's post.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called each time the browser asks for a page, a picture or a form's post. */
 // src: MH1 0x005E6D60
 char *BsRouteCurrent(void) {
     return BcRoute_cur->name;
@@ -80,9 +71,7 @@ char *BsRouteCurrent(void) {
 
 /* Queues the load of the page at *url: a page request, tagged with the next page number and the current page as its
    referer (the page it came from). The browser runs it when it loads a new page. Name: from Monster Hunter 2's decomp
-   (the code does what its BrowserReq_Page does).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (the code does what its BrowserReq_Page does). */
 void BrowserReq_Page(char **url) {
     BrowserReqNode *r = (BrowserReqNode *)bs_request_queue_add((BrowserNode *)gBrowserWork->reqList, *url);
 
@@ -100,9 +89,7 @@ void BrowserReq_Page(char **url) {
    The cache always makes room (PageCache_Get frees the oldest page); it gives no node, and the request fails with
    result 8, only for a posted page (a form's answer), which must not be sent again: a move in the history to one no
    longer cached, or any reload of one. BrowserReq_UpdateAll runs it while an HTTP request is free. Name: worked out
-   from what it does (Monster Hunter 2's decomp calls it BrowserReq_StartPage).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   from what it does (Monster Hunter 2's decomp calls it BrowserReq_StartPage). */
 // src: MH2 BrowserReq_StartPage
 void start_page_request(BrowserReqNode *r) {
     char url[256];
@@ -150,9 +137,7 @@ void start_page_request(BrowserReqNode *r) {
    oldest picture (ImgCache_Get); it gives no node only while another request is loading the same picture, or when a
    reload finds a copy from an older load (that copy is freed to be fetched again). Then the request stays queued for
    a later frame. BrowserReq_UpdateAll runs it while an HTTP request is free. Name: from Monster Hunter 1's decomp
-   (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (mh1-xbox). */
 // src: MH1 0x005E7940
 void bs_request_set_task_image(BrowserReqNode *r) {
     char url[256];
@@ -182,8 +167,8 @@ void bs_request_set_task_image(BrowserReqNode *r) {
         req = HttpTaskPull();
         r->req = req;
         bs_request_set_task_core(req, img->node.name, BsProxyUseFlag, BsProxyUrlstr, BsProxyUrlstr_S,
-                                 BcCurrentPage[0] == BNAV_RELOAD, BcImageBuf[((s8 *)req)[0x46]], CONN_BUF_SIZE,
-                                 r->referer, 0, 0, 0, 0, 0, 0, 0);
+                                 BcCurrentPage[0] == BNAV_RELOAD, BcImageBuf[((NetBsReqHandler *)req)->index],
+                                 CONN_BUF_SIZE, r->referer, 0, 0, 0, 0, 0, 0, 0);
         break;
     case BNODE_FAILED:
         break;
@@ -192,9 +177,8 @@ void bs_request_set_task_image(BrowserReqNode *r) {
 
 /* Runs the request queue for a frame: steps each running request and takes what came of it, and starts the queued ones
    while an HTTP request is free. Once a running one has ended, the rest wait for the next frame. Runs every frame while
-   the lobby's browser is open. Name: from Monster Hunter 2's decomp (the code does what its BrowserReq_UpdateAll does).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the lobby's browser is open. Name: from Monster Hunter 2's decomp (the code does what its BrowserReq_UpdateAll
+   does). */
 void BrowserReq_UpdateAll(void) {
     BrowserReqNode *r = (BrowserReqNode *)gBrowserWork->reqList;
 
@@ -234,9 +218,7 @@ void BrowserReq_UpdateAll(void) {
    result; a finished picture gets its texture (when that fails the request fails and nothing is answered yet). A failed
    page gets the error message for the step that failed, or the address it was sent on to. The request is then freed.
    Answers NULL while the request is still running. The browser runs it every frame for each request it waits on. Name:
-   from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 BsRequestCheck (mh1-xbox lb_tu_browser.c)
 BrowserResult *BsRequestCheck(char **url) {
     BrowserReqNode *r;
@@ -415,9 +397,7 @@ BrowserResult *BsRequestCheck(char **url) {
 
 /* BsRequestCancelAll: Bs stands for lobby web browser.
    Cancels every request: running ones are told to stop; queued and finished ones fail with result 7. The browser runs
-   it when it leaves, or when the player cancels a wait. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   it when it leaves, or when the player cancels a wait. Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void BsRequestCancelAll(void) {
     BrowserReqNode *r = (BrowserReqNode *)gBrowserWork->reqList;
 

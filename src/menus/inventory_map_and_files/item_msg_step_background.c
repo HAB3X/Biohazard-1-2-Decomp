@@ -1,5 +1,5 @@
 /* BOTH GAMES | menus > inventory map and files > item_msg_step_background.c */
-/* The file, map, message and inventory screens. */
+/* The moving backdrop behind the in-game menu. */
 
 #include "common.h"
 #include "ver.h"
@@ -41,18 +41,14 @@ extern u8 D_00723F9E[];
 /* queue_menu_background: draws the moving backdrop behind the in-game menu.
 
    What the player sees: behind the item, file and map pages there is a dark, slowly drifting pattern in four
-   see-through layers. On the item page a small spark also runs round the frame.
+   see-through layers. On the item page the virus picture, with its sparks, is drawn too.
    When the game runs it: once a frame while the menu is open.
    How it works: the game does not draw straight to the screen. It writes a list of drawing commands (a "packet")
    and hands the list to the graphics hardware (through the channel called VIF1), which draws it a moment later.
    Because the hardware may still be reading last frame's list, there are two lists, used in turn ("sides").
-   In: onlySpark, 1 to draw just the spark, anything else for the whole backdrop.
-   Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
-void queue_menu_background(s32 onlySpark) {
+   In: onlyVirus, 1 to draw just the virus picture, anything else for the whole backdrop.
+   Out: nothing. */
+void queue_menu_background(s32 onlyVirus) {
     ItemMsgBgDraw *bg = (ItemMsgBgDraw *)gFilesBackground;  /* the backdrop's notes; NULL (nothing) if not loaded */
     s32 i;
     FileBgSprite *spr;
@@ -67,13 +63,13 @@ void queue_menu_background(s32 onlySpark) {
         if (gOptionsVramKind[0] != 1) {
             gMapScreen.shown = 0;
         } else {
-            /* While the menu's page is being drawn, a spark-only call draws nothing. */
+            /* While the menu's page is being drawn, a call for the virus picture alone draws nothing. */
             if (gMapScreen.shown != 0) {
-                if (onlySpark == 1) {
+                if (onlyVirus == 1) {
                     return;
                 }
             }
-            if (onlySpark == 1) {
+            if (onlyVirus == 1) {
                 Menu_DrawVirusPicture();
             } else {
                 /* Drift: move the pattern 2 steps a frame, wrapping round at 2,048 (0x800). */
@@ -99,12 +95,12 @@ void queue_menu_background(s32 onlySpark) {
                     uv[2] = ((s64)v1 << 16) | 0x1800;
                 }
                 /* On the item pages (menu page 1; D_00723F9E is gMenu.page under its older name): the first page
-                   also gets its own extras (Menu_DrawItemPagePanels) and the frame's small pictures, and every
+                   also gets its own extras (Menu_DrawItemPagePanels) and the virus picture, and every
                    page gets the row of tabs along the top. */
                 if (gOpenMenuPage[0] == 1) {
                     switch (D_00723F9E[0]) {
                     case 0:
-                        Menu_DrawItemPagePanels(onlySpark);
+                        Menu_DrawItemPagePanels(onlyVirus);
                         Menu_DrawVirusPicture();
                         break;
                     case 1:

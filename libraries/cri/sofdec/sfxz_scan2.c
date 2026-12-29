@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfxz_scan2.c */
 /* CRI SFX, depth part (SFXZ): a frame's range of depths.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxz.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/stdio_2.h"
 #include "cri/sj.h"
@@ -20,9 +19,7 @@ extern char D_002230F8[];
    one entry gives the length of a picture's line, and the lines themselves hold three numbers each in hexadecimal.
    With no information the range is "everything" (0 to the largest number).
    Name: CRI's, from Monster Hunter's symbol list. The depth table builders and the movie player (SFX_GetZfrmRange) ask
-   it for each picture of a depth movie.
-   Games: Both games.
-   Versions: Japanese. */
+   it for each picture of a depth movie. */
 // src: DW4 src/cri/sfxz.c SFXZ_GetZfrmRange
 void SFXZ_GetZfrmRange(SfxZHn *zhn, int frame, int *first, int *second) {
     char *p;
@@ -52,9 +49,7 @@ void SFXZ_GetZfrmRange(SfxZHn *zhn, int frame, int *first, int *second) {
 
 /* Finds one named entry in the per-picture group of a depth movie's tagged information: where it is and how long;
    nothing and 0 when there is no such group.
-   Name: CRI's, from Monster Hunter's symbol list. SFXZ_GetZfrmRange calls it for each picture of a depth movie.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. SFXZ_GetZfrmRange calls it for each picture of a depth movie. */
 // src: DW4 src/cri/sfxz.c sfxzmv_GetZfrmInf (given there as C in a comment)
 void sfxzmv_GetZfrmInf(SfxZHn *zhn, char *tag, char *endtag, char **data, int *size) {
     SfxChunk *vfrm = &zhn->vfrm;

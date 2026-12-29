@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BC6BC8.c */
 /* netdnas: scrambles a short message with an RSA public key. The words these comments use are explained in
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "ssl/netdnas_sslc.h"
 
@@ -17,9 +16,7 @@ extern SslcPkCrypt func_006EDEA8; /* PK_pub_enc */
    routine of that name in NETHTTP.BIN, the game's secure web program, where routines with the same instructions are
    told apart by their order, which is the same here. It keeps its address name because the game's symbol list already
    gives that name to the NETHTTP.BIN copy.
-   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online). */
 // src: PES6 src/overlays/https/func_00BC6BC8.c func_00BC6BC8
 s32 func_006F6B80(s32 length, u8 *input, u8 *output, SslcRsa *rsa, s32 padding) {
     s32 result = 0;

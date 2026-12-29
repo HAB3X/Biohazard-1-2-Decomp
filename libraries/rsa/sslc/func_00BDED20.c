@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509v3_data_type_by_OBJ: the data type registered for an extension object.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDED20.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -15,9 +14,7 @@ extern int X509v3_data_type_by_NID(int nid);
 /* Gives the kind of data a certificate extra of a given name holds. Out: the kind, or -1 when the extra is not
    known.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
-   with the library for the game's secure (HTTPS) online link, but nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   with the library for the game's secure (HTTPS) online link, but nothing in the game calls it. */
 // src: PES6 src/overlays/https/func_00BDED20.c func_00BDED20
 int X509v3_data_type_by_OBJ(ASN1_OBJECT *obj) {
     int nid;

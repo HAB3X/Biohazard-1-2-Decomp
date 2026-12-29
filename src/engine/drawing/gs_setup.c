@@ -3,10 +3,8 @@
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/gs_setup.c. */
 
 #include "capcom/common_9.h"
-#include "capcom/dma.h"
 #include "capcom/syswork.h"
 #include "capcom/image.h"
-#include "capcom/hw_regs.h"
 #include "capcom/prim.h"
 #include "capcom/texture.h"
 #include "capcom/ee_stdarg.h"
@@ -51,10 +49,7 @@ s32 sceDmaSync(DmaChan *chan, s32 mode, s32 timeout);
    dots, NTSC, 512 wide). Name: from Monster Hunter 2's decomp.
 
    match: built at the compiler's level 4. The clear packet's settings are written in the game's order, which the
-   compiler follows, so the code builds the same bytes.
-
-   Games: Both games.
-   Versions: Japanese. */
+   compiler follows, so the code builds the same bytes. */
 // src: MH2 0x00180B20
 void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 narrow) {
     s32 frameWidth;
@@ -470,9 +465,7 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
    on the TV). The chip has two read circuits that each read a buffer onto the TV. boot is 0 when the TV's new-picture
    task calls it (so iFlushCache, the form of the call that task may use), 1 at start-up. Runs once a frame, when the
    finished frame is swapped in.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x00181670
 void Gs_ShowFrame(s32 buf, s32 boot) {
     u64 *env = gDrawEnv[buf];

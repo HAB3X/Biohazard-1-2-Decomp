@@ -1,8 +1,6 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > quit_input.c */
 /* NETWK.BIN: the lobby browser's quit menu's input: the player picks one of its three choices with the controller or a
-   USB keyboard. The USB key numbers are the keyboard's standard codes: 0x28 Enter, 0x29 Escape, 0x51 down, 0x52 up.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   USB keyboard. The USB key numbers are the keyboard's standard codes: 0x28 Enter, 0x29 Escape, 0x51 down, 0x52 up. */
 #include "common.h"
 #include "netwk_browser.h"
 #include "netwk_ver.h"
@@ -29,10 +27,7 @@
    (the hand the player moves over the page) again. Confirm (the button numbered 0x20, or Enter) takes the choice under
    the cursor: 1 back to the page (shown again or reloaded), 2 leave the browser, 3 just close the menu. Up and down
    move the cursor round the three choices; a held direction (the stick) moves it at once, then every 8th frame (about a
-   quarter of a second at 30 a second). The cursor sound plays when it moves.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   quarter of a second at 30 a second). The cursor sound plays when it moves. */
 // src: MH2 src/lobby/dialog_steps.c Dialog_MenuStep (mh2-decomp, CC0): the shape of the direction tests
 void QuitMenu_ReadInput(void) {
     NetQuitSteps steps = D_005E1A30;

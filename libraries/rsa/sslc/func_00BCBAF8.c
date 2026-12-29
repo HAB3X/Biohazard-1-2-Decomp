@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCBAF8.c.
    Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways); SSL, TLS,
    handshake: the agreed way two computers set up a scrambled link; the opening exchange of keys and certificates is the
-   handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -19,9 +18,7 @@ extern s32 ssl3_handshake_mac(void *, const void *, const void *, s32, u8 *);
    or 0 on failure.
    Name: from Monster Hunter 1's symbols (the same library).
    Used while the game's HTTPS link is set up and used. Nothing calls it by name; it sits in a table of functions (in
-   sslc_lib_tables_f1.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   sslc_lib_tables_f1.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BCBAF8.c func_00BCBAF8
 s32 ssl3_final_finish_mac(void *ssl, const void *first, const void *second, const void *data, s32 size, u8 *out) {
     s32 a, b;

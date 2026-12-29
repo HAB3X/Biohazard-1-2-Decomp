@@ -6,8 +6,7 @@
    channel is one track of a sound, such as the left or the right; a header is the short description at the front of a
    sound file (its rate, channels, loop points and so on); the decoder (unpacker) turns packed sound data back into
    sound values.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 
@@ -35,10 +34,9 @@ typedef struct tWAVEFORMATEX {
 /* Reads the header of a WAV sound file into the common set of values the unpacker wants. It looks for the file's
    "fmt " part (the sound's details) and "data" part (where the sound starts). Out: 0; -1 when either part is missing
    or the details are not ones the library can play (it takes plain sound only, one or two channels).
-   The data must also start on a 4-byte step. The unpacker calls it when a WAV sound starts (ADXB_DecodeHeaderWav).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   The "fmt " part must also start on a 4-byte step. The unpacker calls it when a WAV sound starts
+   (ADXB_DecodeHeaderWav).
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxwav.c ADX_DecodeInfoWav
 int ADX_DecodeInfoWav(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
                     signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, short *pcmfmt) {
@@ -108,9 +106,7 @@ int ADX_DecodeInfoWav(unsigned char *buf, int len, short *hdrlen, signed char *h
 /* Does one round of "unpacking" 16-bit WAV sound, which only needs copying. Two-channel sound is split into its left
    and right areas.
    16-bit: 2 bytes a value. ADXB_ExecOneWav runs it for each round of such a sound.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxwav.c ADXB_ExecOneWav16
 void ADXB_ExecOneWav16(AdxbObj *obj) {
     AdxDecPara *buf;
@@ -163,9 +159,7 @@ void ADXB_ExecOneWav16(AdxbObj *obj) {
 /* Does one round of "unpacking" 8-bit WAV sound: each value is moved from the 0-to-255 range to a signed 16-bit one.
    Two-channel sound is split into its left and right areas.
    "Signed 16-bit": from -32,768 to 32,767, 2 bytes a value. ADXB_ExecOneWav runs it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxwav.c ADXB_ExecOneWav8
 void ADXB_ExecOneWav8(AdxbObj *obj) {
     AdxDecPara *buf;
@@ -218,9 +212,7 @@ void ADXB_ExecOneWav8(AdxbObj *obj) {
 /* Does one round of "unpacking" a WAV file marked as 4-bit. Its values are really 16-bit ones stored in an unusual
    byte order: for two channels, the low bytes of left and right come first, then the high bytes.
    (The low byte is a value's smaller part, the high byte its larger part.) ADXB_ExecOneWav runs it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxwav.c ADXB_ExecOneWav4
 void ADXB_ExecOneWav4(AdxbObj *obj) {
     AdxDecPara *buf;
@@ -272,9 +264,7 @@ void ADXB_ExecOneWav4(AdxbObj *obj) {
 
 /* Says whether data starts the way a WAV file does (the texts "RIFF" and "WAVE"). Out: 1 when it does.
    The unpacker's header reader asks it (ADXB_DecodeHeader).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxwav.c ADXB_CheckWav
 int ADXB_CheckWav(unsigned char *hdr) {
     if (memcmp(hdr, RIFF, 4) == 0 && memcmp(hdr + 8, WAVE, 4) == 0) {
@@ -286,9 +276,7 @@ int ADXB_CheckWav(unsigned char *hdr) {
 /* Does one round of handling WAV sound, by its kind of sound values: 4-bit, 8-bit or 16-bit. (4-bit, 8-bit, 16-bit: how
    many bits, the smallest units of data, each value takes; 8 make a byte.) The unpacker's round runs it for WAV sounds
    (ADXB_ExecHndl).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void ADXB_ExecOneWav(AdxbObj *adxb) {
     if (adxb->cdctype == ADXB_PCM_4) {
         ADXB_ExecOneWav4(adxb);

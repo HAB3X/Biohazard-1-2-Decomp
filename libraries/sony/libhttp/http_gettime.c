@@ -2,23 +2,22 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_gettime.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): the current time, from the disc drive's clock. The clock is read
    again only once an alarm has marked the last reading as old.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef union {
     unsigned char b[8]; /* BCD: seconds 1, minutes 2, hours 3, day 5, month 6, year 7 */
     unsigned long all;
 } CdClock;
 
+/* 1: the clock has to be read again */
 extern int D_00715174;
 
-/* 1: the clock has to be read again */
+/* the last reading */
 extern CdClock D_0071FC80;
 
-/* the last reading */
+/* the alarm that sets D_00715174 */
 extern int date_timer;
 
-/* the alarm that sets D_00715174 */
 int DIntr(void);
 
 int EIntr(void);
@@ -39,9 +38,7 @@ long maketime(int year, int month, int day, int hour, int min, int sec);
    each reply. Reading the console's clock is
    slow, so the last reading is kept and the clock is read again at most every half second. Out: the time, or -1 when
    the clock could not be read.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 long sceHTTPLibGetTime(void) {
     CdClock now;
     int intr, id;

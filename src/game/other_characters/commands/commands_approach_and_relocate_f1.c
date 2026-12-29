@@ -1,9 +1,7 @@
 /* FILE 1 ONLY | game > other characters > commands > commands_approach_and_relocate_f1.c */
 /* File 1: walk steps of the scenes of NPC models 0xCE (rooms 1 and 2) and 0xCB (Decisions, Decisions room 0x50). Places
    are given as (across, height, along) in game units. Words used here (state, way, request, held) are explained in
-   ../command_steps/command_steps.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+   ../command_steps/command_steps.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -44,9 +42,7 @@ extern NpcRec78 gNpcRecords[];
    place is saved to its record.
    @bug: it calls save_actor_6d6de0_transform without handing over the character; the save works only because the
    character is still in the processor's first argument place from the call before.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void approach_fixed_exit_then_deactivate(Actor *t) {
     ExitView *g = (ExitView *)t;
     Vec3 goal;
@@ -85,9 +81,7 @@ void approach_fixed_exit_then_deactivate(Actor *t) {
    8844) facing -0x4000 and walks (way 1) to its waiting place (4432, -3600, 8749); within 50 game units it stands (way
    0) and goes to phase 1. When event flag 0x2A is already set, it goes straight to phase 2. Its place is saved to its
    record either way. "Held" (status bit 0x80000) keeps its way unchanged while a scripted action runs.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_WalkInToWaitPoint(Actor *t) {
     ExitView *g = (ExitView *)t;
     Vec3 pos;
@@ -163,9 +157,7 @@ void Npc_WalkInToWaitPoint(Actor *t) {
    turn; 0x10000 is a full turn; way 3) and marks that a scripted move is under way (byte 0xFCC set to 1, the way sets
    it back to 0 when it is done). When the turn ends it is hidden and put at a set place (4200, -1200, 9241) facing
    -0x4370 (about 95 degrees the other way), and its saved record moves it to room 0x4C (room 76), phase 0.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void rotate_then_relocate_actor(Npc *n) {
     Vec3 dest = D_006FBB68;
     NpcRec78 *r = &gNpcRecords[n->slot];
@@ -184,7 +176,7 @@ void rotate_then_relocate_actor(Npc *n) {
             n->visible = 1; /* drawn */
         }
         n->scriptStep[2]++;
-        n->unkFCC = 1;
+        n->scriptKind = 1;
         n->walkHeading = 0x4000;
         return;
     case 1:

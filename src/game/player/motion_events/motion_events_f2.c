@@ -1,14 +1,11 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > player > motion events > motion_events_f2.c */
-/* File 2's own motion-event lists: the list motion sets 0 and 1 share, eleven lists of other-character kinds
+/* File 2's own motion-event lists: the list motion sets 0 and 1 share, nine lists of other-character kinds
    (Char_RunMotionEvents, motion_events_3_f2.c), and two scenarios' own events.
 
    Words: the lists here follow motion_events.c's file top (an animation is a "motion"; an event fires on the game
    frame the animation passes its animation frame; the comment over each case counts what fires). Animations 1 to 0x32
-   have twins 0x32 higher (0x33 to 0x64) with the same events.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   have twins 0x32 higher (0x33 to 0x64), most with the same events (kind 0x29's differ). */
 
 #include "common.h"
 #include "object.h"
@@ -21,7 +18,7 @@
 #include "enums/actor_type.h"
 
 void Actor_SoundAtFrame(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
-void func_0056B5B0(s32 frame, DrawObjFull *o, s32 a, f32 *pos, s32 b, f32 scale, f32 speed);
+void MotEvent_SpawnScaledEffect(s32 frame, DrawObjFull *o, s32 id, f32 *pos, s32 delay, f32 scale, f32 speed);
 void update_held_item(DrawObjFull *o);
 
 /* File 2's list of layer-1 animations that motion sets 0 and 1 share (0xA9 to 0x39E): their footsteps, sounds, attack
@@ -29,12 +26,8 @@ void update_held_item(DrawObjFull *o);
    What the animations show is not in the game's data; judged by their events they are nearly all moves on foot
    (111 footsteps), with a few sounds, two effects and three attack events among them. The player hears the steps.
    When the game runs it: once a frame, at the end of File 2's Char_PlayMotionSet0Events and Char_PlayMotionSet1Events.
-   In: o, the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void MotionEvents_005755B0(DrawObjFull *o, f32 speed) {
+   In: o, the character; speed, animation frames this frame. Out: nothing. */
+void MotionEvents_Sets0And1(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     /* 4 footsteps. */
@@ -356,12 +349,8 @@ void MotionEvents_005755B0(DrawObjFull *o, f32 speed) {
 /* File 2's motion events of kind 1 (a zombie; see Char_RunMotionEvents): footsteps, sounds, attack events and
    effects of animations 4 to 0x20 (and twins).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing. File 1's copy is MotEvent_RunEighteenPairedMotions (motion_events_f1.c).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void MotionEvents_005764C0(DrawObjFull *o, f32 speed) {
+   Out: nothing. File 1's copy is MotEvent_RunEighteenPairedMotions (motion_events_f1.c). */
+void MotionEvents_Zombie(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     /* 1 sound, 1 attack event. */
@@ -469,12 +458,8 @@ void MotionEvents_005764C0(DrawObjFull *o, f32 speed) {
 /* File 2's motion events of kind 0x10 (an enemy type not identified yet; see Char_RunMotionEvents): footsteps, sounds
    and effects of animations 1 to 6 (and twins).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing. File 1's kind 0x10 is motion1_4_node_effect_profile1_schedules.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void MotionEvents_00576BA0(DrawObjFull *o, f32 speed) {
+   Out: nothing. File 1's kind 0x10 is motion1_4_node_effect_profile1_schedules. */
+void MotionEvents_Kind10(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     case 0x1:
@@ -522,12 +507,8 @@ void MotionEvents_00576BA0(DrawObjFull *o, f32 speed) {
 /* File 2's motion events of kind 0x16 (an Alpha Hunter; see Char_RunMotionEvents): footsteps and effects of animations
    1 and 2 (and twins); kinds 0x21 and 0x2D have the same list.
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing. File 1's copy is MotEvent_RunLongPairedMotions.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void MotionEvents_00576FC0(DrawObjFull *o, f32 speed) {
+   Out: nothing. File 1's copy is MotEvent_RunLongPairedMotions. */
+void MotionEvents_AlphaHunter(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     /* 5 footsteps, 8 effects. */
@@ -570,12 +551,8 @@ void MotionEvents_00576FC0(DrawObjFull *o, f32 speed) {
 /* File 2's motion events of kind 0x20 (an enemy type not identified yet; see Char_RunMotionEvents): footsteps, sounds
    and effects of animations 1 to 6 (and twins); animation 3 also makes an effect at the character's position.
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void MotionEvents_005775B0(DrawObjFull *o, f32 speed) {
+   Out: nothing. */
+void MotionEvents_Kind20(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     /* 1 footstep, 1 effect. */
@@ -594,7 +571,7 @@ void MotionEvents_005775B0(DrawObjFull *o, f32 speed) {
     case 0x3:
     case 0x35:
         Actor_SoundAtFrame(158, o, 2, 0, speed);
-        func_0056B5B0(152, o, 146, o->pos, 0, 1.0f, speed);
+        MotEvent_SpawnScaledEffect(152, o, 146, o->pos, 0, 1.0f, speed);
         MotEvent_Sound(40, o, 0, 5, speed);
         MotEvent_Effect(154, o, 0, 21, 0, speed);
         MotEvent_Effect(156, o, 0, 24, 0, speed);
@@ -616,14 +593,10 @@ void MotionEvents_005775B0(DrawObjFull *o, f32 speed) {
 }
 
 /* File 2's motion events of kind 0x21 (an enemy type not identified yet; see Char_RunMotionEvents): the same footsteps
-   and effects as kind 0x16 (MotionEvents_00576FC0).
+   and effects as kind 0x16 (MotionEvents_AlphaHunter).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void MotionEvents_005777D0(DrawObjFull *o, f32 speed) {
+   Out: nothing. */
+void MotionEvents_Kind21(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     /* 5 footsteps, 8 effects. */
@@ -666,12 +639,8 @@ void MotionEvents_005777D0(DrawObjFull *o, f32 speed) {
 /* File 2's motion events of kind 0x29 (an enemy type not identified yet; see Char_RunMotionEvents): footsteps and
    effects of animations 1 to 3 (and twins).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void MotionEvents_00577C20(DrawObjFull *o, f32 speed) {
+   Out: nothing. */
+void MotionEvents_Kind29(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     /* 6 footsteps, 18 effects. */
@@ -755,12 +724,8 @@ void MotionEvents_00577C20(DrawObjFull *o, f32 speed) {
 /* File 2's motion events of kind 0x2B (a Thanatos; see Char_RunMotionEvents): footsteps of animations 1 to 4 (and
    twins).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing. File 1's copy is dispatch_four_paired_motion_kind2_audio.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void MotionEvents_00578280(DrawObjFull *o, f32 speed) {
+   Out: nothing. File 1's copy is dispatch_four_paired_motion_kind2_audio. */
+void MotionEvents_Thanatos(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     /* 2 footsteps. */
@@ -791,12 +756,8 @@ void MotionEvents_00578280(DrawObjFull *o, f32 speed) {
 /* File 2's motion events of kind 0x2C (an enemy type not identified yet; see Char_RunMotionEvents): footsteps, sounds
    and effects of animations 1, 5, 6, 7, 9 and 0xA (and twins).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void MotionEvents_005783B0(DrawObjFull *o, f32 speed) {
+   Out: nothing. */
+void MotionEvents_Kind2C(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     /* 1 footstep, 1 sound, 1 effect. */
@@ -832,14 +793,10 @@ void MotionEvents_005783B0(DrawObjFull *o, f32 speed) {
 }
 
 /* File 2's motion events of kind 0x2D (an enemy type not identified yet; see Char_RunMotionEvents): the same footsteps
-   and effects as kind 0x16 (MotionEvents_00576FC0).
+   and effects as kind 0x16 (MotionEvents_AlphaHunter).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void MotionEvents_00578530(DrawObjFull *o, f32 speed) {
+   Out: nothing. */
+void MotionEvents_Kind2D(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     /* 5 footsteps, 8 effects. */
@@ -881,14 +838,11 @@ void MotionEvents_00578530(DrawObjFull *o, f32 speed) {
 
 /* File 2's scenario motion events of scenario 15 (Desperate Times): during animation 0x65B, at its frame 174, the
    character uses the item it asked to use (update_held_item), so the item's use happens at that moment of the
-   animation. The name is old, from File 1's address, where the copy is empty (motion_events.c); in File 2 it is not.
-   When the game runs it: once a frame for a character on motion set 10 in that scenario (MotionEvents_00570310).
+   animation. File 1's copy (motion_events.c) is empty.
+   When the game runs it: once a frame for a character on motion set 10 in that scenario (MotionEvents_RunScenario).
    In: o, the character; speed. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void motion_event_callback_5a09d0_no_op(DrawObjFull *o, f32 speed) {
+   Name: from a fan's label list. */
+void MotionEvents_Scenario15(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     case 0x65B:
@@ -903,14 +857,11 @@ void motion_event_callback_5a09d0_no_op(DrawObjFull *o, f32 speed) {
 
 /* File 2's scenario motion events of scenario 26 (Flashback): during animation 0x660, at its frame 0x1A, a player
    character plays its own sound 0xA or 0xB at random and any other character sound 3 of the computer-run people's
-   sound set. The name is old, from File 1's address, where the copy is empty; in File 2 it is not.
-   When the game runs it: once a frame for a character on motion set 10 in that scenario (MotionEvents_00570310).
+   sound set. File 1's copy is empty.
+   When the game runs it: once a frame for a character on motion set 10 in that scenario (MotionEvents_RunScenario).
    In: o, the character; speed. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void motion_event_callback_5a0a20_no_op(DrawObjFull *o, f32 speed) {
+   Name: from a fan's label list. */
+void MotionEvents_Scenario26(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
     case 0:

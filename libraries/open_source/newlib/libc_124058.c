@@ -3,11 +3,8 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libc/libc_124058.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
-#define Newlib_Smakebuf __smakebuf
-#define Newlib_Sseek __sseek
 
 extern struct _reent { int _errno; char p[0x34]; int __sdidinit; };
 
@@ -30,15 +27,15 @@ extern void __sinit(struct _reent *);
 
 extern int fflush(FILE *);
 
-extern void Newlib_Smakebuf(FILE *);
+extern void __smakebuf(FILE *);
 
-extern int Newlib_FstatR(struct _reent *, int, struct stat *);
+extern int _fstat_r(struct _reent *, int, struct stat *);
 
 extern void _free_r(struct _reent *, void *);
 
 extern int __srefill(FILE *);
 
-extern fpos_t Newlib_Sseek(void *, fpos_t, int);
+extern fpos_t __sseek(void *, fpos_t, int);
 
 #define POS_ERR (-(fpos_t)1)
 #define CHECK_INIT(fp) do { if ((fp)->_data == 0) (fp)->_data = _impure_ptr; if (!(fp)->_data->__sdidinit) __sinit((fp)->_data); } while (0)
@@ -57,9 +54,7 @@ extern fpos_t Newlib_Sseek(void *, fpos_t, int);
    0170000 picks out the kind of file and 0100000 is an ordinary file. Error 29: the file cannot move; 22: bad value.
    "Read-ahead": the part of the file already read into memory.
    Name: from Syphon Filter's decomp; the C library's name is fseek. The online code's security library (SSL) moves
-   within its files with it.
-   Games: Both games.
-   Versions: Japanese. */
+   within its files with it. */
 // src: SYPHON src/lib/libc/libc_124058.c Libc_Fseek
 int Libc_Fseek(register FILE *fp, long offset, int whence)  {
     struct _reent *ptr;
@@ -112,13 +107,13 @@ int Libc_Fseek(register FILE *fp, long offset, int whence)  {
     /* Step 3. The quick way needs holding memory, a file open for reading only, and an ordinary disc file. Otherwise
        use the plain way. */
     if (fp->_bf._base == 0)
-        Newlib_Smakebuf(fp);
+        __smakebuf(fp);
     if (fp->_flags & (0x8 | 0x10 | 0x2 | 0x800))
         goto dumb;
     if ((fp->_flags & 0x400) == 0) {
-        if (seekfn != Newlib_Sseek
+        if (seekfn != __sseek
             || fp->_file < 0
-            || Newlib_FstatR(ptr, fp->_file, &st)
+            || _fstat_r(ptr, fp->_file, &st)
             || (st.st_mode & 0170000) != 0100000) {
             fp->_flags |= 0x800;
             goto dumb;
@@ -131,7 +126,7 @@ int Libc_Fseek(register FILE *fp, long offset, int whence)  {
     if (whence == 0)
         target = offset;
     else {
-        if (Newlib_FstatR(ptr, fp->_file, &st))
+        if (_fstat_r(ptr, fp->_file, &st))
             goto dumb;
         target = st.st_size + offset;
     }

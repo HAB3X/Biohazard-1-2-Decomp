@@ -3,10 +3,9 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_PUBKEY_set: builds a public key info record from a key, with DSA parameters when they are to be saved.
    Derived from SSLeay / OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
-/* PAL X509_PUBKEY_set, adapted from SSLeay 0.9.1b, crypto/asn1/x_pubkey.c.
+/* X509_PUBKEY_set, adapted from SSLeay 0.9.1b, crypto/asn1/x_pubkey.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -100,9 +99,7 @@ extern char D_0071FAC0[];
    (V_ASN1_NULL), 16 the "list of values" kind (V_ASN1_SEQUENCE). Out: 1, or 0 with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: PES6 src/overlays/https/func_00BE24D0.c func_00BE24D0
 int X509_PUBKEY_set(X509_PUBKEY **out, EVP_PKEY *key) {
     int ok = 0;

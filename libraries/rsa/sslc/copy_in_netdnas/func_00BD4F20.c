@@ -11,8 +11,7 @@
      of the library's name for a function still named by its address.
    - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
      read it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define D_00758990 f2_D_00744790
@@ -23,12 +22,10 @@
 extern int memcmp(const void *a, const void *b, size_t length);
 extern des_cblock D_00758990[16];                                      /* the weak keys: 0101..01, FEFE..FE, ... */
 
-/* Says whether a DES key (8 bytes) is one of the 16 known weak keys: keys that scramble so poorly that scrambling twice
-   gives the original back. Out: 1 when it is, else 0.
-   Likely library name: des_is_weak_key (SSLeay's set_key.c function checks the same table of weak keys).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+/* Says whether a DES key (8 bytes) is one of the 16 known weak or semi-weak keys: scrambling twice with a weak key
+   gives the original back, and so does scrambling with one semi-weak key and then with its partner. Out: 1 when it is,
+   else 0. Likely library name: des_is_weak_key (SSLeay's set_key.c function checks the same table of weak keys).
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BD4F20.c func_00BD4F20
 int func_00704B38(des_cblock *key) {
     int i;

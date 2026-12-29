@@ -5,10 +5,7 @@
    game downloaded online). build_save_image makes one and scramble_save_image protects it with a check sum (a total of
    its contents, which shows when a save has been damaged); unscramble_and_read_save_image puts a loaded one back.
 
-   File 2's profile code (own4_f2.c) uses the same scrambling.
-
-   Games: Both games.
-   Versions: Japanese. */
+   File 2's profile code (own4_f2.c) uses the same scrambling. */
 #include "common.h"
 #include "options.h"
 #include "cri.h"
@@ -57,10 +54,7 @@ s32 unscramble_save_image(u16 *s);
 
 /* Turns a number the console's clock gives in BCD (each half of the byte is one decimal digit: 0x59 is 59) into a plain
    number.
-   Called when the save's time is stamped from the console's clock.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called when the save's time is stamped from the console's clock. */
 static inline s32 BcdToDec(u8 x) {
     return (x >> 4 & 0xF) * 10 + (x & 0xF);
 }
@@ -68,13 +62,10 @@ static inline s32 BcdToDec(u8 x) {
 /* Writes when the save is made into its heading: the console's clock (or, when the clock cannot be read, the time the
    card was opened), turned to local time: year, month, day, hour, minute, second and the day of the week.
    build_save_image runs it each time the game saves.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    @bug: the weekday formula needs January and February counted as months 13 and 14 of the year before; they aren't, so
-   their weekdays come out wrong.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   their weekdays come out wrong. */
 void pack_card_timestamp(SaveTime *t) {
     sceCdCLOCK clk;
 
@@ -95,10 +86,7 @@ void pack_card_timestamp(SaveTime *t) {
 
 /* Copies the options (16 bytes) and the autosave switch into the save's heading; the suspended game marker is cleared
    until write_suspended_game_to_save sets it.
-   Runs each time the game saves to the memory card (build_save_image).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs each time the game saves to the memory card (build_save_image). */
 void fill_save_header(u8 *p) {
     memcpy(p + 8, gSavedOptions, 0x10);
     p[0x18] = gAutosaveOn[0];
@@ -110,10 +98,7 @@ void fill_save_header(u8 *p) {
 
 /* Clears the first 64 KB (65,536 bytes) of the save's sections and copies the game records (16,948 bytes) to their
    start.
-   Runs each time the game saves to the memory card.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs each time the game saves to the memory card. */
 void reset_save_image(u8 *b) {
 #ifdef VERSION_F1_PAL
     memset(b, 0, sizeof(b));   /* original bug: the size of the pointer, not of the sections */
@@ -125,10 +110,7 @@ void reset_save_image(u8 *b) {
 
 /* Copies the suspended game (28,672 bytes), the start-up details that go with it (48 bytes) and whether there is one
    into the save. Its section is cleared first.
-   Runs each time the game saves to the memory card.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs each time the game saves to the memory card. */
 void write_suspended_game_to_save(u8 *head, u8 *b) {
     head[0x19] = gHasSuspendedGame[0];
 #ifdef VERSION_F1_US
@@ -143,9 +125,7 @@ void write_suspended_game_to_save(u8 *head, u8 *b) {
 
 /* Copies the update patch (32 KB) and its heading (64 bytes) into the save.
    Runs each time the game saves to the memory card.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void write_update_patch_to_save(u8 *b) {
     memcpy(b + 0x2FBC0, gUpdatePatch, 0x8000);
     memcpy(b + 0x37BC0, gUpdatePatchInfo, 0x40);
@@ -154,9 +134,7 @@ void write_update_patch_to_save(u8 *b) {
 /* Builds the whole save in buf1: the time it was saved, the options, the game records, the suspended game and the
    update patch, then scrambles it with its check sum. Runs each time File 1 saves (the save screens, the automatic save
    and the rewrite after a load).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void build_save_image(SaveScreenWork *w) {
     u8 *image = (u8 *)w->buf1;
     u8 *a = image + 8;
@@ -172,9 +150,7 @@ void build_save_image(SaveScreenWork *w) {
 
 /* Puts the saved options back and applies them, with the autosave switch and whether the save has a suspended game.
    Runs when a save is loaded from the memory card.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void read_options_from_save(u8 *a) {
     memcpy(gSavedOptions, a + 8, 0x10);
     apply_saved_options();
@@ -187,18 +163,13 @@ void read_options_from_save(u8 *a) {
 
 /* Puts the saved game records (16,948 bytes) back.
    Runs when a save is loaded from the memory card.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void read_game_records_from_save(u8 *b) {
     memcpy(gSystemSave, b, GAME_RECORDS_SIZE);
 }
 
 /* Puts the saved suspended game and its start-up details back, and marks whether one was loaded.
-   Runs when a save is loaded from the memory card.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when a save is loaded from the memory card. */
 void read_suspended_game_from_save(u8 *b) {
     memcpy(gSuspendedGame, b + 0x10000, 0x7000);
 #ifndef VERSION_F1_US
@@ -208,10 +179,7 @@ void read_suspended_game_from_save(u8 *b) {
 }
 
 /* Puts the saved update patch and its heading back.
-   Runs when a save is loaded from the memory card.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when a save is loaded from the memory card. */
 void read_update_patch_from_save(u8 *b) {
 #ifdef VERSION_F1_US
     s32 i;
@@ -235,10 +203,7 @@ void read_update_patch_from_save(u8 *b) {
 
 /* Reads a save loaded into buf2: unscrambles it and checks its check sum, then puts each section back (options, game
    records, suspended game, update patch). Answers 0, or -1 when it is not a good save (nothing is put back). Runs when
-   File 1 loads its save (the memory card check at start-up and the load screens).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   File 1 loads its save (the memory card check at start-up and the load screens). */
 s32 unscramble_and_read_save_image(SaveScreenWork *w) {
     u8 *buf = (u8 *)w->buf2;
     u8 *a = buf + 8;
@@ -255,10 +220,7 @@ s32 unscramble_and_read_save_image(SaveScreenWork *w) {
 }
 
 /* Throws the suspended game away when the save screen was opened from the start-up card check or the title menus (modes
-   0 and 1); from the other screens (modes 2 to 4) it is kept. The save screens run it before saving.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   0 and 1); from the other screens (modes 2 to 4) it is kept. The save screens run it before saving. */
 void clear_suspended_game_from_menus(SaveScreenWork *w) {
     switch (w->mode) {
     case 0:
@@ -280,9 +242,7 @@ void clear_suspended_game_from_menus(SaveScreenWork *w) {
    sum of the plain contents), then changes each of the 130,652 two-byte words (261,304 bytes) with a key that moves on
    after every word (key times 0xB0, remainder by 0xFF53). The key starts as a random number.
    Runs each time the game saves to the memory card.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void scramble_save_image(u16 *s) {
     s32 i;
     u16 key = random_number(1);
@@ -322,9 +282,7 @@ void scramble_save_image(u16 *s) {
 /* Undoes scramble_save_image and checks the result. Answers 0 when the save is good, -1 when it lacks the mark 0x6756
    (not a save), -2 when the check sum is wrong (a damaged save).
    Runs when a save is loaded from the memory card.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 unscramble_save_image(u16 *s) {
     u16 key;
     s32 i;

@@ -9,8 +9,7 @@
    Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go; object number (NID): SSL-C's own
    number for one standard name, such as an algorithm or a certificate field; error report a/b/c: a note kept in a list
    for a developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more
-   is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/asn1.h"
@@ -29,12 +28,10 @@ typedef struct added_obj_st {
 extern LHASH *added;
 
 /* Finds a method-name record by its number: in the built-in table first, then among the added names. Out: the
-   record, or 0 with an error noted.
+   record, or 0 with an error noted (none is noted while there are no added names).
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by rsa_sign_cb, X509v3_get_ext_by_NID
-   and 7 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   and 7 more. */
 // src: PES6 src/overlays/https/func_00BB8168.c func_00BB8168
 ASN1_OBJECT *OBJ_nid2obj(int n) {
     ADDED_OBJ ad;
@@ -50,9 +47,10 @@ ASN1_OBJECT *OBJ_nid2obj(int n) {
         }
         return (ASN1_OBJECT *)(&D_00717258[n]);
     } else if (added == 0) {
-        /* Higher numbers are names added later: look the number up in the added names (entry kind 3 is "by number"). */
+        /* Higher numbers are names added later, and there are none yet. */
         return 0;
     } else {
+        /* Look the number up in the added names (entry kind 3 is "by number"). */
         ad.type = 3;
         ad.obj = &ob;
         ob.nid = n;

@@ -12,11 +12,8 @@
    (Msg_ReserveCharacters), a new NPC, or a new enemy. Characters and NPCs also list the face animations they need. Then
    each of the message's things claims a place and gets the file names of its texture and model.
    It does not place or turn anybody: the message's moves do that.
-   Runs when a message loads (Msg_LoadResources calls it).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Msg_PlaceCast(void) {
+   Runs when a message loads (Msg_LoadResources calls it). */
+void Msg_SetUpCast(void) {
     s32 i;
     s32 j;
     s32 enemyType;
@@ -36,7 +33,7 @@ void Msg_PlaceCast(void) {
         }
         switch (e->kind) {
         case CAST_CHARACTER:
-            o = (Character *)gMsgWork.sets[i].id;
+            o = (Character *)gMsgWork.sets[i].character;
             if (o == NULL) {
                 break;
             }
@@ -66,7 +63,7 @@ void Msg_PlaceCast(void) {
                 o->partShown[j] = 1;
             }
             gMsgWork.sets[i].type = 1;
-            gMsgWork.sets[i].id = (s32)o;
+            gMsgWork.sets[i].character = (s32)o;
             o->keepsSize = e->keepsSize;
             if (o->keepsSize == 0) {
                 o->scale[0] = 1.0f;
@@ -92,9 +89,9 @@ void Msg_PlaceCast(void) {
             variant = e->param;
             enemyType = variant / 100;
             variant %= 100;
-            o = (Character *)Enemy_AllocModelNode(enemyCount, enemyType, variant, e->flag ^ 1);
+            o = (Character *)Enemy_CreateForMessage(enemyCount, enemyType, variant, e->flag ^ 1);
             gMsgWork.sets[i].type = 2;
-            gMsgWork.sets[i].id = (s32)o;
+            gMsgWork.sets[i].character = (s32)o;
             ((Enemy *)o)->forMessage = 1;
             o->keepsSize = e->keepsSize;
             enemyCount++;
@@ -112,7 +109,7 @@ void Msg_PlaceCast(void) {
             }
             break;
         case CAST_PLAYER:
-            o = (Character *)gMsgWork.sets[i].id;
+            o = (Character *)gMsgWork.sets[i].character;
             if (o == NULL) {
                 break;
             }

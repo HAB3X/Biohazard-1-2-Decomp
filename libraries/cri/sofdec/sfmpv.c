@@ -2,10 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv.c */
 /* CRI Sofdec video (SFMPV): the library's parameters, the start code search and the small parts of the module.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define sfd_Lock SFLIB_LockCs
-#define sfd_Unlock SFLIB_UnlockCs
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv.h"
 #include "cri/string_2.h"
@@ -34,9 +31,7 @@ int SFMPVF_GetNumFrm(SfdPly *player);
    address that divides by 64). It clears the two address lists that SFD_SetMpvParaTbl uses instead: 8 bytes (2
    reference addresses) and 0x40 bytes (16 waiting-picture addresses).
    Nothing in either game calls it; the game uses SFD_SetMpvParaTbl.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFD_SetMpvPara
 void SFD_SetMpvPara(SfdMpvCond *cond) {
     sfmpv_para = *cond;
@@ -49,9 +44,7 @@ void SFD_SetMpvPara(SfdMpvCond *cond) {
 /* Sets the sizes and memory for picture decoders made from now on, with a separate address for each of the two
    reference pictures and each waiting picture (up to 16), each moved up to a 64-byte boundary.
    Runs when the game sets up a movie player (mwsfcre_CreateSfd, from create_movie_player).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFD_SetMpvParaTbl
 void SFD_SetMpvParaTbl(SfdMpvCond *cond, int *work, int *bufs) {
     int i;
@@ -80,9 +73,7 @@ void SFD_SetMpvParaTbl(SfdMpvCond *cond, int *work, int *bufs) {
    by 10 is times 1,024, 16 lines of 64-byte units); and one colour area after that (8 lines a block row: the shift by 9
    is times 512).
    Nothing in either game calls it; it came with CRI's library.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFD_MakeRfbInfo
 void SFD_MakeRfbInfo(SfdMpvCond *cond, SfdPlanes *planes) {
     int columns = (cond->rfb_width + 15) / 16;
@@ -95,9 +86,9 @@ void SFD_MakeRfbInfo(SfdMpvCond *cond, SfdPlanes *planes) {
     base = cond->ta_adr;
     planes->lumaStride = lumaBlocks << 6;
     planes->chromaStride = chromaBlocks << 6;
-    planes->base = base;
-    planes->luma = base + ((lumaBlocks * rows) << 10);
-    planes->chroma = planes->luma + ((chromaBlocks * rows) << 9);
+    planes->y = base;
+    planes->cb = base + ((lumaBlocks * rows) << 10);
+    planes->cr = planes->cb + ((chromaBlocks * rows) << 9);
 }
 
 /* Works out where the brightness part and the colour part of a picture of the given size lie in memory starting at
@@ -106,9 +97,7 @@ void SFD_MakeRfbInfo(SfdMpvCond *cond, SfdPlanes *planes) {
    (the shift by 10 is times 1,024: 16 lines of 64-byte units); and one colour area after that (the shift by 9 is times
    512: 8 lines of 64-byte units).
    Called by the movie library's mwPlyCalcYccPlane.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFD_CalcYccPlane
 void SFD_CalcYccPlane(char *base, int width, int height, SfdPlanes *planes) {
     int columns = (width + 15) / 16;
@@ -119,17 +108,15 @@ void SFD_CalcYccPlane(char *base, int width, int height, SfdPlanes *planes) {
     chromaBlocks = (columns * 8 + 63) / 64;
     planes->lumaStride = lumaBlocks << 6;
     planes->chromaStride = chromaBlocks << 6;
-    planes->base = base;
-    planes->luma = base + ((lumaBlocks * rows) << 10);
-    planes->chroma = planes->luma + ((chromaBlocks * rows) << 9);
+    planes->y = base;
+    planes->cb = base + ((lumaBlocks * rows) << 10);
+    planes->cr = planes->cb + ((chromaBlocks * rows) << 9);
 }
 
 /* Gives how many decoded pictures are waiting to be shown (-1 once all have been). Out: 0, or CRI's error 0xFF000182
    for an invalid decoder record.
    Called by the movie library's mwPlyGetNumDecPool.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFD_GetNumFrm
 int SFD_GetNumFrm(void *sfd, int *out) {
     SfdPly *player = sfd;
@@ -150,9 +137,7 @@ int SFD_GetNumFrm(void *sfd, int *out) {
    Code note: the compiler fills the empty loop with "do nothing" steps, its fix for a fault of the PS2's main chip with
    very short loops.
    Runs once at start-up, when the game starts the movie library (SFTRN_Init).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFMPV_Init
 int SFMPV_Init(void) {
     int result;
@@ -175,9 +160,7 @@ int SFMPV_Init(void) {
 
 /* Would report a fault that stops the picture stage from starting; in this version it never does. Out: 0.
    Runs once at start-up (SFMPV_Init).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ChkFatal
 int sfmpv_ChkFatal(void) {
     return 0;
@@ -186,8 +169,7 @@ int sfmpv_ChkFatal(void) {
 /* Shuts the picture decoder library down (step 1, "Finish", of stage 2's table). Out: 0.
    Runs when the game shuts the movie library down (SFTRN_Finish).
    Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games; File 2 also has its own copy in sfd_mps_2_f2.c.
-   Versions: Japanese. */
+   Games: Both games; File 2 also has its own copy in sfd_mps_2_f2.c. */
 // src: DW4 src/cri/sfmpv.c SFMPV_Finish
 int SFMPV_Finish(void) {
     MPV_Finish();
@@ -197,20 +179,18 @@ int SFMPV_Finish(void) {
 /* Gives the picture-decoding stage (stage 2) its turn of work; step 2 of its table.
    Runs over and over while a movie plays, through stage 2's table of steps.
    Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games; File 2 also has its own copy in sfd_mps_1_f2.c.
-   Versions: Japanese. */
+   Games: Both games; File 2 also has its own copy in sfd_mps_1_f2.c. */
 // src: DW4 src/cri/sfmpv.c SFMPV_ExecServer
 void SFMPV_ExecServer(SfdPly *player) {
     sfmpv_ExecServerSub(player);
 }
 
-/* Sets the picture decoder's brightness adjustment (picture setting 5, "Y16": whether brightness counts from 16, as TV
-   pictures do) from the movie's colour type, when setting 28 asks for that: on for type 0, off for any other known type
-   (above 0, or below -1), and left alone when the type is -1, not known.
+/* Asks for the picture decoder's brightness adjustment (picture setting 5, "Y16": whether brightness counts from 16, as
+   TV pictures do) by the movie's colour type, when setting 28 is on: on for type 0, off for any other known type, and
+   left alone when the type is -1, not known. The adjustment stays off all the same: SFD_SetMpvCond always passes 0 on
+   for setting 5.
    Runs over and over while a movie plays (sfmpv_ExecServerSub).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetCondY16
 void sfmpv_SetCondY16(SfdPly *player) {
     int value;
@@ -234,9 +214,7 @@ void sfmpv_SetCondY16(SfdPly *player) {
 /* Says whether the pictures are ready for the movie to start: decoding has reached the end already, or enough pictures
    are decoded and enough data is waiting. Out: 1 or 0.
    Runs while a movie gets ready (sfmpv_ChkPrepFlg).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsPrepEnd
 int sfmpv_IsPrepEnd(SfdPly *player) {
     if ((SFMPVF_IsTermDec(player) != 0) || ((sfmpv_IsPrepFrmEnough(player) != 0) && (sfmpv_IsVbvEnough(player) != 0))) {
@@ -247,10 +225,8 @@ int sfmpv_IsPrepEnd(SfdPly *player) {
 
 /* Says how many bytes a place lies from the reading point of a ring area's waiting data (which may be in two pieces); 0
    when the place is not in that data.
-   No C code calls it; one function still in assembly in the game calls it.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs while a movie plays (sfmpv_GetActiveSize).
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CalcDistance
 int sfmpv_CalcDistance(SfdBufStat *ring, char *addr) {
     int offset;
@@ -269,9 +245,7 @@ int sfmpv_CalcDistance(SfdBufStat *ring, char *addr) {
    copy of up to 3 bytes from each side. In: `ring`, the data; `mask`, the kinds wanted; `code`, set to the kind found.
    Out: where it is, or 0.
    Runs while a movie plays (sfmpv_GetActiveSize, sfmpv_NeedSafeDlmRefresh).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SearchDelim
 char *sfmpv_SearchDelim(SfdBufStat *ring, int mask, SfdDelim *code) {
     char tmp[8];
@@ -312,9 +286,7 @@ char *sfmpv_SearchDelim(SfdBufStat *ring, int mask, SfdDelim *code) {
 /* Searches a ring area's waiting data backwards from its end for the last mark of the wanted kinds, including one that
    lies across the join of its two pieces (checked in a copy of up to 3 bytes from each side). Out: where it is, or 0.
    Runs while a movie plays (sfmpv_GetActiveSize).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_BsearchDelim
 char *sfmpv_BsearchDelim(SfdBufStat *ring, int mask, SfdDelim *code) {
     char tmp[8];
@@ -354,9 +326,7 @@ char *sfmpv_BsearchDelim(SfdBufStat *ring, int mask, SfdDelim *code) {
 /* Joins the next file's pictures on in end-to-end play: adds the finished file's length to the clock, then throws away
    the end marks in front of the new data. Out: 0, or -1 when the finished file's length is not known yet.
    Runs while a movie plays, at the join between two files played end to end (sfmpv_DecodeOneUnit).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_Concat
 int sfmpv_Concat(SfdPly *player, SfdSj *stream) {
     if (sfmpv_ConcatSub(player) == -1) {
@@ -369,9 +339,7 @@ int sfmpv_Concat(SfdPly *player, SfdSj *stream) {
 /* Throws away any "end of sequence" marks (mark kind 128, 4 bytes each) at the front of the picture data, counting each
    as read.
    Runs while a movie plays, at the join between two files and at a sequence's end (sfmpv_Concat, sfmpv_DecodeOneUnit).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DiscardSec
 void sfmpv_DiscardSec(SfdPly *player, SfdSj *stream) {
     SfdSjChunk ck;
@@ -389,9 +357,7 @@ void sfmpv_DiscardSec(SfdPly *player, SfdSj *stream) {
 /* Says whether the pictures end here: at an "end of sequence" mark (kind 128), or when the input has had its last data
    and fewer than 5 bytes are left. Out: 1 or 0.
    Runs while a movie plays (sfmpv_DecodeOneUnit).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsTerm
 int sfmpv_IsTerm(SfdPly *player, int level, int kind) {
     if (kind == 128) {
@@ -406,9 +372,7 @@ int sfmpv_IsTerm(SfdPly *player, int level, int kind) {
 /* Copies a movie's picture size (in pixels and in 16-by-16 blocks), pictures-a-second code, data rate and holding-area
    size (the bytes the format says the decoder must be able to hold) into what the decoder reports about the movie.
    Runs once, as the first picture's details are read (sfmpv_FirstPicAtr).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetMvInf
 void sfmpv_SetMvInf(SfdMvInf *geom, int bitRate, M2vPicAtr *pic, int vbvSize) {
     geom->width = pic->horizontal_size;
@@ -428,15 +392,13 @@ void sfmpv_SetMvInf(SfdMvInf *geom, int bitRate, M2vPicAtr *pic, int vbvSize) {
    picture data); when it is extra data (0x20), its length runs to the next picture-data mark (kind 2).
    Runs as each picture is decoded while a movie plays (sfmpv_SetFrmPicUsr).
    Name: worked out from what it does, by Digimon World 4's decomp (Monster Hunter's symbol list, from another build of
-   the library, has sfmpv_PeekNextPicUd at the same place).
-   Games: Both games.
-   Versions: Japanese. */
+   the library, has sfmpv_PeekNextPicUd at the same place). */
 // src: DW4 src/cri/sfmpv.c sfmpv_PeekPicUsr
 void sfmpv_PeekPicUsr(SfdSj *source, int *kind, char **data, int *size) {
     SfdSjChunk chunk;
-    char *seq;
     char *pic;
-    char *ext;
+    char *userData;
+    char *slice;
     int rest;
 
     *kind = 0;
@@ -444,27 +406,27 @@ void sfmpv_PeekPicUsr(SfdSj *source, int *kind, char **data, int *size) {
     *size = 0;
     source->vtbl->getChunk(source, 1, 0x7FFFFFFF, &chunk);
     /* Step 1. The next picture, group or sequence mark. */
-    seq = MPV_SearchDelim(chunk.data, chunk.len, 204);
-    if (seq == 0) {
+    pic = MPV_SearchDelim(chunk.data, chunk.len, 204);
+    if (pic == 0) {
         sfmpv_picusr_errcnt++;
     } else {
-        if ((MPV_CheckDelim(seq) & 4) != 0) {
-            if (chunk.len < seq - chunk.data + 6) {
+        if ((MPV_CheckDelim(pic) & 4) != 0) {
+            if (chunk.len < pic - chunk.data + 6) {
                 sfmpv_picusr_errcnt++;
             } else {
                 /* Step 2. The picture's type, from bits 3 to 5 of byte 5. */
-                *kind = sfmpv_ptype_tbl[(seq[5] >> 3) & 7];
+                *kind = sfmpv_ptype_tbl[(pic[5] >> 3) & 7];
                 if (*kind == 3) {
                     /* Step 3. An in-between picture: where its extra data lies and how long it is. */
-                    rest = chunk.data - seq + chunk.len;
-                    pic = MPV_SearchDelim(seq, rest, 34);
-                    if (pic != 0 && (MPV_CheckDelim(pic) & 0x20) != 0) {
-                        ext = MPV_SearchDelim(seq, rest, 2);
-                        if (ext == 0) {
+                    rest = chunk.data - pic + chunk.len;
+                    userData = MPV_SearchDelim(pic, rest, 34);
+                    if (userData != 0 && (MPV_CheckDelim(userData) & 0x20) != 0) {
+                        slice = MPV_SearchDelim(pic, rest, 2);
+                        if (slice == 0) {
                             sfmpv_picusr_errcnt++;
                         } else {
-                            *data = pic;
-                            *size = ext - pic;
+                            *data = userData;
+                            *size = slice - userData;
                         }
                     }
                 }
@@ -476,9 +438,7 @@ void sfmpv_PeekPicUsr(SfdSj *source, int *kind, char **data, int *size) {
 
 /* Copies a picture's extra data and its length.
    Runs as each picture is decoded while a movie plays (sfmpv_SetFrmPicUsr, sfmpv_DecodeFrm).
-   Name: CRI's, from Monster Hunter's symbol list and Capcom Fighting Evolution's.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list and Capcom Fighting Evolution's. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CopyPicUsrInf
 void sfmpv_CopyPicUsrInf(SfdSjChunk *dst, SfdSjChunk *src) {
     memcpy(dst->data, src->data, src->len);
@@ -489,9 +449,7 @@ void sfmpv_CopyPicUsrInf(SfdSjChunk *dst, SfdSjChunk *src) {
    single block (reference pictures or waiting pictures) is missing, each of the 2 reference addresses and each waiting
    picture's address in the lists must be given instead. Out: 0 when usable, -1 when not.
    Runs when the game sets up a movie player (sfmpv_InitInf).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CheckMpvPara
 int sfmpv_CheckMpvPara(void) {
     int i;
@@ -517,9 +475,7 @@ int sfmpv_CheckMpvPara(void) {
    each of up to 16 waiting pictures.
    Runs when the game sets up a movie player (sfmpv_InitInf), and when the game gives memory for extra data
    (SFD_SetPicUsrBuf).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_InitPicUsr
 void sfmpv_InitPicUsr(SfdBufPool *pool) {
     int i;
@@ -538,9 +494,7 @@ void sfmpv_InitPicUsr(SfdBufPool *pool) {
 
 /* Frees a picture decoder.
    Runs when a movie player is freed (SFMPV_Destroy), and when making one fails (SFMPV_Create).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DestroySub
 int sfmpv_DestroySub(void *handle) {
     return MPV_Destroy(handle);
@@ -549,9 +503,7 @@ int sfmpv_DestroySub(void *handle) {
 /* The picture stage's "standby" (step 5 of its table): nothing to do. Out: 0.
    Nothing calls this step of the picture stage: the library sends Standby, Start, Stop and Pause only to stage 7, the
    sound output.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFMPV_Standby
 int SFMPV_Standby(void) {
     return 0;
@@ -559,9 +511,7 @@ int SFMPV_Standby(void) {
 
 /* The picture stage cannot be written to through this call (step 9); it reports CRI's error 0xFF000F0D.
    Nothing calls it in either game.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFMPV_GetWrite
 void SFMPV_GetWrite(SfdPly *player) {
     SFLIB_SetErr(player, 0xFF000F0D);
@@ -569,9 +519,7 @@ void SFMPV_GetWrite(SfdPly *player) {
 
 /* The picture stage cannot be written to through this call (step 10); it reports CRI's error 0xFF000F0D.
    Nothing calls it in either game.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFMPV_AddWrite
 void SFMPV_AddWrite(SfdPly *player) {
     SFLIB_SetErr(player, 0xFF000F0D);
@@ -580,16 +528,14 @@ void SFMPV_AddWrite(SfdPly *player) {
 /* Takes back a picture the game has finished showing (step 12, "AddRead"). It holds the library's lock (see
    libraries/README.md) so the decoding job cannot change the pictures meanwhile.
    Runs every frame (30 a second) while a movie shows, as the game lets go of the picture it showed (SFD_RelFrm).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFMPV_AddRead
 int SFMPV_AddRead(SfdPly *player, char *body) {
     char guard[16];
     int result;
-    sfd_Lock(guard);
+    SFLIB_LockCs(guard);
     result = sfmpv_AddReadSub(player, body);
-    sfd_Unlock(guard);
+    SFLIB_UnlockCs(guard);
     return result;
 }
 
@@ -597,9 +543,7 @@ int SFMPV_AddRead(SfdPly *player, char *body) {
    being decoded, 2 waiting to be shown, 3 shown but still needed as a reference (a picture later ones are built from),
    4 waiting to be shown and needed as a reference.
    Runs as each picture is decoded while a movie plays (sfmpv_DecodeFrm).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_FreeFrm
 void SFMPVF_FreeFrm(SfdSlot *slot) {
     if (slot != 0) {
@@ -609,9 +553,7 @@ void SFMPVF_FreeFrm(SfdSlot *slot) {
 
 /* Marks a picture as waiting to be shown (state 2).
    Runs as each picture is decoded while a movie plays (sfmpv_DecodeFrm).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_StbyFrm
 void SFMPVF_StbyFrm(SfdSlot *slot) {
     if (slot != 0) {
@@ -621,9 +563,7 @@ void SFMPVF_StbyFrm(SfdSlot *slot) {
 
 /* Marks a picture as waiting to be shown and also needed as a reference for later pictures (state 4).
    Runs as each picture is decoded while a movie plays (sfmpv_DecodeFrm).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_RefStbyFrm
 void SFMPVF_RefStbyFrm(SfdSlot *slot) {
     if (slot != 0) {
@@ -634,9 +574,7 @@ void SFMPVF_RefStbyFrm(SfdSlot *slot) {
 /* Notes that a picture has been shown: one still needed as a reference (state 4) is kept (state 3); otherwise its
    memory is free (state 0).
    Runs every frame while a movie shows, as the game lets go of the picture it showed (sfmpv_AddReadSub).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_EndDrawFrm
 void SFMPVF_EndDrawFrm(SfdSlot *slot) {
     if (slot != 0) {
@@ -651,9 +589,7 @@ void SFMPVF_EndDrawFrm(SfdSlot *slot) {
 /* Notes that a picture is no longer needed as a reference: one still waiting to be shown and needed (state 4) is kept
    as waiting (state 2); any other picture, including one in state 2 or 3, is freed (state 0).
    Runs as each picture is decoded while a movie plays (sfmpv_SetFrmPara).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_EndRefFrm
 void SFMPVF_EndRefFrm(SfdSlot *slot) {
     if (slot != 0) {
@@ -667,20 +603,15 @@ void SFMPVF_EndRefFrm(SfdSlot *slot) {
 
 /* Adds to the count of bytes read from the picture input (the area that feeds stage 2, the picture decoder).
    Runs as each picture is decoded while a movie plays (sfmpv_DecodeFrm and others).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 void sfmpv_AddRtotSj(SfdPly *player, int amount) {
     SFBUF_AddRtotSj(player, player->trn[2].bufIn, amount);
 }
 
 /* Receives the picture decoder's errors and reports them on the movie decoder, except three codes that are not real
    faults (0, -2 and -3; -2 and -3 are "needs more data").
-   Runs when the picture decoder meets a fault while a movie plays; a function still in assembly hands it to the decoder
-   as its error function.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when the picture decoder meets a fault while a movie plays; SFMPV_Create registers it.
+   Name: CRI's, from Monster Hunter's symbol list. */
 void sfmpv_ErrFn(void *hn, unsigned int code) {
     switch (code) {
     case 0:

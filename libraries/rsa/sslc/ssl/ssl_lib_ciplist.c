@@ -1,9 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_lib_ciplist.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ciplist.c).
-   ssl_cipher_list_to_bytes: writes a cipher list as wire bytes, or only measures it when p is null.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   ssl_cipher_list_to_bytes: writes a cipher list as wire bytes; with no output given it writes nothing and
+   gives 0.
+   The words these comments use are explained in libraries/README.md. */
 
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -70,9 +70,7 @@
 /* Writes a list of cipher choices as the codes that go on the line. Out: the number of bytes written; 0 for no list.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by client_hello,
-   ssl23_client_hello and ssl3_client_hello.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl23_client_hello and ssl3_client_hello. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ciplist.c ssl_cipher_list_to_bytes
 int ssl_cipher_list_to_bytes(s, sk, p)
 SSL *s;
@@ -92,7 +90,7 @@ unsigned char *p;
         c = (SSL_CIPHER *)sk_value(sk, i);
         j = ssl_put_cipher_by_char(s, c, p);
         /* SSL-C: tests p (not j) before moving on: the function is also
-         * called with p == NULL, only to count. */
+         * called with p == NULL, which writes nothing and gives 0. */
         if (p != NULL) {
             p += j;
         }

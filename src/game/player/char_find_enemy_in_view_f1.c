@@ -19,10 +19,8 @@
    the one kept in the relation tables (for each character and enemy, the distance and direction between them), or with
    mode 1 the line from the character's bone 11 to the bone others look at on the enemy.
    Char_UpdateHeadLook and Player_SetStickButtons call it, so a character turns its head toward an enemy it sees.
-   Name: worked out from what it does.
-   How the games differ: File 2 looks for the enemy's bone in another order.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: File 2 looks for the enemy's bone in another order. */
 Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range) {
     Vec3 to;
     Vec3 eye;

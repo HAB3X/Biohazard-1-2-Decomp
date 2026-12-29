@@ -6,10 +6,7 @@
 #include "enemy_type_16_choose_f2.h"
 
 /* Turns until it faces its target or its time is up, ends the turn with a motion, waits, and goes to the next step.
-   Runs as entry 4 of the table that func_0058B9D0 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that Enemy16_RunMoveAction reads. */
 void Enemy16_StepTurnRound(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
@@ -24,7 +21,7 @@ void Enemy16_StepTurnRound(ActorF2 *o) {
         if (o->unkBBB != 0) {
             o->unk9A = o->unk9A * 2;
             if (o->targetDist <= 400.0f) {
-                func_0058DBF0(o);
+                Enemy16_SpawnSurfaceEffect(o);
             }
         }
         Actor_SetTrackRestartMarks(o);
@@ -55,7 +52,7 @@ void Enemy16_StepTurnRound(ActorF2 *o) {
         break;
     case 3:
         if (--o->timer1 < 0) {
-            func_0058D5F0(o, 1, o->act[3]);
+            Enemy16_SetAction(o, 1, o->act[3]);
         }
         break;
     case 4:
@@ -80,20 +77,17 @@ void Enemy16_StepTurnRound(ActorF2 *o) {
 }
 
 /* Chooses the next step by where its target is and what that one does; without a target it goes back to idling.
-   Runs when Enemy16_StepBiteHeldTarget, Enemy16_StepChase, Enemy16_StepHoldTarget and 9 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy16_StepBiteHeldTarget, Enemy16_StepChase, Enemy16_StepHoldTarget and 9 more call it. */
 void Enemy16_ChooseStep(ActorF2 *o) {
     ActorF2 *who = o->target;
     s32 side = 0;
 
-    if (who == NULL || ((InterestRow *)&((ActorAltF2 *)o)->unkC00)[o->unkC42][o->targetIndex] < 250) {
+    if (who == NULL || ((InterestRow *)&((ActorAltF2 *)o)->unkC00)[o->targetIsNpc][o->targetIndex] < 250) {
         Enemy_ResetToIdle(o);
         return;
     }
-    o->unkBFC = o->act[0];
-    o->unkBFD = o->act[1];
+    o->prevAct[0] = o->act[0];
+    o->prevAct[1] = o->act[1];
     o->act[2] = 0;
     o->act[3] = 0;
     switch (who->motionKind) {
@@ -109,7 +103,7 @@ void Enemy16_ChooseStep(ActorF2 *o) {
         side = -1;
         break;
     }
-    if (o->unkBFC == 2) {
+    if (o->prevAct[0] == 2) {
         if (!(o->targetDist <= 250.0f)) {
             o->act[0] = 1;
             o->act[1] = 3;
@@ -118,10 +112,10 @@ void Enemy16_ChooseStep(ActorF2 *o) {
             o->act[1] = 2;
         }
     } else if (o->unkBBB != 0) {
-        if (side == 1 && Npc_MayInteractWith(o, who, 0x3FFC, 0xC, o->chaseRange) != 0) {
+        if (side == 1 && Enemy_NoticesCharacter(o, who, 0x3FFC, 0xC, o->chaseRange) != 0) {
             o->act[0] = 2;
             o->act[1] = 1;
-        } else if (o->unkBFC == 1 && o->unkBFD == 3) {
+        } else if (o->prevAct[0] == 1 && o->prevAct[1] == 3) {
             o->act[0] = 1;
             o->act[1] = 6;
         } else if (!(o->targetDist <= o->chaseRange)) {
@@ -134,10 +128,10 @@ void Enemy16_ChooseStep(ActorF2 *o) {
     } else if (side == 0 && !(who->pos[1] <= o->waterY) && o->targetDist < 600.0f) {
         o->act[0] = 2;
         o->act[1] = 3;
-    } else if (Npc_MayInteractWith(o, who, 0x3FFC, 0xC, o->unkBD8) != 0) {
+    } else if (Enemy_NoticesCharacter(o, who, 0x3FFC, 0xC, o->unkBD8) != 0) {
         o->act[0] = 2;
         o->act[1] = 0;
-    } else if (o->unkBFC == 1 && o->unkBFD == 3) {
+    } else if (o->prevAct[0] == 1 && o->prevAct[1] == 3) {
         o->act[0] = 1;
         o->act[1] = 5;
     } else if (!(o->targetDist <= o->unkBD8)) {
@@ -153,5 +147,5 @@ void Enemy16_ChooseStep(ActorF2 *o) {
         o->act[1] = 4;
     }
     Enemy16_SetStepTimer(o);
-    o->unkC54 = 1;
+    o->tellOthers = 1;
 }

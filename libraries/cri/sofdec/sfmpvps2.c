@@ -3,8 +3,7 @@
 /* CRI Sofdec video on the PlayStation 2 (SFMPVP): the input ring that feeds Sony's MPEG library through the IPU, as
    in Sony's own sample code.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpvps2.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define D_ENABLER ((volatile unsigned int *)0x1000F520)
 #define D_ENABLEW ((volatile unsigned int *)0x1000F590)
 #define D3_CHCR ((volatile unsigned int *)0x1000B000)
@@ -31,9 +30,7 @@ int viBufReset(SfdIpuStream *stream);
    16 more) counts as block 0; the 0x0FFFFFFF keeps the address the hardware sees, without the uncached-memory bits.
    Out: the block number.
    Runs while a movie plays, as the feed to the chip is brought up to date (viBufAddDMA, viBufRestartDMA).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c getFIFOindex
 int getFIFOindex(SfdIpuStream *stream, int position) {
     if (position == ((stream->sectors * 16 + (unsigned int)stream->uncached + 16) & 0x0FFFFFFF)) {
@@ -46,9 +43,7 @@ int getFIFOindex(SfdIpuStream *stream, int position) {
    (the PS2's picture decoder, the IPU). For the moment of the write it switches interrupts off (DIntr, EIntr) and holds
    all fast copying (bit 0x10000 of the hold register), so the write is safe.
    Runs when the movie chip's feed is stopped or carried on (viBufStopDMA, viBufRestartDMA).
-   Name: CRI's, from Digimon World 4's decomp (with this file's prefix, as Sony's own library has a setD3_CHCR).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp (with this file's prefix, as Sony's own library has a setD3_CHCR). */
 // src: DW4 src/cri/sfmpvps2.c sfmpvps2_setD3_CHCR
 void sfmpvps2_setD3_CHCR(unsigned int chcr) {
     DIntr();
@@ -62,9 +57,7 @@ void sfmpvps2_setD3_CHCR(unsigned int chcr) {
    and all fast copying held (bit 0x10000) for the moment, so the write is safe.
    Runs while a movie plays, each time the feed is brought up to date, stopped or reset (viBufAddDMA and others; Sony's
    picture library calls its own copy too).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c setD4_CHCR
 void setD4_CHCR(unsigned int chcr) {
     DIntr();
@@ -77,9 +70,7 @@ void setD4_CHCR(unsigned int chcr) {
 /* Writes one copy order for the fast-copy hardware: the address to copy from (the top 32 bits), the kind of order
    (carry on, 3, or stop after this, 0; bits 28 to 30) and the size in 16-byte units (the low 16 bits).
    Runs when the movie chip's input ring is reset and as its feed is brought up to date (viBufReset, viBufAddDMA).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c scTag2
 void scTag2(long long *tag, long long addr, long long id, long long qwc) {
     *tag = (addr << 0x20) | ((unsigned long long) (id << 0x20) >> 4) | ((unsigned long long) (qwc << 0x20) >> 0x20);
@@ -88,9 +79,7 @@ void scTag2(long long *tag, long long addr, long long id, long long qwc) {
 /* Adds bytes just written into the movie chip's input ring to its counts. It holds the ring's lock (see
    libraries/README.md) so the feeding job never sees half-updated counts.
    Runs while a movie plays, as picture data is put in for the chip (sfmpvp_PutVibuf).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c viBufEndPut
 void viBufEndPut(SfdIpuStream *stream, int bytes) {
     WaitSema(stream->sema);
@@ -102,9 +91,7 @@ void viBufEndPut(SfdIpuStream *stream, int bytes) {
 /* Takes `count` bytes back off the end of the movie chip's input ring. Out: `count`. If the ring holds fewer bytes than
    that, the program stops for ever there (an endless empty loop).
    Runs while a movie plays, when picture data put in for the chip has no room further on (SFMPVP_Unput).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c viBufUnput
 int viBufUnput(SfdIpuStream *stream, int count) {
     WaitSema(stream->sema);
@@ -121,14 +108,12 @@ int viBufUnput(SfdIpuStream *stream, int count) {
 /* Stops the feeding of the movie chip and saves the fast-copy and chip register values, so viBufRestartDMA can carry on
    from exactly there. Out: 1.
    Step 1: stop channel 4 (control value 5: chain mode, towards the chip, not running) and save its address, next order
-   and count. Step 2: wait until the chip's input is empty (the input count, bits 4 to 7 of its control register, is 0),
-   then stop channel 3. Step 3: save channel 3's address, count and control value, and the chip's bit position and
-   control register.
+   and count. Step 2: wait until the chip's output is empty (the output count, bits 4 to 7 of its control register, is
+   0), then stop channel 3, which carries the output. Step 3: save channel 3's address, count and control value, and the
+   chip's bit position and control register.
    Runs when a movie player is made or freed, and around each picture Sony's decoder decodes (SFMPVP_Create,
    SFMPVP_DecodeFrmSj, mpegStopDMA).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c viBufStopDMA
 int viBufStopDMA(SfdIpuStream *stream) {
     WaitSema(stream->sema);
@@ -139,7 +124,7 @@ int viBufStopDMA(SfdIpuStream *stream) {
     stream->d4Tadr = REG(0x1000B430);   /* its next copy order (D4_TADR) */
     stream->d4Qwc = REG(0x1000B420);    /* its count, in 16-byte units (D4_QWC) */
     stream->d4Chcr = REG(0x1000B400);   /* its control value (D4_CHCR) */
-    /* Step 2. Wait until the chip's input is empty (IPU_CTRL), then stop channel 3. */
+    /* Step 2. Wait until the chip's output is empty (IPU_CTRL), then stop channel 3. */
     while (REG(0x10002010) & 0xF0) {
     }
     sfmpvps2_setD3_CHCR(0);
@@ -156,9 +141,7 @@ int viBufStopDMA(SfdIpuStream *stream) {
 /* Stops the feeding of the movie chip for good (channel 4's control value 5: not running) and clears its count, address
    and next order, then frees the ring's lock. Out: 1.
    Runs when a movie player is freed (SFMPVP_Destroy).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c viBufDelete
 int viBufDelete(SfdIpuStream *stream) {
     setD4_CHCR(5);
@@ -170,12 +153,10 @@ int viBufDelete(SfdIpuStream *stream) {
 }
 
 /* Rounds the bytes not yet queued for the movie chip up to a whole 2,048-byte block, so the last of the data goes out
-   too. It adds 2,051, not 2,047: so a count already on a block boundary also gains one more block, and 1 to 4 bytes
-   over one gain one more again (CRI's sum, kept as it is).
+   too. It adds 2,051, not 2,047: so a count already on a block boundary gains one more block, and so does a count 1
+   to 3 bytes short of one (CRI's sum, kept as it is).
    Runs once as the movie's data ends (SFMPVP_Flush).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c viBufFlush
 void viBufFlush(SfdIpuStream *stream) {
     WaitSema(stream->sema);
@@ -186,9 +167,7 @@ void viBufFlush(SfdIpuStream *stream) {
 /* Sets whether movies are decoded by Sony's movie library and the console's movie chip (1), not by CRI's own picture
    decoder (0). The game's player uses Sony's.
    Runs when the game sets up a movie player (mwsfcre_CreateSfd, from create_movie_player).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c SFD_SetSceMpeg
 void SFD_SetSceMpeg(int enable) {
     sfmpvp_scempeg_useflag = enable;
@@ -196,9 +175,7 @@ void SFD_SetSceMpeg(int enable) {
 
 /* Starts Sony's movie library, if it is in use, and clears the saved decoder state (0x48 bytes, 72).
    Runs once at start-up, when the game starts the movie library (SFMPV_Init).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Init
 void SFMPVP_Init(void) {
     if (sfmpvp_scempeg_useflag != 0) {
@@ -211,9 +188,7 @@ void SFMPVP_Init(void) {
    itself in two parts (`buf` of `size` bytes, then `dst` of `cap` bytes), splitting wherever the join falls. Out: the
    bytes written, or 0 when they do not all fit.
    Runs while a movie plays, as picture data is put in for the chip (sfmpvp_PutVibuf).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c copy2area
 int copy2area(char *buf, int size, char *dst, int cap, char *src, int pos, char *data, int len) {
     int end = pos + len;
@@ -242,9 +217,7 @@ int copy2area(char *buf, int size, char *dst, int cap, char *src, int pos, char 
 /* Sets up the movie chip's input ring: 2,048-byte blocks at `base`, a list of copy orders for the fast-copy hardware
    (in memory the processor does not cache), a list for time stamps, and a lock (see libraries/README.md). Out: 1.
    Runs when the game sets up a movie player (SFMPVP_Create).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c viBufCreate
 int viBufCreate(SfdIpuStream *stream, void *base, void *address, int sectors, SfdIpuEntry *entries, int entryCount) {
     struct SemaParam param;
@@ -268,9 +241,7 @@ int viBufCreate(SfdIpuStream *stream, void *base, void *address, int sectors, Sf
    kind 2 leads back to the first. Channel 4 is then pointed at the ring, with control value 5 (chain mode, towards the
    chip, not running). Out: 1.
    Runs when the game sets up a movie player (viBufCreate).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c viBufReset
 int viBufReset(SfdIpuStream *stream) {
     int i;
@@ -301,9 +272,7 @@ int viBufReset(SfdIpuStream *stream) {
 /* Says where new data can be written in the movie chip's input ring, as up to two pieces. Two blocks are always kept
    spare.
    Runs while a movie plays, as picture data is put in for the chip (sfmpvp_PutVibuf).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c viBufBeginPut
 void viBufBeginPut(SfdIpuStream *stream, char **first, int *firstSize, char **second, int *secondSize) {
     int es;
@@ -334,9 +303,7 @@ void viBufBeginPut(SfdIpuStream *stream, char **first, int *firstSize, char **se
    blocks written since are added to the queue, with the last one's order marked "stop after this". Out: 1; 0 while
    feeding is stopped.
    Runs while a movie plays, before each picture Sony's decoder decodes (SFMPVP_DecodeFrmSj and others).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c viBufAddDMA
 int viBufAddDMA(SfdIpuStream *stream) {
     int i;
@@ -397,9 +364,7 @@ int viBufAddDMA(SfdIpuStream *stream) {
    in its input, bits 16 and 17 the units it holds ready; the step back is those two counts. Control value 0x100 starts
    a channel; bits 28 to 30 are the kind of copy order.
    Runs while a movie plays, after each picture Sony's decoder decodes (SFMPVP_DecodeFrmSj, mpegRestartDMA).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c viBufRestartDMA
 int viBufRestartDMA(SfdIpuStream *stream) {
     int bp;

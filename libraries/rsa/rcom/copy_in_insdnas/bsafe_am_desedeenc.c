@@ -7,9 +7,7 @@
    Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB Navigator). Words such
    as function table, block scrambler and round keys are explained in libraries/README.md. The working memory holds
    three sets of round keys of 128 bytes each (at 0, 128 and 256 bytes in); the key is the three 8-byte keys one
-   after another.
-   Games: File 2 only.
-   Versions: Japanese. */
+   after another. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_am_desedeenc.c
 #include "rcom/descore.h"
@@ -18,9 +16,7 @@
 /* Says how much working memory triple DES scrambling needs: 384 bytes (three sets of round keys of 128 bytes). Out:
    0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int DESEDEEncryptQuery(unsigned int *contextLen)
 {
     *contextLen = 384;
@@ -30,9 +26,7 @@ static int DESEDEEncryptQuery(unsigned int *contextLen)
 /* Works out the three sets of round keys for triple DES: scramble with the first key, unscramble with the second
    (the middle step of triple DES goes the other way, so its set uses the unscrambling set-up), scramble with the
    third. Out: 0. Runs during the DNAS check, when a triple DES scrambler starts.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int DESEDEEncryptSetup(DES_LONG *ctx, DES_LONG *key)
 {
     /* ctx counts 4-byte words: +32 is the second set (128 bytes in), +64 the third (256 bytes in); key + 2 and key +
@@ -44,9 +38,7 @@ static int DESEDEEncryptSetup(DES_LONG *ctx, DES_LONG *key)
 }
 
 /* Scrambles one 8-byte block with triple DES. Out: 0. Runs during the DNAS check, once for each block it scrambles.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int DESEDEEncryptBlock(void *ctx, void *out, void *in)
 {
     DES_EDE(ctx, out, in);
@@ -56,9 +48,7 @@ static int DESEDEEncryptBlock(void *ctx, void *out, void *in)
 /* Fills the table's unscrambling place, which a scrambling table cannot do (RSA named this stand-in Restart). Out:
    9, "not supported".
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int DESEDEEncryptRestart(void)
 {
     return 9;
@@ -66,9 +56,7 @@ static int DESEDEEncryptRestart(void)
 
 /* Gives triple DES's block size, 8 bytes. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int DESEDEEncryptBlockLen(void *ctx, unsigned int *blockLen)
 {
     *blockLen = 8;

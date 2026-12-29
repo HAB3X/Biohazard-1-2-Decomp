@@ -14,14 +14,14 @@ Ave_DhcpRequestNb = 0x001C8650; // type:func
 load_object_model_with_pictures = 0x001D7900; // type:func
 // src: PAL-SERVER 0x001D0C90 GUESS (confidence: high)
 load_npc_motion_table_if_allowed = 0x001D8A50; // type:func
-// src: PAL-SERVER 0x001D13D0 GUESS (confidence: medium)
-release_list_channels_and_flush = 0x001D9130; // type:func
+// src: BEHAVIOUR frees assets 1 to 4 and 10, the pictures load_init_tex_pictures loads (was release_list_channels_and_flush, PAL-SERVER 0x001D13D0 GUESS)
+InitTex_ReleasePictures = 0x001D9130; // type:func
 // src: BEHAVIOUR string weapon%02d: the bank named for the actor's weapon, loaded at once
 WeaponSound_LoadBank = 0x001DAB30; // type:func
 // src: BEHAVIOUR strings pl%02d_voi, pl06_voi and pl%02d_npc: the character's or NPC's voice bank
 load_character_voice_bank = 0x001DAD60; // type:func
-// src: PAL-SERVER 0x001D4170 GUESS (confidence: high)
-register_lobby_texture_slots = 0x001DBD30; // type:func
+// src: BEHAVIOUR frees assets 0x4000 to 0x401C and 0x4100, the lobby's pictures; registers nothing (was register_lobby_texture_slots, PAL-SERVER 0x001D4170 GUESS)
+Lobby_ReleasePictures = 0x001DBD30; // type:func
 // src: MH1-SYM 0x0038A594
 MySnapHandle = 0x0024AE4C;
 // src: MH1-SYM 0x0038A598
@@ -98,14 +98,14 @@ D_003065A4 = 0x003137B4;
 gOptionsMovieKind = 0x003137DC;
 D_003065E6 = 0x00313806;
 D_0030662C = 0x0031384C;
-// The item camera's field of view (File 1's name), and two floats File 2 adds just before it (RoomCamera_RunItemOrDoorView).
+// The item camera's field of view (File 1's name), and two floats File 2 adds just before it (RoomCamera_RunDoorView).
 D_0023A918 = 0x00249808;
 D_00249800 = 0x00249800;
 D_00249804 = 0x00249804;
 // File 1's names for File 2 data the shared players' code uses (charmove.c, players.c, charmot.c).
 D_0048C01D = 0x0049135D;
 D_003AEF54 = 0x003B31D4;
-D_0048BF7E = 0x004912BE;
+gMapOpenPlayer = 0x004912BE;
 // src: CFE-SYM exact
 _copyRefImage = 0x00143BE8; // type:func
 // src: SAME-CODE identical code (26 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, devin-thomas/guilty-gear-x
@@ -558,16 +558,20 @@ dvci_stricmp = 0x0013A040; // type:func
 htci_update_handle_from_request_state = 0x0013ADD0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 cri_enter_tag_three_adapter_candidate = 0x001413D8; // type:func
-// src: COMMUNITY unverified community label (confirmed/static)
-query_movie_decoder_stats_unchecked_adapter = 0x0015FB48; // type:func
-// src: COMMUNITY unverified community label (confirmed/static)
-query_movie_decoder_stream_info_unchecked_adapter = 0x0015FB60; // type:func
+// src: TWIN File 1 MWSFD_GetPlyInf 0x0015FBC8; a fan's label called it query_movie_decoder_stats_unchecked_adapter
+MWSFD_GetPlyInf = 0x0015FB48; // type:func
+// src: TWIN File 1 MWSFD_GetMvInf 0x0015FBE0; a fan's label called it query_movie_decoder_stream_info_unchecked_adapter
+MWSFD_GetMvInf = 0x0015FB60; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_move_indexed_SJ_channel_one_bytes_adapter_candidate = 0x00166DA0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_get_program_context_counter14_candidate = 0x0016B8A8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_return_one_output_admission_leaf_178ED8_candidate = 0x00178B98; // type:func
+// src: TWIN File 1 SFMPS_GetConcatCnt 0x0016B928; a fan's label called it Sofdec_get_program_context_counter14_candidate
+SFMPS_GetConcatCnt = 0x0016B8A8; // type:func
+// src: TWIN File 1 SFBUF_RingGetFreeSiz 0x00167A88 (the same code)
+SFBUF_RingGetFreeSiz = 0x00167A08; // type:func
+// src: TWIN File 1 SFX_SetForceSplit 0x0017CF68 (the same code)
+SFX_SetForceSplit = 0x0017CEE8; // type:func
+// src: TWIN File 1 sfvom_IsPrepEnd 0x00178C18; a fan's label called it Sofdec_return_one_output_admission_leaf_178ED8_candidate
+sfvom_IsPrepEnd = 0x00178B98; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 append_network_cursor_byte_tail_adapter = 0x001CE810; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -598,13 +602,16 @@ draw_save_yes_no_choice = 0x001C64F0; // type:func
 load_next_timed_text = 0x001C27A0; // type:func
 // src: BEHAVIOUR string pit_tex\demo_com.tex: pictures stored by id
 load_demo_common_pictures = 0x001D9170; // type:func
-request_bank0_event_sound = 0x001B82A0; // type:func guess
+// src: BEHAVIOUR as File 1's play_health_state_sound: a bank 1 sound, plus 2 under 40 percent health (was request_bank0_event_sound)
+Sound_PlayHealthStateF2 = 0x001B82A0; // type:func
 count_text_cells = 0x001B6220; // type:func guess
 // src: BEHAVIOUR File 2's RoomSounds_EndAndClear: each slot plays its end sound (id + 1), then the table is cleared
 RoomSounds_EndAndClearF2 = 0x001B90E0; // type:func
-encode_profile_container = 0x001C7050; // type:func guess
+// src: BEHAVIOUR scrambles one part of a memory card save; SavePart_Decode undoes it (was encode_profile_container)
+SavePart_Encode = 0x001C7050; // type:func
 start_object_stream = 0x001B98F0; // type:func guess
-load_archive_pictures_to_memory = 0x001D6FE0; // type:func guess
+// src: BEHAVIOUR loads pit_comn.dat and pit_s%03d.dat, the item messages' texts (was load_archive_pictures_to_memory)
+Item_LoadMessageTexts = 0x001D6FE0; // type:func
 clear_four_option_pairs = 0x001BBF70; // type:func guess
 copy_saved_option_bytes = 0x001C6860; // type:func guess
 draw_fade_overlay = 0x001BAF60; // type:func guess
@@ -625,8 +632,8 @@ CngExitSession_online = 0x001CF870; // type:func
 signal_semaphore_from_interrupt = 0x001A7960; // type:func guess
 tick_sync_counter = 0x001A8960; // type:func guess
 verify_and_restore_save_sections = 0x001C6DC0; // type:func guess
-// src: BEHAVIOUR own1_f2.c: runs the DNAS check on gCurrentUpdatePatch* once
-build_update_patch_buffers_once = 0x001BC1B0; // type:func
+// src: BEHAVIOUR own1_f2.c: runs the DNAS check on gCurrentUpdatePatch* until it answers (was build_update_patch_buffers_once)
+UpdatePatch_CheckOnce = 0x001BC1B0; // type:func
 clear_extra_save_block = 0x001C6940; // type:func guess
 MemcardInit = 0x001BEF00; // type:func
 release_room_resources = 0x001AEC20; // type:func guess
@@ -642,7 +649,8 @@ count_pending_send_bytes = 0x001CE640; // type:func guess
 get_message_string_second = 0x001C1B70; // type:func guess
 store_save_sections_to_block = 0x001C6960; // type:func guess
 get_card_job_save_block = 0x001C6AF0; // type:func guess
-set_default_flag_bits = 0x001B0290; // type:func guess
+// src: BEHAVIOUR marks every entry of the five COLLECTION lists new, by their entry counts D_002493F8 (was set_default_flag_bits)
+Unlocks_MarkAllNew = 0x001B0290; // type:func
 // src: BEHAVIOUR own2_f2.c: copies gCurrentUpdatePatch* into a save block
 store_update_patches_to_block = 0x001C6A10; // type:func
 build_save_summary_text = 0x001C6870; // type:func guess
@@ -651,7 +659,8 @@ load_update_patches_from_block = 0x001C6D20; // type:func
 restore_saved_options_from_block = 0x001C6C80; // type:func guess
 blend_layer_motion = 0x00193210; // type:func guess
 blend_layer_pose = 0x00193270; // type:func guess
-copy_game_state_from_block = 0x001C6CB0; // type:func guess
+// src: BEHAVIOUR copies 0x1474 bytes from a save into gSystemSave, the other way from SystemSave_CopyTo (was copy_game_state_from_block)
+SystemSave_CopyFrom = 0x001C6CB0; // type:func
 SaveData_VerifyScenarioPart = 0x001C6E20; // type:func guess
 // src: BEHAVIOUR own1_f2.c: verifies a 0x10050 block, restores the update patches
 verify_and_restore_update_patch_block = 0x001C6E50; // type:func
@@ -666,15 +675,18 @@ card_confirm_msg37 = 0x001C5B90; // type:func guess
 check_first_pad_ready = 0x001B0720; // type:func guess
 // src: BEHAVIOUR own3_f2.c: draws the brightness option's overlay
 draw_brightness_overlay = 0x001BBDA0; // type:func
-free_image_buffer = 0x001B4710; // type:func guess
+// src: BEHAVIOUR frees the second font's memory (gSecondFontMemory) (was free_image_buffer)
+Font_FreeSecond = 0x001B4710; // type:func
 get_message_table_entry_text = 0x001C1B20; // type:func guess
-load_event_list = 0x001D6FC0; // type:func guess
+// src: BEHAVIOUR loads spitem2.dat, the special items' messages, into gMessageTable (was load_event_list)
+Item_LoadSpecialMessagesF2 = 0x001D6FC0; // type:func
 // src: BEHAVIOUR own2_f2.c: sets up the timed text of item n and loads its first entry
 start_timed_text = 0x001C28B0; // type:func guess
 play_sound_table_entry = 0x001B9B00; // type:func guess
 save_block_has_extra_text = 0x001C7480; // type:func guess
 start_voice_member_5_stream = 0x001B9A70; // type:func guess
-verify_and_restore_save_block = 0x001C6F00; // type:func guess
+// src: BEHAVIOUR decodes a read save, copies it, adds the system save's unlocks to the copy and encodes it; restores nothing (was verify_and_restore_save_block)
+SaveData_RewriteWithUnlocks = 0x001C6F00; // type:func
 card_confirm_msg37_twin = 0x001C5CC0; // type:func guess
 card_confirm_msg38 = 0x001C5DF0; // type:func guess
 card_confirm_msg38_twin = 0x001C5F10; // type:func guess
@@ -703,12 +715,13 @@ dvCiOptFn1 = 0x00139E40; // type:func
 htCiOptFn1 = 0x0013B9B0; // type:func
 // src: BEHAVIOUR File 1's mpvhook_MbCbFn at the same place (0x00150058), the same code
 mpvhook_MbCbFn = 0x0014FFD8; // type:func
-gCardMessagesByLanguage = 0x0021EC80;
+// src: BEHAVIOUR the hard disk's status messages for each language (was gCardMessagesByLanguage)
+gHddStatusMessagesByLanguage = 0x0021EC80;
 gHddMessagesByLanguage = 0x0021ECA0;
 gSaveScreenWorkF2 = 0x0024AE14;
 gCardSocketBufsF2 = 0x00315EC0;
 gCardOpenClock = 0x0024ADE8;
-gTagTimeF2 = 0x00243828;
+gCardTagKeepCardIn = 0x00243828;
 gNetbio01PathFmt = 0x0022A9C0;
 gNetbio00Partition = 0x002A4F80;
 gNetbio01Partition = 0x002A4E50;
@@ -751,8 +764,8 @@ load_model_picture_sets = 0x001DA1F0; // type:func
 reset_session_state = 0x001AE540; // type:func
 // src: BEHAVIOUR own2_f2.c: ORs the save block's flag words into the game state and marks completed item groups
 merge_save_flags_into_game_state = 0x001AFF60; // type:func
-// src: BEHAVIOUR own2_f2.c: clears the game state and sets the starting flags of a new game
-start_new_game_state = 0x001AE830; // type:func
+// src: BEHAVIOUR own2_f2.c: clears gSystemSave and sets what a new one starts with (was start_new_game_state)
+SystemSave_Init = 0x001AE830; // type:func
 // src: BEHAVIOUR a room sound's function for kind 2 (follows an actor): thingdef.c copy_sound_source_position(def) gives its place
 update_following_room_sound = 0x001B96E0; // type:func
 // src: BEHAVIOUR own3_f2.c: copies each bone's scale and local matrix rows into its saved-pose area
@@ -855,8 +868,8 @@ get_hdd_settings_text = 0x001C1CA0; // type:func
 get_options_menu_text = 0x001C1BC0; // type:func
 // src: BEHAVIOUR stubs_f2.c: returns the current language's table of SCREEN ADJUST screen text (strings rea
 get_screen_adjust_text = 0x001C1C40; // type:func
-// src: BEHAVIOUR own2_f2.c: gives a new game state its opening flags
-set_new_game_flags = 0x001B0300; // type:func
+// src: BEHAVIOUR marks every COLLECTION entry got and new and every scenario cleared; the title's secret code runs it (was set_new_game_flags)
+Unlocks_OpenAll = 0x001B0300; // type:func
 // src: BEHAVIOUR include/drawlist.h: DrawList.unkA4 is the no-shadow switch; the function stores its argume
 set_text_no_shadow = 0x001B5030; // type:func
 
@@ -870,7 +883,8 @@ D_00249E00 = 0x00249E00; // type:u16 size:0x6
 D_00249E08 = 0x00249E08; // type:u16 size:0x6
 
 // Alpha Hunter reads a byte motion ID by entrance step (game 0x005EA574).
-D_00249B40 = 0x00249B40; // type:u8 size:0x7
+// src: BEHAVIOUR the motion a hunter starts in for each hidden step (AlphaHunter_InitF2)
+gHunterHiddenMotions = 0x00249B40; // type:u8 size:0x7
 
 // CRI audio. The File 1 addresses are retail EE code. The prototype offsets
 // refer to the CRI_ADX_Driver IOP symbol table, not retail addresses.
@@ -907,7 +921,7 @@ D_0035A080 = 0x0035A080;
 // src: TWIN File 2's SaveScreen_Run
 SaveScreen_RunF2 = 0x001C2E20; // type:func
 // src: BEHAVIOUR slows its motion down to normal speed, then ends its action
-Zombie_SlowToStop = 0x00676100; // type:func
+Zombie_RushLoop = 0x00676100; // type:func
 // src: BEHAVIOUR string weapon%02d: the bank named for the item in hand, queued for loading
 WeaponSound_QueueBank = 0x001DABC0; // type:func
 // src: BEHAVIOUR sets the frame wait and keeps it in the options
@@ -930,7 +944,7 @@ SaveConfirm_GetText = 0x001C1DA0; // type:func
 SoundBank_ServiceQueueF2 = 0x001AD1B0; // type:func
 // src: BEHAVIOUR copies the system save (gSystemSave, 0x1474 bytes) into p
 SystemSave_CopyTo = 0x001C6AB0; // type:func
-// src: BEHAVIOUR the collection shop's points: Shop_CountPoints shows it capped at 999999999, Shop_CountPointsDown and Collection_Close write it back (read-names)
+// src: BEHAVIOUR the collection shop's points: Shop_Run shows it capped at 999999999, Shop_CountPointsDown and Collection_Close write it back (read-names)
 gShopPoints = 0x00311D34;
 // src: BEHAVIOUR rows of five flag words: Collection_IsFlagSet, Collection_SetFlagBit and Collection_ClearFlag (read-names)
 gCollectionFlags = 0x0031313C;
@@ -977,8 +991,10 @@ gStallLimitFrames = 0x0024955C; // guess
 gStallLimitSeconds = 0x00249558; // guess
 // src: BEHAVIOUR File 2s screen 2, saving: case 2 of SaveScreen_RunF2, the twin of File 1s SaveScreen_Saving
 SaveScreen_SavingF2 = 0x001C4810; // type:func
-gMenuBgScrollX = 0x0024B098; // guess
-gMenuBgScrollY = 0x0024B09C; // guess
+// src: BEHAVIOUR sideways scroll of the background's first strip (was gMenuBgScrollX)
+gMenuBgScrollStrip1 = 0x0024B098; //
+// src: BEHAVIOUR sideways scroll of the background's second strip (was gMenuBgScrollY)
+gMenuBgScrollStrip2 = 0x0024B09C; //
 gRustedRodsFollowStepsF2 = 0x00249730; // guess
 gRustedRodsFallStepsF2 = 0x00249734; // guess
 // src: MH1-SYM 0x001F3CF8 (File 1's name for the same function)
@@ -1297,3 +1313,68 @@ Vu1Prog_Dir3Bones = 0x001EC180;
 gThanatosMoved = 0x0024B280;
 // src: TWIN File 1 D_0023C014 in Thanatos_UpdateScripted
 gThanatosUseMotionStep = 0x0024B284;
+// src: BEHAVIOUR the dog's hurt, down and moving actions put the first entry in shadowDef
+gDogShadowDefs = 0x00249CB0;
+// src: BEHAVIOUR Dog_TakeHit hands it to Knockback_StartRandomPair
+gDogKnockbackPairs = 0x00249AF0;
+// src: BEHAVIOUR Enemy16_TakeHit hands it to Knockback_StartRandomPair
+gEnemy16KnockbackPairs = 0x002497A8;
+// src: BEHAVIOUR Caterpillar_StepWatchForPrey runs a moving step from it
+gCaterpillarMoveSteps = 0x00249FB4;
+// src: BEHAVIOUR Enemy_FollowTargetBone reads from it the bone of type 44 each joined enemy follows
+gEnemy44PartBones = 0x0024A5E0;
+// src: BEHAVIOUR type 41's update puts its target there for its steps
+gEnemy41Target = 0x0024B2C4;
+// src: BEHAVIOUR type 41's steps put their random roll of 0 to 15 there
+gEnemy41Roll = 0x0024B2C8;
+// src: BEHAVIOUR type 41's steps count their loops with it
+gEnemy41Loop = 0x0024B2D0;
+// src: BEHAVIOUR the second copy of gEnemy41Target
+gEnemy41TargetB = 0x0024B2EC;
+// src: BEHAVIOUR the two lists of heights Task_ShakeCameraByKeys follows
+gCameraShakeCurves = 0x0024980C;
+// src: BEHAVIOUR by character: frames left of the light that pulses on it (Char_SetPulseLight)
+gPulseFramesLeft = 0x003134E4;
+// src: BEHAVIOUR by character: which colour that light has (Char_SetPulseLight)
+gPulseColour = 0x003134E8;
+// src: BEHAVIOUR the turns of EffectJob_StartListedEffects
+gBlastTurns = 0x0024A3D8;
+// src: BEHAVIOUR the lists of places of EffectJob_SpawnDelayedShotsAtList
+gDelayedShotPlaces = 0x0024A3C8;
+// src: BEHAVIOUR how many places each of gDelayedShotPlaces has
+gDelayedShotCounts = 0x0024A3D0;
+// src: BEHAVIOUR how many places each of gShotPlaces has
+gShotPlaceCounts = 0x0024A3E0;
+// src: BEHAVIOUR the size Task_SwellActorByKeys starts at
+gSwellStartSize = 0x002491DC;
+// src: BEHAVIOUR the growth that gives full red (Task_SwellActorByKeys)
+gSwellFullRed = 0x002492A4;
+// src: BEHAVIOUR the motion a hunter starts in for each down step (AlphaHunter_InitF2)
+gHunterDownMotions = 0x00249B38;
+// src: BEHAVIOUR the steps of action 10, reset (AlphaHunter_RunResetActionF2)
+gAlphaHunterResetStepsF2 = 0x00249B48;
+// src: BEHAVIOUR how far an enemy's goal is, along x (measure_goal_distance)
+gGoalGapX = 0x0024B1EC;
+// src: BEHAVIOUR how far an enemy's goal is, along z (measure_goal_distance)
+gGoalGapZ = 0x0024B1E8;
+// src: TWIN File 1's gStartPointCount
+gStartPointCount = 0x0024AFC8;
+// src: BEHAVIOUR set when a room's objects are set up; Grid_BuildBlockedGrid then works out who stands on them and clears it (was D_0024B19C)
+gRoomStandersDue = 0x0024B19C;
+gShopOnSale = 0x003130D8; // guess
+// src: BEHAVIOUR the memory handle of the second font's block (font.c takes it, Font_FreeSecond frees it)
+gSecondFontMemory = 0x0024AD48;
+// src: TWIN File 1 ADXF_LoadPartitionFmgLongNw 0x00128450
+ADXF_LoadPartitionFmgLongNw = 0x001283D0; // type:func
+// src: COMMUNITY unverified community label (confirmed); the same code as File 1's
+resume_VU0_on_status_1_to_3 = 0x00101EB0; // type:func
+// src: COMMUNITY unverified community label (confirmed); the same code as File 1's
+resume_VU1_on_status_1_to_3 = 0x001023E8; // type:func
+// src: BEHAVIOUR (stores McSuperblock's two spare erase-blocks, backup_block2 and backup_block1)
+Mc2_SetBackupBlocks = 0x00187838; // type:func
+// src: BEHAVIOUR (_sceMcFatGetNextClust with the in-use mark taken off and error 0x81010059 at the end of the chain)
+Mc2_GetNextClustOrEnd = 0x00182BD0; // type:func
+// src: COMMUNITY label of File 1's copy (the same code)
+set_libmc2_worker_thread_priority_from_interrupt_context = 0x00180CC0; // type:func
+// src: BEHAVIOUR sets the timed text list's step to 1, waiting for the first line (TimedText_Update)
+TimedText_Start = 0x001C2920; // type:func

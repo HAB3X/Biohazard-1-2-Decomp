@@ -13,7 +13,7 @@ typedef struct {
     Mat44 *bones[0x80];
 } BonesView;
 
-/* Two bone numbers, copied as one value. */
+/* For attach points 6 to 9: the bone at the limb's other end. Copied as one value. */
 typedef struct {
     s32 b[4];
 } PairBones __attribute__((aligned(16)));

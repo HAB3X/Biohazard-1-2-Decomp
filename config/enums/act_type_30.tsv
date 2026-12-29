@@ -13,7 +13,7 @@ value	name	games	confidence	evidence
 2	TYPE_30_ACT_ATTACK	f2	good	step_tables_f2.c: entry 2 of the action table gEnemy30ActionsF2 is Enemy30_Attack
 3	TYPE_30_ACT_RUN_HURT_ACTION	f1	good	step_tables_f1.c: entry 3 of the action table gEnemy30Actions is Enemy30_RunHurtAction
 3	TYPE_30_ACT_RUN_HURT_ACTION	f2	good	step_tables_f2.c: entry 3 of the action table gEnemy30ActionsF2 is Enemy30_RunHurtAction
-4	TYPE_30_ACT_DIE	f1	good	step_tables_f1.c: entry 4 of the action table gEnemy30Actions is Enemy30_Die
-4	TYPE_30_ACT_DIE	f2	good	step_tables_f2.c: entry 4 of the action table gEnemy30ActionsF2 is Enemy30_Die
+4	TYPE_30_ACT_RUN_DOWN_ACTION	f1	good	step_tables_f1.c: entry 4 of the action table gEnemy30Actions is Enemy30_RunDownAction
+4	TYPE_30_ACT_RUN_DOWN_ACTION	f2	good	step_tables_f2.c: entry 4 of the action table gEnemy30ActionsF2 is Enemy30_RunDownAction
 5	TYPE_30_ACT_COME_BACK	f1	good	step_tables_f1.c: entry 5 of the action table gEnemy30Actions is Enemy30_ComeBack
-5	TYPE_30_ACT_STEP_HIDDEN_RETURN	f2	lead	step_tables_f2.c: entry 5 of the action table gEnemy30ActionsF2 is Enemy30_ComeBackF2 (a name marked guess)
+5	TYPE_30_ACT_COME_BACK	f2	lead	step_tables_f2.c: entry 5 of the action table gEnemy30ActionsF2 is Enemy30_ComeBackF2 (a name marked guess)

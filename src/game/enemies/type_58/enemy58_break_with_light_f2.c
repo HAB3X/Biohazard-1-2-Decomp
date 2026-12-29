@@ -12,7 +12,8 @@ static inline u32 EvFlag_IsSet(u8 n) {
     return *w & (1 << (n & 0x1F));
 }
 
-/* Breaks with a flash: the burst and the light, the shots that go off, its event flag, and a wait before it is gone.
+/* Breaks with a flash and is gone at once: the burst and the light, the shots that go off and its event flag. It then
+   waits as long as its sound lasts and goes to action 3 (destroyed).
    File 2 only. */
 void Enemy58_BreakWithLightB(BreakingEnemy58 *t) {
     Vec3 pos;
@@ -35,7 +36,7 @@ void Enemy58_BreakWithLightB(BreakingEnemy58 *t) {
             if (s != NULL) {
                 s->kind = 5;
             } else {
-                Sound_StartFromBank(t, t->params[1], 1);
+                Attack_StartFromList(t, t->params[1], 1);
             }
             s = (BurstShot *)Shot_CreateAt(by, t->mtx, t->pos, 11);
             if (s != NULL) {

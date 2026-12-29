@@ -102,7 +102,8 @@ def main():
     ap.add_argument("--function", help="only this unfinished function")
     ap.add_argument("--with-game", action="store_true", help="also game's functions (report only)")
     ap.add_argument("--shape", type=float, default=0.8, help="least shape for a twin under another name (0.8)")
-    ap.add_argument("--out", type=Path, default=Path("port_twin.md"), help="the report (port_twin.md here)")
+    ap.add_argument("--out", type=Path, default=ROOT / "build" / "port_twin.md",
+                    help="the report (default: build/port_twin.md)")
     a = ap.parse_args()
     found = donors.outbreak()
     left, finished = donors.state()
@@ -119,6 +120,7 @@ def main():
              "|---|---|---|---|---|---|---|---|"]
     lines += [f"| {game} | {program} | `{name}` | {size} | `{twin}` | {how} | {path} | {result.replace('|', '/')} |"
               for _, game, program, name, size, other, twin, path, how, result in tried]
+    a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text("\n".join(lines) + "\n")
     outright = sum(t[0] == 0 for t in tried)
     print(f"{a.out}: {len(tried)} twins tried, {outright} match outright, "

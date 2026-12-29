@@ -7,10 +7,7 @@
 
 #include "cri/common_11.h"
 #include "capcom/flps2dma.h"
-#include "capcom/foundaps2.h"
 
-#include "capcom/eestruct.h"
-#include "capcom/libgraph_4.h"
 
 #include "cri/stdio_4.h"
 #include "cri/string_5.h"

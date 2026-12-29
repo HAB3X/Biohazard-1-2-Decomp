@@ -29,10 +29,7 @@ static inline void start_step(Thing *t, s32 action, s32 step) {
    - One that is already dead lies down (the last part of being down) on the floor below it, or 2000 units down, out of
      sight, when there is none within 1000 units.
    - One with a hidden step (from its enemy set) waits at that step of action 5.
-   - The others stand on the floor when they are on it (move step 0), else fly (move step 8, motion 7 from frame 20).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   - The others stand on the floor when they are on it (move step 0), else fly (move step 8, motion 7 from frame 20). */
 void Crow_Init(Thing *t) {
     f32 to[3];
     Vec3 from;
@@ -48,8 +45,8 @@ void Crow_Init(Thing *t) {
     t->enemyFlags |= 0x201;
     t->shadowDef = NULL;
     t->hitShape = D_0023AC6C[0];
-    *(Vec4f *)&t->postureQuat = **D_006F4C94[0];
-    *(Vec4f *)t->sphere = *(Vec4f *)&t->postureQuat;
+    *(Vec4f *)&t->bodySphere = **D_006F4C94[0];
+    *(Vec4f *)t->sphere = *(Vec4f *)&t->bodySphere;
     *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
     t->enemyFlags |= 4;
     t->collMask = 0x20FFFF;
@@ -60,7 +57,7 @@ void Crow_Init(Thing *t) {
     memset(&t->timer0, 0, 8);
     t->unkD27 = 1;
     t->lookBone = 10;
-    t->unk551 = 2;
+    t->aimBone = 2;
     t->timer3 = 0;
     if (gEnemySets[t->set].dead & 3) {
         t->act[0] = CROW_ACT_DOWN;

@@ -24,8 +24,8 @@ typedef struct ActorF2 {
     s16 timer1; /* 0x00E */
     s16 timer2; /* 0x010 */
     s16 timer3; /* 0x012 */
-    u8 pad014[0x18 - 0x14];
-    void *update; /* 0x018 */
+    void *update; /* 0x014: the function that runs it each frame */
+    void *draw; /* 0x018 */
     void *next; /* 0x01C */
     u8 pad020[0x24 - 0x20];
     void *target; /* 0x024: the player or enemy it goes for */
@@ -39,8 +39,8 @@ typedef struct ActorF2 {
     f32 mtx[16]; /* 0x050: matrix */
     s16 rot[3]; /* 0x090: rotation */
     s16 unk96; /* 0x096 */
-    s16 unk98; /* 0x098 */
-    s16 unk9A; /* 0x09A */
+    union { s16 unk98; s16 pitchStep; }; /* 0x098: the turn up or down added each frame */
+    union { s16 unk9A; s16 turnStep; }; /* 0x09A: the turn added to its heading each frame (Enemy.turnStep) */
     s16 unk9C; /* 0x09C */
     s16 unk9E; /* 0x09E */
     s16 prevRot[4]; /* 0x0A0: rotation when the frame began */
@@ -51,9 +51,14 @@ typedef struct ActorF2 {
     f32 scaleY; /* 0x0B8 */
     f32 scaleZ; /* 0x0BC */
     f32 velocity[3]; /* 0x0C0 */
-    s32 unkCC; /* 0x0CC */
-    f32 unkD0; /* 0x0D0 */
-    s32 unkD4; /* 0x0D4 */
+    union {
+        struct {
+            s32 unkCC; /* 0x0CC */
+            f32 unkD0; /* 0x0D0 */
+            s32 unkD4; /* 0x0D4 */
+        };
+        f32 accel[3]; /* 0x0CC: what its speed gains a frame (Enemy.accel) */
+    };
     u8 pad0D8[0xF0 - 0xD8];
     f32 moveScale; /* 0x0F0 */
     u8 pad0F4[0x115 - 0xF4];
@@ -63,8 +68,8 @@ typedef struct ActorF2 {
     u8 touch1Index; /* 0x118 */
     u8 touch2Type; /* 0x119: the second one's */
     u8 touch2Index; /* 0x11A */
-    u8 pad11B;
-    s32 unk11C; /* 0x11C */
+    u8 unk11B; /* 0x11B: cleared each frame with touched (Enemy.unk11B) */
+    union { s32 unk11C; void *partner; }; /* 0x11C: who did the last thing to it, such as a hit (Enemy.partner) */
     u8 pad120[0x12C - 0x120];
     f32 hitDir[3]; /* 0x12C: where it was hit from */
     s32 damage; /* 0x138 */
@@ -104,17 +109,18 @@ typedef struct ActorF2 {
     s32 hitShape; /* 0x1D8 */
     u8 pad1DC[0x1E2 - 0x1DC];
     u16 room; /* 0x1E2 */
-    f32 motionTracks; /* 0x1E4 */
-    f32 unk1E8; /* 0x1E8 */
-    f32 unk1EC; /* 0x1EC */
+    /* 0x1E4: the main motion it plays (MotionTrack, actor.h) */
+    f32 motionFrame;  /* 0x1E4: the frame it is on */
+    union { f32 unk1E8; f32 motionEndFrame; }; /* 0x1E8: its last frame */
+    union { f32 unk1EC; f32 motionLoopFrame; }; /* 0x1EC: the frame it loops back to */
     s8 unk1F0; /* 0x1F0 */
-    s8 unk1F1; /* 0x1F1 */
-    u16 unk1F2; /* 0x1F2: the second motion's id */
+    union { s8 unk1F1; s8 motionEvent; }; /* 0x1F1: the event its frame carries */
+    union { u16 unk1F2; u16 motionId; }; /* 0x1F2: which motion it is, in the list all enemies share */
     u8 pad1F4[0x20C - 0x1F4];
     f32 unk20C; /* 0x20C */
     u8 pad210[0x211 - 0x210];
     s8 unk211; /* 0x211 */
-    u16 unk212; /* 0x212: the motion's id */
+    union { u16 unk212; u16 secondMotionId; }; /* 0x212: which motion the second layer plays */
     f32 unk214; /* 0x214 */
     u8 pad218[0x4E4 - 0x218];
     f32 rootMove[3]; /* 0x4E4 */
@@ -148,10 +154,11 @@ typedef struct ActorF2 {
     u8 padAD1[0xAD4 - 0xAD1];
     u8 reactionPending; /* 0xAD4 */
     u8 padAD5[0xAEA - 0xAD5];
-    s16 unkAEA; /* 0xAEA */
+    union { s16 unkAEA; s16 spotWait; }; /* 0xAEA: frames to wait at standPos */
     u8 padAEC[0xB36 - 0xAEC];
-    u8 unkB36; /* 0xB36 */
-    u8 unkB37; /* 0xB37 */
+    /* 0xB36: how the grab goes: 1 it holds someone, 4 they got free, 0x63 it lets go (Enemy.grabAnswer) */
+    union { u8 unkB36; u8 grabAnswer; };
+    union { u8 unkB37; u8 hitWhere; }; /* 0xB37: where the hit came from (Enemy.hitWhere) */
     u8 padB38[0xB3C - 0xB38];
     void *held; /* 0xB3C: the character it holds */
     u8 padB40[0xBA8 - 0xB40];
@@ -160,17 +167,26 @@ typedef struct ActorF2 {
     u8 padBAD[0xBB0 - 0xBAD];
     u8 set; /* 0xBB0: its row of gEnemySets */
     u8 unkBB1; /* 0xBB1 */
-    u8 unkBB2; /* 0xBB2 */
+    union { u8 unkBB2; u8 always; }; /* 0xBB2: Enemy.always */
     u8 unkBB3; /* 0xBB3 */
-    u8 unkBB4; /* 0xBB4 */
-    s8 unkBB5; /* 0xBB5 */
+    union { u8 unkBB4; u8 scripted; }; /* 0xBB4: 1: a script runs it (Enemy.scripted) */
+    union { s8 unkBB5; s8 routeGroup; }; /* 0xBB5: which routes it walks (Enemy.routeGroup) */
     u8 deathStep; /* 0xBB6: the step of action 4 it died with */
     u8 padBB7;
     union {
         u32 unkBB8; /* 0xBB8 */
+        u32 status; /* 0xBB8: (characters) 0x800 cannot be hurt, the rest as Character.status */
         struct {
-            u8 unkBB8_bytes[3];
-            u8 unkBBB; /* 0xBBB */
+            union {
+                u8 unkBB8_bytes[3];
+                struct {
+                    u8 nextStep; /* 0xBB8 (enemies) */
+                    u8 speedRow; /* 0xBB9 (enemies): row of its speeds (gEnemySpeeds) */
+                    u8 unkBBA;
+                };
+            };
+            /* 0xBBB: how it is lined up (Enemy.posture); (type 18) how many items it has eaten */
+            union { u8 unkBBB; u8 posture; u8 itemsEaten; };
         };
     };
     u8 padBBC[0xBBD - 0xBBC];
@@ -178,18 +194,23 @@ typedef struct ActorF2 {
     u8 padBBE[0xBBF - 0xBBE];
     u8 unkBBF; /* 0xBBF */
     f32 unkBC0; /* 0xBC0 */
-    u8 unkBC4; /* 0xBC4 */
-    u8 unkBC5; /* 0xBC5 */
-    u8 unkBC6; /* 0xBC6 */
-    u8 unkBC7; /* 0xBC7 */
     union {
-        u16 unkBC8; /* 0xBC8 */
-        u8 layerBusy[2]; /* 0xBC8: a motion runs on layer 4, on layer 5 */
+        struct {
+            union { u8 unkBC4; u8 itemsToGrow; }; /* 0xBC4: (type 18) it grows after eating one more than this */
+            union { u8 unkBC5; u8 growStarted; }; /* 0xBC5: (type 18) its growing has begun */
+            u8 unkBC6; /* 0xBC6 */
+            u8 unkBC7; /* 0xBC7 */
+            union {
+                u16 unkBC8; /* 0xBC8 */
+                u8 layerBusy[2]; /* 0xBC8: a motion runs on layer 4, on layer 5 */
+            };
+            u8 unkBCA; /* 0xBCA */
+            u8 padBCB;
+            u8 unkBCC; /* 0xBCC */
+            u8 unkBCD; /* 0xBCD */
+        };
+        u8 params[10]; /* 0xBC4: (enemies) from its set: each type uses them its own way (Enemy.params) */
     };
-    u8 unkBCA; /* 0xBCA */
-    u8 padBCB;
-    u8 unkBCC; /* 0xBCC */
-    u8 unkBCD; /* 0xBCD */
     u8 unkBCE[4]; /* 0xBCE: players, by how much it wants them */
     u16 def; /* 0xBD2: its variant: its gThingKinds[kind].defs entry (Enemy.def) */
     f32 chaseRange; /* 0xBD4: Enemy.chaseRange; some types use it as their reach */
@@ -197,64 +218,73 @@ typedef struct ActorF2 {
     u8 padBDC[0xBE0 - 0xBDC];
     s16 unkBE0; /* 0xBE0 */
     u8 padBE2[0xBE4 - 0xBE2];
-    f32 unkBE4; /* 0xBE4 */
-    f32 unkBE8; /* 0xBE8 */
+    union { f32 unkBE4; f32 sightRange; }; /* 0xBE4: how far it sees (Enemy.sightRange) */
+    /* 0xBE8: how near someone must be to be sensed outside its view (Enemy_UpdatePlayerInterest) */
+    union { f32 unkBE8; f32 senseRange; };
     f32 targetDist; /* 0xBEC: how far its target is (Enemy.targetDist) */
     u8 padBF0[0xBF4 - 0xBF0];
     s16 targetAngle; /* 0xBF4: its target's direction from its heading (Enemy.targetAngle) */
-    s16 unkBF6; /* 0xBF6 */
-    s16 unkBF8; /* 0xBF8 */
+    union { s16 unkBF6; s16 turnSpeed; }; /* 0xBF6: the most it turns in a frame (Enemy.turnSpeed) */
+    /* 0xBF8: the same while it runs away or follows a route (Enemy.turnSpeed2) */
+    union { s16 unkBF8; s16 turnSpeed2; };
     u8 padBFA[0xBFC - 0xBFA];
-    u8 unkBFC; /* 0xBFC */
-    u8 unkBFD; /* 0xBFD */
-    u8 padBFE[0xC00 - 0xBFE];
-    s16 unkC00[4]; /* 0xC00 */
-    u8 padC08[0xC28 - 0xC08];
+    union {
+        struct {
+            u8 unkBFC; /* 0xBFC */
+            u8 unkBFD; /* 0xBFD */
+        };
+        u8 prevAct[4]; /* 0xBFC: act before this action (Enemy.prevAct) */
+    };
+    union {
+        s16 unkC00[4]; /* 0xC00 */
+        s16 interest[2][10]; /* 0xC00: how much it wants each player ([0]) and NPC ([1]) (Enemy.interest) */
+    };
     s16 unkC28; /* 0xC28 */
     u8 padC2A[0xC41 - 0xC2A];
     u8 unkC41; /* 0xC41 */
-    u8 unkC42; /* 0xC42 */
+    union { u8 unkC42; u8 targetIsNpc; }; /* 0xC42: Enemy.targetIsNpc */
     u8 targetIndex; /* 0xC43 */
     u8 padC44[0xC46 - 0xC44];
     u8 unkC46; /* 0xC46 */
     u8 unkC47; /* 0xC47 */
-    u8 unkC48; /* 0xC48 */
+    union { u8 unkC48; u8 hiddenStep; }; /* 0xC48: 0 not hidden, else its step of action 5 plus 1 (Enemy.hiddenStep) */
     u8 padC49[0xC4A - 0xC49];
-    u8 unkC4A; /* 0xC4A */
+    union { u8 unkC4A; u8 toldOthers; }; /* 0xC4A: Enemy.toldOthers */
     u8 padC4B[0xC4C - 0xC4B];
-    s16 unkC4C; /* 0xC4C */
+    union { s16 unkC4C; s16 knockDown; }; /* 0xC4C: builds up with hits until it is knocked down (Enemy.knockDown) */
     u8 padC4E[0xC54 - 0xC4E];
     union { u8 unkC54; u8 tellOthers; }; /* 0xC54: (online) the message to send the other players (Enemy.tellOthers) */
     u8 unkC55; /* 0xC55 */
-    u8 unkC56; /* 0xC56 */
-    u8 unkC57; /* 0xC57 */
-    f32 unkC58; /* 0xC58 */
+    union { u8 unkC56; u8 pickup; }; /* 0xC56: the item it is heading for or eats (Enemy.pickup) */
+    union { u8 unkC57; u8 hasGoal; }; /* 0xC57: goalPos is set (Enemy.hasGoal) */
+    union { f32 unkC58; f32 prevTargetDist; }; /* 0xC58: targetDist last frame (Enemy.prevTargetDist) */
     f32 unkC5C; /* 0xC5C */
     union { f32 unkC60[3]; f32 goalPos[3]; }; /* 0xC60: where its route leads next (Enemy.goalPos) */
     u8 padC6C[0xC74 - 0xC6C];
     s8 unkC74; /* 0xC74 */
     u8 padC75[0xC8C - 0xC75];
-    f32 unkC8C[4]; /* 0xC8C */
+    /* 0xC8C: its normal body sphere: place and radius, copied into sphere */
+    union { f32 unkC8C[4]; f32 bodySphere[4]; };
     s8 unkC9C; /* 0xC9C */
     u8 padC9D[0xC9E - 0xC9D];
     union { u8 unkC9E; u8 skipRootMotion; }; /* 0xC9E: 1: its animation does not move it this frame */
-    s8 unkC9F; /* 0xC9F */
+    union { s8 unkC9F; s8 targetHidden; }; /* 0xC9F: its target is out of view (Enemy.targetHidden) */
     s8 unkCA0; /* 0xCA0 */
     u8 padCA1[0xCA2 - 0xCA1];
-    u8 unkCA2; /* 0xCA2 */
+    union { u8 unkCA2; u8 waitRow; }; /* 0xCA2: row of its random waits (Enemy.waitRow) */
     u8 unkCA3; /* 0xCA3 */
     u8 unkCA4; /* 0xCA4 */
     u8 padCA5;
     u8 unkCA6; /* 0xCA6 */
     u8 padCA7;
-    s32 unkCA8; /* 0xCA8 */
+    union { s32 unkCA8; s32 sightAngle; }; /* 0xCA8: half the angle it sees (Enemy.sightAngle) */
     u8 padCAC[0xCB0 - 0xCAC];
     u32 enemyFlags; /* 0xCB0 */
     u8 padCB4[0xCB6 - 0xCB4];
-    u8 unkCB6; /* 0xCB6 */
+    union { u8 unkCB6; u8 node; }; /* 0xCB6: the route node it is at (Enemy.node) */
     union { u8 unkCB7; u8 nextNode; }; /* 0xCB7: the route point it goes to next (Enemy.nextNode) */
     u8 padCB8[0xCB9 - 0xCB8];
-    u8 unkCB9; /* 0xCB9 */
+    union { u8 unkCB9; u8 lookTimer; }; /* 0xCB9: frames to the next look at its target (Enemy.lookTimer) */
     u8 padCBA[0xCBC - 0xCBA];
     /* 0xCBC to 0xCE2: the glide to the pose another player's machine sent (Enemy's slide members). The old names
        stay beside them for the files not yet moved over. */
@@ -268,15 +298,21 @@ typedef struct ActorF2 {
     union { s16 unkCE0; s16 slideTimer1; };      /* 0xCE0: the timer1 it takes at the end */
     union { u8 unkCE2; u8 slideRun; };           /* 0xCE2: 1 when the glide is long (over 200 away) */
     u8 unkCE3;                       /* 0xCE3 / 0xCE3 */
-    u8 unkCE4; /* 0xCE4 */
-    u8 unkCE5; /* 0xCE5 */
-    u8 unkCE6; /* 0xCE6 */
-    u8 unkCE7; /* 0xCE7 */
+    union {
+        struct {
+            u8 unkCE4; /* 0xCE4 */
+            u8 unkCE5; /* 0xCE5 */
+            u8 unkCE6; /* 0xCE6 */
+            u8 unkCE7; /* 0xCE7 */
+        };
+        u8 color[4]; /* 0xCE4: r, g, b, opacity (Enemy.color) */
+    };
     u8 unkCE8; /* 0xCE8 */
     u8 unkCE9; /* 0xCE9 */
     u8 unkCEA; /* 0xCEA */
     u8 padCEB[0xCF0 - 0xCEB];
-    s32 unkCF0; /* 0xCF0 */
+    /* 0xCF0: (the types that use them) where its two Knock slots start (Enemy.knockSlots) */
+    union { s32 unkCF0; s32 knockSlots; };
     s32 unkCF4; /* 0xCF4 */
     s32 unkCF8; /* 0xCF8 */
     s16 unkCFC; /* 0xCFC */
@@ -290,20 +326,31 @@ typedef struct ActorF2 {
     u8 padD0B[0xD14 - 0xD0B];
     u8 unkD14; /* 0xD14 */
     u8 padD15[0xD18 - 0xD15];
-    f32 unkD18; /* 0xD18 */
-    f32 unkD1C; /* 0xD1C */
     union {
-        f32 unkD20[3]; /* 0xD20: a saved point */
         struct {
-            u8 unkD20_bytes[4];
-            u8 unkD24; /* 0xD24: the low halves of these two bytes choose a step */
-            u8 unkD25; /* 0xD25 */
-            s16 unkD26; /* 0xD26 */
-            s16 unkD28; /* 0xD28 */
+            f32 unkD18; /* 0xD18 */
+            f32 unkD1C; /* 0xD1C */
+            union {
+                f32 unkD20[3]; /* 0xD20 */
+                f32 savedPoint[3]; /* 0xD20: (type 41) the place it goes to, such as the front of a door */
+                struct {
+                    u8 unkD20_bytes[4];
+                    u8 unkD24; /* 0xD24: the low halves of these two bytes choose a step */
+                    u8 unkD25; /* 0xD25 */
+                    s16 unkD26; /* 0xD26 */
+                    s16 unkD28; /* 0xD28 */
+                };
+            };
+            s16 unkD2C; /* 0xD2C */
+            u8 padD2E[0xD30 - 0xD2E];
+        };
+        f32 fallVel[3]; /* 0xD18: (types 18 and 63, crows) its speed in a jump, a fall or a dive */
+        f32 spot[3]; /* 0xD18: (types 32 and 44) the place it goes to or aims at */
+        struct {
+            u8 padD18[0xC];
+            f32 recoilVel[3]; /* 0xD24: (dogs) its speed when it is knocked away or drops in */
         };
     };
-    s16 unkD2C; /* 0xD2C */
-    u8 padD2E[0xD30 - 0xD2E];
     union {
         f32 unkD30; /* 0xD30 */
         struct {
@@ -330,7 +377,7 @@ typedef struct ActorF2 {
     f32 unkD54[3]; /* 0xD54 */
     f32 unkD60; /* 0xD60 */
     s16 unkD64; /* 0xD64 */
-    s16 unkD66; /* 0xD66 */
+    union { s16 unkD66; s16 sendTimer; }; /* 0xD66: (type 41) frames since it last sent its once-a-second message */
     union {
         s16 unkD68; /* 0xD68 */
         struct {
@@ -339,7 +386,7 @@ typedef struct ActorF2 {
         };
     };
     u8 padD6A[0xD6B - 0xD6A];
-    u8 unkD6B; /* 0xD6B */
+    union { u8 unkD6B; u8 pickWait; }; /* 0xD6B: (type 41) not 0: it may not pick another move yet */
     u8 padD6C[0xD6D - 0xD6C];
     u8 unkD6D; /* 0xD6D */
     u8 unkD6E; /* 0xD6E */
@@ -498,10 +545,10 @@ typedef struct {
     u8 used; /* 0x00 */
     u8 unk1; /* 0x01 */
     u8 pad2;
-    u8 unk3; /* 0x03 */
-    u16 unk4; /* 0x04 */
+    union { u8 unk3; u8 modelVariant; }; /* 0x03: which of the records with one model (Npc_PlaceModelVariant) */
+    union { u16 unk4; u16 model; }; /* 0x04: its NPC model */
     u8 pad6;
-    u8 unk7; /* 0x07 */
+    union { u8 unk7; u8 placeFlags; }; /* 0x07: 1 placed */
     u8 pad8[0x22 - 0x8];
     u16 flags; /* 0x22 */
     u8 pad24[0x4C - 0x24];
@@ -510,20 +557,20 @@ typedef struct {
     u8 pad51[0x78 - 0x51];
 } NpcRecord;
 
-/* Puts the actor into the given state: when it is not frozen (flag 0x8000000), a change of state restarts its action
-   steps, and it is shown. */
+/* Sets how an NPC moves (its way) and shows it, unless it is frozen (flag 0x8000000). A change of way starts its
+   action steps again. */
 
 /* File 2 only. */
-static inline void ActorF2_EnterState(ActorF2 *a, u8 state) {
+static inline void ActorF2_SetWay(ActorF2 *a, u8 way) {
     if (!(a->unkBB8 & 0x08000000)) {
-        if (a->unkFD3 != state) {
+        if (a->way != way) {
             a->act[0] = 0;
             a->act[1] = 0;
             a->act[2] = 0;
             a->act[3] = 0;
-            a->unkFD4 = 0;
+            a->wayStep = 0;
         }
-        a->unkFD3 = state;
+        a->way = way;
         a->visible = 1;
     }
 }
@@ -533,8 +580,8 @@ typedef struct ActorLinksF2 {
     u8 pad000[0x520 - 0x0];
     s16 motion; /* 0x520 */
     u8 pad522[0xD38 - 0x522];
-    void *unkD38; /* 0xD38 */
-    void *unkD3C; /* 0xD3C */
+    union { void *unkD38; void *partA; }; /* 0xD38: (type 44) the first monster it works with, type 15 */
+    union { void *unkD3C; void *partB; }; /* 0xD3C: the second, type 42 */
 } ActorLinksF2;
 
 /* The actor list entries of the per-frame update loop: its flag words at 0xBB8 and 0xBBC and the byte at 0xFBB (File 2
@@ -544,10 +591,10 @@ typedef struct ActorFlagsF2 {
     u8 pad001[0x1C - 0x1];
     void *next; /* 0x01C */
     u8 pad020[0x1E2 - 0x20];
-    u16 unk1E2; /* 0x1E2 */
+    union { u16 unk1E2; u16 room; }; /* 0x1E2 */
     u8 pad1E4[0xBB8 - 0x1E4];
-    u32 unkBB8; /* 0xBB8 */
-    u32 unkBBC; /* 0xBBC */
+    union { u32 unkBB8; u32 status; }; /* 0xBB8 */
+    union { u32 unkBBC; u32 flags; }; /* 0xBBC */
     u8 padBC0[0xFBB - 0xBC0];
     u8 unkFBB; /* 0xFBB */
 } ActorFlagsF2;

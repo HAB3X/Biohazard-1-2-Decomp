@@ -9,8 +9,7 @@
    Words: SSL, TLS, handshake: the agreed way two computers set up a scrambled link; the opening exchange of keys and
    certificates is the handshake. SSL 2, SSL 3 and TLS 1 are its versions; error report a/b/c: a note kept in a list for
    a developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more is
-   one passed up from another part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   one passed up from another part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -35,9 +34,7 @@ extern int ssl_undefined_function(SSL *s);
    with the version agreed. Out: the bytes written, or -1.
    Name: from Monster Hunter 1's symbols (the same library).
    Used while the game's HTTPS link is set up and used. Nothing calls it by name; it sits in a table of functions (in
-   sslc_extra_tables_f1.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   sslc_extra_tables_f1.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BC7FF8.c func_00BC7FF8
 int ssl23_write(SSL *s, const char *buf, int len) {
     int n;

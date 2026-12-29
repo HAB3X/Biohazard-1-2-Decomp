@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/usbkb/usbkb_3.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. The keyboard record is in include/sdk/libusbkb.h.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libusbkb.h"
 
@@ -12,9 +11,7 @@
    lobby's typing screen sets a delay of 20 and an interval of 4 (a third of a second, then 15 repeats a second at 60
    TV pictures a second). In: `i`, which keyboard (not checked); `a`, TV pictures before the first repeat; `b`, TV
    pictures between repeats. Out: 0, -11 for a negative delay, -12 for a negative interval.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/usbkb/usbkb_3.c sceUsbKbSetRepeat
 int sceUsbKbSetRepeat(int i, int a, int b)  {
     UsbKbDev* e;

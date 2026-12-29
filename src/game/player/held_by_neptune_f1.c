@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > player > held_by_neptune_f1.c */
-/* A character in the jaws of Neptune, the giant shark (action 5, step 3 of File 1).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* A character in the jaws of Neptune, the giant shark (action 5, step 3 of File 1). */
 
 #include "grabbed.h"
 #include "held_by_neptune_f1.h"
@@ -14,7 +11,6 @@
    Runs every frame while the character is in action 5, step 3 (entry 3 of File 1's paired-motion table D_006DD850,
    the table it runs for a character held by an enemy); you see the shark's jaws close on it. In: o, the character.
    Out: nothing. The holder is kept in unkB24.
-   Name: worked out from what it does.
 
    Pieces (act[2]):
      0      takes the shark that hit it as its holder and tells it "caught"
@@ -31,15 +27,12 @@
    bitten, 2 dying, 3 getting away, 4 kicking free. Frames: 30 a second; a count halved under gOptions.halfRate is
    given in sixtieths of a second; 0x8000 is half a turn.
 
-   How the games differ: File 2's table (D_0071EA20) holds Char_ReturnToStanding at step 3 instead.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's table (D_0071EA20) holds Char_ReturnToStanding at step 3 instead. */
 void Char_HeldByNeptune(DrawObjFull *o) {
     Enemy *by = NULL;
     u8 step = o->act[2];
 
-    o->moveFlags |= 0xC; /* this frame: nothing can hit it; its animation moves it its own distance */
+    o->moveFlags |= 0xC; /* this frame: nobody pushes it; its animation moves it its own distance */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* Something outside the step asked for a new animation: stand up at once, blending over 10 frames. */
     if (Char_TakeMotionChange(o)) {
@@ -201,9 +194,9 @@ void Char_HeldByNeptune(DrawObjFull *o) {
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldByNeptuneMotions[(u8)o->motionGroup * 5 + 2]);
         break;
-    /* Piece 10: when the animation ends, a computer character starts dying at once (action 4, step 10) and drops
-       what it holds; a player character picks its end through Char_PickEndAction. Status bit 0x40000 is cleared:
-       what it is for is not known yet. */
+    /* Piece 10: when the animation ends, a computer character starts dying at once (action 4, step 0, from
+       piece 10) and drops what it holds; a player character picks its end through Char_PickEndAction. Status bit
+       0x40000 is cleared: what it is for is not known yet. */
     case 10:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->status &= ~0x40000;

@@ -7,8 +7,7 @@
    CRYPTO_dup_ex_data: copies the extra data slots, running each registered duplicate function.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB4EE0.c.
    Words: stack (sk_): SSL-C's growable list of pointers; extra data (ex_data): numbered places where the program using
-   the library can hang its own values on a record. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   the library can hang its own values on a record. Other words: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -20,9 +19,7 @@ extern char *CRYPTO_get_ex_data(CRYPTO_EX_DATA *ad, int idx);
    Out: 1.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Nothing in the game calls it; it came with
-   the library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the library. */
 // src: PES6 src/overlays/https/func_00BB4EE0.c func_00BB4EE0
 int CRYPTO_dup_ex_data(STACK *meth, CRYPTO_EX_DATA *to, CRYPTO_EX_DATA *from) {
     int i;

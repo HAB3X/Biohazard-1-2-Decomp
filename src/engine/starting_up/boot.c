@@ -2,9 +2,7 @@
 /* The first graphics setup, run by main() before anything else: it resets the PS2's vector units (VU, the maths chips)
    and DMA (the hardware that moves memory without the main chip), clears video memory, sets up a 640 by 448 picture
    with two screens in turn (one shown while the other is drawn) and shows a small boot picture (256 by 32 pixels, 16
-   grey shades) while the game loads.
-   Games: Both games.
-   Versions: Japanese. */
+   grey shades) while the game loads. */
 #include "libgraph.h"
 #include "libdma.h"
 #include "ps2mem.h"
@@ -277,9 +275,7 @@ u8 gBootImagePixels[4096] = {
 /* Resets the graphics hardware, clears all of video memory, sets up the 640 by 448 screen and shows the boot picture
    near the bottom left (x 16, y 400). Runs once when the game starts; the player sees the boot picture while the game
    loads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void init_boot_graphics_and_image(void) {
     sceGsDBuff db;
     sceGsLoadImage gp;

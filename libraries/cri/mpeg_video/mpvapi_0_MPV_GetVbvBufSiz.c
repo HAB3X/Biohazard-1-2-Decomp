@@ -3,8 +3,7 @@
 /* CRI MPV movie decoder: the input buffer the stream asks for.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c.
    Words used here: error numbers starting 0xFF are CRI's (listed in libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define mpv_ReportError MPVERR_SetCode
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
@@ -12,9 +11,7 @@
    starting delay, as the header states it; and how many bytes arrive during that delay at the movie's data rate (-1
    when the header's rate is 0x3FFFF, the MPEG mark for "the rate is not fixed"). Runs when the movie decoder reads a
    movie's first picture (sfmpv_FirstPicAtr). Out: 0, or error 0xFF03020F when the record is not a decoder in use.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/mpvapi.c MPV_GetVbvBufSiz
 int MPV_GetVbvBufSiz(MpvHn *mpv, int *size, int *delay, int *bytes) {
     if (MPVLIB_CheckHn(mpv) != 0) {

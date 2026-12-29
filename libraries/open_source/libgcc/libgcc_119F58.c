@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define __clz_tab D_00219E20
 #define __muldi3 __muldi3
 #define __divdi3 __divdi3
@@ -26,9 +25,7 @@ typedef union { struct DIstruct s; DItype ll; } DIunion;
    full, plus low half times high half both ways, added into the high half (the high halves times each other would
    only overflow). The compiler (the program that turns our C into machine code) puts a call to it wherever C code
    multiplies two 8-byte whole numbers; the game never calls it by name.
-   Name: from Syphon Filter's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/libgcc/libgcc_119F58.c __muldi3
 DItype __muldi3(DItype u, DItype v) {
     DIunion w;
@@ -144,9 +141,7 @@ const UQItype __clz_tab[256] = {
 /* Turns a 64-bit whole number into its negative (5 becomes -5), working on its two 32-bit halves: the low half is
    negated, and the high half is negated less one more when the low half was not 0 (the borrow). It is built into
    __divdi3 below, not a function of its own in the game.
-   Name: libgcc's own name, as Syphon Filter's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Syphon Filter's decomp has it. */
 static inline DItype
 __negdi2 (DItype u) {
   DIunion w;
@@ -166,9 +161,7 @@ __negdi2 (DItype u) {
    Words: a bit is one binary digit (a 4-byte half holds 32). Shifting moves every digit up some places, as
    multiplying by 2 once per place. The processor's divide step needs the divisor's top digit to be 1, so both numbers
    are shifted up by the same amount first and the remainder is shifted back down at the end.
-   Name: libgcc's own name, as Syphon Filter's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Syphon Filter's decomp has it. */
 static inline UDItype
 __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
   DIunion ww;
@@ -334,9 +327,7 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
    makes both numbers positive, divides with __udivmoddi4, and gives the answer a minus sign when exactly one of
    them was negative. In: `u`, the number; `v`, the divisor. Out: the answer, rounded towards zero. "Signed": the
    number may be below zero. The game never calls it by name.
-   Name: from Syphon Filter's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/libgcc/libgcc_119F58.c __divdi3
 DItype
 __divdi3 (DItype u, DItype v) {

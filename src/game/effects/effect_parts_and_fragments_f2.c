@@ -14,10 +14,7 @@ enum {
 
 /* Updates an effect of parts that can follow its target, two sixtieths of a second a frame. At the end of its life it
    starts again (EFFECT_TABLE_LOOP), stays as it is (EFFECT_TABLE_STAY) or is freed.
-   Effect_StartFromTable hands it on to be run. File 1's own is tick_follow_effect.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Effect_StartFromTable hands it on to be run. File 1's own is tick_follow_effect. */
 void Effect_UpdateTimedParts(Obj250L *e) {
     Mat44 turn;
     EffectPartSlots *slots;
@@ -63,10 +60,7 @@ void Effect_UpdateTimedParts(Obj250L *e) {
 
 /* Throws fragments about its place, one at a time with 2 to 11 frames between them, until the waits it has picked add
    up to 80. After 3 frames in the air a fragment starts to fade, a twentieth a frame (Effect_UpdateTumblingFragment).
-   Effect_StartPairAtPoint hands it on to be run.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Effect_StartPairAtPoint hands it on to be run. */
 void Effect_UpdateFragmentShower(Obj250L *e) {
     Obj250L *p;
 
@@ -80,7 +74,7 @@ void Effect_UpdateFragmentShower(Obj250L *e) {
             p->kind = EFFECT_KIND_FRAGMENT;
             p->mtx = NULL;
             p->flags = 0x8193;
-            p->unk1F4 = D_00363950;
+            p->unk1F4 = gEffectData;
             p->unk30 = random_number(1) & 3;
             p->pos.x = e->pos.x + (random_number(1) & 0x1F) - 16.0f;
             p->pos.y = e->pos.y;
@@ -102,10 +96,7 @@ void Effect_UpdateFragmentShower(Obj250L *e) {
 
 /* Lets a flare fall, turning, from one of five points of its source. When its first time is up it fades out over 4
    frames, and it ends when it has faded or its second time is up.
-   Effect_StartFiveFlares hands it on to be run.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Effect_StartFiveFlares hands it on to be run. */
 void Effect_UpdateFallingFlare(Obj250L *e) {
     FivePoints start = D_00717BE0;
     FlareSource *from;
@@ -139,10 +130,7 @@ void Effect_UpdateFallingFlare(Obj250L *e) {
 
 /* Makes one of two sounds, by chance, each time a swinging effect passes a point. act[3] says which of the effect's
    two swings to watch and whether it must be going up or down.
-   Sound_StartEffectTasks hands it on to be run.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Sound_StartEffectTasks hands it on to be run. */
 void Task_SoundWhenSwingPasses(SoundTask *t) {
     Obj250L *e;
     Vec3 at;

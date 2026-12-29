@@ -1,7 +1,6 @@
 /* Declarations for RSA's secure-connection library (SSL-C, which grew out of SSLeay): the names, record layouts and
    function lists that the code in libraries/rsa shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* crypto/asn1/asn1.h */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -822,7 +821,7 @@ int ASN1_TYPE_get_int_octetstring();
 #define ASN1_R_BAD_TYPE                  106
 #define ASN1_R_BN_LIB                    107
 #define ASN1_R_BOOLEAN_IS_WRONG_LENGTH           108
-#define ASN1_R_BUFFER_TOO_SMALL              110
+#define ASN1_R_BUFFER_TOO_SMALL              109
 #define ASN1_R_DATA_IS_WRONG                 110
 #define ASN1_R_DECODING_ERROR                111
 #define ASN1_R_ERROR_PARSING_SET_ELEMENT         112

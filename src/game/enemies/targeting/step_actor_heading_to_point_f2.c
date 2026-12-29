@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > targeting > step_actor_heading_to_point_f2.c */
-/* Enemy steering, File 2: turning toward a point now and then.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Enemy steering, File 2: turning toward a point now and then. */
 #include "common.h"
 #include "ver.h"
 #include "actord.h"
@@ -15,7 +12,7 @@
 #include "enemy.h"
 #include "g_mutant_actions.h"
 extern f32 D_2492C0;
-s16 Enemy_GetTurnRate(s16 base, f32 scale, f32 offset);
+s16 Enemy_GetTurnRate(f32 base, f32 factor, s16 angle);
 s16 Enemy_GetTurnStep(s16 cur, s16 target, s16 step);
 s32 Enemy_IsPointInHeadingRange(ActorD *a, f32 *to, u32 range);
 
@@ -23,14 +20,11 @@ s32 Enemy_IsPointInHeadingRange(ActorD *a, f32 *to, u32 range);
 
    What the player sees: the enemy corrects its course in small turns, not every frame.
    In: a, the enemy; target, the point; modifier, a base for the turn rate; range, how wide "ahead" is; delay, frames
-   between looks (counted once a frame: 30 a second); turnStep, the heading it turns from (its present heading: the
-   name is old). Out: the turn for this frame; 0 on frames where it does not look.
-   Who calls it: not found in the decompiled code yet.
-   Name: worked out from what it does (an early name, still in lower case).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s16 step_actor_heading_to_point(ActorD *a, f32 *target, s16 modifier, u32 range, s8 delay, s16 turnStep) {
+   between looks (counted once a frame: 30 a second); heading, the heading it turns from. Out: the turn for this frame;
+   0 on frames where it does not look.
+   Runs when type 41's door steps call it (enemy_type_41_doors_f2.c).
+   Name: worked out from what it does (an early name, still in lower case). */
+s16 step_actor_heading_to_point(ActorD *a, f32 *target, s16 modifier, u32 range, s8 delay, s16 heading) {
     Vec3 dest;
     s16 ang[4];
     s16 count;
@@ -57,10 +51,10 @@ s16 step_actor_heading_to_point(ActorD *a, f32 *target, s16 modifier, u32 range,
         dz = dest.z - a->pos[2];
         dist = Math_SafeSqrt(dx * dx + dz * dz);
         a->timer3 = delay;
-        count = Enemy_GetTurnRate(modifier, dist, D_2492C0); /* D_2492C0: a stored distance the rate is worked from */
+        count = Enemy_GetTurnRate(dist, D_2492C0, modifier); /* D_2492C0: how much distance slows the turn */
         Geom_PitchAndHeadingTo(ang, a->pos, &dest.x);
         a->unkBF4 = ang[1]; /* unkBF4: the heading to the point (the enemy's targetAngle place) */
-        return Enemy_GetTurnStep(turnStep, a->unkBF4, count);
+        return Enemy_GetTurnStep(heading, a->unkBF4, count);
     }
     return 0;
 }

@@ -17,8 +17,6 @@ extern TintQ D_007200E0;
 extern EnemyRowByte gEnemySetsStartDelay[];
 extern f32 D_0024929C;
 extern Vec3 D_00720228;
-extern EnemyRowByte gEnemySetsDead[];
-extern EnemyRowByte D_0071A05A[];
 extern u8 D_249CF0[2];
 
 void Actor_ChangeMotion(ActorF2 *a, s32 motion, f32 start);
@@ -32,7 +30,7 @@ s16 S16_ClampAbs(s16 v, s16 lim);
 s8 Enemy_GoToNearestItem();
 void or_primary_motion_track_flags_82();
 void start_motion_on_all_tracks_set_two(DrawObjFull *o, s32 motion, f32 start, f32 blend);
-void Sound_StartFromBank();
+void Attack_StartFromList();
 s32 Motion_PassesFrame(DrawObjFull *, u8, f32, f32);
 void request_spatial_actor_sound_bank12();
 s32 Enemy_HasTouchedCharacter();
@@ -49,7 +47,7 @@ void Enemy_ChangeAction(ActorF2 *a, u8 act, u8 step);
 s32 Enemy18_PlaceOnTarget();
 s8 func_0065A490();
 u8 Player_MashReductionThisFrame();
-void func_0065A050(Thing *, f32, f32);
+void Enemy18_StartJumpTimer(Thing *, f32, f32);
 
 u8 Enemy18_TakeHitSecondKind(ActorF2 *o, ActorF2 *by);
 void Enemy18_StepJumpToNearItem(ActorF2 *o);

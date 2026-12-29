@@ -18,8 +18,8 @@ typedef struct {
     u8 markA;           /* 0x05 */
     u8 markB;           /* 0x06 */
     u8 unk7;
-    s16 frame1;         /* 0x08 */
-    s16 frame0;         /* 0x0A */
+    s16 motion1;        /* 0x08: layer 1's (and 2-4's) motion */
+    s16 motion0;        /* 0x0A: layer 0's */
 } MotionRefInfo;
 
 /* Where a motion takes the body's sphere, and in how many frames. */

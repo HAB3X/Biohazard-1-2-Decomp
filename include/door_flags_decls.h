@@ -4,6 +4,6 @@
 
 #include "common.h"
 
-extern u8 D_00472F10[]; /* per door model: its kind (0 or 1) */
+extern u8 gDoorModelKinds[]; /* per door model: its kind (0 or 1) */
 
 #endif

@@ -1,14 +1,13 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SOFDEC_MPS_H
 #define SOFDEC_MPS_H
 
 #include "cri/types_3.h"
 
 /* CRI MPS (MPEG system decoder), GX version. Names come from the CC0 MK Deception reconstruction of a
- * later version; the layout is GX's (time stamps are 32-bit). */
+ * later version; the layout is the GameCube's (time stamps are 32-bit), not Outbreak's (mps_ob.h). */
 
 typedef void (*MpsErrorFn)(void *object, int error);
 

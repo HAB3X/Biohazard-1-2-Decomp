@@ -1,16 +1,13 @@
 /* FILE 2 ONLY | game > player > player_32_f2.c */
 /* File 2's small pieces of monsters and characters, not yet sorted into their own folders: monsters starting a new
    action with fresh waits, the scissortail's answers to hits and walls, the lion's animation events, the crow's
-   take-off, two eased moves along a line, reloading while a button is held, three room jobs (scripted waits and camera
+   take-off, reloading while a button is held, three room jobs (scripted waits and camera
    shots), and finding a person or monster by its number.
 
    A monster or character runs one action at a time (act[0]: 1 normal moves, 2 attacking or aiming, 3 hurt, 4 dead), a
    step of it (act[1]) and pieces of the step (act[2], act[3]). Frames: the game runs at 30 a second, where gFrameStep
    is 2 (it is 1 only in File 2's COLLECTION, at 60 a second); a count of sixtieths of a second divided by it gives
-   frames.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   frames. */
 
 #include "common.h"
 #include "world_state.h"
@@ -44,8 +41,8 @@
 #include "ctrl_bits.h"
 #include "enums/actor_type.h"
 
-void func_00562600(ActorF2 *a);
-void func_0056A380(ActorF2 *a);
+void Enemy13_SetStepTimer(ActorF2 *a);
+void Enemy12_SetStepTimer(ActorF2 *a);
 void Enemy16_SetStepTimer();
 void Enemy_RollStepTimer(Actor *a);
 void Scissortail_BuildMatrixAndMove(Actor6c *a);
@@ -61,21 +58,11 @@ void Scissortail_StartMotion(DrawObjFull *t, s32 motion);
 /* Gives a character's byte unkBCD (what it holds is not known yet). Nothing in the C calls it now; it is kept from an
    earlier match.
    In: a, the character. Out: the byte.
-   Name: worked out from what it does.
-   Code note: match: (kept this way to rebuild the original exactly) an inline keeps the original's order of loads.
 
-   Games: File 2 only.
-   Versions: Japanese. */
+   Code note: match: (kept this way to rebuild the original exactly) an inline keeps the original's order of loads. */
 static inline s32 RelocKey(ActorD *a) {
     return a->unkBCD;
 }
-/* The two eased moves below are not built from C yet (NON_MATCHING): the original keeps four addresses in other
-   registers; 81 words differ. */
-#ifdef NON_MATCHING
-#endif
-/* Scissortail_ReactToHit below is not built from C yet (NON_MATCHING): the original places its chance numbers
-   differently; 54 words differ. */
-
 /* The motion fields of an actor using an item: the event frame and the track flags. */
 
 /* One round into the gun each time the hands' animation comes round (the function is further down). */
@@ -91,8 +78,8 @@ extern void (*D_0074EC50[])(Thing *t);
 
 extern void (*D_0074EC88[])(Thing *);
 
-void Enemy_StepThrown(Thing *t);
-void Enemy_StepKnockedBack(Thing *t);
+void Crow_TakeOffPitch(Thing *t);
+void Crow_TakeOffEnd(Thing *t);
 extern void (*jtbl_0074ECB0[])(Thing *);
 extern void (*jtbl_0074FFD0[])(Thing *);
 void Effect_SpawnForEnemy();
@@ -116,31 +103,25 @@ void EnemySet_AdvanceRouteCursor(void *rec, void *seq);
 
 /* Starts a new action and step for the monster of the step table D_00717C20 (its steps are in player_28_f2.c). It keeps
    the old action and step (unkBFC, unkBFD) so it can go back to them later, starts the new one from its first piece,
-   sets its waits (func_00562600), and marks message 0x18 to send to the other machines.
-   In: a, the monster; act, step: the new action and step. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_005625B0(ActorF2 *a, u8 act, u8 step) {
+   sets its waits (Enemy13_SetStepTimer), and marks message 0x18 to send to the other machines.
+   In: a, the monster; act, step: the new action and step. Out: nothing. */
+void Enemy13_SetAction(ActorF2 *a, u8 act, u8 step) {
     a->unkBFC = a->act[0];
     a->unkBFD = a->act[1];
     a->act[0] = act;
     a->act[1] = step;
     a->act[2] = 0;
     a->act[3] = 0;
-    func_00562600(a);
+    Enemy13_SetStepTimer(a);
     a->unkC54 = 0x18;
 }
 
 /* Sets a monster's waits when it starts a new step, so it does not move like clockwork: in action 1, step 0 a random
    way (act[3] 0 to 2) and a wait of 300 to 479 60ths of a second (5 to 8 seconds); in action 3, step 0 a random way; in
    action 4, step 0 a wait that depends on the difficulty (Enemy_RollWaitByDifficulty, its row unkC47). Runs from
-   func_005625B0 and Enemy_Step.
-   In: a, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00562600(ActorF2 *a) {
+   Enemy13_SetAction and Enemy13_Update.
+   In: a, the monster. Out: nothing. */
+void Enemy13_SetStepTimer(ActorF2 *a) {
     a->timer1 = 0; /* no wait unless a case below sets one */
     if (a->act[0] == 1 && a->act[1] == 0) {
         /* A random number from 0 to 2 picks the variant. The wait is 300 to 479 ticks (a tick is a sixtieth of a
@@ -158,11 +139,7 @@ void func_00562600(ActorF2 *a) {
 /* Starts an animation on all of a monster's animation layers (the parts of the model that animate on their own),
    blended over 10 animation frames, when it is not already playing; else it only moves it on one frame. The steps of
    the D_00717C20 monster (player_28_f2.c) use it.
-   In: o, the monster; motion, the animation. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: o, the monster; motion, the animation. Out: nothing. */
 void Actor_StartMotionIfNew(DrawObjFull *o, s32 motion) {
     if (o->motionTracks[0].motion != motion) {
         start_motion_on_all_tracks_set_two(o, motion, 0.0f, 10.0f);
@@ -171,30 +148,24 @@ void Actor_StartMotionIfNew(DrawObjFull *o, s32 motion) {
     }
 }
 
-/* The same as func_005625B0 (start a new action and step, keep the old ones, message 0x18) for the monster whose waits
-   come from func_0056A380 (its step func_00569B70 calls it; which monster is not worked out yet).
-   In: a, the monster; act, step: the new action and step. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_0056A330(ActorF2 *a, u8 act, u8 step) {
+/* The same as Enemy13_SetAction (start a new action and step, keep the old ones, message 0x18) for enemy type 12,
+   whose waits come from Enemy12_SetStepTimer. In: a,
+   the monster; act, step: the new action and step. Out: nothing. */
+void Enemy12_SetAction(ActorF2 *a, u8 act, u8 step) {
     a->unkBFC = a->act[0];
     a->unkBFD = a->act[1];
     a->act[0] = act;
     a->act[1] = step;
     a->act[2] = 0;
     a->act[3] = 0;
-    func_0056A380(a);
+    Enemy12_SetStepTimer(a);
     a->unkC54 = 0x18;
 }
 
 /* A copy of Actor_StartMotionIfNew (start an animation on all layers, blended over 10 animation frames, unless it
-   already plays), used by another monster's steps (func_00579C50, func_0057A140; which monster is not worked out yet).
-   In: o, the monster; motion, the animation. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_0057A6E0(DrawObjFull *o, s32 motion) {
+   already plays), used by enemy type 35's steps.
+   In: o, the monster; motion, the animation. Out: nothing. */
+void Enemy35_StartMotion(DrawObjFull *o, s32 motion) {
     if (o->motionTracks[0].motion != motion) {
         start_motion_on_all_tracks_set_two(o, motion, 0.0f, 10.0f);
     } else {
@@ -206,15 +177,12 @@ void func_0057A6E0(DrawObjFull *o, s32 motion) {
    sent for it, over 20 frames (two thirds of a second). It plays animation 1, or 2 when the place is far, and each
    frame moves a twentieth of the way and the turn; then it is put exactly there and takes the action, step and timers
    that machine sent. The player sees it slide smoothly into place.
-   In: o, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: o, the monster. Out: nothing. */
 void func_0058C3C0(DrawObjFull *o) {
     Enemy *e = (Enemy *)o; /* the same enemy, for its slide members */
 
     o->moveFlags = 5;
-    o->extraItems[6] = 1;
+    e->skipRootMotion = 1;
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
@@ -249,13 +217,10 @@ void func_0058C3C0(DrawObjFull *o) {
     }
 }
 
-/* The same as func_005625B0 for the water monster (its waits from Enemy16_SetStepTimer; message 1 marked for
+/* The same as Enemy13_SetAction for the water monster (its waits from Enemy16_SetStepTimer; message 1 marked for
    the other machines). Its step func_0058D080 calls it.
-   In: a, the monster; act, step: the new action and step. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_0058D5F0(ActorF2 *a, u8 act, u8 step) {
+   In: a, the monster; act, step: the new action and step. Out: nothing. */
+void Enemy16_SetAction(ActorF2 *a, u8 act, u8 step) {
     a->unkBFC = a->act[0];
     a->unkBFD = a->act[1];
     a->act[0] = act;
@@ -269,11 +234,7 @@ void func_0058D5F0(ActorF2 *a, u8 act, u8 step) {
 /* Starts a new action and step for a monster: it keeps the old action and step so it can go back to them, starts the
    new one from its first piece, sets its random waits for the step (Enemy_RollStepTimer), and marks message 1 to send
    to the other players' machines online. Many monsters' steps call it.
-   In: a, the monster; act, step: the new action and step. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the monster; act, step: the new action and step. Out: nothing. */
 void Actor_SetAction(ActorF2 *a, u8 act, u8 step) {
     a->unkBFC = a->act[0];
     a->unkBFD = a->act[1];
@@ -290,10 +251,7 @@ void Actor_SetAction(ActorF2 *a, u8 act, u8 step) {
    out when a scene starts (which scenes is not worked out yet).
    In: a, the character. Out: nothing.
 
-   How the games differ: File 1's slot is set_actor_action_one_snapshot (commands.c).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's slot is set_actor_action_one_snapshot (commands.c). */
 void func_00601BB0(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 0;
@@ -308,11 +266,7 @@ void func_00601BB0(ActorF2 *a) {
 /* The scissortail's hurt step 1 (in both games' step tables): when a hit lands it plays its recoil (animation 0x20)
    and, when that ends, picks what to do next by its health (Scissortail_PickNextStep). Runs once a frame while the step
    lasts.
-   In: o, the scissortail. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: o, the scissortail. Out: nothing. */
 void Scissortail_RecoilThenRecover(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -326,8 +280,6 @@ void Scissortail_RecoilThenRecover(DrawObjFull *o) {
         break;
     }
 }
-/* Scissortail_ReactToHit below is not built from C yet (NON_MATCHING): the original places its chance numbers
-   differently; 54 words differ. */
 
 /* The chance in per cent, by how much health is left: 4, 8, 20 or 80.
    File 2 only. */
@@ -345,21 +297,17 @@ static inline u16 Health_GetReactChance(f32 ratio) {
 }
 
 /* What the scissortail does after a hit (Scissortail_PickNextStep and func_0062D0A0 hand over to it). When unkC56 bit 1
-   is set and the top byte of its flag word is 0 (what these two mark is not known yet), it takes a chance by how much
+   is set (not known yet what it marks) and it is in posture 0, it takes a chance by how much
    health it has left: 4, 8, 20 or 80 in 100, more the weaker it is. On a hit of the chance, the machine that runs the
    room starts action 1, step 9 (from piece 2 when it is in animation 0x1E or 0x1F); any other machine starts action 1,
    step 4. Otherwise it picks what to do about its target (Scissortail_ReactToTarget).
-   In: a, the scissortail. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the scissortail. Out: nothing. */
 void Scissortail_ReactToHit(ActorD *a) {
     f32 ratio;
     u16 chance;
     u8 owner;
 
-    if ((a->unkC56 & 1) && a->unkBB8.byte[3] == 0) {
+    if ((a->unkC56 & 1) && a->posture == 0) {
         ratio = (f32)a->hp / (f32)a->maxHp;
         chance = Health_GetReactChance(ratio);
         if (random_number(1) % 100 < chance) {
@@ -382,11 +330,7 @@ void Scissortail_ReactToHit(ActorD *a) {
    edge: a quarter turn left (side 0) or right of the way it faces (yaw), as far as D_006DE7B0 scaled by its size. When
    something is there it turns away (action 1, step 3, with the other side as its way; or step 8 in steps 4 to 8).
    In: a, the scissortail; yaw, the way it faces (0x10000 a full turn); side, 0 left or 1 right. Out: 1 when it found
-   something, else 0.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   something, else 0. */
 s32 Scissortail_CheckSideWall(ActorD *a, s16 yaw, s8 side) {
     s32 kind;
     Vec3 to = D_006DE7B0;
@@ -419,11 +363,8 @@ s32 Scissortail_CheckSideWall(ActorD *a, s16 yaw, s8 side) {
    step 0xB it first keeps this frame's place as last frame's (so it does not move); then it builds its tilt (a
    quaternion, four numbers for a turn, at 0xD30) from the surface's up direction (unkD18) and builds its place-and-turn
    table (matrix) and moves (Scissortail_BuildMatrixAndMove).
-   In: a, the scissortail. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00630E60(Actor6c *a) {
+   In: a, the scissortail. Out: nothing. */
+void Scissortail_TiltAndMove(Actor6c *a) {
     if (a->act[0] == 1 && a->act[1] == 0xB) {
         a->pos80[0] = a->pos[0];
         a->pos80[1] = a->pos[1];
@@ -435,10 +376,7 @@ void func_00630E60(Actor6c *a) {
 
 /* Puts a monster in action 1, step 0xC from its first piece. It is entry 0x24 of gEnemySlideStarts, the table of what a
    monster does after a glide (enemy_handlers_f2.c).
-   In: a, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the monster. Out: nothing. */
 void func_00630FE0(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 0xC;
@@ -446,14 +384,11 @@ void func_00630FE0(ActorF2 *a) {
     a->act[3] = 0;
 }
 
-/* Notes a hit on this machine's own player, from Char_TakePendingHit. With a weapon of gWeapons kind 8 (what that kind
-   is is not worked out yet) in hand it counts unkFCA up (to 255 at most); otherwise it keeps the item in hand (unkC8C)
+/* Notes a hit on this machine's own player, from Char_TakePendingHit. With a weapon that has gWeapons flag 8 (not
+   worked out yet) in hand it counts unkFCA up (to 255 at most); otherwise it keeps the item in hand (unkC8C)
    in unkC8F, sets bit 0x20 of unkD96 and keeps its player number in unkDA6. What reads these is not worked out yet; the
    aiming and firing steps also call it.
-   In: a, the character. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the character. Out: nothing. */
 void func_00631C50(ActorD *a) {
     if (a->type == ACTOR_TYPE_PLAYER && a->kind == gGamePlayerNo[0]) {
         if (gWeapons[a->unkCB8].flags & 8) {
@@ -468,16 +403,13 @@ void func_00631C50(ActorD *a) {
     }
 }
 
-/* Answers 1 when a poisoned character (status value 2, "poisoned") gives off its poison bubbles now
+/* Answers 1 when a bleeding character (status value 2) leaves its bleeding effect on the floor now
    (Effect_SpawnUnderOwnerPeriodically asks): not while flag 0x10000 is set (what it marks is not known yet), and only
    while it walks, runs, backs away or turns (motion kinds 1, 2, 3, 7, 0x22 to 0x24, 0x2E, 0x2F, or 0x1A outside step
    0x34) or aims (action 2, step 0x32).
    In: a, the character. Out: 1 or 0.
-   Code note: case 0x1A runs on into the list.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 func_00633B30(ActorD *a) {
+   Code note: case 0x1A runs on into the list. */
+s32 Char_ShouldDripBlood(ActorD *a) {
     if (!(a->unkBB8.word & 2)) {
         return 0;
     }
@@ -509,11 +441,7 @@ s32 func_00633B30(ActorD *a) {
 
 /* Stops a character's head look, so its head turns back to the front: its look mode, turn, angles, what it looks at and
    the wait before the next look are all cleared. Char_UpdateHeadLook calls it when the look ends.
-   In: o, the character. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: o, the character. Out: nothing. */
 void Char_ResetHeadLook(DrawObjFull *o) {
     o->headAngle[1] = 0;
     o->headAngle[0] = 0;
@@ -525,13 +453,9 @@ void Char_ResetHeadLook(DrawObjFull *o) {
     o->lookAt = NULL;
 }
 
-/* Answers 1 while a character aims its gun: action 2 at step 1 or 0x32, or step 2 with a weapon of gWeapons kind 8
-   (what that kind is is not worked out yet). The online update (send_char_update.c) asks it.
-   In: a, the character. Out: 1 or 0.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Answers 1 while a character aims its gun: action 2 at step 1 or 0x32, or step 2 with a weapon that has
+   gWeapons flag 8 (not worked out yet). The online update (send_char_update.c) asks it.
+   In: a, the character. Out: 1 or 0. */
 s32 Char_IsAiming(ActorD *a) {
     if (a->act[0] != 2) {
         return 0;
@@ -548,25 +472,15 @@ s32 Char_IsAiming(ActorD *a) {
     }
     return 0;
 }
-/* The two eased moves below are not built from C yet (NON_MATCHING): the original keeps four addresses in other
-   registers; 81 words differ. */
 
-
-/* Clears a character's status bit 0x08000000 after a hit (Char_TakePendingHit). What the bit marks is not worked out
-   yet.
-   In: a, the character. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Ends a character's walk as a pair (status bit 0x08000000) after a hit (Char_TakePendingHit).
+   In: a, the character. Out: nothing. */
 void func_0063A420(ActorF2 *a) {
     a->unkBB8 &= ~0x08000000;
 }
 
-/* Clears a player's count at 0xD28 (unkD28) after a hit (Char_TakePendingHit). What it counts is not worked out yet.
-   In: p, the character (only a player is changed). Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Starts a player's count of the frames since it was last hit (unkD28) again, as a hit lands (Char_TakePendingHit).
+   In: p, the character (only a player is changed). Out: nothing. */
 void func_0063AAE0(DrawObjFull *p) {
     if (p != NULL && p->type == ACTOR_TYPE_PLAYER) {
         p->unkD28 = 0;
@@ -576,11 +490,7 @@ void func_0063AAE0(DrawObjFull *p) {
 /* Finds a person or monster by the number online messages and aiming use: 0xFF none; 0x80 to 0x87 the players; 0x88 and
    up the computer characters (Npc_FindInUseByModel); below 0x80 the monster of that enemy group. The aiming code uses
    it.
-   In: id, the number. Out: the person or monster, or NULL.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: id, the number. Out: the person or monster, or NULL. */
 void *Actor_FindByNumber(u8 id) {
     u32 n;
     u8 obj;
@@ -608,12 +518,9 @@ void *Actor_FindByNumber(u8 id) {
    more can go in). When the animation has played out, it moves on to part nextAct if the gun is full, no more can go
    in, or this machine's player has let go of the use-item button. Nothing names it in the C yet.
    In: o, the character; it, the gun's place in the room's items; nextAct, the part that comes next. Out: nothing.
-   Name: worked out from what it does.
-   Code note: match: (kept this way to rebuild the original exactly) the early return keeps the jump into this arm as
-   the original has it.
 
-   Games: File 2 only.
-   Versions: Japanese. */
+   Code note: match: (kept this way to rebuild the original exactly) the early return keeps the jump into this arm as
+   the original has it. */
 void Char_LoadWhileHeld(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
@@ -641,12 +548,9 @@ void Char_LoadWhileHeld(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
 /* A second copy of Char_LoadWhileHeld (one round in each time the hands' animation comes round, while the use-item
    button is held), for another loading style; which guns use it is not worked out yet.
    In: o, the character; it, the gun's place; nextAct, the next part. Out: nothing.
-   Name: worked out from what it does.
-   Code note: match: (kept this way to rebuild the original exactly) the early return keeps the jump into this arm as
-   the original has it.
 
-   Games: File 2 only.
-   Versions: Japanese. */
+   Code note: match: (kept this way to rebuild the original exactly) the early return keeps the jump into this arm as
+   the original has it. */
 void Char_LoadWhileHeldB(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
@@ -673,12 +577,9 @@ void Char_LoadWhileHeldB(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
 
 /* A third copy of Char_LoadWhileHeld, for a third loading style; which guns use it is not worked out yet.
    In: o, the character; it, the gun's place; nextAct, the next part. Out: nothing.
-   Name: worked out from what it does.
-   Code note: match: (kept this way to rebuild the original exactly) the early return keeps the jump into this arm as
-   the original has it.
 
-   Games: File 2 only.
-   Versions: Japanese. */
+   Code note: match: (kept this way to rebuild the original exactly) the early return keeps the jump into this arm as
+   the original has it. */
 void Char_LoadWhileHeldC(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
@@ -705,20 +606,14 @@ void Char_LoadWhileHeldC(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
 
 /* Entry 1 of enemy type 63's action table (D_00720090; type 63 is the hidden companion of type 64): it stays hidden and
    sets unkC9E (what that does is not known yet).
-   In: a, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the enemy. Out: nothing. */
 void func_006538F0(ActorF2 *a) {
     a->visible = 0;
     a->unkC9E = 1;
 }
 
 /* Entry 3 of the same table D_00720090: the same as func_006538F0 (hidden, unkC9E set).
-   In: a, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the enemy. Out: nothing. */
 void func_00653E60(ActorF2 *a) {
     a->visible = 0;
     a->unkC9E = 1;
@@ -727,11 +622,7 @@ void func_00653E60(ActorF2 *a) {
 /* Starts a new action and step for a monster: it keeps the old action and step, starts the new one from its first
    piece, sets the waits that go with it (Enemy18_SetStepTimer), and marks message 1 to send to the other
    players' machines. Many monsters' steps call it.
-   In: a, the monster; act, step: the new action and step. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the monster; act, step: the new action and step. Out: nothing. */
 void Enemy_ChangeAction(ActorF2 *a, u8 act, u8 step) {
     a->unkBFC = a->act[0];
     a->unkBFD = a->act[1];
@@ -745,10 +636,7 @@ void Enemy_ChangeAction(ActorF2 *a, u8 act, u8 step) {
 
 /* Puts a monster in action 1, step 0xE from its first piece: entries 0x12 and 0x40 of gEnemySlideStarts, the table of
    what a monster does after a glide (enemy_handlers_f2.c).
-   In: a, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the monster. Out: nothing. */
 void func_0065B640(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 0xE;
@@ -759,10 +647,7 @@ void func_0065B640(ActorF2 *a) {
 /* Sets the two colours of a monster model's first material as it is drawn (Actor_DrawByKindF2): for a monster of def 0
    with unk4 1, the colours in D_007202E0 and D_007202F0; any other gets grey (one tenth and nine tenths of full),
    keeping its see-through amount. Which monster this is is not worked out yet.
-   In: obj, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: obj, the monster. Out: nothing. */
 void f2_func_0065B660(void *obj) {
     ActorF2 *a = obj;
     Material *mat = &gMaterials[((Slot1468 *)a->model)->ids[0]];
@@ -780,10 +665,7 @@ void f2_func_0065B660(void *obj) {
 /* Online: keeps the host's answer to player n's request to pick something up (serverAnswer, at 0xB4C) and which request
    it answers (serverAnswerTo, 0xB4D), in session sub-modes 1 and 2. The pick-up code then reads it. Nothing names this
    function in the C yet.
-   In: n, the player (counted from 1); answer; request. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: n, the player (counted from 1); answer; request. Out: nothing. */
 void func_0065F590(s32 n, s8 answer, s8 request) {
     DrawObjFull *p;
 
@@ -796,13 +678,9 @@ void func_0065F590(s32 n, s8 answer, s8 request) {
 
 /* Clears the online claims when a session starts (Game_InitSession). A claim is a lock that lets only one player at a
    time use a thing (a door, a choice). It clears who holds each claim (0xFF none), the time left, the counts, and a
-   fourth table (D_0048AE50, set to -1; what it holds is not worked out yet).
+   fourth table, the claims' stamps (D_0048AE50, set to -1).
 
-   How the games differ: File 1's initialize_claim_owner_arrays also clears the pending commands.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's initialize_claim_owner_arrays also clears the script's timers. */
 void Claim_ClearOwners(void) {
     memset(gWorldState.claimHolder, 0xFF, sizeof(gWorldState.claimHolder));
     memset(gClaimTimes, 0, sizeof(gClaimTimes));
@@ -812,10 +690,7 @@ void Claim_ClearOwners(void) {
 
 /* The lion's animation events (enemy kind 0x21, the lion in Wild Things): as each of its animations passes set frames,
    it plays footsteps, roars and other sounds, and starts its attacks (Enemy_SetAttackAtFrame; some attacks depend on
-   its variant). Speed is how far the animation moved this frame. Runs once a frame while it is in our room.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   its variant). Speed is how far the animation moved this frame. Runs once a frame while it is in our room. */
 void MotionEvents_00697BA0(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -978,20 +853,14 @@ void MotionEvents_00697BA0(MotionActor *t, f32 speed) {
 
 /* A crow's action, once a frame: it counts how often it came near each player (Enemy_UpdatePlayerInterest, which its
    target choice uses), then runs its current step from the crow's table D_0074EC50.
-   In: t, the crow. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the crow. Out: nothing. */
 void func_006F3020(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0xa);
     D_0074EC50[t->act[1]](t);
 }
 
 /* A crow's action, once a frame: it runs its current step from D_0074EC88 only while it has a target.
-   In: t, the crow. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the crow. Out: nothing. */
 void func_006F4D00(Thing *t) {
     if (t->target != NULL) {
         D_0074EC88[t->act[1]](t);
@@ -999,14 +868,10 @@ void func_006F4D00(Thing *t) {
 }
 
 /* The crow's take-off (step 0xE of its table D_0074EC50), once a frame, by piece: 0 the start (func_006F4DE0), 1 the
-   climb (func_006F4E50), 2 and 3 the next two parts (Enemy_StartDiveAtTarget, Enemy_CheckDiveEnd; not named yet), 4
-   its flight by its
-   speed, tipping forward (Enemy_StepThrown), 5 its flight on until it turns round and goes on its way
-   (Enemy_StepKnockedBack). The player sees the crow lift off and fly.
-   In: t, the crow. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   climb (func_006F4E50), 2 the start of the dive at its target, 3 the check for the dive's end, 4 its flight by
+   its speed, tipping forward (Crow_TakeOffPitch), 5 its flight on until it turns round and goes on its way
+   (Crow_TakeOffEnd). The player sees the crow lift off and fly.
+   In: t, the crow. Out: nothing. */
 void func_006F4D40(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1022,20 +887,17 @@ void func_006F4D40(Thing *t) {
         Enemy_CheckDiveEnd(t);
         break;
     case 4:
-        Enemy_StepThrown(t);
+        Crow_TakeOffPitch(t);
         break;
     case 5:
-        Enemy_StepKnockedBack(t);
+        Crow_TakeOffEnd(t);
         break;
     }
 }
 
 /* The crow's step 0xF: the same take-off pieces as func_006F4D40 (step 0xE). The two steps are the same code; which way
    of taking off each is for is not worked out yet.
-   In: t, the crow. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the crow. Out: nothing. */
 void func_006F5500(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1051,20 +913,17 @@ void func_006F5500(Thing *t) {
         Enemy_CheckDiveEnd(t);
         break;
     case 4:
-        Enemy_StepThrown(t);
+        Crow_TakeOffPitch(t);
         break;
     case 5:
-        Enemy_StepKnockedBack(t);
+        Crow_TakeOffEnd(t);
         break;
     }
 }
 
 /* A monster's action, once a frame: it marks its enemy group as hurt (gEnemySets flag 0x10) and runs its current step
    from jtbl_0074ECB0 (the crow's fall is step 6 of it).
-   In: t, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the monster. Out: nothing. */
 void func_006F5A10(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     jtbl_0074ECB0[t->act[1]](t);
@@ -1074,10 +933,7 @@ void func_006F5A10(Thing *t) {
    its landing runs (Effect_SpawnForEnemy) and the timer is cleared. Nothing names this function in the C yet.
    In: t, the monster. Out: nothing.
    Code note: match: (kept this way to rebuild the original exactly) the height is read through a field at a fixed place
-   so the store does not share its base.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   so the store does not share its base. */
 void func_006F64C0(Thing *t) {
     /* landed: run the landing once */
     if (t->timer0 != 0 && t->pos[1] <= FIELD(t, f32, 0xD40)) {
@@ -1089,10 +945,7 @@ void func_006F64C0(Thing *t) {
 /* A monster's action while it cannot be hit, once a frame: nothing can hit it (move flag 4, no-hit timer held at 255)
    and players' and partners' aim skips it (enemyFlags 0x201); then its current step runs from jtbl_24A408. Nothing
    names this function in the C yet.
-   In: t, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the monster. Out: nothing. */
 void func_006F6510(Thing *t) {
     t->moveFlags |= 4;
     t->noHitTimer = 0xFF;
@@ -1102,10 +955,7 @@ void func_006F6510(Thing *t) {
 
 /* A monster's action, once a frame: it runs its current step from jtbl_0074ECD0 (Enemy_AppearAndSpin is steps 0 and 1).
    Nothing names this function in the C yet.
-   In: t, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the monster. Out: nothing. */
 void func_006F6830(Thing *t) {
     jtbl_0074ECD0[t->act[1]](t);
 }
@@ -1113,10 +963,7 @@ void func_006F6830(Thing *t) {
 /* Step 3 of jtbl_0074ECD0: the monster is hidden and out of play (walls do not stop it, it is not put on the floor,
    nothing can hit it, no one aims at it). Its own hidden step and its group's (gEnemySets hiddenStep) are set to 3 so
    others know where it is.
-   In: t, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the monster. Out: nothing. */
 void func_006F6B80(Thing *t) {
     t->visible = 0;
     t->moveFlags = 0x1F;
@@ -1131,11 +978,7 @@ void func_006F6B80(Thing *t) {
    interest in that person is 250 or more (interest is a score the monster builds up by seeing a person); else it goes
    on idling (Enemy_PickNextIdleStep). It keeps its old action, sets the step's timer and tells the other machines. The
    idle steps of several monsters (the crow among them) call it.
-   In: t, the monster. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the monster. Out: nothing. */
 void Enemy_GoAfterTarget(Thing *t) {
     if (t->target == NULL) {
         return;
@@ -1157,11 +1000,8 @@ void Enemy_GoAfterTarget(Thing *t) {
 
 /* Puts a hit monster in action 3 (hurt): step 7 while it is off the floor (noFloor, as in flight), else step 6. Nothing
    names this function in the C yet.
-   In: t, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_006F74C0(Thing *t) {
+   In: t, the monster. Out: nothing. */
+void Enemy49_StartFall(Thing *t) {
     t->act[0] = 3;
     t->act[2] = 0;
     t->act[3] = 0;
@@ -1172,11 +1012,7 @@ void func_006F74C0(Thing *t) {
     }
 }
 
-/* Stores x, y and z in a point (three numbers).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Stores x, y and z in a point (three numbers). */
 void Vec3_Set(f32 *p, f32 x, f32 y, f32 z) {
     p[0] = x;
     p[1] = y;
@@ -1186,10 +1022,7 @@ void Vec3_Set(f32 *p, f32 x, f32 y, f32 z) {
 /* Entry 0 of the room-job table D_006D5E70: the job's thing becomes kind 3 with variant 0 and number 0 (unk4 1), and
    the character given (other) gets reaction 5 (a script holds its controls). What kind 3 is in the game is not worked
    out yet.
-   In: t, the job's thing; other, the character. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the job's thing; other, the character. Out: nothing. */
 void func_006FC0C0(Thing *t, Thing *other) {
     t->unk4 = 1;
     t->unk5 = 0;
@@ -1201,10 +1034,7 @@ void func_006FC0C0(Thing *t, Thing *other) {
 /* Entry 1 of the room-job table D_006D5E70, once: for job argument 0x1D or 0x1E it gives the character a spot to walk
    to (4550, 0, 7740 facing half a turn, or 4550, 0, 7550 facing 0; game units), a walk-on of 170 game units, and
    reaction 0x18 (walk there). It is File 2's twin of File 1's Job_InitFourTargetPoses, with two spots instead of four.
-   In: j, the job; o, the character. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: j, the job; o, the character. Out: nothing. */
 void func_006FC0F0(Job *j, Thing *o) {
     if ((s8)j->unk5 == 0) {
         j->unk5 = 1;
@@ -1230,11 +1060,7 @@ void func_006FC0F0(Job *j, Thing *o) {
 /* Entry 0 of the room-job table D_0074FDA0: it clears the byte D_00491192, waits until every bit of args[0] is set in
    it, then raises event flag args[1] as ours (EvFlag_PutAsOurs) and ends. What sets the bits (a puzzle's parts, as a
    guess) is not worked out yet.
-   In: j, the job. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: j, the job. Out: nothing. */
 void Job_WaitForBitsSetFlag(Job *j) {
     s32 *args = j->args;
 
@@ -1255,10 +1081,7 @@ void Job_WaitForBitsSetFlag(Job *j) {
    second) while our player is held (reaction 5) and the status screen is closed, then gives the camera and the player
    back (reaction 0). The player sees the view cut away for a moment.
    In: j, the job. Out: nothing.
-   Code note: step 0 runs on into step 1.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Code note: step 0 runs on into step 1. */
 void func_006FD540(Job *j) {
     s32 *args = j->args;
 
@@ -1281,10 +1104,7 @@ void func_006FD540(Job *j) {
 
 /* Entry 3 of the room-job table D_0074FDA0: as func_006FD540 (room camera args[0] for args[1] frames, the player held),
    but at the end it raises event flag args[2] as ours and keeps the camera.
-   In: j, the job. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: j, the job. Out: nothing. */
 void func_006FD630(Job *j) {
     s32 *args = j->args;
 
@@ -1307,23 +1127,17 @@ void func_006FD630(Job *j) {
 
 /* Entry 1 of the action table D_0074FF30 (the monster that walks between rooms): runs its current step from
    jtbl_0074FF60, once a frame.
-   In: t, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_006FE890(Thing *t) {
+   In: t, the monster. Out: nothing. */
+void Enemy41_RunMoveAction(Thing *t) {
     jtbl_0074FF60[t->act[1]](t);
 }
 
-/* Works out how a monster turns to face a point: the nearer way round, at frames turn units (0x10000 a full turn) a
+/* Works out how a monster turns to face a point: the nearer way round, at turnSpeed turn units (0x10000 a full turn) a
    60th of a second (times gFrameStep a frame), and timer0 gets how many frames the turn takes.
-   In: t, the monster; target, the point; frames, the turn speed. Out: nothing.
+   In: t, the monster; target, the point; turnSpeed. Out: nothing.
    @bug: for a turn the other way (more than half a turn round) the time is worked out from diff - 0x8000, not the true
-   0x10000 - diff, so the turn time is wrong (a small turn that way runs too long).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_006FF600(Thing *t, Vec3 *target, s16 frames) {
+   0x10000 - diff, so the turn time is wrong (a small turn that way runs too long). */
+void Enemy41_SetTurnToPoint(Thing *t, Vec3 *target, s16 turnSpeed) {
     Vec3 v;
     u32 diff;
     u32 cur;
@@ -1337,11 +1151,11 @@ void func_006FF600(Thing *t, Vec3 *target, s16 frames) {
     }
     diff -= cur;
     if (diff > 0x8000) {
-        speed = frames * gFrameStep;
+        speed = turnSpeed * gFrameStep;
         t->turnStep = -speed;
         t->timer0 = (diff - 0x8000) / speed;
     } else {
-        speed = frames * gFrameStep;
+        speed = turnSpeed * gFrameStep;
         t->turnStep = speed;
         t->timer0 = diff / speed;
     }
@@ -1349,68 +1163,47 @@ void func_006FF600(Thing *t, Vec3 *target, s16 frames) {
 
 /* Entry 7 of the action table D_0074FF30 (the monster that walks between rooms): runs its current step from
    jtbl_0074FFB0 (its door steps), once a frame.
-   In: t, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00700190(Thing *t) {
+   In: t, the monster. Out: nothing. */
+void Enemy41_RunDoorAction(Thing *t) {
     jtbl_0074FFB0[t->act[1]](t);
 }
 
 /* Entry 3 of the action table D_0074FF30: once a frame it marks the monster's enemy group as hurt (gEnemySets flag
    0x10) and runs its current step from jtbl_0074FFD0.
-   In: t, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the monster. Out: nothing. */
 void func_00701A70(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     jtbl_0074FFD0[t->act[1]](t);
 }
 
-/* An NPC's job while it waits in a conversation (func_00703560, NPC state 7): its turn in the room's talk
+/* An NPC's job while it waits in a conversation (Npc11_Update, NPC state 7): its turn in the room's talk
    (Npc_StepConversationTurn).
-   In: n, the NPC. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: n, the NPC. Out: nothing. */
 void func_00703720(Npc *n) {
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* Does nothing; func_00703560 calls it for one NPC state.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Does nothing; Npc11_Update calls it for one NPC state. */
 void func_00703730(void) {
 }
 
 /* Entry 1 of the action table D_00750110 (the second monster that walks between rooms): runs its current step from
    jtbl_00750140, once a frame.
-   In: t, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_007046C0(Thing *t) {
+   In: t, the monster. Out: nothing. */
+void Enemy41_RunMoveActionB(Thing *t) {
     jtbl_00750140[t->act[1]](t);
 }
 
 /* Entry 2 of the action table D_00750110: runs its current step from jtbl_00750170, once a frame.
-   In: t, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00705060(Thing *t) {
+   In: t, the monster. Out: nothing. */
+void Enemy41_RunAttackActionB(Thing *t) {
     jtbl_00750170[t->act[1]](t);
 }
 
-/* A copy of func_006FF600 (how a monster turns to face a point, and how many frames it takes) for the monster of
-   D_00750110. Nothing names it in the C yet.
-   In: t, the monster; target, the point; frames, the turn speed. Out: nothing.
-   @bug: as in func_006FF600, a turn the other way gets its time from diff - 0x8000, not 0x10000 - diff.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00705530(Thing *t, Vec3 *target, s16 frames) {
+/* A copy of Enemy41_SetTurnToPoint (how a monster turns to face a point, and how many frames it takes) for the monster
+   of D_00750110. Nothing names it in the C yet. In: t, the monster; target, the point; turnSpeed. Out: nothing.
+   @bug: as in Enemy41_SetTurnToPoint, a turn the other way gets its time from diff - 0x8000, not 0x10000 - diff. */
+void Enemy41_SetTurnToPointB(Thing *t, Vec3 *target, s16 turnSpeed) {
     Vec3 v;
     u32 diff;
     u32 cur;
@@ -1424,11 +1217,11 @@ void func_00705530(Thing *t, Vec3 *target, s16 frames) {
     }
     diff -= cur;
     if (diff > 0x8000) {
-        speed = frames * gFrameStep;
+        speed = turnSpeed * gFrameStep;
         t->turnStep = -speed;
         t->timer0 = (diff - 0x8000) / speed;
     } else {
-        speed = frames * gFrameStep;
+        speed = turnSpeed * gFrameStep;
         t->turnStep = speed;
         t->timer0 = diff / speed;
     }
@@ -1437,11 +1230,8 @@ void func_00705530(Thing *t, Vec3 *target, s16 frames) {
 /* A monster leaving by a door (Enemy_LeaveByDoorB): its group moves on along its route (EnemySet_AdvanceRouteCursor),
    it looks up the door's route point (the answer is not used), and its group's entry moves to the room behind the door
    and the other machines are told (EnemySet_MoveThroughLinkAndTell, event 0x23, with a random 0 to 7).
-   In: t, the monster; a, the route node; b, the door link. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00707740(Thing *t, s8 a, void *b) {
+   In: t, the monster; a, the route node; b, the door link. Out: nothing. */
+void Enemy_MoveGroupThroughDoorB(Thing *t, s8 a, void *b) {
     void *seq;
     Vec3 pt;
 
@@ -1456,22 +1246,16 @@ void func_00707740(Thing *t, s8 a, void *b) {
 
 /* Entry 3 of the action table D_00750110: once a frame it marks the monster's enemy group as hurt (gEnemySets flag
    0x10), clears its "told the others" byte and runs its current step from jtbl_007501B0.
-   In: t, the monster. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the monster. Out: nothing. */
 void func_00707EC0(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     t->toldOthers = 0;
     jtbl_007501B0[t->act[1]](t);
 }
 
-/* Says whether an online glide may start for a monster (func_00708C60 asks): 1 when the action the other machine sent
-   (slideAct[0]) is 1 (moving about), 5 or 6. The two branches on def test the same.
-   In: t, the monster. Out: 1 or 0.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Says whether an online glide may start for a monster (Enemy41_IsNearSavedPlace asks): 1 when the action the other
+   machine sent (slideAct[0]) is 1 (moving about), 5 or 6. The two branches on def test the same.
+   In: t, the monster. Out: 1 or 0. */
 s32 func_00708D00(Thing *t) {
     u8 act = t->slideAct[0];
 

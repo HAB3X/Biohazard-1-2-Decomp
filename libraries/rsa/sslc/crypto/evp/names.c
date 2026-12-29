@@ -11,8 +11,7 @@
      read it.
    - block chaining (CBC): each block is mixed with the scrambled block before it.
    - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/evp/names.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -80,9 +79,7 @@
    "DES-CBC"), under both its short and its long name. Out: 1, or 0 on failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_add_cipher
 int EVP_OBJ_add_cipher(c)
 EVP_CIPHER *c;
@@ -104,9 +101,7 @@ EVP_CIPHER *c;
    short and long forms go in too, as second names that lead to the first. Out: 1, or 0 on failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_add_digest
 int EVP_OBJ_add_digest(md)
 EVP_MD *md;
@@ -141,9 +136,7 @@ EVP_MD *md;
    nothing.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_get_cipherbyname
 EVP_CIPHER *EVP_OBJ_get_cipherbyname(name)
 char *name;
@@ -157,9 +150,7 @@ char *name;
 /* Finds a fingerprint method by its name (such as "MD5") in the library's table of names. Out: the method, or nothing.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_get_digestbyname
 EVP_MD *EVP_OBJ_get_digestbyname(name)
 char *name;
@@ -173,9 +164,7 @@ char *name;
 /* Empties the library's table of names of its scrambling and fingerprint methods.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_cleanup
 void EVP_OBJ_cleanup() {
     OBJ_NAME_cleanup(OBJ_NAME_TYPE_CIPHER_METH);
@@ -187,9 +176,7 @@ void EVP_OBJ_cleanup() {
    failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_add_cipher_alias
 int EVP_OBJ_add_cipher_alias(to, from)
 char *to;
@@ -205,9 +192,7 @@ char *from;
    failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_add_digest_alias
 int EVP_OBJ_add_digest_alias(to, from)
 char *to;
@@ -222,9 +207,7 @@ char *from;
 /* Removes a second name of a scrambling method from the table. Out: 1 when it was there, else 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_delete_cipher_alias
 int EVP_OBJ_delete_cipher_alias(name)
 char *name;
@@ -238,9 +221,7 @@ char *name;
 /* Removes a second name of a fingerprint method from the table. Out: 1 when it was there, else 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_delete_digest_alias
 int EVP_OBJ_delete_digest_alias(name)
 char *name;

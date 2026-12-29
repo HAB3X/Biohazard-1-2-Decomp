@@ -1,6 +1,9 @@
 #ifndef CAPSULE_H
 #define CAPSULE_H
 
+/* From Monster Hunter 2's decomp (mh2-decomp). It describes that game; Outbreak's shared Capcom code uses
+   parts of it. */
+
 /*
  * The collision shapes: the capsules and spheres the hit tests and the pushes
  * between players and monsters build, the hit lists' records (HitShape), and
@@ -9,7 +12,6 @@
  */
 
 #include "capcom/common_9.h"
-#include "capcom/objattach.h"
 
 /* A capsule: the segment from a to b and its radius. BoneHit_Place and Player_BodyCapsule write
  * one, Capsule_Copy reads one. */
@@ -125,19 +127,6 @@ s32 Seg_ClipPlane(f32 *cap, f32 *planePoint, f32 *nrm, f32 *out);
 s32 Seg_ClipYRange(void *cap, f32 top, f32 bottom, void *planePoint, f32 *nrm, void *out);
 void Hit_ResetAll(void);
 void Hit_ClearStatusAll(void);
-void HitList_Next(Em *em, HitShape **cur);
-void Em_ApplyHitStatus(Player *target, ObjAttach *attach);
-void Player_UpdateHitTimers(Player *player);
-void ObjAttach_HitObjects(ObjAttach *attach);
-void ObjAttach_HitAll(void);
-s32 ObjAttach_TargetIsRemote(Em *target);
-void ObjAttach_DamageEm(ObjAttach *attach, Player *attacker, Em *em, HitShape *list, HitShape *elist, f32 *out);
-void ObjAttach_DamagePlayer(ObjAttach *attach, Player *attacker, Player *victim, f32 *pos);
-void ObjAttach_SetHitHeading(ObjAttach *attach, Player *target, f32 *from, f32 *to);
-void ObjAttach_LinkTarget(ObjAttach *attach, Player *attacker);
-void ObjAttach_NextMultiHit(ObjAttach *attach);
-void ObjAttach_UpdateTimers(ObjAttach *attach);
-void ObjAttach_UpdateAllTimers(void);
 void HitId_Reset(void);
 u8 HitId_Next(void);
 

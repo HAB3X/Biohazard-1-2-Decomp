@@ -7,6 +7,7 @@
 #include "actor_f2.h"
 #include "options.h"
 #include "row_views_f2.h"
+#include "enemy.h"
 
 typedef struct {
     u8 unk0[0xBBB];
@@ -15,8 +16,8 @@ typedef struct {
     Vec3 normal;        /* 0xD18 */
     Vec3 contact;       /* 0xD24 */
     f32 quat[4];        /* 0xD30 */
-    f32 ceiling;        /* 0xD40 */
-    f32 floor;          /* 0xD44 */
+    f32 floorY;         /* 0xD40: the floor's height under it */
+    s16 savedMotion;    /* 0xD44 */
 } ScissortailSurface;
 
 typedef struct {
@@ -67,7 +68,6 @@ extern Row4 *D_0071F920[];
 extern Row4 *D_0071F924[];
 extern Row4 *D_0071F928[];
 extern u8 D_0024B1D0;
-extern EnemyRowByte D_0071A069[];
 
 void Scissortail_SetStepTimersF2();
 void *memset(void *, int, u32);

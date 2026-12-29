@@ -8,10 +8,7 @@
 #include "enemy_walk_messages_f2.h"
 
 /* Message 0, write: the enemy's actions, timers, place and who it is interested in, in two groups.
-   Runs when Enemy_WriteMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_WriteMessage calls it. */
 void Enemy_WritePlaceStepMsg0(ActorF2 *o, NetRecord *rec) {
     s8 left;
     u8 *p;
@@ -44,10 +41,7 @@ void Enemy_WritePlaceStepMsg0(ActorF2 *o, NetRecord *rec) {
 }
 
 /* Message 1, write: message 0 with the interest in one group.
-   Runs when Enemy_WriteMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_WriteMessage calls it. */
 void Enemy_WritePlaceStepMsg1(ActorF2 *o, NetRecord *rec) {
     s8 left;
     u8 *p;
@@ -80,10 +74,7 @@ void Enemy_WritePlaceStepMsg1(ActorF2 *o, NetRecord *rec) {
 
 /* Message 14, apply: starts a step of action 1 towards a nav point, at the place of the message, sliding there when it
    can. Returns the enemy or NULL.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *Enemy_ApplyNodeStepMsg14(NetRecord *rec, NodeStepMsg *m) {
     ActorF2 *e;
     u16 i;
@@ -126,10 +117,7 @@ ActorF2 *Enemy_ApplyNodeStepMsg14(NetRecord *rec, NodeStepMsg *m) {
 
 /* Message 19, apply: starts a step of action 5 against the player of the message, sliding to the place it gives.
    Returns the enemy or NULL.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *Enemy_ApplyTargetStepMsg19(NetRecord *rec, WalkStepMsg *m) {
     ActorF2 *e;
     u16 i;
@@ -169,10 +157,7 @@ ActorF2 *Enemy_ApplyTargetStepMsg19(NetRecord *rec, WalkStepMsg *m) {
 
 /* Message 64, apply: gives the enemy the place, actions, goal and target (a player or another enemy) of the message.
    Returns the enemy or NULL.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *Enemy_ApplyChaseMsg64(NetRecord *rec, ChaseMsg *m) {
     ActorF2 *e;
 
@@ -214,10 +199,7 @@ ActorF2 *Enemy_ApplyChaseMsg64(NetRecord *rec, ChaseMsg *m) {
 
 /* Message 67, apply: gives the enemy the actions of the message and slides it to its place; type 41 and Thanatos are
    put there at once. Returns the enemy or NULL.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *Enemy_ApplyActionMsg67(NetRecord *rec, ActionStepMsg *m) {
     ActorF2 *e;
     u16 i;
@@ -258,10 +240,7 @@ ActorF2 *Enemy_ApplyActionMsg67(NetRecord *rec, ActionStepMsg *m) {
 
 /* Message 68, apply: message 67 with the nav points the enemy comes from and goes to, and two more bytes for type 33.
    Returns the enemy or NULL.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *Enemy_ApplyNodeActionMsg68(NetRecord *rec, NodeActionMsg *m) {
     ActorF2 *e;
     u16 i;
@@ -303,10 +282,7 @@ ActorF2 *Enemy_ApplyNodeActionMsg68(NetRecord *rec, NodeActionMsg *m) {
 
 /* Sends the message in gNetMsg about an enemy to the other players: only from the one who runs its room, and to 2, 3 or
    4 by the enemy's type. Messages 4 and 50 always go to 4.
-   Runs when EnemySet_MoveThroughLinkAndTell, EnemySet_SendToRoom and Enemy_SendChangedMessage call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when EnemySet_MoveThroughLinkAndTell, EnemySet_SendToRoom and Enemy_SendChangedMessage call it. */
 void Enemy_PublishNetMessage(ActorF2 *o) {
     s32 to = 2;
 
@@ -353,11 +329,8 @@ void Enemy_PublishNetMessage(ActorF2 *o) {
 }
 
 /* Moves an enemy's set to a point of another room and tells the other players (message 0x23). Only online, and not for
-   a set that is another's.
-   Runs when func_005DA620 calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   an enemy that a script moves.
+   Runs when func_005DA620 calls it. */
 void EnemySet_SendToRoom(ActorF2 *o, s32 room, s32 step, s32 msg) {
     f32 pos[3];
     s8 left;

@@ -1,7 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BBBC80_3.c */
-/* netdnas: works out a memory-scrambling plan. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+/* netdnas: works out a memory-scrambling plan. The words these comments use are explained in libraries/README.md. */
 
 #include "rcom/netdnas_bsafe.h"
 
@@ -11,9 +10,7 @@
    the top 4 bits. open-bn's copy of the DNAS code has the same routine; its scramble and unscramble routines then run
    that many steps, each picking one of its mixing routines by the step number. Out: the plan. One of four identical
    copies in this program.
-   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online). */
 // src: PES6 src/overlays/https/func_00BBBC80.c func_00BBBC80
 s32 func_00742968(s32 selection) {
     return wordTransformSchedule(selection);

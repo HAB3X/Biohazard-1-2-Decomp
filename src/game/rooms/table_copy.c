@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > rooms > table_copy.c */
 /* Copying the last three tables of a room's effects file (two tables of eight-byte entries, then one of four-byte
-   entries) when the room's effects load.
-
-   Games: Both games.
-   Versions: Japanese. */
+   entries) when the room's effects load. */
 
 #include "common.h"
 #include "sce.h"
@@ -26,11 +23,7 @@ typedef struct {
 
    In: src, the tables as the file holds them (three counts, then the tables); output, the record that gets the three
    start places; dst, where the copy goes. Out: nothing.
-   Runs as a room's effects load (load_room_effects, charload.c). What the tables hold is not known yet.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs as a room's effects load (load_room_effects, charload.c). What the tables hold is not known yet. */
 void RoomData_CopyThreeTables(RoomBlk *src, void *output, u8 *dst) {
     s32 n0 = src->n0;
     s32 n1 = src->n1;

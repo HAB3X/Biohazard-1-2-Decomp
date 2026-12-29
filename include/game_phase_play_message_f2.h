@@ -10,7 +10,7 @@ void RoomSounds_EndAndClearF2(void);
 void update_flagged_player_objects(void);
 s32 func_1BB080(void);
 void func_34C200(void);
-void func_00652D20(void);
+void Face_UpdateMotion(void);
 void WeaponSound_LoadBank();
 void Grid_ClearPushes(void);
 

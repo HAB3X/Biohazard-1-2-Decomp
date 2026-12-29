@@ -7,10 +7,7 @@
 
 /* Updates a gamma hunter for one frame: its target's distance and angle, hits, the water it is in, the step of its
    action, movement, knockbacks and the message of the frame.
-   Runs as entry 18 of the table that Placement_CreateRoomEnemies reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 18 of the table that Placement_CreateRoomEnemies reads. */
 void GammaHunter_UpdateF2(ActorF2 *o) {
     ActorF2 *who;
     u8 r;
@@ -54,7 +51,7 @@ void GammaHunter_UpdateF2(ActorF2 *o) {
     } else {
         memset(o->velocity, 0, 0xC);
     }
-    Enemy_AddToHittableList(o);
+    Enemy_AddToPushList(o);
     Enemy_RunKnockbacks(o, D_007184D8, &o->unkCF0);
     Enemy_SendChangedMessage(o, (s8)o->unkC54);
 }

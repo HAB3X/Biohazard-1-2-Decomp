@@ -1,9 +1,7 @@
 /* BOTH GAMES | engine > text > sjis_to_jis.c */
 /* Japanese letters: turning the number a letter is stored as (Shift JIS) into the number the font files use (JIS).
    font.c calls it for every Japanese letter it draws. From Monster Hunter 2's decomp (mh2-decomp, CC0):
-   src/sub_main/font.c.
-   Games: Both games.
-   Versions: Japanese. */
+   src/sub_main/font.c. */
 #include "capcom/common_9.h"
 #include "capcom/font.h"
 
@@ -23,10 +21,7 @@
 
    Name: from Monster Hunter 2's decomp.
    Code note: lead and trail are second copies of the two parts kept as large numbers (MWCC_LONG), as the original
-   works part of the sum; they change no result.
-
-   Games: Both games.
-   Versions: Japanese. */
+   works part of the sum; they change no result. */
 // src: MH2 0x002E7B80
 s32 Font_SjisToJis(u32 sjis) {
     s32 jisHigh = (sjis >> 8) & 0xFF;       /* the first part; becomes the row */

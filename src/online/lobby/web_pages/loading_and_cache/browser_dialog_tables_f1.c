@@ -1,9 +1,7 @@
 /* FILE 1 JP/US ONLY | online > lobby > web pages > loading and cache > browser_dialog_tables_f1.c */
 /* File 1's browser: the words of its menu and of its login, registration and connection dialogs. BsStrtblGet
    (browser_memory.c) answers them by table and number. The shortest texts and two small lists are in the main program
-   (browser_texts_f1.c).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   (browser_texts_f1.c). */
 
 #include "common.h"
 #include "browser_dialog_tables_f1_decls.h"

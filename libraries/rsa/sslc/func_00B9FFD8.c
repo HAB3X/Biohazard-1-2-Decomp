@@ -8,8 +8,7 @@
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
      vouches for it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 #include "nethttp/sslc/stack.h"
@@ -23,12 +22,7 @@ typedef struct buf_mem_st {
 
 extern void BUF_MEM_free(BUF_MEM *a);
 
-typedef struct X509_name_entry_st {
-    ASN1_OBJECT *object;
-    ASN1_STRING *value;
-    int set;
-    int size;
-} X509_NAME_ENTRY;
+typedef struct X509_name_entry_st X509_NAME_ENTRY;
 
 typedef struct X509_name_st {
     unsigned char reserved_0000[4];
@@ -43,9 +37,7 @@ extern void X509_NAME_ENTRY_free(X509_NAME_ENTRY *a);
 /* Frees a certificate-name record with all its parts.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9FFD8.c func_00B9FFD8
 void X509_NAME_free(X509_NAME *a) {
     BUF_MEM_free(a->bytes);

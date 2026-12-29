@@ -11,7 +11,7 @@ typedef struct {
     u8 unk0[0x20];
     s32 unk20[3][10];           /* 0x0020: per D_00306645, a bit per description found */
     u8 unk98[0x4C8 - 0x98];
-    s32 itemBits[5][2];         /* 0x04C8: per scenario, a bit per item found */
+    s32 eventBits[5][2];         /* 0x04C8: per scenario, a bit per event done */
     u8 unk4F0[0x678 - 0x4F0];
     SaveBlock file[1];          /* 0x0678 */
     u32 found[8];               /* 0x235C */
@@ -147,8 +147,8 @@ s32 format_single_play_scenario_clear(void) {
             s32 b;
 
             line++;
-            a = CAP9999(SAVE.file[0].record[i].unk2);
-            b = CAP9999(SAVE.file[0].record[i].unk0);
+            a = CAP9999(SAVE.file[0].record[i].clears);
+            b = CAP9999(SAVE.file[0].record[i].plays);
             sprintf(gRecordPageLines[line], D_0054F350, get_scenario_short_name(i), a, text[2], b, text[2]);
         }
     }
@@ -179,7 +179,7 @@ s32 format_single_play_scenario_clear(void) {
             sprintf(gRecordPageLines[line], D_0054F3F8, get_scenario_heading(i));
             line++;
             for (j = 0; j < 64; j++) {
-                if (SAVE.itemBits[i][j >> 5] & (1 << (j & 0x1F))) {
+                if (SAVE.eventBits[i][j >> 5] & (1 << (j & 0x1F))) {
                     sprintf(gRecordPageLines[line], D_0054F408, decode_event_list_text(i, j));
                     line++;
                 }

@@ -2,14 +2,12 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdtst.c */
 /* CRI Sofdec clock (SFTST): steadies a movie's time against the CPU's timer.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdtst.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/string_2.h"
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/stdio_2.h"
 
-/* The column headings (comma-separated) that the developers' record begins with.
-   Name: worked out from what it does. */
+/* The column headings (comma-separated) that the developers' record begins with. */
 typedef struct SftstColumns {
     char s[0x112];
 } SftstColumns;
@@ -38,9 +36,7 @@ void sftst_DebWrite(SfdTst *tst);
    a second (16,683, about one sixtieth), jump straight to the sound's time when more than 200,000 millionths (0.2
    seconds) off, and average the last 10 differences.
    Runs when the game sets up a movie player with sound (sfadxt_InitInf).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c SFTST_Create
 void SFTST_Create(SfdTst *p) {
     memset(p, 0, sizeof(SfdTst));
@@ -83,9 +79,7 @@ void SFTST_Create(SfdTst *p) {
 
 /* Clears the smoother's list of recent differences and counts the reset.
    Runs when the smoother is set up, and while a movie plays whenever the clock is restarted or jumps (SFTST_Calc).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c sftst_ResetHist
 void sftst_ResetHist(SfdTst *tst) {
     memset(tst->values, 0, sizeof(tst->values));
@@ -95,9 +89,7 @@ void sftst_ResetHist(SfdTst *tst) {
 
 /* Switches the clock smoother on (1) or off (0).
    Runs when the game sets up a movie player with sound (sfadxt_InitInf).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetTstFlg
 void SFTST_SetTstFlg(SfdTst *tst, int value) {
     tst->tstflg = value;
@@ -106,9 +98,7 @@ void SFTST_SetTstFlg(SfdTst *tst, int value) {
 /* Sets how far the smoothed time may drift from the sound's time before it is nudged back: a count and the counts that
    make a second. Out: the new count.
    Runs when the game sets up a movie player with sound (sfadxt_InitInf).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetTolerance
 long SFTST_SetTolerance(SfdTst *tst, SfdRatio *ratio) {
     tst->tolerance = ratio->num;
@@ -119,9 +109,7 @@ long SFTST_SetTolerance(SfdTst *tst, SfdRatio *ratio) {
 /* Sets how far the smoothed time may be off before it jumps straight to the sound's time: a count and the counts that
    make a second.
    Runs when the game sets up a movie player with sound (sfadxt_InitInf).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetExcessErr
 void SFTST_SetExcessErr(SfdTst *tst, SfdRatio *ratio) {
     tst->excess = ratio->num;
@@ -130,9 +118,7 @@ void SFTST_SetExcessErr(SfdTst *tst, SfdRatio *ratio) {
 
 /* Sets the time added when the smoothed clock first starts: a count and the counts that make a second.
    Runs when the game sets up a movie player with sound (sfadxt_InitInf).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetAdjStart
 void SFTST_SetAdjStart(SfdTst *tst, SfdRatio *ratio) {
     tst->adj_start = ratio->num;
@@ -142,9 +128,7 @@ void SFTST_SetAdjStart(SfdTst *tst, SfdRatio *ratio) {
 /* Sets the time added when the smoothed clock carries on after a pause: a count and the counts that make a second. Out:
    the new count.
    Runs when the game sets up a movie player with sound (sfadxt_InitInf).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetAdjPoff
 long SFTST_SetAdjPoff(SfdTst *tst, SfdRatio *ratio) {
     tst->adj_poff = ratio->num;
@@ -154,9 +138,7 @@ long SFTST_SetAdjPoff(SfdTst *tst, SfdRatio *ratio) {
 
 /* Sets how many recent differences the smoother averages. A count of 0 or less is ignored.
    Runs when the game sets up a movie player with sound (sfadxt_InitInf).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetMovaveRange
 void SFTST_SetMovaveRange(SfdTst *tst, int count) {
     if (count > 0) {
@@ -166,9 +148,7 @@ void SFTST_SetMovaveRange(SfdTst *tst, int count) {
 
 /* Pauses the smoothed clock (1) or lets it carry on (0).
    Runs when the movie's sound is paused or carries on (sfadxt_WtPause).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c SFTST_Pause
 void SFTST_Pause(SfdTst *tst, unsigned int pastat) {
     tst->pastat = pastat;
@@ -176,9 +156,7 @@ void SFTST_Pause(SfdTst *tst, unsigned int pastat) {
 
 /* Sets whether the smoothed time is kept in step with the sound's time (1) or not (0).
    Runs while a movie plays, when the sound decoder checks whether its sound has ended (sfadxt_ChkTermFlg).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetAdjFlg
 void SFTST_SetAdjFlg(SfdTst *tst, int on) {
     tst->adjflg = on;
@@ -187,9 +165,7 @@ void SFTST_SetAdjFlg(SfdTst *tst, int on) {
 /* Adds a new difference to the smoother's list, over the oldest one once the list is full. Out: the average of the
    list.
    Runs while a movie plays (SFTST_Calc).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c sftst_UpdateMovAve
 int sftst_UpdateMovAve(SfdTst *tst, int value) {
     int *pos = &tst->pos;
@@ -205,9 +181,7 @@ int sftst_UpdateMovAve(SfdTst *tst, int value) {
 
 /* Takes a correction just made off every difference in the smoother's list, so the average matches the corrected clock.
    Runs while a movie plays (SFTST_Calc).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c sftst_ModifyHist
 void sftst_ModifyHist(SfdTst *tst, int delta) {
     int i;
@@ -219,9 +193,7 @@ void sftst_ModifyHist(SfdTst *tst, int delta) {
 
 /* Gives the average of the smoother's recent differences.
    Runs while a movie plays (sftst_UpdateMovAve, sftst_ModifyHist).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c sftst_CalcMovAve
 int sftst_CalcMovAve(SfdTst *tst) {
     int count = tst->count;
@@ -236,8 +208,7 @@ int sftst_CalcMovAve(SfdTst *tst) {
 /* Sets the memory the clock smoother writes its record for developers into.
    Nothing calls it, so the developers' record is never written.
    Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games; File 2 also has its own copy in sfdtst_f2.c.
-   Versions: Japanese. */
+   Games: Both games; File 2 also has its own copy in sfdtst_f2.c. */
 // src: DW4 src/cri/sfdtst.c SFDEB_InitTst
 void SFDEB_InitTst(char *buf, int size) {
     sftst_debout_buf = buf;
@@ -247,9 +218,7 @@ void SFDEB_InitTst(char *buf, int size) {
 /* Empties the developers' record and writes its column headings (sftst_debout_columns); later lines start again after
    the headings when the memory fills. Without memory for the record it does nothing, which is always so in both games.
    Runs when the smoother is set up (SFTST_Create).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c sftst_DebInit
 void sftst_DebInit(void) {
     SftstColumns columns = sftst_debout_columns;
@@ -268,9 +237,7 @@ void sftst_DebInit(void) {
    a second), or the smoother off, the sound's time is passed through.
    Runs while a movie with sound plays, each time the movie asks the sound for its time (sfadxt_GetTimeTst); the player
    sees the pictures keep in step with the sound.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c SFTST_Calc
 void SFTST_Calc(SfdTst *tst, SfdRatio *mt, SfdRatio *hlp, SfdRatio *out) {
     long adj;
@@ -392,9 +359,7 @@ void SFTST_Calc(SfdTst *tst, SfdRatio *mt, SfdRatio *hlp, SfdRatio *out) {
    Code note: the format text is put in a variable before the sums; written straight into sprintf the code comes out
    different.
    Runs while a movie plays (SFTST_Calc).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdtst.c sftst_DebWrite
 void sftst_DebWrite(SfdTst *tst) {
     char buf[256];

@@ -6,11 +6,7 @@
 #include "enemy_set_route_walk_f2.h"
 
 /* Once in a while: takes a set to the next point of its room, or to the next room of the route when there is none left.
-   Returns 1 when it changed the room.
-   Runs when func_006F2740 calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Returns 1 when it changed the room. Runs when EnemySet_RunWildThingsOp calls it. */
 s32 EnemySet_WalkFixedRoute(void *who, RouteStepWork *w) {
     s8 tri[3];
     f32 pos[3];

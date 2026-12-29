@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > dog_recoil_and_twitch_f2_decls.h */
+/* FILE 2 ONLY | include > dog_recoil_and_twitch_f2_decls.h */
 #ifndef DOG_RECOIL_AND_TWITCH_F2_DECLS_H
 #define DOG_RECOIL_AND_TWITCH_F2_DECLS_H
 

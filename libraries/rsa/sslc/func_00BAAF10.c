@@ -16,8 +16,7 @@
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
    - text-armoured file (PEM), base-64: a key or certificate written as plain letters between BEGIN and END lines;
      base-64 writes any 3 bytes as 4 letters or digits.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -37,9 +36,7 @@ extern int X509_load_cert_file(X509_LOOKUP *ctx, char *file, int type);
    `argl` (1 text-armoured, 2 plain packed bytes). Out: 1 when something was loaded, 0 when not.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BAAF10.c func_00BAAF10
 int by_file_ctrl(X509_LOOKUP *ctx, int cmd, char *argp, long argl, char **ret) {
     int ok = 0;

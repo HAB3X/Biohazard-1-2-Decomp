@@ -2,10 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdsync_scan.c */
 /* CRI Sofdec joined files (SFCON): the time in the file now playing.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdsync.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define sfd_Lock SFLIB_LockCs
-#define sfd_Unlock SFLIB_UnlockCs
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 
@@ -16,9 +13,7 @@
    answer. Step 2: under the library's lock (see libraries/README.md), so the totals do not change meanwhile, look back
    through the last 32 files' end times for the file the time falls in, and take that file's start off the time.
    Nothing in either game calls it; it came with CRI's library.
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfdsync.c SFD_GetTimePerFile
 int SFD_GetTimePerFile(SfdPly *hn, int *time, int *unit, int *pos) {
     char guard[16];
@@ -45,7 +40,7 @@ int SFD_GetTimePerFile(SfdPly *hn, int *time, int *unit, int *pos) {
         return ret;
     }
     /* Step 2. Under the lock: find the file the time falls in among the last 32. */
-    sfd_Lock(guard);
+    SFLIB_LockCs(guard);
     n = tim->tally.count;
     for (i = 0; i < 32; i++) {
         elapsed = UTY_MulDiv(tim->tally.history[n % 32], *unit, rate);
@@ -59,6 +54,6 @@ int SFD_GetTimePerFile(SfdPly *hn, int *time, int *unit, int *pos) {
     if (*time < 0) {
         *time = 0;
     }
-    sfd_Unlock(guard);
+    SFLIB_UnlockCs(guard);
     return ret;
 }

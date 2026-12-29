@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsflsc_0_mwPlyStartAfsLp.c */
 /* CRI Sofdec player: looping a movie from an archive.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/lsc.h"
 #include "cri/cri_mwsfd.h"
 
@@ -16,9 +15,7 @@ extern char D_00221FB0[];
    the player; the archive's number; the file's number in it. An invalid player is reported as an error.
    Movie_StartSelectLoop, Movie_PlaySmallLoop and Movie_LoopFile call it to play a looping movie, such as the small
    256-by-224 one.
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/mwsflsc.c mwPlyStartAfsLp
 void mwPlyStartAfsLp(MwsfdPly *ply, int patid, int fid) {
     if (MWSFD_IsEnableHndl(ply) == 0) {

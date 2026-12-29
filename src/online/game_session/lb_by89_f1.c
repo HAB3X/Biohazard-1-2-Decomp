@@ -2,9 +2,7 @@
 /* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/lobby/b/lb_by89.c.
    The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names. Everything else of MH1's file is a declaration here.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   symbol lists give the asm the same names. Everything else of MH1's file is a declaration here. */
 #include "capcom/lobby_s.h"
 #include "capcom/lbsys_g.h"
 
@@ -14,7 +12,7 @@
    the game's four players there (aq_shop.h). Runs when the lobby hands a room's players over to the game about to start
    (Match_TakeRoomMembers calls it by its address, func_823FD0).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: File 1 only.
+
    Versions: Japanese; File 1's USA release has it too.
    Not in the PAL release. */
 // src: MH1 0x00536710

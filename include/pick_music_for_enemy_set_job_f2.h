@@ -5,17 +5,9 @@
 #include "common.h"
 #include "job.h"
 #include "options.h"
+#include "enemy.h"
 #include "row_views_f2.h"
 #include "world_state.h"
-
-/* A set of enemies, as far as its kind. */
-typedef struct {
-    u8 unk0[2];
-    u8 kind;            /* 0x02 */
-    u8 pad3;            /* 0x03 */
-    u8 row;             /* 0x04 */
-    u8 unk5[0x5B];
-} MusicEnemySet;
 
 /* The job, as far as what it plays. */
 typedef struct {
@@ -27,10 +19,7 @@ typedef struct {
     s16 last;           /* 0x10 */
 } MusicJob;
 
-extern MusicEnemySet gEnemySets[];
-extern EnemyRowByte D_0071A052[];
-extern EnemyRowByte gEnemySetsReleased[];
-extern u32 gEnemyGroupsGone[];
+extern u32 gEnemyGroupsOn[];
 extern u32 D_0048ACD0[];
 extern u16 gOptionsRoom[];
 

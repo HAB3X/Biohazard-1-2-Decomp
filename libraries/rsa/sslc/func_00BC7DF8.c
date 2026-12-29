@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC7DF8.c.
    Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); SSL, TLS, handshake: the agreed
    way two computers set up a scrambled link; the opening exchange of keys and certificates is the handshake. SSL 2, SSL
-   3 and TLS 1 are its versions. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   3 and TLS 1 are its versions. Other words: libraries/README.md. */
 
 extern int ssl2_num_ciphers(void);
 
@@ -18,9 +17,7 @@ extern int ssl3_num_ciphers(void);
 /* Counts the cipher choices of SSL 2 and SSL 3 together.
    Name: from Monster Hunter 1's symbols (the same library).
    Used while the game's HTTPS link is set up and used. Nothing calls it by name; it sits in a table of functions (in
-   sslc_extra_tables_f1.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   sslc_extra_tables_f1.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BC7DF8.c func_00BC7DF8
 int ssl23_num_ciphers() {
     return ssl3_num_ciphers() + ssl2_num_ciphers();

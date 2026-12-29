@@ -86,7 +86,7 @@ typedef struct {
     u16 block;
     u32 flags;
     u8 pad8[0xC - 8];
-    f32 origin[3];
+    f32 colour[3];      /* 0x0C: red, green, blue */
     u8 pad18[0x1C - 0x18];
     s32 clearA;
     s32 clearB;

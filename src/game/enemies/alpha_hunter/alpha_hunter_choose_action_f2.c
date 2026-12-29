@@ -3,10 +3,7 @@
 /* The alpha hunter, MA-124 (enemy type 22): File 2's own version of choosing its next action, with
    the tests it uses.
 
-   When the game runs them: the steps call it when they end or need a new plan. Distances are game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs them: the steps call it when they end or need a new plan. Distances are game units. */
 
 #include "common.h"
 #include "object.h"
@@ -29,10 +26,7 @@ s32 AlphaHunter_TryStartAttackF2(Thing *t);
      - while its interest in the target (a score it keeps for each player and NPC from what it sees) is below 250, it
        idles or roams (AlphaHunter_StartIdleOrRoam)
      - otherwise it tries to start an attack (AlphaHunter_TryStartAttackF2); with none it starts the chase (action 1,
-       step 3) with fresh step timers and tells the other players' machines
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+       step 3) with fresh step timers and tells the other players' machines */
 void AlphaHunter_ChooseNextAction(Thing *t) {
     if (t->target == NULL) {
         return;

@@ -41,65 +41,65 @@ s32 Char_StepWalkWhileAiming(AimWalker *o) {
     }
     diff = (angle - o->rot[1]) & 0xFFFF;
     if (diff < 0x2000 || diff >= 0xE000) {
-        if (o->upperMotion == D_007194D0[row][0]) {
+        if (o->legMotion == D_007194D0[row][0]) {
             return 1;
         }
-        if (o->upperMotion == D_007194D0[row][3] && diff <= 0x1FFF && diff >= 0x18E4) {
+        if (o->legMotion == D_007194D0[row][3] && diff <= 0x1FFF && diff >= 0x18E4) {
             return 1;
         }
-        if (o->upperMotion == D_007194D0[row][2] && diff > 0xE000 && diff <= 0xE71B) {
+        if (o->legMotion == D_007194D0[row][2] && diff > 0xE000 && diff <= 0xE71B) {
             return 1;
         }
         o->condition = 0;
         frame = Char_GetMotionLoopFrame(o, (u16)(*(s16 *)&D_007194D0[row][0]), 0);
         ref = *Char_GetMotionRef(o, D_007194D0[row][0]);
         o->condition = cond;
-        o->upperMotion = D_007194D0[row][0];
+        o->legMotion = D_007194D0[row][0];
     } else if (diff >= 0x2000 && diff <= 0x5FFF) {
-        if (o->upperMotion == D_007194D0[row][3]) {
+        if (o->legMotion == D_007194D0[row][3]) {
             return 1;
         }
-        if (o->upperMotion == D_007194D0[row][0] && diff <= 0x271B) {
+        if (o->legMotion == D_007194D0[row][0] && diff <= 0x271B) {
             return 1;
         }
-        if (o->upperMotion == D_007194D0[row][1] && diff >= 0x58E4) {
+        if (o->legMotion == D_007194D0[row][1] && diff >= 0x58E4) {
             return 1;
         }
         o->condition = 0;
         frame = Char_GetMotionLoopFrame(o, (u16)(*(s16 *)&D_007194D0[row][0]), 0);
         ref = *Char_GetMotionRef(o, D_007194D0[row][3]);
         o->condition = cond;
-        o->upperMotion = D_007194D0[row][3];
+        o->legMotion = D_007194D0[row][3];
     } else if (diff >= 0x6000 && diff <= 0x9FFF) {
-        if (o->upperMotion == D_007194D0[row][1]) {
+        if (o->legMotion == D_007194D0[row][1]) {
             return 1;
         }
-        if (o->upperMotion == D_007194D0[row][3] && diff <= 0x671B) {
+        if (o->legMotion == D_007194D0[row][3] && diff <= 0x671B) {
             return 1;
         }
-        if (o->upperMotion == D_007194D0[row][2] && diff >= 0x98E4) {
+        if (o->legMotion == D_007194D0[row][2] && diff >= 0x98E4) {
             return 1;
         }
         o->condition = 0;
         frame = Char_GetMotionLoopFrame(o, (u16)(*(s16 *)&D_007194D0[row][0]), 0);
         ref = *Char_GetMotionRef(o, D_007194D0[row][1]);
         o->condition = cond;
-        o->upperMotion = D_007194D0[row][1];
+        o->legMotion = D_007194D0[row][1];
     } else {
-        if (o->upperMotion == D_007194D0[row][2]) {
+        if (o->legMotion == D_007194D0[row][2]) {
             return 1;
         }
-        if (o->upperMotion == D_007194D0[row][1] && diff <= 0xA71B) {
+        if (o->legMotion == D_007194D0[row][1] && diff <= 0xA71B) {
             return 1;
         }
-        if (o->upperMotion == D_007194D0[row][0] && diff >= 0xD8E4) {
+        if (o->legMotion == D_007194D0[row][0] && diff >= 0xD8E4) {
             return 1;
         }
         o->condition = 0;
         frame = Char_GetMotionLoopFrame(o, (u16)(*(s16 *)&D_007194D0[row][0]), 0);
         ref = *Char_GetMotionRef(o, D_007194D0[row][2]);
         o->condition = cond;
-        o->upperMotion = D_007194D0[row][2];
+        o->legMotion = D_007194D0[row][2];
     }
     func_005A5000(o, &ref, frame, 20.0f, 0);
     Actor_SetTrackRestartMarks(o);

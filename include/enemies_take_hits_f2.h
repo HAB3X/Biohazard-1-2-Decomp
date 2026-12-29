@@ -12,7 +12,6 @@ typedef struct {
 } HalfPair;
 
 extern u8 gFrameStep;
-extern EnemyRowByte gEnemySetsDead[];
 extern HalfPair D_249B28;
 extern void (*gHitEffects[])();
 extern ActorF2 *gCaterpillarAttacker;
@@ -21,13 +20,13 @@ extern s16 D_0073C58A[];
 extern s16 D_0073C59C[];
 extern s16 D_0073C5A2[];
 extern HalfPair D_249FC0;
-extern HalfPair D_249AF0;
+extern HalfPair gDogKnockbackPairs;
 
 void request_spatial_actor_sound_bank12();
 s32 Caterpillar_IsRoomOwner();
 void EvFlag_PutAsOurs(s32 id, s32 on);
 s16 Geom_HeadingTo();
-void Enemy_StartReactionTimerAtStep();
+void Enemy_StartSetTimerAtStep();
 void Knockback_StartRandomPair();
 s32 Enemy_ApplyHitDamage();
 s32 Zombie_IsDeadToRespawnF2();
@@ -36,7 +35,7 @@ void Player_ClearFrameCounterD2C();
 void Player_CountHit();
 void get_angles_between_characters();
 s32 Enemy_SwitchTargetToAttacker();
-void Net_ReportHit();
+void Log_NoteHelpfulHit();
 
 s32 Dog_TakeHit(ActorF2 *o);
 s32 Enemy45_TakeHit(ActorF2 *o);

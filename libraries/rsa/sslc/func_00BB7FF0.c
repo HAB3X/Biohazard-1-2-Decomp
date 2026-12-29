@@ -5,8 +5,7 @@
    certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7FF0.c.
    Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go; object number (NID): SSL-C's own
-   number for one standard name, such as an algorithm or a certificate field. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   number for one standard name, such as an algorithm or a certificate field. Other words: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 #include "nethttp/sslc/asn1.h"
@@ -33,9 +32,7 @@ extern int init_added();
    @bug: when OBJ_dup fails, the error path frees the four entries of ao before any has been set (as SSLeay's
    obj_dat.c does).
    Name: from Monster Hunter 1's symbols (the same library).
-   Used inside the secure-connection library the game's HTTPS link runs on. Called by OBJ_create.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used inside the secure-connection library the game's HTTPS link runs on. Called by OBJ_create. */
 // src: PES6 src/overlays/https/func_00BB7FF0.c func_00BB7FF0
 int OBJ_add_object(ASN1_OBJECT *obj) {
     ASN1_OBJECT *o;

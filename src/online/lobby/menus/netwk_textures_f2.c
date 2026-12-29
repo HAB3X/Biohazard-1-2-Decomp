@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | online > lobby > menus > netwk_textures_f2.c */
 /* NETWK.BIN, File 2: loads the online screens' pictures from netwk.tex. start_net_screens (network_settings/
-   network_screens_f2.c) calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   network_screens_f2.c) calls it. */
 #include "common.h"
 #include "options.h"
 #include "netwk_lobby_screens.h"
@@ -28,11 +26,7 @@ typedef struct {
    the file is missing is the old number put back. Why the loader needs this is not known yet. Last, it loads one
    more picture, the on-screen keyboard (load_single_resource).
    Runs when the network settings screens open (start_net_screens) and when the lobby hands over to them for a patch
-   download (LobbyPatch_RunStep), when the network screens take over the screen for it.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   download (LobbyPatch_RunStep), when the network screens take over the screen for it. */
 void NetScreens_LoadTextures(s32 *a, s32 *b) {
     u8 *buf;
     F2PackEntry *entry;
@@ -51,7 +45,7 @@ void NetScreens_LoadTextures(s32 *a, s32 *b) {
     gOptions.scenario = 0xFFFF;
     /* Read the packed file (netwk.tex). */
     strcpy(path, D_005F6C50);
-    if (gfx_decode_image_dispatch(path, buf, NETWK_TEXTURE_FLAGS, 0) == 0) {
+    if (Archive_ReadFile(path, buf, NETWK_TEXTURE_FLAGS, 0) == 0) {
         gOptions.scenario = i;
         return;
     }

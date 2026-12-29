@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > tentacle_tip_respawn_f2_decls.h */
+/* FILE 2 ONLY | include > tentacle_tip_respawn_f2_decls.h */
 #ifndef TENTACLE_TIP_RESPAWN_F2_DECLS_H
 #define TENTACLE_TIP_RESPAWN_F2_DECLS_H
 

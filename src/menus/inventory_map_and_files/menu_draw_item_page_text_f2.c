@@ -53,7 +53,7 @@ void Menu_DrawItemPageText(void) {
         if ((picked = gItemCellA[0]) == NULL) {
             return;
         }
-        cursor = gUiScreen->itemCursor[gUiScreen->sel];
+        cursor = gUiScreen->itemCount[gUiScreen->sel];
         if ((picked->present & 1) && gItemCursor[0] != cursor) {
             if (picked->name != NULL) {
                 write_item_name(text, picked);

@@ -4,8 +4,7 @@
    permission): src/lib/usbkb/usbkb_8.c. The functions below compile to the same bytes as Outbreak's, under the game's
    names for them. Everything else of the file is a declaration here, and its data stays in the game's data. The record
    and the request numbers are in include/sdk/libusbkb.h. The words these comments use are explained in
-   libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   libraries/README.md. */
 
 #include "sdk/libusbkb.h"
 
@@ -20,9 +19,7 @@ extern int scePrintf(char* fmt, ...);
 
 /* Throws away the keys waiting to be read from one keyboard, in the driver and in the library. The lobby's typing
    screen does this when it opens, so old key presses do not appear in it. In: `port`, which keyboard. Out: 0 when
-   sent, -1 not started, -11 no such keyboard, -2 sending failed. Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   sent, -1 not started, -11 no such keyboard, -2 sending failed. Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/usbkb/usbkb_8.c sceUsbKbClearRbuf
 int sceUsbKbClearRbuf(unsigned int port)  {
     UsbKbDev* e;

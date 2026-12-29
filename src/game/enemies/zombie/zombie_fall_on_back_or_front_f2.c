@@ -5,7 +5,8 @@
 #include "common.h"
 #include "zombie_fall_on_back_or_front_f2.h"
 
-/* After the fall it lies on that side, or is dead there.
+/* After the fall it lies on that side, or, when it is dead and will come back elsewhere, starts to fade out (step 10 or
+   11).
    File 2 only. */
 static inline void Zombie_LieAfterFall(Thing *t) {
     if (t->posture == 2) {
@@ -23,12 +24,9 @@ static inline void Zombie_LieAfterFall(Thing *t) {
     }
 }
 
-/* Falls on its back or its front (motions 0xD and 0xE) with dust as each part of it lands, then goes to the step
-   of action 4 in which it lies, or lies dead.
-   Runs as entry 4 of the table that Zombie_MarkSetAndRunStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Falls on its back or its front (motions 0xD and 0xE) with dust at three frames of the fall, then goes to the
+   step of action 4 in which it lies, or fades out to come back.
+   Runs as entry 4 of the table that Zombie_MarkSetAndRunStep reads. */
 void Zombie_FallBySide(Thing *t) {
     FallFrames at;
     u16 i;

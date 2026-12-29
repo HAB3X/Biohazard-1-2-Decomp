@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > not sorted yet > sliding_model_speed_and_stop.c */
 /* File 1's sliding room object (a wall, shelf or door the room moves along its x direction): one step of its speed, and
-   its stop with a sound. The slide back is in sliding_model_slide_back.c.
-   Games: Both games.
-   Versions: Japanese. */
+   its stop with a sound. The slide back is in sliding_model_slide_back.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -26,17 +24,11 @@
 #include "enemy_splash.h"
 #include "partner_ai.h"
 #include "push_zone.h"
+#include "sliding_model.h"
 #include "avatar_scene_f1_decls.h"
 #include "game_not_sorted_yet_decls.h"
 #include "floor_effects_and_bone_points_decls.h"
 
-/* The parts of a sliding model's panel that follow it. */
-typedef struct {
-    u8 pad0[0x4C];
-    f32 left;
-    u8 pad50[8];
-    f32 right;
-} SliderPanel;
 /* A model that slides along x (a door-like thing): its position, speed, acceleration, speed limit, and the offsets
    it keeps from an anchor. */
 typedef struct {
@@ -57,23 +49,20 @@ typedef struct {
     f32 speedLimit;
     u8 padF4[0x508 - 0xF4];
     f32 anchorX;
-    u8 pad50C[0xC37 - 0x50C];
+    u8 pad50C[ENM(0xC37) - 0x50C];
     u8 shake;
     u8 padC38[0xC40 - 0xC38];
-    SliderPanel *panel;
+    SlidingRectDef *rect; /* 0xC40 */
 } Slider;
 extern f32 D_006D5F38[];
 void Slider_MoveAlongX(void *o);
 
 /* One frame of a sliding room object's movement: it moves by its speed, and its speed grows by its acceleration up to
-   its limit (game units a frame). It then works out how far it is from its starting place (its "anchor") and moves both
-   edges of the area that goes with it (left from 50, right from 500 game units, D_006D5F38) by half that distance, both
-   the same way. The sliding object's steps call it every frame (Slider_StepMove, Slider_StartBackAlongX,
+   its limit (game units a frame). It then works out how far it is from its starting place (its "anchor") and sets the
+   middle of its solid area (50) and half its width (500 game units, D_006D5F38), each less half that distance, so its
+   far edge stays where it was. The sliding object's steps call it every frame (Slider_StepMove, Slider_StartOut,
    slide_door_to_stop, advance_positive_x_return_and_snap).
-   File 2 does not use it, so its build leaves it out.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   File 2 does not use it, so its build leaves it out. */
 void integrate_slider_velocity(Slider *s) {
     s->x += s->speed;
     s->speed += s->accel;
@@ -85,8 +74,8 @@ void integrate_slider_velocity(Slider *s) {
         s->speed = s->speedLimit;
     }
     s->offset = s->x - s->anchorX;
-    s->panel->left = 50.0f + -s->offset / 2.0f;
-    s->panel->right = D_006D5F38[0] - s->offset / 2.0f;
+    s->rect->offset[0] = 50.0f + -s->offset / 2.0f;
+    s->rect->half[0] = D_006D5F38[0] - s->offset / 2.0f;
 }
 
 /* Step 3 of a sliding room object (the list D_006D5FF0, run every frame): it slides to a stop with a sound. On the
@@ -94,10 +83,7 @@ void integrate_slider_velocity(Slider *s) {
    sound 0x7B of sound table 2 there, with a camera shake and pad rumble when one was asked for. It slides on until it
    reaches x = 2255 game units in the room (its end), the wait runs out or it has stopped; then it goes to step 4 (a
    pause, then the way back) with a 45-frame wait (1.5 seconds).
-   File 2 does not use it, so its build leaves it out.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   File 2 does not use it, so its build leaves it out. */
 void slide_door_to_stop(Slider *s) {
     s16 left;
 

@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_rbuf.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_rbuf.c).
-   ssl3_alloc_read_buf: grows or allocates the SSL 3 read buffer, keeping the current packet pointer inside it.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   ssl3_alloc_read_buf: grows or allocates the SSL 3 read buffer, keeping the current packet pointer inside it. */
 
 /* ssl/s3_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -73,9 +72,7 @@
 /* SSL 3: makes the read area at least `len` bytes, moving what it holds. Out: 1, or 0 when memory runs out.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_get_record and
-   ssl3_setup_buffers.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl3_setup_buffers. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_rbuf.c ssl3_alloc_read_buf
 #line 90
 

@@ -1,5 +1,6 @@
 #ifndef SAVE_H
 #define SAVE_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 
 #include "capcom/common_9.h"
 #include "capcom/item_2.h"
@@ -293,7 +294,8 @@ typedef struct SaveData {
     u8 townDays;                /* 0x2730: copied to and from the lobby's save summary .days (LobbyWorld_SetClock, LobbyWorld_NextDay) */
     u8 pad2731[0x2734 - 0x2731];
     u32 itemBits[ITEM_BITS_WORDS]; /* 0x2734: items obtained, one bit per item id (ITEM_ID_COUNT) */
-    /* 0x25DC: the village's facility levels, a byte each (Village_FacilityLevel reads them through a symbol of their own). */
+    /* 0x25DC: the village's facility levels, a byte each (Village_FacilityLevel reads them through a symbol of their
+       own). */
     u16 rateFlags;              /* 0x27B4: the monster rates' flags (RateFlag_Set sets a bit per rate group); plsel sets it after a quest */
     u8 symbolColor;             /* 0x27B6: the symbol colour (gSymbolColorNames[it], StatusPage_DrawSymbolColor; Player_SetColorWord sets Player.style from it); gStyleSymbolColors[it] like styleFlag (Save_PickBestCounter) */
     u8 rateFree;                /* 0x27B7: the monster rates (Rate_ListAdd): the free count */
@@ -336,7 +338,7 @@ typedef struct SaveData {
     u8 bladeFlags[BLADE_ID_COUNT]; /* 0x3318: EQUIP_FLAG_* by blade weapon id */
     u8 gunFlags[GUN_ID_COUNT];  /* 0x3598: EQUIP_FLAG_* by gun id */
     u8 titles[0x20];            /* 0x3660: a bit per hunter title earned (gHunterTitles; Save_SetTitle, Save_HasTitle;
-                                 * the lobby sends it and tallies it, lobby_vobj.h's titleBits) */
+                                 * the lobby sends it and tallies it) */
     u8 pad3680[0x3688 - 0x3680];
     u8 noteMarks[0x3695 - 0x3688]; /* 0x3688: 4 bits per monster note entry, the team items recorded for it (MonsterNote_Record, MonsterNote_GetFlags) */
     u8 title;                   /* 0x3695: the hunter's title (a gHunterTitles index; chosen in the lobby's Records_TitlesInput; compared with a quest entry byte in Town_UpdateTextParts) */

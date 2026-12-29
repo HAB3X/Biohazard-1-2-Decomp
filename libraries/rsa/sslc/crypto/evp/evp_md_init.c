@@ -10,8 +10,7 @@
    - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
      calls.
    - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
-     must stay.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     must stay. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -20,9 +19,7 @@
 /* Gives a fingerprint working record the memory its method needs. Out: 1, or 0 when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_md_init.c EVP_MD_CTX_init
 #line 11
 

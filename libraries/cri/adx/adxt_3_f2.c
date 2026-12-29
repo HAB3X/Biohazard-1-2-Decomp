@@ -6,8 +6,7 @@
    measurement of the sound wave (tens of thousands make a second); a channel is one track of a sound, such as the left
    or the right; a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
    (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the sound player (ADXT) plays one sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define E02080810_ADXT_StartMemIdx_parameter_error D_0021D2E0
 #define E02080812_ADXT_StartSj_parameter_error D_0021CB78
 #define E8101207_can_t_create_sj_ADXT_StartMemIdx D_0021D310
@@ -27,9 +26,7 @@ extern char E8101207_can_t_create_sj_ADXT_StartMemIdx[];
 /* Starts a sound player on sound data that arrives through a pipe (CRI's queue that passes data from one part to the
    next) the caller supplies. The movie player's sound part (SFADXT_Create) uses it for a movie's sound track. A missing
    player or pipe is reported as an error.
-   Name: from Digimon World 4's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: DW4 src/cri/adxt.c ADXT_StartSj
 void ADXT_StartSj(AdxtObj *adxt, SfdSj *sj) {
     if (adxt == 0 || sj == 0) {
@@ -49,9 +46,7 @@ void ADXT_StartSj(AdxtObj *adxt, SfdSj *sj) {
    the store and go on again at the start, so the room comes in up to two pieces and the work is done in two goes. In:
    `adxt`, the sound player; `nch`, how many channels (1 mono, 2 stereo); `nsmpl`, how many sound values of silence.
    Out: how many sound values of silence went in. The movie player's sound part calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxt.c ADXT_InsertSilence
 int ADXT_InsertSilence(AdxtObj *adxt, int nch, int nsmpl) {
     SfdSj *sj;
@@ -91,9 +86,7 @@ int ADXT_InsertSilence(AdxtObj *adxt, int nch, int nsmpl) {
 /* Starts playing one sound out of a bundle of sounds held in memory (an "ACX" file, which begins with a table of where
    each sound starts). In: `adxt`, the sound player; `acx`, the bundle; `no`, the sound's number. No code in File 2
    calls it.
-   Name: from Digimon World 4's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: DW4 src/cri/adxt.c ADXT_StartMemIdx
 void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
     SfdSj *sj;

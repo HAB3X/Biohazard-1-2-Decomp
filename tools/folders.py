@@ -175,14 +175,6 @@ ABOUT = {                                    # what a folder is, by its path bel
 ANYWHERE = {                                 # folders several places have
     "not_sorted_yet": "Code whose place nobody has worked out yet",
 }
-SEE_ALSO = {                                 # folder below src/: [(path from the root, what is there)]
-    "menus": [("src/online/lobby/menus", "the online lobby's own menus and options"),
-              ("src/online/lobby/keyboard", "the on-screen keyboard")],
-    "menus/character_select": [("src/menus/title_screen", "the offline select screen is in title.c"),
-                               ("src/online/lobby/rooms_and_floors", "choosing a character online")],
-    "online": [("libraries/sony", "Sony's libhttp, DNAS disc check, Medius and network settings screens"),
-               ("libraries/rsa", "RSA's secure connections and certificates")],
-}
 # config/<ELF>/game.parts.tsv sorts GAME.BIN into categories and parts; these are not folders of src/game/
 MOVED_PARTS = {
     "menus": "menus/in_game",

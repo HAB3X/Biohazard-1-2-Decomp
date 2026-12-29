@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > player > recovery_prompt_f1.c */
 /* Four room jobs of File 1: a new game's random flags, the first visit of a room pair (where a Leechman comes and
-   goes), the script's offer to cure this player's poison, and a menu where the player enters a code.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   goes), the script's offer to stop this player's bleeding, and a menu where the player enters a code. */
 
 #include "actor_motion_step.h"
 #include "batch_gameplay_step.h"
@@ -17,17 +14,13 @@
 #include "world_state.h"
 
 /* Says whether flag number `n` is on in the row of flags `flags` (32 flags to a word; not 0 when it is on).
-   Name: zm2283145's, a guess from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: zm2283145's, a guess from what it does. */
 static inline u32 FlagCode_TestBit(u32 *flags, u32 n) {
     return (1 << (n & 0x1F)) & flags[n >> 5];
 }
 
 /* As FlagCode_TestBit, with the word read first: the original has both orders, and each caller needs its own.
-   Name: zm2283145's, a guess from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: zm2283145's, a guess from what it does. */
 static inline u32 FlagCode_Test(u32 *flags, u32 n) {
     u32 w = flags[n >> 5];
     return w & (1 << (n & 0x1F));
@@ -46,12 +39,9 @@ static inline u32 FlagCode_Test(u32 *flags, u32 n) {
    ones each flag picks is in the room scripts).
    Runs once, as step 0 of a room job (File 1's job table D_006D52D0); which scenario starts it is not shown here.
    In: j, the job. Out: nothing.
-   Name: worked out from what it does.
-   Code note: match: (kept this way to rebuild the original exactly) the loop jumps to its test first ("goto"), the
-   shape the original has.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   Code note: match: (kept this way to rebuild the original exactly) the loop jumps to its test first ("goto"), the
+   shape the original has. */
 void Job_RollRoomPairFlags(Job *j) {
     s32 k;
     u32 i;
@@ -106,15 +96,12 @@ void CurveTask_StepSlotMatrix(void *t);
    pair is not in the table the kind is never set and the original answers whatever value was left over there.
    Runs when a Leechman comes out of, goes into or leaves by a place (Leechman_EmergeAtSpawnPoint,
    Leechman_EnterAtPlace, Leechman_LeaveRoomStep); you see that place's model move. In: room, other. Out: as above.
-   Name: worked out from what it does.
+
    The curve task is a small job the game runs each frame (CurveTask_StepSlotMatrix) that moves the place's model
    along a curve.
    @bug: when no task can be made the sound call still reads the task's place, from a task that is not there (address
    0), and plays from a wrong spot.
-   Code note: match: (kept this way to rebuild the original exactly) the flag word is read into a variable first.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Code note: match: (kept this way to rebuild the original exactly) the flag word is read into a variable first. */
 s8 Room_StartPairCurveOnce(s8 room, s8 other) {
     s8 kind;
     u32 i;
@@ -161,25 +148,22 @@ s8 Room_StartPairCurveOnce(s8 room, s8 other) {
     return kind;
 }
 
-/* The script asks this machine's player a question (args[1]); one answer (step 2) cures the poison (Char_Recover with
-   3: stop the poison) and shows text args[2] for 60 frames (2 seconds at 30 frames a second). A player who is not
-   poisoned (mark 2 of its status) is shown text args[3] instead and the job ends. While the question is up the
+/* The script asks this machine's player a question (args[1]); one answer (step 2) stops the bleeding (Char_Recover with
+   3) and shows text args[2] for 60 frames (2 seconds at 30 frames a second). A player who is not
+   bleeding (mark 2 of its status) is shown text args[3] instead and the job ends. While the question is up the
    player is held by reaction 5 (a script holds its controls); reaction 0 frees it at the end.
    Runs as step 8 of a room job (File 1's job table D_006D52D0), every frame until it ends; you see the question and
    its answer box. In: j, the job. Out: nothing.
-   Name: worked out from what it does.
 
-   Steps (j->step): 0 asks; 1 waits for the answer (Prompt_StepChoice moves on to 2 or 3); 2 cures and runs on into 3;
-   3 ends the job and the reaction.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Steps (j->step): 0 asks; 1 waits for the answer (Prompt_StepChoice moves on to 2 or 3); 2 stops the bleeding and runs
+   on into 3;
+   3 ends the job and the reaction. */
 void Job_AskThenRecoverPlayer(Job *j) {
     Character *o = &gPlayers[gGame.playerNo];
 
     /* when our player is busy, the job goes to step 3 (end) */
-    Job_WaitIfPlayerBusy((u8 *)j, 3, 0);
-    if (!(o->status & 2)) { /* not poisoned: say so and end */
+    Job_LeaveIfPlayerBusy((u8 *)j, 3, 0);
+    if (!(o->status & 2)) { /* not bleeding: say so and end */
         TimedText_ShowMode0((u16)j->args[3], 0x3C);
         j->step = 3;
     }
@@ -209,9 +193,7 @@ void Job_AskThenRecoverPlayer(Job *j) {
 /* Runs the code menu while the room offers it (bit 22 of the second event flag word): confirm, edit, then compare
    the digits with the code picked by player flags args[3]/args[4] (setting event flag args[0]) or with the shared
    code (setting args[0] + 1). Each flag is set only once; the message after says which. Our player being busy ends it.
-   Name: a guess from what it does, not checked.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a guess from what it does, not checked. */
 void Job_RunCodeMenuForTwoFlags(FlagCodeJob *j) {
     s32 had;
     s32 kind;

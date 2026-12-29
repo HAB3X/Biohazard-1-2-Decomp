@@ -9,8 +9,7 @@
    - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
      calls.
    - text-armoured file (PEM), base-64: a key or certificate written as plain letters between BEGIN and END lines;
-     base-64 writes any 3 bytes as 4 letters or digits.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     base-64 writes any 3 bytes as 4 letters or digits. */
 
 /* crypto/evp/encode.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -75,9 +74,7 @@
 
 /* Frees a base-64 working record (the record that holds a part-done base-64 job between calls).
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_ENCODE_CTX_free
 #line 131
 
@@ -90,9 +87,7 @@ void EVP_ENCODE_CTX_free(ctx) EVP_ENCODE_CTX *ctx;
    64-character line.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_EncodeInit
 void EVP_EncodeInit(ctx) EVP_ENCODE_CTX *ctx;
 {
@@ -105,9 +100,7 @@ void EVP_EncodeInit(ctx) EVP_ENCODE_CTX *ctx;
    end, and the rest waits in the record for more. `outl` gets the number of characters written.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_EncodeUpdate
 void EVP_EncodeUpdate(ctx, out, outl, in, inl) EVP_ENCODE_CTX *ctx;
 unsigned char *out;
@@ -159,9 +152,7 @@ int inl;
    does.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_DecodeInit
 void EVP_DecodeInit(ctx) EVP_ENCODE_CTX *ctx;
 {

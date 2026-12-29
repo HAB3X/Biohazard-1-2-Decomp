@@ -4,9 +4,7 @@
    room's list, and three touch handlers (clear the zone, a shutter or a lock, start a job).
    Words: a collision stand-in (the code also says "proxy" or "zone") is an invisible shape the room's data places,
    such as the space in front of a door or a lock, that does something when a character touches it. Its touch handler
-   is the function the game runs then, picked by the zone's type from a table (D_006D6D00 or D_006D6D40).
-   Games: File 2 only.
-   Versions: Japanese. */
+   is the function the game runs then, picked by the zone's type from a table (D_006D6D00 or D_006D6D40). */
 
 #include "common.h"
 #include "enums/scenario.h"
@@ -73,10 +71,7 @@ typedef struct {
      7 a thing a character uses: its model, and for five of its own kinds that model's state;
      8, 11, 12 and 13 (room marks, a shutter that hits): off; 10 also sets the height a flying giant bee keeps to.
    Runs when a room's data is loaded.
-   How the games differ: File 1's copy is Zone_LoadRoomZones (trigger_zones.c), without the rule for Outbreak.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy is Zone_LoadRoomZones (trigger_zones.c), without the rule for Outbreak. */
 void CollisionProxy_LoadRoomRecords(void *data) {
     Aot *zone;
     s32 script;
@@ -191,10 +186,7 @@ void CollisionProxy_LoadRoomRecords(void *data) {
 /* Switches the touched zone off (clears its "on" mark), so it does not act again until
    something switches it back on. It is the touch handler of collision
    stand-in type 12 (entry 12 of the touch table D_006D6D00), run when a character touches it; what the player sees
-   depends on what the room set the zone up for.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   depends on what the room set the zone up for. */
 void CollisionProxy_ClearTouch(ZoneTouch *z) {
     z->unk3C = 0;
 }
@@ -205,10 +197,7 @@ void CollisionProxy_ClearTouch(ZoneTouch *z) {
    lock opens (door action 44, 0x2C), our player sees the game's short message 2 after 40 frames for 60 frames (2
    seconds at 30 a second), and the lock's flag is set (a story flag, or a player's own flag); otherwise the player
    starts door action 43 (0x2B, a try that does not open it) and the scenario's lock sound plays. The player then
-   stands at the zone's spot and heading.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   stands at the zone's spot and heading. */
 void Zone_StepShutterHitF2(ShutterZone *z) {
     DrawObjFull *o = z->who;
 
@@ -262,12 +251,9 @@ void Zone_StepShutterHitF2(ShutterZone *z) {
 
 /* When a player this machine controls touches the zone (entry 6 of the touch table D_006D6D40), it starts a job (a
    small task the game runs each frame) of kind 9 in place 8 of that player's job list, whose step function is
-   Job_AskToResetSetCounter (not turned into C yet; the first entry of the job function table D_00718824), and writes
+   Job_AskToStepSetCounter (the first entry of the job function table D_00718824), and writes
    the zone's two values into two places in the game's memory (0x3896D0 and 0x3896D4, not named yet). What
-   the job does for the player is not worked out yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the job does for the player is not worked out yet. */
 void CollisionProxy_StartJobOnTouch(ZoneTouch *z) {
     DrawObjFull *who = z->who;
 

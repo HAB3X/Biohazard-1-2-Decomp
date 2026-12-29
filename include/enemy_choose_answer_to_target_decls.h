@@ -15,7 +15,7 @@ typedef struct {
     u8 unkB9B;
 } VictimPolicyView;
 
-s32 Npc_MayInteractWith(void *t, void *p, u32 range, f32 far, s32 a);
+s32 Enemy_NoticesCharacter(void *t, void *p, u32 range, f32 far, s32 a);
 u16 random_number(s32 n);
 s32 Enemy_Notices(void *t, void *p, u32 range, f32 far, s32 a);
 #endif

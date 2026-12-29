@@ -1,5 +1,6 @@
 /* FILE 1 JP/US ONLY | online > game session > netaq_table_data_f1.c */
-/* NETAQ.BIN: initialized online game session synchronization tables. */
+/* NETAQ.BIN: texts of the online game session: the names of its message kinds, the network driver files' paths on the
+   disc and the patterns of the results' lines. */
 #include "common.h"
 
 u32 D_00824680[4] = {

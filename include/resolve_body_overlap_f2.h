@@ -8,7 +8,7 @@
 #include "hit_shapes.h"
 #include "enums/actor_type.h"
 
-extern s16 D_0023BD94;
+extern s16 gPushEntryCount;
 extern f32 kEpsilon;
 
 void *memset(void *, s32, u32);

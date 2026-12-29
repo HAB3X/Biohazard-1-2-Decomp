@@ -115,7 +115,7 @@ u8 *append_low_order_integer_bits();
 u8 *Enemy_PackInterest();
 void EnemySet_ClearFollowFlag();
 
-ActorF2 *Enemy_ApplyPlaceStepMsg16(NetRecord *rec, PlaceStepMsg *msg);
+ActorF2 *Enemy_ApplyPlaceStepMsg10(NetRecord *rec, PlaceStepMsg *msg);
 ActorF2 *Enemy_ApplyPlaceStepMsg32(NetRecord *rec, PlaceStepMsg *msg);
 ActorF2 *Enemy_ApplyHurtMsg17(NetRecord *rec, HurtMsg *m);
 void Enemy_WriteInterestStepMsg43(ActorF2 *o, NetRecord *rec);

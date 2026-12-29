@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BB5F0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 extern char D_0026FE80[];         /* the card driver's answer areas */
 extern void mc2_WaitForJobSignal(void);
 extern void SyncDCache(char *, char *);
@@ -14,9 +13,7 @@ extern int sceDbcGetConnection(int);
    Out: the answer area; its result word (the third) is set to 0 when no answer came (its first word, the running
    number, is not above 0).
    Name: Sony's, from Viewtiful Joe's symbol list.
-   The game reaches it while a load reads data from the card.
-   Games: File 1 only.
-   Versions: Japanese. */
+   The game reaches it while a load reads data from the card. */
 // src: SYPHON src/lib/func_002BB5F0.c SyncDmaForRead
 char *SyncDmaForRead(int a) {
     char *p = D_0026FE80;

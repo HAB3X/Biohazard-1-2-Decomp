@@ -35,7 +35,7 @@ typedef struct {
     s32 done;           /* 0x04 */
     s32 left;           /* 0x08 */
     s32 lamp;           /* 0x0C */
-    s32 who;            /* 0x10 */
+    s32 place;          /* 0x10 */
 } BlinkArgs;
 
 extern BlinkingLamp *D_0024AF94;

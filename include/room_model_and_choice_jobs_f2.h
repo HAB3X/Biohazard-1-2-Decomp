@@ -31,13 +31,13 @@ typedef struct {
 /* How many times to wait, by difficulty and roll. */
 typedef struct {
     u16 v[24];
-} WaitTable;
+} StepGoals;
 
 /* What the job keeps after its arguments: its two tasks. */
 typedef struct {
     s32 flag;           /* 0x00 */
     s32 unk4;
-    s32 msg;            /* 0x08 */
+    s32 model;          /* 0x08: the first model\'s number */
     s32 step;           /* 0x0C */
     s32 unk10;
     s32 unk14;
@@ -45,15 +45,15 @@ typedef struct {
     TurnTask *task[2];  /* 0x1C */
     u8 tasks;           /* 0x24 */
     u8 unk25;
-    u16 last;           /* 0x26 */
+    u16 goal;           /* 0x26: how many steps to reach */
     u16 count;          /* 0x28 */
 } PairWork;
 
 extern DrawObjFull gPlayers[];
-extern s16 D_004776E0[][0x20];
-extern u32 gEventFlags[];
+extern s16 gRoomCountersF2[][0x20];
 extern PlayerByte D_47C804[];
 extern PlayerWord D_47C8E8[];
+extern u32 gEventFlags[];
 extern s8 D_00491359[];
 extern CameraByte gRoomCameraUse[];
 extern u8 gRoomCamerasCurrent[];
@@ -62,7 +62,7 @@ extern u32 D_48FE70[];
 extern Vec3 D_007178B0[];    /* where the dust is */
 extern s32 D_007178E0[];    /* the sound of its end */
 extern s32 D_007178F0[];    /* the sound of a blow */
-extern WaitTable D_0074DFF0;
+extern StepGoals D_0074DFF0;
 extern BytePair D_0024A390;
 extern u8 gGameDifficulty[];
 extern Vec3 D_0074DF40[];    /* where the dust is */

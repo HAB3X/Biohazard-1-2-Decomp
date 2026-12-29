@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | game > other characters > command steps > command_steps_f2.c */
-/* File 2: the update of a computer-run character (func_006A54C0), its states and its scene; and File 2's set-up of a
-   giant bee. Words used here (state, way, request, held) are explained in command_steps.c.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2: the update of a computer-run character (Npc79_Update), its states and its scene; and File 2's set-up of a
+   giant bee. Words used here (state, way, request, held) are explained in command_steps.c. */
 #include "common.h"
 #include "actord.h"
 #include "actor_f2.h"
@@ -19,10 +17,10 @@
 #include "command_steps_f2_decls.h"
 #include "enums/floor_kind.h"
 
-void Player_StepReduced(Npc *n);
+void Npc_StepReduced(Npc *n);
 void send_periodic_actions_to_others(Npc *n);
 void actor_command_post_update_original_noop(Npc *n);
-void reset_steps_and_set_action_one(Npc *n);
+void Npc26_Reset(Npc *n);
 void func_006A55F0(Npc *n);
 void func_006A5660(Npc *n);
 void func_006A5630(Npc *n);
@@ -45,17 +43,14 @@ void admit_actor_6c_command_sequence(Npc *n);
 void Npc_HoldCommandPhaseMove(Npc *n);
 
 /* File 2: runs every frame for a computer-run character of the same kind as File 1's Npc26_Update (NPC models 0x26,
-   0x79, 0x7C, 0x84 in File 1; File 2's code that hands it out by model is still in assembly, so which models get it in
-   File 2 is not shown here). Its states: 0 reset, 1 start (func_006A55F0), 2 its scene while it lives (func_006A5660),
-   3 hurt, 4 dead, 5 back to its saved pose, 6 walk its route to the next room, 7 a turn in a conversation
-   (func_006A5640). After the state it moves its body (Player_StepReduced), plays any message waiting for it, sends its
-   actions to the other players online, and runs an empty step the original keeps.
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_006A54C0(Npc *n) {
+   0x79, 0x7C and 0x84 in File 1; the last three in File 2). Its states: 0 reset, 1 start (func_006A55F0), 2 its scene
+   while it lives (func_006A5660), 3 hurt, 4 dead, 5 back to its saved pose, 6 walk its route to the next room, 7 a turn
+   in a conversation (func_006A5640). After the state it moves its body (Npc_StepReduced), plays any message waiting for
+   it, sends its actions to the other players online, and runs an empty step the original keeps. */
+void Npc79_Update(Npc *n) {
     switch (n->state) {
     case 0:
-        reset_steps_and_set_action_one(n);
+        Npc26_Reset(n);
         break;
     case 1:
         func_006A55F0(n);
@@ -79,33 +74,27 @@ void func_006A54C0(Npc *n) {
         func_006A5650(n);
         break;
     }
-    Player_StepReduced(n);
+    Npc_StepReduced(n);
     Npc_PlayQueuedTransitionMessage(n);
     send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);
 }
 
-/* State 1 of func_006A54C0: goes to state 2, shows the character and steps its conversation turn.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* State 1 of Npc79_Update: goes to state 2, shows the character and steps its conversation turn. */
 void func_006A55F0(Npc *n) {
     n->state = 2;
     n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* State 7 of func_006A54C0: steps the character's turn in a conversation (Npc_StepConversationTurn).
-   Games: File 2 only.
-   Versions: Japanese. */
+/* State 7 of Npc79_Update: steps the character's turn in a conversation (Npc_StepConversationTurn). */
 void func_006A5640(Npc *n) {
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* State 2 of func_006A54C0, every frame: while the character lives it runs its scene
+/* State 2 of Npc79_Update, every frame: while the character lives it runs its scene
    (admit_actor_6c_command_sequence) and its conversation turn. Hurt, it goes to state 3; dead, to state 4 with no
-   health, and the other players are told.
-   Games: File 2 only.
-   Versions: Japanese. */
+   health, and the other players are told. */
 void func_006A5660(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
@@ -128,11 +117,9 @@ void func_006A5660(Npc *n) {
    over and over) in the scenarios that have it: Outbreak (1), Hellfire (2) and The Hive (28), and in Below Freezing
    Point (35) only for NPC models 0x84 and 0x26. It reads the scenario's number straight from its memory place 0x3137BA
    (gOptionsScenario). func_006A5660 calls it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void admit_actor_6c_command_sequence(Npc *n) {
-    switch (*(u16 *)0x3137BA) {
+    switch (gOptionsScenario[0]) {
     case 1:
         Npc_HoldCommandPhaseMove(n);
         break;
@@ -153,10 +140,7 @@ void admit_actor_6c_command_sequence(Npc *n) {
 /* File 2: starts scripted motion 0x64D (what it looks like is not known yet): the character takes way 8 (play a
    scripted motion; its actions start again when it was on another way) unless it is held (status bit 0x08000000), and
    the motion is marked as waiting to start and under way. It also clears the two bytes after the motion number (their
-   use is not known yet).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   use is not known yet). */
 static inline void request_command_phase_move(Npc *n) {
     n->scriptRequest = 0x64D;
     *(s16 *)&n->unkFD6 = 0;
@@ -178,10 +162,7 @@ static inline void request_command_phase_move(Npc *n) {
 
 /* File 2: the scene of admit_actor_6c_command_sequence, every frame while the character lives: plays scripted motion
    0x64D, starting it again each time it ends. Outside Outbreak, an NPC model 0x79 (121) character stops once event flag
-   0x28 is set: it moves on to a step that does nothing, so it stands still after its last motion.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   0x28 is set: it moves on to a step that does nothing, so it stands still after its last motion. */
 void Npc_HoldCommandPhaseMove(Npc *n) {
     u8 phase = n->scriptStep[2];
 
@@ -212,14 +193,10 @@ void Npc_HoldCommandPhaseMove(Npc *n) {
    5). One placed on a wall or ceiling (posture 1 or 2) is turned to it; else it starts on the floor (posture 0) or in
    the air (posture 3). The lines marked for File 1 (#ifndef VERSION_F2) are never built here: this file is built for
    File 2 only. File 1's own copy is in enemies/giant_bee/update_f1.c.
-   Name: worked out from what it does.
 
    How the games differ: File 1's copy also sets the highest the bee may fly: 400 game units in scenario 0 and in
    Decisions, Decisions room 0x46, 600 in its room 0x3F, else the room's own height. File 2 sets none here, and starts a
-   bee whose byte unk5 is set in posture 3 (in the air).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   bee whose byte unk5 is set in posture 3 (in the air). */
 void GiantBee_Init(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
     Vec3 drop;
@@ -237,8 +214,8 @@ void GiantBee_Init(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->shadowDef = NULL;
     t->hitShape = D_0023B090[1];
-    t->postureQuat = *D_006F4C98[0]->src;
-    *(ThingVec4 *)t->sphere = t->postureQuat;
+    t->bodySphere = *D_006F4C98[0]->src;
+    *(ThingVec4 *)t->sphere = t->bodySphere;
     t->enemyFlags |= 0x44;
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
@@ -262,7 +239,7 @@ void GiantBee_Init(Thing *t) {
     }
     bee->lowerHeight = t->floorY;
     t->lookBone = 0x18;
-    t->unk551 = 0x1D;
+    t->aimBone = 0x1D;
     memset(t->prevAct, 0, 4);
     memset(&t->timer0, 0, 8);
     bee->unkD5A = 1;

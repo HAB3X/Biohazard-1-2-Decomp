@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > caterpillar > caterpillar_long_crawl_f2.c */
-/* The giant caterpillar (enemy type 10), File 2: the long crawl from point to point of its route.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The giant caterpillar (enemy type 33), File 2: the long crawl from point to point of its route. */
 
 #include "common.h"
 #include "object.h"
@@ -13,11 +10,11 @@
 #include "caterpillar_long_crawl_f2.h"
 #include "enums/act_caterpillar.h"
 
-/* Starts a turn or crawl motion from the frame that matches the motion playing now (Caterpillar_PickByMotionFrameKind),
+/* Starts a turn or crawl motion from the frame that matches the motion playing now (Caterpillar_MatchTurnFrame),
    blending over 20 frames. */
 #define SET_MOTION_FROM(motion, kind)                 \
     Caterpillar_SetMotion((ActorF2 *)t, motion, 0,    \
-                          (u32)Caterpillar_PickByMotionFrameKind((ActorF2 *)t, kind), 20.0f)
+                          (u32)Caterpillar_MatchTurnFrame((ActorF2 *)t, kind), 20.0f)
 
 /* Back to crawling (piece 1) after a turn, from the matching frame. */
 #define CRAWL_ON()                                    \
@@ -45,8 +42,8 @@
 
    Step map:
      first  after 10 seconds, when the target is past 1280 game units along the room's depth (z) and inside a
-            30-degree view of the room's own "ahead" (heading 0) for 30 frames in a row (1 second; this count is
-            plain frames, not divided by gFrameStep), go for it (action 1, step 5)
+            30-degree view of the room's own "ahead" (heading 0) for 30 frames in all (1 second; frames out of
+            view do not set the count back here), go for it (action 1, step 5)
      0xFF   pick the next route point; turn toward it if it is to one side, else crawl and tell the other players
             (message 0x3B)
      0      crawl
@@ -58,11 +55,7 @@
 
    Code note: the turn step is kept as a number with no minus sign (0xFE2C is the turn the other way) and read back
    as one that can be negative, and "side" is cut down to a small number again for the second test, as the original
-   does, so the code rebuilds exactly.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   does, so the code rebuilds exactly. */
 void Caterpillar_CrawlFarAlongRoute(Thing *t) {
     CrawlState *s = (CrawlState *)t;
     s16 yaw;
@@ -115,9 +108,9 @@ void Caterpillar_CrawlFarAlongRoute(Thing *t) {
         return;
     case 1:
         /* Crawl to the point, measured across the floor. */
-        D_24B1EC = t->goalPos[0] - t->pos[0];
-        D_24B1E8 = t->goalPos[2] - t->pos[2];
-        gCaterpillarGoalDistance = Math_SafeSqrt(D_24B1EC * D_24B1EC + D_24B1E8 * D_24B1E8);
+        gGoalGapX = t->goalPos[0] - t->pos[0];
+        gGoalGapZ = t->goalPos[2] - t->pos[2];
+        gCaterpillarGoalDistance = Math_SafeSqrt(gGoalGapX * gGoalGapX + gGoalGapZ * gGoalGapZ);
         if (--t->timer0 <= 0) {
             t->timer0 = 0;
             if (gCaterpillarGoalDistance <= 50.0f) {

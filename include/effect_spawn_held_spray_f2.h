@@ -13,8 +13,8 @@ typedef struct {
     u8 variant;
 } EffectPick;
 
-extern Obj250L *gRenderWorkHead[2]; /* the first effect of each of the two lists in use */
-extern EffectPick D_00715B80[]; /* four in turn for each spray */
+extern Obj250L *gEffectListHead[2]; /* the first effect of each of the two lists in use */
+extern EffectPick gHeldSprays[]; /* four in turn for each spray */
 extern u8 gEffectMasks[];
 
 Obj250L *Effect_AllocForId();

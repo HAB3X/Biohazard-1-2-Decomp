@@ -7,8 +7,7 @@
    md_ctrl: the digest random generator's control call: clone, release, reseed count and reseed from the system
    clock.
    Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways). Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define D_00C3F240 md_rand_sha1
@@ -37,9 +36,7 @@ extern enum {
    say how often it was re-stirred, and re-stir it with the clock time. Out: 0; 1 only when memory for a copy runs
    out (an unknown command also gives 0).
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called by R_rand_meth_sha1.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by R_rand_meth_sha1. */
 // src: PES6 src/overlays/https/func_00BC6428.c func_00BC6428
 s32 md_ctrl(HttpsByteSource *source, s32 operation, void *argument) {
     PalRandomState *state;
@@ -98,9 +95,9 @@ s32 md_ctrl(HttpsByteSource *source, s32 operation, void *argument) {
         value = sceGetTime();
         md_seed(source, &value, sizeof(value));
         state->reseeds++;
-        /* Any other command does nothing: 0. */
         return 0;
     }
     }
+    /* Any other command does nothing: 0. */
     return 0;
 }

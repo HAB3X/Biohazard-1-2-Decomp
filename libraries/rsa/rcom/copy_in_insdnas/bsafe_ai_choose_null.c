@@ -4,9 +4,7 @@
    of the descriptors that need no settings of their own. The DNAS check (Sony's disc and network check, run before
    File 2 goes online) uses this library to scramble, unscramble and check its data; the player sees only the check's
    progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB Navigator).
-   Words such as descriptor, function table and record are explained in libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Words such as descriptor, function table and record are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_choose_null.c
 /* This overlay's C already defines these under their address names. */
@@ -20,9 +18,7 @@
    from the settings stored in the algorithm record under that descriptor. In: the descriptor and the algorithm
    record. Out: the new scrambler's record, or 0 when no settings are stored. Runs during the DNAS check, when a
    scrambler is set up.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int AITChooseEncryptNewHandler(void *key, BsafeAlgorithmObj *algorithm)
 {
     void *found;
@@ -34,9 +30,7 @@ int AITChooseEncryptNewHandler(void *key, BsafeAlgorithmObj *algorithm)
 /* Notes a descriptor that has no settings in the algorithm record's list of settings (stored with an empty entry),
    so later steps find it. Out: 0, or an error when memory runs out. Runs during the DNAS check, when a scrambler is
    set up.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int AITNullAddInfo(void *key, BsafeInfoCache *cache, void **header)
 {
     return B_InfoCacheAddInfo(cache, key, 0);

@@ -10,10 +10,7 @@
    (File 2 also the Shotgun E and the Hunting Rifle); 0x200, set beside 0x20, the submachine gun alone. Each style
    has its own parts and animations. Animations: the motion numbers (0x2062 to 0x2072) are the hands' loading
    animations, named here by where the code plays them. Blends ("over 10") are in animation frames.
-   Frames: 30 a second.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Frames: 30 a second. */
 
 #include "grabbed.h"
 #include "reload_steps.h"
@@ -113,11 +110,7 @@
    USE_ONE_AFTER_ANOTHER (load round by round) are explained at the top of this file.
    How the games differ: in File 1, way 6's parts 0x3D and 0x3F go on to 0x34 and 0x36 (way 5's), so way 6 plays like
    way 5 after its first animation; File 2 stays in way 6's own parts. File 2 alone gives the Shotgun E and Hunting
-   Rifle their own animations (ways 8) and notes which one played in loadShown (2, 1).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Rifle their own animations (ways 8) and notes which one played in loadShown (2, 1). */
 void Char_StepCombineItems(DrawObjFull *o) {
     u8 condition = o->condition;
     ItemSlot *slot = &gRoomItems[o->loadItem];
@@ -141,8 +134,7 @@ void Char_StepCombineItems(DrawObjFull *o) {
         case 2:
         case 4:
             break;
-        /* 1: go to the way's parts (ten times the way); 0x100000 in flags marks a hand item that holds nothing (what
-           reads it is not known yet) */
+        /* these ways need the gun in hand first */
         case 1:
         case 3:
         case 5:
@@ -159,6 +151,8 @@ void Char_StepCombineItems(DrawObjFull *o) {
             break;
         }
         break;
+    /* 1: go to the way's parts (ten times the way); 0x100000 in flags marks a hand item that holds nothing (what
+       reads it is not known yet) */
     case 1:
         o->act[2] = o->loadWay * 10;
         if (gRoomItemCount[o->handItem][0] == 0) {
@@ -427,11 +421,7 @@ void Char_StepCombineItems(DrawObjFull *o) {
    the carried items).
    The macros PLAY_WITH_HANDS, WAIT_THEN and LOAD_ONE_AFTER_ANOTHER are explained at the top of this file.
    How the games differ: File 2 alone gives the Shotgun E and Hunting Rifle their own animations and notes which one
-   played in loadShown (2, 1).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   played in loadShown (2, 1). */
 void Char_StepReload(DrawObjFull *o) {
     u8 condition = o->condition;
     ItemSlot *slot = &gRoomItems[o->handItem];

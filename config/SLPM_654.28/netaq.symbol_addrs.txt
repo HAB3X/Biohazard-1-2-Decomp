@@ -90,7 +90,8 @@ poll_session_up = 0x00822330; // type:func guess
 // src: BEHAVIOUR body: copies the 128 x 4 byte room player table gRoomPlayers into D_00825610 and D_00825410
 copy_room_table_to_snapshots = 0x008223D0; // type:func guess
 set_session_time_clamped = 0x00822D60; // type:func guess
-clamp_time_value = 0x00822D40; // type:func guess
+// src: BEHAVIOUR stores the scenario's score in gSessionScore (was clamp_time_value)
+Session_SetScore = 0x00822D40; // type:func
 format_aq_record_text = 0x00822F90; // type:func guess
 // src: BEHAVIOUR 1 when the match player slot (of 4) with that id is used and coded; the slots hold the match's four players (record_battle_result, FriendList_ScanPlayers)
 MatchPlayer_IsCoded = 0x00823F60; // type:func
@@ -113,8 +114,8 @@ build_play_statistics = 0x00822A30; // type:func
 gAqState = 0x00825CF0;
 // src: BEHAVIOUR body: counts the lines of the 16-byte result records the way get_result_text_line does: 1 for kind 1, D_00824640[id] for kind 2
 count_result_record_lines = 0x00822DD0; // type:func
-// src: BEHAVIOUR body: returns gSessionTime and gClampedTime, the two times set_session_time_clamped and clamp_time_value store
-get_stored_times = 0x00822DA0; // type:func
+// src: BEHAVIOUR gives gSessionTime and gSessionScore (formerly get_stored_times)
+Session_GetTimeAndScore = 0x00822DA0; // type:func
 // src: BEHAVIOUR copies a match player slot's code, user id and handle out (record_battle_result, FriendList_ScanPlayers read the four players with it)
 MatchPlayer_Get = 0x00824140; // type:func
 // src: BEHAVIOUR body: CngNetAQSessionExit_online and clears the session flags; call site in boottask_f2.c
@@ -122,7 +123,8 @@ leave_online_session = 0x008229F0; // type:func
 // src: BEHAVIOUR process_received_messages hands it each data block; the same switch over channels 1 to 9 as SINGLE.BIN's dispatch_single_gameplay_message
 dispatch_received_gameplay_message = 0x00820080; // type:func guess
 // called by dispatch_received_gameplay_message, defined in game
-Item_ApplyReceivedAck = 0x0064C5E0; // type:func
+// src: BEHAVIOUR another player's message 0x10: calls Msg_MarkPlayerAcknowledged; no item is in it (community label Item_ApplyReceivedAck)
+Msg_ApplySkipRequest = 0x0064C5E0; // type:func
 mark_member_bit = 0x00650100; // type:func
 Item_SetRequestReply = 0x0064E590; // type:func
 RoomMark_ReadMessage = 0x0064FCB0; // type:func
@@ -160,3 +162,7 @@ gMatchEntryId = 0x008B90A8; // guess
 gMatchEntryKind = 0x008B90AA; // guess
 gMatchEntrySub = 0x008B90A7; // guess
 gMatchRule = 0x008B90AB; // guess
+// src: BEHAVIOUR MmbbData.nextUrl (0x11D): 0x101 bytes after gSignInUrl, its sessionUrl
+gNextUrl = 0x008B5CCD;
+// src: BEHAVIOUR the 30 names whose mail is dropped (was D_008B5440)
+gBlockList = 0x008B5440;

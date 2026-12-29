@@ -5,15 +5,15 @@
    t->act[0] is its action, t->act[1] the step of that action and t->act[2] where in the step it is. Which function
    runs each step here:
 
-     action 1, moving     step 1 AlphaHunter_Roam, 3 AlphaHunter_ChaseTarget, 6 AlphaHunter_HopForward
+     action 1, moving     step 1 AlphaHunter_Roam, 3 AlphaHunter_ChaseTarget
      action 2, attacking  step 1 AlphaHunter_MidRangeAttack, 3 AlphaHunter_AttackUnarmedTarget,
                           5 AlphaHunter_CloseAttack
-     action 3, hurt       step 2 AlphaHunter_RecoverFromHit, 3 AlphaHunter_HopFromHit,
+     action 3, hurt       step 2 AlphaHunter_FallThenGoDown, 3 AlphaHunter_HopFromHit,
                           7 AlphaHunter_HopFromHitThenKnockDown
      action 4, down       step 4 AlphaHunter_FadeOutAndRelocate
      action 5, hidden     step 3 AlphaHunter_WaitForEventFlag
    (Action 1's step 4, AlphaHunter_ApproachTarget, and action 5's step 2, AlphaHunter_AppearAfterDelay, are in
-   alpha_hunter_approach.c.)
+   alpha_hunter_approach.c; action 1's step 6, AlphaHunter_HopForward, is in alpha_hunter_hop_forward.c.)
 
    The steps of action 1 are in one table and those of the later actions in the tables after it. How it chooses a step
    and changes its motion is in src/game/enemies/alpha_hunter/alpha_hunter_choose_and_aim.c.
@@ -25,10 +25,7 @@
 
    The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   pieces are numbered from 0. */
 
 #include "common.h"
 #include "world_state.h"
@@ -72,10 +69,7 @@ u8 Actor_TurnTowardPoint(Thing *t, f32 *to, s16 step);
 /* Answers whether one on/off switch (number bit, 0-31) of a 32-switch word is on. AlphaHunter_WaitForEventFlag uses
    it to test a story flag every frame it waits.
    Code note: a tiny helper the compiler copies into its caller; going through it keeps the original's order of the
-   two values in the test, so the code rebuilds exactly.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   two values in the test, so the code rebuilds exactly. */
 static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
@@ -84,10 +78,7 @@ static inline s32 IsBitSet(u32 word, s32 bit) {
    (from the game's table of enemy speeds, gEnemySpeeds) until its timer ends, then chooses to idle or roam again.
    When it notices someone within 250 game units it waits out a reaction time (a random number of frames from the
    hunter's row of the game's wait table, Enemy_RollWaitFrames), and goes for them if they are still there.
-   Runs every frame it is in action 1 (AlphaHunter_RunMoveAction), step 1.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (AlphaHunter_RunMoveAction), step 1. */
 void AlphaHunter_Roam(Thing *t) {
     s32 frames;
 
@@ -96,7 +87,7 @@ void AlphaHunter_Roam(Thing *t) {
         t->act[2]++; /* on to the next piece */
         AlphaHunter_ChangeMotion(t, 1);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-        Enemy_UpdateRouteGoal(t, 0, t->unkB9D);
+        Enemy_UpdateRouteGoal(t, 0, t->routeGroup);
         break;
     case 1:
         frames = t->timer1 - 1;
@@ -104,20 +95,20 @@ void AlphaHunter_Roam(Thing *t) {
         if ((s16)frames <= 0) {
             AlphaHunter_StartIdleOrRoam(t);
         } else {
-            Enemy_UpdateRouteGoal(t, 1, t->unkB9D);
+            Enemy_UpdateRouteGoal(t, 1, t->routeGroup);
             Actor_TurnTowardPoint(t, t->goalPos,
                     t->turnSpeed);
             if (Enemy_PickTarget(t, 0xFA) != 0) {
                 t->act[2]++; /* on to the next piece */
-                *(s16 *)t->unkC = Enemy_RollWaitFrames(t->waitRow);
+                t->timer0 = Enemy_RollWaitFrames(t->waitRow);
             }
         }
         /* move the animation on by one frame */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
         break;
     case 2:
-        frames = *(s16 *)t->unkC - 1;
-        *(s16 *)t->unkC = frames;
+        frames = t->timer0 - 1;
+        t->timer0 = frames;
         if ((s16)frames <= 0) {
             if (Enemy_PickTarget(t, 0xFA) != 0) {
                 AlphaHunter_StartChase(t);
@@ -135,10 +126,7 @@ void AlphaHunter_Roam(Thing *t) {
    nearer; it does not change between them in the first half second. Each frame, once its short wait is over, it tries
    to start an attack (AlphaHunter_TryStartAttack); it drips blood as it goes. Goes to step 0 when it loses the target
    and to step 4 (the approach) when its timer runs out.
-   Runs every frame it is in action 1 (AlphaHunter_RunMoveAction), step 3.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (AlphaHunter_RunMoveAction), step 3. */
 void AlphaHunter_ChaseTarget(Thing *t) {
     s32 frames;
 
@@ -146,26 +134,26 @@ void AlphaHunter_ChaseTarget(Thing *t) {
     case 0:
         t->act[2]++; /* on to the next piece */
         Enemy_UpdateChaseGoal(t, 0);
-        /* A half-second lock on changing motion (unk10), and a marker of which motion it is in: 1 near (motion 2), 0
-           far (motion 1), kept in the hunter's record at 0x98 (pad098). */
-        *(s16 *)t->unk10 = 30 / gFrameStep;
+        /* A half-second lock on changing motion (timer2), and a marker of which motion it is in: 1 near (motion 2), 0
+           far (motion 1). It is kept in spin[0]; here it is not a spin. */
+        t->timer2 = 30 / gFrameStep;
         if (t->targetDist <= 200.0f) {
             AlphaHunter_ChangeMotion(t, 2);
-            *(s16 *)t->pad098 = 1;
+            t->spin[0] = 1;
         } else {
             AlphaHunter_ChangeMotion(t, 1);
-            *(s16 *)t->pad098 = 0;
+            t->spin[0] = 0;
         }
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         AlphaHunter_ClearAim(t);
         break;
     case 1:
         /* A short wait first (unkC, frames); after it, try an attack each frame. */
-        if (*(s16 *)t->unkC != 0) {
-            frames = *(s16 *)t->unkC - 1;
-            *(s16 *)t->unkC = frames;
+        if (t->timer0 != 0) {
+            frames = t->timer0 - 1;
+            t->timer0 = frames;
             if ((s16)frames <= 0) {
-                *(s16 *)t->unkC = 0;
+                t->timer0 = 0;
             }
         } else if (AlphaHunter_TryStartAttack(t) != 0) {
             AlphaHunter_ClearAim(t);
@@ -176,23 +164,23 @@ void AlphaHunter_ChaseTarget(Thing *t) {
         AlphaHunter_TurnTowardPoint(t, t->goalPos, 0x200);
         AlphaHunter_AimBodyAtTarget(t, 1);
         Enemy_DripBlood(t, &t->pickup);
-        if (*(s16 *)t->unk10 == 0) {
-            if (*(s16 *)t->pad098 != 0) {
+        if (t->timer2 == 0) {
+            if (t->spin[0] != 0) {
                 if (!(t->targetDist <= 200.0f)) {
                     AlphaHunter_ChangeMotion(t, 1);
                     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-                    *(s16 *)t->pad098 = 0;
+                    t->spin[0] = 0;
                 }
             } else if (t->targetDist <= 200.0f) {
                 AlphaHunter_ChangeMotion(t, 2);
                 Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-                *(s16 *)t->pad098 = 1;
+                t->spin[0] = 1;
             }
         } else {
-            frames = *(s16 *)t->unk10 - 1;
-            *(s16 *)t->unk10 = frames;
+            frames = t->timer2 - 1;
+            t->timer2 = frames;
             if ((s16)frames <= 0) {
-                *(s16 *)t->unk10 = 0;
+                t->timer2 = 0;
             }
         }
         if (!(Enemy_PickTarget(t, 0xFA) & 0xFF)) {
@@ -212,10 +200,10 @@ void AlphaHunter_ChaseTarget(Thing *t) {
    in 4).
 
    Pieces:
-     0  note the heading to the target (kept in unk10 for now). A target more than about 112 degrees to the side gets
+     0  note the heading to the target (kept in timer2 for now). A target more than about 112 degrees to the side gets
         a half-turn first (animation 0x1C, the half-turn, piece 1); else straight to piece 2 (animation 0, standing).
         Its "left out of hits and collision" switch goes off, so it takes part in them again (value 1 of its
-        contactFlags byte; the code writes that byte under an older name, parts[33])
+        contactFlags byte)
      1  when the half-turn ends, face the other way
      2  turn toward the target, up to 0x800 (about 11 degrees) a frame; when it faces it, swing (animation 0x13, the
         mid-range swing)
@@ -226,14 +214,12 @@ void AlphaHunter_ChaseTarget(Thing *t) {
 
    How the games differ: File 2's copy swings at once and turns during the swing.
 
-   Name: worked out from what it does (one of the 150-unit picks).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (one of the 150-unit picks). */
 void AlphaHunter_MidRangeAttack(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        *(s16 *)t->unk10 = t->targetAngle + t->rot[1];
+        t->timer2 = t->targetAngle + t->rot[1];
         if (t->targetAngle >= 0x5000 || t->targetAngle < -0x4FFF) {
             t->act[2]++; /* on to the next piece */
             AlphaHunter_ChangeMotion(t, 0x1C);
@@ -241,7 +227,7 @@ void AlphaHunter_MidRangeAttack(Thing *t) {
             t->act[2] += 2;
             AlphaHunter_ChangeMotion(t, 0);
         }
-        t->parts[33] &= 0xFE;
+        t->contactFlags &= 0xFE;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
@@ -251,14 +237,14 @@ void AlphaHunter_MidRangeAttack(Thing *t) {
         }
         break;
     case 2:
-        if (Enemy_TurnBy(&t->actor, *(s16 *)t->unk10 - t->rot[1], 0x800) != 0) {
+        if (Enemy_TurnBy(&t->actor, t->timer2 - t->rot[1], 0x800) != 0) {
             t->act[2]++; /* on to the next piece */
             AlphaHunter_ChangeMotion(t, 0x13);
         }
         break;
     case 3:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->parts[33] |= 1;
+            t->contactFlags |= 1;
             AlphaHunter_ChooseNextAction(t);
         }
         break;
@@ -270,7 +256,7 @@ void AlphaHunter_MidRangeAttack(Thing *t) {
    Pieces:
      0  note the heading to the target; a target more than about 112 degrees to the side gets a half-turn first
         (animation 0x1C, piece 1), else straight to piece 2. It takes part in hits and collision again (its
-        contactFlags byte, written as parts[33], loses its value 1)
+        contactFlags byte loses its value 1)
      1  when the half-turn ends, face the other way
      2  turn toward the target, up to 0x800 (about 11 degrees) a frame; when it faces it, swing (animation 0x15)
      3  when the swing ends, leave hits and collision out again. That swing leaves it turned further round, so it is
@@ -281,14 +267,12 @@ void AlphaHunter_MidRangeAttack(Thing *t) {
 
    How the games differ: File 2's copy swings at once and turns during the swing.
 
-   Name: worked out from what it does (the pick for a target with nothing in its hands).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (the pick for a target with nothing in its hands). */
 void AlphaHunter_AttackUnarmedTarget(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        *(s16 *)t->unk10 = t->targetAngle + t->rot[1];
+        t->timer2 = t->targetAngle + t->rot[1];
         if (t->targetAngle >= 0x5000 || t->targetAngle < -0x4FFF) {
             t->act[2]++; /* on to the next piece */
             AlphaHunter_ChangeMotion(t, 0x1C);
@@ -296,7 +280,7 @@ void AlphaHunter_AttackUnarmedTarget(Thing *t) {
             t->act[2] += 2;
             AlphaHunter_ChangeMotion(t, 0);
         }
-        t->parts[33] &= 0xFE;
+        t->contactFlags &= 0xFE;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
@@ -306,14 +290,14 @@ void AlphaHunter_AttackUnarmedTarget(Thing *t) {
         }
         break;
     case 2:
-        if (Enemy_TurnBy(&t->actor, *(s16 *)t->unk10 - t->rot[1], 0x800) != 0) {
+        if (Enemy_TurnBy(&t->actor, t->timer2 - t->rot[1], 0x800) != 0) {
             t->act[2]++; /* on to the next piece */
             AlphaHunter_ChangeMotion(t, 0x15);
         }
         break;
     case 3:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->parts[33] |= 1;
+            t->contactFlags |= 1;
             AlphaHunter_ChangeMotionNoBlend(t, 0);
             t->rot[1] = t->rot[1] + 0x5000;
             AlphaHunter_ChooseNextAction(t);
@@ -328,7 +312,7 @@ void AlphaHunter_AttackUnarmedTarget(Thing *t) {
    Pieces:
      0  note the heading to the target; a target more than about 112 degrees to the side gets a half-turn first
         (animation 0x1C, piece 1), else straight to piece 2. It takes part in hits and collision again (its
-        contactFlags byte, written as parts[33], loses its value 1)
+        contactFlags byte loses its value 1)
      1  when the half-turn ends, face the other way
      2  turn toward the target, up to 0x800 (about 11 degrees) a frame; when it faces it, swing (animation 0x1F, the
         close swing)
@@ -340,14 +324,12 @@ void AlphaHunter_AttackUnarmedTarget(Thing *t) {
 
    How the games differ: File 2's copy swings at once and turns during the swing.
 
-   Name: worked out from what it does (the usual pick within 100 game units).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (the usual pick within 100 game units). */
 void AlphaHunter_CloseAttack(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        *(s16 *)t->unk10 = t->targetAngle + t->rot[1];
+        t->timer2 = t->targetAngle + t->rot[1];
         if (t->targetAngle >= 0x5000 || t->targetAngle < -0x4FFF) {
             t->act[2]++; /* on to the next piece */
             AlphaHunter_ChangeMotion(t, 0x1C);
@@ -355,7 +337,7 @@ void AlphaHunter_CloseAttack(Thing *t) {
             t->act[2] += 2;
             AlphaHunter_ChangeMotion(t, 0);
         }
-        t->parts[33] &= 0xFE;
+        t->contactFlags &= 0xFE;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
@@ -365,14 +347,14 @@ void AlphaHunter_CloseAttack(Thing *t) {
         }
         break;
     case 2:
-        if (Enemy_TurnBy(&t->actor, *(s16 *)t->unk10 - t->rot[1], 0x800) != 0) {
+        if (Enemy_TurnBy(&t->actor, t->timer2 - t->rot[1], 0x800) != 0) {
             t->act[2]++; /* on to the next piece */
             AlphaHunter_ChangeMotion(t, 0x1F);
         }
         break;
     case 3:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->parts[33] |= 1;
+            t->contactFlags |= 1;
             AlphaHunter_ChangeAction(t, 1, 2); /* to AlphaHunter_StandAndAim */
         }
         break;
@@ -383,26 +365,23 @@ void AlphaHunter_CloseAttack(Thing *t) {
    0), then goes on to the down action (action 4). While it lives it gets up (step 3 after 0xD, else step 1). When it
    has no health left: if its enemy set's respawn value is 1 ("fade out and come back later at one of the room's
    respawn points") it fades out to come back elsewhere (step 4); otherwise it lies dead (step 2 after 0xD, else
-   step 0). Despite its name it always ends in the down action; "recover" is the getting up that follows.
-   Runs every frame it is in action 3 (AlphaHunter_RunHurtAction), step 2.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void AlphaHunter_RecoverFromHit(Thing *t) {
+   step 0).
+   Runs every frame it is in action 3 (AlphaHunter_RunHurtAction), step 2. */
+void AlphaHunter_FallThenGoDown(Thing *t) {
     u8 direction;
 
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
         direction = t->hitWhere;
-        *(s16 *)t->unk10 = direction;
+        t->timer2 = direction;
         AlphaHunter_ChangeMotion(t,
             (s16)direction != 0 ? 0xDU : 0xCU);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp <= 0) {
-                if (*(s16 *)t->unk10 != 0) {
+                if (t->timer2 != 0) {
                     if (gEnemySets[t->set].respawn == 1) {
                         AlphaHunter_ChangeAction(t, 4, 4); /* to AlphaHunter_FadeOutAndRelocate */
                     } else {
@@ -413,7 +392,7 @@ void AlphaHunter_RecoverFromHit(Thing *t) {
                 } else {
                     AlphaHunter_ChangeAction(t, 4, 0); /* to AlphaHunter_LieDownPosture2 */
                 }
-            } else if (*(s16 *)t->unk10 != 0) {
+            } else if (t->timer2 != 0) {
                 AlphaHunter_ChangeAction(t, 4, 3); /* to AlphaHunter_GetUpPosture1 */
             } else {
                 AlphaHunter_ChangeAction(t, 4, 1); /* to AlphaHunter_GetUpPosture2 */
@@ -427,12 +406,9 @@ void AlphaHunter_RecoverFromHit(Thing *t) {
 /* Step 3 of the hurt action: turns to face whoever hit it (its attacker, which AlphaHunter_TakeHit keeps in the
    hunter's partner slot), or away from them when the hit landed in the special place (hitWhere), and hops away from
    them at 5 game units a frame, backward or forward, rising at 12 game units a frame at first (motion 0x1A or 0x1B).
-   Each frame 3.2 game units a frame are taken off the rising speed (the word D_00239E3C), so it comes down. It lands
-   on the floor with motion 5 and then picks a target and its next action, or idles.
-   Runs every frame it is in action 3 (AlphaHunter_RunHurtAction), step 3.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Each frame 3.2 game units a frame are taken off the rising speed (the word gHunterHopGravity), so it comes down. It
+   lands on the floor with motion 5 and then picks a target and its next action, or idles.
+   Runs every frame it is in action 3 (AlphaHunter_RunHurtAction), step 3. */
 void AlphaHunter_HopFromHit(Thing *t) {
     Thing *target = t->partner;
     s16 yaw;
@@ -443,42 +419,42 @@ void AlphaHunter_HopFromHit(Thing *t) {
     switch (t->act[2]) {
     case 0:
         /* Its body turn (a quaternion, four numbers for a turn) comes from the hunters' shared pose, with nothing
-           left over to blend; then set the hop's speed, and mark it in the air (unk10 0). */
-        t->postureQuat = *gHunterPoseSources[0]->pose;
-        t->quat = t->postureQuat;
-        t->prevQuat = t->quat;
+           left over to blend; then set the hop's speed, and mark it in the air (timer2 0). */
+        t->bodySphere = *gHunterPoseSources[0]->pose;
+        t->sphereVec = t->bodySphere;
+        t->prevSphereVec = t->sphereVec;
         t->act[2]++; /* on to the next piece */
         yaw = Enemy_BearingFromTarget(t, target);
         if (t->hitWhere != 0) {
             t->rot[1] = yaw ^ 0x8000;
-            t->unkD4 = 5.0f;
+            t->accel[2] = 5.0f;
             motion = 0x1B;
         } else {
             t->rot[1] = yaw;
-            t->unkD4 = -5.0f;
+            t->accel[2] = -5.0f;
             motion = 0x1A;
         }
-        t->unkD0 = 0.0f;
-        t->unkCC = 0.0f;
-        flvecRotY(&t->unkCC, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
-        t->unkD0 = 12.0f;
-        *(s16 *)t->unk10 = 0;
+        t->accel[1] = 0.0f;
+        t->accel[0] = 0.0f;
+        flvecRotY(t->accel, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
+        t->accel[1] = 12.0f;
+        t->timer2 = 0;
         AlphaHunter_ChangeMotion(t, motion);
         break;
     case 1:
-        /* In the air: the same shared body turn, move, fall; on reaching the floor, land (unk10 1) with motion 5. */
-        t->postureQuat = *gHunterPoseSources[0]->pose;
-        t->quat = t->postureQuat;
-        t->prevQuat = t->quat;
+        /* In the air: the same shared body turn, move, fall; on reaching the floor, land (timer2 1) with motion 5. */
+        t->bodySphere = *gHunterPoseSources[0]->pose;
+        t->sphereVec = t->bodySphere;
+        t->prevSphereVec = t->sphereVec;
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
-        Vec3_Add(t->pos, t->pos, &t->unkCC);
-        t->unkD0 += D_00239E3C;
+        Vec3_Add(t->pos, t->pos, t->accel);
+        t->accel[1] += gHunterHopGravity;
         floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
         if (!(floorY < t->pos[1])) {
             t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             t->pos[1] = floorY;
-            *(s16 *)t->unk10 = 1;
+            t->timer2 = 1;
             AlphaHunter_ChangeMotion(t, 5);
         }
         break;
@@ -498,10 +474,7 @@ void AlphaHunter_HopFromHit(Thing *t) {
    from the attacker, 5 game units a frame and rising at 12 at first, motion 0x1A or 0x1B, landing with motion 5).
    All the while players' aim skips it (enemyFlags 1). When the landing ends it is knocked down (hurt step 5,
    AlphaHunter_KnockedDown).
-   Runs every frame it is in action 3 (AlphaHunter_RunHurtAction), step 7.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 3 (AlphaHunter_RunHurtAction), step 7. */
 void AlphaHunter_HopFromHitThenKnockDown(Thing *t) {
     Thing *target = t->partner;
     s16 yaw;
@@ -512,40 +485,40 @@ void AlphaHunter_HopFromHitThenKnockDown(Thing *t) {
     t->enemyFlags |= 1;
     switch (t->act[2]) {
     case 0:
-        t->postureQuat = *gHunterPoseSources[0]->pose;
-        t->quat = t->postureQuat;
-        t->prevQuat = t->quat;
+        t->bodySphere = *gHunterPoseSources[0]->pose;
+        t->sphereVec = t->bodySphere;
+        t->prevSphereVec = t->sphereVec;
         t->act[2]++; /* on to the next piece */
         yaw = Enemy_BearingFromTarget(t, target);
         if (t->hitWhere != 0) {
             t->rot[1] = yaw ^ 0x8000;
-            t->unkD4 = 5.0f;
+            t->accel[2] = 5.0f;
             motion = 0x1B;
         } else {
             t->rot[1] = yaw;
-            t->unkD4 = -5.0f;
+            t->accel[2] = -5.0f;
             motion = 0x1A;
         }
-        t->unkD0 = 0.0f;
-        t->unkCC = 0.0f;
-        flvecRotY(&t->unkCC, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
-        t->unkD0 = 12.0f;
-        *(s16 *)t->unk10 = 0;
+        t->accel[1] = 0.0f;
+        t->accel[0] = 0.0f;
+        flvecRotY(t->accel, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
+        t->accel[1] = 12.0f;
+        t->timer2 = 0;
         AlphaHunter_ChangeMotion(t, motion);
         break;
     case 1:
-        t->postureQuat = *gHunterPoseSources[0]->pose;
-        t->quat = t->postureQuat;
-        t->prevQuat = t->quat;
+        t->bodySphere = *gHunterPoseSources[0]->pose;
+        t->sphereVec = t->bodySphere;
+        t->prevSphereVec = t->sphereVec;
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
-        Vec3_Add(t->pos, t->pos, &t->unkCC);
-        t->unkD0 += D_00239E3C;
+        Vec3_Add(t->pos, t->pos, t->accel);
+        t->accel[1] += gHunterHopGravity;
         floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
         if (!(floorY < t->pos[1])) {
             t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             t->pos[1] = floorY;
-            *(s16 *)t->unk10 = 1;
+            t->timer2 = 1;
             AlphaHunter_ChangeMotion(t, 5);
         }
         break;
@@ -561,10 +534,7 @@ void AlphaHunter_HopFromHitThenKnockDown(Thing *t) {
    a frame, about a second) and is hidden. Once its enemy set's wait timer is off (it reads 0xFF) and the room has a
    respawn point for it, it goes there with full health and starts action 10 (reset), at the step the respawn point's
    record gives.
-   Runs every frame it is in action 4 (AlphaHunter_RunDownAction), step 4.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4 (AlphaHunter_RunDownAction), step 4. */
 void AlphaHunter_FadeOutAndRelocate(Thing *t) {
     RelocRecord *record;
     u8 level;
@@ -613,7 +583,7 @@ void AlphaHunter_FadeOutAndRelocate(Thing *t) {
                 gWorldState.roomVariant[t->room], t->params[9]);
             if (record != NULL) {
                 gEnemySets[t->set].dead = 0;
-                gEnemySets[t->set].unk43[0] = record->unk1;
+                gEnemySets[t->set].nextPlace = record->unk1;
                 t->pos[0] = record->pos[0];
                 t->pos[1] = record->pos[1];
                 t->pos[2] = record->pos[2];
@@ -632,10 +602,7 @@ void AlphaHunter_FadeOutAndRelocate(Thing *t) {
    of the game's on/off story flags (event flags), numbered by the hunter's sixth parameter (0: none, no wait). All the
    while walls do not stop it and nothing can hit it (move switches 1 and 4), and players' aim and partners skip it
    (enemyFlags 1 and 0x200; its 8 is not known yet).
-   Runs every frame it is in action 5 (AlphaHunter_RunHiddenAction), step 3.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5 (AlphaHunter_RunHiddenAction), step 3. */
 void AlphaHunter_WaitForEventFlag(Thing *t) {
     u8 bit;
     s32 sbit;
@@ -660,7 +627,7 @@ void AlphaHunter_WaitForEventFlag(Thing *t) {
             } else {
                 t->act[2]++; /* on to the next piece */
             }
-            t->unkC2B = 0;
+            t->hiddenStep = 0;
             Enemy_SendChangedMessage(t, 0x32);
         }
         break;

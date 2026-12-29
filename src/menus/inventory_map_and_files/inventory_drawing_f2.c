@@ -1,10 +1,7 @@
 /* FILE 2 ONLY | menus > inventory map and files > inventory_drawing_f2.c */
 /* Draws File 2's item screen (the inventory): draw_inventory_screen draws everything (backdrop, player tabs, lists,
    buttons, counts, the virus percent); draw_item_counts and draw_item_count_digits draw the counts,
-   draw_item_atlas_icon one item icon. combine_selected_items also lives here: it reacts to Item_Combine's answer when
-   the player combines two items. Positions are screen pixels (640 wide).
-   Games: File 2 only.
-   Versions: Japanese. */
+   draw_item_atlas_icon one item icon. Positions are screen pixels (640 wide). */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "inventory_screens_f2.h"
@@ -53,10 +50,7 @@ void draw_ui_sprites(UiSprite *s, s32 n, u32 color);
 
 /* Draws a row of digit pictures (10 by 16 pixels each) from a string of digits, skipping leading zeros; an all-zero
    string still draws one zero. D_006FEDC0 and D_006FEDC2 hold the row's x and y for each list place idx.
-   draw_item_counts uses it every frame while the item screen is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   draw_item_counts uses it every frame while the item screen is up. */
 void draw_item_count_digits(s32 idx, s8 *digits) {
     UiSprite s;
     s32 started;
@@ -87,12 +81,9 @@ void draw_item_count_digits(s32 idx, s8 *digits) {
     }
 }
 
-/* Draws one item icon from the item icon sheet (texture 0x2604: five icons a row, 48 pixels square), n icons wide, at
-   (x, y); mode 1 draws it solid, any other mode half see-through. Runs every frame while the item screen shows the
-   icon.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Draws one item icon from the item icon sheet (texture 0x2604: five icons a row, 48 pixels square), stretched to n
+   cells wide, at (x, y); mode 1 draws it solid, any other mode half see-through. Runs every frame while the item screen
+   shows the icon. */
 void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
     Sprite2D s;
     s32 tex;
@@ -120,10 +111,7 @@ void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
 
 /* Draws the whole item screen while a player's items are shown: the backdrop pieces (the two player-coloured ones half
    see-through), each listed player's tab, the action buttons, the item icons, the counts, the item message, the virus
-   percent, and the item model when one is shown. Runs every frame while the item screen is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   percent, and the item model when one is shown. Runs every frame while the item screen is up. */
 void draw_inventory_screen(void) {
     UiSprite s;
     s32 i;
@@ -183,10 +171,7 @@ void draw_inventory_screen(void) {
 /* Draws, for the local player, the count beside each listed item that shows one (and beside the spare place), and the
    mark on the item in hand. While the selection mode is on (gItemSelecting), it draws the counts of the list after the
    spare place instead; for Cindy, how many items are in each of her three groups of nine. Runs every frame while the
-   item screen is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   item screen is up. */
 void draw_item_counts(s32 player) {
     InvCell *c;
     s32 i;
@@ -201,7 +186,7 @@ void draw_item_counts(s32 player) {
         /* The player's own list, then the spare place. */
         if (gItemSelecting[0] == 0) {
             c = (InvCell *)((u8 *)gUiScreen + player * 0x720 + 0x20);
-            for (i = 0; i < gUiScreen->itemCursor[player]; i++, c++) {
+            for (i = 0; i < gUiScreen->itemCount[player]; i++, c++) {
                 if (c->present != 0) {
                     if (item_shows_count(c->flags, c->content) == 1) {
                         sprintf(buf, D_00755218, c->count);
@@ -246,7 +231,7 @@ void draw_item_counts(s32 player) {
                 } while (j < 3);
                 return;
             }
-            for (i = 0; i < gUiScreen->itemCursor[player]; i++, c++) {
+            for (i = 0; i < gUiScreen->itemCount[player]; i++, c++) {
                 if (item_shows_count(c->flags, c->content) == 1) {
                     sprintf(buf, D_00755218, c->count);
                     draw_item_count_digits(i, (s8 *)buf);

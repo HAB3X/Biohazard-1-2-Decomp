@@ -1,18 +1,13 @@
 /* BOTH GAMES | engine > files and disc > debug_file_write.c */
 /* Writing a file to the disc path (debug output).
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/screen_tex.c.
-   Games: Both games.
-   Versions: Japanese. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/screen_tex.c. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define File_Write flFileWrite
 #define gCdromPrefix gFlDiscDevice
 #define gCdromSuffix gFlDiscFileVersion
 
 #include "capcom/common_9.h"
-#include "capcom/dma.h"
-#include "capcom/texture.h"
 #include "capcom/render_state.h"
-#include "capcom/hw_regs.h"
 #include "capcom/prim.h"
 #include "capcom/padio.h"
 #include "capcom/packet_tim2.h"
@@ -37,10 +32,7 @@ extern char gCdromSuffix[];     /* ";1" */
    prefix and suffix ("cdrom0:" ... ";1"). The file is made, or emptied if it exists, and the bytes written. The two
    calls to the sound streamer (adxm, CRI's ADX sound code) keep its disc reading out of the way meanwhile. Out: 1 when
    written; 0 when the file could not be opened.
-   Name: from Monster Hunter 2's decomp.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x0017FBA0
 // src: MH1 0x0016F370
 s32 File_Write(const char *name, const void *buf, s32 size) {

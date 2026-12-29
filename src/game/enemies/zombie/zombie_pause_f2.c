@@ -4,10 +4,7 @@
 
    When the game runs them: each piece runs every frame the zombie is in it, from the piece tables in substeps_f2.c
    and zombie_step_pairs_f2.c; the "Runs" line of each says where. Times: a plain count lowered by 1 a frame counts
-   30 a second.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   30 a second. */
 
 #include "common.h"
 #include "object.h"
@@ -47,11 +44,9 @@ s32 Enemy_SendChangedMessage();
    (the nine numbers from 0xD46 to 0xD57, which Zombie_UpdateHeadLook fills: the angles to turn to, the limit and
    the turn so far) are cleared.
    Called by Enemy45_HurryAfterTarget, Enemy45_WalkAfterTarget and Enemy45_WalkAfterTargetBriefly as they start.
-   match: opt_propagation off (the #pragma above); with it on, the stores would use a register holding 0 instead of z.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Zombie_ResetHeadLook(Actor *t) {
+   match: opt_propagation off (the #pragma above); with it on, the stores would use a register holding 0 instead of
+   z. */
+void Enemy45_ResetHeadLook(Actor *t) {
     u8 z = 0;
 
     FIELD(t, u8, 0xD40) = z;
@@ -69,12 +64,9 @@ void Zombie_ResetHeadLook(Actor *t) {
 
 /* The end of a File 2 zombie's rush: its motion speed drops by 0.02 a frame (D_249310) back to normal; once it has
    played the motion as many times as timer1 says (the piece before sets it), it ends the move
-   (Enemy_SaveOldActionAndEnd). You see it lunge forward, then slow to a walk.
-   Runs every frame it is in action 1, step 5 (the rush), piece 1 (row 1 of D_00249D60, zombie_step_pairs_f2.c).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Zombie_SlowToStop(ActorF2 *a) {
+   (Enemy_SaveOldActionAndEnd). You see it lunge forward.
+   Runs every frame it is in action 1, step 5 (the rush), piece 1 (row 1 of D_00249D60, zombie_step_pairs_f2.c). */
+void Zombie_RushLoop(ActorF2 *a) {
     f32 speed;
     s16 left;
 
@@ -95,10 +87,7 @@ void Zombie_SlowToStop(ActorF2 *a) {
 /* A File 2 zombie pauses: it stands for its pause (timer1, 2 to 5 seconds from Zombie_SetWait), then ends the action.
    After a one-second hold (timer0), at the end of each loop of its motion it grabs or attacks at once when it may
    and its target is close (f2_func_00687AD0). You see it stop, then lunge if you come near.
-   Runs every frame it is in action 1, step 6 (the pause), piece 1 (row 1 of D_00249D68, zombie_step_pairs_f2.c).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 6 (the pause), piece 1 (row 1 of D_00249D68, zombie_step_pairs_f2.c). */
 void Zombie_PauseTick(ActorF2 *a) {
     s16 left;
 
@@ -125,14 +114,11 @@ void Zombie_PauseTick(ActorF2 *a) {
    (gZombiePlacedGrabPieces): 0 Zombie_PlacedGrabStart, 1 Zombie_PlacedGrabWait, 2 Zombie_PlacedGrabHold, 3
    Zombie_HoldAtPlace, 4 Zombie_FinishGrab, 5 Zombie_CollapseWithShift. The severed arms' SeveredArms_HoldStep works
    the same way. You see it hold you where it stands.
-   Runs every frame it is in action 2, step 8.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 2, step 8. */
 void Zombie_PlacedGrab(ActorF2 *a) {
     ActorF2 *target = a->target;
 
-    a->moveFlags = 0x2C; /* it is carried along with the player it holds (0x20), nothing hits it, its motion moves it */
+    a->moveFlags = 0x2C; /* carried along with the player it holds (0x20), nobody pushes it, its motion moves it */
     a->enemyFlags |= 0x2000; /* enemy flag 0x2000 while it holds someone (not known yet) */
     a->unkC9E = 1; /* its animation does not move it this frame */
     /* the player broke free (no longer in their being-held motion, 0xB0) during pieces 2 to 4: hop back to its
@@ -148,10 +134,7 @@ void Zombie_PlacedGrab(ActorF2 *a) {
 /* The end of a File 2 zombie's placed grab: it plays its motion out, out of reach; then it tells the player it lets
    go (answer 2), goes hidden (action 5, step 17, Zombie_StayHidden), holds no one, notes its hidden step (17) and
    tells the other players (event 0x32). You see it let you go and vanish.
-   Runs every frame it is in action 2, step 8 (Zombie_PlacedGrab), piece 4.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 2, step 8 (Zombie_PlacedGrab), piece 4. */
 void Zombie_FinishGrab(ActorF2 *a) {
     ActorF2 *target;
     u32 flags;
@@ -173,10 +156,7 @@ void Zombie_FinishGrab(ActorF2 *a) {
    (piece 3, Zombie_OpenDoorWalkStart); shut by the room's flags or an ordinary door (2, 3, 4), it waits at it (piece 6,
    Zombie_WaitForDoorB); with no such door or a kind 1 door it keeps checking. Door states are listed in
    zombie_enemy45_f2.c's top comment.
-   Runs every frame it is in action 7, step 0 or 3 (Zombie_GoThroughDoor), piece 13.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 7, step 0 or 3 (Zombie_GoThroughDoor), piece 13. */
 void Zombie_DoorRecheck(ActorF2 *a) {
     a->moveFlags = 5;
     Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
@@ -200,10 +180,7 @@ void Zombie_DoorRecheck(ActorF2 *a) {
 /* A File 2 zombie starts opening a door: it starts motion 0 (File 1's copy uses motion 4, its door-push; the code does
    not show why File 2 differs), marks itself as walking (unkC37) and goes on to the next piece
    (Zombie_TurnToDoorFacing).
-   Runs once, as piece 0 of action 7, step 1 (Zombie_OpenDoor).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs once, as piece 0 of action 7, step 1 (Zombie_OpenDoor). */
 void Zombie_OpenDoorStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0, 0);
@@ -215,10 +192,7 @@ void Zombie_OpenDoorStart(Thing *t) {
    are told (message 0x23) where it comes out, with one of eight offsets at random, and it waits by the door
    (action 7, step 2, Zombie_DoorDelay). It also reads the first point of route node `node` into pt, which nothing
    uses afterwards.
-   Called by Zombie_OpenDoorLeave and Zombie_LeaveByDoor.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Zombie_OpenDoorLeave and Zombie_LeaveByDoor. */
 void Zombie_MoveThroughDoor(ActorF2 *a, s8 node, void *rec) {
     void *seq;
     Vec3 pt;
@@ -236,13 +210,11 @@ void Zombie_MoveThroughDoor(ActorF2 *a, s8 node, void *rec) {
 #pragma push
 #pragma opt_propagation off
 /* Clears a File 2 zombie's turned-bone angles: its switch byte (0xD04) and the nine numbers from 0xCF2 to 0xD03,
-   laid out as Zombie_ResetHeadLook's block (which bones they turn is not known yet), so its body is no longer bent
+   laid out as Enemy45_ResetHeadLook's block (which bones they turn is not known yet), so its body is no longer bent
    by them.
    Called by Zombie_SetMotionBlend and Zombie_SetMotionFromFrame whenever a motion blends in, and by the test step
    Zombie_HeadTurnTestStep. match: opt_propagation off (the #pragma above); with it on, the stores would use a register
-   holding 0 instead of z.
-   Games: File 2 only.
-   Versions: Japanese. */
+   holding 0 instead of z. */
 void func_00688410(Thing *t) {
     u8 z = 0;
 

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > follow_tasks_f1_decls.h */
+/* FILE 1 ONLY | include > follow_tasks_f1_decls.h */
 #ifndef FOLLOW_TASKS_F1_DECLS_H
 #define FOLLOW_TASKS_F1_DECLS_H
 

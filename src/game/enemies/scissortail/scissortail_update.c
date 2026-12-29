@@ -10,16 +10,15 @@
 /* The scissortail's frame: runs once a frame for each scissortail in the room. In order: it keeps its old position and
    angles, measures its target, lets its knock-down count fade, answers a hit (and, online, tells the others, message
    2), marks itself skipped by aim while dead or hidden, runs the function of its current action, moves by its
-   animation, hides its shadow while hidden, tilts to the floor's slope (Scissortail_PitchToSlope), keeps hidden ones
+   animation, tilts to the floor's slope (Scissortail_PitchToSlope), keeps hidden ones
    hidden (Scissortail_KeepHidden), shakes from blows, in its walking and chasing steps climbs onto a wall ahead from
    the floor (Scissortail_StepOntoWall) or follows the edge of the wall it is on (Scissortail_FollowSurfaceEdge),
    keeps itself at least 50 game units (times its size) above its floor while on a wall, places itself for drawing
-   and, online, sends what its steps asked. Outside End of the Road (scenario 6) a live one of its first look
-   (variant 0) has two bones (41 and 42, parts of its model) scaled by the stored constant D_00239E34.
-   Where it sits: row 19 of D_006D7110.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   and, online, sends what its steps asked. One of the first look (variant 0) has two bones (41 and 42, parts of its
+   model) scaled by the stored constant D_00239E34.
+   How the games differ: File 1 scales the bones of a live one outside End of the Road (scenario 6) and turns the shadow
+   off while it is hidden; File 2 scales them whenever it is drawn and leaves the shadow alone.
+   Where it sits: row 19 of D_006D7110. */
 void Scissortail_Update(Thing *t) {
     DrawObjFull *target;
     s32 r;
@@ -75,9 +74,9 @@ void Scissortail_Update(Thing *t) {
     VER(Scissortail_PitchToSlope, Scissortail_LeanWithFloor)(t);
     VER(Scissortail_KeepHidden, func_00630260)(t);
     if (t->posture == 1) {
-        t->moveFlags |= 4; /* for this frame: nothing can hit it */
+        t->moveFlags |= 4; /* for this frame: nobody pushes it */
     }
-    Enemy_AddToHittableList(t);
+    Enemy_AddToPushList(t);
     Enemy_RunKnockbacks(t, D_006DE6A8, t->unkCD8);
     if (t->posture != 0) {
         t->noFloor = 1; /* it is not put on the floor */
@@ -119,10 +118,7 @@ void Scissortail_Update(Thing *t) {
 #ifdef VERSION_F2
 /* The scissortail takes a hit: the damage, what it lets go of, and the action it goes to by what it was doing. Returns
    0 when nothing changes, 1 for a new action, 2 when it is only knocked.
-   Runs when Scissortail_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Scissortail_Update calls it. */
 s32 Scissortail_TakeHit(Thing *t) {
     Thing *hit;
     s8 res;
@@ -146,7 +142,7 @@ s32 Scissortail_TakeHit(Thing *t) {
         gEnemySets[t->set].dead = 2;
     }
     if (res == 1) {
-        Enemy_StartReactionTimerAtStep(t, 2);
+        Enemy_StartSetTimerAtStep(t, 2);
     }
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -158,7 +154,7 @@ s32 Scissortail_TakeHit(Thing *t) {
                 if (t->found != NULL) {
                     ((Thing *)t->found)->grabAnswer = 6;
                 }
-                Net_ReportHit((DrawObjFull *)t);
+                Log_NoteHelpfulHit((DrawObjFull *)t);
                 if (t->hitStrength == 0) {
                     return 0;
                 }

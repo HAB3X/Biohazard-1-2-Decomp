@@ -16,7 +16,7 @@ void QuickEntry_PickRoom();
 void show_notice_then_return_to_menu();
 s32 cnLbc_CheckInFloorOrder(s32);
 #ifdef VERSION_F2
-void LobbyList_StepChoose();
+void AutoRoom_ChooseCharacter();
 s32 run_chat_line(void);
 #endif
 #ifdef VERSION_F2

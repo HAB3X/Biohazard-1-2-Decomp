@@ -14,7 +14,6 @@ void Scissortail_MaybeHide(Thing *t);
 extern Vec3 D_006DE7E0;
 extern void (*D_006DE5E0[])(Thing *t);
 extern f32 gEnemySpeedsColumn2[][3];
-extern u8 D_0071A05A[];
 extern void (*jtbl_006DE630[])(Thing *t);
 extern void (*jtbl_006DE640[])(Thing *t);
 extern void (*jtbl_006DE660[])(Thing *t);
@@ -23,7 +22,6 @@ void Scissortail_SetStepTimers(Thing *t);
 extern void (*D_006DE5C0[])(Thing *t);  /* its actions */
 extern s32 D_0038965C[];
 extern Vec3 D_006DE7B0;
-extern f32 D_006DE6C8[];
 s32 Scissortail_TakeHit(Thing *t);
 void Scissortail_StepOntoWall(Thing *t);
 void Scissortail_FollowSurfaceEdge(Thing *t);

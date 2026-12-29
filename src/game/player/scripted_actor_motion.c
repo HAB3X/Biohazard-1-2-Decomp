@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > player > scripted_actor_motion.c */
-/* A character's scripted animation in a cutscene (action 1, step 0x23).
-
-   Games: Both games.
-   Versions: Japanese. */
+/* A character's scripted animation in a cutscene (action 1, step 0x23). */
 
 #include "common.h"
 #include "object.h"
@@ -45,27 +42,24 @@ typedef struct {
    Runs every frame while a character is in action 1, step 0x23 (entry 0x23 of both games' action 1 step table; the
    cutscene enemy code in cutscene_actor.c also uses it); you see the character act out the scene. In: o, the
    character. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Char_StepScriptedMotion(DrawObjFull *o) {
     s32 pending;
     ScriptedView *v = (ScriptedView *)o;
 
-    /* For this frame: walls do not stop it, it keeps its floor, nothing can hit it, movement mark 0x10 (not known
+    /* For this frame: walls do not stop it, it keeps its floor, nobody pushes it, movement mark 0x10 (not known
        yet). */
     o->moveFlags |= 0x17;
     switch (v->step) {
     /* Piece 0: pick the motion bank, the set of loaded animations to play from: D_0048D990 when unkB40 is 1 (byte
-       0xB40: scripted motions run at half speed while it is set), else D_004B9AF0 (both are loaded animation sets the
-       game frees when it unloads the messages' scenes, message_data.c); then start the script's animation, its
+       0xB40: scripted motions run at half speed while it is set), else gPlayerMotionSet (both are loaded animation sets
+       the game frees when it unloads the messages' scenes, message_data.c); then start the script's animation, its
        blend scaled by Char_BlendTimeFactor. */
     case 0:
         v->step++;
         o->motionKind = 0x14; /* what others see it doing: number 0x14, acting in a cutscene (not named yet) */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        o->motions[0] = o->unkB40 == 1 ? D_0048D990 : D_004B9AF0;
+        o->motions[0] = o->unkB40 == 1 ? D_0048D990 : gPlayerMotionSet;
         /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;

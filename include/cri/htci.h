@@ -1,9 +1,8 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* CRI HTCI: the cvFs device that reads host files through SRD, with a cache of open files loaded from a
- * file list; src/cri/htci.c. */
+ * file list; CRI's htci.c. */
 #ifndef DW4_CRI_HTCI_H
 #define DW4_CRI_HTCI_H
 

@@ -3,8 +3,7 @@
 /* CRI Sofdec video on the PlayStation 2 (SFMPVP): the callbacks of Sony's decoder, its kept state and the count of
    pictures.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpvps2.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 #include "sdk/libmpeg.h"
@@ -19,9 +18,7 @@ int viBufRestartDMA(SfdIpuStream *stream);
 /* Runs when Sony's movie decoder reports an error: keeps the error's 8 bytes of details for the library and for the
    decoder, and reports it on the movie decoder (CRI's error 0xFF000F40). Out: 1.
    Sony's decoder calls it (registered by SFMPVP_Create) when it meets a fault while a picture is decoded.
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpvps2.c mpegError
 int mpegError(sceMpeg *mp, sceMpegCbDataError *cbdata, SfdPly *player) {
     SfdMpv *mpv;
@@ -35,9 +32,7 @@ int mpegError(sceMpeg *mp, sceMpegCbDataError *cbdata, SfdPly *player) {
 
 /* Runs when Sony's movie decoder asks for its feed to stop. Out: 1.
    Sony's decoder calls it (registered by SFMPVP_Create) while a picture is decoded.
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpvps2.c mpegStopDMA
 int mpegStopDMA(sceMpeg *mp, sceMpegCbData *cbdata, SfdPly *player) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -47,9 +42,7 @@ int mpegStopDMA(sceMpeg *mp, sceMpegCbData *cbdata, SfdPly *player) {
 
 /* Runs when Sony's movie decoder asks for its feed to carry on. Out: 1.
    Sony's decoder calls it (registered by SFMPVP_Create) while a picture is decoded.
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpvps2.c mpegRestartDMA
 int mpegRestartDMA(int unused0, int unused1, SfdPly *player) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -59,9 +52,7 @@ int mpegRestartDMA(int unused0, int unused1, SfdPly *player) {
 
 /* Saves the state of Sony's decoder (72 bytes) while a movie decoder is rebuilt.
    Runs when a stopped movie's decoder is rebuilt (SFMPVP_Destroy, from sfply_ResetHn).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpvps2.c sfmpvp_SaveMpvp
 void sfmpvp_SaveMpvp(SfdPly *player) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -70,9 +61,7 @@ void sfmpvp_SaveMpvp(SfdPly *player) {
 
 /* Puts the saved state of Sony's decoder back.
    Runs when a stopped movie's decoder is rebuilt (SFMPVP_Create, from sfply_ResetHn).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpvps2.c sfmpvp_RestoreMpvp
 void sfmpvp_RestoreMpvp(SfdPly *player) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -84,9 +73,7 @@ void sfmpvp_RestoreMpvp(SfdPly *player) {
    by keeping the last three bytes each time. The counts move through a short pipeline (found, then next, then counted)
    so a picture is only counted as usable once the data after it has arrived.
    Runs while a movie plays, for each picture packet (sfmps_CopyVideo).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_SearchPsc
 void SFMPVP_SearchPsc(void *sfd, unsigned char *data, int size) {
     SfdPly *player = sfd;

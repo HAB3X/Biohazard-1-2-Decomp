@@ -2,14 +2,12 @@
 /* Doors that move as a character goes through them (File 2).
 
    File 2's side of the door slots described in door_slot_motion_f1.c (a door slot is the record of a door's moving
-   model; a task is a small job the game runs once a frame). The swinging task and the start of the sliding task
-   rebuild the original; the sliding task itself and the rest of the door code are still assembly. Here:
+   model; a task is a small job the game runs once a frame). The sliding task itself is in door_slide_along_z_f2.c, and
+   the start of a slot's program in door_init_slot_program.c. Here:
    - start_door_slide_along_z_task starts the task that slides a door's model forwards (along its own z);
-   - a draft that puts a slot's model at the first part of its curve;
-   - a draft that picks a slot's program from the door zone;
+   - set_door_slot_pose_from_first_key puts a slot's model at the first part of its curve;
    - the task that swings the door.
 
-   Games: File 2 only.
    Versions: Japanese.
    Includes enemy code matched by zm2283145. */
 
@@ -26,11 +24,7 @@
    curve. Other kinds of character start nothing here.
    What the player sees: the sliding door moves with the character.
    When the game runs it: as a player starts working a sliding door (Char_GoToDoorAndStartModelF2, step 0x71; File 2
-   calls it under the name Player_StartZModelTask there).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   calls it under the name Player_StartZModelTask there). */
 void start_door_slide_along_z_task(Character *o, u8 model, u8 set) {
     DoorCurveTask *t;
 
@@ -45,10 +39,7 @@ void start_door_slide_along_z_task(Character *o, u8 model, u8 set) {
 }
 
 /* Adds by to base. Written this way so it rebuilds the original exactly; the game plays the same. match: a helper,
-   not a plain sum: it gives the original's operand order.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   not a plain sum: it gives the original's operand order. */
 static inline f32 Offset(f32 base, f32 by) {
     return base + by;
 }
@@ -56,13 +47,9 @@ static inline f32 Offset(f32 base, f32 by) {
 /* Puts a door slot's model where the first part of its curve puts it at the slot's time, without moving the slot on:
    the model is turned, slid or lifted by the curve's value, as the slot's mode says.
    What the player sees: the door (or switch) model jumps to its starting pose.
-   When the game runs it: when a room switch is started from its zone (Switch_StartFromZone).
+   When the game runs it: when a room switch is started from its zone (Switch_RestFromZone).
    The curve is a row of D_006ED8D0 (keys: a value at a set frame). Modes: 0 turn about the up line, 1 slide sideways,
-   2 lift, 3 slide forward.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   2 lift, 3 slide forward. */
 void set_door_slot_pose_from_first_key(DoorSlot *t) {
     Room *matrices = &D_00470090;
     DoorCurveKey *key;
@@ -116,15 +103,12 @@ void set_door_slot_pose_from_first_key(DoorSlot *t) {
    What the player sees: the door swings open (or shut) with the character.
    When the game runs it: once a frame while the task lasts; Player_StartYawModelTask starts it as a character works a
    swinging door.
-   The curve is a row of D_006EED60 (keys: an angle at a set frame); the sounds come from D_006EEE98, by the door's kind
-   (D_00472F10, 0 or 1 for each door model).
-   Name: worked out from what it does.
+   The curve is a row of gDoorSwingCurves (keys: an angle at a set frame); the sounds come from D_006EEE98, by the
+   door's kind (gDoorModelKinds, 0 or 1 for each door model).
+
    Code note: match: (kept this way to rebuild the original exactly) the character's shared animation set is read as a
    number from 0 to 255; the turn is built in a plain list of 16 numbers handed over as a model's place and turn
-   (Mat44, a 4 by 4 grid of numbers); the room's places are reached through the room's own type in the last piece.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   (Mat44, a 4 by 4 grid of numbers); the room's places are reached through the room's own type in the last piece. */
 void task_swing_door_slot(DoorCurveTask *t) {
     DoorSoundCue **schedules;
     DoorSoundCue *sounds;
@@ -151,10 +135,10 @@ void task_swing_door_slot(DoorCurveTask *t) {
         /* fall through */
     case 1:
         count = gOptionsHalfRate[0] ? 2 : 1; /* two steps a frame at 30 frames a second, one at 60 */
-        schedules = D_006EEE98[D_00472F10[t->slot]]; /* the door kind's sound lists */
+        schedules = D_006EEE98[gDoorModelKinds[t->slot]]; /* the door kind's sound lists */
         for (i = 0; i < count; i++) {
             /* the curve's angle at this frame: the share of the way from this key to the next */
-            key = &D_006EED60[(u8)owner->motionGroup + t->set * 2][t->key];
+            key = &gDoorSwingCurves[(u8)owner->motionGroup + t->set * 2][t->key];
             yaw = (key[1].value - key[0].value) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame);
             yaw += key[0].value;
             Mtx_SetAngles(0, (u16)flConvertRtoS(yaw), 0, (Mat44 *)rot);

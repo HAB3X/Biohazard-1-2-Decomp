@@ -10,23 +10,20 @@
    revocation list (CRL): a signed list of certificates withdrawn before they ran out; PEM: a certificate or key written
    as plain text, between '-----BEGIN' and '-----END' lines; DER: the plain binary layout of a certificate or key; d2i_
    functions read it, i2d_ functions write it; BIO: SSL-C's stand-in for a file or a network line, so code reads and
-   writes without caring which. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   writes without caring which. Other words: libraries/README.md. */
 
 typedef struct bio_st BIO;
 
-typedef struct x509_st X509;
+typedef struct X509_crl_st X509_CRL;
 
-extern X509 *d2i_X509_CRL(X509 **a, unsigned char **pp, long length);
+extern X509_CRL *d2i_X509_CRL(X509_CRL **a, unsigned char **pp, long length);
 
 extern char D_0071D288[];
 
 /* Reads a text-armoured list of withdrawn certificates from a data channel. Out: the list, or nothing.
    Name: from SSLeay's source (the free library SSL-C grew out of).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_load_crl_file.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_load_crl_file. */
 // src: PES6 src/overlays/https/func_00BBAB90.c func_00BBAB90
-X509 *PEM_read_bio_X509_CRL(BIO *input, X509 **x, int (*cb)()) {
-    return (X509 *)PEM_ASN1_read_bio((char *(*)())d2i_X509_CRL, D_0071D288 /* "X509 CRL" */, input, (char **)x, cb);
+X509_CRL *PEM_read_bio_X509_CRL(BIO *input, X509_CRL **x, int (*cb)()) {
+    return (X509_CRL *)PEM_ASN1_read_bio((char *(*)())d2i_X509_CRL, D_0071D288 /* "X509 CRL" */, input, (char **)x, cb);
 }

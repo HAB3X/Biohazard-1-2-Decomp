@@ -4,10 +4,7 @@
    game/not_sorted_yet (3, 4).
 
    The lists follow motion_events.c's file top (an animation is a "motion"; an event fires on the game frame the
-   animation passes its animation frame; the comment over each case counts what fires).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   animation passes its animation frame; the comment over each case counts what fires). */
 
 #include "common.h"
 #include "contact_basis.h"
@@ -45,13 +42,10 @@ void Actor_SoundAtMainFrame(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
    short steps.
    When the game runs it: once a frame for a character on motion set 3 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void MotionEvents_Set3(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     /* 3 footsteps, 3 effects. */
     case 0x65:
         Actor_SoundAtFrame(34, o, 0, 0, speed);
@@ -136,7 +130,7 @@ void MotionEvents_Set3(DrawObjFull *o, f32 speed) {
         break;
     }
     /* the events of the animation now on layer 0 */
-    switch (o->unk1F2) {
+    switch (o->motionTracks[0].motion) {
     /* 2 footsteps. */
     case 0x11F:
         Actor_SoundAtMainFrame(28, o, 0, 0, speed);
@@ -162,16 +156,13 @@ void MotionEvents_Set3(DrawObjFull *o, f32 speed) {
 
 /* File 2's motion events of motion set 4: the layer-1 animations 0x65 to 0x68, 0x125 and 0x12C to 0x130. Animation
    0x12C starts with sound 18 or 19 at random; animation 0x125 also runs Jim's item task
-   (create_class_two_actor_callback).
+   (MotEvent_StartJimItemMove).
    When the game runs it: once a frame for a character on motion set 4 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void MotionEvents_Set4(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     /* 2 footsteps, 2 effects. */
     case 0x65:
         Actor_SoundAtFrame(34, o, 0, 0, speed);
@@ -205,7 +196,7 @@ void MotionEvents_Set4(DrawObjFull *o, f32 speed) {
         break;
     /* 2 sounds, 1 task start (Jim only). */
     case 0x125:
-        create_class_two_actor_callback(0, o, speed);
+        MotEvent_StartJimItemMove(0, o, speed);
         MotEvent_Sound(94, o, 0, 16, speed);
         MotEvent_Sound(182, o, 0, 17, speed);
         break;
@@ -256,13 +247,10 @@ void MotionEvents_Set4(DrawObjFull *o, f32 speed) {
    while stepping.
    When the game runs it: once a frame for a character on motion set 5 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void MotionEvents_Set5(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     /* 3 footsteps, 3 effects. */
     case 0x65:
         Actor_SoundAtFrame(24, o, 0, 0, speed);
@@ -318,13 +306,10 @@ void MotionEvents_Set5(DrawObjFull *o, f32 speed) {
    the rest short steps.
    When the game runs it: once a frame for a character on motion set 6 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void MotionEvents_Set6(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     /* 2 footsteps, 2 effects. */
     case 0x65:
         Actor_SoundAtFrame(46, o, 0, 0, speed);
@@ -426,7 +411,7 @@ void MotionEvents_Set6(DrawObjFull *o, f32 speed) {
         break;
     }
     /* the events of the animation now on layer 0 */
-    switch (o->unk1F2) {
+    switch (o->motionTracks[0].motion) {
     /* 2 footsteps. */
     case 0x11F:
         Actor_SoundAtMainFrame(28, o, 0, 0, speed);
@@ -466,13 +451,10 @@ void MotionEvents_Set6(DrawObjFull *o, f32 speed) {
    0x130 blows struck while stepping (attack events).
    When the game runs it: once a frame for a character on motion set 8 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void MotionEvents_Set8(DrawObjFull *o, f32 speed) {
     /* the events of the animation now on layer 1 */
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     /* 2 footsteps, 2 effects. */
     case 0x65:
         Actor_SoundAtFrame(30, o, 0, 0, speed);

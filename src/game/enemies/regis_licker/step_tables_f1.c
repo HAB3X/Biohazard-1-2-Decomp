@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > regis licker > step_tables_f1.c */
-/* The Regis Licker (enemy type 20), File 1: its table of actions, and the tables of steps inside three of them.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The Regis Licker (enemy type 20), File 1: its table of actions, and the tables of steps inside three of them. */
 #include "regis_licker_steps.h"
 
 /* The actions, by the number in act[0]. */

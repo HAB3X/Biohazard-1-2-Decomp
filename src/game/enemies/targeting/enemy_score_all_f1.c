@@ -10,10 +10,8 @@
 
 
 /* Gives the enemy a score for every player and other character it could go for, from how far each is and whether
-   it can see them, and keeps the scores for its choice of target.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   it can see them, and keeps the scores for its choice of target. While it holds on to one player (enemy flag 0x20,
+   for targetHoldFrames frames) that player alone gets the full score and nobody is measured. */
 void Enemy_ScoreAll(Thing *t, f32 c, u32 a, f32 d, s32 b) {
     s8 i;
     s8 j;
@@ -33,15 +31,15 @@ void Enemy_ScoreAll(Thing *t, f32 c, u32 a, f32 d, s32 b) {
                 t->interest[1][i] = 0;
             }
             t->interest[0][t->targetIndex & 3] = 0x1FFF;
-            if (--t->unkC32 < 0) {
-                t->unkC32 = 0;
+            if (--t->nearSwitchWait < 0) {
+                t->nearSwitchWait = 0;
             }
             return;
         }
         t->enemyFlags &= ~0x20;
         t->targetHoldFrames = 0;
     }
-    t->unkC32 = 0;
+    t->nearSwitchWait = 0;
     boneMtx = *((Mat44 **)((u8 *)t->model + 0x820))[(u8)b];
     bonePos[0] = boneMtx.m[3][0];
     D_0023BF08 = -1;

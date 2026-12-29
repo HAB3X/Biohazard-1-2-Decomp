@@ -211,7 +211,8 @@ static void __cnet_SetEntryFloorInfo(int kind) {
     }
 }
 
-/* The player has left the place at one level. Leaving a room also clears the room's flags. */
+/* The player has left the place at one level. Leaving a room also clears the game's state
+   (0x35541 is gUsGameState). */
 static void UsLobby_ClearPlace(u8 level) {
     switch (level) {
     case 0:
@@ -448,12 +449,12 @@ void UsLobby_OnPlazaList(UsResult *result, UsPlaceList *list) {
     }
 }
 
-/* The library's answer to burst job 3, a part of the list of lobbies. A lobby's number is the last two digits of its
-   world's name. */
+/* The library's answer to burst job 3 (File 2: job 2), a part of the list of lobbies (File 2: of plazas). A place's
+   number is the last two digits of its world's name. */
 #ifdef VERSION_F2
 int UsFront_5A2870(u16 lobby);
 
-/* File 2 has ten lobbies, keeps them in the first table, and asks the front end for each one's status. */
+/* File 2 has ten plazas, keeps them in the first table, and asks the front end for each one's status. */
 void UsLobby_OnLobbyList(UsResult *result, UsPlaceList *list) {
     char name[0x14];
     UsPlace *place;
@@ -627,7 +628,8 @@ void __cnet_bgProg_ReadLobbyAllocation(void) {
     }
 }
 #else
-/* Burst job 3: asks the library for the lobbies, which are the worlds with one of two names, and reports the result.
+/* Burst job 3: asks the library for the lobbies, which are the worlds whose names lie between two texts, and reports
+   the result.
    The Japanese counterpart is __cnet_bgProg_ReadLobbyAllocation in cnlbs.c. */
 void __cnet_bgProg_ReadLobbyAllocation(void) {
     CNET_BURST *b = &CnetSys_w.burst[3];
@@ -874,16 +876,17 @@ void UsLobby_OnGameList(UsResult *result, UsGamePlaceList *list) {
     }
 }
 
-extern u8 gUsInGame;                            /* 0x679350 */
+extern u8 gUsIsHost;                            /* 0x679350: 1 for the player who made the room, its host */
 void UsGame_ReadSettings(int own, int flags);   /* 0x58A600 */
-int UsGame_SettingsBusy(void);                  /* 0x58A830 */
+int UsGame_MayChooseName(void);                  /* 0x58A830 */
 char *UsGame_SettingsName(void);                /* 0x58A840 */
 int UsGame_Settings15(void);
 char *UsGame_Settings25(void);
 s16 UsGame_Settings12(void);
 
-/* Burst job 5: reads a room's settings. In a game they come from the game the player is in, and the room takes that
-   game's name; otherwise from the room's own flags. Another function moves the job on to step 1 or step 16.
+/* Burst job 5: reads a room's settings. For a room the player is making they come from the game's own table, and the
+   room takes the fixed name when the player may not choose one; otherwise from the room's own flags. Step 1 follows
+   by itself.
    The Japanese counterpart is __cnet_bgProg_ReadRoomRule in src/online/lobby/talking_to_the_server/cnlbs.c. */
 void __cnet_bgProg_ReadRoomRule(void) {
     CNET_BURST *b = &CnetSys_w.burst[5];
@@ -894,9 +897,9 @@ void __cnet_bgProg_ReadRoomRule(void) {
         case 0:
             b->x21++;
             b->res = 0;
-            if (gUsInGame != 0) {
+            if (gUsIsHost != 0) {
                 UsGame_ReadSettings(0, 0);
-                if (UsGame_SettingsBusy() == 0) {
+                if (UsGame_MayChooseName() == 0) {
                     memcpy(CnetSys_w.room[b->x14 - 1].name, UsGame_SettingsName(), 15);
                 }
             } else {
@@ -942,7 +945,7 @@ void UsLobby_OnGameCreated(UsResult *result, UsCreated *made) {
         int n;
 
         CnetSys_w.burst[6].res = 1;
-        gUsInGame = 1;
+        gUsIsHost = 1;
         n = (u16)UsLobby_GetPlace(2) - 1;
         gUsGameIdsFrom1[n].id = made->id;
         strcpy(CnetSys_w.room[n].name, (char *)&CnetSys_w + 0x16CA);
@@ -950,7 +953,7 @@ void UsLobby_OnGameCreated(UsResult *result, UsCreated *made) {
         int n = US(u8, 0x3BDC);
 
         CnetSys_w.burst[6].res = 1;
-        gUsInGame = 1;
+        gUsIsHost = 1;
         US_GAME_IDS[n].id = made->id;
         strcpy(CnetSys_w.room[n - 1].name, &US(char, 0x1636));
 #endif
@@ -1072,8 +1075,8 @@ int UsLobby_GetLastNumber(u16 *number) {
     return 0;
 }
 
-/* Gives the number of players in the annex. */
-int UsAnnex_GetPlayerCount(int unused, u16 *count) {
+/* Gives the room's time left in seconds (0x2EBCC, which Lobby_AskRoomTimeLeft and the host's notice 11 write). */
+int UsRoom_GetTimeLeft(int unused, u16 *count) {
     *count = US(u16, 0x2EBCC);
     return 0;
 }
@@ -1141,7 +1144,7 @@ typedef struct UsGameInfo {
     s8 now[4];                  /* 0x08 and the value chosen */
     u8 tri[2][3];               /* 0x0C */
     s16 unk12;
-    s8 busy;
+    s8 namePerm;                /* 0x14 whether the player may choose the game's name (ruletbl.name_perm) */
     s8 unk15;
     char name[0xF];
     char unk25[1];
@@ -1149,8 +1152,9 @@ typedef struct UsGameInfo {
 
 extern UsGameInfo *gUsGameInfo;                 /* 0x35E2FC */
 
-int UsGame_SettingsBusy(void) {
-    return gUsGameInfo->busy;
+/* Tells whether the player may choose the game's name; with 0 the room takes the fixed name. */
+int UsGame_MayChooseName(void) {
+    return gUsGameInfo->namePerm;
 }
 
 char *UsGame_SettingsName(void) {
@@ -1240,7 +1244,7 @@ int cnLBS_RoomCreate(int id, void (*done)()) {
 
     UsLobby_SetEntering(2, id);
     __cnet_SetEntryFloorInfo(2);
-    gUsInGame = 1;
+    gUsIsHost = 1;
 #ifdef VERSION_F2
     memset(gUsRoomScratch, 0, 0x20);
 #endif
@@ -1398,7 +1402,7 @@ int Room_RequestLeave(void (*cb)()) {
     slot = __cnetSub_Set_BgProcess(1, 0, cb);
     if (slot != -1) {
         gUsGameState = 3;
-        if (gUsInGame != 0) {
+        if (gUsIsHost != 0) {
             value = 0x40000000;
             Snap_SetGameValue(US(s32, 0x35500), 0x53544154, &value, 4, 0, UsLobby_OnNothing);
         }
@@ -1590,7 +1594,7 @@ int UsLobby_ReadLobbyUsers(int id, void (*cb)()) {
     return -1;
 }
 
-/* Copies the last part of a lobby's name. */
+/* Copies the last part of a lobby's name. File 2 copies a plaza's whole name. */
 int UsLobby_ReadLobbyNameTail(int id, char *out) {
 #ifdef VERSION_F2
     strcpy(out, CnetSys_w.plaza[(u16)id - 1].name);
@@ -1677,16 +1681,16 @@ int cnLBS_LobbyEntry(int id, void (*cb)()) {
     return 0;
 }
 
-void UsLobby_PingJob(void);
+void UsLobby_CountPlayersJob(void);
 
-/* File 2: starts burst job 17, which measures the way to the plaza's game servers; id is the plaza and cb the
+/* File 2: starts burst job 17, which counts the plaza's players; id is the plaza and cb the
    callback. Returns 0, or -1 while the job is running. */
-int UsLobby_StartPingJob(int id, void (*cb)()) {
+int UsLobby_StartCountPlayers(int id, void (*cb)()) {
     if (CnetSys_w.burst[17].state == 0) {
         CnetSys_w.burst[17].cb = cb;
         CnetSys_w.burst[17].x14 = id & 0xFFFF;
         CnetSys_w.burst[17].state = 1;
-        CnetSys_w.burst[17].run = (void (*)(int))UsLobby_PingJob;
+        CnetSys_w.burst[17].run = (void (*)(int))UsLobby_CountPlayersJob;
         CnetSys_w.burst[17].x21 = 0;
         return 0;
     }
@@ -2043,8 +2047,8 @@ int UsLobby_SetRoomProperty(int property, void (*cb)()) {
 
 void UsLobby_OnRoomClosed(UsResult *result);
 
-/* Sets the game's 'STAT' value to a property with bit 30, which takes the game off the list of games; cb is the
-   callback. Returns the request's slot, -1 when none is free. */
+/* Sets the game's 'STAT' value to a property (File 2: to the room's stored flags) with bit 30, which takes the game
+   off the list of games; cb is the callback. Returns the request's slot, -1 when none is free. */
 int UsLobby_CloseRoom(int property, void (*cb)()) {
     int slot = __cnetSub_Set_BgProcess(1, 0, cb);
     int seq;
@@ -2248,11 +2252,11 @@ extern s32 gUsGameTime;                         /* 0x67935C, in frames */
 extern void (*gUsTimeDone)();                   /* 0x679368 */
 void UsFront_AskTimeLeft(int handle);           /* 0x59AB80 */
 
-/* Asks how long the room has left; cb is the callback. In a game the time is known, in seconds; otherwise the
-   front end is asked.
+/* Asks how long the room has left, in seconds; cb is the callback. The host knows the time; anyone else asks the
+   host.
    The Japanese counterpart is in src/online/lobby/talking_to_the_server. */
 int Lobby_AskRoomTimeLeft(int unused, void (*cb)()) {
-    if (gUsInGame != 0) {
+    if (gUsIsHost != 0) {
         CnetSys_w.rres = 0;
         US(u16, 0x2EBCC) = gUsGameTime / 30;
         UsLobby_ReportResult((int)cb);
@@ -2303,8 +2307,8 @@ void UsLobby_OnAnnexEntry(UsResult *result) {
     _cnet_Return_CallBack(0);
 }
 
-/* Leaves the annex: starts burst job 12 with the player placed in the second plaza, lobby 1 and room 1; cb is the
-   callback. Returns 0, or -1 while the job is running.
+/* Leaves the annex: starts burst job 12 with the player placed in the second plaza (File 2: the first), lobby 1 and
+   room 1; cb is the callback. Returns 0, or -1 while the job is running.
    The Japanese counterpart is in src/online/lobby/talking_to_the_server. */
 int Annex_RequestExit(void (*cb)()) {
     if (CnetSys_w.burst[12].state == 0) {
@@ -2415,8 +2419,8 @@ int cnLBS_Send_UserMiniData(void *data, int size, void (*cb)()) {
 extern void (*gUsMatchDone)();                  /* 0x67936C */
 void UsFront_AskMatchEntry(int handle);         /* 0x59AC60 */
 
-/* Enters the player for the match, or with 0 takes the entry back; cb is the callback. In a game the room's count
-   becomes 1 at once; otherwise the front end is asked.
+/* Enters the player for the match, or with 0 takes the entry back; cb is the callback. For the host the room's
+   count becomes 1 at once; anyone else asks the host.
    The Japanese counterpart is in src/online/lobby/talking_to_the_server. */
 int Lobby_AskMatchEntry(int enter, void (*cb)()) {
     if ((enter & 0xFF) == 0) {
@@ -2425,7 +2429,7 @@ int Lobby_AskMatchEntry(int enter, void (*cb)()) {
         return 0;
     }
 #ifdef VERSION_F2
-    if (gUsInGame != 0) {
+    if (gUsIsHost != 0) {
         int k = (u16)UsLobby_GetPlace(2) - 1;
 
         CnetSys_w.room[k].ma = 1;
@@ -2438,7 +2442,7 @@ int Lobby_AskMatchEntry(int enter, void (*cb)()) {
         return 0;
     }
 #else
-    if (gUsInGame != 0) {
+    if (gUsIsHost != 0) {
         CnetSys_w.room[US(u8, 0x3BDC) - 1].ma = 1;
         CnetSys_w.rres = 0;
         UsLobby_ReportResult((int)cb);
@@ -2619,8 +2623,9 @@ void UsLobby_OnAnnexMembers(void *answer, void *answerData) {
 extern u8 gUsGameReady;                         /* 0x679345 */
 int Snap_RequestUserData(int connection, int unk, void (*cb)());    /* 0x1E3B68 */
 
-/* Burst job 7: starts the game. Fills the game report's players from the four the client keeps, at once in a game
-   or once the game is ready, then makes the library's request, waits for its answer, and reports the result. */
+/* Burst job 7: starts the game. Fills the game report's players from the four the client keeps, at once for
+   the host and for the others once the host says the game is ready, then makes the library's request, waits for its
+   answer, and reports the result. */
 void UsLobby_Job7(void) {
     CNET_BURST *b = &CnetSys_w.burst[7];
     CNET_RES res;
@@ -2630,7 +2635,7 @@ void UsLobby_Job7(void) {
         switch (b->x21) {
         case 0:
             b->res = 0;
-            if (gUsInGame == 0) {
+            if (gUsIsHost == 0) {
                 b->x21 = 3;
             } else {
                 b->x21 = 4;
@@ -3131,7 +3136,7 @@ void UsGame_ReadSettings(int mode, int value) {
     e = CnetSys_w.ruletbl.e;
     switch (mode & 0xFF) {
     case 0:
-        CnetSys_w.ruletbl.name_perm = info->busy;
+        CnetSys_w.ruletbl.name_perm = info->namePerm;
         CnetSys_w.ruletbl.pw_perm = info->unk15;
         for (i = 0; i < 4; i++) {
             e->perm = info->perm[i];
@@ -3166,9 +3171,9 @@ void UsGame_ReadSettings(int mode, int value) {
 
 int UsFront_599BA0(void);                       /* 0x599BA0 */
 
-/* Writes the three bytes of the game report that describe the game: the pair the front end picks, with the second
-   and third bytes replaced, when that pick is not the first, by the choices of rules 2 and 3 where the rule is in
-   use (the room being made's choices in a game, the rule table's otherwise). */
+/* Writes the three bytes of the game report that describe the game: one of two sets of three, which the front end
+   picks, with the second and third bytes replaced, when that pick is not the first, by the choices of rules 2 and 3
+   where the rule is in use (the room being made's choices for the host, the rule table's otherwise). */
 void UsGame_FillReport(char *out) {
     UsGameInfo *info = gUsGameInfo;
     int pick = UsFront_599BA0();
@@ -3177,7 +3182,7 @@ void UsGame_FillReport(char *out) {
 
     memcpy(out, info->tri[pick], 3);
     if (pick != 0) {
-        if (gUsInGame != 0) {
+        if (gUsIsHost != 0) {
             second = gUsCnet.roomChoices[2];
             third = gUsCnet.roomChoices[3];
         } else {
@@ -3467,9 +3472,9 @@ char *UsInfo_Lobby14D(u16 lobby);
 void UsGame_ReadSettings2(int mode, int value);
 extern u8 gUsMemberCount;
 
-/* File 2's burst job 5: reads a room's settings. In a game they come from the lobby the player is in, and the room
-   takes the lobby's game name; otherwise the job first asks for the room's players, whose answer carries the choices
-   made (UsLobby_OnRuleRoomPlayers), and then reads the settings with them. */
+/* File 2's burst job 5: reads a room's settings. For a room the player is making they come from the lobby
+   the player is in, and the room takes the lobby's game name; otherwise the job first asks for the room's players,
+   whose answer carries the choices made (UsLobby_OnRuleRoomPlayers), and then reads the settings with them. */
 void UsLobby_RoomRuleJob(void) {
     CNET_BURST *b = &CnetSys_w.burst[5];
     CNET_RES res;
@@ -3478,7 +3483,7 @@ void UsLobby_RoomRuleJob(void) {
         switch (b->x21) {
         case 0:
             b->res = 0;
-            if (gUsInGame != 0) {
+            if (gUsIsHost != 0) {
                 b->x21 = 2;
                 UsGame_ReadSettings2(0, 0);
                 if (CnetSys_w.ruletbl.name_perm == 0) {
@@ -3518,8 +3523,8 @@ void UsLobby_RoomRuleJob(void) {
 extern u16 gUsPlayerLimits2[];                  /* 0x6270A0: the most players, by choice */
 extern s32 gUsTimeLimits2[];                    /* 0x6270B0: the time limit in frames, by choice */
 extern s32 gUsPlazaFlags[];                     /* 0x6270CC: a game's flags for the plaza it is made in */
-extern s32 gUsPingFlags[];                      /* 0x6270F0: a game's flags for the best of the player's pings */
-extern u32 gUsPingLimit;                        /* 0x682610 */
+extern s32 gUsKindFlags[];                      /* 0x6270F0: a game's flags for the kind with the fewest players */
+extern u32 gUsFewestPlayers;                        /* 0x682610: US_ROOM.gamePlayers[0] */
 extern u16 gUsRoomPlayers;                      /* 0x64C7E0 */
 extern u8 gUsMatchSize;                         /* 0x682605 */
 extern u8 gUsOutTail[0x10];
@@ -3650,7 +3655,7 @@ void UsLobby_MakeGameJob(void) {
             flags <<= 8;
             flags |= gUsPlazaFlags[(u16)UsLobby_GetPlace(1)];
             best = 0;
-            limit = gUsPingLimit;
+            limit = gUsFewestPlayers;
             for (i = 1; i < 4; i++) {
                 u32 ping = *(u32 *)((u8 *)&CnetSys_w + i * 4 + 0x35D60);
 
@@ -3659,7 +3664,7 @@ void UsLobby_MakeGameJob(void) {
                     best = i;
                 }
             }
-            flags |= gUsPingFlags[best];
+            flags |= gUsKindFlags[best];
             flags |= gUsNet38;
             gUsNet38 = flags;
             memcpy(gUsOutMessage + 0xE0, gUsOutTail, 0x10);
@@ -3721,10 +3726,10 @@ void UsLobby_OnWaiterB(UsResult *result, void *data);
 void UsLobby_OnPlazaGames(UsResult *result, UsGamePlaceList *list);
 void UsLobby_OnPlazaPlayers(UsResult *result, UsWorldValue *news);
 
-/* File 2's burst job 17: counts the players of a plaza. It asks for the plaza's games of each of four kinds in
-   turn, whose players UsLobby_OnPlazaGames adds up, and then for the plaza's own number of players. Outside a
+/* File 2's burst job 17: counts the players of a plaza. It asks for the plaza's games of each of four
+   kinds in turn, whose players UsLobby_OnPlazaGames adds up, and then for the plaza's own number of players. Outside a
    plaza only the last is asked. */
-void UsLobby_PingJob(void) {
+void UsLobby_CountPlayersJob(void) {
     CNET_BURST *b = &CnetSys_w.burst[17];
     UsListFilter filter;
     CNET_RES res;
@@ -3739,7 +3744,7 @@ void UsLobby_PingJob(void) {
             if (UsLobby_GetPlace(0) != 0) {
                 b->x21++;
                 CnetSys_w.plaza[b->x14 - 1].jb = 0;
-                memset(&gUsPingLimit, 0, 0x10);
+                memset(&gUsFewestPlayers, 0, 0x10);
             } else {
                 b->x21 = 3;
             }
@@ -4195,7 +4200,7 @@ extern char gUsOwnId[];                         /* 0x67931E the player's own id 
 extern UsChatLine gUsChatLine;                  /* 0x6732EE */
 int Snap_SendReliable(int connection, void *data, int size, u16 flags);  /* 0x1E3D60 */
 
-/* Sends a chat message of a kind with the player's id; outside every place the library is told so (0x1000). */
+/* Sends a chat message of a kind with the player's id; outside a game it goes to the player's world (0x1000). */
 #ifdef VERSION_F2
 /* File 2's chat message as it goes out. */
 typedef struct UsChatOut {
@@ -4259,7 +4264,7 @@ void UsLobby_SendKeptName(void) {
     Snap_SendReliable(US(s32, 0x35500), &message, total, 0x1000);
 }
 
-/* The same as a message of type 2, when the wait after a refused name is over. */
+/* The same as a message of type 2, when the wait is over that starts when another player's name sorts before ours. */
 void UsLobby_NameWaitOver(void) {
     UsChatOut message;
     int total;
@@ -4454,7 +4459,7 @@ void UsLobby_OnPlayerCame(int unused, UsPlayer *player) {
     CnetSys_w.last_id = idx + 1;
     US(u16, 0x56EE) = CnetSys_w.room[idx].ja;
     _cnet_Return_CallBack(0x19);
-    if (gUsInGame != 0 && UsFront_599BA0() == 0) {
+    if (gUsIsHost != 0 && UsFront_599BA0() == 0) {
         UsFront_599B50();
     }
 }
@@ -4465,7 +4470,8 @@ void UsLobby_RefreshLobbyUsers(void) {
     UsLobby_ReadLobbyUsers(US(u8, 0x3BDB), UsFront_CountChanged);
 }
 
-void UsLobby_Unused5839E0(void) {
+/* The handler for messages to a game's players that need not arrive (callback 21): it ignores them. */
+void UsLobby_IgnoreNotice(void) {
 }
 
 /* Makes the annex's member list again from the room's members: those whose data has a 1 where the message being
@@ -4527,7 +4533,7 @@ void UsLobby_OnPlayerLeft(int unused, s32 *who) {
         CnetSys_w.last_id = i + 1;
         CnetSys_w.last_ja = CnetSys_w.room[i].ja;
         _cnet_Return_CallBack(0x19);
-        if (gUsInGame != 0) {
+        if (gUsIsHost != 0) {
             found = 0;
             for (j = 0; j < 4; j++) {
                 if (US_SEATS[j].handle == code) {
@@ -4594,7 +4600,7 @@ void UsLobby_OnPlayerLeft(int unused, s32 *who) {
         CnetSys_w.last_id = i + 1;
         US(u16, 0x56EE) = CnetSys_w.room[i].ja;
         _cnet_Return_CallBack(0x19);
-        if (gUsInGame != 0) {
+        if (gUsIsHost != 0) {
             n = CnetSys_w.room[i].ma - 1;
             if (n <= 0) {
                 n = 1;
@@ -4737,7 +4743,7 @@ void UsLobby_OnPlazaUserLeft(void) {
     _cnet_Return_CallBack(0xF);
 }
 
-/* A chat packet from the plaza or lobby. */
+/* A chat packet from the plaza (callback 13) or from the room (callback 11). */
 void UsLobby_OnChatF2(int unused, UsChatPacket *m) {
     char name[0x20];
     u8 n;
@@ -4790,8 +4796,8 @@ void UsLobby_OnChatF2(int unused, UsChatPacket *m) {
     }
 }
 
-/* A chat packet from the room. */
-void UsLobby_OnRoomChatF2(int unused, UsChatPacket *m) {
+/* A chat packet about a world, sent to chosen players (callback 14). */
+void UsLobby_OnChosenChatF2(int unused, UsChatPacket *m) {
     char name[0x20];
     u8 n;
 
@@ -4814,11 +4820,11 @@ void UsLobby_SetHandlers(void) {
     int connection = US(s32, 0x35500);
 
     Snap_SetCallback(connection, 13, UsLobby_OnChatF2);
-    Snap_SetCallback(connection, 14, UsLobby_OnRoomChatF2);
+    Snap_SetCallback(connection, 14, UsLobby_OnChosenChatF2);
     Snap_SetCallback(connection, 3, UsLobby_OnPlazaUserCame);
     Snap_SetCallback(connection, 7, UsLobby_OnPlazaUserLeft);
     Snap_SetCallback(connection, 19, UsLobby_OnGameNotice);
-    Snap_SetCallback(connection, 21, UsLobby_Unused5839E0);
+    Snap_SetCallback(connection, 21, UsLobby_IgnoreNotice);
     Snap_SetCallback(connection, 4, UsFront_599F20);
     Snap_SetCallback(connection, 5, UsFront_59A040);
     Snap_SetCallback(connection, 2, UsLobby_OnPlayerCame);
@@ -4835,7 +4841,7 @@ void UsLobby_SetHandlers(void) {
     Snap_SetCallback(connection, 3, UsLobby_RefreshLobbyUsers);
     Snap_SetCallback(connection, 7, UsLobby_RefreshLobbyUsers);
     Snap_SetCallback(connection, 19, UsLobby_OnGameNotice);
-    Snap_SetCallback(connection, 21, UsLobby_Unused5839E0);
+    Snap_SetCallback(connection, 21, UsLobby_IgnoreNotice);
     Snap_SetCallback(connection, 4, UsFront_599F20);
     Snap_SetCallback(connection, 5, UsFront_59A040);
     Snap_SetCallback(connection, 2, UsLobby_OnPlayerCame);
@@ -4858,7 +4864,7 @@ extern s32 gUsPingResultTotal;                  /* 0x8A6528 */
 extern s32 gUsPingResultAnswers;                /* 0x8A6520 */
 extern s32 gUsPingResultLost;                   /* 0x8A6518 */
 extern char gUsZeroText[];                      /* 0x621E88 "0" */
-extern char gUsServerName[];                    /* 0x8A64F0 */
+extern char gUsLoginName[];                    /* 0x8A64F0: the name the player logs in with */
 int Snap_SendReport(int connection, int unk, void *data, int size, void (*cb)());    /* 0x1E52C0 */
 void UsPing_OnAnswer(int unused, s8 *packet);
 void UsLobby_EndJob0(void);                     /* 0x584F70 */
@@ -4932,14 +4938,14 @@ void UsLobby_OnLoginReady(UsResult *result) {
     UsPing_Start();
     if (result->status == 0) {
         strcpy(&US(char, 0x1A4C), gUsZeroText);
-        strncpy(&US(char, 0x1A5C), gUsServerName, 0x10);
+        strncpy(&US(char, 0x1A5C), gUsLoginName, 0x10);
         res.id = 2;
         res.val = 0;
         CnetSys_w.burst[0].cb(&res, &res);
         UsLobby_EndJob0();
     } else if (result->status == 0x27) {
         strcpy(&US(char, 0x1A4C), gUsZeroText);
-        strncpy(&US(char, 0x1A5C), gUsServerName, 0x10);
+        strncpy(&US(char, 0x1A5C), gUsLoginName, 0x10);
         res.id = 2;
         res.val = 0;
         CnetSys_w.burst[0].cb(&res, &res);
@@ -4979,7 +4985,7 @@ char *UsFront_5B3260(void);
 char *UsFront_5B32F0(void);
 
 /* File 2 counts the players in the service's worlds before it lets the player in: the library's answer to the
-   list UsLobby_OnLogin asks for. With too many players the login ends with message 8. */
+   list UsLobby_OnLogin asks for. With too many players the login ends with event 8 and a message. */
 #ifdef VERSION_F2_PAL
 void UsLobby_SetServerMessage(int which);
 void UsLobby_AddServerMessage(int which);
@@ -5038,7 +5044,7 @@ void UsLobby_OnLogin(UsResult *result, s32 *info) {
     if (result->status == 0) {
         US(s32, 0x35508) = info[1];
         strcpy(&US(char, 0x1A4C), gUsZeroText);
-        strncpy(&US(char, 0x1A5C), gUsServerName, 0x10);
+        strncpy(&US(char, 0x1A5C), gUsLoginName, 0x10);
         res.id = 2;
         res.val = 0;
         CnetSys_w.burst[0].cb(&res, &res);
@@ -5084,7 +5090,7 @@ void UsLobby_OnLogin(UsResult *result, s32 *info) {
     if (result->status == 0) {
         US(s32, 0x35508) = info[1];
         strcpy(&US(char, 0x1A4C), gUsZeroText);
-        strncpy(&US(char, 0x1A5C), gUsServerName, 0x10);
+        strncpy(&US(char, 0x1A5C), gUsLoginName, 0x10);
         res.id = 2;
         res.val = 0;
         CnetSys_w.burst[0].cb(&res, &res);
@@ -5232,9 +5238,9 @@ void UsLobby_OnConnect(UsLoginResult *result) {
 
 extern u8 gUsLoginBuf[];
 extern char gUsPassword[];                      /* 0x8A64E0 */
-extern s32 gSnapHostAddress;                    /* main 0x33C2D8 */
-extern s32 gUsNetAddress;                       /* main 0x33BE90 the server's address, */
-extern s32 gWebPort;                          /* main 0x33BE78 and port */
+extern s32 gSnapHostAddress;                    /* main 0x33C2D8: the game server's address */
+extern s32 MyIPAddr;                       /* main 0x33BE90: the console's own address */
+extern s32 gNetBytesPerMs;                            /* main 0x33BE78: the connection's rate, bytes a millisecond */
 extern void *gUsSnapTable[];                    /* 0x60C6E0 */
 extern char gUsAddressFormat[];                 /* 0x621F50 "%d.%d.%d.%d" */
 extern char gUsMailFormat[];                    /* 0x621F60 "%s@cei-auth" */
@@ -5249,19 +5255,19 @@ int strlen(const char *);
 extern s32 gAppExtraSize;                       /* main 0x35B7D0 */
 extern u8 gAppExtraText[];                      /* main 0x35B7E0 */
 extern char gUsMailFormat[];
-extern char gUsServerName[];
+extern char gUsLoginName[];
 
-/* The PAL disc's mail text for the login: the server name with the application's extra text after it when there is
+/* The PAL disc's mail text for the login: the login name with the application's extra text after it when there is
    any, or the name in the mail format. */
 void UsLobby_WriteLoginMail(char *out) {
     int n;
 
     if (gAppExtraSize != 0) {
-        n = SHOWN_LENGTH(gUsServerName);
-        memcpy(out, gUsServerName, n);
+        n = SHOWN_LENGTH(gUsLoginName);
+        memcpy(out, gUsLoginName, n);
         memcpy(out + n, gAppExtraText, gAppExtraSize);
     } else {
-        sprintf(out, gUsMailFormat, gUsServerName);
+        sprintf(out, gUsMailFormat, gUsLoginName);
     }
 }
 #endif
@@ -5273,7 +5279,7 @@ void UsLobby_WriteLoginMail(char *out) {
 #define W(T, off) (*(T *)(w + US_AT(off)))
 int cnLBS_LoginLobbyServer(CNET_LOGIN cfg, int cb) {
     char text[0x20];
-    char own[0x10] = "";
+    char own[0x10] = "";     /* the server's address; text is the console's own */
 #ifdef VERSION_F2_PAL
     char mail[0x3C];
 #else
@@ -5300,7 +5306,7 @@ int cnLBS_LoginLobbyServer(CNET_LOGIN cfg, int cb) {
         gUsWrongVersion = 0;
         memset(&CnetSys_w.acct, 0, sizeof(CnetSys_w.acct));
         memset(CnetSys_w.login_users, 0, 0x450);
-        strcpy(&W(char, 0x3550E), gUsServerName);
+        strcpy(&W(char, 0x3550E), gUsLoginName);
         CnetSys_w.xff0 = 0;
         CnetSys_w.xff4 = 0x1000;
         CnetSys_w.xff8 = gUsLoginBuf;
@@ -5315,8 +5321,8 @@ int cnLBS_LoginLobbyServer(CNET_LOGIN cfg, int cb) {
             gUsLeaving = 2;
             strcpy(&W(char, 0x3551E), gUsPassword);
             W(s32, 0x35530) = gSnapHostAddress;
-            W(s32, 0x35504) = gUsNetAddress;
-            W(u16, 0x3550C) = gWebPort;
+            W(s32, 0x35504) = MyIPAddr;
+            W(u16, 0x3550C) = gNetBytesPerMs;
             address = W(u32, 0x35504);
             sprintf(text, gUsAddressFormat, address & 0xFF, (address >> 8) & 0xFF, (address >> 16) & 0xFF,
                     (address >> 24) & 0xFF);
@@ -5380,9 +5386,9 @@ extern u8 gUsMatchMin;                          /* SLUS_209.84 0x682604 */
 extern u8 gUsMatchMinOn;                        /* 0x682606 */
 extern s32 gUsGameTimeStart;                    /* 0x680B50 */
 
-/* File 2's frame. It does nothing while the front end is busy, counts down the wait after a name was refused,
-   and when the game's time runs out the host starts with two players or more, and the others, when a least number
-   of players is set, start once that many are there and otherwise wait again. */
+/* File 2's frame. It does nothing while the front end is busy, counts down the wait UsLobby_OnChatF2 starts,
+   and when the game's time runs out the host starts it: in one kind of game with two players or more, in the other,
+   when a least number of players is set, once that many are there, and otherwise it waits again. */
 s32 cnLBS_RecvData(s32 sock) {
     int state;
 
@@ -5407,7 +5413,7 @@ s32 cnLBS_RecvData(s32 sock) {
         }
     }
     state = gUsGameState;
-    if (state != 0 && gUsInGame != 0 && gUsGameTime >= 0) {
+    if (state != 0 && gUsIsHost != 0 && gUsGameTime >= 0) {
         gUsGameTime--;
         if (gUsGameTime < 0 && (u8)state != 3) {
             gUsGameTime = 0;
@@ -5436,7 +5442,7 @@ s32 cnLBS_RecvData(s32 sock) {
             }
         }
     }
-    if (gUsGameState != 0 && gUsInGame == 0 && gUsRoomCountdown >= 0) {
+    if (gUsGameState != 0 && gUsIsHost == 0 && gUsRoomCountdown >= 0) {
         gUsRoomCountdown--;
         if (gUsRoomCountdown < 0) {
             if (gUsRoomEntered == 1) {
@@ -5474,7 +5480,7 @@ s32 cnLBS_RecvData(s32 sock) {
         UsPing_Poll();
     }
     state = gUsGameState;
-    if (state != 0 && gUsInGame != 0 && gUsGameTime >= 0) {
+    if (state != 0 && gUsIsHost != 0 && gUsGameTime >= 0) {
         gUsGameTime--;
         if (gUsGameTime < 0 && (u8)state != 3) {
             gUsGameState = 3;
@@ -5496,7 +5502,7 @@ s32 cnLBS_RecvData(s32 sock) {
             }
         }
     }
-    if (gUsGameState != 0 && gUsInGame == 0 && gUsRoomCountdown >= 0) {
+    if (gUsGameState != 0 && gUsIsHost == 0 && gUsRoomCountdown >= 0) {
         gUsRoomCountdown--;
         if (gUsRoomCountdown < 0) {
             if (gUsRoomEntered == 1) {
@@ -5622,7 +5628,7 @@ void UsNotice_JoinMatch(s32 handle, u8 *p) {
             UsFront_5B43B0(seat, (u8 *)&told);
         }
     }
-    if (gUsInGame & (UsFront_5B3220() == 1)) {
+    if (gUsIsHost & (UsFront_5B3220() == 1)) {
         if (players >= gUsMatchSize) {
             _cnetEvent_JumpCallBack(1, 0);
         }

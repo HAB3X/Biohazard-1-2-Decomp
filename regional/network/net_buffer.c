@@ -307,7 +307,7 @@ s32 NetPool_Delete(NetPool *pool) {
 
 s32 NetBuffer_Clear(NetBuffer *buffer) {
     buffer->sentTime = 0;
-    buffer->sequence = 0;
+    buffer->resendWait = 0;
     buffer->firstSent = 0;
     buffer->deadline = 0;
     buffer->sendCount = 0;
@@ -390,13 +390,13 @@ s32 NetBuffer_SetSentTime(register NetBuffer *buffer, register s32 time) {
     return buffer->sentTime;
 }
 
-s32 NetBuffer_Sequence(register NetBuffer *buffer) {
-    return buffer->sequence;
+s32 NetBuffer_ResendWait(register NetBuffer *buffer) {
+    return buffer->resendWait;
 }
 
-s32 NetBuffer_SetSequence(register NetBuffer *buffer, register s32 sequence) {
-    buffer->sequence = sequence;
-    return buffer->sequence;
+s32 NetBuffer_SetResendWait(register NetBuffer *buffer, register s32 wait) {
+    buffer->resendWait = wait;
+    return buffer->resendWait;
 }
 
 s32 NetBuffer_FirstSent(register NetBuffer *buffer) {

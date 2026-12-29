@@ -6,7 +6,8 @@
 #include "menu_run_combine_step_f2.h"
 
 /* Combines the item with the one under the cursor: finds what the two make, lets the character do it, and puts the
-   result back in its place. Returns 1 when it is over.
+   result back in its place. Returns 1 when the two cannot be combined, when the character's combining motion has ended,
+   and after combine kinds 0x1A and 0x1B; a merge done at once returns 0.
    File 2 only. */
 s32 Menu_RunCombineStep(ItemMixer *o, u8 *item) {
     s32 act;

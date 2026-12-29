@@ -13,13 +13,13 @@ typedef struct {
     f32 knockDir[3];     /* 0x12C: direction of the knock */
     s32 knockDamage;     /* 0x138: health taken by the knock */
     u8 pad13C;
-    u8 knockNextState;   /* 0x13D: state to enter afterwards */
-    u8 knockKind;        /* 0x13E */
+    u8 hurtStep;         /* 0x13D: which step of the hurt action the hit starts; 0x80 and up a strong hit */
+    u8 hitMotion;        /* 0x13E: which reaction (the name is a guess) */
     u8 pad13F;
-    u8 knockPower;       /* 0x140 */
+    u8 hitStrength;      /* 0x140: 0 to 2 */
     u8 pad141[0x148 - 0x141];
     u8 contact[4];       /* 0x148: kind and slot of the actor in contact, then two more ids */
-    u8 facingFlags;      /* 0x14C: 0x80 set when facing away */
+    u8 hitTurn;          /* 0x14C: the hit's own angle, in 256ths of a turn */
     u8 pad14D[0x1E8 - 0x14D];
     f32 motionLength;    /* 0x1E8: frames of the current motion */
     u8 pad1EC[0x1F1 - 0x1EC];

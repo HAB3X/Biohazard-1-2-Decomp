@@ -13,10 +13,7 @@ static inline s32 EvFlag_IsSet(u32 n) {
 }
 
 /* Lets the player move plates to the one free place, along the ways that a table allows, until each is in its own.
-   Runs as entry 8 of the table that Job_DispatchB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 8 of the table that Job_DispatchB reads. */
 void Job_RunPlatePuzzle(Job *j) {
     PlatePuzzleWork *w = (PlatePuzzleWork *)j;
     s32 i;
@@ -144,7 +141,7 @@ void Job_RunPlatePuzzle(Job *j) {
         w->step = 5;
         w->at = 30;
         EvFlag_PutAsOurs(j->args[0], 1);
-        set_or_clear_auxiliary_spk_bit(0x92, 1);
+        TimerRunningBit_Switch(0x92, 1);
         break;
     case 5:
         if (--w->at > 0) {

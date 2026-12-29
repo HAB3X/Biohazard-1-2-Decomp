@@ -2,9 +2,7 @@
 /* NETWK.BIN (the online program), File 1: the online disc check (DNAS, Sony's check that the disc is genuine before the
    game goes online) at the start of network play, and the check that lets the player cancel it by holding Start. The
    same code is in Monster Hunter 2's decomp (mh2-decomp, CC0, src/lobby/net_setup_patch.c); the check's name is
-   Capcom's, from Monster Hunter 1's symbols (Monster Hunter G has the same code). Start with NetSetup_Dnas.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release (it has no online play). */
+   Capcom's, from Monster Hunter 1's symbols (Monster Hunter G has the same code). Start with NetSetup_Dnas. */
 #include "capcom/common_9.h"
 #include "capcom/pad_2.h"
 #include "capcom/net_mode.h"
@@ -14,9 +12,7 @@
 /* Counts the frames Start is held on the first controller (heldFrames goes back to 0 when it is let go). Answers 1 from
    the 30th frame (1 second at 30 frames a second), else 0; the disc check then cancels. NetSetup_Dnas runs it every
    frame while the check connects.
-   Name: from Monster Hunter 1's symbols (Monster Hunter G has the same code).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's symbols (Monster Hunter G has the same code). */
 // src: MH2 0x007D5150
 // src: MHG 0x002128D0
 s32 start_cancel_check(s16 *heldFrames) {
@@ -44,11 +40,9 @@ s32 start_cancel_check(s16 *heldFrames) {
    counter (unk3); the window's state (unk15: set to 0, 1, 2 and 3 as the check goes on; what each shows is not known
    yet); the error number (unk80); and the frames Start is held (unkA).
    Step map (frames at 30 a second): 0 load the disc check's program; 1 wait a second; 2 wait for the network screens to
-   close; 3 wait until ready; 4 fade in (20 frames) and show the window, the disc check's pictures and the progress bar;
+   close; 3 wait until ready; 4 fade in (10 frames) and show the window, the disc check's pictures and the progress bar;
    10 wait a third of a second; 5 connect; passed: 11, then 20 to 22; failed: 15, 9, 8, then the error 100 to 103.
-   Name: from Monster Hunter 2's decomp.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x007D51C0
 s32 NetSetup_Dnas(void) {
     s32 result;
@@ -88,7 +82,7 @@ s32 NetSetup_Dnas(void) {
         }
         break;
     case 4:
-        /* Step 4: fade in over 20 frames, then show the background, the large window, the disc check's window and the
+        /* Step 4: fade in over 10 frames, then show the background, the large window, the disc check's window and the
            progress bar. */
         if (Net_fade_execute(0, 20, 0) != 0) {
             net_common_w.timer = 0;
@@ -187,7 +181,7 @@ s32 NetSetup_Dnas(void) {
         }
         break;
     case 101:
-        /* Step 101: fade out over 20 frames. */
+        /* Step 101: fade out over 10 frames. */
         if (Net_fade_execute(0, 20, 1) != 0) {
             net_common_w.step++;
         }
@@ -204,7 +198,7 @@ s32 NetSetup_Dnas(void) {
         result = -1;
         break;
     case 20:
-        /* Step 20: passed: fade out over 20 frames. */
+        /* Step 20: passed: fade out over 10 frames. */
         if (Net_fade_execute(0, 20, 1) != 0) {
             net_common_w.step++;
         }

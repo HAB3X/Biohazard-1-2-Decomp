@@ -1,5 +1,6 @@
 /* FILE 1 JP/US ONLY | online > lobby > menus > plaza_scene_tables_f1.c */
-/* NETWK.BIN: 3D lobby plaza camera, boundary, area spot, and caption tables. */
+/* NETWK.BIN: the 3D lobby's tables for each room: camera spots, standing places (init_lobby_avatar starts a figure on
+   the first), places to look at and their captions. */
 #include "common.h"
 
 typedef struct {

@@ -2,9 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > input and focus > item_under_the_pointer.c */
 /* NETWK.BIN: finds what the browser's pointer rests on.
    One function, Page_PointAt: it leaves the scroll bars' strips alone, then looks
-   for the page item under the pointer and gives it the focus.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   for the page item under the pointer and gives it the focus. */
 #include "common.h"
 #include "web_pages.h"
 #include "capcom/browser.h"
@@ -21,11 +19,7 @@
    page's title. Then, on a page that scrolls up and down, a pointer over a scroll bar changes nothing more. Otherwise
    it goes through the things on the page and takes the first one whose box holds the pointer and which can be
    chosen: a link that leads somewhere, a picture that can be clicked, or a box to type in. That thing becomes the
-   one the pointer is "on".
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   one the pointer is "on". */
 // src: MH2 src/lobby/page_input.c Page_PointAt (mh2-decomp, CC0)
 void Page_PointAt(void) {
     s32 i;

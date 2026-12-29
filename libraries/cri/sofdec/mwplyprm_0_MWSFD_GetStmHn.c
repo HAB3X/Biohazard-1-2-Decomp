@@ -2,14 +2,11 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_0_MWSFD_GetStmHn.c */
 /* CRI Sofdec player: its input stream.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd.h"
 
 /* Gives the reader that fetches a movie player's file from the disc. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c MWSFD_GetStmHn
 void *MWSFD_GetStmHn(MwsfdPly *ply) {
     return ply->stm;

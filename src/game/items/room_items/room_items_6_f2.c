@@ -3,10 +3,7 @@
    (online), both read from the scenario's item files; and Desperate times' items that run out.
 
    Names used: gGameDifficulty (the difficulty), gOptions.workMemory (the work area the file is read into),
-   gOptions.useArchives (0: loose files) and gOptions.halfRate (1: the game runs at 30 frames a second).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   gOptions.useArchives (0: loose files) and gOptions.halfRate (1: the game runs at 30 frames a second). */
 
 #include "common.h"
 #include "ver.h"
@@ -41,11 +38,7 @@ void RoomItem_SendRemove(u8 index);
    whole scenario; read the list file; each spot holds three choices, each an item number, a count and a chance in
    percent: the roll picks the choice whose share of the 100 it falls in (item number 0xFFFF: the spot stays empty).
    A time bomb gets a fuse of 300
-   frames at 30 frames a second or 600 at 60 (10 seconds either way).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   frames at 30 frames a second or 600 at 60 (10 seconds either way). */
 s32 RoomItems_PlaceRandom(u16 room) {
     s32 table;
     s32 left;
@@ -66,7 +59,7 @@ s32 RoomItems_PlaceRandom(u16 room) {
 
     if (gOptions.useArchives == 0) {
         sprintf(name, D_007514B0, D_007514D0, room, table);
-        if (gfx_decode_image_dispatch(name, buf, 1, 0) == 0) {
+        if (Archive_ReadFile(name, buf, 1, 0) == 0) {
             return 0;
         }
     } else {
@@ -112,11 +105,7 @@ s32 RoomItems_PlaceRandom(u16 room) {
    10-second fuse
    (300 frames at 30 frames a second, 600 at 60). It stops when the item slots run out.
    Runs as the scenario loads (Item_ReloadRoom), offline.
-   Out: 1 when placed, 0 when the file is missing or not a placement file.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Out: 1 when placed, 0 when the file is missing or not a placement file. */
 s32 RoomItems_PlaceFixed(u16 room) {
     char name[64];
     ItemSlot *e;
@@ -128,7 +117,7 @@ s32 RoomItems_PlaceFixed(u16 room) {
 
     if (gOptions.useArchives == 0) {
         sprintf(name, D_007514B0, D_007514D0, room, lang);
-        if (gfx_decode_image_dispatch(name, buf, 1, 0) == 0) {
+        if (Archive_ReadFile(name, buf, 1, 0) == 0) {
             return 0;
         }
     } else {
@@ -163,10 +152,7 @@ s32 RoomItems_PlaceFixed(u16 room) {
    list gives it no name) wherever it lies in use, by one a frame (30 a second; Item_PutDownPlaced starts it at about
    one minute, 1800 plus a small table number), and has it taken out of the game (RoomItem_SendRemove) when its count
    reaches 0 while the game is online; the players see it vanish.
-   When it runs: once a frame, from the items' update (Items_UpdateAll).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When it runs: once a frame, from the items' update (Items_UpdateAll). */
 void func_00566DA0(void) {
     s32 i;
     ItemSlot *a;

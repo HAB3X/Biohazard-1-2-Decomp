@@ -3,10 +3,7 @@
    along a wall.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,19 +30,15 @@
         otherwise: active (action 1), with full health if it had none
    A scissortail that starts on a wall (posture 1) is put against the nearest wall; with no wall near, it starts on the
    floor. In the Outbreak scenario's room 0x12 it may not turn onto another surface (hasGoal 1, read by
-   Scissortail_FollowSurfaceEdge).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Scissortail_FollowSurfaceEdge). */
 void Scissortail_Init(Thing *enemy) {
     ScissortailSurfaceView *t = (ScissortailSurfaceView *)enemy;
     u8 floorKind;
 
     Mtx_SetAngles(t->e.rot[0], t->e.rot[1], t->e.rot[2], (Mat44 *)t->e.mtx);
     t->e.visible = 1;
-    t->shadowReady = 1;
-    t->drawAlpha = 1.0f;
+    t->e.castsShadow = 1;
+    t->e.moveScale = 1.0f;
     t->routeDone = 0;
     t->e.motion = -1;
     /* Its shadow (D_006DE8A8), hit shapes (D_006DE960) and body sphere (D_006DE9A0: the ball round its body that hits
@@ -66,9 +59,9 @@ void Scissortail_Init(Thing *enemy) {
     t->e.enemyFlags |= 4; /* enemy flag 4 (not known yet) */
     t->e.enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->e.collMask = 0x20FFFF; /* what it bumps into: the usual collision mask */
-    t->floorFlags = 0;
-    t->shadowKind = 3; /* its kind of shadow (3) and how dark it is (0x19, 25; the scale is not known yet) */
-    t->shadowAlpha = 0x19;
+    t->e.collMask2 = 0;
+    t->aimBone = 3;
+    t->e.lookBone = 0x19;
     t->recoilFlag = 0;
     t->extraFlag = 0;
     t->e.chaseRange = 180.0f;
@@ -110,8 +103,8 @@ void Scissortail_Init(Thing *enemy) {
         t->e.visible = 0;
     } else if (gEnemySetsDead[t->e.set * 0x60] & 3) {
         /* Its set's row (read by place, rows of 0x60 bytes) says dead or knocked down: a byte of the row
-           (D_0071A050) goes to 0, and it lies there. */
-        D_0071A050[t->e.set * 0x60] = 0;
+           (posture) goes to 0, and it lies there. */
+        gEnemySets[t->e.set].posture = 0;
         t->e.posture = 0;
         t->e.act[0] = 4;
         t->e.act[1] = 3;
@@ -143,11 +136,7 @@ void Scissortail_Init(Thing *enemy) {
 
    Which hurt step (action 3): 0 or 1 for a light or middling hit; 4 when hit in the air during a leap; 5 when hit while
    it holds someone; "posture + 2" (its posture, the byte at 0xBA3, here read as padBA3: 2 on the floor, 3 off a wall)
-   for a hard hit or one that kills or knocks it down.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   for a hard hit or one that kills or knocks it down. */
 s32 Scissortail_TakeHit(Thing *t) {
     Thing *src;
     s8 resp;
@@ -183,7 +172,7 @@ s32 Scissortail_TakeHit(Thing *t) {
                 if (t->found != NULL) {
                     ((Thing *)t->found)->grabAnswer = 6;
                 }
-                Net_ReportHit((DrawObjFull *)t);
+                Log_NoteHelpfulHit((DrawObjFull *)t);
                 if (t->hitStrength == 0) {
                     return 0;
                 }
@@ -263,7 +252,7 @@ s32 Scissortail_TakeHit(Thing *t) {
    a wall without stopping.
    In: t, the scissortail. Nothing happens while it has a goal to reach (hasGoal 1), while unkC37 is set, or while it
    is not moving.
-   How: it looks along its movement, 101 game units times its speed ahead, for something solid. Only a surface whose
+   How: it looks along its movement, 101 game units times its size ahead, for something solid. Only a surface whose
    kind has bits 1 and 0x100000 counts (a wall it may climb). The wall's facing gives a heading; by how far that is
    from the scissortail's own heading (0x10000 is a full turn):
      - within 0x1000 (a sixteenth of a turn): it takes the wall's heading and goes straight on (piece 2);
@@ -274,9 +263,7 @@ s32 Scissortail_TakeHit(Thing *t) {
    0xF at that piece, remembering the step and motion it was in, the hit point and the wall's facing. It skips wall
    collision for this frame (move flag 1) and sends event 7 to the other players.
    Name: worked out from what it does (zm2283145's reading).
-   How the games differ: File 2 has its own copy.
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own copy. */
 void Scissortail_StepOntoWall(Thing *t) {
     MoveView *m = (MoveView *)t;
     s32 kind;
@@ -303,7 +290,7 @@ void Scissortail_StepOntoWall(Thing *t) {
     if (len <= 0.0f) {
         return;
     }
-    d = 101.0f * m->speed;
+    d = 101.0f * t->scale[2];
     Vec3_Scale(&step.x, m->vel, d / len);
     Vec3_Add(&end.x, &step.x, t->pos);
     if (Grid_ShortenSegment(
@@ -374,15 +361,11 @@ void Scissortail_StepOntoWall(Thing *t) {
         action 2, step 1: 1 when the target is over 300 game units away, else 0
         action 3, step 0: 2 or 3 at random when it plays animation 3, 4 or 5; else 0 or 1
         action 4, step 3: 0 to 7 at random
-   Name: worked out from what it does.
 
    The variant is which of the step's animations it plays (a different idle, turn, attack or flinch).
    When the game runs it: as each step starts (File 2's step-timer code; no decompiled caller found yet).
 
-   How the games differ: File 1's copy also has a case for action 1, step 9.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy also has a case for action 1, step 9. */
 void Scissortail_PickStepVariantF2(Thing *t) {
     if (t->act[0] == 1) {
         switch (t->act[1]) {
@@ -431,11 +414,7 @@ void Scissortail_PickStepVariantF2(Thing *t) {
    when the place beside it is below the floor's height, or when no surface is found there. Then, from steps 4 to 7 it
    goes to step 8 of action 1; from any other step to step 3, with act[3] saying which way to turn.
    When the game runs it: from Scissortail_FollowSurfaceEdge, when it meets a wall at a slant. It looks as far as
-   D_006DE7C0 reaches to the side, then tests a line 150 game units (times its size) each way across the wall there.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   D_006DE7C0 reaches to the side, then tests a line 150 game units (times its size) each way across the wall there. */
 s32 Scissortail_CannotStepSideways(Thing *t, s16 yaw, s8 side, f32 *normal) {
     s32 kind;
     Vec3 dir = D_006DE7C0;
@@ -503,11 +482,7 @@ s32 Scissortail_CannotStepSideways(Thing *t, s16 yaw, s8 side, f32 *normal) {
 }
 
 #ifndef VERSION_F2
-/* Two lists Scissortail_Init picks from as it makes one. What the records they point at hold is not known yet.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Its shadows and its hit shapes, one for each of its three kinds; Scissortail_Init picks from them. */
 void *D_006DE8A8[3] = { D_006DE7F0, D_006DE830, D_006DE870 };
-/* Games: File 1 only.
-   Versions: Japanese. */
 void *D_006DE960[3] = { D_006DE8C0, D_006DE8C0, D_006DE910 };
 #endif

@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BBF98.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int a; int h; int b, c, d, e, f; } E2BBF98;
 typedef struct { int a, b; } O2BBF98;
 typedef struct { int a, b, n; O2BBF98 v; } R2BBF98;
@@ -19,9 +18,7 @@ extern R2BBF98 *SyncDma(int);
 
 /* Reads the console's clock through the memory card driver (card command 10). Saves are stamped with it. In: `idx`,
    the card connection; `out`, where to put the date and time. Out: non-zero when read, 0 when not.
-   Name: Sony's, from Viewtiful Joe's symbol list. Creating a file, writing a file and formatting call it.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. Creating a file, writing a file and formatting call it. */
 // src: SYPHON src/lib/func_002BBF98.c _sceMcCoreReadClock
 int _sceMcCoreReadClock(int idx, O2BBF98 *out) {
     int cmd[4];

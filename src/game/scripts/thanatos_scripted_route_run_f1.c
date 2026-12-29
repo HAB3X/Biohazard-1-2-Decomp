@@ -1,7 +1,5 @@
 /* FILE 1 ONLY | game > scripts > thanatos_scripted_route_run_f1.c */
-/* Two steps of the scripted Thanatos in File 1: walking the route ahead, and running after its target.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Two steps of the scripted Thanatos in File 1: walking the route ahead, and running after its target. */
 
 #include "common.h"
 #include "ver.h"
@@ -13,23 +11,19 @@
 #include "thanatos_scripted_route_run_f1_decls.h"
 
 /* A scripted Thanatos walks the route ahead: from route point to route point, each time to the neighbour most nearly
-   ahead (Nav_NeighbourToward), with motion 4. It waits 90 sixtieths of a second before it steers, turns twice as fast
-   as usual, and ends the action (Enemy_RecoverFromHit) when there is no next point or its timer (D_0023B3D8) runs out.
-   It looks for a target it is keen on (interest 250) unless unkD65 is set. Its collision sphere comes from the third
-   entry of its model's list every frame.
+   ahead (Nav_NeighbourToward), with motion 4. It steers all the while, twice as fast as usual, but waits 90 sixtieths
+   of a second before it may take the next point. It ends the action (Enemy_RecoverFromHit) when there is no next point
+   or its timer (D_0023B3D8) runs out. It looks for a target it is keen on (interest 250) unless unkD65 is set. Its
+   collision sphere comes from the third entry of its model's list every frame.
    When the game runs it: once a frame as step 3 of the table D_00709230. In: t. Out: nothing.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 gives it two more seconds when it starts.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 gives it two more seconds when it starts. */
 void Thanatos_ScriptedRouteAheadStep(Thing *t) {
     RouteGoalView *g = (RouteGoalView *)t;
 
-    t->postureQuat = *D_006F4D2C[0][2];
-    t->quat = t->postureQuat;
-    t->prevQuat = t->quat;
+    t->bodySphere = *D_006F4D2C[0][2];
+    *(ThingVec4 *)t->sphere = t->bodySphere;
+    *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
     if (t->unkD65 == 0) {
         Enemy_PickTarget(t, 0xFA);
     }
@@ -60,7 +54,7 @@ void Thanatos_ScriptedRouteAheadStep(Thing *t) {
             or_primary_motion_track_flags_82((DrawObjFull *)t);
             Enemy_StartMotionForSet(t, 4, 0, 0.0f, 10.0f);
             t->parts[33] = 0;
-            Sound_StartFromBank((SndOwner *)t, 0x70, 1);
+            Attack_StartFromList((SndOwner *)t, 0x70, 1);
         } else {
             Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         }
@@ -105,21 +99,18 @@ void Thanatos_ScriptedRouteAheadStep(Thing *t) {
     }
 }
 
-/* A scripted Thanatos runs after its target for up to 4 seconds (then rests: action 2, step 3), steering at four times
-   its turn speed. It stops to swipe (piece 2, then action 1) once its wait has run out and the target is close
-   (Enemy_IsTargetClose), or once the target is within 150 game units. It gives up (action 5) when its target no longer
-   interests it, and turns half round first when the target starts out of view (pieces 3 and 4). While something is
-   between them it runs by the route points.
-   When the game runs it: once a frame while it is in that step. In: t. Out: nothing.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* A scripted Thanatos runs after its target for up to 4 seconds (then leaps at the target: action 2, step 3), steering
+   at four times its turn speed. It stops to swipe (piece 2, then action 1) once its wait has run out and the target is
+   close (Enemy_IsTargetClose), or once the target is within 150 game units. It gives up (action 5) when its target no
+   longer interests it, and turns half round first when the target starts out of view (pieces 3 and 4). While something
+   is between them it runs by the route points.
+   When the game runs it: once a frame while it is in that step. In: t. Out: nothing. */
 void Thanatos_ScriptedChaseRunStep(Thing *t) {
     RouteGoalView *g = (RouteGoalView *)t;
 
-    t->postureQuat = *D_006F4D2C[0][2];
-    t->quat = t->postureQuat;
-    t->prevQuat = t->quat;
+    t->bodySphere = *D_006F4D2C[0][2];
+    *(ThingVec4 *)t->sphere = t->bodySphere;
+    *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
     switch (t->act[2]) {
     case 0xFF:
         t->tellOthers = 0x40;
@@ -139,7 +130,7 @@ void Thanatos_ScriptedChaseRunStep(Thing *t) {
             Enemy_StartMotionForSet(t, 4, 0, 0.0f, 10.0f);
         }
         t->parts[33] = 0;
-        Sound_StartFromBank((SndOwner *)t, 0x70, 1);
+        Attack_StartFromList((SndOwner *)t, 0x70, 1);
         break;
     case 1:
         t->noHitTimer = 0xFF;
@@ -193,7 +184,7 @@ void Thanatos_ScriptedChaseRunStep(Thing *t) {
             t->act[2] = 1;
             t->rot[1] ^= -0x8000;
             t->parts[33] = 0;
-            Sound_StartFromBank((SndOwner *)t, 0x70, 1);
+            Attack_StartFromList((SndOwner *)t, 0x70, 1);
         }
         return;
     case 5:

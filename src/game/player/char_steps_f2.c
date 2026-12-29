@@ -27,7 +27,7 @@ void Char_TurnRootMoveToStick(Character *o) {
         o->rootMove[2] = least;
     }
     if (o->keepDirection != 0) {
-        turn = (o->ctrl.rangle & 0xFFF0) - (o->cutStick & 0xFFF0);
+        turn = (o->ctrl.langle & 0xFFF0) - (o->cutStick & 0xFFF0);
         if ((u16)turn >= 0xE39) {
             o->keepDirection = 0;
             turn = 0;
@@ -197,7 +197,7 @@ s32 Grid_FindOccupantUnder(s8 *out, f32 *pos) {
     if (world_position_to_grid_cell(cell, pos)) {
         id = Grid_FindOccupant(cell[0], cell[1]);
         slot = id;
-        top = gRoomGrid.y + func_0068B270(slot);
+        top = gRoomGrid.y + Grid_GetTopHeight(slot);
         if (pos[1] < top - 10.0f || !(pos[1] <= 10.0f + top)) {
             return 0;
         }
@@ -209,7 +209,8 @@ s32 Grid_FindOccupantUnder(s8 *out, f32 *pos) {
     return found;
 }
 
-/* Has an NPC stand by (way 3) until our player's flag 0x02000000 is set or the NPC is done, then hides it.
+/* Has an NPC stand by (way 3) and hides it once it is done; if our player's flag 0x02000000 is set first, it only
+   clears bit 0 of its record's flags.
    File 2 only. */
 void Npc_StandByThenHide(ActorF2 *o) {
     NpcRecordFlags *rec = &gNpcRecords[o->unkFD1];

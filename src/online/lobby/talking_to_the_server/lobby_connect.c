@@ -2,9 +2,7 @@
 /* NETWK.BIN: opening the connection to the lobby server: connect_ps2 opens the socket; the caller then sends the
  * login.
  *
- * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/lobby_connect.c.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+ * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/lobby_connect.c. */
 
 #include "capcom/lobby_globals.h"
 #include "capcom/common_9.h"
@@ -21,10 +19,7 @@ void LobbyRecv_Reset(void);
    @bug: the function ends without giving an answer. The callers still get the connection's number, only because the
    last network call happens to leave it where an answer would be and LobbyRecv_Reset does not disturb it. On the
    PlayStation 2 this works every time, so the player sees nothing; a version for another machine must give
-   CpInetTcpOpen's answer back properly.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   CpInetTcpOpen's answer back properly. */
 // src: MH1 0x005B53F0 (Monster Hunter 2 has the same code at 0x007AF690)
 s32 connect_ps2(u32 addr, u16 port, s32 openArg) {
     NetAddr dest;
@@ -39,9 +34,7 @@ s32 connect_ps2(u32 addr, u16 port, s32 openArg) {
 /* LobbyRecv_Reset: gets ready to receive a new message from the lobby server. A message arrives in pieces, front
    part ("header") first; this forgets any half-received message, so the next bytes are taken as a header. Runs for
    each new connection (connect_ps2) and when a message is received (receive_lobby_packet).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x007AF660
 void LobbyRecv_Reset(void) {
     gLobbyRecvGot = 0;

@@ -7,11 +7,9 @@
 #include "talk_choice_conditions_f2.h"
 
 /* Joins the six conditions of a line of talk with and / or, and notes the line for its slot when it may be said: not
-   one that is used up or was answered too often.
-   Runs when Talk_Answer, Talk_AnswerOrStart, Talk_ScanIdleEntries and 1 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   one that is used up, whose limit is at or above the reply limit of the line being answered (Talk_GetReplyLimit), or
+   whose byte unk3 is 1 once its step is 3 or more.
+   Runs when Talk_Answer, Talk_AnswerOrStart, Talk_ScanIdleEntries and 1 more call it. */
 void Talk_CheckEntryConditions(DrawObjFull *o, TalkConditions *c) {
     TalkRef *e;
     s32 i;

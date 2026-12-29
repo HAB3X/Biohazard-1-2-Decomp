@@ -37,10 +37,7 @@ static inline void take_into_extra(DrawObjFull *o, s32 first, s32 count) {
    it into the place the cursor is on (one of the four pockets, in exchange for what is there), or, with the cursor
    past those, into Yoko's bag or the row of Cindy's herb case for that herb; no, or no free place, leaves it. An item
    that someone else holds out is asked for twice, and lost when that one stops holding it out.
-   Returns 1 when the question is over.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Returns 1 when the question is over. */
 s32 Menu_RunPickUpQuestion(DrawObjFull *o) {
     s32 item;
     s32 who;

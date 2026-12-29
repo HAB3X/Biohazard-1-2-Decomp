@@ -19,7 +19,7 @@ u16 Enemy_GetPlayerAngleFromFacing(Thing *t, s8 p);
 void *Enemy_FindAttacker(Thing *t);
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
 s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim);
-void Net_ReportHit(DrawObjFull *o);
+void Log_NoteHelpfulHit(DrawObjFull *o);
 void Knockback_StartRandomPair(u8 *args, Knock *ks);
 /* match: empty parameter list passes the third zero argument ignored by sebank.c while agreeing with its definition. */
 void request_spatial_actor_sound_bank12();

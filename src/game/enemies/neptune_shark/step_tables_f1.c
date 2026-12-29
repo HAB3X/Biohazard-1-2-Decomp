@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > neptune shark > step_tables_f1.c */
-/* The mutant shark Neptune (enemy type 26), File 1: its tables of actions and steps.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The mutant shark Neptune (enemy type 26), File 1: its tables of actions and steps. */
 #include "neptune_shark_steps.h"
 
 /* The actions (act[0]) of the second kind of shark. */

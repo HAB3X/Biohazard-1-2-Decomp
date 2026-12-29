@@ -32,7 +32,7 @@ void GiantSpider_SetStepTimers();
 void Enemy_SendChangedMessage();
 void GiantSpider_ApplyMotionMovement();
 void Spider_TiltToFloor();
-void Enemy_AddToHittableList();
+void Enemy_AddToPushList();
 void Enemy_RunKnockbacks();
 void GiantSpider_TurnOntoWall();
 void GiantSpider_FollowSurfaceEdge();

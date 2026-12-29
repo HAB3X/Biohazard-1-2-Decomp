@@ -9,7 +9,7 @@
 #include "message.h"
 
 /* The game's phases: what gGame.state holds. 9 to 11 are not used here; 12 is where an online game that failed or a
-   scenario that ended goes (its handler is outside this folder). */
+   scenario that ended goes (GamePhase_RunEnding, in this folder). */
 enum {
     GAME_PHASE_START = 0,
     GAME_PHASE_ENTER_ROOM = 1,
@@ -59,7 +59,7 @@ void GameTask_Cleanup(void);
 void go_to_front_end(void);
 extern u8 D_00306659[];
 void clear_two_scene_state_blocks(void);
-void route_session_op_8101D0_or_811BB0(s32 a);
+void Session_Start(s32 a);
 void func_005BA2B0(void);
 void begin_render_pass_once(void);
 /* An entry of a screen sprite table (12 bytes): a picture (D_006D8F80[id]), or, when kind is not 0, a plain box. */

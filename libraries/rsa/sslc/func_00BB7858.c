@@ -7,8 +7,7 @@
    obj_name_cmp: orders two names by type, then by the type's compare function.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7858.c.
    Words: stack (sk_): SSL-C's growable list of pointers; object number (NID): SSL-C's own number for one standard name,
-   such as an algorithm or a certificate field. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   such as an algorithm or a certificate field. Other words: libraries/README.md. */
 
 #include "http/object_names.h"
 
@@ -19,9 +18,7 @@ extern STACK *names_cmp;
 /* Compares two entries of the table of named methods: by kind, then by name with the kind's comparing function.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Nothing calls it by name; it sits in a table
-   of functions (in func_00BB7688.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BB7688.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BB7858.c func_00BB7858
 int obj_name_cmp(OBJ_NAME *a, OBJ_NAME *b) {
     int ret;

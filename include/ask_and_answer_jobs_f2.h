@@ -47,6 +47,6 @@ void Job_AskWhenFlag35IsUpC(Job *j);
 void Job_AskThenTryToOpen(Job *j);
 void Job_AskThenSetFlagWithSound(Job *j);
 void Job_OfferOneOfFourItems(Job *j);
-void Job_OfferItemLeftAtSpot(Job *j);
+void Job_OfferCarriedItem(Job *j);
 
 #endif

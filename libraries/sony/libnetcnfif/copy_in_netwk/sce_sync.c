@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_0027D438.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 extern volatile int g_sema_callrpc;
 extern int WaitSema(int);
 extern int PollSema(int);
@@ -14,9 +13,7 @@ extern int sce_delete_sema(void);
 /* Collects the network settings driver's answer. In: `mode`, 0 to wait for it, 1 to check without waiting. Out: 0 when
    the answer is in (the lock is then deleted), 1 when not yet, -1 when no request is out, -101 for a bad mode.
    Called by sceNetcnfifSync, sceNetcnfifCheck, sceNetcnfifTerm.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/func_0027D438.c sce_sync
 int sce_sync(int mode) {
     int r = 1;

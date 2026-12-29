@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define _data_table D_0023EEC0
 #include "sdk/sif.h"
@@ -23,9 +22,7 @@ sceSifRpcRendPkt *_sceRpcGetFPacket2(sceSifRpcState *state, int index);
    network settings driver asks the main processor to read a memory card file for it.
    In: `serve`, the request and the service it is for.
    sceSifRpcLoop calls it for each waiting request.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifExecRequest
 void sceSifExecRequest(sceSifServeData *serve)  {
     sceSifDmaData dmat[2];

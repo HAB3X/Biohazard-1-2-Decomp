@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > func_0013B9B0_f2.c */
 /* CRI HTCI host files: the extra requests.
    From a matched decomp.me scratch (decomp.me/scratch/W1ey5).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef signed int Sint32;
 typedef struct HTS_CI_OBJ *HTS_CI;
@@ -27,9 +26,7 @@ Sint32 htci_getnumtr_upper(HTS_CI handl);
    do not fit in one answer, so the file layer asks for the upper and lower parts in turn. In: `handl`, the file record;
    `code`, the question. Out: the answer, 0 for any other question. File 1's copy is in htci.c. The file layer reaches
    it through the host device's table of functions.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME W1ey5.c dvCiOptFn1 (the same bytes as this function, under the donor's name)
 Sint32 htCiOptFn1(HTS_CI handl, Sint32 code) {
     Sint32 result = 0;

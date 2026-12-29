@@ -9,16 +9,15 @@
 
 /* Starts motion reference `m` on a character from animation frame `a`, blending over `b` frames. Every motion start
    ends here (Char_StartMotion, Char_StartMotionRef, Char_BlendTwoMotions).
-   Steps: find the character's move tables (by character, or an NPC's model); take its move per frame (the distance
-   in the move table, at 0xCB8, spread over the move's frames into 0xCC8 to 0xCD0); clear the two layers' restart
-   marks; add its event marks; find its animation set; start layers 1 and 0 (a player whose last move passed mark
-   0x20 blends a little longer, and flag 2 makes it start with no blend); undo the old links between layers 2 to 4 and
-   clear their records (0x224 to 0x283); start layers 2 to 4 on the second animation; for a player, note its motion
+   Steps: find the character's move tables (by character, or an NPC's model); work out how far the body's
+   sphere goes each frame to reach the motion's own sphere (sphereGoal, sphereStep, sphereTime); clear the two layers'
+   restart marks; add its event marks; find its animation set; start layers 1 and 0 (a player whose last move passed
+   mark 0x20 blends a little longer, and flag 2 makes it start with no blend); undo the old links between layers 2 to 4
+   and clear their records (0x224 to 0x283); start layers 2 to 4 on the second animation; for a player, note its motion
    mark.
-   Name: worked out from what it does.
-   match: the second and third step numbers are written through a Vec3, so their places are kept as the original does.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   match: the second and third step numbers are written through a Vec3, so their places are kept as the original
+   does. */
 void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
     MotInfo info;
     s32 *t30;
@@ -58,12 +57,12 @@ void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
         } else {
             switch (i) {
             case 0:
-                if (info.frame0 != 0) {
+                if (info.motion0 != 0) {
                     *p = 0;
                 }
                 break;
             case 1:
-                if (info.frame1 != 0) {
+                if (info.motion1 != 0) {
                     *p = 0;
                 }
                 break;
@@ -87,19 +86,19 @@ void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
         o->flags &= ~2;
         b = 0.0f;
     }
-    Actor_StartMotionTrack(o, set, info.frame1, info.frame1 != 0 ? a : o->motionTracks[1].frame, b, 1);
-    Actor_StartMotionTrack(o, set, info.frame0, info.frame0 != 0 ? a : o->motionTracks[0].frame, b, 0);
-    o->motionTracks[1].motion = info.frame1;
-    o->motionTracks[0].motion = info.frame0;
+    Actor_StartMotionTrack(o, set, info.motion1, info.motion1 != 0 ? a : o->motionTracks[1].frame, b, 1);
+    Actor_StartMotionTrack(o, set, info.motion0, info.motion0 != 0 ? a : o->motionTracks[0].frame, b, 0);
+    o->motionTracks[1].motion = info.motion1;
+    o->motionTracks[0].motion = info.motion0;
     find_and_clear_animation_track_links(((ModelParts *)o->model)->parts[0], 2);
     find_and_clear_animation_track_links(((ModelParts *)o->model)->parts[0], 3);
     find_and_clear_animation_track_links(((ModelParts *)o->model)->parts[0], 4);
     memset(&o->motionTracks[2], 0, 0x20);
     memset(&o->motionTracks[3], 0, 0x20);
     memset(&o->motionTracks[4], 0, 0x20);
-    Actor_StartMotionTrack(o, set, info.frame1, a, b, 2);
-    Actor_StartMotionTrack(o, set, info.frame1, a, b, 3);
-    Actor_StartMotionTrack(o, set, info.frame1, a, b, 4);
+    Actor_StartMotionTrack(o, set, info.motion1, a, b, 2);
+    Actor_StartMotionTrack(o, set, info.motion1, a, b, 3);
+    Actor_StartMotionTrack(o, set, info.motion1, a, b, 4);
     if (o->type == ACTOR_TYPE_PLAYER) {
         o->motionMark = (u8)o->motionGroup != 0 ? info.unk6 : info.unk5;
         o->motionPassed = 0;

@@ -1,7 +1,6 @@
 /* Declarations for the web and secure-connection code in the game's network programs: the names, record layouts and
    function lists that its files share.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * The OP_CTX interpreter: runs a program of 32-bit code words over a tree of
  * BER items (decode, then run; or run, then encode).
@@ -64,16 +63,16 @@ int OP_CTX_set_function(OpCtx *ctx, void *fn);
 void OP_CTX_reset(OpCtx *ctx);
 void OP_CTX_free(OpCtx *ctx);
 int OP_CTX_code(OpCtx *ctx, unsigned long *code);
-int OP_CTX_decode(OpCtx *ctx, unsigned char *data, int len, int *consumed);
+int OP_CTX_decode(OpCtx *ctx, unsigned char *data, int len, long *consumed);
 int OP_CTX_run(OpCtx *ctx, void *arg);
-int OP_CTX_encode(OpCtx *ctx, unsigned char *buf, int *outLen, int bufLen);
+int OP_CTX_encode(OpCtx *ctx, unsigned char *buf, long *outLen, int bufLen);
 
 int OP_default_callback(OpCtx *ctx, void *items, long *out, long code, long key1, long key2);
 
 /* op_ctx.c */
 int OP_decode(OpCtx *ctxArg, unsigned long *code, void *runArg, unsigned char *data, int len,
-              int *consumed);
-int OP_encode(OpCtx *ctxArg, unsigned long *code, void *runArg, unsigned char *buf, int *outLen,
+              long *consumed);
+int OP_encode(OpCtx *ctxArg, unsigned long *code, void *runArg, unsigned char *buf, long *outLen,
               int bufLen);
 
 /* op_rsa_privdec.c */

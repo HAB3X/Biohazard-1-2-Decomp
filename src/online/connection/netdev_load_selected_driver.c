@@ -1,9 +1,7 @@
 /* BOTH GAMES | online > connection > netdev_load_selected_driver.c */
 /* Network devices: loads the driver for the selected device.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev14.c.
-   Games: Both games.
-   Versions: Japanese. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev14.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
 #include "kernel.h"
@@ -25,10 +23,7 @@ void module_load_00232F60();
    devices, as they connect the same way. It does nothing once the driver has been taken out again
    (Device_driver_rollbacked). The settings screens' hardware check (yn_hard_type_check) calls it; the player sees
    nothing. Out: always 1.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00233540
 int DeviceLoadDriver(void) {
     int r;

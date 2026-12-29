@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan3.c */
 /* CRI Sofdec stream splitter: handing on video and audio packets.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 enum {
@@ -21,9 +20,7 @@ int sfmps_CopyDstBuft(SfdPly *hn, int ch, unsigned char *data, int len, int pts)
    delivered. Numbers outside that range are ignored. Out: 0, or CRI's error 0xFF000171 for an invalid decoder record.
    The movie library calls it for its add-on sound-track player (MWSFD_SetElementOutSjd).
    Name: CRI's, from Monster Hunter's symbol list (Digimon World 4's decomp, from another build, calls the same bytes
-   SFD_SetStmObject).
-   Games: Both games.
-   Versions: Japanese. */
+   SFD_SetStmObject). */
 // src: DW4 src/cri/sfmps.c SFD_SetStmObject (the same bytes as this function, under the donor's name)
 int SFD_SetElementOutSj(SfdPly *hn, int id, void *object, int (*cb)(void *obj, int arg), void *cbObj) {
     SfdMpsPrm *prm;
@@ -47,9 +44,7 @@ int SFD_SetElementOutSj(SfdPly *hn, int id, void *object, int (*cb)(void *obj, i
    bytes 0, 0, 1 and then 0xB3 (sequence start) or 0xB8 (group of pictures start). Out: 1 when dealt with (also when
    ignored), 0 when there was no room yet.
    Runs while a movie plays, for each picture packet (through the splitter's table of packet kinds).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_CopyVideo
 int sfmps_CopyVideo(SfdPly *hn, int stm, unsigned char *data, int len, int pts) {
     SfdTrnSlot *mps;
@@ -106,9 +101,7 @@ int sfmps_CopyVideo(SfdPly *hn, int stm, unsigned char *data, int len, int pts) 
    one seen). Its time stamp is counted from the earliest one seen. Out: 1 when dealt with (also when ignored), 0 when
    there was no room yet.
    Runs while a movie plays, for each sound packet (through the splitter's table of packet kinds).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_CopyAudio
 int sfmps_CopyAudio(SfdPly *hn, int stm, unsigned char *data, int len, int pts) {
     SfdTrnSlot *mps;

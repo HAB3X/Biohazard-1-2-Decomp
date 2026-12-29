@@ -12,10 +12,7 @@
    when a door was taken, or for the end of the scenario.
    Online, going through a door also adds 150 frames to the time played when the files come from the hard disk, else
    360. Offline, the map stops play only on frames where it was already open: the frame that opens it returns at once.
-   How the games differ: File 1 also has a debug button that ends the scenario, and leaves the game from the map.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1 also has a debug button that ends the scenario, and leaves the game from the map. */
 void GamePhase_Playing(void) {
     s32 i;
     DrawObjFull *p;

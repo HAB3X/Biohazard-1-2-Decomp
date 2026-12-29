@@ -20,8 +20,8 @@ typedef struct {
     s8 n;
 } SplashBoneSet;
 
-extern SplashBoneSet D_0071A7F0[];
-extern SplashBone D_0071A370[];
+extern SplashBoneSet gSplashBoneSets[];
+extern SplashBone gSplashBones[];
 extern Vec3 D_0071A790[];   /* by bone of set 1: where on the bone the splash is */
 extern u8 gEffectMasks[];
 extern u16 D_0048AEAA[];    /* bit 0x1 off: no character makes these splashes */

@@ -3,7 +3,8 @@
 
 #include "common.h"
 
-u32 D_006D57D0[52] = {
+/* The sideways stance's animations (steps 0xCD, 0xD0 to 0xD5), two words each. */
+u32 gCharSharedMotions[52] = {
     0x00000010U, 0x03040304U, 0x00000010U, 0x03020302U, 0x00000010U, 0x03030303U, 0x00000010U, 0x03050305U,
     0x00000010U, 0x03060306U, 0x00000010U, 0x03090309U, 0x00000010U, 0x030A030AU, 0x00000010U, 0x03070307U,
     0x00000010U, 0x03080308U, 0x00000010U, 0x030C030CU, 0x00000010U, 0x030E030EU, 0x00000010U, 0x03110311U,
@@ -13,6 +14,7 @@ u32 D_006D57D0[52] = {
     0xBF800000U, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
+/* The eight places Outbreak's scrolling effects in room 0x17 start from (x, y, z each). */
 f32 D_006D5890[24] = {
     0.0f, 0.0f, 837.5f, 4000.0f, 0.0f, 837.5f,
     0.0f, 0.0f, 2512.5f, 4000.0f, 0.0f, 2512.5f,
@@ -20,6 +22,7 @@ f32 D_006D5890[24] = {
     0.0f, 0.0f, 5862.5f, 4000.0f, 0.0f, 5862.5f,
 };
 
+/* A computer partner's chance in 100 at the timed press: a row for each motion group, six health levels each. */
 f32 D_006D58F0[12] = {
     75.0f, 65.0f, 50.0f, 40.0f, 40.0f, 10.0f,
     65.0f, 50.0f, 35.0f, 30.0f, 30.0f, 10.0f,
@@ -210,7 +213,7 @@ f32 D_00728430[4] = {
     1.0f, 1.0f, 0.800000012f, 0.800000012f,
 };
 
-f32 D_00728450[4] = {
+f32 gDifficultyHealthScale[4] = {
     1.0f, 0.800000012f, 0.5f, 0.300000012f,
 };
 
@@ -239,16 +242,19 @@ u32 D_00728520[8] = {
     0x0000002Du, 0x0000000Fu,
 };
 
-f32 D_006E6D10[8] = {
+/* How far each character's model is moved up or down from the floor, in game units: 0 but for the second. */
+f32 gCharacterHeightOffset[8] = {
     0.0f, -5.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f,
 };
 
-s16 D_006E6ED0[8] = {
+/* Each character's full health. */
+s16 gCharacterMaxHealth[8] = {
     2300, 3000, 1800, 2100, 2200, 2000, 1300, 1500,
 };
 
-f32 D_006E6EE0[4] = {
+/* The health percentages where fine and caution begin (Player_SetHealthClass). */
+f32 gConditionLimits[4] = {
     50.0f, 25.0f, 0.0f, 0.0f,
 };
 

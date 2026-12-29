@@ -4,10 +4,7 @@
    play, so two players never pick the same one.
 
    Each entry of the list has a kind (0 one of the eight main characters, 1 an extra character the save has unlocked), a
-   version (sub: 0 the usual look, 1 to 4 unlocked versions) and a number (id).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   version (sub: 0 the usual look, 1 to 4 unlocked versions) and a number (id). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -29,10 +26,7 @@ typedef struct {
 
 /* Answers 1 when one of the room's four members already plays the character in entry idx, else 0. The same kind and
    number counts; so does main character 6 (Yoko in the games' order) against extra character 91, which takes her place.
-   The cursor runs it to pass over taken characters.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The cursor runs it to pass over taken characters. */
 static s32 CharChoice_IsTaken(NetFrontWork *w, s32 idx) {
     NetMiniData *m;
     s32 k;
@@ -44,7 +38,7 @@ static s32 CharChoice_IsTaken(NetFrontWork *w, s32 idx) {
     for (k = 0; k < 4; k++) {
         /* Look at each member in turn; an empty place (no name) cannot take a character. */
         m = (NetMiniData *)((NetListedView *)w)->rec[k].info;
-        if (((NetListedView *)w)->rec[k].name[0] == 0) {
+        if (((NetListedView *)w)->rec[k].id[0] == 0) {
             continue;
         }
         /* A main character: taken by a member with the same number, or by extra character 91 when it is number 6. */
@@ -70,12 +64,9 @@ static s32 CharChoice_IsTaken(NetFrontWork *w, s32 idx) {
     return 0;
 }
 
-/* Moves the character cursor one place, left going back and right going on, and passes over every character another
-   member already plays. Runs when the player presses left or right on the room's character list. File 2's form of
-   CharChoice_MoveCursor.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* After the character cursor has moved, passes over every character another member already plays, back for left and on
+   for right. Runs when the player presses left or right on the room's character list. File 2's form of
+   CharChoice_MoveCursor. */
 void CharChoice_MoveCursorF2(NetFrontWork *w) {
     s32 cur;
     s32 step;
@@ -101,10 +92,7 @@ void CharChoice_MoveCursorF2(NetFrontWork *w) {
 
 /* Answers 1 when every character in the list is already played by one of the room's four members, else 0. The room then
    has no character left for the player to choose. The character choice asks it as it opens (CharChoice_Run, step 0);
-   when all are taken the game skips the choice and opens the chosen room's page at once.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   when all are taken the game skips the choice and opens the chosen room's page at once. */
 s32 CharChoice_AllTaken(NetFrontWork *w) {
     s32 k;
     s32 i;
@@ -121,7 +109,7 @@ s32 CharChoice_AllTaken(NetFrontWork *w) {
         found = 0;
         for (k = 0; k < 4; k++) {
             m = (NetMiniData *)((NetListedView *)w)->rec[k].info;
-            if (((NetListedView *)w)->rec[k].name[0] == 0) {
+            if (((NetListedView *)w)->rec[k].id[0] == 0) {
                 continue;
             }
             if (*kind == 0) {
@@ -162,10 +150,7 @@ extern F2Unlocks gSystemSave;
 /* Fills the room's character list: each main character the plaza (the lobby area) allows, each followed by its other
    versions 1 to 4 that the save has unlocked (the game start screen shows them as the letters B to E after the name),
    then each unlocked extra character the plaza allows. Runs when the character list opens: when the player makes a
-   room (select_room_as_host), opens the lobby list (LobbyListScreen_Open) or a chosen room (ChosenRoom_Open).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   room (select_room_as_host), opens the lobby list (AutoRoom_Open) or a chosen room (ChosenRoom_Open). */
 void CharChoice_Build(u8 *w) {
     NetListView *v;
     NetListEntry *e;

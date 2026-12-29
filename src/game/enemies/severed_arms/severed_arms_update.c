@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > severed arms > severed_arms_update.c */
-/* The pair of severed arms (enemy type 59): their frame, and setting them up.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The pair of severed arms (enemy type 59): their frame, and setting them up. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,7 +17,7 @@
 
 /* Where the room's script may ask for a first step: not 0 puts the arms away (action 5) at that step. */
 typedef struct {
-    u8 pad0[VER(0xC2B, 0xC48)];
+    u8 pad0[ENM_VER(0xC2B, 0xC48)];
     u8 startStep; /* 0xC2B */
 } StartView;
 
@@ -32,10 +29,7 @@ void SeveredArms_SetStepTimers(Thing *t);
    What the player sees: the arms wait, reach, grab or flinch, by their action.
    When the game runs it: once a frame for each pair of arms in the room.
    In: t, the arms. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void SeveredArms_Update(Thing *t) {
     /* Keep last frame's place and turn, and start the frame's flags fresh. */
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
@@ -61,12 +55,12 @@ void SeveredArms_Update(Thing *t) {
     }
     t->enemyFlags &= ~8; /* enemy flag 8 off each frame (what it does is not known yet) */
     gSeveredArmsActions[t->act[0]](t); /* run the current action */
-    t->moveFlags |= 0x25; /* for this frame: walls do not stop it, nothing can hit it, it is carried along */
+    t->moveFlags |= 0x25; /* for this frame: walls do not stop it, nobody pushes it, it is carried along */
     t->noFloor = 1; /* it is not put on the floor */
     if (!t->skipRootMotion) {
         Char_RotatedDisplacement((DrawObjFull *)t); /* move by what the animation says */
     }
-    Enemy_AddToHittableList(t); /* players' shots and blows can find it this frame */
+    Enemy_AddToPushList(t); /* does nothing: move flag 4 is on */
     /* Shake from blows: gSeveredArmsKnockbacks is the arms' table of knock-backs, unkD1C their two knock slots. */
     Enemy_RunKnockbacks(t, gSeveredArmsKnockbacks, (Knock *)t->unkD1C);
     Enemy_SendChangedMessage(t, t->tellOthers); /* (online) tell the other players if the action changed */
@@ -80,11 +74,7 @@ void SeveredArms_Update(Thing *t) {
         the arms belong to another room: put away (action 5), not drawn
         the room's record says they are dead: dead (action 4), not drawn
         the room's script asks for a first step: put away (action 5) at that step, not drawn
-        otherwise: waiting (action 1), with the first wait set
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+        otherwise: waiting (action 1), with the first wait set */
 void SeveredArms_Init(Thing *t) {
     StartView *sv = (StartView *)t;
     u8 set;
@@ -108,9 +98,9 @@ void SeveredArms_Init(Thing *t) {
     t->collMask2 = 0;
     t->shadowDef = 0;
     t->hitShape = gSeveredArmsHitShape; /* the ball shape for hits */
-    /* Clear the rest: unk551, the bone others look at, unkD2C and unkD40 (not named yet), the action it had before
-       this one, and both timers (timer0 and timer1, at 0xC). */
-    t->unk551 = 0;
+    /* Clear the rest: aimBone, the bone others look at, unkD2C and unkD40 (not named yet), the action it had before
+       this one, and all four timers (timer0 to timer3, at 0xC). */
+    t->aimBone = 0;
     t->lookBone = 0;
     t->unkD2C = 0;
     t->unkD40 = 0;
@@ -118,7 +108,7 @@ void SeveredArms_Init(Thing *t) {
     memset(t->unkC, 0, 8);
     set = t->set;
     if (gOptionsRoom[0] != gEnemySets[set].room) {
-        t->act[0] = SEVERED_ARMS_ACT_RESET;
+        t->act[0] = SEVERED_ARMS_ACT_RUN_PUT_AWAY_ACTION;
         t->act[1] = 0;
         t->act[2] = 0;
         t->act[3] = 0;
@@ -141,7 +131,7 @@ void SeveredArms_Init(Thing *t) {
         start = sv->startStep;
         if (start != 0) {
             SeveredArms_SetMotion(t, gSeveredArmsPutAwayMotions[start & 0xFF]);
-            t->act[0] = SEVERED_ARMS_ACT_RESET;
+            t->act[0] = SEVERED_ARMS_ACT_RUN_PUT_AWAY_ACTION;
             t->act[1] = sv->startStep;
             t->act[2] = 0;
             t->act[3] = 0;

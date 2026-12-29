@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > message_targets_f2_decls.h */
+/* FILE 2 ONLY | include > message_targets_f2_decls.h */
 #ifndef MESSAGE_TARGETS_F2_DECLS_H
 #define MESSAGE_TARGETS_F2_DECLS_H
 
@@ -13,12 +13,12 @@ s32 input_pressed(s32);
 s32 input_confirm_pressed(void);
 s32 input_cancel_pressed(void);
 extern u8 gNetUsbKey[], gNetUsbMods[];
-typedef struct { u8 unk0[8]; u8 on; u8 unk9; s16 frames; } F2Timer;
+typedef struct { u8 unk0[NETF2_ID_LEN]; u8 on; u8 unk9; s16 frames; } F2Timer;
 extern F2Timer gFriendTimers[];
 
 /* func_005CDE80's (the mail screens' texts) */
 void draw_tagged_text_default_font(u8 *text, f32 x, f32 y, f32 z);
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
+void draw_lobby_text(s32 x, s32 y, s8 layer, void *s);
 u32 strlen(const char *);
 void ui_draw_set_size(s32);
 void ui_draw_set_color(s16);

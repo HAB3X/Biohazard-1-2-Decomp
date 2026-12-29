@@ -5,13 +5,10 @@
 
    How the games differ: File 2's "is hit" step is Char_StepStruckF2 in struck_f2.c.
 
-   Words used below: animations 0x1021 and 0x1022 are the stagger on the spot (from behind, from the front) and 0x1045
-   one of the deep-water ones; struckMotion keeps the hit animation chosen (select_hit_response_motion); unk14C is the
+   Words used below: animations 0x1021 and 0x1022 are the stagger on the spot (from the front, from behind) and 0x1045
+   one of the deep-water ones; struckMotion keeps the hit animation chosen (select_hit_response_motion); hitTurn is the
    hit's own angle, in 256ths of a turn, added to the attacker's heading; "hit flag 1" is a mark some hits carry that
-   lets the next hit land at once and gives the cries 8 and 9 (which attacks carry it is not traced yet).
-
-   Games: Both games.
-   Versions: Japanese. */
+   lets the next hit land at once and gives the cries 8 and 9 (which attacks carry it is not traced yet). */
 
 #include "common.h"
 #include "ver.h"
@@ -41,11 +38,7 @@
         1, 2    play the stagger to its mark; then back to standing
         3, 4    the throw of a hard hit: fly back, slowing, until it meets the floor
         5, 6    hit the floor and slide to a stop; then 0xFF
-        0xFF    lie knocked down (Char_KnockDown)
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+        0xFF    lie knocked down (Char_KnockDown) */
 void Char_StepStruck(DrawObjFull *o) {
     Vec3 dir = gStruckDirection;
     u8 kind;
@@ -112,20 +105,20 @@ void Char_StepStruck(DrawObjFull *o) {
             break;
         }
         /* The direction it is knocked in. Nobody to blame: the hit's own direction (the way it faces, if that points up
-           or down). Somebody: the line from them to the character; or, when the hit names an angle (unk14C), the
+           or down). Somebody: the line from them to the character; or, when the hit names an angle (hitTurn), the
            attacker's heading turned by it. */
         if (by == NULL) {
             dir = *(Vec3 *)o->hitDir;
             if (!(flAbs(dir.y) < 1.0f)) {
                 dir = *(Vec3 *)o->forward;
             }
-        } else if (o->unk14C == 0) {
+        } else if (o->hitTurn == 0) {
             dir.x = o->pos[0] - by->pos[0];
             dir.y = o->pos[1] - by->pos[1];
             dir.z = o->pos[2] - by->pos[2];
             flvecNormalize(&dir.x);
         } else {
-            flvecRotY(&dir.x, TWO_PI * (s32)(u16)(by->rot[1] + ((s16)o->unk14C << 8)) / 65536.0f);
+            flvecRotY(&dir.x, TWO_PI * (s32)(u16)(by->rot[1] + ((s16)o->hitTurn << 8)) / 65536.0f);
         }
         /* act[3] is 1 when that direction is forwards for the character. Is there a wall 60 units that way? Then turn
            the character to line up with the direction. */
@@ -315,12 +308,8 @@ void Char_StepStruck(DrawObjFull *o) {
         1, 2  the flight: forward speed, braking, and a rise and fall, until it meets the floor
         3, 4  hit the floor and slide to a stop
         5     lie knocked down
-   Name: worked out from what it does.
 
-   How the games differ: For a shot, File 2 looks up the shot's owner; File 1 uses the partner noted in the hit.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: For a shot, File 2 looks up the shot's owner; File 1 uses the partner noted in the hit. */
 void Char_StepBlownAway(DrawObjFull *o) {
     Vec3 dir = gBlownDirection;
     u8 kind;
@@ -377,7 +366,7 @@ void Char_StepBlownAway(DrawObjFull *o) {
                 dir = *(Vec3 *)o->forward;
             }
         } else {
-            flvecRotY(&dir.x, TWO_PI * (s32)(u16)(by->rot[1] + ((s16)o->unk14C << 8)) / 65536.0f);
+            flvecRotY(&dir.x, TWO_PI * (s32)(u16)(by->rot[1] + ((s16)o->hitTurn << 8)) / 65536.0f);
         }
         /* "facing" is below 0 when that direction is backwards for the character. A wall 60 units that way: start
            the stagger animation and end this frame early. Piece 1 still sets up the flight on the next frame, so the

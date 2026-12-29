@@ -8,10 +8,7 @@
 
 /* Works out where room object s stands in the room, into out: the middle of the grid squares it takes up. Does nothing
    when s is not in use or out is missing.
-   match: static, so that Grid_SetClimbStart knows which registers it uses.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   match: static, so that Grid_SetClimbStart knows which registers it uses. */
 static void Grid_GetPos(f32 *out, RoomExtraSlot *s) {
     if (s == NULL || s->used == 0) {
         return;
@@ -23,7 +20,7 @@ static void Grid_GetPos(f32 *out, RoomExtraSlot *s) {
     out[0] += GRID_SQUARE_SIZE * s->x;
     out[2] += GRID_SQUARE_SIZE * s->y;
     out[0] += 0.5f * (GRID_SQUARE_SIZE * s->w);
-    out[2] += 0.5f * (GRID_SQUARE_SIZE * s->h);
+    out[2] += 0.5f * (GRID_SQUARE_SIZE * s->depth);
 }
 
 /* Sets where a character has to stand to climb onto an object: before its side, not too near a corner.
@@ -41,7 +38,7 @@ void Grid_SetClimbStart(ActorF2 *o, u8 slot) {
     }
     Grid_GetPos(&at.x, r);
     w = 0.5f * (GRID_SQUARE_SIZE * r->w);
-    h = 0.5f * (GRID_SQUARE_SIZE * r->h);
+    h = 0.5f * (GRID_SQUARE_SIZE * r->depth);
     switch ((u8)(1 << ((((u16)o->rot[1] + 0x2000) / 0x4000) & 3))) {
     case 2:
         o->standPos[0] = at.x - (50.0f + w);

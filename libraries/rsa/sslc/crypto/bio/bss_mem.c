@@ -14,8 +14,7 @@
      command number.
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/bio/bss_mem.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -98,9 +97,7 @@ extern BIO_METHOD mem_method;
    Out: the table.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c BIO_s_mem
 BIO_METHOD *BIO_s_mem() {
     return (&mem_method);
@@ -108,9 +105,7 @@ BIO_METHOD *BIO_s_mem() {
 
 /* Makes a new memory channel (see BIO_s_mem above). Out: the channel, or nothing when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c BIO_new_mem
 BIO *BIO_new_mem() {
     BIO *ret;
@@ -125,9 +120,7 @@ BIO *BIO_new_mem() {
    bytes read. With nothing to read it answers the channel's own empty-read number instead (-1 unless set otherwise,
    see mem_new and mem_ctrl), and marks "try again" unless that number is 0, which says empty is the end.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c mem_read
 int mem_read(b, out, outl)
 BIO *b;
@@ -163,12 +156,10 @@ int outl;
 }
 
 /* Reads one line from a memory channel into `buf` (room for `size` characters, the last kept for the end mark), line
-   end included. With no line end in what is there, it reads all there is and marks "try again". Out: its length; 0
-   when the channel is empty.
+   end included. With no line end in what is there, it reads all there is; it marks "try again" first, but
+   mem_read clears that mark again. Out: its length; 0 when the channel is empty.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c mem_gets
 int mem_gets(bp, buf, size)
 BIO *bp;

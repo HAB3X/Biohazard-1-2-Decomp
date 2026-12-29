@@ -8,9 +8,7 @@
    as big number, piece and error code are explained in libraries/README.md. The CMP error numbers here: 0x102 (258)
    no bytes; 0x104 (260) a bad value; 0x105 (261) the room given is too small; 0x10C (268) the number does not fit
    the length asked for.
-   Built into the game: CMP_OctetStringToCMPInt and CMP_CMPWordToCMPInt. The others are not (each says why).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Built into the game: CMP_OctetStringToCMPInt and CMP_CMPWordToCMPInt. The others are not (each says why). */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_a2.c
 
@@ -20,9 +18,7 @@
 /* Reads a number stored as bytes, highest byte first (the way keys are stored), into a big number, 8 bytes to each
    64-bit piece. Out: 0, 0x102 for no bytes, or 0x100 when memory runs out. Runs during the DNAS check, when it reads
    a key or a signature.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_OctetStringToCMPInt(const unsigned char *buf, unsigned int len, CMPInt *x)
 {
     int words;
@@ -75,9 +71,7 @@ int CMP_OctetStringToCMPInt(const unsigned char *buf, unsigned int len, CMPInt *
    In: the number, the length wanted, the room in the output (cap, in bytes), where to put the length written, and
    the output. Out: 0, or 0x10C when the room or the length wanted is too small for the number.
    Not built into the game: INSDNAS uses its own copy (func_006BDB38; rcom_extra_plain_f2.c calls it by this name).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_CMPIntToFixedLenOctetStr(CMPInt *x, unsigned int fixedLen,
                                  unsigned int cap, int *outLen,
                                  unsigned char *buf)
@@ -106,9 +100,7 @@ int CMP_CMPIntToFixedLenOctetStr(CMPInt *x, unsigned int fixedLen,
    small, or 0x104 for a number with a zero top piece (not trimmed).
    Not built into the game: INSDNAS has no function tied to this name yet. This copy is open-bn's, written for 32-bit
    pieces (it reads each piece as 4 bytes); the game's pieces are 64 bits.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_CMPIntToOctetString(CMPInt *x, unsigned int cap, int *outLen,
                             unsigned char *buf)
 {
@@ -162,9 +154,7 @@ int CMP_CMPIntToOctetString(CMPInt *x, unsigned int cap, int *outLen,
 
 /* Sets a big number to one 64-bit value. Out: 0, or 0x100 when memory runs out. Runs during the DNAS check, inside
    the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_CMPWordToCMPInt(unsigned long word, CMPInt *x)
 {
     if (x->allocated <= 0) {
@@ -179,9 +169,7 @@ int CMP_CMPWordToCMPInt(unsigned long word, CMPInt *x)
 
 /* Sets a big number to 2 to a given power (bits). Out: 0, 0x104 for a power below 0, or 0x100 when memory runs out.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_PowerOfTwo(int bits, CMPInt *out)
 {
     int wordIndex, bitOffset;

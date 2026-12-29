@@ -15,8 +15,7 @@
    - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
      vouches for it.
    - @bug: a mistake in the original code, kept because the game has it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define D_00710BB8 func_007002F0
@@ -47,9 +46,7 @@ extern int D_00710BB8(X509_REVOKED **a, X509_REVOKED **b);               /* orde
    issuer's name, the date of this list and of the next, the entries and the extra fields. With no output given it only
    works out the length. Out: the length in bytes.
    Likely library name: i2d_X509_CRL_INFO (SSLeay's x_crl.c function packs the same parts in this order).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BE0F98.c func_00BE0F98
 int func_0070FE50(X509_CRL_INFO *a, unsigned char **pp) {
     int v1 = 0;

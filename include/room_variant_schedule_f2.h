@@ -4,18 +4,7 @@
 
 #include "common.h"
 
-/* Arguments to select_single_resource_variant. A negative room ends the list. */
-typedef struct {
-    s8 room;
-    s8 entry;
-    s8 variant;
-} RoomVariant;
-
-typedef struct RoomVariantStep {
-    s16 delay;
-    s8 *rooms;
-    RoomVariant *changes;
-} RoomVariantStep;
+#include "lamp_pattern_f2.h"
 
 /* Ten lists in MAIN per schedule. A negative byte ends each list. */
 extern s8 D_0024A4A0[10][4];

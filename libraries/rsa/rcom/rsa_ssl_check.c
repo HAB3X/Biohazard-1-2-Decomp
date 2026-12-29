@@ -5,8 +5,7 @@
    to pad, to to check), the length returned through outlen, 0 ok / 1 too large / 2 error, and a last flags argument
    whose bit 0x800 selects SSLv23; without it the PKCS #1 type 2 padding is used, with flags & ~0x800.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "rcom/pk_rsa_impl.h"
 
@@ -14,9 +13,7 @@
    @bug: the check is the wrong way round: it refuses the block unless the eight filling bytes before the ending 0 byte
    are all 3, while SSLeay (the library SSL-C grew from) refuses exactly those blocks.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/rsa_ssl_check.c rsa_padding_check_SSLv23
 int rsa_padding_check_SSLv23(unsigned char *to, int *outlen, unsigned char *from, int flen, int num, int flags) {
     unsigned char *p;

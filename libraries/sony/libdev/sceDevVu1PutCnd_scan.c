@@ -3,8 +3,7 @@
 /* Sony libdev: VU1 context access.
    Words used here: a vector unit (VU0, VU1) is one of two small maths processors beside the main one; a VIF is the
    unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 /* Sony SDK / C runtime code; source adapted from crashwoc-decomp-ps2 (src/sdk/sce/devvu1.c). */
 
 typedef unsigned int u_int;
@@ -50,9 +49,7 @@ u_short sceDevVu1GetTpc(void);
 /* Puts back what sceDevVu1GetCnd saved, so VU1 is exactly as it was. VU1 is the second of the console's two small maths
    processors (vector units); it works out what is drawn. A debugging aid from Sony's library: no code in the game calls
    it. In: `cnd`, the saved values. Out: 1 when done, 0 when a vector unit is busy.
-   Name: Sony's, from Pro Evolution Soccer 6's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Pro Evolution Soccer 6's decomp. */
 // src: PES6 src/sdk/libdev/sceDevVu1PutCnd.c sceDevVu1PutCnd
 int sceDevVu1PutCnd(sceDevVu1Cnd *cnd) {
     Vu1RegData data;

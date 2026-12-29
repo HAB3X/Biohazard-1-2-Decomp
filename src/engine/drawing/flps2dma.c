@@ -7,20 +7,15 @@
 
    Words used: DMA is the PlayStation 2's way of copying memory to a chip without the main processor; a DMA chain is a
    list of tags, each saying what to send next. The GS is the graphics chip; its memory (VRAM) holds the pictures it
-   draws. A GIF header tells the GS what the data after it is. See docs/GLOSSARY.md.
-
-   Games: Both games.
-   Versions: Japanese. */
+   draws. A GIF header tells the GS what the data after it is. See docs/GLOSSARY.md. */
 #include "capcom/flps2dma.h"
 #include "cri/common_11.h"
 #include "capcom/flps2debug.h"
 #include "capcom/flps2etc.h"
-#include "capcom/foundaps2.h"
 
 #include "cri/eekernel_7.h"
 #include "cri/eeregs_4.h"
 #include "capcom/libdma_3.h"
-#include "capcom/libgraph_4.h"
 
 uintptr_t flPS2DmaAddCntTag(uintptr_t tag, s32 qwc, s32 irq, s32  );
 uintptr_t flPS2DmaAddRefTag(uintptr_t tag, s32 qwc, uintptr_t data_adrs, s32 irq, s32  );
@@ -33,9 +28,7 @@ uintptr_t flPS2DmaAddRefeTag(uintptr_t tag, s32 qwc, uintptr_t data_adrs, s32 ir
    bytes (448 KB), each with its own headers. irq asks for an interrupt (a signal to the processor) when the last slice
    is sent. Answers the address of the last slice's tag, where the chain ends. Runs when a texture is sent to the
    graphics chip (Tex_SendLevels, flPS2VramTrans).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 // src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/flps2dma.c flPS2VIF1MakeLoadImage
 uintptr_t Dma_BuildLoadImage(uintptr_t buff_ptr, u32 irq, uintptr_t data_ptr, u32 size, s16 dbp, s16 dbw, s16 dpsm,
                                  s16 x, s16 y, s16 w, s16 h) {

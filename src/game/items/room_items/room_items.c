@@ -11,10 +11,7 @@
    placed in the room (in play); 0x800: it glints; 0x400: the glint is stopped; 0x200000: no pick-up area yet (its
    model can be shown, but it cannot be taken until a script clears the flag); 0x20000: shown in a hand; 0x20000000:
    gone. "NULL" is the empty answer: no slot, no object. Item numbers from 10000 up are the scenarios' own items; the
-   game's item list gives them no name.
-
-   Games: Both games.
-   Versions: Japanese. */
+   game's item list gives them no name. */
 
 #include "common.h"
 #include "world_state.h"
@@ -146,11 +143,7 @@ s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
 
 /* Empties every item table as a scenario starts (Scenario_ReloadItemSlots): the item slots, the item rows and
    combinations, the table that turns an item number into its kind (gItemTypeById; 0xFF: none), the 129 item screen
-   display rows (model size 50, half size, and no turns) and the 32 bytes of picked-up marks (D_0048BDE2).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   display rows (model size 50, half size, and no turns) and the 32 bytes of picked-up marks (D_0048BDE2). */
 void ItemSlot_ClearAll(void) {
     s32 i;
 
@@ -174,11 +167,7 @@ void ItemSlot_ClearAll(void) {
 /* Takes a free item slot (slot 0 is never used) and sets it up for item id at place, in room a (the room it lies in;
    0 for an item someone carries).
    Used by every function that brings a new item into play.
-   Out: the slot, or nothing (NULL) when all 255 are in use.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Out: the slot, or nothing (NULL) when all 255 are in use. */
 ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id) {
     s32 i;
     ItemSlot *found = NULL;
@@ -216,11 +205,7 @@ ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id) {
    whole scenario; read the list file; each spot holds three choices, each an item number, a count and a chance in
    percent: the roll picks the choice whose share of the 100 it falls in (item number 0xFFFF: the spot stays empty).
    The timed item 0x3717 (a Decisions, Decisions item of its own) gets a count of 600 frames at the game's 30 a
-   second (20 seconds; 1200 in the 60-a-second branch).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   second (20 seconds; 1200 in the 60-a-second branch). */
 s32 Item_LoadPlacesOnline(u16 room) {
     s32 table;
     s32 left;
@@ -288,11 +273,7 @@ s32 Item_LoadPlacesOnline(u16 room) {
    Decisions, Decisions item of its own) gets a count of 20 seconds (600 frames at 30 a second; 1200 in the
    60-a-second branch). It stops when the item slots run out.
    Runs as the scenario loads (Scenario_ReloadItemSlots), offline.
-   Out: 1 when placed, 0 when the file is missing or not a placement file.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Out: 1 when placed, 0 when the file is missing or not a placement file. */
 s32 Item_LoadPlacesOffline(u16 room) {
     char name[64];
     ItemSlot *e;
@@ -345,11 +326,7 @@ s32 Item_LoadPlacesOffline(u16 room) {
    or as a loose file in development) and hands its three tables to their loaders: the item rows, the item spots and
    the item screen display rows. The file's start gives, for each table, where it begins in the file and how long it
    is; a table with either number 0 is skipped.
-   Runs as the scenario loads, from Scenario_ReloadItemSlots.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs as the scenario loads, from Scenario_ReloadItemSlots. */
 void Item_LoadRoomFile(u16 room) {
     char name[64];
     u8 *buf = (u8 *)gOptions.workMemory;
@@ -389,11 +366,7 @@ void Item_LoadRoomFile(u16 room) {
    gItemCombos). Last it fills the table that turns an item number into its kind (an item number of 10000 or more
    counts as 500 plus its last two digits; numbers 0-599 only).
    Runs as the scenario loads (Item_LoadRoomFile).
-   Out: 1 when loaded, 0 when it is not an item-row table.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Out: 1 when loaded, 0 when it is not an item-row table. */
 s32 Item_LoadTypes(s32 *p) {
     s32 t = p[0];
     s32 n = p[1];
@@ -438,11 +411,7 @@ s32 Item_LoadTypes(s32 *p) {
    bytes each. Each spot gives the item at its place its room, position, turn, pick-up shape (its look number) and how
    it lies on the floor, and marks it placed (slot flag 1).
    Runs as the scenario loads (Item_LoadRoomFile).
-   Out: 1 when loaded, 0 when it is not a spot table.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Out: 1 when loaded, 0 when it is not a spot table. */
 s32 Item_LoadSpots(s32 *p) {
     s32 i;
     s32 n = p[1];
@@ -477,10 +446,7 @@ s32 Item_LoadSpots(s32 *p) {
    starts with how many rows there are, then that many rows of 8 bytes (model size, two turns and a height). Runs as
    the scenario loads (Item_LoadRoomFile).
    Out: 1 when loaded, 0 when the count is 0.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 copy_counted_resource_property_rows(s32 *p) {
     s32 n = p[0];
 
@@ -494,11 +460,7 @@ s32 copy_counted_resource_property_rows(s32 *p) {
 /* Gives each computer-played person (person numbers 1 to 152, 0x98) the one item it starts with, from the program's
    table of starting items (D_006EF550: one entry per person number, an item and a count; item 0xFFFF: none), when it
    has room. The whole hand-out stops when the item slots run out. Runs as the scenario loads
-   (Scenario_ReloadItemSlots).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   (Scenario_ReloadItemSlots). */
 void Item_GiveNpcItems(void) {
     u16 item;
     ItemSlot *e;
@@ -543,11 +505,7 @@ void Item_GiveNpcItems(void) {
 
    How the games differ: File 2 reads the item's kind from its own table (D_0075D114) and loads the model's parts
    (RoomModel_LoadBlockSet); File 1 finds the model in the room's model list and copies the places of its movable
-   parts.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   parts. */
 ItemObj *ItemActor_New(s32 id, s32 a) {
     u8 kind = 0;
     ItemObj *o;
@@ -613,11 +571,7 @@ ItemObj *ItemActor_New(s32 id, s32 a) {
 
 /* Makes the item objects again after a room loads (Room_FinishLoading). First the store of item objects is emptied
    (ItemActor_ResetPool); then a carried item (slot flag 0x20000, "in a hand") gets a new object for its holder's hand,
-   and a placed item lying in this room with no holder gets its object and pick-up area.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   and a placed item lying in this room with no holder gets its object and pick-up area. */
 void ItemActor_RemakeRoom(void) {
     s32 i;
     ItemSlot *e;
@@ -666,11 +620,7 @@ extern PoseEntry D_00730390[][4];
    gets its pick-up area (flag 0x200000 is cleared). Then the pick-up area, the first glint wait and the floor under
    it.
 
-   How the games differ: File 2's pose table is D_00730390, File 1's D_006EF3A0.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2's pose table is D_00730390, File 1's D_006EF3A0. */
 void *ItemSlot_MakeActor(ItemSlot *e) {
     s8 posed = 0;
     ItemObj *o;
@@ -741,11 +691,7 @@ void *ItemSlot_MakeActor(ItemSlot *e) {
 
 /* The four floor corners of item e's pick-up box in the room (x, z, in game units): its shape's corners (from the
    program's table of pick-up shapes, D_006EF080) turned by the item's heading and moved to its place.
-   Used by ItemSlot_MakeArea.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Used by ItemSlot_MakeArea. */
 void ItemSlot_GetCorners(ItemSlot *e, s8 shape, s32 (*out)[2]) {
     f32 m[16];
     f32 v[3];
@@ -764,11 +710,7 @@ void ItemSlot_GetCorners(ItemSlot *e, s8 shape, s32 (*out)[2]) {
 
 /* Makes item e's pick-up area again (the zone a character must stand in to pick it up): its shape's box from the floor
    corners and its top and bottom heights, replacing any old one.
-   Runs when the item's object is made, and when a script places it again.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when the item's object is made, and when a script places it again. */
 void ItemSlot_MakeArea(ItemSlot *e) {
     s32 c[4][2];
     s32 top;
@@ -789,11 +731,7 @@ void ItemSlot_MakeArea(ItemSlot *e) {
 }
 
 /* The slot of the item at place (places are numbered from 1), in use or not; nothing (NULL) when none.
-   Used by the story script's item commands below.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Used by the story script's item commands below. */
 static ItemSlot *find_logical_resource(s16 place) {
     ItemSlot *e;
     s32 i;
@@ -809,16 +747,12 @@ static ItemSlot *find_logical_resource(s16 place) {
     return NULL;
 }
 
-/* A note on the place commands below: each gives back the slot only when the slot is not in use; otherwise it ends
-   without giving anything back, as the original does (no caller uses the answer). */
+/* A note on the commands below that restore, take, show and place again: each gives back the slot only when it is not
+   in use; otherwise it ends without giving anything back, as the original does (no caller uses the answer). */
 
 /* Story script command: the item at place is placed again (flag 1, no longer hidden), and gets its object and pick-up
    area when it lies in this room unheld and has none.
-   Runs from the scripts' "restore item" command (Scr_RestoreItem).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs from the scripts' "restore item" command (Scr_RestoreItem). */
 ItemSlot *ItemPlace_Restore(s16 place) {
     ItemSlot *e = find_logical_resource(place);
 
@@ -840,11 +774,7 @@ ItemSlot *ItemPlace_Restore(s16 place) {
 }
 
 /* Story script command: the item at place is taken away: no longer placed or hidden, and its object and pick-up area
-   go. Runs from the scripts' "take item" command, and when a computer partner picks it up.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   go. Runs from the scripts' "take item" command, and when a computer partner picks it up. */
 ItemSlot *ItemPlace_Take(s16 place) {
     ItemSlot *e = find_logical_resource(place);
 
@@ -863,15 +793,12 @@ ItemSlot *ItemPlace_Take(s16 place) {
 
 /* Makes a new item that a character is holding (not one lying in a room).
 
-   What the player sees: nothing by itself; the item is now in that character's pockets.
+   What the player sees: nothing by itself. It only names the owner: the caller must still add the item to the
+   character's slots (Char_AddItem).
    When the game runs it: when a character is given an item.
    In: who, the character's number; id, which item it is (handgun, herb and so on); count, how many of it (rounds in a
    gun, for example).
-   Out: the new item's record in the table of items in play, or NULL (nothing) when the table is full.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Out: the new item's record in the table of items in play, or NULL (nothing) when the table is full. */
 ItemSlot *ItemSlot_NewOwned(u16 who, u16 id, s16 count) {
     ItemSlot *e = ItemSlot_New(0, 0, id); /* take a free record in the table for this kind of item */
 
@@ -879,7 +806,7 @@ ItemSlot *ItemSlot_NewOwned(u16 who, u16 id, s16 count) {
     if (e == NULL) {
         return NULL;
     }
-    e->flags = 1; /* flag 1 only (what flag 1 is for is not known yet) */
+    e->flags = 1; /* flag 1 only: in play */
     e->inRoom = 0; /* it does not lie in a room */
     e->count = count;
     e->owner = who + 1; /* owners are numbered from 1, so that 0 can stand for "nobody" */
@@ -889,11 +816,7 @@ ItemSlot *ItemSlot_NewOwned(u16 who, u16 id, s16 count) {
 /* Story script command: the item at place appears: it is placed (slot flag 1) and gets its model when it lies in this
    room unheld, but it also gets flag 0x200000, so it has no pick-up area yet: the player sees it but cannot take it
    until a later "restore" or "place again" command clears the flag. Runs from the scripts' "show item" command
-   (Scr_ShowItem).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (Scr_ShowItem). */
 ItemSlot *ItemPlace_Show(s16 place) {
     ItemSlot *e = find_logical_resource(place);
 
@@ -911,11 +834,7 @@ ItemSlot *ItemPlace_Show(s16 place) {
 }
 
 /* Story script command: the item at place is placed again (flag 1, no longer hidden) and, lying in this room unheld,
-   gets its pick-up area. Runs from the scripts' "place item again" command.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   gets its pick-up area. Runs from the scripts' "place item again" command. */
 ItemSlot *ItemSlot_PlaceAgain(s16 place) {
     ItemSlot *e = find_logical_resource(place);
 
@@ -934,11 +853,7 @@ ItemSlot *ItemSlot_PlaceAgain(s16 place) {
 }
 
 /* Story script test: whether the item at place has been taken (it is in play but no longer lies in a room, or its slot
-   was freed as gone). Out: 1 taken, 0 not. Runs from the scripts' "if item taken" command.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   was freed as gone). Out: 1 taken, 0 not. Runs from the scripts' "if item taken" command. */
 s32 ItemPlace_IsTaken(s16 place) {
     ItemSlot *e = find_logical_resource(place);
 
@@ -955,11 +870,7 @@ s32 ItemPlace_IsTaken(s16 place) {
 }
 
 /* Frees item slot i when it is used up or taken out of the game: no longer in use or placed, marked gone (flag
-   0x20000000) for ItemPlace_IsTaken.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   0x20000000) for ItemPlace_IsTaken. */
 void ItemSlot_Free(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -972,11 +883,7 @@ void ItemSlot_Free(u8 i) {
 }
 
 /* Story script command: item id is taken away from whoever carries it (players 0-3, then computer-played characters):
-   its object goes, the holder lets go of it and the slot is freed. Runs from the scripts' item commands.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   its object goes, the holder lets go of it and the slot is freed. Runs from the scripts' item commands. */
 void Item_TakeFromHolder(s16 id) {
     u16 who;
     ItemSlot *e = ItemSlot_FindOwned(id, &who);
@@ -999,11 +906,7 @@ void Item_TakeFromHolder(s16 id) {
 
 /* Story script command: turns the glint of the item at place on (on 1) or off (on 0), on the slot and on its object
    (flag 0x800). Runs from the scripts' "item glint" command.
-   Out: the slot, NULL when no item has that place.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Out: the slot, NULL when no item has that place. */
 ItemSlot *ItemPlace_SetGlint(s16 place, s32 on) {
     ItemSlot *e = find_logical_resource(place);
 
@@ -1031,11 +934,7 @@ ItemSlot *ItemPlace_SetGlint(s16 place, s32 on) {
 /* Story script command: stops (on 1) or allows (on 0) the glint of the item at place, on the slot and on its object
    (flag 0x400). Out: the slot, NULL when no item has that place.
    Runs from the scripts' "stop item glint" command (File 1's script_op_resource_signed_byte_adapter, File 2's
-   Script_SetItemNoGlint).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Script_SetItemNoGlint). */
 ItemSlot *ItemPlace_SetNoGlint(s16 place, s32 on) {
     ItemSlot *e = find_logical_resource(place);
 
@@ -1062,11 +961,7 @@ ItemSlot *ItemPlace_SetNoGlint(s16 place, s32 on) {
 
 /* Story script command: the item at place is put back in the room and appears after a wait of a sixtieths of a second
    (an object started by Item_StartDelayedUpdate, which halves the number into frames in normal play), when it lies in
-   this room unheld and has no object. Runs from Script_PutBackItem.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   this room unheld and has no object. Runs from Script_PutBackItem. */
 ItemSlot *ItemPlace_PutBack(s16 place, s32 a) {
     ItemSlot *e = find_logical_resource(place);
     u8 *o;
@@ -1100,10 +995,8 @@ ItemSlot *ItemPlace_PutBack(s16 place, s32 a) {
    is missing.
    When it runs: once a frame for each item drawn (RoomItems_DrawAll asks it for flag 0x04000000, the kinds drawn in
    order of distance).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   @bug: Item_TypeOfId already gives the kind, and that kind is then used as an item number in the same table, so
+   another item's row may be read. */
 u32 ItemActor_GetTypeFlags(ItemObj *o, u32 mask) {
     u8 t;
 
@@ -1129,11 +1022,7 @@ u32 ItemActor_GetTypeFlags(ItemObj *o, u32 mask) {
         lit (flag 0x1000, so the drawing lights it), spark at the item (or, for an item lying at an angle, at its glint
         point, that far along its turn) and go to 1
      1  shine for 4 frames, then clear the lit mark and wait again: the wait Effect_SpawnGlint chose (its low 12 bits,
-        at most 4095 frames)
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+        at most 4095 frames) */
 void ItemActor_UpdateGlint(ItemObj *o) {
     s16 z;
     f32 p[3];
@@ -1193,11 +1082,7 @@ void ItemActor_UpdateGlint(ItemObj *o) {
    hand"): put away when its holder is gone or down (any of the status marks 0x5E0, the downed and similar states);
    hidden when the holder is in another room, not drawn, or seen through the camera switch; else it takes the kind of
    floor its holder stands on (for its lighting). A lying item: its glint, its removal when marked (flag 0x100000),
-   and its shape from its turn and size (flag 0x80000).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   and its shape from its turn and size (flag 0x80000). */
 void ItemActor_Update(ItemObj *o) {
     s16 c;
     DrawObjFull *h;
@@ -1261,11 +1146,7 @@ void ItemActor_Update(ItemObj *o) {
    one player, by player number; 2 one character), the number it names (val), and whether o must be
    that one (want 1) or must not be (want 0).
    Used before a pick-up at a spot (request_take_item_from_zone) and by computer partners looking for items.
-   Out: 1 passes, 0 not.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Out: 1 passes, 0 not. */
 s32 test_zone_who_matches(ZoneWho *z, DrawObjFull *o) {
     s32 r = 0;
     s32 m;
@@ -1305,11 +1186,7 @@ s32 test_zone_who_matches(ZoneWho *z, DrawObjFull *o) {
    What the player sees: the pick-up is refused when the character already carries the same item and the item's row
    has flag 0x8000000 ("one only"), or, in Below freezing point, when it carries an item of the set that rules it out
    (that scenario's own items: 0x34BE rules out 0x34BC and 0x34BD, and each of those rules out 0x34BE).
-   Out: 1 yes, 0 no (also when the slot is not in use or the character is missing).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Out: 1 yes, 0 no (also when the slot is not in use or the character is missing). */
 s32 Item_CanTake(u16 who, u8 item) {
     ItemSlot *it = &gRoomItems[item];
     DrawObjFull *o;

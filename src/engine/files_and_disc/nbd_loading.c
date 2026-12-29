@@ -3,9 +3,7 @@
    models) and models, with the motions (animations) that go with them. Names look like R001xxyy.NBD (a room),
    PL\\P00_00.NBD (a player character and costume) and NPC\\N00.NBD. The textures inside are LZ packed (squeezed to save
    room) and are unpacked one by one into the work memory, then registered under a texture number (its key). Start with
-   load_actor_nbd_textures_and_model.
-   Games: Both games.
-   Versions: Japanese. */
+   load_actor_nbd_textures_and_model. */
 #include "capcom/render_state.h"
 #include "cri.h"
 #include "sce.h"
@@ -86,10 +84,7 @@ void load_nbd_texture_bundle(const char *name, s16 *ids, s32 base);
    variant 3. Every texture (a picture laid over a model) has a number the drawing code finds it by. Two ranges of
    numbers take turns, 0x1800 and 0x1880, so the new room's textures do not overwrite the old room's while it is still
    on screen. Then the room's model, and its object model when it has one (textures from 0x2100 or 0x2130). Runs when
-   the player enters a room. In: scenario, room and variant, the three numbers of the file's name. Name: worked out from
-   what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the player enters a room. In: scenario, room and variant, the three numbers of the file's name. */
 void load_room_nbd_bundle(u8 scenario, u8 room, u8 variant) {
     s32 i;
     Slot1468 *m;
@@ -159,10 +154,7 @@ void load_room_nbd_bundle(u8 scenario, u8 room, u8 variant) {
    slot for form 1), its model and motion, its extra settings (0x1324 bytes) and what it holds. Runs when a character is
    set up for a room. The file's name comes from the character (numbers in two digits): a non-player character's
    NPC\\N05.NBD (model 5), a player's PL\\P03_01.NBD (character 3, costume 1), form 1's PL\\HP03.NBD, other forms'
-   PL\\EP03_01.NBD. Things of kind 0x14 and up (not the player characters) first lose their old settings block. Name:
-   worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   PL\\EP03_01.NBD. Things of kind 0x14 and up (not the player characters) first lose their old settings block. */
 void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
     NbdBundleHeader hdr;
     char name[256];
@@ -253,7 +245,7 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
     load_character_model(obj, obj->character, obj->costume);
     build_model_from_raw_sections(&gCharacterModelSlots[obj->kind], 2, buf + *model, buf + *motion, NULL);
     flCompact();
-    func_638C00(obj, obj->character); /* a game function not named yet, run on the character once its model is built */
+    func_638C00(obj, obj->character); /* sets up the character's model slots */
     if (obj->npcModel != 0) {
         return;
     }
@@ -284,10 +276,7 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
 #ifdef VERSION_F2
 /* The model viewer's load of a character's bundle: as load_actor_nbd_textures_and_model, but the textures go on from
    the current texture number, only the textures, model and motion are taken, and the character number is read from the
-   character's record (its unk30, not named yet). Runs when the viewer (a File 2 extra) shows a character. Name: worked
-   out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   character's record (its unk30, not named yet). Runs when the viewer (a File 2 extra) shows a character. */
 void Viewer_LoadCharacterNbd(s32 file, DrawObjFull *obj) {
     NbdBundleHeader hdr;
     char name[256];
@@ -385,12 +374,9 @@ typedef struct {
 /* Loads the bundle NAME.NBD (from the room's archive when flags holds the setting 0x10000, else from COMMON\\ in
    ROMDATA.AFS), or, with no name, the bundle of texture file id (its name built from the current texture number); then
    takes in its textures and model. Runs when a room's objects, a scenario's effects, a small model or the file list
-   screen's model load (charload.c). Name: worked out from what it does.
+   screen's model load (charload.c).
 
-   match: the no-name path ends in a jump (goto) over the named path, as the original's code does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: the no-name path ends in a jump (goto) over the named path, as the original's code does. */
 void load_nbd_bundle_by_name(const char *name, Slot1468 *m, s32 id, u32 flags) {
     NbdHeadShort hdr;
     char path[256];
@@ -486,9 +472,7 @@ typedef struct {
 #pragma optimization_level 4 /* match: only level 4 gives this function's code */
 /* Loads the pictures of COMMON\\name.NBD as textures, each under the number written inside it; ids gets the numbers
    registered (up to 7, ended by -1). Nothing happens when base is -1. Runs when an enemy's model textures load
-   (load_model_textures). Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (load_model_textures). */
 void load_nbd_texture_bundle(const char *name, s16 *ids, s32 base) {
     NbdTexHeader hdr;
     char path[256];
@@ -539,9 +523,7 @@ void load_nbd_texture_bundle(const char *name, s16 *ids, s32 base) {
 #pragma optimization_level 4 /* match: only level 4 gives this function's code */
 /* Loads a model from COMMON\\name.NBD (its textures from number id): its parts, unless the number in the low part of
    flags (flags & 0x7F, 0 to 127) is below 2; its motion when motion is asked for and flags lacks the setting 0x80. Runs
-   when an enemy's model loads (acquire_model_and_textures). Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   when an enemy's model loads (acquire_model_and_textures). */
 void load_nbd_model_sections(const char *name, Slot1468 *m, s16 *tex, s32 id, s32 mode, u32 flags, s32 motion) {
     s32 hdr[12];        /* the header as 12 words ([5] the model, [9] the motion); kept as plain words so the code
                            builds the same bytes */
@@ -570,7 +552,7 @@ void load_nbd_model_sections(const char *name, Slot1468 *m, s16 *tex, s32 id, s3
         flCompact();
     }
     if (motion != 0 && !(flags & 0x80) && hdr[9] != 0) {
-        load_model_motion_by_id(id, m, buf + hdr[9]);
+        Model_LoadSkeletonByKey(id, m, buf + hdr[9]);
     }
 }
 #pragma pop
@@ -578,10 +560,7 @@ void load_nbd_model_sections(const char *name, Slot1468 *m, s16 *tex, s32 id, s3
 #pragma push
 #pragma optimization_level 4 /* match: only level 4 gives this function's code */
 /* Builds the model of a bundle already in memory, without its motion. Nothing happens with no model slot or a bundle
-   with no model or motion. Runs when a held item's model file loads (load_held_item_model_file). Name: worked out from
-   what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   with no model or motion. Runs when a held item's model file loads (load_held_item_model_file). */
 void build_model_from_nbd_header(Slot1468 *m, void *buf, u8 mode, s16 *tex) {
     u8 *data;
     NbdBundleHeader hdr;

@@ -16,7 +16,7 @@ typedef struct {
 } HunterPoseRows;
 
 extern HunterPoseRows *gHunterPoseSources[];
-extern Row4 D_0071CF40;
+extern Row4 gHunterThrownLandings;
 extern EnemyRowByte D_0071A074[];
 
 s16 Enemy_BearingFromTarget();

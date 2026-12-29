@@ -19,8 +19,7 @@
      first.
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -39,9 +38,7 @@ extern s32 func_0070B020(void);               /* SSL_enable_time */
    once before its first secure connection. Out: 1.
    Likely library name: SSL_library_init. The secure web program has the same code under that name; this copy keeps its
    address as its name, because that name is already taken.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BCD178.c func_00BCD178
 s32 func_006FD130(void) {
     func_006FF258();

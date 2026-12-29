@@ -9,9 +9,16 @@
 
 /* What an attack can hit (HitSweep.targets): the bit of each type of actor, as gTargetBitOfType lists them. */
 #define HIT_TARGET_PLAYER 0x01
-#define HIT_TARGET_ENEMY 0x02       /* enemies, and players that are dying (status bit 0x80, File 2: 0x20) */
+#define HIT_TARGET_ENEMY 0x02       /* enemies, and players with TARGET_STATUS_AS_ENEMY */
 #define HIT_TARGET_NPC 0x04
 #define HIT_TARGET_ATTACKER 0x80    /* (File 2) also who made the attack, and its holder */
+
+/* HitTarget.status */
+#define TARGET_STATUS_DYING 0x08
+#define TARGET_STATUS_AS_ENEMY VER(0x80, 0x20)  /* a character that counts as an enemy (why is not proven) */
+
+/* The room's surfaces that may lie between an attack and a target (Coll_IsBlockedOnGrid0). */
+#define ATTACK_BLOCKING_KINDS 0x2FFFF
 
 /* AttackData.flags */
 #define ATTACK_NO_MARK 0x01         /* leaves no mark on the wall behind its target */
@@ -83,7 +90,7 @@ typedef struct HitTarget {
     struct TargetBall *shapes; /* 0x1D8 */
     Vec3 *shapePos;     /* 0x1DC: where each is */
     u8 shapeCount;      /* 0x1E0 */
-    u8 unk1E1[VER(0xBA0, 0xBB8) - 0x1E1];
+    u8 unk1E1[ENM_VER(0xBA0, 0xBB8) - 0x1E1];
     u32 status;         /* 0xBA0 / 0xBB8: (characters) */
     u8 unkBA4[VER(0xC94 - 0xBA4, 0xCB0 - 0xBBC)];
     u32 enemyFlags;     /* 0xC94 / 0xCB0: (enemies) */

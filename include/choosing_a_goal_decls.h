@@ -11,7 +11,7 @@ f32 flConvertStoR(u32 a);
 extern u8 D_00838CD0[][2][9];
 /* chances in 100, by danger level: rows 0 and 1 to help (other, dying), row 2 to load a weapon */
 extern s8 D_007F1EB0[][3];
-u8 choose_partner_item_to_load(DrawObjFull *o);
+u8 Partner_ChooseItemToBring(DrawObjFull *o);
 s32 func_007EE0E0(DrawObjFull *o, u8 *p);
 void func_006370E0(DrawObjFull *o, s32 a, s32 b);
 #endif

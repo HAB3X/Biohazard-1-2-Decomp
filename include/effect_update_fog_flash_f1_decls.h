@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > effect_update_fog_flash_f1_decls.h */
+/* FILE 1 ONLY | include > effect_update_fog_flash_f1_decls.h */
 #ifndef EFFECT_UPDATE_FOG_FLASH_F1_DECLS_H
 #define EFFECT_UPDATE_FOG_FLASH_F1_DECLS_H
 

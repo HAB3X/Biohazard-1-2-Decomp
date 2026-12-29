@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libkernl/libkernl_1158F8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 
 int SetVTLBRefillHandler(int, int *);
@@ -15,9 +14,7 @@ extern int func_0011D040;
 
 /* Sets the routine that runs when the program touches an address the memory map (the processor's table of which
    addresses lead to real memory) does not cover. In: `arg0`, the routine. Out: `arg0`. No code in either game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SYPHON src/lib/libkernl/libkernl_1158F8.c SetTLBHandler
 int SetTLBHandler(int arg0)  {
     /* Store it, and point all three kinds of memory-map fault at the library's own entry routine, which calls it. */

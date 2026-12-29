@@ -1,7 +1,6 @@
 #ifndef YN_H
 #define YN_H
 #include "netwk_yn.h"
-#include "capcom/net_mode.h"
 #include "capcom/net_state.h"
 #include "capcom/net_save.h"
 #include "capcom/window.h"

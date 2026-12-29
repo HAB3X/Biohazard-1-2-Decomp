@@ -19,7 +19,7 @@
 #include "game_not_sorted_yet_decls.h"
 
 /* The choice menu's work block: step (0x04), cursor (0x0C), the three confirmation flags (0x60, 0x6C, 0x70),
-   notification id (0x64) and message base (0x68). */
+   the camera asked for (0x64) and message base (0x68). */
 typedef struct {
     u8 pad0[4];
     s8 step;            /* 0x04 */

@@ -1,8 +1,7 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-/* include/cri/mwsfd.h - Sofdec (MWSFD) handle views used by the cygnus code at 0x347008..
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
+/* Sofdec (MWSFD) handle views from God Hand, for 00347008.c; the addresses are that game's.
  *
  * Field names are ours; offsets are exact. The SFX side stores its converted
  * values as an enum and the decoder side keeps three pointer-typed words.
@@ -108,7 +107,6 @@ typedef struct MwsfsfxFrm {
     MwsfsfxFrmInf frm;          /* 0x60 */
 } MwsfsfxFrm;
 
-/* Channel ids of a playback handle; SFD_CH_NONE if unused. */
 /* Stream joints by channel id 0xBC..0xFF. */
 typedef struct SfdSjTbl {
     char unk000[0x40];

@@ -10,10 +10,17 @@
 /* A member id: 8 bytes in Japan, 0x10 on the US and PAL discs (NETFRONT_REGIONAL), as in US File 1. */
 #define NETF2_ID_LEN (8 + NETFRONT_US(8))
 
+/* A file the server sent (gDownloadFiles). */
+typedef struct {
+    u32 size;
+    u32 unk4;
+    u8 *data;
+} F2DownloadFile;
+
 /* who a message is for: filled from a friend list entry */
 typedef struct {
     u8 unk0;
-    char id[8];                     /* 0x1 */
+    char id[NETF2_ID_LEN];          /* 0x1 */
     char name[0x14];                /* 0x9 */
 } NetF2Target; /* 0x1D */
 #ifdef NETFRONT_REGIONAL
@@ -25,25 +32,25 @@ typedef struct {
 /* a mail kept (0x9D bytes, as File 1's NetMailLine): one received, or the one being read or written */
 typedef struct {
     u8 unread;                      /* 0x00 */
-    char id[8];                     /* 0x01: the sender's id */
+    char id[NETF2_ID_LEN];          /* 0x01: the sender's id */
     char name[0x14];                /* 0x09: the sender's name */
     char text[0x80];                /* 0x1D: the body, four lines of 0x30 columns at most */
 } NetF2Line;
 
 /* a record of tmp_friend_data as File 2's lists read it */
 typedef struct {
-    char id[8];                     /* 0x0 */
+    char id[NETF2_ID_LEN];          /* 0x0 */
     char name[0x28];                /* 0x8 */
 } NetF2Friend; /* 0x30 */
 
-/* three levels of a lobby and its kind and name, as File 2's lists keep them (UserSearch_StepKeepPlace) */
+/* three levels of a lobby, its kind and the server's message, as File 2's lists keep them (UserSearch_StepKeepPlace) */
 typedef struct {
     u16 cls;                        /* 0x0: compared with ClassInfo_by39 */
     u16 area;                       /* 0x2: with gLobbyArea */
     u16 floor;                      /* 0x4: with gLobbyFloor */
     u8 unk6;
     u8 kind;                        /* 0x7 */
-    char name[0x82];                /* 0x8 */
+    char message[0x82];             /* 0x8: the server's place message, or why the id was not found */
 } NetF2Level; /* 0x8A */
 
 typedef struct NetF2Work {
@@ -82,7 +89,8 @@ typedef struct NetF2Work {
     u8 unk455;
     u16 unk456;                     /* 0x456 */
     u8 unk458[0x45A - 0x458];
-    u8 unk45A;                      /* 0x45A */
+    u8 unk45A;                      /* 0x45A: 1 while the pop-up menu and the server's notice and download boxes may
+                                       open over the screen (open_popup_menu_on_button, NoticeDialog_Run) */
     s8 unk45B;                      /* 0x45B */
     u8 unk45C;
     s8 unk45D;                      /* 0x45D */
@@ -104,11 +112,11 @@ typedef struct NetF2Work {
     u8 unk900;
     s8 keptCursor;                  /* 0x901: where the menu's cursor was when the player left it */
     u8 unk902[0x976 - 0x902];
-    s8 madeRoom;                    /* 0x976: 1 when we made the room we are in (D_0062EB7E; func_005D3010) */
+    s8 madeRoom;                    /* 0x976: 1 when we made the room we are in (gMadeRoom; func_005D3010) */
     u8 unk977[0x984 - 0x977];
     s32 unk984;                     /* 0x984: frames */
     u8 unk988[2];
-    u8 unk98A;                      /* 0x98A */
+    u8 popupAllowed;                /* 0x98A: 1: the pop-up menu may open this frame (open_popup_menu_on_button) */
     u8 unk98B[0x98E - 0x98B];
     u8 unk98E;                      /* 0x98E */
     s8 unk98F;                      /* 0x98F: how entering the lobby ended */
@@ -117,24 +125,24 @@ typedef struct NetF2Work {
     u8 unk99C[5];
     s8 unk9A1;                       /* 0x9A1 / 0x9A1 */
     u8 unk9A2[2];
-    s8 unk9A4[0x1E];                /* 0x9A4: one per listed room: set when it is to be skipped */
+    s8 triedRooms[0x1E];            /* 0x9A4: one per listed room: set when it is to be skipped */
     u8 unk9C2[4];
     u8 mailCount;                   /* 0x9C6: the received mails in line[] */
     u8 unk9C7[3];
     NetF2Line line[8];              /* 0x9CA */
     NetF2Line edit;                 /* 0xEB2 */
     u8 unkF4F[0xF6C - 0xF4F + NETFRONT_US(8)];
-    char unkF6C[0xFEC - 0xF6C];     /* 0xF6C: Mail_RequestSendF2's text */
+    char mailText[0xFEC - 0xF6C];   /* 0xF6C: the mail being written */
     NetF2Target target[3];          /* 0xFEC */
     u8 unk1043[0x1044 - 0x1043];
-    u8 unk1044;                     /* 0x1044: a request's result */
+    u8 requestResult;               /* 0x1044: the awaited request's result, 0 until it comes */
     u8 unk1045;
     u8 unk1046;                     /* 0x1046 */
     u8 unk1047;
     NetF2Level cur;                 /* 0x1048: the lobby chosen */
     u8 unk10D2[0x1252 - 0x10D2];
     NetF2Level entry[3];            /* 0x1252 */
-    u32 unk13F0;                    /* 0x13F0: the entry being handled */
+    u32 targetIndex;                /* 0x13F0: which of target[] and entry[] is being handled */
 #ifdef NETFRONT_REGIONAL
     u8 unk13F4w[4];                 /* the US and PAL discs have 4 bytes more here */
 #endif

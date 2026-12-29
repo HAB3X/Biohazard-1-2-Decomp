@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > severed arms > severed_arms_f2.c */
-/* The pair of severed arms (enemy type 59), File 2: the grab, and the waits each step starts with.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The pair of severed arms (enemy type 59), File 2: the grab, and the waits each step starts with. */
 
 #include "common.h"
 #include "ver.h"
@@ -27,19 +24,15 @@ s16 Enemy_RandomWaitFrames();
    What the player sees: the arms take hold of a character, hold, and let go (see the pieces in step_tables_f2.c).
    When the game runs it: once a frame in action 2, step 1.
    In: a, the arms. Out: nothing.
-   Name: worked out from what it does.
 
    How the games differ: File 1's is SeveredArms_GrabStep; File 2 also keeps enemy flag 0x2000 set for as long as the
-   grab lasts.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   grab lasts. */
 void SeveredArms_HoldStep(ActorF2 *a) {
     ActorF2 *target = a->target;
 
-    /* For this frame: nothing can hit it (4), its animation moves it by the animation's own distance (8), and it is
+    /* For this frame: nobody pushes it (4), its animation moves it by the animation's own distance (8), and it is
        carried along with its victim (0x20). */
-    a->moveFlags = MOVE_NO_HITS | MOVE_UNSCALED | MOVE_CARRIED;
+    a->moveFlags = MOVE_NOT_PUSHED | MOVE_UNSCALED | MOVE_CARRIED;
     a->enemyFlags |= 0x2000; /* enemy flag 0x2000 while it holds someone (what it does is not known yet) */
     /* In pieces 2 to 4 the victim must be in its "being held" state (0xB0). If it has left it, the arms draw back
        (action 3). */
@@ -54,12 +47,8 @@ void SeveredArms_HoldStep(ActorF2 *a) {
 
    In: a, the arms. Out: nothing.
    When the game runs it: every frame of piece 1 of the grab (the grab step's table of pieces).
-   Name: worked out from what it does.
 
-   How the games differ: File 1's is SeveredArms_WaitForHold.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's is SeveredArms_WaitForHold. */
 void SeveredArms_WaitForHoldStep(ActorF2 *a) {
     ActorF2 *target = a->target;
 
@@ -85,11 +74,7 @@ void SeveredArms_WaitForHoldStep(ActorF2 *a) {
 }
 
 /* Does nothing in the game: it only reads the arms' piece number. It is left over from code the game no longer has.
-   When the game runs it: from SeveredArms_SetStepTimers, which reads its answer for nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: from SeveredArms_SetStepTimers, which reads its answer for nothing. */
 static void SeveredArms_UnusedStepRead(ActorF2 *a) {
     if (a->target != NULL) {
         /* An empty choice on the piece number: the game only reads the number. Written this way so it rebuilds the
@@ -105,11 +90,7 @@ static void SeveredArms_UnusedStepRead(ActorF2 *a) {
 
    When the game runs it: each time the arms start an action or step.
    In: t, the arms. Out: nothing; timer1 is a random wait for action 1 step 0 and 90 frames for action 1 step 1; 0 for
-   everything else.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   everything else. */
 void SeveredArms_SetStepTimers(Thing *t) {
     ActorF2 *a = (ActorF2 *)t;
 
@@ -129,7 +110,7 @@ void SeveredArms_SetStepTimers(Thing *t) {
     case SEVERED_ARMS_ACT_RUN_ATTACK_ACTION:
     case SEVERED_ARMS_ACT_HURT:
     case 4:
-    case SEVERED_ARMS_ACT_RESET:
+    case SEVERED_ARMS_ACT_RUN_PUT_AWAY_ACTION:
         break;
     }
     SeveredArms_UnusedStepRead(a);
@@ -137,12 +118,8 @@ void SeveredArms_SetStepTimers(Thing *t) {
 
 /* After a hit: puts the arms in action 3 (hurt), step 0. Returns 1 always.
    When the game runs it: from SeveredArms_TakeHit, when a hit hurts the arms but does not kill them.
-   Name: worked out from what it does.
 
-   How the games differ: File 1's (severed_arms_start_action.c) looks at how strong the hit was; this one does not.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's (severed_arms_start_action.c) looks at how strong the hit was; this one does not. */
 s32 SeveredArms_StartHurtAction(Thing *t) {
     t->act[0] = SEVERED_ARMS_ACT_HURT;
     t->act[1] = 0;

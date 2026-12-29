@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > recovery_prompt_f1_decls.h */
+/* FILE 1 ONLY | include > recovery_prompt_f1_decls.h */
 #ifndef RECOVERY_PROMPT_F1_DECLS_H
 #define RECOVERY_PROMPT_F1_DECLS_H
 

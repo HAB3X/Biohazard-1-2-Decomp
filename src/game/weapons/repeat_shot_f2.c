@@ -1,6 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > weapons > repeat_shot_f2.c */
-/* File 2's weapon that fires six times, and the wait for a touch. */
+/* File 2's weapon that attacks six times, and the wait for a touch. */
 
 #include "common.h"
 #include "enums/actor_type.h"
@@ -44,12 +44,9 @@ static inline f32 Char_GetLastFrame(DrawObjFull *o) {
     return 40.0f;
 }
 
-/* Action 2: fires again and again, up to six times, with a motion between two shots, and stops when the weapon meets
-   something or the last one is out.
-   Runs through a table of functions; no code calls it by name.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Action 2: attacks up to six times, with two motions that take turns, and stops when the weapon meets something or the
+   last attack is done.
+   Runs through a table of functions; no code calls it by name. */
 void Char_StepSixShotsF2(DrawObjFull *o) {
     f32 end;
 
@@ -197,10 +194,7 @@ void Char_StepSixShotsF2(DrawObjFull *o) {
 
 /* Action 1: holds a pose until something touches the character; then it goes to action 2, step 0x24, or, when that is
    too early, plays one more motion and stands again.
-   Runs as entry 19 of the table that Char_RunWeaponAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 19 of the table that Char_RunWeaponAction reads. */
 void Char_StepWaitForTouchF2(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         Char_LowerWeapon(o, 0x2050, 10.0f);

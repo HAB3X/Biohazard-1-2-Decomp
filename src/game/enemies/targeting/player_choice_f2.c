@@ -7,10 +7,7 @@
 
 /* Picks a player as the target, by the order the enemy wants them in; at once when one is near who does not have status
    flag 0x800.
-   Runs when Enemy_PickTarget calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_PickTarget calls it. */
 void Enemy_PickBestPlayer(ActorF2 *t, s16 range) {
     s8 ok[4];
     s16 i;
@@ -71,10 +68,7 @@ void Enemy_PickBestPlayer(ActorF2 *t, s16 range) {
 }
 
 /* Loads the order in which the enemy wants the players, from the row of its set; from row 0 when we play alone.
-   Runs when Placement_CreateRoomEnemies calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Placement_CreateRoomEnemies calls it. */
 void Enemy_LoadTargetPriorities(ActorF2 *t) {
     u8 row = D_00760672[t->set].v;
     s16 i;
@@ -112,10 +106,7 @@ void Enemy_LoadTargetPriorities(ActorF2 *t) {
 
 /* How far an enemy is to turn this frame towards a place: at once when it is out of view or a wall is in the way, else
    every `frames` frames. Notes the angle, and whether the place is hidden (-1: to its left).
-   Runs when Caterpillar_ChaseTarget, Caterpillar_CrawlAfterTarget, Caterpillar_CrawlAlongRoute and 28 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Caterpillar_ChaseTarget, Caterpillar_CrawlAfterTarget, Caterpillar_CrawlAlongRoute and 28 more call it. */
 s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 frames) {
     SeePos p = *(SeePos *)goal;
     s16 ang[4];

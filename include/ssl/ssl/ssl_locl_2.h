@@ -1,7 +1,6 @@
 /* Declarations for RSA's secure-connection library (SSL-C, which grew out of SSLeay): the names, record layouts and
    function lists that the code in libraries/rsa shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* ssl/ssl_locl.h */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -529,7 +528,7 @@ int ssl3_send_change_cipher_spec();
 int ssl3_change_cipher_state();
 void ssl3_cleanup_key_block();
 int ssl3_do_write();
-void ssl3_send_alert();
+int ssl3_send_alert();
 int ssl3_generate_master_secret();
 int ssl3_get_req_cert_type();
 long ssl3_get_message();

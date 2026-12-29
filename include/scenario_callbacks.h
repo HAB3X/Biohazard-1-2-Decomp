@@ -28,7 +28,7 @@ void Task_PlaySoundAtFollowedPart(ActorTask *task);
 
 void Task_FadeKindEffects();
 void ModelTask_MoveByCurvesHere();
-void func_006F7F80(void *task);
+void Task_SinkRoomEffect(void *task);
 void Task_StartRoomSoundA(void *task);
 void Room_TurnModelByFlag();
 void task_announce_when_flag_22F_up(void *task);

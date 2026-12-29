@@ -20,7 +20,7 @@ extern s32 gScriptCounters[];
 s32 is_session_offline(void);
 Obj250L *Effect_FindByKind(u8 id);
 s32 Task_Free(void *t);
-/* func_006F7F80's task: the effect it sinks and how. */
+/* Task_SinkRoomEffect's task: the effect it sinks and how. */
 typedef struct {
     u8 pad0[4];
     u8 id;              /* 0x04: the kind of the effect to sink */

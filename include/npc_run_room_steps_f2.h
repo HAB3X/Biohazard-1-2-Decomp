@@ -23,7 +23,7 @@ void func_006F8C80();
 void func_006F8D40();
 void func_006F8DE0();
 void Npc_WalkFixedRoute();
-void Npc37_WaitForFlag84();
+void Npc37_WaitForRouteTurn();
 void func_006F92F0();
 void EvFlag_PutAsOurs();
 

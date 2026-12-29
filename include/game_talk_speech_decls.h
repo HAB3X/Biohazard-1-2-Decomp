@@ -13,7 +13,6 @@ extern u8 D_0023AFB0[8];
 extern DrawObjFull *D_00719578[]; /* the player talking */
 extern DrawObjFull *D_00719574[]; /* the NPC talking */
 extern s16 D_0071956A[]; /* (1-based) a talk entry asked for */
-extern s16 D_0023BF7A;
 extern char D_0070BF08[];
 extern char D_0070BF10[];
 extern u8 *D_0023AFB8; /* the letter shown for a garbled one (two bytes) */

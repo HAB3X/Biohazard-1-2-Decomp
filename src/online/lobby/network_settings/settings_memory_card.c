@@ -2,9 +2,7 @@
 /* NETWK.BIN (the online program): the memory card work of the network settings screens (where the player picks the
    saved network settings to connect with): which card slot is used, formatting a card, and looking for the settings
    files on it. Each long job runs one step a call while the card works: -2 while it runs, -1 when done, else one of the
-   screens' error codes (yn_mc_error_conv lists them).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   screens' error codes (yn_mc_error_conv lists them). */
 #define MemcardWork D_00308D74
 
 #include "capcom/common_9.h"
@@ -32,9 +30,7 @@ void McActListSet(int, char *, u8 *);
 /* Formats (wipes and prepares) the memory card in the chosen slot. Answers -2 while it runs or the card is busy, -15
    when the slot is not 0 or 1, else the result in the screens' codes (yn_mc_error_conv). Runs every frame after the
    player agrees to format a card in the settings list.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 // src: MH1 0x0053AF00
 s32 Yn_McFormat(YN_MC *w) {
     s32 result;
@@ -65,9 +61,7 @@ s32 Yn_McFormat(YN_MC *w) {
 }
 
 /* Notes which memory card slot (0 or 1) the settings screens use. Runs when the player moves between slots.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0053AFC0
 void yn_mc_set_current(YN_MC *w, s8 slot) {
     w->slot = slot;
@@ -75,9 +69,7 @@ void yn_mc_set_current(YN_MC *w, s8 slot) {
 
 /* Answers the memory card slot that yn_mc_set_current noted. The settings list asks it to draw the slot's line and to
    check that the card is still there.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00AC99F0
 // src: MH1 0x0053AFD0
 s32 yn_mc_get_current(YnCardCheck *check) {
@@ -87,9 +79,7 @@ s32 yn_mc_get_current(YnCardCheck *check) {
 /* Looks for the network settings ("BWNETCNF", Sony's shared settings folder) on the card in the chosen slot. Answers -2
    while it runs, -1 when done, -15 when the slot is not 0 or 1, else the error in the screens' codes. Runs every frame
    while the settings list reads a card.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 yn_mc_ynfile_check(YN_MC *w) {
     s32 result;
 
@@ -119,9 +109,7 @@ s32 yn_mc_ynfile_check(YN_MC *w) {
 }
 
 /* Does nothing (empty in the original). The settings list calls it when the player picks a slot.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0053B0C0
 void yn_mc_gmfile_current_set(void) {
 }
@@ -129,9 +117,7 @@ void yn_mc_gmfile_current_set(void) {
 /* Looks for the game's own network settings file ("BISLPM-65286NET") on the card in the chosen slot. Answers -2 while
    it runs or the card is busy, -1 when done, -15 when the slot is not 0 or 1, else the error in the screens' codes.
    Runs every frame while the settings list checks a card.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 // src: MH1 0x0053B0D0
 s32 Yn_McGmfileCheck(YN_MC *w) {
     s32 result;
@@ -165,9 +151,7 @@ s32 Yn_McGmfileCheck(YN_MC *w) {
 }
 
 /* Saves nothing and answers -1 (done). The settings list calls it where a save of the game's file would go.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0053B1B0
 s32 yn_mc_gmfile_save(void) {
     return -1;
@@ -183,10 +167,8 @@ s32 yn_mc_gmfile_save(void) {
      -253  no save, but room for one       -7
      -252  no save, and no room for one    -6
      anything else                         -3
-   The card jobs above run it each frame while a card job is going.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   The card jobs above call it once, when a card job has finished.
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00AC9AE0
 // src: MH1 0x0053B1C0
 s32 yn_mc_error_conv(s32 err) {

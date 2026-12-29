@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > queen leech > action_data.c */
-/* The Queen Leech (enemy type 19): where the bursts of its death go off, and the tables it picks its next move from.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The Queen Leech (enemy type 19): where the bursts of its death go off, and the tables it picks its next move from. */
 #include "enemy_ai.h"
 
 /* Eight places round the dying body (sideways, along) for the bursts on the water. */

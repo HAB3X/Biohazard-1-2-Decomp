@@ -19,7 +19,7 @@ typedef struct {
     u8 act[4];
     u8 padC[2];
     s16 waitFrames;
-    u8 pad10[VER(0xBD4, 0xBEC) - 0x10];
+    u8 pad10[ENM_VER(0xBD4, 0xBEC) - 0x10];
     f32 targetDist;
     u8 padBD8[VER(0xD48, 0xD60) - VER(0xBD8, 0xBF0)];
     s16 retryWait;

@@ -4,8 +4,7 @@
    does not link (the code is the library's own, as open-bn has it). It is built with the compiler's
    -fno-strict-aliasing switch, which this one needs to come out the same as the game's. Packing (BER or DER, the
    standard way) writes each value as a kind number, its length, then its bytes; unpacking reads it back. The words
-   these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   these comments use are explained in libraries/README.md. */
 
 #define BERDecodeBitString f2_func_00706D70
 
@@ -15,9 +14,7 @@
    the bytes after it hold the bits. Out: 0, with the bits' place, their length in bytes and the unused count; or the
    wrong-data error for an unused count of 8 or more, or a count above 0 with no bytes after it.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeBitString
 int BERDecodeBitString(BER_ELEMENT *item, BerBitString *out)
 {

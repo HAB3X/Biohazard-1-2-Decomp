@@ -56,7 +56,7 @@ void Shot_UpdateThrownItem(Shot *shot) {
                         }
                         if (*(u8 *)D_00717501[i] != 0) {
                             w->touch.flags &= ~1;
-                            Sound_StartFromBank(w, *(u8 *)D_00717501[i], 0);
+                            Attack_StartFromList(w, *(u8 *)D_00717501[i], 0);
                         }
                         break;
                     }
@@ -67,9 +67,9 @@ void Shot_UpdateThrownItem(Shot *shot) {
                 if (w->touch.who[0] == 0xFF && w->touch.who[1] == 0xFF && w->touch.who[2] == 0xFF &&
                     w->touch.who[3] == 0xFF) {
                     if (what == 1) {
-                        flvecOuterProduct(&out, &w->side, &w->vel);
+                        flvecOuterProduct(&out, &w->normal, &w->vel);
                         Vec3_Scale((f32 *)&out, (f32 *)&out, 2.0f);
-                        flvecOuterProduct(&out, &out, &w->side);
+                        flvecOuterProduct(&out, &out, &w->normal);
                         Vec3_Sub((f32 *)&out, (f32 *)&out, (f32 *)&w->vel);
                         w->vel.x = 0.3f * out.x;
                         w->vel.z = 0.3f * out.z;

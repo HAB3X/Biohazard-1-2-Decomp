@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > regis licker > regis_licker_update.c */
-/* The Regis Licker (enemy type 20): its frame, and two ways it goes down when it dies.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The Regis Licker (enemy type 20): its frame, and two ways it goes down when it dies. */
 
 #include "common.h"
 #include "world_state.h"
@@ -33,11 +30,7 @@ void Enemy_RunKnockbacks(Thing *t, u8 *a, u8 *b);
    flag.
 
    Code note: testing through this helper reads the flag's number and its mark in the original's order, so the rebuilt
-   code is the same (match: the AND through a helper loads the table word and the bit in the original's order).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   code is the same (match: the AND through a helper loads the table word and the bit in the original's order). */
 static inline u32 MaskedBits(u32 set, u32 mask) {
     return set & mask;
 }
@@ -48,12 +41,8 @@ static inline u32 MaskedBits(u32 set, u32 mask) {
    When the game runs it: once a frame while it is in action 4, step 0.
    In: t, the licker. Out: nothing. In Hellfire (scenario 2), room 0x23, lying dead also sets the event flag whose
    number is in the licker's params[0] (unless it is set already), so the room's script knows.
-   Name: worked out from what it does.
 
-   How the games differ: File 2's copy is in regis_licker_actions_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is in regis_licker_actions_f2.c. */
 void RegisLicker_CollapseStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -89,20 +78,15 @@ void RegisLicker_CollapseStep(Thing *t) {
    What the player sees: the licker rests, turns, lashes, holds a victim, flinches or dies, by its action.
    When the game runs it: once a frame while it is in the room.
    In: t, the licker. Out: nothing.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 also clears enemy flag 0x2000 (set while a grab lasts) at the start.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also clears enemy flag 0x2000 (set while a grab lasts) at the start. */
 void RegisLicker_Update(Thing *t) {
     s32 r;
     void *target;
 
     /* Keep last frame's turn; start the frame's movement flags fresh (0x17: walls do not stop it (1), it keeps its
-       floor
-       (2), nothing can hit it (4), and 0x10, not known yet); it is not put on the floor (noFloor); enemy flag 0x100
-       (File 2: 0x100 and 0x2000) off. */
+       floor (2), Enemy_AddToPushList leaves it out (4), and 0x10, not known yet); it is not put on the floor
+       (noFloor); enemy flag 0x100 (File 2: 0x100 and 0x2000) off. */
     *(Angles4 *)t->prevRot = *(Angles4 *)t->rot;
     t->moveFlags = 0x17;
     t->noFloor = 1; /* it is not put on the floor */
@@ -139,7 +123,7 @@ void RegisLicker_Update(Thing *t) {
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement(t); /* move by what the animation says */
     }
-    Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
+    Enemy_AddToPushList(t); /* does nothing: move flag 4 is on */
     Enemy_RunKnockbacks(t, (u8 *)D_006D64E0, t->unkCD8); /* shake from blows */
     Enemy_SendChangedMessage(t, t->tellOthers); /* (online) tell the other players if the action changed */
 #ifndef VERSION_F2
@@ -156,16 +140,12 @@ void RegisLicker_Update(Thing *t) {
    What the player sees: it loses its grip (animation 0x12), falls (0x13), and hits the floor (0x10).
    When the game runs it: once a frame while it is in this step.
    In: t, the licker. Out: nothing; after the last animation it goes to action 4, step 1 (lying dead).
-   Name: worked out from what it does.
 
    Each game's table of down steps (jtbl_23A850 in File 1, jtbl_249788 in File 2) is still raw data, so which of the
    two step-0 functions (this one or RegisLicker_CollapseStep) each game puts there is not checked yet.
 
    How the games differ: File 1, in Hellfire (scenario 2), room 0x23, first sets event flag 0x12E (unless it is set:
-   bank 6 of the flags, word 9, mark 0x4000).
-
-   Games: Both games.
-   Versions: Japanese. */
+   bank 6 of the flags, word 9, mark 0x4000). */
 void RegisLicker_FallToFloorStep(Thing *t) {
     switch (t->act[2]) {
     case 0:

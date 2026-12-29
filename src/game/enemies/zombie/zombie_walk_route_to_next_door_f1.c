@@ -11,12 +11,10 @@
 #include "zombie_walk_route_to_next_door_f1_decls.h"
 
 
-/* Walks to the next door of its route: finds the door's pose (none, back to walking), then every 60 frames heads
-   straight for it when nothing blocks the way or else to the next route point, entering action 7 on arrival
-   (step 0x12 of action 1 when a probe 120 units ahead finds the way blocked); with a target it wanders instead.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Walks to the next door of its route: finds the door's pose (none: back to Zombie_Idle), then heads straight for it
+   when nothing blocks the way, or else to the next route point, and picks again at each point it reaches. At the door
+   it enters action 7. Every 60 frames it checks 120 units ahead: a locked door there sends it to step 0x12 of action
+   1. With a target it wanders instead. */
 void Zombie_WalkRouteToNextDoor(Thing *t) {
     RouteWalkView *v = (RouteWalkView *)t;
     Vec3 from;

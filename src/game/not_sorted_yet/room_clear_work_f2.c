@@ -2,9 +2,7 @@
 /* FILE 2 ONLY | game > not sorted yet > room_clear_work_f2.c */
 /* File 2's reset of the room work area (online/lobby/menus/obj_pools.c has File 1's): File 2's area is 0x810 (2064)
    bytes longer, starting 0x4730 bytes in. The area's parts are not all named yet, so the record below keeps number
-   names (unk) for them.
-   Games: File 2 only.
-   Versions: Japanese. */
+   names (unk) for them. */
 
 #include "common.h"
 #include "options.h"
@@ -53,9 +51,7 @@ extern RoomWork D_00470090;
    gGame.unk3A (its use is not known yet) and any forced camera. It also sets three bytes at the start of the area to 1,
    1 and 4 (their use is not known yet). The room change, a message scene's load and the reload of a room call it
    (GamePhase_ChangeRoom, Msg_LoadResources, Room_Reload and others).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Room_ClearWork(void) {
     RoomWork *work;
     s32 i;

@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > giant moth > pit_f1.c */
-/* The giant moth's tables for the room with the pit (scenario 0x23, Below Freezing Point, room 0x18).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The giant moth's tables for the room with the pit (scenario 0x23, Below Freezing Point, room 0x18). */
 #include "giant_moth.h"
 
 /* Twelve marked points round the pit, each a left-right and a front-back position, in three groups of four.

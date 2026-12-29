@@ -19,10 +19,7 @@
    Where: at random one of four places for its reaction (hitMotion): a bone and how far in front of it. The queen leech,
    the G mutant and Thanatos in its second form (def not 0) have places of their own. On a wall or ceiling the place is
    twice as far off and straight up instead of ahead; for a hit from behind it is at the back.
-   Which: the hit's own kind (hitKind), which some enemies change. The leechman also bursts.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Which: the hit's own kind (hitKind), which some enemies change. The leechman also bursts. */
 void Enemy_ShowHitEffect(Thing *t, u8 enemyType) {
     f32 pos[3];
     f32 dir[4];

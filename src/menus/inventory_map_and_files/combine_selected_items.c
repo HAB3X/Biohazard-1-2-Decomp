@@ -8,12 +8,8 @@
    applies the result Item_Combine gives: 0 the items do not go together (a refusal sound), 1 the items change in place,
    2 the item in hand is used up and the picked one goes to the spare slot, 3 the picked item is used up and the one in
    hand goes to the spare slot. Any change is sent to the other players online.
-   Name: worked out from what it does.
 
-   match: the chosen slot (D_00389742) is marked volatile, so it is read again for each use, as the original does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: the chosen slot (D_00389742) is marked volatile, so it is read again for each use, as the original does. */
 void combine_selected_items(DrawObjFull *o, u8 *slot) {
     o->itemA = *slot;
     o->itemB = o->extraItems[D_00389742[0]];

@@ -1,5 +1,5 @@
 /* BOTH GAMES | game > combat > hit shapes > hit_sphere_contacts.c */
-/* Hit shapes: the once-a-frame pass over the characters that can be hit, and the sphere against sphere test. */
+/* Where a line, such as a bullet's path, enters a ball round part of a target. */
 
 #include "common.h"
 #include "object.h"
@@ -9,13 +9,8 @@
 #include "actor_step.h"
 #include "hit_shapes.h"
 
-/* The things held to be hit this frame. */
-
-#ifndef VERSION_F2   /* File 2 has its own copy of this function */
-#endif
-
-/* Finds the entry contact point of segment (a, b) against the sphere at center of given radius; returns 1 on hit.
-   Both games. */
+/* Tells whether the line from a to b touches the ball of that radius at center, and gives in out the place where it
+   goes in (a itself when a is already inside). Returns 1 when it touches, 0 when not. */
 s32 Hit_TestSegmentSphere(f32 radius, const f32 *a, const f32 *b,
         const f32 *center, f32 *out) {
     f32 dirA[4];

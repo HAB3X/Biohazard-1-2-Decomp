@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > job_ask_yes_no_set_player_flag_f1_decls.h */
+/* FILE 1 ONLY | include > job_ask_yes_no_set_player_flag_f1_decls.h */
 #ifndef JOB_ASK_YES_NO_SET_PLAYER_FLAG_F1_DECLS_H
 #define JOB_ASK_YES_NO_SET_PLAYER_FLAG_F1_DECLS_H
 

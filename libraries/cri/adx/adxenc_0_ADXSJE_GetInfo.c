@@ -5,15 +5,12 @@
    Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a channel is one track of a sound,
    such as the left or the right; a header is the short description at the front of a sound file (its rate, channels,
    loop points and so on).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxdcd.h"
 
 /* Reads the bits, channels, sampling rate and length from an ADX header. Out: 0, or the header reader's error.
    No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxenc.c ADXSJE_GetInfo
 int ADXSJE_GetInfo(unsigned char *data, int size, int *bps, int *nch, int *sfreq, int *nsmpl) {
     short hdrlen;

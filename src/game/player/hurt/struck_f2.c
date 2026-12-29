@@ -2,12 +2,10 @@
 /* FILE 2 ONLY | game > player > hurt > struck_f2.c */
 /* A character is hit, File 2: the step that makes it stagger, fall, slide, or slump against a wall.
 
-   How the games differ: File 1's step is Char_StepStruck in hurt.c.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's step is Char_StepStruck in hurt.c. */
 
 #include "common.h"
+#include "motion_ref.h"
 #include "ver.h"
 #include "thing.h"
 #include "object.h"
@@ -37,11 +35,7 @@
         3, 4    the throw of a hard hit: fly back, slowing, until it meets the floor
         5, 6    hit the floor and slide to a stop; then 0xFF
         10-12   slump against the wall; then action 1, step 0x81 (sitting against a wall)
-        0xFF    lie knocked down (Char_KnockDownF2)
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+        0xFF    lie knocked down (Char_KnockDownF2) */
 void Char_StepStruckF2(DrawObjFull *o) {
     Vec3 dir = gStruckDirection;
     u8 kind;
@@ -141,13 +135,13 @@ void Char_StepStruckF2(DrawObjFull *o) {
                 }
             /* Somebody: the line from them to the character; or, when the hit carries a turn of its own (a number in
                the character's hit record, in 256ths of a full turn), the attacker's heading turned by that much. */
-            } else if (o->unk14C == 0) {
+            } else if (o->hitTurn == 0) {
                 dir.x = o->pos[0] - by->pos[0];
                 dir.y = o->pos[1] - by->pos[1];
                 dir.z = o->pos[2] - by->pos[2];
                 flvecNormalize(&dir.x);
             } else {
-                flvecRotY(&dir.x, TWO_PI * (s32)(u16)(by->rot[1] + ((s16)o->unk14C << 8)) / 65536.0f);
+                flvecRotY(&dir.x, TWO_PI * (s32)(u16)(by->rot[1] + ((s16)o->hitTurn << 8)) / 65536.0f);
             }
             /* act[3] is 1 when that direction is forwards for the character. Turn the character to line up with it
                (facing along it, or with its back to it). */
@@ -226,7 +220,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
             /* A wall to slump against: stand 50 units out from where the probe met it, back or front to the wall, and
                go to piece 10. */
             o->act[2] = 10;
-            o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
+            o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it */
             zero[0] = 0.0f;
             zero[1] = 0.0f;
             zero[2] = 0.0f;
@@ -290,11 +284,11 @@ void Char_StepStruckF2(DrawObjFull *o) {
         }
         /* Has it reached the floor? Then, once the animation is past the frame where its flight ends (the same frame
            number piece 3 used for the throw's length), on to piece 5. Standing on one of the room's push-and-climb
-           objects (status mark 0x1000000, a box or cabinet) the floor is that object's top: a base height kept in
-           game memory plus the object's own height (room object number kept in the character). */
+           objects (status mark 0x1000000, a box or cabinet) the floor is that object's top: the room grid's base height
+           plus the object's own (pushObject, its number). */
         floor = Coll_GetFloorHeight(o->pos, &kind, 0xFF) - 0.1f;
         if (o->status & 0x1000000) {
-            floor = D_00397214[0] + func_0068B270(o->unkCB0);
+            floor = gRoomGrid.y + Grid_GetTopHeight(o->pushObject);
         }
         if (o->pos[1] + o->vel[1] < floor) {
             o->moveFlags &= ~2; /* it need not stay on its floor */
@@ -323,11 +317,11 @@ void Char_StepStruckF2(DrawObjFull *o) {
                 break;
             case 2:
                 o->act[2] = 10;
-                o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
+                o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it */
                 /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                 or_primary_motion_track_flags_82(o);
                 /* the slump: row 12 or 11 of the characters' shared list of animations */
-                Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006D57D0[(o->act[3] ? 12 : 11) * 8]);
+                Char_StartMotionRef(o, 0.0f, 10.0f, &gCharSharedMotions[o->act[3] ? 12 : 11]);
                 break;
             }
         }
@@ -363,20 +357,20 @@ void Char_StepStruckF2(DrawObjFull *o) {
     case 10:
         /* Pieces 10 to 12: slump down the wall; then sit against it (action 1, step 0x81). */
         o->act[2]++; /* on to the next piece */
-        o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
+        o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         /* the slump: row 11 or 12 of the characters' shared list of animations */
-        Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006D57D0[(o->act[3] == 0 ? 11 : 12) * 8]);
+        Char_StartMotionRef(o, 0.0f, 10.0f, &gCharSharedMotions[o->act[3] == 0 ? 11 : 12]);
         break;
     case 11:
-        o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
+        o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[2]++; /* on to the next piece */
         }
         break;
     case 12:
-        o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
+        o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it */
         o->act[0] = 1;
         o->act[1] = 0x81;
         o->act[2] = 0;

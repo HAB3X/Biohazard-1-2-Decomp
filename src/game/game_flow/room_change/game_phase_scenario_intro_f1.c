@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > game flow > room change > game_phase_scenario_intro_f1.c */
-/* File 1's phase 14: how a scenario begins, and its opening music.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* File 1's phase 14: how a scenario begins, and its opening music. */
 
 #include "common.h"
 #include "enums/character.h"
@@ -44,10 +42,7 @@ void Room_SendMemberNotice(s32 a);
      all at once without music, but it is off in the released game (disabled_feature_query_zero always answers 0);
    7 start the first scene and its movies when the music stream is ready;
    8 play the scene until its movie ends or it is skipped (online: when every player has pressed skip);
-   9 fade out for 5 or 10 frames, put the players in their rooms and go to phase 1.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   9 fade out for 5 or 10 frames, put the players in their rooms and go to phase 1. */
 void GamePhase_ScenarioIntro(void) {
     GameState *g = &gGame;
     u32 i;
@@ -207,10 +202,7 @@ void GamePhase_ScenarioIntro(void) {
 
 
 /* Says whether Mark is one of the characters in this game: 1 yes, 0 no (online it reads the four players' roster).
-   ScenarioIntro_StartMusic uses it to pick Outbreak's opening tune.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   ScenarioIntro_StartMusic uses it to pick Outbreak's opening tune. */
 s32 IsMarkInGame(void) {
     s32 i;
 
@@ -235,10 +227,7 @@ s32 IsMarkInGame(void) {
 
 /* Starts the opening tune of the scenario's first scene on stream channel 1 (GamePhase_ScenarioIntro step 6):
    Outbreak picks by our character from one list when Mark is not in the game and another when he is; The Hive, Below
-   Freezing Point and Decisions, Decisions have one tune each; Hellfire none. The argument is not read.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Freezing Point and Decisions, Decisions have one tune each; Hellfire none. The argument is not read. */
 void ScenarioIntro_StartMusic(s16 a) {
     switch (gOptions.scenario) {
     case SCENARIO_OUTBREAK:

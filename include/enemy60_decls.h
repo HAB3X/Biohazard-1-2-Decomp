@@ -8,7 +8,7 @@
 void Enemy60_RunAppearAction();
 void Enemy60_UnusedActionFour();
 void Enemy60_UnusedActionThree();
-void func_006D6AD0();
+void Enemy60_RunSparkAction();
 void func_006D6CB0();
 void func_006D6CC0();
 

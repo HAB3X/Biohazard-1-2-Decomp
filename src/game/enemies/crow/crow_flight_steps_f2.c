@@ -1,14 +1,15 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > crow > crow_flight_steps_f2.c */
-/* File 2's crow in the air. */
+/* How the second kind of crow in File 2 (enemy type 49) flies: after its target, and along its route. The first kind's
+   steps are in crow_step_follow_target_f2.c and crow_step_fly_about_f2.c. */
 
 #include "common.h"
 #include "crow_flight_steps_f2.h"
 
 /* Turns it away from a wall, to the side of `turn`.
    File 2 only. */
-static inline void Crow_TurnFromWall(ActorF2 *o, s32 d) {
-    if ((s16)d >= 0) {
+static inline void Crow_TurnFromWall(ActorF2 *o, s32 turn) {
+    if ((s16)turn >= 0) {
         o->unk9A = gFrameStep * 0x400;
     } else {
         o->unk9A = -gFrameStep * 0x400;
@@ -17,8 +18,8 @@ static inline void Crow_TurnFromWall(ActorF2 *o, s32 d) {
 
 /* Crow_TurnFromWall, by a third more.
    File 2 only. */
-static inline void Crow_TurnFromWallFast(ActorF2 *o, s32 d) {
-    if ((s16)d >= 0) {
+static inline void Crow_TurnFromWallFast(ActorF2 *o, s32 turn) {
+    if ((s16)turn >= 0) {
         o->unk9A = gFrameStep * 0x555;
     } else {
         o->unk9A = gFrameStep * -0x555;
@@ -40,10 +41,7 @@ static inline void Crow_Bank(ActorF2 *o, s8 way) {
 }
 
 /* Flies about its target, or where it lost it, away from walls and between two heights, leaning as it turns.
-   Runs as entry 8 of the table that func_006F3020 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 8 of the table that func_006F3020 reads. */
 void Crow_StepFlyAtTarget(ActorF2 *o) {
     CrowFlight *c = (CrowFlight *)o;
     u8 kind;
@@ -179,17 +177,14 @@ void Crow_StepFlyAtTarget(ActorF2 *o) {
             }
         }
         if (--o->timer1 <= 0) {
-            func_006F6F10(o);
+            Crow_ChooseActionOnTarget(o);
         }
         break;
     }
 }
 
 /* Flies from nav point to nav point in the same way until it finds a target.
-   Runs as entry 12 of the table that func_006F3020 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 12 of the table that func_006F3020 reads. */
 void Crow_StepFlyRoute(ActorF2 *o) {
     CrowFlight *c = (CrowFlight *)o;
     Vec3 hit;
@@ -216,7 +211,7 @@ void Crow_StepFlyRoute(ActorF2 *o) {
         }
         Enemy_SetMotion((Thing *)o, 7, 20.0f);
         Actor_SetTrackRestartMarks(o);
-        o->unkCB7 = flGetHierarchySI(o->pos, -1);
+        o->unkCB7 = Nav_NearestNodeInGroup(o->pos, -1);
         o->unkCB6 = o->unkCB7;
         o->unkCB7 = Nav_NeighbourToward(o->unkC60, o->pos, o->unkCB6, 0, -1, o->rot[1]);
     case 1:

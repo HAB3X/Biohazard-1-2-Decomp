@@ -12,8 +12,7 @@
    - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
      vouches for it.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -58,13 +57,11 @@ extern X509_NAME_ENTRY *X509_NAME_ENTRY_new();
 extern void X509_NAME_ENTRY_free(X509_NAME_ENTRY *a);
 
 /* Reads one packed part of a certificate name (which part it is, and its text), making the record if none is given,
-   and moves the read position past it. Out: the record, or nothing with an error noted. The error notes the line of
-   SSLeay's source that failed (62 to 69), which is why those numbers are set below.
+   and moves the read position past it. Out: the record, or nothing with an error noted. The c.line numbers
+   are the lines of SSLeay's source (62 to 69); they are stored but never read.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9F880.c func_00B9F880
 X509_NAME_ENTRY *d2i_X509_NAME_ENTRY(X509_NAME_ENTRY **a, unsigned char **pp, long length) {
     ASN1_CTX c;

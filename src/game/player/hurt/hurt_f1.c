@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > player > hurt > hurt_f1.c */
 /* A character falling off an edge after a hit (action 3, step 0x15 of File 1): into water, onto a floor below, or
-   into a drop with no floor, where it dies.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   into a drop with no floor, where it dies. */
 
 #include "common.h"
 #include "object.h"
@@ -36,18 +33,14 @@ typedef struct {
    - no floor within 200 below: it falls, its model drops out of sight for 2 seconds, and it dies (action 4, step 5).
    Runs every frame while the character is in action 3, step 0x15 (Char_RunActionThree); you see it fall. In: o, the
    character. Out: nothing.
-   Name: worked out from what it does.
 
    Pieces (act[2]): 0 choose; 0xA to 0xF into water; 0x14 to 0x17 onto a floor; 0x1E and 0x1F the deadly fall.
    Speeds are in game units a frame, written for the game's 30 frames a second and halved at 60 (the `/ 2`,
-   File 2's COLLECTION only).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   File 2's COLLECTION only). */
 void Actor_StepFall(DrawObjFull *o) {
     u8 floor = 0;
 
-    /* For this frame: it keeps its floor, nothing can hit it, its animation moves it its own distance, bit 0x10 (not
+    /* For this frame: it keeps its floor, nobody pushes it, its animation moves it its own distance, bit 0x10 (not
        known yet). */
     o->moveFlags |= 0x1E;
     o->unk31[1] = 0xFF; /* the no-hit timer: it can never be hit while it falls */

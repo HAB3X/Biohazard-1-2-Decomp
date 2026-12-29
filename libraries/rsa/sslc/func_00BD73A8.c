@@ -6,8 +6,7 @@
    ssl_cipher_get_evp: the cipher and digest a cipher suite's algorithm bits select; 0 unless both exist.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD73A8.c.
    Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways); cipher: one
-   way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md. */
 
 typedef struct env_md_st EVP_MD;
 
@@ -28,9 +27,7 @@ extern EVP_MD *ssl_digest_methods[2];
 /* Finds the scrambling method and the fingerprint method a cipher choice stands for. Out: 1 when both are available,
    0 when not.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BD73A8.c func_00BD73A8
 int ssl_cipher_get_evp(SSL_CIPHER *c, EVP_CIPHER **enc, EVP_MD **md) {
     int i;

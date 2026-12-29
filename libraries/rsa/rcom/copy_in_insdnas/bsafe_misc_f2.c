@@ -4,9 +4,7 @@
    block, the cancel check, mixing 8 bytes); the same code as netdnas's bsafe_misc.c. The DNAS check (Sony's disc and
    network check, run before File 2 goes online) uses the library to scramble, unscramble and check its data; the
    player sees only the check's progress. Words such as pool, block and round keys are explained in
-   libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -32,18 +30,14 @@ extern void DES(void *a, void *b, void *c);
 
 /* Notes a block of memory in a pool's list with no clean-up function: it calls the pool's "note a block" step
    (func_006C4A20, in rcom_extra_nsa_f2.c) with the pool, the size and the block, and 0 for the clean-up function.
-   Out: 0, or 600 when the list cannot grow. Runs during the DNAS check, when the library hands a block to a pool.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Out: 0, or 600 when the list cannot grow. Runs during the DNAS check, when the library hands a block to a pool. */
 s32 func_006C4A08(void *a, void *b, s32 c) {
     return func_006C4A20(a, b, c, 0);
 }
 
 /* Notes a block of memory and its clean-up function in a pool's list, with the size given as 0: it calls the pool's
    "note a block" step (func_006C4A20, in rcom_extra_nsa_f2.c). Out: 0, or 600 when the list cannot grow. Runs during
-   the DNAS check, when the library hands a record that cleans itself up to a pool.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the DNAS check, when the library hands a record that cleans itself up to a pool. */
 s32 func_006C4D50(void *a, s32 b, s32 c) {
     return func_006C4A20(a, 0, b, c);
 }
@@ -51,9 +45,7 @@ s32 func_006C4D50(void *a, s32 b, s32 c) {
 /* Frees every block of a memory pool without wiping them first (the 0 passed to the reset), then the pool's list and
    the pool itself, and sets the caller's pointer to nothing. Out: 0. Runs during the DNAS check, when a pool is no
    longer needed.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 s32 U_MemPoolDestroy(Pool **pp) {
     U_MemPoolReset(*pp, 0);
     func_006C8E58((*pp)->entries);
@@ -64,9 +56,7 @@ s32 U_MemPoolDestroy(Pool **pp) {
 
 /* Frees a memory pool as U_MemPoolDestroy does, but wipes every block with zeros first (the 1 passed to the reset),
    so no key data is left in memory. Out: 0. Runs during the DNAS check, when a pool that held keys is no longer
-   needed.
-   Games: File 2 only.
-   Versions: Japanese. */
+   needed. */
 s32 func_006C47E8(Pool **pp) {
     U_MemPoolReset(*pp, 1);
     func_006C8E58((*pp)->entries);
@@ -76,9 +66,7 @@ s32 func_006C47E8(Pool **pp) {
 }
 
 /* Takes a block of the given size from a memory pool and clears it to zeros. Out: 0, or the pool's error. Runs
-   during the DNAS check, when the library needs a cleared block.
-   Games: File 2 only.
-   Versions: Japanese. */
+   during the DNAS check, when the library needs a cleared block. */
 s32 func_006C4968(void *pool, s32 size, void **out) {
     s32 r = U_MemPoolMalloc(pool, size, out);
 
@@ -92,9 +80,7 @@ s32 func_006C4968(void *pool, s32 size, void **out) {
 /* Does triple DES on one 8-byte block: three DES passes, one with each of the three sets of round keys. The sets sit
    128 bytes apart in the working memory (at 0, 0x80 = 128 and 0x100 = 256 bytes in); the first pass writes the
    answer, and the other two work on it in place. Runs during the DNAS check, once for each triple DES block.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void DES_EDE(u8 *p, void *k, void *c) {
     DES(p, k, c);
     DES(p + 0x80, k, k);
@@ -103,9 +89,7 @@ void DES_EDE(u8 *p, void *k, void *c) {
 
 /* The cancel check (RSA's CheckSurrender, the name rcom_extra_plain_f2.c gives it): calls a "may I carry on"
    function, if one is given. Long sums call it now and then, so a caller can stop them. Out: 1 when it asks to stop,
-   else 0. Runs during the DNAS check, inside long RSA sums.
-   Games: File 2 only.
-   Versions: Japanese. */
+   else 0. Runs during the DNAS check, inside long RSA sums. */
 s32 func_006C90C8(Cb *p) {
     if (p == 0) {
         return 0;
@@ -115,9 +99,7 @@ s32 func_006C90C8(Cb *p) {
 
 /* Mixes 8 bytes into 8 others with "exclusive or": each bit of the second flips where the first's bit is set. Out:
    the second. Runs during the DNAS check: the one-call scramblers of bsafe_thunks_f2.c (func_006D5E48) call it three
-   times on each run.
-   Games: File 2 only.
-   Versions: Japanese. */
+   times on each run. */
 u8 *func_006D5E08(u8 *a, u8 *b) {
     s32 i;
 

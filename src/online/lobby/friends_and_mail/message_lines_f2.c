@@ -2,9 +2,7 @@
 /* NETWK.BIN, File 2: the lobby's message boxes: drawing a message page (a list of lines whose last one is marked, from
    D_005DB930 by the box's number) centred on the 640-pixel-wide screen, and the widget task that draws a box's text
    with what each box adds (a sender's ID and handle, a blinking line, a room's name and password). Letters are 20
-   pixels a full-width (two-byte) letter, so a byte is 10 pixels. Start at MsgPage_DrawCentred.
-   Games: File 2 only.
-   Versions: Japanese. */
+   pixels a full-width (two-byte) letter, so a byte is 10 pixels. Start at MsgPage_DrawCentred. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -24,11 +22,8 @@ void MsgPage_DrawCentredShifted(s32 page, s32 dy);
 
 /* Draws message page id moved down by dy dots, for the pages that are drawn centred (the same list as
    func_005511B0's); others draw nothing here. A page is the text of one of the lobby's message boxes, by the box's
-   number (0x1D, 0x23, 0x2C ...); these are the boxes whose lines are each centred on the screen. Name: worked out from
-   what it does.
-   Called every frame by the web browser's message box.
-   Games: File 2 only.
-   Versions: Japanese. */
+   number (0x1D, 0x23, 0x2C ...); these are the boxes whose lines are each centred on the screen.
+   Called every frame by the web browser's message box. */
 void MsgPage_DrawShifted(s32 id, s32 dy) {
     switch ((u8)id) {
     case 0x31:
@@ -56,47 +51,43 @@ void MsgPage_DrawShifted(s32 id, s32 dy) {
 
 /* Sets the depth a message line's text is drawn at (set_active_font_draw_order_second_entry: what it shows in front
    of), by the line's kind (0 -0x22, 1 -0x12, 2 -2, 3 -0x1E), and turns on the font's flag that switches render
-   state 0x6C on (set_active_font_render_flag). Our name says colour; what these depths change on screen is not yet
-   checked.
+   state 0x6C on (set_active_font_render_flag). What these depths change on
+   screen is not yet checked.
 
    Code note: written in the old C style (the parameter's type on its own line), as the original was, so callers
    pass the kind as a whole number.
 
    Called every frame for each message line.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: File 2 only.
-   Versions: Japanese. */
-void MsgLine_SetColour(kind)
+   Name: from the PAL server project's labels. */
+void MsgLine_SetDepth(kind)
 u8 kind;
 {
-    /* @bug: any other kind passes an unset colour. */
-    s32 color;
+    /* @bug: any other kind passes an unset depth. */
+    s32 depth;
 
     switch (kind) {
     case 0:
-        color = -0x22;
+        depth = -0x22;
         break;
     case 1:
-        color = -0x12;
+        depth = -0x12;
         break;
     case 2:
-        color = -2;
+        depth = -2;
         break;
     case 3:
-        color = -0x1E;
+        depth = -0x1E;
         break;
     }
     set_active_font_render_flag(1);
-    set_active_font_draw_order_second_entry(color);
+    set_active_font_draw_order_second_entry(depth);
 }
 
 /* Draws a message line at (x, y) dots. A place mark in it (the two letters %s, D_005F1398) is replaced by a fixed
    text ("1" in the game's data, D_005F1338) drawn in another colour: the colour tag "<C3>" (f2_D_005F13A0) before
    it and "<C7>" (D_005F13A8) after it; in Japanese the text is made full-width (two-byte letters).
    Called every frame for each message line.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void MsgLine_Draw(s16 x, s16 y, char *msg) {
     char name[16];
     char mark[16];
@@ -129,14 +120,10 @@ void MsgLine_Draw(s16 x, s16 y, char *msg) {
 #pragma push
 #pragma opt_propagation off
 /* Draws the lines of a message page, each centred across the 640-pixel screen (10 pixels a byte), at its own height.
-   Runs every frame while such a box is up (the message box's widget task, func_005511B0). Name: worked out from what
-   it does.
+   Runs every frame while such a box is up (the message box's widget task, func_005511B0).
 
    Code note, match: the original was built with a compiler tidy-up switched off (opt_propagation, the #pragma
-   lines); with it on, the rebuilt code reads y again and no longer matches.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   lines); with it on, the rebuilt code reads y again and no longer matches. */
 void MsgPage_DrawCentred(s32 page) {
     NetListLine *l;
     s32 w;
@@ -148,7 +135,7 @@ void MsgPage_DrawCentred(s32 page) {
         s32 y;
         char *text;
 
-        MsgLine_SetColour(l->align);
+        MsgLine_SetDepth(l->layer);
         text = l->text;
         y = l->y;
         w = measure_text_width(text);
@@ -163,15 +150,12 @@ void MsgPage_DrawCentred(s32 page) {
 
 #pragma push
 #pragma opt_propagation off
-/* As MsgPage_DrawCentred, moved down by dy dots, with MessageLine_SetDrawOrder's settings. Name: worked out from what
-   it does.
+/* As MsgPage_DrawCentred, moved down by dy dots, with MessageLine_SetDrawOrder's settings.
 
    Code note, match: the original was built with a compiler tidy-up switched off (opt_propagation, the #pragma
    lines); with it on, the rebuilt code reads y again and no longer matches.
 
-   Called every frame by MsgPage_DrawShifted.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called every frame by MsgPage_DrawShifted. */
 void MsgPage_DrawCentredShifted(s32 page, s32 dy) {
     NetListLine *l;
     s32 w;
@@ -183,7 +167,7 @@ void MsgPage_DrawCentredShifted(s32 page, s32 dy) {
         s32 y;
         char *text;
 
-        MessageLine_SetDrawOrder(l->align);
+        MessageLine_SetDrawOrder(l->layer);
         y = l->y + dy;
         text = l->text;
         w = measure_text_width(text);
@@ -197,10 +181,8 @@ void MsgPage_DrawCentredShifted(s32 page, s32 dy) {
 #pragma pop
 
 /* Sets the depth a message line's text is drawn at (what it shows in front of) by the line's kind: 0 at -0x22, 1 at
-   -0x12, 2 at -2; any other kind passes the kind itself as the depth. Name: worked out from what it does.
-   Called every frame for each message line.
-   Games: File 2 only.
-   Versions: Japanese. */
+   -0x12, 2 at -2; any other kind passes the kind itself as the depth.
+   Called every frame for each message line. */
 void MessageLine_SetDrawOrder(s32 kind) {
     switch ((u8)kind) {
     case 0:
@@ -226,10 +208,7 @@ void MessageLine_SetDrawOrder(s32 kind) {
      2  free the widget
    The box numbers (0x3C, 0x20, 0x16, 0xA5 ...) are the lobby's predefined message boxes, as
    create_predefined_modal_text_callback takes them; the steps below say what each one adds. D_0062ECA3 and
-   D_0062ECAB hold the ID and handle (display name) of the player a box is about.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   D_0062ECAB hold the ID and handle (display name) of the player a box is about. */
 void func_005511B0(NetWidget *w) {
     char buf[80];
     NetListLine *e;
@@ -289,7 +268,7 @@ void func_005511B0(NetWidget *w) {
                 while (1) {
                     ui_draw_set_color((s8)e->unk2);
                     ui_draw_set_size(e->size);
-                    draw_lobby_text(e->x, e->y, e->align, e->text);
+                    draw_lobby_text(e->x, e->y, e->layer, e->text);
                     if ((s8)e->unk0 != 0) {
                         break;
                     }
@@ -301,25 +280,25 @@ void func_005511B0(NetWidget *w) {
                 /* Box 0x3C: a member's ID (8 letters) and name, and the closing word after the name. */
                 nm = w->unk10;
                 ui_draw_set_color(0x12);
-                draw_lobby_text(e[1].x, e[1].y, e[1].align, nm);
+                draw_lobby_text(e[1].x, e[1].y, e[1].layer, nm);
                 ui_draw_set_color(0xD);
                 memset(buf, 0, sizeof(buf));
                 memcpy(buf, nm + 8, 0x10);
                 n = strlen(buf);
-                draw_lobby_text(e[2].x, e[2].y, e[2].align, buf);
+                draw_lobby_text(e[2].x, e[2].y, e[2].layer, buf);
                 ui_draw_set_color(0);
-                draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].align, *D_005DCDC8[0]);
+                draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].layer, *D_005DCDC8[0]);
                 break;
             case 0x20:
                 /* The sender's ID (D_0062ECA3) and handle (D_0062ECAB), and the closing word after the handle. */
             case 0x16:
                 ui_draw_set_color(0x12);
-                draw_lobby_text(e[1].x, e[1].y, e[1].align, D_0062ECA3);
+                draw_lobby_text(e[1].x, e[1].y, e[1].layer, D_0062ECA3);
                 n = strlen(D_0062ECAB);
                 ui_draw_set_color(0x11);
-                draw_lobby_text(e[2].x, e[2].y, e[2].align, D_0062ECAB);
+                draw_lobby_text(e[2].x, e[2].y, e[2].layer, D_0062ECAB);
                 ui_draw_set_color(0);
-                draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].align, *D_005DCDC8[0]);
+                draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].layer, *D_005DCDC8[0]);
                 break;
             case 0x15:
                 /* The same, the handle only when there is one. */
@@ -327,37 +306,37 @@ void func_005511B0(NetWidget *w) {
             case 0x83:
             case 0xB0:
                 ui_draw_set_color(0x12);
-                draw_lobby_text(e[1].x, e[1].y, e[1].align, D_0062ECA3);
+                draw_lobby_text(e[1].x, e[1].y, e[1].layer, D_0062ECA3);
                 n = strlen(D_0062ECAB);
                 if (D_0062ECAB[0] != 0) {
                     ui_draw_set_color(0x11);
-                    draw_lobby_text(e[2].x, e[2].y, e[2].align, D_0062ECAB);
+                    draw_lobby_text(e[2].x, e[2].y, e[2].layer, D_0062ECAB);
                 }
                 ui_draw_set_color(0);
-                draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].align, *D_005DCDC8[0]);
+                draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].layer, *D_005DCDC8[0]);
                 break;
             case 0x5D:
             case 0x60:
                 ui_draw_set_color(0x12);
-                draw_lobby_text(e[1].x, e[1].y, e[1].align, D_0062ECA3);
+                draw_lobby_text(e[1].x, e[1].y, e[1].layer, D_0062ECA3);
                 n = strlen(D_0062ECAB);
                 ui_draw_set_color(0x11);
-                draw_lobby_text(e[2].x, e[2].y, e[2].align, D_0062ECAB);
+                draw_lobby_text(e[2].x, e[2].y, e[2].layer, D_0062ECAB);
                 ui_draw_set_color(0);
-                draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].align, *D_005DCDC8[0]);
+                draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].layer, *D_005DCDC8[0]);
                 break;
             case 0x5E:
             case 0x61:
                 ui_draw_set_color(0x12);
-                draw_lobby_text(e[1].x, e[1].y, e[1].align, D_0062ECA3);
+                draw_lobby_text(e[1].x, e[1].y, e[1].layer, D_0062ECA3);
                 ui_draw_set_color(0x11);
                 n = strlen(D_0062ECAB);
-                draw_lobby_text(e[2].x, e[2].y, e[2].align, D_0062ECAB);
+                draw_lobby_text(e[2].x, e[2].y, e[2].layer, D_0062ECAB);
                 ui_draw_set_color(0);
-                draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].align, *D_005DCDC8[0]);
+                draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].layer, *D_005DCDC8[0]);
                 break;
             case 0x9E:
-                /* Box 0x9E skips its first line and runs on into 0x51's blink. */
+                /* Box 0x9E: the lines after its marked last one, which blink like 0x51's. */
                 e++;
             case 0x51:
                 /* A blinking line: shown for 32 of every 64 frames. */

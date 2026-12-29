@@ -36,10 +36,7 @@ static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
 }
 
 /* Runs action 4, dying or leaving the game: lets go of everything, notes it for the end screen, and runs its step.
-   Runs as entry 4 of the table that Char_RunSecondaryAction and Player_Step read.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that Char_RunSecondaryAction and Player_Step read. */
 void Char_RunDeathAction(DrawObjFull *o) {
     o->status |= 0x04000000;
     o->status &= ~0x08000000;
@@ -105,10 +102,7 @@ void Char_RunDeathAction(DrawObjFull *o) {
 
 /* Steps 0xA3 to 0xAB's check, for one who is held up by another: a button lets go, and so does the other's end of it.
    Returns 1 for a new step.
-   Runs as entries 163 to 172 of the table that Char_RunActionOneChecks reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 163 to 172 of the table that Char_RunActionOneChecks reads. */
 /* match: Char_FindItemSlot has no prototype here: the original takes its result as a full int. */
 s32 Char_CheckShoulderedStep(DrawObjFull *o) {
     DrawObjFull *p = Char_GetLinked(o);
@@ -161,11 +155,11 @@ s32 Char_CheckShoulderedStep(DrawObjFull *o) {
     case 0xAB:
         if (o->ctrl.pressed & 0xE3F) {
             if (is_session_submode_1_or_2() == 1) {
-                o->unkC64 = 2;
-                o->unkC65 = 4;
+                o->jointRequest = 2;
+                o->jointRequestKind = 4;
                 o->unkC66 = Char_GetNetId(p);
                 Char_SendUpdate(o, 8);
-                o->unkC64 = 0;
+                o->jointRequest = 0;
                 start_step(o, 1, 0xAD);
                 o->act[3] = 0;
             } else {
@@ -180,12 +174,9 @@ s32 Char_CheckShoulderedStep(DrawObjFull *o) {
     return 0;
 }
 
-/* Step 0x24's check: turns by the stick and, on the button, takes the item; online it asks the server and waits for the
-   answer. Returns 1 for a new step.
-   Runs as entry 36 of the table that Char_RunActionOneChecks reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Step 0x24's check: turns by the stick while an item is held out and, on the run button, takes it back; online it asks
+   the server and waits for the answer. Returns 1 for a new step.
+   Runs as entry 36 of the table that Char_RunActionOneChecks reads. */
 s32 Char_CheckTakeItemStep(DrawObjFull *o) {
     s32 held;
 
@@ -253,10 +244,7 @@ s32 Char_CheckTakeItemStep(DrawObjFull *o) {
 
 /* Whether p is nearer than `best` in the same room and fit for what is asked (`how`): then its distance becomes `best`.
    Returns p, or NULL.
-   Runs when func_0063A6B0 and func_0063A750 call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when func_0063A6B0 and func_0063A750 call it. */
 DrawObjFull *Char_TakeIfNearer(DrawObjFull *o, DrawObjFull *p, f32 *best, s32 how) {
     Vec3 at;
     f32 d;

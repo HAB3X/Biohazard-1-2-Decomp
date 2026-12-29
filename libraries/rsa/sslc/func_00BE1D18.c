@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    i2d_X509_EXTENSION: DER encoding of an extension, one pass to measure and one to write.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE1D18.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -22,9 +21,7 @@ extern int ASN1_object_size(int constructed, int length, int tag);
    given it only works out the length. Out: the length.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); X509_EXTENSION_dup,
-   i2d_X509_CINF, i2d_X509_CRL_INFO and i2d_X509_REVOKED pass it on to be called.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   i2d_X509_CINF, i2d_X509_CRL_INFO and i2d_X509_REVOKED pass it on to be called. */
 // src: PES6 src/overlays/https/func_00BE1D18.c func_00BE1D18
 int i2d_X509_EXTENSION(X509_EXTENSION *a, unsigned char **pp) {
     int k = 0;

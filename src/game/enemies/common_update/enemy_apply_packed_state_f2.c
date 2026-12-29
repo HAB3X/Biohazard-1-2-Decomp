@@ -7,11 +7,8 @@
 
 /* Unpacks a message with all that matters about an enemy into its set, and into the enemy when it is there: place,
    heading, health, action, and who hit it. Returns the enemy, or NULL.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-ActorF2 *Enemy_ApplySetMessage(SetState *set, SetStateMsg *msg) {
+   Runs when Enemy_ApplyMessage calls it. */
+ActorF2 *Enemy_ApplyHitPlaceMsg42(SetState *set, SetStateMsg *msg) {
     s8 bit = 0;
     s32 at[3];
     s32 v[16];
@@ -79,10 +76,7 @@ ActorF2 *Enemy_ApplySetMessage(SetState *set, SetStateMsg *msg) {
 
 /* Applies message 2: an enemy's place, health and step after a hit, and who hit it, how. Returns the enemy, or NULL.
    match: the constants without a sign give the original's order of the registers.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *Enemy_ApplyHitPlaceMsg2(NetRecord *rec, HitPlaceMsg *msg) {
     s8 left = 0;
     s32 pos[3];
@@ -142,10 +136,7 @@ ActorF2 *Enemy_ApplyHitPlaceMsg2(NetRecord *rec, HitPlaceMsg *msg) {
 
 /* Applies message 3: Enemy_ApplyHitPlaceMsg2 with one value more.
    match: the constants without a sign give the original's order of the registers.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *Enemy_ApplyHitPlaceMsg3(NetRecord *rec, HitPlaceMsg *msg) {
     s8 left = 0;
     s32 pos[3];
@@ -207,10 +198,7 @@ ActorF2 *Enemy_ApplyHitPlaceMsg3(NetRecord *rec, HitPlaceMsg *msg) {
 
 /* Applies message 45: an enemy's health and step after a hit, and who hit it, how. Returns the enemy, or NULL.
    match: the constants without a sign give the original's order of the registers.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *Enemy_ApplyHitStepMsg45(NetRecord *rec, HitStepMsg *msg) {
     s8 left = 0;
     s32 pos[3];

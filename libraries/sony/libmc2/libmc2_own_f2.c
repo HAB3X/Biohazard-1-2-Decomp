@@ -4,8 +4,7 @@
    table lookups and the wrappers around the sockets. Built as the library was, with the compiler of Syphon Filter's
    libmc2 and the later assembler (it fills the branch delay slots). Members are named by offset until their use is
    shown; the functions keep their address names.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libmc2.h"
 #include "sdk/libdbc/libdbc_rpc.h"
@@ -18,9 +17,7 @@ s32 sceDbcGetConnection();
    save or load runs, so the screen keeps moving. In: where to put the job's number and its result. Out: 1 finished, 0
    still running, -1 no job.
    The game's card code (mc_sync in card_jobs.c) calls it every frame while a card job runs.
-   Name: Sony's, from Syphon Filter's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: Sony's, from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002B5F48.c sceMc2CheckAsync
 s32 sceMc2CheckAsync(s32 a, s32 b) {
     return func_00181D30(1, a, b);
@@ -28,30 +25,24 @@ s32 sceMc2CheckAsync(s32 a, s32 b) {
 
 /* Waits until the card job that was started has finished. File 2's copy of sceMc2WaitAsync. In: where to put the job's
    number and its result. Out: 1 finished, -1 no job.
-   File 2's sceMc2End calls it when a job is still running as the library shuts down.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2's sceMc2End calls it when a job is still running as the library shuts down. */
 // src: SYPHON src/lib/func_002B5F48.c func_00181E00
 s32 func_00181E00(s32 a, s32 b) {
     return func_00181D30(0, a, b);
 }
 
-/* Stores two numbers in the record of one of the two card connections. Card writes later pass them to the driver. What
-   they stand for is not known. In: `i`, the connection; `a`, `b`. Out: 1.
-   Looking at a card (func_001831D8) and formatting (func_00183570) call it.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 func_00187838(s32 i, s32 a, s32 b) {
-    D_0027D048[i].unk1C = a;
-    D_0027D048[i].unk20 = b;
+/* Stores the numbers of a card's two spare erase-blocks (kept back for safe writing) in the record of one of the two
+   card connections. Card writes later pass them to the driver. In: `i`, the connection; `block2`, `block1`. Out: 1.
+   Looking at a card (func_001831D8) and formatting (func_00183570) call it. */
+s32 Mc2_SetBackupBlocks(s32 i, s32 block2, s32 block1) {
+    D_0027D048[i].backupBlock2 = block2;
+    D_0027D048[i].backupBlock1 = block1;
     return 1;
 }
 
 /* Stores a card's measurements (page size, pages in an erase-block, page count) in the record of one of the two card
    connections. In: `i`, the connection; `p`, the measurements. Out: 1.
-   _reset_problem_patch calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   _reset_problem_patch calls it. */
 s32 func_00187860(s32 i, DbcBlock *p) {
     D_0027D048[i].unk8 = *p;
     return 1;
@@ -59,9 +50,7 @@ s32 func_00187860(s32 i, DbcBlock *p) {
 
 /* Says whether one of the two card connection records is in use. In: `i`, 0 or 1. Out: 1 when in use; 0 when free or
    the number is out of range.
-   _sceMcCoreDeleteSocket calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   _sceMcCoreDeleteSocket calls it. */
 s32 func_001886C0(u32 i) {
     if (i >= 2) {
         return 0;
@@ -71,9 +60,7 @@ s32 func_001886C0(u32 i) {
 
 /* Gives the controller-port connection that belongs to a card connection. In: `i`, the card connection. Out: its
    number, or -1 when the record is free.
-   File 2's sceMc2CreateSocket calls it to give the game the new connection's number.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2's sceMc2CreateSocket calls it to give the game the new connection's number. */
 s32 func_001887A0(s32 i) {
     if (D_0027D048[i].used == 0) {
         return -1;
@@ -83,17 +70,13 @@ s32 func_001887A0(s32 i) {
 
 /* Says whether a memory card is still plugged in. In: `i`, the card connection. Out: 1 when something is plugged in, 0
    when not.
-   Nearly every card job checks with it first (looking at a card, formatting, wiping, listing, counting blocks).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Nearly every card job checks with it first (looking at a card, formatting, wiping, listing, counting blocks). */
 s32 func_00188530(s32 i) {
     return sceDbcGetConnection(D_0027D048[i].socket) != 3;
 }
 
 /* Finds a free card connection record. Out: 0 or 1, or -1 when both are in use.
-   func_00187D40 and func_001885A0 (opening a connection) call it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   func_001885A0 (opening a connection) calls it. */
 s32 func_00188568(void) {
     s32 i;
 
@@ -117,9 +100,7 @@ typedef struct Mc2Queue {
 extern Mc2Queue D_00278800[2];
 
 /* Marks both cards' "waiting to be written" stores as empty. File 2's copy of _sceMcpInit. Out: 1.
-   File 2's sceMc2Init (func_00180848) calls it when the library starts.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2's sceMc2Init (func_00180848) calls it when the library starts. */
 s32 func_00186AF8(void) {
     s32 i;
 
@@ -170,9 +151,7 @@ Mc2Port D_00216018[2] = {0};
 /* Reads a run of blocks (clusters) from a card. A block is several of the card's pages; this turns block numbers into
    page numbers. In: `port`, the card; `a1`, where to put the data; `a2`, the first block; `a3`, how many. Out: the
    read's result.
-   The block table reader and writer (func_00182A70, _sceMcFatWriteFatData) and the block readers call it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The block table reader and writer (func_00182A70, _sceMcFatWriteFatData) and the block readers call it. */
 s32 func_00186DC8(s32 port, s32 a1, s32 a2, s32 a3) {
     u16 k = D_00216018[port].unk2A;
 
@@ -181,9 +160,7 @@ s32 func_00186DC8(s32 port, s32 a1, s32 a2, s32 a3) {
 
 /* Writes a run of blocks (clusters) to a card. A block is several of the card's pages; this turns block numbers into
    page numbers. In: `port`, the card; `a1`, the data; `a2`, the first block; `a3`, how many. Out: the write's result.
-   Formatting, opening a connection, func_00186E48 and _sceMcFatFlushFatCache call it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Formatting, func_00186E48 and _sceMcFatFlushFatCache call it. */
 s32 func_00186E08(s32 port, s32 a1, s32 a2, s32 a3) {
     u16 k = D_00216018[port].unk2A;
 
@@ -192,9 +169,7 @@ s32 func_00186E08(s32 port, s32 a1, s32 a2, s32 a3) {
 
 /* Writes out the blocks waiting in a card's "waiting to be written" store, if any, and marks the store empty. In: `i`,
    the card. Out: 1 when nothing was waiting; otherwise the write's result.
-   The jobs that change files call it when they finish (create, write, delete, rename).
-   Games: File 2 only.
-   Versions: Japanese. */
+   The jobs that change files call it when they finish (create, write, delete, rename). */
 s32 func_00186E48(s32 i) {
     s32 r = 1;
 
@@ -208,9 +183,7 @@ s32 func_00186E48(s32 i) {
 
 /* Looks for a number in a card's list of 32. likely: the list is the card's bad blocks, so this says whether a block
    is bad. In: `port`, the card; `v`, the number. Out: 1 when it is in the list, 0 when not.
-   Formatting (func_00183570) and func_00187418 call it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Formatting (func_00183570) and func_00187418 call it. */
 s32 func_001873D0(s32 port, s32 v) {
     s32 i;
     Mc2Port *q = &D_00216018[port];
@@ -224,10 +197,10 @@ s32 func_001873D0(s32 port, s32 v) {
 }
 
 /* Reads pages from a card, passing along the option number kept in the card connection's record. In: `i`, the card
-   connection; `a1`, where to put the data; `a2`, the first page; `a3`, how many. Out: nothing.
-   func_00186DC8 calls it for each run of blocks it reads.
-   Games: File 2 only.
-   Versions: Japanese. */
+   connection; `a1`, where to put the data; `a2`, the first page; `a3`, how many. Out: the read's result,
+   left in the register func_00187F80 answers in. func_00186DC8 calls it for each run of blocks it reads. */
+/* match: both functions are declared void here, so the call becomes the last jump (7 instructions). With s32 and
+   `return` the compiler calls and then returns, 12 instructions. */
 void func_00188118(s32 i, s32 a1, s32 a2, s32 a3) {
     func_00187F80(i, a1, a2, a3, D_0027D048[i].unk8.w[3]);
 }
@@ -242,9 +215,7 @@ void sceDbcDeleteSocket();
 
 /* Waits for the card driver's answer to a read, and gives the answer area. Out: the answer area; its success mark is
    cleared when the answer is empty.
-   func_00187F80 (reading pages) calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   func_00187F80 (reading pages) calls it. */
 Mc2Reply *func_001876A8(void) {
     /* Sleep until the "data has arrived" function (sceMc2SifCallback, run when the driver's answer lands) wakes us,
        then refresh the processor's fast copy of the answer. */
@@ -258,9 +229,7 @@ Mc2Reply *func_001876A8(void) {
 
 /* Shuts the lowest layer of the memory card library (File 2's copy): deletes its lock and closes both card
    connections. Out: 1.
-   File 2's sceMc2End calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2's sceMc2End calls it. */
 s32 func_001877C0(void) {
     s32 i;
 
@@ -279,9 +248,7 @@ s32 func_001877C0(void) {
 
 /* Resets what the library remembers about one card: nothing held in memory, the card still to be looked at, not known
    to be formatted, and the current folder back at the top ("/"). In: `i`, the card. Out: 1.
-   File 2's sceMc2CreateSocket calls it for each new connection.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2's sceMc2CreateSocket calls it for each new connection. */
 s32 func_00182858(s32 i) {
     D_002772C8[i].unk800 = -1;
     D_002772C8[i].unk804 = -1;
@@ -300,10 +267,8 @@ s32 func_00182208();
 
 /* Gives the block that follows a given block in a file's chain, with the "in use" mark (0x80000000) taken off. In: `a`,
    the card; `b`, the block; `err`, where to put an error code. Out: the next block. The end-of-chain mark is passed
-   back as it is, with error 0x81010059. Listing a folder (func_00186208) calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
-u32 func_00182BD0(s32 a, s32 b, s32 *err) {
+   back as it is, with error 0x81010059. Listing a folder (func_00186208) calls it. */
+u32 Mc2_GetNextClustOrEnd(s32 a, s32 b, s32 *err) {
     u32 r;
 
     r = func_00182B88(a, b, err);
@@ -320,9 +285,7 @@ u32 func_00182BD0(s32 a, s32 b, s32 *err) {
 
 /* Checks a file name before a card job uses it, and turns it into a full path. In: `a`, the card; `b`, the name; `c`,
    where the full path goes. Out: 0 when fine. 0x81010016 for a bad name. 0x8101005B when it is too long.
-   Most file jobs call it first (create, write, read details, delete, change folder).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Most file jobs call it first (create, write, read details, delete, change folder). */
 s32 func_00184048(s32 a, s32 b, s32 c) {
     if (func_00182670(a, b) == 0 || func_00182278(c) == 0) {
         return 0x81010016;
@@ -346,9 +309,7 @@ s32 CreateSema();
 
 /* Starts the lowest layer of the memory card library (File 2's copy of _sceMcCoreInit): makes its lock and gives both
    card slots the standard card measurements. Out: 1, or 0 when the lock could not be made.
-   File 2's sceMc2Init (func_00180848) calls it when the library starts.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2's sceMc2Init (func_00180848) calls it when the library starts. */
 s32 func_00187730(void) {
     Mc2SemaParam sp;
     s32 i;
@@ -372,9 +333,7 @@ s32 func_00187730(void) {
 
 /* Counts how many blocks a file's chain has. In: `a`, the card; `b`, the chain's first block. Out: the count (0 for an
    empty file); 0x81019002 when the chain is broken; another error code from the card.
-   Writing a file (func_001858D0) calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Writing a file (func_001858D0) calls it. */
 s32 func_001830F0(s32 a, u32 b) {
     s32 err;
     s32 n;
@@ -420,9 +379,7 @@ s32 func_00187D40(s32 slot);
 /* Starts card job number 100 on a card connection and returns at once. The worker (func_00181B18) has no job 100, so
    it does nothing with it. No code in File 2 calls it. In: `a`,
    the connection. Out: 0 when started. 0x81018001 library not started. 0x81018002 no such connection. 0x81010010
-   another job is running.
-   Games: File 2 only.
-   Versions: Japanese. */
+   another job is running. */
 s32 func_00181018(s32 a) {
     /* Step 1. The library must be started and the connection must exist. */
     if (D_00216010 == 0) {
@@ -448,9 +405,7 @@ s32 func_00181018(s32 a) {
 
 /* Checks that a card can be used right now. Most card jobs begin with it. In: `port`, the card.
    Out: 0 when usable. 0x81010013 nothing plugged in. 0x81019003 the card was changed and has not been looked at yet.
-   0x8101002F not formatted.
-   Games: File 2 only.
-   Versions: Japanese. */
+   0x8101002F not formatted. */
 s32 func_00183FA0(s32 port) {
     /* Step 1. Something must be plugged in. */
     if (func_00188530(port) == 0) {
@@ -477,9 +432,7 @@ s32 func_00183FA0(s32 port) {
    two areas in turn, each with a running count. Out: the newer answer; when neither is new, the first area with its
    success mark cleared.
    Every card command waits through it (func_00188138, func_001878A0, func_00187A78, func_00187B78, func_00187C50,
-   func_00187D40).
-   Games: File 2 only.
-   Versions: Japanese. */
+   func_00187D40). */
 Mc2Reply *func_001875D8(void) {
     Mc2Reply *a = &D_0027F140;
     Mc2Reply *b = (Mc2Reply *)((char *)&D_0027F140 + 0x80);
@@ -509,9 +462,7 @@ void sceMc2SifCallback();
 
 /* Sends the card driver its command 13 and gives the answer's result. What command 13 does is not shown here. In: `i`,
    the card connection. Out: the result, or 0 when nothing is plugged in.
-   Looking at a card (func_001831D8) and finding a free block (func_00182D68) send it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Looking at a card (func_001831D8) sends it when the card has been changed. */
 s32 func_00187B78(s32 i) {
     s32 req;
 
@@ -537,9 +488,7 @@ s32 func_00184918();
 
 /* Card job 15: finds a folder by name and counts its free entry places with func_00184918 (File 2's
    _GetFreeEntrySize). In: `port`, the card; `name`. Out: the count, or an error code: 0x81010014 when the name is
-   not a folder.
-   Games: File 2 only.
-   Versions: Japanese. */
+   not a folder. */
 s32 func_00186A30(s32 port, s32 name) {
     u32 info[0x80];
     u32 buf[0x20];
@@ -577,9 +526,7 @@ char *strcpy();
 /* Starts the "change folder" card job (job 12) and returns at once. In: `a`, the connection; `path`, the folder;
    `arg`, where its full path goes. Out: 0 when started. 0x81018001 library not started. 0x81018002 no such connection.
    0x8101005B path of 128 characters or more. 0x81010010 another job is running.
-   func_00182068 (File 2's sceMc2Chdir) calls it; no code in File 2 calls that.
-   Games: File 2 only.
-   Versions: Japanese. */
+   func_00182068 (File 2's sceMc2Chdir) calls it; no code in File 2 calls that. */
 s32 func_00181710(s32 a, char *path, s32 arg) {
     s32 *sem;
 
@@ -614,9 +561,7 @@ s32 func_00181710(s32 a, char *path, s32 arg) {
 
 /* Starts the "rename" card job (job 9) and returns at once. In: `a`, the connection; `path1`, the entry; `path2`, its
    new name. Out: 0 when started; the same error codes as the other job starters.
-   func_00181FE8 (File 2's sceMc2Rename) calls it; no code in File 2 calls that.
-   Games: File 2 only.
-   Versions: Japanese. */
+   func_00181FE8 (File 2's sceMc2Rename) calls it; no code in File 2 calls that. */
 s32 func_00181910(s32 a, char *path1, char *path2) {
     /* Step 1. The checks. */
     if (D_00216010 == 0) {
@@ -647,9 +592,7 @@ s32 func_00181910(s32 a, char *path1, char *path2) {
 
 /* Starts card job 15, counting a folder's free entry places (see func_00186A30), and returns at once. In: `a`, the
    connection; `path`, the folder. Out: 0 when started; the same error codes as the other job starters. File 2's
-   sceMc2GetEntSpace (func_00182168, which waits for the answer) calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   sceMc2GetEntSpace (func_00182168, which waits for the answer) calls it. */
 s32 func_00181A30(s32 a, char *path) {
     /* Step 1. The checks. */
     if (D_00216010 == 0) {
@@ -679,9 +622,7 @@ s32 func_00181A30(s32 a, char *path) {
 
 /* Erases one erase-block of a memory card (card command 9). File 2's copy of _sceMcCoreBlockErase. In: `i`, the card
    connection; `a`, which block. Out: 1 when erased, 0 on failure.
-   func_00183EA0 calls it, once for each erase-block, when a card's formatting is wiped.
-   Games: File 2 only.
-   Versions: Japanese. */
+   func_00183EA0 calls it, once for each erase-block, when a card's formatting is wiped. */
 s32 func_00188400(s32 i, s32 a) {
     s32 req;
 
@@ -712,9 +653,7 @@ s32 func_00188400(s32 i, s32 a) {
 /* Asks whether the card in a slot has been changed since last time (card command 12). File 2's copy of
    _sceMcCoreCheckNewCard. In: `i`, the card connection. Out: 1 for a new card, 0 for the same one or nothing plugged
    in.
-   Most card jobs check with it (through func_00186B50 and func_00183FA0) that the card has not been swapped.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Most card jobs check with it (through func_00186B50 and func_00183FA0) that the card has not been swapped. */
 s32 func_00187C50(s32 i) {
     s32 req;
 
@@ -739,9 +678,7 @@ s32 func_00187C50(s32 i) {
 /* Sends the card driver its command 4 with the card's measurements (page size, pages in an erase-block, page count) and
    gives the answer's result. What the driver does with command 4 is not known yet. In: `i`, the card connection. Out:
    the result, or 0 when nothing is plugged in. Most card jobs send it (through func_00186B70 and func_00183FA0) to
-   check the card still answers before they start.
-   Games: File 2 only.
-   Versions: Japanese. */
+   check the card still answers before they start. */
 s32 func_00187A78(s32 i) {
     s32 req;
 
@@ -767,9 +704,7 @@ s32 func_00187A78(s32 i) {
 
 /* Reads the console's clock through the memory card driver (card command 10). File 2's copy of _sceMcCoreReadClock.
    In: `i`, the card connection; `out`, where to put the date and time. Out: non-zero when read, 0 when not.
-   Formatting, creating a file, writing a file and changing a folder's settings call it to stamp the date.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Formatting, creating a file, writing a file and changing a folder's settings call it to stamp the date. */
 s32 func_00187E78(s32 i, Mc2Pair *out) {
     s32 req;
     Mc2Reply *r;
@@ -799,9 +734,7 @@ s32 func_00187E78(s32 i, Mc2Pair *out) {
 /* Writes the data of the last write again, to other pages of the card (card command 11). File 2's copy of
    _sceMcCoreWriteSameData. In: `i`, the card connection; `sec`, the first page; `n`, how many. Out: `n` when written,
    0 on failure.
-   No code in File 2 calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   No code in File 2 calls it. */
 s32 func_001882C8(s32 i, s32 sec, s32 n) {
     s32 req;
 
@@ -835,9 +768,7 @@ s32 func_001882C8(s32 i, s32 sec, s32 n) {
 /* Asks a memory card for its measurements: page size, pages in an erase-block, and page count (card command 3). File
    2's copy of _sceMcCoreGetCardSpec. In: `i`, the card connection; `dst`, where to put them. Out: 1 when read, 0 when
    no card answers.
-   Looking at a card calls it (through func_00186B30).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Looking at a card calls it (through func_00186B30). */
 s32 func_001878A0(s32 i, DbcBlock *dst) {
     s32 req;
     Mc2Reply *r;
@@ -884,9 +815,7 @@ s32 func_001829E0();
 /* Reads one entry of the card's "which block follows which" table (File 2's copy of _sceMcFatReadFatData). The table
    is read from the card a piece at a time, and the last piece is kept in memory. In: `slot`, the card; `n`, the entry;
    `err`, where to put an error code. Out: the entry's value.
-   The card code calls it whenever it follows a file's chain of blocks or looks for free blocks.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The card code calls it whenever it follows a file's chain of blocks or looks for free blocks. */
 s32 func_00182A70(s32 slot, s32 n, s32 *err) {
     /* Step 1. Which piece of the table holds this entry, and where in the piece. */
     s32 lo = n % 256;
@@ -958,13 +887,11 @@ extern u32 D_0027C840[];
 
 /* Looks over a card for erase-blocks that are not blank, from the second on, and lists up to 16 of them. A blank block
    reads as all ones. In: `port`, the card; `info`, its measurements; `out`, where the list goes. Out: 1.
-   Formatting (func_00183570) calls it when the card has no list of bad blocks yet, so they are left out of use.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Formatting (func_00183570) calls it when the card has no list of bad blocks yet, so they are left out of use. */
 s32 func_00187460(s32 port, DbcBlock *info, s32 *out) {
     u32 per;
     u32 *buf = D_0027C840;
-    s32 clusters;
+    s32 blocks;
     s32 n;
     s32 i;
     s32 k;
@@ -972,11 +899,11 @@ s32 func_00187460(s32 port, DbcBlock *info, s32 *out) {
     s32 page;
 
     /* How many erase-blocks the card has. */
-    clusters = info->w[2] / info->w[1];
+    blocks = info->w[2] / info->w[1];
     n = 0;
     /* For each block: read its first 2,048 bytes and look for any value other than all ones. A block with something in
        it goes on the list. Stop at 16. */
-    for (i = 1; i < clusters; i++) {
+    for (i = 1; i < blocks; i++) {
         if (n >= 16) {
             return 1;
         }
@@ -1007,9 +934,7 @@ typedef struct Mc2FreeCursor {
 extern Mc2FreeCursor D_00277B58[];
 
 /* Finds a free block on a card, for a file that is growing. In: `port`, the card; `err`, where to put an error code.
-   Out: the block's number; error 0x8101001C when the card is full.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Out: the block's number; error 0x8101001C when the card is full. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatGetFreeClust
 s32 func_00182D68(s32 port, s32 *err) {
     Mc2Port *card = &D_00216018[port];
@@ -1069,9 +994,7 @@ extern char D_00229F80[] __attribute__((aligned(4)));   /* "Sony PS2 Memory Card
    asks again). 0x8101002F not formatted. 0x81010013 nothing answers. 0x8101006F cannot be read. 0x81010086 format too
    old.
    Step map: (1) is something plugged in; (2) has the card changed; (3) if so, read its header and check it; (4)
-   report; (5) tell the caller once about a change.
-   Games: File 2 only.
-   Versions: Japanese. */
+   report; (5) tell the caller once about a change. */
 // src: SYPHON src/lib/func_002B7360.c _sceMcFatGetInfo
 s32 func_001831D8(s32 port, Mc2CardInfo *info) {
     s32 spec[2];
@@ -1133,10 +1056,10 @@ s32 func_001831D8(s32 port, Mc2CardInfo *info) {
         if (n < 11) {
             return 0x81010086;
         }
-        /* Repair the header if an earlier, interrupted write left it half done; pass two of its numbers to the
-           driver. */
+        /* Take the card's measurements and its two spare erase-blocks from the header and tell the card driver about
+           them. */
         func_00183180(port, card);
-        func_00187838(port, card->unk44, card->unk40);
+        Mc2_SetBackupBlocks(port, card->unk44, card->unk40);
         func_00187D40(port);
         /* Count the usable blocks, and note where the usable area ends. */
         cluster = card->unk34;
@@ -1208,9 +1131,7 @@ s32 func_001840A8(s32 port, Mc2Dirent *out, s32 *pos, char *name, s32 cluster, s
    0x81019FFF when a folder on the way does not exist. 0x8101000D when a name on the way carries the hidden mark
    (0x2000; such entries may not be opened, and folder lists leave them out).
    0x81019002 when the card's top folder is damaged.
-   Every file job calls it to find its file or folder (create, write, read details, list, change settings).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Every file job calls it to find its file or folder (create, write, read details, list, change settings). */
 // src: SYPHON src/lib/func_002B84E0.c _sceMcFatSearchFile
 s32 func_00184320(s32 port, char *path, Mc2Dirent *st, s32 *x, s32 *y) {
     Mc2Dirent buf;
@@ -1306,9 +1227,7 @@ s32 func_00182C38();
    @bug: when the folder has no "." entry, the path that adds a block returns 0x81019002 itself instead of -1 with
    `err` set, as the other path does.
    Code note: the update of the folder's count is written out twice (once where a free place is found, once after a
-   new block), as only this form rebuilds the original.
-   Games: File 2 only.
-   Versions: Japanese. */
+   new block), as only this form rebuilds the original. */
 // src: SYPHON src/lib/func_002B8C10.c _CreateEntry
 s32 func_00184A48(s32 port, Mc2Dirent *entry, u32 cluster, s32 skip, s32 *err) {
     Mc2Dirent buf;
@@ -1418,9 +1337,7 @@ s32 func_00184A48(s32 port, Mc2Dirent *entry, u32 cluster, s32 skip, s32 *err) {
 }
 
 /* Sets a folder's "last changed" date to a given time. Called after anything in the folder is changed. In: `port`, the
-   card; `pos`, the folder's first block; `clock`, the console clock's reading. Out: 0, or an error code.
-   Games: File 2 only.
-   Versions: Japanese. */
+   card; `pos`, the folder's first block; `clock`, the console clock's reading. Out: 0, or an error code. */
 s32 func_00184F18(s32 port, s32 pos, u8 *clock) {
     Mc2Dirent ent;
     Mc2Dirent dot;
@@ -1455,15 +1372,13 @@ s32 func_00186E48();
 
 /* Changes a folder's mode (its on-off settings, such as "may not be copied") and sets its "last changed" date to now.
    Card job 13. In: `port`, the card; `path`, the folder; `mode`, the new settings. Out: 0 when done. 0x81010014 when
-   the path is not a folder. 0x8101006F on a card error. The card worker (func_00181B18) runs it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the path is not a folder. 0x8101006F on a card error. The card worker (func_00181B18) runs it. */
 s32 func_00186728(s32 port, char *path, u16 mode) {
     char full[0x80];
     Mc2Dirent ent;
     u8 clock[8];
     s32 pos;
-    s32 flag;
+    s32 index;
     s32 r;
     s32 year;
 
@@ -1476,7 +1391,7 @@ s32 func_00186728(s32 port, char *path, u16 mode) {
     if (r != 0) {
         return r;
     }
-    r = func_00184320(port, full, &ent, &pos, &flag);
+    r = func_00184320(port, full, &ent, &pos, &index);
     if (r != 0x81010011) {
         return r;
     }
@@ -1495,7 +1410,7 @@ s32 func_00186728(s32 port, char *path, u16 mode) {
     ent.modified.min = (clock[2] >> 4) * 10 + (clock[2] & 0xF);
     ent.modified.sec = (clock[1] >> 4) * 10 + (clock[1] & 0xF);
     /* Step 4. Write the entry back, then write everything held in memory to the card. */
-    r = func_00184770(port, &ent, pos, flag);
+    r = func_00184770(port, &ent, pos, index);
     if (r != 0) {
         return r;
     }
@@ -1504,9 +1419,7 @@ s32 func_00186728(s32 port, char *path, u16 mode) {
 
 /* Reads one entry's details from a memory card: name, dates, size and mode. Card job 14. In: `port`, the card; `path`;
    `out`, where to put them. Out: 0 when found, or an error code.
-   The card worker (func_00181B18) runs it for job 14, when the save screens check that a save exists.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The card worker (func_00181B18) runs it for job 14, when the save screens check that a save exists. */
 s32 func_00185048(s32 port, char *path, Mc2Stat *out) {
     Mc2Dirent ent;
     char unused[0x20]; /* code note: 32 bytes the original keeps here and never uses */
@@ -1549,10 +1462,7 @@ void *memcpy();
 
 /* Turns a value from the console's clock into an ordinary number. In that form the tens digit and the units digit
    each take one half of a byte, so the byte programmers write 0x59 is 59. The card code calls it when it stamps a
-   save with the date (creating, writing and formatting).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   save with the date (creating, writing and formatting). */
 static __inline__ s32 bcd_to_int(u32 v) {
     s32 tens = (v >> 4) * 10;
 
@@ -1568,9 +1478,7 @@ static __inline__ s32 bcd_to_int(u32 v) {
    Step map: (1) checks; (2) is there room; (3) for a folder, take a block; (4) build the entry with today's date and
    put it in its folder; (5) for a folder, write its "." and ".." entries; (6) update the parent's date and write
    everything out.
-   The card worker (func_00181B18) runs it for the "create a file" and "make a folder" jobs.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The card worker (func_00181B18) runs it for the "create a file" and "make a folder" jobs. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatCreateFile
 s32 func_00185138(s32 port, char *path, s32 mode) {
     Mc2Dirent parent;
@@ -1724,9 +1632,7 @@ s32 func_00185138(s32 port, char *path, s32 mode) {
    damaged. 0x8101006F on a card error.
    Step map: (1) checks; (2) is there room for the new blocks; (3) an empty file gets its first block; (4) write block
    by block, adding blocks at the chain's end; (5) set the size and dates and write everything out.
-   The card worker (func_00181B18) runs it for the "write a file" job.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The card worker (func_00181B18) runs it for the "write a file" job. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatWriteFile
 s32 func_001858D0(s32 port, char *path, char *data, s32 off, s32 len) {
     Mc2Dirent st;
@@ -1943,9 +1849,7 @@ typedef struct Mc2DirOut {
    Out: 0 when listed. 0x81010013 nothing plugged in. 0x8101006F the card has not been looked at and found formatted
    yet. 0x81010016 bad path.
    0x81010014 not a folder. 0x81019002 the folder is damaged.
-   The card worker (func_00181B18) runs it for the "list a folder" job.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The card worker (func_00181B18) runs it for the "list a folder" job. */
 // src: SYPHON src/lib/func_002BA220.c _sceMcFatGetDir
 s32 func_00186208(s32 port, char *path, s32 skip, s32 max, Mc2DirOut *out, s32 *count) {
     char buf[0x80];
@@ -2033,7 +1937,7 @@ s32 func_00186208(s32 port, char *path, s32 skip, s32 max, Mc2DirOut *out, s32 *
             }
             return 0;
         }
-        cl = func_00182BD0(port, cl, &err);
+        cl = Mc2_GetNextClustOrEnd(port, cl, &err);
         if (err == 0x81010059) {
             return 0x81019002;
         }
@@ -2087,7 +1991,7 @@ s32 func_00186208(s32 port, char *path, s32 skip, s32 max, Mc2DirOut *out, s32 *
         if (done == 1) {
             break;
         }
-        cl = func_00182BD0(port, cl, &err);
+        cl = Mc2_GetNextClustOrEnd(port, cl, &err);
         if (err == 0x81010059) {
             return 0x81019002;
         }
@@ -2110,9 +2014,7 @@ extern char f2_D_00229FF0[];
 
 /* Tells the card driver the card's measurements (card command 6). File 2's copy of _sceMcCoreWriteBack. In: `i`, the
    card connection. Out: the driver's answer; 0 when nothing is plugged in or the measurements are not known.
-   func_00183FA0 (the check before most jobs), looking at a card and counting blocks call it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   func_00183FA0 (the check before most jobs), looking at a card and counting blocks call it. */
 s32 func_00187D40(s32 i) {
     s32 req;
 
@@ -2128,8 +2030,8 @@ s32 func_00187D40(s32 i) {
     D_0027D0C0.unk8 = D_0027D048[i].unk8.w[0];
     D_0027D0C0.unkC = D_0027D048[i].unk8.w[1];
     D_0027D0C0.unk10 = D_0027D048[i].unk8.w[2];
-    D_0027D0C0.unk14 = D_0027D048[i].unk20;
-    D_0027D0C0.unk18 = D_0027D048[i].unk1C;
+    D_0027D0C0.unk14 = D_0027D048[i].backupBlock1;
+    D_0027D0C0.unk18 = D_0027D048[i].backupBlock2;
     D_0027D0C0.unk24 = D_0027D048[i].unk8.w[3];
     /* Step 3. Send it, trying until it is taken, and wait for the answer. */
     req = 0x2080;
@@ -2152,9 +2054,7 @@ s32 func_00188568();
 /* Opens a connection to a memory card slot through the controller-port layer (File 2's copy of
    _sceMcCoreCreateSocket). In: `in`, the port and slot, and the caller's options; `work` is not used. Out: which of the two connection records
    was used, or -1.
-   File 2's sceMc2CreateSocket calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2's sceMc2CreateSocket calls it. */
 s32 func_001885A0(const sceMc2SocketParam *in, void *work) {
     DbcSocketParam s;
     s32 i;
@@ -2181,8 +2081,8 @@ s32 func_001885A0(const sceMc2SocketParam *in, void *work) {
     }
     /* Step 3. Mark the record in use and give it the standard card measurements. */
     D_0027D048[i].used = 1;
-    D_0027D048[i].unk1C = 0;
-    D_0027D048[i].unk20 = 0;
+    D_0027D048[i].backupBlock2 = 0;
+    D_0027D048[i].backupBlock1 = 0;
     D_0027D048[i].unk8.w[0] = 0x200;
     D_0027D048[i].unk8.w[1] = 0x10;
     D_0027D048[i].unk8.w[2] = 0x4000;
@@ -2202,9 +2102,7 @@ extern char f2_D_00229FB0[];
    Step map: (1) forget the old card and read its measurements; (2) find its bad blocks; (3) write a new header; (4)
    lay out the "which block follows which" table; (5) mark every usable block free; (6) make the top folder; (7) write
    everything out and look at the card afresh.
-   The card worker (func_00181B18) runs it for the "format" job.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The card worker (func_00181B18) runs it for the "format" job. */
 s32 func_00183570(s32 port) {
     DbcBlock info;
     u8 rtc[8];
@@ -2278,7 +2176,7 @@ s32 func_00183570(s32 port) {
     while ((r = func_001873D0(port, sb->unk44))) {
         sb->unk44--;
     }
-    func_00187838(port, sb->unk44, sb->unk40);
+    Mc2_SetBackupBlocks(port, sb->unk44, sb->unk40);
     /* Step 4. Work out how many blocks the table needs, and how many blocks are needed to list where the table's
        blocks are. Give each a good block, skipping bad ones, and write empty table blocks. */
     fat_clusters = (sb->unk30 * 4 - 1) / 1024 + 1;

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > integrate_type7_local_displacement_apply_two_f1_decls.h */
+/* FILE 1 ONLY | include > integrate_type7_local_displacement_apply_two_f1_decls.h */
 #ifndef INTEGRATE_TYPE7_LOCAL_DISPLACEMENT_APPLY_TWO_F1_DECLS_H
 #define INTEGRATE_TYPE7_LOCAL_DISPLACEMENT_APPLY_TWO_F1_DECLS_H
 

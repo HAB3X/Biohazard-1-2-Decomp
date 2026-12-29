@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_pool.c */
 /* netdnas: finding a block in a memory pool, from RSA's scrambling library (the code is the library's own, as open-bn
    has it). A memory pool is the list of memory blocks one job takes, so all of them can be given back together. The
-   words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   words these comments use are explained in libraries/README.md. */
 
 #define B_MemoryPoolFindAllocedObject func_00724328
 
@@ -13,9 +12,7 @@
 /* Looks through a memory pool's list for the entry of a given block of memory. Out: the entry, or 0 when the pool does
    not have the block (or no block is given).
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolFindAllocedObject
 BsafePoolEntry *B_MemoryPoolFindAllocedObject(BsafeMemoryPool *pool, void *dataPtr)
 {

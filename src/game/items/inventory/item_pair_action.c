@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > items > inventory > item_pair_action.c */
-/* File 1's check for loading a weapon: when the player combines two items on the item screen, this answers whether
-   the character must play a loading action (putting rounds in a gun, or filling a loader) and which one.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The check for loading a weapon: when the player combines two items on the item screen, this answers whether the
+   character must play a loading action (putting rounds in a gun, or filling a loader) and which one. */
 
 #include "common.h"
 #include "object.h"
@@ -59,11 +56,7 @@ enum {
 
    Pieces: sort each item into one of the kinds listed in the list above this function (nothing, weapon, loader A,
    loader B, filler); check the character is free; pick the answer from the two kinds; check the weapon really takes
-   that loader, or pick its loading style.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   that loader, or pick its loading style. */
 u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
     u8 r;
     u8 kindFirst;
@@ -93,7 +86,8 @@ u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
     if (Char_ItemActionBlocked(o, 3)) {
         return 0xFF;
     }
-    /* The answer by the two kinds. A loader passes its rounds on only when it holds more than the weapon. */
+    /* The answer by the two kinds. In File 1 a loader passes its rounds on only when it holds more than the weapon; in
+       File 2 it always does. */
     switch (kindFirst) {
     case PAIR_WEAPON:
         switch (kindSecond) {

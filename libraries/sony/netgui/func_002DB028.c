@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DB028.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #define printf scePrintf
 #include "http/m2c.h"
 
@@ -19,9 +18,7 @@ extern char sce_cbfunc[];
    through it. In: `arg0`, the connection (netcnfif_driver); `arg1`, the request area; `arg2`, the request's number
    (include/sdk/libnetcnfif.h). Out: 0 when sent, a negative number on failure.
    Called by sceNetcnfifGetAddr, sceNetcnfifDeleteAll, sceNetcnfifAddEntry, sceNetcnfifGetList and others.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's symbol table. */
 // src: PES6 src/sdk/netcnfif/sce_call_rpc.c sce_call_rpc
 s32 sce_call_rpc(void *arg0, void *arg1, s32 arg2) {
     s32 temp_v0;

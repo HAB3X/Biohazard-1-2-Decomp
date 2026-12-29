@@ -1,10 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > net_level2_list.c */
-/* NETWK.BIN: leaving a lobby, the number of rooms, and who has entered a room's match.
+/* NETWK.BIN: leaving a lobby, the number of rooms, and how many wait for a room's match.
  * Each function stands alone; read them in any order.
  *
- * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_level2_list.c.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+ * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_level2_list.c. */
 /* These files keep Monster Hunter 2's types (capcom/lobby_net.h), which clash with capcom/lbnet.h's in one file, so
    the library's helpers and data keep MH2's names here and are mapped to the names the other files use. */
 #define LobbyPkt_BeginCmd SetSendCommand
@@ -18,9 +16,7 @@
 /* Tells the lobby server the player is leaving the lobby they are in (command 0x6408). In: onReply, the function to
    call when the server answers. Gives back the number of the waiting request, or -1 when all 128 are in use and nothing
    was sent. Runs when the player backs out of a lobby after an error (schedule_leave_after_error).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x00703410 (same shape as cnLBS_Read_LobbyCount)
 s32 cnLBS_LobbyExit(void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;
@@ -36,9 +32,7 @@ s32 cnLBS_LobbyExit(void (*onReply)(NetMsg, NetMsg *)) {
 /* Asks the lobby server how many rooms the lobby has (command 0x6401). In: onReply, the function to call when the
    server answers. Gives back the number of the waiting request, or -1 when all 128 are in use and nothing was sent.
    Runs when the room list is read (__cnet_bgProg_ReadRoomAllocation).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x00713970
 s32 cnLBS_Read_RoomCount(void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;
@@ -51,12 +45,10 @@ s32 cnLBS_Read_RoomCount(void (*onReply)(NetMsg, NetMsg *)) {
     return -1;
 }
 
-/* __cnet_SendReq_MatchEntryUser: asks the lobby server who has signed up for the game being set up in a room
+/* __cnet_SendReq_MatchEntryUser: asks the lobby server for the two player counts of the game being set up in a room
    (command 0x6412). In: id, the room's number. Out: the message's order number, which pairs the answer with it. Runs
    when the room list or room screen asks (cnLBS_Read_MatchEntryJoinUser).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x007142F0
 // src: MH1-SYM lobby 0x005A9A80
 s32 __cnet_SendReq_MatchEntryUser(u16 id) {
@@ -77,10 +69,7 @@ s32 __cnet_SendReq_MatchEntryUser(u16 id) {
    Asks the lobby server how many players are in a room (command 0x6403, through __cnet_SendReq_PieceJoinUser). In: id,
    the room's number; onReply, the function to call when the server answers. Gives back the number of the waiting
    request, or -1 when all 128 are in use and nothing was sent. Runs when the room list or room screen is read or
-   refreshed.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   refreshed. */
 // src: MH2 0x00713CB0
 s32 LobbyReq_RoomPlayers(u16 id, void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;

@@ -5,10 +5,7 @@
    cable link gets its settings by hand, by DHCP (the network gives them) or by PPP over the cable.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/main/boot/boot02.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   LICENSES/borrowed-mh1.txt): src/main/boot/boot02.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_tcp.h"
 #include "online_connection_decls.h"
@@ -22,9 +19,7 @@ void *memset(void *, int, int);
    4,096-byte buffer, the modem status and ConnWork) and marks the socket (the number of the open internet connection)
    as not set (-1). Runs when the game starts going online
    (CnInetNetworkAveTcpPoll, CnfWork_Connect).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022FE70
 void InetConnectInitialize(void) {
     memset(&InetSys, 0, 16);   /* the first 16 of its 18 bytes */
@@ -39,9 +34,7 @@ void InetConnectInitialize(void) {
    settings through CpInetTcpGetOption and CpInetTcpSetOption, which hold the setting numbers (0x2008 is set to 1 and
    0x2001 to 0; what the two do is not known yet). Runs when the lobby starts its messages
    (LobbyConnect_StepStartMessages).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022FF00
 void LobbyToMcsInitSocket(s32 sock) {
     s32 opt[2];
@@ -69,10 +62,7 @@ void LobbyToMcsInitSocket(s32 sock) {
 
    How the games differ: File 2 keeps the counts in a block of its own (D_0032CE82), File 1 right after the two numbers
    in InetGame. File 1
-   also reads a number from name's sixth letter on (atoi) and does nothing with it.
-
-   Games: Both games.
-   Versions: Japanese. */
+   also reads a number from name's sixth letter on (atoi) and does nothing with it. */
 // src: MH1 0x0022FF50
 void LobbyToMcsInit(s8 num, s8 me, char *name) {
     /* The line speed: 99,900 bits a second, unless the modem says otherwise. */
@@ -103,14 +93,12 @@ void LobbyToMcsInit(s8 num, s8 me, char *name) {
 #endif
 }
 
-/* Starts the name look-up with two name servers (the machines that turn a server's name into its address): the ones
-   the player set by hand (MyDns1, MyDns2), or else the ones the modem link (PPP) or the cable's DHCP gave (out[2] and
-   out[3] of their status). Then empties both stores of names already looked up. Does nothing without
-   a network device. Runs while the connection starts (prot_00 in net_connection.c, and the steps of DNAS, Sony's online
-   disc check).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+/* Starts the name look-up with two name servers (the machines that turn a server's name into its address): the ones the
+   player set by hand (MyDns1, MyDns2), or else the ones the modem link (PPP) or the cable's DHCP gave (out[2] and
+   out[3] of PPP's answer, or gNetDhcpBuf's first two). Then empties both stores of names already looked up. Does
+   nothing without a network device. Runs while the connection starts (prot_00 in net_connection.c, and the steps of
+   DNAS, Sony's online disc check).
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00237DC0
 void InetDnsSetAll(void) {
     s32 out[6];
@@ -160,9 +148,7 @@ void InetDnsSetAll(void) {
 /* Always answers 1. A leftover: in Monster Hunter it has the same 8-byte body, and its two callers wait here for 2, 3
    or 4, but the online library always starts past that step (CnInetNetworkInitialize_online jumps to step 2 and
    CngSessionStart_online to state 3), so neither wait is ever reached.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: MH1 0x00230060 (same size)
 s32 InetConnectStart(void) {
     return 1;

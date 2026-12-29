@@ -1,6 +1,6 @@
 /* BOTH GAMES | game > game flow > messages > message_data.c */
 /* The files and tables of a message that are not playing code: releasing the last message's models, loading its event
-   file, finding its camera chunks and telling when every player has seen it to the end. */
+   file, finding its camera chunks and telling when every player has asked to skip it. */
 
 #include "common.h"
 #include "message.h"
@@ -34,9 +34,7 @@
    one loads.
    Both games. */
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the motion handle is held in
-   an s32 local so the call argument is masked as in the original.
-   Games: Both games.
-   Versions: Japanese. */
+   an s32 local so the call argument is masked as in the original. */
 void Msg_ReleaseForNext(void) {
     s32 i;
     MsgThing *p;
@@ -67,7 +65,7 @@ void Msg_ReleaseForNext(void) {
     NpcPool_Clear();
     Enemy_EmptyPool();
     Shot_ResetPool();
-    SoundSlot_ResetPool();
+    Attack_ResetPool();
     Zone_ResetPool();
     Room_ClearWork();
     init_in_game_menu();
@@ -82,13 +80,11 @@ void Msg_ReleaseForNext(void) {
 #ifdef VERSION_F1
 /* Empties the room for a message (cutscene) and lists who takes part. It frees the file list's model, the effects and
    the last message's things and motions, and hides every player. The players still in play are then written into the
-   message's list: all of them, or, for a message of kind 4, 5 or 6 (who2), only those in the room of the player who has
-   the item. owner is changed from a player's number to a place in that list.
+   message's list: all of them, or, for a message of kind 4, 5 or 6 (who2), only those in the room of the player who
+   raised its event flag. owner is changed from a player's number to a place in that list.
    Runs before a message's own files load (Msg_PlayQueued) and when a message ends (MsgPlay_End).
-   Name: worked out from what it does.
-   How the games differ: File 2's copy is message_room_release_f2.c; its "out of play" status bits are 0x1F0.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: File 2's copy is message_room_release_f2.c; its "out of play" status bits are 0x1F0. */
 void Msg_ReleaseRoomAndListChars(void) {
     s32 i;
     s32 j;
@@ -109,7 +105,7 @@ void Msg_ReleaseRoomAndListChars(void) {
         listModel->buf = NULL;
     }
     Effect_FreeAllInList(0);
-    D_0023BDBC = 256; /* all the effect parts are free again */
+    gFreeEffectPartCount = 256; /* all the effect parts are free again */
     memset(gOptions.unk84, 0, 0x10000);
     t = gMsgWork.things;
     if (t != NULL) {
@@ -180,8 +176,8 @@ void Msg_ReleaseRoomAndListChars(void) {
     }
     release_all_char_motion_families();
     release_all_motion_handles(D_004B9AF4);
-    D_004B9AF0[0] = 0;
-    D_004B9AF0[1] = 0;
+    gPlayerMotionSet[0] = 0;
+    gPlayerMotionSet[1] = 0;
     release_all_motion_handles(D_0048D994);
     D_0048D990[0] = 0;
     D_0048D990[1] = 0;
@@ -202,12 +198,10 @@ void Msg_ReleaseRoomAndListChars(void) {
 #endif
 
 /* Loads the message's dm event file for its part (loose or from the archive), ends it with -1 and reads it. Returns 1
-   when it cannot be loaded.
+   when it cannot be loaded or stops short. In debug mode (D_0023BB98 is 1) it loads nothing and reads what is there.
    Both games. */
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: one local holds both the
-   file size and the load result (kept in s0 across the calls).
-   Games: Both games.
-   Versions: Japanese. */
+   file size and the load result (kept in s0 across the calls). */
 s32 Msg_LoadEventFile(void) {
     char name[128];
     s32 n;
@@ -218,7 +212,7 @@ s32 Msg_LoadEventFile(void) {
         if (gOptions.useArchives == 0) {
             sprintf(name, D_0070A1E0, gOptions.scenario, D_00360000[0], D_00360001[0], D_00360002[0] + 0x61);
             n = flFileLength(name);
-            if (gfx_decode_image_dispatch(name, gMsgData, 1, n) == 0) {
+            if (Archive_ReadFile(name, gMsgData, 1, n) == 0) {
                 return 1;
             }
         } else {
@@ -252,9 +246,9 @@ s32 *Msg_FindCameraChunk(s32 idx) {
     return 0;
 }
 
-/* Returns 1 when every player has seen the message to its end (offline: when we have).
+/* Returns 1 when every player has asked to skip the message with START (offline: when we have); Msg_Play then stops it.
    Both games. */
-s32 Msg_AllSeenToEnd(void) {
+s32 Msg_AllAskedToSkip(void) {
     s32 i;
     s32 cnt;
     s32 mask;

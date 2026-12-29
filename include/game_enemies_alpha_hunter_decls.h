@@ -21,31 +21,29 @@ extern void (*gAlphaHunterAttackSteps[])(Thing *t);
 extern void (*gAlphaHunterEntranceSteps[])(Thing *t);
 extern void (*gAlphaHunterHiddenSteps[])(Thing *t);
 void AlphaHunter_TurnTowardPoint(Thing *t, f32 *to, s16 step);
-extern u8 D_0071A04E[];
-extern void (*jtbl_23AB48)(Thing *t);
+extern void (*gAlphaHunterResetSteps)(Thing *t);
 void Effect_SpawnCeilingDebris();
 void AlphaHunter_SetStepTimers(Thing *t);
 void AlphaHunter_ChangeMotionNoBlendF2();
 extern f32 kTwoPi;
 void AlphaHunter_LeanWithFloor();
 extern u8 gEnemySetsStartDelay[];
-extern void (*jtbl_249B48[2])(ActorD *a);
+extern void (*gAlphaHunterResetStepsF2[2])(ActorD *a);
 extern void (*gAlphaHunterMoveSteps[])(Thing *t);  /* the steps of action 1 */
 extern void (*gAlphaHunterMoveSteps[])(Thing *t);
-extern s16 D_0071CFD0[];
+extern s16 gHunterAppearTimes[];
 extern void (*gAlphaHunterActions[])(Thing *t);  /* its actions */
 extern u8 D_006DAE10[];
 s32 AlphaHunter_TakeHit(Thing *t);
 void Enemy_SendScenarioMessageOnce(Thing *t, s32 n);
 extern void *D_0023AB1C[];               /* its shadow */
 extern void *D_0023AB20[];               /* where it can be hit */
-extern u8 D_23BEB0[8];                  /* the down motion by side */
-extern u8 D_23BEB8[8];                  /* the hidden motion by entrance */
-extern u8 D_0071A052[];               /* the room byte of gEnemySets[0] (rows of 0x60) */
+extern u8 gHunterDownMotions[8];                  /* the down motion by side */
+extern u8 gHunterHiddenMotions[8];                  /* the hidden motion by entrance */
 
 extern HunterPoseSource *gHunterPoseSources[];
 
-extern f32 D_00239E3C;
+extern f32 gHunterHopGravity;
 
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 

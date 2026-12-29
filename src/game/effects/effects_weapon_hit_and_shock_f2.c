@@ -20,7 +20,7 @@ static inline u32 NextRandom(u32 seed) {
 
 /* Shows what a hit looks like where it lands, by the weapon that made it. pos is the spot (moved a little for bullets
    and blunt weapons) and m the way the hit faces; o is not used. Each weapon kind has an effect in the table
-   D_00719A70:
+   gWeaponHitEffects:
    - burst and flame: the effect alone; gas: nothing;
    - acid: the effect and the one of a blunt hit;
    - rocket: the effect at twice its size;
@@ -30,14 +30,14 @@ static inline u32 NextRandom(u32 seed) {
      spot a little, and show nothing when we play together and the first online option is on.
    File 2 only. */
 void Effect_SpawnWeaponHit(ActorF2 *o, Mat44 *m, f32 *pos, s32 weapon) {
-    Vec3 p = D_00719B00;
+    Vec3 p = gBulletHitOffset;
     Obj250L *e;
     s32 id;
 
     if (weapon >= WEAPON_HIT_ROWS) {
         return;
     }
-    id = D_00719A70[weapon];
+    id = gWeaponHitEffects[weapon];
     switch (id) {
     case WEAPON_HIT_NONE:
         break;
@@ -93,9 +93,9 @@ void Effect_SpawnWeaponHit(ActorF2 *o, Mat44 *m, f32 *pos, s32 weapon) {
     }
 }
 
-/* Lets sparks fly round a body, or round a spot when there is no body: one big flash and up to eight small ones about
-   it.
-   File 2 only. */
+/* Lets electric sparks fly round a character or an enemy that was shocked: one big flash (effect 0x8F) with a light,
+   and small ones (0x90) about it. A table gives an enemy's bone, number and size by its type; a type that has no bone
+   there gets three small ones round pos. Nothing happens without an actor. */
 void Effect_SpawnShockSparks(ActorF2 *o, f32 *pos) {
     ShockSizes sizes = D_00719E20;
     Vec3 q;
@@ -115,12 +115,12 @@ void Effect_SpawnShockSparks(ActorF2 *o, f32 *pos) {
             size = 1.0f;
             count = 8;
         } else if (o->type == ACTOR_TYPE_ENEMY) {
-            bone = D_00719D70[o->kind];
+            bone = gShockRowOfEnemy[o->kind];
             if (bone > -1) {
                 n = bone;
-                bone = D_00719DC0[n].bone;
+                bone = gShockedEnemies[n].bone;
                 size = sizes.size[n];
-                count = D_00719DC0[n].count;
+                count = gShockedEnemies[n].count;
             }
         }
     }

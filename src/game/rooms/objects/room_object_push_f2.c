@@ -17,11 +17,7 @@ static inline void Turn(Vec3 *v, f32 k) {
 /* match: the place and the side bits are static here, so that the push knows which registers they use. */
 /* Works out where a room object stands: the grid's corner plus 50 game units a square and 25 a half square. It leaves
    out alone when the object is not in use.
-   In: out, the place to fill; r, the object. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: out, the place to fill; r, the object. Out: nothing. */
 static void GridRecord_GetPosition(Vec3 *out, RoomExtraSlot *r) {
     if (r == NULL || r->used == 0) {
         return;
@@ -31,17 +27,14 @@ static void GridRecord_GetPosition(Vec3 *out, RoomExtraSlot *r) {
         out->x += GRID_SQUARE_SIZE * r->x;
         out->z += GRID_SQUARE_SIZE * r->y;
         out->x += 0.5f * (GRID_SQUARE_SIZE * r->w);
-        out->z += 0.5f * (GRID_SQUARE_SIZE * r->h);
+        out->z += 0.5f * (GRID_SQUARE_SIZE * r->depth);
     }
 }
 
-/* How far a room object's item (the thing it carries) must move to stand 51 game units from the object's place, on the
-   ground only. nudge_actor_by_surface_offset uses it to push a character standing there.
-   In: r, the object; out, the move to fill. Out: 0 with out filled, or 1 when they are less than a game unit apart.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 func_0063E440(RoomExtraSlot *r, Vec3 *out) {
+/* How far something at room object r's place must move to stand 51 game units from the object's thing, on the ground
+   only. nudge_actor_by_surface_offset uses it to push a character standing there.
+   In: r, the object; out, the move to fill. Out: 0 with out filled, or 1 when they are less than a game unit apart. */
+s32 Grid_GetPushOff(RoomExtraSlot *r, Vec3 *out) {
     Vec3 pos;
     Vec3 delta;
     Vec3 dir;
@@ -68,11 +61,7 @@ s32 func_0063E440(RoomExtraSlot *r, Vec3 *out) {
 }
 
 /* Returns a bit for the side a direction points to on each axis: 1 +z, 2 +x, 4 -z, 8 -x. The two functions below test
-   the bits against the object's walled sides.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   the bits against the object's walled sides. */
 static s32 Dir_ToBits(f32 *p) {
     s32 r = 0;
 
@@ -90,10 +79,7 @@ static s32 Dir_ToBits(f32 *p) {
 }
 
 /* Tells whether a move away from a room object would push the character into a wall: returns the sides the move points
-   to that have a wall next to them (blockedSides, with the bits of Dir_ToBits), or 0 when the way is free.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   to that have a wall next to them (blockedSides, with the bits of Dir_ToBits), or 0 when the way is free. */
 s32 Grid_FindBlockedSides(RoomExtraSlot *r, Vec3 *move) {
     Vec3 dir;
 
@@ -105,11 +91,8 @@ s32 Grid_FindBlockedSides(RoomExtraSlot *r, Vec3 *move) {
 /* How far a character must move to stand clear of a room object: off the nearest side with no wall next to it, 11 game
    units beyond its edge. nudge_actor_by_surface_offset uses it when the plain push goes towards a wall.
    In: r, the object; from, where the character stands; out, the move to fill. Out: 0 with out filled, or 1 when no side
-   is left.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 func_0063E650(RoomExtraSlot *r, Vec3 *from, Vec3 *out) {
+   is left. */
+s32 Grid_GetPushToClearSide(RoomExtraSlot *r, Vec3 *from, Vec3 *out) {
     f32 reach;
     f32 w;
     f32 h;
@@ -130,7 +113,7 @@ s32 func_0063E650(RoomExtraSlot *r, Vec3 *from, Vec3 *out) {
         ((f32 *)&d)[2] = D_002492C0;
     }
     w = GRID_SQUARE_SIZE * (f32)r->w / 2.0f;
-    h = GRID_SQUARE_SIZE * (f32)r->h / 2.0f;
+    h = GRID_SQUARE_SIZE * (f32)r->depth / 2.0f;
     dir = d;
     if (w - flAbs(((f32 *)&dir)[0]) < h - flAbs(((f32 *)&dir)[2])) {
         ((f32 *)&dir)[2] = 0.0f;

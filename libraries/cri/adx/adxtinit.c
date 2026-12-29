@@ -7,23 +7,20 @@
    or the right; a header is the short description at the front of a sound file (its rate, channels, loop points and so
    on); a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room (SJ_LIN_FREE) and
    waiting data (SJ_LIN_DATA); the sound player (ADXT) plays one sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxt.h"
 #include "cri/string_2.h"
 #include "cri/adxerrs.h"
 #include "cri/adxenc.h"
 
 extern int adxt_vsync_cnt;
-char adxt_enc_ibuf[1024] = {0};
-char adxt_enc_obuf[64] = {0};
+char adxt_hdbuf[1024] = {0};
+char adxt_dmybuf[64] = {0};
 
 /* Passes an error message from the sound output on to the sound library's error function (ADXERR_CallErrFunc1), which
    hands it to the function the program registered for errors, a developer's tool; players see nothing. ADXT_Init
    registers it with the sound output when the sound library starts.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxtinit.c adxini_rnaerr_cbfn
 void adxini_rnaerr_cbfn(void *unused, char *message) {
     ADXERR_CallErrFunc1(message);
@@ -33,9 +30,7 @@ void adxini_rnaerr_cbfn(void *unused, char *message) {
    sound library's error function (ADXERR_CallErrFunc1), which hands it to the function the program registered for
    errors, a developer's tool; players see nothing. ADXT_Init registers it with the file queues when the sound library
    starts.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxtinit.c adxini_lscerr_cbfn
 void adxini_lscerr_cbfn(void *unused, const char *message) {
     ADXERR_CallErrFunc1(message);
@@ -44,9 +39,7 @@ void adxini_lscerr_cbfn(void *unused, const char *message) {
 /* Counts a screen refresh and does one pass of the sound library's work (ADXT_ExecServer). It is for programs that do
    not run the library's own background jobs; such a program calls it once a screen refresh. No code in either game
    calls it: both run the library's own jobs.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxtinit.c ADXT_VsyncProc
 void ADXT_VsyncProc(void) {
     adxt_vsync_cnt += 1;
@@ -59,9 +52,7 @@ void ADXT_VsyncProc(void) {
    copied in. In: `adxt`, the sound player; `nch`, `sfreq`, `nsmpl`, the track's channels, sampling rate (sound values a
    second) and length in sound values. The movie player's sound part calls it when a movie jumps to a new place
    (SFADXT_Seek). When no header comes out, or the input has no room for it, the game freezes (an endless wait).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxtinit.c ADXT_InsertHdrSfa
 void ADXT_InsertHdrSfa(AdxtObj *adxt, int nch, int sfreq, int nsmpl) {
     SfdSj *in[2];
@@ -72,9 +63,9 @@ void ADXT_InsertHdrSfa(AdxtObj *adxt, int nch, int sfreq, int nsmpl) {
     AdxEnc *enc;
     /* Step 1. Make a temporary packer with empty inputs and one output pipe. */
     ADXSJE_Init();
-    out = SJRBF_Create(adxt_enc_ibuf, 1024, 0);
-    in[0] = SJMEM_Create(adxt_enc_obuf, 32);
-    in[1] = SJMEM_Create(adxt_enc_obuf + 32, 32);
+    out = SJRBF_Create(adxt_hdbuf, 1024, 0);
+    in[0] = SJMEM_Create(adxt_dmybuf, 32);
+    in[1] = SJMEM_Create(adxt_dmybuf + 32, 32);
     dst = adxt->sji;
     enc = ADXSJE_Create(2, in, out);
     /* Step 2. Give it the track's details and run it once, which writes the header. */

@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | game > rooms > variant_yaw_tables_f2.c */
-/* Per-actor-variant keyframed yaw rotation curves. */
+/* How the room's doors swing: for each kind of door, its turn (in radians) at set frames. */
 
 #include "common.h"
 
@@ -219,7 +219,7 @@ VariantYawKeyF2 D_0072FD60[6] = {
     { 0.0f, 0 },
 };
 
-VariantYawKeyF2 *D_006EED60[16] = {
+VariantYawKeyF2 *gDoorSwingCurves[16] = {
     D_0072F830, D_0072F8F0, D_0072F9B0, D_0072FA20,
     D_0072FA40, D_0072FA60, D_0072FB30, D_0072FB90,
     D_0072FA80, D_0072FB00, D_0072FC30, D_0072FD10,

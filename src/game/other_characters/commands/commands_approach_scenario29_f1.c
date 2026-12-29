@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > other characters > commands > commands_approach_scenario29_f1.c */
 /* A walk step of the Decisions, Decisions room 0x50 scene (NPC model 0xCB). Decisions, Decisions is scenario 41, 0x29
-   in hex: the "29" in the names is that hex number.
-   Games: File 1 only.
-   Versions: Japanese. */
+   in hex: the "29" in the names is that hex number. */
 
 #include "common.h"
 #include "ver.h"
@@ -22,9 +20,7 @@ typedef struct {
 /* Phase 1 of the Decisions, Decisions room 0x50 scene (NPC model 0xCB), every frame: the character walks (way 1, unless
    it is held: status bit 0x80000, a scripted action running) to a set place (6187, 0, 9355 in game units); within 50
    game units the scene moves on to phase 2.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void approach_scenario29_fixed_position(Thing *t) {
     ApproachGoalView *g = (ApproachGoalView *)t;
     Vec3 v;

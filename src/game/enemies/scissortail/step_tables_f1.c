@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > scissortail > step_tables_f1.c */
-/* The first table selects an action. The following tables select a step within that action.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The first table selects an action. The following tables select a step within that action. */
 #include "scissortail_steps.h"
 
 /* Actions. */
@@ -57,7 +54,7 @@ EnemyStep jtbl_006DE640[6] = {
     Scissortail_StepBackAndFall,
 };
 
-/* Recovery. */
+/* Down: landing, getting up, dying and lying dead. */
 EnemyStep jtbl_006DE660[5] = {
     Scissortail_LandAfterFall,
     Scissortail_GetUp,
@@ -66,14 +63,14 @@ EnemyStep jtbl_006DE660[5] = {
     Scissortail_FadeOut,
 };
 
-/* Returning to a surface. */
+/* Waiting in ambush and coming into the room. */
 EnemyStep jtbl_006DE680[9] = {
     Scissortail_WaitToPounce,
     Scissortail_AppearWhenTargeted,
     Scissortail_GetUpWhenTargeted,
     Scissortail_RiseWhenTargeted,
     Scissortail_DropInOnTarget,
-    Scissortail_WaitHiddenThenHold,
+    Scissortail_CrawlInWhenTargeted,
     Scissortail_Respawn,
     Scissortail_LeapInAndLand,
     (EnemyStep)Scissortail_WakeUp,

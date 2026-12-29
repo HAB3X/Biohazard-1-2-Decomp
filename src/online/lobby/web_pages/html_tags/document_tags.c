@@ -1,8 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > html tags > document_tags.c */
 /* NETWK.BIN: the web browser's handlers for the tags of the page itself (a tag is a word in angle brackets in a web
    page's HTML): <HTML>, <HEAD>, <TITLE>, <BASE>, <META> and <BODY>, with their settings. The browser's page reader runs
-   each one from its tag tables when it meets the tag or one of its settings. The reader goes over a page twice, once to
-   measure it and once to draw it (the drawing pass); some handlers act only on the drawing pass. Each answers 0 (go on
+   each one from its tag tables when it meets the tag or one of its settings. The reader goes over a page three times
+   (measuring, laying out, drawing); some handlers act only on the drawing pass. Each answers 0 (go on
    reading).
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
@@ -11,10 +11,7 @@
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/html_text_tags.c.
 
-   Some names are still listed by address or under another name; a #define gives each the name used here.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   Some names are still listed by address or under another name; a #define gives each the name used here. */
 
 #include "capcom/common_9.h"
 #include "capcom/html.h"
@@ -27,19 +24,14 @@ void apply_body_settings(void);
 void stockBgImage(char *name);
 
 /* Does nothing: the handler for tags the browser skips (<!-- comments, <HTML ...>, <MAP ...> and some ends).
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x00744E80
 s32 tagAct_000(u8 **cur, u8 *text) {
     return 0;
 }
 
 /* <HTML>, or the ">" of <HTML ...>: starts the page at its top left, with no text yet, black text ("#000000",
-   lit_457_006677A0) and blue links ("#0000FF", lit_458_006677A8).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   lit_457_006677A0) and blue links ("#0000FF", lit_458_006677A8). */
 // src: MH1 0x005FDC70
 s32 start_html_tag(u8 **cur, u8 *text) {
     gHtml->textLen = 0;
@@ -59,9 +51,7 @@ s32 start_html_tag(u8 **cur, u8 *text) {
 
 /* tagAct_040: tagAct_ stands for web page, handle HTML tag.
    </HTML> and </BODY>: lays out the text still waiting.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005FE580 (an address MH1's symbols also give tagAct_210 and tagAct_047; this one calls tagoutprintf4)
 s32 tagAct_040(u8 **cur, u8 *text) {
     tagoutprintf4(text);
@@ -69,10 +59,7 @@ s32 tagAct_040(u8 **cur, u8 *text) {
 }
 
 /* <HEAD>, </HEAD>, <TITLE>, <BASE>, <BODY ...>, and the ends of <SCRIPT>, <STYLE>, <DIV ...> and <OPTION ...>: drops
-   the text read so far, so it is not shown.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the text read so far, so it is not shown. */
 s32 discard_text_read(u8 **cur, u8 *text) {
     gHtml->textLen = 0;
     *text = 0;
@@ -81,25 +68,20 @@ s32 discard_text_read(u8 **cur, u8 *text) {
 
 /* tagAct_210: tagAct_ stands for web page, handle HTML tag.
    </TITLE>: shows the text read as the page's title (in the browser's title line), through Disp_Title.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005FE580 (an address MH1's symbols also give tagAct_040 and tagAct_047; this one calls Disp_Title)
 s32 tagAct_210(u8 **cur, u8 *text) {
     Disp_Title(text);
     return 0;
 }
 
-/* <BASE HREF=...>: on the drawing pass, outside a web-page frame, keeps the address the page's links start from.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* <BASE HREF=...>: on the drawing pass, outside a web-page frame, keeps the address the page's links start from. */
 // src: MH1 0x005FDDC0
 s32 read_base_href_attribute(u8 **cur, u8 *text) {
     char buf[HTML_ATTR_MAX];
 
     get_tag_in_parameter(cur, buf, HTML_ATTR_MAX);
-    if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+    if (gHtml->pass == HTML_PASS_DRAW && gHtml->inFrame == 0) {
         stockBaseURL(buf);
     }
     return 0;
@@ -107,9 +89,7 @@ s32 read_base_href_attribute(u8 **cur, u8 *text) {
 
 /* tagAct_125: tagAct_ stands for web page, handle HTML tag.
    <BODY>: drops the text read so far and sets the page's normal font and colours.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005FEBB0
 s32 tagAct_125(u8 **cur, u8 *text) {
     gHtml->textLen = 0;
@@ -120,19 +100,14 @@ s32 tagAct_125(u8 **cur, u8 *text) {
 
 /* tagAct_120: tagAct_ stands for web page, handle HTML tag.
    The ">" of <BODY ...>: sets the page's font and the colours its settings gave.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005FECA0
 s32 tagAct_120(u8 **cur, u8 *text) {
     apply_body_settings();
     return 0;
 }
 
-/* CONTENT=... in <META ...>, when the tag is a refresh: the seconds to wait before the next page loads.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* CONTENT=... in <META ...>, when the tag is a refresh: the seconds to wait before the next page loads. */
 // src: MH1 0x005FF7C0
 s32 read_meta_content_attribute(u8 **cur, u8 *text) {
     char buf[HTML_ATTR_MAX + 1];
@@ -146,9 +121,7 @@ s32 read_meta_content_attribute(u8 **cur, u8 *text) {
 
 /* tagAct_304: tagAct_ stands for web page, handle HTML tag.
    URL=... in <META ...>, when the tag is a refresh: the next page's address.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005FF800
 s32 tagAct_304(u8 **cur, u8 *text) {
     if (gHtml->meta.refresh != 0) {
@@ -158,14 +131,11 @@ s32 tagAct_304(u8 **cur, u8 *text) {
 }
 
 /* The ">" of <META ...>: when the tag is a refresh outside a web-page frame, asks for the next page after its wait.
-   That is on the drawing pass, or on either pass when the wait is 0 seconds.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   That is on the drawing pass, or on either pass when the wait is 0 seconds. */
 // src: MH1 0x005FF830
 s32 finish_meta_tag(u8 **cur, u8 *text) {
     if (gHtml->meta.refresh != 0 && gHtml->inFrame == 0) {
-        if (gHtml->measure == HTML_PASS_DRAW) {
+        if (gHtml->pass == HTML_PASS_DRAW) {
             stockMetaRefresh(gHtml->meta.seconds, gHtml->meta.url);
         } else if (gHtml->meta.seconds == 0) {
             stockMetaRefresh(gHtml->meta.seconds, gHtml->meta.url);
@@ -176,10 +146,7 @@ s32 finish_meta_tag(u8 **cur, u8 *text) {
 
 /* Sets the page's font (normal size, bold as before) and the colours of its text, background and links, from what
    <BODY> gave (a colour that cannot be read keeps the one before). On the drawing pass, outside a web-page frame, it
-   also sets the page's background colour and picture.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   also sets the page's background colour and picture. */
 // src: MH1 0x00604BD0
 void apply_body_settings(void) {
     u8 bold;
@@ -201,7 +168,7 @@ void apply_body_settings(void) {
         gHtml->linkColorValue = color;
     }
     DispFontSize(bold);
-    if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+    if (gHtml->pass == HTML_PASS_DRAW && gHtml->inFrame == 0) {
         stockBgColor(gHtml->bgColorValue);
         stockBgImage(gHtml->background);
     }
@@ -209,9 +176,7 @@ void apply_body_settings(void) {
 
 /* tagAct_121: tagAct_ stands for web page, handle HTML tag.
    BGCOLOR=... in <BODY ...>: keeps the page's background colour (as text) for the tag's end.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 tagAct_121(u8 **cur, u8 *text) {
     get_tag_in_parameter(cur, gHtml->bgColor, sizeof(gHtml->bgColor));
     return 0;
@@ -219,9 +184,7 @@ s32 tagAct_121(u8 **cur, u8 *text) {
 
 /* tagAct_122: tagAct_ stands for web page, handle HTML tag.
    BACKGROUND=... in <BODY ...>: keeps the name of the page's background picture.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 tagAct_122(u8 **cur, u8 *text) {
     get_tag_in_parameter(cur, gHtml->background, sizeof(gHtml->background));
     return 0;
@@ -229,9 +192,7 @@ s32 tagAct_122(u8 **cur, u8 *text) {
 
 /* tagAct_123: tagAct_ stands for web page, handle HTML tag.
    TEXT=... in <BODY ...>: keeps the colour of the page's text (as text).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 tagAct_123(u8 **cur, u8 *text) {
     get_tag_in_parameter(cur, gHtml->textColor, sizeof(gHtml->textColor));
     return 0;
@@ -239,9 +200,7 @@ s32 tagAct_123(u8 **cur, u8 *text) {
 
 /* tagAct_124: tagAct_ stands for web page, handle HTML tag.
    LINK=... in <BODY ...>: keeps the colour of the page's links (as text).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 tagAct_124(u8 **cur, u8 *text) {
     get_tag_in_parameter(cur, gHtml->linkColor, sizeof(gHtml->linkColor));
     return 0;
@@ -249,18 +208,13 @@ s32 tagAct_124(u8 **cur, u8 *text) {
 
 /* tagAct_300: tagAct_ stands for web page, handle HTML tag.
    <META ...>: clears the refresh settings before its settings are read.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 tagAct_300(void) {
     memset(&gHtml->meta, 0, sizeof(gHtml->meta));
     return 0;
 }
 
-/* HTTP-EQUIV=... in <META ...>: marks the tag as a refresh when the value starts with REFRESH.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* HTTP-EQUIV=... in <META ...>: marks the tag as a refresh when the value starts with REFRESH. */
 s32 read_meta_http_equiv_attribute(u8 **cur, u8 *text) {
     char value[HTML_ATTR_MAX + 8];
 

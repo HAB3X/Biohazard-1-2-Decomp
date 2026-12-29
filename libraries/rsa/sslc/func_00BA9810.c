@@ -10,8 +10,7 @@
      look the same through it. Channels can be chained, each passing data on to the next.
    - console file: a file opened through the PS2's own file functions (Sony's sceOpen, sceRead, sceWrite, sceClose),
      known by its file number.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -35,9 +34,7 @@ s32 SIO_fd_should_retry(s32);
    its channel, and marks "try again" when the write failed for a reason that passes. Out: the number written.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA9810.c func_00BA9810
 s32 scefd_write(void *bio, s32 data, s32 length) {
     s32 written;

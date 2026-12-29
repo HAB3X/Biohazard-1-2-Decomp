@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > results_f2_decls.h */
+/* FILE 2 ONLY | include > results_f2_decls.h */
 #ifndef RESULTS_F2_DECLS_H
 #define RESULTS_F2_DECLS_H
 

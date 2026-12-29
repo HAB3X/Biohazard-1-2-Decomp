@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B8070.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define _sceMcCoreBlockErase func_00188400
 #define _sceMcFatUnFormat func_00183EA0
@@ -24,9 +23,7 @@ extern int _sceMcCoreBlockErase(int, int);
 /* Wipes a memory card completely, formatting and all. In: `idx`, the card. Out: 0 when wiped. 0x81010013 when nothing
    answers. 0x8101006F when the card cannot be read or erased.
    The card worker runs it for the "wipe the formatting" job; no game screen asks for that job.
-   Name: Sony's, from Viewtiful Joe's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. */
 // src: SYPHON src/lib/func_002B8070.c _sceMcFatUnFormat
 int _sceMcFatUnFormat(int idx)  {
     int info[4];

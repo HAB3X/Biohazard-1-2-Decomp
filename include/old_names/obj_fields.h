@@ -47,7 +47,7 @@
     u8 unkB9B;          /* 0xB9B: condition (0 fine, 1 caution, 2 danger, 3 ...) */ \
     u8 unkB9C;          /* 0xB9C */ \
     u8 o_unkB9D[0xBA0 - 0xB9D]; \
-    s32 unkBA0;         /* 0xBA0: status (2: danger, 8: poisoned...) */ \
+    s32 unkBA0;         /* 0xBA0: status (1: poisoned, 2: bleeding, 8: dying...) */ \
     s32 unkBA4;         /* 0xBA4: flags */ \
     f32 unkBA8;         /* 0xBA8: its motion's speed */ \
     s32 unkBAC;         /* 0xBAC */ \
@@ -239,11 +239,11 @@
     u8 unkC52;          /* 0xC52: its key */ \
     u8 unkC53;          /* 0xC53: (partners) it has a target ... */ \
     s32 unkC54;         /* 0xC54: ... this character (unk1068) */ \
-    u16 unkC58;         /* 0xC58: (poison) frames to its next hurt */ \
-    u16 unkC5A;         /* 0xC5A: (poison) frames left */ \
+    u16 unkC58;         /* 0xC58: (bleeding) frames to its next hurt */ \
+    u16 unkC5A;         /* 0xC5A: (bleeding) frames left */ \
     u8 o_unkC5C[2]; \
     u16 unkC5E;         /* 0xC5E: frames before a dying player falls */ \
-    u16 unkC60;         /* 0xC60: (bleeding) frames to its next hurt */ \
+    u16 unkC60;         /* 0xC60: (poison) frames to its next hurt */ \
     u16 unkC62;         /* 0xC62: (0xBA4 & 0x1000) frames before it turns */ \
     u8 o_unkC64;          /* 0xC64 */ \
     u8 o_unkC65;          /* 0xC65: what hit it (1-4) */ \

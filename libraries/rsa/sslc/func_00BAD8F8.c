@@ -6,8 +6,7 @@
    online servers.
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    crypto_sslc_random_seed: seeds RCOM's default random generator.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BC0E30 R_rand_seed
@@ -22,9 +21,7 @@ typedef struct {
 /* Stirs the given bytes into the library's source of random numbers. Out: 0.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Nothing calls it by name; it sits in a table of
-   functions (in sslc_lib_tables_f1.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   functions (in sslc_lib_tables_f1.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BAD8F8.c func_00BAD8F8
 s32 crypto_sslc_random_seed(void *context, const HttpsInputBuffer *input) {
     R_rand_seed(R_rand_get_default(), input->buffer, input->size);

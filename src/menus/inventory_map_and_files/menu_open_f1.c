@@ -8,9 +8,7 @@
 /* Opens the menu in `mode` (the low half of a; the high half is the file to show in mode 3) for `player`: 0 the items,
    1 the map (only in the scenarios that have one), 2 a page that stays 150 frames, 3 a file, 4 the options, 5 the
    options again. Except in mode 4, it does nothing while the menu is closed for good or busy, and first clears the
-   timed messages and hides the virus meter.
-   Games: File 1 only.
-   Versions: Japanese. */
+   timed messages and hides the virus meter. */
 void Menu_Open(s32 a, u8 player) {
     Menu *m;
     s32 file;
@@ -74,13 +72,13 @@ void Menu_Open(s32 a, u8 player) {
             gShownMapLevels[0] = 0x1F;
         }
         gUiScreen->sel = player;
-        func_006AE3D0((u8 *)gMapDefinition);
+        MapView_Reset(gMapDefinition);
         load_item_message_files(mode);
         m->open = 2;
         gMapDefinition->magnify = 1.0f;
 #ifdef VERSION_F1_PAL
-        /* SLES_515.89 has the test in a function of its own (scenario_silences_map_close). */
-        if (scenario_silences_map_close() != 0) {
+        /* SLES_515.89 has the test in a function of its own (Scenario_HasNoMap). */
+        if (Scenario_HasNoMap() != 0) {
             close_status_menu();
             return;
         }
@@ -125,7 +123,7 @@ void Menu_Open(s32 a, u8 player) {
         }
         request_bank_zero_sound_event_four();
         register_menu_draw();
-        D_0048BF7E[0] = 1;
+        gMapOpenPlayer[0] = 1;
         break;
     case 4:
         if (m->open == 5 || m->open == 4) {
@@ -134,7 +132,7 @@ void Menu_Open(s32 a, u8 player) {
         clear_timed_messages();
         load_item_message_files(0);
         D_00720BE3[0] = 0;
-        D_0048BF7E[0] = 1;
+        gMapOpenPlayer[0] = 1;
         D_00720BE2[0] = 0;
         D_00720BE1[0] = 0;
         gMenu.step = 0;

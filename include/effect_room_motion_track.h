@@ -15,6 +15,6 @@ Obj250L *Effect_SpawnStandard(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant,
 void Effect_SetTint(Obj250L *e, f32 r, f32 g, f32 b);
 void Eff_SpawnJitterBurst7B(void *owner, f32 *pos, s32 count, s32 mode);
 
-void Effect_UpdateRoomMotionTrack(Obj250L *e);
+void Effect_UpdateSpitDrop(Obj250L *e);
 
 #endif

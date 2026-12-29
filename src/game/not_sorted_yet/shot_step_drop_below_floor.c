@@ -1,7 +1,5 @@
 /* BOTH GAMES | game > not sorted yet > shot_step_drop_below_floor.c */
-/* A thing an enemy throws or drops (shot kind 18) that falls until it is below the floor.
-   Games: Both games.
-   Versions: Japanese. */
+/* A thing an enemy throws or drops (shot kind 18) that falls until it is below the floor. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,10 +22,7 @@ void Effect_SpawnThrownLiquid();
    game units a frame up and 15 the way the owner faces, D_006D5628); in action 2 step 2 it is just let go (no speed);
    in anything else it ends at once. A thrown or dropped one then falls 1 game unit a frame faster each frame (at 30 a
    second; 0.5 at 60), and once it is below the floor it plays its owner's own sound 9 (sound list 12: the enemy's own
-   sounds) and ends.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   sounds) and ends. */
 void Shot_StepDropBelowFloor(LaunchPoseWork *e) {
     Enemy *o = e->owner;
     u8 floorKind;

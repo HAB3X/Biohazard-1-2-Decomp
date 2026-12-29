@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > rooms > objects > world_position_to_grid_cell_f2.c */
-/* GAME.BIN, File 2: which room object grid square a point is in.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* GAME.BIN, File 2: which room object grid square a point is in. */
 #include "common.h"
 #include "game.h"
 #include "item.h"
@@ -19,10 +16,7 @@ extern f32 gRoomGrid[];
    grid; 0 when there is no point, the room has no grid, or the square is outside.
    The grid's corner is gRoomGrid[0] (x) and D_00397218 (z); D_0039721C and D_0039721E are its columns and rows.
    When the game runs it: whenever File 2 turns a point into a grid square: the push side and push start tests
-   (Grid_IsAtPushSide, Grid_CanStartPush, Grid_CanPushFromCell) and the code at 0x0063E290.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (Grid_IsAtPushSide, Grid_CanClimbOnto, Grid_CanPushFromCell) and the code at 0x0063E290. */
 s32 world_position_to_grid_cell(s32 *out, f32 *pos) {
     f32 col;
     f32 row;

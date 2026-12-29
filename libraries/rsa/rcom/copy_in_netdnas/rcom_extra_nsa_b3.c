@@ -3,8 +3,7 @@
 /* netdnas: adding two big numbers, and adding a block to a memory pool's list, from RSA's scrambling library (the code
    is the library's own, as open-bn has it). A big number is one too long for the processor, kept as a row of 8-byte
    pieces (64 bits each), lowest piece first. A memory pool is the list of memory blocks one job takes, so all of them
-   can be given back together. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   can be given back together. The words these comments use are explained in libraries/README.md. */
 
 #define CMP_Add func_0071C840
 #define CMP_realloc func_0071E3F8
@@ -25,9 +24,7 @@
    a piece (as in adding on paper). A carry out of the top piece makes the answer one piece longer. Out: 0, or 256
    (0x100), the out-of-memory error, when the answer needs more room than can be had.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0 CMP_Add
 int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
@@ -107,9 +104,7 @@ int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
    plain memory) to a memory pool's list. When the list is full it is moved to new memory with room for 10 more entries.
    The same code as B_MemoryPoolAdoptHelper, as open-bn has it, except that this copy takes the size before the block.
    Out: 0, or 600 when no memory was left to grow the list.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 int func_00724048(BsafeMemoryPool *pool, unsigned int size, void *data, BsafeDestructorFn destructor)
 {
     if (pool->capacity < pool->count + 1) {

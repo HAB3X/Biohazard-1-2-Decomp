@@ -18,7 +18,8 @@ enum {
     BUFFER_RELIABLE = 0x8000
 };
 
-/* Puts the messages that were not confirmed in time back in the queue. */
+/* Puts the messages that were not confirmed in time back in the queue. NetBuffer_ResendWait
+   is how long to wait for the answer, which the sending code sets. */
 static s32 Snap_SendAgain(Snap *snap, u32 now) {
     NetNode *node;
     NetNode *next;
@@ -30,7 +31,7 @@ static s32 Snap_SendAgain(Snap *snap, u32 now) {
     node = NetList_First(&snap->unconfirmed->list);
     while ((NetNode *)&snap->unconfirmed->list != node) {
         next = NetNode_Next(node);
-        if (NetBuffer_FirstSent((NetBuffer *)node) + NetBuffer_Sequence((NetBuffer *)node) +
+        if (NetBuffer_FirstSent((NetBuffer *)node) + NetBuffer_ResendWait((NetBuffer *)node) +
                 NetBuffer_Deadline((NetBuffer *)node) <=
             now) {
             if (NetBuffer_CountSend((NetBuffer *)node) > snap->maxRetries) {
@@ -344,7 +345,7 @@ static void Snap_SendPacket(Snap *snap, u32 now) {
             }
         }
         NetBuffer_SetFirstSent(packet, now);
-        NetBuffer_SetSequence(packet, PACKET_TIME(snap, packet) + snap->latency);
+        NetBuffer_SetResendWait(packet, PACKET_TIME(snap, packet) + snap->latency);
     }
     if (!NetNode_HasFlags(&packet->node, BUFFER_READY)) {
         NetBuffer_HeadersToNetwork(packet);

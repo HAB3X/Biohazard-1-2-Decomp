@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_0_mwPlyGetSyncMode.c */
 /* CRI Sofdec player: what the picture is timed by.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
@@ -17,9 +16,7 @@ extern char D_00221220[];
 
 /* Says what a movie's pictures keep time with: 0 nothing, 1 the screen refresh (each TV picture, 60 a second), 2 the
    sound. -1 with an error report for an invalid player or an unknown setting. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetSyncMode
 int mwPlyGetSyncMode(MwsfdPly *ply) {
     int value;

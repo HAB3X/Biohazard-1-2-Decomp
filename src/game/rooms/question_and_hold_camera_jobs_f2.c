@@ -13,10 +13,7 @@ static inline s32 EvFlag_IsSet(u32 n) {
 }
 
 /* Asks the player; for a yes sets a flag, shows a camera for a second and another for two. A player who is hit ends it.
-   Runs as entry 10 of the table that Job_DispatchB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 10 of the table that Job_DispatchB reads. */
 void Job_AskThenShowTwoCameras(Job *j) {
     if (Player_IsBusyOrFlagged()) {
         j->step = 5;
@@ -42,7 +39,7 @@ void Job_AskThenShowTwoCameras(Job *j) {
         j->unkC = 60;
         EvFlag_PutAsOurs(j->args[0], 1);
         Camera_ForceRoomCamera(j->args[3], 0xFFFF);
-        set_or_clear_auxiliary_spk_bit(0x91, 1);
+        TimerRunningBit_Switch(0x91, 1);
         break;
     case 3:
         if (--j->unkC < 0) {
@@ -69,16 +66,13 @@ void Job_AskThenShowTwoCameras(Job *j) {
 }
 
 /* Keeps the player where it is for a second with a camera of the room on, and a prompt until its flag is set.
-   Runs as entry 9 of the table that dispatch_guest_callback_category reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 9 of the table that dispatch_guest_callback_category reads. */
 void Job_HoldPlayerWithCamera(Job *j) {
     s32 *a = j->args;
     s32 cam;
 
-    if ((D_47C8E8[gGamePlayerNo[0]].v & 0x4000000) || gGamePlayerNo[1] != 0 ||
-        (D_47C8E8[gGamePlayerNo[0]].v & 0x8000000)) {
+    if ((gPlayers[gGamePlayerNo[0]].status & 0x4000000) || gGamePlayerNo[1] != 0 ||
+        (gPlayers[gGamePlayerNo[0]].status & 0x8000000)) {
         j->step = 2;
     }
     if (EvFlag_IsSet(j->args[1])) {
@@ -92,7 +86,7 @@ void Job_HoldPlayerWithCamera(Job *j) {
             Camera_ForceRoomCamera(j->args[2], 0xFFFF);
         }
         Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 0x28);
-        D_47C804[gGamePlayerNo[0]].v = 2;
+        gPlayers[gGamePlayerNo[0]].reactionPending = 2;
         *(u16 *)&a[6] = 60;
         break;
     case 1:

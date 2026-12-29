@@ -5,8 +5,8 @@
 #include "common.h"
 #include "licker_start_reach_f2.h"
 
-/* Starts the reach with its tongue: which motion, or a mix of two, by how steep the way to the target is, and how fast
-   by how far.
+/* Starts the reach with its tongue: which motion, or a mix of two, by how steep the way to the target is, and how much
+   it stretches (leapScale) by how far.
    File 2 only. */
 void Licker_StartReach(ActorF2 *o, Vec3 *at) {
     s16 angle[4];
@@ -39,9 +39,9 @@ void Licker_StartReach(ActorF2 *o, Vec3 *at) {
     PointToPoint(&way, at, &from);
     far += 100.0f;
     if (far > 600.0f) {
-        l->rate = 1.3333334f;
+        l->leapScale = 1.3333334f;
     } else {
-        l->rate = far / 450.0f;
+        l->leapScale = far / 450.0f;
     }
     switch (o->unkBBB) {
     case 0:
@@ -82,6 +82,6 @@ void Licker_StartReach(ActorF2 *o, Vec3 *at) {
         } else {
             Licker_SetMotionF2((Thing *)o, 0x1A, 0.0f);
         }
-        l->rate = 1.0f;
+        l->leapScale = 1.0f;
     }
 }

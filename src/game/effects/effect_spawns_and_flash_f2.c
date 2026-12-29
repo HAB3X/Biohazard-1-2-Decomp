@@ -3,6 +3,7 @@
 /* File 2's effects that a hit, a death or a weapon starts, and the light of one. */
 
 #include "common.h"
+#include "effect.h"
 #include "effect_spawns_and_flash_f2.h"
 #include "effect_switches.h"
 #include "enums/floor_kind.h"
@@ -10,10 +11,7 @@
 /* Starts the effects that go with an enemy, by its type. For type 0x20 it is the effect that makes splashes where
    five of its bones go into water, and only one runs at a time; for type 0x2E three effects at its place; for type 0x31
    a splash when there is water below it; for type 0x36 two at its middle.
-   Runs when Actor_CheckSpecialFloor, Crow_LandWhenOnFloor, Enemy32_Init and 5 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Actor_CheckSpecialFloor, Crow_SplashOnWater, Enemy32_Init and 5 more call it. */
 void Effect_SpawnForEnemy(ActorF2 *o) {
     Vec3 at;
     u8 n;
@@ -24,7 +22,7 @@ void Effect_SpawnForEnemy(ActorF2 *o) {
         /* unkD30 counts the running effect; Effect_UpdateStepSplashes takes it off again when it ends. That update
            finds the bones itself, so it does not matter that `at` is not set here. */
         if (o->unkD30_bytes[0] == 0) {
-            p = Effect_Spawn(0, &at, gEffectMasks[0x92], 0x92, 0, 0x1A193, Effect_UpdateStepSplashes);
+            p = Effect_Spawn(0, &at, gEffectMasks[0x92], 0x92, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateStepSplashes);
             if (p != NULL) {
                 (o->unkD30_bytes[0])++;
                 p->target = o;
@@ -32,13 +30,13 @@ void Effect_SpawnForEnemy(ActorF2 *o) {
         }
         break;
     case 0x2E:
-        p = Effect_Spawn(0, o->pos, gEffectMasks[0x92], 0x92, 0, 0x1A193, Effect_UpdateSimple);
+        p = Effect_Spawn(0, o->pos, gEffectMasks[0x92], 0x92, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
         if (p != NULL) {
             p->size.x = p->size.y = p->size.z = 2.0f;
             p->placeFlags = EFFECT_PLACE_SCALED;
         }
         for (n = 0; n < 2; n++) {
-            p = Effect_Spawn(0, o->pos, 0, n + 0x72, 0, 0x1A193, Effect_UpdateSimple);
+            p = Effect_Spawn(0, o->pos, 0, n + 0x72, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
             if (p != NULL) {
                 p->size.x = p->size.y = p->size.z = 2.5f;
                 p->placeFlags = EFFECT_PLACE_SCALED;
@@ -58,7 +56,7 @@ void Effect_SpawnForEnemy(ActorF2 *o) {
     case 0x36:
         at.x = at.z = 0.0f;
         at.y = 25.0f;
-        Effect_SpawnStandard(&o->mtx, &at, 1, 0xC, -1, 0x1A193);
+        Effect_SpawnStandard(&o->mtx, &at, 1, 0xC, -1, EFFECT_FLAGS_STANDARD);
         Vec3_Add(&at, &at, o->pos);
         spawn_scaled_effect_by_table((f32 *)&at, 2, 1.0f);
         break;
@@ -67,10 +65,7 @@ void Effect_SpawnForEnemy(ActorF2 *o) {
 
 /* Starts a fragment, picked by chance from the eight of a set, that flies up and off in any direction, turning, then
    falls and fades. Returns it, or NULL.
-   Runs when Door_SpawnSplinters calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Door_SpawnSplinters calls it. */
 Obj250L *Effect_SpawnRolledFragment(Vec3 *at, s32 set) {
     Mat44 turn;
     Obj250L *e;
@@ -78,16 +73,16 @@ Obj250L *Effect_SpawnRolledFragment(Vec3 *at, s32 set) {
     u32 look;
     u32 kind;
 
-    kind = D_00719F20[set].kind[random_number(1) & 7];
-    id = D_00719F10[kind].id;
-    look = D_00719F10[kind].look;
+    kind = gFragmentSets[set].kind[random_number(1) & 7];
+    id = gFragmentLooks[kind].id;
+    look = gFragmentLooks[kind].look;
     if ((e = Effect_AllocForId(id)) != NULL) {
         e->active = 1;
         e->unk2 = 6;
         e->visible = 0;
         e->unk30 = look;
         e->id = id;
-        e->unk1F4 = D_00363950;
+        e->unk1F4 = gEffectData;
         e->kind = 0x1F;
         e->update = Effect_StepFallAndFade;
         e->unk4 = kind;
@@ -115,10 +110,7 @@ Obj250L *Effect_SpawnRolledFragment(Vec3 *at, s32 set) {
 /* Flickers a light while its character does the action it was made for (action 2, step 0x12). When the character's
    second motion comes to 0x114, 0x116 or 0x118 the light fades out over a third of a second and is freed. A character
    that leaves the action ends the light at once, with no fade.
-   Light_SpawnActionFlash hands it on to be run.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Light_SpawnActionFlash hands it on to be run. */
 void Task_FlickerLightThenFade(FlickerThenFadeTask *t) {
     LightColour *light = t->light;
     f32 *from = t->from;

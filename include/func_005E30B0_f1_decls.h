@@ -25,13 +25,13 @@ s32 AlphaHunter_StartHurt(Thing *t);
 
 s32 AlphaHunter_IsInStrongHurt(Thing *t);
 
-s32 AlphaHunter_IsDead(Thing *t);
+s32 AlphaHunter_IsLyingDown(Thing *t);
 
 void AlphaHunter_StartDown(Thing *t);
 
 s32 AlphaHunter_IsGettingUpLate(Thing *t);
 
 /* match: the original callers here pass the step as a byte; the definition takes an s32. */
-void Enemy_StartReactionTimerAtStep(Thing *t, u8 step);
+void Enemy_StartSetTimerAtStep(Thing *t, u8 step);
 
 #endif

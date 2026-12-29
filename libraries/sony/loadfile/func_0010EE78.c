@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/loadfile/func_0010EE78.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 extern int GetMemorySize(void);
 extern int _InitTLB(void);
@@ -16,9 +15,7 @@ extern long long InitTLB32MB(void);
    result.
    Runs when the game program ends or hands over to another program: TerminateLibrary calls it, and Sony's Exit,
    ExecPS2, LoadExecPS2 and ExecOSD call TerminateLibrary.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: PES6 src/sdk/loadfile/InitTLB.c InitTLB
 long long InitTLB(void) {
     if (GetMemorySize() == 0x02000000) {

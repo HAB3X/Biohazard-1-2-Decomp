@@ -7,10 +7,7 @@
    on, goes straight to the GIF (the GS's own input) through DMA channel 2 (DMA: hardware that copies memory while the
    processor does other work). The function that sends the frame picks which of these happens.
 
-   Also one text helper: turning single-byte letters into their double-byte (full-width) forms.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Also one text helper: turning single-byte letters into their double-byte (full-width) forms. */
 #include "system.h"
 #include "capcom/render_state.h"
 #include "ps2mem.h"
@@ -30,13 +27,9 @@ void Text_WidenToDoubleByte(u8 *src, u8 *dst);
 
 /* Chooses the list that text and shapes are added to: 0 the main list, anything else the second one. Runs each frame
    while the second list is built (DrawList_BuildSecond) and when the font code sets up its lists.
-   Name: worked out from what it does.
 
    match: kept in this file, before DrawList_BuildSecond, as in the original, so the compiler lays that function out
-   the same way.
-
-   Games: Both games.
-   Versions: Japanese. */
+   the same way. */
 static void select_draw_list(s32 alt) {
     if (alt == 0) {
         gTextDrawList = &gDrawList;
@@ -48,10 +41,7 @@ static void select_draw_list(s32 alt) {
 /* Closes the main draw list (the frame's text and flat shapes, as drawing commands) with an end mark, queues it for the
    copier's lane to the graphics chip (the VIF1 channel) when it holds anything, and flips it to its other half (each
    list has two blocks of memory: one filled while the other is sent). It does nothing until the font is loaded or the
-   options byte gOptions.unk2A (not named yet) is set. Runs once a frame from DrawList_SendFrame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   options byte gOptions.unk2A (not named yet) is set. Runs once a frame from DrawList_SendFrame. */
 void DrawList_PublishMain(void) {
     DrawList *dl;
     u32 *p;
@@ -91,9 +81,7 @@ void DrawList_PublishMain(void) {
     }
 }
 #ifdef VERSION_F2_PAL
-/* Builds the second list, as the copy below does for the other releases.
-   Games: File 2 only.
-   Versions: The PAL release only. */
+/* Builds the second list, as the copy below does for the other releases. */
 void DrawList_BuildSecond(void) {
     if (gDrawList.unk88 == 0) {
         gDrawList.unk88++;
@@ -104,10 +92,7 @@ void DrawList_BuildSecond(void) {
 
 /* Builds the second list: a function of the game program GAME.BIN (func_6AC010, not named yet) adds its commands to it,
    then it is closed with an end mark. Text goes back to the main list afterwards. Runs once a frame from
-   DrawList_SendFrame when the second list is in use.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 2's PAL release. */
+   DrawList_SendFrame when the second list is in use. */
 void DrawList_BuildSecond(void) {
     DrawList *gl = &gFontDrawList;
     u32 *p;
@@ -142,9 +127,8 @@ void DrawList_BuildSecond(void) {
 }
 #endif
 #ifdef VERSION_F2_PAL
-/* PAL File 2 draws all its text through the one list, so the second list only gets its packet ended here.
-   Games: File 2 only.
-   Versions: The PAL release only. */
+/* PAL File 2 has only the main list. This ends it and sends it: straight to the graphics chip when gOptions.unk2A is
+   set, else through the copier's queue. */
 void DrawList_SendFrame(void) {
     DrawList *l = &gDrawList;
     u32 *p;
@@ -223,11 +207,7 @@ void DrawList_SendFrame(void) {
    - unk88 at 0: with unk2A set, the second list is built and sent the same way (only File 2 waits for the queue first);
    otherwise unk88 goes to 1. Either way the loading picture is asked for.
 
-   What unk88 and unk2A stand for is not known yet.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 2's PAL release. */
+   What unk88 and unk2A stand for is not known yet. */
 void DrawList_SendFrame(void) {
     DrawList *l;
     u32 *p;
@@ -358,10 +338,7 @@ void DrawList_SendFrame(void) {
 
 /* Copies Shift-JIS text (the Japanese text code: one byte for plain letters, two for kana and kanji) to dst, turning
    each one-byte letter into its two-byte, full-width form (gDoubleByteForms), and ends dst with 0. The mail screens and
-   the message lines use it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the message lines use it. */
 void Text_WidenToDoubleByte(u8 *src, u8 *dst) {
     u8 *p;
     s32 c;

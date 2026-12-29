@@ -3,17 +3,11 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_NAME_ENTRY_create_by_OBJ: builds or fills a name entry from its object and value.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDFC48.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
-typedef struct X509_name_entry_st {
-    ASN1_OBJECT *object;
-    ASN1_STRING *value;
-    int set;
-    int size;
-} X509_NAME_ENTRY;
+typedef struct X509_name_entry_st X509_NAME_ENTRY;
 
 extern X509_NAME_ENTRY *X509_NAME_ENTRY_new(void);
 
@@ -27,9 +21,7 @@ extern int X509_NAME_ENTRY_set_data(X509_NAME_ENTRY *ne, int type, unsigned char
    part, or nothing.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
-   X509_NAME_ENTRY_create_by_NID.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   X509_NAME_ENTRY_create_by_NID. */
 // src: PES6 src/overlays/https/func_00BDFC48.c func_00BDFC48
 X509_NAME_ENTRY *X509_NAME_ENTRY_create_by_OBJ(X509_NAME_ENTRY **ne, ASN1_OBJECT *obj, int type, unsigned char *bytes,
                                                int len) {

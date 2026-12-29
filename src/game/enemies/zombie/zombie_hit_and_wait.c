@@ -1,17 +1,10 @@
 /* BOTH GAMES | game > enemies > zombie > zombie_hit_and_wait.c */
-/* Zombie (type 1): Zombie_ReactToHit, which answers a hit and picks the next reaction (both games), and
-   Zombie_SetWait, which sets the wait before the next move (File 1's NON_MATCHING draft; the original assembly
-   still builds).
+/* Zombie (type 1): Zombie_ReactToHit, which answers a hit and picks the next reaction. It runs when a shot or blow hits
+   a zombie.
 
-   When the game runs them: Zombie_ReactToHit runs when a shot or blow hits a zombie; Zombie_SetWait whenever a
-   zombie starts a new step. Times: a count set as N / gFrameStep is N 60ths of a second (gFrameStep is 2 in normal
-   play, which runs 30 frames a second); a plain count lowered by 1 a frame counts 30 a second.
    Words used below: an enemy's action (act[0]) and step (act[1]) say what it is doing (docs/enemies/zombie.md lists
    them in words): action 2 grabbing or attacking, 3 reacting to a hit, 4 down. Its kind (unk4) picks how it
-   behaves: kind 6 stands at its set's place, kind 9 lies in wait.
-
-   Games: Both games.
-   Versions: Japanese. */
+   behaves: kind 6 stands at its set's place, kind 9 lies in wait. */
 
 #include "common.h"
 #include "ver.h"
@@ -42,16 +35,16 @@ void Player_ClearFrameCounterD2C(void *o);
 s32 Enemy_ApplyHitDamage();
 s32 Zombie_IsNotInHitOrDownStep(HitEnemy *t);
 void create_three_model_works();
-void Net_ReportHit(HitEnemy *t);
+void Log_NoteHelpfulHit(HitEnemy *t);
 void Zombie_EnterHitReaction(HitEnemy *t);
 s8 Zombie_EnterHitReactionByKind(HitEnemy *t);
 void Zombie_EnterDown(HitEnemy *t);
 s32 Zombie_IsInHitStep(HitEnemy *t);
 s32 Zombie_IsHitStrongerThan(HitEnemy *t);
 s32 Zombie_IsInDownedStep(HitEnemy *t);
-s32 Zombie_HasFinishedActionFourMotion(Thing *t);
+s32 Zombie_IsNearlyUp(Thing *t);
 s32 Zombie_IsDeadToRespawn(HitEnemy *t);
-void Enemy_StartReactionTimerAtStep(HitEnemy *t, u8 motion);
+void Enemy_StartSetTimerAtStep(HitEnemy *t, u8 motion);
 void Enemy_SendChangedMessage(void *t, s8 n);
 void Knockback_StartRandomPair(u8 *args, u8 *slots);
 
@@ -59,28 +52,25 @@ void Knockback_StartRandomPair(u8 *args, u8 *slots);
 #define REPORT_HIT(t) \
     do { \
         if ((t)->unkB24 != NULL) { \
-            (t)->unkB24->unkB1E = 6; \
-            (t)->unkB1E = 6; \
+            (t)->unkB24->grabAnswer = 6; \
+            (t)->grabAnswer = 6; \
         } \
-        Net_ReportHit(t); \
+        Log_NoteHelpfulHit(t); \
     } while (0)
 
 /* Answers a hit on a zombie, whatever it is doing: it finds who hit it and from which side, plays the hit's effect,
    takes the damage (Enemy_ApplyHitDamage: it stands, is killed or is knocked down), then picks what you see by what
    it was doing:
-   - grabbing (action 2): a hit before it bites (pieces 0 to 5 of its first holds) breaks the grab; once it bites,
-     only a killing hit, the hardest hit or a second harder hit makes it let go; any hit on its placed grab before
-     piece 5 kills it;
+   - grabbing (action 2): a hit in pieces 0 to 5 of its first holds breaks the grab; while it is being shaken off or
+     lets go, only a killing hit, the hardest hit or a second harder hit starts a hit reaction; any hit on its placed
+     grab before piece 5 kills it;
    - already reacting (action 3): a reaction that must play out only shakes it; a harder hit starts a new one;
    - down (action 4): lying, it only shakes (a killing hit keeps it down); nearly up (past frame 90 of getting up),
      as when standing; still getting up, a killing or the hardest hit puts it down again;
    - anything else: it reacts by its kind and how hard the hit was.
    A killed zombie is set to fall to the down step for its kind and pose (and to come back elsewhere when its set
    says so); a knocked-down one marks its set and tells the other players. Always returns 1.
-   Called by the hit code through the zombie's hit handler when a shot or blow lands.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by the hit code through the zombie's hit handler when a shot or blow lands. */
 s32 Zombie_ReactToHit(HitEnemy *t) {
     HitEnemy *held;
     void (*handler)(HitEnemy *, u8);
@@ -92,10 +82,10 @@ s32 Zombie_ReactToHit(HitEnemy *t) {
     /* 1. Who hit it, and from where */
     held = Enemy_FindAttacker(t);
     t->held = held;
-    if (t->unkB1E == 1) { /* its hit-report byte: 1 is a new hit; mark it (and a player who hit it) as 6, seen */
-        t->unkB1E = 0;
+    if (t->grabAnswer == 1) { /* it had just caught someone: drop that, and tell a character who hit it 6, shaken off */
+        t->grabAnswer = 0;
         if (held != NULL && (held->type == 0 || held->type == 1)) {
-            held->unkB1E = 6;
+            held->grabAnswer = 6;
         }
     }
     if (held != NULL) { /* behind: 1 when the attacker stands more than a quarter turn to either side of its front */
@@ -103,8 +93,8 @@ s32 Zombie_ReactToHit(HitEnemy *t) {
     } else {
         t->behind = 0;
     }
-    /* 2. The hit's effect (blood and the like), by its hit-effect row; 0x11 when bit 0 of byte 0xB9B is set (not
-       known yet), else 1 */
+    /* 2. The hit's effect (blood and the like), by its hit-effect row; 0x11 for a zombie with the second body (bit 0 of
+       byte 0xB9B), else 1 */
     handler = gHitEffects[t->handler];
     if (t->unkB9B & 1) {
         handler(t, 0x11);
@@ -138,14 +128,14 @@ s32 Zombie_ReactToHit(HitEnemy *t) {
         switch (t->act[1]) {
         case 0: /* its first or second kind of hold */
         case 1:
-            if (t->act[2] < 6) { /* before it bites (pieces 0 to 5): the hit breaks the grab */
+            if (t->act[2] < 6) { /* reaching, pulling in or biting (pieces 0 to 5): the hit breaks the grab */
                 REPORT_HIT(t);
                 if (result) {
                     Zombie_EnterHitReaction(t);
                 } else {
                     hardHit = Zombie_EnterHitReactionByKind(t);
                 }
-            } else if (result) { /* biting: killed */
+            } else if (result) { /* being shaken off or letting go: killed */
                 Zombie_EnterHitReaction(t);
             } else if ((t->unkCEF != 0 && t->unk140 == 1) || t->unk140 == 2) { /* the hardest hit, or a second
                                                                                       harder one: it lets go */
@@ -205,7 +195,7 @@ s32 Zombie_ReactToHit(HitEnemy *t) {
             } else {
                 Knockback_StartRandomPair(&D_0023AD28, t->slots);
             }
-        } else if (Zombie_HasFinishedActionFourMotion((Thing *)t) != 0) { /* nearly up: as when standing */
+        } else if (Zombie_IsNearlyUp((Thing *)t) != 0) { /* nearly up: as when standing */
             if (result) {
                 Zombie_EnterHitReaction(t);
             } else if (t->unk140 == 1 || t->unk140 == 2) {
@@ -251,7 +241,7 @@ s32 Zombie_ReactToHit(HitEnemy *t) {
         } else {
             motion = 0;
         }
-        Enemy_StartReactionTimerAtStep(t, motion); /* despite the name, a down step (action 4) */
+        Enemy_StartSetTimerAtStep(t, motion); /* despite the name, a down step (action 4) */
         gEnemySets[t->set].dead = 1;
     } else if (result == 2 || hardHit != 0) { /* knocked down, or the hardest hit */
         if (t->unk4 == 6) { /* kind 6: falls (action 3, step 6 in File 1) */
@@ -268,40 +258,3 @@ s32 Zombie_ReactToHit(HitEnemy *t) {
     }
     return 1;
 }
-
-/* An enemy as the wait-time code sees it. */
-typedef struct {
-    u8 pad0[4];
-    u8 unk4;                /* 0x04 */
-    u8 pad5[3];
-    u8 act[4];              /* 0x08: action, its step and pieces */
-    s16 unkC;               /* 0x0C: a second countdown */
-    s16 timer;              /* 0x0E: frames to wait */
-    u8 pad10[0x9A - 0x10];
-    s16 unk9A;              /* 0x09A */
-    u8 pad9C[0x544 - 0x9C];
-    s16 hp;                 /* 0x544 */
-    u8 pad546[0xB9B - 0x546];
-    u8 unkB9B;              /* 0xB9B */
-    u8 padB9C[0xC2A - 0xB9C];
-    u8 unkC2A;              /* 0xC2A */
-} WaitEnemy;
-
-extern u8 gFrameStep;           /* frames per game frame */
-/* Sets the two waits a zombie counts down in its new step (timer and the second count unkC), by its action and step:
-   for example 5 to 15 seconds on a route walk, 2 to 5 seconds in a pause, one second standing at its set's place,
-   a wait by difficulty before a downed zombie gets up (-1, never, when it has no health left). A dead, lying zombie
-   with bit 0 of byte 0xB9B set is sent instead to shrink away and come back elsewhere (action 4, step 7). It ends
-   by Zombie_RandomiseChaseWait. Each case is commented below.
-   Called by Enemy_EnterAction, Enemy_EndAction, Zombie_StartWander and many others whenever a zombie starts a step.
-   Code note: a draft, not matched yet (REG-ONLY: it differs from the original in register use only, 95 words off,
-   confidence high): the divisions by gFrameStep and the signed remainders come out in other instructions, so the
-   game builds from the original's assembly. Next try: do the remainders on s32 temporaries. The draft is written
-   from File 1's assembly.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-#undef MATS_SLOT
-s32 Geom_HeadingTo(const f32 *a, const f32 *b);
-
-extern u8 gFrameStep;

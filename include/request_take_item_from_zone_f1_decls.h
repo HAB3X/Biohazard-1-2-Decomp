@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > request_take_item_from_zone_f1_decls.h */
+/* FILE 1 ONLY | include > request_take_item_from_zone_f1_decls.h */
 #ifndef REQUEST_TAKE_ITEM_FROM_ZONE_F1_DECLS_H
 #define REQUEST_TAKE_ITEM_FROM_ZONE_F1_DECLS_H
 

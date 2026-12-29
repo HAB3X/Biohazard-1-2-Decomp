@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US ONLY | libraries > sony > dnas > dnas_extra_tables_f1.c */
 /* NETDNAS.BIN: remaining non-obfuscated RSA SSL-C, RCOM, Medius, and DNAS vtables and constants.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese; the USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 // src: OPENBN ref/sslc-2.1.0 and ref/rcom-1.1.0 method tables and constants
 
 extern unsigned char AHChooseEncryptDecryptUpdate[];
@@ -542,7 +541,8 @@ int func_006F7FB0();
 extern char D_007776A0[];
 extern char D_007776D8[];
 
-/* SSL-C's functions for TLS 1.0 (version 0x301), by task; then the start of the next table. */
+/* SSL-C's functions for a connection that accepts any version, by task, from the fifth number (0x301) on; then the
+   start of the next table. */
 unsigned int D_007580B0[31] = {
     1, 0, (unsigned int)D_007776A0, 0, 0x301, (unsigned int)func_0070AFA0, (unsigned int)func_0070AFF0,
     (unsigned int)func_0070AFE8, (unsigned int)func_006FEEF0, (unsigned int)func_006FEEF0,
@@ -562,7 +562,7 @@ char *D_00758340[1] = { (char *)D_00777A10 };
 /* The disc check library's version mark. No code uses it. */
 char D_00744100[] = "PsIIdnas2no 280mDnAsjpfermat20030708135338";
 
-/* The lowest and the highest value of each part of a certificate's date: year, month, day, hour, minute, second, and the
-   hours and minutes of the time zone. */
+/* The lowest and the highest value of each part of a certificate's date: year, month, day, hour, minute, second, and
+   the hours and minutes of the time zone. */
 int D_00754A30[8] = { 0, 1, 1, 0, 0, 0, 0, 0 };
 int D_00754A50[8] = { 99, 12, 31, 23, 59, 59, 12, 59 };

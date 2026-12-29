@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgraph/libgraph_102EB8.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct { char pad[6]; short x6; } GsInfo2EB8;
 
@@ -12,9 +11,7 @@ extern GsInfo2EB8 *sceGsGetGParam(void);
 
 /* Writes a prepared set of display settings to the graphics chip, so the TV shows that picture. The game does this at
    every screen swap. In: `db`, the settings.
-   Name: Sony's, from Syphon Filter's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Syphon Filter's decomp. */
 // src: SYPHON src/lib/libgraph/libgraph_102EB8.c sceGsPutDispEnv
 void sceGsPutDispEnv(unsigned long *db)  {
     /* The library's record (sceGsGetGParam) holds the chip's version, read at start-up by sceGsResetGraph. On version
@@ -44,9 +41,7 @@ extern unsigned long long *sceGsGetGParam(void);
    buffer is the record of how far away each dot is, so nearer shapes hide farther ones. The screen set-up asks it once
    at start-up (sceGsSetDefDBuff, sceGsSetDefDrawEnv). In: `mode`, the colour format; `width`, `height`, the picture's
    size. Out: the start, in the chip's 8 KB pages (2,048 four-byte values each).
-   Name: Sony's, from Syphon Filter's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Syphon Filter's decomp. */
 // src: SYPHON src/lib/libgraph/libgraph_102EB8.c sceGszbufaddr
 int sceGszbufaddr(short mode, short width, short height)  {
     unsigned long long *p=sceGsGetGParam();

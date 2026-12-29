@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc_26B6E0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libpad2_port.h"
 
 
@@ -13,9 +12,7 @@
    In: `dev`, the connection; `data`, the data; `idx`, which button. Out: for a plain button 1 when pressed and 0 when
    not; for a pressure-sensitive button or a stick its value from 0 to 255; -1 when the controller has no such button.
    No C file in the tree calls it.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/libdbc/libdbc_26B6E0.c scePad2GetButtonInfo
 int scePad2GetButtonInfo(int dev, unsigned char *data, int idx) {
     Pad2Button e = pad2_info[dev].buttons[idx];

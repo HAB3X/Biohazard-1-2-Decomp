@@ -36,8 +36,7 @@ typedef struct {
 
 extern u8 gFrameStep;
 extern FourFloats *D_0024A608[4];
-extern void (*D_00750830[])(ActorF2 *);
-extern EnemyRowByte gEnemySetsDead[];
+extern void (*gEnemy44HurtSteps[])(ActorF2 *);
 extern Vec3 D_00750880, D_00750850;
 extern f32 D_00249154;
 extern EnemyRowByte D_00760670[];
@@ -49,7 +48,7 @@ s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void Enemy44_PickMotion();
 s8 Enemy_BothOnUnmarkedFloor();
 s32 Enemy_CheckDeathOrHit();
-void func_0070DE40();
+void Enemy44_SetAction();
 void request_spatial_actor_sound_bank12();
 void Enemy_SendChangedMessage();
 void flvecApplyMat33_2(void *, const void *);
@@ -62,7 +61,7 @@ u16 random_number();
 s8 Enemy44_AnswerNearestPlayer();
 void Enemy44_ChooseNextStep();
 void Enemy_ChooseApproachStep();
-s32 Npc_MayInteractWith(Thing *, DrawObjFull *, u32, s32, f32);
+s32 Enemy_NoticesCharacter(Thing *, DrawObjFull *, u32, s32, f32);
 f32 flvecCalcDistance(const void *a, const void *b);
 s16 Enemy44_GetTurnTo();
 void Enemy44_SetStepTimer();

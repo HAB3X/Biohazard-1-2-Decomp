@@ -1,7 +1,5 @@
 /* FILE 2 ONLY | game > effects > pool > pool_place_part_f2.c */
-/* The effect pool (File 2): working out where an effect's part is drawn.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The effect pool (File 2): working out where an effect's part is drawn. */
 
 #include "effect.h"
 #include "vu0.h"
@@ -20,10 +18,7 @@ void Mtx_RotAnglesZYX(s32 x, s32 y, s32 z, f32 *m);
    then the way the effect is turned; with the switch 0x800 on it is instead turned to face the camera, so the player
    always sees it head-on. Then it is moved to its own place and the effect's. An effect of kind 18 (0x12) applies the
    part's angles in the other order (around the depth axis first). The effect drawing code (engine/drawing/ingame.c)
-   calls it for every part it draws, once a frame.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   calls it for every part it draws, once a frame. */
 void Effect_BuildPartMatrix(Obj250L *e, ChildPlace *part, s32 flags,
                                                                       f32 *out) {
     f32 m[16];

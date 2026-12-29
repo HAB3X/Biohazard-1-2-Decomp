@@ -1,12 +1,12 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-builtin -Iinclude/newlib -idirafter include/gcc
 /* BOTH GAMES | libraries > open source > newlib > mprec_2.c */
 /* newlib 1.10.0, libc/stdlib/mprec.c. Outbreak's C library was built from this file: with Sony's ee-gcc 2.96 and newlib's
-   own flags (line 1) it gives the game's bytes for _Balloc, _Bfree, _multadd, _s2b, _hi0bits, _lo0bits, _i2b, _multiply, _pow5mult, _lshift, __mcmp, __mdiff, _b2d, _d2b and _mprec_log10 (_ulp comes from Digimon World 4's decomp, lib/dw4/newlib/mprec.c).
-   The file's other functions are not built here (declarations only), and its data stays in the game's data.
-   newlib's licence notice for the file follows the defines, unchanged.
-   p05 (a static table in pow5mult) and tens (__mprec_tens) stay in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   own flags (line 1) it gives the game's bytes for _Balloc, _Bfree, _multadd, _s2b, _hi0bits, _lo0bits, _i2b,
+   _multiply, _pow5mult, _lshift, __mcmp, __mdiff, _b2d, _d2b and _mprec_log10 (_ulp comes from Digimon World 4's
+   decomp, in mprec.c beside this file). The file's other functions are not built here (declarations only), and its data
+   stays in the game's data. newlib's licence notice for the file follows, unchanged. p05 (a static table in
+   pow5mult) and tens (__mprec_tens) stay in the game's data. The words these comments use are explained in
+   libraries/README.md. */
 
 /****************************************************************
  *

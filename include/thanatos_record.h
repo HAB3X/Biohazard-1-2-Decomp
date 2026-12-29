@@ -15,7 +15,7 @@ typedef struct {
     s16 homeYaw;            /* 0xD4C / 0xD64 */
     u8 padD4E[0xD54 - 0xD4E];
     s16 stuckFrames;        /* 0xD54 / 0xD6C: how long it has not got on (count_frames_in_same_cell) */
-    u8 padD56[0xD58 - 0xD56];
+    u8 padD56[VER(0xD58 - 0xD56, 0xD74 - 0xD6E)];
     f32 leap[3];            /* 0xD58 / 0xD74: how far its leap takes it a frame, as it faces */
 } ThanatosRecord;
 

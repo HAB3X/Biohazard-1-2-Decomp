@@ -1,7 +1,5 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > rooms and floors > list_line.c */
-/* NETWK.BIN: one line of a numbered list on a lobby screen.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* NETWK.BIN: one line of a numbered list on a lobby screen. */
 #include "common.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
@@ -18,14 +16,10 @@
    a highlight colour. When the game runs it: once a frame for each line on screen, while the friend list is up
    (spawn_friend_list_widgets starts one per line). In: w, the line (one of the lobby's "widgets", small screen objects
    the lobby runs every frame).
-   Name: worked out from what it does.
 
    @bug: when the list has no entries, the line's place across the screen is set from a value that was never worked
    out, so it is whatever was in memory. No text is drawn then, but if the line's small mark is on, it is drawn at
-   that unknown place.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   that unknown place. */
 void UserList_DrawLine(NetWidget *w) {
     char buf[64];
     s16 x;
@@ -35,7 +29,7 @@ void UserList_DrawLine(NetWidget *w) {
 
     /* Which friend this line shows: the first one on screen plus the line's number. Its row is 40 dots in from the
        left, at the height the row table gives. */
-    w->unk30 = 0;
+    w->layer = 0;
     n = (s16)(D_0062EB07[0] + w->index);
     w->x = 0x28;
     w->y = D_005E9C30[w->index];
@@ -44,7 +38,7 @@ void UserList_DrawLine(NetWidget *w) {
     mark = &D_006A72F0[n];
     if (*mark == 0) {
         w->drawn = 0;
-    } else if (read_profile_signed_mode_byte()) {
+    } else if (LobbyScenario_GetSetting()) {
         w->drawn = 1;
         w->pic = *mark + BY_GAME(0x5F, 0x63);
     } else {
@@ -82,7 +76,7 @@ void UserList_DrawLine(NetWidget *w) {
         l = D_005DDFD4[0];
         l = l + D_006A7330[n].state;   /* Code note: added in two steps to rebuild the original's instructions. */
         ui_draw_set_size(l->size);
-        draw_lobby_text(l->x, w->y + 7, l->align, l->text);
+        draw_lobby_text(l->x, w->y + 7, l->layer, l->text);
     }
     /* The widget's own picture (the mark) goes just past the handle and 8 dots lower. */
     w->x = x;

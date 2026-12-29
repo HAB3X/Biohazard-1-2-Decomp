@@ -1,9 +1,7 @@
 /* BOTH GAMES | game > not sorted yet > saved_target_band_and_jobs.c */
 /* How near a zombie is to the place another machine sent for it (online play), and three of File 1's Decisions,
    Decisions room jobs (sets of effects from a table, a random player flag, two room models lifted). A job is a small
-   program a room's script starts; it runs every frame (30 a second) until it ends.
-   Games: Both games.
-   Versions: Japanese. */
+   program a room's script starts; it runs every frame (30 a second) until it ends. */
 
 #include "common.h"
 #include "world_state.h"
@@ -23,18 +21,15 @@
    place, facing and a kind number: 0 to 22 but not 9 in File 1, fewer in File 2) is kept on the zombie. It works out
    the way and the turn to that place. Out: 1 when the place is nearer than 500 game units, with a mark (farBand) of 0
    within 200 (it walks there) or 1 beyond (it runs); else 0.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   How the games differ: File 2 does not take kinds 2, 3, 7, 8, 15, 16 and 22.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 does not take kinds 2, 3, 7, 8, 15, 16 and 22. */
 s32 update_saved_target_band(SavedTargetThing *o) {
     f32 d;
     s32 r = 0;
 
-    if (o->hasSaved == 1) {
-        switch (o->savedKind) {
+    if (o->savedAct == 1) {
+        switch (o->savedStep) {
         case 0:
         case 1:
         case 4:
@@ -85,10 +80,7 @@ extern EffectRow D_00708450[];
 /* Decisions, Decisions (job 19 of its list, D_00708230): starts up to five sets of effects the script lists (args[0] to
    args[4]; 0 is none). Each is effect 0x5C with three pairs of parts at its row's spot and turn in the table
    D_00708450, with its sound (Eff_SpawnTurned5cPairs); what it looks like is not known yet. It does this on its first
-   frame and ends.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   frame and ends. */
 void spawn_job_effects(Job *job) {
     s32 i;
     s32 id;
@@ -108,11 +100,9 @@ void spawn_job_effects(Job *job) {
 
 /* Decisions, Decisions (job 9 of its list, D_00708230): picks one of four player flags (0x26 to 0x29) at random and
    sets it, sets player flag 0x59, and ends the same frame. The room's script then reads the flags; which of the
-   scenario's random choices they make is in the script, not here. The name was a fan's guess.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
-void signal_category_nine_variant(Job *job) {
+   scenario's random choices they make is in the script, not here.
+   Name: from a fan's label list. */
+void Job_SetOneOfFourFlags(Job *job) {
     s16 pick = ((u16)random_number(0) >> 6) % 4;
 
     if (pick == 0) {
@@ -134,10 +124,7 @@ void signal_category_nine_variant(Job *job) {
 #ifndef VERSION_F2
 /* Decisions, Decisions (job 11 of its list, D_00708230): once event flag 0xAD is set, lifts room models 11 and 13 with
    a sound (two Task_LiftRoomModelWithSound tasks), waits 30 frames (one second), sets event flag 0x83 and ends.
-   @bug: it counts the tasks it starts, then puts the 30-frame wait over that count, so the count is never used.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   @bug: it counts the tasks it starts, then puts the 30-frame wait over that count, so the count is never used. */
 void Job_StepPairVerticalCurve(void *job) {
     Job *j = (Job *)job;
     CurveJobWork *w = (CurveJobWork *)j->args;

@@ -10,8 +10,7 @@
      look the same through it. Channels can be chained, each passing data on to the next.
    - control function, command: the one function of a channel or look-up that takes every other request, picked by a
      command number.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/bio/bio_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -82,9 +81,7 @@
    passes where that number is. Out: the control function's answer.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_lib_int_ctrl.c BIO_int_ctrl
 long BIO_int_ctrl(b, cmd, larg, iarg)
 BIO *b;

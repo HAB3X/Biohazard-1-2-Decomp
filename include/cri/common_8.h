@@ -1,7 +1,6 @@
-/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
-   lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* General types and macros (fixed-width numbers, true and false, array sizes) for library code from the Kingdom
+   Hearts decomp.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef COMMON_H
 #define COMMON_H
 

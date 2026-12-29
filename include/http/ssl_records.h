@@ -1,14 +1,14 @@
 /* Declarations for Sony's web pages library (libhttp): the names, record layouts and function lists that the code in
    libraries/sony/libhttp shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* NETHTTP.BIN: the SSL-C records several of the HTTPS library's files use: names, certificates, revocation lists, the
-   certificate store and its lookups, and the SSL context, connection and session. Layouts as in SSLeay 0.9.1b, whose
-   ssleay_091b_types.h holds the smaller records. */
+   certificate store and its lookups, and the SSL connection and session (laid out as in nethttp/sslc-2.1.0/ssl/ssl.h).
+   The others are laid out as in SSLeay 0.9.1b, whose ssleay_091b_types.h holds the smaller records. */
 #ifndef PES6_HTTPS_SSL_RECORDS_H
 #define PES6_HTTPS_SSL_RECORDS_H
 
 #include "http/ssleay_091b_types.h"
+#include "http/x509_cinf.h"
 
 typedef struct X509_name_st {
     STACK *entries;
@@ -16,19 +16,6 @@ typedef struct X509_name_st {
     BUF_MEM *bytes;
     unsigned long hash;
 } X509_NAME;
-
-typedef struct x509_cinf_st {
-    ASN1_STRING *version;
-    ASN1_STRING *serialNumber;
-    X509_ALGOR *signature;
-    X509_NAME *issuer;
-    X509_VAL *validity;
-    X509_NAME *subject;
-    X509_PUBKEY *key;
-    ASN1_STRING *issuerUID;
-    ASN1_STRING *subjectUID;
-    STACK *extensions;
-} X509_CINF;
 
 typedef struct x509_st {
     X509_CINF *cert_info;
@@ -113,6 +100,8 @@ typedef struct x509_store_state_st {
     CRYPTO_EX_DATA ex_data;
 } X509_STORE_CTX;
 
+typedef struct ssl_ctx_st SSL_CTX;
+
 typedef struct ssl_session_st {
     int ssl_version;
     unsigned int key_arg_length;
@@ -121,13 +110,14 @@ typedef struct ssl_session_st {
     unsigned char master_key[48];
     unsigned int session_id_length;
     unsigned char session_id[32];
+    unsigned int sid_ctx_length;
+    unsigned char sid_ctx[32];
     int not_resumable;
     struct cert_st *cert;
     X509 *peer;
     int references;
     long timeout;
-    long time;
-    COMP_CTX *compress_meth;
+    void *rtime;
     SSL_CIPHER *cipher;
     unsigned long cipher_id;
     STACK *ciphers;
@@ -135,51 +125,6 @@ typedef struct ssl_session_st {
     struct ssl_session_st *prev;
     struct ssl_session_st *next;
 } SSL_SESSION;
-
-typedef struct ssl_ctx_st {
-    SSL_METHOD *method;
-    unsigned long options;
-    STACK *cipher_list;
-    STACK *cipher_list_by_id;
-    struct x509_store_st *cert_store;
-    struct lhash_st *sessions;
-    unsigned long session_cache_size;
-    struct ssl_session_st *session_cache_head;
-    struct ssl_session_st *session_cache_tail;
-    int session_cache_mode;
-    long session_timeout;
-    int (*new_session_cb)(struct ssl_st *ssl, SSL_SESSION *sess);
-    void (*remove_session_cb)(struct ssl_ctx_st *ctx, SSL_SESSION *sess);
-    SSL_SESSION *(*get_session_cb)(struct ssl_st *ssl, unsigned char *data, int len, int *copy);
-    int sess_connect;
-    int sess_connect_renegotiate;
-    int sess_connect_good;
-    int sess_accept;
-    int sess_accept_renegotiate;
-    int sess_accept_good;
-    int sess_miss;
-    int sess_timeout;
-    int sess_cache_full;
-    int sess_hit;
-    int sess_cb_hit;
-    int references;
-    void (*info_callback)();
-    int (*app_verify_callback)();
-    char *app_verify_arg;
-    struct cert_st *default_cert;
-    int default_read_ahead;
-    int default_verify_mode;
-    int (*default_verify_callback)();
-    int (*default_passwd_callback)();
-    int (*client_cert_cb)();
-    STACK *client_CA;
-    int quiet_shutdown;
-    CRYPTO_EX_DATA ex_data;
-    EVP_MD *rsa_md5;
-    EVP_MD *md5;
-    EVP_MD *sha1;
-    STACK *extra_certs;
-} SSL_CTX;
 
 typedef struct ssl_st {
     int version;
@@ -191,36 +136,46 @@ typedef struct ssl_st {
     int rwstate;
     int in_handshake;
     int (*handshake_func)();
-    int new_session;
-    int quiet_shutdown;
+    int server;
+    int renegotiating;
     int shutdown;
     int state;
-    int rstate;
+    int saved_state;            /* 0x34 */
+    int rstate;                 /* 0x38 */
     BUF_MEM *init_buf;
     int init_num;
     int init_off;
     unsigned char *packet;
     unsigned int packet_length;
     struct ssl2_ctx_st *s2;
-    struct ssl3_ctx_st *s3;
+    struct ssl3_ctx_st *s3;     /* 0x54 */
     int read_ahead;
     int hit;
     STACK *cipher_list;
     STACK *cipher_list_by_id;
-    EVP_CIPHER_CTX *enc_read_ctx;
+    int read_hash_size;         /* 0x68 */
     EVP_MD *read_hash;
-    COMP_CTX *expand;
-    EVP_CIPHER_CTX *enc_write_ctx;
+    EVP_CIPHER_CTX *enc_read_ctx;
+    int write_hash_size;        /* 0x74 */
     EVP_MD *write_hash;
-    COMP_CTX *compress;
+    EVP_CIPHER_CTX *enc_write_ctx;
+    void (*hash_free)();
     struct cert_st *cert;
-    SSL_SESSION *session;
+    STACK *extra_certs;
+    unsigned int sid_ctx_length;
+    unsigned char sid_ctx[32];
+    SSL_SESSION *session;       /* 0xB0 */
     int verify_mode;
+    int verify_depth;
     int (*verify_callback)();
     void (*info_callback)();
+    void (*alert_info_cb)();
+    void *alert_info_cb_arg;
+    void (*app_data_cb)();
+    void *app_data_cb_arg;
     int error;
     int error_code;
-    SSL_CTX *ctx;
+    SSL_CTX *ctx;               /* 0xDC */
     int debug;
     long verify_result;
     CRYPTO_EX_DATA ex_data;
@@ -228,26 +183,12 @@ typedef struct ssl_st {
     int references;
     unsigned long options;
     int first_packet;
+    int client_version;
+    int wbuf_size;
+    int rbuf_size;
+    long rcom_limit;
+    long max_cert_list;
+    EVP_MD_CTX *md_ctx;
 } SSL;
-
-typedef struct cert_pkey_st {
-    X509 *x509;
-    EVP_PKEY *privatekey;
-} CERT_PKEY;
-
-typedef struct cert_st {
-    int cert_type;
-    CERT_PKEY *key;
-    int valid;
-    unsigned long mask;
-    unsigned long export_mask;
-    RSA *rsa_tmp;
-    DH *dh_tmp;
-    RSA *(*rsa_tmp_cb)();
-    DH *(*dh_tmp_cb)();
-    CERT_PKEY pkeys[5];
-    STACK *cert_chain;
-    int references;
-} CERT;
 
 #endif

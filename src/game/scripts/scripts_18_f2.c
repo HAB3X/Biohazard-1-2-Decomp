@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | game > scripts > scripts_18_f2.c */
 /* GAME.BIN (File 2): a few room script pieces: Thanatos's steps (waiting while another machine runs it, sliding back
    to its post), an enemy step that notes its target, one per-player script instruction, and a room job that lifts a
-   model.
-   Games: File 2 only.
-   Versions: Japanese. */
+   model. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,10 +22,7 @@ void Thanatos_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 
 /* Gives back v unchanged. Enemy_StepReturnToPost and the other "slide back to a saved place" steps divide by it.
    match: (kept this way to rebuild the original exactly) passing the number through this small step makes the
-   compiler read the number it divides by first, as the original does.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   compiler read the number it divides by first, as the original does. */
 static inline s16 Identity_S16(s16 v) {
     return v;
 }
@@ -53,9 +48,7 @@ extern u8 gRoomCameraUse[];     /* per camera, 0x198 bytes apart */
    small fixed table and the answer is 0; else 1. The waits are in 60ths of a second: they are divided by gFrameStep
    (2 in normal play) and then count down by 1 each frame at 30 a second. Thanatos's pick steps ask it first
    (Thanatos_PickAttack, Thanatos_PickCalmAction, Thanatos_ChooseNext): while it answers 0 you see Thanatos stand
-   and wait for the other game's word.
-   Games: File 2 only.
-   Versions: Japanese. */
+   and wait for the other game's word. */
 s32 func_006D4B20(ActorF2 *a) {
     if ((u8)Enemy_IsRunHere(a) == 0) {
         a->act[0] = 5;
@@ -73,10 +66,7 @@ s32 func_006D4B20(ActorF2 *a) {
    the way each frame while one of two walk motions plays (motion 4 or 3, picked by a choice the enemy keeps; what
    that choice stands for is not known yet), then stands exactly on the saved place and heading and takes up the
    action and timers it saved. It is step 11 of Thanatos's step list and step 7 of the room script Thanatos's step
-   list (Thanatos_UpdateScripted), run every frame while the enemy returns: you see him glide back to his post.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   list (Thanatos_UpdateScripted), run every frame while the enemy returns: you see him glide back to his post. */
 void Enemy_StepReturnToPost(ActorF2 *a) {
     s16 n;
 
@@ -129,9 +119,7 @@ void Enemy_StepReturnToPost(ActorF2 *a) {
 /* Room script instruction 0x1A7 (423), found only in File 2's per-player table (used in single play): when the
    player the script names is in the game and is a computer-controlled partner, clears two of the partner's values
    (one to 0, one to -1) and runs two resets on it (func_7EA9E0 and func_7DA650, not turned into C yet). What these
-   reset in the partner is not known yet. Answers 0 (go on).
-   Games: File 2 only.
-   Versions: Japanese. */
+   reset in the partner is not known yet. Answers 0 (go on). */
 s32 func_006D9760(s32 *id) {
     ActorF2 *a = (ActorF2 *)&gPlayers[*id];
 
@@ -147,9 +135,8 @@ s32 func_006D9760(s32 *id) {
 
 /* A step of the room script's Thanatos (step 6 of its step list, Thanatos_UpdateScripted) run every frame: it notes
    who Thanatos is after in a shared place the sub-steps read, and the target's position in Thanatos's own record,
-   then runs this frame's sub-step from a second step list. With no target it recovers instead (Enemy_RecoverFromHit).
-   Games: File 2 only.
-   Versions: Japanese. */
+   then runs this frame's sub-step from a second step list. With no target it recovers instead
+   (Enemy_RecoverFromHit). */
 void func_006DC4F0(ActorF2 *t) {
     Thing *tg = (Thing *)t->target;
 
@@ -167,10 +154,7 @@ void func_006DC4F0(ActorF2 *t) {
 /* A room job (job 23 of File 2's scenario jobs) that lifts one of the room's models: it starts the lift task
    (Task_LiftRoomModelWithSound) on the room script's model 3 (the task's byte 6 holds the model's slot, as in the
    other model tasks), and when room camera args[2] is the one in use, ends that camera's forced time. It ends the
-   same frame. You see that piece of the room rise, with a sound.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   same frame. You see that piece of the room rise, with a sound. */
 void Job_StartRoomModelLift(Job *j) {
     u8 *task;
     u32 cur;

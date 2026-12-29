@@ -3,10 +3,10 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libkernel/func_001A6CE0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
-extern struct Pair { int reg; int value; };
+/* One of the console's built-in requests: its number and the address of the routine that serves it. */
+extern struct Pair { int number; int handler; };
 extern struct Pair D_001EC708[8];
 unsigned int tlbsrc[204] = {
     0x3C028007, 0x0000282D, 0x24435300, 0x00000000, 0x8C620000, 0x14820003,
@@ -50,32 +50,30 @@ extern void Copy(unsigned int, void *, int);
 extern void FlushCache(int);
 extern int GetEntryAddress(int);
 
-/* Installs a repair into the console's built-in program at start-up. Sony's start-up code does this on consoles whose
-   built-in program has a known fault. The player sees nothing.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+/* Installs a repair into the console's built-in program at start-up. Sony's start-up code
+   (_InitSys) does this on every start. The player sees nothing.
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/InitTLBFunctions.c InitTLBFunctions
 void InitTLBFunctions(void) {
     unsigned int i = 3;
     struct Pair *base = D_001EC708;
     struct Pair *p;
     /* Step 1. Install the small routine that lets this code write into the built-in program's memory. */
-    setup(base[0].reg, base[0].value);
+    setup(base[0].number, base[0].handler);
     /* Step 2. Copy 816 bytes (0x330) of replacement code to its place there. */
     Copy(0x80075000U, tlbsrc, 0x330);
     /* Step 3. Empty the processor's fast copies of memory, so the new code is the one that runs. */
     FlushCache(0);
     FlushCache(2);
     /* Step 4. Point two of the console's built-in requests at the new code. */
-    setup(base[1].reg, base[1].value);
-    setup(base[2].reg, base[2].value);
+    setup(base[1].number, base[1].handler);
+    setup(base[2].number, base[2].handler);
     /* Step 5. For five more requests, read the current routine's address and write it back through the new path. */
     p = base + 3;
     do {
-        int v = GetEntryAddress(p->reg);
+        int v = GetEntryAddress(p->number);
         i++;
-        setup(p->reg, v);
+        setup(p->number, v);
         p++;
     } while (i < 8);
     /* Step 6. Remember the address of built-in request 3. */

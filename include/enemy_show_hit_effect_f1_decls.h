@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > enemy_show_hit_effect_f1_decls.h */
+/* FILE 1 ONLY | include > enemy_show_hit_effect_f1_decls.h */
 #ifndef ENEMY_SHOW_HIT_EFFECT_F1_DECLS_H
 #define ENEMY_SHOW_HIT_EFFECT_F1_DECLS_H
 

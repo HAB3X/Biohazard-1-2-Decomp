@@ -1,27 +1,25 @@
 /* FILE 2 ONLY | game > enemies > caterpillar > caterpillar_f2.c */
-/* The giant caterpillar (enemy type 10), File 2's own version: most of its actions, how it picks its next move, and
-   how it times its motions.
+/* The giant caterpillar (enemy type 33 in File 2, 10 in File 1), File 2's own version: most of its actions, how it
+   picks its next move, and how it times its motions.
 
    File 2's caterpillar is a fuller enemy than File 1's: it climbs away and comes back, attacks with single, double
    and lunging blows, can be knocked down, and catches players. Every enemy keeps what it is doing in act[0..3]
    (docs/GLOSSARY.md, "action"): act[0] its action, act[1] the step, act[2] where it is inside the step. act[2] = 0xFF
    is the first frame of a step the other players' machines have not heard of yet.
 
-   The actions (step_tables_f2.c), with their steps ("not in C" steps are code not turned into C yet):
+   The actions, with their steps (step_tables_f2.c):
      0  set up (Caterpillar_Enter)
-     1  moving about (Caterpillar_RunMoveActionF2): 0 and 1 not in C, 2 crawl after the target, 3 and 4 climb away,
-        5 go to a route point its callers set, 6 not in C, 7 wait then rear up, 8 the long crawl along its route
-     2  attack (Caterpillar_Attack): 0 and 1 a single blow, 2 and 3 not in C, 4 a lunge, 5 and 6 a double blow, 7
-        and 8 the close attack (not in C; Caterpillar_TryCloseAttack starts it)
-     3  hurt: 0 nothing, 1 and 2 react to a hit, 3 knocked down, 4 not in C
+     1  moving about (Caterpillar_RunMoveActionF2): 0 crawl along its route, 1 crawl after the target, 2 run after the
+        target, 3 and 4 climb away, 5 dive and come up nearer its goal, 6 run to its saved point, 7 wait then rear
+        up, 8 the long crawl along its route
+     2  attack (Caterpillar_Attack): 0 and 1 a single blow, 2 rise and lunge, 3 rise, 4 a lunge, 5 and 6 a double
+        blow, 7 and 8 the close attack, a turn round to one side or the other (Caterpillar_TryCloseAttack)
+     3  hurt: 0 nothing, 1 and 2 react to a hit, 3 knocked down, 4 stunned
      4  die (Caterpillar_Die)
      5  wait (a machine that does not run it waits here)
-     6  hang hidden, then appear (Caterpillar_RunAction6)
+     6  hang hidden, then appear (Caterpillar_RunAppearAction)
      7  glide to the pose another player's machine sent
-     8  hidden, out of play (Caterpillar_Hide)
-
-   Games: File 2 only.
-   Versions: Japanese. */
+     8  hidden, out of play (Caterpillar_Hide) */
 
 #include "common.h"
 #include "caterpillar_moves_f2.h"
@@ -48,9 +46,9 @@ extern EnemySet gEnemySets[];
 extern u8 gFrameStep;
 s32 Actor_AdvanceMotionTracks(ActorF2 *a, f32 speed);
 void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
-s32 Caterpillar_IsPlayerNearAfterFrame(ActorF2 *a, f32 range);
+s32 Caterpillar_IsPlayerNearAfterFrame(ActorF2 *a, f32 frame);
 void Enemy_SendChangedMessage(ActorF2 *a, s32 action);
-s32 flGetHierarchySI(const f32 *pos, s8 group);
+s32 Nav_NearestNodeInGroup(const f32 *pos, s8 group);
 void Nav_GetNodePos(f32 *out, s32 node);
 extern ActorF2 *gCaterpillarTarget;       /* its target */
 s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
@@ -65,11 +63,7 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 
 /* Hands back the number it is given. Caterpillar_GlideToSentPose uses it as it splits the glide into shares.
    Code note: going through this tiny helper makes the compiler read the number it divides by first, as the original
-   does, so the code rebuilds exactly.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   does, so the code rebuilds exactly. */
 static inline s16 Identity_S16(s16 v) {
     return v;
 }
@@ -82,22 +76,19 @@ void start_motion_on_unmarked_tracks(ActorF2 *a, s16 motion,
                                                                                          s32 blend, f32 start);
 void Model_SetBoneAngles(Actor *t, u8 node, s16 *ang);
 
-/* A wait record, as Caterpillar_PickWaitValue fills it: on or off, the value picked and its timer. */
+/* The part of the caterpillar's record, from 0xCF0, that holds the jolt of a body part that was hit. Its last three
+   members are how, part and wait of PartTurner (caterpillar_start_and_update_f2.h). */
 typedef struct {
     u8 pad0[0x24];
-    u8 active; /* 0x24 */
-    u8 value; /* 0x25 */
-    s8 timer; /* 0x26 */
-} WaitRec;
+    u8 state; /* 0x24: 0 no jolt, 1 waiting to start */
+    u8 part; /* 0x25 */
+    s8 wait; /* 0x26: frames until it starts */
+} HitPartRec;
 
 /* Action 0 (set up): runs the current step from action 0's list of steps (jtbl_249FB0), whose steps are not turned
    into C yet; they set the caterpillar up as its room loads.
 
-   When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing. */
 void Caterpillar_Enter(Thing *t) {
     (&jtbl_249FB0)[t->act[1]](t);
 }
@@ -105,12 +96,8 @@ void Caterpillar_Enter(Thing *t) {
 /* Action 6 (hang in its hiding place, then appear): runs the current step from action 6's list of steps
    (jtbl_249FB8). Its one step is Caterpillar_WaitThenAppear. The name (ours) gives only the action's number.
 
-   When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Caterpillar_RunAction6(Thing *t) {
+   When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing. */
+void Caterpillar_RunAppearAction(Thing *t) {
     (&jtbl_249FB8)[t->act[1]](t);
 }
 
@@ -121,13 +108,9 @@ void Caterpillar_RunAction6(Thing *t) {
    When the game runs it: every frame of the step. In: a, the caterpillar. Out: nothing. Starting at piece 0xFF it
    waits for its set and then tells the other players (message 0x5A); starting at piece 0 it skips that wait. While
    hidden, walls do not stop it, it keeps off the floor, nothing can hit it and players and partners skip it, it is
-   left out of hits and collision, and a mark of the caterpillar (unkD89) is set to 1 (what reads it is not known yet).
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   left out of hits and collision. It drips blood while it hangs (unkD89, which Caterpillar_UpdateF2 reads). */
 void Caterpillar_WaitThenAppear(ActorF2 *a) {
-    a->moveFlags = MOVE_NO_WALLS | MOVE_KEEP_FLOOR | MOVE_NO_HITS;
+    a->moveFlags = MOVE_NO_WALLS | MOVE_KEEP_FLOOR | MOVE_NOT_PUSHED;
     a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->contactFlags |= 1;
@@ -142,7 +125,7 @@ void Caterpillar_WaitThenAppear(ActorF2 *a) {
             a->timer0 = 0x3C / gFrameStep * gEnemySets[a->set].startDelay;
             gEnemySets[a->set].hiddenStep = 0;
             a->unkC48 = 0;
-            Nav_GetNodePos(a->goalPos, flGetHierarchySI(a->pos, -1) & 0xFF);
+            Nav_GetNodePos(a->goalPos, Nav_NearestNodeInGroup(a->pos, -1) & 0xFF);
             Enemy_SendChangedMessage(a, 0x5A);
         }
         break;
@@ -170,8 +153,7 @@ void Caterpillar_WaitThenAppear(ActorF2 *a) {
         }
         break;
     case 3:
-        /* When it ends, or a player is near, pick the first move (Caterpillar_ChooseNextF2, code not in C yet: it
-           picks the caterpillar's next move). */
+        /* When it ends, or a player is near, pick the first move. */
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 24.0f) != 0) {
             Caterpillar_ChooseNextF2(a, 0);
         }
@@ -182,11 +164,7 @@ void Caterpillar_WaitThenAppear(ActorF2 *a) {
 /* Action 1 (moving about): runs the current step from action 1's list of steps (in step_tables_f2.c), so the player
    sees it idle, crawl or climb.
 
-   When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing. */
 void Caterpillar_RunMoveActionF2(Thing *t) {
     jtbl_0073C600[t->act[1]](t);
 }
@@ -196,11 +174,7 @@ void Caterpillar_RunMoveActionF2(Thing *t) {
    In: a, the caterpillar. Out: 1 to let go. A player or partner (NPC) is let go when out of the game, when either of
    two of its status switches is on (0x400 and 8, the two "dying" switches), or while it is busy at a door (motion kind
    10, 0xA). Any other target is let go when a byte of the caterpillar's (unkC4A) is 0; what that byte holds is not
-   known yet. Caterpillar_ChaseTarget asks every frame it steers.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   known yet. Caterpillar_ChaseTarget asks every frame it steers. */
 s32 Caterpillar_ShouldDropTarget(ActorF2 *a) {
     ActorF2 *player;
 
@@ -230,11 +204,7 @@ s32 Caterpillar_ShouldDropTarget(ActorF2 *a) {
 
    In: a, the caterpillar. Out: for a player or partner, 1 while none of the reasons to let go holds (out of the game,
    dying, busy at a door); for any other target, the caterpillar's byte unkC4A (its use is not known yet).
-   Caterpillar_ChaseTarget asks while it waits to chase again.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Caterpillar_ChaseTarget asks while it waits to chase again. */
 s32 Caterpillar_CanKeepTarget(ActorF2 *a) {
     ActorF2 *player;
 
@@ -258,19 +228,15 @@ s32 Caterpillar_CanKeepTarget(ActorF2 *a) {
 }
 
 /* Action 1, steps 3 and 4: the caterpillar climbs up and away. It lets its current motion finish, plays motions 0xE
-   and 9, and is put up at height 400 for motion 0x10. From frame 26 of motion 9 it is off the floor and nothing can
-   hit it. When motion 0x10 ends, or a player comes within 400 once it is past frame 24, it goes on to step 8 (the
-   long crawl along its route, caterpillar_long_crawl_f2.c).
+   and 9, and is put up at height 400 for motion 0x10. Hits are off for the whole step; from frame 26 of motion 9 it is
+   also off the floor. When motion 0x10 ends, or a player comes within 400 once it is past frame 24, it goes on to step
+   8 (the long crawl along its route, caterpillar_long_crawl_f2.c).
 
    When the game runs it: every frame of the step. In: a, the caterpillar. Out: nothing. Each frame of piece 0 counts
    a countdown of the caterpillar's (unkD87) down by one; Caterpillar_SetGoalToNearestNode is later given it, and
-   what it counts toward is not known yet.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   what it counts toward is not known yet. */
 void Caterpillar_ClimbAway(ActorF2 *a) {
-    a->moveFlags = MOVE_NO_WALLS | MOVE_KEEP_FLOOR | MOVE_NO_HITS;
+    a->moveFlags = MOVE_NO_WALLS | MOVE_KEEP_FLOOR | MOVE_NOT_PUSHED;
     a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (a->act[2]) {
     case 0xFF:
@@ -292,22 +258,22 @@ void Caterpillar_ClimbAway(ActorF2 *a) {
     case 1:
         /* At frame 20 of motion 0xE, start motion 9. */
         Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
-        if (!(a->motionTracks < 20.0f)) {
+        if (!(a->motionFrame < 20.0f)) {
             a->act[2]++; /* on to the next piece */
             Caterpillar_SetMotion(a, 9, 0, 0.0f, 10.0f);
             Actor_ClearTrackRestartMarks(&a->actor);
         }
         break;
     case 2:
-        /* At the end of motion 9, go up to height 400 and play motion 0x10. From frame 26 it leaves the floor and
-           nothing can hit it. */
+        /* At the end of motion 9, go up to height 400 and play motion 0x10. From frame 26 it leaves the
+           floor. */
         Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (a->unk1F1 & 0x40) {
             a->act[2]++; /* on to the next piece */
             a->pos[1] = 400.0f;
             Caterpillar_SetMotion(a, 0x10, 0, 0.0f, 0.0f);
         }
-        if (!(a->motionTracks < 26.0f)) {
+        if (!(a->motionFrame < 26.0f)) {
             a->noFloor = 1; /* it is not put on the floor */
             a->moveFlags = MOVE_NO_WALLS;
             a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -329,12 +295,8 @@ void Caterpillar_ClimbAway(ActorF2 *a) {
 /* Starts action 1, step 4 (climb away), facing the heading it keeps for climbing (a value of the caterpillar's,
    unkD78). The player sees it turn and climb off.
 
-   In: a, the caterpillar. Out: nothing. No C code calls it; it is called only from game code not turned into C yet.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Caterpillar_StartMoveStep4(ActorF2 *a) {
+   In: a, the caterpillar. Out: nothing. Caterpillar_RunToSpot calls it on reaching the spot. */
+void Caterpillar_StartClimbAway(ActorF2 *a) {
     a->act[0] = CATERPILLAR_ACT_RUN_MOVE_ACTION_F2;
     a->act[1] = 4;
     a->act[2] = 0xFF;
@@ -345,12 +307,8 @@ void Caterpillar_StartMoveStep4(ActorF2 *a) {
 /* Whether the caterpillar's goal is its saved point: the route point Caterpillar_SetGoalToNearestNode keeps for it
    (three numbers of the caterpillar's, unkD30).
 
-   In: a, the caterpillar. Out: 1 when the two places are the same, else 0. No C code calls it; it is called only from
-   game code not turned into C yet.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the caterpillar. Out: 1 when the two places are the same, else 0. Caterpillar_RunToSpot asks it when it
+   reaches a point: at the saved point it climbs away, at any other it goes on to the next. */
 u8 Caterpillar_IsGoalSavedPoint(ActorF2 *a) {
     if (((ActorAltF2 *)a)->unkD30[0] != a->goalPos[0]) {
         return 0;
@@ -362,15 +320,11 @@ u8 Caterpillar_IsGoalSavedPoint(ActorF2 *a) {
 }
 
 /* Whether the caterpillar faces within 45 degrees (0x2000) of the heading it keeps for climbing and stands in a band
-   of the room 1475 to 1505 game units along its depth (z). Which place in the room that band is, and what the
-   answer leads to in the game, are not known yet.
+   of the room 1475 to 1505 game units along its depth (z). When both hold it is in place to climb:
+   Caterpillar_RunToSpot then starts the climb at once, where it would otherwise slide into place first. What stands at
+   that place in the room is not known yet.
 
-   In: a, the caterpillar. Out: 1 when both hold, else 0. No C code calls it; it is called only from game code not
-   turned into C yet.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the caterpillar. Out: 1 when both hold, else 0. */
 s32 Caterpillar_IsInZBandAtHeading(ActorF2 *a) {
     u16 centre;
     u16 heading;
@@ -390,11 +344,7 @@ s32 Caterpillar_IsInZBandAtHeading(ActorF2 *a) {
 /* Action 2 (attack): runs the current attack step from action 2's list of steps (in step_tables_f2.c), so the player
    sees it strike, lunge or catch.
 
-   When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing. */
 void Caterpillar_Attack(Thing *t) {
     jtbl_0073C630[t->act[1]](t);
 }
@@ -402,14 +352,10 @@ void Caterpillar_Attack(Thing *t) {
 /* Action 2, steps 0 and 1: a single blow (step 0 motion 0xD, step 1 motion 0x12). When the motion ends, or a player is
    within 400 game units once it is past frame 56, the blow is over. With a player that near it picks its next move at
    once (Caterpillar_ChooseNextF2); otherwise it idles for a second first. Either way it then may not catch
-   anyone for a while: its catch wait (unkD80) is set to 60, and code not in C yet counts it down (at one a frame, 2
-   seconds).
+   anyone for a while: its catch wait (unkD80) is set to 60 frames (2 seconds), which Caterpillar_UpdateF2 counts
+   down.
 
-   When the game runs it: every frame of the step. In: a, the caterpillar. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the step. In: a, the caterpillar. Out: nothing. */
 void Caterpillar_AttackSingle(ActorF2 *a) {
     s16 left;
 
@@ -455,11 +401,7 @@ void Caterpillar_AttackSingle(ActorF2 *a) {
    units cuts the first blow short from frame 50 and the second from frame 54. At the end, with a player that near it
    picks its next move at once; otherwise it idles for a second first; either way its catch wait is set to 60.
 
-   When the game runs it: every frame of the step. In: a, the caterpillar. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the step. In: a, the caterpillar. Out: nothing. */
 void Caterpillar_AttackDouble(ActorF2 *a) {
     s16 left;
 
@@ -509,21 +451,18 @@ void Caterpillar_AttackDouble(ActorF2 *a) {
     }
 }
 
-/* Action 2, step 4: a lunge. It plays motion 0xE for one frame, then the lunge (motion 0xF), during which nothing
-   can hit it. If it was hit before the lunge ended (a "hit during the lunge" mark of the caterpillar's, unkD82), it
-   goes to action 3, step 2 (react to a hit) and may turn on whoever hit it; otherwise it plays motion 0x10 and then
-   waits in action 5 with a wait value of 30 (unkD7E; counted by code not in C yet, so its unit is not known). A player
-   within 400 game units cuts motion 0x10 short from frame 24.
+/* Action 2, step 4: a lunge. It plays motion 0xE for one frame, then the lunge (motion 0xF), during which nothing can
+   hit it. If it was hit before the lunge ended (a "hit during the lunge" mark of the caterpillar's, unkD82), it goes
+   to action 3, step 2 (react to a hit) and may turn on whoever hit it; otherwise it plays motion 0x10 and then waits
+   in action 5. For 30 frames (1 second; unkD7E, which Caterpillar_UpdateF2 counts down) it may not start the close
+   attack on someone behind it (Caterpillar_CrawlAfterTarget). A player within 400 game units cuts motion 0x10 short
+   from frame 24.
 
-   When the game runs it: every frame of the step. In: a, the caterpillar. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the step. In: a, the caterpillar. Out: nothing. */
 void Caterpillar_LungeAttack(ActorF2 *a) {
     s16 left;
 
-    a->moveFlags |= MOVE_NO_HITS; /* for this frame: nothing can hit it */
+    a->moveFlags |= MOVE_NOT_PUSHED; /* for this frame: nobody pushes it */
     switch (a->act[2]) {
     case 0xFF:
     case 0:
@@ -581,11 +520,7 @@ void Caterpillar_LungeAttack(ActorF2 *a) {
     }
 }
 
-/* Action 3, step 0: does nothing (a hurt step that is never filled in).
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Action 3, step 0: does nothing (a hurt step that is never filled in). */
 void Caterpillar_NoHurtStep(void) {
 }
 
@@ -594,13 +529,9 @@ void Caterpillar_NoHurtStep(void) {
    move. Nothing can hit it, and players and partners skip it, the whole time.
 
    When the game runs it: every frame of the step. In: a, the caterpillar. Out: nothing. Piece 0 answers the hit
-   first; a start at piece 0xFF tells the other players (message 0x3E).
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   first; a start at piece 0xFF tells the other players (message 0x3E). */
 void Caterpillar_KnockedDown(ActorF2 *a) {
-    a->moveFlags |= MOVE_NO_HITS; /* for this frame: nothing can hit it */
+    a->moveFlags |= MOVE_NOT_PUSHED; /* for this frame: nobody pushes it */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->contactFlags |= 1;
     a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
@@ -653,13 +584,9 @@ void Caterpillar_KnockedDown(ActorF2 *a) {
    (EvFlag_PutAsOurs).
 
    When the game runs it: every frame of the action. In: a, the caterpillar. Out: nothing. Piece 0 answers the hit
-   first; a start at piece 0xFF tells the other players (message 0x46).
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   first; a start at piece 0xFF tells the other players (message 0x46). */
 void Caterpillar_Die(ActorF2 *a) {
-    a->moveFlags |= MOVE_NO_HITS; /* for this frame: nothing can hit it */
+    a->moveFlags |= MOVE_NOT_PUSHED; /* for this frame: nobody pushes it */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->contactFlags |= 1;
     a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
@@ -683,7 +610,7 @@ void Caterpillar_Die(ActorF2 *a) {
     case 1:
         /* At frame 44 of the fall, collapse. */
         Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
-        if (!(a->motionTracks < 44.0f)) {
+        if (!(a->motionFrame < 44.0f)) {
             a->act[2]++; /* on to the next piece */
             Caterpillar_SetMotion(a, 0x1B, 0, 0.0f, 10.0f);
         }
@@ -714,25 +641,17 @@ void Caterpillar_Die(ActorF2 *a) {
 
 /* Action 8: the caterpillar is hidden and out of play: not drawn, not moved, nothing can hit it.
 
-   When the game runs it: every frame of the action. In: a, the caterpillar. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the action. In: a, the caterpillar. Out: nothing. */
 void Caterpillar_Hide(ActorF2 *a) {
     a->visible = 0; /* not drawn */
-    a->moveFlags = MOVE_NO_WALLS | MOVE_KEEP_FLOOR | MOVE_NO_HITS | MOVE_UNSCALED;
+    a->moveFlags = MOVE_NO_WALLS | MOVE_KEEP_FLOOR | MOVE_NOT_PUSHED | MOVE_UNSCALED;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkC55 = 0; /* a byte of the caterpillar's, cleared; its use is not known yet */
 }
 
 /* Puts the caterpillar in action 7, the glide to the pose another player's machine sent, from its first piece. The
    game's enemy message handler (online) calls it when such a pose arrives, so the player sees the caterpillar move
-   smoothly to where the other machine has it.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   smoothly to where the other machine has it. */
 void Caterpillar_StartGlide(ActorF2 *a) {
     a->act[0] = CATERPILLAR_ACT_GLIDE_TO_SENT_POSE;
     a->act[1] = 0;
@@ -745,15 +664,11 @@ void Caterpillar_StartGlide(ActorF2 *a) {
    3 for a long glide and motion 2 for a short one: its slideRun mark (1 when the sent place is more than 200 game
    units away) says which.
 
-   When the game runs it: every frame of the action. In: a, the caterpillar. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the action. In: a, the caterpillar. Out: nothing. */
 void Caterpillar_GlideToSentPose(ActorF2 *a) {
     s16 n;
 
-    a->moveFlags = MOVE_NO_WALLS | MOVE_NO_HITS;
+    a->moveFlags = MOVE_NO_WALLS | MOVE_NOT_PUSHED;
     a->skipRootMotion = 1;
     switch (a->act[2]) {
     case 0:
@@ -793,12 +708,7 @@ void Caterpillar_GlideToSentPose(ActorF2 *a) {
 
 /* Whether the caterpillar is in play: in any action but 0 (set up) and 4 (dying).
 
-   In: a, the caterpillar. Out: 1 in play, else 0. No C code calls it; it is called only from game code not turned
-   into C yet.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the caterpillar. Out: 1 in play, else 0. Caterpillar_UpdateF2 asks it before the caterpillar takes a hit. */
 s32 Caterpillar_IsInPlay(ActorF2 *a) {
     if (a->act[0] == CATERPILLAR_ACT_ENTER) {
         return 0;
@@ -816,11 +726,7 @@ s32 Caterpillar_IsInPlay(ActorF2 *a) {
 
    Steps: its catch wait (unkD80, set after each blow) must be over and it must have a target; the target's place
    becomes its goal; this machine must run it, and the target must be within 200 game units. Then the four players
-   are tested.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   are tested. */
 s32 Caterpillar_FindPlayerToCatch(ActorF2 *a) {
     u8 *p = gPlayers;
     s32 res;
@@ -861,12 +767,7 @@ s32 Caterpillar_FindPlayerToCatch(ActorF2 *a) {
    action 1, step 2 (Caterpillar_ChaseTarget) with motion 3, from frame 16 when its crawl (animation 0x6E) was
    playing. It also puts two marks on the main animation (2 and 0x80; what they do is not known yet).
 
-   In: a, the caterpillar. Out: 1 when it started, else 0. No C code calls it; it is called only from game code not
-   turned into C yet.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the caterpillar. Out: 1 when it started, else 0. Caterpillar_CrawlAfterTarget calls it. */
 s32 Caterpillar_TryMoveAtTarget(ActorF2 *a) {
     if (Enemy_IsInView(&a->actor, gCaterpillarTarget->pos, 0x71C)) {
         a->act[0] = CATERPILLAR_ACT_RUN_MOVE_ACTION_F2;
@@ -885,18 +786,13 @@ s32 Caterpillar_TryMoveAtTarget(ActorF2 *a) {
     return 0;
 }
 
-/* A close attack: on the machine that runs it, with its target within 200 game units and a switch of the
-   caterpillar's (unkD7C) on, the caterpillar attacks 5 times in 16 (a roll from 0 to 15 above 10). It starts action
-   2, step 7 or 8, the close attack (code not in C yet, so what it looks like is not known yet): step 7 when the
+/* A close attack: on the machine that runs it, with its target within 200 game units and while a countdown of
+   the caterpillar's (unkD7C, one off each frame) runs, the caterpillar attacks 5 times in 16 (a roll from 0 to 15 above
+   10). It starts action 2, step 7 or 8, the close attack (Caterpillar_TurnRound): step 7 when the
    lowest switch of a sight test's answer for the target is on (Enemy_GetSideInView, tested all round
    within 200), else step 8.
 
-   In: a, the caterpillar. Out: 1 when it attacked, else 0. No C code calls it; it is called only from game code not
-   turned into C yet.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the caterpillar. Out: 1 when it attacked, else 0. Caterpillar_CrawlAfterTarget calls it. */
 s32 Caterpillar_TryCloseAttack(ActorF2 *a) {
     if (!(Caterpillar_IsRoomOwner(a) & 0xFF)) {
         return 0;
@@ -926,12 +822,7 @@ s32 Caterpillar_TryCloseAttack(ActorF2 *a) {
    D_0073C790): it copies the move's four action bytes, starts the step at 0xFF and gives it a timer of 2, 3 or 5
    seconds. On a machine that does not run it, it waits in action 5 instead.
 
-   In: a, the caterpillar; pattern, which of the four tables. Out: nothing. No C code calls it; it is called only from
-   game code not turned into C yet.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the caterpillar; pattern, which of the four tables. Out: nothing. Caterpillar_ChooseNextF2 ends with it. */
 void Caterpillar_ChoosePatternMove(ActorF2 *a, s32 pattern) {
     u8 (*row)[4];
     s32 i;
@@ -953,15 +844,11 @@ void Caterpillar_ChoosePatternMove(ActorF2 *a, s32 pattern) {
 /* Picks the caterpillar's next move at random from a 16-move table in the game's data (D_0073C890; every entry there
    is action 1, step 1): it copies the action, step and piece, starts the step at 0xFF and gives it a timer of 2, 3 or
    5 seconds. The entry's fourth byte is a mark the caterpillar keeps (unkD83); when it is on, a wait of the
-   caterpillar's (unkD6E) gets 30 (counted by code not in C yet, so its unit is not known). Code note: the code reads
+   caterpillar's (unkD6E) gets 30 frames (1 second), which Caterpillar_UpdateF2 counts down. Code note: the code reads
    that fourth byte through a name of its own (D_0073C893), as the original does. On a machine that does not run it,
    it waits in action 5 instead.
 
-   In: a, the caterpillar. Out: nothing. No C code calls it; it is called only from game code not turned into C yet.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the caterpillar. Out: nothing. Caterpillar_CrawlAlongRoute calls it when it finds a target. */
 void Caterpillar_ChooseMove(ActorF2 *a) {
     s32 i;
     u8 flag;
@@ -985,18 +872,14 @@ void Caterpillar_ChooseMove(ActorF2 *a) {
     }
 }
 
-/* Picks an attack at random from a 16-move table in the game's data (D_0073C8D0): action 2, step 2 (code not in C
-   yet, so what it looks like is not known yet) eleven times in 16, else step 4 (the lunge). It starts the step at
-   0xFF, gives it a timer of 2, 3 or 5 seconds, and copies the entry's fourth byte into the caterpillar's mark (and
-   sets its wait to 30 when that is on), as Caterpillar_ChooseMove does; but it does not check which machine runs it.
+/* Picks an attack at random from a 16-move table in the game's data (D_0073C8D0): action 2, step 2 (rise and
+   lunge) eleven times in 16, else step 4 (the lunge). It starts the step at 0xFF and gives it a timer of 2, 3 or 5
+   seconds. The caterpillar's mark comes from the fourth byte of Caterpillar_ChooseMove's table, not of this one (see
+   the bug below), and sets its wait to 30 when it is on. It does not check which machine runs the caterpillar.
    Caterpillar_ChaseTarget calls it when the target is close in front.
 
-   In: a, the caterpillar. Out: always 1.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Caterpillar_ChooseMoveFromTable2(ActorF2 *a) {
+   In: a, the caterpillar. Out: always 1. */
+s32 Caterpillar_ChooseAttack(ActorF2 *a) {
     s32 i;
     u8 flag;
 
@@ -1020,15 +903,11 @@ s32 Caterpillar_ChooseMoveFromTable2(ActorF2 *a) {
 }
 
 /* Whether the caterpillar can go for its target: not while its interest in the target is under 250, and not while it
-   is setting up (action 0), hurt (action 3), or in action 1, step 5 (going to a route point its callers set) or 6
-   (not in C yet).
+   is setting up (action 0), hurt (action 3), or in action 1, step 5 (diving to come up nearer its
+   goal) or 6 (running to its saved point).
 
-   In: a, the caterpillar. Out: 1 when it can, else 0. No C code calls it; it is called only from game code not turned
-   into C yet.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the caterpillar. Out: 1 when it can, else 0. Caterpillar_TurnHeadToTarget asks it: when it cannot, the head
+   turns straight ahead. */
 s32 Caterpillar_CanGoForPlayer(ActorF2 *a) {
     u8 action;
 
@@ -1056,11 +935,7 @@ s32 Caterpillar_CanGoForPlayer(ActorF2 *a) {
    In: a, the caterpillar; motion, the row; set, which row of a second table (D_0073C928) gives each animation layer a
    mark (one mark byte for each layer, the last byte of the layer's 32-byte record); start; blend. Out: nothing. When
    its twist switch (unkD69) is on (not 0), it starts with no easing, and animation 0x64 starts at frame 60;
-   Caterpillar_UpdateBodyTwist reads the same switch.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Caterpillar_UpdateBodyTwist reads the same switch. */
 void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend) {
     s16 id;
     u8 *row;
@@ -1094,15 +969,11 @@ void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend)
 /* Whether any player in the game is within 400 game units of the caterpillar, once its motion has reached "frame".
    The attacks and climbs use it to end a motion early when someone is close.
 
-   In: a, the caterpillar; frame. Out: 1 when a player is that near, else 0.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the caterpillar; frame. Out: 1 when a player is that near, else 0. */
 s32 Caterpillar_IsPlayerNearAfterFrame(ActorF2 *a, f32 frame) {
     s32 i;
 
-    if (a->motionTracks < frame) {
+    if (a->motionFrame < frame) {
         return 0;
     }
     gCaterpillarLoop = 0;
@@ -1115,21 +986,18 @@ s32 Caterpillar_IsPlayerNearAfterFrame(ActorF2 *a, f32 frame) {
     return 0;
 }
 
-/* Answers a number by how far animations 0x78 and 0x79 have played: frame 32, 54 and 122 split each into four parts
-   with a number each. Any other animation answers 0. No C code calls it; it is called only from game code not turned
-   into C yet, and what that code does with the number (so what the player sees) is not known yet.
+/* Finds the frame of the crawl motion that matches where a turn on the spot has got to, so the caterpillar goes from
+   turning (animations 0x78 and 0x79, one for each side) to crawling without its legs jumping. Frames 32, 54 and 122
+   split each turn into four parts with a crawl frame each. Any other animation answers 0, the crawl's first frame.
 
-   In: a, the caterpillar. Out: the number.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Caterpillar_PickByMotionFrame(ActorF2 *a) {
+   In: a, the caterpillar. Out: the frame. The crawling steps (caterpillar_routes_f2.c) hand it to
+   Caterpillar_SetMotion. */
+s32 Caterpillar_MatchCrawlFrame(ActorF2 *a) {
     f32 frame;
 
     switch (a->unk1F2) {
     case 0x78:
-        frame = a->motionTracks;
+        frame = a->motionFrame;
         if (frame <= 32.0f) {
             return 0x64;
         }
@@ -1141,7 +1009,7 @@ s32 Caterpillar_PickByMotionFrame(ActorF2 *a) {
         }
         return 0x64;
     case 0x79:
-        frame = a->motionTracks;
+        frame = a->motionFrame;
         if (frame <= 32.0f) {
             return 0x16;
         }
@@ -1157,23 +1025,20 @@ s32 Caterpillar_PickByMotionFrame(ActorF2 *a) {
     }
 }
 
-/* As Caterpillar_PickByMotionFrame, for the crawl (animation 0x6E) and kind 5 or 6: frame 26, 54 and 126 split it. Any
-   other animation or kind answers 0. No C code calls it; it is called only from game code not turned into C yet,
-   and what the numbers are for is not known yet.
+/* The other way round from Caterpillar_MatchCrawlFrame: the frame of a turn on the spot (motion 5 to one side, 6 to the
+   other) that matches where the crawl (animation 0x6E) has got to. Frames 26, 54 and 126 split the crawl. Any other
+   animation or motion answers 0, the turn's first frame.
 
-   In: a, the caterpillar; kind. Out: the number.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Caterpillar_PickByMotionFrameKind(ActorF2 *a, s32 kind) {
+   In: a, the caterpillar; turnMotion, 5 or 6. Out: the frame. The crawling steps (caterpillar_routes_f2.c and
+   caterpillar_long_crawl_f2.c) hand it to Caterpillar_SetMotion. */
+s32 Caterpillar_MatchTurnFrame(ActorF2 *a, s32 turnMotion) {
     f32 frame;
 
     if (a->unk1F2 != 0x6E) {
         return 0;
     }
-    if (kind == 5) {
-        frame = a->motionTracks;
+    if (turnMotion == 5) {
+        frame = a->motionFrame;
         if (frame <= 26.0f) {
             return 0x60;
         }
@@ -1185,8 +1050,8 @@ s32 Caterpillar_PickByMotionFrameKind(ActorF2 *a, s32 kind) {
         }
         return 0x60;
     }
-    if (kind == 6) {
-        frame = a->motionTracks;
+    if (turnMotion == 6) {
+        frame = a->motionFrame;
         if (frame <= 26.0f) {
             return 0x1E;
         }
@@ -1205,13 +1070,9 @@ s32 Caterpillar_PickByMotionFrameKind(ActorF2 *a, s32 kind) {
    record, unkD69) on, one bone of its model, which the caterpillar names, is turned by three angles it keeps. With the
    switch off it instead clears four of its kept angle values, so the body stays straight.
 
-   When the game runs it: each frame, from its update (code not turned into C yet). In: t, the caterpillar. Out:
+   When the game runs it: each frame, from Caterpillar_UpdateF2, except in rooms 25 and 27. In: t, the caterpillar. Out:
    nothing. (The values sit in its record: the bone at 0xD55, the three angles from 0xD44; those cleared are at 0xD44,
-   0xD4C, 0xD56 and 0xD5E.)
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   0xD4C, 0xD56 and 0xD5E.) */
 void Caterpillar_UpdateBodyTwist(Thing *t) {
     if (FIELD(t, s8, 0xD69) == 0) {
         FIELD(t, s16, 0xD44) = 0;
@@ -1223,20 +1084,17 @@ void Caterpillar_UpdateBodyTwist(Thing *t) {
     }
 }
 
-/* Picks one of four values at random for a wait record (every other byte of "values") and turns it on with a short
-   timer (2 / gFrameStep: one frame at the game's 30 frames a second). A value of 0xFF leaves the record off.
+/* Picks at random which part of the caterpillar's body jolts from a weak hit: one of the four in "parts" (every other
+   byte). The jolt starts after 2 / gFrameStep frames (one, at the game's 30 frames a second), and
+   Caterpillar_TurnHitPart plays it. A part of 0xFF is no jolt.
 
-   In: values; rec, the record. Out: nothing. No C code calls it; it is called only from game code not turned into C
-   yet, so what the wait is for is not known yet.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Caterpillar_PickWaitValue(u8 *values, WaitRec *rec) {
-    rec->value = values[(random_number(1) & 3) * 2];
-    rec->active = 1;
-    rec->timer = 2 / gFrameStep;
-    if (rec->value == 0xFF) {
-        rec->active = 0;
+   In: parts; rec, the part of the caterpillar's record that holds the jolt (from 0xCF0). Out: nothing. It runs when the
+   caterpillar takes a hit of strength 0 (enemies_take_hits_f2.c). */
+void Caterpillar_PickHitPart(u8 *parts, HitPartRec *rec) {
+    rec->part = parts[(random_number(1) & 3) * 2];
+    rec->state = 1;
+    rec->wait = 2 / gFrameStep;
+    if (rec->part == 0xFF) {
+        rec->state = 0;
     }
 }

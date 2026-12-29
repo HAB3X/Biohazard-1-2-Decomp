@@ -7,8 +7,7 @@
    X509_STORE_CTX_cleanup_ex_data: frees the registered extra-data functions of store contexts.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDDA10.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
-   stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -23,9 +22,7 @@ extern void CRYPTO_EX_DATA_FUNCS_free(void *);
 /* Drops the reserved extra-data slots of chain-checking records. Out: 1.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in func_00BAB748.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BAB748.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BDDA10.c func_00BDDA10
 s32 X509_STORE_CTX_cleanup_ex_data(void) {
     if (D_00719AB8 != 0) {

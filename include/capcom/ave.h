@@ -69,13 +69,13 @@
 typedef struct AveConfig {
     u8 unk0;            /* 0x00: always 1 */
     u8 phyMode;         /* 0x01: the Ethernet link mode; sent as arg[0] */
-    s16 authFlag;       /* 0x02: the dial settings' flag, 0 or 1; prot_00 swaps it on a redial */
+    s16 dialType;       /* 0x02: 0 tones, 1 pulses (MyDialType); swapped on a redial */
     char *chat0;        /* 0x04: the modem's first chat script */
     char *chat1;        /* 0x08: the modem's second chat script */
-    char *confText;     /* 0x0C: a text after the chat scripts, always empty */
+    char *dialNumber;   /* 0x0C: the phone number to dial (MyDialNumber) */
     char *authName;     /* 0x10: the account name */
     char *authKey;      /* 0x14: the account's password */
-    char *authText;     /* 0x18: the authentication text, emptied unless the kind is 1 */
+    char *outsideLine;  /* 0x18: what to dial for an outside line (MyDialOutline), or empty */
     s16 modemOpt[5];    /* 0x1C: the five modem options, each mapped to the wrapper's values */
     u8 isPppoe;         /* 0x26: 1 for PPPoE; sent as arg[1] */
     u8 lineMode;        /* 0x27: the line mode, 0 to 3 sent as 0, 1, 2, 4; sent as arg[2] */
@@ -84,13 +84,13 @@ typedef struct AveConfig {
 /* Ave_PppStart's payload: AveConfig with its strings copied in. */
 typedef struct AveConfigArgs {
     s16 unk0;               /* 0x000: AveConfig.unk0 */
-    s16 authFlag;           /* 0x002 */
+    s16 dialType;           /* 0x002 */
     char chat0[0x100];      /* 0x004 */
     char chat1[0x100];      /* 0x104 */
-    char confText[0x40];    /* 0x204 */
+    char dialNumber[0x40];  /* 0x204 */
     char authName[0x40];    /* 0x244 */
     char authKey[0x40];     /* 0x284 */
-    char authText[0x40];    /* 0x2C4 */
+    char outsideLine[0x40]; /* 0x2C4 */
     s16 modemOpt[5];        /* 0x304 */
 } AveConfigArgs;
 
@@ -206,9 +206,10 @@ typedef struct AveWrapBuf {
     AvePayload data;        /* 0x1C */
 } AveWrapBuf;
 
-#ifdef VERSION_F1_US
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
 /*
- * The US and PAL builds talk to an earlier wrapper module. Its call numbers differ from 0x1C on, what is sent
+ * The US and PAL builds talk to an earlier wrapper module. It numbers TCP_ABORT, TCP_DELETE and every
+ * call from ROUTE_ADD on differently, what is sent
  * (SifRpcSend) and what comes back (SifRpcRecv) are two buffers, and Ave_SifCallRpc takes both and returns
  * sceSifCallRpc's own result: each function reads the wrapper's result from the reply.
  */
@@ -281,10 +282,10 @@ typedef struct AveWrapBuf {
 #undef AVE_FN_DG_GET_OPTION
 #define AVE_FN_DG_GET_OPTION           0x50
 
-/* Ave_PppStart's payload in these builds: the two flags and five texts. */
+/* Ave_PppStart's payload in these builds: alwaysOne, the dial type and five texts. */
 typedef struct AveUsConfigArgs {
     s16 alwaysOne;          /* the one caller passes 1; what it selects is not known */
-    s16 authFlag;
+    s16 dialType;
     char text[5][0x100];
 } AveUsConfigArgs;
 
@@ -312,7 +313,7 @@ s16 Ave_RouteAdd(s32 dest, s32 gateway);
 s16 Ave_RouteDel(s32 dest, s32 gateway);
 s16 Ave_PppInit(void);
 s16 Ave_PppDisp(void);
-s16 Ave_PppStart(s16 alwaysOne, s16 authFlag, char *confText, char *authName, char *authKey, char *authText,
+s16 Ave_PppStart(s16 alwaysOne, s16 dialType, char *dialNumber, char *authName, char *authKey, char *outsideLine,
                  char *chat0, s16 isPppoe, s32 phyMode, s16 lineMode);
 s16 Ave_PppFinish(void);
 s16 Ave_PppStatus(AveInfo *out);

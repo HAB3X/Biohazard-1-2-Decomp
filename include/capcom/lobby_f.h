@@ -1,6 +1,7 @@
 /* Lobby overlay (online town) shared declarations. Add only; do not change existing lines. */
 #ifndef LOBBY_F_H
 #define LOBBY_F_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 #include "capcom/version.h"
 #include "capcom/types_4.h"
 #include "capcom/pl.h"

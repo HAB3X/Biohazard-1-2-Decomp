@@ -5,8 +5,7 @@
    SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9E310.c.
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese; the USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/ssleay_091b_types.h"
 
 extern int sprintf(char *to, const char *format, ...);
@@ -22,9 +21,7 @@ extern char D_007753C0[];                                                    /* 
    other, its dotted numbers (such as "1.2.840.113549"). Out: the number of characters, or 0 on failure. SSL-C's
    i2t_ASN1_OBJECT: the disc check's list of names it shares with the secure web program (netdnas.lib.txt) gives
    i2t_ASN1_OBJECT this address. That list already holds the name, so the C keeps the address name.
-   Runs during the DNAS check.
-   Games: File 1 only.
-   Versions: Japanese; the USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00B9E310.c func_00B9E310
 int func_006CEE80(char *buf, int buf_len, ASN1_OBJECT *a) {
     int i;

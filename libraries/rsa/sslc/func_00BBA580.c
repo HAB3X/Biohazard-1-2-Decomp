@@ -11,98 +11,13 @@
    freed when that reaches 0; stack (sk_): SSL-C's growable list of pointers; extra data (ex_data): numbered places
    where the program using the library can hang its own values on a record; error report a/b/c: a note kept in a list
    for a developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more
-   is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
 #include "nethttp/sslc/stack.h"
 
 typedef unsigned int size_t;
-
-typedef struct crypto_ex_data_st {
-    STACK *sk;
-    int dummy;
-} CRYPTO_EX_DATA;
-
-typedef struct bignum_st {
-    unsigned long *d;
-    int top;
-    int max;
-    int neg;
-    int flags;
-} BIGNUM;
-
-typedef struct bn_blinding_st {
-    int init;
-    BIGNUM *A;
-    BIGNUM *Ai;
-    BIGNUM *mod;
-} BN_BLINDING;
-
-typedef struct rsa_meth_st {
-    char *name;
-    int (*rsa_pub_enc)();
-    int (*rsa_pub_dec)();
-    int (*rsa_priv_enc)();
-    int (*rsa_priv_dec)();
-    int (*rsa_mod_exp)();
-    int (*bn_mod_exp)();
-    int (*init)();
-    int (*finish)();
-    int flags;
-    char *app_data;
-} RSA_METHOD;
-
-typedef struct rsa_st {
-    int pad;
-    int version;
-    RSA_METHOD *meth;
-    BIGNUM *n;
-    BIGNUM *e;
-    BIGNUM *d;
-    BIGNUM *p;
-    BIGNUM *q;
-    BIGNUM *dmp1;
-    BIGNUM *dmq1;
-    BIGNUM *iqmp;
-    CRYPTO_EX_DATA ex_data;
-    int references;
-    int flags;
-    char *method_mod_n;
-    char *method_mod_p;
-    char *method_mod_q;
-    char *bignum_data;
-    BN_BLINDING *blinding;
-} RSA;
-
-typedef struct dsa_st {
-    int pad;
-    int version;
-    int write_params;
-    BIGNUM *p;
-    BIGNUM *q;
-    BIGNUM *g;
-    BIGNUM *pub_key;
-    BIGNUM *priv_key;
-    BIGNUM *kinv;
-    BIGNUM *r;
-    int flags;
-    char *method_mont_p;
-    int references;
-} DSA;
-
-typedef struct dh_st {
-    int pad;
-    int version;
-    BIGNUM *p;
-    BIGNUM *g;
-    int length;
-    BIGNUM *pub_key;
-    BIGNUM *priv_key;
-    int flags;
-    char *method_mont_p;
-} DH;
 
 typedef struct evp_pkey_st {
     int type;
@@ -122,9 +37,7 @@ typedef struct evp_pkey_st {
    with an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Called by SSL_EVP_PKEY_new, d2i_PrivateKey
-   and 1 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   and 1 more. */
 // src: PES6 src/overlays/https/func_00BBA580.c func_00BBA580
 EVP_PKEY *EVP_PKEY_new() {
     EVP_PKEY *ret;

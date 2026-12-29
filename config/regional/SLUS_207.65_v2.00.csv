@@ -59,7 +59,7 @@ netwk,0x5883B0,cnLBS_Read_RoomMemberList,regional/online/lobby_us_f1.c
 netwk,0x588490,cnLBS_Get_RoomMemberList,regional/online/lobby_us_f1.c
 netwk,0x588590,LobbyReq_EnterLevels,regional/online/lobby_us_f1.c
 netwk,0x5886C0,Lobby_AskRoomTimeLeft,regional/online/lobby_us_f1.c
-netwk,0x588730,UsAnnex_GetPlayerCount,regional/online/lobby_us_f1.c
+netwk,0x588730,UsRoom_GetTimeLeft,regional/online/lobby_us_f1.c
 netwk,0x588750,UsLobby_OnPlazaList,regional/online/lobby_us_f1.c
 netwk,0x588830,__cnet_bgProg_ReadPlazaAllocation,regional/online/lobby_us_f1.c
 netwk,0x5889F0,UsLobby_OnLobbyList,regional/online/lobby_us_f1.c
@@ -84,7 +84,7 @@ netwk,0x58A400,cnLBS_Read_MatchEntryJoinUser,regional/online/lobby_us_f1.c
 netwk,0x58A4D0,UsLobby_CloseRoom,regional/online/lobby_us_f1.c
 netwk,0x58A590,UsLobby_OnRoomClosed,regional/online/lobby_us_f1.c
 netwk,0x58A600,UsGame_ReadSettings,regional/online/lobby_us_f1.c
-netwk,0x58A830,UsGame_SettingsBusy,regional/online/lobby_us_f1.c
+netwk,0x58A830,UsGame_MayChooseName,regional/online/lobby_us_f1.c
 netwk,0x58A840,UsGame_SettingsName,regional/online/lobby_us_f1.c
 netwk,0x58A850,UsGame_Settings15,regional/online/lobby_us_f1.c
 netwk,0x58A860,UsGame_Settings25,regional/online/lobby_us_f1.c
@@ -127,7 +127,7 @@ netwk,0x643D58,gUsMemberCount,
 netwk,0x643E10,CnetSys_w,
 netwk,0x643E10,gUsCnet,
 netwk,0x679345,gUsGameReady,
-netwk,0x679350,gUsInGame,
+netwk,0x679350,gUsIsHost,
 netwk,0x679351,gUsGameState,
 netwk,0x679352,gUsRoomEntered,
 netwk,0x679354,gUsRoomFlags,
@@ -340,8 +340,8 @@ main,0x1DEAF0,SnapGameEntries_ToHost,regional/network/snap_messages.c
 main,0x1DEBA0,SnapGames_ToHost,regional/network/snap_messages.c
 main,0x1DEC50,SnapIds_ToHost,regional/network/snap_messages.c
 main,0x1DED08,SnapNewId_ToHost,regional/network/snap_messages.c
-main,0x1DED88,SnapReport_ToHost,regional/network/snap_messages.c
-main,0x1DEF1C,SnapReports_ToHost,regional/network/snap_messages.c
+main,0x1DED88,SnapRecord25_ToHost,regional/network/snap_messages.c
+main,0x1DEF1C,SnapRecords25_ToHost,regional/network/snap_messages.c
 main,0x1DEFF0,SnapFourWords_ToHost,regional/network/snap_messages.c
 main,0x1DF184,SnapEvent_ToHost,regional/network/snap_messages.c
 main,0x1DF204,SnapTwoWords_ToHost,regional/network/snap_messages.c
@@ -506,8 +506,8 @@ main,0x1F30F0,NetBuffer_Extend,regional/network/net_buffer.c
 main,0x1F3190,NetBuffer_HasRoom,regional/network/net_buffer.c
 main,0x1F3224,NetBuffer_SentTime,regional/network/net_buffer.c
 main,0x1F324C,NetBuffer_SetSentTime,regional/network/net_buffer.c
-main,0x1F327C,NetBuffer_Sequence,regional/network/net_buffer.c
-main,0x1F32A4,NetBuffer_SetSequence,regional/network/net_buffer.c
+main,0x1F327C,NetBuffer_ResendWait,regional/network/net_buffer.c
+main,0x1F32A4,NetBuffer_SetResendWait,regional/network/net_buffer.c
 main,0x1F32D4,NetBuffer_FirstSent,regional/network/net_buffer.c
 main,0x1F32FC,NetBuffer_SetFirstSent,regional/network/net_buffer.c
 main,0x1F332C,NetBuffer_Deadline,regional/network/net_buffer.c
@@ -674,7 +674,7 @@ main,0x33C6C2,gInetGameCleared,
 main,0x33C6C4,gInetGameCounts,
 main,0x33C6F0,gWebAddress,
 main,0x33C7F0,gUsNetState,
-main,0x33C7F8,gWebPort,
+main,0x33C7F8,gNetBytesPerMs,
 main,0x33C800,MyGateway,
 main,0x33C808,MyNetmask,
 main,0x33C810,MyIPAddr,
@@ -748,7 +748,7 @@ netwk,0x582FB0,UsLobby_OnPlayerCame,regional/online/lobby_us_f1.c
 netwk,0x5831A0,UsLobby_OnPlayerLeft,regional/online/lobby_us_f1.c
 netwk,0x583420,UsLobby_RefreshLobbyUsers,regional/online/lobby_us_f1.c
 netwk,0x583440,UsLobby_OnGameNotice,regional/online/lobby_us_f1.c
-netwk,0x5839E0,UsLobby_Unused5839E0,regional/online/lobby_us_f1.c
+netwk,0x5839E0,UsLobby_IgnoreNotice,regional/online/lobby_us_f1.c
 netwk,0x5839F0,UsLobby_PickAnnexMembers,regional/online/lobby_us_f1.c
 netwk,0x583AB0,UsLobby_OnPlayerData,regional/online/lobby_us_f1.c
 netwk,0x583C20,UsLobby_OnChat,regional/online/lobby_us_f1.c
@@ -824,7 +824,7 @@ netwk,0x67B7A0,gUsFind,
 netwk,0x6D8DB0,D_006D8DB0,
 netwk,0x8A54D0,gUsTopInfo,
 netwk,0x8A64E0,gUsPassword,
-netwk,0x8A64F0,gUsServerName,
+netwk,0x8A64F0,gUsLoginName,
 netwk,0x8A6500,gUsWrongVersion,
 netwk,0x8A6508,gUsWrongVersionCode,
 netwk,0x8A6518,gUsPingResultLost,
@@ -833,7 +833,6 @@ netwk,0x8A6528,gUsPingResultTotal,
 netwk,0x8AA2B3,gUsSkipWorldLeave,
 main,0x1C7B80,func_001C7270,
 main,0x1CBA50,func_001CB140,
-main,0x33C810,gUsNetAddress,
 main,0x100218,_exit,
 main,0x103750,abort,regional/library/newlib_signal.c
 main,0x1071D8,_malloc_r,

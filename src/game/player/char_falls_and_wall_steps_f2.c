@@ -1,7 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > player > char_falls_and_wall_steps_f2.c */
-/* File 2's characters: falling to a hit, collapsing of the virus, turning along a wall, going to a door's spot, and
-   starting to pick an item up. */
+/* File 2's characters: collapsing of the virus, playing a motion at a spot, and starting to pick an item up. */
 
 #include "common.h"
 #include "enums/actor_type.h"
@@ -19,10 +18,7 @@ static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
 
 /* Collapses when the virus is at its end: healed for a time in which it can only crawl, knocked down forward or back,
    or left standing. Offline it is the end.
-   Runs when Char_StepCollapse and Player_UpdateVirus call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_StepCollapse and Player_UpdateVirus call it. */
 void Player_CollapseOfVirus(DrawObjFull *o, s32 how) {
     o->status &= ~0x48;
     o->status |= 0x20;
@@ -64,15 +60,12 @@ void Player_CollapseOfVirus(DrawObjFull *o, s32 how) {
         break;
     }
     Char_SendUpdate(o, 1);
-    Char_DropHeldAndSetFlag400(o);
+    Char_DropHeldAsOutOfGame(o);
 }
 
 /* Motion kind 0x33: goes to the spot of a door or thing and plays the motion of the action, the second set for a
    condition of 2.
-   Runs as entries 142 and 143 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 142 and 143 of the table that Char_RunKindStep reads. */
 void Char_StepToSpotAndPlay(DrawObjFull *c) {
     ActorF2 *o = (ActorF2 *)c;
     u16 row;
@@ -123,10 +116,7 @@ void Char_StepToSpotAndPlay(DrawObjFull *c) {
 }
 
 /* Starts picking an item up, by hand height or from another's hands. Returns 1 when it cannot.
-   No caller found yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   No caller found yet. */
 s32 Char_StartPickUpItem(DrawObjFull *o, s32 item) {
     f32 y;
     u32 i;

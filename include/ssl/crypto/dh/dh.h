@@ -1,7 +1,6 @@
 /* Declarations for RSA's secure-connection library (SSL-C, which grew out of SSLeay): the names, record layouts and
    function lists that the code in libraries/rsa shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* crypto/dh/dh.h */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -76,7 +75,7 @@ struct PK_METH;
 /* RCOM/SSL-C: the DH of the fork is an RCOM object (dh_obj.c): the
  * parameters and the keys are items of an R_EITEMS list, read and written
  * with DH_get/DH_set, and the operations go through the PK_CTX of a PK_METH
- * (ref/rcom-1.1.0/pk_int.h). Stock SSLeay 0.9.0b has the BIGNUMs here. */
+ * (include/rcom/pk_int.h). Stock SSLeay 0.9.0b has the BIGNUMs here. */
 typedef struct dh_st
     {
     /* This first argument is used to pick up errors when

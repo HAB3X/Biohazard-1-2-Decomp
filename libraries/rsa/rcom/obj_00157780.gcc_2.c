@@ -3,17 +3,14 @@
 /* NETHTTP.BIN: RCOM's R_time_set_cmp_func.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/cvfs/obj_00157780.gcc.c.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* Where that routine is kept; the address name is all the tree has. */
 extern int (*D_007186BC)();
 
 /* Stores the routine that compares two times. R_mtime_set_all and SSL_enable_time call it.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: DMC3 src/lib/cri/cvfs/obj_00157780.gcc.c func_001578F8
 void R_time_set_cmp_func(int (*cb)()) {
     D_007186BC = cb;

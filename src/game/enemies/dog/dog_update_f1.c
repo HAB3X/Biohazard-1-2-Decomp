@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > enemies > dog > dog_update_f1.c */
 /* Cerberus, the zombie dog (enemy type 2), File 1: the dog's update for a frame (Dog_Update) and two looks at the
-   floor ahead.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   floor ahead. */
 
 #include "common.h"
 #include "enemy_knock.h"
@@ -31,7 +28,7 @@
 typedef struct {
     u8 thing[0xC0];
     f32 vel[3];              /* 0xC0: how far it moved this frame */
-    u8 padCC[0xCD8 - 0xCC];
+    u8 padCC[ENM(0xCD8) - 0xCC];
     u8 slots[0x10];          /* 0xCD8 */
 } UpdateDog;
 
@@ -51,12 +48,8 @@ void Enemy_RunKnockbacks();
    players' and partners' aim; runs its action (gDogActions); moves it by its animation (or not, when the step says
    so); tilts it to the slope; puts it on the list of things that can be hit; runs its knock-back; and tells the other
    players when anything changed.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in dog_update_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in dog_update_f2.c. */
 void Dog_Update(Thing *t) {
     UpdateDog *dog = (UpdateDog *)t;
     s32 result;
@@ -68,7 +61,7 @@ void Dog_Update(Thing *t) {
     t->skipRootMotion = 0;
     t->noHitTimer = 0;
     t->tellOthers = 0;
-    t->pickup = t->targetIndex;
+    t->pickup = t->targetIndex; /* the dog keeps last frame's target here, for its head (Dog_UpdateHeadTrack) */
     t->enemyFlags &= ~0x100;
     Enemy_UpdateTargetRelation(t, t->target);
     Enemy_DecayKnockDown(t);
@@ -94,19 +87,15 @@ void Dog_Update(Thing *t) {
         memset(dog->vel, 0, sizeof(dog->vel));
     }
     Dog_PitchToSlope(t);
-    Enemy_AddToHittableList(t);
-    Enemy_RunKnockbacks(t, D_006DA968, dog->slots);
+    Enemy_AddToPushList(t);
+    Enemy_RunKnockbacks(t, gDogKnockDefs, dog->slots);
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
 /* Looks at the floor 60 game units ahead in the direction the dog moves. Answers 2 when that floor or the one it stands
    on is a slope (floor kind 1); 1 when the floor ahead is more than 5 game units higher or lower; else 0 (also when it
    does not move).
-   Called while the dog tumbles off a ledge. Heights are game units.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called while the dog tumbles off a ledge. Heights are game units. */
 s8 Dog_ClassifyFloorAhead(Thing *t) {
     UpdateDog *dog = (UpdateDog *)t;
     u8 kind;
@@ -135,11 +124,7 @@ s8 Dog_ClassifyFloorAhead(Thing *t) {
 /* Answers 1 when the floor 60 game units off toward the target is more than 20 game units below the dog, else 0. After
    a knock through the air (action 3, step 4) or during a bite (action 2, step 2) it looks a quarter turn round from
    the target instead.
-   Called when the dog starts to tumble. Heights are game units.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called when the dog starts to tumble. Heights are game units. */
 s8 Dog_IsDropAheadTowardTarget(Thing *t) {
     f32 probe[3];
     u8 kind;

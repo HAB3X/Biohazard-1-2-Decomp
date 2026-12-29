@@ -37,14 +37,13 @@ extern s8 D_0048AF30[];
 extern u8 D_006E3860[][4]; /* by difficulty: which of four choices, by a random 0-3 */
 extern s16 D_006E35F0[];
 extern PicRects D_006E3610;
-extern s8 D_003967B0[][4];
 void RoomLightSet_Select(u8 a);
 void RoomLightSet_LightOn(u8 a);
 void RoomLightSet_LightOff(u8 a);
 void FlagWord_Clear(s32 row, s32 bit, s32 col);
 void FlagWord_Set(s32 row, s32 bit, s32 col);
 void Char_AddExtraItem(DrawObjFull *p, u8 slot);
-s32 func_00652820(s32 who);
+s32 Npc_SwapForEnemy(s32 who);
 s32 is_locally_controlled_actor(DrawObjFull *o);
 s32 request_stream_or_prior_transition(s32 n, s32 bgm, s32 c);
 extern u8 D_007092A0[][5]; /* per variation: each layer's motion bank */

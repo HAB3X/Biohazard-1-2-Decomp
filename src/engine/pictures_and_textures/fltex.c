@@ -14,9 +14,7 @@
    much VRAM a texture or palette needs; putting textures into VRAM (flPS2GetVramFreeArea, flPS2ReloadTexture);
    describing a texture's pixels; and converting pixels to the GS's formats when a texture is filled
    (flPS2ConvertTextureFromContext, flPS2ConvertContext). Creating and uploading handles is texture.c; the VRAM list is
-   vram.c and vr01.c.
-   Games: Both games.
-   Versions: Japanese. */
+   vram.c and vr01.c. */
 #include "fltex.h"
 #include "sce.h"
 #include "engine_maths_decls.h"
@@ -43,9 +41,7 @@ s32 flPS2ReleaseSystemMemory(s32 handle);
 /* Writes a DMA "cnt" tag at p: qwc quadwords of data follow it, then the next tag (with irq 1 the copy signals when it
    gets there; a quadword is 16 bytes). Returns the place after the tag. The model code uses it while it builds a
    model's drawing lists (flPS2ConvClayData), when a model is made ready.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0016D9C0
 u128 *flPS2DmaAddCntTag(u128 *p, s32 qwc, s32 irq, s32 unused) {
     *p = U128_ZERO;
@@ -60,9 +56,7 @@ u128 *flPS2DmaAddCntTag(u128 *p, s32 qwc, s32 irq, s32 unused) {
    Writes a DMA "next" tag at p: qwc quadwords follow, then the chain goes on at next (a scratchpad address, 0x70000000
    up, is marked as one; the scratchpad is a small fast memory beside the processor). Returns the place after it. The
    model code uses it while it builds a model's drawing lists (flPS2ConvClayData).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0016D9F0
 u128 *flPS2DmaAddNextTag(u128 *p, s32 qwc, u128 *next, s32 irq, s32 unused) {
     u32 addr = (u32)next & 0x0FFFFFFF;
@@ -83,9 +77,7 @@ u128 *flPS2DmaAddNextTag(u128 *p, s32 qwc, u128 *next, s32 irq, s32 unused) {
 /* flPS2DmaAddCallTag: flPS2 stands for Capcom's PS2 hardware code, Dma for DMA copy.
    Writes a DMA "call" tag at p: qwc quadwords (16 bytes each) follow, then the chain at addr runs and comes back here.
    Returns the place after it. The model code uses it to send a material's settings (flPS2SetMaterialData).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0016DB00
 u128 *flPS2DmaAddCallTag(u128 *p, s32 qwc, u32 addr, s32 irq, s32 unused) {
     u32 a = addr & 0x0FFFFFFF;
@@ -106,9 +98,7 @@ u128 *flPS2DmaAddCallTag(u128 *p, s32 qwc, u32 addr, s32 irq, s32 unused) {
 /* Writes a DMA "ret" tag at p: qwc quadwords (16 bytes each) follow, then the chain goes back to where it was called
    from. Returns the place after it. The model code uses it while it builds a model's drawing lists
    (flPS2ConvClayData).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0016DB60
 u128 *flPS2DmaAddRetTag(u128 *p, s32 qwc, s32 irq, s32 unused) {
     *p = U128_ZERO;
@@ -122,9 +112,7 @@ u128 *flPS2DmaAddRetTag(u128 *p, s32 qwc, s32 irq, s32 unused) {
 /* Writes the VIF code MSCNT (go on with VU1's program from where it stopped) after three empty codes. Returns the place
    after it. (The VIF is the gate in front of VU1 that reads these codes.) The model code uses it while it builds a
    model's drawing lists and a material's settings.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0016DBC0
 u128 *flPS2VIF1CodeAddMscnt(u128 *p) {
     ((u32 *)p)[0] = 0x17000000;
@@ -138,9 +126,7 @@ u128 *flPS2VIF1CodeAddMscnt(u128 *p) {
    a plain one-after-another copy (STCYCL 4/4), the next copies whole 16-byte rows of four 32-bit numbers (UNPACK
    V4-32). VU1's memory is used in two halves in turn, and addr counts from the half in use. Returns the place after
    them. The model code uses it while it builds a model's drawing lists and a material's settings.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0016DBE0
 u32 *flPS2VIF1CodeAddUnpackr(u128 *p, s32 qwc, s32 addr) {
     ((u32 *)p)[0] = 0;
@@ -152,9 +138,7 @@ u32 *flPS2VIF1CodeAddUnpackr(u128 *p, s32 qwc, s32 addr) {
 
 /* Writes the VIF code DIRECTHL: the n quadwords (16 bytes each) that follow go straight to the GS. Returns the place
    after it. The end of a picture upload uses it (flPS2VIF1MakeEndLoadImage).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0016DC20
 u128 *flPS2VIF1CodeAddDirectHL(u128 *p, s32 n) {
     ((u32 *)p)[0] = 0;
@@ -166,9 +150,7 @@ u128 *flPS2VIF1CodeAddDirectHL(u128 *p, s32 n) {
 
 /* Answers how many bytes of DMA tags an image of size bytes needs to go up to VRAM: 128 for each 458,752 bytes
    (0x70000, 448 KB, the most one copy takes) or part of them. File 1's picture upload (flPS2VramTrans) asks it.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0016DC40
 s32 flPS2VIF1CalcLoadImageSize(u32 size) {
     u32 n = size / 0x70000;
@@ -180,9 +162,7 @@ s32 flPS2VIF1CalcLoadImageSize(u32 size) {
 }
 
 /* Answers 64 (0x40), the size in bytes of the packet that ends an image upload. flPS2ReloadTexture asks it.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0016DC90
 s32 flPS2VIF1CalcEndLoadImageSize(u32 size) {
     return 0x40;
@@ -195,9 +175,7 @@ s32 flPS2VIF1CalcEndLoadImageSize(u32 size) {
 /* Turns a 32-bit picture's see-through values (alpha) into the GS's scale: the GS takes 0 to 128 (128 solid), so 255
    becomes 128 and the others are halved (at least 1 unless 0). Runs when a TIM2 picture becomes a texture
    (Tex_CreateFromTim2).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 void Tex_AlphaToGs(u8 *p, s32 w, s32 h) {
     s32 x, y;
     u8 a;
@@ -221,9 +199,7 @@ void Tex_AlphaToGs(u8 *p, s32 w, s32 h) {
 
 /* Answers a free texture slot + 1 (257, 0x101, when all 256 are in use). Runs when a texture is made: from TIM2, PNG
    and BMP pictures, and flCreateTextureHandle.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 s32 Tex_FindFree(void) {
     s32 i;
 
@@ -239,9 +215,7 @@ s32 Tex_FindFree(void) {
    Frees texture handle tex: waits for DMA to stop, takes it out of VRAM, frees its pixels and clears its slot. Returns
    1, or 0 when tex is not a texture in use. Runs when the start-up's picture cache lets its pictures go
    (resource_release_low_high_handles).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 flReleaseTextureHandle(u32 tex) {
     FlTexture *t = &flTexture[tex - 1];
 
@@ -267,9 +241,7 @@ s32 flReleaseTextureHandle(u32 tex) {
 /* flReleasePaletteHandle: fl stands for Capcom's low-level library.
    Frees palette slot pal (counted from 1) the same way as flReleaseTextureHandle. Returns 1, or 0 when it is not in
    use. Runs when the start-up's picture cache lets its pictures go (resource_release_low_high_handles).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 flReleasePaletteHandle(u32 pal) {
     FlTexture *t = &gPalRecs[pal - 1];
 
@@ -295,9 +267,7 @@ s32 flReleasePaletteHandle(u32 pal) {
 /* Answers a free palette slot + 1, moved up into the top half of a handle number (a handle keeps the texture in its
    low half and the palette in its high half: slot + 1 times 65,536; 257 times 65,536 when all 256 are in use). Runs
    when a palette (a picture's colour table) is made: TIM2, PNG and BMP pictures.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 s32 Pal_FindFree(void) {
     s32 i;
 
@@ -313,9 +283,7 @@ s32 Pal_FindFree(void) {
    Answers how many VRAM blocks a texture needs: whole pages (the GS's 8 KB units, whose size in dots depends on the
    pixel format) for each mipmap level, 32 blocks a page. Runs when a texture is set up
    (flPS2GetTextureInfoFromContext).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00189FF0
 s16 flPS2GetTextureVramBlock(FlTexture *t) {
     s16 pw, ph;
@@ -360,9 +328,7 @@ s16 flPS2GetTextureVramBlock(FlTexture *t) {
    Answers how many VRAM blocks a palette needs: 2 for a palette one line high, 4 for a taller one in a 32-, 24- or
    16-bit format. For any other format it answers nothing set (the function has no return there). Runs when a palette
    is set up (File 1's flPS2GetPaletteInfoFromContext).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0018A490
 s16 flPS2GetPaletteVramBlock(FlTexture *t) {
     if (t->height == 1) {
@@ -383,9 +349,7 @@ s16 flPS2GetPaletteVramBlock(FlTexture *t) {
    Gives each of the n handles' texture and palette a place in VRAM if it has none. Returns 1, or 0 when VRAM has no
    room. Runs when a texture or palette is made (File 1's flCreateTextureHandle, flPS2CreateTextureHandle,
    flPS2CreatePaletteHandle).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0018B8A0
 s32 flPS2GetVramFreeArea(s32 *handles, s32 n) {
     s32 h;
@@ -430,9 +394,7 @@ s32 flPS2GetVramFreeArea(s32 *handles, s32 n) {
 /* Describes a texture's pixels into fmt: its size, bytes per dot, and for each colour (red, green, blue, alpha) how
    many bits it has and where they sit. Returns 1. Runs when the start-up's picture cache loads a picture
    (rescache_alloc_load_variantA and _variantB).
-   Name: from Auto Modellista's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Auto Modellista's symbols. */
 s32 flRetrieveTextureInfo(PixFormat *fmt, s32 handle) {
     FlTexture *t = &flTexture[(handle & 0xFFFF) - 1];
 
@@ -514,9 +476,7 @@ s32 flRetrieveTextureInfo(PixFormat *fmt, s32 handle) {
    Makes sure the textures and palettes of the n handles are in VRAM, uploading those that are not; when VRAM is full it
    pushes another texture out (VramSlot_FindVictim picks which). Handles of 256 (0x100) and over are skipped. Returns
    how many it uploaded. Runs every frame a model or a screen's pictures are drawn (flExecuteClay, flReloadTexture).
-   Name: from Street Fighter III's decomp (sf3-3s-decomp), whose function of that name does the same job.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III's decomp (sf3-3s-decomp), whose function of that name does the same job. */
 s32 flPS2ReloadTexture(s32 n, s32 *handles) {
     FlTexture *last = NULL;
     FlTexture *t;
@@ -576,9 +536,7 @@ s32 flPS2ReloadTexture(s32 n, s32 *handles) {
 /* flReloadTexture: fl stands for Capcom's low-level library.
    Makes sure the textures and palettes of the n handles are in VRAM (it only calls flPS2ReloadTexture). The screens
    call it every frame before they draw their pictures (the boot notice, menus, COLLECTION, message boxes).
-   Name: from Street Fighter III's decomp (sf3-3s-decomp), whose function of that name does the same.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III's decomp (sf3-3s-decomp), whose function of that name does the same. */
 s32 flReloadTexture(s32 n, s32 *handles) {
     return flPS2ReloadTexture(n, handles);
 }
@@ -587,9 +545,7 @@ s32 flReloadTexture(s32 n, s32 *handles) {
    Sets gMotionData, the data of the motion in use (the name is Capcom's; FCV is its animation curve code). Its one
    caller is flMotionSetBaseAddress (anim.c), which runs before a motion's curves are read; how gMotionData relates to
    skeleton.c's gMotionBase is not shown here.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1-SYM 0x00170230
 void flFCVSetBaseAddress(void *p) {
     gMotionData = p;
@@ -598,9 +554,7 @@ void flFCVSetBaseAddress(void *p) {
 /* Frees palette handle pal like flReleasePaletteHandle, but without waiting for DMA to stop first. MH1 calls it
    flReleasePaletteHandle_NOWAITDMA; its texture twin is flReleaseTextureHandle_NOWAITDMA (texture_f1.c and
    texture_f2.c). Runs when a PNG or BMP picture's palette is replaced and when File 2's front end frees a texture.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 s32 flReleasePaletteHandle_NOWAITDMA(u32 pal) {
     FlTexture *t = &gPalRecs[pal - 1];
 
@@ -627,9 +581,7 @@ s32 read_bmp_header(PixFormat *fmt, u8 *bmp);   /* the pixel format of a BMP fil
 /* Makes a texture from a BMP picture file in memory: 24-bit only (any other depth returns 0). A BMP stores its rows
    bottom first and each dot as blue, green, red, so the copy turns both round. Returns the new handle. Runs when the
    start-up's picture cache loads a BMP picture (rescache_alloc_load_variantB).
-   Name: from Street Fighter III's decomp (sf3-3s-decomp), whose function of that name has the same body.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III's decomp (sf3-3s-decomp), whose function of that name has the same body. */
 // src: sf3-3s-decomp flps2etc.c flCreateTextureFromBMP_mem
 u32 flCreateTextureFromBMP_mem(u8 *bmp, u32 flag) {
     s32 x;
@@ -685,9 +637,7 @@ char *mflTemporaryUse(s32 size);
    and 8-bit pictures are copied (or swizzled: their dots reordered the way the GS reads them), 16- and 32-bit ones
    converted by flPS2ConvertContext. Returns 1. Runs when a texture is made (flCreateTextureHandle).
    Name: from the game's own text: File 2's error line "Not supported texture bit depth
-   @flPS2ConvertTextureFromContext". Monster Hunter 2's and Street Fighter III's decomps use the same name.
-   Games: Both games.
-   Versions: Japanese. */
+   @flPS2ConvertTextureFromContext". Monster Hunter 2's and Street Fighter III's decomps use the same name. */
 // src: sf3-3s-decomp flps2vram.c flPS2ConvertTextureFromContext
 s32 flPS2ConvertTextureFromContext(PixFormat *lpcontext, FlTexture *t, u32 type) {
     u32 lp0;
@@ -810,9 +760,7 @@ s32 flPS2ConvertTextureFromContext(PixFormat *lpcontext, FlTexture *t, u32 type)
    becomes 128), 1 turns it back; type 1 also reorders a 256-colour palette into the order the GS keeps palettes in.
    Returns 1. It writes each dot by the source's bytes per dot, as the original does. Runs when a texture is made
    from a BMP picture or from source pixels (flCreateTextureFromBMP_mem, flPS2ConvertTextureFromContext).
-   Name: from Street Fighter III's decomp (sf3-3s-decomp), whose function of that name has the same body.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III's decomp (sf3-3s-decomp), whose function of that name has the same body. */
 // src: sf3-3s-decomp flps2vram.c flPS2ConvertContext
 s32 flPS2ConvertContext(PixFormat *lpSrc, PixFormat *lpDst, u32 direction, u32 type) {
     s32 x;

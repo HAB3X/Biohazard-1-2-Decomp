@@ -1,13 +1,10 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > network settings > saved_settings_block.c */
 /* NETWK.BIN: checks the saved network settings block and unpacks it into the game's settings.
 
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/image_decode.c.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/image_decode.c. */
 #include "netwk_ver.h"
 #include "capcom/common_9.h"
 #include "capcom/html.h"
-#include "capcom/texture.h"
 #include "capcom/heap.h"
 #include "src/engine/memory_cards/save_work.h"
 #include "saved_settings_block_decls.h"
@@ -15,10 +12,7 @@
 /* check_option_flags: checks that the 16 option settings in the saved network settings make sense (each must be 0, 1
    or 2: every option has three choices at most). It runs after the settings are read from the memory card (File 2's
    CnfWork_TakeReadSettings and NetFile_Load); a bad answer makes the game treat the file as broken. In: p, the saved
-   settings; the 16 bytes start 3,197 bytes into them. Out: 0 when all are good; -1 when one is not.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   settings; the 16 bytes start 3,197 bytes into them. Out: 0 when all are good; -1 when one is not. */
 s32 check_option_flags(s8 *p) {
     s32 i;
 
@@ -39,11 +33,7 @@ s32 check_option_flags(s8 *p) {
    (0x6756, the number that says "this is a save of this game"); then come the starting key and the total all the
    pieces should add up to.
    The 130,652 two-byte pieces after the 8-byte heading are the rest of the save (about 255 KB). Out: 0 when good; -1
-   when the mark is wrong; -2 when the total is wrong (the save is damaged or was changed).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   when the mark is wrong; -2 when the total is wrong (the save is damaged or was changed). */
 s32 Save_Unscramble(u16 *block) {
     u16 key;
     s32 i;
@@ -84,11 +74,7 @@ extern s8 D_us_00323AF7;
    automatic saving is
    on, whether a suspended game is saved (and if so that game and how it was started: the scenario, difficulty,
    players and characters picked; if not, those are wiped), the
-   main save, and the game update with its details. Out: 0; -1 when the block is bad.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   main save, and the game update with its details. Out: 0; -1 when the block is bad. */
 s32 Save_UnpackBlock(void) {
     /* The block was loaded 3,272,704 bytes (3,196 KB) into the options' work memory. After the 8-byte heading comes
        the save's own heading, and from byte 264 the parts. */

@@ -4,9 +4,7 @@
    "socket" is one network connection; TCP is the kind of connection used (status 4 is "open"); a "message" is one block
    the server and the game send each other, with a 12-byte header. Times are in frames (the game runs 30 frames a
    second, so 300 frames is 10 seconds). gInetRetry holds the game-server connection's notes: a its step, b the frames
-   left to wait, c the tries made. D_31F843 is set to 5 on each failure (a mark the lobby reads; not named yet).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   left to wait, c the tries made. D_31F843 is set to 5 on each failure (a mark the lobby reads; not named yet). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -23,10 +21,7 @@ s32 CpInetTcpRecv(s32, void *, s16);
    high byte first) into data, part by part when it is longer than max bytes. Out: -1 on a socket error, 1 when the
    message is complete, the part number when data filled up, else 0 (wait for more); -1 also when the connection is not
    open (its state is not 4). D_0031E83A is the count of bytes waiting to be read, from the connection's status. The
-   receive state is the one LobbyRecv_Reset clears. The game runs it every frame while it waits for a message.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   receive state is the one LobbyRecv_Reset clears. The game runs it every frame while it waits for a message. */
 s32 receive_lobby_packet(s32 sock, u8 *hdr, u8 *data, u32 max) {
     s32 got;
     s32 n;
@@ -85,10 +80,7 @@ s32 receive_lobby_packet(s32 sock, u8 *hdr, u8 *data, u32 max) {
 }
 
 /* Clears the state of LobbyServer_Connect's steps (8 bytes from D_0023C200: its step, wait and check count), so the
-   next connection starts from its first step. Called before a connection to the lobby server starts.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   next connection starts from its first step. Called before a connection to the lobby server starts. */
 void LobbyConnect_Reset(void) {
     memset(D_0023C200, 0, 8);
 }
@@ -97,10 +89,7 @@ s32 LobbyServer_Connect(s32);
 
 /* Runs one step of the connection to the lobby server, a frame at a time: answers 1 once it is connected, 0 while it is
    still working and -1 on failure. The front end's connect step runs it every frame while the "connecting" window shows
-   (LobbyServer_ConnectStep, Menu_State3Step).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (LobbyServer_ConnectStep, Menu_State3Step). */
 s32 poll_lobby_connect(void) {
     switch (LobbyServer_Connect(1)) {
     case -1:
@@ -119,10 +108,7 @@ s32 poll_lobby_connect(void) {
    at the 21st check, about 40 seconds on. Out: 0 once connected, -1 on failure and -2 while working. poll_lobby_connect
    runs it every frame while the "connecting" window shows. Its notes: D_0023C200 its step; D_006A7C90 the server's
    "host:port" text (the host part once the port is read off); D_0023C1D4 the port number; D_0023C206 and D_0023C1D8 the
-   name lookup's own step and timer; D_0023C202 the frames to the next check; D_0023C204 the checks made.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   name lookup's own step and timer; D_0023C202 the frames to the next check; D_0023C204 the checks made. */
 s32 LobbyServer_Connect(s32 unused) {
     u32 addr = 0;
     u8 *p;
@@ -217,19 +203,14 @@ s32 LobbyServer_Connect(s32 unused) {
 
 /* Clears the game-server connection's step and retry counters (8 bytes), so the next connection starts from step 0.
    Called before the game connects to the game server (the game start screen). Despite "Lobby" in its name it is for the
-   game server, the one a match is played through; Capcom's name for these steps starts with Lobby too.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   game server, the one a match is played through; Capcom's name for these steps starts with Lobby too. */
 void LobbyConnect_ResetRetries(void) {
     memset(&gInetRetry, 0, 8);
 }
 
-/* Connection step 0: counts the attempt (on to step 1), resets the wait (gInetRetry's b) and the tries (its c),
+/* Connection step 0: moves on to step 1, resets the wait (gInetRetry's b) and the tries (its c),
    and closes any old socket (network connection).
-   Name: worked out from what it does. Runs for one frame at the start of each connection attempt.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+    Runs for one frame at the start of each connection attempt. */
 void LobbyConnect_StepStart(void) {
     gInetRetry.a++;
     gInetRetry.b = 0;
@@ -240,10 +221,7 @@ void LobbyConnect_StepStart(void) {
 
 /* Connection step 1: when its wait runs out, opens a connection to the game server's address and waits up to 300 frames
    (10 seconds) for it (step 2 watches it); after three tries it gives up (step 99). Runs every frame while a match
-   starts.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   starts. */
 void LobbyConnect_StepOpenSocket(void) {
     u32 addr;
     u16 port;
@@ -273,9 +251,7 @@ void LobbyToMcsInit(s8, s8, u8 *);
 /* Connection step 3: starts the lobby's message exchange on the new socket (LobbyToMcsInit, given the player count,
    D_0023C0B4 and D_0062E752: two lobby values not named yet) and allows 1,800 frames (1 minute) for the server's
    challenge.
-   Name: worked out from what it does. Runs for one frame once the socket is open.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+    Runs for one frame once the socket is open. */
 void LobbyConnect_StepStartMessages(void) {
     gInetRetry.a++;
     LobbyToMcsInit(gNetFrontVars.playerCount, D_0023C0B4, D_0062E752);
@@ -289,10 +265,7 @@ void mmbbc_encode(u8 *, u8 *, u16);
 /* Connection step 4: waits for the server's challenge (message 0x1031: the server checks the game is allowed in by
    asking it to scramble a secret with a number it chooses) and answers it with the account's secret text (D_008B5BC1),
    scrambled (mmbbc_encode) with the number the server sent (header bytes 6 and 7). Gives up (step 99) when the time
-   runs out, on a read error or on a short send. Runs every frame until the answer is sent.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   runs out, on a read error or on a short send. Runs every frame until the answer is sent. */
 void LobbyConnect_StepAnswerChallenge(void) {
     u8 out[32];
     u8 coded[16];
@@ -340,19 +313,13 @@ void LobbyConnect_StepAnswerChallenge(void) {
 }
 
 /* Connection step 5: moves on to step 6, so the game starts one frame after the challenge was answered. Why the
-   original waits that frame is not known.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   original waits that frame is not known. */
 void LobbyConnect_StepAdvance(void) {
     gInetRetry.a = (s16) (gInetRetry.a + 1);
 }
 
-/* Connection step 6: the connection is ready, so it starts the game from the lobby; the match begins. Name: worked out
-   from what it does.
-   Runs for one frame, once the connection is ready.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Connection step 6: the connection is ready, so it starts the game from the lobby; the match begins.
+   Runs for one frame, once the connection is ready. */
 void LobbyConnect_StepStartGame(void) {
     start_game_from_lobby();
 }
@@ -360,10 +327,7 @@ void LobbyConnect_StepStartGame(void) {
 /* Connection failed (step 99): sets the lobby's avatars (the players' figures), widgets and keyboard up again and sends
    the account screens back to their first state; the player is back in the lobby menus. It also sets D_008B910C to 3 (a
    value not known yet; func_008244F0 sets it too) and D_0023C290 to 1, which makes the account screens open the account
-   page next. Runs when the connection fails.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   page next. Runs when the connection fails. */
 void LobbyConnect_StepFailed(void) {
     D_008B910C[0] = 3;
     D_0023C290 = 1;
@@ -382,14 +346,12 @@ void LobbyConnect_StepStartMessages(void);
 void LobbyConnect_StepAdvance(void);
 void LobbyConnect_StepStartGame(void);
 void LobbyConnect_StepFailed(void);
-void LobbyServer_WaitConnect(void);
+void LobbyConnect_StepWaitOpen(void);
 void LobbyConnect_StepAnswerChallenge(void);
 
 /* Runs the connection step the step counter (gInetRetry.a) names, one a frame while a match starts: 0 start, 1 open, 2
    wait for it to open, 3 start the messages, 4 answer the challenge, 5 on, 6 start the game, 99 failed. Out: 1 after
-   step 6 has run, else 0. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   step 6 has run, else 0. */
 s32 LobbyConnect_RunStep(void) {
     switch (*(s16 *)&gInetRetry) {
     case 0:
@@ -399,7 +361,7 @@ s32 LobbyConnect_RunStep(void) {
         LobbyConnect_StepOpenSocket();
         break;
     case 2:
-        LobbyServer_WaitConnect();
+        LobbyConnect_StepWaitOpen();
         break;
     case 3:
         LobbyConnect_StepStartMessages();
@@ -422,11 +384,8 @@ s32 LobbyConnect_RunStep(void) {
 
 /* Connection step 2: waits for the connection to open (on to step 3). When the wait runs out or the socket fails, it
    closes the socket and steps back to step 1, which tries again after 10 frames (a third of a second; 10 frames more
-   than the wait left, on a failure). Runs every frame while the connection opens.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void LobbyServer_WaitConnect(void) {
+   than the wait left, on a failure). Runs every frame while the connection opens. */
+void LobbyConnect_StepWaitOpen(void) {
     if (--gInetRetry.b <= 0) {
         gInetRetry.a--;
         gInetRetry.b = 0xA;

@@ -29,10 +29,7 @@
    The "Runs every frame" lines give each step's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
    pieces are numbered from 0. Frames are game frames, 30 a second in play; a count written N / gFrameStep is in
-   60ths of a second (gFrameStep is 2 in play). Distances are game units; angles use 0x10000 for a full turn.
-
-   Games: Both games.
-   Versions: Japanese. */
+   60ths of a second (gFrameStep is 2 in play). Distances are game units; angles use 0x10000 for a full turn. */
 
 #include "common.h"
 #include "ver.h"
@@ -68,7 +65,7 @@ extern u8 gFrameStep;
 typedef struct {
     u8 thing[0xAC];
     f32 fallSpeed;           /* 0xAC */
-    u8 padB0[VER(0xD00, 0xD18) - 0xB0];
+    u8 padB0[ENM_VER(0xD00, 0xD18) - 0xB0];
     f32 normal[3];           /* 0xD00 (File 2: 0xD18): the normal of the surface it holds on to */
     u8 padD0C[VER(0xD28, 0xD40) - VER(0xD0C, 0xD24)];
     f32 unkD28;              /* 0xD28 (File 2: 0xD40) */
@@ -107,12 +104,8 @@ s8 Actor_AdvanceTrackAndEvaluate(DrawObjFull *o, u16 layer, f32 speed, s32 which
    (gLickerMoveSteps). While idling, walking, looking around or crouching (steps 0, 1, 2 and 13) it drips blood.
    Runs every frame it is in action 1; you see it idle, crawl, turn and chase.
    Steps: the 22 in gLickerMoveSteps (step_tables_f1.c; the list is at the top of this file).
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own copy in licker_move_and_heading_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own copy in licker_move_and_heading_f2.c. */
 void Licker_RunMovingAction(Thing *t) {
     f32 d;
     s32 a;
@@ -151,10 +144,7 @@ void Licker_RunMovingAction(Thing *t) {
      1  count down; turn so the target stays behind it (target angle + 180 degrees, at most its fast turn speed,
         turnSpeed2, a frame) and steer clear of edges and walls (Licker_SteerOffSurface)
 
-   Runs every frame it is in action 1 (Licker_RunMovingAction), step 11 in File 1.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Licker_RunMovingAction), step 11 in File 1. */
 void Licker_BackAwayStep(Thing *t) {
     s16 n;
 
@@ -188,14 +178,11 @@ void Licker_BackAwayStep(Thing *t) {
      0  start the walk
      1  walk on until it is on the ceiling
      10, 11  it was resting: leave the resting pose first (Licker_LeaveRestingPoseStep)
-   Name: worked out from what it does.
 
    How the games differ: File 2 has its own copy (step 14) in licker_start_and_recoil_f2.c.
 
    Runs every frame it is in action 1 (Licker_RunMovingAction), step 17 in File 1, and action 1
-   (Licker_RunMovingAction), step 14 in File 2.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (Licker_RunMovingAction), step 14 in File 2. */
 void Licker_WalkOntoCeilingStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -220,14 +207,11 @@ void Licker_WalkOntoCeilingStep(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_move_and_heading_f2.c. */
 /* Action 3, step 1: the licker reels back from a hit (its recoil motion, 0x22); you see it rock back. When the motion
    ends it shakes the hit off or goes down (Licker_AfterHitStep).
-   Name: worked out from what it does.
 
    How the games differ: File 2 has its own copy in licker_move_and_heading_f2.c.
 
    Runs every frame it is in action 3 (Licker_RunHurtAction), step 1 in File 1, and row 1 of gLickerHurtStepsF2 in File
-   2.
-   Games: File 1 only.
-   Versions: Japanese. */
+   2. */
 void Licker_RecoilStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -245,14 +229,11 @@ void Licker_RecoilStep(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_start_and_recoil_f2.c. */
 /* Action 3, step 2: the licker reels back and falls (its recoil-and-fall motion, 0x23); you see it topple. When the
    motion ends it is down (action 4, step 0).
-   Name: worked out from what it does.
 
    How the games differ: File 2 has its own copy in licker_start_and_recoil_f2.c.
 
    Runs every frame it is in action 3 (Licker_RunHurtAction), step 2 in File 1, and row 2 of gLickerHurtStepsF2 in File
-   2.
-   Games: File 1 only.
-   Versions: Japanese. */
+   2. */
 void Licker_RecoilFallStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -278,20 +259,17 @@ void Licker_RecoilFallStep(Thing *t) {
      2  dead: wait until its enemy set's timer reads 0xFF (the set's restart delay is over), then get up again (step 1):
      a dead licker comes back when its set restarts
      5  start lying at once, as a dead licker (piece 2)
-   Name: worked out from what it does.
 
    How the games differ: File 2 has its own copy in licker_steps_f2.c.
 
    Runs every frame it is in action 4 (Licker_RunDownAction), step 3 in File 1, and row 3 of gLickerDownStepsF2 in File
-   2.
-   Games: File 1 only.
-   Versions: Japanese. */
+   2. */
 void Licker_LieStep(Thing *t) {
     s16 n;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0: /* start lying; with no wait or no health it is dead (piece 2) */
         t->act[2]++; /* on to the next piece */
@@ -299,7 +277,7 @@ void Licker_LieStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Enemy_ForgetTargets(t);
         if (t->timer1 < 0 || t->hp <= 0) {
-            Enemy_StartReactionTimer(t);
+            Enemy_StartSetTimer(t);
             t->act[2] = 2;
             t->hp = 0; /* no health left */
         }
@@ -329,14 +307,11 @@ void Licker_LieStep(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_start_and_recoil_f2.c. */
 /* Action 4, step 4: the licker settles on the floor (its settling motion, 0x2D). When the motion ends it lies (step 7)
    or, with no health left, collapses dead (step 6) (Licker_ChooseLieStepByHealth).
-   Name: worked out from what it does.
 
    How the games differ: File 2 has its own copy in licker_start_and_recoil_f2.c.
 
    Runs every frame it is in action 4 (Licker_RunDownAction), step 4 in File 1, and row 4 of gLickerDownStepsF2 in File
-   2.
-   Games: File 1 only.
-   Versions: Japanese. */
+   2. */
 void Licker_LieDownStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -359,20 +334,17 @@ void Licker_LieDownStep(Thing *t) {
      1  alive: count down timer1, then get up (step 5)
      2  dead: wait until its enemy set's timer reads 0xFF, then step 5
      5  start lying at once, as a dead licker
-   Name: worked out from what it does.
 
    How the games differ: File 2 has its own copy in licker_steps_f2.c.
 
    Runs every frame it is in action 4 (Licker_RunDownAction), step 7 in File 1, and row 7 of gLickerDownStepsF2 in File
-   2.
-   Games: File 1 only.
-   Versions: Japanese. */
+   2. */
 void Licker_LieOtherSideStep(Thing *t) {
     s16 n;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0: /* start lying; with no wait or no health it is dead (piece 2) */
         t->act[2]++; /* on to the next piece */
@@ -380,7 +352,7 @@ void Licker_LieOtherSideStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Enemy_ForgetTargets(t);
         if (t->timer1 < 0 || t->hp <= 0) {
-            Enemy_StartReactionTimer(t);
+            Enemy_StartSetTimer(t);
             t->act[2] = 2;
             t->hp = 0; /* no health left */
         }
@@ -410,19 +382,16 @@ void Licker_LieOtherSideStep(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_steps_f2.c. */
 /* Action 5, step 5: the licker is hidden and out of play: not drawn, not hit, not stopped by walls, not put on the
    floor, and its animation does not move it.
-   Name: worked out from what it does.
+
    Runs every frame it is in action 5, step 5, while the licker waits out of sight (its hidden steps send it here).
 
    How the games differ: File 2 has its own copy in licker_steps_f2.c.
 
    Runs every frame it is in action 5 (Licker_RunHiddenAction), step 5 in File 1, and row 5 of gLickerHiddenStepsF2 in
-   File 2.
-   Games: File 1 only.
-   Versions: Japanese. */
+   File 2. */
 void Licker_HideStep(Thing *t) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
-       does, flag 0x10 (not known yet) */
-    t->moveFlags |= 0x1F;
+    /* for this frame (0x10 is not known yet; MOVE_UNSCALED changes nothing, for its animation does not move it) */
+    t->moveFlags |= MOVE_NO_WALLS | MOVE_KEEP_FLOOR | MOVE_NOT_PUSHED | MOVE_UNSCALED | 0x10;
     t->noFloor = 1; /* it is not put on the floor */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->visible = 0; /* not drawn */
@@ -432,10 +401,7 @@ void Licker_HideStep(Thing *t) {
    step 6 after step 4); otherwise it lies there (step 3 or 7).
 
    Called by Licker_FallDownStep and Licker_LieDownStep when their fall motion ends; you see it lie still or collapse
-   dead.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   dead. */
 void Licker_ChooseLieStepByHealth(Thing *t) {
     if (t->hp <= 0) {
         if (t->act[1] == 0) {
@@ -466,13 +432,9 @@ void Licker_ChooseLieStepByHealth(Thing *t) {
    Returns the answer code (0 with no target). Returns -1 when it would start step 8 but is in step 8 already, so it
    carries on.
    Called by Licker_ChooseNextAction and Licker_ReactToTarget.
-   Name: worked out from what it does.
 
    How the games differ: File 2 has no steps 9 and 10, so it does not answer code 2, and its later steps are numbered 3
-   lower (12 -> 9, 13 -> 10, 14 -> 11, 16 -> 13).
-
-   Games: Both games.
-   Versions: Japanese. */
+   lower (12 -> 9, 13 -> 10, 14 -> 11, 16 -> 13). */
 s32 Licker_PickResponseAction(Thing *t) {
     s32 code;
     s32 r;
@@ -555,11 +517,7 @@ s32 Licker_PickResponseAction(Thing *t) {
    Code note: the action 2 and action 3 cases end in "return" so it rebuilds exactly; the game plays the same.
 
    Called by Licker_SetStepTimers.
-   How the games differ: File 2 has no steps 10 and 12 here.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 has no steps 10 and 12 here. */
 void Licker_PickStepVariant(Thing *t) {
     if (t->act[0] == LICKER_ACT_RUN_MOVING_ACTION) {
         switch (t->act[1]) {
@@ -632,13 +590,7 @@ void Licker_PickStepVariant(Thing *t) {
    chase, back away, crouch (6, 11, 13) 1 to 2 seconds; the side-steps (7, 9, 12) and resting (19) 2 to 5 seconds.
    Lying (action 4, steps 3 and 7): a wait set by the difficulty (Enemy_RollWaitByDifficulty, with the row in unkC2A, a
    byte of its set not named yet), or -1 (no end) for a dead licker.
-   Called whenever a step starts (Licker_ChangeAction, Licker_ChooseNextAction, Licker_PickIdleStep and 2 others).
-   Name: worked out from what it does.
-
-   How the games differ: File 2 has its own copy, not decompiled yet.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called whenever a step starts (Licker_ChangeAction, Licker_ChooseNextAction, Licker_PickIdleStep and 2 others). */
 void Licker_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     /* Each "random % N + M" below is between M and M + N - 1 60ths of a second (divided by gFrameStep: frames). */
@@ -698,11 +650,7 @@ void Licker_SetStepTimers(Thing *t) {
    climbable bit: bits 1 and 0x100000), the licker is moved onto the point hit, one unit out.
 
    Called by Licker_ChangeSurfaceStep and Licker_FollowSurfaceEdge.
-   How the games differ: File 2 has its own copy in licker_move_and_heading_f2.c.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own copy in licker_move_and_heading_f2.c. */
 void Licker_SnapToSurface(DrawObjFull *o) {
     s32 kind;
     f32 hit[3];
@@ -728,10 +676,7 @@ void Licker_SnapToSurface(DrawObjFull *o) {
    with. It stores the speed and its pull down, gravity: gFrameStep, so 2 game units a frame faster each frame in play
    (kept in unkD0), and sets timer1 to the frames the fall takes, at least 1.
 
-   Called by Licker_DropInStep, Licker_FallFromSurfaceStep, Licker_JumpDownStep and 2 others.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Licker_DropInStep, Licker_FallFromSurfaceStep, Licker_JumpDownStep and 2 others. */
 void Licker_StartFall(Thing *t, f32 height, f32 speed) {
     f32 accel = (f32)(u32)gFrameStep;
 
@@ -749,10 +694,7 @@ void Licker_StartFall(Thing *t, f32 height, f32 speed) {
    blend position (how far the mix has gone, kept in the layer record at unk1E4) and uses up the model's root movement
    (the distance the motion itself moves the licker). Returns layer 0's result (above 0 when that motion has ended).
    Called every frame by Licker_ReachForGoalStep and Licker_ReachForTargetStep; you see its reach blend smoothly into
-   its body's movement.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   its body's movement. */
 u8 Licker_TickBlendedMotion(DrawObjFull *o, f32 speed) {
     u8 r;
 
@@ -770,13 +712,8 @@ u8 Licker_TickBlendedMotion(DrawObjFull *o, f32 speed) {
 /* Starts the first motion of a licker that has just been set up: a licker set up lying down (action 4) lies in its
    lying motion 0x2C (step 3) or 0x30 (other steps); any other starts in motion 0.
 
-   Called by Licker_Init (still assembly; File 2's set-up, Licker_InitF2, calls its own copy) when the licker is set up
-   as you enter the room.
-   How the games differ: File 2 has its own copy in licker_start_and_recoil_f2.c.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Licker_Init when the licker is set up as you enter the room.
+   How the games differ: File 2 has its own copy in licker_start_and_recoil_f2.c. */
 void Licker_StartFirstMotion(Thing *t) {
     f32 z = 0.0f;
 

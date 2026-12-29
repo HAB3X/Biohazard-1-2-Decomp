@@ -12,6 +12,15 @@ typedef struct {
     s16 frame;
 } ThingMotion6;
 
+/* The 12-byte form: which of its animation sets to use and the two animation numbers its layers play. The functions
+   that start a whole motion and those that start one layer read the two numbers the other way round. */
+typedef struct {
+    s8 set;
+    u8 unk1[7];
+    s16 frame1;         /* 0x8: layer 0 and layers 2 on in Enemy_StartMotion; layers 1 on in Enemy_StartMotionOnTrack */
+    s16 frame0;         /* 0xA: layer 1 in Enemy_StartMotion; layer 0 in Enemy_StartMotionOnTrack */
+} EnemyMotion;          /* 0xC */
+
 /* Each enemy type uses one of the 6, 8 or 12 byte motion formats. */
 extern void *gEnemyMotionTables[];
 

@@ -56,7 +56,7 @@ extern void (*D_0023B290[2])(Thing *);
 extern void (*D_00707AF8[])(Thing *);
 extern s8 D_0023B2EE[8];
 extern s8 D_0023B310[8];
-s32 test_actor_6f18a0_target_class_is_one(Thing *t);
+s32 Thanatos_CanSlideIntoSentAction(Thing *t);
 extern s16 D_00707EE8[];
 void *Effect_SpawnWithCounter(s32 id, void *m, f32 *ofs, s32 counter);
 extern u16 D_00707B48[];

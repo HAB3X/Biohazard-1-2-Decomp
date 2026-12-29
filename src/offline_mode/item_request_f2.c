@@ -4,9 +4,7 @@
    kind (include/offline_item_request.h), the item, the room the sender is in. The handler below does what the kind
    asks (reserve or release the item, claim or clear a room object's secondary direction, count it up or down) and,
    for a request that can be refused, sends the sender the answer: ITEM_REQUEST_TAKEN or ITEM_REQUEST_REFUSED. File 1
-   does the same in single.c, and the online code has its own twin in src/online/game_session/aq_msg.c.
-   Games: File 2 only.
-   Versions: Japanese. */
+   does the same in single.c, and the online code has its own twin in src/online/game_session/aq_msg.c. */
 #include "common.h"
 #include "offline_item_request.h"
 #include "game_items_decls.h"
@@ -36,13 +34,8 @@ extern u8 D_47BF12[][AQPLAYER_SIZE];    /* each player's room byte */
                     (func_68AA40)
      count down     the count goes down (func_68AA90); no answer is sent
    The answer sent back is ITEM_REQUEST_TAKEN or ITEM_REQUEST_REFUSED. The function's name is its address.
-   Called when another player's item request arrives during an online game (sync_host_sub).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-/* Code note: the request is read through a cast at each use, as the original does it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called when another player's item request arrives during an online game (sync_host_sub). */
+/* Code note: the request is read through a cast at each use, as the original does it. */
 void func_00821D60(u8 *d, s32 idx, s32 x) {
     s32 kind = ((ItemRequestMsg *)d)->kind;
     s32 mayGrant;

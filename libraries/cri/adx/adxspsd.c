@@ -6,8 +6,7 @@
    channel is one track of a sound, such as the left or the right; a header is the short description at the front of a
    sound file (its rate, channels, loop points and so on); the decoder (unpacker) turns packed sound data back into
    sound values.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 
@@ -28,9 +27,7 @@ extern char D_0021B838[];
    sound values the header names, the last lines set the layout to plain 16-bit; only the kind itself is passed back
    separately. In: `hdr`, the header; then where to put each value. Out: 0.
    ADXB_DecodeHeaderSpsd calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxspsd.c ADX_DecodeInfoSpsd
 int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char *type, signed char *bits,
                        signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl,
@@ -79,9 +76,7 @@ int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char
 /* Does one round of "unpacking" 16-bit SPSD sound, which only needs copying. Two-channel sound is split into its
    left and right areas.
    ADXB_ExecHndl runs it in each round of unpacking for SPSD sound.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxspsd.c ADXB_ExecOneSpsd
 void ADXB_ExecOneSpsd(AdxbObj *obj) {
     AdxDecPara *buf;
@@ -133,9 +128,7 @@ void ADXB_ExecOneSpsd(AdxbObj *obj) {
 /* Says whether data starts the way an SPSD sound file does: with the four letters "SPSD" (D_0021B838 is the place in
    the program's data where that text sits). Out: 1 when it does.
    ADXB_DecodeHeader calls it to tell an SPSD sound from the other kinds.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxspsd.c ADXB_CheckSpsd
 int ADXB_CheckSpsd(unsigned char *hdr) {
     return memcmp(hdr, D_0021B838 /* "SPSD" */, 4) == 0;

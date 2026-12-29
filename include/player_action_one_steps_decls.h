@@ -5,11 +5,6 @@
 #include "common.h"
 #include "game_player_types.h"
 
-typedef struct {
-    void *anim;
-    void *root;
-    f32 *bones;
-} DoorModelAnim;
 
 s32 Char_TakeMotionChange(DrawObjFull *o);
 void Char_ClearStart(DrawObjFull *o);

@@ -22,14 +22,10 @@ Item_FindCombine  # link: undefined reference to `Item_FindTapeCombine'
 Item_LoadRoomFile  # try.py: 52 of 66 instructions differ (68 here)
 Char_PlayMotionSet0Events  # try.py: 4622 of 4986 instructions differ (4255 here)
 Char_PlayMotionSet1Events  # try.py: 4870 of 5213 instructions differ (4321 here)
-MotionEvents_Set2  # try.py: 345 of 368 instructions differ (237 here)
 Npc_GetLifeStatus  # try.py: 15 of 20 instructions differ (15 here)
 Npc_UnplaceModel  # try.py: 24 of 28 instructions differ (25 here)
 Player_GetVirusPercent  # try.py: 43 of 9 instructions differ (44 here)
 Player_SetStickButtons  # try.py: 2 of 463 instructions differ
-RoomLightSet_LightOff  # try.py: 3 of 33 instructions differ
-RoomLightSet_LightOn  # try.py: 9 of 84 instructions differ
-RoomLightSet_Select  # try.py: 1 of 14 instructions differ
 Grid_AddAllCollision  # try.py: 3 of 30 instructions differ
 Grid_AddCollision  # File 2 builds its own copy, in grid_blocked_and_collision_f2.c
 Grid_BuildBlockedGrid  # File 2 builds its own copy, in grid_blocked_and_collision_f2.c
@@ -37,8 +33,8 @@ Grid_FindById  # try.py: 2 of 22 instructions differ
 Grid_GetPos  # try.py: 93 of 57 instructions differ (95 here)
 Grid_LoadGrid  # try.py: 2 of 82 instructions differ
 Grid_MakeActor  # try.py: 53 of 61 instructions differ (57 here)
-Scr_IfKindInGame  # link: multiple definition of `Scr_IfKindInGame'; build/SLPM_656.92/game/c/src_shared_game_scriptops.c.o:(.
-Scr_IfOurKind  # link: multiple definition of `Scr_IfOurKind'; build/SLPM_656.92/game/c/src_shared_game_scriptops.c.o:(.tex
+Scr_IfCharacterInGame  # link: multiple definition of `Scr_IfCharacterInGame'; build/SLPM_656.92/game/c/src_shared_game_scriptops.c.o:(.
+Scr_IfOurCharacter  # link: multiple definition of `Scr_IfOurCharacter'; build/SLPM_656.92/game/c/src_shared_game_scriptops.c.o:(.tex
 Script_Update  # try.py: 31 of 34 instructions differ (29 here)
 Talk_Update  # File 2 builds its own copy, in talk_update_f2.c
 Enemy_Notices  # try.py: 111 of 117 instructions differ (90 here)
@@ -54,10 +50,9 @@ Item_UseOnCharacter  # try.py: 79 of 102 instructions differ (106 here)
 Enemy_SwitchTargetToAttacker  # try.py: 94 of 156 instructions differ (149 here)
 GiantSpider_StartRandomIdle  # try.py: 35 of 42 instructions differ (45 here)
 AlphaHunter_ChooseNextAction  # try.py: 56 of 67 instructions differ (43 here)
-choose_actor_gauge_flag  # link: multiple definition of `choose_actor_gauge_flag'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_mo
+Struggle_RollItemUse  # link: multiple definition of `Struggle_RollItemUse'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_mo
 Enemy_StartRandomAction1Step  # try.py: 23 of 29 instructions differ (31 here)
 Npc_ClassifyTarget  # try.py: 1 of 21 instructions differ
-Player_CancelForReaction  # try.py: 16 of 17 instructions differ (18 here)
 Msg_ClearQueue  # try.py: 8 of 22 instructions differ (17 here)
 Enemy_CopyPoseAndAdvanceStep  # link: multiple definition of `Enemy_CopyPoseAndAdvanceStep'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_
 Effect_Spawn  # try.py: 49 of 75 instructions differ (69 here)
@@ -72,7 +67,7 @@ Licker_FadeOutStep  # link: multiple definition of `Licker_FadeOutStep'; build/S
 Effect_FollowParentAndPlaySound  # link: multiple definition of `Effect_FollowParentAndPlaySound'; build/SLPM_656.92/game/c/src_shared_game_e_mid1.c.o:(
 Job_End  # try.py: 64 of 23 instructions differ (64 here)
 draw_choice_cursor  # try.py: 34 of 42 instructions differ (31 here)
-Zone_IsNearCamera  # try.py: 31 of 42 instructions differ
+Camera_IsPointInRange  # try.py: 31 of 42 instructions differ
 Zone_ResetPool  # try.py: 16 of 31 instructions differ (33 here)
 Characters_StepMoveAll  # try.py: 29 of 30 instructions differ (32 here)
 TentacleTip_WaitStep  # link: uses a discarded function
@@ -106,8 +101,8 @@ Enemy_PlayLoopingMotion  # link: uses a discarded function
 start_motion_on_unmarked_tracks  # try.py: 47 of 58 instructions differ (67 here)
 Scissortail_StartMotion8Or9  # try.py: 34 of 33 instructions differ (42 here)
 mark_own_items_changed  # try.py: 15 of 18 instructions differ (20 here)
-motion_event_callback_5a09d0_no_op  # try.py: 24 of 24 instructions differ (2 here)
-motion_event_callback_5a0a20_no_op  # try.py: 26 of 26 instructions differ (2 here)
+MotionEvents_Scenario15  # try.py: 24 of 24 instructions differ (2 here)
+MotionEvents_Scenario26  # try.py: 26 of 26 instructions differ (2 here)
 Npc_SendActionToOthers  # File 2 builds its own copy, in npc_send_action_f2.c
 Enemy30_PickRandomStep  # link: undefined reference to `D_0023AB38'
 play_descriptor2e3_turn_half_circle  # link: multiple definition of `play_descriptor2e3_turn_half_circle'; build/SLPM_656.92/game/c/src_shared_ga
@@ -143,7 +138,7 @@ Licker_AfterHitStep  # try.py: 1 of 29 instructions differ
 route_actor_by_stick  # link: multiple definition of `route_actor_by_stick'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_more1
 Npc_UpdateTalkAndLife  # try.py: 122 of 122 instructions differ (45 here)
 Char_PlayMotion64A64BFootsteps  # try.py: 50 of 69 instructions differ (61 here)
-Scr_ArmZoneRandom  # try.py: 88 of 117 instructions differ (125 here)
+Scr_PlaceFileByDifficulty  # try.py: 88 of 117 instructions differ (125 here)
 Licker_PickIdleStep  # try.py: 66 of 60 instructions differ (67 here)
 GiantSpider_PlayMotion  # link: uses a discarded function
 Scissortail_ReactToTarget  # try.py: 100 of 112 instructions differ (99 here)
@@ -151,13 +146,13 @@ RegisLicker_StartMotion  # link: uses a discarded function
 Char_PickEndAction  # try.py: 61 of 62 instructions differ (58 here)
 EventFlagOwner_Set  # try.py: 1 of 51 instructions differ
 AlphaHunter_StartChase  # try.py: 30 of 31 instructions differ (21 here)
-set_status_bit_or_start_poison  # try.py: 65 of 73 instructions differ (64 here)
+Char_SetStatusOrStartBleeding  # try.py: 65 of 73 instructions differ (64 here)
 Licker_SnapToSurface  # link: multiple definition of `Licker_SnapToSurface'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_more
 Effect_SpawnWithCounter  # try.py: 36 of 2 instructions differ (36 here)
 Effect_SpawnSurfaceEffectAtBone  # link: multiple definition of `Effect_SpawnSurfaceEffectAtBone'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_c_
 Effect_SpawnSurfaceEffectOnFloor  # try.py: 18 of 43 instructions differ (41 here)
 spawn_surface_effect89  # link: multiple definition of `spawn_surface_effect89'; build/SLPM_656.92/game/c/src_shared_game_a_more28.c
-tick_item_action_nine_task  # try.py: 85 of 109 instructions differ (81 here)
+Task_ShowItemAndSpeakLine  # try.py: 85 of 109 instructions differ (81 here)
 Mark_CheckSpecialAction  # link: multiple definition of `Mark_CheckSpecialAction'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_more1.c.o:
 steer_states77_78_79  # link: multiple definition of `steer_states77_78_79'; build/SLPM_656.92/game/c/src_shared_game_a_more15.c.o
 steer_states7a_7b_7c  # link: multiple definition of `steer_states7a_7b_7c'; build/SLPM_656.92/game/c/src_shared_game_a_more15.c.o
@@ -167,7 +162,7 @@ Char_ItemActionBlocked  # try.py: 58 of 83 instructions differ (75 here)
 Char_CannotBeDisturbed  # try.py: 42 of 64 instructions differ (56 here)
 Zombie_IsInHitStep  # try.py: 15 of 33 instructions differ (28 here)
 Zombie_IsNotInHitOrDownStep  # link: uses a discarded function
-Npc_MayInteractWith  # try.py: 106 of 124 instructions differ (55 here)
+Enemy_NoticesCharacter  # try.py: 106 of 124 instructions differ (55 here)
 Npc_WayTurnThenRun  # try.py: 2 of 111 instructions differ
 Npc_WayBackAwayTo  # try.py: 3 of 137 instructions differ
 Npc_WayTurnToFacing  # try.py: 2 of 105 instructions differ
@@ -205,7 +200,7 @@ RustedRods_RunFallAction  # link: multiple definition of `RustedRods_RunFallActi
 RustedRods_Hide  # link: multiple definition of `RustedRods_Hide'; File 2 builds its own copy in rusted_rods_f2.c
 Licker_SetStepTimers  # full build: File 2's jump table differs in its last entry (try.py hides relocations)
 Enemy_FindFirstPlayerInPlay  # File 2 has its own copy in common_update_f2.c
-Variant_KeepOrPickMotion  # File 2 has its own copy in fall_stand_and_motion_steps_f2.c
+TentacleTip_PlayOrContinueMotion  # File 2 has its own copy in fall_stand_and_motion_steps_f2.c
 Player_IsBusyOrFlagged  # File 2's own copy (other status bits) is in enter_steps_and_enemy_frames_f2.c
 GammaHunter_GrabSwallowFront  # File 2 builds its own copy, in grab_attack_steps.c
 GammaHunter_GrabSwallowJump  # File 2 builds its own copy, in grab_attack_steps.c
@@ -224,3 +219,6 @@ Talk_UpdateChar  # File 2 builds its own copy, in talk_start_and_choose_f2.c
 Script_LoadSceneTables  # File 2 builds its own copy, in scripts_f2.c
 Scr_SetCounterByDifficulty  # File 2 builds its own copy, in scripts_f2.c
 Scr_GiveCindyExtraItems  # File 2 builds its own copy, in scripts_f2.c
+Effect_RunSparkStep  # link: File 2 builds its own copy (the same function, named as in File 1)
+ItemType_GetMenuTurnX  # link: File 2 builds its own copy (the same function, named as in File 1)
+ItemType_GetMenuTurnZ  # link: File 2 builds its own copy (the same function, named as in File 1)

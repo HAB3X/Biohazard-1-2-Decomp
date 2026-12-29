@@ -42,7 +42,7 @@ typedef struct FallingPose {
 } FallingPose;
 
 extern f32 kMinusPointEight;          /* the fall acceleration */
-void Sound_StartFromBank(void *o, s32 a, s32 b);
+void Attack_StartFromList(void *o, s32 a, s32 b);
 void Effect_SpawnAtTargetBone(void *o);
 void Shot_HideAndFree(void *o);
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original leaves two
@@ -68,7 +68,7 @@ void Pose_FallForward(FallingPose *e) {
         e->fallSpeed = -2.0f;
         e->gravity = kMinusPointEight;
         e->floorY = Coll_GetFloorHeight(e->pos, &kind, 0xFF);
-        Sound_StartFromBank(e, 3, 1);
+        Attack_StartFromList(e, 3, 1);
         Effect_SpawnAtTargetBone(e);
         Eff_SpawnBoneFollow65(e);
         break;
@@ -98,10 +98,7 @@ void Pose_FallForward(FallingPose *e) {
    figure 10 game units along x and z, a press of 0x20 (CIRCLE) picks the next figure, and its number and place go to
    the debug text, which is switched off.
    match: it stands after Pose_FallForward, which works with a double, for then the compiler takes other registers
-   here.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   here. */
 void Crowd_DebugMoveFigure(void) {
     u32 pad;
 
@@ -296,9 +293,9 @@ s32 Effect_UpdateOnJoint(Obj250L *e) {
 extern u16 gOptionsRoom[];
 s32 Char_StepReadyWeapon(DrawObjFull *o);
 
-/* Tells whether the character's action may move on: in step 2 or 5 a press of control 0x20 picks the next step (3
-   or 6 inside the motion's frame window, 10 or 11 outside it); otherwise it may break off when it is idle in a
-   zone, or when a control in mask 0x440 is pressed and its policy allows it.
+/* Tells whether the character's action may move on. A player idle in a zone breaks off first. Then, in step 2 or 5, a
+   press of the confirm button picks the next step (3 or 6 inside the motion's frame window, 10 or 11 outside it).
+   Last, once the motion has passed its mark (motionPassed 0x80) and an aim button is held, it may ready the weapon.
    File 1 only. */
 s32 Char_PickFollowUpOrInterrupt(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER) {
@@ -355,7 +352,7 @@ void Task_CopyMatricesScaledByFrame(AnchorJob *job) {
     u16 state;
     f32 frame;
 
-    if (o->state != 0x15E && o->state != 0x15F) {
+    if (o->motionId != 0x15E && o->motionId != 0x15F) {
         job->step = 0xFF;
     }
     switch (job->step) {
@@ -366,7 +363,7 @@ void Task_CopyMatricesScaledByFrame(AnchorJob *job) {
         job->src = src;
     case 1:
         *o->bank->dst[job->slot + 1] = *src->bank->mtx;
-        state = o->state;
+        state = o->motionId;
         frame = o->frame;
         if (state == 0x15E && frame < 24.0f) {
             if (frame < 18.0f) {
@@ -449,7 +446,7 @@ void Shot_Create(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 item, 
         s->unkC4 = 0;
         s->unkC0 = 0;
         s->unkC8 = 0;
-        Sound_StartFromBank((DrawObjFull *)s, D_006D56A2[(u8)item][0], 1);
+        Attack_StartFromList((DrawObjFull *)s, D_006D56A2[(u8)item][0], 1);
     }
 }
 
@@ -533,7 +530,8 @@ void Shot_CreateSilent(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 
 
 void Effect_InitParts(Obj250L *p, void *def, void *parts, s32 mask);
 
-/* Spawns child effect 0x65 at the target enemy's bone offset (bone 14 or 21) and binds its matrix records.
+/* Spawns child effect 0x65 at the target enemy's bone offset (bone 14 or 21), turned the way the enemy faces and with
+   its height at 0; the child's target is the effect passed in.
    File 1 only. */
 void Eff_SpawnBoneFollow65(void *o) {
     Vec3 off = D_006D5508;

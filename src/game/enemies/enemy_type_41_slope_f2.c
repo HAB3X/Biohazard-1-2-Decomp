@@ -8,10 +8,7 @@
 /* Works out how its front and its rear are to lean from the floor `ahead` of it and `behind` it; `back` when it goes
    backwards.
    @bug: both leans go a step towards where they are to be and are then set to it at once, so `step` changes nothing.
-   Runs when Enemy41_StepDie calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy41_StepDie calls it. */
 void Enemy41_TiltToFloor(ActorF2 *o, s8 back, s16 step, f32 ahead, f32 behind) {
     Enemy41Slope *w = (Enemy41Slope *)o;
     Vec3 a;

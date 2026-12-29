@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define kCopy func_0011D640
 #include "sdk/sdk_libkernl.h"
@@ -15,9 +14,7 @@
    four to give the words; any last one to three bytes are not copied). Out: 0.
    No code calls it by name: Sony's start-up repair code installs it in the console's built-in program as a numbered
    request (see setup) and the built-in program runs it there.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DDS src/dds1/sdk/libkernl.c kCopy
 s32 kCopy(u32 *dst, const u32 *src, u32 count)  {
     u32 i;

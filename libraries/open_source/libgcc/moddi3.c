@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define __clz_tab __clz_tab_moddi3
 #include "libgcc/libgcc_longlong.h"
 #include "libgcc/softfloat.h"
@@ -33,9 +32,7 @@ const unsigned char __clz_tab[256] = {
 /* Gives the remainder when one 8-byte whole number that may be below zero is divided by another; the remainder takes
    the sign of the first. The compiler (the program that turns our C into machine code) puts a call to it wherever C
    code takes the remainder (the % sign) of two such numbers; the game never calls it by name.
-   Name: libgcc's own name, as Digimon World 4's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Digimon World 4's decomp has it. */
 // src: DW4 src/libgcc/moddi3.c __moddi3
 long long __moddi3(long long u, long long v) {
     word_type c = 0;

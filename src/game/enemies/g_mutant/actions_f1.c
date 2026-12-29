@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > g mutant > actions_f1.c */
-/* The G mutant (enemy type 29), File 1: its death.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The G mutant (enemy type 29), File 1: its death. */
 
 #include "g_mutant.h"
 #include "g_mutant_actions.h"
@@ -18,11 +15,7 @@
      0xFF  a fresh start: tell the other players' machines (message 70, 0x46), then as 0
      0     the hit's effect, the kill counted, health gone (here and in its enemy set), the first death animation
      1     when it ends, the second
-     2     play it on
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     2     play it on */
 void GMutant_DeathSequence(Thing *t) {
     GMutantActor *g = (GMutantActor *)t;
     u16 mot;
@@ -41,10 +34,10 @@ void GMutant_DeathSequence(Thing *t) {
         gEnemySets[t->set].hp = -1;
         /* Every animation layer back to the first animation set. */
         for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
-            t->layers[gLoopIndex].unk10[0xB] = 0;
+            t->motionTracks[gLoopIndex].keepMotion = 0;
         }
-        g->hitSide = t->unkB1F;
-        if (t->unkB1F == 1) {
+        g->hitSide = t->hitWhere;
+        if (t->hitWhere == 1) {
             g->motionSeq = D_006E0680;
         } else {
             g->motionSeq = D_006E0688;

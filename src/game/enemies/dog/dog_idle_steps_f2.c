@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > enemies > dog > dog_idle_steps_f2.c */
 /* Cerberus, the zombie dog (enemy type 2), File 2: two calm steps (watching the target, and idling while looking for
-   one).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   one). */
 
 #include "common.h"
 #include "object.h"
@@ -22,13 +19,9 @@ void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
    code). Each time the animation comes round it counts down its timer; when the count runs out, or the target is more
    than a quarter turn to the side, it chooses what to do next.
    Runs every frame of the step; you see the dog stand and stare at you.
-   Name: worked out from what it does.
 
-   How the games differ: File 1 has two steps for this (10 and 11).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Dog_IdleWaitStepF2(Thing *t) {
+   How the games differ: File 1 has two steps for this (10 and 11). */
+void Dog_WatchTargetStepF2(Thing *t) {
     s16 facing;
     s32 left;
 
@@ -71,12 +64,8 @@ void Dog_IdleWaitStepF2(Thing *t) {
      11 when that ends, back to piece 0
    Each frame its head looks straight ahead.
    Runs every frame of the step; you see the dog stand about.
-   Name: worked out from what it does.
 
-   How the games differ: File 1's Dog_IdleStep reacts to the target directly and plays animation 0x10 first.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's Dog_IdleStep reacts to the target directly and plays animation 0x10 first. */
 void Dog_SearchIdleStepF2(Thing *t) {
     s32 left;
 

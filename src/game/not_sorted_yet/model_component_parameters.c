@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > not sorted yet > model_component_parameters.c */
-/* The copy of a model part's settings into a model's own copy. Its own file because it rebuilds only with -O4,s.
-   Games: Both games.
-   Versions: Japanese. */
+/* The copy of a model part's settings into a model's own copy. Its own file because it rebuilds only with -O4,s. */
 #include "common.h"
 
 typedef struct {
@@ -29,9 +27,7 @@ typedef struct {
    part `id` (two numbers at 0xD4 and 0xD8 and a list of ten at 0x15C; what they hold is not known yet) from the
    model's shared part list into the character's own copy of each part with that id, so the walk carries on from
    where the last move left off. Nothing happens when the character has no copies.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Model_CopyPartParameters(CompOwner *o, u16 id) {
     CompSet *s = o->set;
     CompBank **models = s->models;

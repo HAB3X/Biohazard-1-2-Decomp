@@ -1,10 +1,7 @@
 /* FILE 2 ONLY | game > game flow > messages > message_actors_f2.c */
-/* The characters of a message (cutscene) in File 2: choosing the character each of its sets gets (a draft, under
-   NON_MATCHING) and doing one command to a character. The character record (CueActor) is in message_cue.h; File 1's
-   code is in message_actors_f1.c. The last function, Msg_LoadAckFlags, keeps an online value that is cleared when a
-   message ends.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The characters of a message (cutscene) in File 2: doing one command to a character. The character record (CueActor)
+   is in message_cue.h; File 1's code is in message_actors_f1.c. The last function, Msg_LoadAckFlags, keeps an online
+   value that is cleared when a message ends. */
 #include "common.h"
 #include "message_cue.h"
 #include "game_setup.h"
@@ -42,10 +39,7 @@ extern SetId D_0036010C[];
    aims at; 3 starts its voice file (VOsssaabb_c.adx; the code reads the scenario number from gOptions.scenario by its
    File 2 address, 0x3137BA) and ties the matching face animation to it, so its lips move with the words; 4 whether it
    casts a shadow; 5 and 6 set two more timed values (not known yet). The character is taken over by the scene
-   (action 6). You see and hear the character act out the cutscene.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (action 6). You see and hear the character act out the cutscene. */
 void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
     char name[128];
     f32 size;
@@ -116,7 +110,7 @@ void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
         o->unkB64 = D_0036010C[c->w[0].h.hi].id;
         break;
     case 3:
-        sprintf(name, D_00751EE0, *(u16 *)0x3137BA, D_00361810[0], c->w[0].h.hi, (s8)(o->variant == 0 ? o->character
+        sprintf(name, D_00751EE0, gOptionsScenario[0], D_00361810[0], c->w[0].h.hi, (s8)(o->variant == 0 ? o->character
                 + 1 : 0));
         start_named_AFS_member(1, name);
         Char_BindFaceMotionSlot(o, c->w[1].h.lo, D_00361810[0], c->w[0].h.hi);
@@ -144,22 +138,18 @@ void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
 }
 
 
-/* Online only: picks up which players have answered ("acknowledged") the message now playing. It makes the
-   message's name of two numbers ("AA_BB" from gMsgWork.a and .b), finds that message among the messages of its kind
-   (gMsgWork.kind), and copies its answer marks from File 2's table of answers (D_00755BA0) into our "answered" byte
-   in the game record (gGame.unk3D[1]); Msg_TestLocalAck reads the first mark, our own. The code reads the three
-   gMsgWork values by their File 2 addresses (0x361810, 0x361811, 0x36180F). Only parts of the game still kept as
-   the original machine code call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Online only: picks up which players have answered ("acknowledged") the message now playing. It makes the message's
+   name of two numbers ("AA_BB" from gMsgWork.a and .b), finds that message among the scenario's demo streams, and
+   copies its answer marks from File 2's table of answers (D_00755BA0) into our "answered" byte in the game record
+   (gGame.unk3D[1]); Msg_TestLocalAck reads the first mark, our own. The code reads the three gMsgWork values by their
+   File 2 addresses (0x361810, 0x361811, 0x36180F). Msg_Play calls it. */
 void Msg_LoadAckFlags(void) {
     char buf[128];
     s32 n;
 
     if (is_session_offline() == 0) {
-        sprintf(buf, D_00751F90, (*(u8 *)0x361810), (*(u8 *)0x361811));
-        n = Msg_FindDemoStreamIndex((*(u8 *)0x36180F), buf);
+        sprintf(buf, D_00751F90, gMsgWork.a, gMsgWork.b);
+        n = Msg_FindDemoStreamIndex(gMsgWork.kind, buf);
         if (n >= 0) {
             gGame.unk3D[1] = D_00755BA0[n];
         }

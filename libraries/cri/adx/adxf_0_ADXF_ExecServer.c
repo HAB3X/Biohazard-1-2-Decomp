@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_ExecServer.c */
 /* CRI ADXF: the server.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
 #include "cri/adxcrs.h"
@@ -39,9 +38,7 @@ void adxf_ExecOne(AdxfHandle *adxf);
 
 /* Does one round of work for every open file, with the library's lock held.
    The library's file round runs it (ADXT_ExecFsSvr), up to 60 times a second while files are read.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxf.c ADXF_ExecServer
 void ADXF_ExecServer(void) {
     AdxfHandle *adxf;

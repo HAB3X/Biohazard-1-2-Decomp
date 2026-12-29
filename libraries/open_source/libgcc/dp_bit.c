@@ -16,8 +16,7 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/libgcc/dp_bit.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libgcc/dp_bit.h"
 #include "libgcc/softfloat.h"
@@ -27,9 +26,7 @@
 
 /* Packs a double-precision number from its parts (sign, exponent, digits) into the 8-byte form the processor stores.
    In: `src`, the parts. Out: the packed number. Every sum below ends with it.
-   Name: libgcc's own name, as Digimon World 4's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Digimon World 4's decomp has it. */
 // src: DW4 src/libgcc/dp_bit.c __pack_d
 FLO_type __pack_d(fp_number_type *src)  {
     FLO_union_type dst;
@@ -76,9 +73,7 @@ void __unpack_d(FLO_union_type *src, fp_number_type *dst);
 
 /* Adds two unpacked double-precision numbers. In: `a`, `b`; `tmp`, room for the answer. Out: the answer (one of the
    three records, or a fixed "not a number" value). dpadd and dpsub call it.
-   Name: libgcc's own name, as Digimon World 4's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Digimon World 4's decomp has it. */
 // src: DW4 src/libgcc/dp_bit.c _fpadd_parts
 fp_number_type *_fpadd_parts(fp_number_type *a, fp_number_type *b, fp_number_type *tmp)  {
     intfrac tfraction;
@@ -192,9 +187,7 @@ fp_number_type *_fpadd_parts(fp_number_type *a, fp_number_type *b, fp_number_typ
 
 /* Adds two 8-byte decimal numbers in software: unpacks both, adds the parts, packs the answer. The compiler calls it
    wherever the C adds two doubles.
-   Name: libgcc's own name, as Digimon World 4's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Digimon World 4's decomp has it. */
 // src: DW4 src/libgcc/dp_bit.c dpadd
 FLO_type dpadd(FLO_type arg_a, FLO_type arg_b)  {
     fp_number_type a;
@@ -212,9 +205,7 @@ FLO_type dpadd(FLO_type arg_a, FLO_type arg_b)  {
 
 /* Subtracts one 8-byte decimal number from another in software, by flipping the second one's sign and adding. The
    compiler calls it wherever the C subtracts doubles.
-   Name: libgcc's own name, as Digimon World 4's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Digimon World 4's decomp has it. */
 // src: DW4 src/libgcc/dp_bit.c dpsub
 FLO_type dpsub(FLO_type arg_a, FLO_type arg_b)  {
     fp_number_type a;
@@ -233,9 +224,7 @@ FLO_type dpsub(FLO_type arg_a, FLO_type arg_b)  {
 
 /* Compares two 8-byte decimal numbers already split into their parts. In: `a`, `b`. Out: -1 when `a` is less, 0 when
    equal, 1 when greater; also 1 when either is "not a number". The compare helpers call it for the C's <, > and ==.
-   Name: libgcc's own name, as Digimon World 4's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Digimon World 4's decomp has it. */
 // src: DW4 src/libgcc/dp_bit.c __fpcmp_parts_d
 int __fpcmp_parts_d(fp_number_type *a, fp_number_type *b)  {
     if (isnan(a) || isnan(b)) {
@@ -285,9 +274,7 @@ int __fpcmp_parts_d(fp_number_type *a, fp_number_type *b)  {
 /* Turns an 8-byte decimal number into a 4-byte whole number (-2,147,483,648 to 2,147,483,647), dropping the
    fraction. Zero and "not a number" give 0. A value too big to fit gives the largest or smallest whole number there
    is. The compiler calls it wherever the C turns a double into an int.
-   Name: libgcc's own name, as Digimon World 4's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Digimon World 4's decomp has it. */
 // src: DW4 src/libgcc/dp_bit.c dptoli
 SItype dptoli(FLO_type arg_a)  {
     fp_number_type a;
@@ -319,9 +306,7 @@ SItype dptoli(FLO_type arg_a)  {
 
 /* Builds an 8-byte decimal number from its kind (ordinary, zero, infinity, not a number), a sign, an exponent and
    digits. The 4-byte float helpers call it when they turn a float into a double.
-   Name: libgcc's own name, as Digimon World 4's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Digimon World 4's decomp has it. */
 // src: DW4 src/libgcc/dp_bit.c __make_dp
 DFtype __make_dp(fp_class_type class, unsigned int sign, int exp, UDItype frac)  {
     fp_number_type in;
@@ -336,9 +321,7 @@ DFtype __make_dp(fp_class_type class, unsigned int sign, int exp, UDItype frac) 
 /* Turns an 8-byte decimal number into a 4-byte one (a float), which has fewer digits. The digits that do not fit are
    dropped, but a note is kept that something was there, so the rounding comes out right. The compiler calls it
    wherever the C turns a double into a float.
-   Name: libgcc's own name, as Digimon World 4's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Digimon World 4's decomp has it. */
 // src: DW4 src/libgcc/dp_bit.c dptofp
 SFtype dptofp(DFtype arg_a)  {
     fp_number_type in;
@@ -356,9 +339,7 @@ SFtype dptofp(DFtype arg_a)  {
 /* Turns an 8-byte decimal number into a 4-byte whole number with no sign (0 to 4,294,967,295), dropping the
    fraction. Zero, "not a number", negative values and values under 1 give 0. A value too big to fit gives the largest
    there is. The compiler calls it wherever the C turns a double into an unsigned int.
-   Name: libgcc's own name, as Digimon World 4's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Digimon World 4's decomp has it. */
 // src: DW4 src/libgcc/dp_bit.c dptoul
 USItype dptoul(FLO_type arg_a)  {
     fp_number_type a;

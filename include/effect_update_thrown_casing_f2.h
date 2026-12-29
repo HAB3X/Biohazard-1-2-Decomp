@@ -7,8 +7,8 @@
 #include "effect_table.h"
 #include "vu0.h"
 
-extern Vec3 D_00717AD0[];   /* by casing: where it leaves the weapon */
-extern f32 D_00717BC0[];    /* eight small changes of speed, from -0.3 to 0.3 */
+extern Vec3 gCasingOffset[];   /* by casing: where it leaves the weapon */
+extern f32 gCasingSpeedChanges[];    /* eight small changes of speed, from -0.3 to 0.3 */
 
 u16 random_number(s32 n);
 s32 Grid_ShortenSegment();

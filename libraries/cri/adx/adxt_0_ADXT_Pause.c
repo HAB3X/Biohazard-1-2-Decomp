@@ -3,8 +3,7 @@
 /* CRI ADX player: pausing.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
    Words used here: the sound player (ADXT) plays one sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxrna.h"
 #include "cri/adxcrs.h"
 
@@ -23,9 +22,7 @@ extern char E02080846_ADXT_Pause_parameter_error[];
    sound code calls it when it pauses or starts one of its music and voice streams. In: `adxt`, the sound player; `sw`,
    1 to pause, 0 to carry on. Pausing turns the sound output off; carrying on turns it back on. The player's clock is
    held where it stood. A missing player is reported as an error.
-   Name: from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: DW4 src/cri/adxt.c ADXT_Pause
 void ADXT_Pause(AdxtObj *adxt, int sw) {
     int stat;

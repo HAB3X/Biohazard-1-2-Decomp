@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B51E0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int a; volatile int op; int x8; volatile int xC; } R2B51E0;
 extern int D_00211F90;
 extern R2B51E0 D_0025BA00;
@@ -16,8 +15,7 @@ extern void mc2_WakeWorker(void);
    In: `a`, the connection; `c`, where to put the answer. Out: 0 when the job was started. 0x81018001 library not
    started. 0x81018002 no such connection. 0x81010010 another job is running.
    Name: Sony's, from Viewtiful Joe's symbol list. The game's mc_check_card calls it.
-   Games: Both games; File 2 also has its own copy in run6_lib_mc2_f2.c.
-   Versions: Japanese. */
+   Games: Both games; File 2 also has its own copy in mc2_calls_f2.c. */
 // src: SYPHON src/lib/func_002B51E0.c sceMc2GetInfoAsync
 int sceMc2GetInfoAsync(int a, int c) {
     /* Step 1. The three checks. */

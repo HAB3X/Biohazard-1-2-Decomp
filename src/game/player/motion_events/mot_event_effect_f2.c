@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "mot_event_effect_f2.h"
+#include "enums/actor_type.h"
 
 /* Makes the effect of a motion when it passes its frame: a step or blow at a bone, splashes, the flash of the weapon,
    or the flare of what is in the hand.
@@ -18,14 +19,14 @@ void MotEvent_Effect(s32 frame, EffectMaker *o, u16 a, u16 b, u16 c, f32 speed) 
     if (Motion_PassesFrame((DrawObjFull *)o, 1, frame, speed)) {
         switch (a) {
         case 0:
-            if (D_00491300[0] != 0 && o->type == 2 && o->kind == 1) {
+            if ((u8)gGame.unk60 != 0 && o->type == ACTOR_TYPE_ENEMY && o->kind == 1) {
                 b = 0x12;
             }
             flmatInit(&m);
-            flmatSetXYZ33(&m, D_00717DA4[c].v, D_00717DA0[c].v, 0.0f);
-            m.f[12] = D_00717DAC[c].v;
-            m.f[13] = D_00717DB0[c].v;
-            m.f[14] = D_00717DB4[c].v + D_00717DA8[c].v;
+            flmatSetXYZ33(&m, gContactEffectOffsets[c].rx, gContactEffectOffsets[c].ry, 0.0f);
+            m.f[12] = gContactEffectOffsets[c].ofs[0];
+            m.f[13] = gContactEffectOffsets[c].ofs[1];
+            m.f[14] = gContactEffectOffsets[c].ofs[2] + gContactEffectOffsets[c].dy;
             flmatMul2(&m, bones[b]);
             flmatGetTrans(pos, &m);
             flmatMakeScale(&m, 1.0f, 1.0f, 1.0f);
@@ -45,12 +46,12 @@ void MotEvent_Effect(s32 frame, EffectMaker *o, u16 a, u16 b, u16 c, f32 speed) 
             Eff_SpawnWaterSplash(o, b);
             break;
         case 4:
-            if (D_003967EC[o->hand].obj != NULL) {
-                Effect_SpawnAtBoneByKind(o, D_003967EC[o->hand].obj + 0x1C0, o->weaponKind - 1);
+            if (gRoomItems[o->hand].obj != NULL) {
+                Effect_SpawnWeaponCasing(o, gRoomItems[o->hand].obj + 0x1C0, o->weaponKind - 1);
             }
             break;
         case 5:
-            obj = D_003967EC[o->hand].obj;
+            obj = gRoomItems[o->hand].obj;
             if (obj != NULL) {
                 flmatInit(&m);
                 flmatCopy33(&m, o->mtx);
@@ -62,7 +63,7 @@ void MotEvent_Effect(s32 frame, EffectMaker *o, u16 a, u16 b, u16 c, f32 speed) 
             }
             break;
         case 8:
-            Effect_StartFiveFlares(o, D_003967EC[o->hand].obj);
+            Effect_StartFiveFlares(o, gRoomItems[o->hand].obj);
             break;
         case 7:
             Effect_SpawnTintedAtSurface(o, o->pos);

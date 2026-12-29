@@ -4,11 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. The code uses Outbreak's names for them.
    Everything else of the file is a
    declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/types_5.h"
-char * func_001C7F58__as_strcpy(char *, const char *) __asm__("strcpy");
-extern char *func_001C7F58__as_strcpy(char *, const char *);
+extern char *strcpy(char *, const char *);
 typedef struct {
     s8 first;
     s8 second;
@@ -29,9 +27,7 @@ extern PathPrefix D_0021EDD0;
    text on the end"). Players never meet it: this device is only used on a development kit.
 
    Pro Evolution Soccer 6's decomp calls the same code sfmpvp_ConsumePsc, a movie name that does not fit this code.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: PES6 src/middleware/cri/htci/sfmpvp_ConsumePsc.c sfmpvp_ConsumePsc (PES6's name for the same code)
 void htCiSetRootDir(s8 *path) {
     if (path == 0) {
@@ -41,6 +37,6 @@ void htCiSetRootDir(s8 *path) {
             htci_root_dir = D_0021EDD0; /* D_0021EDD0: a slash and a closing zero */
         else
             htci_root_dir.first = 0;
-        func_001C7F58__as_strcpy((char *)(&htci_root_dir), (const char *)path);
+        strcpy((char *)(&htci_root_dir), (const char *)path);
     }
 }

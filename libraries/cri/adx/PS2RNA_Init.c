@@ -6,8 +6,7 @@
    pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room (SJ_LIN_FREE) and
    waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound values; the error numbers
    and texts are CRI's (listed in libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define PS2RNA_WORK_SIZE 0x8D0
 #define NULL 0
@@ -62,9 +61,7 @@ void *sceSifAllocIopHeap(unsigned int);
    which plays it. If memory on the second processor cannot be had, or the message link to it cannot be made, it
    prints a message and halts. ADXRNA_Init runs it once, when the game starts the sound library (ADXT_Init) at
    start-up.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games; File 2 also has its own copy in PS2RNA_Init_f2.c.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DECOMPME RKO0v.c PS2RNA_Init
 void PS2RNA_Init() {
     PsmPrm prm;
@@ -139,9 +136,7 @@ void PS2RNA_Init() {
 
 /* Tells the second processor which sound output mode to use (mono, stereo and so on, in CRI's numbering; the code
    only passes the number on). ADXPS2_SendOutMode runs it; no function in the game calls that by name.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 void PS2RNA_RestoreIopSnd(int mode) {
     int buf = mode;
 

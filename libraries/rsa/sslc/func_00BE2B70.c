@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    i2d_X509_VAL: DER encoding of a validity period.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE2B70.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -19,9 +18,7 @@ extern int ASN1_object_size(int constructed, int length, int tag);
    It writes (i2d; see libraries/README.md) the record out as packed bytes at the write position `*pp` and moves
    `*pp` past them; with no `pp` it only works out the length. Out: the length in bytes.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by i2d_X509_CINF.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by i2d_X509_CINF. */
 // src: PES6 src/overlays/https/func_00BE2B70.c func_00BE2B70
 int i2d_X509_VAL(X509_VAL *a, unsigned char **pp) {
     int r = 0;

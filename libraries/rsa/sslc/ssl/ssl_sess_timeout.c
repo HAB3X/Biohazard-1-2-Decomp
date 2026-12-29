@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_sess_timeout.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_sess.c).
-   timeout: removes one cached session that expired before the flush time.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   timeout: removes one cached session that expired before the flush time. */
 
 /* ssl/ssl_sess.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -89,9 +88,7 @@ typedef struct timeout_param_st {
    Called for every session when the store is cleared out.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); SSL_CTX_flush_sessions passes it
-   on to be called.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   on to be called. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c timeout
 void timeout(s, p) SSL_SESSION *s;
 TIMEOUT_PARAM *p;

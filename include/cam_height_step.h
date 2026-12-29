@@ -28,7 +28,7 @@ typedef struct {
     f32 scale;          /* 0x70: how strong */
 } CamHeightTask;
 
-extern CamHeightKey *D_0023A91C[2];
+extern CamHeightKey *gCameraShakeCurves[2];
 extern f32 gCameraPos[];
 
 void Task_StepCamHeightCurve(void *taskIn);

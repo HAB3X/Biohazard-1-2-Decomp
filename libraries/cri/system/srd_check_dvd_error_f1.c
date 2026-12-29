@@ -2,8 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > system > srd_check_dvd_error_f1.c */
 /* CRI SRD sector reads: the drive's error.
    From a matched decomp.me scratch (decomp.me/scratch/y8to5).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef int s32;
 typedef char Sint8;
@@ -34,9 +33,7 @@ s32 sceCdGetError();
    the record and printed for developers); 0 when it reports none (0) or -1, when no read is going on, or when the
    check is switched off.
    Name: CRI's, from Monster Hunter's symbol list. The file reader calls it on each round of a disc read (srd_exec_dvd),
-   whenever the game loads from the disc.
-   Games: File 1 only.
-   Versions: Japanese. */
+   whenever the game loads from the disc. */
 // src: DECOMPME y8to5.c srd_check_dvd_error
 s32 srd_check_dvd_error(SRD srd) {
     s32 cd_err;

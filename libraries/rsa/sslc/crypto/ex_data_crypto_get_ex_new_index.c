@@ -9,8 +9,7 @@
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
    - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
-     must stay.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     must stay. */
 /* crypto/ex_data.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -85,9 +84,7 @@
    runs out (an error noted).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/ex_data.c CRYPTO_get_ex_new_index
 #line 76
 int CRYPTO_get_ex_new_index(idx, skp, argl, argp, new_func, dup_func, free_func)
@@ -136,9 +133,7 @@ end:
    needed; a slot number below 0 is taken as 0. Out: 1, or 0 when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/ex_data.c CRYPTO_set_ex_data
 #line 121
 int CRYPTO_set_ex_data(ad, idx, val)

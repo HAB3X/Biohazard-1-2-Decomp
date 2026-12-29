@@ -3,8 +3,7 @@
 /* CRI MWSFD: the fixed work sizes of a player. In a file of its own for its compiler setting (no instruction
    scheduling), as LSC_LockCrs and adxm_goto_svr_border have theirs. From Digimon World 4's decomp
    (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd.h"
 #include "cri/sfmpv.h"
 
@@ -13,9 +12,7 @@
 /* Gives the sizes of two fixed areas every player needs: 16,384 bytes (0x4000) of working room for the movie decoder,
    and 1,792 bytes (0x700) that mwsfcre_CreateSfd takes as well (its use is not shown there). Out: their sum.
    mwPlyCalcWorkSfd and mwsfcre_CreateSfd ask it when the game makes a movie player.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CalcWorkCtrl
 int mwsfcre_CalcWorkCtrl(MwsfdCreInf *cprm, int *size_a, int *size_b) {
     *size_a = 0x4000;

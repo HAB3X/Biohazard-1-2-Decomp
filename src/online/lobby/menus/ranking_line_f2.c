@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | online > lobby > menus > ranking_line_f2.c */
 /* NETWK.BIN, File 2: one line of the online ranking list (the best scores and times on the server), with the record's
-   other players. File 1's is ranking_line_f1.c.
-   Games: File 2 only.
-   Versions: Japanese. */
+   other players. File 1's is ranking_line_f1.c. */
 #include "netwk_ranking.h"
 
 #pragma push
@@ -14,13 +12,10 @@
    profile name, its rank (or OUT OF RANKING), the character played, one of two words by the record's flag, the points
    (view 0) or the time, and under them up to three other players of that game: a word by their state, their character,
    "HN:" with the handle (on-screen name) and "ID:" with the id. View 2 shows the records from the sixth on. A line with
-   no record (or no profile name) is drawn by Widget_DrawTitle instead. The ranking list's table of pieces lists it,
+   no record (or no profile name) is drawn by Lobby_DrawNoRecord instead. The ranking list's table of pieces lists it,
    so it runs every frame while the list is up.
 
-   Times are in frames, at 30 a second: 108,000 frames are an hour, 1,800 a minute.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Times are in frames, at 30 a second: 108,000 frames are an hour, 1,800 a minute. */
 void func_005B8390(NetWidget *w) {
     s32 value;
     s32 view;
@@ -79,18 +74,18 @@ void func_005B8390(NetWidget *w) {
         if (i >= v->total) {
             break;
         }
-        /* View 2 starts at the sixth record; a slot with no record shows the title line. */
+        /* View 2 starts at the sixth record; a slot with no record shows NO RECORD. */
         view = v->view;
         if (view == 2) {
             i += 5;
         }
         if (view == 0) {
             if (v->row[i].points == 0) {
-                Widget_DrawTitle(&v->row[i], w, i, view);
+                Lobby_DrawNoRecord(&v->row[i], w, i, view);
                 break;
             }
         } else if (v->row[i].flag == 0 && v->row[i].frames == 0) {
-            Widget_DrawTitle(&v->row[i], w, i, view);
+            Lobby_DrawNoRecord(&v->row[i], w, i, view);
             break;
         }
         ui_draw_set_color(0);
@@ -98,12 +93,12 @@ void func_005B8390(NetWidget *w) {
         x = w->x;
         y = w->y - 24;
         /* The profile name, 24 dots high. */
-        nm = resolve_profile_record_name(v->name[i]);
+        nm = LobbyScenario_GetName(v->name[i]);
         if (nm != NULL) {
             draw_lobby_text(x, y, 0, nm);
         } else {
             view = v->view;     /* Code note: read again after the name's look-up, as the original does */
-            Widget_DrawTitle(&v->row[i], w, i, view);
+            Lobby_DrawNoRecord(&v->row[i], w, i, view);
             break;
         }
         ui_draw_set_color(10);
@@ -148,7 +143,7 @@ void func_005B8390(NetWidget *w) {
                 draw_lobby_text(x + 144, y + 32, 0, nm);
             }
         } else {
-            draw_lobby_text(x + 144, y + 32, 0, get_scenario_name(chr));
+            draw_lobby_text(x + 144, y + 32, 0, Character_GetCapitalName(chr));
         }
         if (v->row[i].flag != 0) {
             draw_lobby_text(x + 244, y + 32, 0, *D_005DCE88[0]);
@@ -187,7 +182,7 @@ void func_005B8390(NetWidget *w) {
                         draw_lobby_text(x, y, 0, nm);
                     }
                 } else {
-                    draw_lobby_text(x, y, 0, get_scenario_name(row->pointsMates.character[j]));
+                    draw_lobby_text(x, y, 0, Character_GetCapitalName(row->pointsMates.character[j]));
                 }
                 sprintf(buf, f2_D_005F9498, row->pointsMates.handle[j]);
                 draw_lobby_text(x + 150, y, 0, buf);
@@ -212,7 +207,7 @@ void func_005B8390(NetWidget *w) {
                         draw_lobby_text(x, y, 0, nm);
                     }
                 } else {
-                    draw_lobby_text(x, y, 0, get_scenario_name(row->timeMates.character[j]));
+                    draw_lobby_text(x, y, 0, Character_GetCapitalName(row->timeMates.character[j]));
                 }
                 sprintf(buf, f2_D_005F9498, row->timeMates.handle[j]);
                 draw_lobby_text(x + 150, y, 0, buf);

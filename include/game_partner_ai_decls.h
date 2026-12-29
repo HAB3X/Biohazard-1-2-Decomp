@@ -50,7 +50,7 @@ s32 combine_items(DrawObjFull *obj, u8 item, u8 at);
 s32 ItemSlot_MovePairQuantity(u8 item, u8 other, s16 n);
 u8 find_single_carried_item_id_by_type(DrawObjFull *o, u16 id);
 s32 combine_inventory_pair(DrawObjFull *o, u8 item, u8 v);
-void Partner_WalkToNearestPlace(DrawObjFull *o); /* SINGLE.BIN */
+void Partner_PutAtNearestPlace(DrawObjFull *o); /* SINGLE.BIN */
 s32 apply_inventory_admission(DrawObjFull *o, u8 item, u8 at, s8 how);
 void Partner_SetAction(DrawObjFull *o, u16 a);
 void Partner_ResetBrain(DrawObjFull *obj);

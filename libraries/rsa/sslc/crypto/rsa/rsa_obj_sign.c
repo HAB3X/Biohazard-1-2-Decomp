@@ -13,8 +13,7 @@
    - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
    - signature: a fingerprint scrambled with a private key; anyone with the public key can check it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -40,9 +39,7 @@ extern char D_0071D800[];
    to it as the room for the signature; -1 on failure or for any other method.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_sign.c RSA_sign
 int RSA_sign(int type, unsigned char *m, unsigned int m_len, unsigned char *sigret, unsigned int *siglen, RSA *rsa) {
     int result = -1;

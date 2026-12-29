@@ -10,8 +10,7 @@
    Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways); cipher: one
    way of scrambling data with a key (DES, RC2 and RC4 are three); error report a/b/c: a note kept in a list for a
    developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more is one
-   passed up from another part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   passed up from another part (2048 plus that part's number). Other words: libraries/README.md. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -87,9 +86,7 @@ typedef struct {
    needed. Out: 1, or 0 with an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Called by crypto_sslc_digest_init,
-   ssl3_init_finished_mac and 2 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl3_init_finished_mac and 2 more. */
 // src: PES6 src/overlays/https/func_00BB1E68.c func_00BB1E68
 s32 EVP_DigestInit(RcomEvpDigest *ctx, const EVP_MD *method) {
     const RcomDigestMethod *extended;

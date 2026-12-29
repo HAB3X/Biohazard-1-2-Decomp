@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > queen leech > queen_leech_players_and_glide_f2.c */
 /* The Queen Leech (enemy type 19), File 2: finding a player within a distance, and whether it can glide back to its
-   saved place.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   saved place. */
 
 #include "common.h"
 #include "object.h"
@@ -22,11 +19,7 @@ s32 QueenLeech_HasSavedPlace(Thing *t);
    In: t, the Queen Leech; limit, the distance in game units. Out: the first such player's number plus 1 (1 to 4); 0
    when there is
    none; 0xFF when another player's machine runs this enemy. A player counts when in the game, without status mark 8,
-   and not in motion kind 0x41 (what 8 and 0x41 are is not known yet).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   and not in motion kind 0x41 (what 8 and 0x41 are is not known yet). */
 s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit) {
     s16 i;
     DrawObjFull *o;
@@ -52,11 +45,7 @@ s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit) {
    When the game runs it: when a message from another player's machine gives it a place.
    In: t, the Queen Leech. Out: 1 when it has a saved place less than 500 units away; 0 when not. Also kept in its
    record for the glide: the line to the place, how far it must turn, and whether the place is over 200 units away
-   (farBand 1: it uses its faster animation) or not (0).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   (farBand 1: it uses its faster animation) or not (0). */
 s32 QueenLeech_CanGlideToSavedPlace(Thing *t) {
     SavedTargetThing *v = (SavedTargetThing *)t;
     f32 d;

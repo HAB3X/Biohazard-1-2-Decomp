@@ -12,10 +12,7 @@
    do next. In room 80 (0x50) it leaps 15 game units a frame forward and 24 up, gravity taking 4 a frame; in room 86
    (0x56) 8 forward and 20 up, gravity 3.
    Runs every frame it is in action 7, step 1: entry 1 of the table D_0023B290 (Thanatos_RunTargetAction) points at
-   it; func_006C0840 starts it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   it; func_006C0840 starts it. */
 void Thanatos_JumpInRoomStep(Thing *t) {
     Mat44 m;
     Vec3 out;
@@ -116,11 +113,9 @@ void Thanatos_JumpInRoomStep(Thing *t) {
 }
 
 /* As Thanatos_JumpInRoomStep with a higher jump: 45 or 55 up at first (45 when its route point is 0x16), falling 3 a
-   frame, and it holds its pose as it lands.
-   Runs every frame it is in action 7, step 0: entry 0 of the table D_0023B290 (Thanatos_RunTargetAction) points at it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   frame, and it holds its pose while it falls.
+   Runs every frame it is in action 7, step 0: entry 0 of the table D_0023B290 (Thanatos_RunTargetAction) points at
+   it. */
 void Thanatos_JumpHigherInRoomStep(Thing *t) {
     Mat44 m;
     Vec3 out;

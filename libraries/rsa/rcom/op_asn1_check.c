@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_asn1_check.c). op_asn1_check: checks the header of the current BER item (RCOM
    interpreter).
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
@@ -14,9 +13,7 @@
    value the script is at.) Out: 0 when it fits; 3 when not (or, when mode has 8 added, 0 with the result put in
    register 0 for the script to test); 2 when there is no item.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN src/rcom/op_asn1_check.c op_asn1_check
 int op_asn1_check(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     BER_ITEM *rec;

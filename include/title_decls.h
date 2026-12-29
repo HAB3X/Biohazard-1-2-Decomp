@@ -26,9 +26,9 @@ void set_active_font_cursor_xy(s32 x, s32 y);
 void set_active_font_packed_rgba(u32 color);
 extern SelectWork *D_003065FC[]; /* (Options) */
 extern u32 gOptionsWorkMemory[]; /* (Options) work buffer */
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
+s32 Archive_ReadFile(const char *name, void *buf, s32 flags, s32 byNumber);
 extern s32 gMenuPadHeld[]; /* menu controls: held */
-extern u16 gMenuPadRepeat[]; /* repeating */
+extern u16 gMenuPadRepeat[]; /* repeating: the low half of the 32-bit word, which is all this code reads */
 s32 request_stream_or_prior_transition(s32 a, s32 b, s32 c);
 s32 flPS2psAddQueue(u32 *pkt);
 extern u8 gNpcIdRecords[]; /* SUBMAIN: the extra characters, 12 bytes each */
@@ -43,10 +43,10 @@ void func_00550C90(TitleWork *w);
 void Title_DrawMenuParts(void);
 #endif
 #ifdef VERSION_F2
-extern f32 gMenuBgScrollX, gMenuBgScrollY;      /* the background's scroll */
+extern f32 gMenuBgScrollStrip1, gMenuBgScrollStrip2;      /* the sideways scroll of the background's two strips */
 extern f32 D_00249198, D_002491EC;      /* its speeds */
 s32 load_event_list_to_addr(u32 addr);
-s32 load_event_list(u32 addr);
+s32 Item_LoadSpecialMessagesF2(u32 addr);
 void Records_RunScreenF2(void *w, u16 pressed, u16 any);
 #endif
 #ifdef VERSION_F2
@@ -71,7 +71,7 @@ void Movie_StartOpeningOnce(void); /* SUBMAIN: File 2's first movie */
 s32 Movie_IsRunning(void);
 #endif
 #ifdef VERSION_F2
-s32 is_hdd_option_disabled();
+s32 Title_TestPlainMenuSwitch();
 #endif
 #ifdef VERSION_F2
 void CardMessageBox_Draw();

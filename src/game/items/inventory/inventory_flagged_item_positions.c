@@ -1,10 +1,7 @@
 /* BOTH GAMES | game > items > inventory > inventory_flagged_item_positions.c */
 /* Items for the map (where the items lying in a room are) and placing item 0x3201 in the room. Item 0x3201 is the
    Leech Man's item (a scenario's own item; the item list gives numbers from 10000 up no name); put down, it becomes
-   item 0x3200, the item File 1's Leech Man goes for.
-
-   Games: Both games.
-   Versions: Japanese. */
+   item 0x3200, the item File 1's Leech Man goes for. */
 
 #include "common.h"
 #include "ver.h"
@@ -29,12 +26,9 @@ void store_position_record(void *rec);
    When it runs: when the map screen gathers the item marks it shows for a room (collect_item_positions in both
    games' map code); the player sees a mark for each item on the floor.
    In: room, the room. Out: how many items it handed on.
-   Name: worked out from what it does.
 
    Code note: match: (kept this way to rebuild the original exactly) the #pragma lines turn one compiler setting off
-   for this function, as the original was built.
-   Games: Both games.
-   Versions: Japanese. */
+   for this function, as the original was built. */
 s8 collect_unowned_flagged_item_positions(s32 room) {
     ItemPosition rec;
     s8 count = 0;
@@ -62,11 +56,7 @@ s8 collect_unowned_flagged_item_positions(s32 room) {
 
    When it runs: when a character puts the item down (Item_DeployType3201IfRoom), and online when another machine
    reports operation 3, "put item 0x3201 down" (Item_RunRemoteOperation); the player sees it on the floor.
-   In: o, the character; index, the item slot; at, the point. Out: nothing. Any other item is left alone.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the character; index, the item slot; at, the point. Out: nothing. Any other item is left alone. */
 void convert_item_3201_to_3200(DrawObjFull *o, s32 index, f32 *at) {
     ItemSlot *item = &gRoomItems[(u16)index];
     ItemObj *obj;

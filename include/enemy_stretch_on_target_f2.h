@@ -19,7 +19,7 @@ extern TintRow D_00750330;
 
 s32 Motion_PassesFrame(DrawObjFull *, u8, f32, f32);
 s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *, f32);
-void func_00709C60(Thing *, s32, f32);
+void Enemy44Part_StartMotion(Thing *, s32, f32);
 void request_spatial_actor_sound_bank12();
 void Effect_StartScaledAndTinted(s32 id, Mat44 *m, f32 *ofs, s16 life, f32 scale, f32 *tint);
 

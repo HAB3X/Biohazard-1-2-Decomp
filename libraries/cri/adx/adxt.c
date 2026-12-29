@@ -8,8 +8,7 @@
    (unpacker) turns packed sound data back into sound values; the sound player (ADXT) plays one sound from its start to
    its end; a scrambled sound needs its key text to unpack, a guard against copying; the error numbers and texts are
    CRI's (listed in libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define E02080810_ADXT_StartMemIdx_parameter_error D_0021D2E0
 #define E8101207_can_t_create_sj_ADXT_StartMemIdx D_0021D310
@@ -46,9 +45,7 @@ void ADX_SetDecodeSteAsMonoSw(int sw);
    as an error.
    ADXT_DestroyAll and the movie code (sfadxt_DestroySub) free players with it, and ADXT_Create uses it to undo a
    half-made player.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxt.c ADXT_Destroy
 void ADXT_Destroy(AdxtObj *adxt) {
     AdxStmObj *stm;
@@ -118,9 +115,7 @@ void ADXT_Destroy(AdxtObj *adxt) {
 
 /* Sets how many rounds a second a sound player takes itself to be run at. A missing player is reported as an error.
    The game calls it when it sets up its three sound streams (init_audio_streams); the movie code calls it too.
-   Name: from the game's own text ("ADXT_SetSvrFreq: parameter error").
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the game's own text ("ADXT_SetSvrFreq: parameter error"). */
 // src: DW4 src/cri/adxt.c ADXT_SetSvrFreq
 void ADXT_SetSvrFreq(AdxtObj *adxt, int freq) {
     if (adxt == 0) {
@@ -133,19 +128,14 @@ void ADXT_SetSvrFreq(AdxtObj *adxt, int freq) {
 /* Switches mono for all sound on or off (`flag`): when on, two-channel sounds are mixed down to one as they are
    unpacked.
    The game calls it to switch its sound between mono and stereo (forward_stream_parameter_and_return_zero).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void ADXT_SetOutputMono(int flag) {
     ADX_SetDecodeSteAsMonoSw(flag);
 }
 
 /* Sets the key text for a sound player's scrambled sound. A missing player is reported as an error.
    No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 1 also has its own copy in adxt_0_ADXT_SetKeyString_f1.c.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void ADXT_SetKeyString(AdxtObj *adxt, char *str) {
     if (adxt == 0) {
         ADXERR_CallErrFunc1(E02080860_ADXT_SetKeyString_parameter_error);
@@ -159,9 +149,7 @@ void ADXT_SetKeyString(AdxtObj *adxt, char *str) {
    being read at the sound player's next round, once whatever was playing has stopped.
    The game starts its music and voices this way (start_ADXT_archive_member, start_named_AFS_member and others in
    options.c).
-   Name: from the game's own text ("ADXT_StartAfs: parameter error").
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the game's own text ("ADXT_StartAfs: parameter error"). */
 // src: DW4 src/cri/adxt.c ADXT_StartAfs
 void ADXT_StartAfs(AdxtObj *adxt, int ptid, int flid) {
     char idstr[16];
@@ -202,9 +190,7 @@ void ADXT_StartAfs(AdxtObj *adxt, int ptid, int flid) {
 /* Starts playing a sound file by name. In: `adxt`, the sound player; `fname`. The file itself starts being read at the
    player's next round, once whatever was playing has stopped.
    No code in either game calls it.
-   Name: from the game's own text ("ADXT_StartFname: parameter error").
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the game's own text ("ADXT_StartFname: parameter error"). */
 void ADXT_StartFname(AdxtObj *adxt, char *fname) {
     if (adxt == 0 || fname == 0) {
         ADXERR_CallErrFunc1(E02080807_ADXT_StartFname_parameter_error);
@@ -225,9 +211,7 @@ void ADXT_StartFname(AdxtObj *adxt, char *fname) {
 /* Starts playing a sound that is held whole in memory, when its size is not known: it passes 0x40000000 bytes
    (1 GB, more than any sound) on to ADXT_StartMem2 as the size.
    No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void ADXT_StartMem(AdxtObj *adxt, char *data) {
     ADXT_StartMem2(adxt, data, 0x40000000);
 }
@@ -235,9 +219,7 @@ void ADXT_StartMem(AdxtObj *adxt, char *data) {
 /* Starts playing a sound that is held whole in memory. In: `adxt`, the player; `data`, `size`, the sound (`size` in
    bytes). A fixed-memory pipe is made over the sound and the decoder started on it. No code in either game plays
    sound this way: only ADXT_StartMem calls it, and nothing calls that.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxt.c ADXT_StartMem2
 void ADXT_StartMem2(AdxtObj *adxt, char *data, int size) {
     SfdSj *sj;
@@ -264,9 +246,7 @@ void ADXT_StartMem2(AdxtObj *adxt, char *data, int size) {
    where each sound starts). In: `adxt`, the sound player; `acx`, the bundle; `no`, the sound's number.
    No code in either game calls it.
    Name: from the game's own text ("ADXT_StartMemIdx: parameter error").
-   How the games differ: File 2 also has its own copy in adxt_3_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in adxt_3_f2.c. */
 void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
     SfdSj *sj;
 
@@ -298,9 +278,7 @@ void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
    streams' players with it at start-up and when a game starts (init_audio_streams), and the movie code makes its own
    (sfadxt_CreateEx). In: `maxnch`, the most channels (2 for stereo); `work`, `worksize`, memory for its areas
    (`worksize` in bytes). Out: the sound player, or 0 when no record is free or a part could not be made.
-   Name: from the game's own text ("ADXT_Create: parameter error").
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the game's own text ("ADXT_Create: parameter error"). */
 // src: DW4 src/cri/adxt.c ADXT_Create
 AdxtObj *ADXT_Create(int maxnch, char *work, int worksize) {
     AdxtObj *adxt;

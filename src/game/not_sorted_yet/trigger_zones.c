@@ -14,7 +14,7 @@
  * and Zone_ShowMessageOnEntry (kind 5). The lift zones (kind 6) place and check characters on lifts.
  *
  * Games: Both games.
- * Versions: Japanese. */
+ * */
 
 #include "common.h"
 #include "ver.h"
@@ -34,6 +34,7 @@
 #include "room_model_turn.h"
 #include "trigger_zones_decls.h"
 #include "enums/actor_type.h"
+#include "enums/scenario.h"
 #include "world_state.h"
 
 typedef struct {
@@ -86,15 +87,15 @@ typedef struct {
     u8 unk0[0x34];
     DrawObjFull *who;   /* 0x34 */
     u8 unk38[0x40 - 0x38];
-    s32 snd;            /* 0x40: the flag to set (its low 9 bits) */
+    s32 flag;           /* 0x40: the flag to set (its low 9 bits) */
     s32 mode;           /* 0x44: 0 EvFlag_PutAsOurs, 1 PlayerFlag_Put (ours, or for all), 2 and a message, 3 both */
     s32 unk48;
-    s32 test;           /* 0x4C: 1 the player number is (or isn't) val, 2 the character, 3 online and not
+    s32 test;           /* 0x4C: 1 the player number is (or isn't) val, 2 the character, 3 offline and not
                            ours, 4 ours */
     s32 val;            /* 0x50 */
     s32 not;            /* 0x54 */
     u16 msg;            /* 0x58: 0xFFFF none */
-} ZoneSnd;
+} ZoneFlag;
 
 extern Aot *D_00386410[0x80];   /* the free ones */
 extern Aot *D_0023BD8C;         /* the list's first */
@@ -123,10 +124,7 @@ Aot *Zone_Alloc(s32 a);
 
 /* Gives a zone back: marks its place among the room's 128 zones free and takes it out of the room's list of zones, so
    it no longer reacts. Out: 1, or 0 when all 128 were free already. Runs when an item is picked up or taken away and
-   when a room object's areas are taken away.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   when a room object's areas are taken away. */
 s32 Zone_Free(Aot *a) {
     if (gFreeZoneCount == 0x80) {
         return 0;
@@ -160,16 +158,13 @@ s32 Zone_Free(Aot *a) {
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
 /* Answers 1 when a place, lifted 100 game units, is nearer the camera than the drawing distance picked by range (0 to
-   3: 20, 80, 180 or 300 game units), else 0. It always answers 0 while the byte D_0048BF88 is set (what sets it is not
-   known yet). The drawing of enemies, room items and other characters asks it each frame, so what is too far away to
-   see is not drawn.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-s8 Zone_IsNearCamera(f32 *pos, s8 range) {
+   3: 20, 80, 180 or 300 game units), else 0. It always answers 0 while a message scene plays (gGame.msgPlaying).
+   The drawing of enemies, room items and other characters asks it each frame and leaves out what is so near that it
+   would fill the view. */
+s8 Camera_IsPointInRange(f32 *pos, s8 range) {
     Vec3 p;
 
-    if (D_0048BF88[0] != 0) {
+    if (gGame.msgPlaying != 0) {
         return 0;
     }
     p = *(Vec3 *)pos;
@@ -178,10 +173,7 @@ s8 Zone_IsNearCamera(f32 *pos, s8 range) {
 }
 
 /* Takes a free zone from the room's 128, clears it and adds it to the room's list of zones: as the newest when at is 0,
-   else as the oldest. Out: the zone, or nothing (NULL) when all 128 are in use. Every zone maker here calls it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   else as the oldest. Out: the zone, or nothing (NULL) when all 128 are in use. Every zone maker here calls it. */
 Aot *Zone_Alloc(s32 at) {
     Aot *a;
 
@@ -226,11 +218,9 @@ Aot *Zone_Alloc(s32 at) {
    half of the script's list (it also calls reproject_only_proxy_corners_one, which in the end changes nothing). Kind 7,
    a thing a character uses: its model from the script's list, and for some of its own kinds its state. Kinds 8, 11, 12
    and 13 (room marks, a shutter that hits): start switched off; kind 10 also notes its height.
-   Name: worked out from what it does.
+
    match: optimisation level 4 for size and opt_dead_assignments off; the list's start and the script's list are taken
-   in steps of their own.
-   Games: File 1 only.
-   Versions: Japanese. */
+   in steps of their own. */
 void Zone_LoadRoomZones(AotFile *f) {
     Aot *a;
     u32 n;
@@ -295,6 +285,11 @@ void Zone_LoadRoomZones(AotFile *f) {
             D_00470090.entries[a->p.w[0]][0x14] = d->type;
             create_inactive_type85_proxy(a);
             a->on = 1;
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+            if (gOptions.scenario == SCENARIO_OUTBREAK && gOptions.room == 1) {
+                a->on = 0;
+            }
+#endif
             break;
         /* Kind 3 (a flag set when stepped in) and kind 4 (an item checked or used up): start switched off. */
         case 3:
@@ -360,9 +355,7 @@ void Zone_LoadRoomZones(AotFile *f) {
    only when the character stands in this zone.
    In: a, the door zone. Out: the new zone (it keeps a as its first word), or NULL when no zone is free.
    Code note (match): each corner is copied to a local before it is used, as the original does.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 Aot *create_type84_proxy(Aot *a) {
     Vec3 t;
     Vec3 v;
@@ -462,9 +455,7 @@ Aot *create_type84_proxy(Aot *a) {
    area, with its corners set 60 game units either side of the face of the zone's room model. Out: the new zone, or
    nothing (NULL) when the kind-2 zone asks for none (its fifth setting is not 0) or no zone is free. Zone_LoadRoomZones
    calls it; what a kind-0x85 zone does when it is switched on is in its handler, not here.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 Aot *create_inactive_type85_proxy(Aot *a) {
     f32 t[4];
     f32 v[4];
@@ -515,13 +506,10 @@ Aot *create_inactive_type85_proxy(Aot *a) {
 /* Switches a message zone (kind 5) off and clears its settings: shown more than once again, no message, no flag, no
    characters with their own message, no run of messages and its count back to 0, no flag at the end of the run, and no
    camera. Room script commands that arm or reset a message zone call it, and Zone_LoadRoomZones at room load.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    How the games differ: File 2 keeps the characters' marks, the length of the run, the count and the camera at other
-   places in the zone.
-
-   Games: Both games.
-   Versions: Japanese. */
+   places in the zone. */
 void Zone_ResetKind5(Aot *a) {
     a->on = 0;
     /* Not one-use; no first message; no flag (0xFFFF). */
@@ -543,9 +531,7 @@ void Zone_ResetKind5(Aot *a) {
    model, with nothing changed between, so the corners end where they started.
    @bug: it does nothing: the step that should move the corners between the two turns is missing, so the zone does not
    follow its model.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void reproject_only_proxy_corners_one(Aot *a) {
     f32 t[4];
     f32 v[4];
@@ -572,9 +558,7 @@ void reproject_only_proxy_corners_one(Aot *a) {
    place in the room's item list, c the four corners of the area on the floor, and top and bottom its heights (the zone
    keeps them in that order, unlike the other zone makers here, which take bottom then top). It is switched on at once.
    ItemSlot_MakeArea calls it when an item is put down.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 Aot *create_active_type80_proxy(s32 index, s32 (*c)[2], s32 top, s32 bottom) {
     Aot *a = Zone_Alloc(0);
 
@@ -598,9 +582,7 @@ Aot *create_active_type80_proxy(s32 index, s32 (*c)[2], s32 top, s32 bottom) {
 /* Makes the zone of kind 0x81 over a room object (a box or other thing a player can push or climb): c is the four
    corners of its area on the floor, bottom and top its heights. It is switched on at once. Grid_MakeAreas calls it when
    the room's objects are set up.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 Aot *create_active_type81_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top) {
     Aot *a = Zone_Alloc(0);
 
@@ -625,9 +607,7 @@ Aot *create_active_type81_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top) {
 /* Makes the zone of kind 0x82 on one side of a room object (side 0 or 1: which of the object's two sides is in the
    room's object data), where a player stands to push it. c is the four corners of the area on the floor, bottom and top
    its heights. Grid_MakeAreas calls it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 Aot *create_active_type82_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top, s32 side) {
     Aot *a = Zone_Alloc(0);
 
@@ -651,9 +631,7 @@ Aot *create_active_type82_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top, s3
 
 /* Makes the zone of kind 0x83 on top of a room object, where a player climbs onto it. c is the four corners of the
    area, bottom and top its heights. Grid_MakeAreas calls it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 Aot *create_active_type83_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top) {
     Aot *a = Zone_Alloc(0);
 
@@ -678,9 +656,7 @@ Aot *create_active_type83_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top) {
 /* Runs what a zone does when a character steps into it: the step for its kind from the room's kinds 0 to 13 (a door, a
    message, a flag and the others), or for the game's own kinds from 0x80 (an item, a room object) from a second list.
    Zone_Trigger (which finds the zones a character is in), the floor-switch check and the zone jobs call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Zone_RunKindCallback(Aot *a) {
     if (a->type & 0x80) {
         D_006D6D40[a->type & 0x7F](a);
@@ -697,20 +673,17 @@ void Zone_RunKindCallback(Aot *a) {
    When it runs: from the zone table, each frame a character stands in such a zone; the player may see the message.
    Code note (match): the zone comes in as a plain pointer (the zone table calls every kind the same way); the
    character is read through it before the zone is copied to its own typed local, and each "is it the one"
-   test is kept in a local first; both give the original's code.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   test is kept in a local first; both give the original's code. */
 void Zone_SetFlagOnEntry(void *zone) {
-    DrawObjFull *o = ((ZoneSnd *)zone)->who; /* who stepped in */
-    ZoneSnd *z = (ZoneSnd *)zone;
+    DrawObjFull *o = ((ZoneFlag *)zone)->who; /* who stepped in */
+    ZoneFlag *z = (ZoneFlag *)zone;
     s32 id;
     s32 differs;
 
     if (o->type != ACTOR_TYPE_PLAYER) {
         return;
     }
-    id = z->snd & 0x1FF;
+    id = z->flag & 0x1FF;
     /* Is this zone for this player? Leave if not. */
     switch (z->test) {
     case 0:
@@ -772,28 +745,13 @@ void Zone_SetFlagOnEntry(void *zone) {
     }
 }
 
-/* The step of a message zone (kind 5): when our own player steps in, shows the zone's message for 60 frames (2
-   seconds). A flag can change what happens: 0x8000 and a map floor (the second message when that floor is on the map
-   already, else it puts the floor on the map); 0x4000 and a file the player can read and keep in their files (a job
-   gives it, at most 8 files); or an event flag (the second message once it is set; the first time, a job shows the
-   message and sets the flag). The zone can also give each character their own message, show the next message of a run
-   each time (the count goes up to the run's length, max, and then the zone's flag is set), show a room camera, and
-   switch itself off after one use.
-   Not finished: a first draft that does not rebuild the original yet (three small parts are laid out another way), so
-   the game uses the original's code.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-
 #pragma push
 /* match: (kept this way to rebuild the original exactly) set_missing_session_flag is built with the compiler's
    optimisation level 4, which puts the flag's number and its word in the processor's registers the original uses. */
 #pragma optimization_level 4
 /* Sets flag n if it is not set yet: when which is 0 an event flag (told to the other players), else a player flag of
-   the first flag bank. The door zones call it when a character goes through a door. The name was a fan's guess.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   the first flag bank. The door zones call it when a character goes through a door.
+   Name: from a fan's label list. */
 void set_missing_session_flag(s32 which, s32 n) {
     u32 w;
     s32 k;
@@ -817,10 +775,7 @@ void set_missing_session_flag(s32 which, s32 n) {
 
 /* Looks through the room's lift and ladder zones (kind 6) for the first one with number id whose own kind of spot is 2
    or 6 (what these two mean is not known yet; a 6 makes Zone_CheckLiftFloor answer 3), and answers that kind; -1 when
-   there is none. Zone_CheckLiftFloor uses it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   there is none. Zone_CheckLiftFloor uses it. */
 s32 Zone_GetKind6Value(u8 id) {
     Aot *a;
     s32 state;
@@ -848,10 +803,7 @@ s32 Zone_GetKind6Value(u8 id) {
 
 /* Makes a zone of kind 0x86 around the typewriter (where a player saves): a copy of the four corners in src, heights b
    (bottom) and c (top), switched on. Out: the zone, or nothing (NULL) when none is free. Typewriter_Update calls it
-   each frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   each frame. */
 Aot *Zone_CreateKind86(void *src, s32 b, s32 c) {
     Aot *a = Zone_Alloc(0);
 
@@ -875,10 +827,7 @@ Aot *Zone_CreateKind86(void *src, s32 b, s32 c) {
    the low end (kind 4). The character goes to the zone's model, set off by its motion group's distance (D_006D77F0)
    turned the zone's way, standing at the zone's floor height and facing the zone's way.
    @bug: its callers pass a whole number where it takes one byte; the original writes the function the old way, without
-   its types in the brackets, so the compiler does not check it, and only the lowest byte counts.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   its types in the brackets, so the compiler does not check it, and only the lowest byte counts. */
 void Zone_PlaceActorAtLift(arg, actor)
     u8 arg;
     void *actor;
@@ -942,9 +891,7 @@ void Zone_PlaceActorAtLift(arg, actor)
    it when a character is placed from the room's data.
    @bug: one caller hands it a memory address where it takes the small number side, so only the address's lowest byte is
    used.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Zone_PlaceActorAtSide(void *actor, u8 side) {
     Character *o = (Character *)actor;
     f32 trans[3];
@@ -1007,10 +954,7 @@ void Zone_PlaceActorAtSide(void *actor, u8 side) {
    end is reached within 25 game units of the top of the lift's zone (its own kind 3). Any other upper is going down:
    reached within 75 game units of the lift model's base. Out: 0 when there is no such zone or that end is closed (the
    zone's setting bit 1 closes the top, bit 2 the bottom), 1 not there yet, 2 reached, and 3 reached at a top whose zone
-   is kind 6 (Zone_GetKind6Value). Char_StepLiftZones and the lift steps call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   is kind 6 (Zone_GetKind6Value). Char_StepLiftZones and the lift steps call it. */
 s32 Zone_CheckLiftFloor(s32 upper, DrawObjFull *actor) {
     f32 trans[3];
     Aot *z;

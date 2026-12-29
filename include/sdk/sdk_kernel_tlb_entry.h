@@ -1,11 +1,9 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SDK_KERNEL_TLB_ENTRY_H
 #define SDK_KERNEL_TLB_ENTRY_H
 
-#include "sdk/common_12.h"
 
 typedef struct {
     u32 pageMask;

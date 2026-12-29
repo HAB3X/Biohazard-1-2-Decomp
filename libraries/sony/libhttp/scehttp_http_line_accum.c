@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_http_line_accum.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c).
    getline: accumulates a header or chunk-size line across network blocks, ending at CR LF or a bare LF.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <ctype.h>
 #include <pthread.h>
@@ -22,9 +21,7 @@ extern const char crlf[3];
    Out: 1 for a complete line; 2 for a complete, empty line; 3 when the data ran out before the line's end (call again
    with more); -1 when memory ran out. read_response, process_header and hashed_recv (scehttp.c) call it for each
    line of a server's reply.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttp.c http_line_accum
 int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, int cont) {
     const char *p;

@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > sony > not identified > obj_00126B20.gcc_g8.c */
 /* C library (newlib): the reentrant fstat.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00126B20.gcc_g8.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 struct stat;
 
@@ -17,11 +16,9 @@ int fstat(int fd, struct stat *st);
    asking job's own record, whose first word takes the error number; `fd`, the file; `st`, where to put the details.
    Out: 0, or -1.
    Called by Newlib_Smakebuf, Libc_Fseek.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_00126B20.gcc_g8.c Newlib_FstatR
-int Newlib_FstatR(int *reent, int fd, struct stat *st) {
+   Name: from Monster Hunter's symbol table. */
+// src: DMC3 src/lib/sdk/obj_00126B20.gcc_g8.c _fstat_r
+int _fstat_r(int *reent, int fd, struct stat *st) {
     int ret;
 
     errno[0] = 0;

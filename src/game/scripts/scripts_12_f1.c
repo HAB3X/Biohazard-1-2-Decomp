@@ -2,9 +2,7 @@
 /* File 1's copies of room script ops (instructions of the small program each room carries to run its events) on
    players, zones, counters, flags and items, plus four enemy steps placed here (a Thanatos's leaps among them).
    Each op gets the numbers after its code (args[0], args[1] ...) and answers 0 to go on, or 2 when an if failed and
-   it jumped. File 2's copies are in scripts_f2.c and scripts_12_f2.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+   it jumped. File 2's copies are in scripts_f2.c and scripts_12_f2.c. */
 
 #include "common.h"
 #include "world_state.h"
@@ -31,17 +29,9 @@
 #include "neptune_shark.h"
 #include "game_items_room_items_decls.h"
 #include "scripts_12_f1_decls.h"
+#include "room_objects.h"
+#include "game_rooms_objects_types.h"
 #include "thanatos_leap_along_route_decls.h"
-
-typedef struct {
-    s8 v;
-    u8 pad[3];
-} ByteSlot4;
-
-typedef struct {
-    u32 flags;
-    u8 pad[0x3C - 4];
-} Flags3C;
 
 typedef struct {
     s32 c[2];
@@ -51,8 +41,7 @@ typedef struct {
     u8 pad0[8];
     s16 max;
 } InfoView;
-extern ByteSlot4 D_003967B3[];
-extern Flags3C D_00395744[];
+extern RoomExtra gRoomGrid;
 extern Pair gSessionCounters[];
 extern u8 D_0048C01E[];
 
@@ -68,10 +57,8 @@ void SceneCurve_StepSlotMatrix(void *task);
    gives it three numbers: args[1] (its main value, the one ops 0x55 and 0x134 also set), args[2] and args[3] (two
    more; what all three hold for the player is not known yet). Nothing happens in a room with no zones. Returns 0 (the
    script goes on). You can now check that spot.
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: the two games keep args[2] at different places in the zone's record.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: the two games keep args[2] at different places in the zone's record. */
 s32 script_op_restart_kind5_zone(u32 *args) {
     Zone *z;
     s32 id;
@@ -96,9 +83,9 @@ s32 script_op_restart_kind5_zone(u32 *args) {
                 FIELD(z, u8, 0x58) = b;
                 FIELD(z, u16, 0x56) = w;
             }
-            z = z->next;
+            z = z->prev;
         } else {
-            z = z->next;
+            z = z->prev;
         }
     }
     return 0;
@@ -107,11 +94,8 @@ s32 script_op_restart_kind5_zone(u32 *args) {
 /* Room script op 0x60: unless our character is out of the game, sets two marks of the game's state that say they are
    away (two bytes; which code reads them is not known yet) and has them leave the room for a while
    (Player_LeaveRoomTemporarily), telling the others. Returns 0 (the script goes on). You see your character leave.
-   Name: worked out from what it does (first given by a fan's label list). The name does not fit: it publishes no
-   "terminal actor".
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 script_op_publish_terminal_actor(u32 *args) {
+   Name: from a fan's label list. */
+s32 Script_SendOutLocalPlayer(u32 *args) {
     if (Char_IsOutOfGame(&gPlayers[gGamePlayerNo[0]], 0) != 0) {
         return 0;
     }
@@ -123,9 +107,7 @@ s32 script_op_publish_terminal_actor(u32 *args) {
 
 /* Room script op 0x64: sets every player's "form" number to args[0] (which version of the character's body and
    moves the game uses; what each number picks is not known yet). Returns 0 (the script goes on).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 script_op_set_all_actor_byte54d(u32 *args) {
     s32 i;
     u8 v = args[0];
@@ -140,9 +122,7 @@ s32 script_op_set_all_actor_byte54d(u32 *args) {
    models along a set path. args[0] picks the model from the script's list of models, args[2] picks the path from the
    script's list of paths, and args[1] and args[3] are two more numbers the task keeps (what they hold is not known
    yet). Returns 0 (the script goes on). You see a piece of the room move along its path.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Scr_NewModelCallbackTask(u8 *args) {
     u8 *e;
     u8 *w;
@@ -159,30 +139,25 @@ s32 Scr_NewModelCallbackTask(u8 *args) {
     return 0;
 }
 
-/* Room script op 0xC3, an if on room object args[0] (a moving piece of the room; a fixed table turns the script's
-   number into the object): with args[1] not 0 it passes when the object exists; with 0 it passes when it does not
-   exist or is moving. When the test fails it skips to the matching else or endif and returns 2 (the script reads on
-   from there); when it passes it returns 0.
-   Name: worked out from what it does (first given by a fan's label list). The name says "item", but it tests a room
-   object.
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 script_op_if_mapped_item_present(u8 *args) {
+/* Room script op 0xC3, an if on marked square args[0] of the room's grid: with args[1] not 0 it passes when a room
+   object stands there; with 0 it passes when none does or it is moving. When the test fails it skips to the matching
+   else or endif and returns 2 (the script reads on from there); when it passes it returns 0. */
+s32 Scr_IfMarkedSquareTaken(u8 *args) {
     s8 k;
     s8 idx;
     u8 flag;
 
     idx = args[0];
     flag = args[4];
-    gScriptIfDepth[D_0048BF51[0]]++;
-    k = D_003967B3[idx].v;
+    gScript.ifDepth[(u8)gScript.cur]++;
+    k = gRoomGrid.e[idx].object;
     if (flag != 0) {
         if (k < 0) {
             Script_SkipFalseIf();
             return 2;
         }
     } else if (k >= 0) {
-        if (!(D_00395744[k].flags & 2)) {
+        if (!(gRoomObjects[k].flags & 2)) {
             Script_SkipFalseIf();
             return 2;
         }
@@ -196,9 +171,7 @@ s32 script_op_if_mapped_item_present(u8 *args) {
    args[1] 0 it
    passes when the counter is 0, and a counter above 0 loses one and fails. When the test fails it skips to the matching
    else or endif and returns 2 (the script reads on from there); when it passes it returns 0.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 script_op_condition_use_counter(u32 *args) {
     s32 idx;
     s32 flag;
@@ -207,7 +180,7 @@ s32 script_op_condition_use_counter(u32 *args) {
 
     idx = args[0];
     flag = args[1];
-    gScriptIfDepth[D_0048BF51[0]]++;
+    gScript.ifDepth[(u8)gScript.cur]++;
     if (is_session_offline() == 1) {
         p = gGamePlayerNo[0];
     } else {
@@ -236,9 +209,7 @@ s32 script_op_condition_use_counter(u32 *args) {
    scripts pair them is not known yet. With args[1] not 0 it passes when the scene flag is set and the other clear;
    with args[1] 0 it fails only when the scene flag is set and the other clear. When the test fails it skips to the
    matching else or endif and returns 2 (the script reads on from there); when it passes it returns 0.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Scr_IfFlagPair(u32 *args) {
     u32 n;
     s32 v;
@@ -246,7 +217,7 @@ s32 Scr_IfFlagPair(u32 *args) {
 
     n = args[0];
     v = args[1];
-    gScriptIfDepth[D_0048BF51[0]]++;
+    gScript.ifDepth[(u8)gScript.cur]++;
     if (v != 0) {
         if ((1 << (n & 0x1F)) & gWorldState.flags[n >> 5]) {
             w = gWorldState.flagBanks[3][n >> 5];
@@ -275,10 +246,8 @@ s32 Scr_IfFlagPair(u32 *args) {
    0x55 sets from its args[2]), args[1] and args[2] two more; it also clears one more value. Op 0x57 sets the main
    value and two others, so the two ops share only the main value. What each value holds for the player is not known
    yet. Returns 0 (the script goes on). You can now check that spot.
-   Name: worked out from what it does.
-   How the games differ: the two games keep args[4] (and the value cleared) at different places in the zone's record.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: the two games keep args[4] (and the value cleared) at different places in the zone's record. */
 s32 Scr_RestartKind5ZoneFull(u32 *args) {
     Zone *z;
     s32 id;
@@ -309,26 +278,24 @@ s32 Scr_RestartKind5ZoneFull(u32 *args) {
                 z->unk74 = x;
                 FIELD(z, s32, 0x70) = c;
             }
-            z = z->next;
+            z = z->prev;
         } else {
-            z = z->next;
+            z = z->prev;
         }
     }
     return 0;
 }
 
 /* Room script op 0x152, an if: with args[0] not 0 it passes when no player is out of the game; with 0 it passes when at
-   least one is (the name reads as the second case). When the test fails it skips to the matching else or endif and
-   returns 2 (the script reads on from there); when it passes it returns 0.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 script_op_if_any_player_out_of_game(s32 *args) {
+   least one is. When the test fails it skips to the matching else or endif and returns 2 (the script reads on from
+   there); when it passes it returns 0.
+   Name: from a fan's label list. */
+s32 Scr_IfAllPlayersIn(s32 *args) {
     s32 i;
     s32 f;
 
     f = *args;
-    gScriptIfDepth[D_0048BF51[0]]++;
+    gScript.ifDepth[(u8)gScript.cur]++;
     if (f != 0) {
         for (i = 0; i < gCharacterCount; i++) {
             if (Char_IsOutOfGame(&gPlayers[i], 0) != 0) {
@@ -353,11 +320,9 @@ s32 script_op_if_any_player_out_of_game(s32 *args) {
    right and args[2] is 1, or wrong and args[2] is 0. For example args[1] 2 asks "are exactly two players in the game
    in that room?", and 8 asks "are exactly two players there out of the game?". When the test fails it skips to the
    matching else or endif and returns 2 (the script reads on from there); when it passes it returns 0.
-   Name: worked out from what it does.
+
    How the games differ: File 2's op 0x153 (Scr_IfPlayerCount) counts the players that have a given mark, not those in
-   a room.
-   Games: File 1 only.
-   Versions: Japanese. */
+   a room. */
 s32 Scr_IfPlayerCountInRoom(u32 *args) {
     u32 room;
     s32 condition;
@@ -375,7 +340,7 @@ s32 Scr_IfPlayerCountInRoom(u32 *args) {
     count = 0;
     inGame = 1;
     outOfGame = 0;
-    gScriptIfDepth[D_0048BF51[0]]++;
+    gScript.ifDepth[(u8)gScript.cur]++;
     if (room == -1) {
         if (expected == gCharacterCount) {
             count = 1;
@@ -418,10 +383,8 @@ s32 Scr_IfPlayerCountInRoom(u32 *args) {
 /* Room script op 0x168: moves the first enemy set (a group of enemies placed together) whose flag is args[0] and group
    number args[1] to the point args[2], args[3], args[4] (game units), facing args[5] (0x10000 is a full turn).
    Returns 0 (the script goes on). The enemies of that set then appear there.
-   Name: worked out from what it does (first given by a fan's label list). The "record transform" in the name is the
-   enemy set's record and its place and turn.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. The "record transform" in the name is the
+   enemy set's record and its place and turn. */
 s32 script_op_update_record_transform(u32 *args) {
     u16 w;
     s16 i;
@@ -457,10 +420,8 @@ s32 script_op_update_record_transform(u32 *args) {
    item's full count. An item with item flag 0x40000 (what that flag marks is not known yet) and a count of 0 is taken
    away instead. In single play, item 31 (0x1F, the nail gun) is left alone when the first of the game's rule settings
    is on. Returns 0 (the script goes on).
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 skips the nail gun online too.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2 skips the nail gun online too. */
 s32 script_op_set_item_count_capped(u16 *args) {
     ItemSlot *slot;
     u16 who;
@@ -492,9 +453,7 @@ s32 script_op_set_item_count_capped(u16 *args) {
    character carries item args[0], and clears it when not, so the script can later act on whether you have it (a
    line of talk, a door). Nothing happens for an inactive player or a computer-controlled partner. Returns 0 (the
    script goes on).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Scr_SetFlagIfHasItem(u32 *args) {
     DrawObjFull *o;
     u32 n;
@@ -525,9 +484,7 @@ s32 Scr_SetFlagIfHasItem(u32 *args) {
                  step 1 (act[1])
      2           the attack, until it ends; then Enemy_RecoverFromHit. When his target comes into view (within 0x1554
                  of his heading, about 30 degrees; 0x10000 is a full turn) timer0 is set to -1
-     3           as piece 2, without watching for the target; this step never sets it
-   Games: File 1 only.
-   Versions: Japanese. */
+     3           as piece 2, without watching for the target; this step never sets it */
 void func_006D1360(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
@@ -579,9 +536,7 @@ extern Vec4f **D_006F4D2C[];
    motion bank number, his timers and his last action, and gives him which walls he collides with, his shadow, the
    shape hits test against, and his start pose. Runs once when he appears.
    Its name stays a number for now: the same number also shows up in File 1's data as a plain value, so a rename
-   needs care.
-   Games: File 1 only.
-   Versions: Japanese. */
+   needs care. */
 void func_006D0150(Thing *t) {
     t->target = gScriptedThanatosTarget = (Thing *)&gPlayers[Enemy_FindFirstPlayerInPlay(t)];
     t->targetIndex = gScriptedThanatosTarget->kind;
@@ -610,17 +565,17 @@ void func_006D0150(Thing *t) {
     t->unkD41[2] = 12;
     t->shadowDef = D_00707D74[0];
     t->hitShape = D_0023B31C[0];
-    t->postureQuat = *D_006F4D2C[0][1];
-    t->quat = t->postureQuat;
-    t->prevQuat = t->quat;
+    t->bodySphere = *D_006F4D2C[0][1];
+    *(ThingVec4 *)t->sphere = t->bodySphere;
+    *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
-    t->unk551 = 0x10;
+    t->aimBone = 0x10;
     t->lookBone = 0x16;
     t->unkC84 = 1;
     t->unkD48 = 0;
-    FIELD(t, u8, 0xCE8) = 0;
-    FIELD(t, u8, 0xCFC) = 0;
+    FIELD(t, u8, ENM(0xCE8)) = 0;
+    FIELD(t, u8, ENM(0xCFC)) = 0;
     memset(t->prevAct, 0, 4);
     memset(&t->timer0, 0, 8);
     Enemy_RecoverFromHit(t);

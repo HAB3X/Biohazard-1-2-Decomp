@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > enemies > queen leech > queen_leech_choose.c */
-/* The Queen Leech (enemy type 19): starting an animation, choosing its next step, and the swaying of its side joints.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The Queen Leech (enemy type 19): starting an animation, choosing its next step, and the swaying of its side
+   joints. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,37 +34,30 @@ void QueenLeech_ChooseStep(Thing *t);
 
    When the game runs it: whenever one of its steps changes animation.
    In: t, the Queen Leech; motion, the animation's row in its table; blend, over how many frames to fade into it;
-   start, the frame to start at. Out: nothing. It starts the animation on every animation layer not marked to be left
-   alone (start_motion_on_unmarked_tracks). The empty loop at the top is the original's and does nothing.
+   unused, never read; start, the frame to start at. Out: nothing. It starts the animation on every animation layer not
+   marked to be left alone (start_motion_on_unmarked_tracks). The empty loop at the top is the original's and does
+   nothing.
 
    This file builds into both games, but File 2 leaves this one function out (the NOT USED note above).
-   Name: worked out from what it does.
 
-   How the games differ: File 2's copy (queen_leech_helpers_f2.c) plays the animation on if it is the one playing.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void QueenLeech_StartMotion(Thing *t, s32 motion, u32 blend, f32 start) {
+   How the games differ: File 2's copy (queen_leech_helpers_f2.c) plays the animation on if it is the one playing. */
+void QueenLeech_StartMotion(Thing *t, s32 motion, u32 blend, s32 unused, f32 start) {
     for (gQueenLeechLoop = 0; gQueenLeechLoop < t->anims->per; gQueenLeechLoop++) {
     }
     start_motion_on_unmarked_tracks(t, motion, blend, start);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Ends a step: picks the nearest player as the target and chooses the next step.
+/* Ends a step: picks its target again (player 1 when they are the nearest or nobody counts, else the one it had) and
+   chooses the next step.
 
    When the game runs it: when a waiting, attacking or hurt step is over.
-   In: t, the Queen Leech; mode, 1 to also move the animation on by one frame. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the Queen Leech; mode, 1 to also move the animation on by one frame. Out: nothing. */
 void QueenLeech_ChooseNext(Thing *t, s32 mode) {
     u8 r;
 
     t->randomAttack = 0; /* no attack picked at random is under way */
-    /* The nearest player becomes the target. (Only an answer of 0 or "none" changes the target number: the switch has
-       no case for players 1 to 3, as in the original.) */
+    /* @bug: the switch has no case for answers 1 to 3, so when player 2, 3 or 4 is the nearest the old target stays. */
     r = QueenLeech_FindNearestPlayer(t);
     switch (r) {
     case 0:
@@ -81,13 +72,13 @@ void QueenLeech_ChooseNext(Thing *t, s32 mode) {
     QueenLeech_ChooseStep(t); /* choose the next step */
     /* Stop touching anyone (mark 1 of parts[33]), and put back its shadow (D_0023AFF8), the shapes attacks can hit, and
        its body sphere (the ball round its body that hits and walls test: four numbers kept in
-       postureQuat, sphere and prevSphere). */
+       bodySphere, sphere and prevSphere). */
     t->parts[33] |= 1;
     t->shadowDef = D_0023AFF8[0];
     t->hitShape = VER(D_0023B000, D_24A000)[0];
-    t->postureQuat = **D_006F4CCC[0];
-    t->quat = t->postureQuat;
-    t->prevQuat = t->quat;
+    t->bodySphere = **D_006F4CCC[0];
+    t->sphereVec = t->bodySphere;
+    t->prevSphereVec = t->sphereVec;
     if ((u8)mode == 1) {
         /* move the animation on by one frame */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
@@ -99,11 +90,7 @@ void QueenLeech_ChooseNext(Thing *t, s32 mode) {
    When the game runs it: from its waiting steps, when it notices a target within 1100 units.
    In: t, the Queen Leech. Out: nothing; one of the 16 action-and-step pairs in D_006FB920 is started, at piece 0xFF
    (just started). On a machine that does not run the Queen Leech, it is put to rest instead. A Queen Leech whose unk4
-   is 1 (set from its room's set-up; what it marks is not known yet) always takes the wind-up strike.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   is 1 (set from its room's set-up; what it marks is not known yet) always takes the wind-up strike. */
 void QueenLeech_PickRandomAction(Thing *t) {
     if (QueenLeech_YieldToRoomOwner(t) == 0) {
         gQueenLeechRandom = random_number(1) & 0xF;
@@ -124,11 +111,7 @@ void QueenLeech_PickRandomAction(Thing *t) {
    What the player sees: the joints do not all start together: each pair starts 12 ticks (a fifth of a second) after
    the pair before, so a wave runs down the body.
    When the game runs it: once, when the Queen Leech is set up.
-   In: t, the Queen Leech (not read). Out: nothing; the 16 entries of gQueenLeechSwings are set.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the Queen Leech (not read). Out: nothing; the 16 entries of gQueenLeechSwings are set. */
 void QueenLeech_InitJointSwings(Enemy *t) {
     u8 rate = gFrameStep;
     s8 delay = 2;
@@ -172,11 +155,7 @@ void QueenLeech_InitJointSwings(Enemy *t) {
         2  swing on, slowing, up to 0x18E2 (35 degrees); then turn back
         3  swing back down to 0x9F4 (14 degrees)
         4  swing back to 0x666 (9 degrees); then start again at phase 1
-        5  wait, then phase 1 (nothing in the decompiled code sets phase 5)
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+        5  wait, then phase 1 (nothing in the decompiled code sets phase 5) */
 void QueenLeech_StepJointSwing(Enemy *t, u8 index) {
     switch (gQueenLeechSwings[index].phase) {
     case 0:

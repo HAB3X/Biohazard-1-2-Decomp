@@ -6,17 +6,14 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    ERR_peek_error: reads the oldest recorded error without taking it.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB3590.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 extern unsigned long err_get_error_values(int consume, char **file, int *line, char **data, int *flags);
 
 /* Looks at the oldest error on the running job's list without taking it off. Out: its packed number, or 0.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by X509_load_cert_file and
-   X509_load_crl_file.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   X509_load_crl_file. */
 // src: PES6 src/overlays/https/func_00BB3590.c func_00BB3590
 unsigned long ERR_peek_error(void) {
     return err_get_error_values(0, 0, 0, 0, 0);

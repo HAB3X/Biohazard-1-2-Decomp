@@ -3,8 +3,7 @@
 /* CRI Sofdec, the picture stage of the movie player: working out each picture's time from its time code or the file's
    time stamps, noting where the movie's time starts, and freeing the stage.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -28,7 +27,7 @@ int sfmpv_Nfrm2Pts(int count, int rate);
 
 int sfmpv_DetectTcErr(SfdPly *player, M2vPicAtr *pic);
 
-void sfmpv_DoReformTc(SfdPly *player, M2vPicAtr *pic, long long id, int flag);
+void sfmpv_DoReformTc(SfdPly *player, M2vPicAtr *pic, long long pts, int flag);
 
 int sfmpv_DestroySub(void *handle);
 
@@ -37,9 +36,7 @@ void sfmpv_ReformTc(SfdPly *player, M2vPicAtr *pic, long long a, int b);
 /* Turns a number of pictures into time-stamp units (22,500 a second), for a picture rate given in thousandths of
    pictures a second (29,970 is 29.97 a second): count times 22,500,000 divided by the rate.
    Runs as each picture is decoded while a movie plays (sfmpv_ComplementPts).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_Nfrm2Pts
 int sfmpv_Nfrm2Pts(int count, int rate)  {
     return UTY_MulDiv(count, 22500000, rate);
@@ -50,9 +47,7 @@ int sfmpv_Nfrm2Pts(int count, int rate)  {
    more), when the picture has no group header, or when the time code is found to be wrong (`b` set). Outbreak's copy
    does not test the "repeat first field" mark that other builds of this function test.
    Runs as each picture is decoded while a movie plays (sfmpv_DecodePicAtr).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ReformTc
 void sfmpv_ReformTc(SfdPly *player, M2vPicAtr *pic, long long a, int b)  {
     int enabled = SFSET_GetCond(player, 52);
@@ -68,10 +63,6 @@ void sfmpv_ReformTc(SfdPly *player, M2vPicAtr *pic, long long a, int b)  {
     }
 }
 
-int sfmpv_DetectTcErr(SfdPly *player, M2vPicAtr *pic);
-
-void sfmpv_DoReformTc(SfdPly *player, M2vPicAtr *pic, long long id, int flag);
-
 // src: DW4 src/cri/sfmpv.c SFMPV_Destroy (the same bytes as this function, under the donor's name)
 extern int sfmpv_fps_round[];
 void Sofdec_repack_timecode_words(int *src, int *dst);
@@ -86,9 +77,7 @@ void sfmpv_NextTc(SfdTimeCode *src, int rate, int drop, SfdTimeCode *dst);
 /* Says whether a picture's time code is out of order: it must come after the latest decoded picture's, and by less than
    setting 53's number of seconds. Out: 1 when it is wrong.
    Runs as each picture is decoded while a movie plays (sfmpv_ReformTc).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 int sfmpv_DetectTcErr(SfdPly *player, M2vPicAtr *pic) {
     SfdTimeCode tc;
     int now;
@@ -118,9 +107,7 @@ int sfmpv_DetectTcErr(SfdPly *player, M2vPicAtr *pic) {
    that last case the picture's order number (a count that wraps at 1,024) is also moved by whole 1,024s to lie near the
    latest picture's (0x337 is 823).
    Runs as each picture is decoded while a movie plays (sfmpv_ReformTc).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 void sfmpv_DoReformTc(SfdPly *player, M2vPicAtr *pic, long long pts, int flag) {
     int rate = pic->frame_rate_code;
     int tmpref = pic->temporal_reference;
@@ -165,9 +152,7 @@ void sfmpv_DoReformTc(SfdPly *player, M2vPicAtr *pic, long long pts, int flag) {
    pictures in each later minute, pictures in the first second of such a minute, pictures a second, minutes in ten (10),
    and the first picture number of a later minute (2).
    Runs as each picture is decoded while a movie plays (sfmpv_DoReformTc, sfmpv_ReformTc).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 void sfmpv_Pts2Tc(int pts, int prate, int drop, int tmpref, SfdTimeCode *tc) {
     int rate = SFTIM_prate[prate];
     int rnd = sfmpv_fps_round[prate];
@@ -224,9 +209,7 @@ void sfmpv_Pts2Tc(int pts, int prate, int drop, int tmpref, SfdTimeCode *tc) {
 /* Works out the time code of the picture after a given one, carrying into seconds, minutes and hours. In drop-frame
    counting, picture numbers 0 and 1 are left out at the start of every minute not divisible by ten.
    Runs as each picture is decoded while a movie plays (sfmpv_DoReformTc, sfmpv_ReformTc).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 void sfmpv_NextTc(SfdTimeCode *src, int rate, int drop, SfdTimeCode *dst) {
     int round;
     int frame;
@@ -256,10 +239,8 @@ void sfmpv_NextTc(SfdTimeCode *src, int rate, int drop, SfdTimeCode *dst) {
 
 /* Records the first picture's time code as the start of the track, once. Later times are counted from it.
    Runs as each picture is decoded while a movie plays (sfmpv_DecodePicAtr); it does its work once, at the first.
-   Name: worked out from what it does (first given by a fan's label list). CRI's name is likely sfmpv_SetHeadTtu:
-   Digimon World 4's decomp names the same code so, by its place in another build of the library.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. CRI's name is likely sfmpv_SetHeadTtu:
+   Digimon World 4's decomp names the same code so, by its place in another build of the library. */
 void Sofdec_latch_first_timecode(SfdPly *player, M2vPicAtr *pic) {
     SfdTimeRec *state = &player->tim.state;
     SfdTimeCode tc;
@@ -280,10 +261,8 @@ void Sofdec_latch_first_timecode(SfdPly *player, M2vPicAtr *pic) {
 
 /* Records the time of the picture just read, counted from the track's start, and keeps the latest such time seen.
    Runs as each picture is decoded while a movie plays (sfmpv_DecodePicAtr).
-   Name: worked out from what it does (first given by a fan's label list). CRI's name is likely sfmpv_SetDecTtu: Digimon
-   World 4's decomp names the same code so, by its place in another build of the library.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. CRI's name is likely sfmpv_SetDecTtu: Digimon
+   World 4's decomp names the same code so, by its place in another build of the library. */
 void Sofdec_publish_relative_timecode(SfdPly *player, M2vPicAtr *pic) {
     SfdTimeRec *state = &player->tim.state;
     SfdTimeRec *cur = &player->tim.cur;
@@ -308,9 +287,7 @@ void Sofdec_publish_relative_timecode(SfdPly *player, M2vPicAtr *pic) {
    copy keeps no memory for pictures' extra data to put back. Out: 0, or CRI's error 0xFF000F0C.
    Runs when a movie player is freed or rebuilt (sfply_TrDestroy).
    Name: CRI's, from Monster Hunter's symbol list (Digimon World 4's decomp code is credited by the // src line above
-   the declarations, higher in this file).
-   Games: Both games.
-   Versions: Japanese. */
+   the declarations, higher in this file). */
 int SFMPV_Destroy(SfdPly *player)  {
     SfdMpv *mpv = player->trn[2].hn.mpv;
     void *dec = mpv->handle;
@@ -332,9 +309,7 @@ int sfmpv_DestroySub(void *handle);
    the four-byte values at places 4 (the drop-frame mark), 7 to 11 (hours, minutes, seconds, picture number and one
    more), and 5.
    Runs as each picture is decoded while a movie plays (Sofdec_latch_first_timecode and others).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Sofdec_repack_timecode_words(int *src, int *dst) {
     dst[0] = src[4];
     dst[1] = src[7];
@@ -352,10 +327,8 @@ int sfmpv_IsPtypeSkip(SfdPly *player, unsigned int kind);
    movie's time begins at zero. When in-between pictures (type 3) can be trusted and are not switched off, the time
    code's extra count ("add") is cleared first, so the time starts at the picture itself.
    Runs as each picture is decoded while a movie plays (sfmpv_DecodeFrm); it does its work once, at the first.
-   Name: worked out from what it does. CRI's name is likely sfmpv_SetStartTtu: Digimon World 4's decomp names the code
-   at that place so, and God Hand's function of that name does the same with other types.
-   Games: Both games.
-   Versions: Japanese. */
+    CRI's name is likely sfmpv_SetStartTtu: Digimon World 4's decomp names the code
+   at that place so, and God Hand's function of that name does the same with other types. */
 void Sofdec_latch_first_picture_offset(SfdPly *player) {
     SfdTimeRec *offset = &player->tim.vofst;
     SfdTimeRec *start = &player->tim.state;

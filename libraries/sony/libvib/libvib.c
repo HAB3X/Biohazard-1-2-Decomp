@@ -3,8 +3,7 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libvib.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef unsigned char u_char;
 
@@ -24,9 +23,7 @@ extern void *memcpy(void *d, const void *s, unsigned int n);
 /* Sets a controller's rumble motors. The game calls it to shake the controller, for example when the character is hit.
    In: `socket`, the controller's connection; `profile_size`, `profile`, which motors; `data_size`, `data`, how hard
    each one runs. Out: sceDbcSendData2's answer: 1 when the order was sent, 0 when not.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SOCOM2 src/lib/sdk/libvib.c sceVibSetActParam
 int sceVibSetActParam(int socket, int profile_size, u_char *profile, int data_size, u_char *data)  {
 	sceDbcCmd cmd;

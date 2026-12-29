@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > files > cvfs_0_variousProc.c */
 /* CRI file system (CVFS): choosing the device for a path.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
@@ -11,9 +10,7 @@
    device name, or an unknown one, the usual device is used. In: `devname`, `fname`, the split parts (may be rewritten);
    `path`, the whole path. Out: the device's table of file functions, or 0 when there is no device. Every file-layer
    function that takes a path calls it after getDevName. Its name says only that it does several jobs.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cvfs.c variousProc
 CvFsVtbl *variousProc(char *devname, char *fname, const char *path) {
     CvFsVtbl *vtbl;

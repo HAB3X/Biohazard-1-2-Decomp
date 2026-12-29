@@ -48,7 +48,7 @@ s32 Combine_UseJunkPartsF2(ItemSlot *a, ItemSlot *b, s32 c);
 s32 ItemCombine_AddEight(ItemSlot *a, ItemSlot *b);
 s32 ItemSlot_TransferCount(ItemSlot *dst, ItemSlot *src, s16 amount);
 void RoomItem_PlaceOnOwner(u8 slot);
-void func_0058A460(u16 i);
+void RoomItem_SpendPile(u16 i);
 void RoomItem_SendRemove(u8 i, u16 item, ItemSlot *slot);
 void RoomItem_RemoveSingleUse(u16 i);
 s8 RoomItem_CountInRoom(u8 room, u16 id);
@@ -71,4 +71,5 @@ s32 ItemSlot_MoveCountCopy(ItemSlot *dst, ItemSlot *src, s16 amount);
 extern s16 D_006D6540[]; /* {item id it accepts, item id it becomes} pairs, per item `a` */
 s8 Item_Combine(u8 ia, u8 ib);
 
+extern u16 gOptionsVramBlock[];
 #endif

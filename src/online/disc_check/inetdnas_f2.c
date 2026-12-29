@@ -2,9 +2,7 @@
 /* INSDNAS.BIN (File 2): the DNAS installer's step functions (DNAS is Sony's disc and network check; this part of it
    unpacks protected data the server sent, such as the game's online update). Each call runs one step; the caller keeps
    the step number and calls again next frame until the answer is not 0. The library functions underneath (func_006C97A0
-   and the rest) are not worked out yet.
-   Games: File 2 only.
-   Versions: Japanese. */
+   and the rest) are not worked out yet. */
 #include "common.h"
 #include "online_disc_check_f2_decls.h"
 
@@ -13,9 +11,7 @@ void func_006C97D0(void);
 
 /* Answers the last answer of Sony's DNAS library (the disc-check library, which also unpacks the protected online
    update) that the steps below kept in D_0024B50C; below 0 is an error. It sits in File 2's INSDNAS program at the same
-   place as NETDNAS's InetDNAS2ConnectGetError; no caller was found in the C or the asm.
-   Games: File 2 only.
-   Versions: Japanese. */
+   place as NETDNAS's InetDNAS2ConnectGetError; no caller was found in the C or the asm. */
 s32 func_006AF080(void) {
     return D_0024B50C;
 }
@@ -25,9 +21,7 @@ s32 func_006AF080(void) {
    the patch's work copy and the data received), limit the most bytes allowed. Returns the data's size in bytes once
    done, -1 after a failure, 0 while it is still going. No caller was found in the C or the asm. The library calls it
    makes have no names yet: func_006C97A0 opens the library, func_006CF888 reads the data and its size, func_006CF8D8
-   hands it on, func_006C97D0 closes the library; D_0024B508 keeps the size.
-   Games: File 2 only.
-   Versions: Japanese. */
+   hands it on, func_006C97D0 closes the library; D_0024B508 keeps the size. */
 s32 func_006AF090(s8 *step, s32 unused, void *arg2, void *arg3, s32 limit) {
     /* Step map (*step): 0 open the library; 10 read the data and its size (too big fails); 11 hand it on; 15 close; 99
        failed (close, answer -1); 100 done (answer the size). */
@@ -78,10 +72,7 @@ s32 func_006AF090(s8 *step, s32 unused, void *arg2, void *arg3, s32 limit) {
    once done, -1 after a failure, 0 while it is still going.
 
    @bug: step 11 passes `handle`, which nothing sets, so the library gets whatever number was left in that memory. What
-   that does in the game is not known.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   that does in the game is not known. */
 s32 func_006AF1D0(s8 *step, s32 unused, void *arg2, void *arg3, s32 limit) {
     s32 handle;
 

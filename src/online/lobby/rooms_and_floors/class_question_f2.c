@@ -1,10 +1,9 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > class_question_f2.c */
 /* NETWK.BIN, File 2: the question before entering a floor whose files sit somewhere else. Some plaza floors need the
    game's files from the hard disk (HDD), others from the disc; this asks the player to switch, switches, and shows the
-   result.
-   Games: File 2 only.
-   Versions: Japanese. */
+   result. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_f2.h"
@@ -21,11 +20,8 @@
    disk, kind 0 to the disc; kind also picks the question's and the result's wording. Returns 1 when the switch worked
    (enter the floor), -1 when the player said no or the switch failed, 0 while it is still going. Times are frames at 30
    a second. A count set to n and run until it drops below 0 lasts n + 1 frames.
-   While the switch runs, the server's notice and download boxes are held back (w->unk45A 0); they may open again
-   once it ends (1).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   While the switch runs, nothing may open over the screen: no pop-up menu and no server's notice or download box
+   (w->unk45A 0); they may again once it ends (1). */
 s32 FloorEntry_AskQuestion(NetF2Work *w, s32 kind) {
     s32 r = 0;
 
@@ -133,7 +129,7 @@ s32 FloorEntry_AskQuestion(NetF2Work *w, s32 kind) {
     case 6:
         /* Step 6: confirm or cancel, or the end of the 3 seconds, closes the message: give up. */
         w->countdown--;
-        if (input_pressed(0x30) != 0 || w->countdown < 0) {
+        if (input_pressed(PAD_OK | PAD_BACK) != 0 || w->countdown < 0) {
             r = -1;
             request_modal_close_by_id_or_all_marker(0x4C);
             w->unk45A = 1;

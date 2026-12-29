@@ -6,10 +6,7 @@
 
 /* Draws a page of the results screen's events list once a frame while you look at it (ResultScreen_RunOnline calls
    it): the panels, arrows when there are events above or below, the completion rate heading (a percentage), then up
-   to eight event names from the first one shown.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   to eight event names from the first one shown. */
 void ResultScreen_DrawEventList(void) {
 #ifdef VERSION_F1_US
     /* match: the disc's code needs this order of the locals */
@@ -111,10 +108,7 @@ void ResultScreen_DrawEventList(void) {
 #pragma push
 #pragma opt_propagation off
 /* Draws the results screen: its background and border, its sprites, two lines of text, and the name of the page.
-   Runs when ResultScreen_DrawEventList, ResultScreen_DrawPlayersDifficulty and ResultScreen_DrawStatsPage call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when ResultScreen_DrawEventList, ResultScreen_DrawPlayersDifficulty and ResultScreen_DrawStatsPage call it. */
 void ResultScreen_DrawFrame(void) {
     s16 *at;
     s32 width;

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_both_cert_ssl_verify_alarm_type.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_cert.c).
    ssl_verify_alarm_type: the TLS alert that reports a certificate verification error.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -74,9 +73,7 @@
    withdrawn, unknown authority and so on).
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
-   ssl3_get_server_certificate.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl3_get_server_certificate. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_cert.c ssl_verify_alarm_type
 int ssl_verify_alarm_type(type)
 long type;

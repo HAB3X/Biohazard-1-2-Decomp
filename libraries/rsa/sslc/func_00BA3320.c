@@ -8,8 +8,7 @@
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
      first.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -22,9 +21,7 @@ extern BIGNUM *bn_expand2(BIGNUM *b, int bits);
    0 when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA3320.c func_00BA3320
 int BN_uadd(BIGNUM *r, BIGNUM *a, BIGNUM *b) {
     register int i;

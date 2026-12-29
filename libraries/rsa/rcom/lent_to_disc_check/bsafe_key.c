@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_key.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_key.c).
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_key.c
 /*
@@ -18,9 +17,7 @@ extern void *bsafe_key_bsafeKeyObjTag;
 
 /* Makes an empty key record. A key is kept in one of these, and can be given or read back in several forms. Out: 0, or
    an error when memory runs out.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int B_CreateKeyObject(BsafeKeyObj **outKey)
 {
     BsafeKeyObj *key = T_malloc(sizeof(BsafeKeyObj));
@@ -36,9 +33,7 @@ int B_CreateKeyObject(BsafeKeyObj **outKey)
 
 /* Gives the extra details a key record kept about its last error: the size and memory place of the error's data, and
    the error's code.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 void B_GetKeyExtendedErrorInfo(BsafeKeyObj *key, int *errorData, void **errorCode)
 {
     BsafeExtendedError *ee = &key->extError;
@@ -48,9 +43,7 @@ void B_GetKeyExtendedErrorInfo(BsafeKeyObj *key, int *errorData, void **errorCod
 }
 
 /* Frees a key record and clears the caller's note of where it was. A record that is not valid is left alone.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 void B_DestroyKeyObject(BsafeKeyObj **pKey)
 {
     BsafeKeyObj *key = *pKey;
@@ -69,10 +62,9 @@ void B_DestroyKeyObject(BsafeKeyObj **pKey)
 }
 
 /* Gives a key record its key, in the form the caller names by a descriptor routine (one that hands back a descriptor (a
-   small record naming one kind of setting)). Out: 0, or an error for an invalid record or descriptor.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   small record naming one kind of setting)). Out: 0, or an error for an invalid record or descriptor (for a descriptor
+   the library gives the number that is named for algorithms).
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int B_SetKeyInfo(BsafeKeyObj *key, BsafeInfoChooser chooser, void *info)
 {
     void *typeId;
@@ -84,10 +76,9 @@ int B_SetKeyInfo(BsafeKeyObj *key, BsafeInfoChooser chooser, void *info)
     return B_KeySetInfo(key, typeId, info);
 }
 
-/* Gives back a key record's key, in the form the caller names by a descriptor routine. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+/* Gives back a key record's key, in the form the caller names by a descriptor routine. Out: 0, or an error, as in
+   B_SetKeyInfo.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int B_GetKeyInfo(void *info, BsafeKeyObj *key, BsafeInfoChooser chooser)
 {
     void *typeId;
@@ -101,9 +92,7 @@ int B_GetKeyInfo(void *info, BsafeKeyObj *key, BsafeInfoChooser chooser)
 
 /* Checks that what the caller passed really is a key record: a real record holds the library's mark and the place of
    the record itself. Passing no record at all is allowed. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int KeyWrapCheck(BsafeKeyObj *key)
 {
     if (key == 0)

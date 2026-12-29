@@ -1,47 +1,32 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libnetcnfif > copy in netwk > sce_callback.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_0027D078.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md. */
 /* The three steps sce_create_callback_thread copied in (the words after the first of gcallback): open, read, close. */
 extern int (*gcallback_open)(void *, void *, int, int, int *);
 extern int (*gcallback_read)(int, void *, void *, int *, int, int);
 extern int (*gcallback_close)(int);
 
-/* Gives the place in memory `off` bytes on from `base`. sce_callback uses it to find the names inside a request.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+/* Gives the place in memory `off` bytes on from `base`. sce_callback uses it to find the names inside a request. */
 static inline void *offset(void *base,int off) { return (char*)base+off; }
 
 /* Calls the registered "open" step (my_open), if there is one; otherwise gives -1. The step's last input is the
-   request's second word (e + 1), where the open step reports the file's size.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   request's second word (e + 1), where the open step reports the file's size. */
 static inline int callC(void *a, void *b, int c, int d, int *e) {
     if (gcallback_open) return gcallback_open(a, b, c, d, e + 1);
     return -1;
 }
 
 /* Calls the registered "read" step (my_read), if there is one; otherwise gives -1. The fourth input is moved on one
-   word (d + 1), past the word the answer goes in.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   word (d + 1), past the word the answer goes in. */
 static inline int callD(int a, void *b, void *c, int *d, int e, int f) {
     if (gcallback_read) return gcallback_read(a, b, c, d + 1, e, f);
     return -1;
 }
 
-/* Calls the registered "close" step (my_close), if there is one; otherwise gives -1.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+/* Calls the registered "close" step (my_close), if there is one; otherwise gives -1. */
 static inline int callE(int a) {
     if (gcallback_close) return gcallback_close(a);
     return -1;
@@ -51,9 +36,7 @@ static inline int callE(int a) {
    the three; `buf`, the request, which is also where the answer goes. Out: `buf`, with the step's result in its first
    number.
    No C code calls it by name: the card service job runs it for each request the driver sends.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/func_0027D078.c sce_callback
 int *sce_callback(unsigned int fno, int *buf) {
     int r = -1;

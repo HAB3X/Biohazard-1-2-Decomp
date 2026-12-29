@@ -31,8 +31,8 @@ s32 Char_StartOwnSpecialStep();
 s32 Char_PickAimTarget();
 
 s32 Char_CheckReadyWeapon(DrawObjFull *o);
-s32 Char_CheckAimTurnLeft(DrawObjFull *o);
 s32 Char_CheckAimTurnRight(DrawObjFull *o);
+s32 Char_CheckAimTurnLeft(DrawObjFull *o);
 s32 Char_CheckNextStrike(DrawObjFull *o);
 
 extern f32 D_00717600[];

@@ -18,8 +18,7 @@
      private one's holder can unscramble or sign.
    - signature: a fingerprint scrambled with a private key; anyone with the public key can check it.
    - serial number: the number the issuer gives each certificate it signs.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006CFCE0 func_006BF418
@@ -34,20 +33,8 @@
 #define D_00710BD0 func_00700308
 #endif
 
+#include "http/x509_cinf.h"
 #include "ssl/netdnas_sslc.h"
-
-typedef struct x509_cinf_st {
-    ASN1_STRING *version;      /* 0x00 */
-    ASN1_STRING *serialNumber; /* 0x04 */
-    X509_ALGOR *signature;     /* 0x08 */
-    X509_NAME *issuer;         /* 0x0C */
-    X509_VAL *validity;        /* 0x10 */
-    X509_NAME *subject;        /* 0x14 */
-    X509_PUBKEY *key;          /* 0x18 */
-    ASN1_STRING *issuerUID;    /* 0x1C */
-    ASN1_STRING *subjectUID;   /* 0x20 */
-    STACK *extensions;         /* 0x24 */
-} X509_CINF;
 
 extern int func_006CD698(ASN1_STRING *a, unsigned char **pp);  /* likely i2d_ASN1_BIT_STRING */
 extern int func_00711010(X509_PUBKEY *a, unsigned char **pp);  /* likely i2d_X509_PUBKEY */
@@ -58,9 +45,7 @@ extern int func_00711A28(X509_VAL *a, unsigned char **pp);     /* likely i2d_X50
    version and the extra fields go inside extra numbered wrappers (kinds [0] and [3]), as the certificate rules ask.
    With no output given it only works out the length. Out: the length in bytes.
    Likely library name: i2d_X509_CINF (SSLeay's x_cinf.c function packs the same parts in this order).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BE02C8.c func_00BE02C8
 int func_0070F180(X509_CINF *a, unsigned char **pp) {
     int v1 = 0;

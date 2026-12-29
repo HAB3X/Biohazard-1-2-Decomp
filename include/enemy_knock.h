@@ -4,7 +4,15 @@
 
 #include "common.h"
 
-/* A knockback: a push (vx, vz) dying away by (dx, dz) each frame. */
+/* What a knockback is doing (Knock.state). */
+enum KnockState {
+    KNOCK_OFF = 0,
+    KNOCK_WAIT = 1,
+    KNOCK_START = 2,
+    KNOCK_EASE_BACK = 3
+};
+
+/* A knockback: how far a body part is tipped (vx, vz: two angles), easing back by (dx, dz) each frame. */
 typedef struct Knock {
     s16 vx;             /* 0x00 */
     s16 vz;             /* 0x02 */
@@ -29,7 +37,7 @@ typedef struct {
 } KnockDef;
 
 /* Two slots, one per push in Enemy_RunKnockbacks. */
-extern KnockDef D_006DA968[2];      /* dog */
+extern KnockDef gDogKnockDefs[2];      /* dog */
 extern KnockDef gSeveredArmsKnockbacks[2];      /* severed arms */
 extern KnockDef D_006D64E0[2];      /* Regis Licker */
 extern KnockDef D_006D6FC8[2];      /* Leechman */

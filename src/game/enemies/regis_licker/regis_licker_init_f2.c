@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > regis licker > regis_licker_init_f2.c */
-/* The Regis Licker, File 2: setting it up.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The Regis Licker, File 2: setting it up. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,12 +17,8 @@
         the room's record gives it a start delay in seconds: waiting that long (action 1, step 2)
         otherwise: standing (action 1, step 0)
    In the Showdown 1 to 3 scenarios (0x15 to 0x17) its height is fixed: 300 game units when dead, 611 when alive.
-   Name: worked out from what it does.
 
-   How the games differ: File 1's copy sets a height in one room only, and gives it a round shadow.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy sets a height in one room only, and gives it a round shadow. */
 void RegisLicker_InitF2(Thing *enemy) {
     RegisInitView *o = (RegisInitView *)enemy;
     u8 seconds;
@@ -47,11 +40,11 @@ void RegisLicker_InitF2(Thing *enemy) {
     o->flagsC94 |= 0x40;
     o->flagsC94 |= 0x201;
     /* What it bumps into (drawFlags: the collision mask, the same 0x20FFFF the other enemies use; unk194 the second
-       mask, 0). unk551 is 4 (not known yet); others look at its bone 14 (0xE). unkCE8, unkCFC and unkF6 start at 0
+       mask, 0). Others aim at bone 4 (aimBone) and look at its bone 14 (0xE). unkCE8, unkCFC and unkF6 start at 0
        (not known yet). */
     o->drawFlags = 0x20FFFF;
     o->unk194 = 0;
-    o->unk551 = 4;
+    o->aimBone = 4;
     o->lookBone = 0xE;
     o->unkCE8 = 0;
     o->unkCFC = 0;

@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > enemies > giant bee > giant_bee_dart_and_swoop_f1.c */
 /* The giant bee (enemy type 6), File 1's own: its dart attack (action 2, step 0) and its move in a swoop, and lining it
-   up with its surface. File 2's copies are in giant_bee_dart_and_swoop_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   up with its surface. File 2's copies are in giant_bee_dart_and_swoop_f2.c. */
 
 #include "common.h"
 #include "thing.h"
@@ -24,11 +21,7 @@ void GiantBee_CommitMovement(Thing *t);
    (GiantBee_CommitMovement). While it moves onto another surface (action 1, step 7) its drawing matrix (the grid of
    numbers that places it on screen) first gets its new position.
    When the game runs it: through Enemy_AlignToFloorByType, when a message from another player's machine moves the bee
-   (online); you see the bee jump to where the other machine has it. In: t, the bee. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   (online); you see the bee jump to where the other machine has it. In: t, the bee. Out: nothing. */
 void GiantBee_ApplyTiltAndMove(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
 
@@ -46,11 +39,7 @@ void GiantBee_ApplyTiltAndMove(Thing *t) {
    turning round every 12 frames, and its forward speed grows each frame up to 40 game units a frame. Over a floor it
    never goes below the floor height.
 
-   When the game runs it: each frame of the swoop (GiantBee_SwoopAndBob). In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: each frame of the swoop (GiantBee_SwoopAndBob). In: t, the bee. Out: nothing. */
 void GiantBee_MoveInSwoop(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
     Vec3 d;
@@ -76,7 +65,7 @@ void GiantBee_MoveInSwoop(Thing *t) {
     }
 }
 
-void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
+void Attack_StartFromList(Thing *t, u8 sound, s32 a);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void request_spatial_actor_sound_bank12(Thing *t, s32 id, s32 a);
 void GiantBee_PlayMotion(Thing *t, s32 motion, f32 start);
@@ -88,20 +77,16 @@ s16 S16_ClampAbs(s16 v, s16 lim);
 
 /* Action 2, step 0: the bee's dart. It rises 2 game units a frame for 15 frames (half a second) while it turns to face
    its target (at most about 11 degrees a frame), takes aim (its aim motion, 0xB), then darts down and forward (25 game
-   units each a frame) with a buzz (sound 0x6D of its bank) for up to 10 frames (a third of a second). Its body can
+   units each a frame) with its sting (attack 0x6D of its list) for up to 10 frames (a third of a second). Its body can
    touch during the dart. When it touches someone it stings (its sting sound, 8); time up or a wall within 50 game
    units also ends the dart. It never goes below the floor. Then it turns half way round and flies on (GiantBee_FlyOn).
    With no target it does nothing.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
-   Pieces: 0 start; 1 rise and aim; 2 take aim; 3 dart; 4 pull out.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Pieces: 0 start; 1 rise and aim; 2 take aim; 3 dart; 4 pull out. */
 void GiantBee_DartAttackStep(Thing *t) {
-    Vec3 hit;
     Vec3 normal;
+    Vec3 hit;
     Vec3 v;
     void *tg = t->target;
     t->posture = 3; /* in the air */
@@ -136,7 +121,7 @@ void GiantBee_DartAttackStep(Thing *t) {
                 *(Vec3 *)t->accel = v;
                 t->timer1 = 0xA;
                 t->contactFlags &= 0xFE; /* its body counts in hits and collision again */
-                Sound_StartFromBank(t, 0x6D, 1);
+                Attack_StartFromList(t, 0x6D, 1);
             }
             break;
         case 3:
@@ -155,7 +140,7 @@ void GiantBee_DartAttackStep(Thing *t) {
                 request_spatial_actor_sound_bank12(t, 8, 0);
                 GiantBee_PlayMotion(t, 0xC, 0.0f);
             } else if (--t->timer1 <= 0 ||
-                    GiantBee_FindWallAhead(t, &hit, &normal, 0, 50.0f)) {
+                    GiantBee_FindWallAhead(t, &normal, &hit, 0, 50.0f)) {
                 t->act[2]++; /* on to the next piece */
                 t->contactFlags |= 1; /* left out of hits and collision */
                 GiantBee_PlayMotion(t, 0xC, 0.0f);

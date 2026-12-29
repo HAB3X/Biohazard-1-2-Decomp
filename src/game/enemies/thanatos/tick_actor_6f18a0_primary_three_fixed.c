@@ -4,10 +4,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "ver.h"
@@ -26,10 +23,7 @@ void Thanatos_ChooseNext(Thing *t);
    Pieces: 0 and 0xFF start the motion. Hit while it was turning round (motion 7, whose number in its motion file is
    D_00707EBE[0]) past frame 40, it is first turned half round (0x8000 is a half turn) and the turn kept in bone 1 of
    its model is reset, as in Thanatos_Flinch. Started at 0xFF it tells the other machines (event 0x3E). Piece 1 plays
-   it; with the 0x20 enemy mark on (it has turned on someone who hit it) it also tells them event 0x58 at the end.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   it; with the 0x20 enemy mark on (it has turned on someone who hit it) it also tells them event 0x58 at the end. */
 void Thanatos_FlinchMotion10(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {

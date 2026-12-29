@@ -7,8 +7,7 @@
    SSL_EVP_PKEY_save_parameters: EVP_PKEY_save_parameters when DSA is enabled, else 0.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD96F0.c.
    Words: RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two
-   sides agree a shared key over an open line. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   sides agree a shared key over an open line. Other words: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -19,9 +18,7 @@ s32 SSL_feature_test(M2C_UNK);
 /* Sets whether a DSA key writes its shared numbers out with its public key, when DSA is switched on. Out: the
    earlier setting; 0 when DSA is off.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Nothing in the game calls it; it came with the library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Nothing in the game calls it; it came with the library. */
 // src: PES6 src/overlays/https/func_00BD96F0.c func_00BD96F0
 s32 SSL_EVP_PKEY_save_parameters(s32 key, s32 mode) {
     if (SSL_feature_test(2) != 0) {

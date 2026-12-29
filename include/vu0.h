@@ -8,17 +8,18 @@
 
 /*
  * Capcom's maths library (the fl* functions): matrices, vectors, angles and square roots, most of them hand-written
- * VU0 code in the original (the PC port has C versions). This is the one place they are declared.
+ * VU0 code in the original (the PC port has C versions). New code takes their declarations from here.
  *
  * A matrix is 4 rows of 4 floats; a vector goes through it as x * row 0 + y * row 1 + z * row 2 (+ row 3). Capcom's
  * type for it was MTX, a union of f32[16], f32[4][4] and named members; the game's code keeps matrices as f32[16],
  * f32[4][4] or Mat44, so the functions take a matrix as `void *`. A vector (3 or 4 floats; Capcom's VECTOR) is kept as
  * f32[3] or Vec3, and is taken as `void *` for the same reason.
  *
- * Every function that takes a matrix takes it first, as Capcom's debug data shows (the DWARF of the Capcom Fighting
- * Evolution prototype, which has the same library: flmatRotX33(MTX *lpmat, float x), flmatSetXYZ33(MTX *lpmat, float x,
- * float y, float z), flmatMakeScale(MTX *lpmat, float scale_x, ...)). Parameter names are Capcom's where that data
- * gives them. flmatRotXYZ33, flmatSetZYX33, flmatRotZXY33 and flmatScale33 are not in it and follow the same rule.
+ * The functions that make or change a matrix take it first, as Capcom's debug data shows (the DWARF of the Capcom
+ Fighting * Evolution prototype, which has the same library: flmatRotX33(MTX *lpmat, float x), flmatSetXYZ33(MTX *lpmat,
+ float x, * float y, float z), flmatMakeScale(MTX *lpmat, float scale_x, ...)). Parameter names are Capcom's where that
+ data * gives them. flmatRotXYZ33, flmatSetZYX33, flmatRotZXY33 and flmatScale33 are not in it and follow the same rule.
+ * Those that only read a matrix to fill a vector or a quaternion take it last.
  */
 
 /* Square root, sine and cosine, absolute value. */

@@ -12,7 +12,7 @@
 /* Where it hangs on the target, by step. */
 typedef struct {
     Vec3 v[2];
-} ThreePoints;
+} HangOffsets;
 
 /* A model, as far as two of its bones. */
 typedef struct {
@@ -22,14 +22,13 @@ typedef struct {
 } TwoBones;
 
 extern u8 gFrameStep;
-extern EnemyRowByte D_0071A069[];
 extern EnemyRowByte D_00760670[];
 extern Vec3 D_0071F738;
 extern f32 D_0024928C;
-extern ThreePoints D_00720280;
+extern HangOffsets D_00720280;
 extern u8 gCaterpillarRandom;
 extern ActorF2 *gCaterpillarTarget;
-extern void (*D_249FB4[2])();
+extern void (*gCaterpillarMoveSteps[2])();
 extern u8 D_0024B2B0;
 extern f32 D_0024B2B4;
 extern f32 D_0024B2B8;
@@ -46,7 +45,7 @@ s32 Caterpillar_TryCloseAttack();
 s32 Caterpillar_FindPlayerToCatch();
 s32 Caterpillar_IsRoomOwner();
 s32 Enemy_GetSideInView(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
-void func_00595390(s16 a, u8 b, f32 d, s16 c, s32 mode);
+void Camera_ShakeByKeys(s16 a, u8 b, f32 d, s16 c, s32 mode);
 void Thanatos_SetMotion(Thing *, s32, u8, f32, f32);
 void Thanatos_ChooseNext();
 u16 random_number(s32 n);
@@ -70,11 +69,10 @@ s32 Switch_GetStatus();
 void Zombie_SubstepTryDoor(ActorF2 *o);
 void Zombie_ChooseWanderStep(ActorF2 *o);
 void Scissortail_StepComeOut(ActorF2 *o);
-void Scissortail_PickStepVariantF2();
 void Thanatos_StepBreakIn(ActorF2 *o);
 void Caterpillar_StepWatchForPrey(ActorF2 *o);
 s32 Enemy18_PlaceOnTarget(ActorF2 *o);
-void Enemy41_GlideToDoor(ActorF2 *o, Vec3 *to);
-void Enemy41_GlideToDoorB(ActorF2 *o, Vec3 *to);
+void Enemy41_GlideToDoor(ActorF2 *o, Vec3 *to, s16 heading);
+void Enemy41_GlideToDoorB(ActorF2 *o, Vec3 *to, s16 heading);
 
 #endif

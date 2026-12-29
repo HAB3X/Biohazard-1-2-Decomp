@@ -8,9 +8,7 @@
    are explained in libraries/README.md. The CMP error numbers here: 0x100 (256) out of memory; 0x109 (265) an answer
    below 0.
    Built into the game: CMP_SubtractSigned, CMP_ShiftLeftByCMPWords, CMP_ShiftLeftByBits and
-   CMP_ShiftRight1BitNotInPlace. The others are not (each says why).
-   Games: File 2 only.
-   Versions: Japanese. */
+   CMP_ShiftRight1BitNotInPlace. The others are not (each says why). */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_shl.c
 
@@ -18,10 +16,9 @@
 #include "rcom/bsafe.h"
 
 /* Subtracts the first big number from the second, in place. Out: 0, or 0x109 when the answer would be below 0.
-   Not built into the game: the skip list holds this copy back (its bytes differ from the game's).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: the skip list holds this copy back (its bytes differ from the game's). It is written for
+   32-bit pieces: `borrow` also holds a piece, so a 64-bit one would lose its top half.
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_SubtractInPlace(CMPInt *a, CMPInt *b)
 {
     int blen = b->length;
@@ -40,7 +37,7 @@ int CMP_SubtractInPlace(CMPInt *a, CMPInt *b)
         borrow = bv[i];
         bv[i] = borrow - av[i];
         borrow = (borrow < bv[i]);
-        /* A borrow left over: the answer is below 0. Otherwise trim zero pieces off the top. */
+        /* Pass the borrow up. */
         if (borrow) {
             for (j = i + 1; j < blen; j++) {
                 borrow = bv[j];
@@ -52,6 +49,7 @@ int CMP_SubtractInPlace(CMPInt *a, CMPInt *b)
         }
     }
 
+    /* A borrow left over: the answer is below 0. Otherwise trim zero pieces off the top. */
     if (borrow)
         return 0x109;
 
@@ -62,9 +60,7 @@ int CMP_SubtractInPlace(CMPInt *a, CMPInt *b)
 
 /* Subtracts two big numbers that each come with a separate sign (1 or -1), giving the size of the answer and its
    sign. Out: 0, or an error. Runs during the DNAS check, inside the private-key power sum.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_SubtractSigned(CMPInt *a, int signA, CMPInt *b, int signB, CMPInt *dst, int *sign_out)
 {
     int cmp = CMP_Compare(a, b);
@@ -86,9 +82,7 @@ int CMP_SubtractSigned(CMPInt *a, int signA, CMPInt *b, int signB, CMPInt *dst, 
 
 /* Moves a big number up by whole pieces (multiplying it by 2 to the power 64 for each piece), in place. Out: 0, or
    0x100 when memory runs out. Runs during the DNAS check, inside long division and Montgomery form.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ShiftLeftByCMPWords(int n, CMPInt *x)
 {
     int oldlen;
@@ -131,9 +125,7 @@ int CMP_ShiftLeftByCMPWords(int n, CMPInt *x)
 
 /* Moves a big number up by a number of bits (multiplying it by 2 to that power), in place, growing by a piece when
    the top carries out. Out: 0, or 0x100 when memory runs out. Runs during the DNAS check, inside long division.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ShiftLeftByBits(int bits, CMPInt *x)
 {
     int invShift;
@@ -188,9 +180,7 @@ int CMP_ShiftLeftByBits(int bits, CMPInt *x)
    Out: 0.
    Not built into the game: INSDNAS uses its own copy, func_006C1B08, in func_00BF2048_f2.c (this one's bytes
    differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ShiftRightByCMPWords(int n, CMPInt *x)
 {
     int newlen = x->length - n;
@@ -208,9 +198,7 @@ int CMP_ShiftRightByCMPWords(int n, CMPInt *x)
 /* Moves a big number down by a number of bits, in place (dividing by 2 to that power, the remainder lost). It cannot
    fail: the answer is always 0.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_nsa_f2.c.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ShiftRightByBits(int bits, CMPInt *x)
 {
     int remBits;
@@ -260,9 +248,7 @@ int CMP_ShiftRightByBits(int bits, CMPInt *x)
 /* Sets a big number's length by trimming zero pieces from a given place downwards, keeping at least one. Out: 0.
    Not built into the game: INSDNAS uses its own copy, func_006C1C58, in func_00BF2198_f2.c (this one's bytes
    differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_RecomputeLength(int hi, CMPInt *x)
 {
     unsigned long *value = x->value;
@@ -277,9 +263,7 @@ int CMP_RecomputeLength(int hi, CMPInt *x)
    divisor up. A top piece of 0 gives 32 (0x20). Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet. This copy is open-bn's, written for 32-bit
    pieces (it counts down from bit 31, 0x80000000); the game's pieces are 64 bits.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_GetOffsetOfMSB(CMPInt *x, int *out)
 {
     unsigned long msw = x->value[x->length - 1];
@@ -298,9 +282,7 @@ int CMP_GetOffsetOfMSB(CMPInt *x, int *out)
 
 /* Halves a big number in place (the remainder is lost). Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ShiftRight1Bit(CMPInt *x)
 {
     unsigned long *v = x->value;
@@ -325,9 +307,7 @@ int CMP_ShiftRight1Bit(CMPInt *x)
 
 /* Halves a big number into another (the remainder is lost). Out: 0, or 0x100 when memory runs out. Runs during the
    DNAS check, inside the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ShiftRight1BitNotInPlace(CMPInt *src, CMPInt *dst)
 {
     int len = src->length;
@@ -359,9 +339,7 @@ int CMP_ShiftRight1BitNotInPlace(CMPInt *src, CMPInt *dst)
 
 /* Says whether a big number is even, from its lowest bit. Out: 1 when it is.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_IsCMPEven(CMPInt *x)
 {
     return (x->value[0] ^ 1) & 1;
@@ -369,9 +347,7 @@ int CMP_IsCMPEven(CMPInt *x)
 
 /* Says whether a big number is odd, from its lowest bit. Out: 1 when it is.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_IsCMPOdd(CMPInt *x)
 {
     return x->value[0] & 1;

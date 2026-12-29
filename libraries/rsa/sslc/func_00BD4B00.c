@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD4B00.c.
    Words: error report a/b/c: a note kept in a list for a developer (no player sees it); a is the library part, b the
    function, c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus that part's number).
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -18,9 +17,7 @@ M2C_UNK ERR_put_error(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
 /* Stand-in for switching a network connection's waiting off: this build has no such step, so it notes an error. Out:
    0.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BD4B00.c func_00BD4B00
 s32 SIO_socket_nbio(void) {
     /* Error report 16/109/14 (network lines): not supported in this build. */

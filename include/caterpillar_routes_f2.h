@@ -12,7 +12,7 @@ s32 Enemy_PickTarget();
 void Caterpillar_ChooseMove();
 void Nav_GetNodePos();
 s8 Nav_NextPoint();
-s32 Caterpillar_PickByMotionFrame(ActorF2 *o);
+s32 Caterpillar_MatchCrawlFrame(ActorF2 *o);
 u16 random_number(s32);
 s32 Caterpillar_TryCloseAttack();
 s32 Caterpillar_TryMoveAtTarget();
@@ -25,10 +25,10 @@ s32 Enemy_GetSideInView(ActorF2 *o, ActorF2 *p, s32 angle, s32 bone, f32 range);
 void or_primary_motion_track_flags_82();
 /* match: Caterpillar_IsGoalSavedPoint is not declared here: its answer is read as a whole word. */
 s32 Caterpillar_IsInZBandAtHeading();
-void Caterpillar_StartMoveStep4();
+void Caterpillar_StartClimbAway();
 s32 Caterpillar_SlideToSpot();
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
-void Sound_StartFromBank();
+void Attack_StartFromList();
 void Actor_ClearTrackRestartMarks();
 
 void Caterpillar_CrawlAlongRoute(ActorF2 *o);

@@ -2,11 +2,10 @@
 /* File 2's room script ops (instructions of the small program each room carries to run its events): item zones,
    sending players on to start points, turning a room model, moving a room object and a counter test; plus the three
    tasks that lift pieces of a room. Each op gets the numbers after its code (args[0], args[1] ...) and answers 0 to
-   go on, or 2 when an if failed and it jumped.
-   Games: File 2 only.
-   Versions: Japanese. */
+   go on, or 2 when an if failed and it jumped. */
 
 #include "common.h"
+#include "script.h"
 #include "thing.h"
 #include "object.h"
 #include "vu0.h"
@@ -16,18 +15,11 @@
 #include "game_types.h"
 #include "game_setup.h"
 #include "game_talk_speech_decls.h"
+#include "room_objects.h"
 
-
-typedef struct {
-    u8 pad0[3];
-    s8 live;
-    u16 key;
-    u8 pad6[0x36];
-} ResRecord;
 
 extern s16 gFreeZoneCount;
 extern ResNode *gZoneList;
-extern ResRecord gRoomItems[];
 
 /* A character's start position: whole-unit coordinates and heading. */
 typedef struct {
@@ -39,10 +31,9 @@ typedef struct {
     u8 pad18[0x20 - 0x18];
 } SpawnPoint;
 
-extern u8 D_0048BF50[];
 extern u8 D_4900F0[][3];    /* per player: 0 until it is placed, the room it goes to (op 0x69's second number,
                                args[1]), its start point */
-extern SpawnPoint D_48EC70[];
+extern SpawnPoint gStartPoints[];
 void restore_actor_saved_transform(Actor *t);
 
 
@@ -50,18 +41,7 @@ extern u8 D_00470090[];
 
 u8 resolve_resource_byte_id_table32(u8 model);
 
-typedef struct {
-    s8 used;
-    u8 pad1;
-    u8 id;
-    u8 slot;
-    u8 pad4[0x16 - 4];
-    u8 x;
-    u8 y;
-    u8 pad18[0x40 - 0x18];
-} GridObjectSlot;
 
-extern GridObjectSlot gRoomObjects[];
 extern s16 D_0039721C[];
 extern s16 D_0039721E[];
 
@@ -71,10 +51,7 @@ extern u32 gScriptCounters[];
 
 /* Answers 1 when a equals b. The counter test below (script_op_if_counter_unsigned_compare) uses it.
    match: (kept this way to rebuild the original exactly) passing both numbers through this small step makes the
-   compiler compare them in the original's order.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   compiler compare them in the original's order. */
 static inline s32 Equal(u32 a, u32 b) {
     return a == b;
 }
@@ -126,10 +103,7 @@ extern u8 gOptionsHalfRate[];
 
 /* Answers height plus rise. The three lift tasks below use it for the model's new height.
    match: (kept this way to rebuild the original exactly) adding through this small step keeps the model's height as
-   the first of the two numbers, as the original adds them.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the first of the two numbers, as the original adds them. */
 static inline f32 Raised(f32 height, f32 rise) {
     return height + rise;
 }
@@ -143,11 +117,9 @@ extern MoveKey *D_0024A3B8;         /* the fixed lift keys */
 /* Room script op 0x3E (62): finds the pick-up zone (zone kind 0x80, the area round an item lying in the room) of the
    item with key number args[0] and sets its mode to 1, with three more numbers (args[1] to args[3]). What mode 1
    and the numbers change when you pick the item up is not known yet. Nothing happens in a room with no zones.
-   Returns 0 (the script goes on).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Returns 0 (the script goes on). */
 s32 func_0066D4F0(u16 *args) {
-    ResRecord *rec;
+    ItemSlot *rec;
     u16 a;
     u16 b;
     u16 c;
@@ -164,7 +136,7 @@ s32 func_0066D4F0(u16 *args) {
     n = gZoneList;
     while (n != NULL) {
         rec = &gRoomItems[n->recIdx];
-        if (n->kind == 0x80 && rec->key == key && rec->live != 0) {
+        if (n->kind == 0x80 && rec->place == key && rec->inRoom != 0) {
             n->mode = 1;
             n->a = a;
             n->b = b;
@@ -177,11 +149,9 @@ s32 func_0066D4F0(u16 *args) {
 }
 
 /* Room script op 0x3F (63): as op 0x3E, but sets the item's pick-up zone to mode 2 (what mode 2 changes is not known
-   yet). Returns 0 (the script goes on).
-   Games: File 2 only.
-   Versions: Japanese. */
+   yet). Returns 0 (the script goes on). */
 s32 func_0066D590(u16 *args) {
-    ResRecord *rec;
+    ItemSlot *rec;
     u16 a;
     u16 b;
     u16 c;
@@ -198,7 +168,7 @@ s32 func_0066D590(u16 *args) {
     n = gZoneList;
     while (n != NULL) {
         rec = &gRoomItems[n->recIdx];
-        if (n->kind == 0x80 && rec->key == key && rec->live != 0) {
+        if (n->kind == 0x80 && rec->place == key && rec->inRoom != 0) {
             n->mode = 2;
             n->a = a;
             n->b = b;
@@ -215,11 +185,8 @@ s32 func_0066D590(u16 *args) {
    units), then puts them back where they were saved (their saved place and turn); 241 (0xF1) only puts them back
    where they were saved; any other args[1] is the room they go to next, with start point args[2]. When that player
    is us it raises the "we move" mark (a game byte the job steps test). Returns 0 (the script goes on). You see the
-   player moved to the spot, or taken to the next room.
-   Name: worked out from what it does. The name says "book", but nothing here is a book.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Scr_BookStartPoint(u8 *args) {
+   player moved to the spot, or taken to the next room. */
+s32 Scr_SendPlayer(u8 *args) {
     u8 who;
     u8 a;
     u8 b;
@@ -235,10 +202,10 @@ s32 Scr_BookStartPoint(u8 *args) {
     t = &gPlayers[who];
     switch (a) {
     case 0xF0:
-        t->standPos[0] = D_48EC70[b].x;
-        t->standPos[1] = D_48EC70[b].y;
-        t->standPos[2] = D_48EC70[b].z;
-        t->standHeading = D_48EC70[b].yaw;
+        t->standPos[0] = gStartPoints[b].x;
+        t->standPos[1] = gStartPoints[b].y;
+        t->standPos[2] = gStartPoints[b].z;
+        t->standHeading = gStartPoints[b].yaw;
     /* 0xF0 runs on into 0xF1 (no break): both put the player back as saved. */
     case 0xF1:
         restore_actor_saved_transform(&t->actor);
@@ -250,39 +217,36 @@ s32 Scr_BookStartPoint(u8 *args) {
         break;
     }
     if (t->kind == gGamePlayerNo[0]) {
-        D_0048BF50[0] = 1;
+        gScript.weMove = 1;
     }
     return 0;
 }
 
-/* Room script op 0x6C (108): as op 0x69 (Scr_BookStartPoint above), but first it gives the player reaction args[3]
-   (a reaction is a short action the character plays, by its number). Returns 0 (the script goes on).
-   Name: worked out from what it does. The name says "book": it sends a player to a start point.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Scr_BookStartPointAndReact(u8 *args) {
+/* Room script op 0x6C (108): as op 0x69 (Scr_SendPlayer above), but first it gives the player reaction args[3]
+   (a reaction is a short action the character plays, by its number). Returns 0 (the script goes on). */
+s32 Scr_SendPlayerAndReact(u8 *args) {
     s32 who;
     u8 a;
     u8 b;
-    u8 mode;
+    u8 reaction;
     DrawObjFull *t;
 
     who = args[0];
     a = args[4];
     b = args[8];
-    mode = args[0xC];
+    reaction = args[0xC];
     if (who == 4) {
         who = gGamePlayerNo[0];
     }
     t = &gPlayers[who];
     t->reactionPending = 1;
-    t->reaction = mode;
+    t->reaction = reaction;
     switch (a) {
     case 0xF0:
-        t->standPos[0] = D_48EC70[b].x;
-        t->standPos[1] = D_48EC70[b].y;
-        t->standPos[2] = D_48EC70[b].z;
-        t->standHeading = D_48EC70[b].yaw;
+        t->standPos[0] = gStartPoints[b].x;
+        t->standPos[1] = gStartPoints[b].y;
+        t->standPos[2] = gStartPoints[b].z;
+        t->standHeading = gStartPoints[b].yaw;
     /* 0xF0 runs on into 0xF1 (no break). */
     case 0xF1:
         restore_actor_saved_transform(&t->actor);
@@ -294,7 +258,7 @@ s32 Scr_BookStartPointAndReact(u8 *args) {
         break;
     }
     if (t->kind == gGamePlayerNo[0]) {
-        D_0048BF50[0] = 1;
+        gScript.weMove = 1;
     }
     return 0;
 }
@@ -302,42 +266,36 @@ s32 Scr_BookStartPointAndReact(u8 *args) {
 /* Room script op 0xB4 (180): turns room model args[0] (a piece of the room, such as a shelf or a gate) by entry
    args[1] of a fixed table (three angles per entry, one for each line of turning) and moves it by the entry's
    distances (game units). The distances are measured along the model's own directions: "forward" is the way the
-   model faces, not the room's. Returns 0 (the script goes on). You see that piece of the room jump to its new place.
-   Name: worked out from what it does (the "matrix" in the name is the 4x4 grid of numbers that places a model).
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 script_op_adjust_actor_matrix(u8 *args) {
+   model faces, not the room's. Returns 0 (the script goes on). You see that piece of the room jump to its new place. */
+s32 Scr_AdjustRoomModel(u8 *args) {
     f32 shift[3] = {0.0f, 0.0f, 0.0f};
     f32 rot[16];
     MatrixAdjust *adjust;
-    f32 *actorMat;
+    f32 *modelMat;
     s32 index;
 
-    actorMat = (f32 *)(D_00470090 + (resolve_resource_byte_id_table32(args[0]) << 6) + 0xB20);
+    modelMat = (f32 *)(D_00470090 + (resolve_resource_byte_id_table32(args[0]) << 6) + 0xB20);
     index = *(s32 *)(args + 4);
     adjust = &D_006E3530[index];
     flmatInit(rot, D_006E3530, index);
-    flvecApplyMat33(shift, adjust->off, actorMat);
+    flvecApplyMat33(shift, adjust->off, modelMat);
     flmatRotXYZ33(rot, adjust->rot[0], adjust->rot[1], adjust->rot[2]);
-    flmatMul33_2(rot, actorMat);
-    flmatCopy33((Mat44 *)actorMat, (Mat44 *)rot);
-    actorMat[12] += shift[0];
-    actorMat[13] += shift[1];
-    actorMat[14] += shift[2];
+    flmatMul33_2(rot, modelMat);
+    flmatCopy33((Mat44 *)modelMat, (Mat44 *)rot);
+    modelMat[12] += shift[0];
+    modelMat[13] += shift[1];
+    modelMat[14] += shift[2];
     return 0;
 }
 
 /* Room script op 0xC4 (196): moves room object args[0] (0 to 15; a thing you can push or stand on) to square args[1],
    args[2] of the room's floor grid (the room's floor cut into squares; their size is set by each room) and updates
    its place on the grid. A square outside the room's grid is ignored. Returns 0 (the script goes on). You see the
-   object at its new place.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   object at its new place. */
 s32 script_op_set_grid_object_pos(u32 *args) {
     s16 i;
     u8 x;
-    GridObjectSlot *obj;
+    RoomExtraSlot *obj;
     u8 id;
     u8 y;
 
@@ -358,7 +316,7 @@ s32 script_op_set_grid_object_pos(u32 *args) {
         if (obj->used != 0 && obj->id == id) {
             obj->x = x;
             obj->y = y;
-            Grid_UpdatePositionRecord(obj->slot);
+            Grid_UpdatePositionRecord(obj->index);
             break;
         }
     }
@@ -370,10 +328,8 @@ s32 script_op_set_grid_object_pos(u32 *args) {
    not equal, 2 at least, 3 at most, 4 more than, 5 less than. A counter past 7 does nothing (returns 0). When the test
    fails it skips to the matching else or endif and returns 2 (the script reads on from there); when it passes it
    returns 0.
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 1 has 4 counters (0 to 3).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 1 has 4 counters (0 to 3). */
 s32 script_op_if_counter_unsigned_compare(u32 *args) {
     u32 value = args[1];
     u32 mode = args[2];
@@ -382,7 +338,7 @@ s32 script_op_if_counter_unsigned_compare(u32 *args) {
     if (counter > 7) {
         return 0;
     }
-    gScriptIfDepth[D_0048BF51[0]]++;
+    gScript.ifDepth[(u8)gScript.cur]++;
     switch (mode) {
     case 0:
         if (!Equal(gScriptCounters[counter], value)) {
@@ -432,10 +388,7 @@ s32 script_op_if_counter_unsigned_compare(u32 *args) {
    copy of its place, so the task moves it; plays sound 1, and lifts the model by the heights of a fixed list of keys
    (game units, against curve frames that count 60 a second, so two curve frames go by each game frame in normal play).
    When the keys end it saves the new place as the model's resting place and ends. Runs every frame while it moves; you
-   see a piece of the room rise.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   see a piece of the room rise. */
 void Task_StepModelRiseA(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;
@@ -483,10 +436,7 @@ void Task_StepModelRiseA(SlotTask *t) {
    model's place again on every pass of its loop, as the original does. */
 #pragma push
 #pragma opt_loop_invariants off
-/* As Task_StepModelRiseA, with sound 4 and its own list of keys; started by a File 2 room job (Job_SwapRoomModels).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* As Task_StepModelRiseA, with sound 4 and its own list of keys; started by a File 2 room job (Job_SwapRoomModels). */
 void Task_StepModelRiseB(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;
@@ -535,10 +485,7 @@ void Task_StepModelRiseB(SlotTask *t) {
 #pragma push
 #pragma opt_loop_invariants off
 /* As Task_StepModelRiseA, with sound 1 and its own list of keys; started by a File 2 room job
-   (Job_RaiseModelAsEventRuns).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (Job_RaiseModelAsEventRuns). */
 void Task_StepModelRiseC(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;

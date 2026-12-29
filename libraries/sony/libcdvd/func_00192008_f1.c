@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libcdvd/func_00192008.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 
 extern int _sceCd_scmdrdata[2];
@@ -18,9 +17,7 @@ int sceSifCallRpc(void *,int,int,void *,int,void *,int,void *,void *);
    command switches the console off; the code itself only shows the command's number. In: `a`, where to put the second
    number. Out: the first number, or 0 when the drive was busy or did not answer.
    Name: Sony's library name, from Pro Evolution Soccer 6's decomp. Part of Sony's disc library; called by
-   PowerOffThread.
-   Games: File 1 only.
-   Versions: Japanese. */
+   PowerOffThread. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/sceCdPowerOff.c sceCdPowerOff
 int sceCdPowerOff(int *a) {
  int *buf;

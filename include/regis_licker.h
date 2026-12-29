@@ -2,6 +2,7 @@
 #ifndef REGIS_LICKER_H
 #define REGIS_LICKER_H
 
+#include "ver.h"
 #include "enemy_knock.h"
 #include "gamedecl.h"
 #include "object.h"
@@ -48,7 +49,7 @@ typedef struct {
     RegisVec3 prevRootMove; /* 0x4FC */
     u8 pad508[VER(0x54F, 0x54B) - 0x508];
     u8 grabMotion;          /* 0x54F / 0x54B */
-    u8 pad550[VER(0xD32, 0xD4A) - VER(0x550, 0x54C)];
+    u8 pad550[ENM_VER(0xD32, 0xD4A) - VER(0x550, 0x54C)];
     u8 unkD32;              /* 0xD32 / 0xD4A */
 } RegisView;
 
@@ -64,7 +65,7 @@ extern EnemySet gEnemySets[];
 
 void *Enemy_FindAttacker(Thing *t);
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
-void Net_ReportHit(DrawObjFull *o);
+void Log_NoteHelpfulHit(DrawObjFull *o);
 void Knockback_StartRandomPair(u8 *args, Knock *ks);
 void PointToPoint(f32 *out, const f32 *a, const f32 *b);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
@@ -89,7 +90,7 @@ void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
 void RegisLicker_SetStepTimers(Thing *t);
 void RegisLicker_SetAction(Thing *t, s32 act, s32 step);
 void RegisLicker_AfterHitStep(Thing *t);
-s32 Npc_MayInteractWith(Thing *t, DrawObjFull *p, u32 range, s32 a, f32 far);
+s32 Enemy_NoticesCharacter(Thing *t, DrawObjFull *p, u32 range, s32 a, f32 far);
 s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim);
 
 void RegisLicker_ChooseNextAction(Thing *t);

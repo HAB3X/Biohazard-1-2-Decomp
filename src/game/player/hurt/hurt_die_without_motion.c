@@ -1,13 +1,10 @@
 /* BOTH GAMES | game > player > hurt > hurt_die_without_motion.c */
-/* Characters dying: the "dead" action (action 4) and three of its steps.
+/* Characters dying: the "dead" action (action 4) and two of its steps.
 
    Actor_RunDeadAction below is the list of every way of dying, by step number. See hurt.c for how actions, steps and
    pieces work.
 
-   How the games differ: File 2 keeps the "down" status flags in other bits.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 keeps the "down" status flags in other bits. */
 
 #include "common.h"
 #include "ver.h"
@@ -39,13 +36,10 @@ void Player_DieWithoutMotion(DrawObjFull *o);
    does anything.
    In: o, the character. Out: nothing; the character itself is changed.
 
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: the "down" status marks (dead and lying down) are 0x120 in File 1 and 0x140 in File 2.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: the "down" status marks (dead and lying down) are 0x120 in File 1 and 0x140 in File 2. */
 void Player_DieWithoutMotion(DrawObjFull *o) {
-    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
+    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nobody pushes it, it moves
        as far as its animation does, and flag 0x10, not known yet). */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
@@ -98,14 +92,10 @@ void Player_DieWithoutMotion(DrawObjFull *o) {
         6   Actor_DieHiddenLoudB       the same
         7   Char_RemoveDeadFromGame    hidden, quietly
         8   Actor_DieHiddenLoudC       the same as 5
-        9   Player_DieAsIfHitFromBehind (hurt.c)
+        9   Player_DieAsIfHitFromFront (hurt.c)
         10  Actor_DieVisible           dies in view
         11  Actor_DieVisibleB          the same
-        any other number: the character is put back on its feet in the normal action
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+        any other number: the character is put back on its feet in the normal action */
 void Actor_RunDeadAction(DrawObjFull *o) {
     o->status |= 0x20000; /* status flag 0x20000 (the hurt and held actions put it on too; not named yet) */
     /* Something in its hand: put it away; no weapon is out. */
@@ -152,7 +142,7 @@ void Actor_RunDeadAction(DrawObjFull *o) {
         Actor_DieHiddenLoudC(o);
         break;
     case 9:
-        Player_DieAsIfHitFromBehind(o);
+        Player_DieAsIfHitFromFront(o);
         break;
     case 10:
         Actor_DieVisible(o);
@@ -186,12 +176,9 @@ void Actor_RunDeadAction(DrawObjFull *o) {
         1  start the lying animation: 0x1043 or 0x1044
         2  keep it going
 
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: the status marks set are 0x160 in File 1 (dead, lying down and 0x40) and 0x1C0 in File 2
-   (its dead, lying down and 0x80).
-
-   Games: Both games.
-   Versions: Japanese. */
+   (its dead, lying down and 0x80). */
 void Char_StepTerminalMotion(Character *o) {
     /* Every frame: movement flags 4 (cannot be hit), 8 (its animation moves it its own distance) and 0x10 (not known
        yet). */

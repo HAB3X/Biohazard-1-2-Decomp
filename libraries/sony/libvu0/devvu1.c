@@ -3,8 +3,7 @@
 /* Sony's device library (libdev): reading VU0's data memory.
    From Crash Bandicoot: The Wrath of Cortex's decomp (denzi-gh/crashwoc-decomp-ps2, GPL-3.0, used with the owner's
    permission; its licence is in LICENSE beside this file): src/sdk/sce/devvu1.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define sceVu0MemReadQ func_001023C0
 
@@ -30,9 +29,7 @@ typedef union {
    other; copy them out; put the two slots back.
    Name: from Sony's library names (Crash Bandicoot: The Wrath of Cortex's decomp); the game's symbol list calls it
    func_001023C0 (the #define above).
-   Called by read_VU_resume_address (which resume_VU1_on_status_1_to_3 uses) and sceDevVu1GetCnd.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by read_VU_resume_address (which resume_VU1_on_status_1_to_3 uses) and sceDevVu1GetCnd. */
 // src: CRASHWOC src/sdk/sce/devvu1.c sceVu0MemReadQ
 Vu1RegData sceVu0MemReadQ(u_short addr) {
     Vu1RegData data;

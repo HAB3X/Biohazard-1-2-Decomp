@@ -26,7 +26,7 @@ extern u8 gFrameStep;
 s32 Enemy_PickTarget(Thing *t, s32 range);
 u32 func_006C21E0(Thing *t);
 void Thanatos_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
-u8 flGetHierarchySI(f32 *pos, s32 idx);
+u8 Nav_NearestNodeInGroup(f32 *pos, s32 idx);
 void Nav_GetNodePos(f32 *out, s32 i);
 void Thanatos_ChooseNext(Thing *t);
 s16 Enemy_TurnTowardPos(Thing *t, void *pos, s32 a, u16 view,

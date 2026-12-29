@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > func_00179938_f2.c */
 /* CRI Sofdec movies: the file name of one stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/69UDq).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define TRUE	(1)
 
 typedef unsigned char Uint8;
@@ -38,9 +37,7 @@ typedef SfhObj *Sfh;
    that lists its tracks), with an ending zero byte added. In: `sfh`, the record that holds the header being read;
    the track's number; where to put the name (12 letters at most). Out: 1 when copied; 0 when the header has no such
    track. No code in File 2 calls it.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DECOMPME 69UDq.c SFH_AnlyElemFname
 Bool SFH_AnlyElemFname(Sfh sfh, Uint8 stream_id, SfhFname* fname) {
     SFD_STREAM_HEADER* stream_hdr = getElemInfPtr(sfh, stream_id);

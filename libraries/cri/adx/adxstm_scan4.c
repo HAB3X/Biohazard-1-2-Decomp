@@ -2,16 +2,13 @@
 /* BOTH GAMES | libraries > cri > adx > adxstm_scan4.c */
 /* CRI ADX file streams (ADXSTM): the position and the end.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
 /* Sets the next block a file reader will read, kept within its stretch. Out: the position.
    The sound player and the file code call it to jump in a file, such as back to a loop's start (adxt_start_stm,
    adxt_eos_entry, ADXSTMF_ExecHndl, adxf_read_sj32 and others).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxstm.c ADXSTM_Seek
 int ADXSTM_Seek(AdxStmObj *stm, int pos) {
     int size = stm->fsize;
@@ -27,9 +24,7 @@ int ADXSTM_Seek(AdxStmObj *stm, int pos) {
    stretch.
    The sound player sets it when a sound starts and near a loop's end (adxt_start_stm, adxt_eos_entry,
    adxt_stat_decinfo); file reads and movie streams use it too.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetEos
 void ADXSTM_SetEos(AdxStmObj *stm, int eos) {
     int size;

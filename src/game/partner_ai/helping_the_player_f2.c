@@ -3,10 +3,7 @@
    what it does with a medicine the player gives it, and goal 12 (bring the player an item). You see a partner come
    to you and hold out a herb, ammunition or a weapon.
 
-   The lead player is the human player, gPlayers[0]. Times at 30 frames a second; distances in game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   The lead player is the human player, gPlayers[0]. Times at 30 frames a second; distances in game units. */
 #include "partner_ai_file2.h"
 #include "game_partner_ai_decls.h"
 #include "helping_the_player_f2_decls.h"
@@ -30,16 +27,16 @@ extern s32 (*D_0083A1D0[])(DrawObjFull *o, u8 *slots, s32 n);
      2. rounds for a weapon the player carries (a weapon: item flag 1) and has no rounds for
         (Partner_FindReloadItem);
      3. its character's three item rules, in its order (the rule-order table D_007EFFE0 picks from the rule table
-        D_0083A1D0, picking_up_items.c: 2 the best weapon, 3 the best medicine, 4 the best ammunition): Kevin and
-        Alyssa 2, 4, 3; Mark and David 4, 2, 3; Jim and Yoko 4, 3, 2; George and Cindy 3, 4, 2;
+        D_0083A1D0, picking_up_items.c: 2 the best medicine, 3 the best ammunition, 4 the best of the characters' own
+        things): Kevin and Alyssa 2, 4, 3; Mark and David 4, 2, 3; Jim and Yoko 4, 3, 2; George and Cindy 3, 4, 2;
      4. the best item with item flag 0x10 (what that flag marks is not known yet).
-   Answers the item, or 0. Asked by choose_partner_item_to_load (using_items_f2.c) when the partner's level with the
-   player (its inDanger byte, File 2) is 2.
-   Name: worked out from what it does.
+   Answers the item, or 0. Asked by Partner_ChooseItemToBring (using_items_f2.c) when the partner's level with the
+   player (its f2_pairLevel byte) is 2.
+   @bug: the rules of part 3 answer a place in the list (-1 none), which is taken as the item itself: place 0 counts as
+   none, and -1 comes back as item 255.
+
    Written this way so it rebuilds the original exactly; the game plays the same. Code note: the four Green mixes
-   are tested as one range, as the original does; two separate tests would build an extra step.
-   Games: File 2 only.
-   Versions: Japanese. */
+   are tested as one range, as the original does; two separate tests would build an extra step. */
 u8 choose_partner_item_for_lead(DrawObjFull *o, u8 *slots, s32 n) {
     u8 best = 0xFF;
     s32 at;
@@ -137,10 +134,7 @@ u8 choose_partner_item_for_lead(DrawObjFull *o, u8 *slots, s32 n) {
    poisoned, virus over 30 per cent of what kills) and the partner (the same, virus over 50 per cent). It uses it on
    itself (0) when there is no shooter, when only it needs the medicine, and, for a red or green shooter of the
    medicine's colour, whenever it needs it.
-   The medicine's number is the item's number; the shooter goes into `out`.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The medicine's number is the item's number; the shooter goes into `out`. */
 u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
     u8 r = 0;
     u8 state = 3;
@@ -278,7 +272,7 @@ u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
    What the player sees: the partner calls out, walks over to you, stops beside you and holds the item out. If you
    have walked off it follows to where you were. It gives up if you are busy, in another room, or the item is gone.
    When the game runs it: once a frame while goal 12 ("bring the player an item") is the partner's goal.
-   In: o, the partner. The item is the one kept at unk108C[0] (choose_partner_item_to_load picked it). The "lead"
+   In: o, the partner. The item is the one kept at unk108C[0] (Partner_ChooseItemToBring picked it). The "lead"
    is the human player (gPlayers[0]).
    Out: 1 when looking over its items (at the end) started something this frame, otherwise 0.
 
@@ -290,13 +284,10 @@ u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
         4  wait for the holding-out motion to begin (runs straight on into 5 when it has)
         5  hold it out for up to 5 seconds (150 frames; runs straight on into 6)
         6  when the motion is over, look over its items and end
-   Name: worked out from what it does.
-   How the games differ: File 1's goal 12 is run_owned_item_reference_goal (helping_the_player.c).
 
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's goal 12 is run_owned_item_reference_goal (helping_the_player.c). */
 s32 run_partner_bring_item_step(DrawObjFull *o) {
-    s32 wait = 0; /* 1 when something stops the partner from going on this frame */
+    s32 stop = 0; /* 1 when something stops the partner from going on this frame */
     DrawObjFull *lead = gPlayers; /* the lead player */
     f32 dist = gCharRelations[o->kind][lead->kind].dist; /* how far the partner is from the lead */
     Vec3 pos; /* a place to walk to */
@@ -310,7 +301,7 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
        is dying or held up by a helper, it is being hurt or held (status bit 0x400), or the player's or its own health
        or virus changed). */
     if (test_single_actor_goal_interruption_mask(o, 0x986)) {
-        wait = 1;
+        stop = 1;
     }
     /* Two: the partner itself is going through a door or turning on the spot (motion kinds 0x21 to 0x24, set by the
        door-entering and turning steps). */
@@ -319,25 +310,25 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
     case 0x22:
     case 0x23:
     case 0x24:
-        wait = 1;
+        stop = 1;
         break;
     }
     /* Three: the lead is busy. */
     if (Partner_OtherIsBusy(o, lead)) {
-        wait = 1;
+        stop = 1;
     }
     /* Four: the lead is in another room. */
     if (lead->room != o->room) {
-        wait = 1;
+        stop = 1;
     }
     /* Five: the partner no longer has the item (the look-up answers 0xFF for "not there"; the function has no name
        yet). */
     if ((u8)func_005C5EC0(o, o->unk108C[0]) == 0xFF) {
-        wait = 1;
+        stop = 1;
     }
     /* Stopped. If it already holds the item out (motion kind 0x15), let that end: jump to piece 5, and end moving
        step 9's holding out. If not, drop the goal altogether. */
-    if (wait) {
+    if (stop) {
         if (o->motionKind == 0x15) {
             o->thinkStep[0] = 5;
             if (o->aiStep == 9) {

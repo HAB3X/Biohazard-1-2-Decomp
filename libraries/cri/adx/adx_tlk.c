@@ -7,8 +7,7 @@
    wave (tens of thousands make a second); a pipe is CRI's queue of data (SJ) between two parts of the library, with two
    lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back
    into sound values; the sound player (ADXT) plays one sound from its start to its end. The words these comments use
-   are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/adx_amp.h"
@@ -34,9 +33,7 @@ void adxt_start_sj(ADXT adxt, SJ sj);
    head of its sound and is ready to stream the rest (adxt_stat_decinfo). In: `adxt`, the sound player; `fname`, `dir`,
    the file; `arg3` (the name the code gives it), where the stretch starts; `file_sct`, its size in disc blocks (2,048
    bytes each).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tlk.c adxt_start_stm
 void adxt_start_stm(ADXT adxt, const Char8* fname, void* dir, s32 arg3, Sint32 file_sct)  {
     /* Step 1. Set the reader's waiting-area limits (blocks turned into bytes: << 11 is times 2,048) and its end-of-file
@@ -59,9 +56,7 @@ void adxt_start_stm(ADXT adxt, const Char8* fname, void* dir, s32 arg3, Sint32 f
    one by the other for the time in seconds, to keep things in step with music or a voice. In: `adxt`, the sound player;
    `ncount`, `tscale`, where to put the two numbers. ADXT_GetTime runs it (when movies and the game ask how far a sound
    has played).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tlk.c ADXT_GetTimeSfreq2
 void ADXT_GetTimeSfreq2(ADXT adxt, Sint32* ncount, Sint32* tscale)  {
     Uint8 stat = adxt->stat;
@@ -96,9 +91,7 @@ Sint32 ADXT_GetNumSmplObuf(ADXT adxt, Sint32 chno);
 
 /* Does one round of work for the whole sound library: the decoders, every sound player in use, and the sound output.
    The library runs it on every screen refresh (60 times a second). If a round is already running, it does nothing.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tlk.c ADXT_ExecServer
 void ADXT_ExecServer()  {
     Sint32 i;
@@ -136,8 +129,7 @@ extern char D_0021CB78[];
    player or pipe is reported as an error (D_0021CB78, the error's text,
    numbered E02080812).
    Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games; File 2 also has its own copy in adxt_3_f2.c.
-   Versions: Japanese. */
+   Games: Both games; File 2 also has its own copy in adxt_3_f2.c. */
 void ADXT_StartSj(ADXT adxt, SJ sj) {
     if (adxt == NULL || sj == NULL) {
         ADXERR_CallErrFunc1(D_0021CB78);
@@ -146,8 +138,8 @@ void ADXT_StartSj(ADXT adxt, SJ sj) {
     ADXT_Stop(adxt);
     ADXCRS_Lock();
     adxt_start_sj(adxt, sj);
-    /* The play mode (byte 2 of the player) becomes 3, play from a pipe; byte 0x98, whose use is not known yet,
-       becomes 1. */
+    /* The play mode (byte 2 of the player) becomes 3, play from a pipe, and the seamless link switch (byte 0x98,
+       lnkflg in cri_adxt.h) goes on. */
     ((signed char *)adxt)[2] = 3;
     ((signed char *)adxt)[0x98] = 1;
     ADXCRS_Unlock();

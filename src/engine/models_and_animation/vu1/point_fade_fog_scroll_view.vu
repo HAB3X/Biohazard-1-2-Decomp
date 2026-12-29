@@ -258,7 +258,7 @@ vertices:
     .reg last2St = vf05
     .reg last1St = vf06
         MADDw.xy st, scrollMove, vf00w                  | LQ.xyzw last2Clip, LAST_2_CLIP(vi00)
-    ; y and z: from the vertex to the two point lights. x stays the first light's direction, which has no position.
+    ; From the vertex to the point light, kept in x.
         SUBx.x toLightX, lightX, position.x             | DIV Q, vf00w, screen.w
         SUBy.x toLightY, lightY, position.y             | LQ.xyzw last1Clip, LAST_1_CLIP(vi00)
         SUBz.x toLightZ, lightZ, position.z             | LQ.xyzw last2Rgba, LAST_2_RGBA(vi00)

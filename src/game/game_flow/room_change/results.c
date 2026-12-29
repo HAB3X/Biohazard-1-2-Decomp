@@ -1,7 +1,5 @@
 /* BOTH GAMES | game > game flow > room change > results.c */
-/* GAME.BIN: decoding the results screen's event text.
-   Games: Both games.
-   Versions: Japanese. */
+/* GAME.BIN: decoding the results screen's event text. */
 
 #include "common.h"
 #include "ver.h"
@@ -29,10 +27,7 @@ extern ResultWork *gResultWork;
 
 /* Turns one line of one page of the results screen's event text back into plain text and returns it, for the results
    screen to show. The text is stored with every bit of every byte flipped (a simple scramble); each page is 4,096 bytes
-   (0x1000) and each line 64 (0x40). The line is written into the working record's line store (gResultWork->line).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (0x1000) and each line 64 (0x40). The line is written into the working record's line store (gResultWork->line). */
 u8 *ResultScreen_DecodeLine(s32 page, s32 line) {
     s8 *src = (s8 *)gResultWork->eventText;
     u8 *dst = (u8 *)gResultWork->line;

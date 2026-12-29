@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > licker_init_f1_decls.h */
+/* FILE 1 ONLY | include > licker_init_f1_decls.h */
 #ifndef LICKER_INIT_F1_DECLS_H
 #define LICKER_INIT_F1_DECLS_H
 
@@ -12,7 +12,6 @@ extern s32 D_0023ACA4[];
 extern s32 D_0023ACA8[];
 extern LickerVec4 *D_0023ACAC[];
 extern f32 D_0047092C[];
-extern u8 D_0071A050[];
 s16 Licker_ProbeSurfaces(Thing *t, Vec3 *outNormal, Vec3 *outHit);
 void Quat_AlignToAxis(void *q, Vec3 *nrm, s32 mode);
 void Vec3_Add(Vec3 *out, Vec3 *a, Vec3 *b);

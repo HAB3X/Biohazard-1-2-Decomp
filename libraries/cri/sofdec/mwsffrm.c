@@ -3,8 +3,7 @@
 /* CRI Sofdec player: frame information between the Sofdec library's form and the player's, and whether a frame is
    ready.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsffrm.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/mwply.h"
 #include "cri/sfh.h"
 #include "cri/sfmpv.h"
@@ -14,20 +13,18 @@ extern char mwl_convPtypeFromSFD_Invalid_Ptype[];
 extern char mwl_convPtypeToSFD_Invalid_Ptype[];
 extern char E1122618_mwPlyIsNextFrmReady_inv_hn[];
 void mwl_convYccPlaneFromSFD(SfdPlanes *src, MwsfdPlanes *dst);
-int mwl_convBufFmtToSFD(unsigned int ptype);
+int mwl_convBufFmtToSFD(unsigned int bufFmt);
 int mwl_convPtypeToSFD(unsigned int ptype);
 
 /* Turns the decoder's number for a picture memory layout into the player's: 1, blocks of brightness and colour; 2,
    blocks of 4-byte colour points; 3, layers (all the brightness, then the colour parts). The numbers are the same;
    an unknown one becomes 3. mwl_convFrmInfFromSFD uses it each time mwPlyGetCurFrm hands a picture to the game.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsffrm.c mwl_convBufFmtFromSFD
-int mwl_convBufFmtFromSFD(unsigned int ptype) {
+int mwl_convBufFmtFromSFD(unsigned int bufFmt) {
     int result;
 
-    switch (ptype) {
+    switch (bufFmt) {
     case 1:
         result = 1;
         break;
@@ -47,9 +44,7 @@ int mwl_convBufFmtFromSFD(unsigned int ptype) {
 /* Turns the decoder's number for a picture's type (1 stand-alone, 2 forward-guessed, 3 in-between, 4 another kind)
    into the player's. The numbers are the same; an unknown one is reported and becomes 1. mwl_convFrmInfFromSFD uses
    it each time mwPlyGetCurFrm hands a picture to the game.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsffrm.c mwl_convPtypeFromSFD
 int mwl_convPtypeFromSFD(unsigned int ptype) {
     int result;
@@ -78,9 +73,7 @@ int mwl_convPtypeFromSFD(unsigned int ptype) {
 /* Works out where the brightness part and the two colour parts of a decoded picture lie in memory, in the form the
    player hands to the game. In: `a`, where the picture starts in memory; `b`, `c`, its width and height in points.
    mwsfsfx_SetYcc420plnInfToSfx calls it before it converts a picture stored as layers.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsffrm.c mwPlyCalcYccPlane
 void mwPlyCalcYccPlane(int a, int b, int c, MwsfdPlanes *out) {
     SfdPlanes planes;
@@ -96,10 +89,7 @@ typedef struct SfdFrmInfWords {
 
 /* Turns the player's record of a picture back into the decoder's form: memory, layout, size, position in blocks,
    type, time and counts. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in mwsffrm_2_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsffrm.c mwl_convFrmInfToSFD
 void mwl_convFrmInfToSFD(MwsfdFrm *src, SfdFrmInfWords *dst) {
     int bufadr, buffmt, width, height, x_mb, y_mb, ptype;
@@ -128,14 +118,12 @@ void mwl_convFrmInfToSFD(MwsfdFrm *src, SfdFrmInfWords *dst) {
 /* Turns the player's number for a picture memory layout into the decoder's (1 blocks of brightness and colour, 2
    blocks of 4-byte colour, 3 layers). The numbers are the same; an unknown one becomes 3. mwl_convFrmInfToSFD calls
    it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsffrm.c mwl_convBufFmtToSFD
-int mwl_convBufFmtToSFD(unsigned int ptype) {
+int mwl_convBufFmtToSFD(unsigned int bufFmt) {
     int result;
 
-    switch (ptype) {
+    switch (bufFmt) {
     case 1:
         result = 1;
         break;
@@ -154,9 +142,7 @@ int mwl_convBufFmtToSFD(unsigned int ptype) {
 
 /* Turns the player's number for a picture's type into the decoder's (1 stand-alone, 2 forward-guessed, 3 in-between,
    4 another kind). The numbers are the same; an unknown one is reported and becomes 1. mwl_convFrmInfToSFD calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsffrm.c mwl_convPtypeToSFD
 int mwl_convPtypeToSFD(unsigned int ptype) {
     int result;
@@ -183,27 +169,21 @@ int mwl_convPtypeToSFD(unsigned int ptype) {
 }
 
 /* Puts the decoder's description of a picture's parts into the player's form: three addresses and three line
-   lengths (in bytes). The decoder's names are off by one: its `base` is where the brightness starts, its `luma` where
-   the first colour part starts, and its `chroma` the second (SFD_CalcYccPlane lays them out so). So the first colour
-   part takes the colour line length, as the second does. mwPlyCalcYccPlane calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   lengths (in bytes). mwPlyCalcYccPlane calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsffrm.c mwl_convYccPlaneFromSFD
 void mwl_convYccPlaneFromSFD(SfdPlanes *src, MwsfdPlanes *dst) {
-    dst->addr0 = src->base;
-    dst->addr1 = src->luma;
+    dst->addr0 = src->y;
+    dst->addr1 = src->cb;
     dst->stride1 = src->chromaStride;
     dst->stride0 = src->lumaStride;
-    dst->addr2 = src->chroma;
+    dst->addr2 = src->cr;
     dst->stride2 = src->chromaStride;
 }
 
 /* Says whether the picture after the present one is already decoded (1 yes, 0 no). 0 with an error report for an
    invalid player. mwPlyGetCurFrm asks it each time the game asks for a picture, every frame while a movie plays.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsffrm.c mwPlyIsNextFrmReady
 int mwPlyIsNextFrmReady(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -216,9 +196,7 @@ int mwPlyIsNextFrmReady(MwsfdPly *ply) {
 /* Reads the number of pictures from a movie's header; -1 when it is not there. MWSFFRM_AnalyTotalFrmNum and
    mwPlyGetTotalFrmNum call it.
    Name: from Monster Hunter's symbol table (CRI's own name); Digimon World 4's decomp has the same bytes under
-   another name.
-   Games: Both games.
-   Versions: Japanese. */
+   another name. */
 // src: DW4 src/cri/mwsffrm.c mwply_GetMuxKind1 (the same bytes as this function, under the donor's name)
 int mwsffrm_AnalyTotalFrm(SfhHn *hdr) {
     int value;

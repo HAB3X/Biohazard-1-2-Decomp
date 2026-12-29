@@ -80,7 +80,13 @@ typedef struct Npc {
     u8 nextDoorId;                   /* 0x102D / 0x1049: the door it goes through: its number on the other side */
     u8 unk102E[0x12];
     s32 unk1040[3];                  /* 0x1040 / 0x105C */
-    u8 unk_104C[VER(0xD8, 0xD4)];
+    union {
+        u8 unk_104C[VER(0xD8, 0xD4)];
+        struct {
+            u8 pad_104C[0x58];
+            u8 talkRecord[VER(0x80, 0x7C)];  /* 0x10A4 / 0x10C0: its turns in the room's talk (NpcCycle) */
+        };
+    };
     f32 scriptGoal[3];               /* 0x1124 / 0x113C: where its scripted action ends */
     u8 unk1130[0x4];
     u8 unk1134[4];                   /* 0x1134 / 0x114C */

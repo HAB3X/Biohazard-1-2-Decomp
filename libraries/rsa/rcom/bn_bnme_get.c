@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_bnme_get.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_bnme.c).
    BN_bnme_get: the method for a modulus size, preferring an entry not marked as a fallback.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the donor headers' and sources' names for these */
 #define g_bnme_array D_00720230
@@ -19,9 +18,7 @@ extern int g_bnme_count;
 /* Finds the registered power-sum method for a number of a given size: the first firm one whose range holds the size,
    or failing that the last soft one. Out: the method, or 0.
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BN_ME_CTX_set calls it when
-   the online security code gets ready to scramble with a key. "Firm" and "soft" are the entry's flag 1: set, soft.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the online security code gets ready to scramble with a key. "Firm" and "soft" are the entry's flag 1: set, soft. */
 // src: OPENBN ref/rcom-1.1.0/bn_bnme.c BN_bnme_get
 void *BN_bnme_get(int bits, int flags) {
     int i;

@@ -57,8 +57,9 @@ void EnemySet_MoveToRoomOnline(EnemySet *rec, s32 room, s32 kind) {
 }
 
 /* Searches the scenario's route graph depth first from room `from` to room `to`; D_0070E650 holds the rooms on the way,
-   so none is entered twice. Returns the room to go to next and puts the door to use plus one in *steps, which stays 0
-   while nothing is found.
+   so none is entered twice. Returns the room to go to next and puts that room's own number for the door, plus one, in
+   *steps, which stays 0 while nothing is found (each entry of a list: a room, the door in this room, the door in that
+   room).
    File 2 only. */
 s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps) {
     s32 i;
@@ -120,7 +121,7 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
                     pos, node[1], node[2], node[0]);
                 place->endPoint = Route_PickPointNearby(
                     pos, node[1], node[2], node[0], (s8)place->nearestPoint);
-                place->wait = *(s16 *)&rec->unk3Ba[1] * 30;
+                place->wait = rec->roomWait * 30;
                 rec->dead &= 0xFC;
                 EnemySet_SetPoseResetAndTell(rec, pos, rec->maxHp, rec->dead, (u8)at);
             }
@@ -156,21 +157,21 @@ s32 poll_enemy_set_door_gate(EnemySet *rec, EnemySetRouteWork *t, s8 to) {
    edge's two flags is set. poll_enemy_set_two_way_door in File 1, which finds the two edges with two calls.
    File 2 only. */
 s32 func_006B2B60(EnemySet *rec, EnemySetRouteWork *place, s8 to) {
-    s8 edgeFwd;
-    s8 edgeBack;
+    s8 farDoor;
+    s8 nearDoor;
     s32 aux;
     s32 r = 0;
 
-    if (Room_FindRouteStep(rec->room, to, &edgeFwd, &edgeBack) < 0) {
+    if (Room_FindRouteStep(rec->room, to, &farDoor, &nearDoor) < 0) {
         return 0;
     }
     if (--place->wait <= 0) {
         aux = (s16)get_enemy_type_route_value(rec);
         place->wait = EnemySet_RouteWaitValue(rec);
-        Door_DamageAndTellOthers(rec->room, edgeBack, aux);
-        Door_DamageAndTellOthers(to, edgeFwd, aux);
+        Door_DamageAndTellOthers(rec->room, nearDoor, aux);
+        Door_DamageAndTellOthers(to, farDoor, aux);
     }
-    if (Route_Word3BitSet(to, edgeFwd) == 0 && Route_Word0BitSet(to, edgeFwd) == 0) {
+    if (Route_Word3BitSet(to, farDoor) == 0 && Route_Word0BitSet(to, farDoor) == 0) {
         r = 1;
     }
     return r;
@@ -233,10 +234,7 @@ static inline s32 Flags_HasBit(u32 word, s32 bit) {
 
 /* Damages a door when we play together, a fifth as much while it burns, and tells the others. A broken one is only
    cleared.
-   Runs when func_006B2B60 calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when func_006B2B60 calls it. */
 void Door_DamageAndTellOthers(u8 room, u8 slot, s32 amount) {
     u32 b;
     f32 f;
@@ -248,7 +246,7 @@ void Door_DamageAndTellOthers(u8 room, u8 slot, s32 amount) {
     }
     b = 1 << slot;
     if (Flags_HasBit(D_0048AFB4[room].broken, b)) {
-        D_004776E0[room][slot] = 0;
+        gRoomCountersF2[room][slot] = 0;
         D_47972B[slot].v = 0;
         gDoorBroken[slot].v = 0;
         return;

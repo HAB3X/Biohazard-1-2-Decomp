@@ -1,7 +1,6 @@
 /* Declarations for Sony's web pages library (libhttp): the names, record layouts and function lists that the code in
    libraries/sony/libhttp shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef PES6_HTTPS_EVP_CIPHER_STATE_H
 #define PES6_HTTPS_EVP_CIPHER_STATE_H
 #include "http/types_5.h"
@@ -15,13 +14,13 @@ typedef struct {
 } PalCipher;
 struct CipherState {
     const PalCipher *cipher;
-    s32 encrypt, used;
+    s32 encrypt, buf_len; /* buf_len: bytes waiting for a full block */
     u8 originalIv[32], iv[32], buffer[32];
     s32 position;
     s32 reserved70;
     u32 contextSize;
     void *algorithmData;
-    u32 reserved7c, flags, reserved84;
+    u32 reserved7c, key_len, reserved84;
     u64 total;
 };
 extern void *func_001C48E8(void *, s32, u32);

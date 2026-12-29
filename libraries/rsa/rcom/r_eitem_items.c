@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_eitem_items.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem_items.c).
    R_EITEMS_add_item and the growth of an item list.
-   It runs when the game opens a secure connection (a scrambled link to its online servers).
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers). */
 
 #include "rcom/r_eitem.h"
 #include "rcom/r_eitems.h"
@@ -12,9 +11,7 @@
 /* Makes room in a list of named values for more entries. RSA's published source calls it R_EITEMS_resize. Out: 0, or 1
    when memory runs out.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem_items.c R_EITEMS_resize
 #line 13
 
@@ -41,9 +38,7 @@ int r_eitems_expand(R_EITEMS *eitems, int n) {
 /* Adds one named value to a list, replacing an existing one with the same identifying numbers when asked (flag 0x10).
    Unless flag 8 is set, the list gets a fresh copy. Out: 0, or an error.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem_items.c R_EITEMS_add_item
 int R_EITEMS_add_item(R_EITEMS *eitems, R_EITEM *item, int flags) {
     int ret;

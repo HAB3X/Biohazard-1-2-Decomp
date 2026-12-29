@@ -3,10 +3,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count frames, 30 a second in play; a count written as N * 60 / gFrameStep is N seconds in frames (gFrameStep
-   is 2 at 30 frames a second). Distances are game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   is 2 at 30 frames a second). Distances are game units. */
 
 #include "common.h"
 #include "world_state.h"
@@ -25,10 +22,7 @@ s8 Actor_AdvanceMotionTracks(void *a, f32 speed);
 /* Answers whether one on/off switch (number bit, 0-31) of a 32-switch word is on. AlphaHunter_WaitForEventFlag uses
    it to test a story flag every frame it waits.
    Code note: a tiny helper the compiler copies into its caller; going through it keeps the original's order of the
-   two values in the test, so the code rebuilds exactly.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   two values in the test, so the code rebuilds exactly. */
 static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
@@ -37,10 +31,7 @@ static inline s32 IsBitSet(u32 word, s32 bit) {
    (motion 0), it waits until its enemy set is let go, then until a story flag is on, then as many seconds as the set
    says, and chooses to idle or roam. The story flag is one of bank 6 of the game's on/off story flags (event flags),
    numbered by one of the hunter's parameters (0: none, no wait).
-   Runs every frame it is in that step.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in that step. */
 void AlphaHunter_WaitForEventFlag(ActorM *a) {
     u8 bit;
     s32 sbit;
@@ -90,18 +81,14 @@ void AlphaHunter_WaitForEventFlag(ActorM *a) {
 /* Action 5 (hidden), step 4: the hunter drops into the room from above. It waits, hidden, for its enemy set to be let
    go and then its start delay (seconds the set gives), then shows and rises 16 game units a frame for ten times its
    sixth parameter in frames while playing motion 4. Then it leaps forward along its heading at 10 game units a frame
-   (the place D_006DAF18 holds 0, 0, 10) and 16 up; each frame 3.2 game units a frame are taken off the rising speed
-   (the word D_00239E3C), so it comes down. It lands on the floor, or back at the height it rose from when there is
-   no floor within 2000 game units below, with motion 5, and then chooses to idle or roam.
+   (the place gHunterLeapStep holds 0, 0, 10) and 16 up; each frame 3.2 game units a frame are taken off the rising
+   speed (the word gHunterHopGravity), so it comes down. It lands on the floor, or back at the height it rose from when
+   there is no floor within 2000 game units below, with motion 5, and then chooses to idle or roam.
    Runs every frame it is in that step.
    How the games differ: File 1's copy (hops.c) lands blending into the new motion; File 2's lands straight into it
-   (no blend), and also marks the hunter hidden again each frame of the start delay (in both it stays hidden). The
-   VERSION_F2 lines below mark that difference; in this File 2-only file they always build.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (no blend), and also marks the hunter hidden again each frame of the start delay (in both it stays hidden). */
 void AlphaHunter_RiseAndDropIn(Thing *t) {
-    Vec3 step = D_006DAF18;
+    Vec3 step = gHunterLeapStep;
     f32 probe[3];
     f32 floorY;
     u8 kind;
@@ -115,17 +102,15 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->visible = 0; /* not drawn */
-        if (gEnemySets[t->set].unk2E != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
-            t->unkE = (s16)gEnemySets[t->set].unk41 * 60 / gFrameStep;
-            t->unkC2B = 0;
+            t->unkE = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
+            t->hiddenStep = 0;
             Enemy_SendChangedMessage((ActorM *)t, 0x32);
         }
         break;
     case 1:
-#ifdef VERSION_F2
         t->visible = 0; /* not drawn */
-#endif
         if (--t->unkE <= 0) {
             t->act[2]++; /* on to the next piece */
             t->visible = 1; /* drawn */
@@ -139,15 +124,15 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
         if (--t->unkE <= 0) {
             t->act[2]++; /* on to the next piece */
             flvecRotY(&step, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
-            *(Vec3 *)&t->unkCC = step;
-            t->unkD0 = 16.0f;
+            *(Vec3 *)t->accel = step;
+            t->accel[1] = 16.0f;
             gHunterWork->startY = t->pos[1];
         }
         break;
     case 3:
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
-        Vec3_Add(t->pos, t->pos, &t->unkCC);
-        t->unkD0 += D_00239E3C;
+        Vec3_Add(t->pos, t->pos, t->accel);
+        t->accel[1] += gHunterHopGravity;
         probe[0] = 0.0f;
         probe[1] = -2000.0f;
         probe[2] = 0.0f;

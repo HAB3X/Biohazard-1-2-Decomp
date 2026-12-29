@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/sifrpc.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/sif.h"
 #include "sdk/libkernl/eekernel.h"
@@ -16,9 +15,7 @@
    In: `rpcd`, the request's record. Out: 1 while waiting, 0 when answered (or never sent).
    The disc library (sceCdSync), the sound library (Ave_SifCallRpcEnd), the controller library (sceDbcSendData2) and the
    network settings (sceNetcnfifSetup) call it.
-   Name: Sony's, from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter 2's decomp. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifCheckStatRpc
 int sceSifCheckStatRpc(sceSifRpcData *rpcd)  {
     sceSifRpcPktHeader *packet = rpcd->paddr;

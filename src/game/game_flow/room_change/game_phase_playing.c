@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > game flow > room change > game_phase_playing.c */
 /* Phase 2, play: one frame of the game world, the play time clock, the map check and the countdown when our
-   character is out.
-   Games: Both games.
-   Versions: Japanese. */
+   character is out. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,10 +31,7 @@ void Script_Update(void);
 void ScenarioEnd_Countdown(void);
 
 /* Tidies the screen as play stops for another phase (GamePhase_Playing calls it): closes the status menu, hides the
-   virus meter, empties the message queue, stops the controller vibration and removes the jobs' draw functions.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   virus meter, empties the message queue, stops the controller vibration and removes the jobs' draw functions. */
 void GamePhase_LeavePlay(void) {
     close_status_menu();
     hide_virus_meter();
@@ -47,12 +42,10 @@ void GamePhase_LeavePlay(void) {
 
 /* Says whether the map can be opened now: 1 when it is blocked, 0 when it can open. The game record (gGame) holds the
    marks it reads. It is never blocked while its map request byte (0xC7) is set (1: open the map; 2: leave the game
-   from it; GamePhase_Playing reads it). Otherwise it is blocked when our character is out (ownCharOut), when unkBD
-   is set (not known yet), when unkB9 has its "map can't be opened" mark (the value 1), or when player 0 is in motion
-   kind 0x43 (not named yet). The play phase calls it when the map button is pressed; when it answers 1, nothing opens.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   from it; GamePhase_Playing reads it). Otherwise it is blocked when our character is out (ownCharOut), when unkBD is
+   set (not known yet), when unkB9 has its "map can't be opened" mark (the value 1), or when player 0 is in motion kind
+   0x43 (not named yet). The play phase asks it every frame; when it answers 1 the map cannot open, and an open map
+   closes. */
 s32 Map_IsBlocked(s32 unused) {
     if (gGame.mapRequest != 0) {
         return 0;
@@ -71,10 +64,7 @@ s32 Map_IsBlocked(s32 unused) {
 
 /* Runs one frame of the game world while you play (GamePhase_Playing, GamePhase_PlayMessage): the room script, then
    every character, enemy, item, effect, sound and screen part moves on by one frame. While a message (cutscene) is
-   up only the script and the scoring-event check (func_0034B260) run.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   up only the script and the scoring-event check (func_0034B260) run. */
 void Game_UpdateFrame(void) {
     clear_room_queue_counts();
     EffectMovie_StartRequested();
@@ -125,20 +115,14 @@ void Game_UpdateFrame(void) {
 }
 
 /* Says whether a message (cutscene) is up: gGame.msgPlaying, not 0 while one plays. Game_UpdateFrame and the play
-   phase check it each frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   phase check it each frame. */
 s32 Msg_IsUp(void) {
     return gGame.msgPlaying;
 }
 
 /* Moves the play time clock (hours, minutes, seconds and 60ths of a second) on by one frame: 2 at half rate (30
    frames a second, normal play), else 1. Hours wrap at 100. The play phase calls it once a frame; the results show
-   the time.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the time. */
 void PlayTime_Count(void) {
     GameState *g = &gGame;
     u8 n;
@@ -168,10 +152,7 @@ void PlayTime_Count(void) {
    our player's mark in gGame.unkB6. Game_UpdateFrame runs it once a frame. It does nothing while the debug setting
    D_0023BB98 ("debug checks") is set.
    Steps (the step is the game record's byte 0xAA): 0 wait for ownCharOut (the record's byte 0xA7) and run on into 1;
-   1 start the fade; 2 count the record's byte 0xAB down from 80.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   1 start the fade; 2 count the record's byte 0xAB down from 80. */
 void ScenarioEnd_Countdown(void) {
     u8 msg[6];
     u8 *g;

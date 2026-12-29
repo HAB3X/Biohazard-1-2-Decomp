@@ -6,10 +6,7 @@
 #include "thanatos_second_kind_steps_f2.h"
 
 /* Picks his next action from a table, by chance, by his variant and by whether his target is within 300 units.
-   Runs when Thanatos_ScriptedPatrolWalkStep and func_006DB4C0 call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Thanatos_ScriptedPatrolWalkStep and func_006DB4C0 call it. */
 void Thanatos_PickActionFromTable(ActorF2 *o) {
     u8 side;
     f32 d;
@@ -51,11 +48,9 @@ void Thanatos_PickActionFromTable(ActorF2 *o) {
     }
 }
 
-/* Walks from nav point to nav point; every 30 frames he looks for a target, and picks an action when there is one.
-   Runs as entry 0 of the table that func_006D0360 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Walks from nav point to nav point; after the first half second he looks for a target every frame, and
+   picks an action when there is one.
+   Runs as entry 0 of the table that func_006D0360 reads. */
 void Thanatos_ScriptedPatrolWalkStep(ActorF2 *o) {
     f32 d;
 
@@ -162,10 +157,7 @@ void Thanatos_ScriptedPatrolWalkStep(ActorF2 *o) {
 }
 
 /* Runs from nav point to nav point until his time is up.
-   Runs as entry 3 of the table that func_006D0360 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 3 of the table that func_006D0360 reads. */
 void Thanatos_ScriptedRouteAheadStep(ActorF2 *o) {
     *(FourFloats *)o->unkC8C = *D_007350EC[0][2];
     *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
@@ -201,7 +193,7 @@ void Thanatos_ScriptedRouteAheadStep(ActorF2 *o) {
             or_primary_motion_track_flags_82(o);
             Enemy_StartMotionForSet((Thing *)o, 4, 0, 0.0f, 10.0f);
             o->contactFlags = 0;
-            Sound_StartFromBank(o, 0x70, 1);
+            Attack_StartFromList(o, 0x70, 1);
         } else {
             Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         }
@@ -246,10 +238,7 @@ void Thanatos_ScriptedRouteAheadStep(ActorF2 *o) {
 
 /* Goes after his target, along the nav points while something is between them, and strikes in reach. He may begin to
    run.
-   Runs as entry 0 of the table that func_006DC4F0 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that func_006DC4F0 reads. */
 void Thanatos_ScriptedChaseWalkStep(ActorF2 *o) {
     f32 d;
 
@@ -342,11 +331,8 @@ void Thanatos_ScriptedChaseWalkStep(ActorF2 *o) {
     }
 }
 
-/* Runs after his target for 240 frames, or until he is close to it.
-   Runs as entry 1 of the table that func_006DC4F0 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Runs after his target for four seconds (240 sixtieths) and then strikes, or stops when he is close to it.
+   Runs as entry 1 of the table that func_006DC4F0 reads. */
 void Thanatos_StepRunAfterTargetB(ActorF2 *o) {
     *(FourFloats *)o->unkC8C = *D_007350EC[0][2];
     *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
@@ -369,7 +355,7 @@ void Thanatos_StepRunAfterTargetB(ActorF2 *o) {
             Enemy_StartMotionForSet((Thing *)o, 4, 0, 0.0f, 10.0f);
         }
         o->contactFlags = 0;
-        Sound_StartFromBank(o, 0x70, 1);
+        Attack_StartFromList(o, 0x70, 1);
         break;
     case 1:
         o->noHitTimer = 0xFF;
@@ -425,7 +411,7 @@ void Thanatos_StepRunAfterTargetB(ActorF2 *o) {
             o->act[2] = 1;
             o->rot[1] ^= -0x8000;
             o->contactFlags = 0;
-            Sound_StartFromBank(o, 0x70, 1);
+            Attack_StartFromList(o, 0x70, 1);
         }
         return;
     case 5:

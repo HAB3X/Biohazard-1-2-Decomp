@@ -12,10 +12,7 @@
    messages kept in memory; a buffer is a block of memory that holds data on its way out or in.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/main/net/mcsls_r02.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   LICENSES/borrowed-mh1.txt): src/main/net/mcsls_r02.c. */
 
 #include "capcom/g_alias.h"
 #include "capcom/types_4.h"
@@ -40,9 +37,7 @@ int CCnNetMsg_CnWrite();
 
 /* The session's start: once the start hold is let go (mcsls_run_game_move, right after mcsls_init), tells the others
    once (sync flag 2), then waits until every live player has said the same, and moves on to the start step. Runs every
-   frame while a game is starting online. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   frame while a game is starting online. Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00231050
 void mcsls_r0_wait_start(void) {
     switch (mcsls_w.step) {
@@ -63,9 +58,7 @@ void mcsls_r0_wait_start(void) {
 
 /* Marks the session as past its start and moves it to status 5 (the game is running). It runs once, the frame after
    every player has said they are ready (mcsls_r0_wait_start moves the session to this step). Name: from Monster
-   Hunter 1's decomp (mh1-xbox).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x002310D0
 void mcsls_r0_start_init(void) {
     mcsls_w.starting = 0;
@@ -73,9 +66,7 @@ void mcsls_r0_start_init(void) {
 }
 
 /* Sends the queued game messages, at most every fifteenth of a second; when the send window has no room it tries again
-   the next frame. Runs every frame of an online game. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   the next frame. Runs every frame of an online game. Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void mcsls_r0_game_move(void) {
     if (mcsls_w.t_que >= kOneFifteenth) {
         if (mcsls_app_que_send() != 0) {
@@ -86,9 +77,7 @@ void mcsls_r0_game_move(void) {
 
 /* Says whether the send queue has room for n more bytes of game messages (during a game, also no more than 200 bytes
    waiting). Out: 1 when it has, else 0. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called every frame of an online game, before the game queues a message (CngGetTrafficLevel).
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame of an online game, before the game queues a message (CngGetTrafficLevel). */
 // src: MH1 0x00231160
 int mcsls_app_push_is_ready(int n) {
     if (mcsls_w.state == MCSLS_ST_GAME && CCnNetMsg_CnGetMsgSize(&app_send_que) > 200) {
@@ -106,10 +95,7 @@ int mcsls_app_push_is_ready(int n) {
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    How the games differ: File 2 also notes the largest the queue has been, and where (room and scenario), in
-   gMcsPeakQueueSize and gMcsSendPeaks.
-
-   Games: Both games.
-   Versions: Japanese. */
+   gMcsPeakQueueSize and gMcsSendPeaks. */
 // src: MH1 0x002311E0
 void mcsls_app_push(u8 *data, int n) {
     if (CCnNetMsg_CnGetBuffSizeLeft(&app_send_que) <= n + 2) {
@@ -138,9 +124,7 @@ void mcsls_app_push(u8 *data, int n) {
 /* Moves waiting game messages into one packet (200 bytes at most) and sends it, when the sending budget, the server
    connection's buffer and our own receive queue all have room. A message longer than a packet goes in pieces. Out: 1
    when it had room (sent or not), 0 when it must wait. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Runs every frame of an online game.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame of an online game. */
 // src: MH1 0x002312C0
 int mcsls_app_que_send(void) {
     CCnNetMsg q;
@@ -216,9 +200,7 @@ int mcsls_app_que_send(void) {
 
 /* Says whether any live player has packets waiting in their own line of received messages (1 yes, 0 no). Name: from
    Monster Hunter 1's decomp (mh1-xbox).
-   Called every frame of an online game.
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame of an online game. */
 // src: MH1 0x00231570
 int mcsls_app_que_recv_is_stock(void) {
     int i;
@@ -234,9 +216,7 @@ int mcsls_app_que_recv_is_stock(void) {
 /* Finds the master player (the one whose console leads the session from then on): the first player still in the
    game. Out: their number, or -1 when none is left. It is called only when a player drops out or goes silent
    (mcsls_recv and mcsls_app_que_recv_rot), to pick the new master.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x002315D0
 int mcsls_calc_master_id(void) {
     int i;
@@ -253,9 +233,7 @@ int mcsls_calc_master_id(void) {
 /* Hands each player's next waiting packet on to the game's receive queue, joining the pieces of a long message, and
    lets a player who left go once their last packet is taken. Runs every frame of an online game (mcsls_recv). Out: 0
    when nothing is waiting or a packet is broken (the session's sync error), else 1. Name: from Monster Hunter 1's
-   decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   decomp (mh1-xbox). */
 // src: MH1 0x00231630
 int mcsls_app_que_recv_rot(void) {
     int i;
@@ -281,7 +259,7 @@ int mcsls_app_que_recv_rot(void) {
             case 0x40:
                 /* A whole message, or the last piece of one. */
                 /* A player leaving (alive 2) whose last packet this is: let them go, choose the master again and tell
-                   the others. */
+                   this console's own game. */
                 if (mcsls_w.pl[i].alive == 2 && mcsls_w.pl[i].stock == 1) {
                     mcsls_w.pl[i].alive = 0;
                     mcsls_w.alive--;
@@ -368,9 +346,7 @@ int mcsls_app_que_recv_rot(void) {
 /* Takes the next game message from the game's receive queue: *data is set to where the message sits in the queue (it
    is not copied) and *tag to the sender's player number, read from the message's two-byte head. Out: its length in
    bytes, or 0 when the queue is empty. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called each time the game reads a message from the other players (CngRecvMsg).
-   Games: Both games.
-   Versions: Japanese. */
+   Called each time the game reads a message from the other players (CngRecvMsg). */
 // src: MH1 0x00231AC0
 int mcsls_app_pull(u8 **data, int *tag) {
     int h;
@@ -389,34 +365,26 @@ int mcsls_app_pull(u8 **data, int *tag) {
 
 /* Removes the game messages already read from the game's line of received messages and moves what is left to the
    front. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called after the game reads messages from the other players.
-   Games: Both games.
-   Versions: Japanese. */
+   Called after the game reads messages from the other players. */
 // src: MH1 0x00231B60
 void mcsls_app_purge(void) {
     CCnNetMsg_CnPurgeData(&app_recv_que, -1);
 }
 
 /* The handler for a player dropping out: does nothing. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   An entry of the session's table of handlers (_jump_tbl).
-   Games: Both games.
-   Versions: Japanese. */
+   An entry of the session's table of handlers (_jump_tbl). */
 // src: MH1 0x00231130
 void mcsls_r0_user_drop(void) {
 }
 
 /* The handler for an error: does nothing. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   An entry of the session's table of handlers (_jump_tbl).
-   Games: File 1 only.
-   Versions: Japanese. */
+   An entry of the session's table of handlers (_jump_tbl). */
 // src: MH1 0x00231140
 void mcsls_r0_error(void) {
 }
 
 /* The handler for closing the session: does nothing. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   An entry of the session's table of handlers (_jump_tbl).
-   Games: File 1 only.
-   Versions: Japanese. */
+   An entry of the session's table of handlers (_jump_tbl). */
 // src: MH1 0x00231150
 void mcsls_r0_close(void) {
 }
@@ -428,10 +396,7 @@ void mcsls_r0_close(void) {
    Runs every frame of an online game. A failed send is error 2 (code 4; 0x10 when the game has stalled too long). Name:
    from Monster Hunter 1's decomp (mh1-xbox).
 
-   How the games differ: File 1's budget test is the wrong way round (see the @bug note); File 2's is right.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 1's budget test is the wrong way round (see the @bug note); File 2's is right. */
 // src: MH1 0x00231B70
 void mcsls_send(void) {
     int n;
@@ -499,9 +464,7 @@ void mcsls_send(void) {
      0x40, 0x50  game data (whole or a piece): into the player's own line of received messages
      0x70, 0x80  game data in another form: stored as 0x40 / 0x50 without its extra byte
    A packet from a player number out of range is the session's sync error; so is one that claims to be from ourselves,
-   except kind 0x60 (from the server).
-   Games: Both games.
-   Versions: Japanese. */
+   except kind 0x60 (from the server). */
 // src: MH1 mcsls_recv (mh1-xbox mcsls_r0_nm.c): the same steps; Outbreak's differences written from the assembly
 void mcsls_recv(void) {
     CCnNetMsg *rb = &tcp_recv_buff;

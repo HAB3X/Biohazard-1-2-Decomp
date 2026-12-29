@@ -6,10 +6,7 @@
 #include "room_model_keys_f2.h"
 
 /* Moves a model of the room up and down by a table of keys, with a sound at both ends, and sets a flag of the player.
-   Job_CreateResourceCallback hands it on to be run.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Job_CreateResourceCallback hands it on to be run. */
 void ModelTask_MoveByKeysThenFlag(SwayTask *t) {
     s8 n;
     RoomModelMats *room = &D_00470090;
@@ -55,10 +52,7 @@ void ModelTask_MoveByKeysThenFlag(SwayTask *t) {
 }
 
 /* Turns a model of the room by a table of keys, with a sound as it starts.
-   Job_ShowModelsTurnAndMove hands it on to be run.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Job_ShowModelsTurnAndMove hands it on to be run. */
 void ModelTask_TurnByKeys(SwayTask *t) {
     s8 n;
     RoomModelMats *room = &D_00470090;

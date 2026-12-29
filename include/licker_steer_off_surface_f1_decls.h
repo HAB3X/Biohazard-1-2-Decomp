@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > licker_steer_off_surface_f1_decls.h */
+/* FILE 1 ONLY | include > licker_steer_off_surface_f1_decls.h */
 #ifndef LICKER_STEER_OFF_SURFACE_F1_DECLS_H
 #define LICKER_STEER_OFF_SURFACE_F1_DECLS_H
 

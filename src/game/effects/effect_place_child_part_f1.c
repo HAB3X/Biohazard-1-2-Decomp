@@ -2,16 +2,15 @@
 /* How a child part of an effect follows the effect's track (File 1). */
 
 #include "common.h"
+#include "effect_switches.h"
 #include "effect_place_child_part_f1_decls.h"
 
 /* Places one child part of an effect from the effect's track number `id` (counted from 1): where it is (turned with
    what the effect rides on), its angles and size, the fade of each of its channels of type 11 and, with mark 0x200,
    its texture offsets. With mark 0x400 it is pulled toward the camera. Returns 1, or 0 when there is no part or no
    track. `arg` is not used. The effect updates in player_f1.c call it each frame for each part.
-   Name: worked out from what it does.
-   match: a switch with one case for the channel's type, so the other types jump back to the loop's test.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   match: a switch with one case for the channel's type, so the other types jump back to the loop's test. */
 s8 Effect_PlaceChildPartFromTrack(Obj250L *e, PlacedPart *p, s32 id, s32 arg) {
     SampledXform x;
     Vec3 out;
@@ -45,7 +44,7 @@ s8 Effect_PlaceChildPartFromTrack(Obj250L *e, PlacedPart *p, s32 id, s32 arg) {
                 break;
             }
         }
-        if (e->unk23C & 0x200) {
+        if (e->tableFlags & EFFECT_TABLE_SLIDE) {
             Effect_SampleTextureOffsets(e, (TextureOffsets *)p, e->unk206, id - 1);
         } else {
             p->unk20 = 0;
@@ -62,7 +61,7 @@ s8 Effect_PlaceChildPartFromTrack(Obj250L *e, PlacedPart *p, s32 id, s32 arg) {
         p->rot = x.rot;
         p->scale = x.scale;
         p->color[0] = p->color[1] = p->color[2] = 1.0f;
-        if (e->unk23C & 0x400) {
+        if (e->tableFlags & EFFECT_TABLE_TO_CAMERA) {
             p->pos[0] += e->mtxCopy.m[3][0];
             p->pos[1] += e->mtxCopy.m[3][1];
             p->pos[2] += e->mtxCopy.m[3][2];

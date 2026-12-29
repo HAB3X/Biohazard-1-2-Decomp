@@ -6,13 +6,12 @@
    For programmers: this is its own file because it was built with compiler 3.0b38 (or b22) at level 4, unlike
    settings_menu_steps.c beside it (3.0.3) and the rest of the overlay (3.0b52 -O3). The original writes `slt $at`
    before `lui $at`, which 3.0.3 never does, and matches only at level 4.
-   Games: Both games.
+
    Versions: Japanese (File 1's European disc has no online play, so it will not have this file). */
 #include "common.h"
 #include "ctrl.h" /* match: gMenuPad as the Ctrl struct it is (ctrl.h says why) */
 #include "ctrl_bits.h"
 #include "netwk_yn.h"
-#include "capcom/yn.h"
 #include "collection_f2.h"
 #include "online_lobby_menus_decls.h"
 #include "online_lobby_network_settings_decls.h"
@@ -71,9 +70,7 @@
    What comes out. 0: the list stays up, call again next frame. 1: the player chose a setting and it is ready to
    use. 2: the player asked for the disc's setup guide. -1: the player pressed cancel on the list (the caller then
    asks "leave?"). -2: the memory card changed, or the proxy pages closed: the caller reads the list again.
-   Name: worked out from what it does.
 
-   Games: Both games.
    Versions: Japanese. File 2 has one more check in step 18 (it refuses a dial-up setting); File 1 does not. File 1's
    European disc has no online play, so it will not have this function. */
 s32 Yn_NetcnfMenuMove(void) {
@@ -112,10 +109,10 @@ s32 Yn_NetcnfMenuMove(void) {
            "proxy settings", 2 and up are the settings from the memory card.
            First say what to draw: the list's pictures (1), its row of button names (set 2 on the top two rows, set
            4 on a setting), its text (screen 1) and its help line (line 1; wording 0, 1 or 2 by row, with every
-           setting sharing wording 2). What unk4C is for is not known; the list always has 1 there. */
+           setting sharing wording 2). Its title is number 1. */
         W->drawnParts = 1;
         W->buttonSet = !(W->listDetail >= 2) ? 2 : 4;
-        W->unk4C = 1;
+        W->title = 1;
         W->screen = YN_SCREEN_LIST;
         W->help = YN_HELP_LIST;
         r = W->listDetail;
@@ -217,11 +214,11 @@ s32 Yn_NetcnfMenuMove(void) {
            button names set 2, text screen 0x15, help line 0x1E. */
         w->drawnParts = 3;
         W->buttonSet = 2;
-        W->unk4C = 0x13;
+        W->title = 0x13;
         W->screen = 0x15;
         W->help = 0x1E;
         W->helpVariant = 0;
-        /* The card check takes several frames and answers below 0 until it has looked at both slots. */
+        /* The card check takes several frames and answers below 0 until it has read the card in slot 1. */
         if (yn_mc_device_check_all(&W->cardCheck) >= 0) {
             /* Note which slots hold a card: one bit for slot 1 and one for slot 2, from the check's two results
                (the card check's two sets of slot marks: cards that can be used, and cards not formatted). */
@@ -318,7 +315,7 @@ s32 Yn_NetcnfMenuMove(void) {
            names set 2, the proxy choice's text and help line. */
         W->drawnParts = 15;
         W->buttonSet = 2;
-        W->unk4C = 0x13;
+        W->title = 0x13;
         W->screen = YN_SCREEN_PROXY_USE;
         W->help = YN_HELP_PROXY_USE;
         W->helpVariant = 0;
@@ -360,7 +357,7 @@ s32 Yn_NetcnfMenuMove(void) {
            it; the help line follows the row the cursor (W->menuCursor) is on. */
         W->drawnParts = 16;
         W->buttonSet = 2;
-        W->unk4C = 0x13;
+        W->title = 0x13;
         W->screen = YN_SCREEN_PROXY_FIELDS;
         W->help = YN_HELP_PROXY_HOST;
         W->helpVariant = W->menuCursor;

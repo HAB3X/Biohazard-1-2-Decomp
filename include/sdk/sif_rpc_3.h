@@ -1,11 +1,9 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SMT3_SIF_RPC_H
 #define SMT3_SIF_RPC_H
 
-#include "sdk/common_12.h"
 
 /* EE SIF RPC queue and server records shared by file and sound services. */
 

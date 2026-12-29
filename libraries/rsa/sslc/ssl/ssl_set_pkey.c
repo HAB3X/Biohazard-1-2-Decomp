@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_set_pkey.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_set_pkey.c).
-   ssl_set_pkey: stores a private key in the slot for its type, dropping a certificate that does not match it.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   ssl_set_pkey: stores a private key in the slot for its type. */
 /*
  * ssl_set_pkey, from ssl/ssl_rsa.c.
  */
@@ -79,6 +78,8 @@ extern char D_0071E130[];
 #undef __FILE__
 #define __FILE__ D_0071E130
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_set_pkey.c ssl_set_pkey
+/* Stores a private key in the slot for its kind. When the certificate already in that slot does not match the key, it
+   removes that certificate and fails without storing the key. Out: 1, or 0. */
 #line 218
 int ssl_set_pkey(c,pkey)
 CERT *c;

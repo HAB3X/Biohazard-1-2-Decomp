@@ -5,8 +5,7 @@
    Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
    channel is one track of a sound, such as the left or the right; the decoder (unpacker) turns packed sound data back
    into sound values.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxt.h"
 #include "cri/adxerrs.h"
 
@@ -15,9 +14,7 @@ extern char E02080837_ADXT_GetNumSmplObuf_parameter_error[];
 /* Gives how many unpacked sound values (samples, one measurement of the sound wave each) of one channel (the left or
    the right speaker's sound) are waiting to be played; -1 with an error report when no player is given or the channel
    number is below 0. ADXT_GetTimeSfreq2 calls it to work out how far a sound has played.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxt.c ADXT_GetNumSmplObuf
 int ADXT_GetNumSmplObuf(AdxtObj *adxt, int ch) {
     SfdSj *sjo;

@@ -8,10 +8,7 @@
 /* Moves a model of the room by the ten curves of its row in the room's file (three angles, a place and a sound), and
    puts it back where that is asked for. It ends early when the room's step is no longer 4.
    @bug: the matrix is set, and the time goes on, once for each curve instead of once a frame.
-   Runs as entry 1 of the table that resolve_scenario_callback_pointer reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that resolve_scenario_callback_pointer reads. */
 void ModelTask_MoveByCurvesHere(CurveTask *t) {
     f32 rot[16];
     f32 value[10];

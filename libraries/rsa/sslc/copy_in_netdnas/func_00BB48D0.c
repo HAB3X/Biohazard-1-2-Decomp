@@ -12,8 +12,7 @@
    - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
    - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
      calls.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* Address names (func_...) of the functions this file calls, as the shared headers spell them; each line ties one
    to this copy's address, and its comment gives the library's likely name. */
@@ -26,9 +25,7 @@
    address as its name, because that name is already taken. */
 /* Frees a fingerprint working record: first wipes its running sum to zeros (so no secret is left in memory) and frees
    it, then frees the record itself.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BB48D0.c func_00BB48D0
 void func_006E4D98(RcomEvpDigest *ctx) {
     if (ctx->state) {

@@ -12,10 +12,7 @@
 #include "enums/actor_type.h"
 
 
-/* Sets the zone's flag when the player has the item, or takes the item from him, and shows its line.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Sets the zone's flag when the player has the item, or takes the item from him, and shows its line. */
 void Zone_SetFlagForItem(void *arg) {
     DrawObjFull *o = ((ZoneItemCheck *)arg)->who;
     ZoneItemCheck *z = arg;

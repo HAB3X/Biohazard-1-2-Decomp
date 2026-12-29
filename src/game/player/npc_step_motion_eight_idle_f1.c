@@ -2,11 +2,8 @@
 /* One scripted job of a computer-run person (an NPC: a survivor the game runs, not a player): waiting for a signal,
    then moving in "way 8" until the move is over.
 
-   Words used here: an NPC's "way" is a number for how it is moving at the moment. Way 0 is its normal way; what way 8
-   looks like is not known yet.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Words used here: an NPC's "way" is a number for how it is moving at the moment. Way 0 is its normal way; way 8
+   plays a requested animation. */
 
 #include "common.h"
 #include "object.h"
@@ -55,11 +52,7 @@ typedef struct NpcCycle NpcCycle;
 
    The pieces, by the number in n->scriptStep[2]:
         0  wait for the signal; when it comes, ask for the move and tell the other players
-        1  wait for the move to finish, then back to the normal way
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+        1  wait for the move to finish, then back to the normal way */
 void Npc_StepMotionEightIdle(Thing *t) {
     Npc *n = (Npc *)t; /* the same person, seen as an NPC so its NPC fields have names */
 

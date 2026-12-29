@@ -1,5 +1,5 @@
 /* FILE 1 ONLY | game > player > net_recv_flag_msg_f1.c */
-/* One function of File 1: Net_RecvFlagMsg. */
+/* How File 1 applies another player's message about the game's shared state: flags, locks, claims, timers. */
 
 #include "common.h"
 #include "ver.h"
@@ -26,17 +26,11 @@
         longer the latest is let go;
      4  switch moves (RoomSwitches_BroadcastChanges's message): each switch's counter goes down;
      5  a player left: the machine that settles owners frees that player's room marks;
-     6  one byte of a network record (gNetMsg; not known yet);
+     6  an enemy set is let go, or held again (EnemySet.released: a waiting enemy may start);
      7  a door locked or unlocked, with its pose (Door_SetLockedAndBindPose);
      9  an item used from afar (Item_RunRemoteOperation);
-     10 three numbers of a player's tables (D_0048BE24 to D_0048BE2C; not known yet).
-   Called by dispatch_received_gameplay_message, dispatch_single_gameplay_message, func_00821950 and sync_host_sub.
-   Name: worked out from what it does.
-   Code note: a draft. It does what the original does, but 105 of the original's 258 machine instructions differ (the
-   count on the line below).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     10 one of the script's timers for a player (gWorldState.timers: on, arg, count).
+   Called by dispatch_received_gameplay_message, dispatch_single_gameplay_message, func_00821950 and sync_host_sub. */
 void Net_RecvFlagMsg(RoomNetMsgF1 *m) {
     s32 i;
 
@@ -86,7 +80,7 @@ void Net_RecvFlagMsg(RoomNetMsgF1 *m) {
     case 3: {
         ClaimAnswerF1 *b = &m->u.answer;
 
-        if (b->granted != 0) {
+        if (b->refused != 0) {
             if (gGame.playerNo == b->holder && gWorldState.claimCount[b->claim] == b->value) {
                 gWorldState.claimTime[b->claim] = 0;
             }
@@ -111,7 +105,7 @@ void Net_RecvFlagMsg(RoomNetMsgF1 *m) {
         }
         break;
     case 6:
-        gNetMsg[m->u.released.set][0x5E] = m->u.released.value;
+        gEnemySets[m->u.released.set].released = m->u.released.value;
         break;
     case 7:
         Door_SetLockedAndBindPose(m->u.lock.room, m->u.lock.bit, m->u.lock.on);

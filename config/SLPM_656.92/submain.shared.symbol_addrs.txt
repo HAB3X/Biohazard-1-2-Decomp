@@ -148,7 +148,8 @@ build_movie_sprite_packet = 0x0034C5C0; // type:func guess
 rebuild_movie_packets = 0x0034C880; // type:func guess
 upload_and_draw_movie_frame = 0x0034CA00; // type:func guess
 draw_movie_frame = 0x0034CB60; // type:func guess
-redraw_movie_frame = 0x0034CBE0; // type:func guess
+// src: BEHAVIOUR builds the drawing packets for a movie's size; with 1 passed, upload_and_draw_movie_frame draws nothing (was redraw_movie_frame)
+Movie_PreparePackets = 0x0034CBE0; // type:func
 // src: BEHAVIOUR code: clears the area and lays out the work and upload areas of the movie player
 setup_movie_player_memory = 0x0034CC60; // type:func guess
 create_movie_player = 0x0034CD90; // type:func guess
@@ -175,7 +176,7 @@ Movie_StartOptionsLoop = 0x0034E220; // type:func
 Movie_PlayDemo = 0x0034E3E0; // type:func
 func_0034B080 = 0x0034E4B0; // type:func
 func_0034B0C0 = 0x0034E4F0; // type:func
-// src: BEHAVIOUR body: clears the score records, the record log and the event-done tables, counts item kinds; called by prepare_current_scenario_resource_subsystems
+// src: BEHAVIOUR body: clears the score records, the record log and the event-done tables, counts the scenario's events; called by prepare_current_scenario_resource_subsystems
 Records_ClearForScenario = 0x0034E5A0; // type:func
 func_0034B260 = 0x0034E700; // type:func
 // src: BEHAVIOUR code: walks the scenario's second event table (D_00359AF0[D_00359AC0[scenario]][1]) and awards the events whose condition 1 argument is op
@@ -193,7 +194,7 @@ award_scenario_event = 0x0034F060; // type:func guess
 get_slot_share_percents = 0x003504D0; // type:func guess
 can_show_player = 0x00350710; // type:func guess
 Score_GetEventsFoundPercent = 0x00350C40; // type:func guess
-Stats_GetItemsFoundPercent = 0x00350CE0; // type:func guess
+Stats_GetEventsFoundPercent = 0x00350CE0; // type:func guess
 f2_D_00353430 = 0x00353430;
 f2_D_00353470 = 0x00353470;
 f2_D_00353F60 = 0x00353F60;
@@ -286,7 +287,8 @@ D_0035BB48 = 0x0035F810;
 D_0035BC38 = 0x0035F920;
 D_0035BC48 = 0x0035F948;
 D_0035BC58 = 0x0035F958;
-D_00360100 = 0x00361910;
+// src: BEHAVIOUR gMsgWork.objs (0x130): the message's 8 characters; Msg_FindFreeCharacter hands them out
+gMsgCharacters = 0x00361910;
 // src: BEHAVIOUR helpers_own1_f2.c declares it as ScoreRecords; the score function and the per-frame statistics add to its .dist, .status1, .status2
 gScoreRecords = 0x0038ADD0;
 D_00389698 = 0x0038AE18;
@@ -310,7 +312,6 @@ gGamePlayFrames = 0x004912B8;
 D_0048BF88 = 0x004912C8;
 D_0048BF9B = 0x004912DB;
 D_0048BF9C = 0x004912DC;
-f2_D_004A0002 = 0x004A0002;
 // src: BEHAVIOUR Material entries indexed by material id
 gMaterials = 0x004C4290;
 f2_D_004E0004 = 0x004E0004;
@@ -343,8 +344,8 @@ D_0035D430 = 0x00541F50;
 D_0035D470 = 0x00541F90;
 // src: BEHAVIOUR alloc_record_node takes the node at index gRecordFreeCount from it, so it is the stack of free record nodes
 gRecordFreeStack = 0x00542B90;
-// src: BEHAVIOUR Tells whether a position is nearer to the camera than the distance a table gives for the range (measured from
-Zone_IsNearCamera = 0x00596A60;
+// src: BEHAVIOUR answers 1 when a point is nearer the camera than the range allows (was Zone_IsNearCamera)
+Camera_IsPointInRange = 0x00596A60;
 Model_AdjustRootY = 0x005A6DC0;
 Coll_GetFloorHeight = 0x005F2B60;
 // src: BEHAVIOUR builds a part's matrix from scale, angles, position and the parent matrix (pool_f1.c, pool_place_part_f2.c)
@@ -357,7 +358,8 @@ choose_actor_auxiliary_geometry = 0x0068E1F0;
 scan_sixty_four_auxiliary_lights = 0x0068E710;
 route_global_light_publication = 0x0068E820;
 select_top_two_eligible_lights = 0x0068EB50;
-sample_position_sector = 0x0068FBB0;
+// src: BEHAVIOUR lights what is drawn at a point by the two strongest lights there; it gives nothing back (was sample_position_sector, COMMUNITY label)
+Lights_SelectAtPoint = 0x0068FBB0;
 set_shadow_from_shadow_def = 0x006CE220;
 // src: BEHAVIOUR include/game.h GameState at this address
 gGame = 0x004912A0;
@@ -449,8 +451,8 @@ D_0048AF30 = 0x00490190;
 gRoomState = 0x00490210;
 D_0048B5B0 = 0x00490810;
 D_0048B9C0 = 0x00490C24;
-// src: BEHAVIOUR script op 0x164 sets bit w0, the enemy group that is gone (SCR_OP_SET_ENEMY_GROUP_GONE, docs/SCRIPT_OPCODES.md); saved with the suspended game (read-names)
-gEnemyGroupsGone = 0x00490F24;
+// src: BEHAVIOUR script op 0x164 sets bit w0 to switch the enemy group on and 0x165 clears it; gamework.c leaves out a set whose bit is clear
+gEnemyGroupsOn = 0x00490F24;
 // src: BEHAVIOUR Map_ShowLevel sets a level's bit and Map_IsLevelShown tests it; saved with the suspended game (read-names)
 gShownMapLevels = 0x00491144;
 D_0048BDE2 = 0x00491146;
@@ -462,7 +464,8 @@ gEnemySets = 0x00760630;
 gRoomItems = 0x00397B40;
 // src: BEHAVIOUR 32 room object slots
 gRoomObjects = 0x00396E10;
-D_0049010C = 0x0049010C;
+// src: BEHAVIOUR Enemy_CountKillForPlayer adds one to the killer's byte, up to 100 (was D_0049010C)
+gKillCounts = 0x0049010C;
 // src: BEHAVIOUR gamedecl.h comment: per event flag, who set it + 1; test_event_condition compares it with our player number + 1
 gEventFlagOwners = 0x00490F44;
 D_00491188 = 0x00491188;

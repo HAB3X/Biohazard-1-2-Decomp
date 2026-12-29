@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > tentacle tip > step_tables_f1.c */
-/* The tentacle tip (enemy type 55), File 1: its table of actions, and the tables of steps inside three of them.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The tentacle tip (enemy type 55), File 1: its table of actions, and the tables of steps inside three of them. */
 #include "tentacle_tip_steps.h"
 
 /* The actions, by the number in act[0]. */
@@ -25,7 +22,7 @@ EnemyStep D_006D8100[10] = {
     TentacleTip_WalkToTargetB, /* 5: walk to the target, the faster way */
     TentacleTip_TurnToTarget, /* 6: turn to face the target */
     TentacleTip_SeekItem, /* 7: look for an item */
-    TentacleTip_HeadForItem, /* 8: head for an item */
+    TentacleTip_WaitByItem, /* 8: stand by an item */
     TentacleTip_GlideToSentPose, /* 9: glide to the pose another machine sent */
 };
 

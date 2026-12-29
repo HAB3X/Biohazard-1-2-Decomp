@@ -15,14 +15,9 @@
 #include "enemy_choose_answer_to_target_decls.h"
 
 
-/* match: (his file gives no note for these settings) */
-#pragma pack(0)
 /* Chooses an enemy's reaction code (0..5) toward its target from policy mode unkC27 (0..9), the target's distance
-   and sight checks.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far) {
+   and sight checks. */
+s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 angle, s32 flags, f32 range) {
     s32 result = 0;
     VictimPolicyView *p = (VictimPolicyView *)t->target;
     u16 r1;
@@ -33,11 +28,11 @@ s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far) {
     }
     switch (t->unkC27) {
     case 0:
-        if (Npc_MayInteractWith(t, p, range, far, a) != 0) {
+        if (Enemy_NoticesCharacter(t, p, angle, range, flags) != 0) {
             result = 4;
             break;
         }
-        if (t->targetDist > far) {
+        if (t->targetDist > range) {
             result = 1;
         } else {
             result = 3;
@@ -49,8 +44,8 @@ s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far) {
             break;
         }
         if ((random_number(1) & 1) != 0 &&
-            Npc_MayInteractWith(t, p, range, far, a) != 0 &&
-            Enemy_Notices(p, t, 0x8000, far, a) != 0) {
+            Enemy_NoticesCharacter(t, p, angle, range, flags) != 0 &&
+            Enemy_Notices(p, t, 0x8000, range, flags) != 0) {
             result = 4;
             break;
         }
@@ -66,8 +61,8 @@ s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far) {
             break;
         }
         if ((random_number(1) & 1) != 0 &&
-            Npc_MayInteractWith(t, p, range, far, a) != 0) {
-            if (p->unkB9B == 2 || Enemy_Notices(p, t, 0x8000, far, a) != 0) {
+            Enemy_NoticesCharacter(t, p, angle, range, flags) != 0) {
+            if (p->unkB9B == 2 || Enemy_Notices(p, t, 0x8000, range, flags) != 0) {
                 result = 4;
                 break;
             }
@@ -81,7 +76,7 @@ s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far) {
     case 4:
         r1 = random_number(1) % 10;
         r2 = (random_number(1) & 3) + 3;
-        if (Npc_MayInteractWith(t, p, range, far, a) != 0) {
+        if (Enemy_NoticesCharacter(t, p, angle, range, flags) != 0) {
             result = 4;
             break;
         }
@@ -96,7 +91,7 @@ s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far) {
             result = 1;
             break;
         }
-        if (Npc_MayInteractWith(t, p, range, far, a) != 0) {
+        if (Enemy_NoticesCharacter(t, p, angle, range, flags) != 0) {
             result = 4;
             break;
         }
@@ -109,7 +104,7 @@ s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far) {
     case 6:
         r1 = random_number(1) % 10;
         r2 = (random_number(1) & 3) + 3;
-        if (Npc_MayInteractWith(t, p, range, far, a) != 0) {
+        if (Enemy_NoticesCharacter(t, p, angle, range, flags) != 0) {
             result = 4;
             break;
         }
@@ -123,8 +118,8 @@ s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far) {
             break;
         }
         if ((random_number(1) & 1) != 0 &&
-            Npc_MayInteractWith(t, p, range, far, a) != 0 &&
-            Enemy_Notices(p, t, 0x8000, far, a) != 0) {
+            Enemy_NoticesCharacter(t, p, angle, range, flags) != 0 &&
+            Enemy_Notices(p, t, 0x8000, range, flags) != 0) {
             result = 4;
             break;
         }
@@ -144,8 +139,8 @@ s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far) {
             break;
         }
         if ((random_number(1) & 1) != 0 &&
-            Npc_MayInteractWith(t, p, range, far, a) != 0) {
-            if (p->unkB9B == 2 || Enemy_Notices(p, t, 0x8000, far, a) != 0) {
+            Enemy_NoticesCharacter(t, p, angle, range, flags) != 0) {
+            if (p->unkB9B == 2 || Enemy_Notices(p, t, 0x8000, range, flags) != 0) {
                 result = 4;
                 break;
             }
@@ -163,8 +158,8 @@ s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far) {
     case 9:
         if ((f32)p->hp < 0.5f * (f32)p->maxHp) {
             if ((random_number(1) & 1) != 0 &&
-                Npc_MayInteractWith(t, p, range, far, a) != 0 &&
-                Enemy_Notices(p, t, 0x8000, far, a) != 0) {
+                Enemy_NoticesCharacter(t, p, angle, range, flags) != 0 &&
+                Enemy_Notices(p, t, 0x8000, range, flags) != 0) {
                 result = 4;
                 break;
             }
@@ -191,15 +186,14 @@ s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far) {
         break;
     case 1:
     default:
-        if (Npc_MayInteractWith(t, p, range, far, a) != 0) {
+        if (Enemy_NoticesCharacter(t, p, angle, range, flags) != 0) {
             result = 4;
             break;
         }
-        if (t->targetDist > far) {
+        if (t->targetDist > range) {
             result = 1;
         }
         break;
     }
     return result;
 }
-#pragma pack reset

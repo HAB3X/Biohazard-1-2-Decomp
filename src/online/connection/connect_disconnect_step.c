@@ -5,10 +5,7 @@
    lost.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/main/net/netdev16.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   LICENSES/borrowed-mh1.txt): src/main/net/netdev16.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_tcp.h"
 #include "connect_disconnect_step_decls.h"
@@ -17,9 +14,7 @@
    down, then clears the caller's counters, goes back to handler 0 and answers NET_STEP_STOPPED (4). Answers 0 while it
    is busy. The connection code (_device_check, from the handler table) runs it each frame while disconnecting. Each
    call also moves the progress bar one place on (InetSys.progress).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x002399A0
 int prot_02(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s16 *retries, s16 *retries2, s8 *err) {
     /* Move the progress bar on by one, to at most its end. */
@@ -64,9 +59,7 @@ int prot_02(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
 
    How the connection differs: type 1 is a LAN adaptor (Ethernet cable), set up with fixed addresses (mode 0), by DHCP
    (1) or by PPPoE (2: the dial-up rules run over the cable); types 2 and 3 are a modem or another PPP device.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 int InetDisconnectAll(s8 *step, s16 *timer) {
     s32 ret;
 

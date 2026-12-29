@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC0B68.c */
 /* NETHTTP.BIN: part of RSA's library under SSL-C (RSA's secure-connection library). The library keeps a date and time
    in a time record of its own.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_001C48E8 memset
@@ -14,9 +13,7 @@
    into the caller's time record. Out: the record, or 0 on failure.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by NETHTTP.BIN, the program the online lobby's web browser fetches pages with, for its secure (https)
-   connections.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   connections. */
 // src: PES6 src/overlays/https/func_00BC0B68.c func_00BC0B68
 HttpsTime *R_mtime_offset(HttpsTime *out, const HttpsTime *from, s64 seconds, s32 nanoseconds) {
     HttpsPlatformTime value;

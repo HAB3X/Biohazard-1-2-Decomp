@@ -69,7 +69,7 @@ void init_cached_render_mode(s32 keep);
 void init_movie_player(void);
 void init_transition_frontend(void);
 void initialize_model_part_record_arena(s32 count);
-void invoke_overlay_810F40_in_mode1(void);
+void Session_NotifyRoomLoaded(void);
 s32 is_player_in_session(s32 i);
 void load_cutscene_texture_list_key_3000(u8 n);
 void load_default_texture_list_at_key_2500(void);
@@ -77,7 +77,7 @@ void load_demo_common_textures(s32 *tex);
 void load_demo_shared_textures(void);
 void load_effect_texture_list(void);
 void load_effect_texture_list_2(void);
-s32 load_event_list(u32 addr);
+s32 Item_LoadSpecialMessagesF2(u32 addr);
 s32 load_event_list_to_addr(u32 addr);
 void load_font_file(u32 n);
 s32 load_item_message_event_list(u32 addr);
@@ -110,7 +110,7 @@ void release_all_motion_cache_tokens(void);
 void release_all_motion_handles(u16 *anims);
 void release_asset_key_range_from_pair_table(s32 n);
 void release_cached_models(void);
-void release_common_ui_keys_1_to_6(void);
+void Title_ReleasePictures(void);
 void release_extra_motion_stores(void);
 void release_model_alt_status_gate(Slot1468 *m);
 void release_model_and_node_ownership(Slot1468 *m);
@@ -140,7 +140,7 @@ s32 restore_channel_level_and_unpause(s32 n);
 void return_to_front_end(void);
 void run_boot_task(Task *t);
 void run_frame_tasks(void);
-void select_stream_backend_afs_entry_by_name(s32 slot, const char *name);
+void Stream_AppendPlaylistFile(s32 slot, const char *name);
 void service_adx_vblank(void);
 void service_sound_bank_queue(void);
 void service_stream_volume_ramps(void);
@@ -156,7 +156,7 @@ void start_session_options(void);
 void Stream_StopChannel(s32 n);
 u16 take_material_slot(void);
 u8 * take_node_block(void);
-s32 test_any_room_owner_by_session_mode(s32 player);
+s32 Session_IsPlayerInRoom(s32 player);
 s32 EnemySet_IsInPlayersArea(EnemySet *e);
 void unpause_three_nonnull_stream_channels(void);
 void update_all_controllers(void);
@@ -293,7 +293,7 @@ extern char D_00238D50[];
 extern char D_00239B90[];       /* "1000" */
 extern f32 D_00239C88;    /* 59.94 Hz */
 extern f32 D_00239CFC;
-extern s8 D_00239F50[3]; /* channels per stream */
+extern s8 gStreamChannelCounts[3]; /* channels per stream */
 extern u8 D_00239F58[8];        /* name slots, 0xFF terminated */
 extern u8 D_00239F68[2]; /* the debug text's font sizes (width, height) */
 extern u8 D_00239F69[2];
@@ -395,7 +395,7 @@ extern s32 gDebugFont[];
 s32 init_audio_streams(void);
 extern char D_00231C80[];
 extern char D_00231CA0[];
-void release_motion_families_one_and_two(void);
+void Motion_ReleaseRoomFamilies(void);
 void load_character_motion_banks(u16 id);
 extern u16 gOptionsRoom[];    /* the room we are in: gOptions.room under its own name */
 extern u16 D_0048B7B0[];
@@ -415,7 +415,6 @@ extern s32 gCurrentTexture;
 extern s32 gClays;
 
 #ifdef VERSION_F2
-s32 begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero(s32 ptid, const char *name, void *dir, void *buf);
 void func_001B5920(void);
 extern char *D_002187F0[];
 extern char *D_00218A30[];
@@ -512,6 +511,13 @@ typedef struct {
     u8 slotOfCharacter[8];  /* 0xA34 */
 } TalkWorkSlots;
 extern TalkWorkSlots gTalkWork;
+#endif
+
+#ifdef VERSION_F1_PAL
+void add_language_to_file_name(char *name);
+#endif
+#ifdef VERSION_F2_PAL
+extern char *gSpeechLanguageSuffixes[];     /* per language, the letters a speech file's name ends with */
 #endif
 
 #endif

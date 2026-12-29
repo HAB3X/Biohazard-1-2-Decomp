@@ -16,8 +16,7 @@
      for another.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
    - Montgomery speed-up: a way of doing many multiply-and-take-remainder sums against the same number quickly.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* The shared headers below still use the address names (func_...) of the decomp the code came from; these lines
    turn them into the library's own names. */
@@ -45,9 +44,7 @@ extern void *memset(void *dst, int value, size_t size);
    out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA8478.c func_00BA8478
 int bn_mont_ctx_new_word(int method, MontgomeryWork **out) {
     MontgomeryAllocation *allocation = R_malloc(sizeof(*allocation));

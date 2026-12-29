@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > player_38_f2_decls.h */
+/* FILE 2 ONLY | include > player_38_f2_decls.h */
 #ifndef PLAYER_38_F2_DECLS_H
 #define PLAYER_38_F2_DECLS_H
 
@@ -8,7 +8,7 @@
 #include "actor_f2.h"
 
 ItemInfo * ItemSlot_GetInfo(u8 i);
-s32 single_actor_special_reason_or_slot_flag(DrawObjFull *o);
+s32 Partner_KeepsGunLevel(DrawObjFull *o);
 void Geom_PitchAndHeadingTo(s16 *angle, f32 *from, f32 *to);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 extern EnemySet gEnemySets[];

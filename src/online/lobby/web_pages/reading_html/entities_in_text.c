@@ -1,12 +1,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > reading html > entities_in_text.c */
-/* NETWK.BIN: replaces the HTML entities in a text by the one character each stands for. File 1 has five of them
-   ("&lt;", "&gt;", "&quot;", "&amp;", "&nbsp;"); File 2 adds the numeric forms of the two quotes ("&#034;", "&#34;",
-   "&#039;", "&#39;"). File 2 calls it text_token_expand.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* NETWK.BIN: replaces the HTML entities in a text by the one character each stands for. Japanese File 1 has five of
+   them ("&lt;", "&gt;", "&quot;", "&amp;", "&nbsp;"); US File 1 and File 2 add the numeric forms of the two quotes
+   ("&#034;", "&#34;", "&#039;", "&#39;"). File 2 calls it text_token_expand. */
 #include "common.h"
 #include "capcom/libc.h"
-#include "capcom/lobby_net.h"
 #include "entities_in_text_decls.h"
 #ifdef VERSION_F2
 #define check_special_character text_token_expand
@@ -25,8 +22,6 @@ char *gEntityNames[ENTITY_COUNT] = {
 #endif
 };
 #ifdef VERSION_F2
-/* Games: File 2 only.
-   Versions: Japanese. */
 char gEntityChars[9] = { 0x3C, 0x3E, 0x22, 0x26, 0x20, 0x22, 0x22, 0x27, 0x27 };
 #else
 #endif
@@ -39,10 +34,7 @@ char gEntityChars[9] = { 0x3C, 0x3E, 0x22, 0x26, 0x20, 0x22, 0x22, 0x27, 0x27 };
    of the two quote marks ("&#034;", "&#34;", "&#039;", "&#39;") and calls this function text_token_expand.
    Runs when the browser reads a picture's or a form box's text setting (<IMG ALT>, <INPUT ALT>, <INPUT VALUE>), so the
    player sees "<" and not "&lt;".
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void check_special_character(char *s) {
     char *p;
     char *e;

@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > giant bee > giant_bee_steering_f2.c */
 /* The giant bee (enemy type 6), File 2's own: steering toward a point and bobbing up and down. They are the same as
-   File 1's in giant_bee_steering_f1.c.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 1's in giant_bee_steering_f1.c. */
 
 #include "common.h"
 #include "thing.h"
@@ -18,11 +15,7 @@ void flvecRotY(f32 angle, f32 *dst, f32 *src);
 
 /* Returns v as it is; it does nothing in the game.
    When the game runs it: from the bee's movement code. Code note: it keeps the original's order of steps so it rebuilds
-   exactly.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   exactly. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
@@ -32,11 +25,7 @@ static inline f32 Identity_F32(f32 v) {
    is near (within ten times its set's first setting, params[0], and at least 50 game units) or within about 5 degrees
    of straight ahead.
    When the game runs it: each frame of a chase or a hover; you see it curve toward you. In: t, the bee; ang, the turn
-   from its flight heading to the point; target, the point. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   from its flight heading to the point; target, the point. Out: nothing. */
 void GiantBee_SteerTowardPoint(Thing *t, s16 ang, Vec3 *target) {
     Vec3 off;
     f32 dx = target->x - t->pos[0];
@@ -63,11 +52,7 @@ void GiantBee_SteerTowardPoint(Thing *t, s16 ang, Vec3 *target) {
    way. Any other mode moves the bob on one frame: its up-and-down speed changes by that amount, and the change turns
    round when the swing's time runs out. Over a floor it never sinks below the floor height.
    When the game runs it: each frame of a chase, hover or swoop; you see it bob as it flies. In: t, the bee; mode; idx,
-   the row (its kind). Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   the row (its kind). Out: nothing. */
 void GiantBee_Bob(Thing *t, s8 mode, s8 idx) {
     f32 vel;
     BeeTail *bee = (BeeTail *)t;

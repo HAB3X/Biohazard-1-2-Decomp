@@ -61,10 +61,7 @@ static inline void hold_until_there(DrawObjFull *o) {
 }
 
 /* Goes to its place at a door by sliding there while its motion plays.
-   Runs when Char_StepToDoorSpot calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_StepToDoorSpot calls it. */
 s32 Char_SlideToDoorSpot(DrawObjFull *o) {
     f32 d[3];
     MotInfo info;
@@ -127,7 +124,7 @@ s32 Char_SlideToDoorSpot(DrawObjFull *o) {
             if (w & 0xF000) {
                 ref = *Char_GetMotionRef(o, w & 0xFFFF);
                 Char_UnpackMotionRef(o, &info, &ref);
-                Actor_StartTrackMotionSet1(o, info.frame1, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
+                Actor_StartTrackMotionSet1(o, info.motion1, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
                 o->motionTracks2[1].endFrame = 0.0f;
             } else if (w & 0xFFF) {
                 Actor_StartTrackMotionSet1(o, w & 0xFFF, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
@@ -171,10 +168,7 @@ s32 Char_SlideToDoorSpot(DrawObjFull *o) {
 }
 
 /* Step 0x67: goes to the door, waits until it has opened by itself, and walks out, forwards or backwards as it stands.
-   Runs as entry 103 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 103 of the table that Char_RunKindStep reads. */
 void Char_StepWaitAndWalkOut(DrawObjFull *o) {
     o->moveFlags |= 0xD;
     o->flags |= 0x10000;
@@ -236,7 +230,7 @@ void Char_StepWaitAndWalkOut(DrawObjFull *o) {
         }
         break;
     case 4:
-        if (o->type == ACTOR_TYPE_PLAYER && o->atDoor != 0 && !((f32)o->timer0++ < D_006E78FC[o->doorAction * 4])) {
+        if (o->type == ACTOR_TYPE_PLAYER && o->atDoor != 0 && !((f32)o->timer0++ < gDoorTimings[o->doorAction * 4])) {
             o->act[3]++;
             Char_SetStopStatus(o);
         }
@@ -255,7 +249,7 @@ void Char_StepWaitAndWalkOut(DrawObjFull *o) {
         }
         break;
     case 6:
-        if (o->type == ACTOR_TYPE_PLAYER && o->atDoor != 0 && !((f32)o->timer0++ < D_006E78FC[o->doorAction * 4])) {
+        if (o->type == ACTOR_TYPE_PLAYER && o->atDoor != 0 && !((f32)o->timer0++ < gDoorTimings[o->doorAction * 4])) {
             o->act[3]++;
             Char_SetStopStatus(o);
         }
@@ -285,10 +279,7 @@ void Char_StepWaitAndWalkOut(DrawObjFull *o) {
 
 /* Steps 0x2C and 0x68: comes in through a door. Our own character is put at the end of its way at once, and its model
    follows.
-   Runs as entries 44 and 104 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 44 and 104 of the table that Char_RunKindStep reads. */
 void Char_StepWalkInFromDoor(DrawObjFull *o) {
     f32 v[3];
     f32 **bones = (f32 **)((BonesOfModel *)o->model)->bones;
@@ -411,10 +402,7 @@ void Char_StepWalkInFromDoor(DrawObjFull *o) {
 }
 
 /* Step 0x3A: comes in through a door as far as what stands ahead of it lets it.
-   Runs as entry 58 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 58 of the table that Char_RunKindStep reads. */
 void Char_StepWalkInUpToObstacle(DrawObjFull *o) {
     Vec3 v;
 
@@ -484,10 +472,7 @@ void Char_StepWalkInUpToObstacle(DrawObjFull *o) {
 }
 
 /* Steps 0x43 and 0x66: goes on on the other side of a door while its model catches up.
-   Runs as entries 67 and 102 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 67 and 102 of the table that Char_RunKindStep reads. */
 void Char_StepWalkOnThroughDoor(DrawObjFull *o) {
     o->moveFlags |= 0x1D;
     o->flags |= 0x10000;

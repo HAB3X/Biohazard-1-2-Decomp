@@ -78,7 +78,7 @@ typedef struct {
 } OwnerItemFx;
 
 s32 ItemActor_New(u16 id, s32 a);
-void Char_ShowHeldItem(OwnerItemFx *fx);
+void Task_ShowLoaderInHand(OwnerItemFx *fx);
 
 typedef struct {
     f32 color[4];
@@ -162,8 +162,8 @@ void start_motion_with_second_motion(DrawObjFull *o, s16 id,
     o->motion = id2;
     set = Char_GetMotionSet(o, info.set);
     if (set != NULL) {
-        Actor_StartTrackOfBank(0.0f, o, set, info.frame1, 1, 1);
-        Actor_StartTrackOfBank(0.0f, o, set, info.frame0, 0, 1);
+        Actor_StartTrackOfBank(0.0f, o, set, info.motion1, 1, 1);
+        Actor_StartTrackOfBank(0.0f, o, set, info.motion0, 0, 1);
         o->unk1F8 = w;
         inv = 1.0f - w;
         o->unk218 = w;
@@ -242,10 +242,11 @@ u8 Char_ClassifyFloorSlope(DrawObjFull *o) {
     return r;
 }
 
-/* Per-frame task: after a short delay (shorter with the half-rate option) it creates the object for the item the
-   owner holds and keeps it on bone 15 of the owner's model; it ends at once when the item is of no matching kind.
+/* Per-frame task: after a short delay (shorter with the half-rate option) it creates the object of the loader that
+   goes with the item the owner holds (combination kind 0xC) and keeps it on bone 15 of the owner's model; it ends at
+   once when there is none.
    File 1 only. */
-void Char_ShowHeldItem(OwnerItemFx *fx) {
+void Task_ShowLoaderInHand(OwnerItemFx *fx) {
     DrawObjFull *owner = fx->owner;
     s16 id;
     u32 flags;

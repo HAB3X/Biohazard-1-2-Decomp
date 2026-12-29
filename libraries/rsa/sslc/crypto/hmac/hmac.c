@@ -14,8 +14,7 @@
    - @bug: a mistake in the original code, kept because the game has it.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
    - exclusive-or: joins two numbers bit by bit: each result bit is 1 where the two bits differ.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/hmac/hmac.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -84,9 +83,7 @@
    proves both that data is unchanged and that its sender knew a secret key.)
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_digest
 EVP_MD *HMAC_digest(ctx)
 HMAC_CTX *ctx;
@@ -104,9 +101,7 @@ HMAC_CTX *ctx;
    two mixed blocks also take whatever an earlier key left there. SSLeay does the same.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_Init
 int HMAC_Init(ctx, key, len, md)
 HMAC_CTX *ctx;
@@ -165,9 +160,7 @@ EVP_MD *md;
 /* Feeds `len` more bytes of data into a keyed fingerprint's running sum.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_Update
 void HMAC_Update(ctx, data, len) HMAC_CTX *ctx;
 unsigned char *data;
@@ -181,9 +174,7 @@ int len;
    on failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_Final
 int HMAC_Final(ctx, md, len)
 HMAC_CTX *ctx;

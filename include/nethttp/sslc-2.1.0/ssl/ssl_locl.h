@@ -1,7 +1,6 @@
 /* Declarations for the web and secure-connection code in the game's network programs: the names, record layouts and
    function lists that its files share.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* ssl/ssl_locl.h */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -275,9 +274,9 @@ typedef struct cert_st
     RSA *rsa_tmp_c;
     DH *dh_tmp;
     DH *dh_tmp_b;
-    int pad_28; /* NETHTTP.BIN: a word (the keys at 0x40, ssl2_set_certificate) */
-    RSA *(*rsa_tmp_cb)();   /* 44 */
-    DH *(*dh_tmp_cb)(); /* 48 */
+    int pad_34; /* 0x34, NETHTTP.BIN: a word (the keys at 0x40, ssl2_set_certificate) */
+    RSA *(*rsa_tmp_cb)();   /* 0x38 */
+    DH *(*dh_tmp_cb)(); /* 0x3C */
     CERT_PKEY pkeys[SSL_PKEY_NUM];
 
     STACK *cert_chain;
@@ -529,7 +528,7 @@ int ssl3_send_change_cipher_spec();
 int ssl3_change_cipher_state();
 void ssl3_cleanup_key_block();
 int ssl3_do_write();
-void ssl3_send_alert();
+int ssl3_send_alert();
 int ssl3_generate_master_secret();
 int ssl3_get_req_cert_type();
 long ssl3_get_message();

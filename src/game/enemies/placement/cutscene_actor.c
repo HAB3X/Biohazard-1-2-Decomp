@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > placement > cutscene_actor.c */
-/* An enemy that a scripted scene plays with: its frame.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* An enemy that a scripted scene plays with: its frame. */
 
 #include "enemy_placement.h"
 
@@ -10,17 +7,14 @@
 
    What the player sees: during the scene the enemy appears, moves and turns as the scene's script tells it, and plays
    the animation the script gave it.
-   When the game runs it: once a frame for such an enemy (Enemy_AllocModelNode, placement_save_room.c, makes
-   it its update); it does nothing unless a scene is playing.
+   When the game runs it: once a frame for such an enemy (Enemy_CreateForMessage, placement_save_room.c, makes it its
+   update); it does nothing unless a scene is playing.
    In: a, the enemy. Out: nothing.
-   Name: worked out from what it does.
+
    In action 6: script step 1 shows the enemy (and runs on into step 2). Step 2: when the script marked a new
    animation, switch to step 0x23 (35, playing the scripted animation); while the script's move has frames left, move
    the enemy that far along the script's direction and turn it by the script's turn a frame (turnStep; 0x10000 is a
-   full turn); in step 0x23 play the scripted animation and move by it.
-
-   Games: Both games.
-   Versions: Japanese. */
+   full turn); in step 0x23 play the scripted animation and move by it. */
 void ScriptedEnemy_Update(CutsceneActor *a) {
     f32 mat[16];
     f32 moved[3];
@@ -28,7 +22,7 @@ void ScriptedEnemy_Update(CutsceneActor *a) {
 
     /* Only while a scene's message plays (gGame.msgPlaying; File 2 reads the same byte by its address, 0x4912C8). */
 #ifdef VERSION_F2
-    if (*(s8 *)0x4912C8 == 0) {
+    if (gGame.msgPlaying == 0) {
         return;
     }
 #else

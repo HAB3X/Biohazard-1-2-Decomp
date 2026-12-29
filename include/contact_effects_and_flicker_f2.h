@@ -9,11 +9,11 @@
 #include "crow_feather.h"
 #include "clearbytes.h"
 
-/* A light, as far as its reach. */
+/* A light, as far as its colour. */
 typedef struct {
     u8 pad0[4];
     f32 color[4];
-} FlickerLightReach;
+} FlickerLightColor;
 
 /* The work of a task that makes a light flicker and fades it. */
 typedef struct {
@@ -25,7 +25,7 @@ typedef struct {
     s16 fadeLeft;       /* 0x10 */
     s16 fadeTime;       /* 0x12 */
     u8 pad14[0x14];     /* 0x14 */
-    FlickerLightReach *light;/* 0x28 */
+    FlickerLightColor *light; /* 0x28 */
     u8 pad2C[0x54];     /* 0x2C */
     f32 from[2];        /* 0x80 */
 } FlickerFadeTask;
@@ -59,12 +59,11 @@ typedef struct {
 extern u16 gOptionsScenario[];
 extern u16 gOptionsRoom[];
 extern u8 D_491366[];
-extern u8 D_0071F585[];
 extern f32 D_00249198;
 extern f32 D_00249154;
 extern f32 D_0024915C;
 extern f32 D_00249160;
-extern Vec3 D_00719D20;
+extern Vec3 gFloorMarkOffset;
 extern f32 D_0024918C;
 
 s32 get_session_mode_byte(void);
@@ -76,7 +75,7 @@ s32 Task_Free();
 Obj250L *Effect_Spawn();
 void Effect_UpdateSimple();
 Obj250L *Effect_SpawnStandard();
-void create_delayed_sample_effect();
+void Effect_SpawnContact1();
 void Effect_SpawnWeaponHit();
 void Effect_SpawnBurst72To75();
 void Effect_SpawnShockSparks();
@@ -92,5 +91,7 @@ void Effect_SpawnContactByKind(ActorF2 *o, Mat44 *m, f32 *pos, s32 kind);
 void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, f32 size, s32 sound);
 void Crow_SpawnFeathers(SpinSource *o, s32 kind);
 void Task_FlickerThenFadeLight(FlickerFadeTask *task);
+
+extern u8 gEffectMasks[];
 
 #endif

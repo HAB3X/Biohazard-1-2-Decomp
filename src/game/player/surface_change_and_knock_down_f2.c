@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > player > surface_change_and_knock_down_f2.c */
-/* Characters, File 2: walking between dry floor and deep water, and being knocked down.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Characters, File 2: walking between dry floor and deep water, and being knocked down. */
 
 #include "common.h"
 #include "doormot.h"
@@ -32,13 +29,9 @@
    while the character keeps its floor, movement mark 2):
         dry to water, or water to dry: take the twin step; a step with no twin becomes the first of the set
         no change of kind, but the step belongs to the other set: take the twin step
-   Name: worked out from what it does.
 
    How the games differ: File 1's copy has fewer steps a set, and steps a character with status flags 0x88 back onto its
-   old spot.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   old spot. */
 void Char_SwapWadingWalkF2(void *enemy) {
     DrawObjFull *o = (DrawObjFull *)enemy;
     Vec3 p;
@@ -148,12 +141,8 @@ void Char_SwapWadingWalkF2(void *enemy) {
      (action 4, piece 10); a player starts its dying ending (Char_PickEndAction, 10). Lying animation: 0x1043 (lying on
      its front, head ahead) or 0x1044 (lying on its back), kept going if already playing
      otherwise: the getting-up step of the hurt action (action 3, step 0x11 with its head in front, else 0x10)
-   Name: worked out from what it does.
 
-   How the games differ: File 1's is Char_KnockDown, with no quick argument.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's is Char_KnockDown, with no quick argument. */
 void Char_KnockDownF2(DrawObjFull *o, s32 quick) {
     s32 front = (u16)((s16)Geom_HeadingTo(o->pos, ((FlBone **)((Slot1468 *)o->model)->blockTable)[21]->world[3]) -
                       o->rot[1] + 0x4000) < 0x8000;
@@ -178,7 +167,7 @@ void Char_KnockDownF2(DrawObjFull *o, s32 quick) {
             Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
             break;
         default:
-            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+            /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
             or_primary_motion_track_flags_82(o);
             if (front) {
                 Char_StartMotion(o, 0x1043, 0.0f, quick ? 0.0f : 10.0f);

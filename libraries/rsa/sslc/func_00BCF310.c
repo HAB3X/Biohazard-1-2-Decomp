@@ -10,8 +10,7 @@
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    error report a/b/c: a note kept in a list for a developer (no player sees it); a is the library part, b the function,
    c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus that part's number). Other
-   words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "http/ssl_lifetime.h"
@@ -26,9 +25,7 @@ extern int ssl_set_cert(Cert *, CertInput *);
 
 /* Gives a connection the certificate it shows to the other side. Out: 1, or 0 with an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by ssl3_send_client_certificate.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by ssl3_send_client_certificate. */
 // src: PES6 src/overlays/https/func_00BCF310.c func_00BCF310
 int SSL_use_certificate(SSL *ssl, CertInput *x) {
     Cert *c;

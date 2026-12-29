@@ -2,7 +2,6 @@
 #define MEMFOUND_H
 
 #include "capcom/memmgr.h"
-#include "capcom/structs_3.h"
 #include "capcom/types_6.h"
 
 extern MEM_BLOCK sysmemblock[4096];

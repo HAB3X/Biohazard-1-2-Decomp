@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > crow_attack_steps_f2_names.h */
+/* FILE 2 ONLY | include > crow_attack_steps_f2_names.h */
 #ifndef CROW_ATTACK_STEPS_F2_NAMES_H
 #define CROW_ATTACK_STEPS_F2_NAMES_H
 

@@ -1,11 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > effects > pool > pool_f1.c */
 /* The pool of effects (File 1): reading a part's pose from the effect's tracks, building the part's matrix and
-   queueing the parts for drawing.
-   Games: File 1 only.
-   Versions: Japanese. */
+   queueing the parts for drawing. */
 
 #include "common.h"
+#include "effect_switches.h"
 #include "ver.h"
 #include "object.h"
 #include "enemy.h"
@@ -23,10 +22,7 @@ s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
    part's colour values from their channels. The place is turned the way the effect is turned (its matrix: a grid of
    numbers that holds a turn and a place); a part with its switch 0x80000 on is also turned with the camera, so its
    offset stays the same on screen. Then it is placed from the effect's offset. Returns 1, or 0 when there is no part
-   or no track. The delayed-effect updates call it once a frame for each part.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   or no track. The delayed-effect updates call it once a frame for each part. */
 s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id) {
     ChildXform *p = part;
     SampledXform x;
@@ -54,9 +50,9 @@ s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id) {
             p->pos[2] = e->ofs[2] + out.z;
             p->rot = x.rot;
             p->scale = x.scale;
-            p->origin[0] = ((ChildOriginView *)e)->origin[0];
-            p->origin[1] = ((ChildOriginView *)e)->origin[1];
-            p->origin[2] = ((ChildOriginView *)e)->origin[2];
+            p->colour[0] = e->tint[0];
+            p->colour[1] = e->tint[1];
+            p->colour[2] = e->tint[2];
             p->unk20 = 0;
             p->unk1C = 0;
             return 1;
@@ -82,10 +78,7 @@ void Mtx_RotAnglesZYX(s32 x, s32 y, s32 z, f32 *m);
    (an effect of kind 18, 0x12, applies them in the other order: around the depth axis first), then the way the effect
    is turned; with the switch 0x800 on it is instead turned to face the camera, so the player always sees it head-on.
    Then it is moved to its own place and the effect's. What the player sees: each part of an effect where it should be,
-   at the right size and turn. The effect draw (Effect_DrawQueuedPart) calls it for each part, once a frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   at the right size and turn. The effect draw (Effect_DrawQueuedPart) calls it for each part, once a frame. */
 void Effect_BuildPartMatrix(Obj250L *e, ChildPlace *part, s32 flags, f32 *out) {
     f32 m[16];
     f32 t[3];
@@ -93,7 +86,7 @@ void Effect_BuildPartMatrix(Obj250L *e, ChildPlace *part, s32 flags, f32 *out) {
     t[2] = 0.0f;
     t[1] = 0.0f;
     t[0] = 0.0f;
-    if (flags & 0x800) {
+    if (flags & EFFECT_PART_FACES_CAMERA) {
         flmatInvert(m, &gViewMatrix);
         if (e->mtx != NULL) {
             flmatGetTrans(t, (f32 *)e->mtx);
@@ -119,10 +112,7 @@ void Effect_BuildPartMatrix(Obj250L *e, ChildPlace *part, s32 flags, f32 *out) {
 /* Queues for drawing (adds to the list the game draws later this frame) each part of effect o that its part reader
    placed this frame (the effect keeps a yes/no for each part), sorted by its distance from the camera, at its place
    (turned and moved with the effect when the effect has its own turn and place). Effect_QueueList0 calls it for an
-   effect with both switches 0x8000 (drawn in the 3D world) and 0x2000 (drawn part by part).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   effect with both switches 0x8000 (drawn in the 3D world) and 0x2000 (drawn part by part). */
 void Eff_QueueParts(Obj250L *o) {
     ChildPlace *part;
     s32 i;
@@ -134,6 +124,7 @@ void Eff_QueueParts(Obj250L *o) {
         if (o->unkF4[i] != 0) {
             s32 off = i * 4;
 
+            /* match: this is o->parts[i]; written so, one instruction differs. */
             part = ((Obj250L *)(off + (s32)o))->parts[0];
             pos = *(Vec3 *)part->pos;
             if (o->mtx != NULL) {
@@ -163,10 +154,7 @@ void Eff_QueueParts(Obj250L *o) {
         4      the effect's three size numbers multiply the part's size
         0x20   the part moved toward the camera, so it shows in front of what it sits on
    Returns 1, or 0 when there is no part or no track. Most effect updates call it once a frame for each part, with
-   their own switches.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   their own switches. */
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags) {
     SampledXform x;
     Vec3 out;
@@ -180,23 +168,23 @@ s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags) {
             x.scale.x = x.scale.y = x.scale.z = 1.0f;
             x.rot.x = x.rot.y = x.rot.z = 0;
             Effect_SampleTrackPose(e, &x, e->unk206, id - 1);
-            if (flags & 8) {
+            if (flags & EFFECT_PLACE_FULL_COLOUR) {
                 a = ((PieceTrackSets *)e->unk1F4)->a;
                 off = a->table[p->block][p->row] * 0x98;
                 for (i = 0; i < ((PieceChanList *)(off + (s32)a->lists))->count; i++) {
                     p->chan[i] = 1.0f;
                 }
-            } else if (flags & 0x100) {
+            } else if (flags & EFFECT_PLACE_FADE) {
                 Effect_SamplePartChannel11(
-                    (PieceOwner *)e, (PieceState *)p, e->scale);
+                    (PieceOwner *)e, (PieceState *)p, e->fadeLevel);
             } else {
                 Eff_SamplePieceChannels(e, (PieceScalePart *)p);
             }
             /* The second offset: three numbers kept 0x18 bytes into the effect's speed block (0xD8 of its record). */
-            if (flags & 1) {
-                x.trans.x += *(f32 *)&e->unkC0[0x18];
-                x.trans.y += *(f32 *)&e->unkC0[0x1C];
-                x.trans.z += *(f32 *)&e->unkC0[0x20];
+            if (flags & EFFECT_PLACE_OFFSET) {
+                x.trans.x += e->boneOfs[0];
+                x.trans.y += e->boneOfs[1];
+                x.trans.z += e->boneOfs[2];
             }
             if (e->mtx != NULL) {
                 flvecApplyMat33((f32 *)&out, (f32 *)&x.trans, (f32 *)e->mtx);
@@ -206,25 +194,25 @@ s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags) {
             p->pos[0] = e->ofs[0] + out.x;
             p->pos[1] = e->ofs[1] + out.y;
             p->pos[2] = e->ofs[2] + out.z;
-            if (flags & 2) {
-                x.rot.x += *(s16 *)&e->unk90[0];
-                x.rot.y += e->unk92;
-                x.rot.z += *(s16 *)&e->unk94[0];
+            if (flags & EFFECT_PLACE_TURNED) {
+                x.rot.x += e->rot[0];
+                x.rot.y += e->rot[1];
+                x.rot.z += e->rot[2];
             }
             p->rot = x.rot;
-            if (flags & 4) {
-                x.scale.x *= e->velocity[0];
-                x.scale.y *= e->velocity[1];
-                x.scale.z *= e->velocity[2];
+            if (flags & EFFECT_PLACE_SCALED) {
+                x.scale.x *= e->size.x;
+                x.scale.y *= e->size.y;
+                x.scale.z *= e->size.z;
             }
             p->scale = x.scale;
-            if (!(p->flags & 0x40)) {
-                p->origin[0] = p->origin[1] = p->origin[2] = 1.0f;
+            if (!(p->flags & EFFECT_PART_TINTED)) {
+                p->colour[0] = p->colour[1] = p->colour[2] = 1.0f;
             }
             p->clearB = 0;
             p->clearA = 0;
-            if (flags & 0x20) {
-                Effect_PushPartTowardCamera(e, (EffectPart *)p, e->unkEC);
+            if (flags & EFFECT_PLACE_TO_CAMERA) {
+                Effect_PushPartTowardCamera(e, (EffectPart *)p, e->toCamera);
             }
             return 1;
         }

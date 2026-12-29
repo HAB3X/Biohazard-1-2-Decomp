@@ -1,5 +1,6 @@
 /* FILE 1 ONLY | menus > title screen > title_tables_f1.c */
-/* File 1 title and scenario select string table. */
+/* File 1's character profiles, shown on the character step of the select screen: five lines for each of the eight
+   characters, then five for an extra character. */
 
 #include "common.h"
 

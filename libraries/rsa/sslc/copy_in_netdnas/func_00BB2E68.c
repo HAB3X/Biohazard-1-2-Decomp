@@ -1,12 +1,11 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB2E68.c */
 /* netdnas: feeds base64 text into a streaming decoder, which collects it in lines of up to 64 characters and decodes
-   each full line. Returns -1 for bad input, 0 at the end of the data, 1 when more is expected; *outl is the number of
-   bytes written. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2E68.c.
-   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   each full line. Returns -1 for too long a line, 0 at the end of the data or for bad text, 1 when more is expected;
+   *outl is the number of bytes written. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
+   src/overlays/https/func_00BB2E68.c. It runs during the DNAS check (Sony's online disc check, which runs before the
+   game goes online). The words these comments use are explained in libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define D_00756058 f2_D_00741E58
@@ -20,13 +19,11 @@
 extern unsigned char D_00756058[128];
 
 /* Feeds base-64 text into a decoder that works line by line, skipping spaces and line ends and stopping at the "=" that
-   ends the data. Out: 1 while more may follow; 0 at the end of the data, and also when a line fails to decode; -1 on
-   bad text or a line longer than 80 characters. SSL-C's EVP_DecodeUpdate: the disc check's list of names it shares with
-   the secure web program (netdnas.lib.txt) gives EVP_DecodeUpdate this address. That list already holds the name, so
-   the C keeps the address name.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ends the data. Out: 1 while more may follow; 0 at the end of the data, and also when a line fails to decode, as bad
+   text does; -1 on a line longer than 80 characters. SSL-C's EVP_DecodeUpdate: the disc check's list of names it shares
+   with the secure web program (netdnas.lib.txt) gives EVP_DecodeUpdate this address. That list already holds the name,
+   so the C keeps the address name.
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00BB2E68.c func_00BB2E68
 int func_006E3330(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned char *in, int inl) {
     int seof = -1;
@@ -59,7 +56,7 @@ int func_006E3330(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned c
         if (!((v | 0x13) == 0xF3)) {
             d[n++] = tmp;
             ln++;
-        } else if (v == 0xFF) {
+        } else if (v == 0xFF) { /* never true: a character that is not allowed passes the test above as data */
             rv = -1;
             goto end;
         }

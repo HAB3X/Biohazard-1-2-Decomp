@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_ADXPS2_ExecVint.c */
 /* CRI ADX on the PS2: the vertical blank interrupt.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define adxm_fs_thid adxm_id_fs
 #define adxm_setup_count adxm_init_level
 #define adxm_usrvsync_thid adxm_id_usrvsync
@@ -30,9 +29,7 @@ void adxm_iWakeupThread(int threadId);
    game's screen-refresh job, unless each is still busy from last time; runs the rounds stored for the refresh itself;
    then calls whatever function was set to run at the refresh before the library's. Out: that function's answer, or 0.
    ADXM_ExecVint passes the game's screen-refresh call on to it, 60 times a second.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxps2.c ADXPS2_ExecVint
 int ADXPS2_ExecVint(int arg) {
     /* Step 1. Count the refresh; the rest runs only when the last refresh's work has finished. */

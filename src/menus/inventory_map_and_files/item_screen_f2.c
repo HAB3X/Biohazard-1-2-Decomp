@@ -1,8 +1,7 @@
 /* FILE 2 ONLY | menus > inventory map and files > item_screen_f2.c */
-/* Small pieces of the item and file screens (File 2): the text of a file's title and description, the name of an
-   item, the file list's pad control (update_file_pages_menu), the item action buttons, the yes and no question and two
-   drafts (the cursor place and the tab strip). The item screen's per-frame control is in item_screen_control.c and
-   its drawing in inventory_drawing_f2.c. */
+/* Small pieces of the item and file screens (File 2): a special item's name and description, the name of an
+   item, the file list's pad control (update_file_pages_menu), the item action buttons and the yes and no question. The
+   item screen's per-frame control is in item_screen_control.c and its drawing in inventory_drawing_f2.c. */
 
 #include "common.h"
 #include "ctrl_bits.h"
@@ -79,30 +78,23 @@ u8 *find_room_message_block(u8 id);
 void decode_ff_xor_message_string(u8 *src, s8 *dst);
 
 /* Makes the actor visible. Identical to set_actor_visible_b; no C code calls either: they sit in a table of the game's
-   functions (game_ptr_tables_f2.c).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   functions (game_ptr_tables_f2.c). */
 void set_actor_visible_a(ActorF2 *a) {
     a->visible = 1;
 }
 
 /* Makes the actor visible. Identical to set_actor_visible_a.
-   Name: worked out from what it does.
-   The game calls it from a table of functions (game_ptr_tables_f2.c), as its twin above.
-   Games: File 2 only.
-   Versions: Japanese. */
+
+   The game calls it from a table of functions (game_ptr_tables_f2.c), as its twin above. */
 void set_actor_visible_b(ActorF2 *a) {
     a->visible = 1;
 }
 
 /* Copies a special item's name (the first text of its message table entry) into a text line, or an empty one when
    there is none, and returns the line.
-   Name: worked out from what it does.
-   Runs each frame the special item list page draws a name (draw_special_item_list_page).
-   Games: File 2 only.
-   Versions: Japanese. */
-char *copy_file_title_text(s32 id) {
+
+   Runs each frame the special item list page draws a name (draw_special_item_list_page). */
+char *SpecialItem_CopyNameF2(s32 id) {
     const char *text = get_message_table_entry_text(id);
 
     if (text == NULL) {
@@ -115,11 +107,9 @@ char *copy_file_title_text(s32 id) {
 
 /* Copies a special item's description (the second text of its message table entry) into a text line, or an empty one
    when there is none, and returns the line.
-   Name: worked out from what it does.
-   Runs when the special item list page shows the chosen item (draw_special_item_list_page).
-   Games: File 2 only.
-   Versions: Japanese. */
-char *copy_file_description_text(s32 id) {
+
+   Runs when the special item list page shows the chosen item (draw_special_item_list_page). */
+char *SpecialItem_CopyDescriptionF2(s32 id) {
     const char *text = get_message_string_second(id);
 
     if (text == NULL) {
@@ -133,10 +123,8 @@ char *copy_file_description_text(s32 id) {
 /* Returns the readable name of an item in a shared buffer (an empty string when it has none). Items numbered 10000
    and up belong to the room and take their name from the scenario's text record; the others are found by number range
    in the common item text. File 1's twin has the same name.
-   Name: worked out from what it does.
-   Runs when an item notice or the "Obtained" line is built (show_local_player_obtained_item_text).
-   Games: File 2 only.
-   Versions: Japanese. */
+
+   Runs when an item notice or the "Obtained" line is built (show_local_player_obtained_item_text). */
 s8 *get_item_name_text(s32 itemId) {
     s32 itemNo = itemId & 0xFFFF;
     s8 *name = D_00723FA2;
@@ -224,10 +212,7 @@ s8 *get_item_name_text(s32 itemId) {
    sets unk3077 at step 0 and opens the file with File 2's own function. The special item list
    (update_special_item_list_page) is the same kind of page over the special items, without page turning.
 
-   Nothing comes out: the function changes the menu's memory and plays the menu sounds.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Nothing comes out: the function changes the menu's memory and plays the menu sounds. */
 void update_file_pages_menu(void) {
     u8 *row;
     s16 *scroll;
@@ -370,10 +355,8 @@ void update_file_pages_menu(void) {
 
 /* Draws the item screen's action buttons: a box for each action of the item (a list ended by 0xFF), a highlight on the
    chosen one and the action's label centred in the box.
-   Name: worked out from what it does.
-   Runs each frame the item screen draws (draw_inventory_screen).
-   Games: File 2 only.
-   Versions: Japanese. */
+
+   Runs each frame the item screen draws (draw_inventory_screen). */
 void draw_item_action_buttons(void) {
     s16 x;
     UiRect box;
@@ -432,10 +415,7 @@ void draw_item_action_buttons(void) {
 }
 
 /* Draws a two-line question with Yes and No, the picked answer in red. The item screen asks its yes/no questions
-   with it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   with it. */
 void draw_yes_no_question(void) {
     set_active_font_draw_order(-2);
     set_font_square_size(0x14);

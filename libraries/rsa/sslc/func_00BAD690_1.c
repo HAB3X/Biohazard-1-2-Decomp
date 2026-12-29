@@ -8,25 +8,22 @@
    crypto_sslc_decrypt_init: starts decryption on the cipher's EVP context with a new key and IV; 10023 for a key of
    the wrong length.
    Words: EVP: SSL-C's one front door to every scrambling and fingerprint method; cipher: one way of scrambling data
-   with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
-#define func_00BB3E00 EVP_DecryptInit
+#define func_00BB3E80 EVP_DecryptInit
 #include "http/cipher_adapter.h"
 
 /* Starts unscrambling on a working record with a key and starting value. Out: 0; 10023 for a key of the wrong
    length; 10001 on failure.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Nothing calls it by name; it sits in a table of
-   functions (in sslc_lib_tables_f1.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   functions (in sslc_lib_tables_f1.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BAD690.c func_00BAD690
 s32 crypto_sslc_decrypt_init(RcomCipher *context, const CipherBytes *key, const CipherBytes *iv) {
     const u8 *bytes = key ? key->bytes : 0;
 
-    if (key && bytes && key->length != context->cipher->flags) {
+    if (key && bytes && key->length != context->cipher->key_len) {
         return 10023;
     }
     return EVP_DecryptInit(context->cipher, 0, bytes, iv->bytes) ? 0 : 10001;

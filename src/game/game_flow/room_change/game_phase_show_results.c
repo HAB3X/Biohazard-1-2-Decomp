@@ -2,7 +2,11 @@
 /* The phase after a scenario: saves the results from the save screen, then goes on to the next phase. */
 
 #include "game_phase_show_results_decls.h"
+#ifdef VERSION_F1_PAL       /* one function for this picture and the error picture */
+#define SAVE_NOTICE_DRAW() ErrorPicture_Draw()
+#else
 #define SAVE_NOTICE_DRAW() SaveNotice_Draw()
+#endif
 
 /* Phase 13, the end of a scenario. Runs once a frame from GameTask_RunPhase. In online play it hands over to
    GamePhase_ShowResultsOnline (the results screen). Offline the player sees only the save picture fade in, the
@@ -17,10 +21,8 @@
    7 run it until it returns 0, then start fade kind 9 (the fade-out);
    8 a third of a second later release the picture;
    9 tell the title screen where to go and leave the game.
-   Name: worked out from what it does.
-   Code note: match: `p`, the step byte's place, is taken before the switch and used by step 3, as in the original.
-   Games: Both games.
-   Versions: Japanese. */
+
+   Code note: match: `p`, the step byte's place, is taken before the switch and used by step 3, as in the original. */
 void GamePhase_ShowResults(void) {
     GameState *g;
     s8 *p;

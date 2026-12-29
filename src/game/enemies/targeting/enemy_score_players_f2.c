@@ -6,12 +6,10 @@
 #include "enemy_score_players_f2.h"
 
 /* Scores the four players for an enemy: 0 for one who is out, hidden, held or fading; one in view by distance and
-   angle; one in another room fades from its mind when the enemy is hurt.
+   angle; one in another room fades from its mind when the enemy's set says so (unkBB2, `always` in thing.h), else is
+   forgotten at once.
    @bug: the place of its eyes is a pointer, and it passes on where that pointer is instead of the pointer.
-   Runs when Enemy_ScoreAll calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ScoreAll calls it. */
 /* match: Char_IsOutOfGame is not declared here, so that the call gives an int, which the original tests whole. */
 void Enemy_ScorePlayers(ActorF2 *o, u32 a, f32 c, f32 *bone, f32 d) {
     DrawObjFull *p;

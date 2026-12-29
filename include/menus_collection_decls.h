@@ -35,7 +35,7 @@ void clear_collection_menu_context(void);
 s32 finish_scene_when_movie_ends(void);
 void CollectionChoice_DrawText(void);
 void func_0054D140(u8 *w, u32 i);
-void fill_wheel_pictures(WheelState *s, WheelListWork *w);
+void fill_wheel_pictures(WheelState *s, SelectWork *w);
 void Collection_UnlockCostume(u32 i);
 void func_0054D8C0(s32 n);
 void func_0054D8F0(s32 bits);
@@ -102,19 +102,11 @@ extern s32 D_0024AC78;              /* the interrupt handler to remove */
 extern s32 D_0024B088;
 extern DemoPages *D_0024B090;
 extern s32 D_0028FCB8[];
-/* The left stick's x and y (File 1's addresses) in the four pads' 0x30-byte records that start at gCtrl (pads 1 to 3
+/* The right stick's x and y (File 1's addresses) in the four pads' 0x30-byte records that start at gCtrl (pads 1 to 3
    at D_00306500, D_00306530, D_00306560): [p][0] is pad p's. Sized: Collection_ReadStick reads them again after
    each store, as the original does, only with their size known. */
 extern s16 D_003064FC[4][0x18];
 extern s16 D_003064FE[4][0x18];
-extern u8 D_00308071[];
-extern u8 D_00308072[];
-extern u8 D_00308078[];
-extern s16 D_00308080[];
-extern u8 D_00308088[];
-extern s16 D_0030808C[];
-extern s16 D_0030808E[];
-extern u8 D_00308092[];
 extern u8 D_0030809A[];
 extern u8 D_00311D38[];
 extern u32 D_00311D40[];

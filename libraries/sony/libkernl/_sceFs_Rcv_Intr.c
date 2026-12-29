@@ -3,8 +3,7 @@
 /* Sony's file I/O library (fileio): the SIF command handler that takes the IOP's file replies.
    From God Hand's decomp (god-hand-decomp, MIT licence: Copyright (c) 2026 Lucas Picoli and the god-hand-decomp
    contributors; LICENSES/borrowed-godhand.txt): src/cod/003b3ab8.c, with Outbreak's names.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* A SIF command packet's header. */
 typedef struct {
@@ -30,6 +29,9 @@ typedef char sceFsReadData_size_check[sizeof(sceFsReadData) == 0x90 ? 1 : -1];
 #define SCEFS_CMD_READ    2
 #define SCEFS_CMD_DREAD   11
 #define SCEFS_CMD_GETSTAT 12
+#define SCEFS_CMD_DEVCTL  23
+#define SCEFS_CMD_READLINK 25
+#define SCEFS_CMD_IOCTL2  26
 #define UNCACHED(p) ((char *)((unsigned int)(p) | 0x20000000))
 
 extern int _fs_rcv_bufdbl;          /* nonzero: the replies are double-buffered */
@@ -44,9 +46,7 @@ int iSignalSema(int);
    In: `pkt`, the arriving message; `data` is not used.
    Code note (for programmers): the answer's numbers are copied with memcpy, the two sizes are tested before their
    loops too, and _sceFs_q is volatile; only that spelling rebuilds the game's code.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: GODHAND src/cod/003b3ab8.c _sceFs_Rcv_Intr
 void _sceFs_Rcv_Intr(void *pkt, void *data) {
     FsCmdHdr *hdr = pkt;
@@ -109,9 +109,9 @@ void _sceFs_Rcv_Intr(void *pkt, void *data) {
         __builtin_memcpy(dst, rcv + 0x18, 0x40);
         break;
     /* Three requests whose answer starts with its length: copy that many bytes, at most 1,024. */
-    case 23:    /* the file service's request numbers 23, 25 and 26 (which three is not named in the library) */
-    case 25:
-    case 26:
+    case SCEFS_CMD_DEVCTL:
+    case SCEFS_CMD_READLINK:
+    case SCEFS_CMD_IOCTL2:
         __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));
         __builtin_memcpy(&len, rcv + 0x18, sizeof(len));
         if (len > 0x400) {

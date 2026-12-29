@@ -1,5 +1,6 @@
 // symbols that live in the submain overlay
-get_stage_list_value = 0x00344A20; // type:func guess
+// src: BEHAVIOUR finds a message movie's file number by name in the scenario's list, as File 1's Movie_FindMessageMovieId (was get_stage_list_value)
+Movie_FindMessageMovieIdF2 = 0x00344A20; // type:func
 get_angles_between_actors = 0x0034A060; // type:func guess
 queue_drop_shadow = 0x0034AB30; // type:func guess
 play_movie_sound = 0x0034DBC0; // type:func guess
@@ -24,8 +25,8 @@ Ground_IntersectLines = 0x00344340; // type:func
 Results_AddToSystemSave = 0x0034F0B0; // type:func guess
 // src: BEHAVIOUR writes the state byte of the match players found by code
 MatchPlayer_SetStateByCode = 0x007D6B80; // type:func
-// src: BEHAVIOUR (netaq) Results_AddToSystemSave calls it with the score
-clamp_time_value = 0x007D4EF0; // type:func guess
+// src: BEHAVIOUR stores the scenario's score in gSessionScore (was clamp_time_value)
+Session_SetScore = 0x007D4EF0; // type:func
 // src: BEHAVIOUR (netaq) Results_AddToSystemSave calls it with the play time
 set_session_time_clamped = 0x007D4F10; // type:func guess
 // src: BEHAVIOUR (game) Results_AddToSystemSave adds its result to the block's virus total
@@ -42,7 +43,8 @@ Npcs_Draw = 0x00662600; // type:func
 Enemies_DrawAll = 0x00695990; // type:func
 f2_func_00564CA0 = 0x00564CA0; // type:func
 Shot_DrawAll = 0x005519E0; // type:func
-Actor_DrawSecondaryList = 0x00545970; // type:func
+// src: BEHAVIOUR walks gTaskFirst, the task list, and calls the draw of each active visible one
+Task_DrawAll = 0x00545970; // type:func
 Effect_QueueBothListsF2 = 0x00626B80; // type:func
 D_00356850 = 0x00357960;
 D_0034F680 = 0x00353490;
@@ -98,3 +100,5 @@ gResultsPointsMarked = 0x0038AE25; // guess
 gResultsRankNo = 0x0038AE27; // guess
 gResultsPointsTotal = 0x0038ADD4; // guess
 Unlocks_CheckAll = 0x003512D0; // type:func guess
+// src: TWIN File 1's gStartPoints
+gStartPoints = 0x0048EC70;

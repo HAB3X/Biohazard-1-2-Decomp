@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsvr_0_mwPlyExecSvrHndl.c */
 /* CRI Sofdec server: running one player's step.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 extern char D_002221C8[];
@@ -21,9 +20,7 @@ int mwsfd_ExecSvrHndl(MwsfdPly *ply);
    player is not in use, a round is already running for it, or the decoding job has been asked to stay out. A missing
    player (`ply` 0) gets an error report. Out: 1 when there is more to do straight away; 0 when nothing was done or
    nothing is left. MWSFSVR_DecodeServer calls it for every player while a movie plays.
-   Name: from the game's own text (its error message "mwPlyExecSvrHndl: NULL handle.").
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the game's own text (its error message "mwPlyExecSvrHndl: NULL handle."). */
 // src: DW4 src/cri/mwsfsvr.c mwPlyExecSvrHndl
 int mwPlyExecSvrHndl(MwsfdPly *ply) {
     if (mwsfd_init_flag != 1) {

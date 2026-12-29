@@ -1,7 +1,5 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > menu_page_lines.c */
-/* NETWK.BIN: the fixed text lines of the online menu pages.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* NETWK.BIN: the fixed text lines of the online menu pages. */
 #include "common.h"
 #include "engine_text_decls.h"
 #include "online_lobby_network_settings_decls.h"
@@ -19,11 +17,7 @@
    the page's fixed lines.
 
    Code note: the text is found by counting 4 bytes a line into the page's list of texts (off), as the original
-   does; written the plain way the steps come out in another order.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   does; written the plain way the steps come out in another order. */
 void draw_menu_page_lines(u32 page) {
     NetPageRow *row;
     char *text;
@@ -48,7 +42,7 @@ void draw_menu_page_lines(u32 page) {
     case 10:
     case 11:
     case 12:
-#ifdef VERSION_F1_US    /* US File 1 has four more pages */
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)    /* US File 1 has four more pages */
     case 13:
     case 14:
     case 15:

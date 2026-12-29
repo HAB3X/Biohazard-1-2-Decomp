@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BB9C8.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct { int x8; int xC; int x10; int x14; } Sub;
 
@@ -38,9 +37,7 @@ extern E2BB520 *SyncDma(int);
    it has. Everything else the library does with the card is worked out from these.
    In: `i`, the card connection; `dst`, where to put the measurements. Out: 1 when read, 0 when no card answers.
    Name: Sony's, from Viewtiful Joe's symbol list. Its only caller is func_001865E0, the card code that reads a
-   card's measurements when it looks at a card.
-   Games: File 1 only.
-   Versions: Japanese. */
+   card's measurements when it looks at a card. */
 // src: SYPHON src/lib/func_002BB9C8.c _sceMcCoreGetCardSpec
 int _sceMcCoreGetCardSpec(int i, Sub *dst)  {
     int l;

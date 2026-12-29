@@ -9,6 +9,6 @@
 
 extern u8 D_249778[8];
 extern u8 gEnemySetTimer[];
-void Enemy_StartReactionTimerAtStep(Thing *t, u8 motion);
+void Enemy_StartSetTimerAtStep(Thing *t, u8 motion);
 
 #endif

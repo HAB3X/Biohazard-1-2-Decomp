@@ -2,10 +2,7 @@
 /* Gliding an Alpha Hunter, in online play, to the place and heading another player's machine sent for it, over 20
    frames.
 
-   When the game runs it: every frame the hunter is in action 1, step 11. Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: every frame the hunter is in action 1, step 11. Distances are game units. */
 
 #include "alpha_hunter.h"
 #include "alpha_hunter_actions.h"
@@ -20,11 +17,8 @@
    so the player sees it walk (motion 1) or run (motion 3) there smoothly instead of jumping. The message gives the
    distance and the turn to cover, and the step splits them into 20 even shares, one a frame (two thirds of a second).
    On the last frame it is put exactly at the sent place and heading and goes back to the action, step, piece and
-   timers it was in before. While it glides, walls do not stop it and nothing can hit it (its move switches 5, here
-   called moveKind), and its animation does not move it (skipRootMotion, here called gliding).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   timers it was in before. While it glides, walls do not stop it and nobody pushes it (its move switches 5, here
+   called moveKind), and its animation does not move it (skipRootMotion, here called gliding). */
 void AlphaHunter_GlideToSentPose(GlideActor *a) {
     a->moveKind = 5;
     a->gliding = 1;

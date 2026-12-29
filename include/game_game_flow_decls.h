@@ -15,7 +15,7 @@ void func_0034B260(void);
 extern u8 gMsgPlayerAcks[];
 void trigger_scenario_event(s32 op);
 extern RecordNode D_0035D470[RECORD_POOL_SIZE];
-extern u8 D_003896A4[]; /* (inside gScoreRecords) kinds of item in the scenario */
+extern u8 D_003896A4[]; /* (inside gScoreRecords) events in the scenario */
 extern s8 D_00359AC0[]; /* by scenario: which lists */
 extern u8 gEventFlagOwners[]; /* per item: who has it (player + 1) */
 extern s8 D_00359350[]; /* per event: its level */

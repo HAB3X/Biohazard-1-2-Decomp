@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > enemies > g mutant > g_mutant_stagger_and_follow_f1.c */
 /* The G mutant (enemy type 29), File 1: staggering from hits, one of its deaths, following its target, and the test
-   whether it glides to a place another machine sent.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   whether it glides to a place another machine sent. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,30 +16,20 @@
 #include "game_enemies_g_mutant_decls.h"
 #include "game_enemies_types.h"
 
-/* Data and functions from other files, and a byte of the G mutant that the shared types do not name yet: 0xCCA, near or
-   far for a glide. */
+/* Data and functions from other files. */
 extern DrawObjFull *gGMutantAttacker;
-extern Row60S D_0071A04C[];
 void set_flag28_only_for_scenario23(s32 on);
 extern Thing *gGMutantTarget;
 u8 Enemy_IsPlayerHidden(Thing *t, s8 kind);
 s8 Nav_NextPoint(f32 *out, f32 *to, f32 *from);
 
-typedef struct {
-    u8 pad[0xCCA];
-    s8 unkCCA;
-} StaggerProbeView;
 void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
 
 /* Action 3, step 4: the G mutant is held back by hits. It plays one of eight stagger animations, taken in turn from the
    list for the side it was hit on, until its wait (its third timer) is over; then it recovers (animation 0x15 or 0x16,
    by the side) and chooses its next action. You see it stagger back.
 
-   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing. */
 void GMutant_Stagger(Thing *t) {
     GMutantRecord *g = (GMutantRecord *)t;
     s32 motion;
@@ -92,11 +79,7 @@ void GMutant_Stagger(Thing *t) {
 
 /* Action 4, step 1: the G mutant dies. As GMutant_DeathSequence (actions_f1.c), but with the one death animation 0x13.
 
-   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing. */
 void GMutant_Die(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
@@ -109,7 +92,7 @@ void GMutant_Die(Thing *t) {
         t->act[2] = 1;
         t->hasGoal = 0;
         t->hp = -1;
-        D_0071A04C[t->set].v = -1; /* health gone in its enemy set too */
+        gEnemySets[t->set].hp = -1; /* health gone in its enemy set too */
         for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
             t->motionTracks[gLoopIndex].keepMotion = 0;
         }
@@ -123,14 +106,11 @@ void GMutant_Die(Thing *t) {
 
 /* Action 5, following: where it walks to, then the step it is in. When it can see its target, it walks straight at them
    (its goal takes the target's place). While the target is hidden from it, it goes from route point to route point
-   towards them: it takes the next point when within 40 game units of the last one, or after 600 frames (20 seconds).
+   towards them: it takes the next point when they first go out of sight, when it is within 40 game units of them, or
+   after 600 frames (20 seconds).
 
    When the game runs it: once a frame while it follows someone (action 5); you see it come after you. In: t, the G
-   mutant. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   mutant. Out: nothing. */
 void GMutant_FollowTarget(Thing *t) {
     GMutantRecord *g = (GMutantRecord *)t;
 
@@ -149,25 +129,22 @@ void GMutant_FollowTarget(Thing *t) {
                 t->timer2 = 600;
             }
             g->hidden = 1;
-            D_006E0570[t->act[1]](t);
+            gGMutantFollowSteps[t->act[1]](t);
             return;
         }
         g->hidden = 0;
-        g->route[0] = gGMutantTarget->pos[0]; /* its goal takes the target's place (across and along) */
-        g->route[2] = gGMutantTarget->pos[2];
+        t->goalPos[0] = gGMutantTarget->pos[0]; /* its goal takes the target's place (across and along) */
+        t->goalPos[2] = gGMutantTarget->pos[2];
     }
-    D_006E0570[t->act[1]](t);
+    gGMutantFollowSteps[t->act[1]](t);
 }
 
 /* Tells whether the G mutant should glide to the place another machine sent: yes when the place is less than 500 game
    units away (it also notes whether the place is far, more than 200 units, which picks the glide's animation). But the
    first test, GMutant_GlideTestReturnsZero, always says no, so in File 1 it never glides and the rest never runs.
 
-   When the game runs it: not known yet (no caller in the C code so far). In: t, the G mutant. Out: 1 glide, 0 not.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: online, from Enemy_CanSlideToSavedPose, by enemy type (gEnemyPoseChecks). In: t, the G mutant.
+   Out: 1 glide, 0 not. */
 s32 GMutant_CanGlideToSentPose(Thing *t) {
     f32 len;
 
@@ -179,9 +156,9 @@ s32 GMutant_CanGlideToSentPose(Thing *t) {
             return 0;
         }
         if (len <= 200.0f) {
-            ((StaggerProbeView *)t)->unkCCA = 0;
+            t->slideRun = 0;
         } else {
-            ((StaggerProbeView *)t)->unkCCA = 1;
+            t->slideRun = 1;
         }
         return 1;
     }

@@ -15,8 +15,7 @@
    - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -84,9 +83,7 @@ extern void func_006F0A40(void *block);   /* R_free */
    one, runs last. Out: the record, or 0 when memory runs out or the way's set-up fails.
    Likely library name: X509_LOOKUP_new. The secure web program has the same code under that name; this copy keeps its
    address as its name, because that name is already taken.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BDD190.c func_00BDD190
 X509_LOOKUP *func_0070C8A0(X509_LOOKUP_METHOD *method) {
     X509_LOOKUP *lookup = func_006F09F0(sizeof(*lookup));

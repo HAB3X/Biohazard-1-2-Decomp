@@ -7,8 +7,7 @@
    OBJ_cmp: orders two objects by encoded length, then bytes.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB8B50.c.
    Words: object number (NID): SSL-C's own number for one standard name, such as an algorithm or a certificate field.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -20,9 +19,7 @@ extern int memcmp_call(const void *, const void *, size_t);
 /* Compares two method names by their packed form. Out: 0 when equal.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by X509_NAME_cmp,
-   X509v3_get_ext_by_OBJ and 1 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   X509v3_get_ext_by_OBJ and 1 more. */
 // src: PES6 src/overlays/https/func_00BB8B50.c func_00BB8B50
 int OBJ_cmp(ASN1_OBJECT *a, ASN1_OBJECT *b) {
     int ret;

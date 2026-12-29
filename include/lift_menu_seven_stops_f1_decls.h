@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > lift_menu_seven_stops_f1_decls.h */
+/* FILE 1 ONLY | include > lift_menu_seven_stops_f1_decls.h */
 #ifndef LIFT_MENU_SEVEN_STOPS_F1_DECLS_H
 #define LIFT_MENU_SEVEN_STOPS_F1_DECLS_H
 
@@ -58,7 +58,7 @@ void Prompt_DrawLines(char **lines, u16 color, u8 n, s32 x, s32 y);
 void PlayerFlag_Put(u32 n, s32 on, u8 player);
 void Zone_RunKindCallback(void *proxy);
 void request_bank2_sound_remapped(f32 *pos, s32 a);
-void Char_ClearTransientCommand(DrawObjFull *o);
+void Char_ClearLiftChoiceBit(DrawObjFull *o);
 void EvFlag_Set(u32 n);
 
 /* Whether stop n of the lift is open: a flag of the players' (from 0x10 on). */

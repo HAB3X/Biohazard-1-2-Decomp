@@ -4,10 +4,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
-   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "licker.h"
 #include "enums/act_licker.h"
@@ -16,13 +13,11 @@
 /* Tilts the licker's body (its pitch, rot[0]) to the slope of the floor ahead while it walks on the floor, so it lies
    along a slope.
    It reads the floor height 45 game units ahead (from 50 above: D_006DBD50, turned to its heading). It tilts when that
-   floor is more than 5 and less than 99 game units above or below it, measured from its own body height (unk170, a
-   height of its own not named yet); otherwise it stays level. Off the floor (on a wall or ceiling) it stays level;
-   while nothing holds it to the floor, or when the reading misses the floor, nothing changes.
-   Called every frame by Licker_Update (still in assembly); you see it tip up and down slopes.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   floor is more than 5 and less than 99 game units above or below it; otherwise it stays level. The slope is measured
+   from the floor under it. Off the floor (on a wall or ceiling) it stays level; while nothing holds it to the floor,
+   or when the reading misses the floor, nothing changes.
+   Called every frame by Licker_Update in the scenario Hellfire; you see it tip up and down slopes.
+   Name: from a fan's label list. */
 // src: BEHAVIOUR (ground slope pitch)
 void Licker_PitchToSlope(Thing *t) {
     Vec3 base;
@@ -60,7 +55,7 @@ void Licker_PitchToSlope(Thing *t) {
     if (diff > 5.0f && diff < 99.0f) {
         pt = ahead;
         base.x = t->pos[0];
-        base.y = ((DrawObjFull *)t)->unk170;
+        base.y = t->floorY;
         base.z = t->pos[2];
     } else {
         t->rot[0] = 0;
@@ -94,9 +89,7 @@ void Licker_PitchToSlope(Thing *t) {
      On the ceiling: within 50 game units, both on ordinary floor: pounce (step 2); within 600 and 0x1800 ahead: its
        reach; else crouch.
    Called by Licker_PickResponseAction; you see it lash, reach or pounce.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Licker_ChooseCloseAttack(Thing *t) {
     Thing *target = t->target;
 

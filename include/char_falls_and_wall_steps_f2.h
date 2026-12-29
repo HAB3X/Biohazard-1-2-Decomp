@@ -50,7 +50,7 @@ void Char_Heal();
 s32 is_locally_controlled_actor();
 void ItemMenu_CloseStatus();
 s32 Player_SetHealthClass();
-void Char_DropHeldAndSetFlag400();
+void Char_DropHeldAsOutOfGame();
 s32 Char_DropHeldItems();
 void Char_StartMotion(DrawObjFull *, s16, f32, f32);
 void Char_PickEndAction();

@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | game > enemies > placement > placement_alloc_f2.c */
-/* Taking a free enemy from the pool, File 2 (File 1's copy is in placement.c).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Taking a free enemy from the pool, File 2 (File 1's copy is in placement.c). */
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -33,24 +30,20 @@ typedef struct Task {
 
 typedef Task ObjC0;
 
-extern ObjC0 *D_388250[0x20];
+extern ObjC0 *D_388250[50];
 extern Task *D_24AFA8;
 extern Task *gEnemyList;
 
 /* Takes a free enemy from the pool, cleared, and adds it to the list of enemies in use.
 
    The game calls it as it creates a room's enemies (Placement_CreateRoomEnemies) and for scripted-scene enemies
-   (Enemy_AllocModelNode). The list: each enemy in use points to the one before and the one after it, so the game can
+   (Enemy_CreateForMessage). The list: each enemy in use points to the one before and the one after it, so the game can
    run them in turn.
-   In: last, 0 to put it first in the list, anything else to put it last. Out: the enemy; NULL when none is free.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: last, 0 to put it first in the list, anything else to put it last. Out: the enemy; NULL when none is free. */
 Task *Enemy_Alloc(s32 last) {
     Task *t;
 
-    /* D_24AFA4 counts the free enemies; D_388250 lists them (this file declares only its first 0x20 places). */
+    /* D_24AFA4 counts the free enemies; D_388250 lists them. */
     if (D_24AFA4 == 0) {
         return NULL;
     }

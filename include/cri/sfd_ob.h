@@ -1,7 +1,6 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* CRI SFD: the Sofdec playback library. The SFD handle is passed as `void *sfd`; every SFD file reads
  * it as the one handle object, SfdPly (sfdply.h). This header holds the handle's parts. */
 /* Outbreak's layout of the SFD types whose offsets its older Sofdec has elsewhere (from dw4/cri/sfd.h, offsets
@@ -24,8 +23,7 @@ struct MpvHn;
 /* A clock source: the time of the handle as a count of units. */
 typedef int (*SfdTimeFn)(void *sfd, int *time, int *unit);
 
-/* A time code: the frame-rate index into SFTIM_prate, the drop-frame flag and the hours to frames; repeat
- * counts the fields the picture repeats and field the half frame. */
+/* A time code: the frame-rate index into SFTIM_prate, the drop-frame flag and the hours to frames. */
 typedef struct SfdTimeCode {
     int rate;      /* 0 */
     int drop;      /* 4 */
@@ -40,8 +38,8 @@ typedef struct SfdTimeCode {
 typedef struct SfdTimeRec {
     int valid;       /* 0 */
     SfdTimeCode tc;  /* 4 */
-    int time;        /* 36 */
-    int unit;        /* 40 */
+    int time;        /* 32 */
+    int unit;        /* 36 */
 } SfdTimeRec;
 
 /* A ratio of 64-bit counts: a time and its unit. */
@@ -122,17 +120,17 @@ typedef struct SfdPtsm {
 /* A stream header's audio stream. */
 typedef struct SfdHdrAudio {
     int codec;
+    int layer;
     int nch;
-    int bps;
     int sfreq;
 } SfdHdrAudio;
 
 /* A stream header's multiplexing description. */
 typedef struct SfdHdrMux {
     int kind[4];
-    int numFrm;
-    int totalTime;
-    int timeUnit;
+    int maxPlyLenAud;
+    int maxPlyLenVid;
+    int maxFrmNum;
 } SfdHdrMux;
 
 /* A stream header's video stream. */
@@ -143,13 +141,13 @@ typedef struct SfdHdrVideo {
     int height;     /* 12 */
     int frameRate;  /* 16 */
     int avail;      /* 20: the rest is read only when the stream says it is available */
-    int picType;    /* 24 */
-    int profile;    /* 28 */
+    int colType;    /* 24 */
+    int picType;    /* 28 */
     int flag0;      /* 32 */
-    int flag4;      /* 36 */
-    int chroma;     /* 40 */
-    int zFirst;     /* 44 */
-    int zSecond;    /* 48 */
+    int shcFixFlg;  /* 36 */
+    int expand;     /* 40 */
+    int gopN;       /* 44 */
+    int gopM;       /* 48 */
 } SfdHdrVideo;
 
 /* What the CRI header in private stream 2 says about a movie, and the header bytes it was read from. */
@@ -158,10 +156,10 @@ typedef struct SfdHdrInf {
     int verMajor;        /* 4 */
     int verMinor;        /* 8 */
     int muxRate;         /* 12: bytes per second; negative before version 1.10 */
-    int bitRate;         /* 16 */
-    int sysType;         /* 20 */
-    int numStm;          /* 24 */
-    int totalSize;       /* 28 */
+    int hdrSize;         /* 16 */
+    int packType;        /* 20 */
+    int pketSizLen;      /* 24 */
+    int packSize;        /* 28 */
     SfdHdrMux mux;       /* 32 */
     int adxStm;          /* 60: stream id 0xBD when present */
     int prv2Stm;         /* 64: stream id 0xBF when present */
@@ -191,7 +189,7 @@ typedef struct SfdMvInf {
     int f48[4];
 } SfdMvInf;
 
-/* The playback information of a handle (handle +2384, SFD_GetPlyInf): decode and skip counts, the
+/* The playback information of a handle (handle +2380, SFD_GetPlyInf): decode and skip counts, the
  * buffer-pause state and the 64-bit flow counters of the system stream, the video input, the audio input
  * and the audio decoder's stream joint. */
 typedef struct SfdPlyInf {   /* 64 bytes in Outbreak */
@@ -245,7 +243,7 @@ typedef int (*SfdExtClockFn)(int ctx, int *time, int *unit);
 /* The user's skip decision SFD_SetUsrIsSkipFn installs. */
 typedef int (*SfdIsSkipFn)(void *sfd, int type, int time, int unit);
 
-/* The time work of a handle (sftim.c), at handle +3368: the clock sources, the time stamps of the stream,
+/* The time work of a handle (sftim.c), at handle +3264: the clock sources, the time stamps of the stream,
  * the decode tallies, the clock state, the time stabiliser, the field table and the PTS manager entry. */
 typedef struct SfdTim {          /* 1152 bytes in Outbreak */
     SfdTimeFn timefn[6];       /* 0: clock sources; [4] is the user's */
@@ -264,7 +262,7 @@ typedef struct SfdTim {          /* 1152 bytes in Outbreak */
     SfdSyncTally tally;        /* 288 */
     SfdSyncQueue queue;        /* 424 */
     int base;                  /* 568 */
-    int base_frames;           /* 572 */
+    int base_unit;             /* 572 */
     int dec_time;              /* 576: the time of the furthest frame decoded */
     int dec_unit;              /* 580 */
     int cached_pos;            /* 584 */
@@ -456,17 +454,17 @@ typedef struct SfdMpsPrm {
     int startPts;                           /* 12: one word in Outbreak (SFMPS_Seek) */
     int firstPts;                           /* 16: the least time stamp seen (sfmps_CopyAudio) */
     int concatCnt;                          /* 20: files joined end to end so far (name from SFMPS_GetConcatCnt) */
-    int lastVid;                            /* 36: the last video stream id seen; INT_MAX when reset */
-    int lastAud;                            /* 40: the last audio stream id seen */
-    int firstVid;                           /* 44: the first video stream id seen; -1 when reset */
-    int firstAud;                           /* 48: the first audio stream id seen */
-    int videoCh;                            /* 52 */
-    int audioCh;                            /* 56 */
-    int endcode;                            /* 60: the last start code seen was an end code */
-    struct SfdSj *object[68];               /* 64: indexed by stream id - 0xBC */
-    int (*stmCb)(void *obj, int arg);       /* 336 */
-    void *stmCbObj;                         /* 340 */
-    int skip;                               /* 344: bytes passed since an end code; -1 after a packet */
+    int lastVid;                            /* 24: the last video stream id seen; INT_MAX when reset */
+    int lastAud;                            /* 28: the last audio stream id seen */
+    int firstVid;                           /* 32: the first video stream id seen; -1 when reset */
+    int firstAud;                           /* 36: the first audio stream id seen */
+    int videoCh;                            /* 40 */
+    int audioCh;                            /* 44 */
+    int endcode;                            /* 48: the last start code seen was an end code */
+    struct SfdSj *object[68];               /* 52: indexed by stream id - 0xBC */
+    int (*stmCb)(void *obj, int arg);       /* 324 */
+    void *stmCbObj;                         /* 328 */
+    int skip;                               /* 332: bytes passed since an end code; -1 after a packet */
 } SfdMpsPrm;
 
 /* The ADX audio parameters (SFD_SetAdxtPara): the ring buffer and the ADXT work, both aligned to 32
@@ -512,18 +510,10 @@ typedef struct SfdAoap {
     void (*setSpeed)(struct SfdPly *h, int speed);             /* 20 */
 } SfdAoap;
 
-/* A user output of the additional-information channel (slot 8): a memory block or a stream joint. */
-typedef struct SfainfOut {
-    int kind;
-    void *sj;
-    void *buf;
-    int size;
-} SfainfOut;
-
 /* The user outputs of the additional-information channel. */
 typedef struct SfainfList {
     int nout;
-    SfainfOut out[3];
+    SfdUoch out[3];
 } SfainfList;
 
 /* A stream module's place in the handle's stream graph: its flags, its work (a union of the modules'
@@ -595,13 +585,13 @@ void SFD_SetAdxtPara(struct SfdAdxCfg *cfg);
 
 
 /* the user streams of the audio information */
-int SFD_SetUsrSj(void *sfd, int index, int kind, void *sj);
+int SFD_SetUsrSj(void *sfd, int index, struct SfdSj *sj, void (*begin)(void *hn, int id));
 
 /* analysis of a stream head for the creation parameters */
 void SFD_AnalyCreInf(unsigned char *buf, int size, SfdAnaInf *inf);
 
 /* SFBUF: the stream buffers */
-void sfbuf_Init(void *work);
+void SFBUF_Init(void *work);
 void SFBUF_Finish(void *work);
 int SFBUF_InitHn(void *sfd, SfdBufEnt *ents, SfdCrePrm *prm);
 void SFBUF_DestroySj(void *sfd);
@@ -660,8 +650,8 @@ void sfd_ClearErr(SfdErrInf *err);
 int SFD_SetErrFn(void *sfd, SfdErrFn func, void *obj);
 int SFLIB_SetErr(void *sfd, int code);
 int SFLIB_CheckHn(void *sfd);
-void sfd_Lock(void *guard);
-void sfd_Unlock(void *guard);
+void SFLIB_LockCs(void *guard);
+void SFLIB_UnlockCs(void *guard);
 
 /* playback */
 int SFD_GetPaStat(void *sfd);

@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > sony > libmc2 > libmc2_00187F80_f2.c */
 /* The read request of kind 1 (its own file: func_00188118 calls it as a void function, which a definition in the
    same file would contradict).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libmc2.h"
 
@@ -13,9 +12,7 @@ void *memcpy();
 /* Reads pages from a memory card (File 2's copy of _sceMcCoreReadPage2). In: `i`, the card connection; `dst`, where to
    put the data; `sec`, the first page; `n`, how many; `a5`, an option passed to the driver. Out: `n` when read, 0 on
    failure.
-   The card code calls it for every read from the card (func_00188118, func_00187460).
-   Games: File 2 only.
-   Versions: Japanese. */
+   The card code calls it for every read from the card (func_00188118, func_00187460). */
 s32 func_00187F80(s32 i, char *dst, s32 sec, s32 n, s32 a5) {
     s32 req;
     Mc2Reply *r;

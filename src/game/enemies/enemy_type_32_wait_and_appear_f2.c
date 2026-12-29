@@ -16,26 +16,23 @@ static inline s32 EvFlag_IsSet(s32 n) {
 
 /* Turns to face the way of the nearest spot, goes through its motion there, fades out within two seconds and goes on
    with action 5, step 6.
-   Runs as entry 10 of the table that func_005D4E30 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 10 of the table that Enemy32_RunMoveAction reads. */
 void Enemy32_StepLeaveAtSpot(ActorF2 *o) {
     o->noFloor = 1;
     o->noHitTimer = 0xFF;
     o->enemyFlags |= 0x201;
     o->moveFlags |= 1;
-    if (o->act[2] > 1 && o->unkBC7 != 0 && Room_ActorIsOurs(2, o->set) != 0 && o->room == D_0071A052[o->set].v) {
+    if (o->act[2] > 1 && o->params[3] != 0 && Room_ActorIsOurs(2, o->set) != 0 && o->room == gEnemySets[o->set].room) {
         func_005DA620(o);
     }
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        o->unkBC5 = func_005DA710(o, o->pos);
-        o->rot[1] = D_007530B2[o->unkBC5].turn;
+        o->params[1] = Enemy32_GetNextDoorSpot(o, o->pos);
+        o->rot[1] = D_007530B2[o->params[1]].turn;
         Actor_ChangeMotionSlow((ActorD *)o, 9, 0.0f);
         Enemy_ForgetTargets(o);
-        o->unkBC7 = 0;
+        o->params[3] = 0;
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
@@ -43,8 +40,8 @@ void Enemy32_StepLeaveAtSpot(ActorF2 *o) {
             func_005DA620(o);
             break;
         }
-        if (o->motionTracks < 180.0f) {
-            o->rot[1] += S16_ClampAbs(D_007530B2[o->unkBC5].turn - o->rot[1], o->unkBF6);
+        if (o->motionFrame < 180.0f) {
+            o->rot[1] += S16_ClampAbs(D_007530B2[o->params[1]].turn - o->rot[1], o->turnSpeed);
         }
         break;
     case 2:
@@ -55,50 +52,47 @@ void Enemy32_StepLeaveAtSpot(ActorF2 *o) {
         break;
     case 3:
         if (--o->timer1 <= 0) {
-            o->unkBFC = o->act[0];
-            o->unkBFD = o->act[1];
+            o->prevAct[0] = o->act[0];
+            o->prevAct[1] = o->act[1];
             o->act[0] = 5;
             o->act[1] = 6;
             o->act[2] = 0;
             o->act[3] = 0;
         } else {
-            o->unkCE7 = o->timer1 * 255 / o->timer0;
+            o->color[3] = o->timer1 * 255 / o->timer0;
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[((u8 *)&o->unkBB8)[1]].speed);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].speed);
         break;
     }
 }
 
-/* Lies in wait for eight seconds where nobody can touch it, with a sound; it comes out sooner when it is touched or
-   when somebody is within 450 units.
-   Runs as entry 3 of the table that func_005D6D30 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Enemy32_StepLieInWait(ActorF2 *o) {
+/* Charges for up to eight seconds, with a sound; its touch hurts meanwhile. It stops when it has hit something or a
+   wall is within 450 units ahead.
+   Runs as entry 3 of the table that Enemy32_RunAttackAction reads. */
+void Enemy32_StepCharge(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
         Actor_ChangeMotionSlow((ActorD *)o, 10, 0.0f);
         Actor_SetTrackRestartMarks(o);
         o->contactFlags &= ~1;
-        Sound_StartFromBank(o, 0x33, 1);
-        Sound_StartFromBank(o, 0x34, 1);
-        ((u8 *)o)[0x11B] = 0;
+        Attack_StartFromList(o, 0x33, 1);
+        Attack_StartFromList(o, 0x34, 1);
+        o->unk11B = 0;
         request_spatial_actor_sound_bank12(o, 0x33, 0);
         o->timer1 = 480 / gFrameStep;
-        if (o->unkBB2 != 0 && o->unk4 == 0) {
+        if (o->always != 0 && o->unk4 == 0) {
             o->timer0 = 40;
             o->unk9A = 182;
-            ((u8 *)&o->unkBB8)[3] = 1;
-            func_005DA710(o, &o->unkD18);
-            Nav_NextPoint(o->unkC60, &o->unkD18, o->pos);
+            o->unkBBB = 1;
+            Enemy32_GetNextDoorSpot(o, o->spot);
+            Nav_NextPoint(o->goalPos, o->spot, o->pos);
         }
         break;
     case 1:
         if (--o->timer1 < 0) {
             o->act[2]++;
-        } else if (((u8 *)o)[0x11B] & 1) {
+        } else if (o->unk11B & 1) {
             o->contactFlags |= 1;
             Actor_SetAction(o, 1, 8);
         } else if ((s8)Enemy32_CheckWallAhead(o, 1, 450.0f) != 0) {
@@ -106,10 +100,10 @@ void Enemy32_StepLieInWait(ActorF2 *o) {
             Actor_SetAction(o, 1, 8);
         }
         if (--o->timer0 >= 0) {
-            Nav_NextPoint(o->unkC60, &o->unkD18, o->pos);
-            o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], o->unk9A);
+            Nav_NextPoint(o->goalPos, o->spot, o->pos);
+            o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->goalPos) - o->rot[1], o->unk9A);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[((u8 *)&o->unkBB8)[1]].speed);
+        Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[o->speedRow].speed);
         break;
     case 2:
         o->act[2]++;
@@ -117,20 +111,17 @@ void Enemy32_StepLieInWait(ActorF2 *o) {
         Actor_ChangeMotionSlow((ActorD *)o, 11, 0.0f);
         break;
     case 3:
-        if ((s8)Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[((u8 *)&o->unkBB8)[1]].speed) > 0) {
+        if ((s8)Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[o->speedRow].speed) > 0) {
             Enemy32_ChooseNextAction(o);
         }
         break;
     }
 }
 
-/* Enemy32_StepLieInWait for 15 seconds, facing one of two spots: it comes out when that spot's event flag is set or
-   when somebody is within 350 units.
-   Runs as entry 5 of the table that func_005D6D30 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Enemy32_StepLieInWaitForFlag(ActorF2 *o) {
+/* As Enemy32_StepCharge for up to 15 seconds, but it steers at one of two spots: it stops when that spot's event
+   flag is set or a wall is within 350 units ahead.
+   Runs as entry 5 of the table that Enemy32_RunAttackAction reads. */
+void Enemy32_StepChargeAtSpot(ActorF2 *o) {
     PlayerFlag_Put(0x3D, 1, 0);
     switch (o->act[2]) {
     case 0:
@@ -138,8 +129,8 @@ void Enemy32_StepLieInWaitForFlag(ActorF2 *o) {
         Actor_ChangeMotionSlow((ActorD *)o, 10, 0.0f);
         Actor_SetTrackRestartMarks(o);
         o->contactFlags &= ~1;
-        Sound_StartFromBank(o, 0x33, 1);
-        Sound_StartFromBank(o, 0x34, 1);
+        Attack_StartFromList(o, 0x33, 1);
+        Attack_StartFromList(o, 0x34, 1);
         o->timer1 = 900 / gFrameStep;
         o->unkC55 = o->act[3] & 1;
         o->unk9A = 36;
@@ -155,9 +146,9 @@ void Enemy32_StepLieInWaitForFlag(ActorF2 *o) {
             o->contactFlags |= 1;
             Actor_SetAction(o, 1, 8);
         } else {
-            o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, &D_0071C4B0[o->unkC55].x) - o->rot[1], o->unkBF6);
+            o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, &D_0071C4B0[o->unkC55].x) - o->rot[1], o->turnSpeed);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[((u8 *)&o->unkBB8)[1]].speed);
+        Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[o->speedRow].speed);
         break;
     case 2:
         o->act[2]++;
@@ -165,19 +156,16 @@ void Enemy32_StepLieInWaitForFlag(ActorF2 *o) {
         Actor_ChangeMotionSlow((ActorD *)o, 11, 0.0f);
         break;
     case 3:
-        if ((s8)Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[((u8 *)&o->unkBB8)[1]].speed) > 0) {
+        if ((s8)Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[o->speedRow].speed) > 0) {
             Enemy32_ChooseNextAction(o);
         }
         break;
     }
 }
 
-/* Shows itself at one of four spots: fades in unless it was seen there already, goes through its motion, and fades out
-   again.
-   Runs as entry 3 of the table that Boss_UpdateTable1 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Shows itself at one of four spots: fully drawn at once the first time, fading in after that. It goes through its
+   motion, and fades out again.
+   Runs as entry 3 of the table that Enemy32_RunAction5 reads. */
 void Enemy32_StepShowItself(ActorF2 *o) {
     s32 n;
 
@@ -188,22 +176,23 @@ void Enemy32_StepShowItself(ActorF2 *o) {
         o->motion = -1;
         o->visible = 1;
         n = o->act[3] & 3;
+        /* match: a test that always holds; without it two instructions are missing. */
         if (n >= 0) {
             Enemy_SetSpawnSpot(o, n);
             Enemy_SendChangedMessage(o, 0x35);
             if (!EvFlag_IsSet(n + 0x41)) {
                 EvFlag_PutAsOurs(n + 0x41, 1);
-                o->unkCE7 = 255;
+                o->color[3] = 255;
                 o->timer0 = 0;
             } else {
-                o->unkCE7 = 0;
+                o->color[3] = 0;
                 o->timer1 = o->timer0 = 30 / gFrameStep;
             }
         }
         request_spatial_actor_sound_bank12(o, 0x34, 0);
         Actor_ChangeMotionSlow((ActorD *)o, 24, 0.0f);
         o->contactFlags &= ~1;
-        Sound_StartFromBank(o, 0x35, 1);
+        Attack_StartFromList(o, 0x35, 1);
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
@@ -211,7 +200,7 @@ void Enemy32_StepShowItself(ActorF2 *o) {
             o->contactFlags |= 1;
         }
         if (o->timer0 > 0 && --o->timer1 >= 0) {
-            o->unkCE7 = (o->timer0 - o->timer1) * 255 / o->timer0;
+            o->color[3] = (o->timer0 - o->timer1) * 255 / o->timer0;
         }
         break;
     case 2:
@@ -222,24 +211,21 @@ void Enemy32_StepShowItself(ActorF2 *o) {
         break;
     case 3:
         if (--o->timer1 <= 0) {
-            o->unkC48 = 3;
-            D_0071A05A[o->set].v = 3;
+            o->hiddenStep = 3;
+            gEnemySets[o->set].hiddenStep = 3;
             Enemy_SendChangedMessage(o, 0x32);
             Actor_SetAction(o, 5, 2);
         } else {
-            o->unkCE7 = o->timer1 * 255 / o->timer0;
+            o->color[3] = o->timer1 * 255 / o->timer0;
         }
         Actor_AdvanceMotionTracks(o, 1.0f);
         break;
     }
 }
 
-/* Appears at one of its spots, fading in only the first time, and fades out again, to appear elsewhere; when our player
-   was the one who touched it, it goes to its last place instead.
-   Runs as entry 4 of the table that Boss_UpdateTable1 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Appears at one of its spots, at once the first time and fading in after that, and fades out again, to appear
+   elsewhere; when our player was the one who touched it, it goes to its last place instead.
+   Runs as entry 4 of the table that Enemy32_RunAction5 reads. */
 void Enemy32_StepAppearAtSpot(ActorF2 *o) {
     s32 n;
     ActorF2 *by;
@@ -251,22 +237,23 @@ void Enemy32_StepAppearAtSpot(ActorF2 *o) {
         o->motion = -1;
         o->visible = 1;
         n = o->act[3] & 3;
+        /* match: a test that always holds; without it two instructions are missing. */
         if (n >= 0) {
             Enemy_SetSpawnSpot(o, n);
             Enemy_SendChangedMessage(o, 0x35);
             if (!EvFlag_IsSet(n + 0x41)) {
                 EvFlag_PutAsOurs(n + 0x41, 1);
-                o->unkCE7 = 255;
+                o->color[3] = 255;
                 o->timer0 = 0;
             } else {
-                o->unkCE7 = 0;
+                o->color[3] = 0;
                 o->timer1 = o->timer0 = 30 / gFrameStep;
             }
         }
         request_spatial_actor_sound_bank12(o, 0x34, 0);
         Actor_ChangeMotionSlow((ActorD *)o, 0x19, 0.0f);
         o->contactFlags &= ~1;
-        Sound_StartFromBank(o, 0x36, 1);
+        Attack_StartFromList(o, 0x36, 1);
         o->unkC56 = 0;
         break;
     case 1:
@@ -289,7 +276,7 @@ void Enemy32_StepAppearAtSpot(ActorF2 *o) {
             }
         }
         if (o->timer0 > 0 && --o->timer1 >= 0) {
-            o->unkCE7 = (o->timer0 - o->timer1) * 255 / o->timer0;
+            o->color[3] = (o->timer0 - o->timer1) * 255 / o->timer0;
         }
         break;
     case 2:
@@ -300,12 +287,12 @@ void Enemy32_StepAppearAtSpot(ActorF2 *o) {
         break;
     case 3:
         if (--o->timer1 <= 0) {
-            o->unkC48 = 3;
-            D_0071A05A[o->set].v = 3;
+            o->hiddenStep = 3;
+            gEnemySets[o->set].hiddenStep = 3;
             Enemy_SendChangedMessage(o, 0x32);
             Actor_SetAction(o, 5, 2);
         } else {
-            o->unkCE7 = o->timer1 * 255 / o->timer0;
+            o->color[3] = o->timer1 * 255 / o->timer0;
         }
         Actor_AdvanceMotionTracks(o, 1.0f);
         break;
@@ -319,7 +306,7 @@ void Enemy32_StepAppearAtSpot(ActorF2 *o) {
         Actor_SetTrackRestartMarks(o);
         break;
     case 6:
-        o->unkC9E = 1;
+        o->skipRootMotion = 1;
         Actor_AdvanceMotionTracks(o, 1.0f);
         break;
     }

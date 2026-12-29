@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > other characters > npc_turn_then_act_f1.c */
 /* How a character the computer moves turns to a heading before it acts (File 1). File 2 has its own copy in
-   npc_turn_then_act_f2.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+   npc_turn_then_act_f2.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -23,11 +21,8 @@
 
 
 /* Way 3: the character turns to face the goal heading (in steps of 0x800, then 0x400; 0x10000 is a full turn), takes it
-   as its facing, then waits for the local player's action button and plays the closing action (0x34 for motion kind
-   0x1A) until it ends.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   as its facing, then waits for the local player's action button. One that faces it already with motion kind 0x1A
+   starts action 0x34 at once, before the wait. The way ends when its action has ended. */
 void Npc_TurnThenAct(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -96,7 +91,7 @@ void Npc_TurnThenAct(DrawObjFull *o) {
     case 5:
         o->wayStep++;
         if (o->atDoor != 0) {
-            FIELD(o, s16, 0x115E) = 1;
+            FIELD(o, s16, CHR(0x115E)) = 1;
         }
     case 6:
         Char_RunKindStep(o);

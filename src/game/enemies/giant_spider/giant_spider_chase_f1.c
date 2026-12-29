@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > giant spider > giant_spider_chase_f1.c */
-/* Giant spider (type 7), File 1: standing, chasing and turning to its target.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Giant spider (type 7), File 1: standing, chasing and turning to its target. */
 
 #include "common.h"
 #include "thing.h"
@@ -22,10 +19,7 @@ extern ActorSpeed gEnemySpeeds[];
 
 /* Action 1, step 3: the spider stands still until its wait (1 to 2 seconds, from GiantSpider_SetStepTimers) is over,
    then picks its next action.
-   Runs every frame of the step; you see the spider stand still.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame of the step; you see the spider stand still. */
 void GiantSpider_StandStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -47,10 +41,7 @@ void GiantSpider_StandStep(Thing *t) {
    game units on the floor, 250 on a wall, 100 on the ceiling, set by GiantSpider_ChooseAction). A wall it cannot climb
    in its way sends it to drop to the floor (action 1, step 6); otherwise it first steers off edges
    (GiantSpider_SteerOffSurface).
-   Runs every frame of the step; you see the spider come after you.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame of the step; you see the spider come after you. */
 void GiantSpider_ChaseStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -77,10 +68,7 @@ void GiantSpider_ChaseStep(Thing *t) {
 /* Action 1, step 5: the spider turns on the spot toward its target, with the turning motion for that side (7 or 8), at
    most 0xCC a 60th of a second (about 1.1 degrees), until it nearly faces it (within 0x800 either side, about 11
    degrees) or its wait ends; then it chooses its next action.
-   Runs every frame of the step; you see the spider turn to face you.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame of the step; you see the spider turn to face you. */
 void GiantSpider_TurnToTargetStep(Thing *t) {
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {

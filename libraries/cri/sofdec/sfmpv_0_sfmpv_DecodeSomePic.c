@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_0_sfmpv_DecodeSomePic.c */
 /* CRI Sofdec video: the decoding loop.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfmpv_GetActiveSize(SfdPly *player, int *size, int *code);
@@ -12,9 +11,7 @@ int sfmpv_DecodeOneUnit(SfdPly *player, int size, int code, int *more);
 /* Decodes the picture data piece by piece until there is nothing more to do right now or a step fails. Out: 0, or an
    error.
    Runs over and over while a movie plays (sfmpv_ExecServerSub).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DecodeSomePic
 int sfmpv_DecodeSomePic(SfdPly *player) {
     int size;

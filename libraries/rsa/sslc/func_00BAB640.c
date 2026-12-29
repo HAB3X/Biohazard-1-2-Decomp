@@ -6,24 +6,16 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAB640.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "http/m2c.h"
+#include "nethttp/sslc/asn1.h"
 
-/* a name entry and what its object and value hold, and the two descriptions this fills */
+/* a name entry, and the description this fills for each of its two parts */
 typedef struct {
     /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 length;
-    /* 0x08 */ s32 data;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-} EntryPart;
-
-typedef struct {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ EntryPart *object;
-    /* 0x08 */ EntryPart *value;
+    /* 0x04 */ ASN1_OBJECT *object;
+    /* 0x08 */ ASN1_STRING *value;
 } Entry;
 
 typedef struct {
@@ -37,9 +29,7 @@ typedef struct {
    is there. Out: 1 when either description was asked for, 0 when both were left out.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in func_00BAB748.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BAB748.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BAB640.c func_00BAB640
 s32 sslcert_name_entry_get_info(void *entry, void *objectInfo, void *valueInfo) {
     s32 found;
@@ -48,14 +38,14 @@ s32 sslcert_name_entry_get_info(void *entry, void *objectInfo, void *valueInfo) 
     if (objectInfo != NULL) {
         found = 1;
         ((EntryInfo *)objectInfo)->type = 6;
-        ((EntryInfo *)objectInfo)->data = (s32)((Entry *)entry)->object->unk_10;
-        ((EntryInfo *)objectInfo)->length = (s64)((Entry *)entry)->object->unk_0C;
+        ((EntryInfo *)objectInfo)->data = (s32)((Entry *)entry)->object->data;
+        ((EntryInfo *)objectInfo)->length = (s64)((Entry *)entry)->object->length;
     }
     if (valueInfo != NULL) {
         found = 1;
-        ((EntryInfo *)valueInfo)->type = (s32)((Entry *)entry)->value->length;
+        ((EntryInfo *)valueInfo)->type = (s32)((Entry *)entry)->value->type;
         ((EntryInfo *)valueInfo)->data = (s32)((Entry *)entry)->value->data;
-        ((EntryInfo *)valueInfo)->length = (s64)(u32)((Entry *)entry)->value->unk_00;
+        ((EntryInfo *)valueInfo)->length = (s64)(u32)((Entry *)entry)->value->length;
     }
     return found;
 }

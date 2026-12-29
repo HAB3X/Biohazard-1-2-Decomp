@@ -9,9 +9,7 @@
    are explained in libraries/README.md. Mixing is "exclusive or": each bit of one block is flipped where the other
    block's bit is set; doing it twice gives the block back. Error numbers here are the inner ones (6 wrong input
    length, 11 not set up yet, 16 out of memory), listed in libraries/README.md. The working memory is 16 bytes: where
-   the starting value is, where the current mix is (the last scrambled block), a spare block, and the block size.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the starting value is, where the current mix is (the last scrambled block), a spare block, and the block size. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_cbc.c
 /* This overlay's C already defines these under their address names. */
@@ -30,9 +28,7 @@ typedef struct CbcContext {
 
 /* Says how much working memory the usual chaining rule needs: 16 bytes. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CBCQuery(unsigned int *contextLen)
 {
     *contextLen = 16;
@@ -42,9 +38,7 @@ int CBCQuery(unsigned int *contextLen)
 /* Takes three blocks of memory and copies the starting value into two of them: one stays as it is, so each new
    message can go back to it, and one becomes the current mix. Out: 0, or 16 when memory runs out. Runs during the
    DNAS check, when a scrambler with the usual chaining rule starts.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CBCInit(CbcContext *ctx, void *unused, ITEM *info)
 {
     unsigned int len = info->len;
@@ -66,9 +60,7 @@ int CBCInit(CbcContext *ctx, void *unused, ITEM *info)
 /* Scrambles every whole block of the data, first mixing each with the scrambled block before it (the starting value
    for the first). A part block left at the end is not touched and not counted in the output length. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int CBCEncryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -112,9 +104,7 @@ static int CBCEncryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCt
 /* Unscrambles every whole block of the data, then takes out the mix with the scrambled block before it (the starting
    value for the first). A part block left at the end is not touched and not counted in the output length. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int CBCDecryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -157,9 +147,7 @@ static int CBCDecryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCt
 
 /* Ends a message by setting the current mix back to the starting value, ready for the next message. Out: 0. Runs
    during the DNAS check, when a message ends.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CBCFinal(CbcContext *ctx)
 {
     T_memcpy(ctx->ivWork, ctx->iv, ctx->len);
@@ -168,9 +156,7 @@ int CBCFinal(CbcContext *ctx)
 
 /* Gives the block size in bytes. Out: 0, or 11 ("not set up yet") when it has not been set.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CBCGetBlockLen(CbcContext *ctx, unsigned int *blockLen)
 {
     unsigned int len = ctx->len;
@@ -183,9 +169,7 @@ static int CBCContextDestructor(CbcContext *ctx);
 /* Arranges for the three blocks of memory to be wiped and freed when the scrambler's working record (its working
    memory) is freed. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CBCSetContextDestructor(BsafePoolEntry *entry)
 {
     entry->destructor = (BsafeDestructorFn)CBCContextDestructor;
@@ -194,9 +178,7 @@ int CBCSetContextDestructor(BsafePoolEntry *entry)
 
 /* Wipes the three blocks of memory with zeros, so no key data is left behind, and frees them. Out: 0. Runs during
    the DNAS check, when a scrambler with the usual chaining rule is destroyed.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int CBCContextDestructor(CbcContext *ctx)
 {
     if (ctx == 0)
@@ -218,9 +200,7 @@ static int CBCContextDestructor(CbcContext *ctx)
 
 /* Sets a new starting value of the same length, used from the next message on. Out: 0, or 6 ("wrong input length")
    for another length. Runs during the DNAS check, when a caller changes the starting value (AIT_RESET_IVAddInfo).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CBCResetIV(CbcContext *ctx, ITEM *info)
 {
     if (ctx->len != info->len)

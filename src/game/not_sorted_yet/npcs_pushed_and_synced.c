@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > not sorted yet > npcs_pushed_and_synced.c */
 /* The room's NPCs (survivors and such): an NPC being pushed, what an NPC is doing sent to the other players once a
-   second, and which side a direction lies on.
-   Games: Both games.
-   Versions: Japanese. */
+   second, and which side a direction lies on. */
 
 #include "common.h"
 #include "ver.h"
@@ -27,9 +25,7 @@ void Char_SetUpPush(Person *n);
    and 0 when there is none, or when this machine runs the NPC or the NPC's move bit 0x4000 is on (which cancels the
    push; what sets that bit is not known yet). Npcs_RunFrame calls it every frame for each NPC; the player sees the
    NPC slide as someone pushes it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Npc_StepBeingPushed(Npc *n) {
     f32 *vy;
     f32 *vz;
@@ -78,11 +74,9 @@ s32 Npc_StepBeingPushed(Npc *n) {
    0x8000000) is on, else kind 7 in most steps of action 1 (moving about) and kind 0 (its state, health, room and
    condition) in most steps of action 2. What kinds 5 and 7 carry is not named yet. The NPC updates call it every
    frame (Npc26_Update, Npc65_Update, Npc67_Update and others).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: the status bit is 0x80000 in File 1 and 0x8000000 in File 2; File 2 leaves out steps 12 to
-   14 of action 1.
-   Games: Both games.
-   Versions: Japanese. */
+   14 of action 1. */
 void send_periodic_actions_to_others(Npc *n) {
     s32 f = gGameTimeF[0] >> 1;
     u8 k = n->kind;
@@ -145,9 +139,7 @@ void send_periodic_actions_to_others(Npc *n) {
    quarter on one side; 2 below 0x6000, the front-to-side quarter on the other side; 0x15 from 0x6000 to 0xA000, the
    part behind (turn round). The NPC ways that turn the character (Npc_WayTurnToFacing, Npc_WayTurnThenRun) ask it to
    pick a turn.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Npc_ClassifyTargetYaw(DrawObjFull *o, s16 ang, s16 w) {
     u16 d = ang - o->rot[1];
 

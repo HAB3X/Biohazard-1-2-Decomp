@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > partner ai > partner_zone_tables_f2.c */
 /* SINGLE.BIN, File 2, the computer-controlled partners offline: their tables of walking speeds, enemy classes,
-   item rules, keep-away distances, danger bands and waits, and some texts.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   item rules, keep-away distances, danger bands and waits, and some texts. */
 
 #include "common.h"
 

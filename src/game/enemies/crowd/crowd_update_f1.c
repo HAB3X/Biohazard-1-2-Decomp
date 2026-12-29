@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > crowd > crowd_update_f1.c */
-/* The crowds of far-off zombies (enemy type 17), File 1: the function that runs a crowd each frame.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The crowds of far-off zombies (enemy type 17), File 1: the function that runs a crowd each frame. */
 
 #include "common.h"
 #include "thing.h"
@@ -27,10 +24,7 @@ extern s8 gCrowdFigureCount;    /* figures used so far, all crowds together */
    do not move in step. Every later call only sways them (Crowd_SwayFigures).
 
    Code note (match): built at optimisation level 4 for size, and the table place is written out at each use (no
-   pointer kept); together these give the original's code.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   pointer kept); together these give the original's code. */
 void Crowd_Update(Thing *t) {
     s8 n; /* how many figures have been placed */
     CrowdPart *c; /* a figure */

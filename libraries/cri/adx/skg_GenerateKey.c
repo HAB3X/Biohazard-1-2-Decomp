@@ -4,8 +4,7 @@
    adxenc_1.c. Here: making a key from a text. From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the
    author's permission): src/cri/skg.c. Words used here: ADX is CRI's way of packing sound to about a quarter of its
    size; a scrambled sound needs its key text to unpack, a guard against copying.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define skg_tbl skg_prim_tbl
 #endif
@@ -152,9 +151,7 @@ int SKG_Init(void);
    where to put the key. Out: 0. A text of length 0 gives the table's three starting numbers; only a missing text whose
    length is also 0 or less gives zeros. The unpacker calls it when a key text is set (ADXB_SetExtString) and when it
    reads a scrambled sound's header (adxb_get_key).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/skg.c SKG_GenerateKey
 int SKG_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2) {
     int i;

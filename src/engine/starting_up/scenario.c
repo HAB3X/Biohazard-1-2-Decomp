@@ -2,9 +2,7 @@
 /* Loading a scenario's files when a scenario or room starts: its sound banks (the sets of sound effects and voices),
    the environment and movie archives (big files holding many), the room's lighting, scripts (the room's events),
    computer-run characters (NPCs), messages, routes and enemy placements, the lobby's pictures and the characters'
-   speech. Each loader reads loose files or, in the release, the archives (gOptions.useArchives).
-   Games: Both games.
-   Versions: Japanese. */
+   speech. Each loader reads loose files or, in the release, the archives (gOptions.useArchives). */
 #include "common.h"
 #include "world_state.h"
 #include "options.h"
@@ -63,18 +61,14 @@ void rescache_alloc_load_variantA(s32 tex, s32 addr);
 void refresh_spk_spm_resource_tables(void);
 
 /* Does nothing (left empty in the release). Scenario_LoadData calls it while a scenario loads; the call stays because
-   the original makes it.
-   Games: Both games.
-   Versions: Japanese. */
+   the original makes it. */
 void func_001AB970(u16 scenario) {
 }
 
 /* Loads the scenario's shared sound bank (the file "s<scenario>_com": the sound effects every room of the scenario
    uses) into sound bank place 1. It ignores its argument and uses the running scenario (gOptions.scenario).
    Scenario_LoadData runs it while a scenario loads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_scenario_common_sound_bank_slot1(u16 scenario) {
     char name[128];
 
@@ -85,10 +79,7 @@ void load_scenario_common_sound_bank_slot1(u16 scenario) {
 /* Loads the room's lights and fog, from loose files or the archive: the .lig file (its lights), handed to the game
    program's RoomLightSet_Load (func_67FB70), then the .fog file, handed to RoomLight_Load (func_680090); then it sets
    up the default lights (func_6814A0, instantiate_default_lighting_handles). Msg_LoadResources runs it when a message
-   or scene reloads the room; you see the room lit as it should be.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   or scene reloads the room; you see the room lit as it should be. */
 void load_room_lighting(void) {
     char name[256];
     u8 *buf = (u8 *)gOptions.workMemory;
@@ -96,16 +87,16 @@ void load_room_lighting(void) {
     s32 n;
     char *path;
 
-    /* Loose files: the light sets, then the lights. */
+    /* Loose files: the lights, then the fog. */
     if (gOptions.useArchives == 0) {
         sprintf(name, D_00238910, D_00238930, opt->scenario, opt->scenario, opt->room, opt->roomVariant);
         path = name;
-        n = gfx_decode_image_dispatch(path, buf, 1, 0);
+        n = Archive_ReadFile(path, buf, 1, 0);
         if (n > 0) {
             func_67FB70(buf, n);
         }
         sprintf(name, D_00238950, D_00238970, opt->scenario, opt->scenario, opt->room, opt->roomVariant);
-        n = gfx_decode_image_dispatch(path, buf, 1, 0);
+        n = Archive_ReadFile(path, buf, 1, 0);
         if (n > 0) {
             func_680090(buf, n);
         }
@@ -127,10 +118,7 @@ void load_room_lighting(void) {
 
 /* Opens the scenario's environment archive ("s<scenario>env.afs": one big file holding many of the scenario's files) as
    part 4 of the disc's archives, so later loads can read files from it by name. Scenario_LoadData runs it while a
-   scenario loads; the demo scenes too.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   scenario loads; the demo scenes too. */
 void load_scenario_env_archive(s32 scenario) {
     char name[16];
 
@@ -144,10 +132,8 @@ void load_scenario_env_archive(s32 scenario) {
    player's own voice area and waits until it is in: 1 when loaded, 0 when the file is not in the archive. The sound
    library loads it as part player + 5 of its list of loaded parts (one part per player; a part is one file the library
    keeps open). load_voice_archive_slot runs it when a scenario loads its characters' voices.
-   Name: worked out from what it does.
-   match: the size kept in a local, with opt_propagation off, keeps the original's multiply for the area's place.
-   Games: Both games.
-   Versions: Japanese. */
+
+   match: the size kept in a local, with opt_propagation off, keeps the original's multiply for the area's place. */
 s32 request_voice_archive_member(s32 player, s32 kind) {
     char name[256];
     s32 fid;
@@ -161,7 +147,7 @@ s32 request_voice_archive_member(s32 player, s32 kind) {
     }
     pt = player + 5;
     size = sizeof(VoicePt);
-    ADXF_LoadPtFromAfsNw(pt, 3, fid, (void *)((s32)D_00306638[0] + size * player));
+    ADXF_LoadPartitionFromAfsFmgLongNw(pt, 3, fid, (void *)((s32)D_00306638[0] + size * player));
     while (ADXF_GetPtStat(pt) != 3) {
     }
     return 1;
@@ -173,10 +159,7 @@ s32 func_34E4B0(u16 scenario);
 
 /* Opens the scenario's movie archive "BIN/<n>.dat" (the file holding the scenario's movies) as part 2 of the disc's
    archives and waits until it is open. n is the scenario's place in File 2's scenario list (func_34E4B0), 1 to 5;
-   nothing happens for any other number. Scenario_LoadData and the demo scenes run it while a scenario loads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   nothing happens for any other number. Scenario_LoadData and the demo scenes run it while a scenario loads. */
 void load_scenario_movie_archive(void) {
     char name[16];
     s32 n = func_34E4B0(gOptions.scenario);
@@ -185,7 +168,7 @@ void load_scenario_movie_archive(void) {
         return;
     }
     sprintf(name, D_0023DA28, n);
-    begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero(2, name, 0, D_541120);
+    ADXF_LoadPartitionNw(2, name, 0, (AdxfPtInfo *)D_541120);
     while (ADXF_GetPtStat(2) != 3) {
     }
 }
@@ -193,23 +176,18 @@ void load_scenario_movie_archive(void) {
 s32 func_0034B080(u16 scenario);
 extern const char kMovieArchiveName[];      /* "BIN/%02d.dat" */
 
-/* The scenario's movie archive: partition 2, named by the scenario's place in the scenario list.
-   Games: File 1 only.
-   Versions: The PAL release only. */
+/* The scenario's movie archive: partition 2, named by the scenario's place in the scenario list. */
 void load_scenario_movie_archive(void) {
     char name[16];
 
     sprintf(name, kMovieArchiveName, func_0034B080(gOptions.scenario));
-    begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero(2, name, 0, D_0035C580);
+    ADXF_LoadPartitionNw(2, name, 0, (AdxfPtInfo *)D_0035C580);
     while (ADXF_GetPtStat(2) != 3) {
     }
 }
 #else
 /* Opens the scenario's movie archive ("movie<scenario>.afs", the file holding the scenario's movies) as part 2 of the
-   disc's archives. Scenario_LoadData and the demo scenes run it while a scenario loads.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   disc's archives. Scenario_LoadData and the demo scenes run it while a scenario loads. */
 void load_scenario_movie_archive(void) {
     char name[16];
 
@@ -222,18 +200,16 @@ void load_scenario_movie_archive(void) {
    The file name holds only the scenario's number, so it is one script for every room. When the file is found the game
    program's Script_LoadRoomScript (func_0065A370) takes it in; when it is missing Script_ResetRunner (func_0065A2B0)
    clears the script runner. Scenario_LoadData and Scenario_LoadAllResources run it while a scenario loads.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 // src: PAL-SERVER 0x001D3240 GUESS (confidence: high)
-void load_room_script(void) {
+void Scenario_LoadScript(void) {
     char name[128];
     Options *opt = &gOptions;
     u8 *buf = gOptions.script;
 
     if (gOptions.useArchives == 0) {
         sprintf(name, D_00238650, D_00238660, opt->scenario);
-        if (gfx_decode_image_dispatch(name, buf, 1, 0) > 0) {
+        if (Archive_ReadFile(name, buf, 1, 0) > 0) {
             func_0065A370();
         } else {
             func_0065A2B0();
@@ -251,10 +227,7 @@ void load_room_script(void) {
 /* Loads the scenario's offline script (the file "r<scenario>.sgl", read only when offline) into the offline program's
    memory, then hands it to two of SINGLE.BIN's functions (func_008263B0, then func_00825E30 with 2; what they do is not
    known yet). With no file it marks the area empty (first word 0). Scenario_LoadData and Scenario_LoadAllResources run
-   it while a scenario loads.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   it while a scenario loads. */
 void load_single_player_script(void) {
     char name[128];
     Options *opt = &gOptions;
@@ -267,7 +240,7 @@ void load_single_player_script(void) {
     buf = D_008534C0;
     if (gOptions.useArchives == 0) {
         sprintf(name, D_00238688, D_002386A0, opt->scenario);
-        n = gfx_decode_image_dispatch(name, buf, 1, 0);
+        n = Archive_ReadFile(name, buf, 1, 0);
     } else {
         sprintf(name, D_002386B8, opt->scenario);
         n = read_room_file(name, buf);
@@ -289,13 +262,10 @@ typedef struct {
    64 NPC records, gNpcRecords. The file holds groups of entries; each entry fills one record, with the fields of its
    mode. Scenario_LoadData and Scenario_LoadAllResources run it while a scenario loads; you then see those characters in
    the rooms.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    Code note: the record is written by its number, and only the per-mode fields through s (a second name for the same
-   record), as the original does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   record), as the original does. */
 void decode_npc_set_file_to_spawns(void) {
     NpcEntry *e;
     char name[256];
@@ -311,7 +281,7 @@ void decode_npc_set_file_to_spawns(void) {
 
     if (gOptions.useArchives == 0) {
         sprintf(name, D_002388D0, D_002388E0, gOptions.scenario);
-        if (gfx_decode_image_dispatch(name, file, 1, 0) <= 0) {
+        if (Archive_ReadFile(name, file, 1, 0) <= 0) {
             return;
         }
     } else {
@@ -384,9 +354,7 @@ void decode_npc_set_file_to_spawns(void) {
 /* Loads the sound bank (set of sounds) of the weapon in a character's hand into slot kind + 8, and the weapon's
    motions (func_00682750), waiting until they are in. Nothing when the hand is empty (0xFF) or the weapon has no bank.
    Runs as a scenario's resources load and when the play message ends.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_actor_weapon_sound_bank_sync(DrawObjFull *obj) {
     char name[128];
     s32 item = obj->handItem;
@@ -405,9 +373,7 @@ void load_actor_weapon_sound_bank_sync(DrawObjFull *obj) {
 /* Loads the sound bank of the weapon in a character's hand into slot kind + 8, and the weapon's motions, as
    load_actor_weapon_sound_bank_sync does, but without waiting (enqueue_sound_bank_load). Runs when a character takes a
    new item in hand.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void queue_actor_weapon_sound_bank(DrawObjFull *obj) {
     char name[128];
     s32 item = obj->handItem;
@@ -426,9 +392,7 @@ void queue_actor_weapon_sound_bank(DrawObjFull *obj) {
 /* Loads a character's voice sound bank (the file "pl<character>_voi": the grunts and cries the character makes) into
    sound bank place 4 + the character's slot number (kind), so each character has its own. Scenario_LoadAllResources
    runs it while a scenario loads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_actor_voice_bank_slot4_plus(DrawObjFull *obj) {
     char name[128];
 
@@ -439,9 +403,7 @@ void load_actor_voice_bank_slot4_plus(DrawObjFull *obj) {
 /* Loads the scenario's messages (the text shown on screen) from the file named by the scenario: "r<scenario>.bin" for
    language 0, "r<scenario>u.bin" for the others. With no file it marks the messages empty (first word 0).
    Scenario_LoadAllResources runs it while a scenario loads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_scenario_message_binary(void) {
     char name[128];
     Options *opt = &gOptions;
@@ -460,7 +422,7 @@ void load_scenario_message_binary(void) {
 #endif
         }
 #endif
-        if (gfx_decode_image_dispatch(name, buf, 1, 0) <= 0) {
+        if (Archive_ReadFile(name, buf, 1, 0) <= 0) {
             *buf = 0;
         }
     } else {
@@ -484,9 +446,7 @@ void load_scenario_message_binary(void) {
 
 /* Loads the scenario's route file ("r<scenario>.rtp": the paths characters walk) into its memory area (gOptions.rtp).
    Scenario_LoadAllResources runs it while a scenario loads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_scenario_rtp_route_buffer(void) {
     char name[48];
 
@@ -495,20 +455,18 @@ void load_scenario_rtp_route_buffer(void) {
     } else {
         sprintf(name, D_002388C0, gOptions.scenario);
     }
-    gfx_decode_image_dispatch(name, gOptions.rtp, 0x10001, 0);
+    Archive_ReadFile(name, gOptions.rtp, 0x10001, 0);
 }
 
 /* Loads the scenario's enemy placements (the file "r<scenario>.epp": where enemies start). With no file it marks the
    list empty (first byte -1, no enemies). Scenario_LoadAllResources runs it while a scenario loads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_scenario_enemy_placement_epp(void) {
     char name[256];
     s8 *buf = gOptions.emSet;
 
     sprintf(name, D_002389C8, D_002389E0, gOptions.scenario);
-    if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) <= 0) {
+    if (Archive_ReadFile(name, buf, 0x10001, 0) <= 0) {
         *buf = -1;
         return;
     }
@@ -524,9 +482,7 @@ void load_scenario_enemy_placement_epp(void) {
    (the cache of loaded pictures; the lobby's pictures are numbers 0x4000 on, 16,384 on) when they are not there yet. It
    first loads one other resource (func_5998C0, load_single_resource). The lobby runs it as it starts; you then see the
    lobby's pictures.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_missing_lobby_textures(void) {
     s32 buf;
     s32 i;
@@ -545,17 +501,17 @@ void load_missing_lobby_textures(void) {
             case 5:
             case 8:
             case 22:
-                read = gfx_decode_image_dispatch(localize_file_name(gLobbyPictureFiles[i]), (void *)buf, 0x10001, 0);
+                read = Archive_ReadFile(localize_file_name(gLobbyPictureFiles[i]), (void *)buf, 0x10001, 0);
                 break;
             default:
-                read = gfx_decode_image_dispatch(gLobbyPictureFiles[i], (void *)buf, 0x10001, 0);
+                read = Archive_ReadFile(gLobbyPictureFiles[i], (void *)buf, 0x10001, 0);
                 break;
             }
             if (read) {
                 rescache_alloc_load_variantA(0x4000 + i, buf);
             }
 #else
-            if (gfx_decode_image_dispatch(gLobbyPictureFiles[i], (void *)buf, 0x10001, 0)) {
+            if (Archive_ReadFile(gLobbyPictureFiles[i], (void *)buf, 0x10001, 0)) {
                 rescache_alloc_load_variantA(0x4000 + i, buf);
             }
 #endif
@@ -566,9 +522,7 @@ void load_missing_lobby_textures(void) {
 /* Loads the picture of the lobby room the player picked ("lobby_r<number>.tm2"; the number comes from the scenario
    list, func_34B0C0 of c) into the picture store's place right after the lobby's own pictures, replacing the one there.
    The arguments a and b are not used. load_lobby_scene_files runs it when the lobby's scene loads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void replace_lobby_room_texture_key(s32 a, s32 b, s32 c) {
     char name[128];
     s32 buf;
@@ -579,7 +533,7 @@ void replace_lobby_room_texture_key(s32 a, s32 b, s32 c) {
         release_assets_by_key_range(0x4000 + FILE_PICS, 1);
         flCompact();
     }
-    if (gfx_decode_image_dispatch(name, (void *)buf, 0x10001, 0)) {
+    if (Archive_ReadFile(name, (void *)buf, 0x10001, 0)) {
         rescache_alloc_load_variantA(0x4000 + FILE_PICS, buf);
     }
 }
@@ -587,9 +541,7 @@ void replace_lobby_room_texture_key(s32 a, s32 b, s32 c) {
 /* Loads the pictures of up to four players (list holds four numbers into gLobbyPlayerPictureFiles; -1 for none) into
    the picture store's places after the lobby room picture, one place per player. The arguments a and b are not used.
    take_match_characters runs it when the players of an online game are known; you see their faces.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_lobby_player_textures(s32 a, s32 b, s8 *list) {
     s32 buf = gOptionsWorkMemory[0];
     s32 i = 0;
@@ -597,7 +549,7 @@ void load_lobby_player_textures(s32 a, s32 b, s8 *list) {
 
     for (p = list; i < 4; i++, p++) {
         if (*p >= 0) {
-            if (gfx_decode_image_dispatch(gLobbyPlayerPictureFiles[*p], (void *)buf, 0x10001, 0)) {
+            if (Archive_ReadFile(gLobbyPlayerPictureFiles[*p], (void *)buf, 0x10001, 0)) {
                 rescache_alloc_load_variantA(0x4001 + FILE_PICS + i, buf);
             }
         }
@@ -606,10 +558,7 @@ void load_lobby_player_textures(s32 a, s32 b, s8 *list) {
 
 /* Loads the status screen's pictures: it reads the packed file "cockpit.tex", unpacks it, and puts its 4 pictures into
    the picture store from place 0x2600 (9,728) on. Then it loads the scenario's item pictures ("sii_<scenario>") into
-   the places after them. Scenario_LoadAllResources runs it while a scenario loads.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the places after them. Scenario_LoadAllResources runs it while a scenario loads. */
 void StatusScreen_LoadTextures(void) {
     char name[256];
     s32 buf = gOptions.workMemory;
@@ -618,7 +567,7 @@ void StatusScreen_LoadTextures(void) {
     s32 i;
 
     strcpy(name, D_002384F0);
-    if (gfx_decode_image_dispatch(name, (void *)buf, 1, 0) == 0) {
+    if (Archive_ReadFile(name, (void *)buf, 1, 0) == 0) {
         return;
     }
     lz_decompress_halfwords(buf, out);
@@ -641,26 +590,33 @@ void StatusScreen_LoadTextures(void) {
 #define SPK_FILE_SIZE 0x12800
 #define SPM_FILES 0x5C000
 #define SPM_FILE_SIZE VER(0x5C00, 0x8000)
+#ifdef VERSION_F2_PAL
+#define SPEECH_LANGUAGE , gSpeechLanguageSuffixes[o->language]
+#else
 #define SPEECH_LANGUAGE
+#endif
+
+/* PAL File 1 clears each buffer first and adds the language to the name of the file in the archive. */
+#ifdef VERSION_F1_PAL
+#define CLEAR_SPEECH(buf, size) memset((void *)(buf), 0, size)
+#define ADD_SPEECH_LANGUAGE(name) add_language_to_file_name(name)
+#else
+#define CLEAR_SPEECH(buf, size)
 #define ADD_SPEECH_LANGUAGE(name)
+#endif
 
 #ifndef VERSION_F2
-#define CLEAR_SPEECH(buf, size)
 /* Loads the room's speech files (the lines the characters say in this room) for the scene variant
    Room_GetSpeechVariant picks: each character's sp file and spm file, then the shared ones (place 4), into their fixed
    places in gOptions.speech, and binds their tables. Room_ReloadResources runs it as a room's resources load. Nothing
    happens when the variant has not changed; otherwise it first clears the speech work pools
    (reset_scene_auxiliary_work_pools) and stops there when the room has no variant (below 0).
-   Name: worked out from what it does.
 
    How the games differ: File 2's copy loads an NPC partner's own file, leaves a character without speech when its file
    is missing or too big, and limits the size of the shared files.
 
    Code note: the place is a number, not a pointer, so `buf + 0x4A000` builds the constant in a register of its own;
-   `path` is a second name for the name text, which the original keeps in a saved register across the decode calls.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   `path` is a second name for the name text, which the original keeps in a saved register across the decode calls. */
 void refresh_spk_spm_resource_tables(void) {
     char name[128];
     s32 i;
@@ -686,7 +642,7 @@ void refresh_spk_spm_resource_tables(void) {
             sprintf(name, D_00238790, o->scenario, v, gPlayers[i].character);
         }
         ADD_SPEECH_LANGUAGE(name);
-        if (gfx_decode_image_dispatch(path, (u8 *)buf, 0x10001, 0) > 0) {
+        if (Archive_ReadFile(path, (u8 *)buf, 0x10001, 0) > 0) {
             bind_actor_or_common_spk_subtables((u8 *)buf, 0, i);
         }
     }
@@ -698,7 +654,7 @@ void refresh_spk_spm_resource_tables(void) {
         sprintf(name, D_002387E0, o->scenario, v);
     }
     ADD_SPEECH_LANGUAGE(name);
-    if (gfx_decode_image_dispatch(path, (u8 *)(buf + 4 * SPK_FILE_SIZE), 0x10001, 0) > 0) {
+    if (Archive_ReadFile(path, (u8 *)(buf + 4 * SPK_FILE_SIZE), 0x10001, 0) > 0) {
         bind_actor_or_common_spk_subtables((u8 *)(buf + 4 * SPK_FILE_SIZE), 0, 4);
     }
     /* Each character's spm file, then the common one. */
@@ -710,7 +666,7 @@ void refresh_spk_spm_resource_tables(void) {
             sprintf(name, D_00238830, o->scenario, v, gPlayers[i].character);
         }
         ADD_SPEECH_LANGUAGE(name);
-        if (gfx_decode_image_dispatch(path, (u8 *)buf, 0x10001, 0) > 0) {
+        if (Archive_ReadFile(path, (u8 *)buf, 0x10001, 0) > 0) {
             bind_actor_or_common_spk_subtables((u8 *)buf, 1, i);
         }
     }
@@ -722,7 +678,7 @@ void refresh_spk_spm_resource_tables(void) {
         sprintf(name, D_00238880, o->scenario, v);
     }
     ADD_SPEECH_LANGUAGE(name);
-    if (gfx_decode_image_dispatch(path, (u8 *)(buf + 4 * SPM_FILE_SIZE), 0x10001, 0) > 0) {
+    if (Archive_ReadFile(path, (u8 *)(buf + 4 * SPM_FILE_SIZE), 0x10001, 0) > 0) {
         bind_actor_or_common_spk_subtables((u8 *)(buf + 4 * SPM_FILE_SIZE), 1, 4);
     }
     gWorldState.speechPlayed = v;
@@ -739,15 +695,11 @@ void refresh_spk_spm_resource_tables(void) {
    NPC model) loads its own file, character + 9, except model 0x5B, which uses the character's. A character file that is
    missing or bigger than its place leaves that character without speech. The shared files load only when smaller than
    48 KB (sp, 0xC000 bytes) and 32 KB (spm, 0x8000 bytes). Room_ReloadResources runs it as a room's resources load.
-   Name: worked out from what it does.
 
    How the games differ: File 1's copy has none of these three changes.
 
    Code note: the second character loop has its own counter, place and pointer (the original keeps them in other saved
-   registers than the first loop's); the NPC model test reads a 16-bit copy.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   registers than the first loop's); the NPC model test reads a 16-bit copy. */
 void refresh_spk_spm_resource_tables(void) {
     char name[128];
     char *path;
@@ -789,7 +741,7 @@ void refresh_spk_spm_resource_tables(void) {
         } else {
             sprintf(name, D_00238790, o->scenario, v, ch SPEECH_LANGUAGE);
         }
-        n = gfx_decode_image_dispatch(path, (u8 *)buf, 0x10001, 0);
+        n = Archive_ReadFile(path, (u8 *)buf, 0x10001, 0);
         if (n <= 0 || n > SPK_FILE_SIZE) {
             gTalkWork.slotOfCharacter[*kind] = 0xFF;
         } else {
@@ -802,7 +754,7 @@ void refresh_spk_spm_resource_tables(void) {
     } else {
         sprintf(name, D_002387E0, o->scenario, v SPEECH_LANGUAGE);
     }
-    n = gfx_decode_image_dispatch(path, SHARED_FILE(buf, SPK_FILE_SIZE), 0x10001, 0);
+    n = Archive_ReadFile(path, SHARED_FILE(buf, SPK_FILE_SIZE), 0x10001, 0);
     if (n > 0 && n < 0xC000) {
         bind_actor_or_common_spk_subtables(SHARED_FILE(buf, SPK_FILE_SIZE), 0, 4);
     }
@@ -824,7 +776,7 @@ void refresh_spk_spm_resource_tables(void) {
         } else {
             sprintf(name, D_00238830, o->scenario, v, ch SPEECH_LANGUAGE);
         }
-        n = gfx_decode_image_dispatch(path, (u8 *)spm, 0x10001, 0);
+        n = Archive_ReadFile(path, (u8 *)spm, 0x10001, 0);
         if (n <= 0 || n > SPM_FILE_SIZE) {
             gTalkWork.slotOfCharacter[*kind2] = 0xFF;
         } else {
@@ -837,7 +789,7 @@ void refresh_spk_spm_resource_tables(void) {
     } else {
         sprintf(name, D_00238880, o->scenario, v SPEECH_LANGUAGE);
     }
-    n = gfx_decode_image_dispatch(path, SHARED_FILE(buf, SPM_FILE_SIZE), 0x10001, 0);
+    n = Archive_ReadFile(path, SHARED_FILE(buf, SPM_FILE_SIZE), 0x10001, 0);
     if (n > 0 && n < 0x8000) {
         bind_actor_or_common_spk_subtables(SHARED_FILE(buf, SPM_FILE_SIZE), 1, 4);
     }
@@ -848,9 +800,7 @@ void refresh_spk_spm_resource_tables(void) {
 // src: PAL-SERVER GUESS (the name)
 /* Loads the two sound banks (sets of sounds) the network screens use: "s02_com" into slot 1 and "lobby" into slot 12.
    The online front end and the lobby screens run it as they start.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void load_named_assets_pair(void) {
     read_snd_file_and_install_bank(D_00238D40, 1);
     read_snd_file_and_install_bank(D_00238D48, 0xC);
@@ -859,9 +809,7 @@ void load_named_assets_pair(void) {
 /* Loads the chosen lobby's sound bank ("s<number>_lobby"; the number comes from the scenario list, func_34B0C0) into
    sound bank place 12, then sets the echo (reverb) to depth 0x2500, the same depth the shop, results and download
    screens use. select_lobby_song runs it when the lobby's music is chosen.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_lobby_sound_bank(void) {
     char name[128];
 

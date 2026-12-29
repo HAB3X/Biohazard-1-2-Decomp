@@ -4,6 +4,7 @@
    room's models, claim a spot for a player, and end a player's part by script. */
 
 #include "common.h"
+#include "enums/character.h"
 #include "room_flag_and_claim_jobs_f2.h"
 
 /* Whether event flag n is set.
@@ -21,10 +22,7 @@ static inline void Bank_SetFlag(u32 *bank, u32 n) {
 }
 
 /* Rolls a code of three digits, all different and none 0, and sets the scenario's flags 0x50 to 0x59 for its digits.
-   Runs as entry 0 of the table that RoomJob_RunByKind reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that RoomJob_RunByKind reads. */
 void Job_RollThreeDigitCode(Job *j) {
     s32 again;
     s32 c;
@@ -55,16 +53,13 @@ void Job_RollThreeDigitCode(Job *j) {
     Job_Clear(j);
 }
 
-/* Sets one of the job's flags by chance, the first one less often when difficulty byte 0x47C8E0 is not 2, then two
-   more.
-   Runs as entry 0 of the table that Job_DispatchB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Job_RollFlagByDifficulty(Job *j) {
+/* Sets one of the job's flags by chance, then two more. The first one comes up half the time for Jim, a quarter of the
+   time for anyone else.
+   Runs as entry 0 of the table that Job_DispatchB reads. */
+void Job_RollFlagByCharacter(Job *j) {
     s32 mask;
 
-    if (D_47C8E0[gGame.playerNo].v == 2) {
+    if (gPlayers[gGame.playerNo].character == CHARACTER_JIM) {
         mask = 1;
     } else {
         mask = 3;
@@ -83,14 +78,11 @@ void Job_RollFlagByDifficulty(Job *j) {
 }
 
 /* Holds a camera of the room for so many frames, the player still; a player who is out ends it.
-   Runs as entry 1 of the table that Job_RunHandler reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that Job_RunHandler reads. */
 void Job_HoldCameraForTime(Job *j) {
     s32 *args = j->args;
 
-    if (D_47C8E8[gGame.playerNo].v & 0x4000000) {
+    if (gPlayers[gGame.playerNo].status & 0x4000000) {
         j->step = 2;
     }
     switch (j->step) {
@@ -100,7 +92,7 @@ void Job_HoldCameraForTime(Job *j) {
             Camera_ForceRoomCamera(j->args[2], 0xFFFF);
         }
         Actor_QueueReaction(&gPlayers[gGame.playerNo], 5);
-        D_47C804[gGame.playerNo].v = 2;
+        gPlayers[gGame.playerNo].reactionPending = 2;
         set_control_gate_4bae8d();
         *(u16 *)&args[6] = args[3];
         break;
@@ -122,16 +114,14 @@ void Job_HoldCameraForTime(Job *j) {
 }
 
 /* Hides the room's model 3 and shows model 4, which rises; 8 frames later the scenario's job starts.
-   Runs as entry 8 of the table that dispatch_guest_callback_category reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 8 of the table that dispatch_guest_callback_category reads. */
 void Job_SwapRoomModels(Job *j) {
     RoomModelsShown *m = &D_00470090;
     s32 *args = j->args;
     Job *t;
 
-    if ((D_47C8E8[gGame.playerNo].v & 0x4000000) || D_4912BE[0] != 0 || (D_47C8E8[gGame.playerNo].v & 0x8000000)) {
+    if ((gPlayers[gGame.playerNo].status & 0x4000000) || D_4912BE[0] != 0 ||
+        (gPlayers[gGame.playerNo].status & 0x8000000)) {
         j->step = 2;
     }
     switch (j->step) {
@@ -160,10 +150,7 @@ void Job_SwapRoomModels(Job *j) {
 }
 
 /* Claims a spot for our player and sets a flag when it is given; ends when the player is busy or another one has it.
-   Runs as entry 1 of the table that Job_DispatchB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that Job_DispatchB reads. */
 void Job_ClaimSpot(Job *j) {
     DrawObjFull *me = &gPlayers[gGame.playerNo];
 
@@ -210,12 +197,9 @@ void Job_ClaimSpot(Job *j) {
     }
 }
 
-/* Once per number: ends a player's part as the script says, by no health left, a full virus gauge or a flag of the
-   player.
-   Runs as entry 3 of the table that Job_DispatchC reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Once per number: what the script says happens to a player. 1, 5 and 6 end one's part (no health left, or a full virus
+   gauge); 2, 3, 4 and 7 only change marks of player 1 or 2 (unk10BA).
+   Runs as entry 3 of the table that Job_DispatchC reads. */
 void Job_EndPlayerByScript(Job *j) {
     s32 n = j->args[0];
     DrawObjFull *o;

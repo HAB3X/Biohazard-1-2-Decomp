@@ -2,6 +2,7 @@
 #ifndef SCRIPTS_12_F1_DECLS_H
 #define SCRIPTS_12_F1_DECLS_H
 
+#include "ver.h"
 #include "common.h"
 #include "motionm.h"
 #include "thing.h"
@@ -34,7 +35,7 @@ extern f32 D_0023C018;
 
 /* The next point of its route. */
 typedef struct {
-    u8 pad0[VER(0xC44, 0xC60)];
+    u8 pad0[ENM_VER(0xC44, 0xC60)];
     Vec3 goal;              /* 0xC44 / 0xC60 */
 } RouteGoalView;
 

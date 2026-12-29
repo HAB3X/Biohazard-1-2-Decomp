@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    sk_free: frees a stack, not its items.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDA038.c.
-   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssleay_091b_types.h"
@@ -15,9 +14,7 @@
 /* Frees a list (not its entries).
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by CRYPTO_free_ex_data,
-   OBJ_NAME_cleanup and 11 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   OBJ_NAME_cleanup and 11 more. */
 // src: PES6 src/overlays/https/func_00BDA038.c func_00BDA038
 void sk_free(STACK *st) {
     if (st == 0) {

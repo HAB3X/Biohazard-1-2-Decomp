@@ -6,10 +6,7 @@
    are "static inline" copies that nothing in this file calls, so the compiler makes nothing from them: the game runs
    the copies in giant_spider.c (prepare_drop, tick_drop, finish_drop, restore_surface_action, turn_onto_surface,
    start_surface_turn), and GiantSpider_MoveByMotion and GiantSpider_ApplyMovement do the work of the other four in
-   their own code. Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   their own code. Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -53,11 +50,7 @@ typedef struct {
 /* Would start a drop from a wall or ceiling: no floor holds the spider, it counts as on the floor (posture 0) and it
    turns away from the surface it left. Its drop height (dropHeight, unkC40 in giant_spider.c) is its height above 22.8
    game units over its floor (D_00239E58), or 0.001 (D_00239E14) when that is nothing.
-   Nothing calls this copy, so no code is built from it; the copy in giant_spider.c is the one that runs.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Nothing calls this copy, so no code is built from it; the copy in giant_spider.c is the one that runs. */
 static inline void prepare_drop(Enemy *t) {
     SurfaceView *v = (SurfaceView *)t;
     f32 height;
@@ -76,11 +69,7 @@ static inline void prepare_drop(Enemy *t) {
 /* Would run one frame of a drop's fall: it falls faster each frame until its fall timer runs out, then it is on its
    floor and the landing animation (landingMotion) starts. In giant_spider.c the two that share it are
    GiantSpider_JumpOffSurfaceStep and GiantSpider_Drop.
-   Nothing calls this copy, so no code is built from it; the copy in giant_spider.c is the one that runs.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Nothing calls this copy, so no code is built from it; the copy in giant_spider.c is the one that runs. */
 static inline void tick_drop(Enemy *t, s32 landingMotion) {
     SurfaceView *v = (SurfaceView *)t;
 
@@ -98,11 +87,7 @@ static inline void tick_drop(Enemy *t, s32 landingMotion) {
 
 /* Would end a drop: when the landing animation ends, a living spider gets up (action 4, step 1); a dead one dies (step
    2).
-   Nothing calls this copy, so no code is built from it; the copy in giant_spider.c is the one that runs.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Nothing calls this copy, so no code is built from it; the copy in giant_spider.c is the one that runs. */
 static inline void finish_drop(Enemy *t) {
     if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         if (t->hp > 0) {
@@ -119,15 +104,11 @@ extern u16 gOptionsRoom[];
 
 
 /* Would put the spider back into the step it was in before it climbed onto another surface, at that step's piece 1,
-   with the animation for the new surface.
-   Nothing calls this copy, so no code is built from it; the copy in giant_spider.c is the one that runs.
-   Name: worked out from what it does.
+   with the walking or standing animation of that step. Nothing calls this copy, so no code is built from it; the copy
+   in giant_spider.c is the one that runs.
 
    How the games differ: File 1 also caps the step's wait at 15 frames (timer1 & 0xF keeps its lowest four bits) in
-   scenario 0x29 (Decisions, Decisions), room 0x25.
-
-   Games: Both games.
-   Versions: Japanese. */
+   scenario 0x29 (Decisions, Decisions), room 0x25. */
 static inline void restore_surface_action(Enemy *t) {
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->prevAct[0] = t->act[0];
@@ -146,11 +127,7 @@ static inline void restore_surface_action(Enemy *t) {
 
 /* Would work out how the spider is turned this frame: first by its heading, then tilted to lie flat on the surface it
    clings to. The answer goes in m, a turn table (docs/GLOSSARY.md, "matrix").
-   Nothing calls this copy, so no code is built from it; GiantSpider_MoveByMotion does this in its own code.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Nothing calls this copy, so no code is built from it; GiantSpider_MoveByMotion does this in its own code. */
 static inline void surface_rotation(Enemy *t, f32 *m, f32 *q) {
     SurfaceView *v = (SurfaceView *)t;
 
@@ -162,11 +139,7 @@ static inline void surface_rotation(Enemy *t, f32 *m, f32 *q) {
 
 /* Gives position plus *delta: one coordinate moved by one step.
    Only apply_root_motion below calls it, and nothing calls that, so no code is built from it.
-   Code note: written as a call so the steps come in the original's order.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Code note: written as a call so the steps come in the original's order. */
 static inline f32 move_axis(f32 position, const f32 *delta) {
     return position + *delta;
 }
@@ -174,11 +147,7 @@ static inline f32 move_axis(f32 position, const f32 *delta) {
 /* Would move the spider by what its animation moves it this frame (root motion: unk4E4, the animation's own move),
    turned by m to lie along its surface, scaled by its size unless move flag 8 is on this frame, and by its move scale
    (unkF0, a speed factor).
-   Nothing calls this copy, so no code is built from it; GiantSpider_MoveByMotion does this in its own code.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Nothing calls this copy, so no code is built from it; GiantSpider_MoveByMotion does this in its own code. */
 static inline void apply_root_motion(Enemy *t, f32 *m, f32 *scale) {
     SurfaceView *v = (SurfaceView *)t;
 
@@ -198,11 +167,7 @@ static inline void apply_root_motion(Enemy *t, f32 *m, f32 *scale) {
 
 /* Would add this frame's two moves to the spider's place (the one along its surface, turned by m, and the one in the
    room), clear both, and put the new place into m.
-   Nothing calls this copy, so no code is built from it; GiantSpider_ApplyMovement does this in its own code.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Nothing calls this copy, so no code is built from it; GiantSpider_ApplyMovement does this in its own code. */
 static inline void apply_surface_deltas(Enemy *t, f32 *m, f32 *w) {
     SurfaceView *d = (SurfaceView *)t;
 
@@ -225,11 +190,7 @@ static inline void apply_surface_deltas(Enemy *t, f32 *m, f32 *w) {
 /* Would put the spider on the surface it met and start action 1, step 7: it turns to face along it (half round when it
    hangs from a ceiling and the surface runs across it), stands 131 game units (its radius) off it, keeps the motion it
    had (unk520, its current motion) and takes the surface's facing direction (its "normal") as its own up.
-   Nothing calls this copy, so no code is built from it; the copy in giant_spider.c is the one that runs.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Nothing calls this copy, so no code is built from it; the copy in giant_spider.c is the one that runs. */
 static inline void turn_onto_surface(Enemy *t, const Vec3 *hit, const Vec3 *normal, const Vec3 *origin) {
     SurfaceView *v = (SurfaceView *)t;
     s32 reverse;
@@ -274,11 +235,7 @@ static inline void turn_onto_surface(Enemy *t, const Vec3 *hit, const Vec3 *norm
 
 /* Would remember what the spider was doing and start the climb onto another surface (action 1, step 7) at the given
    piece (the input is called step, but it is the piece).
-   Nothing calls this copy, so no code is built from it; the copy in giant_spider.c is the one that runs.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Nothing calls this copy, so no code is built from it; the copy in giant_spider.c is the one that runs. */
 static inline void start_surface_turn(Enemy *t, s32 step) {
     SurfaceView *v = (SurfaceView *)t;
 
@@ -294,12 +251,8 @@ static inline void start_surface_turn(Enemy *t, s32 step) {
    wall it can climb (a surface kind with bits 1 and 0x100000). When outNormal or outHit is not NULL, it fills in the
    wall's facing direction and the point hit. It answers the turn from its heading to that wall (0x10000 is a full
    turn), or 0 with no wall. The search starts from 10000 game units, further than any line.
-   Called by the spider's set-up (GiantSpider_Init in File 1, GiantSpider_StartF2 in File 2, both still in assembly)
-   when a spider is set up; you see it start out clinging to the nearest wall.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Called by the spider's set-up (GiantSpider_Init in File 1, GiantSpider_StartF2 in File 2); you see it start out
+   clinging to the nearest wall. */
 s16 Spider_TraceNearestWall(Enemy *t, Vec3 *outNormal, Vec3 *outHit) {
     s32 kind;
     Vec3 normal;

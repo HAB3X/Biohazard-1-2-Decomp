@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > game_player_struggle_f2_decls.h */
+/* FILE 2 ONLY | include > game_player_struggle_f2_decls.h */
 #ifndef GAME_PLAYER_STRUGGLE_F2_DECLS_H
 #define GAME_PLAYER_STRUGGLE_F2_DECLS_H
 

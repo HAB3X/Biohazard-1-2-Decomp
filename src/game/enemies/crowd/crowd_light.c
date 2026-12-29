@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > enemies > crowd > crowd_light.c */
 /* The crowd's lighting: one grey (0.6 of full red, green and blue) used for both light colours, and the direction the
-   light comes from. CrowdProp_DrawSwayGroup uses them.
-
-   Games: Both games.
-   Versions: Japanese. */
+   light comes from. CrowdProp_DrawSwayGroup uses them. */
 #include "low_detail_zombie.h"
 
 LowZombieQuad D_006E49C0 = { .color = { 0.6f, 0.6f, 0.6f, 0.0f } };

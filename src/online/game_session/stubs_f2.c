@@ -1,19 +1,14 @@
 /* FILE 2 ONLY | online > game session > stubs_f2.c */
 /* File 2's own small online functions with no File 1 twin: the writer of a results record's three lines of text, and a
    getter that always answers 0. A results record is one event of an online game, kept with the time it happened; the
-   room's detail page lists them (RoomDetail_DrawText).
-   Games: File 2 only.
-   Versions: Japanese. */
+   room's detail page lists them (RoomDetail_DrawText). */
 #include "common.h"
 #include "online_game_session_f2_decls.h"
 #include "online_game_session_decls.h"
 
 /* Hands its four inputs on to Result_FormatRecordLinesFromTexts, File 2's writer of a record's three lines. Runs when
    the room's detail page lists a game's results (get_result_text_line). It keeps File 1's name and inputs, so the
-   shared code (aq_msg.c) calls the same name in both games, while File 2 does the work in its own function.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   shared code (aq_msg.c) calls the same name in both games, while File 2 does the work in its own function. */
 void Result_FormatRecordLines(AQRESULT *r, char *a, char *b, char *c) {
     Result_FormatRecordLinesFromTexts(r, a, b, c);
 }
@@ -25,7 +20,7 @@ void Result_FormatRecordLines(AQRESULT *r, char *a, char *b, char *c) {
    D_007D75xx names: the time, a text, a name) only place those words. Most kinds end with the place, a map label in
    brackets; line 3 is left empty when the place is on line 2. A "coded" player (MatchPlayer_HasCode) is named by text
    3 instead of a character's name. The events are File 1's (see Result_FormatRecordLines in aq_leaf.c for the list
-   in English).
+   in English), plus kinds 12, 13 and 39, which File 1 leaves empty.
 
    The kinds (r->id) fall into six layouts:
      1-4, 19, 20      the item r->who names, then a text; the place; an empty line.
@@ -35,13 +30,9 @@ void Result_FormatRecordLines(AQRESULT *r, char *a, char *b, char *c) {
      10, 11, 32       the item r->who names and text 9; indented, player r->other and a text (32: one text); the place.
      the rest         one text, sometimes a second one indented; the place.
    Ids 0 and over 39 write nothing.
-   Name: worked out from what it does.
 
    How the games differ: File 1's Result_FormatRecordLines (aq_leaf.c) writes fixed words for each kind; File 2 takes
-   them from the language's text table.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   them from the language's text table. */
 void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, char *line3) {
     char label[64];
     u16 h;
@@ -345,10 +336,7 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
 
 /* Always answers 0 (File 1's get_network_auxiliary_flag_byte answers the byte its setter stored). Runs when File 2
    keeps an online game's result (BattleResult_RecordF2): with 0, a result entry of kind 3 that has a time sets the
-   entry's byte at 0x439 to 1 (what that marks is not known yet).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   entry's byte at 0x439 to 1 (what that marks is not known yet). */
 s32 NetAuxFlag_GetF2(void) {
     return 0;
 }

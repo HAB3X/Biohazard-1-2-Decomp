@@ -14,7 +14,11 @@ extern AQSHOPSLOT lbShop[];
 extern u8 D_008B4C40[];
 int CngNetAQConnectIdGet();
 extern u8 D_00825410[], D_00825610[];
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
+typedef struct { u8 unk0[0x10]; s8 used; u8 pad[0x27]; } AQSLOT;    /* 0x38 bytes: the ids are longer */
+#else
 typedef struct { s8 used; u8 pad[0x2F]; } AQSLOT;
+#endif
 typedef struct { s16 unk0; s16 unk2; u8 *unk4; u8 *unk8; } AQPlTime;
 extern AQSLOT CNFile[];
 extern AQPlTime D_00825CC0[];

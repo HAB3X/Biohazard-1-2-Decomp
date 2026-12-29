@@ -27,12 +27,9 @@ static inline void count_own_shot(DrawObjFull *o) {
     }
 }
 
-/* Strikes up to three times, each blow from its own frame on, high, ahead or low as it aims; a blow that hits a wall
+/* Strikes up to four times, each blow from its own frame on, high, ahead or low as it aims; a blow that hits a wall
    ends the row.
-   Runs as entry 13 of the table that Char_RunWeaponAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 13 of the table that Char_RunWeaponAction reads. */
 void Char_StepRowOfBlows(DrawObjFull *o) {
     u16 style = D_006E5945[(u16)o->weaponKind].kind;
     BlowTimes *times;
@@ -97,7 +94,7 @@ void Char_StepRowOfBlows(DrawObjFull *o) {
         break;
     case 3:
         Actor_AdvanceMotionTracks(o, o->motionSpeed);
-        if (!(((ActorF2 *)o)->motionTracks < times->second)) {
+        if (!(((ActorF2 *)o)->motionFrame < times->second)) {
             o->act[2] = 4;
             Char_SendUpdate(o, 1);
         }
@@ -130,7 +127,7 @@ void Char_StepRowOfBlows(DrawObjFull *o) {
         break;
     case 6:
         Actor_AdvanceMotionTracks(o, o->motionSpeed);
-        if (!(((ActorF2 *)o)->motionTracks < times->third)) {
+        if (!(((ActorF2 *)o)->motionFrame < times->third)) {
             o->act[2] = 7;
             Char_SendUpdate(o, 1);
         }
@@ -159,7 +156,7 @@ void Char_StepRowOfBlows(DrawObjFull *o) {
         break;
     case 9:
         Actor_AdvanceMotionTracks(o, o->motionSpeed);
-        if (!(((ActorF2 *)o)->motionTracks < times->fourth)) {
+        if (!(((ActorF2 *)o)->motionFrame < times->fourth)) {
             o->act[2] = 10;
             Char_SendUpdate(o, 1);
         }
@@ -188,10 +185,7 @@ void Char_StepRowOfBlows(DrawObjFull *o) {
 }
 
 /* Fires or throws once, then puts the weapon in place again; with empty hands it stands.
-   Runs as entries 11 and 18 of the table that Char_RunWeaponAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 11 and 18 of the table that Char_RunWeaponAction reads. */
 void Char_StepSingleShot(DrawObjFull *o) {
     u8 ended;
     u8 event;
@@ -300,10 +294,7 @@ void Char_StepSingleShot(DrawObjFull *o) {
    its firing pieces. With nothing loaded it only makes a sound and the aim starts again (our own player and NPCs).
    Pieces (act[2]): 0 starts and runs on into 10, which raises the aim; 11 holds it, and goes back to 10 when the aim
    moves between up, level and down; 20 fires; 21 to 23 play the shot.
-   Runs through a table of functions; no code calls it by name.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs through a table of functions; no code calls it by name. */
 void Char_StepAimWhileWalking(DrawObjFull *o) {
     u32 flags;
     u16 style;
@@ -370,7 +361,7 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
         Char_TurnRootMoveToStick(o);
         Char_StepWalkWhileAiming(o);
         Char_StopAtTarget(o);
-        Room_ClearUnusedScratch(o);
+        Char_ClearUnusedLocalBytes(o);
         if (o->aimHeight != oldHeight) {
             o->act[2] = 10;
         }
@@ -406,7 +397,7 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
         Char_TurnRootMoveToStick(o);
         Char_StepWalkWhileAiming(o);
         Char_StopAtTarget(o);
-        Room_ClearUnusedScratch(o);
+        Char_ClearUnusedLocalBytes(o);
         /* match: the three firing pieces jump to one end; leaving the switch by break, 1 instruction more. */
         goto fire;
     case 22:

@@ -2,9 +2,7 @@
 /* Reading single files out of the AFS archives (an AFS file is one big file on the disc that holds many smaller files,
    each found by its number): a file's number from its name, a whole file or one archive member read into memory, and
    the room files of the scenario being played. The room loading, the model loading and many screens call these.
-   Start with read_whole_file. File sizes on the disc count in sectors of 2,048 bytes.
-   Games: Both games.
-   Versions: Japanese. */
+   Start with read_whole_file. File sizes on the disc count in sectors of 2,048 bytes. */
 #include "cri.h"
 #include "sce.h"
 #include "fs.h"
@@ -45,9 +43,7 @@ char gRoomHeaderNameFmt[] = "R%03d_H.BIN";
    searched with the name as it is. For the other kinds it first drops the folders, puts the name in capitals and turns
    the backslash, '/', '.' and '-' into '_'. Runs every time the game reads a file by its name (read_whole_file, File
    2's open_archive_member_by_name).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 find_archive_member_index_by_name(RoomPart *pt, const char *name) {
     char up[256];
     s32 i;
@@ -121,10 +117,7 @@ s32 find_archive_member_index_by_name(RoomPart *pt, const char *name) {
    lets the network code run once (func_822180, a function of the online program not named yet). Nothing happens before
    an online session is set up (gOptions.sessionReady 0), and other modes do nothing. Runs over and over while
    read_whole_file and read_partition_file wait for the disc, when the online program is loaded; the other players keep
-   hearing from you while your room loads.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   hearing from you while your room loads. */
 void service_online_file_load(void) {
     s32 m;
 
@@ -152,10 +145,7 @@ void service_online_file_load(void) {
 /* Reads a whole file of an archive into memory. In: pt, the archive; name, the file's name, or its number when byNumber
    is 1; buf, where to put it. Out: its size in bytes (sectors times 2,048), or 0 when the name is not in the archive.
    Runs each time a room, model or picture file is read (read_room_file, read_default_archive_member). The game waits
-   here until the file is in; online, it keeps the connection alive while it waits.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   here until the file is in; online, it keeps the connection alive while it waits. */
 s32 read_whole_file(RoomPart *pt, const char *name, void *buf, s32 byNumber) {
     s32 fid;
     s32 n;
@@ -188,10 +178,7 @@ s32 read_whole_file(RoomPart *pt, const char *name, void *buf, s32 byNumber) {
 
 /* Reads file number fid of an archive into memory at buf, waiting until it is in (online, keeping the connection
    alive). The same as read_whole_file with a number, without the size.
-   Runs when a room's parts are loaded (load_room_nbd_bundle).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when a room's parts are loaded (load_room_nbd_bundle). */
 void read_partition_file(RoomPart *pt, s32 fid, void *buf) {
     s32 online = is_overlay_loaded(ONLINE_CHECK, 1);
 
@@ -214,10 +201,7 @@ void read_partition_file(RoomPart *pt, s32 fid, void *buf) {
    (r001/r001.afs). Scenario 0xFFFF is the common archive. Nothing happens when that scenario's archive is already in.
    The callers pass gOptions.scenario. With no buffer for it the game stops here for good (an endless loop). Runs before
    each room file is read (read_room_file), so a new scenario's archive is opened the first time one of its rooms loads,
-   and when the shop plays a movie (Shop_PlayMovie).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   and when the shop plays a movie (Shop_PlayMovie). */
 void select_room_archive(u32 scenario) {
     char path[256];
     s32 fid;
@@ -265,18 +249,13 @@ void select_room_archive(u32 scenario) {
 }
 
 /* Does nothing in the release.
-   Runs when the player goes back to the title screens from a game (return_to_front_end).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when the player goes back to the title screens from a game (return_to_front_end). */
 void empty_room_archive_hook(void) {
 }
 
 /* Reads file number n of the current scenario's archive (the room files) into buf and returns its length in bytes.
    Called by a test of the web code (http_test_18).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 read_room_file_by_number(s32 n, void *buf) {
     select_room_archive(gOptions.scenario);
     return read_whole_file(gRoomArchive, (const char *)n, buf, 1);   /* with flag 1 the "name" is the number */
@@ -286,9 +265,7 @@ s32 read_room_file_by_number(s32 n, void *buf) {
 /* Reads the named file of the current scenario's archive (the room files) into buf and returns its length in bytes.
    Runs while a room loads: its item places, its floor grid and its object kinds (Item_LoadPlacesOffline,
    Grid_LoadPlacements, Grid_LoadTypes).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 read_room_file(const char *name, void *buf) {
     select_room_archive(gOptions.scenario);
     return read_whole_file(gRoomArchive, name, buf, 0);
@@ -297,22 +274,17 @@ s32 read_room_file(const char *name, void *buf) {
 /* Reads the named file of ROMDATA.AFS (the default archive) into buf and returns its length in bytes.
    Runs when a character's or a lobby figure's model and textures load (load_actor_nbd_textures_and_model,
    Avatar_LoadModelFile).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 read_default_archive_member(const char *name, void *buf) {
-    return read_whole_file(gRoomPartition, name, buf, 0);
+    return read_whole_file(gDefaultArchive, name, buf, 0);
 }
 
 /* Reads a file into buf: with the setting 0x10000 in flags from the room archive, else from ROMDATA.AFS. With none of
-   the settings 0x1 to 0x8000 in flags it reads nothing and answers 0. Out: the length in bytes, or 0. It reads; it
-   decodes no picture, whatever its name says. The last value, byNumber, is not used. Called when the lobby's fog and
-   lights, the web browser, a face's motions and characters load.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   the settings 0x1 to 0x8000 in flags it reads nothing and answers 0. Out: the length in bytes, or 0. The last value,
+   byNumber, is not used. Called when the lobby's fog and lights, the web browser, a face's motions and characters load.
+   Name: from the PAL server project's labels. */
 // src: PAL-SERVER 0x001CB360 GUESS (confidence: medium)
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber) {
+s32 Archive_ReadFile(const char *name, void *buf, s32 flags, s32 byNumber) {
     if (flags & 0x10000) {
         return read_room_file(name, buf);
     }

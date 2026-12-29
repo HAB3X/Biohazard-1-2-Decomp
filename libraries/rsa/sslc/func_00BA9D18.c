@@ -9,8 +9,7 @@
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
      look the same through it. Channels can be chained, each passing data on to the next.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -19,9 +18,7 @@ extern void BUF_MEM_free(BUF_MEM *a);
 /* Frees a memory channel's memory area when the channel's free-on-close setting is on (it is unless the area was
    handed in by the caller). Out: 1; 0 for no channel.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BA9D18.c func_00BA9D18
 int mem_free(BIO *a) {
     if (a == 0) {

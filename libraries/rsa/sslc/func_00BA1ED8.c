@@ -10,8 +10,7 @@
      look the same through it. Channels can be chained, each passing data on to the next.
    - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
      one.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssleay_091b_types.h"
@@ -32,9 +31,7 @@ typedef struct bio_f_buffer_ctx_struct {
    Out: 1; 0 for no channel.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA1ED8.c func_00BA1ED8
 int buffer_free(BIO *a) {
     BIO_F_BUFFER_CTX *b;

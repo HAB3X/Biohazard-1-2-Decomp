@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_X509_REVOKED: decodes one revoked-certificate entry: serial number, date and optional extensions.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE0D80.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -33,7 +32,6 @@ extern ASN1_STRING *d2i_ASN1_UTCTIME(ASN1_STRING **a, unsigned char **pp, long l
 extern STACK *d2i_ASN1_SET(STACK **a, unsigned char **pp, long length, char *(*func)(), void (*free_func)(), int ex_tag,
                            int ex_class);
 
-/* Check the group ended where its head said, then hand back the record and the new read position. */
 extern int asn1_Finish(ASN1_CTX *c);
 
 typedef struct X509_extension_st X509_EXTENSION;
@@ -61,13 +59,11 @@ extern void X509_REVOKED_free(X509_REVOKED *a);
    position past it. Out: the record, or nothing with an error noted.
    It reads (d2i; see libraries/README.md) packed bytes, as they travel inside a certificate, from the read position
    `*pp`; fills the caller's record (`*a`) or makes a new one; and moves `*pp` past what it read. `length` is the
-   bytes there are (0: no limit). The c.line numbers are the original source lines of each check, kept for the error
-   note.
+   bytes there are (0: no limit). The c.line numbers are the original source lines of each check, stored but
+   never read.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); d2i_X509_CRL_INFO passes it on to
-   be called.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   be called. */
 // src: PES6 src/overlays/https/func_00BE0D80.c func_00BE0D80
 X509_REVOKED *d2i_X509_REVOKED(X509_REVOKED **a, unsigned char **pp, long length) {
     ASN1_CTX c;

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > plaza_table_f2_decls.h */
+/* FILE 2 ONLY | include > plaza_table_f2_decls.h */
 #ifndef PLAZA_TABLE_F2_DECLS_H
 #define PLAZA_TABLE_F2_DECLS_H
 

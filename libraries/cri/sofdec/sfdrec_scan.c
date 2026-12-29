@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdrec_scan.c */
 /* CRI Sofdec seeking (SFSEE): the size and the length of a movie played to the end.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfsee_GetInSjReadTot(SfdPly *hn);
@@ -15,9 +14,7 @@ int sfsee_UpdateEByteRate(SfdPly *hn);
    The size learnt is the place the data began (0, or the jump's start place when a jump was asked for; -3 is CRI's mark
    for "no jump") plus the bytes the input has read. The length learnt is the movie clock's total time.
    Runs from SFSEE_ExecServer, only for a movie with a jump record; neither game gives one.
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfdrec.c sfsee_ExecFinAnaly
 void sfsee_ExecFinAnaly(SfdPly *hn) {
     SfdTimeRec *tot = &hn->tim.tot;

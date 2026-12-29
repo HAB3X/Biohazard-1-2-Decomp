@@ -3,8 +3,7 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/glue.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 extern int *__errno(void);
 
@@ -15,9 +14,7 @@ extern void *EndOfHeap(void);
    malloc. In: `incr`, how many bytes. Out: where the new part starts, or -1 when it would run past the memory
    set aside for the pool.
    Called by malloc_extend_top (when malloc runs out) and _sbrk_r.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SOCOM2 src/lib/sdk/glue.c sbrk
 void *sbrk(int incr)  {
 	extern char *heap_ptr __asm__("D_001EC2B4");  /* the pool's current end; it starts at _end, the end of the

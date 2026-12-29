@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > items > room items > item_can_take_f2.c */
 /* File 2's test for whether a character may pick up an item, with the story items of two scenarios that rule each
-   other out.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   other out. */
 
 #include "common.h"
 #include "object.h"
@@ -29,11 +26,7 @@ DrawObjFull *Npc_FindByModel(s32 i);
    the pair 0x2CEE and 0x2D1E. These are the scenarios' own items; the game's item list gives numbers from 10000 up
    no name.
    Out: 1 yes, 0 no (also when the slot is not in use or the character is missing).
-   Runs before any pick-up or swap, for players and computer partners.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs before any pick-up or swap, for players and computer partners. */
 s32 Item_CanTake(u16 who, u8 item) {
     ItemSlot *it = &gRoomItems[item];
     DrawObjFull *o;

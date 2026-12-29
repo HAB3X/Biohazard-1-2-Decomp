@@ -19,8 +19,8 @@ Char_PlaceHandItem = 0x006313A0; // type:func
 // src: BEHAVIOUR reads bit n of the 128-bit bank D_0048AE10 (the same in both games; who sets them is not read)
 FlagBank_Test = 0x005409B0; // type:func
 // called here, defined in game
-// src: BEHAVIOUR walks gTaskFirst and calls the draw of each active visible one
-Actor_DrawSecondaryList = 0x00543860; // type:func
+// src: BEHAVIOUR walks gTaskFirst, the task list, and calls the draw of each active visible one
+Task_DrawAll = 0x00543860; // type:func
 // called here, defined in game
 // src: BEHAVIOUR walks the room item objects from gLastItemObj and draws or queues each
 RoomItems_DrawAll = 0x00560B60; // type:func
@@ -57,7 +57,8 @@ route_global_light_publication = 0x00680BC0; // type:func guess
 // called here, defined in game
 select_top_two_eligible_lights = 0x00680EF0; // type:func guess
 // called here, defined in game
-sample_position_sector = 0x00681F90; // type:func guess
+// src: BEHAVIOUR lights what is drawn at a point by the two strongest lights there; it gives nothing back (was sample_position_sector, COMMUNITY label)
+Lights_SelectAtPoint = 0x00681F90; // type:func
 // called here, defined in game
 // src: BEHAVIOUR draws each visible enemy within its draw distance
 Enemy_DrawAll = 0x00688010; // type:func
@@ -133,7 +134,7 @@ release_record_node = 0x0034B9F0; // type:func guess
 Score_CalcScenario = 0x0034CD10; // type:func guess
 get_slot_share_percents = 0x0034CE90; // type:func guess
 can_show_player = 0x0034D0C0; // type:func guess
-are_all_items_found = 0x0034D6F0; // type:func guess
+Stats_AreAllEventsFound = 0x0034D6F0; // type:func guess
 Score_GetTimeFactor = 0x0034D790; // type:func guess
 capture_game_state = 0x0034E1C0; // type:func guess
 Records_CopyLog = 0x0034D8B0; // type:func guess
@@ -155,7 +156,8 @@ pull_point_into_positive_xz = 0x00341250; // type:func guess
 bezier_point_xz = 0x00341740; // type:func guess
 release_movie_gs_memory = 0x00348E60; // type:func guess
 draw_movie_frame = 0x00349680; // type:func guess
-redraw_movie_frame = 0x00349700; // type:func guess
+// src: BEHAVIOUR builds the drawing packets for a movie's size; with 1 passed, upload_and_draw_movie_frame draws nothing (was redraw_movie_frame)
+Movie_PreparePackets = 0x00349700; // type:func
 copy_movie_frame_blocks = 0x0034AC80; // type:func guess
 draw_message_screen = 0x00341AF0; // type:func guess
 Char_GetHeldWeaponKind = 0x005C1240; // type:func
@@ -257,7 +259,7 @@ Character_PoseSkeleton = 0x00346AD0; // type:func
 Character_TurnSphereCentre = 0x00346B90; // type:func
 // src: BEHAVIOUR body: loads a character's data file into its block of D_0023BCD0 and points its model at it; called when actor models are allocated
 Character_LoadDataBlock = 0x00347340; // type:func
-// src: BEHAVIOUR body: clears the score records, the record log and the event-done tables, counts item kinds; called by prepare_current_scenario_resource_subsystems
+// src: BEHAVIOUR body: clears the score records, the record log and the event-done tables, counts the scenario's events; called by prepare_current_scenario_resource_subsystems
 Records_ClearForScenario = 0x0034B100; // type:func
 // src: BEHAVIOUR body: finds a message movie name in the scenario's table and returns its AFS file id
 Movie_FindMessageMovieId = 0x003418C0; // type:func
@@ -311,7 +313,7 @@ RoomItem_Draw = 0x003424B0; // type:func
 Effect_DrawCallback = 0x00343330; // type:func
 Players_CountInPlay = 0x0034CF90; // type:func guess
 Score_GetEventsFoundPercent = 0x0034D570; // type:func guess
-Stats_GetItemsFoundPercent = 0x0034D610; // type:func guess
+Stats_GetEventsFoundPercent = 0x0034D610; // type:func guess
 SuspendedGame_Restore = 0x0034F050; // type:func guess
 MapData_LoadSnapshot = 0x006AB0C0; // type:func guess
 MapData_SaveSnapshot = 0x006AB010; // type:func guess
@@ -322,7 +324,8 @@ Results_AddToSystemSave = 0x0034BBC0; // type:func guess
 set_network_auxiliary_flag_byte = 0x00824360; // type:func guess
 // src: BEHAVIOUR writes the state byte of the match player with that id
 MatchPlayer_SetState = 0x00824290; // type:func
-clamp_time_value = 0x00822D40; // type:func guess
+// src: BEHAVIOUR stores the scenario's score in gSessionScore (was clamp_time_value)
+Session_SetScore = 0x00822D40; // type:func
 set_session_time_clamped = 0x00822D60; // type:func guess
 // src: BEHAVIOUR (game) Results_AddToSystemSave adds its result to the block's virus total
 Player_GetVirusPercent = 0x00636540; // type:func
@@ -342,8 +345,8 @@ Movie_LoopFile = 0x0034ABF0; // type:func
 Score_CalcTotal = 0x0034CAD0; // type:func
 // src: BEHAVIOUR The feet on the floor: with any chain on, each leg's chain (0x560, 0x620) aims at its foot and lifts it to the
 Char_PoseSkeletonWithFootIk = 0x005A5BA0; // type:func
-// src: BEHAVIOUR Tells whether a point (100 units up) is within a distance of the camera taken from a table by range; never whi
-Zone_IsNearCamera = 0x005902F0; // type:func
+// src: BEHAVIOUR answers 1 when a point is nearer the camera than the range allows (was Zone_IsNearCamera)
+Camera_IsPointInRange = 0x005902F0; // type:func
 // src: BEHAVIOUR Map_ShowLevel sets a level's bit and Map_IsLevelShown tests it; saved with the suspended game (read-names)
 gShownMapLevels = 0x0048BDE0;
 // src: BEHAVIOUR the 16 event messages queued: Msg_Queue writes at gMsgQueueWritePos, Msg_ShowNext reads the next, Msg_ClearQueue clears it (read-names)
@@ -360,8 +363,8 @@ gGameTimeF = 0x0048BF93;
 gSessionCounters = 0x0048BF00;
 // src: BEHAVIOUR shot.h: the pool of shots (0x1F0 bytes each); Shot_ResetPool clears it and stacks every entry as free (read-names)
 gShots = 0x003BD5B0;
-// src: BEHAVIOUR script op 0x164 sets bit w0, the enemy group that is gone (SCR_OP_SET_ENEMY_GROUP_GONE, docs/SCRIPT_OPCODES.md); saved with the suspended game (read-names)
-gEnemyGroupsGone = 0x0048BBC0;
+// src: BEHAVIOUR script op 0x164 sets bit w0 to switch the enemy group on and 0x165 clears it; gamework.c leaves out a set whose bit is clear
+gEnemyGroupsOn = 0x0048BBC0;
 // src: BEHAVIOUR gGame + 0x32 (GameState.timeS, the seconds of the play-time clock) read as one byte by Char_UpdateBleedPoison (read-names)
 gGameTimeS = 0x0048BF92;
 // src: BEHAVIOUR the drop shadows queue_drop_shadow fills (object and position), gShadowQueueCount of them (read-names)
@@ -396,3 +399,27 @@ gFixedCameraUp = 0x00358BA8; // guess
 gIdentityTextureMatrix = 0x0035C7D0; // guess
 Results_BuildGotList = 0x0034D9C0; // type:func guess
 gRoomModelFlags = 0x00470930; // guess
+// src: BEHAVIOUR the actors that can be hit this frame, 64 at most (Actor_ClearContactsAndQueueShape)
+gHitTargets = 0x003937A0;
+// src: BEHAVIOUR the actors registered to be pushed apart this frame (Actors_UpdatePushing)
+gPushEntries = 0x00386650;
+// src: BEHAVIOUR the pool of 168 effects (Effect_ResetPool)
+gEffects = 0x003CE5B0;
+// src: BEHAVIOUR by effect number: how many variants it has (Effect_SelectVariant)
+gEffectVariantCounts = 0x00363BB0;
+// src: BEHAVIOUR by effect number: its first definition (Effect_SelectVariant)
+gEffectFirstDefinition = 0x003639B0;
+// src: BEHAVIOUR one bit for each effect that shows, set by the room camera (Effect_ShowFromMask)
+gShownEffectMask = 0x003AEF6C;
+// src: BEHAVIOUR the effect data block every effect is read from (Effect_InitParts)
+gEffectData = 0x00363950;
+// src: BEHAVIOUR gMsgWork.objs (0x130): the message's 8 characters; Msg_FindFreeCharacter hands them out
+gMsgCharacters = 0x00360100;
+// src: BEHAVIOUR the room's start points (Players_PlaceAtStartPoints)
+gStartPoints = 0x00489C10;
+// src: BEHAVIOUR the screen fade writes its colour here each frame (was D_00470924)
+gScreenTint = 0x00470924;
+// src: BEHAVIOUR the motion set of a character whose motionGroup is 0; decode_player_motion_file fills it
+gPlayerMotionSet = 0x004B9AF0;
+// src: BEHAVIOUR the motion set of a character whose motionGroup is not 0; decode_player_motion_file fills it with the shared groups
+gSharedMotionSet = 0x004B7BA0;

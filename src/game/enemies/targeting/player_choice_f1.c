@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 1 ONLY | game > enemies > targeting > player_choice_f1.c */
-/* Enemies choosing a target, File 1: picking which player to go for.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Enemies choosing a target, File 1: picking which player to go for. */
 
 #include "common.h"
 #include "enemy_targeting_f1.h"
@@ -17,17 +14,13 @@
 
    How it picks, going through the four players in the enemy's own order (t->unkBB6: its target order, four player
    numbers, set at placement):
-        first (only when t->unkC32 is 0; what unkC32 marks is not known yet): a player who can be targeted, is
+        first (only when t->nearSwitchWait is 0): a player who can be targeted, is
         within 100 game units of the enemy's reach (D_006FB590, by enemy type) and does not have status mark
         0x20000000 (which state that is, not known yet). The enemy's interest in that player is
         set to the top (0x1FFF) and in everyone else to 0.
         then: the first player who can be targeted, holds more interest than "range", and is within 170 game units of
         the enemy's height (enemies with flag 0x40 skip the height test). The height gap is worked out in the shared
-        number D_0023BEE8.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+        number D_0023BEE8. */
 void Enemy_PickBestPlayer(Thing *t, s16 range) {
     s8 ok[4];
     s16 i;
@@ -39,7 +32,7 @@ void Enemy_PickBestPlayer(Thing *t, s16 range) {
         ok[i] = 0; /* 0: not asked yet; 1: can be targeted; -1: cannot */
     }
     /* First pass: someone right beside the enemy. */
-    if (t->unkC32 == 0) {
+    if (t->nearSwitchWait == 0) {
         for (i = 0; i < 4; i++) {
             ok[i] = Enemy_CanTargetPlayer((DrawObjFull *)t, t->unkBB6[i]);
             player = &((DrawObjFull *)gPlayers)[t->unkBB6[i]];

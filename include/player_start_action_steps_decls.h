@@ -14,7 +14,7 @@ s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
 void Char_StepScriptedMotion(DrawObjFull *o);
 void Actor_StartMotionOnAllTracks(DrawObjFull *o, MotionSet *set, s32 motion, f32 start,
 f32 blend);
-void Effect_NewPoisonEffect(DrawObjFull *player);
+void Effect_NewBleedingEffect(DrawObjFull *player);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 start, f32 blend);
 void InteractionJob_FinishForPlayer(DrawObjFull *o);
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
@@ -26,7 +26,7 @@ void Grid_AddAllCollision(void);
 u16 MotionSet_FindMotion();
 #endif
 #ifdef VERSION_F2
-void func_00590380(DrawObjFull *o); /* File 2's InteractionJob_FinishForPlayer */
+void InteractionJob_FinishForPlayerF2(DrawObjFull *o); /* File 2's InteractionJob_FinishForPlayer */
 #endif
 #ifdef VERSION_F2
 u8 Char_FindSideOfRoomModel(DrawObjFull *o, s16 angle); /* File 2's side probe, with a fifth answer */
@@ -34,6 +34,7 @@ u8 Char_FindSideOfRoomModel(DrawObjFull *o, s16 angle); /* File 2's side probe, 
 #ifdef VERSION_F2
 void func_00566DA0(void);
 void Items_RunTimers(void);
+extern s8 D_0048C02A[]; /* not 0 while a message is played (gGame.unkCA in File 1) */
 #endif
 
 s32 Grid_ShortenSegment(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BE1C60.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_CRL_free.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE1C60.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/x509_obj.h"
@@ -23,9 +22,7 @@ extern char D_0071FA98[];
 /* Lets go of a list of withdrawn certificates: counts one user out and frees it when nobody is left.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by X509_load_crl_file and
-   d2i_X509_CRL.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   d2i_X509_CRL. */
 // src: PES6 src/overlays/https/func_00BE1C60.c func_00BE1C60
 void X509_CRL_free(void *crl) {
     if (crl != NULL) {

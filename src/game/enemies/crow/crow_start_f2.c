@@ -1,16 +1,13 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > crow > crow_start_f2.c */
-/* How File 2's crows start, and how they fall. */
+/* How File 2's two kinds of crow start in a room. */
 
 #include "common.h"
 #include "enums/floor_kind.h"
 #include "crow_start_f2.h"
 
 /* Sets up a crow: its shapes and its first step: sitting, in the air, or dead when its set was.
-   Runs as entry 0 of the table that Crow_UpdateF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Crow_UpdateF2 reads. */
 void Crow_StartF2(ActorF2 *o) {
     CrowStart *c = (CrowStart *)o;
     u8 kind;
@@ -97,10 +94,7 @@ void Crow_StartF2(ActorF2 *o) {
 }
 
 /* As Crow_StartF2, for the second kind of crow.
-   Runs as entry 0 of the table that Enemy49_Update reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Enemy49_Update reads. */
 void Crow_StartCopyF2(ActorF2 *o) {
     CrowStart *c = (CrowStart *)o;
     u8 kind;

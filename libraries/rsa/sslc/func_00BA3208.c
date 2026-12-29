@@ -8,8 +8,7 @@
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
      look the same through it. Channels can be chained, each passing data on to the next.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -29,9 +28,7 @@ extern s32 BIO_get_retry_flags(void *);
    channel learns why the one behind it stopped.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA3208.c func_00BA3208
 void BIO_copy_next_retry(s32 bio) {
     BIO_set_flags((void *)bio, BIO_get_retry_flags(((BioRetry *)bio)->next_bio));

@@ -4,8 +4,7 @@
  * zlib 1.1.4, infcodes.c. Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see the zlib
  * licence in zlib.h (https://zlib.net/zlib_license.html). Altered: ANSI parameter list, the messages named by their
  * data symbols, and the types of include/capcom/zlib.h.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "capcom/common_9.h"
 #define ZLIB_INTERNAL
 #include "capcom/zlib.h"
@@ -24,9 +23,7 @@
    In: `s`, the block reader; `z`, the stream; `r`, the result so far. Out: 0 to carry on, 1 at the end of the block, a
    negative number on bad data.
    Name: zlib's own name (first given here by the PAL server project's labels). inflate_blocks calls it for each
-   block while the game unpacks a PNG picture of an online lobby web page (png_and_bmp.c).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   block while the game unpacks a PNG picture of an online lobby web page (png_and_bmp.c). */
 // src: zlib-1.1.4 infcodes.c
 int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
   /* Words: a bit is one binary digit. The packed data is read as a stream of bits; NEEDBITS(j) waits until `j` bits

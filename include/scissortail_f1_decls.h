@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > scissortail_f1_decls.h */
+/* FILE 1 ONLY | include > scissortail_f1_decls.h */
 #ifndef SCISSORTAIL_F1_DECLS_H
 #define SCISSORTAIL_F1_DECLS_H
 

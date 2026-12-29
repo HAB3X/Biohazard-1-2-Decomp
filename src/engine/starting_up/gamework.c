@@ -1,9 +1,7 @@
 /* BOTH GAMES | engine > starting up > gamework.c */
 /* The game's work memory for 3D models: part buffers (blocks of 0x98-byte model part records) handed out to owners, up
    to 100 of them; the scenario's player motions; and the kinds of enemy the room's enemy sets have, so their models can
-   be loaded. Sizes are in bytes or in part records.
-   Games: Both games.
-   Versions: Japanese. */
+   be loaded. Sizes are in bytes or in part records. */
 #include "common.h"
 #include "options.h"
 #include "model.h"
@@ -33,10 +31,7 @@ void RoomEnemies_CollectKinds(void);
 /* Takes the game's model work memory (again): a heap checkpoint (given back first when the memory was taken before:
    gOptions.unk10[3] is the "memory taken" mark), then room for count part records (152 bytes, 0x98, each) and
    177,792 bytes (0x2B680, about 174 KB) more for the model caches, cleared, and sets up the model caches. The game
-   task's start-up and the Collection run it (GameTask_Init). Name: worked out from what it does (first given by a
-   fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   task's start-up and the Collection run it (GameTask_Init). Name: from a fan's label list. */
 void initialize_model_part_record_arena(s32 count) {
     GameWork *w;
     u8 *p;
@@ -64,9 +59,7 @@ void initialize_model_part_record_arena(s32 count) {
 
 /* Answers a free part buffer of exactly count records handed out before, now given to owner (stored as owner + 1, so
    0 stays "free"), or 0 (none) when there is none. record_pool_reserve tries it first. Code note: the parameters are
-   written the old way, outside the brackets, as the original was built. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   written the old way, outside the brackets, as the original was built. */
 u8 *PartPool_ReuseBuffer(count, owner)
 s16 count;
 u8 owner;
@@ -89,10 +82,7 @@ u8 owner;
 /* Answers a part buffer of count records for owner: one handed out before and free again when there is one, else the
    next count records of the work memory. The debug prints (empty in the game; their texts are D_00231C80 and
    D_00231CA0) note memory not set up, all 100 buffers used, or not enough records left; the buffer is handed out
-   anyway. The model loaders run it for each model. Name:
-   worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   anyway. The model loaders run it for each model. Name: from the PAL server project's labels. */
 // src: PAL-SERVER 0x001AB460 GUESS (confidence: medium)
 u8 *record_pool_reserve(s32 count, s32 owner) {
     GameWork *w;
@@ -125,34 +115,26 @@ u8 *record_pool_reserve(s32 count, s32 owner) {
 }
 
 /* Clears the record of which player motion set is loaded (D_0048B9B8), so the next room loads its set, and a second
-   value beside it (D_0048B9BA, not named yet). Name: worked out from what it does (first given by a fan's label
-   list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   value beside it (D_0048B9BA, not named yet). Name: from a fan's label list. */
 void clear_two_shared_motion_bank_cursors(void) {
     D_0048B9B8[0] = 0;
     D_0048B9BA[0] = 0;
 }
 
-/* Does nothing with the model it is given. Runs when a character or enemy model loads (charload.c, enemyload.c).
-   Games: Both games.
-   Versions: Japanese. */
+/* Does nothing with the model it is given. Runs when a character or enemy model loads (charload.c, enemyload.c). */
 void func_001B1D30(Slot1468 *m) {
 }
 
 /* Loads the room's player motion set (the table D_0048B5B0 gives one for each room of the scenario) when it differs
    from the one loaded, after letting go of motion families 1 and 2 (the room motion banks) when one was loaded. The
-   last step of a room's loading runs it (Room_FinishLoading). Name: worked out from what it does (first given by a
-   fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   last step of a room's loading runs it (Room_FinishLoading). Name: from a fan's label list. */
 void reload_motion_banks_on_room_change(void) {
     u16 *p;
     u16 cur = D_0048B9B8[0];
     u16 n = D_0048B5B0[gOptions.room];
     if (n != cur) {
         if (cur) {
-            release_motion_families_one_and_two();
+            Motion_ReleaseRoomFamilies();
         }
         p = &D_0048B5B0[gOptions.room];
         D_0048B9B8[0] = *p;
@@ -162,9 +144,7 @@ void reload_motion_banks_on_room_change(void) {
 
 /* Tidies the model work memory: finds the last of the 100 buffer places still owned and empties every place after it,
    taking their records off the count in use, so the free space at the end is whole again. When no place is owned it
-   does nothing. Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   does nothing. Name: from a fan's label list. */
 void trim_model_part_arena_tail(void) {
     GameWork *w = &gModelPartPool;
     s32 i;
@@ -189,13 +169,9 @@ void trim_model_part_arena_tail(void) {
 }
 
 /* Answers 1 when enemy type type shares its models with others (its bit in the table D_006D6150, one bit a type),
-   else 0. Runs for each enemy set as a room's enemy kinds are listed (RoomEnemies_CollectKinds). Name: worked out
-   from what it does.
+   else 0. Runs for each enemy set as a room's enemy kinds are listed (RoomEnemies_CollectKinds).
    Code note: the table is written as signed whole numbers, as the original was built (unsigned builds different
-   code).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   code). */
 inline s8 EnemyType_SharesModels(s32 type) {
     return BIT(D_006D6150, type) != 0;
 }
@@ -205,12 +181,9 @@ inline s8 EnemyType_SharesModels(s32 type) {
    set to 1 when the group's area changed. The last step of a room's loading runs it (Room_FinishLoading), so the
    right enemy models are loaded. The two groups are written out one after the other (File 2 has one function per
    group, f2_func_001B2B50). An enemy set counts only when it is "switched on": its flag number's bit is set in the
-   world state's set flags (bit flag mod 32 of word flag / 32). Name: worked out from what it does.
+   world state's set flags (bit flag mod 32 of word flag / 32).
    Code note: the working values are written in the order, and with the reuse, that keeps the original's layout; the
-   room is read a second time under its other name (gOptionsRoom), as the original does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   room is read a second time under its other name (gOptionsRoom), as the original does. */
 void RoomEnemies_CollectKinds(void) {
     u16 room;
     s32 count;
@@ -235,9 +208,9 @@ void RoomEnemies_CollectKinds(void) {
     }
     for (i = 31; i >= 0; i--) {
         gRoomEnemyKinds.prevKinds[0][i] = gRoomEnemyKinds.kinds[0][i];
-        gRoomEnemyKinds.prevModels[0][i] = gRoomEnemyKinds.models[0][i];
+        gRoomEnemyKinds.prevMotionKinds[0][i] = gRoomEnemyKinds.motionKinds[0][i];
         gRoomEnemyKinds.kinds[0][i] = -1;
-        gRoomEnemyKinds.models[0][i] = -1;
+        gRoomEnemyKinds.motionKinds[0][i] = -1;
     }
     type0 = gWorldState.type[0];
     nk = 0;
@@ -273,16 +246,16 @@ void RoomEnemies_CollectKinds(void) {
             }
         }
         if (nm == 0) {
-            gRoomEnemyKinds.models[0][nm++] = gWorldState.model[0][*area0];
+            gRoomEnemyKinds.motionKinds[0][nm++] = gWorldState.motionKind[0][*area0];
         } else {
             found = 0;
             for (j = 0; j < nm; j++) {
-                if (gRoomEnemyKinds.models[0][j] == gWorldState.model[0][*area0]) {
+                if (gRoomEnemyKinds.motionKinds[0][j] == gWorldState.motionKind[0][*area0]) {
                     found = 1;
                 }
             }
             if (found == 0) {
-                gRoomEnemyKinds.models[0][nm++] = gWorldState.model[0][*area0];
+                gRoomEnemyKinds.motionKinds[0][nm++] = gWorldState.motionKind[0][*area0];
             }
         }
     }
@@ -294,9 +267,9 @@ void RoomEnemies_CollectKinds(void) {
     }
     for (i = 31; i >= 0; i--) {
         gRoomEnemyKinds.prevKinds[1][i] = gRoomEnemyKinds.kinds[1][i];
-        gRoomEnemyKinds.prevModels[1][i] = gRoomEnemyKinds.models[1][i];
+        gRoomEnemyKinds.prevMotionKinds[1][i] = gRoomEnemyKinds.motionKinds[1][i];
         gRoomEnemyKinds.kinds[1][i] = -1;
-        gRoomEnemyKinds.models[1][i] = -1;
+        gRoomEnemyKinds.motionKinds[1][i] = -1;
     }
     type1 = gWorldState.type[1];
     nk = 0;
@@ -328,16 +301,16 @@ void RoomEnemies_CollectKinds(void) {
             }
         }
         if (nm == 0) {
-            gRoomEnemyKinds.models[1][nm++] = gWorldState.model[1][*area1];
+            gRoomEnemyKinds.motionKinds[1][nm++] = gWorldState.motionKind[1][*area1];
         } else {
             found = 0;
             for (j = 0; j < nm; j++) {
-                if (gRoomEnemyKinds.models[1][j] == gWorldState.model[1][*area1]) {
+                if (gRoomEnemyKinds.motionKinds[1][j] == gWorldState.motionKind[1][*area1]) {
                     found = 1;
                 }
             }
             if (found == 0) {
-                gRoomEnemyKinds.models[1][nm++] = gWorldState.model[1][*area1];
+                gRoomEnemyKinds.motionKinds[1][nm++] = gWorldState.motionKind[1][*area1];
             }
         }
     }
@@ -353,10 +326,7 @@ void RoomEnemies_CollectKinds(void) {
    In: e, one set of enemies from the level's list: its kind (type) and the room it is placed in.
    Out: 1 when the set is of group A's or group B's kind and its room is in the same area, by that group's grouping,
    as the room the player is in. 0 otherwise: the set is left out.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 EnemySet_IsInPlayersArea(EnemySet *e) {
     /* Group A: its kind is type[0], and its room-to-area table is area[2] (tables 0 and 1 are for other uses). */
     if (e->type == gWorldState.type[0] && gWorldState.area[2][gOptions.room] == gWorldState.area[2][e->room]) {
@@ -370,10 +340,7 @@ s32 EnemySet_IsInPlayersArea(EnemySet *e) {
 }
 
 /* Gives the model work memory back (to its heap checkpoint), when it is taken (gOptions.unk10[3], the "memory taken"
-   mark, is not 0). release_cached_models runs it. Name:
-   worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   mark, is not 0). release_cached_models runs it. Name: from a fan's label list. */
 void clear_model_part_arena(void) {
     if (gOptions.unk10[3] != 0) {
         pop_front_arena_checkpoint(gModelPartPool.mark);

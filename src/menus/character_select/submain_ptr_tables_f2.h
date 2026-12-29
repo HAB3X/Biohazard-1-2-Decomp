@@ -82,7 +82,6 @@ extern u8 D_0035F760[];
 extern u8 D_0035F768[];
 extern u8 D_0035F770[];
 extern u8 D_0035F778[];
-extern u8 D_003F0004[];
 extern u8 D_005408A0[];
 extern u8 D_00541070[];
 extern u8 D_00541090[];
@@ -106,7 +105,6 @@ extern u8 f2_D_0035AE90[];
 extern u8 f2_D_0035AEC0[];
 extern u8 f2_D_0035B040[];
 extern u8 f2_D_0035B5D0[];
-extern u8 f2_D_004A0002[];
 
 extern u32 D_00353490[];
 extern u32 D_00357940[];

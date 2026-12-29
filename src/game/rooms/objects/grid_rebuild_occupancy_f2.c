@@ -18,11 +18,8 @@
         } \
     }
 
-/* Marks afresh the cells of the grid that players, NPCs and enemies stand on, by floor.
-   Runs when Grid_IsSideFree calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Marks afresh the cells of the grid that players, NPCs and enemies on the ground floor stand on.
+   Runs when Grid_IsSideFree calls it. */
 void Grid_RebuildOccupancyF2(void) {
     GridFootprint around = D_00726EC0;
     s32 cell[2];

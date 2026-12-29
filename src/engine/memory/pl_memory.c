@@ -1,7 +1,5 @@
 /* BOTH GAMES | engine > memory > pl_memory.c */
-/* Small helpers from Capcom's shared library: a report for the developers, filling memory, and moving memory.
-   Games: Both games.
-   Versions: Japanese. */
+/* Small helpers from Capcom's shared library: a report for the developers, filling memory, and moving memory. */
 #include "common.h"
 #include "capcom/ee_stdarg.h"
 #include "cri/stdio_2.h"
@@ -12,9 +10,7 @@
    finished game it builds the line (fmt is the pattern, the values after it fill the gaps) and keeps it in a piece
    of memory for the message (plReportMessage), but shows it nowhere, so a player never sees it. The online lobby's
    picture loaders still call it when a picture fails to load. Always answers 1.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x001832E0
 // src: MH1 0x00193EF0
 s32 plReport(const char *fmt, ...) {
@@ -29,9 +25,7 @@ s32 plReport(const char *fmt, ...) {
    Fills a block of memory with one value (memset: "set memory"), a byte at a time; a byte is the smallest piece
    of memory, one number from 0 to 255. In: p, the block; value, the byte; size, how many bytes.
    The memory heap uses it to clear its block records (plmemInit, plmemPullHandle).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 void plMemset(void *p, u8 value, s32 size) {
     u8 *dst = p;
     s32 i;
@@ -46,9 +40,7 @@ void plMemset(void *p, u8 value, s32 size) {
    In: dst, where to; src, where from; size, how many bytes. When the target starts inside the source it copies from
    the last byte backwards, so no byte is overwritten before it has been copied; otherwise forwards.
    The memory heap uses it to slide blocks together when it closes the gaps (plmemCompact).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x001833E0
 void plMemmove(void *dst, void *src, s32 size) {
     s32 i;

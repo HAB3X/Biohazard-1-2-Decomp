@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mpv_frm.c */
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mpv_frm.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/types_3.h"
 #include "cri/sj_2.h"
 
@@ -335,9 +334,7 @@ extern struct MPVContext_u1 {
 /* Does nothing in the released game. On this console the movie chip decodes the pictures, so the library's own picture
    decoding is left out. It is the "decode a picture" entry of the picture decoder's table of MPEG-2 jobs
    (mpv_InstallHooks puts it there); nothing in the game runs that entry.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: FZERO src/rel/movie_module/mpv_frm.c fn_12_A9C0 (the same bytes as this function, under the donor's name)
 void m2v_DecodeFrm(void) {
 }

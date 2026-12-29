@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > zombie_shape_lists_f1_decls.h */
+/* FILE 1 ONLY | include > zombie_shape_lists_f1_decls.h */
 /* What the lists of zombie_shape_lists_f1.c point at. */
 #ifndef ZOMBIE_SHAPE_LISTS_F1_DECLS_H
 #define ZOMBIE_SHAPE_LISTS_F1_DECLS_H

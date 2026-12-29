@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > items > item actions > item_actions_take_confirmed.c */
-/* Picking up the item the player chose: into a free slot, or combined with or swapped for an item already carried.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Picking up the item the player chose: into a free slot, or combined with or swapped for an item already carried. */
 
 #include "common.h"
 #include "object.h"
@@ -58,11 +55,7 @@ s8 get_resource_template_signed_byte(u8 item);
    Pieces: no held item: check room (the four slots, or for Yoko and Cindy the extra places when the cursor is past the
    four), pick up, then give. A held item: try to combine first (for a stack merge, or when the player chose that in the
    pick-up menu: its stage D_0048C014[0] is 2 and the answer D_0048C015[0] is 1); else check room and swap with a lying
-   item, or with one another player has. Then give the item and set its story flag.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   item, or with one another player has. Then give the item and set its story flag. */
 s32 Item_TakeConfirmed(DrawObjFull *o, u8 held) {
     ItemSlot *slot = &gRoomItems[o->pickUpItem];
     u32 needed;
@@ -160,11 +153,7 @@ void show_local_player_obtained_item_text(s32 item, u8 slot);
 
 /* Takes the item away from the player who had it (owner: their number + 1): out of a downed player's left-behind list,
    or out of their slots.
-   Used by Item_CombineRoomAndHeld.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Used by Item_CombineRoomAndHeld. */
 static inline void take_from_owner(DrawObjFull *o, s32 owner, u8 item) {
     DrawObjFull *other;
 
@@ -184,11 +173,7 @@ static inline void take_from_owner(DrawObjFull *o, s32 owner, u8 item) {
    merged and the room item is left: o picks it up when it has room; 2 the room item was used up into held; -1 when o
    is not a player or this machine skips it. Except in mode 1, o sets the note 0x100 ("combined a picked-up item with
    a carried one") in its item news (o->itemEvents), which its next update message carries to the others.
-   Runs when a pick-up merges with a carried item (Item_TakeConfirmed), and on the others' machines.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when a pick-up merges with a carried item (Item_TakeConfirmed), and on the others' machines. */
 s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner, u8 held, u8 item) {
     s8 result = 0;
     s8 kind;

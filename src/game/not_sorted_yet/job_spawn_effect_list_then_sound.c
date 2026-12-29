@@ -1,6 +1,6 @@
 /* BOTH GAMES | game > not sorted yet > job_spawn_effect_list_then_sound.c */
-/* Spawns an effect at a table spot for each of the job's five numbers that is set (1 based), plays sound 165 and
-   ends the job. */
+/* Spawns an effect at a table spot for each of the job's five numbers that is set (1 based), plays a sound and ends
+   the job. */
 
 #include "job_spawn_effect_list_then_sound_decls.h"
 
@@ -8,9 +8,8 @@
    script's five numbers that is not 0 (each counts from 1). Each is effect 0x5C with a burst
    (Effect_SpawnTurned5CAndBurst); what it looks like is not known yet. It then plays sound 165 (0xA5) of sound table 2
    and ends the same frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+
+   How the games differ: File 2 plays sound 0x174, and the first spot also starts four more delayed effects. */
 void Job_SpawnEffectListThenSound(Job *j) {
     s32 i;
 

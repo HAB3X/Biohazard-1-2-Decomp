@@ -3,8 +3,7 @@
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
    src/anniversary/cri/libadxe/adx_fini.c. The functions below compile to the same bytes as Outbreak's. They keep the
    donor's names, which are also Outbreak's names in the game's symbol lists. The donor file's other parts are only
-   declared here (named, without their code). The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   declared here (named, without their code). The words these comments use are explained in libraries/README.md. */
 #include "cri/common_11.h"
 #include "cri/adx_fini.h"
 
@@ -29,9 +28,7 @@ Sint32 adxf_ldptnw_ptid = 0;
 /* Starts the part of the sound library that opens files, including files inside AFS archives. (An AFS archive is one
    big disc file holding many sounds; the game keeps its music and voices in them.) The first caller clears the
    records; later callers are only counted. ADXT_Init runs it when the game starts the sound library at start-up.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_fini.c ADXF_Init
 void ADXF_Init() {
     adxf_build;
@@ -53,9 +50,7 @@ void ADXF_Init() {
 
 
 /* Counts one user of the file part out. The last one closes every open file and clears the records.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_fini.c ADXF_Finish
 void ADXF_Finish() {
     if (--adxf_init_cnt == 0) {

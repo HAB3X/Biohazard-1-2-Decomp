@@ -6,10 +6,7 @@
 #include "char_hang_on_enemy_f2.h"
 
 /* Puts a character where the enemy that holds it carries it: on another part, and another way from it, for each player.
-   Runs when func_005A39E0 calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when func_005A39E0 calls it. */
 void Char_PlaceOnHoldingEnemy(ActorF2 *o) {
     Vec3 off;
     Vec3 root;

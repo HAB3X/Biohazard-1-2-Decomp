@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > commands_f2_decls.h */
+/* FILE 2 ONLY | include > commands_f2_decls.h */
 #ifndef COMMANDS_F2_DECLS_H
 #define COMMANDS_F2_DECLS_H
 

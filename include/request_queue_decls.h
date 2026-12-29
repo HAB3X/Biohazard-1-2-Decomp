@@ -4,7 +4,6 @@
 
 #include "common.h"
 #include "capcom/browser.h"
-#include "capcom/nethttp.h"
 
 extern BrowserNode *BcRoute_cur; /* the page shown, in the history */
 extern u8 BcCurrentPage[]; /* [0]: the last navigation, enum BrowserNav */

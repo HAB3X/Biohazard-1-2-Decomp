@@ -1,9 +1,8 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-/* CRI Middleware common types (cri_xpt.h) as used by the ADX / Sofdec / GCCI libraries in the DOL
- * (ADX Oct 8 2004, Sofdec Sep 22 2004 builds, compiled with CodeWarrior 2.4.7). */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
+/* CRI Middleware common types (cri_xpt.h) from Resident Evil 4 on the GameCube (2004 builds of the library). Its OK and
+ * NG are 1 and 0; Outbreak's version of the library has 0 and -1 (cri_xpts.h). */
 #ifndef CRI_XPT_H
 #define CRI_XPT_H
 

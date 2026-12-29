@@ -1,9 +1,9 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef LIBADXE_STRUCTS_H
 #define LIBADXE_STRUCTS_H
+/* The sound output handle (ADXRNA) here is a later version's; Outbreak's is in structs_ob.h. */
 
 #include "capcom/types_6.h"
 
@@ -129,16 +129,16 @@ typedef struct {
     Sint8 used;
     Sint8 state;
     Sint8 maxnch;
-    Sint8 unk3;
+    Sint8 empty_end;
     ADXB adxb;
     SJ sji;
     SJ sjo[2];
     SJCK unk14;
     SJCK chunks[2];
-    Sint32 unk2C;
-    Sint32 unk30;
-    Sint32 unk34;
-    Sint32 unk38;
+    Sint32 total_decsmpl;
+    Sint32 total_decdtlen;
+    Sint32 decpos;
+    Sint32 maxdecsmpl;
     Sint32 trap_num_samples;
     Sint32 trap_count;
     Sint32 trap_dt_len;
@@ -147,7 +147,7 @@ typedef struct {
     void (*flt_func)(void*, Sint32, Sint8*, Sint32);
     void* flt_obj;
     Sint8 unk58[0x40];
-    Sint32 unk98;
+    Sint32 hdrlen;
     Sint32 lnkflg;
 } ADXSJD_OBJ;
 

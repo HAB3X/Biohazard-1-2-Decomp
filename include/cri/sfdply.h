@@ -1,8 +1,8 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-/* The SFD handle (SFD_Create): the one object every SFD file reads, with the seek record it is given. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
+/* The SFD handle (SFD_Create): the one object every SFD file reads, with the seek record it is given.
+   The layout here is a later version's; Outbreak's is in sfdply_ob.h. */
 #ifndef DW4_CRI_SFDPLY_H
 #define DW4_CRI_SFDPLY_H
 
@@ -52,7 +52,7 @@ typedef struct SfdRecSys {
 /* The audio stream's analysis. */
 typedef struct SfdRecAudio {
     int valid;
-    int time;
+    int byteRate;      /* bytes per unit */
     int unit;
     int nch;
     int sfreq;
@@ -63,7 +63,7 @@ typedef struct SfdRecAudio {
  * then the totals the application sets. The names learntSize to posTable are worked out from their use. */
 struct SfdRec {
     int state;                    /* 0 */
-    int time;                     /* 4 */
+    int byteRate;                 /* 4: bytes per unit */
     int unit;                     /* 8 */
     SfdHdrInf hdrInf;             /* 12 */
     SfdRecSys sys;                /* 2208 */
@@ -121,5 +121,8 @@ struct SfdPly {
     SfdRecSlot see;              /* 13864 */
     SfdTmrInf tmr;               /* 13880 */
 };
+
+/* A decoder's starting settings: 73 of them, then the guard value 0x5A5A5A5A and zeros. */
+extern int SFPLY_cond_dfl[104];
 
 #endif

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > collision_proxies_f2_decls.h */
+/* FILE 2 ONLY | include > collision_proxies_f2_decls.h */
 #ifndef COLLISION_PROXIES_F2_DECLS_H
 #define COLLISION_PROXIES_F2_DECLS_H
 

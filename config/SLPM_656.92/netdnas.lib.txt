@@ -2524,6 +2524,7 @@
 = fread 0x001057c0
 = free 0x006b9420
 = free_type 0x007c0e28
+= gTimeImportFunc 0x00743bd0
 = get_common_global 0x006ccda0
 = get_server_finished 0x006e8e20
 = get_server_hello 0x006e7e78
@@ -2587,7 +2588,6 @@
 = memcpy 0x00107ab8
 = memmove 0x00714590
 = memset 0x00107c70
-= mpvhook_fn_IsDecodable 0x00743bd0
 = n_cipher 0x00741d80
 = names_cmp 0x00742498
 = names_hash 0x0074249c

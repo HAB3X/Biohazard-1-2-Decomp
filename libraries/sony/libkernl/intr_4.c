@@ -4,12 +4,10 @@
    The functions below compile to the same bytes as Outbreak's, under Sony's names. Each calls the console's own form
    (_iEnableIntc and the others, system calls declared in eekernel_4.h). Everything else of the file is a declaration
    here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
-#include "sdk/libkernl/eekernel_4.h"
-#include "sdk/libkernl/eeregs.h"
-#include "sdk/libkernl/libkernl_internal_2.h"
+#include "sdk/libkernl/eekernel_2.h"
+#include "sdk/libkernl/libkernl_internal.h"
 /* SYNC waits until every write so far has reached the hardware, so the change is in force before the code goes on. */
 #define SYNC() __asm__ __volatile__("sync" : : : "memory")
 
@@ -17,8 +15,7 @@
    set up for it). The form for use inside an interruption handler. In: `cause`, the kind. Out: the console's answer.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
    The game's copy queue (dmaq.c: flPS2DmaInterrupt, send_entry) calls it while it runs its copies.
-   Games: Both games; File 2 also has its own copy in intr_f2.c.
-   Versions: Japanese. */
+   Games: Both games; File 2 also has its own copy in intr_f2.c. */
 // src: ICO sce/libkernl/intr.c iEnableIntc
 int iEnableIntc(int cause)  {
     int r = _iEnableIntc(cause);
@@ -31,8 +28,7 @@ int iEnableIntc(int cause)  {
    Out: the console's answer.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
    The game's copy queue calls it (IntGsStoreImageHandler) when a picture has been copied back from the graphics chip.
-   Games: Both games; File 2 also has its own copy in intr_f2.c.
-   Versions: Japanese. */
+   Games: Both games; File 2 also has its own copy in intr_f2.c. */
 // src: ICO sce/libkernl/intr.c iDisableIntc
 int iDisableIntc(int cause)  {
     int r = _iDisableIntc(cause);
@@ -44,9 +40,7 @@ int iDisableIntc(int cause)  {
 /* Switches on the "copy finished" signal of one of the console's fast memory copiers (DMA channels). The form for use
    inside an interruption handler. In: `channel`. Out: the console's answer.
    Name: Sony's, from Monster Hunter's symbol list.
-   No code in either game calls it.
-   Games: Both games; File 2 also has its own copy in intr_7_f2.c.
-   Versions: Japanese. */
+   No code in either game calls it. */
 // src: ICO sce/libkernl/intr.c iEnableDmac
 int iEnableDmac(int channel)  {
     int r = _iEnableDmac(channel);
@@ -58,9 +52,7 @@ int iEnableDmac(int channel)  {
 /* Switches off the "copy finished" signal of one of the console's fast memory copiers (DMA channels). The form for use
    inside an interruption handler. In: `channel`. Out: the console's answer.
    Name: Sony's, from Monster Hunter's symbol list.
-   No code in either game calls it.
-   Games: Both games; File 2 also has its own copy in intr_6_f2.c.
-   Versions: Japanese. */
+   No code in either game calls it. */
 // src: ICO sce/libkernl/intr.c iDisableDmac
 int iDisableDmac(int channel)  {
     int r = _iDisableDmac(channel);

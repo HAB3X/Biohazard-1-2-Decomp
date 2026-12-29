@@ -12,7 +12,7 @@ extern s32 D_00723EB8;
 extern s32 D_00723EBC;
 extern s32 D_00723EC0;
 extern s8 D_0048BF88[];
-extern s8 gGame[];
+#include "game.h"
 
 s32 rescache_lookup_current(s32 id);
 void draw_menu_backdrop(void);

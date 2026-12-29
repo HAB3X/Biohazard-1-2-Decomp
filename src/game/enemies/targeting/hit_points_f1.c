@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > targeting > hit_points_f1.c */
-/* Enemies being hit, File 1: where on each enemy's body a hit's effect may show.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Enemies being hit, File 1: where on each enemy's body a hit's effect may show. */
 #include "common.h"
 
 /* One place for an effect: a part (bone) of the enemy's body and how far out from it. Each of the three hit animations

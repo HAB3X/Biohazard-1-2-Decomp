@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s23_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s23_lib.c).
-   The two small functions of the version-negotiating method: nothing pending, and a 300 second session timeout.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The two small functions of the version-negotiating method: nothing pending, and a 300 second session timeout. */
 
 /* ssl/s23_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -80,10 +79,8 @@ int ssl_return_zero();
 #undef ERR_file_name
 
 /* An entry for function tables where the answer is always 0 (here: nothing is waiting to be read).
-   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
-   online disc check); the library reaches it through a table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); the library reaches it through a table of functions. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_lib.c ssl23_pending
 int ssl_return_zero() {
     return (0);
@@ -92,9 +89,7 @@ int ssl_return_zero() {
 /* Gives how long an any-version session stays usable: 300 seconds.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
-   table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   table of functions. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_lib.c ssl23_default_timeout
 long ssl23_default_timeout() {
     return (300);

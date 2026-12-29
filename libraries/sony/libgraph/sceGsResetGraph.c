@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libgraph > sceGsResetGraph.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libgraph/sceGsResetGraph.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names. The donor file's
+   other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libgraph_2.h"
 #include "sdk/libkernl/eekernel.h"
@@ -27,9 +25,7 @@ GsGParam gp = { 1, 2, 1, 3 };
    interlaced or not; `omode`, NTSC or PAL; `ffmode`, field or frame mode. Interlaced: the TV draws every other line
    on one pass and the lines between on the next; field mode makes a new half-picture for each pass, frame mode one
    whole picture over two passes.
-   Name: Sony's, from Digimon World 4's decomp.
-   Games: Both games; File 2 also has its own copy in sceGsResetGraph_f2.c.
-   Versions: Japanese. */
+   Name: Sony's, from Digimon World 4's decomp. */
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsResetGraph
 void sceGsResetGraph(short mode, short inter, short omode, short ffmode)  {
     GsGParam *g;
@@ -71,9 +67,7 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmode)  {
 
 /* Gives the library's record of the current screen mode: interlaced or not, NTSC or PAL, field or frame mode, and the
    chip's version. Every screen function in the library reads it (sceGsSyncV, sceGsPutDispEnv and the others).
-   Name: Sony's, from Digimon World 4's decomp.
-   Games: Both games; File 2 also has its own copy in sceGsResetGraph_f2.c.
-   Versions: Japanese. */
+   Name: Sony's, from Digimon World 4's decomp. */
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsGetGParam
 GsGParam *sceGsGetGParam(void)  {
     return &gp;

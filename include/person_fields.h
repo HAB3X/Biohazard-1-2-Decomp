@@ -43,11 +43,14 @@
                                         per kind of command it has had from the message */
         };
     };
-    s8 unkB40;                       /* 0xB40 / 0xB58: scripted motions run at half speed while it is set */
+    union {
+        s8 unkB40;                   /* 0xB40 / 0xB58: scripted motions run at half speed while it is set */
+        s8 halfSpeedMotion;
+    };
     u8 unkB41[0x7];
     s32 lookAtKind;                  /* 0xB48 / 0xB60: what look mode 4 looks at: 0 the point, 1 lookAtChar */
     struct Character *lookAtChar;    /* 0xB4C / 0xB64: (its bone 2, at bone 0's height + 0xB50) */
-    s32 unkB50;                      /* 0xB50 / 0xB68 */
+    union { s32 unkB50; s32 lookAtHeight; };  /* 0xB50 / 0xB68: added to lookAtChar's height */
     f32 lookAtPos[3];                /* 0xB54 / 0xB6C */
     s32 lookFrames;                  /* 0xB60 / 0xB78: look mode 4's frames */
     u8 unkB64[16];
@@ -76,7 +79,7 @@
             u8 grabSubFlag;          /* 0xB9F / 0xBB7: cleared as an enemy's hold begins; its use is not known */
         };
     };
-    /* 0xBA0 / 0xBB8: 1 bleeding, 2 poisoned, 8 and 0x10 dying, 0x20 dead, 0x120 down, 0x800 cannot be hurt */
+    /* 0xBA0 / 0xBB8: 1 poisoned, 2 bleeding, 8 and 0x10 dying, 0x20 dead, 0x120 down, 0x800 cannot be hurt */
     s32 status;
     s32 flags;                       /* 0xBA4 / 0xBBC: 0x1000 infected for good */
     f32 motionSpeed;                 /* 0xBA8 / 0xBC0: frames its motion moves on a frame */
@@ -87,18 +90,32 @@
     u16 npcModel;                    /* 0xBB4 / 0xBC8: (NPCs) their model + 1, 0 a player's character */
     u16 virusHold1;                  /* 0xBB6 / 0xBCA: (players) frames three medicines hold the virus back */
     u16 virusHold2;                  /* 0xBB8 / 0xBCC */
-    u16 virusHold3;                  /* 0xBBA / 0xBCE */
+#ifdef VERSION_F2
+    u16 virusHold3;                  /* 0xBCE */
+#else
+    union {
+        u16 virusHold3;              /* 0xBBA */
+        u16 def;                     /* 0xBBA: (enemies) its variant (Enemy.def) */
+    };
+#endif
     u8 costume;                      /* 0xBBC / 0xBD0 */
     union {
         u8 unkBBD;                       /* 0xBBD / 0xBD1 */
         u8 pushFrames;
     };
-    u8 virusRate;                    /* 0xBBE / 0xBD2: (NPCs) low 3 bits: row of D_006E6BF0 */
 #ifdef VERSION_F2
-    /* 0xBD3 (File 2 only): eight rolls of its weapon's chance of double damage, a bit each (roll_eight_chances) */
-    u8 doubleDamageRolls;
+    union {
+        struct {
+            u8 virusRate;            /* 0xBD2: (NPCs) low 3 bits: row of D_006E6BF0 */
+            /* 0xBD3 (File 2 only): eight rolls of its weapon's chance of double damage, a bit each
+               (roll_eight_chances) */
+            u8 doubleDamageRolls;
+        };
+        u16 def;                     /* 0xBD2: (enemies) its variant (Enemy.def) */
+    };
     f32 critChance;                  /* 0xBD4 (File 2 only): added to a weapon's chance of a critical hit */
 #else
+    u8 virusRate;                    /* 0xBBE: (NPCs) low 3 bits: row of D_006E6BF0 */
     u8 unk_BBF;
 #endif
     f32 walkScale;                   /* 0xBC0 / 0xBD8: times the walking speed */
@@ -107,7 +124,10 @@
     u8 unkBCA[3];                    /* 0xBCA / 0xBE2 */
     u8 aimHeight;                    /* 0xBCD / 0xBE5: where a shot goes: 0 up, 1 level, 2 down */
     s16 stickHeading;                /* 0xBCE / 0xBE6: (players) the stick's direction in the room */
-    u8 unkBD0;                       /* 0xBD0 / 0xBE8: set when scripted reaction 0x2E starts */
+    union {
+        u8 unkBD0;                   /* 0xBD0 / 0xBE8 */
+        u8 scriptedReaction;         /* set while a scripted reaction holds its controls */
+    };
     u8 lookMode;                     /* 0xBD1 / 0xBE9: the head's look (Char_UpdateHeadLook) */
     s16 lookTime;                    /* 0xBD2 / 0xBEA: frames left of its turn */
     s16 lookStep[2];                 /* 0xBD4 / 0xBEC: the turn per frame (x, y) */
@@ -122,9 +142,9 @@
     f32 headMtx[16];                 /* 0xBF0 / 0xC00: the head bone's matrix */
     s16 lookWait;                    /* 0xC30 / 0xC40: frames before it looks for someone else */
     u16 struckMotion;                /* 0xC32 / 0xC42: the motion of its last hit (select_hit_response_motion) */
-    f32 moveStart[3];                /* 0xC34 / 0xC44: (going through a door) where it started */
-    f32 moveSum[3];                  /* 0xC40 / 0xC50: its motion's moves since */
-    s16 moveHeading;                 /* 0xC4C / 0xC5C: the heading it started on */
+    f32 moveStart[3];                /* 0xC34 / 0xC44: (walking to a door or a spot) the spot it goes to */
+    f32 moveSum[3];                  /* 0xC40 / 0xC50: where that walk began; doors: the moves gathered */
+    s16 moveHeading;                 /* 0xC4C / 0xC5C: the heading it ends on */
     union {
         u8 unkC4E[0x2];
         struct {
@@ -135,14 +155,14 @@
     u8 breathKey;                    /* 0xC52 / 0xC62 */
     u8 hasTarget;                    /* 0xC53 / 0xC63: (partners) */
     s32 targetId;                    /* 0xC54 / 0xC64: (partners) the watched character */
-    u16 poisonTick;                  /* 0xC58 / 0xC68: (poison) frames to its next hurt */
-    u16 poisonTime;                  /* 0xC5A / 0xC6A: (poison) frames left */
+    u16 bleedHurtWait;               /* 0xC58 / 0xC68: (bleeding) frames to its next hurt */
+    u16 bleedTimeLeft;               /* 0xC5A / 0xC6A: (bleeding) frames left */
     u16 collapseWait;                /* 0xC5C / 0xC6C: frames before a dying player collapses of the virus */
     u16 deathWait;                   /* 0xC5E / 0xC6E: frames before a dying player falls */
-    u16 bleedTick;                   /* 0xC60 / 0xC70: (bleeding) frames to its next hurt */
+    u16 poisonHurtWait;              /* 0xC60 / 0xC70: (poison) frames to its next hurt */
     u16 turnTime;                    /* 0xC62 / 0xC72: (infected for good) frames before it turns */
-    u8 unkC64;                       /* 0xC64 / 0xC74: a joint action asked for (2 pending) */
-    u8 unkC65;                       /* 0xC65 / 0xC75: which (1 to 4) */
+    u8 jointRequest;                 /* 0xC64 / 0xC74: a joint action asked for (2 pending) */
+    u8 jointRequestKind;             /* 0xC65 / 0xC75: which (1 to 4) */
     s16 unkC66;                      /* 0xC66 / 0xC76 */
     union {
         u8 unkC68[0xC];
@@ -193,7 +213,7 @@
             u8 unk_CAA;              /* 0xCAA / 0xCBA */
             u8 unkCAB;               /* 0xCAB / 0xCBB */
             u8 unkCAC[2];
-            u16 unkCAE;              /* 0xCAE / 0xCBE */
+            u16 usedItemId;          /* 0xCAE / 0xCBE: File 2: the number of the item it uses */
         };
     };
     union {
@@ -243,8 +263,8 @@
     u16 unkD16;                      /* 0xD16 / 0xD1A */
     u16 unkD18;                      /* 0xD18 / 0xD1C */
     u8 unkD1A[14];
-    s32 unkD28;                      /* 0xD28 / 0xD2C: a frame counter (-1: stopped) */
-    s32 unkD2C;                      /* 0xD2C / 0xD30: another */
+    s32 unkD28;                      /* 0xD28 / 0xD2C: frames since it was last hit (-1: stopped) */
+    s32 unkD2C;                      /* 0xD2C / 0xD30: frames since it last hit an enemy (-1: stopped) */
     union {
         u8 unkD30[0x2];
         struct {

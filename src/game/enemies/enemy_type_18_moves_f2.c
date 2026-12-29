@@ -1,11 +1,12 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > enemies > enemy_type_18_moves_f2.c */
-/* File 2's enemy type 18: how it moves by its motion, and how it falls and lands in a jump. */
+/* File 2's enemy type 18: how it moves by its motion. */
 
 #include "common.h"
 #include "enemy_type_18_moves_f2.h"
 
-/* Its value as it is: the original adds two of the three sums in the other order.
+/* match: gives back its number, so that two of the three sums below are added in the other order; without it six
+   instructions differ.
    File 2 only. */
 static inline f32 Identity_F32(f32 x) {
     return x;
@@ -13,10 +14,7 @@ static inline f32 Identity_F32(f32 x) {
 
 /* Moves it by its motion, turned as it stands: how high the motion lifts it depends on its step and its size, and a
    lean is taken in while it holds on.
-   Runs when Enemy18_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy18_Update calls it. */
 void Enemy18_MoveByMotion(ActorF2 *o) {
     ThreeSizes high;
     Mat44 turn;

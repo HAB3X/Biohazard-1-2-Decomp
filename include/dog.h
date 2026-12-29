@@ -33,27 +33,23 @@ typedef struct {
     union {
         Thing e;
         struct {
-            u8 pad0[0x9A];
-            s16 turnRate;       /* 0x9A */
-            u8 pad9C[0x1EC - 0x9C];
-            f32 trackEndFrame;     /* 0x1EC */
-            u8 pad1F0[ENM(0xC82) - 0x1F0];
-            u8 pushActive;      /* 0xC82 */
-            u8 padC83[0xD00 - 0xC83];
-            u8 seqByte;         /* 0xD00 */
+            u8 pad0[ENM(0xD00)];
+            u8 runFrame;        /* 0xD00: the frame its run repeats from */
         };
     };
 } DogRushView;
+
+/* Radians to the game's angle units, 0x10000 to a full turn. */
+#define RADIANS_TO_ANGLE(x) (u16)(s16)(s32)(0.5f + 65536.0f * (x) / 6.2831855f)
+
+#define DOG_LEAP_HEIGHT 122.0f /* how high a bone of its back is over the floor when it can bounce off something */
+#define DOG_SINK_FRAMES 36.0f  /* sixtieths of a second in which it sinks back to the floor after a bounce */
 
 typedef struct {
     union {
         Thing e;
         struct {
-            u8 pad0[0x115];
-            u8 hitOff;          /* 0x115 */
-            u8 pad116[ENM(0xC82) - 0x116];
-            u8 pushActive;      /* 0xC82 */
-            u8 padC83[0xD10 - 0xC83];
+            u8 pad0[ENM(0xD10)];
             f32 dropStepY;      /* 0xD10 */
         };
     };

@@ -1,7 +1,5 @@
-/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
-   lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* Records of Kingdom Hearts, whose decomp some library code came from. Outbreak has none of them.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #include "cri/common_8.h"
 #include "sdk/libvu0.h"
 

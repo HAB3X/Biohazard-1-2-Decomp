@@ -14,8 +14,7 @@
    - lock: a mark that stops two jobs changing the same record at once.
    - session: one secure connection's agreed keys, kept so a later connection can reuse them.
    - open-bn: the published source of Sony's BB Navigator, which includes this library's source.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_00708B00 func_006F8238
@@ -24,28 +23,21 @@
 #endif
 
 #include "ssl/netdnas_sslc.h"
-
-/* only the member this file reads */
-struct ssl_session_st {
-    unsigned char unk00[0x44]; /* 0x00 */
-    s32 unk44;                 /* 0x44: likely session_id_length, as in SSLeay's SSL_SESSION */
-};
+#include "http/ssl_lifetime.h"
 
 extern char D_007793C8[]; /* "./ssl/../ssl/ssl_sess.c" */
 
 /* Takes a session out of the store of saved sessions, holding the settings records' lock while it does. Only a session
-   with an identity (its identity length, unk44, is not 0) is looked for. Out: 1 when it was there and was taken out.
+   with an identity (sessionIdLength is not 0) is looked for. Out: 1 when it was there and was taken out.
    Likely library name: SSL_CTX_remove_session (the library's published source in open-bn wraps the same removal,
    func_00708B00, in the lock; the add function, func_00708928, calls the removal directly because it already holds
    the lock).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BD8E58.c func_00BD8E58
 s32 func_00708A70(struct ssl_ctx_st *ctx, struct ssl_session_st *session) {
     s32 removed;
 
-    if ((session != NULL) && (session->unk44 != 0)) {
+    if ((session != NULL) && (session->sessionIdLength != 0)) {
         func_006F0700(9, 0xC, D_007793C8, 0x14B);
         removed = func_00708B00(ctx, session);
         func_006F0700(0xA, 0xC, D_007793C8, 0x14D);

@@ -3,8 +3,7 @@
 /* netdnas: computes a1^p1 * a2^p2 mod m with Montgomery multiplication, taking both exponents two bits at a time
    from a table of the powers of both bases.
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the shared donor headers' names for what this file uses; a comment gives the likely name */
 #define func_00BA5690 func_006D6028 /* BN_MONT_CTX_free */
@@ -28,9 +27,7 @@ extern int func_006D9600(BN_MONT_CTX *mont, BIGNUM *modulus, BN_CTX *ctx);      
    remainder taken by `m`. Out: 1, or 0 on failure. SSL-C's BN_mod_exp2_mont: the disc check's list of names it shares
    with the secure web program (netdnas.lib.txt) gives BN_mod_exp2_mont this address. That list already holds the name,
    so the C keeps the address name.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00BA7608.c func_00BA7608
 int func_006D7FA0(BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BIGNUM *m, BN_CTX *ctx,
                   BN_MONT_CTX *in_mont) {

@@ -24,8 +24,10 @@ void ADXT_StartAfs(ADXT adxt, s32 ptid, s32 fid);
 void ADXT_SetWaitPlayStart(ADXT adxt, s32 flag);
 s32 ADXT_IsReadyPlayStart(ADXT adxt);
 
-void ADXF_LoadPartitionNw(s32 ptid, const char *fname, void *dir, void *ptinfo);
-void ADXF_LoadPtFromAfsNw(s32 ptid, s32 afs_ptid, s32 fid, void *ptinfo);
+typedef struct AdxfPtInfo AdxfPtInfo;  /* an archive's table of contents (include/cri/cri_adxf.h) */
+s32 ADXF_LoadPartitionNw(s32 ptid, const char *fname, void *dir, AdxfPtInfo *ptinfo);
+s32 ADXF_LoadPartitionFmgLongNw(s32 ptid, const char *fname, void *dir, AdxfPtInfo *ptinfo);
+s32 ADXF_LoadPartitionFromAfsFmgLongNw(s32 ptid, s32 afs_ptid, s32 fid, AdxfPtInfo *ptinfo);
 s32 ADXF_GetPtStat(s32 ptid);          /* 3: loaded */
 typedef void *ADXF;
 ADXF ADXF_Open(const char *fname, void *atr);

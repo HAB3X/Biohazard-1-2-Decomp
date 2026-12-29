@@ -15,7 +15,7 @@ void draw_single_item_list_page(void);
 void draw_single_item_list_page_f2(void);
 void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque);
 void draw_single_stats_page_f2(void);
-u16 find_single_picture_index(u16 id);
+u16 NpcRecord_FindIndexOffline(u16 id);
 char * get_results_chapter_line(s32 chapter, s32 line);
 s32 has_single_script(void);
 
@@ -41,7 +41,6 @@ extern s32 D_00389654[];
 extern u8 D_003896A5[];
 extern u8 D_003896A6[];
 extern u8 D_003896A7[];
-extern u16 D_00477984[];
 extern u32 D_0083A830[];
 extern u32 D_0083A834[];
 extern u32 D_0083A838[];
@@ -75,8 +74,6 @@ extern u8 D_0038AE15[];
 extern u8 gResultsPointsMarked[];
 extern u8 gResultsTimeMarked[];
 extern u8 gResultsRankNo[];
-extern u8 D_0047C8E0[];
-extern u16 D_0047C8F8[];
 extern u8 D_00490109[];                 /* facts collected */
 extern s32 D_004912B8[];                /* the play time in frames */
 extern s8 D_00491347[];
@@ -115,7 +112,7 @@ extern char gResultsTimeFmt[];
 #endif
 void load_item_message_files(s32 a);
 extern u32 gScoreRecords[];
-char * get_scenario_name(s32 n);
+char * Character_GetCapitalName(s32 n);
 char * get_alternate_character_name(s32 n);
 extern u8 D_0048C02A[];
 extern u8 D_0048AEA9[]; /* facts collected */

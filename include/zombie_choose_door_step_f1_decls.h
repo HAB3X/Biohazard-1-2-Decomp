@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > zombie_choose_door_step_f1_decls.h */
+/* FILE 1 ONLY | include > zombie_choose_door_step_f1_decls.h */
 #ifndef ZOMBIE_CHOOSE_DOOR_STEP_F1_DECLS_H
 #define ZOMBIE_CHOOSE_DOOR_STEP_F1_DECLS_H
 

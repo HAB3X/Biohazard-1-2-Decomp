@@ -8,7 +8,7 @@
 
 /* A set of motions: how many tracks each has, and their ids by hundreds. */
 typedef struct {
-    u8 base;            /* 0x0: the first of its tracks */
+    u8 first;           /* 0x0: the first of its tracks */
     u8 stride;          /* 0x1: how many tracks a motion has */
     u16 pad2;
     u16 slot[1];        /* 0x4 */

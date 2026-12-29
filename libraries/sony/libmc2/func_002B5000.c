@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B5000.c.
    The function below compiles to the same bytes as Outbreak's, under the game's names. Everything else of
    the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 extern int D_00211F90;
 extern int D_0025BA04;
 #include "sdk/libdbc/libdbc_rpc.h"
@@ -14,8 +13,7 @@ extern int _sceMcCoreChangeSocketTypeDbc2Mc(int);
    `slot`, where to look. Out: the connection's number. 0x81018001 library not started. 0x81010010 a card job is running.
    0x81018002 nothing open there.
    Name: from Syphon Filter's decomp. The game's create_mc2_socket calls it.
-   Games: Both games; File 2 also has its own copy in run6_lib_mc2_f2.c.
-   Versions: Japanese. */
+   Games: Both games; File 2 also has its own copy in mc2_calls_f2.c. */
 // src: SYPHON src/lib/func_002B5000.c sceMc2SearchSocket
 int sceMc2SearchSocket(int port, int slot) {
     DbcSocketParam q;

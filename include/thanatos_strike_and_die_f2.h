@@ -12,7 +12,6 @@ extern u8 gFrameStep;
 extern EnemyRowByte gEnemySetsDead[];
 extern ActorF2 *D_0024B294;    /* who hit it last */
 extern s16 D_00709540[];    /* the motion that turns it */
-extern EnemyRowShort D_0071A04C[];
 extern ActorF2 *D_0024B298;    /* its target */
 
 u16 random_number(s32 n);

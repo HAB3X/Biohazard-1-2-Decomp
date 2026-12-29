@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > effects > effect_step_splash_pieces.c */
-/* The pieces of a splash that fly from what makes it.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The pieces of a splash that fly from what makes it. */
 
 #include "common.h"
 #include "effect_step_splash_pieces.h"
@@ -15,11 +12,7 @@ enum {
 
 /* Moves the pieces of a splash one frame. For its first 24 sixtieths of a second (12 frames) they follow their maker,
    then they fly on from where it was. The second piece starts a splash where it meets the floor. When its time is over
-   the effect is hidden.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   the effect is hidden. */
 void Effect_StepSplashPieces(Obj250L *e) {
     SplashPieceSet *set;
     s32 id;

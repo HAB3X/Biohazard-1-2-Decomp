@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | game > other characters > scripted jobs > scripted_jobs_walk_f2.c */
-/* File 2's scripted-job character: its update (func_006F80B0) and life state, the player it follows, and a wall
-   pass.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2's scripted-job character: its update (Npc37_Update) and life state, the player it follows, and a wall
+   pass. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -22,11 +20,11 @@
 #include "game_setup.h"
 #include "game_player_decls.h"
 
-void Player_StepReduced(Npc *n);
+void Npc_StepReduced(Npc *n);
 void send_periodic_actions_to_others(Npc *n);
 void actor_command_post_update_original_noop(Npc *n);
 void reset_command_steps_and_mark_record(Npc *n);
-void reset_command_steps_to_two_and_send(Npc *n);
+void ScriptedNpc_Start(Npc *n);
 void func_006F8380(Npc *n);
 void func_006F8350(Npc *n);
 void func_006F8330(Npc *n);
@@ -56,20 +54,18 @@ void Npc_RunRoomStep();
 s32 refresh_script_target_cooldown_8(Npc *n);
 
 
-/* File 2: runs every frame for a scripted computer-run character, as File 1's ScriptedNpc_Update does (File 2's code
-   that hands it out by NPC model is still in assembly, so which people get it is not shown here). Its states: 0 reset,
-   1 start, 2 its scripted job while it lives (func_006F8380), 3 hurt, 4 dead, 5 back to its saved pose, 6 walk its
-   route to the next room, 7 a turn in a conversation. After the state it moves its body (Player_StepReduced), plays any
-   message waiting for it, sends its actions to the other players online, and runs an empty step the original keeps.
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_006F80B0(Npc *n) {
+/* File 2: runs every frame for an NPC of model 0x37, as File 1's ScriptedNpc_Update does for its scripted ones. Its
+   states: 0 reset, 1 start, 2 its scripted job while it lives (func_006F8380), 3 hurt, 4 dead, 5 back to its saved
+   pose, 6 walk its route to the next room, 7 a turn in a conversation. After the state it moves its body
+   (Npc_StepReduced), plays any message waiting for it, sends its actions to the other players online, and runs an empty
+   step the original keeps. */
+void Npc37_Update(Npc *n) {
     switch (n->state) {
     case 0:
         reset_command_steps_and_mark_record(n);
         break;
     case 1:
-        reset_command_steps_to_two_and_send(n);
+        ScriptedNpc_Start(n);
         break;
     case 2:
         func_006F8380(n);
@@ -90,18 +86,16 @@ void func_006F80B0(Npc *n) {
         func_006F8370(n);
         break;
     }
-    Player_StepReduced(n);
+    Npc_StepReduced(n);
     Npc_PlayQueuedTransitionMessage(n);
     send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);
 }
 
-/* File 2: state 2 of func_006F80B0, every frame: while the character lives it runs its job's step (Npc_RunRoomStep,
-   still in assembly: the table of the phases in scripted_jobs_f2.c) and its turn in a conversation. When it is hurt it
+/* File 2: state 2 of Npc37_Update, every frame: while the character lives it runs its job's step (Npc_RunRoomStep,
+   npc_run_room_steps_f2.c) and its turn in a conversation. When it is hurt it
    goes to state 3; when it dies it sets event flag 0x50, goes to state 4 with no health left, and the other players are
-   told.
-   Games: File 2 only.
-   Versions: Japanese. */
+   told. */
 void func_006F8380(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
@@ -121,37 +115,30 @@ void func_006F8380(Npc *n) {
     }
 }
 
-/* File 2: lets the character pass through walls for this frame (move flag 1). Code still in assembly calls it.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2: lets the character pass through walls for this frame (move flag 1). Npc_RunRoomStep calls it. */
 void func_006F8DE0(ActorF2 *a) {
     a->moveFlags |= 1; /* for this frame: walls do not stop it */
 }
 
 /* File 2: stops the character following its player (the player number at byte 0x103E, from 1) once the two are in
-   different rooms: its way goes back to 0 (it stands; ActorF2_EnterState, as Npc_EnterIdle does; not the NPC's state)
-   and it follows no one. Always answers 1. File 2's copy of Npc_LetGoOfPlayer; code still in assembly calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   different rooms: its way goes back to 0 (it stands; ActorF2_SetWay, as Npc_EnterIdle does; not the NPC's state)
+   and it follows no one. Always answers 1. File 2's copy of Npc_LetGoOfPlayer; Npc_StepFollowPlayer calls it. */
 s32 Npc_LetGoOfPlayerF2(ActorF2 *n) {
     DrawObjFull *o = &gPlayers[n->unk103E - 1];
 
     if (n->room != o->room) {
-        ActorF2_EnterState(n, 0);
+        ActorF2_SetWay(n, 0);
         n->unk103E = 0;
     }
     return 1;
 }
 
-/* File 2: answers 1 while the character has a player to follow, else 0. On the machine that runs it (Room_ActorIsOurs)
-   it looks for one (Npc_FindWantedTarget, its setting 4); when the player found changes, it notes the new one, tells
-   the other players, and waits 8 frames (about a quarter of a second) before it looks again. When it finds no one it
-   also makes the character stand (way 0). On the other machines it keeps the player the owner sent, and stands when
-   that is no one. File 1's copy is in scripted_jobs.c.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2: answers 1 while the character has a player to follow, else 0 (also 0 while it waits to look again). On the
+   machine that runs it (Room_ActorIsOurs) it looks for one (Npc_FindWantedTarget, its setting 4); when the player found
+   changes, it notes the new one, tells the other players, and waits 8 frames (about a quarter of a second) before it
+   looks again. When it finds no one it also makes the character stand (way 0). On the other machines it keeps the
+   player the owner sent, and stands when that is no one. File 1's copy is in scripted_jobs.c.
+   Name: from a fan's label list. */
 s32 refresh_script_target_cooldown_8(Npc *n) {
     s32 p;
 

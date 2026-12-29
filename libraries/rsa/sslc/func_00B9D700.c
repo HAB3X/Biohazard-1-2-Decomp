@@ -12,10 +12,9 @@
    - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
      vouches for it.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
-/* PAL ASN1_d2i_bio, adapted from SSLeay 0.9.1b, crypto/asn1/a_d2i_fp.c.
+/* ASN1_d2i_bio, adapted from SSLeay 0.9.1b, crypto/asn1/a_d2i_fp.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -107,9 +106,7 @@ extern unsigned long ERR_get_error(void);
    complete. Out: the unpacked record, or 0 on failure (an error noted).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9D700.c func_00B9D700
 char *ASN1_d2i_bio(char *(*create)(void), char *(*decode)(unsigned char **, unsigned char **, long), BIO *input,
                    unsigned char **out) {

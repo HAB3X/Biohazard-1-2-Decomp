@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | game > effects > pool > pool_f2.c */
 /* The pool of effects (File 2): queueing the effects of both lists for drawing, and pushing a part toward the
-   camera.
-   Games: File 2 only.
-   Versions: Japanese. */
+   camera. */
 
 /* File 2's own functions (no File 1 twin) in GAME.BIN that compile from the C of the engine's tarpad01.c: two calls
    each.
@@ -10,6 +8,7 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/fl/tarpad01.c. */
 
 #include "common.h"
+#include "effect_switches.h"
 #include "ver.h"
 #include "actord.h"
 #include "enemy.h"
@@ -30,7 +29,7 @@
 #include "engine_maths_decls.h"
 #include "game_effects_pool_decls.h"
 
-extern RenderWork *gRenderWorkHead;
+extern RenderWork *gEffectListHead;
 extern u8 Effect_DrawCallback[];
 void Effect_QueuePictureDraw();
 void add_matrix_translation_xyz(Mat44 *m, f32 x, f32 y, f32 z);
@@ -41,10 +40,8 @@ typedef struct {
 
 // src: MH1 0x00194DF0
 /* Queues both lists of effects for drawing, once a frame as File 2 draws its picture (Ingame_RenderFrameF2).
-   Name: worked out from what it does. The "src: MH1" tag above only records where the same code sits in Monster
-   Hunter's decomp (a two-call function its C was taken from); the name is ours.
-   Games: File 2 only.
-   Versions: Japanese. */
+    The "src: MH1" tag above only records where the same code sits in Monster
+   Hunter's decomp (a two-call function its C was taken from); the name is ours. */
 void Effect_QueueBothListsF2(void) {
     Effect_QueueList0F2();
     Effect_QueueList1();
@@ -54,10 +51,8 @@ void Effect_QueueBothListsF2(void) {
    each part), by its distance from the camera, at its place plus the place of the thing the effect follows, when it
    follows one. Effect_QueueList0F2 calls it for an effect with both switches 0x8000 (drawn in the 3D world) and
    0x2000 (drawn part by part).
-   Name: worked out from what it does.
-   How the games differ: File 1 does this job in Eff_QueueParts (pool_f1.c).
-   Games: File 2 only.
-   Versions: Japanese. */
+
+   How the games differ: File 1 does this job in Eff_QueueParts (pool_f1.c). */
 void Effect_QueueParts(RenderWork *rw) {
     f32 pos[4];
     RenderChild *child;
@@ -88,15 +83,13 @@ void Effect_QueueParts(RenderWork *rw) {
    the effect decide how: with switch 0x8000 (drawn in the 3D world) and 0x2000 (part by part) on, each of its parts;
    with 0x8000 alone, the whole effect, by its distance from the camera; without 0x8000, as a flat picture (a 2D
    image drawn facing the screen), only when its place is on screen.
-   Name: worked out from what it does.
-   How the games differ: File 1 does this job in Effect_QueueList0.
-   Games: File 2 only.
-   Versions: Japanese. */
+
+   How the games differ: File 1 does this job in Effect_QueueList0. */
 void Effect_QueueList0F2(void) {
     RenderWork *rw;
     ActorD *owner;
 
-    rw = gRenderWorkHead;
+    rw = gEffectListHead;
     if (rw != NULL) {
         f32 pos[4];
         f32 *py = &pos[1];
@@ -106,8 +99,8 @@ void Effect_QueueList0F2(void) {
         do {
             owner = rw->owner;
             if ((owner == NULL || owner->drawn != 0) && rw->active != 0 && rw->visible != 0) {
-                if (rw->flags & 0x8000) {
-                    if (rw->flags & 0x2000) {
+                if (rw->flags & EFFECT_IN_WORLD) {
+                    if (rw->flags & EFFECT_BY_PARTS) {
                         Effect_QueueParts(rw);
                     } else {
                         pos[0] = rw->pos[0];
@@ -133,10 +126,7 @@ void Effect_QueueList0F2(void) {
 /* File 2's own copy (File 1's is in pool_reset_free_and_queue.c). Queues the visible effects of list 1 for drawing,
    once a frame (Effect_QueueBothListsF2): by their depth value (DrawCb_AddByDepth) when the effect's switch 0x10000
    is on, else by their distance from the camera at their place (turned and moved with the thing they follow, when
-   they follow one).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   they follow one). */
 void Effect_QueueList1(void) {
     RenderWork *rw;
     f32 pos[4];
@@ -166,7 +156,7 @@ void Effect_QueueList1(void) {
                     *pz = rw->pos[2];
                 }
                 *pw = 1.0f;
-                if (rw->flags & 0x10000) {
+                if (rw->flags & EFFECT_SORT_BY_DEPTH) {
                     DrawCb_AddByDepth(Effect_DrawCallback, rw, 0);
                 } else {
                     DrawCb_AddByCameraDistance(Effect_DrawCallback, rw, pos);
@@ -178,10 +168,7 @@ void Effect_QueueList1(void) {
 }
 
 /* Moves part e of effect o by s game units toward the camera, and keeps that as where the effect is drawn, so it
-   shows in front of what it sits on. The delayed-effect updates call it once a frame.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   shows in front of what it sits on. The delayed-effect updates call it once a frame. */
 void Effect_PushPartTowardCamera(Obj250L *o, ChildV *e, f32 s) {
     f32 dir[4];
 

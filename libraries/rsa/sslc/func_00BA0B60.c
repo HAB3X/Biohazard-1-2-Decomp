@@ -9,8 +9,7 @@
    - any-kind holder: a record that holds one packed value of any kind, with its kind number.
    - string record: a record holding a run of bytes, its length and its kind.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -23,9 +22,7 @@ extern void ASN1_STRING_free(ASN1_STRING *a);
    so on) as string records.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA0B60.c func_00BA0B60
 void ASN1_TYPE_component_free(ASN1_TYPE *a) {
     if (a == 0) {

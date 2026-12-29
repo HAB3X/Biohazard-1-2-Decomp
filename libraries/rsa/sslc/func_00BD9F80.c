@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    sk_clear: runs func on each item and empties the stack.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9F80.c.
-   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -15,9 +14,7 @@ extern void sk_zero(STACK *st);
 
 /* Calls a function on every entry of a list (to free them), then empties the list.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used inside the secure-connection library the game's HTTPS link runs on. Called by sk_pop_free.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used inside the secure-connection library the game's HTTPS link runs on. Called by sk_pop_free. */
 // src: PES6 src/overlays/https/func_00BD9F80.c func_00BD9F80
 void sk_clear(STACK *st, void (*func)()) {
     int i;

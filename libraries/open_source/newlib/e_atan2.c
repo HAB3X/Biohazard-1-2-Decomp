@@ -10,8 +10,7 @@
  * software is freely granted, provided that this notice
  * is preserved.
  * ====================================================
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libc/math_2.h"
 #include "libc/ieee_words.h"
@@ -28,9 +27,7 @@
 /* Works out the angle of the direction (x, y) in double precision, over the full circle, with every special case.
    newlib's routine behind atan2. In: `y`, `x`. Out: the angle in radians, from minus half a turn to half a turn.
    Name: newlib's own name, as Digimon World 4's decomp has it. The C library's atan2 hands its work to it; the pad
-   code uses atan2 for the direction an analog stick points.
-   Games: Both games.
-   Versions: Japanese. */
+   code uses atan2 for the direction an analog stick points. */
 // src: DW4 src/newlib/e_atan2.c __ieee754_atan2
 double __ieee754_atan2(double y, double x)
 {
@@ -95,7 +92,8 @@ double __ieee754_atan2(double y, double x)
     if (iy == 0x7ff00000)
         return (hy < 0) ? -pi_o_2 - tiny : pi_o_2 + tiny;
 
-    /* Step 5. The arc tangent of the size of y / x. A ratio too huge or too tiny to divide safely gets a fixed answer. */
+    /* Step 5. The arc tangent of the size of y / x. A ratio too huge or too tiny to divide safely gets a fixed
+       answer. */
     k = (iy - ix) >> 20;
     if (k > 60)
         z = pi_o_2 + 0.5 * pi_lo;

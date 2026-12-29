@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > sdk_runtime_tables_f1.c */
 /* Sony PS2 SDK, newlib, and CRI ADX/Sofdec runtime globals and tables.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 // src: BEHAVIOUR Sony PS2 SDK, newlib, and CRI runtime globals
 
 extern unsigned int D_001EBA70[];
@@ -151,7 +150,6 @@ extern unsigned int D_001F0200[];
 extern unsigned int D_001F29E8[];
 extern unsigned int D_001F29F0[];
 extern unsigned int D_001F29F8[];
-extern unsigned char D_001FE000[];
 extern unsigned int D_00200010[];
 extern unsigned int D_00211750[];
 extern unsigned int D_00211828[];
@@ -190,7 +188,7 @@ extern unsigned char SJMEM_IsGetChunk[];
 extern unsigned char SJMEM_PutChunk[];
 extern unsigned char SJMEM_Reset[];
 extern unsigned char SJMEM_UngetChunk[];
-extern unsigned char Sofdec_peek_selected_backend_SJ_channel_zero_candidate[];
+extern unsigned char SFMEM_GetWrite[];
 extern unsigned int SysEntry_exit[];
 extern unsigned int SysEntry_initsys[];
 extern unsigned int TLBInfo[];
@@ -320,7 +318,6 @@ extern unsigned int dvg_ci_dbg_out_lv[];
 extern unsigned int dvg_flist_tbl[];
 extern unsigned int dvg_fpath[];
 extern unsigned int ee_retbuf_sel[];
-extern unsigned char func_00100000[];
 extern unsigned int gEmptyText[];
 extern unsigned int g_Timer[];
 extern unsigned char htCiClose[];
@@ -354,7 +351,7 @@ extern unsigned int mwrsc_owner[];
 extern unsigned int mwsfd_err_mwsfdhn[];
 extern unsigned int mwsfd_hn_last[];
 extern unsigned int mwsfd_init_cnt[];
-extern unsigned int mwsfd_input_cb_tbl[];
+extern unsigned int mwsstmng[];
 extern unsigned int p_environ[];
 extern unsigned int ps2rna_dolby_flg[];
 extern unsigned int ps2rna_eewk[];
@@ -1111,23 +1108,23 @@ unsigned int D_001EC748[52] = {
 };
 
 unsigned int D_001EC818[72] = {
-    0x0007E000U, 0x00080000U, 0x0000201FU, 0x0000301FU, 0x0007E000U, (unsigned int)func_00100000,
-    0x0000401FU, 0x0000501FU, 0x0007E000U, 0x00180000U, 0x0000601FU, 0x0000701FU, (unsigned int)D_001FE000,
-    (unsigned int)htci_err_obj, 0x0000801FU, 0x0000C01FU, (unsigned int)D_001FE000, 0x00400000U,
-    0x0001001FU, 0x0001401FU, (unsigned int)D_001FE000, 0x00600000U, 0x0001801FU, 0x0001C01FU, 0x007FE000U,
+    0x0007E000U, 0x00080000U, 0x0000201FU, 0x0000301FU, 0x0007E000U, 0x00100000U,
+    0x0000401FU, 0x0000501FU, 0x0007E000U, 0x00180000U, 0x0000601FU, 0x0000701FU, 0x001FE000U,
+    0x00200000U, 0x0000801FU, 0x0000C01FU, 0x001FE000U, 0x00400000U,
+    0x0001001FU, 0x0001401FU, 0x001FE000U, 0x00600000U, 0x0001801FU, 0x0001C01FU, 0x007FE000U,
     0x00800000U, 0x0002001FU, 0x0003001FU, 0x007FE000U, 0x01000000U, 0x0004001FU, 0x0005001FU, 0x007FE000U,
     0x01800000U, 0x0006001FU, 0x0007001FU, 0x0007E000U, 0x20080000U, 0x00002017U, 0x00003017U, 0x0007E000U,
     0x20100000U, 0x00004017U, 0x00005017U, 0x0007E000U, 0x20180000U, 0x00006017U, 0x00007017U,
-    (unsigned int)D_001FE000, 0x20200000U, 0x00008017U, 0x0000C017U, (unsigned int)D_001FE000, 0x20400000U,
-    0x00010017U, 0x00014017U, (unsigned int)D_001FE000, 0x20600000U, 0x00018017U, 0x0001C017U, 0x007FE000U,
+    0x001FE000U, 0x20200000U, 0x00008017U, 0x0000C017U, 0x001FE000U, 0x20400000U,
+    0x00010017U, 0x00014017U, 0x001FE000U, 0x20600000U, 0x00018017U, 0x0001C017U, 0x007FE000U,
     0x20800000U, 0x00020017U, 0x00030017U, 0x007FE000U, 0x21000000U, 0x00040017U, 0x00050017U, 0x007FE000U,
     0x21800000U, 0x00060017U, 0x00070017U,
 };
 
 unsigned int D_001EC938[32] = {
     0x0007E000U, 0x30100000U, 0x0000403FU, 0x0000503FU, 0x0007E000U, 0x30180000U, 0x0000603FU, 0x0000703FU,
-    (unsigned int)D_001FE000, 0x30200000U, 0x0000803FU, 0x0000C03FU, (unsigned int)D_001FE000, 0x30400000U,
-    0x0001003FU, 0x0001403FU, (unsigned int)D_001FE000, 0x30600000U, 0x0001803FU, 0x0001C03FU, 0x007FE000U,
+    0x001FE000U, 0x30200000U, 0x0000803FU, 0x0000C03FU, 0x001FE000U, 0x30400000U,
+    0x0001003FU, 0x0001403FU, 0x001FE000U, 0x30600000U, 0x0001803FU, 0x0001C03FU, 0x007FE000U,
     0x30800000U, 0x0002003FU, 0x0003003FU, 0x007FE000U, 0x31000000U, 0x0004003FU, 0x0005003FU, 0x007FE000U,
     0x31800000U, 0x0006003FU, 0x0007003FU,
 };
@@ -1444,7 +1441,7 @@ unsigned int mwsfd_err_mwsfdhn[2] = { 0 };
 
 unsigned int mwrsc_owner[2] = { 0 };
 
-unsigned int mwsfd_input_cb_tbl[2] = { 0 };
+unsigned int mwsstmng[2] = { 0 };
 
 unsigned int mwg_field_no[2] = { 0 };
 
@@ -1490,7 +1487,7 @@ unsigned int D_00222460[14] = {
     (unsigned int)SFMEM_Init, (unsigned int)SFMEM_Finish, (unsigned int)sfsup_ExecServer,
     (unsigned int)SFMEM_Create, (unsigned int)SFMEM_Destroy, (unsigned int)SFMEM_Standby,
     (unsigned int)SFMEM_Start, (unsigned int)SFMEM_Stop, (unsigned int)SFMEM_Pause,
-    (unsigned int)Sofdec_peek_selected_backend_SJ_channel_zero_candidate, (unsigned int)sfsup_AddWrite,
+    (unsigned int)SFMEM_GetWrite, (unsigned int)sfsup_AddWrite,
     (unsigned int)SFMEM_GetRead, (unsigned int)SFMEM_AddRead, (unsigned int)SFMEM_Seek,
 };
 

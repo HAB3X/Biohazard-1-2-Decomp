@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > thanatos > thanatos_should_leave_f1.c */
-/* Thanatos, File 1: deciding to jump to another level of the room to reach its target.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Thanatos, File 1: deciding to jump to another level of the room to reach its target. */
 
 #include "common.h"
 #include "ver.h"
@@ -18,14 +15,10 @@
     What the player sees: when the character stays on another level for 5 seconds, Thanatos heads for a spot from
    which it can jump across.
    Called by Thanatos_WanderStep and Thanatos_WaitStep.
-   In: t, Thanatos. Out: 1 when it should go (its next route point, the jump's goal and the jump's flags, from the
+   In: t, Thanatos. Out: 1 when it should go (its next route point, the jump's goal and the heading to jump in, from the
    table D_00707C3C in room 80 or D_0023B308 in room 86, are set); 0 when not. Only in rooms 80 and 86 (0x50 and
    0x56), and only on the machine that runs Thanatos. When no jump spot is found, one second is taken off the count,
-   so it asks again a second later.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   so it asks again a second later. */
 s32 Thanatos_ShouldLeaveForTarget(Thing *t) {
     ThanatosApartJumpView *v = (ThanatosApartJumpView *)t;
     s8 band;
@@ -45,7 +38,7 @@ s32 Thanatos_ShouldLeaveForTarget(Thing *t) {
             v->timer -= (s16)(60 / gFrameStep);
             return 0;
         }
-        node = flGetHierarchySI(t->pos, band + 3);
+        node = Nav_NearestNodeInGroup(t->pos, band + 3);
         if (node == -1) {
             v->timer -= (s16)(60 / gFrameStep);
             return 0;
@@ -60,14 +53,14 @@ s32 Thanatos_ShouldLeaveForTarget(Thing *t) {
         t->nextNode = node;
         v->jumpNode = node;
         Nav_GetNodePos(&v->jumpGoal.x, t->nextNode);
-        v->jumpFlags = D_00707C3C[t->nextNode];
+        v->jumpHeading = D_00707C3C[t->nextNode];
         return 1;
     case 0x56:
         if (band == -1) {
             v->timer -= (s16)(60 / gFrameStep);
             return 0;
         }
-        node = flGetHierarchySI(t->pos, band);
+        node = Nav_NearestNodeInGroup(t->pos, band);
         if (node == -1) {
             v->timer -= (s16)(60 / gFrameStep);
             return 0;
@@ -75,7 +68,7 @@ s32 Thanatos_ShouldLeaveForTarget(Thing *t) {
         t->nextNode = node;
         v->jumpNode = node;
         Nav_GetNodePos(&v->jumpGoal.x, t->nextNode);
-        v->jumpFlags = D_0023B308[t->nextNode];
+        v->jumpHeading = D_0023B308[t->nextNode];
         return 1;
     default:
         return 0;

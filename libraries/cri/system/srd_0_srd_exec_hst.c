@@ -2,12 +2,8 @@
 /* BOTH GAMES | libraries > cri > system > srd_0_srd_exec_hst.c */
 /* CRI sector reader (SRD): a read from the host PC.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/srd.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define SVM_LockDev SVM_LockRsc
-#define SVM_UnlockDev SVM_UnlockRsc
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libkernl.h"
-#include "sdk/libcdvd.h"
 #include "sdk/sifdev.h"
 #include "cri/svm.h"
 #include "cri/cri_srd.h"
@@ -36,9 +32,7 @@ void srd_wait_hst(SrdObj *srd);
 
 /* Does one round of work on a read from a file on the developer's computer. In: `srd`, the request record.
    Name: CRI's, from Monster Hunter's symbol list. The file reader's regular work calls it (SRD_ExecServer) while a read
-   from the developer's computer is going on.
-   Games: Both games; File 1 also has its own copy in srd_exec_hst_f1.c.
-   Versions: Japanese. */
+   from the developer's computer is going on. */
 // src: DW4 src/cri/srd.c srd_exec_hst
 void srd_exec_hst(SrdObj *srd) {
     long ret;

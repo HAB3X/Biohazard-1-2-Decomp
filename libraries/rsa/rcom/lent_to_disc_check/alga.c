@@ -4,8 +4,7 @@
    more than one implementation (way of doing the sums) of each scrambler; when a job starts it picks one from the
    caller's list (the chooser). The inner routines (the "algae") have their own error numbers, which the outer library
    turns into its own.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/alga.c
 #include "rcom/ah.h"
@@ -17,9 +16,7 @@
    not-in-chooser error when no entry fits.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AlgaChoiceChoose(void *this_, void *methodsSlot, int mode, void *key, int initArg,
                      AlgaEntry **chooser, void *surrender)
 {
@@ -63,9 +60,7 @@ int AlgaChoiceChoose(void *this_, void *methodsSlot, int mode, void *key, int in
    number (0 stays 0).
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ConvertAlgaeError(int status)
 {
     /* One inner number to one outer number. */

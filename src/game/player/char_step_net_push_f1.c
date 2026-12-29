@@ -14,12 +14,9 @@
    When the game runs it: once a frame for each player character (Players_Update), only in an online session and not
    for this machine's own character.
    In: o. Out: 2 while the move lasts, 1 on its last frame, 0 when there is none. A character that cannot be moved now
-   (its movement flag 0x4000 is set; Char_IsStandingStep decides) drops the move; one outside the standing and walking
-   steps (the same list as in Char_IsStandingStep) is put at the end at once. The player sees the other players'
-   characters glide to where their machines say they are.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (its movement flag 0x4000 is set; Char_IsMovingFreely decides) drops the move; one outside the standing and walking
+   steps (the same list as in Char_IsMovingFreely) is put at the end at once. The player sees the other players'
+   characters glide to where their machines say they are. */
 s32 Char_StepNetPush(DrawObjFull *o) {
     f32 *vy;
     f32 *vz;
@@ -37,7 +34,7 @@ s32 Char_StepNetPush(DrawObjFull *o) {
         return 0;
     }
     if (!(o->moveFlags & 0x4000)) {
-        if (Char_IsStandingStep(o)) {
+        if (Char_IsMovingFreely(o)) {
             o->moveFlags &= ~0x4000; /* already clear; the original clears it all the same */
         } else {
             o->moveFlags |= 0x4000;

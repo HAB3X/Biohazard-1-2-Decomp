@@ -2,10 +2,7 @@
 /* FILE 1 ONLY | game > player > commands > route_related_actor_release_f1.c */
 /* File 1's control check for a character held up on a partner's shoulder: it lets go when the partner stops or when
    you press a button. This file is built with an older copy of the compiler (mwcps2-3.0.3-020716, the first line),
-   which the original used for it.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   which the original used for it. */
 
 #include "common.h"
 #include "ver.h"
@@ -30,12 +27,9 @@
      5. In the held-up steps 0xA3 to 0xAB, any direction or action button pressed (the buttons in 0xE3F: the stick's
         four directions and the action buttons): online, send the partner a "let go" request (request kind 4) and
         let go; offline, put the partner into its letting-down step 0xA2 at once.
-   Name: worked out from what it does.
-   Code note: match: the partner's action is tested with a one-case switch and the shared `return 1` comes after the
-   if/else, as the original has them.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   Code note: match: the partner's action is tested with a one-case switch and the shared `return 1` comes after the
+   if/else, as the original has them. */
 s32 Actor_CheckReleaseFromLink(DrawObjFull *o) {
     DrawObjFull *link = Char_GetLinked(o);
 
@@ -92,11 +86,11 @@ s32 Actor_CheckReleaseFromLink(DrawObjFull *o) {
     case 0xAB:
         if (o->ctrl.pressed & 0xE3F) {
             if (is_session_submode_1_or_2() == 1) {
-                o->unkC64 = 2;
-                o->unkC65 = 4;
+                o->jointRequest = 2;
+                o->jointRequestKind = 4;
                 o->unkC66 = Char_GetNetId(link);
                 Char_SendUpdate(o, 8); /* (online) tell the other players' machines (update kind 8) */
-                o->unkC64 = 0;
+                o->jointRequest = 0;
                 o->act[0] = 1;
                 o->act[1] = 0xAD;
                 o->act[2] = 0;

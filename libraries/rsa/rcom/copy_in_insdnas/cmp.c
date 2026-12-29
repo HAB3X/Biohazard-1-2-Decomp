@@ -9,9 +9,7 @@
    piece and error code are explained in libraries/README.md. The CMP error numbers here: 0x109 (265) the answer
    would be below 0.
    Built into the game: CMP_SwapContents, CMP_Move, CMP_Compare, CMP_AddCMPWord, CMP_BitLengthOfCMPInt and
-   CMP_SetBit. The others are not (each says why).
-   Games: File 2 only.
-   Versions: Japanese. */
+   CMP_SetBit. The others are not (each says why). */
 
 // src: OPENBN ref/rcom-1.1.0/cmp.c
 /* This overlay's C already defines these under their address names. */
@@ -22,9 +20,7 @@
 
 /* Swaps two big numbers by swapping their three values (room, length, and where the pieces are kept); the pieces'
    memory changes hands and nothing is copied. Out: 0. Runs during the DNAS check, inside the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_SwapContents(CMPInt *a, CMPInt *b)
 {
     CMPInt t;
@@ -43,9 +39,7 @@ int CMP_SwapContents(CMPInt *a, CMPInt *b)
 
 /* Copies one big number into another, which grows if it must. Out: 0, or 0x100 when memory runs out. Runs during the
    DNAS check, inside the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_Move(CMPInt *src, CMPInt *dst)
 {
     int len = src->length;
@@ -61,9 +55,7 @@ int CMP_Move(CMPInt *src, CMPInt *dst)
 
 /* Compares two big numbers. Out: 1 when the first is larger, -1 when smaller, 0 when equal. Runs during the DNAS
    check, inside the RSA sums. It expects trimmed numbers (no zero pieces at the top), as every sum here leaves them.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_Compare(CMPInt *a, CMPInt *b)
 {
     int len = a->length;
@@ -92,9 +84,7 @@ int CMP_Compare(CMPInt *a, CMPInt *b)
 /* Adds two big numbers piece by piece, carrying as it goes; a carry out of the top makes the answer one piece
    longer. Out: 0, or 0x100 when memory runs out.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_r8d_f2.c (this one's bytes differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
     int bigLen;
@@ -170,9 +160,7 @@ int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
 
 /* Adds one 64-bit number to a big number in place, carrying upwards. Out: 0, or 0x100 when memory runs out. Runs
    during the DNAS check, inside the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_AddCMPWord(unsigned long word, CMPInt *x)
 {
     unsigned long *v = x->value;
@@ -205,9 +193,7 @@ int CMP_AddCMPWord(unsigned long word, CMPInt *x)
 /* Subtracts the second big number from the first, which must not be the smaller. Out: 0, 0x109 when the answer would
    be below 0, or 0x100 when memory runs out.
    Not built into the game: the skip list holds this copy back (its bytes differ from the game's).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
     int alen = a->length;
@@ -278,9 +264,7 @@ int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *dst)
 /* Subtracts one 64-bit number from a big number in place, borrowing upwards. Out: 0; 0x109 when the answer would be
    below 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_SubtractCMPWord(unsigned long word, CMPInt *x)
 {
     unsigned long *v = x->value;
@@ -332,9 +316,7 @@ int CMP_SubtractCMPWord(unsigned long word, CMPInt *x)
 /* Gives a big number's length in bits: 64 for each piece below the top one, plus the bits the top piece uses. The
    value 0 counts as 1 bit; a number with no memory for its pieces gives 0. Runs during the DNAS check, when it sizes
    a key or a power.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_BitLengthOfCMPInt(CMPInt *x)
 {
     unsigned long *w = x->value;
@@ -360,9 +342,7 @@ int CMP_BitLengthOfCMPInt(CMPInt *x)
 
 /* Reads one bit of a big number (bit 0 is the lowest); bits past its top read as 0. Out: 0, the bit in *out.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_GetBit(int bitIndex, CMPInt *x, int *out)
 {
     int wordIndex = bitIndex / 64;
@@ -377,9 +357,7 @@ int CMP_GetBit(int bitIndex, CMPInt *x, int *out)
 
 /* Clears one bit of a big number and trims any zero pieces off its top. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ClearBit(int bitIndex, CMPInt *x)
 {
     int bitOffset = bitIndex % 64;
@@ -395,9 +373,7 @@ int CMP_ClearBit(int bitIndex, CMPInt *x)
 /* Sets one bit of a big number, making it longer when the bit lies past its top. Out: 0, or 0x100 when memory runs
    out.
    Runs during the DNAS check, inside the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_SetBit(int bitIndex, CMPInt *x)
 {
     int wordIndex = bitIndex / 64;

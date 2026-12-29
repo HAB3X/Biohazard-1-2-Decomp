@@ -12,23 +12,20 @@
    character then waits, hidden, in the room on screen until a move places it. A copy in form 1 (the detailed model)
    loads its own model instead: the player's model slot is freed and the player leaves the message's list.
    When it runs: while a message loads; Msg_ReserveCharacters calls it for each character the message lists.
-   In: o, the character to fill (its character number is already set); set, its record; form, which model it uses.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: o, the character to fill (its character number is already set); set, its record; form, which model it uses. */
 void configure_scene_actor(Character *o, MsgSet *set, s8 form) {
     s32 i;
     s32 character;
     s8 player = -1;
-    u8 savedKind;
+    u8 savedStep;
 
     character = o->character;
     for (i = 0; i < 8; i++) {
         if (gMsgWork.chr[i] == o->character) {
             set->loaded = 0;
-            savedKind = o->kind;
+            savedStep = o->kind;
             memcpy(o, &gPlayers[i], sizeof(Character));
-            o->kind = savedKind;
+            o->kind = savedStep;
             player = i;
             /* match: jumps past the "not found" line. A break and a test of the result is two instructions longer. */
             goto placed;
@@ -48,7 +45,7 @@ placed:
     o->room = gOptions.room;
     memset(o->cueKinds, 0, 80); /* what the message's commands kept about it */
     set->type = 0;
-    set->id = (s32)o;
+    set->character = (s32)o;
     set->form = form;
     o->form = form;
     set->player = player;

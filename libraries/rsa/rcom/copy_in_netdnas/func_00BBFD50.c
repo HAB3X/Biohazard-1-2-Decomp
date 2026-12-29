@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BBFD50.c */
-/* netdnas: makes an empty named value. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+/* netdnas: makes an empty named value. The words these comments use are explained in libraries/README.md. */
 
 #include "ssl/netdnas_sslc.h"
 
@@ -13,9 +12,7 @@ extern void *memset(void *destination, int fill, u32 size);
    NETHTTP.BIN, the game's secure web program, where routines with the same instructions are told apart by their order,
    which is the same here. It keeps its address name because the game's symbol list already gives that name to the
    NETHTTP.BIN copy.
-   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online). */
 // src: PES6 src/overlays/https/func_00BBFD50.c func_00BBFD50
 SslcEitem *func_006EFA10(void) {
     SslcEitem *record = func_006F09F0(sizeof(*record));

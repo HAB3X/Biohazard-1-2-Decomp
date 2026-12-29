@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_fs_proc.c */
 /* CRI ADX on the PS2: the file system thread.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libkernl/eekernel.h"
 #include "cri/svm.h"
 
@@ -19,9 +18,7 @@ void adxm_SleepThread(void);
    round and sleeps again, until told to stop. A developers' setting colours the screen border while it works, to
    show how long it takes.
    adxm_SetupFsThrd starts it as the file job's work.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxps2.c adxm_fs_proc
 void adxm_fs_proc(void *arg) {
     while (adxm_fs_exit_request == 0) {

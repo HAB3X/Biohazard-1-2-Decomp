@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | game > scripts > scripts_22_f2.c */
-/* GAME.BIN, File 2: starting Thanatos's motions, with its own tables.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* GAME.BIN, File 2: starting Thanatos's motions, with its own tables. */
 #include "common.h"
 #include "ver.h"
 #include "options.h"
@@ -17,15 +15,13 @@
 void start_motion_on_unmarked_tracks(Thing *t, s16 motion,
     s32 blend, f32 start);
 
-/* Starts a motion (an animation, by its number) on Thanatos (the big boss) from frame start of the motion, blending
-   in from the old motion over blend frames. It first calls func_006D47F0 (not turned into C yet) with the same
-   values. Each animation layer (one part of the body's animation) gets its motion bank (the group of motions it
-   plays from) from Thanatos's fixed table, by the variation set number given. When that motion already plays, it
+/* Starts a motion (an animation, by its number) on Thanatos (the big boss) from frame start of the motion, blending in
+   from the old motion over blend frames. It first calls func_006D47F0, which adds a quarter turn while one motion is
+   cut off part way. Each animation layer (one part of the body's animation) gets its motion bank (the group of motions
+   it plays from) from Thanatos's fixed table, by the variation set number given. When that motion already plays, it
    only moves it on by one frame. The same steps as GMutant_SetMotion with Thanatos's own tables.
    Runs whenever File 2's Thanatos starts a new motion (bursting in, walking, striking, flinching): you see him change
-   movement. Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   movement. */
 void Thanatos_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     func_006D47F0(t, motion, set, start, blend);
     if (((DrawObjFull *)t)->unk1F2 != D_0074CC14[motion][0]) {

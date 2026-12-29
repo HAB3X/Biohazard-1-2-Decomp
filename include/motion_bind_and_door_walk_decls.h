@@ -35,7 +35,7 @@ typedef struct {
     AnimRoot *root;     /* 0x4 */
 } ObjAnim;
 
-extern f32 D_006E78FC[];
+extern f32 gDoorTimings[];
 s32 Char_TakeMotionChange(DrawObjFull *o);
 void Char_SaveStart(DrawObjFull *o);
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
@@ -48,6 +48,5 @@ void Npc_TakePartnerThroughDoor(DrawObjFull *o);
 int is_session_submode_1_or_2(void);
 u8 Player_GetVirusBandLocal();
 void Session_SendMessage(s32 to, void *msg, s32 kind, s32 a3);
-extern u8 D_006D57D0[];
 void or_primary_motion_track_flags_82(DrawObjFull *o);
 #endif

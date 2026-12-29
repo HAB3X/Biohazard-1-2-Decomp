@@ -9,8 +9,7 @@
    Words: DER: the plain binary layout of a certificate or key; d2i_ functions read it, i2d_ functions write it;
    callback: a function handed over to be run later, when something happens; RSA, DSA, DH: key-pair methods; RSA and DSA
    sign and lock data with a public and a secret key, DH lets two sides agree a shared key over an open line. Other
-   words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   words: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -23,9 +22,7 @@ extern int ASN1_object_size(int constructed, int length, int tag);
 /* Works out the most bytes a DSA signature by this key can take, from the length of its number q.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in ssl_lib_dsa.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in ssl_lib_dsa.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BB2610.c func_00BB2610
 int dsa_size_cb(DSA *r) {
     int ret;

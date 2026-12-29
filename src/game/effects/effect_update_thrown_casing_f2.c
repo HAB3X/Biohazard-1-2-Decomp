@@ -33,7 +33,7 @@ void Effect_UpdateThrownCasing(Obj250L *e) {
         e->timer0 = 45;
         e->timer1 = 0;
         e->unk32[1] = 0; /* whether it has met water */
-        e->pos = D_00717AD0[e->unk4];
+        e->pos = gCasingOffset[e->unk4];
         e->speed.x = 2.0f;
         e->speed.y = 3.0f;
         e->gain.y = -0.5f;
@@ -48,8 +48,8 @@ void Effect_UpdateThrownCasing(Obj250L *e) {
             e->spin[0] = 0xC00;
         }
         e->unk206 = random_number(1);
-        e->speed.x += D_00717BC0[(u16)e->unk206 & 7];
-        e->speed.y += D_00717BC0[((u16)e->unk206 & 0x70) >> 4];
+        e->speed.x += gCasingSpeedChanges[(u16)e->unk206 & 7];
+        e->speed.y += gCasingSpeedChanges[((u16)e->unk206 & 0x70) >> 4];
         /* no break: it flies from this frame on */
     case 1:
         if (--e->timer0 < 0) {

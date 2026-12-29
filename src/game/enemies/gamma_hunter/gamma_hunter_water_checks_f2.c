@@ -5,11 +5,15 @@
 #include "common.h"
 #include "gamma_hunter_water_checks_f2.h"
 
-/* Starts an attack or a leap when its target is on the other side of the water's edge from it. Returns 1 when it did.
-   Runs when GammaHunter_ChooseAction calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Starts a leap or a lunge when the water's edge lies between the gamma hunter and its target, or now and then on land.
+   Returns 1 when it started one, else 0; GammaHunter_ChooseAction, which calls it, then picks something else. The
+   target must be ahead (within a quarter turn).
+   - It is in the water and the target is not in deep water. Within 200 units it attacks from the water: step 0 at a
+     target more than 50 units above the surface, step 1 (the lunge) at a lower one. Farther away it leaps (move step 6)
+     once timer2 has passed 6 seconds.
+   - The target is in deep water and it is on land: it leaps when the target is nearly straight ahead and the way there
+     is blocked by an edge it can leap from (the walls' flags 0x48).
+   - Otherwise, on land: it leaps one time in two at a target over 200 units away, once timer2 has passed 2 seconds. */
 s32 GammaHunter_TryLeapByWater(ActorF2 *o) {
     s8 how;
     ActorF2 *who = o->target;

@@ -1,12 +1,9 @@
 /* BOTH GAMES | game > enemies > g mutant > action_timers.c */
 /* The G mutant (enemy type 29): how long it waits before its next move.
 
-   When it chooses its next move or glides, it picks one of the first eight waits at random (random_number(1) & 7): 10,
-   9, 8, 7, 6, 5, 4 or 3 seconds, in frames at 60 a second. The same eight are written seven times more, and a row of
-   0x7FFF ends the table; only the first eight are ever picked.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When it chooses its next move or glides, it picks one of the first eight waits at random (random_number(1) & 7): 20,
+   18, 16, 14, 12, 10, 8 or 6 seconds, in frames at 30 a second. The same eight are written seven times more, and a row
+   of 0x7FFF ends the table; only the first eight are ever picked. */
 #include "common.h"
 
 u16 D_0070BF30[64] = {

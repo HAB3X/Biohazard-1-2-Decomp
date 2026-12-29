@@ -13,7 +13,7 @@ typedef struct {
     f32 at[4];
 } FourFrames;
 
-extern FourFrames D_0071CF30;
+extern FourFrames gHunterKnockBackLandings;
 extern EnemyRowByte D_0071A074[];
 
 void AlphaHunter_ChangeMotionF2();

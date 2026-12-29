@@ -2,9 +2,7 @@
 /* BOTH GAMES | online > game session > keeping players in step > enemy_messages.c */
 /* Enemies in an online game: finding the enemy a message from another console is about, whether this console runs an
    enemy (in an online game each room's enemies are run by one console, the room's owner, and the others copy them), and
-   packing numbers into a message bit by bit, so a message stays small.
-   Games: Both games.
-   Versions: Japanese. */
+   packing numbers into a message bit by bit, so a message stays small. */
 
 #include "common.h"
 #include "options.h"
@@ -21,10 +19,7 @@
    touched by a message (its byte unkC98; what reads that mark is not known yet) and answers it. When the enemy is in
    another room, it only takes the set's position. Answers NULL in any other case: the game setting gOptions.unk10[2] is
    1 (a setting not named yet), the set has no object, or no enemy in the 50-place enemy pool has the set. The enemy
-   message code runs it for each message about an enemy.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   message code runs it for each message about an enemy. */
 Thing *Enemy_FindActiveOfSet(EnemySet *set) {
     Thing *found;
     s8 i;
@@ -64,24 +59,16 @@ Thing *Enemy_FindActiveOfSet(EnemySet *set) {
 }
 
 /* Does nothing. The scenario's loading (Scenario_LoadAllResources) still calls it: a step the developers emptied for
-   the finished game and left in place.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the finished game and left in place. */
 void func_0060DE80(void) {
 }
 
 /* Does nothing. File 1's enemy update (Enemy_UpdateAll) still calls it each frame: a step the developers emptied for
-   the finished game and left in place.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the finished game and left in place. */
 void Enemy_UnusedFrameHookOne(void) {
 }
 
-/* Does nothing: the second emptied step File 1's enemy update (Enemy_UpdateAll) still calls each frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Does nothing: the second emptied step File 1's enemy update (Enemy_UpdateAll) still calls each frame. */
 void Enemy_UnusedFrameHookTwo(void) {
 }
 
@@ -90,9 +77,7 @@ void Enemy_UnusedFrameHookTwo(void) {
    0 to 3 takes 2 bits instead of a whole byte. Puts the bit it ends at in *end and answers the byte it ends in. Any
    other n or bit writes nothing. The enemy messages use it to keep positions and interest values short, each time an
    enemy message is written in an online game.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 u8 *append_low_order_integer_bits(s32 v, u8 *p, s8 bit, s8 n, s8 *end) {
     s8 done;
     s8 pos;
@@ -129,9 +114,7 @@ u8 *append_low_order_integer_bits(s32 v, u8 *p, s8 bit, s8 n, s8 *end) {
 /* Unpacks a number from a message: reads n bits (binary digits; 1 to 32) into *out, starting at bit `bit` (0 to 7) of
    byte p, the other half of append_low_order_integer_bits. Puts the bit it ends at in *end and answers the byte it ends
    in. Runs each time an enemy message with packed values comes in.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 u8 *read_low_order_integer_bits(s32 *out, u8 *p, s8 bit, s8 n, s8 *end) {
     s8 pos;
     s8 done;
@@ -169,10 +152,7 @@ u8 *read_low_order_integer_bits(s32 *out, u8 *p, s8 bit, s8 n, s8 *end) {
 }
 
 /* Answers 1 when this console runs the enemy: always in a game played alone; online, only when this console's player
-   owns the enemy's room. Else 0. The enemies' own code asks it before deciding what to do.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   owns the enemy's room. Else 0. The enemies' own code asks it before deciding what to do. */
 s32 Enemy_IsRunByThisMachine(Thing *t) {
     s32 p;
 
@@ -189,9 +169,7 @@ s32 Enemy_IsRunByThisMachine(Thing *t) {
    which hold whole numbers from -131,072 to 131,071 (game units; the parts after the point are dropped), starting at
    bit `bit` of p. Runs each time an enemy message carrying a position is written. Puts the bit it ends at in *end and
    answers the byte it ends in.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 u8 *encode_float_xyz(f32 *v, u8 *p, s8 bit, s8 *end) {
     s8 b = bit;
 
@@ -203,10 +181,7 @@ u8 *encode_float_xyz(f32 *v, u8 *p, s8 bit, s8 *end) {
 }
 
 /* Reads three 18-bit signed whole numbers from a message into out: the other half of encode_float_xyz. Puts the bit it
-   ends at in *end and answers the byte it ends in. Runs each time an enemy message carrying a position comes in.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   ends at in *end and answers the byte it ends in. Runs each time an enemy message carrying a position comes in. */
 u8 *decode_int_xyz(s32 *out, u8 *p, s8 bit, s8 *end) {
     s8 b = bit;
     s32 v;
@@ -228,9 +203,7 @@ u8 *decode_int_xyz(s32 *out, u8 *p, s8 bit, s8 *end) {
 /* Answers 1 when mark 8 of the enemy's marks (its byte enemyFlags, at 0xC94: hence "c94" and "bit8" in the name) is
    clear, else 0; what the mark is for is not known yet. The talk conditions (TalkCond_ActorWithin and
    TalkCond_ActorWithin800) ask it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 test_actor_c94_bit8_clear(Thing *t) {
     return !((t->enemyFlags & 8) != 0);
 }

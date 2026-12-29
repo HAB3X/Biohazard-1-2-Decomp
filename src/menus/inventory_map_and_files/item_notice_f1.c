@@ -1,9 +1,7 @@
 /* FILE 1 ONLY | menus > inventory map and files > item_notice_f1.c */
 /* GAME.BIN (File 1 only): item names and texts for the menus and notices (from the item message files, or from the
    room's own messages for items numbered 10000 (0x2710) and up), and the two-line notice of a character asking for an
-   item. The texts are kept with every byte inverted and decoded when read (String_CopyInverted).
-   Games: File 1 only.
-   Versions: Japanese. */
+   item. The texts are kept with every byte inverted and decoded when read (String_CopyInverted). */
 
 #include "common.h"
 #include "object.h"
@@ -13,43 +11,11 @@
 #include "gamedecl.h"
 #include "options.h"
 #include "sce.h"
-#define TEXT_LENGTH(s) strlen(s)
+#include "text_length.h"
 #include "menus_inventory_map_and_files_types.h"
 #include "caterpillar_init_f1.h"
 #include "inventory_map_and_files_f1_decls.h"
-
-/* One row of the table that maps an item number range to its entries in the item text bank. */
-
-/* An item notice: whose it is, the item, where it goes on the screen and its two texts. */
-typedef struct {
-    u8 pad0;
-    u8 owner;
-    u16 itemId;
-    s16 posX;
-    s16 posY;
-    char name[0x44];
-    u8 pad4C;
-    u8 fromScene;
-    u8 pad4E[2];
-    s8 extra;
-    u8 slot;
-    u16 rangeBase;
-    char text[0x40 + INVCELL_EXTRA];
-    u8 *entry;
-} NoticeInfo;
-
-/* The message an item notice is made from. */
-typedef struct {
-    u8 pad0[2];
-    u8 owner;
-    u8 pad3[3];
-    u16 itemId;
-    u8 pad8[0x24 - 8];
-    s16 posX;
-    s16 posY;
-    u8 pad28[0x2C - 0x28];
-    s8 extra;
-} NoticeMsg;
+#include "inventory_ui_screen.h"
 
 extern char D_00720890[];           /* the notice's two lines */
 extern char D_00720910[];
@@ -58,14 +24,12 @@ void String_CopyInverted();
 char *get_default_character_name_unchecked(s32 a);
 char *get_alternate_character_name(s32 a);
 void Char_PlayVoiceStream(void *p);
-void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, char *text);
+void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 frames, s32 size, char *text);
 void deactivate_queued_messages_by_text(char *text);
 
 /* Answers the name of item number itemId, decoded into a shared buffer (D_00723FA2; empty when there is none): items
    from 10000 up from the scenario's message blocks, the others from itmsg.dat by the item number's range (nine ranges,
-   D_006FE4E0). Its one caller prints it as the item's name in a notice. Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   D_006FE4E0). Its one caller prints it as the item's name in a notice. */
 char *get_item_name_text(s32 itemId) {
     s32 itemNo = itemId & 0xFFFF;
     char *name = D_00723FA2;
@@ -96,7 +60,7 @@ char *get_item_name_text(s32 itemId) {
         }
     } else {
         /* Else find the item's range, then its row among the range's rows. */
-        table = D_0023BFC0;
+        table = gItemTextFile;
         if (table != NULL) {
             row = 0;
             while (row < 9) {
@@ -133,28 +97,32 @@ char *get_item_name_text(s32 itemId) {
     return D_00723FA2;
 }
 
-/* Fills an item text record from an item entry: whose it is, its id, its place, its name and its description. Items
-   from 10000 (0x2710) up take their text from the scenario's message blocks; an item without text gets a stand-in name
-   (D_0023B1A8). The item screen runs it for each item it shows. Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void fill_item_cell_text(NoticeMsg *msg, NoticeInfo *out) {
+/* Fills an item cell from a room item's record: its place in the room's list, which item it is, its count, its name and
+   its description. Items from 10000 (0x2710) up take their text from the scenario's message blocks; an item without
+   text gets a stand-in name (D_0023B1A8). The item screen runs it for each item it shows. */
+void fill_item_cell_text(ItemSlot *slot, InvCell *out) {
+#if INVCELL_EXTRA
+    s32 i;    /* match: the US and PAL discs need this order of the locals */
+    u8 *scene;
+    u8 *entry;
+#else
     u8 *scene;
     u8 *entry;
     u8 *row;
     s32 i;
+#endif
     s32 key;
     u32 first;
     u32 last;
     char nameText[64];   /* the item's name, before unscrambling */
     char descText[64 + INVCELL_EXTRA];   /* its description, before unscrambling */
 
-    out->owner = msg->owner;
-    out->itemId = msg->itemId;
-    out->posX = msg->posX;
-    out->posY = msg->posY;
-    out->extra = msg->extra;
-    if (out->itemId >= 0x2710) {
+    out->id = slot->index;
+    out->content = slot->itemId;
+    out->count = slot->count;
+    out->bombWait = slot->bombWait;
+    out->pickShape = slot->pickShape;
+    if (out->content >= 0x2710) {
         out->fromScene = 1;
     } else {
         out->fromScene = 0;
@@ -165,10 +133,10 @@ void fill_item_cell_text(NoticeMsg *msg, NoticeInfo *out) {
         if (scene == NULL) {
             strcpy(out->name, D_0023B1A8[out->fromScene]);
             out->text[0] = 0;
-            out->entry = NULL;
+            out->icon = NULL;
             return;
         }
-        key = out->itemId - D_00723EC4[0];
+        key = out->content - D_00723EC4[0];
         entry = scene + 4;
         for (i = 0; i < 32; i++, entry += 4) {
             if (key == entry[3]) {
@@ -178,24 +146,29 @@ void fill_item_cell_text(NoticeMsg *msg, NoticeInfo *out) {
         if (scene[3] < i) {
             strcpy(out->name, D_0023B1A8[out->fromScene]);
             out->text[0] = 0;
-            out->entry = NULL;
+            out->icon = NULL;
             return;
         }
+#if INVCELL_EXTRA       /* the US and PAL discs keep 0x60 bytes for each description */
+        strcpy(nameText, (char *)scene + (i << 6) + 0x84);
+        strcpy(descText, (char *)scene + i * (0x40 + INVCELL_EXTRA) + 0x884);
+#else
         row = scene + (i << 6);
         strcpy(nameText, (char *)row + 0x84);
         strcpy(descText, (char *)row + 0x884);
-        out->entry = entry;
+#endif
+        out->icon = entry;
     } else {
         /* Else its range and row in itmsg.dat (name at 0x204, text at 0x2204 past the row's start). */
-        if (D_0023BFC0 == NULL) {
+        if (gItemTextFile == NULL) {
             strcpy(out->name, D_0023B1A8[out->fromScene & 0xFF]);
             out->text[0] = 0;
-            out->entry = NULL;
+            out->icon = NULL;
             return;
         }
         i = 0;
         while (i < 9) {
-            if (out->itemId < D_006FE4E0[i].base + D_006FE4E0[i].count) {
+            if (out->content < D_006FE4E0[i].base + D_006FE4E0[i].count) {
                 break;
             }
             i++;
@@ -204,13 +177,13 @@ void fill_item_cell_text(NoticeMsg *msg, NoticeInfo *out) {
             i = 8;
         }
         out->rangeBase = D_006FE4E0[i].base;
-        out->slot = (u16)(out->itemId - out->rangeBase);
-        entry = D_0023BFC0 + 4;
+        out->inRange = (u16)(out->content - out->rangeBase);
+        entry = gItemTextFile + 4;
         first = D_006FE508[i];
         last = D_006FE509[i];
         entry += first * 4;
         while ((s32)first <= (s32)last) {
-            if (out->slot == entry[3]) {
+            if (out->inRange == entry[3]) {
                 break;
             }
             first++;
@@ -219,12 +192,16 @@ void fill_item_cell_text(NoticeMsg *msg, NoticeInfo *out) {
         if ((s32)last < (s32)first) {
             strcpy(out->name, D_0023B1A8[out->fromScene]);
             out->text[0] = 0;
-            out->entry = NULL;
+            out->icon = NULL;
             return;
         }
-        strcpy(nameText, (char *)D_0023BFC0 + (first << 6) + 0x204);
-        strcpy(descText, (char *)D_0023BFC0 + (first << 6) + 0x2204);
-        out->entry = entry;
+        strcpy(nameText, (char *)gItemTextFile + (first << 6) + 0x204);
+#if INVCELL_EXTRA
+        strcpy(descText, (char *)gItemTextFile + first * (0x40 + INVCELL_EXTRA) + 0x2204);
+#else
+        strcpy(descText, (char *)gItemTextFile + (first << 6) + 0x2204);
+#endif
+        out->icon = entry;
     }
     /* Decode both texts into the record. */
     String_CopyInverted(nameText, out->name);
@@ -247,10 +224,8 @@ s32 count_text_cells_by_encoding();
    letter size 20, for 90 frames), after taking away the last one: with isGuest 0, "<name>'s request" and "wants <item>"
    (help texts 25 and 23), and the character's voice; else "<name>'s instruction" and "please use <item>" (texts 26 and
    24). With the other language setting it is one line (D_0070DC50). Only in session mode 1, and not while func_006AC490
-   answers non-zero. Name: worked out from what it does.
-   Runs when an item message arrives for this player (Item_ShowNoticeFromMessage).
-   Games: File 1 only.
-   Versions: Japanese. */
+   answers non-zero.
+   Runs when an item message arrives for this player (Item_ShowNoticeFromMessage). */
 void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
 #ifdef VERSION_F1_PAL
     char labelBuf[128];
@@ -307,7 +282,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
         }
         srcText = (char *)sceneRec + (row << 6) + 0x84;
     } else {
-        if (D_0023BFC0 == NULL) {
+        if (gItemTextFile == NULL) {
             return;
         }
         row = 0;
@@ -322,7 +297,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
         }
         rangeBase = D_006FE4E0[row].base;
         first = D_006FE508[row];
-        entry = D_0023BFC0 + 4;
+        entry = gItemTextFile + 4;
         row = D_006FE509[row];
         itemKey = itemNo - rangeBase;
         entry += first * 4;
@@ -336,7 +311,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
         if ((s32)first > row) {
             return;
         }
-        srcText = (char *)D_0023BFC0 + (first << 6) + 0x204;
+        srcText = (char *)gItemTextFile + (first << 6) + 0x204;
     }
     String_CopyInverted(srcText, itemName);
     /* The character's name: its own, or the name of the character it looks like. */

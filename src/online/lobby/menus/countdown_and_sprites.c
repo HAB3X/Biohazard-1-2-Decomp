@@ -8,12 +8,10 @@
    the scratchpad (a small, fast memory at 0x70000000) and queued (flPS2psAddQueue). The chip's places are in 16ths of a
    pixel, with the screen in the middle of its 4096-wide area; x is scaled from the 640-wide layout to the screen's real
    width, and y is halved when the screen draws one field (every other line) at a time. Colours are halved first
-   (convert_color_to_half_intensity): to the chip 0x80 is full brightness.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   (convert_color_to_half_intensity): to the chip 0x80 is full brightness. */
 #include "capcom/types_4.h"
 #include "common.h"
+#include "netwk_ver.h"
 #include "system.h"
 #include "ps2mem.h"
 #include "sce.h"
@@ -35,10 +33,7 @@ u32 gSpritePacket[20] = {
 };
 
 /* Counts the network countdown down by one frame and draws the seconds left (one or two large digits, 30 frames a
-   second) centred near the bottom of the screen. Runs every frame while a save message box waits for the player. Name:
-   worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   second) centred near the bottom of the screen. Runs every frame while a save message box waits for the player. */
 void Net_DrawCountdown(void) {
     char buf[8];
     char *p;
@@ -98,9 +93,7 @@ void Net_DrawCountdown(void) {
      0x5A  done: answer 1; 0x5B and 0x5C: gave up: answer -1
      0x64 to 0x83  the message box helpers: dialog_open_set sends here to show a box (8 frames, and a countdown of
            930 frames: 31 seconds), dialog_close_set to shut it (3 frames); both then go on to the step they noted
-   Steps 0x32 and the yes/no helper 0x78 are not reached from here.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Steps 0x32 and the yes/no helper 0x78 are not reached from here. */
 // src: MH1 0x0028A3D0
 s32 SaveNetFile_ForLobby(void) {
     s32 result;
@@ -113,8 +106,8 @@ s32 SaveNetFile_ForLobby(void) {
         net_common_w.unk3 = 0;
         Net_McWorkInit();
         net_common_w.unk79 = net_common_w.unkD;
-        memset((void *)(gMainLoadBuffer[0] + NET_SAVE_FILE_COPY), 0, 0x1BEC);
-        memcpy((void *)(gMainLoadBuffer[0] + NET_SAVE_FILE_COPY), CNFile, 0x1BEC);
+        memset((void *)(gMainLoadBuffer[0] + NET_SAVE_FILE_COPY), 0, F2_WEST(F1_US(0x1BEC, 0x1D7C), 0x1D7C));
+        memcpy((void *)(gMainLoadBuffer[0] + NET_SAVE_FILE_COPY), CNFile, F2_WEST(F1_US(0x1BEC, 0x1D7C), 0x1D7C));
         dialog_open_set(1, 0x1D);
         break;
     case 1:
@@ -127,7 +120,7 @@ s32 SaveNetFile_ForLobby(void) {
             net_common_w.unk7A = load_network_card_icon_asset((void *)(gMainLoadBuffer[0] + NET_SAVE_ICONS));
             net_common_w.timer = 10;
             net_common_w.unkA = 0;
-            start_card_save(gMainLoadBuffer[0] + NET_SAVE_FILE_COPY);
+            Card_StartSaveCheck(gMainLoadBuffer[0] + NET_SAVE_FILE_COPY);
         }
         break;
     case 2:
@@ -304,10 +297,7 @@ s32 SaveNetFile_ForLobby(void) {
    How it differs from SaveNetFile_ForLobby: the settings are not copied first; the save goes through the end of the
    options work memory, or the main load buffer when the browser's own work sits there; the check's answer goes to its
    step without a box to shut; the broken card waits in 0x3D and the full card in 0x47; the box shows the browser's
-   error text for the message (mc_bs_chg); and the end clears the timers.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   error text for the message (mc_bs_chg); and the end clears the timers. */
 // src: MH1 0x0028AB30
 s32 SaveNetFileBr(void) {
     s32 result;
@@ -334,7 +324,7 @@ s32 SaveNetFileBr(void) {
             net_common_w.dialogStep++;
             init_card_work();
             net_common_w.unk7A = load_network_card_icon_asset((void *)(D_0023C0D8 + NET_SAVE_ICONS));
-            start_card_save(D_0023C0D8 + NET_SAVE_FILE_COPY);
+            Card_StartSaveCheck(D_0023C0D8 + NET_SAVE_FILE_COPY);
         }
         break;
     case 2:
@@ -451,7 +441,7 @@ s32 SaveNetFileBr(void) {
         /* The message box helpers, as in SaveNetFile_ForLobby; here the box is the browser's (its error number from
            mc_bs_chg). */
         net_common_w.dialogStep++;
-        func_005D5B30(mc_bs_chg(net_common_w.message));
+        Browser_ShowCardBox(mc_bs_chg(net_common_w.message));
         break;
     case 0x65:
         if (--net_common_w.timer == 0) {
@@ -498,11 +488,9 @@ s32 SaveNetFileBr(void) {
    (u0, v0 to u1, v1: the texture is the image drawn onto the rectangle), at depth z (how far into the screen: 0 is
    the farthest, negative wraps to the near end), with the given packet header (a packet is the short block of numbers
    the graphics chip reads as one drawing order; its header is the fixed start). Nothing is drawn while drawing is
-   off. Name: worked out from what it does.
+   off.
    Called by the two picture drawers below (emit_scaled_sprite_with_depth, Sprite_DrawScaledAlt), every frame a picture
-   is drawn.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   is drawn. */
 static inline void emit_scaled_sprite(Sprite2D *s, s32 z, u32 *packet) {
     s32 ox;
     s32 oy;
@@ -544,10 +532,8 @@ static inline void emit_scaled_sprite(Sprite2D *s, s32 z, u32 *packet) {
 }
 
 /* Draws a browser picture at depth z with the browser's own picture packet (gSpritePacket: the fixed start of the
-   drawing order sent to the graphics chip). Name: worked out from what it does (first given by a fan's label list).
-   Called every frame for each picture of the lobby's windows, the keyboard and the browser.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   drawing order sent to the graphics chip). Name: from a fan's label list.
+   Called every frame for each picture of the lobby's windows, the keyboard and the browser. */
 void emit_scaled_sprite_with_depth(Sprite2D *s, s32 z) {
     emit_scaled_sprite(s, z, gSpritePacket);
 }
@@ -561,9 +547,7 @@ typedef struct {
 /* Draws a rectangle in one colour on the browser's screen, from (x0, y0) to (x1, y1) at depth z (0 is the far plane,
    negative wraps to the near end); boxes and bars of the lobby's pages use it.
    Called every frame for the keyboard's key boxes, the candidate window and the lobby's dark overlays.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void Browser_EmitSolidRect(NetRectDesc *r, s32 z) {
     s32 ox;
     s32 oy;
@@ -609,11 +593,9 @@ typedef struct {
     u32 color;
 } NetTriDesc;
 
-/* Draws a triangle in one colour on the browser's screen at the far plane (zMax), x scaled to the screen's width. Out:
-   always 1. Name: from Monster Hunter 2's decomp.
-   Called every frame for each plain box or triangle the browser draws.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Draws a triangle in one colour on the browser's screen at the near end of the scene's depths (zMax; only negative
+   depths are nearer), x scaled to the screen's width. Out: always 1. Name: from Monster Hunter 2's decomp.
+   Called every frame for each plain box or triangle the browser draws. */
 s32 Prim_Tri(NetTriDesc *t) {
     s32 x0;
     s32 y0;
@@ -665,10 +647,7 @@ s32 Prim_Tri(NetTriDesc *t) {
 #ifndef VERSION_F2
 /* Draws a browser picture at depth z with the second picture packet (gSpritePacketAlt, the fixed start of the drawing
    order sent to the graphics chip); only File 1 has this copy.
-   Called every frame of the network choice screen (NetSelect_DrawPictures).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   NetSelect_DrawPictures calls it each frame for the character screen's pictures. */
 void Sprite_DrawScaledAlt(Sprite2D *s, s32 z) {
     emit_scaled_sprite(s, z, gSpritePacketAlt);
 }

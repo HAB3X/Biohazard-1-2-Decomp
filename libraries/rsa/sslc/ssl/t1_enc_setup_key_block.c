@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > t1_enc_setup_key_block.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
-   TLS 1's key block setup and record MAC.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   TLS 1's key block setup and record MAC. */
 
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -73,13 +72,11 @@ int tls1_generate_key_block();
 
 /* TLS: finds the scrambling and fingerprint methods of the agreed cipher, works out how much key material they need,
    and makes it. Out: 1, or 0 with an error noted.
-   @bug: when the second allocation or the generation fails, the buffers already allocated are never freed (lost
-   until the program ends). SSLeay does the same.
+   @bug: when the second allocation fails the block is never freed, and when the generation fails the working area is
+   never freed (lost until the program ends). SSLeay does the same.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
-   table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   table of functions. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_setup_key_block
 int tls1_setup_key_block(s)
 SSL *s;
@@ -172,9 +169,7 @@ err2:
    version, length and data. Out: the fingerprint's length, or 0 on failure.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
-   table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   table of functions. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_mac
 int tls1_mac(ssl, md, send)
 SSL *ssl;

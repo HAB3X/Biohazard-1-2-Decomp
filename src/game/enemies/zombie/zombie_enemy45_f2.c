@@ -13,14 +13,11 @@
    the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"; docs/enemies/zombie.md lists the
    zombie's steps in words). Steps and pieces are numbered from 0. A motion is one of the enemy's animations, by number;
    Enemy45_GoOnWithMotion starts one for type 45. Words used below: moveFlags 1 walls do not stop it, 2 it keeps to its
-   floor, 4 nothing can hit it, 8 its motion moves it by the motion's own distance (include/actor.h). Contact on: bit 0
+   floor, 4 nobody pushes it, 8 its motion moves it by the motion's own distance (include/actor.h). Contact on: bit 0
    of contactFlags is clear and its blows can touch a player. Contact off: the bit is set, and a blow under way is
    dropped (attacks_in_progress.c). Door states (Switch_GetStatus): 1 opened by the room's flags, 2 and 3 shut by the
    room's flags, 4 an ordinary door (kind 0), 5 a door of kind 1 that it waits at (the partner AI treats 2, 3 and 5 as
-   shut), 6 a door of kind 2 that it goes through as for 1.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   shut), 6 a door of kind 2 that it goes through as for 1. */
 
 #include "common.h"
 #include "object.h"
@@ -54,9 +51,9 @@ void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
 void Enemy_EndAction(Thing *t);
 void Nav_GetNodePos(u8 *route, u8 node);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
-s8 flGetHierarchySI(const f32 *pos, s8 group);
+s8 Nav_NearestNodeInGroup(const f32 *pos, s8 group);
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
-void Enemy45_GoIdle();
+void Enemy45_ChooseWanderStep();
 void Enemy45_ChooseNextStep();
 void Enemy_SetFullColour();
 void Enemy_EnterAction(Thing *t, s32 act,
@@ -66,7 +63,6 @@ void move_actor_by_rotated_offset(Actor *t, f32 x, f32 *pos, void *table);
 
 extern u8 D_0071CD50[];
 extern u8 D_007267C8[];
-extern u8 D_0071A054[];
 s32 Enemy_IsRunByThisMachine(Thing *t);
 void Enemy45_SetStepTimers();
 
@@ -110,11 +106,8 @@ void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 frame);
 
 /* A type 45 attack that ends facing the other way: it plays motion 3, swings round half a turn, plays motion 4, then
    stands and watches (action 1, step 2, Enemy45_StandAndWatch).
-   Runs every frame while a type 45 enemy is in action 2 (its attacks), step 2 (row 2 of D_0071CC50).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Zombie_PlayHalfTurn(Thing *t) {
+   Runs every frame while a type 45 enemy is in action 2 (its attacks), step 2 (row 2 of D_0071CC50). */
+void Enemy45_AttackHalfTurn(Thing *t) {
     switch (t->act[2]) {
     case 0: /* piece 0: contact on, first motion */
         t->act[2]++; /* on to the next piece */
@@ -139,11 +132,8 @@ void Zombie_PlayHalfTurn(Thing *t) {
 
 /* A short type 45 attack: plays motion 7 with its contact on (its blows can touch a player), then stands and
    watches (action 1, step 2, Enemy45_StandAndWatch).
-   Runs every frame while a type 45 enemy is in action 2 (its attacks), step 3 (row 2 of D_0071CC50).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Zombie_PlayShortMotion7(Thing *t) {
+   Runs every frame while a type 45 enemy is in action 2 (its attacks), step 3 (row 2 of D_0071CC50). */
+void Enemy45_AttackShort(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -163,10 +153,7 @@ void Zombie_PlayShortMotion7(Thing *t) {
    When the motion ends it goes down if its health is gone (action 4, step 0); otherwise it goes for a target it
    notices, or goes back to idling. It is drawn all through.
    Runs every frame while a type 45 enemy is in action 3 (hit), step 1 (row 3 of D_0071CC50); Enemy45_HurtSecondSlot
-   runs it too.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   runs it too. */
 void Enemy45_Hurt(Thing *t) {
     t->visible = 1; /* drawn */
     switch (t->act[2]) {
@@ -183,10 +170,10 @@ void Enemy45_Hurt(Thing *t) {
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 Enemy45_SetStep(t, 4, 0); /* no health left: down (action 4, step 0) */
-            } else if (Enemy_TakeNoticedTarget(t, 0x1B)) { /* it notices its target's partner (0x1B: a test flag) */
+            } else if (Enemy_TakeNoticedTarget(t, 0x1B)) { /* it notices whoever hit it (0x1B: its look bone) */
                 Enemy45_ChooseNextStep(t); /* picks what to do about its target */
             } else {
-                Enemy45_GoIdle(t);
+                Enemy45_ChooseWanderStep(t);
             }
         }
         break;
@@ -196,13 +183,10 @@ void Enemy45_Hurt(Thing *t) {
 /* Runs the current piece of a type 45 enemy's door walk (the 13 pieces of D_0071CDE0, listed in
    type_45_steps_f2.c: turn to the door, open it, wait, go through), then keeps it out of reach: nothing can hit it,
    walls do not stop it, partners ignore it and it is put on the floor.
-   Runs every frame while a type 45 enemy is in action 4, step 1 (row 4 of D_0071CC50).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Zombie_RunUnhittablePhase(Thing *t) {
+   Runs every frame while a type 45 enemy is in action 4, step 1 (row 4 of D_0071CC50). */
+void Enemy45_RunDownDoorWalk(Thing *t) {
     D_0071CDE0[t->act[2]](t); /* the current piece (the list is in type_45_steps_f2.c) */
-    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nothing hits it, its motion moves it */
+    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nobody pushes it, its motion moves it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x200; /* partners ignore it */
     t->noFloor = 0; /* it is put on the floor */
@@ -210,13 +194,10 @@ void Zombie_RunUnhittablePhase(Thing *t) {
 
 /* A type 45 enemy at a door turns to face the door's way, at most 1/32 of a turn a frame, and steps toward its
    standing place in front of it (5 units a frame); once it faces the door's way it goes on to the next piece.
-   Runs every frame it is in piece 1 of its door walk: action 4, step 1 (Zombie_RunUnhittablePhase), or action 7,
-   step 0 (dispatch_step_5E77B0) (rows 4 and 7 of D_0071CC50).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in piece 1 of its door walk: action 4, step 1 (Enemy45_RunDownDoorWalk), or action 7,
+   step 0 (dispatch_step_5E77B0) (rows 4 and 7 of D_0071CC50). */
 void Enemy45_TurnToDoor(Thing *t) {
-    t->moveFlags = 4; /* nothing can hit it */
+    t->moveFlags = 4; /* nobody pushes it */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     /* turn at most 0x800 (1/32 of a turn) a frame; facing the door's way, go on to the next piece */
     if (Enemy_TurnYawLimited(&t->actor, t->standHeading - t->rot[1], 0x800)) {
@@ -229,13 +210,10 @@ void Enemy45_TurnToDoor(Thing *t) {
 
 /* A type 45 enemy at a door starts standing (motion 0) while it waits for the door, out of reach (nothing can hit
    it, players' aim and partners skip it); one frame only, then the next piece.
-   Runs in piece 5 of its door walk: action 4, step 1 (Zombie_RunUnhittablePhase), or action 7, step 0
-   (dispatch_step_5E77B0) (rows 4 and 7 of D_0071CC50).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs in piece 5 of its door walk: action 4, step 1 (Enemy45_RunDownDoorWalk), or action 7, step 0
+   (dispatch_step_5E77B0) (rows 4 and 7 of D_0071CC50). */
 void Enemy45_DoorWaitStart(Thing *t) {
-    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nothing hits it, its motion moves it */
+    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nobody pushes it, its motion moves it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->act[2]++; /* on to the next piece */
@@ -245,14 +223,11 @@ void Enemy45_DoorWaitStart(Thing *t) {
 
 /* A type 45 enemy stands at a door, out of reach, and checks the door each frame: opened by the room's flags or a
    kind 2 door, it goes to piece 3 (Enemy45_OpenDoorStart); an ordinary door, to the next piece (7,
-   Zombie_StartDoorScript); a kind 1 door, it keeps waiting. Door states are listed at the top of the file.
-   Runs every frame it is in piece 6 of its door walk: action 4, step 1 (Zombie_RunUnhittablePhase), or action 7,
-   step 0 (dispatch_step_5E77B0) (rows 4 and 7 of D_0071CC50).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Zombie_WaitForDoor(Thing *t) {
-    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nothing hits it, its motion moves it */
+   Enemy45_StartDoorOpening); a kind 1 door, it keeps waiting. Door states are listed at the top of the file.
+   Runs every frame it is in piece 6 of its door walk: action 4, step 1 (Enemy45_RunDownDoorWalk), or action 7,
+   step 0 (dispatch_step_5E77B0) (rows 4 and 7 of D_0071CC50). */
+void Enemy45_WaitForDoor(Thing *t) {
+    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nobody pushes it, its motion moves it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
@@ -262,7 +237,7 @@ void Zombie_WaitForDoor(Thing *t) {
         t->act[2] = 3; /* piece 3, Enemy45_OpenDoorStart */
         break;
     case 4: /* an ordinary door */
-        t->act[2]++; /* on to piece 7, Zombie_StartDoorScript */
+        t->act[2]++; /* on to piece 7, Enemy45_StartDoorOpening */
         break;
     case 5: /* a door it waits at: try again next frame */
         break;
@@ -271,13 +246,10 @@ void Zombie_WaitForDoor(Thing *t) {
 
 /* A type 45 enemy waits at a door, out of reach, while its timer runs out (timer1, 30 a second; the piece before
    sets it), then goes to piece 3 (Enemy45_OpenDoorStart).
-   Runs every frame it is in piece 8 of its door walk: action 4, step 1 (Zombie_RunUnhittablePhase), or action 7,
-   step 0 (dispatch_step_5E77B0) (rows 4 and 7 of D_0071CC50).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Zombie_CountdownToPhase3(Thing *t) {
-    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nothing hits it, its motion moves it */
+   Runs every frame it is in piece 8 of its door walk: action 4, step 1 (Enemy45_RunDownDoorWalk), or action 7,
+   step 0 (dispatch_step_5E77B0) (rows 4 and 7 of D_0071CC50). */
+void Enemy45_DoorOpenDelay(Thing *t) {
+    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nobody pushes it, its motion moves it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
@@ -288,12 +260,10 @@ void Zombie_CountdownToPhase3(Thing *t) {
 
 /* A type 45 enemy at a door starts standing again (motion 0), out of reach; one frame only, then the next piece
    (10, Enemy45_DoorRecheck).
-   Runs in piece 9 of its door walk: action 4, step 1 (Zombie_RunUnhittablePhase), or action 7, step 0
-   (dispatch_step_5E77B0) (rows 4 and 7 of D_0071CC50).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs in piece 9 of its door walk: action 4, step 1 (Enemy45_RunDownDoorWalk), or action 7, step 0
+   (dispatch_step_5E77B0) (rows 4 and 7 of D_0071CC50). */
 void func_005E7E20(Thing *t) {
-    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nothing hits it, its motion moves it */
+    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nobody pushes it, its motion moves it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->act[2]++; /* on to the next piece */
@@ -304,13 +274,10 @@ void func_005E7E20(Thing *t) {
 /* A type 45 enemy stands at a door, out of reach, and checks it again: opened by the room's flags or a kind 2 door,
    it goes to piece 3 (Enemy45_OpenDoorStart); a kind 1 door, it keeps waiting; anything else (an ordinary door, or
    shut), to piece 11 (Enemy45_WalkToDoorStart). Door states are listed at the top of the file.
-   Runs every frame it is in piece 10 of its door walk: action 4, step 1 (Zombie_RunUnhittablePhase), or action 7,
-   step 0 (dispatch_step_5E77B0) (rows 4 and 7 of D_0071CC50).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in piece 10 of its door walk: action 4, step 1 (Enemy45_RunDownDoorWalk), or action 7,
+   step 0 (dispatch_step_5E77B0) (rows 4 and 7 of D_0071CC50). */
 void Enemy45_DoorRecheck(Thing *t) {
-    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nothing hits it, its motion moves it */
+    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nobody pushes it, its motion moves it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
@@ -330,14 +297,11 @@ void Enemy45_DoorRecheck(Thing *t) {
 
 /* A type 45 enemy comes back into the room walking: it is shown in motion 1 at full colour, its route starts from
    the route node it stands in, and the other players are told; after 40 frames (1.3 seconds) it goes idle
-   (Enemy45_GoIdle). Nothing can hit it while it walks in.
+   (Enemy45_ChooseWanderStep). Nothing can hit it while it walks in.
    Runs every frame while a type 45 enemy is in action 10 (coming back into the room), step 1 (row 10 of
-   D_0071CC50).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   D_0071CC50). */
 void Enemy45_ReturnWalking(Thing *t) {
-    t->moveFlags = 5; /* walls do not stop it, nothing can hit it */
+    t->moveFlags = 5; /* walls do not stop it, nobody pushes it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x209; /* players' aim skips it (1), partners too (0x200); flag 8 is not known yet */
     switch (t->act[2]) {
@@ -349,14 +313,14 @@ void Enemy45_ReturnWalking(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->hiddenStep = 0; /* no longer hidden */
         /* its route point: the route node it stands in */
-        Nav_GetNodePos((u8 *)t->goalPos, (u8)flGetHierarchySI(t->pos, -1));
+        Nav_GetNodePos((u8 *)t->goalPos, (u8)Nav_NearestNodeInGroup(t->pos, -1));
         Enemy_SendChangedMessage(t, 0x1E); /* (online) tell the others (event 0x1E: a new route point) */
         Enemy_SetFullColour(t); /* back to its full colour */
         break;
     case 1: /* piece 1: walk until the 40 frames are up */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
-            Enemy45_GoIdle(t);
+            Enemy45_ChooseWanderStep(t);
         }
         break;
     }
@@ -364,14 +328,11 @@ void Enemy45_ReturnWalking(Thing *t) {
 
 /* A type 45 enemy comes back into the room by motion 0xD (not put on the floor while it plays): it is shown at full
    colour, its route starts from the route node it stands in, and the other players are told; when the motion ends
-   it goes idle (Enemy45_GoIdle). Nothing can hit it meanwhile.
+   it goes idle (Enemy45_ChooseWanderStep). Nothing can hit it meanwhile.
    Runs every frame while a type 45 enemy is in action 10 (coming back into the room), step 2 (row 10 of
-   D_0071CC50).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   D_0071CC50). */
 void Enemy45_ReturnByMotion(Thing *t) {
-    t->moveFlags = 5; /* walls do not stop it, nothing can hit it */
+    t->moveFlags = 5; /* walls do not stop it, nobody pushes it */
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x209; /* players' aim skips it (1), partners too (0x200); flag 8 is not known yet */
@@ -381,13 +342,13 @@ void Enemy45_ReturnByMotion(Thing *t) {
         t->visible = 1; /* drawn */
         Enemy45_GoOnWithMotion(t, 0xD, 0);
         t->hiddenStep = 0; /* no longer hidden */
-        Nav_GetNodePos((u8 *)t->goalPos, (u8)flGetHierarchySI(t->pos, -1)); /* route point: the node it stands in */
+        Nav_GetNodePos((u8 *)t->goalPos, (u8)Nav_NearestNodeInGroup(t->pos, -1)); /* the route node it stands at */
         Enemy_SendChangedMessage(t, 0x1E); /* (online) tell the others (event 0x1E: a new route point) */
         Enemy_SetFullColour(t); /* back to its full colour */
         break;
     case 1: /* piece 1: when the motion ends, go idle */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            Enemy45_GoIdle(t);
+            Enemy45_ChooseWanderStep(t);
         }
         break;
     }
@@ -396,11 +357,8 @@ void Enemy45_ReturnByMotion(Thing *t) {
 /* A type 45 enemy that has seen a target goes after it: when this machine runs the enemy (online, one machine runs
    each enemy) it walks after the target (action 1, step 3, Enemy45_WalkAfterTarget) and the other players are
    told; on any other machine it idles (action 1, step 0) and waits for that machine's news. Its old action is kept.
-   Called by Enemy45_Idle and Enemy45_WalkRoute when they see a target.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Enemy45_GoWatchTarget(Thing *t) {
+   Called by Enemy45_Idle and Enemy45_WalkRoute when they see a target. */
+void Enemy45_GoAfterTarget(Thing *t) {
     t->prevAct[0] = t->act[0]; /* keep the old action and step */
     t->prevAct[1] = t->act[1];
     t->act[2] = 0;
@@ -420,10 +378,7 @@ void Enemy45_GoWatchTarget(Thing *t) {
 /* Moves a type 45 enemy to a new action and step (keeping the old pair), sets the new step's wait and marks the
    change to be sent to the other players' machines (message kind 0x20 for action 10, coming back into the room;
    kind 1 for any other).
-   Called by Enemy45_AttackFirst, Enemy45_AttackSecond, Enemy45_ComeOutOfDoor and 12 others.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Enemy45_AttackMotion5, Enemy45_AttackMotion8, Enemy45_ComeOutOfDoor and 12 others. */
 void Enemy45_SetStep(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0]; /* keep the old action and step */
     t->prevAct[1] = t->act[1];
@@ -440,10 +395,7 @@ void Enemy45_SetStep(Thing *t, s32 act, s32 step) {
 }
 
 /* Bends a type 45 enemy's body by its two pushes (each turns one body part a little: a push is a part number and an
-   angle); they last one frame unless its keep byte (0xD3D) is set. Called each frame by its update (Enemy45_Update).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   angle); they last one frame unless its keep byte (0xD3D) is set. Called each frame by its update (Enemy45_Update). */
 void Enemy45_ApplyPushes(EnemyPushes *t) {
     if (t->pushA.v != 0) { /* first push: bend its body part by it */
         Model_SetPartRotation(t, t->pushA.arg, &t->pushA);
@@ -461,10 +413,7 @@ void Enemy45_ApplyPushes(EnemyPushes *t) {
    heads for the next route point on the way round, else for the target (a little to one side, by its variant).
    It takes the turning walk (motion 2) when that heading is a quarter turn or more away, else the straight walk
    (motion 3), and picks its chase motion from gZombieChaseMotions. You see it set off after you round a corner.
-   Runs once, as piece 0 of action 1 (Zombie_Move), step 13 (Zombie_ChaseAround); then the next piece.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs once, as piece 0 of action 1 (Zombie_Move), step 13 (Zombie_ChaseAround); then the next piece. */
 void Zombie_ChaseAroundStart(Thing *t) {
     Vec3 from;
     Vec3 to;
@@ -514,10 +463,7 @@ void Zombie_ChaseAroundStart(Thing *t) {
 
 /* A File 2 zombie at an obstacle plays its motion out, then ends its action (Enemy_EndAction picks what its kind
    does next).
-   Runs every frame it is in action 1 (Zombie_Move), step 18 (Zombie_ApproachObstacle), piece 4.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Zombie_Move), step 18 (Zombie_ApproachObstacle), piece 4. */
 void Zombie_EndWhenMotionDone(Thing *t) {
     if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
         Enemy_EndAction(t);
@@ -526,10 +472,7 @@ void Zombie_EndWhenMotionDone(Thing *t) {
 
 /* Starts a File 2 zombie's second kind of grab: a one-second timer (timer2) for the reach, and its animation does
    not move it this frame. Then the next piece.
-   Runs once, as piece 0 of action 2 (grabbing), step 1 (Zombie_SecondGrab).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs once, as piece 0 of action 2 (grabbing), step 1 (Zombie_SecondGrab). */
 void Zombie_SecondGrabStart(ActorF2 *a) {
     a->act[2]++; /* on to the next piece */
     a->timer2 = 60 / gFrameStep; /* one second */
@@ -539,9 +482,7 @@ void Zombie_SecondGrabStart(ActorF2 *a) {
 /* In a File 2 zombie's second kind of grab, when its motion ends it starts motion 0x29 (the next part of the hold)
    and sets a count of four plays of it (timer1) for the next piece.
    Runs every frame it is in action 2 (grabbing), step 1 (Zombie_SecondGrab), piece 4.
-   Name: worked out from what it does (0x29: the motion it starts).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (0x29: the motion it starts). */
 void Zombie_NextPhaseMotion29(Thing *t) {
     if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
@@ -552,10 +493,7 @@ void Zombie_NextPhaseMotion29(Thing *t) {
 }
 
 /* Starts a File 2 zombie's third kind of grab: a one-second timer (timer2) for the reach. Then the next piece.
-   Runs once, as piece 0 of action 2 (grabbing), step 2 (Zombie_ThirdGrab).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs once, as piece 0 of action 2 (grabbing), step 2 (Zombie_ThirdGrab). */
 void Zombie_ThirdGrabStart(ActorF2 *a) {
     a->act[2]++; /* on to the next piece */
     a->timer2 = 60 / gFrameStep; /* one second */
@@ -564,9 +502,7 @@ void Zombie_ThirdGrabStart(ActorF2 *a) {
 /* In a File 2 zombie's third kind of grab, when its motion ends it starts motion 0x25 (the next part of the hold)
    and sets a count of four plays of it (timer1) for the next piece.
    Runs every frame it is in action 2 (grabbing), step 2 (Zombie_ThirdGrab), piece 2.
-   Name: worked out from what it does (0x25: the motion it starts).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (0x25: the motion it starts). */
 void Zombie_NextPhaseMotion25(Thing *t) {
     if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
@@ -578,10 +514,7 @@ void Zombie_NextPhaseMotion25(Thing *t) {
 
 /* In a File 2 zombie's half-turn grab, when its turning motion ends it swings round half a turn and starts motion
    0x41 (it now faces the target behind it).
-   Runs every frame it is in action 2 (grabbing), step 6 (Zombie_HalfTurnGrab), piece 1.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 2 (grabbing), step 6 (Zombie_HalfTurnGrab), piece 1. */
 void Zombie_TurnGrabHalfTurn(Thing *t) {
     if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
@@ -592,10 +525,7 @@ void Zombie_TurnGrabHalfTurn(Thing *t) {
 
 /* Starts a File 2 zombie's placed grab (the grab it makes from its set's place): a one-second timer (timer2) for the
    reach. Then the next piece.
-   Runs once, as piece 0 of action 2 (grabbing), step 8 (Zombie_PlacedGrab).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs once, as piece 0 of action 2 (grabbing), step 8 (Zombie_PlacedGrab). */
 void Zombie_PlacedGrabStart(ActorF2 *a) {
     a->act[2]++; /* on to the next piece */
     a->timer2 = 60 / gFrameStep; /* one second */
@@ -604,10 +534,7 @@ void Zombie_PlacedGrabStart(ActorF2 *a) {
 /* Starts a File 2 zombie's turn-and-attack: it keeps the target's heading, then, with the target behind it (more than
    about 112 degrees round), starts its turning-round motion 0x40 (piece 1); else it attacks at once with motion 0x1A
    (piece 3). Its contact goes on, so its blow can touch you.
-   Runs once, as piece 0 of action 2 (grabbing and attacking), step 9 (Zombie_TurnAttack).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs once, as piece 0 of action 2 (grabbing and attacking), step 9 (Zombie_TurnAttack). */
 void Zombie_TurnAttackStart(Thing *t) {
     s16 yaw;
 
@@ -626,10 +553,7 @@ void Zombie_TurnAttackStart(Thing *t) {
 
 /* In a File 2 zombie's turn-and-attack, when its turning motion ends it swings round half a turn and starts motion
    0x41 (it now faces the target behind it).
-   Runs every frame it is in action 2, step 9 (Zombie_TurnAttack), piece 1.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 2, step 9 (Zombie_TurnAttack), piece 1. */
 void Zombie_TurnAttackHalfTurn(Thing *t) {
     if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
@@ -641,9 +565,7 @@ void Zombie_TurnAttackHalfTurn(Thing *t) {
 /* The end of a File 2 zombie's swipe: plays the swipe motion at 1.5 times normal speed and, when it ends, turns its
    contact off and ends the action (Enemy_SaveOldActionAndEnd picks what comes next).
    Runs every frame it is in action 2, step 11 (Zombie_Swipe), piece 1 (row 1 of D_00249DD0, in
-   zombie_step_pairs_f2.c).
-   Games: File 2 only.
-   Versions: Japanese. */
+   zombie_step_pairs_f2.c). */
 void func_0067C150(Thing *t) {
     if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.5f) > 0) { /* 1.5 times normal speed */
         t->contactFlags |= 1; /* contact off */
@@ -654,18 +576,14 @@ void func_0067C150(Thing *t) {
 /* Runs the current piece of a File 2 zombie's turn-and-swipe (jtbl_00726BE0): 0 func_0067C1C0 picks the turn, 1
    Zombie_TurnSwipeTurn swings round, 2 f2_func_0067C2D0 starts the swipe, 3 Zombie_TurnToSavedFacingFast turns to the
    target, 4 Zombie_FinishMotionFast ends it. You see it turn and swipe at you.
-   Runs every frame it is in action 2 (grabbing and attacking), step 12.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 2 (grabbing and attacking), step 12. */
 void f2_func_0067C1A0(Thing *t) {
     jtbl_00726BE0[t->act[2]](t);
 }
 
 /* Starts a File 2 zombie's turn-and-swipe: the same as Zombie_TurnAttackStart, with the swipe motion 0x1B in place
    of 0x1A. With the target behind it, the turning-round motion 0x40 (piece 1); else it swipes at once (piece 3).
-   Runs once, as piece 0 of action 2, step 12 (f2_func_0067C1A0).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs once, as piece 0 of action 2, step 12 (f2_func_0067C1A0). */
 void func_0067C1C0(Thing *t) {
     s16 yaw;
 
@@ -684,9 +602,7 @@ void func_0067C1C0(Thing *t) {
 
 /* In a File 2 zombie's turn-and-swipe, when its turning motion ends it swings round half a turn and starts motion
    0x41 (it now faces the target behind it).
-   Runs every frame it is in action 2, step 12 (f2_func_0067C1A0), piece 1.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 2, step 12 (f2_func_0067C1A0), piece 1. */
 void Zombie_TurnSwipeTurn(Thing *t) {
     if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
@@ -697,9 +613,7 @@ void Zombie_TurnSwipeTurn(Thing *t) {
 
 /* In a File 2 zombie's turn-and-swipe, it plays motion 0x41 until frame 12 (0.4 seconds at 30 a second), then starts
    its swipe (motion 0x1B) and goes on to the next piece.
-   Runs every frame it is in action 2, step 12 (f2_func_0067C1A0), piece 2.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 2, step 12 (f2_func_0067C1A0), piece 2. */
 void f2_func_0067C2D0(Thing *t) {
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (t->layers[0].frame >= 12.0f) {
@@ -711,11 +625,9 @@ void f2_func_0067C2D0(Thing *t) {
 /* A File 2 kind 6 zombie (the one that stands at its set's place) is hit: it plays its hit motion 0x3F where it
    stands, its contact off and walls not stopping it, then ends the action (Enemy_EndAction picks what comes next).
    Runs every frame it is in action 3 (hit), step 6; Zombie_EnterHitReactionByKind starts it.
-   Name: worked out from what it does (0x3F: the motion it plays).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (0x3F: the motion it plays). */
 void Zombie_PlayMotion3FThenEnd(Thing *t) {
-    t->moveFlags = 0xD; /* walls do not stop it, nothing hits it, its motion moves it */
+    t->moveFlags = 0xD; /* walls do not stop it, nobody pushes it, its motion is not scaled */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
@@ -733,10 +645,7 @@ void Zombie_PlayMotion3FThenEnd(Thing *t) {
 
 /* Action 5 of a File 2 zombie, waiting out of play until its enemy set lets it in: runs its current step (the 50 in
    D_007266B0, step_tables_f2.c) and sets enemy flag 0x100 (not known yet) each frame.
-   Runs every frame it is in action 5.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5. */
 void Zombie_WaitToAppear(Thing *t) {
     D_007266B0[t->act[1]](t); /* the current step */
     t->enemyFlags |= 0x100; /* enemy flag 0x100 (not known yet) */
@@ -744,13 +653,10 @@ void Zombie_WaitToAppear(Thing *t) {
 
 /* Keeps a File 2 zombie hidden and out of play: not drawn, not put on the floor, nothing can hit it, walls do not
    stop it, and players' aim and partners skip it. It stays this way until something else changes its step.
-   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 17.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 17. */
 void Zombie_StayHidden(ActorF2 *a) {
     a->visible = 0; /* not drawn */
-    a->moveFlags = 0x1F; /* walls do not stop it, it keeps to its floor, nothing hits it, its motion moves it, 0x10 */
+    a->moveFlags = 0x1F; /* walls do not stop it, it keeps to its floor, nobody pushes it, its motion moves it, 0x10 */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->noFloor = 1; /* it is not put on the floor */
     a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
@@ -760,14 +666,11 @@ void Zombie_StayHidden(ActorF2 *a) {
 /* A File 2 zombie hidden until its enemy set is released. As soon as the set is released it is shown, lying in
    motion 0x2F from a random frame (0 to 69); it waits the set's seconds (startDelay), then lies still (action 1,
    step 12, Zombie_LieStill). Nothing can hit it while it waits. You see a zombie lying on the floor.
-   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 26.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 26. */
 void Zombie_WaitHiddenThenLieStill(Thing *t) {
     s16 secs;
 
-    t->moveFlags = 5; /* walls do not stop it, nothing can hit it */
+    t->moveFlags = 5; /* walls do not stop it, nobody pushes it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 1; /* it is not put on the floor */
@@ -804,12 +707,9 @@ void Zombie_WaitHiddenThenLieStill(Thing *t) {
 /* A File 2 zombie shown lying, held still in motion 0x13 (speed 0), until its enemy set is released (a room
    script lets the set in); it waits the set's seconds more, then goes on to action 1, step 0x22
    (Zombie_WaitUntilNear), still lying, to wait for a target to come near. Nothing can hit it meanwhile.
-   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 38.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 38. */
 void Zombie_LieThenStart(Thing *t) {
-    t->moveFlags = 5; /* walls do not stop it, nothing can hit it */
+    t->moveFlags = 5; /* walls do not stop it, nobody pushes it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x209; /* players' aim skips it (1), partners too (0x200); flag 8 is not known yet */
     switch (t->act[2]) {
@@ -839,12 +739,9 @@ void Zombie_LieThenStart(Thing *t) {
 
 /* The same as Zombie_LieThenStart in its other lying motion, 0x12: held still until its enemy set is released, then
    the set's seconds, then action 1, step 0x23 (Zombie_WaitUntilNear2), still lying, until a target comes near.
-   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 39.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 39. */
 void Zombie_LieThenStartOtherPose(Thing *t) {
-    t->moveFlags = 5; /* walls do not stop it, nothing can hit it */
+    t->moveFlags = 5; /* walls do not stop it, nobody pushes it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x209; /* players' aim skips it (1), partners too (0x200); flag 8 is not known yet */
     switch (t->act[2]) {
@@ -875,9 +772,7 @@ void Zombie_LieThenStartOtherPose(Thing *t) {
 /* A test step left in the game by its makers: the zombie stands in motion 0, and pad button 0x100 switches a test of
    its head turning (Zombie_PickHeadTurn, run every frame) on and off; switching it off clears its turned-bone angles
    (func_00688410) and restarts its motions (2, then 0). No room is known to use it.
-   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 41.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 41. */
 void Zombie_HeadTurnTestStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -907,12 +802,9 @@ void Zombie_HeadTurnTestStep(Thing *t) {
 /* A File 2 zombie going through a door turns to face the door's way (standHeading), at most 1/32 of a turn a frame, and
    steps 5 units a frame toward its spot in front of the door (doorSpot); once it faces the door's way it goes on to the
    next piece. You see it line up with the door.
-   Runs every frame it is in action 7 (doors), step 0 or 3 (Zombie_GoThroughDoor), piece 1.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 7 (doors), step 0 or 3 (Zombie_GoThroughDoor), piece 1. */
 void Zombie_WalkToDoorSpot(Thing *t) {
-    t->moveFlags = 4; /* nothing can hit it */
+    t->moveFlags = 4; /* nobody pushes it */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     /* turn at most 0x800 (1/32 of a turn) a frame; facing the door's way, go on to the next piece */
     if (Enemy_TurnYawLimited(&t->actor, t->standHeading - t->rot[1], 0x800)) {
@@ -923,14 +815,11 @@ void Zombie_WalkToDoorSpot(Thing *t) {
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
-/* A File 2 zombie at a door starts standing (motion 0) while it waits for the door; nothing can hit it. One frame
+/* A File 2 zombie at a door starts standing (motion 0) while it waits for the door; nobody pushes it. One frame
    only, then the next piece (6, Zombie_WaitForDoorB).
-   Runs in action 7 (doors), step 0 or 3 (Zombie_GoThroughDoor), piece 5.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs in action 7 (doors), step 0 or 3 (Zombie_GoThroughDoor), piece 5. */
 void Zombie_DoorWaitStart(Thing *t) {
-    t->moveFlags = 0xE; /* it keeps to its floor, nothing hits it, its motion moves it */
+    t->moveFlags = 0xE; /* it keeps to its floor, nobody pushes it, its motion moves it */
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
@@ -939,12 +828,9 @@ void Zombie_DoorWaitStart(Thing *t) {
 /* A File 2 zombie stands at a door and checks it each frame: opened by the room's flags or a kind 2 door, it goes to
    piece 3 (Zombie_OpenDoorWalkStart); an ordinary door, to the next piece (7, Zombie_StartDoorScriptB); a kind 1
    door, it keeps waiting. Door states are listed at the top of the file.
-   Runs every frame it is in action 7 (doors), step 0 or 3 (Zombie_GoThroughDoor), piece 6.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 7 (doors), step 0 or 3 (Zombie_GoThroughDoor), piece 6. */
 void Zombie_WaitForDoorB(Thing *t) {
-    t->moveFlags = 0xE; /* it keeps to its floor, nothing hits it, its motion moves it */
+    t->moveFlags = 0xE; /* it keeps to its floor, nobody pushes it, its motion moves it */
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     switch (Switch_GetStatus((u8)t->doorId)) {
     case 1: /* opened by the room's flags */
@@ -961,12 +847,9 @@ void Zombie_WaitForDoorB(Thing *t) {
 
 /* A File 2 zombie waits at a door, out of reach, while its timer runs out (timer1, 30 a second; the piece before
    sets it), then goes to piece 3 (Zombie_OpenDoorWalkStart).
-   Runs every frame it is in action 7 (doors), step 0 or 3 (Zombie_GoThroughDoor), piece 8.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 7 (doors), step 0 or 3 (Zombie_GoThroughDoor), piece 8. */
 void Zombie_CountdownToPhase3B(Thing *t) {
-    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nothing hits it, its motion moves it */
+    t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nobody pushes it, its motion moves it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
@@ -977,9 +860,7 @@ void Zombie_CountdownToPhase3B(Thing *t) {
 
 /* A File 2 zombie at a door starts motion 0x32 (the walk on through the door) and goes on to the next piece; one
    frame only.
-   Runs in action 7 (doors), step 0 or 3 (Zombie_GoThroughDoor), piece 9.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs in action 7 (doors), step 0 or 3 (Zombie_GoThroughDoor), piece 9. */
 void func_006830A0(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0x32, 0);
@@ -987,10 +868,7 @@ void func_006830A0(Thing *t) {
 
 /* A File 2 zombie coming in by a door starts standing (motion 0) and goes on to the next piece (4,
    Zombie_EntryDoorCheck); one frame only.
-   Runs in action 7 (doors), step 4 (Zombie_ComeInByDoor), piece 3.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs in action 7 (doors), step 4 (Zombie_ComeInByDoor), piece 3. */
 void Zombie_DoorStandStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0, 0);
@@ -1000,12 +878,9 @@ void Zombie_DoorStandStart(Thing *t) {
 /* A File 2 zombie about to come in by a door checks the door its enemy set names: opened by the room's flags or a
    kind 2 door, it comes straight in (piece 11, Zombie_EntranceStart); an ordinary door, it opens it first (piece 5,
    func_00683DB0); a kind 1 door, it keeps waiting. Door states are listed at the top of the file.
-   Runs every frame it is in action 7 (doors), step 4 (Zombie_ComeInByDoor), piece 4.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 7 (doors), step 4 (Zombie_ComeInByDoor), piece 4. */
 void Zombie_EntryDoorCheck(Thing *t) {
-    switch (Switch_GetStatus(D_0071A054[t->set * 0x60])) { /* its enemy set's door */
+    switch (Switch_GetStatus(gEnemySets[t->set].place)) { /* its enemy set's door */
     case 1: /* opened by the room's flags */
     case 6: /* a kind 2 door */
         t->act[2] = 0xB; /* piece 11, Zombie_EntranceStart: come straight in */
@@ -1020,9 +895,7 @@ void Zombie_EntryDoorCheck(Thing *t) {
 
 /* A File 2 zombie coming in by an ordinary door starts the door's model moving (the door opens), stands in motion 0
    and starts a one-second wait (30 frames); then the next piece (6, Zombie_CountdownToPhase11).
-   Runs in action 7 (doors), step 4 (Zombie_ComeInByDoor), piece 5.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs in action 7 (doors), step 4 (Zombie_ComeInByDoor), piece 5. */
 void func_00683DB0(Thing *t) {
     t->act[2]++; /* on to the next piece */
     t->f2_unkD92 = 1; /* the byte at 0xD92 (not known yet) */
@@ -1034,10 +907,7 @@ void func_00683DB0(Thing *t) {
 
 /* A File 2 zombie waits while the door it comes in by opens (timer1, 30 a second: one second from func_00683DB0),
    then goes to piece 11 (Zombie_EntranceStart) and comes in.
-   Runs every frame it is in action 7 (doors), step 4 (Zombie_ComeInByDoor), piece 6.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 7 (doors), step 4 (Zombie_ComeInByDoor), piece 6. */
 void Zombie_CountdownToPhase11(Thing *t) {
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) { /* 1 a frame, 30 a second */
@@ -1047,9 +917,7 @@ void Zombie_CountdownToPhase11(Thing *t) {
 
 /* A File 2 zombie coming in by a door starts motion 0x32 (the walk in) and goes on to the next piece; one frame
    only.
-   Runs in action 7 (doors), step 4 (Zombie_ComeInByDoor), piece 7.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs in action 7 (doors), step 4 (Zombie_ComeInByDoor), piece 7. */
 void func_00683E60(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0x32, 0);
@@ -1058,12 +926,9 @@ void func_00683E60(Thing *t) {
 /* A File 2 zombie that has walked out by a door plays its motion until its timer runs out (timer1, 30 a second; set
    by Zombie_AppearAtDoorStart), then walks its route (action 1, step 1).
    Runs every frame it is in action 7 (doors), step 5 (Zombie_WalkOutOfDoor), piece 1 (row 1 of D_00249DE8, in
-   zombie_step_pairs_f2.c).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   zombie_step_pairs_f2.c). */
 void Zombie_AppearAtDoorWait(Thing *t) {
-    t->moveFlags = 0xC; /* nothing hits it, its motion moves it */
+    t->moveFlags = 0xC; /* nobody pushes it, its motion moves it */
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) { /* 1 a frame, 30 a second */
         Enemy_EnterAction(t, 1, 1); /* walk its route (action 1, step 1) */
@@ -1072,10 +937,7 @@ void Zombie_AppearAtDoorWait(Thing *t) {
 
 /* What a File 2 kind 3 zombie does next: it follows its route (action 1, step 23, Zombie_FollowRoute).
    Row 3 of gZombieChoosersAfterAction, gZombieChoosersAfterMove and gZombieChoosersOnWander, which Enemy_EndAction,
-   Enemy_SaveOldActionAndEnd and Zombie_StartWander run when an action ends.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Enemy_SaveOldActionAndEnd and Zombie_StartWander run when an action ends. */
 void Zombie_ChooseFollowRoute(ActorF2 *a) {
     a->act[0] = ZOMBIE_ACT_MOVE;
     a->act[1] = 0x17;
@@ -1083,10 +945,7 @@ void Zombie_ChooseFollowRoute(ActorF2 *a) {
 
 /* What a File 2 kind 4 zombie does when it starts wandering: it chases its target (action 1, step 4, Zombie_Chase),
    keeping its old action.
-   Row 4 of gZombieChoosersOnWander, which Zombie_StartWander runs.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Row 4 of gZombieChoosersOnWander, which Zombie_StartWander runs. */
 void Zombie_ChooseChase(Thing *t) {
     Enemy_EnterAction(t, 1, 4);
 }
@@ -1094,10 +953,7 @@ void Zombie_ChooseChase(Thing *t) {
 /* After a hard hit, picks how a File 2 zombie reacts, at random from the list for where the hit landed: a stagger
    one way or the other (step 4 of its hit reaction, with act[3] 0 or 1), or no stagger, back to idling
    (action 1, step 0). It groans (sound 0xA) unless byte 74 of its part flags is set.
-   Called by Zombie_EnterHitReaction, Zombie_EnterHitReactionByKind and Zombie_StartHurtStep.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Zombie_EnterHitReaction, Zombie_EnterHitReactionByKind and Zombie_StartHurtStep. */
 void Zombie_PickStagger(Thing *t) {
     List2 a;
     List2 b;
@@ -1138,12 +994,10 @@ void Zombie_PickStagger(Thing *t) {
 
 /* A File 2 zombie is hit: starts its hit reaction (action 3) at the step that suits it. Kind 6 (stands at its set's
    place) plays step 6, kind 9 (lies in wait) step 8. Any other picks by how hard the hit was (parts2[0]): light, a
-   flinch (and 79 times in 100 a flinch motion of 2 to 5 sets mark 0x10); harder, a fall by side (step 1); hardest, a
-   stagger (Zombie_PickStagger), and posture 1 or 2 by which. Returns 1 for the hardest hit, else 0.
-   Called by Zombie_ReactToHit.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   flinch (and 79 times in 100, if it was walking, mark 0x10); harder, a fall by side (step 1); hardest, a
+   stagger (Zombie_PickStagger), and posture 1 or 2 by which. Returns 1 for the hardest hit, else 0;
+   kinds 6 and 9 always 0.
+   Called by Zombie_ReactToHit. */
 s32 Zombie_EnterHitReactionByKind(Thing *t) {
     s32 handled = 0;
 
@@ -1158,7 +1012,7 @@ s32 Zombie_EnterHitReactionByKind(Thing *t) {
         switch (t->parts2[0]) { /* how hard the hit was (0 light, 1 harder, 2 hardest) */
         case 0: /* a light hit: flinch */
             Zombie_PickFlinchMotion(t);
-            /* File 2's flinch motions are 2 to 5. Code note: the test is written as a range of three, then 5. */
+            /* it was walking (motions 2 to 5). Code note: the test is written as a range of three, then 5. */
             if ((u32)(t->motion - 2) <= 2 || t->motion == 5) {
                 if (random_number(1) % 100 > 0x14) { /* 79 times in 100 (a roll of 21 to 99) */
                     t->act[3] |= 0x10; /* mark 0x10 for the flinch step (what it changes is not known yet) */
@@ -1185,10 +1039,7 @@ s32 Zombie_EnterHitReactionByKind(Thing *t) {
 /* 1 when a File 2 zombie is in the middle of a hit reaction (action 3) that a new hit should not cut short: step 2
    or 3 (the falls), 4 (Zombie_FallBySide), 5 (thrown off), 7 or 9 (the falls to the floor); else 0. File 2 numbers
    its steps one higher than File 1 from step 5 on.
-   Called by Zombie_IsNotInHitOrDownStep and Zombie_ReactToHit.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Zombie_IsNotInHitOrDownStep and Zombie_ReactToHit. */
 static s32 Zombie_IsInHitStep(Thing *t) {
     if (t->act[0] != 3) {
         return 0;
@@ -1213,10 +1064,7 @@ static s32 Zombie_IsInHitStep(Thing *t) {
 
 /* 1 when the zombie has no health left and its enemy set says it comes back (respawn 1): it will fade out and come
    back at a respawn point instead of lying where it fell. A second copy of Zombie_IsDeadToRespawnF2.
-   Called by Enemy_Wither, Zombie_FallAction, Zombie_FallActionFromStart and Zombie_ThrownOff when a zombie falls.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Enemy_Wither, Zombie_FallAction, Zombie_FallActionFromStart and Zombie_ThrownOff when a zombie falls. */
 s32 Zombie_IsDeadToRespawnB(Thing *t) {
     if (t->hp > 0) {
         return 0;
@@ -1225,13 +1073,9 @@ s32 Zombie_IsDeadToRespawnB(Thing *t) {
 }
 
 /* File 2's Enemy_ResetColour: puts a zombie's colour back to opaque white, all four colour bytes (0xCE4 to 0xCE7 in
-   File 2) at 255, after a fade-out, as it comes back into play. zombie_fade_out.c calls it by that name. (A fan's
-   label list called the bytes target bytes; the fade code shows they are its colour.)
-   Called by Zombie_EntranceGetUp, Zombie_EntranceWait, Zombie_FadeOutAfterMotions and 4 others.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void reset_four_target_bytes_to_ff(ActorF2 *a) {
+   File 2) at 255, after a fade-out, as it comes back into play.
+   Called by Zombie_EntranceGetUp, Zombie_EntranceWait, Zombie_FadeOutAfterMotions and 4 others. */
+void Enemy_ResetColour(ActorF2 *a) {
     a->unkCE6 = 0xFF;
     a->unkCE5 = 0xFF;
     a->unkCE4 = 0xFF;
@@ -1241,10 +1085,7 @@ void reset_four_target_bytes_to_ff(ActorF2 *a) {
 /* 1 when a File 2 zombie can start a new hit reaction: it is not in one of Zombie_IsInHitStep's steps, and not down
    (action 4) at step 0 (lying), 2 (lying until it gets up) or 7 to 11 (shrinking, coming back, fading out or
    waiting for a new place); else 0.
-   Called by Zombie_ReactToHit.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Zombie_ReactToHit. */
 s32 Zombie_IsNotInHitOrDownStep(Thing *t) {
     if (Zombie_IsInHitStep(t)) {
         return 0;
@@ -1278,9 +1119,7 @@ s32 Zombie_IsNotInHitOrDownStep(Thing *t) {
 /* Starts a File 2 zombie sliding back to the place it was saved at (action 1, step 0x25 = 37,
    Enemy_SlideToSavedPos20).
    Row 1 of gEnemySlideStarts, which Enemy_StartSlideToSavedPose runs.
-   Name: worked out from what it does (0x25: the step it starts).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (0x25: the step it starts). */
 void Zombie_StartStep25(ActorF2 *a) {
     a->act[0] = ZOMBIE_ACT_MOVE;
     a->act[1] = 0x25;

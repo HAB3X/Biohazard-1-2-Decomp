@@ -12,8 +12,7 @@
    - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
      vouches for it.
    - serial number: the number the issuer gives each certificate it signs.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006F0A40 func_006E0178
@@ -29,9 +28,7 @@ extern void D_00710FA8(X509_EXTENSION *a); /* likely X509_EXTENSION_free */
 /* Frees one entry of a list of withdrawn certificates: the cancelled certificate's serial number, the date it was
    withdrawn, its list of extra fields, and the entry.
    Likely library name: X509_REVOKED_free (SSLeay's x_crl.c function frees the same parts).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BE1B78.c func_00BE1B78
 void func_00710A30(X509_REVOKED *a) {
     if (a == 0) {

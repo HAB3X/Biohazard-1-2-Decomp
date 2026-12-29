@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_0_mwPlyGetPlyInf.c */
 /* CRI Sofdec player: its counts of frames not shown.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -23,9 +22,7 @@ extern char D_00221498[];
 /* Gives a movie player's counts of pictures dropped, left undecoded, not shown, skipped as empty, and of times the
    data did not arrive in time. An invalid player is reported as an error. update_movie asks it every frame (30 a
    second) while a movie plays; it uses none of the counts.
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetPlyInf
 void mwPlyGetPlyInf(MwsfdPly *ply, MwsfdPlyInf *out) {
     SfdPlyInf inf;

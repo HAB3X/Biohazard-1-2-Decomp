@@ -4,11 +4,8 @@
    start, run from the front end's mode list (D_005E6AC0: mode 1 the first notice, mode 2 the settings file screen) and
    from the connect step (the error message). Their work is net_common_w (File 2 keeps the same work behind a pointer,
    in its cnf_work_f2.c; netwk_cnfwork.h has the layout): step is the screen's step, sub a step inside it, wait and
-   timer count frames down. The texts are the network front end's messages by
-   number (Ncm_mssage_disp_req); message 0x35 is drawn on every step. Each function stands alone; read them in any
-   order.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   timer count frames down. The texts are the network front end's messages by number (Ncm_mssage_disp_req); message 0x35
+   is drawn on most steps of the first two. Each function stands alone; read them in any order. */
 #include "capcom/types_4.h"
 #include "common.h"
 #include "system.h"
@@ -20,12 +17,10 @@
 #include "netwk_cnfwork.h"
 #include "cnf_work_f1_externs.h"
 
-/* The first notice when you choose Network Play, over the title picture: it fades in over 10 frames (a third of a
-   second), waits 10 more and puts up the save game picture, then asks you to accept (confirm button) or go back
+/* The first notice when you choose Network Play, over the title picture: it starts to fade in, puts up the save
+   game picture 10 frames (a third of a second) later, then asks you to accept (confirm button) or go back
    (cancel button). Runs once a frame as the front end's mode 1.
-   Answers 0 while it runs, 1 once accepted and -1 once cancelled. Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Answers 0 while it runs, 1 once accepted and -1 once cancelled. */
 s32 TitleNotice_Run(void) {
     s32 r = 0;
 
@@ -41,7 +36,7 @@ s32 TitleNotice_Run(void) {
         Net_McWorkInit();
         break;
     case 1:
-        /* Step 1: after the wait, show the heading text (message 0x35, which every step of these screens shows) and the
+        /* Step 1: after the wait, show the heading text (message 0x35) and the
            question (message 1) with the yes/no menu (menu 3), and wait for a button. */
         if (net_common_w.wait > 0) {
             net_common_w.wait--;
@@ -88,17 +83,13 @@ s32 TitleNotice_Run(void) {
    the settings file on the memory card. When it is there, it asks whether to load it and loads it (NetFile_Load); when
    it is not, it asks whether to make one (NetFile_Create). When you say no, or the card job fails, it says what
    happened and asks whether to stop; no starts again from step 0. Answers 1 once the settings are in, -1 when you
-   stopped, 0 while it runs. Monster Hunter's ms_network_net_file has the same steps. Name: worked out from what it
-   does.
+   stopped, 0 while it runs. Monster Hunter's ms_network_net_file has the same steps.
 
      Step map: 0 wait, then 1 check the card (0 found -> 3; no card -> 10; else -> 20).
      3, 4 "load the file?": yes -> 6, 7 load -> 8, 100 done; no -> 10.
      20, 21 "make a file?": yes -> 22, 23 make -> 24, 25, 8, 100 done; no -> 10.
      10, 200 check the card again -> 11 "stop?": yes -> 13 stop; no -> 12, back to 0.
-     2, 5, 6 count down, then the next step. 0x5A to 0x5C show message 6, wait for confirm, back to 0.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+     2, 5, 6 count down, then the next step. 0x5A to 0x5C show message 6, wait for confirm, back to 0. */
 s32 NetFile_RunScreen(void) {
     s8 *file;
     s32 result;
@@ -145,7 +136,7 @@ s32 NetFile_RunScreen(void) {
                 net_common_w.unkD = 0;
                 net_common_w.unk79 = 0;
                 init_card_work();
-                start_card_save(gOptionsWorkMemory[0] + 0x40000);
+                Card_StartSaveCheck(gOptionsWorkMemory[0] + 0x40000);
                 net_common_w.unkD = 0;
                 break;
             case 1:
@@ -272,7 +263,7 @@ s32 NetFile_RunScreen(void) {
         Ncm_mssage_disp_req(2);
         if (--net_common_w.wait == 0) {
             net_common_w.step++;
-            start_card_save(gOptionsWorkMemory[0] + 0x40000);
+            Card_StartSaveCheck(gOptionsWorkMemory[0] + 0x40000);
             net_common_w.step = 200;
         }
         break;
@@ -469,10 +460,7 @@ s32 NetFile_RunScreen(void) {
    for the network library's error code (-2, -3, -5 and -81 to -86 each have their own message; which fault each code
    is, such as no cable, is in the message tables, not here). It closes after 600 frames (20 seconds), or when you
    press confirm once the first 120 frames (4 seconds) have passed. The first wait of 20 frames is two thirds of a
-   second. Runs every frame while the connect step has failed (connect_to_network). Answers 1 when it has closed. Name:
-   worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   second. Runs every frame while the connect step has failed (connect_to_network). Answers 1 when it has closed. */
 s32 ConnError_Show(void) {
     s32 r = 0;
 

@@ -12,7 +12,7 @@
 #include "enums/act_type_58.h"
 
 void spawn_scaled_effect_by_table(f32 scale, f32 *pos, s32 a);
-void Sound_StartFromBank();
+void Attack_StartFromList();
 #ifdef VERSION_F2
 #include "shot.h"
 void *Enemy_FindAttacker(Thing *t);

@@ -8,8 +8,7 @@
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -21,9 +20,7 @@ extern int ASN1_object_size(int constructed, int length, int tag);
    the given function `func`. With no output given it only works out the length. Out: the length in bytes.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA0140.c func_00BA0140
 int i2d_ASN1_SET(STACK *a, unsigned char **pp, int (*func)(), int ex_tag, int ex_class) {
     int ret = 0;

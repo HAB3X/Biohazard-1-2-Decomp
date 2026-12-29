@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_0_sfmpv_ExecServerSub.c */
 /* CRI Sofdec video: one server call.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sfmpv_SetCondY16(SfdPly *player);
@@ -16,9 +15,7 @@ int sfmpv_DecodeSomePic(SfdPly *player);
    "finished" marks up to date. Nothing is done for a movie without pictures (setting 5 off), or once its output has
    finished.
    Runs over and over while a movie plays (SFMPV_ExecServer).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ExecServerSub
 int sfmpv_ExecServerSub(SfdPly *player) {
     int status;

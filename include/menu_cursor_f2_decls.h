@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > menu_cursor_f2_decls.h */
+/* FILE 2 ONLY | include > menu_cursor_f2_decls.h */
 #ifndef MENU_CURSOR_F2_DECLS_H
 #define MENU_CURSOR_F2_DECLS_H
 

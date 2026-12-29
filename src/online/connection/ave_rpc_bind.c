@@ -2,12 +2,9 @@
 /* BOTH GAMES | online > connection > ave_rpc_bind.c */
 /* The AVE TCP RPC: binding and calling it.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/ave01.c.
-   Games: Both games.
-   Versions: Japanese. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/ave01.c. */
 #include "capcom/common_9.h"
 #include "capcom/sif_2.h"
-#include "capcom/ave.h"
 #include "online_connection_decls.h"
 #include "ave_rpc_bind_decls.h"
 
@@ -21,10 +18,7 @@
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Code note: the pause is a count down from 65,536 that does nothing else; "volatile" stops the compiler from
-   removing it.
-
-   Games: Both games.
-   Versions: Japanese. */
+   removing it. */
 // src: MH1 0x00233B10
 s16 Ave_SifBindRpc(void) {
     struct SemaParam sp;
@@ -50,13 +44,14 @@ s16 Ave_SifBindRpc(void) {
     return 0;
 }
 
-#ifdef VERSION_F1_US
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
 /* Ave_SifCallRpc: AVE TCP network module, processor link (SIF) call remote call (RPC).
    Calls the network library through RPC and waits for the answer. send and recv are not used: what is sent is
    always SifRpcSend and the reply always SifRpcRecv.
-   US and PAL builds.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+   USA builds.
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 int Ave_SifCallRpc(int cmd, void *send, int ssize, void *recv, int rsize) {
     return sceSifCallRpc(&Ave_wrap_sif, cmd, 0, &SifRpcSend, (16 - ssize % 16) + ssize, &SifRpcRecv,
                          (16 - rsize % 16) + rsize, 0, 0);
@@ -74,8 +69,8 @@ int Ave_SifCallRpc(int cmd, void *send, int ssize, void *recv, int rsize) {
    Ave_SifCallRpcNb.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH1 0x00233C10
 s16 Ave_SifCallRpc(int cmd, int ssize, int rsize) {
     int r;
@@ -95,8 +90,9 @@ s16 Ave_SifCallRpc(int cmd, int ssize, int rsize) {
    later. In: as Ave_SifCallRpc. Out: 0 when the request was sent; AVE_ERR_RPC when the last request has not finished
    yet or the call failed. Ave_SifCallRpc hands requests to it while the game has the "do not wait" mode on.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH1 0x00233CD0
 s16 Ave_SifCallRpcNb(int cmd, int ssize, int rsize) {
     int r;

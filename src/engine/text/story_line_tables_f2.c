@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | engine > text > story_line_tables_f2.c */
-/* File 2 scenario story description line tables. */
+/* File 2's item screen texts: the help line for each action and the actions' names. */
 
 #include "common.h"
 

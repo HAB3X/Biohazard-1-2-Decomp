@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > sony > dnas > dnas_extra_tables_f2.c */
 /* NETDNAS.BIN: remaining non-obfuscated RSA SSL-C, RCOM, Medius, and DNAS vtables and constants.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 // src: OPENBN ref/sslc-2.1.0 and ref/rcom-1.1.0 method tables and constants
 
 extern unsigned int D_00743430[];
@@ -239,7 +238,8 @@ int func_006FA728();
 extern char D_0074D9A0[];
 extern char D_0074D9D8[];
 
-/* SSL-C's functions for TLS 1.0 (version 0x301), by task; then the start of the next table. */
+/* SSL-C's functions for a connection that accepts any version, by task, from the fifth number (0x301) on; then the
+   start of the next table. */
 unsigned int D_00743EB0[31] = {
     1, 0, (unsigned int)D_0074D9A0, 0, 0x301, (unsigned int)func_006FA6D8, (unsigned int)func_006FA728,
     (unsigned int)func_006FA720, (unsigned int)func_006EE628, (unsigned int)func_006EE628,

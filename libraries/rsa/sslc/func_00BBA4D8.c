@@ -7,8 +7,7 @@
    EVP_PKEY_cmp_parameters: 0 when two DSA keys share their parameters, 1 when they differ, -1 for other key types.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA4D8.c.
    Words: RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two
-   sides agree a shared key over an open line. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   sides agree a shared key over an open line. Other words: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -17,9 +16,7 @@ extern int BN_cmp(BIGNUM *a, BIGNUM *b);
 /* Compares the shared numbers of two DSA keys. Out: 0 when the same, 1 when different, -1 when the keys are not both
    DSA.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by SSL_EVP_PKEY_cmp_parameters.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by SSL_EVP_PKEY_cmp_parameters. */
 // src: PES6 src/overlays/https/func_00BBA4D8.c func_00BBA4D8
 int EVP_PKEY_cmp_parameters(EVP_PKEY *a, EVP_PKEY *b) {
     if ((a->type == 116) && (b->type == 116)) {

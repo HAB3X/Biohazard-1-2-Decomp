@@ -4,7 +4,7 @@
 
    QueenLeech_Update runs one function per action (act[0]); that function runs the step in act[1]; act[2] is the piece
    inside a step (0xFF is "just started"):
-      Action 1, waiting and watching (QueenLeech_RunMovingAction): 0 and 1 WaitIdleStep, 2 AlertStep,
+      Action 1, waiting and watching (QueenLeech_RunWaitAction): 0 and 1 WaitIdleStep, 2 AlertStep,
         3 WatchTargetStep, 4 WatchPlayersStep, 5 EnterAttackStep, 6 watching while nothing can hurt it
         (queen_leech_helpers_f1.c and queen_leech_helpers_f2.c).
       Action 2, attacking (QueenLeech_RunAttackAction): 0 AttackWithWindupStep, 1 and 3 AttackStep, 2 SpitStep.
@@ -16,10 +16,7 @@
    (starting and holding); 0x70 is "ready to strike". An animation's "mark" is a frame the animation's maker flagged
    (bit 0x40 of the layer's event byte).
 
-   How the games differ: File 2 differs where a function's opening says so ("How the games differ").
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 differs where a function's opening says so ("How the games differ"). */
 
 #include "common.h"
 #include "thing.h"
@@ -65,7 +62,7 @@ s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 
 /* One row of the Queen Leech's table of animations: the animation's number in the game's list. */
 typedef struct {
-    s16 frame;
+    s16 motion;
     u16 pad[2];
 } MotionRow;
 
@@ -82,12 +79,8 @@ u8 QueenLeech_PickAttackByDistance(Thing *t, f32 dist);
    of side joints sway all the time.
    When the game runs it: once a frame while the Queen Leech is in the room.
    In: t, the Queen Leech. Out: nothing.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 also copies the message for the other players into params[8].
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also copies the message for the other players into params[8]. */
 void QueenLeech_Update(Thing *t) {
     LeechTail *v = (LeechTail *)t;
     JointSwing *joint;
@@ -133,7 +126,7 @@ void QueenLeech_Update(Thing *t) {
         request_spatial_actor_sound_bank12((DrawObjFull *)t, v->soundId, 0);
         v->soundTimer = 0;
     }
-    Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
+    Enemy_AddToPushList(t); /* put it on this frame's list of things that can be hit */
     /* The side joints, unless it is dying. Each odd-numbered joint swings by itself; the even-numbered joint before it
        mirrors it on the other side of the body. */
     if (t->act[0] != QUEEN_LEECH_ACT_PLAY_DEATH && t->active) {
@@ -157,12 +150,11 @@ void QueenLeech_Update(Thing *t) {
     t->params[8] = *(u8 *)&t->tellOthers;
 #endif
     QueenLeech_SendActionOnline(t); /* (online) tell the other players if the action changed */
-    /* Keep it 20 units above the floor, and write its health in the room's record of this enemy (D_0071A04C is the
-       health in gEnemySets, read through a name of its own). */
+    /* Keep it 20 units above the floor, and write its health in its enemy set, the room's record of it. */
     if (t->act[0] != QUEEN_LEECH_ACT_PLAY_DEATH) {
         t->pos[1] = 20.0f + v->floorHeight;
     }
-    D_0071A04C[t->set].hp = t->hp;
+    gEnemySets[t->set].hp = t->hp;
 }
 
 /* Action 0: sets the Queen Leech up.
@@ -170,12 +162,8 @@ void QueenLeech_Update(Thing *t) {
    When the game runs it: on its first frame in the room.
    In: t, the Queen Leech. Out: nothing; it is 20 units above the floor, aimed at the first player in play, with its
    next step chosen. With no health left it is not drawn and counts as dead.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 also clears the two waits between attacks.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also clears the two waits between attacks. */
 void QueenLeech_Init(Thing *t) {
     LeechTail *v = (LeechTail *)t;
     u8 kind;
@@ -227,17 +215,17 @@ void QueenLeech_Init(Thing *t) {
     }
     /* Its shadow, the shapes attacks can hit, and its body sphere (the ball round its body that hits and walls test:
        four numbers kept in
-       postureQuat, sphere and prevSphere). */
+       bodySphere, sphere and prevSphere). */
     t->shadowDef = D_0023AFF8[0];
     t->hitShape = VER(D_0023B000, D_24A000)[0];
-    t->postureQuat = **D_006F4CCC[0];
-    *(Vec4f *)t->sphere = t->postureQuat;
+    t->bodySphere = **D_006F4CCC[0];
+    *(Vec4f *)t->sphere = t->bodySphere;
     *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
     /* What it bumps into (collMask: a number whose yes/no marks each stand for a kind of wall or floor; which kinds
-       0x20FFFF picks is not known yet); unk551 is 12 (not known yet); others look at its first bone (0). */
+       0x20FFFF picks is not known yet); others aim at bone 12 (aimBone) and look at its first bone (0). */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
-    t->unk551 = 12;
+    t->aimBone = 12;
     t->lookBone = 0;
     gQueenLeech = (DrawObjFull *)t; /* the rusted rods find it through this */
     v->effectCount = random_number(0) & 0x7F; /* its spit effects start at a random one of 128 */
@@ -248,12 +236,8 @@ void QueenLeech_Init(Thing *t) {
 }
 
 /* Action 1: waiting and watching. Runs the current step from its table of waiting steps (jtbl_006FB890).
-   QueenLeech_Update runs it every frame the Queen Leech is in action 1.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
-void QueenLeech_RunMovingAction(Thing *t) {
+   QueenLeech_Update runs it every frame the Queen Leech is in action 1. */
+void QueenLeech_RunWaitAction(Thing *t) {
     jtbl_006FB890[t->act[1]](t);
 }
 
@@ -262,11 +246,7 @@ void QueenLeech_RunMovingAction(Thing *t) {
    What the player sees: it sways in its resting pose and makes a sound. A player who comes within 1100 units is
    attacked.
    When the game runs it: once a frame in action 1, step 0 or 1.
-   In: t, the Queen Leech. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the Queen Leech. Out: nothing. */
 void QueenLeech_WaitIdleStep(Thing *t) {
     LeechTail *v = (LeechTail *)t;
     u8 motion;
@@ -277,17 +257,17 @@ void QueenLeech_WaitIdleStep(Thing *t) {
            0x3D); piece 0 then runs straight after. */
         t->tellOthers = 0x3D;
     case 0:
-        /* Piece 0: ask for sound 3 in 10 frames (a third of a second at 30 a second), pick one of four waits at random
-           (D_0023AFF0), and start the step's
-           resting animation unless it is playing already. D_0023AFD8 gives each waiting step its resting animation, as
-           a row of D_006FBA74, the Queen Leech's table of animations (each row holds the game's number for one). */
+        /* Piece 0: ask for sound 3 in 10 60ths of a second (5 frames), pick one of four waits at random (D_0023AFF0),
+           and start the step's resting animation unless it is playing already. D_0023AFD8 gives each waiting step its
+           resting animation, as a row of D_006FBA74, the Queen Leech's table of animations (each row holds the game's
+           number for one). */
         t->act[2] = 1;
         v->soundId = 3;
         v->soundTimer = 10 / gFrameStep;
         motion = D_0023AFD8[t->act[1]];
         t->timer1 = D_0023AFF0[random_number(1) & 3];
         t->timer1 /= gFrameStep;
-        if ((u16)t->motionTracks[0].motion != D_006FBA74[motion].frame) {
+        if ((u16)t->motionTracks[0].motion != D_006FBA74[motion].motion) {
             QueenLeech_StartMotion(t, D_0023AFD8[t->act[1]], 10, 0, 0.0f);
             return;
         }
@@ -314,11 +294,7 @@ void QueenLeech_WaitIdleStep(Thing *t) {
    What the player sees: it lifts itself (animation 2), then holds the reared-up pose (3). A player who comes within
    1100 units is attacked.
    When the game runs it: once a frame in action 1, step 2.
-   In: t, the Queen Leech. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the Queen Leech. Out: nothing. */
 void QueenLeech_AlertStep(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
@@ -364,11 +340,7 @@ void QueenLeech_AlertStep(Thing *t) {
    What the player sees: it plays its watching animation (6) and makes a sound. A player who comes within 1100 units is
    attacked.
    When the game runs it: once a frame in action 1, step 3.
-   In: t, the Queen Leech. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the Queen Leech. Out: nothing. */
 void QueenLeech_WatchTargetStep(Thing *t) {
     LeechTail *v = (LeechTail *)t;
 
@@ -412,12 +384,9 @@ void QueenLeech_WatchTargetStep(Thing *t) {
    speed, after a hit that could not hurt it.
    In: t, the Queen Leech. Out: nothing.
 
-   The pieces, by the number in o->act[2]: 0xFF and 0 start or carry on the rearing up; 1 finishes it; 2 holds the pose
+   The pieces, by the number in act[2]: 0xFF and 0 start or carry on the rearing up; 1 finishes it; 2 holds the pose
    and looks for players; 3 only plays the animation.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void QueenLeech_WatchPlayersStep(Thing *t) {
     f32 speed;
     u8 player;
@@ -470,7 +439,7 @@ void QueenLeech_WatchPlayersStep(Thing *t) {
                 QueenLeech_StartMotion(t, 3, 10, 0, 0.0f);
                 break;
             default:
-                t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
+                t->act[0] = QUEEN_LEECH_ACT_RUN_WAIT_ACTION;
                 t->act[1] = 5;
                 t->act[2] = 0xFF;
                 t->act[3] = 0;
@@ -483,7 +452,7 @@ void QueenLeech_WatchPlayersStep(Thing *t) {
         /* Piece 2: the same look for a player; if none, attack a target it notices within 1100 units. */
         player = QueenLeech_FindPlayerWithin(t, 1100.0f);
         if (player != 0xFF && player != 0) {
-            t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
+            t->act[0] = QUEEN_LEECH_ACT_RUN_WAIT_ACTION;
             t->act[1] = 5;
             t->act[2] = 0xFF;
             t->act[3] = 0;
@@ -507,10 +476,7 @@ void QueenLeech_WatchPlayersStep(Thing *t) {
    moved more than 1100 units away it goes back to watching.
    When the game runs it: once a frame in action 1, step 5.
    In: t, the Queen Leech. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void QueenLeech_EnterAttackStep(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
@@ -563,7 +529,7 @@ void QueenLeech_EnterAttackStep(Thing *t) {
             return;
         }
         if ((u8)QueenLeech_FindPlayerWithin(t, 1100.0f) == 0) {
-            t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
+            t->act[0] = QUEEN_LEECH_ACT_RUN_WAIT_ACTION;
             t->act[1] = 4;
             t->act[2] = 0xFF;
             t->act[3] = 0;
@@ -572,11 +538,7 @@ void QueenLeech_EnterAttackStep(Thing *t) {
     }
 }
 
-/* Action 2: attacking. Runs the current step.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Action 2: attacking. Runs the current step. */
 void QueenLeech_RunAttackAction(Thing *t) {
     jtbl_006FB8B0[t->act[1]](t);
 }
@@ -586,11 +548,7 @@ void QueenLeech_RunAttackAction(Thing *t) {
 
    What the player sees: the Queen Leech draws back (animation 12), then strikes with its mouth.
    When the game runs it: once a frame in action 2, step 0.
-   In: t, the Queen Leech. Out: nothing; it may not use this attack again for 6 seconds.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the Queen Leech. Out: nothing; it may not use this attack again for 6 seconds. */
 void QueenLeech_AttackWithWindupStep(Thing *t) {
     LeechTail *v = (LeechTail *)t;
 
@@ -637,11 +595,7 @@ void QueenLeech_AttackWithWindupStep(Thing *t) {
 
    What the player sees: the Queen Leech strikes at once. In step 3, rods fall in ahead of it.
    When the game runs it: once a frame in action 2, step 1 or 3.
-   In: t, the Queen Leech. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the Queen Leech. Out: nothing. */
 void QueenLeech_AttackStep(Thing *t) {
     LeechTail *v = (LeechTail *)t;
     u8 motion;
@@ -664,7 +618,7 @@ void QueenLeech_AttackStep(Thing *t) {
         /* Start the strike for this step (D_0023AFE8 gives its animation row; carry it on if it is playing), and ask
            for sound 2 in 10 frames. */
         motion = D_0023AFE8[t->act[1]];
-        if ((u16)t->motionTracks[0].motion == D_006FBA74[motion].frame) {
+        if ((u16)t->motionTracks[0].motion == D_006FBA74[motion].motion) {
             Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][2]); /* move the animation on by one frame */
         } else {
             QueenLeech_StartMotion(t, motion, 0xA, 0, 0.0f);
@@ -691,12 +645,8 @@ void QueenLeech_AttackStep(Thing *t) {
    What the player sees: the Queen Leech spits four shots at once from its head.
    When the game runs it: once a frame in action 2, step 2.
    In: t, the Queen Leech. Out: nothing; it may not spit again for 3 seconds, and goes back to waiting.
-   Name: worked out from what it does.
 
-   How the games differ: the shots are of kind 11 in File 1 and kind 6 in File 2.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: the shots are of kind 11 in File 1 and kind 6 in File 2. */
 void QueenLeech_SpitStep(Thing *t) {
     LeechTail *v = (LeechTail *)t;
     s32 i;
@@ -737,7 +687,7 @@ void QueenLeech_SpitStep(Thing *t) {
            random from the eight in D_0023AFE0. */
         if (Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]) > 0) {
             v->step2Timer = 180 / gFrameStep;
-            t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
+            t->act[0] = QUEEN_LEECH_ACT_RUN_WAIT_ACTION;
             t->act[1] = D_0023AFE0[random_number(1) & 7];
             t->act[2] = 0xFF;
             t->act[3] = 0;
@@ -748,11 +698,7 @@ void QueenLeech_SpitStep(Thing *t) {
 
 /* Action 3: hurt. QueenLeech_Update runs it every frame after a hit; you see it flinch or stagger. It notes in the
    room's record of this enemy that it was hurt (mark 0x10 of the record's dead byte), remembers who hurt it, and runs
-   the current step.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   the current step. */
 void QueenLeech_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     gQueenLeechAttacker = t->partner;
@@ -766,8 +712,9 @@ void QueenLeech_RunHurtAction(Thing *t) {
    When the game runs it: once a frame in action 4.
    In: t, the Queen Leech. Out: nothing.
 
-   The pieces, by the number in o->act[2]:
-        0        (killed on this machine) the usual reaction to a hit, and the kill counted for the attacker
+   The pieces, by the number in act[2]:
+        0        (another player's machine passed the kill on) the usual reaction to a hit, and the kill counted for
+                 the attacker
         0xFF     the start: no health, the room's record says dead, the thrashing animation
         1        thrash for 90 / gFrameStep (90 60ths: a second and a half) or until the animation ends; then
                  collapse; push wall 0 is cleared (its body no longer blocks characters)
@@ -777,13 +724,9 @@ void QueenLeech_RunHurtAction(Thing *t) {
    the room's zero height (probably out of sight under the water). The animations play at 0.8 speed (kPointEight, the
    game's stored 0.8: eight tenths of a frame each frame).
    The field "pickup" counts the water bursts here (no item is involved).
-   Name: worked out from what it does.
 
    How the games differ: File 1 also sets The Hive's room flag 0x13 (to 0 when the collapse starts, to 1 at the end;
-   what it switches is not known yet). File 2 turns the body to face half a turn round at the start.
-
-   Games: Both games.
-   Versions: Japanese. */
+   what it switches is not known yet). File 2 turns the body to face half a turn round at the start. */
 void QueenLeech_PlayDeath(Thing *t) {
     f32 pos[3];
     f32 scale[3];
@@ -810,13 +753,13 @@ void QueenLeech_PlayDeath(Thing *t) {
         t->rot[1] = -0x8000;
 #endif
         t->hp = -1;
-        D_0071A04C[t->set].hp = -1;
+        gEnemySets[t->set].hp = -1;
         t->timer0 = 90 / gFrameStep;
         t->pickup = random_number(1) & 7;
         t->timer3 = 1;
 #ifndef VERSION_F2
         /* File 1 writes the set health again after picking the first burst place at random (pickup above). */
-        D_0071A04C[t->set].hp = -1;
+        gEnemySets[t->set].hp = -1;
 #endif
         QueenLeech_StartMotion(t, 13, 0, 0, 0.0f);
         Actor_ClearTrackRestartMarks(&t->actor);
@@ -845,11 +788,11 @@ void QueenLeech_PlayDeath(Thing *t) {
         Actor_AdvanceMotionTracks(t, kPointEight); /* move the animation on by one frame */
         if (!(t->motionTracks[0].frame < 334.0f)) {
             t->act[2]++; /* on to the next piece */
-            t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
+            t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it */
         }
         break;
     case 3:
-        t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
+        t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it */
         if (Actor_AdvanceMotionTracks(t, kPointEight)) {
             t->act[2] = 99;
             t->visible = 0; /* not drawn */
@@ -860,7 +803,7 @@ void QueenLeech_PlayDeath(Thing *t) {
         }
         break;
     default:
-        t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
+        t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it */
         break;
     }
     /* The move to its final place, beside the pieces above. The timer that timed the thrashing now counts the one frame
@@ -871,7 +814,7 @@ void QueenLeech_PlayDeath(Thing *t) {
     case 1:
         if (--t->timer0 < 0) {
             t->act[3]++;
-            t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
+            t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it */
             t->pos[0] = 5800.0f;
             t->pos[1] = -950.0f;
             t->pos[2] = 4525.0f;
@@ -879,13 +822,13 @@ void QueenLeech_PlayDeath(Thing *t) {
         }
         break;
     default:
-        t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
+        t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it */
         break;
     }
     /* While it collapses, between frames 160 and 340: every 10 to 17 frames, two bursts on the water at the next of
        the places round the body (D_006FB8E0; at twice the usual size), with one of two sounds. The count goes from a
        random start to 6, then starts again at random; place 7 comes only from the random start. */
-    if (D_006FBA74[14].frame == (u16)t->motionTracks[0].motion) {
+    if (D_006FBA74[14].motion == (u16)t->motionTracks[0].motion) {
         if (!(t->motionTracks[0].frame < 160.0f) && t->motionTracks[0].frame <= 340.0f && --t->timer3 <= 0) {
             sound = 0;
             t->timer3 = (random_number(1) & 7) + 10;
@@ -924,25 +867,21 @@ void QueenLeech_PlayDeath(Thing *t) {
         it is playing row 10 of its animations: rest (step 0)
         a player is in reach: attack (QueenLeech_TryAttack)
         otherwise: a waiting step at random from one of four rows of D_006FB900, eight steps each. The row depends on
-        whether it is reared up, and whether a player is near (within 800 units when reared up, 500 when not).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+        whether it is reared up, and whether a player is near (within 800 units when reared up, 500 when not). */
 void QueenLeech_ChooseStep(Thing *t) {
     u8 row;
     u16 motion;
 
     if (Char2_IsInMotion41(gQueenLeechTarget) ||
         Char_IsOutOfGame(gQueenLeechTarget, 0) || (gQueenLeechTarget->status & 8)) {
-        t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
+        t->act[0] = QUEEN_LEECH_ACT_RUN_WAIT_ACTION;
         t->act[1] = 4;
         t->act[2] = 0xFF;
         t->act[3] = 0;
         return;
     }
-    if (D_006FBA74[10].frame == (u16)t->motionTracks[0].motion) {
-        t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
+    if (D_006FBA74[10].motion == (u16)t->motionTracks[0].motion) {
+        t->act[0] = QUEEN_LEECH_ACT_RUN_WAIT_ACTION;
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
@@ -966,7 +905,7 @@ void QueenLeech_ChooseStep(Thing *t) {
         }
     }
     gQueenLeechRandom = random_number(1) & 7;
-    t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
+    t->act[0] = QUEEN_LEECH_ACT_RUN_WAIT_ACTION;
     t->act[1] = D_006FB900[row][gQueenLeechRandom];
     t->act[2] = 0xFF;
     t->act[3] = 0;
@@ -978,13 +917,9 @@ void QueenLeech_ChooseStep(Thing *t) {
    machine that runs the Queen Leech decides; on the other machines the answer is always 0.
    When the game runs it: as it picks its next step (QueenLeech_ChooseStep) and as it rears up to attack
    (QueenLeech_EnterAttackStep).
-   Name: worked out from what it does.
 
    How the games differ: the status value for "cannot be attacked" (one exact value of the player's status marks;
-   what it shows is not known yet) is 0x178 in File 1 and 0x1C8 in File 2.
-
-   Games: Both games.
-   Versions: Japanese. */
+   what it shows is not known yet) is 0x178 in File 1 and 0x1C8 in File 2. */
 s32 QueenLeech_TryAttack(Thing *t) {
     s16 i;
     DrawObjFull *p;
@@ -1029,11 +964,7 @@ s32 QueenLeech_TryAttack(Thing *t) {
         reared up: strike within 700; strike and call rods within 900; else none
         not reared up: the wind-up strike within 700 if its 6-second wait is over; else the spit if its wait is over;
         else the wind-up strike
-   When the game runs it: from QueenLeech_TryAttack, for each player who could be attacked.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: from QueenLeech_TryAttack, for each player who could be attacked. */
 u8 QueenLeech_PickAttackByDistance(Thing *t, f32 dist) {
     LeechTail *v = (LeechTail *)t;
     u16 motion;
@@ -1071,11 +1002,7 @@ u8 QueenLeech_PickAttackByDistance(Thing *t, f32 dist) {
    What the player sees: the hit's effect; the Queen Leech flinches, staggers, shrugs the hit off, or dies.
    When the game runs it: from QueenLeech_Update, on a frame in which it was hit.
    In: t, the Queen Leech. Out: 1 when the hit changed what it is doing; 0 when not (or when it died: action 4 is
-   started).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   started). */
 s32 QueenLeech_AnswerHit(Thing *t) {
     LeechTail *v = (LeechTail *)t;
     u16 motion;
@@ -1084,12 +1011,12 @@ s32 QueenLeech_AnswerHit(Thing *t) {
 
     gQueenLeechAttacker = Enemy_FindAttacker(t);
     t->partner = gQueenLeechAttacker;
-    /* Reared up, a hit from a player counts only for some weapons (Char_ClassifyByteBCD gives the class of what the
+    /* Reared up, a hit from a player counts only for some weapons (Char_GetAimHeightLevel gives the class of what the
        player holds: classes 0 and 2 do nothing). */
     if (gQueenLeechAttacker->type == 0) {
         motion = t->motionTracks[0].motion;
         if ((u32)(motion - 0x66) <= 1U || motion == 0x70) {
-            mode = Char_ClassifyByteBCD(gQueenLeechAttacker);
+            mode = Char_GetAimHeightLevel(gQueenLeechAttacker);
             if (mode == 2 || mode == 0) {
                 t->hitPending = 0;
                 return 0;
@@ -1100,7 +1027,7 @@ s32 QueenLeech_AnswerHit(Thing *t) {
        reached 1000 (Enemy_ApplyHitDamage). */
     result = Enemy_ApplyHitDamage(t, gQueenLeechAttacker, 1000);
     gHitEffects[t->hitKind](t, 0x13); /* the effect for this kind of hit, on an enemy of type 19 (0x13) */
-    D_0071A04C[t->set].hp = t->hp; /* the room's record of its health */
+    gEnemySets[t->set].hp = t->hp; /* the room's record of its health */
     Player_ClearFrameCounterD2C(gQueenLeechAttacker); /* (what this counter counts is not known yet) */
     /* Killed: start dying, and count the kill for the attacker. */
     if (result == 1) {
@@ -1121,7 +1048,7 @@ s32 QueenLeech_AnswerHit(Thing *t) {
     switch (t->hitStrength) {
     case 0:
         if (result == 2) {
-            t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
+            t->act[0] = QUEEN_LEECH_ACT_RUN_WAIT_ACTION;
             t->act[1] = 6;
             t->act[2] = 0xFF;
             t->act[3] = 0;
@@ -1136,7 +1063,7 @@ s32 QueenLeech_AnswerHit(Thing *t) {
         t->act[2] = 0xFF;
         t->act[3] = 0;
         if (result == 2) {
-            t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
+            t->act[0] = QUEEN_LEECH_ACT_RUN_WAIT_ACTION;
             t->act[1] = 6;
             t->act[2] = 0xFF;
             t->act[3] = 0;
@@ -1152,7 +1079,7 @@ s32 QueenLeech_AnswerHit(Thing *t) {
         t->act[2] = 0xFF;
         t->act[3] = 0;
         if (result == 2) {
-            t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
+            t->act[0] = QUEEN_LEECH_ACT_RUN_WAIT_ACTION;
             t->act[1] = 6;
             t->act[2] = 0xFF;
             t->act[3] = 0;
@@ -1170,14 +1097,10 @@ s32 QueenLeech_AnswerHit(Thing *t) {
 
    Out: 1 when that was done; 0 when this machine runs the Queen Leech (nothing is changed). Its random action pick
    (QueenLeech_PickRandomAction) asks it first. The wait is one of four (D_0023AFF0), in 60ths of a second, halved by
-   gFrameStep.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   gFrameStep. */
 s32 QueenLeech_YieldToRoomOwner(Thing *t) {
     if (!(Enemy_IsRunByThisMachine(t) & 0xFF)) {
-        t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
+        t->act[0] = QUEEN_LEECH_ACT_RUN_WAIT_ACTION;
         t->act[1] = 0;
         t->act[2] = 0;
         t->act[3] = 0;
@@ -1193,11 +1116,7 @@ s32 QueenLeech_YieldToRoomOwner(Thing *t) {
    strength.
 
    What the player sees: in those poses your hits do not make it flinch or stagger.
-   When the game runs it: as it answers each hit (QueenLeech_AnswerHit).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: as it answers each hit (QueenLeech_AnswerHit). */
 void QueenLeech_ShrugOffHitInPoses(Thing *t) {
     u16 m;
 
@@ -1212,11 +1131,7 @@ void QueenLeech_ShrugOffHitInPoses(Thing *t) {
 /* Returns 1 when the Queen Leech has a saved place to glide back to, 0 when not: when the action to take up after the
    glide (slideAct[0], sent by another player's machine with the place) is 1, waiting and watching.
 
-   When the game runs it: from QueenLeech_CanGlideToSavedPlace.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: from QueenLeech_CanGlideToSavedPlace. */
 s32 QueenLeech_HasSavedPlace(Thing *t) {
     return t->slideAct[0] == 1;
 }

@@ -5,31 +5,14 @@
    here, and its data stays in the game's data.
    Words used here: ADX is CRI's way of packing sound to about a quarter of its size; the decoder (unpacker) turns
    packed sound data back into sound values.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
-typedef int Sint32;
-
-typedef struct _adx_xpdobj *ADXPD;
-
-/* the ADX decoder, up to the members used here */
-typedef struct {
-    /* 0x00 */ short used;
-    /* 0x02 */ short hdcdflag;
-    /* 0x04 */ Sint32 stat;
-    /* 0x08 */ ADXPD xpd;
-} ADX_BASIC;
-
-typedef ADX_BASIC *ADXB;
-
-void ADXPD_Stop(ADXPD xpd);
+#include "cri/adxb_ob.h"
 
 /* Stops a sound unpacker and the worker that expands its data. ADXSJD_Stop runs it when a sound player stops.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DECOMPME TeW2R.c ADXB_Stop
-void ADXB_Stop(ADXB adxb)  {
+void ADXB_Stop(AdxbObj *adxb)  {
     ADXPD_Stop(adxb->xpd);
     adxb->stat = 0;
 }

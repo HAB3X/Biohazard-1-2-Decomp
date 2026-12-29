@@ -1,10 +1,7 @@
 /* FILE 1 ONLY | game > enemies > common update > enemy_handlers_f1.c */
 /* Tables with one function per enemy type (the row number is the type, 0 to 99): the shared code calls the row of
    the enemy's type, so each type answers in its own way. Types with nothing to do get an empty function. A cast
-   "(EnemyTest)" lets a function that takes its own record type sit in the table.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   "(EnemyTest)" lets a function that takes its own record type sit in the table. */
 #include "enemy_handlers_f1.h"
 
 #define TEN(fn) fn, fn, fn, fn, fn, fn, fn, fn, fn, fn
@@ -81,7 +78,7 @@ EnemyTest gEnemyPoseChecks[100] = {
 EnemyAction gEnemySlideStarts[100] = {
     /*  0 */ (EnemyAction)Licker_EnterStep15,
     /*  1 */ Char_StartAction1Step37,
-    /*  2 */ (EnemyAction)Char_StartStepFByTable,
+    /*  2 */ (EnemyAction)Dog_StartGlide,
     /*  3 */ Enemy_EmptyHandlerA,
     /*  4 */ Enemy_EmptyHandlerA,
     /*  5 */ (EnemyAction)Crow_StartSlideToSavedPose,
@@ -106,23 +103,23 @@ EnemyAction gEnemySlideStarts[100] = {
     /* 24 */ Enemy_EmptyHandlerA,
     /* 25 */ Enemy_EmptyHandlerA,
     /* 26 */ Enemy_EmptyHandlerA,
-    /* 27 */ (EnemyAction)Char_StartStepF,
+    /* 27 */ (EnemyAction)Leechman_StartGlide,
     /* 28 */ Enemy_EmptyHandlerA,
     /* 29 */ GMutant_StartGlide,
-    /* 30 */ (EnemyAction)Char_StartStep8,
+    /* 30 */ (EnemyAction)Enemy30_StartGlide,
     /* 31 */ Enemy_EmptyHandlerA,
     /* 32 */ Enemy_EmptyHandlerA,
     /* 33 */ Enemy_EmptyHandlerA,
     /* 34 */ Enemy_EmptyHandlerA,
     /* 35 */ Enemy_EmptyHandlerA,
-    /* 36 */ (EnemyAction)Scissortail_StartAction1Step13,
+    /* 36 */ (EnemyAction)Scissortail_StartGlide,
     /* 37 */ Enemy_EmptyHandlerA,
     /* 38 */ Enemy_EmptyHandlerA,
     /* 39 */ Enemy_EmptyHandlerA,
     /* 40 */ Enemy_EmptyHandlerA,
     /* 41 */ Enemy_EmptyHandlerA,
     /* 42 */ Enemy_EmptyHandlerA,
-    /* 43 */ Thanatos_StartAction4Or7,
+    /* 43 */ Thanatos_StartSlideToSavedSpot,
     /* 44 */ Enemy_EmptyHandlerA,
     /* 45 */ Enemy_EmptyHandlerA,
     /* 46 */ Enemy_EmptyHandlerA,

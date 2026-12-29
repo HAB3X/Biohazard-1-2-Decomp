@@ -4,8 +4,7 @@
    Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
    measurement of the sound wave (tens of thousands make a second); a channel is one track of a sound, such as the left
    or the right; the sound player (ADXT) plays one sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxt.h"
 #include "cri/string_2.h"
 
@@ -15,9 +14,7 @@
    the store and go on again at the start, so the room comes in up to two pieces and the work is done in two goes. In:
    `adxt`, the sound player; `nch`, how many channels (1 mono, 2 stereo); `nsmpl`, how many sound values of silence.
    Out: how many sound values of silence went in. The movie player's sound part calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxt.c ADXT_InsertSilence
 int ADXT_InsertSilence(AdxtObj *adxt, int nch, int nsmpl) {
     SfdSj *sj;

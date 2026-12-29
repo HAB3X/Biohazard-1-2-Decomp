@@ -16,10 +16,9 @@
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
-/* PAL ASN1_verify, adapted from SSLeay 0.9.1b, crypto/asn1/a_verify.c.
+/* ASN1_verify, adapted from SSLeay 0.9.1b, crypto/asn1/a_verify.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -99,9 +98,7 @@ extern int EVP_VerifyFinal(RcomEvpDigest *ctx, unsigned char *signature, unsigne
    is unknown or memory runs out (an error noted).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA0C08.c func_00BA0C08
 int ASN1_verify(int (*encode)(char *, unsigned char **), X509_ALGOR *algorithm, ASN1_STRING *signature, char *data,
                 EVP_PKEY *key) {

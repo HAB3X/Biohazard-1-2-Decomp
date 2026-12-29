@@ -2,9 +2,7 @@
 /* BOTH GAMES | engine > files and disc > overlay_startup.c */
 /* Starting a program part that has just been loaded from the disc. The game is too big to be in memory at once, so
    parts of it ("overlays", such as the lobby or the game proper) are loaded when needed. The compiler's maker,
-   Metrowerks, supplies the code that gets a loaded part ready to run.
-   Games: Both games.
-   Versions: Japanese. */
+   Metrowerks, supplies the code that gets a loaded part ready to run. */
 #include "common.h"
 #include "collection_f2.h"
 #include "capcom/sif_2.h"
@@ -24,10 +22,7 @@ void __initialize_cpp_rts(void *start, void *end, s32 unused0, s32 unused1);
    image, where it was loaded; size, how many bytes came from the disc. The part's front (its "header") says how much
    working memory it wants after those bytes; that memory is filled with zeros. Then the part's own start-up functions
    are run (the jobs its code asks to have done before anything else, listed in the header). FlushCache makes the
-   processor forget its remembered copy of that memory, so it runs the new code and not what was there before.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   processor forget its remembered copy of that memory, so it runs the new code and not what was there before. */
 void MWo3_Init(void *image, s32 size) {
     u8 *p;
     MWo3Header *h;

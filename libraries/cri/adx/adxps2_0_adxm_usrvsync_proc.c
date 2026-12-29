@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_usrvsync_proc.c */
 /* CRI ADX on the PS2: the user vertical sync thread's function.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libkernl/eekernel.h"
 #include "cri/svm.h"
 
@@ -17,9 +16,7 @@ void adxm_SleepThread(void);
 /* The whole life of the job that runs the game's screen-refresh functions: runs them each time it is woken, then
    sleeps, until told to end.
    adxm_SetupUsrVsyncThrd starts it as that job's work; that job is never made in either game.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxps2.c adxm_usrvsync_proc
 void adxm_usrvsync_proc(void *arg) {
     while (adxm_usrvsync_exit_request == 0) {

@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > targeting > hit_effect_f2.c */
-/* Enemies being hit, File 2: which effect (blood, sparks and so on) shows where the hit landed.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Enemies being hit, File 2: which effect (blood, sparks and so on) shows where the hit landed. */
 #include "common.h"
 #include "enemy_hit.h"
 #include "enums/enemy_type.h"
@@ -25,11 +22,7 @@
         types 12, 13, 35, 51: all but the weapon's own, the sparks and 13 become 5 (14 for the submachine gun and the
         assault rifle)
         type 33: the shotguns and the hunting rifle give 12
-        Thanatos in its second form (def not 0): all but the weapon's own become 11 (12 for hit motion 4)
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+        Thanatos in its second form (def not 0): all but the weapon's own become 11 (12 for hit motion 4) */
 void Enemy_ShowHitEffect(Thing *t, u8 enemyType) {
     f32 up[4];
     f32 dir[3];

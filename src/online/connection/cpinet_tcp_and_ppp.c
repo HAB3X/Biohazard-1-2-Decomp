@@ -3,9 +3,7 @@
 /* CpInet (Capcom's network layer, over the AVE module on the IOP): starting the network stack (TCP, the system that
    carries the game's connections) for the kind of adapter, the dial-up link (PPP), a connection's two options, and the
    states of a connection and of the dial-up link. From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c)
-   2026 itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet08.c.
-   Games: Both games.
-   Versions: Japanese. */
+   2026 itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet08.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_tcp.h"
 #include "capcom/ave.h"
@@ -14,11 +12,12 @@
 
 
 
-#ifdef VERSION_F1_US
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
 /* CpInetTcpInitialize: network layer, TCP initialize.
    The US and PAL builds' wrapper takes no interface pair, so the device type and driver are not read.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 int CpInetTcpInitialize(int devType, int driver) {
     s16 r = Ave_TcpInitialize();
 
@@ -42,8 +41,9 @@ int CpInetTcpInitialize(int devType, int driver) {
    than these three would answer an unset value (the original's own gap; not checked whether any caller can pass one).
    Runs when the game connects to the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH1 0x002354C0
 int CpInetTcpInitialize(int devType, int driver) {
     int r;
@@ -85,9 +85,7 @@ int CpInetTcpInitialize(int devType, int driver) {
 /* CpInetPppInitialize: CpInet stands for network layer, Ppp for dial-up connection (PPP).
    Starts the dial-up (PPP) module and notes that it is started. Answers the AVE result. Runs when the game connects by
    modem.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x00235BF0
 s16 CpInetPppInitialize(void) {
     s16 r = Ave_PppInit();
@@ -100,9 +98,7 @@ s16 CpInetPppInitialize(void) {
    Reads two settings of connection sock (AVE setting numbers 0x2008 and 0x2001, 4 bytes each; what they do is not
    known yet) into buf; answers the first error, else the second read's result. connection_setup.c uses it when it
    sets up the connection to the lobby server.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00235600
 int CpInetTcpGetOption(int sock, s32 *buf) {
     int r;
@@ -120,9 +116,7 @@ int CpInetTcpGetOption(int sock, s32 *buf) {
    Sets the same two settings of connection sock (0x2008 and 0x2001; what they do is not known yet) from buf; answers
    the first error, else the second write's result. The lobby connection sets the first to 1 and the second to 0
    (LobbyToMcsInitSocket).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00235690
 int CpInetTcpSetOption(int sock, s32 *buf) {
     int r;
@@ -140,9 +134,7 @@ int CpInetTcpSetOption(int sock, s32 *buf) {
    room left to send and the bytes waiting to be read (the third and fourth numbers of st). Each
    state code stays the same, except -1, which becomes 11, and any code not listed (7, and above 10), which becomes 7.
    Answers the call's result, below 0 on an error. CpInetTcpSelect2 asks it every frame of an online game.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x00235720
 int CpInetTcpGetStatus(int sock, s16 *st) {
     int r;
@@ -193,14 +185,12 @@ int CpInetTcpGetStatus(int sock, s16 *st) {
     return r;
 }
 
-/* CpInetPppGetStatus: CpInet stands for network layer, Ppp for dial-up connection (PPP).
-   Reads the dial-up link's state into o: its addresses, its phase (0 to 9; any other code becomes 8), its speed and its
-   error (0 to 13; any other code becomes 11), plus two values whose use is not known yet (unk0, unk10). The phase is
-   how far the link has got: 0 down, 4 up. Answers the call's result, below 0 on an error. Runs while the game dials
-   in and while it is connected by modem.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+/* CpInetPppGetStatus: CpInet stands for network layer, Ppp for dial-up connection (PPP). Reads the dial-up link's state
+   into o: this console's address, its phase (0 to 9; any other code becomes 8), its speed and its error (0 to 13; any
+   other code becomes 11), plus two values whose use is not known yet (unk0, unk10). The phase is how far the link has
+   got: 0 down, 4 up. Answers the call's result, below 0 on an error. Runs while the game dials in and while it is
+   connected by modem.
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00236160
 s32 CpInetPppGetStatus(NetConnInfo *o) {
     AveInfo st;

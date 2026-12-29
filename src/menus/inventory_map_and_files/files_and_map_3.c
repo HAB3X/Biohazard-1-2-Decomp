@@ -1,9 +1,7 @@
 /* BOTH GAMES | menus > inventory map and files > files_and_map_3.c */
-/* Part of the in-game menu: the OPTIONS page (its drawing and its buttons) and File 1's suspend question; the map's
+/* Part of the in-game menu: the OPTIONS page (its drawing and its buttons) and both games' suspend questions; the map's
    room marks (which rooms the player has seen); the subtitles of a message; the item box cells of the item screen; and
-   the pool of place records. File 2 draws its OPTIONS page from here too.
-   Games: Both games.
-   Versions: Japanese. */
+   the pool of place records. File 2 draws its OPTIONS page from here too. */
 
 #include "common.h"
 #include "capcom/render_state.h"
@@ -39,8 +37,6 @@ extern u8 gSuspendedFile[];     /* 0x323B0D on v1.01: the suspended game's file 
 extern MapState gMapScreen;
 
 
-extern MarkerTable gMapData[];
-
 s32 mark_room_seen(s32 room);
 
 extern TextWindowState D_007209B0;
@@ -51,7 +47,7 @@ char *strchr(const char *s, s32 c);
 typedef struct {
     u8 pad0[3];
     u8 player;          /* 0x03 */
-    u8 pad4[VER(0xC7C, 0xC8C) - 4];
+    u8 pad4[CHR_VER(0xC7C, 0xC8C) - 4];
     u8 selected;        /* the selected item id */
     u8 padNext[11];
     u8 items[32];       /* the item ids of the thirty-two cells */
@@ -99,9 +95,7 @@ void draw_ui_sprites(UiSprite *list, s32 count, u32 color);
    floor the map shows, divides by 100 (the map's own units) and multiplies by the floor's scale and the zoom. Out: 1,
    or 0 when the map screen is not set up or that floor has no corner or height set (all -1). Runs each frame the map
    draws a mark (Map_DrawScreen).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 project_integer_world_xz(MapView *view, s32 x, s32 z, f32 *out) {
     MapState *screen = &gMapScreen;
     MapFloor *map;
@@ -127,14 +121,11 @@ s32 project_integer_world_xz(MapView *view, s32 x, s32 z, f32 *out) {
 /* Finds the map's index-th group of door marks (the doors the map draws for a room). With countOut: gives the group's
    marks and how many there are. Without:
    marks every mark of the group as seen and gives NULL. NULL also when the map is not loaded or the group is not there.
-   Runs when the map draws its doors (Map_DrawDoors) and when a room is marked seen.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when the map draws its doors (Map_DrawDoors) and when a room is marked seen. */
 void *get_or_mark_marker_group(s32 index, s32 *countOut) {
     s32 count;
     s32 i;
-    MarkerTable *tab = gMapData;
+    MapData *tab = &gMapData;
     MarkerGroup *g;
     MarkerEntry *e;
     s32 j;
@@ -142,7 +133,7 @@ void *get_or_mark_marker_group(s32 index, s32 *countOut) {
     if (countOut != NULL) {
         *countOut = 0;
     }
-    if (tab->loaded == 0) {
+    if (tab->buf == NULL) {
         return NULL;
     }
     /* Step over the groups before it (each holds its count of marks). */
@@ -179,15 +170,13 @@ void *get_or_mark_marker_group(s32 index, s32 *countOut) {
 /* Marks a room as seen on the map (reloading the map first when it is loaded) and marks every door mark of the room's
    groups. Runs when the player enters a room, once it has loaded (Room_FinishLoading); the room then shows on the map.
    match: it gives nothing back, although its declaration says it gives a number; with a "return" the registers differ.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 mark_room_seen(s32 room) {
     s32 i;
     MarkerEntry *e;
     s32 used;
     s32 k;
-    MarkerTable *tab;
+    MapData *tab;
     MarkerGroup *g;
     s32 idx;
     s32 groups[16];
@@ -196,9 +185,9 @@ s32 mark_room_seen(s32 room) {
 
     reload_map_if_loaded();
     used = 0;
-    tab = gMapData;
-    if (gMapData[0].loaded != 0) {
-        tab->admitted[room] = 1;
+    tab = &gMapData;
+    if (gMapData.buf != NULL) {
+        tab->seen[room] = 1;
         for (i = 15; i >= 0; i--) {
             groups[i] = -1;
         }
@@ -234,10 +223,7 @@ s32 mark_room_seen(s32 room) {
 
 /* Draws the current message as subtitles. When the game runs it: each frame while a message shows. The speaker's text
    goes in one or two centred lines at the bottom (a line break splits it); the second text is drawn upright at the
-   right. It fades out over its last 20 frames; when its time runs out or the message is closed, it ends.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   right. It fades out over its last 20 frames; when its time runs out or the message is closed, it ends. */
 void draw_message_subtitle(void) {
     char line[256];
     TextWindowState *w;
@@ -302,10 +288,7 @@ void draw_message_subtitle(void) {
 
 /* Fills the item box panel's 32 cells from the owner's stored items, for our own player only: each cell gets its item,
    text and details (an empty cell, or an item with no details, has its in-use mark cleared). The owner's chosen item
-   becomes the panel's cursor. Runs when the item box opens (Menu_LoadPlayerItems).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   becomes the panel's cursor. Runs when the item box opens (Menu_LoadPlayerItems). */
 void load_storage_cells(StorageOwner *owner) {
     StorageCell *cell;
     s32 i;
@@ -335,7 +318,7 @@ void load_storage_cells(StorageOwner *owner) {
                     }
                     cell->flags |= (u8)(((u8)mark & 1) << 7);
                     if (cell->itemId == owner->selected) {
-                        gUiScreen->storageCursor[owner->player] = owner->selected;
+                        gUiScreen->handItem[owner->player] = owner->selected;
                     }
                 }
             }
@@ -350,9 +333,7 @@ void load_storage_cells(StorageOwner *owner) {
    medicine, antivirus and large antivirus (0x136, 0x137, 0x13A to 0x13D), the coloured bottles (0x9C to 0x9F; File 2
    also the empty bottle, 0x9B) and the firebomb (0x72). Out: 1 yes, 0 no (also when b is empty). The item screen's
    code asks when the player puts one item on another (Menu_DrawItemPageText).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 test_same_content_inventory_pair(InvEntry *a, InvEntry *b) {
     s32 id;
 
@@ -383,10 +364,7 @@ s32 test_same_content_inventory_pair(InvEntry *a, InvEntry *b) {
 
 /* Counts the pictures in a list (it ends with a negative id). The menu pages count their frame pieces with it each
    frame they draw. match: kept private to this file and written before its callers, as in the original; the
-   callers then build the original's code.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   callers then build the original's code. */
 static s32 count_sprites(UiSprite *s) {
     s32 n = 0;
 
@@ -401,10 +379,7 @@ static s32 count_sprites(UiSprite *s) {
 /* Draws File 2's OPTIONS page. When the game runs it: each frame while the page is open. It draws the frame, the seven
    row names (the one under the cursor lit green) and each setting: button layout (A to F) with its three buttons,
    vibration, music and effect volume, brightness and the screen's place. While the quit question is up (or the page is
-   closing) it draws the question's lines instead.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   closing) it draws the question's lines instead. */
 void draw_options_screen(void) {
     char text[136];
     char letter[8]; /* match: this text holder's size sets where it sits in the function's memory, as the original.
@@ -468,7 +443,7 @@ void draw_options_screen(void) {
                     draw_text_at_cursor(get_plain_yes_no_label_unchecked(1));
                 }
             } else {
-                /* The other lines; 3 and up in blue. */
+                /* The other lines; 3 and up in yellow. */
                 if (line >= 3) {
                     set_active_font_packed_rgba(0x80008080);
                 }
@@ -655,17 +630,263 @@ void draw_options_screen(void) {
     flSetRenderState(RS_ZWRITE, 1);
     set_blend_mode(4, 5);
 }
+#elif defined(VERSION_F1_PAL)
+/* Draws the OPTIONS page, as the copy below does for File 1's other releases, with the texts from the language tables,
+   as File 2 does. */
+void draw_options_screen(void) {
+    char text[136];
+    char letter[8];      /* match: the buffer's size sets where it sits in the frame */
+    u8 *buttons;
+    s32 line;
+    s32 label;
+    s32 x;
+    s32 y;
+    s32 lit;
+    s16 *labelPos;
+    s16 *layoutPos;
+    s16 *valuePos;
+    s32 row;
+    UiSprite *frame;
+    s32 value;
+
+    set_active_font_draw_order(-2);
+    set_font_square_size(0x14);
+    set_active_font_palette_index(0);
+    if ((gMenu.row == 9 && gMenu.phase != 0) || gMenu.row == 0xB) {
+        if (get_session_mode_byte() == 1) {
+            frame = gOptionsPageFrameOnline;
+        } else {
+            frame = gOptionsPageFrame;
+        }
+        draw_ui_sprites(frame, count_sprites(frame) - 3, -1);
+        draw_menu_border();
+        set_active_font_packed_rgba(0x80808080);
+        x = 0x96;
+        y = 0xB4;
+        line = 0;
+        for (; line < 5; line++) {
+            if (line == 1 && get_session_mode_byte() == 1) {
+                continue;
+            }
+            if (line == 2 && get_session_mode_byte() == 0) {
+                continue;
+            }
+            if (line == 4) {
+                x += 0xA0;
+                set_active_font_cursor_xy(x, y);
+                if (gMenu.choice != 0) {
+                    set_active_font_packed_rgba(0x80808080);
+                    draw_text_at_cursor(get_plain_yes_no_label_unchecked(0));
+                    draw_text_at_cursor(D_0070DDB0);
+                    set_active_font_packed_rgba(0x80000080);
+                    draw_text_at_cursor(get_plain_yes_no_label_unchecked(1));
+                } else {
+                    set_active_font_packed_rgba(0x80000080);
+                    draw_text_at_cursor(get_plain_yes_no_label_unchecked(0));
+                    set_active_font_packed_rgba(0x80808080);
+                    draw_text_at_cursor(D_0070DDB0);
+                    draw_text_at_cursor(get_plain_yes_no_label_unchecked(1));
+                }
+            } else {
+                /* A line is left free above the fourth line. */
+                if (line == 3) {
+                    y += 0x14;
+                }
+                set_active_font_cursor_xy(x, y);
+                draw_text_at_cursor(QuitConfirm_GetText()[line]);
+            }
+            y += 0x14;
+        }
+        return;
+    }
+    if (get_session_mode_byte() == 1) {
+        frame = gOptionsPageFrameOnline;
+    } else {
+        frame = gOptionsPageFrame;
+    }
+    draw_ui_sprites(frame, count_sprites(frame), -1);
+    draw_menu_border();
+    labelPos = gOptionsLabelSpots[0];
+    /* match: the row counter is set before the label index, outside the loop head, and the position goes through x and
+       y */
+    row = 0;
+    label = 0;
+    for (; row < 7; row++) {
+        x = labelPos[0];
+        y = labelPos[1];
+        labelPos += 2;
+        set_active_font_cursor_xy(x, y);
+        lit = 0;
+        switch (row) {
+        case 0:
+            if (gMenu.row < 2) {
+                lit = 1;
+            }
+            break;
+        case 1:
+            if (gMenu.row >= 2 && gMenu.row < 5) {
+                lit = 1;
+            }
+            break;
+        case 2:
+            if (gMenu.row == 5) {
+                lit = 1;
+            }
+            break;
+        case 3:
+            if (gMenu.row >= 6 && gMenu.row < 8) {
+                lit = 1;
+            }
+            break;
+        case 4:
+            if (gMenu.row == 8) {
+                lit = 1;
+            }
+            break;
+        case 5:
+            if (gMenu.row == 9) {
+                lit = 1;
+            }
+            if (get_session_mode_byte() == 1) {
+                label++;
+            }
+            break;
+        case 6:
+            label = 7;
+            if (gMenu.row == 0xA) {
+                lit = 1;
+            }
+            break;
+        }
+        if (lit == 1) {
+            set_active_font_packed_rgba(0x80008000);
+        } else {
+            set_active_font_packed_rgba(0x80404040);
+        }
+        draw_text_at_cursor(get_in_game_options_text()[label]);
+        label++;
+    }
+    layoutPos = gOptionsLayoutSpots;
+    set_active_font_cursor_xy(gOptionsLayoutSpots[0], gOptionsLayoutSpotsY[0]);
+    if (gMenu.row == 0) {
+        set_active_font_packed_rgba(0x80808080);
+    } else {
+        set_active_font_packed_rgba(0x80404040);
+    }
+    strcpy(text, get_in_game_options_text()[8]);
+    letter[0] = ' ';
+    letter[2] = 0;
+    letter[1] = (s8)gOptions.buttonType + 'A';
+    draw_text_at_cursor(text);
+    draw_text_at_cursor(letter);
+    buttons = gOptionsLayoutButtons[gOptions.buttonType];
+    set_active_font_cursor_xy(layoutPos[2], layoutPos[3]);
+    draw_text_at_cursor(get_button_hint_text()[buttons[0]]);
+    set_active_font_cursor_xy(layoutPos[4], layoutPos[5]);
+    draw_text_at_cursor(get_button_hint_text()[buttons[1]]);
+    set_active_font_cursor_xy(layoutPos[6], layoutPos[7]);
+    draw_text_at_cursor(get_button_hint_text()[buttons[2]]);
+    set_active_font_cursor_xy(layoutPos[8], layoutPos[9]);
+    if (gMenu.row == 1) {
+        set_active_font_packed_rgba(0x80808080);
+    } else {
+        set_active_font_packed_rgba(0x80404040);
+    }
+    draw_text_at_cursor(get_in_game_options_text()[15]);
+    set_active_font_cursor_xy(layoutPos[10], layoutPos[11]);
+    if (gOptions.vibration != 0) {
+        draw_text_at_cursor(get_in_game_options_text()[9]);
+    } else {
+        draw_text_at_cursor(get_in_game_options_text()[10]);
+    }
+    valuePos = gOptionsValueSpots;
+    set_active_font_cursor_xy(gOptionsValueSpots[0], gOptionsValueSpotsY[0]);
+    if (gMenu.row == 2) {
+        set_active_font_packed_rgba(0x80808080);
+    } else {
+        set_active_font_packed_rgba(0x80404040);
+    }
+    if (gOptions.sound == 0) {
+        draw_text_at_cursor(get_in_game_options_text()[11]);
+    } else {
+        draw_text_at_cursor(get_in_game_options_text()[12]);
+    }
+    set_active_font_cursor_xy(valuePos[2], valuePos[3]);
+    if (gMenu.row == 3) {
+        set_active_font_packed_rgba(0x80808080);
+    } else {
+        set_active_font_packed_rgba(0x80404040);
+    }
+    draw_text_at_cursor(get_in_game_options_text()[13]);
+    set_active_font_cursor_xy(valuePos[4], valuePos[5]);
+    sprintf(text, kFmtOptionNumber, gOptions.bgmVol);
+    draw_text_at_cursor(text);
+    set_active_font_cursor_xy(valuePos[6], valuePos[7]);
+    if (gMenu.row == 4) {
+        set_active_font_packed_rgba(0x80808080);
+    } else {
+        set_active_font_packed_rgba(0x80404040);
+    }
+    draw_text_at_cursor(get_in_game_options_text()[14]);
+    set_active_font_cursor_xy(valuePos[8], valuePos[9]);
+    sprintf(text, kFmtOptionNumber, gOptions.seVol);
+    draw_text_at_cursor(text);
+    if (gMenu.row == 5) {
+        set_active_font_packed_rgba(0x80808080);
+    } else {
+        set_active_font_packed_rgba(0x80404040);
+    }
+    set_active_font_cursor_xy(valuePos[10], valuePos[11]);
+    value = gOptions.brightness - 0x80;
+    if (value == 0) {
+        sprintf(text, kFmtBrightnessDefault, value);
+    } else if (value > 0) {
+        sprintf(text, kFmtBrightnessAbove, value);
+    } else {
+        sprintf(text, kFmtOptionNumber, value / 2);
+    }
+    draw_text_at_cursor(text);
+    if (gMenu.row == 6) {
+        set_active_font_packed_rgba(0x80808080);
+    } else {
+        set_active_font_packed_rgba(0x80404040);
+    }
+    set_active_font_cursor_xy(valuePos[12], valuePos[13]);
+    /* The picture moves the other way on this disc, and sideways in steps of two. */
+    value = gOptions.adjustX / 2;
+    if (value == 0) {
+        sprintf(text, kFmtScreenXDefault, value);
+    } else if (value > 0) {
+        sprintf(text, kFmtScreenXRight, -value);
+    } else {
+        sprintf(text, kFmtScreenXLeft, -value);
+    }
+    draw_text_at_cursor(text);
+    if (gMenu.row == 7) {
+        set_active_font_packed_rgba(0x80808080);
+    } else {
+        set_active_font_packed_rgba(0x80404040);
+    }
+    set_active_font_cursor_xy(valuePos[14], valuePos[15]);
+    value = gOptions.adjustY / 2;
+    if (value == 0) {
+        sprintf(text, kFmtScreenYDefault, value);
+    } else if (value > 0) {
+        sprintf(text, kFmtScreenYDown, -value);
+    } else {
+        sprintf(text, kFmtScreenYUp, -value);
+    }
+    draw_text_at_cursor(text);
+    flSetRenderState(RS_ZWRITE, 1);
+    set_blend_mode(4, 5);
+}
 #else
 /* Draws File 1's OPTIONS page. When the game runs it: each frame while the page is open. It draws the frame, the seven
    row names (the one under the cursor lit green) and each setting: button layout (A to F) with its three buttons,
    vibration, stereo or mono, music and effect volume, brightness and the screen's place. While the quit question is up
    (or the page is closing) it draws the question's lines instead.
-   Name: worked out from what it does.
 
-   How the games differ: File 1 has the stereo or mono row (row 2); File 2 skips it.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 1 has the stereo or mono row (row 2); File 2 skips it. */
 void draw_options_screen(void) {
     /* match: the locals are declared in this order, as the original's code needs. */
     char text[128];
@@ -690,9 +911,9 @@ void draw_options_screen(void) {
     /* The quit question: the frame (online and offline frames differ) and its lines. */
     if ((gMenu.row == 9 && gMenu.phase != 0) || gMenu.row == 0xB) {
         if (get_session_mode_byte() == 1) {
-            frame = D_006FF350;
+            frame = gOptionsPageFrameOnline;
         } else {
-            frame = D_006FF1F0;
+            frame = gOptionsPageFrame;
         }
         draw_ui_sprites(frame, count_sprites(frame) - 3, -1);
         draw_menu_border();
@@ -741,14 +962,14 @@ void draw_options_screen(void) {
         return;
     }
     if (get_session_mode_byte() == 1) {
-        frame = D_006FF350;
+        frame = gOptionsPageFrameOnline;
     } else {
-        frame = D_006FF1F0;
+        frame = gOptionsPageFrame;
     }
     /* The page: frame and border. */
     draw_ui_sprites(frame, count_sprites(frame), -1);
     draw_menu_border();
-    labelPos = D_006FF4B0[0];
+    labelPos = gOptionsLabelSpots[0];
     /* match: the row counter is set before the label number, outside the loop head, and the place goes through x
        and y, as the original. */
     row = 0;
@@ -810,8 +1031,8 @@ void draw_options_screen(void) {
         label++;
     }
     /* Button layout: its letter and the three buttons it uses. */
-    layoutPos = D_006FF4F0;
-    set_active_font_cursor_xy(D_006FF4F0[0], D_006FF4F2[0]);
+    layoutPos = gOptionsLayoutSpots;
+    set_active_font_cursor_xy(gOptionsLayoutSpots[0], gOptionsLayoutSpotsY[0]);
     if (gMenu.row == 0) {
         set_active_font_packed_rgba(0x80808080);
     } else {
@@ -821,7 +1042,7 @@ void draw_options_screen(void) {
     text[6] = 0;
     text[5] = (s8)gOptions.buttonType + 'A';
     draw_text_at_cursor(text);
-    buttons = D_006FF540[gOptions.buttonType];
+    buttons = gOptionsLayoutButtons[gOptions.buttonType];
     set_active_font_cursor_xy(layoutPos[2], layoutPos[3]);
     draw_text_at_cursor(D_006FF530[buttons[0]]);
     set_active_font_cursor_xy(layoutPos[4], layoutPos[5]);
@@ -843,8 +1064,8 @@ void draw_options_screen(void) {
         draw_text_at_cursor(D_0070DEC0);
     }
     /* Stereo or mono, then music volume and effect volume. */
-    valuePos = D_006FF510;
-    set_active_font_cursor_xy(D_006FF510[0], D_006FF512[0]);
+    valuePos = gOptionsValueSpots;
+    set_active_font_cursor_xy(gOptionsValueSpots[0], gOptionsValueSpotsY[0]);
     if (gMenu.row == 2) {
         set_active_font_packed_rgba(0x80808080);
     } else {
@@ -863,7 +1084,7 @@ void draw_options_screen(void) {
     }
     draw_text_at_cursor(D_0070DEE0);
     set_active_font_cursor_xy(valuePos[4], valuePos[5]);
-    sprintf(text, D_0070DEF0, gOptions.bgmVol);
+    sprintf(text, kFmtOptionNumber, gOptions.bgmVol);
     draw_text_at_cursor(text);
     set_active_font_cursor_xy(valuePos[6], valuePos[7]);
     if (gMenu.row == 4) {
@@ -873,7 +1094,7 @@ void draw_options_screen(void) {
     }
     draw_text_at_cursor(D_0070DEF8);
     set_active_font_cursor_xy(valuePos[8], valuePos[9]);
-    sprintf(text, D_0070DEF0, gOptions.seVol);
+    sprintf(text, kFmtOptionNumber, gOptions.seVol);
     draw_text_at_cursor(text);
     if (gMenu.row == 5) {
         set_active_font_packed_rgba(0x80808080);
@@ -884,11 +1105,11 @@ void draw_options_screen(void) {
     /* Brightness, shown as a difference from the default (0x80). */
     value = gOptions.brightness - 0x80;
     if (value == 0) {
-        sprintf(text, D_0070DF08, value);
+        sprintf(text, kFmtBrightnessDefault, value);
     } else if (value > 0) {
-        sprintf(text, D_0070DF10, value);
+        sprintf(text, kFmtBrightnessAbove, value);
     } else {
-        sprintf(text, D_0070DEF0, value / 2);
+        sprintf(text, kFmtOptionNumber, value / 2);
     }
     draw_text_at_cursor(text);
     if (gMenu.row == 6) {
@@ -899,11 +1120,11 @@ void draw_options_screen(void) {
     set_active_font_cursor_xy(valuePos[12], valuePos[13]);
     /* The screen's place: left-right, then up-down (in steps of 2). */
     if (gOptions.adjustX == 0) {
-        sprintf(text, D_0070DF18, gOptions.adjustX);
+        sprintf(text, kFmtScreenXDefault, gOptions.adjustX);
     } else if (gOptions.adjustX > 0) {
-        sprintf(text, D_0070DF20, gOptions.adjustX);
+        sprintf(text, kFmtScreenXRight, gOptions.adjustX);
     } else {
-        sprintf(text, D_0070DF28, gOptions.adjustX);
+        sprintf(text, kFmtScreenXLeft, gOptions.adjustX);
     }
     draw_text_at_cursor(text);
     if (gMenu.row == 7) {
@@ -914,11 +1135,11 @@ void draw_options_screen(void) {
     set_active_font_cursor_xy(valuePos[14], valuePos[15]);
     value = gOptions.adjustY / 2;
     if (value == 0) {
-        sprintf(text, D_0070DF30, value);
+        sprintf(text, kFmtScreenYDefault, value);
     } else if (value > 0) {
-        sprintf(text, D_0070DF38, value);
+        sprintf(text, kFmtScreenYDown, value);
     } else {
-        sprintf(text, D_0070DF40, value);
+        sprintf(text, kFmtScreenYUp, value);
     }
     draw_text_at_cursor(text);
     flSetRenderState(RS_ZWRITE, 1);
@@ -930,9 +1151,7 @@ void draw_options_screen(void) {
    pool of 64 records: for each free record it moves the later records up one place. Two free records side by side
    are closed up only by one place, because the loop moves on after the shift. Runs when the player's own character
    starts in a room (Player_RoomStartOwn).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void deactivate_type_four_position_records(void) {
     PosRecord *src;
     PosRecord *dst;
@@ -974,14 +1193,10 @@ void deactivate_type_four_position_records(void) {
    to F), 1 vibration (turning it on gives a short buzz), 2 stereo or mono (File 1 only), 3 music volume (0 to 7), 4
    effect volume (0 to 7), 5 brightness, 6 the screen's place left-right, 7 up-down, 8 back to the defaults, 9 quit the
    game (a yes/no question), 10 close the page, 11 the quit's countdown.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 skips row 2 and has a row 12 (it runs func_1B3820, not named yet); on quitting it calls
-   Player_BecomeZombie where File 1 turns the player into a zombie, and also sets a game mark (gGame.unk2A,
-   not named yet). Runs every frame while the page is open (gameplay_ui_update_dispatch).
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 skips row 2 and has a row 12 (it runs func_1B3820, not named yet); on quitting it also
+   sets a game mark (gGame.unk2A, not named yet). Runs every frame while the page is open
+   (gameplay_ui_update_dispatch). */
 void update_options_screen(void) {
     Menu *menu;
     u16 pressed;
@@ -1161,13 +1376,13 @@ void update_options_screen(void) {
             }
             break;
         case 6:
-            /* The screen's place left-right (-10 to 10). */
+            /* The screen's place left-right (-10 to 10; PAL -16 to 16). */
             if ((buttons & CTRL_MENU_RIGHT) && gOptions.adjustX < ADJUST_LIMIT) {
-                gOptions.adjustX++;
+                gOptions.adjustX += ADJUST_X_STEP;
                 set_screen_adjust(gOptions.adjustX, gOptions.adjustY);
                 request_bank_zero_sound_event_two();
             } else if ((buttons & CTRL_MENU_LEFT) && gOptions.adjustX > -ADJUST_LIMIT) {
-                gOptions.adjustX--;
+                gOptions.adjustX -= ADJUST_X_STEP;
                 set_screen_adjust(gOptions.adjustX, gOptions.adjustY);
                 request_bank_zero_sound_event_two();
             }
@@ -1254,11 +1469,7 @@ void update_options_screen(void) {
         case 11:
             /* The countdown: when it ends our character is out of the game. */
             if (--menu->phase == 0) {
-#ifdef VERSION_F2
                 Player_BecomeZombie(&gPlayers[gGame.playerNo]);
-#else
-                Player_BecomeZombie(&gPlayers[gGame.playerNo]);
-#endif
                 gGame.ownCharOut = 1;
                 gGame.unkA6 = 1;
 #ifdef VERSION_F2
@@ -1290,10 +1501,7 @@ void update_options_screen(void) {
 
 #ifdef VERSION_F1
 /* Runs one frame of File 1's suspend question (menu page 5): "Suspend the game?" On yes it saves the game to the memory
-   card and marks it suspended; on no it closes the menu. When the game runs it: each frame while the question is up.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   card and marks it suspended; on no it closes the menu. When the game runs it: each frame while the question is up. */
 void SuspendScreen_Run(void) {
     Menu *menu;
     Ctrl *pad;
@@ -1386,7 +1594,8 @@ void SuspendScreen_Run(void) {
 }
 #else
 /* Runs one frame of the suspend question (menu screen 5): asks whether to suspend the game; on yes, saves it to the
-   memory card, clears it and closes the menu, on no, only closes the menu.
+   memory card, clears it and closes the menu; on no, throws away the kept game, turns the sound back on and closes the
+   menu.
    File 2 only. */
 void SuspendScreen_Run(void) {
     Menu *menu;

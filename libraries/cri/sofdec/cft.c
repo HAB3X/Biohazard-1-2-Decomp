@@ -2,11 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > cft.c */
 /* CRI CFT: changing the colour format of movie frames. Several conversions are empty in this version of the library.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cft.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#ifdef VERSION_F2   /* File 2's names for these */
-#define cft_max_alpha cftlibwork
-#endif
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cft.h"
 
 typedef struct CftPlane {
@@ -22,11 +18,11 @@ typedef struct CftArgbBuf {
     int stride;          /* the length of one line of it in memory, in bytes */
 } CftArgbBuf;
 
-typedef struct CftGifPacket {
+typedef struct CftColAdjTbl {
     int w[0x600];
-} CftGifPacket;
+} CftColAdjTbl;
 
-int cft_max_alpha = 0;
+int cftlibwork = 0;
 unsigned int cftyuvtbl[1536] = {
     0xFB59FB59U, 0x2000FB59U, 0xFBA4FBA4U, 0x2000FBA4U, 0xFBEEFBEEU, 0x2000FBEEU, 0xFC39FC39U, 0x2000FC39U,
     0xFC83FC83U, 0x2000FC83U, 0xFCCEFCCEU, 0x2000FCCEU, 0xFD18FD18U, 0x2000FD18U, 0xFD63FD63U, 0x2000FD63U,
@@ -221,7 +217,7 @@ unsigned int cftyuvtbl[1536] = {
     0xE79D2FE1U, 0x00000000U, 0xE7693047U, 0x00000000U, 0xE73530AEU, 0x00000000U, 0xE7013114U, 0x00000000U,
     0xE6CD317AU, 0x00000000U, 0xE69931E0U, 0x00000000U, 0xE6653246U, 0x00000000U, 0xE63132ACU, 0x00000000U,
 };
-CftGifPacket cftcoladjtbl = {{
+CftColAdjTbl cftcoladjtbl = {{
     0x00000000, 0x20000000, 0x00400040, 0x20000040, 0x00C000C0, 0x200000C0, 0x01000100, 0x20000100,
     0x01800180, 0x20000180, 0x01C001C0, 0x200001C0, 0x02400240, 0x20000240, 0x02800280, 0x20000280,
     0x03000300, 0x20000300, 0x03400340, 0x20000340, 0x03C003C0, 0x200003C0, 0x04000400, 0x20000400,
@@ -418,70 +414,56 @@ CftGifPacket cftcoladjtbl = {{
 /* match: one array; the toolchain note follows the version text's end with no padding between. */
 const char cft_ver_str[] = "\nCRI CFT/PS2EE Ver.1.33 Build:Jul 29 2003 15:13:52\n\0Append: GCC2096 SCE2800\n";
 extern char *volatile cft_version_ptr;
-int *CFT_GetVersionStr(void);
+int *CFT_GetLibWorkPtr(void);
 
 /* Starts the colour converter (the part that turns movie pictures, stored as brightness and colour, into red, green
    and blue for the screen). sfx_InitLibWork calls it once when the movie library starts up. The console's graphics
    chip counts see-through from 0 (clear) to 128 (fully solid).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cft.c CFT_Init
 void CFT_Init(void) {
     /* Note where the library's version text is ("CRI CFT/PS2EE Ver.1.33"), so it can be found in memory. */
     cft_version_ptr = (char *)cft_ver_str;
     /* Clear the largest see-through value, then set it to 128 (fully solid). */
-    *CFT_GetVersionStr() = 0;
+    *CFT_GetLibWorkPtr() = 0;
     CFT_SetMaxAlpha(128);
 }
 
 /* Would shut the colour converter down; there is nothing to do. SFX_Finish calls it when the movie library shuts down.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cft.c CFT_Finish
 void CFT_Finish(void) {
 }
 
-/* Gives the place in memory where the largest see-through value is kept. The name speaks of a version text, but the
-   code returns that place. CFT_GetMaxAlpha and CFT_SetMaxAlpha use it.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   How the games differ: File 2 also has its own copy in cft_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+/* Gives the place in memory where the colour converter keeps its one setting, the largest see-through value. CFT_Init,
+   CFT_GetMaxAlpha and CFT_SetMaxAlpha use it.
+   Name: from Monster Hunter's symbol table (CRI's own name); Digimon World 4's decomp calls it CFT_GetVersionStr. */
 // src: DW4 src/cri/cft.c CFT_GetVersionStr
-int *CFT_GetVersionStr(void) {
-    return &cft_max_alpha;
+int *CFT_GetLibWorkPtr(void) {
+    return &cftlibwork;
 }
 
 /* Sets the largest see-through value the colour converter writes (128 is fully solid on this console). CFT_Init sets
    128; SFX_SetMaxAlpha passes on a value the movie player asks for.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cft.c CFT_SetMaxAlpha
 void CFT_SetMaxAlpha(int max) {
-    *CFT_GetVersionStr() = max;
+    *CFT_GetLibWorkPtr() = max;
 }
 
 /* Gives the largest see-through value the colour converter writes (128 is fully solid). The see-through table
    builders below and SFX_GetMaxAlpha ask it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in cft_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cft.c CFT_GetMaxAlpha
 int CFT_GetMaxAlpha(void) {
-    return *CFT_GetVersionStr();
+    return *CFT_GetLibWorkPtr();
 }
 
 /* Would get ready to turn movie pictures stored as layers into 4-byte colour points. (Layers, "planes": the brightness
    of every point in one block of memory, and the two colour parts in two more, each a quarter of that size. A 4-byte
    colour point holds see-through, red, green and blue, one byte each.) It is empty in this version of the library:
    sfx_InitLibWork calls it once when the movie library starts up, and nothing happens.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: MH1-SYM 0x001BDC00 (DW4 src/cri/cft.c has the same empty body as CFT_Ycc420rgbToArgb8888)
 void CFT_InitYcc420plnToArgb8888(void) {
 }
@@ -489,9 +471,7 @@ void CFT_InitYcc420plnToArgb8888(void) {
 /* Would turn a movie picture stored as layers (brightness, then the two colour parts) into 4-byte colour points, with
    the library's own colour table. It is empty in this version of the library: sfxcnv_CallYcc420plnToArgb8888 calls it
    when no colour table is given, and nothing happens.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: MH1-SYM 0x001BDC08 (DW4 src/cri/cft.c has the same empty body as CFT_Ycc420plnToYcc422pix2)
 void CFT_Ycc420plnToArgb8888(void) {
 }
@@ -499,9 +479,7 @@ void CFT_Ycc420plnToArgb8888(void) {
 /* Would turn a movie picture stored as layers into 4-byte colour points, as the function above, but with a colour
    table the caller gives. It is empty in this version of the library: sfxcnv_CallYcc420plnToArgb8888 calls it when a
    colour table is given, and nothing happens.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: MH1-SYM 0x001BDC10 (DW4 src/cri/cft.c has the same empty body as CFT_Ycc420plnToY84C44)
 void CFT_Ycc420plnToArgb8888UserTable(void) {
 }
@@ -509,9 +487,7 @@ void CFT_Ycc420plnToArgb8888UserTable(void) {
 /* Would turn a movie picture stored as three layers (red, green and blue, each in its own block of memory) into
    4-byte colour points (see-through, red, green, blue). It is empty in this version of the library, and no code in
    either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: MH1-SYM 0x001BDC18 (DW4 src/cri/cft.c has the same empty body as CFT_InitYcc420mbToArgb8888)
 void CFT_Ycc420rgbToArgb8888(void) {
 }
@@ -519,9 +495,7 @@ void CFT_Ycc420rgbToArgb8888(void) {
 /* Would write the see-through part of each point of a picture stored as layers, through a table the caller gives. It
    is empty in this version of the library: sfxcnv_CnvAlphFulYcc420plnToArgb8888 calls it when a table is given, and
    nothing happens.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: MH1-SYM 0x001BDC58 (DW4 src/cri/cft.c has the same empty body as CFT_Ycc420plnToA256V)
 void CFT_Ycc420plnToA256UserTable(void) {
 }
@@ -529,27 +503,21 @@ void CFT_Ycc420plnToA256UserTable(void) {
 /* Would turn a depth movie stored as layers into 2-byte depth values. (A depth movie stores how far away each point
    is, so drawn objects can pass in front of it or behind it.) It is empty in this version of the library:
    sfxcnv_CnvFrmYcc420plnToZ calls it for 2-byte depth, and nothing happens.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cft.c CFT_Ycc420plnToZ16
 void CFT_Ycc420plnToZ16(CftYccPln *src, CftImage *img, int *table) {
 }
 
 /* Would turn a depth movie stored as layers into 4-byte depth values. It is empty in this version of the library:
    sfxcnv_CnvFrmYcc420plnToZ calls it for 4-byte depth, and nothing happens.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cft.c CFT_Ycc420plnToZ32
 void CFT_Ycc420plnToZ32(CftYccPln *src, CftImage *img, int *table) {
 }
 
 /* Would turn a depth movie stored block by block into 4-byte depth values. It is empty in this version of the
    library, and no code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cft.c CFT_Ycc420mbToZ32
 void CFT_Ycc420mbToZ32(void) {
 }
@@ -579,13 +547,11 @@ void CFT_Ycc420mbToZ32(void) {
    pass in front of it or behind it. The picture comes block by block: squares of 16 by 16 points, 1,024 bytes each
    (4 bytes a point). Each row of blocks holds the colour half first and the depth half after it. Each depth byte
    (0 to 255) is looked up in `table` to give its 4-byte depth. sfxcnv_CnvFrmArgb8888mbToZ calls it for each picture.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cft.c CFT_Argb8888mbToZ32
 void CFT_Argb8888mbToZ32(unsigned char **src, CftImage *img, int *table) {
-    int rows = img->height / 16;
-    int cols = img->width / 16;
+    int rows = img->width / 16;
+    int cols = img->height / 16;
     unsigned char *s = *src;
     int *column = img->base;
     int y, x;
@@ -621,23 +587,19 @@ void CFT_Argb8888mbToZ32(unsigned char **src, CftImage *img, int *table) {
 }
 
 /* Would build a colour-correction table for pictures in the half-width-colour layout (every two points share one
-   pair of colour parts). It is empty in this version of the library: sfxcnv_MakeYuv422ColAdjTbl (File 2) calls it,
+   pair of colour parts). It is empty in this version of the library: sfxcnv_MakeYuv422ColAdjTbl calls it,
    and nothing happens.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cft.c CFT_MakeYcc422ColAdjTbl
 void CFT_MakeYcc422ColAdjTbl(void *dst) {
 }
 
 /* Copies the ready-made colour-correction table (6,144 bytes) into the caller's memory. sfxcnv_MakeColAdjTbl passes
    its work on to it when colour correction is set up.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cft.c CFT_MakeArgb8888ColAdjTbl
 void CFT_MakeArgb8888ColAdjTbl(void *dstp) {
-    CftGifPacket *dst = dstp;
+    CftColAdjTbl *dst = dstp;
     *dst = cftcoladjtbl;
 }
 
@@ -645,9 +607,7 @@ void CFT_MakeArgb8888ColAdjTbl(void *dstp) {
    halved plus 1 (0 to 255 becomes 1 to 128, the chip's see-through range), into the see-through byte of the matching
    left-half point. The picture is in blocks of 16 by 16 points, 1,024 bytes each (4 bytes a point).
    sfxcnv_CnvAlphFulArgb8888mbToArgb8888mb calls it for each picture of such a movie.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/cft.c CFT_Argb8888mbToA256V
 void CFT_Argb8888mbToA256V(CftPlane *plane) {
     /* Rows of blocks (16 points high), and blocks in each half of a row (the width / 16, halved). */
@@ -680,9 +640,7 @@ void CFT_Argb8888mbToA256V(CftPlane *plane) {
    after the other), from a decoded picture whose right half is the see-through mask. Each mask point's brightness is
    looked up in the caller's `table`. sfxcnv_CnvAlphFulYcc420mbToArgb8888 calls it for each picture of such a movie.
    A decoded block is 384 bytes: 256 bytes of brightness (16 by 16 points), then two 64-byte colour parts.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/cft.c CFT_Ycc420mbToA256UserTable
 void CFT_Ycc420mbToA256UserTable(CftPlane *plane, CftArgbBuf *dest, unsigned char *table) {
     int rows = plane->height / 16;
@@ -719,9 +677,7 @@ void CFT_Ycc420mbToA256UserTable(CftPlane *plane, CftArgbBuf *dest, unsigned cha
    points of 4 bytes), from a decoded picture whose right half is the see-through mask. Each mask point's brightness
    is looked up in the caller's `table`. sfxcnv_CnvAlphFulYcc420mbToArgb8888mb calls it for each picture of such a
    movie.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/cft.c CFT_Ycc420mbToA256mbUserTable
 void CFT_Ycc420mbToA256mbUserTable(CftPlane *plane, CftArgbBuf *dest, unsigned char *table) {
     int rows = plane->height / 16;
@@ -756,9 +712,7 @@ void cftraw_CnvMbRAW8toPlaneARGB(unsigned char *src, int stride, unsigned char *
 /* Converts a decoded picture, block by block, from brightness and colour into red, green, blue and see-through, with
    a caller's colour table. The result stays in block order (1,024 bytes a block). sfxcnv_CnvYcc420mbToArgb8888mb and
    CFT_Ycc420mbToArgb8888mb call it for each picture.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void CFT_Ycc420mbToArgb8888mbUserTable(CftPlane *src, CftPlane *dest, void *table) {
     /* match: s is set before the loop too (row 0's value), as in CFT_Ycc420mbToA256mbUserTable; only this spelling
        rebuilds the game's exact machine code. It changes nothing the game does. */
@@ -784,9 +738,7 @@ void CFT_Ycc420mbToArgb8888mbUserTable(CftPlane *src, CftPlane *dest, void *tabl
    a caller's colour table. The result is an ordinary picture laid out line by line. The output's height is in its
    f4 and its width in f8 (see CftArgbBuf). sfxcnv_CnvYcc420mbToArgb8888 and CFT_Ycc420mbToArgb8888 call it for each
    picture.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void CFT_Ycc420mbToArgb8888UserTable(CftPlane *src, CftArgbBuf *dest, void *table) {
     /* match: s set before the loop too, as above. */
     unsigned char *s = src->base;
@@ -807,35 +759,27 @@ void CFT_Ycc420mbToArgb8888UserTable(CftPlane *src, CftArgbBuf *dest, void *tabl
     }
 }
 
-/* Converts a decoded picture into colour in block order, with the library's own colour table. Its first input,
-   though named `dst`, is the decoded picture it reads, and `src` is the colour picture it writes (the names are the
-   wrong way round). sfxcnv_CnvYcc420mbToArgb8888mb and sfxcnv_CnvAlphFulYcc420mbToArgb8888mb call it for each picture.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
-void CFT_Ycc420mbToArgb8888mb(void *dst, void *src) {
-    CFT_Ycc420mbToArgb8888mbUserTable(dst, src, cftyuvtbl);
+/* Converts a decoded picture (`src`) into colour in block order (`dst`), with the library's own colour table.
+   sfxcnv_CnvYcc420mbToArgb8888mb and sfxcnv_CnvAlphFulYcc420mbToArgb8888mb call it for each picture.
+   Name: from Monster Hunter's symbol table (CRI's own name). */
+void CFT_Ycc420mbToArgb8888mb(void *src, void *dst) {
+    CFT_Ycc420mbToArgb8888mbUserTable(src, dst, cftyuvtbl);
 }
 
-/* Converts a decoded picture into an ordinary colour picture laid out line by line, with the library's own colour
-   table. Its first input, though named `dst`, is the decoded picture it reads, and `src` is the colour picture it
-   writes (the names are the wrong way round). sfxcnv_CnvYcc420mbToArgb8888 and sfxcnv_CnvAlphFulYcc420mbToArgb8888
-   call it for each picture.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
-void CFT_Ycc420mbToArgb8888(void *dst, void *src) {
-    CFT_Ycc420mbToArgb8888UserTable(dst, src, cftyuvtbl);
+/* Converts a decoded picture (`src`) into an ordinary colour picture laid out line by line (`dst`), with the library's
+   own colour table. sfxcnv_CnvYcc420mbToArgb8888 and sfxcnv_CnvAlphFulYcc420mbToArgb8888 call it for each picture.
+   Name: from Monster Hunter's symbol table (CRI's own name). */
+void CFT_Ycc420mbToArgb8888(void *src, void *dst) {
+    CFT_Ycc420mbToArgb8888UserTable(src, dst, cftyuvtbl);
 }
 
-/* Builds a colour table for movies that are see-through by brightness. A movie point is stored as a brightness and
-   two colour parts (how much bluer and how much redder than grey it is). The table has 256 rows for each of the three,
-   holding its share of red, green and blue (the standard television formula, with each share times 64). The
-   brightness rows also get a see-through value: fully clear below `lo`, fully solid above `hi`, and a ramp between.
-   Mode 1 turns that upside down (dark is solid). SFXA_MakeAlpLumiTbl calls it when a movie of this kind is set up.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+/* Builds a colour table for movies that are see-through by brightness. A movie point is stored as a brightness and two
+   colour parts (how much bluer and how much redder than grey it is). The table has 256 rows for each of the three,
+   holding its share of red, green and blue (the standard television formula, with each share times 64). The brightness
+   rows also get a see-through value: fully clear below `lo`, fully solid above `hi`, and a ramp between. Mode 1 turns
+   the two ends round (solid below `lo`, clear above `hi`). SFXA_MakeAlpLumiTbl calls it when a movie of this kind is
+   set up.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 void CFT_MakeArgb8888AlpLumiTbl(int mode, int lo, int hi, CftEntry *t) {
     int max;
     int i;
@@ -871,6 +815,8 @@ void CFT_MakeArgb8888AlpLumiTbl(int mode, int lo, int hi, CftEntry *t) {
     range = hi - lo;
     scale = (double)max / (double)range;
     if (mode == 1) {
+        /* @bug: the ramp still rises with the brightness here, and `j` counts from 255 down, not from `hi`, so it does
+           not meet the solid end at `lo` and the clear end at `hi`. */
         for (i = 0, j = 255; i < 256; i++, j--) {
             if (i < lo) {
                 t[i].v[3] = max << 6;
@@ -897,9 +843,7 @@ void CFT_MakeArgb8888AlpLumiTbl(int mode, int lo, int hi, CftEntry *t) {
    clear black; 16 to 127 are half see-through, with their brightness stretched to the full range; 128 to 143 are
    solid white; from 144 up they are solid, with brightness running back down from white. SFXA_MakeAlp3Tbl passes its
    work on to it when a movie of this kind is set up.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void CFT_MakeArgb8888Alp3Tbl(CftEntry *t) {
     int max;
     int i;

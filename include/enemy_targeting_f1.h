@@ -25,7 +25,6 @@ s32 Enemy_CanTargetPlayer(DrawObjFull *a, s16 idx);
 f32 Enemy_MeasurePlayerDistance(Thing *t, s8 p);
 u8 Enemy_IsHiddenFromPlayer(Actor *o, s8 p);
 s32 Char2_IsInMotion41(DrawObjFull *o);
-/* match: declared s32 here so Enemy_ScoreTargetInView casts its return through s16 before adding half of a. */
 void Enemy_DecayInterest(Thing *t, u32 dist, u8 kind, u8 row, u8 col);
 void Enemy_RaiseInterest(Thing *t, DrawObjFull *target, s32 dist, u8 row, u8 group, u8 slot, f32 mult);
 void Enemy_PickBestPlayer(Thing *t, s16 range);

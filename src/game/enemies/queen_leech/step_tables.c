@@ -1,14 +1,11 @@
 /* BOTH GAMES | game > enemies > queen leech > step_tables.c */
-/* The Queen Leech (enemy type 19): its table of actions, and the tables of steps inside three of them.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The Queen Leech (enemy type 19): its table of actions, and the tables of steps inside three of them. */
 #include "queen_leech_steps.h"
 
 /* The actions, by the number in act[0]. */
 EnemyStep D_006FB870[6] = {
     QueenLeech_Init, /* 0: set up */
-    QueenLeech_RunMovingAction, /* 1: waiting and watching */
+    QueenLeech_RunWaitAction, /* 1: waiting and watching */
     QueenLeech_RunAttackAction, /* 2: attacking */
     QueenLeech_RunHurtAction, /* 3: hurt */
     QueenLeech_PlayDeath, /* 4: dying */

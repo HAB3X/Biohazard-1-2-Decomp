@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > tentacle tip > tentacle_tip_turns.c */
-/* The tentacle tip (enemy type 55): walking to its target and turning to face it.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The tentacle tip (enemy type 55): walking to its target and turning to face it. */
 
 #include "common.h"
 #include "ver.h"
@@ -29,7 +26,7 @@ void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 a);
 void Licker_SetMotion(Thing *t, s32 motion, f32 start);
 void Licker_ChangeAction(Thing *t, s32 act, s32 step);
-void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
+void TentacleTip_PlayOrContinueMotion(Thing *t, s32 motion, f32 start);
 void TentacleTip_ChooseAction(Thing *t);
 
 /* Move, step 4: the tentacle tip walks toward its target.
@@ -37,16 +34,12 @@ void TentacleTip_ChooseAction(Thing *t);
     What the player sees: it crawls at the character (animation 1), steering by at most about 4 degrees a frame.
    Runs every frame while it is in action 1, step 4.
    In: t, the tentacle tip. Out: nothing; when its time runs out (5 to 10 seconds) or the target is within 100 game
-   units, it chooses its next action.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   units, it chooses its next action. */
 void TentacleTip_WalkToTarget(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        Variant_KeepOrPickMotion(t, 1, 0.0f);
+        TentacleTip_PlayOrContinueMotion(t, 1, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         /* 0x16C (364) is about 2 degrees (0x10000 is a full turn); times gFrameStep (2) about 4 degrees a frame */
         t->turnStep = gFrameStep * 0x16C;
@@ -71,16 +64,12 @@ void TentacleTip_WalkToTarget(Thing *t) {
     row). Otherwise the same as TentacleTip_WalkToTarget.
 
    Runs every frame while it is in action 1, step 5; you see it crawl at a player faster. In: t, the tentacle tip.
-   Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Out: nothing. */
 void TentacleTip_WalkToTargetB(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        Variant_KeepOrPickMotion(t, 2, 0.0f);
+        TentacleTip_PlayOrContinueMotion(t, 2, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->turnStep = gFrameStep * 0x16C;
         break;
@@ -106,19 +95,15 @@ void TentacleTip_WalkToTargetB(Thing *t) {
    straight ahead, or its time runs out.
     Runs every frame while it is in action 1, step 6. It turns by at most turnStep a frame: 0x16C (about 2 degrees)
    times gFrameStep, about 4 degrees a frame.
-   In: t, the tentacle tip. act[3] holds the move step to go on to. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the tentacle tip. act[3] holds the move step to go on to. Out: nothing. */
 void TentacleTip_TurnToTarget(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
         if (t->targetAngle < 0) {
-            Variant_KeepOrPickMotion(t, 3, 0.0f);
+            TentacleTip_PlayOrContinueMotion(t, 3, 0.0f);
         } else {
-            Variant_KeepOrPickMotion(t, 4, 0.0f);
+            TentacleTip_PlayOrContinueMotion(t, 4, 0.0f);
         }
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->turnStep = gFrameStep * 0x16C;

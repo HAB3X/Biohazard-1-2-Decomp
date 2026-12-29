@@ -3,8 +3,7 @@
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/sj_mem.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/sj_err.h"
@@ -31,9 +30,7 @@ void SJMEM_Reset(SJMEM sjmem);
 void SJMEM_Reset(SJMEM sjmem);
 
 /* Puts a fixed-memory pipe back to the start: all of its data is waiting again.
-   Name: CRI's, from Monster Hunter's symbol list. SJMEM_Create calls it for each new pipe.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. SJMEM_Create calls it for each new pipe. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Reset
 void SJMEM_Reset(SJMEM sjmem)  {
     sjmem->read_pos = 0;

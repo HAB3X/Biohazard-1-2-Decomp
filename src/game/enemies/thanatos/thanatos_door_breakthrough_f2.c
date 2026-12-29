@@ -4,10 +4,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   units. */
 
 #include "thanatos_door.h"
 #include "thanatos_door_breakthrough_f2_decls.h"
@@ -16,7 +13,7 @@
 
    What the player sees: Thanatos stands at the door it came through, waits a moment, then bursts in (animation 0x12).
     Runs every frame while Thanatos is in action 9, step 0 (File 2's table jtbl_0074C8B8).
-   In: t, Thanatos. Its enemy set's entry in D_0071A054 says which door (under 16) or which other way in. Out: nothing;
+   In: t, Thanatos. Its enemy set's place says which door (under 16) or which other way in. Out: nothing;
    at the end it chooses what to do next and forgets its targets.
 
    The pieces, by the number in act[2]:
@@ -28,11 +25,7 @@
         2  play it to its end
 
    Player flag 0x50 (what it marks is not known yet; Thanatos's chase and attack actions set it too) is set here,
-   except in scenarios 21 to 23 (Showdown 1 to 3).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   except in scenarios 21 to 23 (Showdown 1 to 3). */
 void Thanatos_StepDoorBreakthroughF2(Thing *t) {
     s32 door;
 
@@ -44,7 +37,7 @@ void Thanatos_StepDoorBreakthroughF2(Thing *t) {
         t->castsShadow = 1;
         t->doorPending = 0;
         t->doorAction = 0;
-        door = D_0071A054[t->set].v;
+        door = gEnemySets[t->set].place;
         if (!(gOptionsScenario[0] >= 21 && gOptionsScenario[0] <= 23)) { /* File 2 skips it in scenarios 21 to 23 */
             PlayerFlag_Put(0x50, 1, 0);
         }

@@ -1,8 +1,6 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > drawing > one_line_of_text.c */
 /* NETWK.BIN: two drawing helpers of the lobby's web browser: one line of text (dialog boxes and the status bar use it),
-   and a rectangle filled with part of a picture (the browser draws its pictures with it).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   and a rectangle filled with part of a picture (the browser draws its pictures with it). */
 #include "capcom/types_4.h"
 #include "common.h"
 #include "libc/string_3.h"
@@ -18,14 +16,10 @@
    (alpha), red, green and blue, one byte each. Red, green and blue are halved to the graphics chip's scale (where 128
    is full brightness) and the alpha is set to 128 (solid). Nothing is drawn for an empty text, for the browser's
    shared empty text (D_005F35B8), or for a line off the screen. The first and third values are not used.
-   Name: worked out from what it does.
 
    @bug: every '%' of the text is turned into a space, because the text printer reads '%' as the start of a code for
    a number to fill in. It does this in the caller's own text, not a copy: the status bar passes the page's address,
-   so an address with a '%' is changed in the browser's memory.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   so an address with a '%' is changed in the browser's memory. */
 void Page_DrawTextLine(u8 unused, u32 color, u8 bold, u8 size, f32 x, f32 y, char *text) {
     char *p;
     s32 r, g, b;
@@ -61,15 +55,13 @@ void Page_DrawTextLine(u8 unused, u32 color, u8 bold, u8 size, f32 x, f32 y, cha
 }
 
 /* Draws part of the current picture (from texel u0, v0 to u1, v1; a texel is one pixel of the picture) into the screen
-   rectangle at x, y of size w, h (in pixels of the 640 by 448 page), behind everything else (at zMax, the farthest
-   depth). Prim_DrawSprite calls it for the browser's pictures; the player sees the page's pictures, marks and boxes.
-   x and w are scaled from 640 to the screen's real width. Always returns 1; nothing is drawn while drawing is off.
+   rectangle at x, y of size w, h (in pixels of the 640 by 448 page), behind the lobby's windows, which have negative
+   depths (at zMax, the near end of the scene's). Prim_DrawSprite calls it for the browser's pictures; the player sees
+   the page's pictures, marks and boxes. x and w are scaled from 640 to the screen's real width. Always returns 1;
+   nothing is drawn while drawing is off.
    Name: from Monster Hunter 2's decomp.
 
-   How the games differ: File 2 stops one texel before u1 here; File 1's caller does that itself, for v1 too.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   How the games differ: File 2 stops one texel before u1 here; File 1's caller does that itself, for v1 too. */
 s32 Prim_Sprite(Sprite *s) {
     s32 ox;
     s32 oy;

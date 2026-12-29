@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > scripts > room_model_turn.c */
 /* GAME.BIN: room script instruction 0x95 (149), which lets the player swing one of the room's models (a door that
-   turns with the player) when a room countdown runs out or an event flag arrives, in both script tables.
-   Games: Both games.
-   Versions: Japanese. */
+   turns with the player) when a room counter runs out or an event flag arrives, in both script tables. */
 #include "common.h"
 #include "ver.h"
 #include "object.h"
@@ -12,19 +10,14 @@
 #include "job.h"
 #include "room_model_turn.h"
 
-/* Gives countdown number index of the current room. Each room has 24 countdowns in File 1 and 32 in File 2; each
-   holds frames left, and the game counts it down while a switch is held (room_counters_f1.c).
-   Used by the two script instructions below. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Gives counter number index of the current room (24 a room in File 1, 32 in File 2). File 1 counts it down while a
+   switch is held (room_counters_f1.c); in File 2 it is mostly a door's health (Door_DamageAndTellOthers).
+   Used by the two script instructions below. */
 static inline u16 *RoomCounter(s32 index) {
-    return &VER(gRoomCounters, D_004776E0)[gOptions.room][index];
+    return &VER(gRoomCounters, gRoomCountersF2)[gOptions.room][index];
 }
 
-/* Whether event flag n is set (not 0: set). Used by the two script instructions below. Name: worked out from what it
-   does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Whether event flag n is set (not 0: set). Used by the two script instructions below. */
 static inline s32 RoomEventSet(u32 n) {
     u32 *w = &gEventFlags[n >> 5];
 
@@ -38,9 +31,7 @@ static inline s32 RoomEventSet(u32 n) {
    countdown is then cut to 0). It then tells the player's interaction job in that slot to finish (and clears that
    job's player flag when it has one), starts the model's turn (mode 6 when the mode number is not 0) and sets the
    flag. In single play it uses our own player's jobs; online, player 0's. Answers 0 (go on).
-   Runs from the room's script; you see the model swing round with the player. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs from the room's script; you see the model swing round with the player. */
 s32 Scr_TriggerRoomModelTurn(u32 *args) {
     s32 modelIndex = args[0];
     s32 mode = args[1];
@@ -93,11 +84,8 @@ s32 Scr_TriggerRoomModelTurn(u32 *args) {
    clears the job's player flag, lets go of the job's claim (the mark that stops two players using one thing at once)
    and ends the job. And it always uses our own player.
    Answers 0 (go on). Runs from the room's script in single play; you see the model swing round with the player.
-   Name: worked out from what it does (first given by a fan's label list). The name does not fit: it starts no
-   callback.
-   Games: Both games.
-   Versions: Japanese. */
-s32 script_op_start_actor_callback(u32 *args) {
+   Name: from a fan's label list. */
+s32 Scr_TriggerRoomModelTurnOffline(u32 *args) {
     s32 table = args[0];
     s32 sel = args[1];
     s32 col = args[2];

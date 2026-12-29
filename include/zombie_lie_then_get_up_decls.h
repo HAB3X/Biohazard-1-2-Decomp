@@ -24,7 +24,6 @@
 
 void Enemy_EnterAction(Thing *t, s32 act, s32 step);
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
-extern Row60S D_0071A04E[];
 extern u8 gFrameStep;
 void Enemy_ForgetTargets(Thing *t);
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);

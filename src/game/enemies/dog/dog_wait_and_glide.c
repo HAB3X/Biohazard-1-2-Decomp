@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > enemies > dog > dog_wait_and_glide.c */
 /* Cerberus, the zombie dog (enemy type 2): waiting hidden for its enemy set (Dog_WaitOutDelayStep) and gliding to the
-   pose another player's machine sent (Dog_GlideToSentPose).
-
-   Games: Both games.
-   Versions: Japanese. */
+   pose another player's machine sent (Dog_GlideToSentPose). */
 
 #include "common.h"
 #include "ver.h"
@@ -33,13 +30,9 @@ void Dog_ChangeMotion(Thing *t, s32 id, f32 blend);
      2  when the timer runs out: its hidden step is kept as 4 (step 3 plus 1), the other players are told (message
         50, the hidden step) and it drops in (action 5, step 3)
    Each frame walls do not stop it, nothing can hit it, it is not put on the floor and its animation does not move it.
-   Runs every frame of the step; you see nothing until the dog drops in.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame of the step; you see nothing until the dog drops in. */
 void Dog_WaitOutDelayStep(Thing *t) {
-    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nobody pushes it */
     t->noFloor = 1; /* it is not put on the floor */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
@@ -57,7 +50,7 @@ void Dog_WaitOutDelayStep(Thing *t) {
         break;
     case 2:
         if (--t->timer1 < 0) {
-            FIELD(t, u8, VER(0xC2B, 0xC48)) = 4;
+            t->hiddenStep = 4;
             gEnemySets[t->set].hiddenStep = 4;
             Enemy_SendChangedMessage(t, 0x32);
             Dog_StartAction(t, 5, 3);
@@ -75,13 +68,9 @@ void Dog_WaitOutDelayStep(Thing *t) {
         when the sender said it was running
      1  each frame move and turn a share. On the last frame put it exactly where it was sent, and take the sent
         action, step, piece, variant and timers
-   Each frame walls do not stop it, nothing can hit it and its animation does not move it.
-   Name: worked out from what it does.
+   Each frame walls do not stop it, nobody pushes it and its animation does not move it.
 
-   How the games differ: File 2's running animation is 7.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2's running animation is 7. */
 void Dog_GlideToSentPose(Thing *t) {
 
     t->moveFlags = 5;

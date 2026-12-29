@@ -4,10 +4,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "ver.h"
@@ -48,10 +45,7 @@ s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 frames);
    wide (about 100 degrees), becomes its target and it attacks (Thanatos_PickAttack).
    Runs every frame it is in action 8, step 0: entry 0 of the table D_0023B2A0 (Thanatos_GoToNextRoom) points at it;
    you see it stride off towards a door.
-   How the games differ: File 2 calls its own versions of two helpers.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 calls its own versions of two helpers. */
 void Thanatos_WalkToDoorStep(Thing *t) {
     ThanatosDoorLinkView *v = (ThanatosDoorLinkView *)t;
     ThanatosGoalView *g = (ThanatosGoalView *)t;

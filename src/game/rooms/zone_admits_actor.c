@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > rooms > zone_admits_actor.c */
-/* Whom a zone of the room is for.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Whom a zone of the room is for. */
 
 #include "common.h"
 #include "game.h"
@@ -11,18 +8,15 @@
 #include "enums/actor_type.h"
 
 /* Whether a zone of kind 1 takes the player, NPC or enemy that touches it. A zone that waits for an item to be used
-   on it (forWhom 2) or is switched off (mode 6) takes nobody. Otherwise the zone's `who` decides (ZONE_FOR_ values):
+   on it (way 2) or is switched off (mode 6) takes nobody. Otherwise the zone's `who` decides (ZONE_FOR_ values):
    an NPC is taken only by a zone for all, an enemy by one for all or for enemies, and a player by one for all or for
    players like it, and only on the console that player plays on.
-   Name: worked out from what it does.
-   How the games differ: File 2 has one more kind of zone, for one character whoever plays it.
 
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 has one more kind of zone, for one character whoever plays it. */
 s32 Zone_AdmitsActor(Zone *zone, DrawObjFull *o) {
     AudienceZone *z = (AudienceZone *)zone;
 
-    if (z->forWhom == 2) {
+    if (z->way == 2) {
         return 0;
     }
     if (z->mode == 6) {

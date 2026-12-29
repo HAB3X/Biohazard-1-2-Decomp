@@ -1,7 +1,6 @@
 /* FILE 1 ONLY | game > enemies > zombie > zombie_slope_and_door_f1.c */
 /* Zombie (type 1), File 1 only: the loops that go to a destination on a slope (Zombie_GoSlopePlusLoop,
-   Zombie_GoSlopeMinusLoop), the start of going around an obstacle, the lying down action (Zombie_LieDowned) and the
-   starts of coming in by a door.
+   Zombie_GoSlopeMinusLoop), the start of going around an obstacle and the starts of coming in by a door.
 
    When the game runs them: each piece runs every frame the zombie is in it. Times: a count set as N / gFrameStep is
    N 60ths of a second (gFrameStep is 2 in normal play, which runs 30 frames a second); a plain count lowered by 1 a
@@ -11,10 +10,7 @@
    act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"; docs/enemies/zombie.md
    lists them in words). Steps and pieces are numbered from 0. Door states (Switch_GetStatus) are listed in
    zombie_enemy45_f2.c's top comment: 1 and 6 the way is open, 4 an ordinary shut door, 5 a door it waits at, 2 and 3
-   shut by the room's flags.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   shut by the room's flags. */
 
 #include "common.h"
 #include "ver.h"
@@ -43,12 +39,12 @@ typedef struct {
     f32 x;
     f32 y;
     f32 z;
-    u8 pad44[0xBDA - 0x44];
+    u8 pad44[ENM(0xBDA) - 0x44];
     s16 turnStep;
     u8 padBDC[0xC44 - 0xBDC];
     f32 goal[3];
     u8 padC50[0xD45 - 0xC50];
-    s8 exitDir;
+    s8 slope;
 } SlopeDestView;
 
 s32 Coll_DoorLockAhead(Thing *t, f32 *off, s16 ang, f32 *hit, f32 *normal);
@@ -59,7 +55,7 @@ typedef struct {
     u8 step;
     u8 padB[0x38 - 0xB];
     V3 pos;
-    u8 pad44[0xC37 - 0x44];
+    u8 pad44[ENM(0xC37) - 0x44];
     u8 flag;
     u8 padC38[0xC44 - 0xC38];
     V3 route;
@@ -72,8 +68,6 @@ typedef struct {
 
 void Zombie_GoAroundObstacleStart(Thing *t);
 
-extern u8 D_0071A054[];
-extern Row60S D_0071A06E[];
 void create_three_model_works();
 s32 Char_StartDoorOrPose(s32 mode, s32 id, Thing *t);
 void Switch_SetUpFromZone(Thing *t, s32 id);
@@ -94,10 +88,7 @@ s32 Char_FindPosePlace(s32 id, Thing *t, Vec3 *pos, s32 *yaw, s32 z);
 /* A File 1 zombie going uphill to the point its chase round an obstacle picked: it walks on, and at any frame it may
    grab or attack its target instead (Zombie_ChooseActionByTargetHeight). Otherwise it turns toward its goal and ends
    the step when it is within 50 units of the goal or no longer on an uphill slope. You see it climb toward you.
-   Runs every frame it is in action 1, step 15 (Zombie_GoSlopePlus), piece 1.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 15 (Zombie_GoSlopePlus), piece 1. */
 void Zombie_GoSlopePlusLoop(Thing *t) {
     SlopeDestView *v = (SlopeDestView *)t;
     f32 dx;
@@ -110,7 +101,7 @@ void Zombie_GoSlopePlusLoop(Thing *t) {
         Enemy_TurnTowardPoint(t, v->goal, v->turnStep);
         dx = v->goal[0] - v->x;
         dz = v->goal[2] - v->z;
-        if (Math_SafeSqrt(dx * dx + dz * dz) <= 50.0f || v->exitDir != 1) {
+        if (Math_SafeSqrt(dx * dx + dz * dz) <= 50.0f || v->slope != 1) {
             Enemy_EndAction(t);
         }
     }
@@ -119,10 +110,7 @@ void Zombie_GoSlopePlusLoop(Thing *t) {
 /* The same as Zombie_GoSlopePlusLoop going downhill: it walks on, may grab or attack its target at any frame, turns
    the same way toward its goal, and ends the step within 50 units of the goal or once it is no longer on a downhill
    slope.
-   Runs every frame it is in action 1, step 16 (Zombie_GoSlopeMinus), piece 1.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 16 (Zombie_GoSlopeMinus), piece 1. */
 void Zombie_GoSlopeMinusLoop(Thing *t) {
     SlopeDestView *v = (SlopeDestView *)t;
     f32 dx;
@@ -135,7 +123,7 @@ void Zombie_GoSlopeMinusLoop(Thing *t) {
         Enemy_TurnTowardPoint(t, v->goal, v->turnStep);
         dx = v->goal[0] - v->x;
         dz = v->goal[2] - v->z;
-        if (Math_SafeSqrt(dx * dx + dz * dz) <= 50.0f || v->exitDir != -1) {
+        if (Math_SafeSqrt(dx * dx + dz * dz) <= 50.0f || v->slope != -1) {
             Enemy_EndAction(t);
         }
     }
@@ -144,10 +132,7 @@ void Zombie_GoSlopeMinusLoop(Thing *t) {
 /* Starts a File 1 zombie walking (motion 8) round an obstacle to its destination. It heads straight for the
    destination when nothing blocks the line, or when what is in the way is a door in lock state 1 (one it can open);
    when a wall blocks it, it heads for the next route point on the way round. Then the next piece.
-   Runs once, as piece 0 of action 1, step 17 (Zombie_GoAroundObstacle).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs once, as piece 0 of action 1, step 17 (Zombie_GoAroundObstacle). */
 void Zombie_GoAroundObstacleStart(Thing *t) {
     SlopeRouteView *v = (SlopeRouteView *)t;
     s32 blocked;
@@ -193,10 +178,7 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
    it walks in; a door it waits at, it stands (piece 2); an ordinary door, the door opens while it waits a second
    (piece 3); shut, it waits in the doorway (piece 4); kinds 1 to 6, 0x27 and 0x28, it waits in the doorway. With no
    request it stays at piece 0. You see a zombie come through a door.
-   Runs every frame it is in action 7 (Zombie_UseDoor), step 4 (Zombie_ComeInDoor), piece 0.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 4 (Zombie_ComeInDoor), piece 0. */
 void Zombie_ComeInDoorStart(Thing *t) {
     SavedView *v = (SavedView *)t;
     Vec3 off;
@@ -209,7 +191,7 @@ void Zombie_ComeInDoorStart(Thing *t) {
     }
     v->active = 0; /* no door request yet */
     v->kind = 0;
-    id = D_0071A054[t->set * 0x60]; /* its set's door (place, byte 0x24) */
+    id = gEnemySets[t->set].place; /* its set's door (place, byte 0x24) */
     Char_StartDoorOrPose(1, id, t); /* puts it at the door's spot (saved, savedYaw) and may set a door request */
     t->rot[1] = v->savedYaw;
     *(Vec3 *)t->pos = v->saved;
@@ -220,7 +202,7 @@ void Zombie_ComeInDoorStart(Thing *t) {
     flvecRotY(&off.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
     t->pos[0] += off.x;
     t->pos[2] += off.z;
-    FIELD(t, Vec3, 0xD48) = *(Vec3 *)t->pos; /* its door spot (0xD48) */
+    FIELD(t, Vec3, ENM(0xD48)) = *(Vec3 *)t->pos; /* its door spot (0xD48) */
     if (v->active != 0) { /* a door request: its kind (the door zone's kind) picks the piece */
         switch (v->kind) {
         default:
@@ -230,8 +212,8 @@ void Zombie_ComeInDoorStart(Thing *t) {
         case 7: /* kind 7: the door swings open as it walks in (piece 1) */
             t->act[2] = 1;
             t->shadow = 1;
-            FIELD(t, u8, 0xD7A) = 1;
-            t->timer1 = D_006E56E0[D_0071A06E[t->set].v]; /* one of eight walk-in times (30 a second) */
+            FIELD(t, u8, ENM(0xD7A)) = 1;
+            t->timer1 = D_006E56E0[gEnemySets[t->set].walkTimeRow]; /* one of eight walk-in times (30 a second) */
             Zombie_SetMotionBlend(t, 8, 0);
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             Switch_SetUpFromZone(t, id);
@@ -243,8 +225,8 @@ void Zombie_ComeInDoorStart(Thing *t) {
             case 6:
                 t->act[2] = 1;
                 t->shadow = 1;
-                FIELD(t, u8, 0xD7A) = 1;
-                t->timer1 = D_006E56E0[D_0071A06E[t->set].v];
+                FIELD(t, u8, ENM(0xD7A)) = 1;
+                t->timer1 = D_006E56E0[gEnemySets[t->set].walkTimeRow];
                 Zombie_SetMotionBlend(t, 8, 0);
                 Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
                 Switch_SetUpFromZone(t, id);
@@ -256,7 +238,7 @@ void Zombie_ComeInDoorStart(Thing *t) {
                 break;
             case 4: /* an ordinary door: it opens (the door model moves) while the zombie waits a second (piece 3) */
                 t->act[2] = 3;
-                FIELD(t, u8, 0xD7A) = 1;
+                FIELD(t, u8, ENM(0xD7A)) = 1;
                 t->timer1 = 0x1E;
                 Actor_StartDoorModelProgram(t, v->arg);
                 Zombie_SetMotionBlend(t, 0, 0);
@@ -288,10 +270,7 @@ void Zombie_ComeInDoorStart(Thing *t) {
    its spot by the door's pose place (Char_FindPosePlace; nothing more happens this frame when there is none) and
    trips any door zone within 50 units of the point 60 units in front of it, which sets its door request. Then the
    same choice of piece by the request's kind and the door's state.
-   Runs every frame it is in action 7 (Zombie_UseDoor), step 6 (Zombie_ComeInLinkedDoor), piece 0.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 6 (Zombie_ComeInLinkedDoor), piece 0. */
 void Zombie_ComeInLinkedDoorStart(Thing *t) {
     SavedView *v = (SavedView *)t;
     u8 bank;
@@ -304,7 +283,7 @@ void Zombie_ComeInLinkedDoorStart(Thing *t) {
 
     t->visible = 1; /* drawn */
     t->shadow = 0;
-    id = D_0071A054[t->set * 0x60];
+    id = gEnemySets[t->set].place;
     if (read_zone_link_endpoint(id, &bank, &unused1, &unused2)) {
         if (bank != 0) {
             Char_StartDoorOrPose(1, id, t);
@@ -335,7 +314,7 @@ void Zombie_ComeInLinkedDoorStart(Thing *t) {
         flvecRotY(&off.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
         t->pos[0] += off.x;
         t->pos[2] += off.z;
-        FIELD(t, Vec3, 0xD48) = *(Vec3 *)t->pos;
+        FIELD(t, Vec3, ENM(0xD48)) = *(Vec3 *)t->pos;
         if (v->active != 0) {
             switch (v->kind) {
             default:
@@ -345,8 +324,8 @@ void Zombie_ComeInLinkedDoorStart(Thing *t) {
             case 7:
                 t->act[2] = 1;
                 t->shadow = 1;
-                FIELD(t, u8, 0xD7A) = 1;
-                t->timer1 = D_006E56E0[D_0071A06E[t->set].v];
+                FIELD(t, u8, ENM(0xD7A)) = 1;
+                t->timer1 = D_006E56E0[gEnemySets[t->set].walkTimeRow];
                 Zombie_SetMotionBlend(t, 8, 0);
                 Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
                 Switch_SetUpFromZone(t, id);
@@ -358,8 +337,8 @@ void Zombie_ComeInLinkedDoorStart(Thing *t) {
                 case 6:
                     t->act[2] = 1;
                     t->shadow = 1;
-                    FIELD(t, u8, 0xD7A) = 1;
-                    t->timer1 = D_006E56E0[D_0071A06E[t->set].v];
+                    FIELD(t, u8, ENM(0xD7A)) = 1;
+                    t->timer1 = D_006E56E0[gEnemySets[t->set].walkTimeRow];
                     Zombie_SetMotionBlend(t, 8, 0);
                     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
                     Switch_SetUpFromZone(t, id);
@@ -371,7 +350,7 @@ void Zombie_ComeInLinkedDoorStart(Thing *t) {
                     break;
                 case 4:
                     t->act[2] = 3;
-                    FIELD(t, u8, 0xD7A) = 1;
+                    FIELD(t, u8, ENM(0xD7A)) = 1;
                     t->timer1 = 0x1E;
                     Actor_StartDoorModelProgram(t, v->arg);
                     Zombie_SetMotionBlend(t, 0, 0);

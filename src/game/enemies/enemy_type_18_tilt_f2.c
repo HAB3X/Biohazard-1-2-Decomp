@@ -6,13 +6,10 @@
 #include "enemy_type_18_tilt_f2_names.h"
 
 /* Enemy type 18: tilts it to the floor under its front and its back, whose distance goes by its span; level while it
-   does action 5 or has no floor, and as it is during the start of a lunge.
-   Runs when Enemy18_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   does action 5 or has no floor, and left as it is while it clings to its target.
+   Runs when Enemy18_Update calls it. */
 void Enemy18_TiltToFloor(Thing *t) {
-    SpiderSpan *span = (SpiderSpan *)t;
+    Enemy18Reach *span = (Enemy18Reach *)t;
     f32 z;
     u8 kindA;
     u8 kindB;
@@ -35,7 +32,7 @@ void Enemy18_TiltToFloor(Thing *t) {
         return;
     }
     {
-        z = D_002492A4 * span->front;
+        z = gSwellFullRed * span->front;
         offA.z = z + span->ahead;
         flvecRotY(&offA.x, D_0024928C * (f32)(s32)(u16)t->rot[1] / 65536.0f);
         Vec3_Add(&probeA.x, &offA.x, t->pos);
@@ -73,6 +70,7 @@ void Enemy18_TiltToFloor(Thing *t) {
                     hyp = kTinyX;
                 }
                 angle = flArcCos(horiz / hyp);
+                /* match: the extra cast and mask before the minus; without them three instructions are missing. */
                 if (ptB.y <= ptA.y) {
                     t->rot[0] = -(s16)((s16)(0.5f + 65536.0f * angle / D_0024928C) & 0xFFFF);
                 } else {

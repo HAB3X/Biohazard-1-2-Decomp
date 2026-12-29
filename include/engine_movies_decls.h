@@ -4,6 +4,17 @@
 
 #include "common.h"
 
+/* The message movies by scenario: names and their file numbers in the movie archive. */
+typedef struct {
+    char *name;
+    u8 fid;
+} MsgMovie;
+
+typedef struct {
+    s32 scenario;       /* -1 ends the table */
+    MsgMovie *movies;   /* ends with a NULL name */
+} ScenarioMsgMovies;
+
 void Movie_Destroy(void);
 s32 Movie_FindMessageMovieId(const char *name);
 void Movie_FreeGsMemory(void);
@@ -29,5 +40,9 @@ void play_ending_movie(s32 n);
 void update_movie(void);
 s32 flPS2psAddQueue(u32 *pkt);
 void flPS2_Mem_move64();
+
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL)
+void set_movie_speed_up(s32 on);
+#endif
 
 #endif

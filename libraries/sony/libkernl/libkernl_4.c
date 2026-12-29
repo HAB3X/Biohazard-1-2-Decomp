@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > libkernl_4.c */
 /* main: Sony and C runtime library code (libkernl).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libgcc/types_7.h"
 
@@ -41,9 +40,7 @@ extern int Deci2Call(int cmd, void* arg);
 
 /* Takes a channel of the developer's debugging cable for one user at a time. It sends the console's debugging
    request 8 ("lock"). In: `a`, the channel. No code in either game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games; File 2 also has its own copy in deci2_2_f2.c.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SYPHON src/lib/libkernl/libkernl_4.c sceDeci2ExLock
 void sceDeci2ExLock(int a) { int r[4]; r[0] = a; Deci2Call(-8, r); }
 #undef Deci2Call
@@ -53,9 +50,7 @@ void sceDeci2ExLock(int a) { int r[4]; r[0] = a; Deci2Call(-8, r); }
 /* Lets go of a channel taken with sceDeci2ExLock. It sends the console's debugging request 9 ("unlock"). In: `a`,
    the channel.
    No code in either game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games; File 2 also has its own copy in deci2_2_f2.c.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SYPHON src/lib/libkernl/libkernl_4.c sceDeci2ExUnLock
 void sceDeci2ExUnLock(int a) {
     int params[1];

@@ -8,26 +8,26 @@
 
 /*
  * The dial-up settings CpInetPppStart reads. prot_00 lays them
- * out in one block: NetAuthCfg at its start, the modem options after
+ * out in one block: NetDialParam at its start, the modem options after
  * it, then NetDialCfg and NetDialArg.
  */
 typedef struct NetModemCfg {
     s16 opt[5];         /* the five modem options; opt[0] is 0-6 */
 } NetModemCfg;
 
-typedef struct NetAuthCfg {
-    s16 flag;           /* 0 or 1; prot_00 swaps it */
-    s16 authKind;       /* NET_PPP_AUTH_* */
-    char *authText;
-} NetAuthCfg;
+typedef struct NetDialParam {
+    s16 dialType;       /* 0 tones, 1 pulses (MyDialType); _reset_dialtype swaps it */
+    s16 hasOutsideLine; /* 1 when outsideLine holds something to dial */
+    char *outsideLine;
+} NetDialParam;
 
 typedef struct NetDialCfg {
     NetModemCfg *modem; /* 0x00 */
-    NetAuthCfg *auth;   /* 0x04 */
-    s16 *lineMode;      /* 0x08: the line mode */
+    NetDialParam *dial; /* 0x04 */
+    s16 *lineMode;      /* 0x08: PppRecognize, 0 to 3 (which way each number is is not known) */
     char *chat0;        /* 0x0C: the modem's chat scripts (CpInetPppGetATScript) */
     char *chat1;        /* 0x10 */
-    char *confText;     /* 0x14: a text after the chat scripts, always empty */
+    char *dialNumber;   /* 0x14: the phone number to dial (MyDialNumber) */
     char *authName;     /* 0x18 */
     char *authKey;      /* 0x1C */
 } NetDialCfg;
@@ -140,19 +140,15 @@ typedef char NetMsgState_size_check[(sizeof(NetMsgState) == 0x12) ? 1 : -1];
 
 /* Why AVE's PPP went down, where the connection handles it. */
 #define NET_PPP_ERR_RETRY 1         /* redial while retries last */
-#define NET_PPP_ERR_FLAG 2          /* redial with the other flag (in prot_00) */
-#define NET_PPP_ERR_LINEMODE 5      /* redial with the next line mode (in prot_00) */
+#define NET_PPP_ERR_FLAG 2          /* redial with the other dial type (in prot_00) */
+#define NET_PPP_ERR_LINEMODE 5      /* redial with the next PppRecognize setting (in prot_00) */
 #define NET_PPP_ERR_BUSY 12         /* redial while retries2 last */
 
-/* The PPP phase (AveInfo.phase). */
+/* The PPP phase (NetConnInfo.phase). */
 #define NET_PPP_PHASE_DOWN 0
 #define NET_PPP_PHASE_UP 4
 #define NET_PPP_PHASE_OTHER 8       /* a phase AVE gave that CpInetPppGetStatus doesn't know */
 #define NET_PPP_ERR_OTHER 11        /* a PPP error CpInetPppGetStatus doesn't know */
-
-/* NetPppConf.authKind: whether the authentication text is sent */
-#define NET_PPP_AUTH_NONE 0         /* an empty text */
-#define NET_PPP_AUTH_TEXT 1         /* the authentication text */
 
 /* What CpInetDnsLookUp and its neighbours return */
 #define NET_DNS_ERROR (-1)          /* AVE_ERR_RPC or AVE's -1 */

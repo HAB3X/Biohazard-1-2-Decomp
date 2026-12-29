@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > char_step_tilt_turn_f2_decls.h */
+/* FILE 2 ONLY | include > char_step_tilt_turn_f2_decls.h */
 #ifndef CHAR_STEP_TILT_TURN_F2_DECLS_H
 #define CHAR_STEP_TILT_TURN_F2_DECLS_H
 

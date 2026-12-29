@@ -2,9 +2,7 @@
 /* NETWK.BIN: the lobby servers already tried, and the restart of the lobby's screens.
  *
  * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
- * contributors; LICENSES/borrowed-mh1.txt): src/lobby/b/lb_bz23.c.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+ * contributors; LICENSES/borrowed-mh1.txt): src/lobby/b/lb_bz23.c. */
 #include "capcom/lobby_f.h"
 #include "netwk_ver.h"
 #include "lobby_accounts_and_records_decls.h"
@@ -16,10 +14,8 @@
    Monster Hunter's). It adds the first 20 bytes of the chosen account's record (gChosenAccount: the account screens
    copy the picked account there, its name first) to the list of ones that failed (gBadLobbyServers;
    gBadLobbyServerCount counts them). The list holds 10; later ones are not kept. Runs when the connection is lost and
-   the lobby goes to its connection-lost screens (enter_screen_mode).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the lobby goes to its connection-lost screens (ConnEnded_Open).
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005B5D70
 void cnLbc_Set_NgServerId(void) {
     /* Room in the list (10 at most): add this one. */
@@ -33,10 +29,7 @@ void cnLbc_Set_NgServerId(void) {
    or dropped on purpose. It resets the connection, stops the lobby's per-frame jobs, wipes the lobby screens' notes
    (0xB8B4 bytes in File 1, 0x79F4 in File 2), goes to lobby screen 3, the screen that connects to the lobby
    server again, and clears any fade of the screen (FrontEnd_ClearFade). The mail screens, the results and rankings
-   screens and the account screens call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   screens and the account screens call it. */
 void Lobby_StartOver(void) {
     LobbyConnect_Reset();
     clear_overlay_callback_pool();

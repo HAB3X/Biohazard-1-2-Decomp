@@ -1,11 +1,9 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SIF_DMA_TRANSFER_H
 #define SIF_DMA_TRANSFER_H
 
-#include "sdk/common_12.h"
 
 /* DMA bus addresses and transfer controls occupy four 32-bit words. */
 typedef struct sifDmaTransfer_t {

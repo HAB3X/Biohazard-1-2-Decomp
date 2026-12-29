@@ -29,7 +29,7 @@ typedef struct {
     s16 rot[3];
     u8 pad96[VER(0x54A, 0x546) - 0x96];
     s16 moveKind;
-    u8 pad54C[VER(0xC82, 0xC9E) - (VER(0x54A, 0x546) + 2)];
+    u8 pad54C[ENM_VER(0xC82, 0xC9E) - (VER(0x54A, 0x546) + 2)];
     u8 gliding;
     u8 padC83[VER(0xCA4, 0xCBC) - (VER(0xC82, 0xC9E) + 1)];
     Vec3 savedPos;
@@ -63,10 +63,10 @@ typedef struct {
 extern HunterStepSet gAlphaHunterMidRangePicks;
 extern u8 gFrameStep;
 extern f32 kTwoPi;
-extern f32 D_00239E3C;
+extern f32 gHunterHopGravity;
 extern HunterWork *gHunterWork;
 extern u8 gEnemySetTimer[];
-extern Vec3 D_006DAF18;
+extern Vec3 gHunterLeapStep;
 extern HunterPoseSource *gHunterPoseSources[];
 extern EnemySet gEnemySets[];
 

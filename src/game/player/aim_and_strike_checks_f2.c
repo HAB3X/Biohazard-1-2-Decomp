@@ -20,10 +20,7 @@ static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
 
 /* From a weapon held ready: an automatic one (flag 8) is lowered when its button is let go or it is empty; else what
    the weapon does next. Returns 1 when a step started.
-   Runs when Char_CheckAimStep calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_CheckAimStep calls it. */
 s32 Char_CheckReadyWeapon(DrawObjFull *o) {
     u32 flags;
     u32 pad;
@@ -65,13 +62,10 @@ s32 Char_CheckReadyWeapon(DrawObjFull *o) {
     return 0;
 }
 
-/* While aiming and turning left: fire, step, aim at another target, reload while moving, or stop turning. Returns 1
-   when a step started.
-   Runs when Char_CheckAimStep calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Char_CheckAimTurnLeft(DrawObjFull *o) {
+/* While aiming and turning right: fire, step, aim at another target, walk with the weapon drawn, or stop turning.
+   Returns 1 when a step started.
+   Runs when Char_CheckAimStep calls it. */
+s32 Char_CheckAimTurnRight(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o) != 0) {
         return 1;
     }
@@ -109,12 +103,9 @@ s32 Char_CheckAimTurnLeft(DrawObjFull *o) {
     return 0;
 }
 
-/* Char_CheckAimTurnLeft for turning right.
-   Runs when Char_CheckAimStep calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Char_CheckAimTurnRight(DrawObjFull *o) {
+/* Char_CheckAimTurnRight for turning left.
+   Runs when Char_CheckAimStep calls it. */
+s32 Char_CheckAimTurnLeft(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o) != 0) {
         return 1;
     }
@@ -154,10 +145,7 @@ s32 Char_CheckAimTurnRight(DrawObjFull *o) {
 
 /* After a strike: the button pressed in time makes the next one follow, pressed at another time spoils it. Returns 1
    when a step started.
-   Runs when Char_CheckAimStep calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_CheckAimStep calls it. */
 s32 Char_CheckNextStrike(DrawObjFull *o) {
     ComboTimes *t = D_007293F8[o->aimHeight];
 
@@ -167,7 +155,7 @@ s32 Char_CheckNextStrike(DrawObjFull *o) {
     switch (o->act[2]) {
     case 2:
         if (o->ctrl.pressed & CTRL_CONFIRM) {
-            if (((ActorF2 *)o)->motionTracks >= t->from && ((ActorF2 *)o)->motionTracks <= t->to) {
+            if (((ActorF2 *)o)->motionFrame >= t->from && ((ActorF2 *)o)->motionFrame <= t->to) {
                 o->act[2] = 3;
                 return 1;
             }
@@ -177,7 +165,7 @@ s32 Char_CheckNextStrike(DrawObjFull *o) {
         break;
     case 5:
         if (o->aimHeight == 1 && (o->ctrl.pressed & CTRL_CONFIRM)) {
-            if (((ActorF2 *)o)->motionTracks >= t->from2 && ((ActorF2 *)o)->motionTracks <= t->to2) {
+            if (((ActorF2 *)o)->motionFrame >= t->from2 && ((ActorF2 *)o)->motionFrame <= t->to2) {
                 o->act[2] = 6;
                 return 1;
             }
@@ -187,7 +175,7 @@ s32 Char_CheckNextStrike(DrawObjFull *o) {
         break;
     case 8:
         if (o->aimHeight == 1 && (o->ctrl.pressed & CTRL_CONFIRM)) {
-            if (((ActorF2 *)o)->motionTracks >= t->from3 && ((ActorF2 *)o)->motionTracks <= t->to3) {
+            if (((ActorF2 *)o)->motionFrame >= t->from3 && ((ActorF2 *)o)->motionFrame <= t->to3) {
                 o->act[2] = 9;
                 return 1;
             }
@@ -215,8 +203,6 @@ static inline s32 item_held(u8 item) {
     return gRoomItems[item][0];
 }
 
-/* Games: File 2 only.
-   Versions: Japanese. */
 /* Puts away an item in hand that is gone, and looks up which weapon the character holds.
    File 2 only. */
 static inline void check_hand_item(DrawObjFull *o) {
@@ -246,7 +232,7 @@ static inline void aim_at_target(DrawObjFull *o) {
         if (to->model == NULL || (bones = ((BonesOfModel *)to->model)->bones, bones[0] == NULL)) {
             at = *(Vec3 *)to->pos;
         } else {
-            at = *(Vec3 *)bones[to->unk551]->m[3];
+            at = *(Vec3 *)bones[to->aimBone]->m[3];
         }
         heading = Geom_HeadingTo(o->pos, &at);
         Angle_Ease(&o->rot[1], &o->rot[1], &heading, 1.0f, 4.0f);
@@ -264,10 +250,8 @@ static inline void raise_gun(DrawObjFull *o) {
 }
 
 /* The weapon is ready: what the character does next, by its buttons and what is near.
-   Runs when Char_CheckAimStep, Char_CheckAimTurnLeft, Char_CheckAimTurnRight and 9 more call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_CheckAimStep, Char_CheckAimTurnRight, Char_CheckAimTurnLeft and 9 more call it.
+   Name: from a fan's label list. */
 s32 Char_StepReadyWeapon(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o) != 0) {
         return 1;
@@ -359,10 +343,7 @@ s32 Char_StepReadyWeapon(DrawObjFull *o) {
 
 /* Step 0x32, walking with the weapon drawn: what the character does next, by its buttons and what is near.
    match: a goto here, as the original jumps the same way.
-   Runs when Char_CheckAimStep, Char_CheckAimTurnLeft, Char_CheckAimTurnRight and 2 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_CheckAimStep, Char_CheckAimTurnRight, Char_CheckAimTurnLeft and 2 more call it. */
 s32 Char_CheckWalkWithWeapon(DrawObjFull *o) {
     u32 flags;
     u8 kept;

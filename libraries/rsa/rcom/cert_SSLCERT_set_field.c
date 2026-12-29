@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > cert_SSLCERT_set_field.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c).
    SSLCERT_set_field: stores a provider function in its slot, 1 to 59.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the donor headers' and sources' names for these */
 #define sslcert_methods D_00720430
@@ -59,7 +58,7 @@ typedef struct SSLCERT_METHOD_TABLE {
     void *store_ctx_set_error_fn;          /* 172 case49 X509_STORE_CTX_set_error */
     void *store_ctx_get_error_depth_fn;    /* 176 case50 X509_STORE_CTX_get_error_depth */
     void *store_ctx_get_current_cert_fn;   /* 180 case59 X509_STORE_CTX_get_current_cert */
-    void *reserved_28_fn;                  /* 184 case 28 (the switch has no case 28) */
+    void *reserved_28_fn;                  /* 184 case28; nothing in the game sets it */
     void *do_application_cb_fn;            /* 188 case29 static */
     void *do_verify_cb_fn;                 /* 192 case30 static */
     void *check_private_key_fn;            /* 196 case32 X509_check_private_key */
@@ -79,9 +78,7 @@ extern SSLCERT_METHOD_TABLE sslcert_methods;
    game leave out the readers it does not need. Out: 1, or 0 for a number with no place (0, 20 and 56 to 58 have
    none, nor any number above 59).
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. SSLCERT_normal_setup calls it
-   for each reader, when the online code sets up its certificate readers.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   for each reader, when the online code sets up its certificate readers. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_set_field
 int SSLCERT_set_field(which, fn)
 int which;

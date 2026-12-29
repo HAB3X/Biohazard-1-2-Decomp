@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_rand.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_rand.c). BN_rand of RCOM: the random bytes come
    from R_rand_bytes on the random object rng, the buffer has one more byte, buf[1] is set only when there are two
-   bytes, and a failed allocation reports no error.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   bytes, and a failed allocation reports no error. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -14,9 +13,7 @@
    that many bits; when `top` asks, the top two are set; when `bottom` asks, the lowest is set (an odd number). Keys
    are made from such numbers. Out: 1, or 0 when memory runs out.
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The security code makes such
-   numbers while the game sets up a secure connection to the online servers.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   numbers while the game sets up a secure connection to the online servers. */
 // src: OPENBN ref/rcom-1.1.0/bn_rand.c BN_rand
 #line 13
 

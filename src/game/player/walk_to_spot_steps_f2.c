@@ -7,9 +7,7 @@
 
 /* Walks to its spot, sets the event flag it was given, and slides to where its motion is to start.
    Runs as entry 218 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Char_WalkToSpotThenSlideWithMotion(DrawObjFull *o) {
     f32 v[3];
     f32 nf;
@@ -79,10 +77,7 @@ void Char_WalkToSpotThenSlideWithMotion(DrawObjFull *o) {
 
 /* Step 0xC3: walks to its spot, waits there for five seconds unless it is told to go on, then plays the way out in two
    motions.
-   Runs as entry 195 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 195 of the table that Char_RunKindStep reads. */
 void Char_WalkToSpotAndWaitThere(DrawObjFull *o) {
     f32 v[3];
 

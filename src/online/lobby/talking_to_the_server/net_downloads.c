@@ -3,10 +3,7 @@
    then asks for each file 0x200 bytes (512) at a time and puts each part in its place as it arrives. Start at
    Download_RunJob.
 
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_downloads.c.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_downloads.c. */
 #include "capcom/lbnet_proto.h"
 #include "netwk_front.h"
 #include "netwk_ver.h"
@@ -27,9 +24,7 @@ int __cnet_SendReq_DlData(u8 file, int off, int n); /* the definition takes int 
 /* Asks the server for n bytes of one file (by its number in the server's list), starting off bytes into it (command
    0x6882); done hears the answer. Gives back the number of the waiting request, or -1 when all 128 are in use and
    nothing was sent. Runs each frame the download job asks for the next part (Download_RunJob).
-   Name: worked out from what it does, in the form of Capcom's names for its other requests.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: worked out from what it does, in the form of Capcom's names for its other requests. */
 // src: MH2 0x007018F0
 int cnLBS_Read_DlData(u8 file, int off, int n, void (*done)()) {
     int slot = __cnetSub_Set_BgProcess(1, 0, done);
@@ -48,10 +43,7 @@ int cnLBS_Read_DlData(u8 file, int off, int n, void (*done)()) {
    Name: worked out from what it does, in the form of Capcom's names for its other requests.
 
    Code note: the file table is reached through CnetSys_w; by its own address the code is three instructions shorter
-   than the original.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   than the original. */
 void _cnet_RecvFromLbs_AnswerDlData(void) {
     u8 file;
     u32 off;
@@ -79,9 +71,7 @@ void _cnet_RecvFromLbs_AnswerDlData(void) {
 
 /* Runs when the answer to the file list request arrives: tells the download job the list is in (1), so it goes on to
    the files, or that the request failed (2).
-   Name: worked out from what it does, in the form of Capcom's names for its other requests.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: worked out from what it does, in the form of Capcom's names for its other requests. */
 void __cnet_CallBack_Result_DlFileList(CNET_RES res) {
     if (res.val == 0) {
         CnetSys_w.burst[11].res = 1;
@@ -93,9 +83,7 @@ void __cnet_CallBack_Result_DlFileList(CNET_RES res) {
 /* Hears the answer to one part of a download: counts the part for the download job, or sets the count to 100 when it
    failed (a mark well past any file's count of parts; the job itself waits on the bytes received, not on this count).
    Runs when that answer arrives.
-   Name: worked out from what it does, in the form of Capcom's names for its other requests.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: worked out from what it does, in the form of Capcom's names for its other requests. */
 void __cnet_CallBack_Result_DlData(NetResult res) {
     if (res.val == 0) {
         CnetSys_w.burst[11].res++;
@@ -110,10 +98,7 @@ void __cnet_CallBack_Result_DlData(NetResult res) {
    list could not be had. Runs after async_request_begin starts it, once the login finishes. The job keeps the file it
    is on (a08) and the place in it where the next part starts, in bytes (a0C); its step is x21.
    Step map: 0 ask for the list; 1 wait for it (no files: 4; failed: 5); 2 ask for the next part; 3 wait until the file
-   is complete, then the next file (2) or done (4); 4 answer 0; 5 answer -1.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   is complete, then the next file (2) or done (4); 4 answer 0; 5 answer -1. */
 void Download_RunJob(int slot) {
     CNET_RES res;
     CNET_BURST *job = &CnetSys_w.burst[11];

@@ -5,12 +5,9 @@
 #include "common.h"
 #include "talk_update_f2.h"
 
-/* Once a frame: what our characters say by the buttons and the others by what was sent, then the next line of every
-   character and NPC.
-   Runs when Game_UpdateFrame calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Once a frame: what our own character says by the buttons and, offline, the partners by the line they asked for
+   (said), then the next line of every character and NPC.
+   Runs when Game_UpdateFrame calls it. */
 void Talk_Update(void) {
     Npc *n;
     TalkChar *p;
@@ -53,15 +50,15 @@ void Talk_Update(void) {
                     p->unkDAC = 0;
                     p->unkDAD = 0;
                     p->unkDE4 = 0;
-                    p->calm = 0;
+                    p->nearDeath = 0;
                 } else {
-                    p->calm = Virus_GetPercent(p) >= 90.0f;
+                    p->nearDeath = Virus_GetPercent(p) >= 90.0f;
                     p->unkDE4 = 0;
                     if (p->unkDAD == 0 && p->room != ((TalkChar *)gPlayers)[gGamePlayerNo[0]].room) {
                         p->unkDAC = 0;
                         p->unkDAD = 0;
                         p->unkDE4 = 0;
-                        p->calm = 0;
+                        p->nearDeath = 0;
                     }
                 }
                 p->said = 0;
@@ -85,5 +82,5 @@ void Talk_Update(void) {
         Talk_AfterLine(n);
     }
     Speech_UpdateAll();
-    Talk_CountSaid();
+    Talk_CountTimers();
 }

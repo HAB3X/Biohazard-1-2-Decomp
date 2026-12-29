@@ -37,7 +37,7 @@ extern u16 D_0023A798[4];
 extern s32 D_003639A0[]; /* [0]: lights */
 extern s32 D_0036399C[];
 extern s32 D_003639A4[];
-void Material_AnimateFrames(DrawObjFull *p);
+void Material_AnimateFrames(MaterialAnim *o);
 void ColorProg_TickGlobal(Obj250L *p);
 
 extern Vec3 D_006D7B18;

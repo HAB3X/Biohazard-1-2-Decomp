@@ -1,155 +1,25 @@
 # Roadmap
 
-The goal: both Japanese games — *Biohazard Outbreak* (SLPM-65428, "f1") and *Biohazard Outbreak File 2*
-(SLPM-65692, "f2") — decompiled to C that rebuilds the original executables byte-for-byte, then built as a
-native PC game from the same source. The PC build plays online on the Obsrv servers alongside PS2 and PCSX2
-players, and supports the English fan translation.
+State on 29 December 2026. Current numbers are in [PROGRESS.md](../PROGRESS.md).
 
-Why Japanese: Obsrv only emulates the Japanese online service (KDDI + DNAS). Nobody captured the US/EU
-service (SNAP), so US/EU builds cannot reach Obsrv. See [NETWORK.md](NETWORK.md).
+## Done
 
-Each phase ends with a check that a machine can run. "Done" means the check passes. The dated notes under a phase are
-its history, not the current state: for that, see PROGRESS.md.
+- Both Japanese versions rebuild byte for byte, all 19 programs.
+- Every function in the Japanese function lists matches. Nearly everything outside DNAS is C. About 165 routines a game
+  were assembly originally, and about 25 library functions a game are pasted assembly.
+- The programs changed by the English patch rebuild too ([TRANSLATION.md](TRANSLATION.md)).
+- USA and Europe build from the same tree, 91% to 98% matched without DNAS.
 
-The project does not stop when every function matches. After that come names and descriptions for the code, a PC game
-built from it, and the other releases of both games (Phase 8).
+## Now
 
-## Phase 0: Project setup ✅
+- Match what is left on the USA and Europe discs ([DECOMPILING.md](DECOMPILING.md)).
 
-- `configure.py` takes your own disc image, extracts the executable, checks its sha1, surveys it and runs splat.
-- `tools/build.py` reassembles everything and verifies a byte-identical executable.
-- `tools/firewall.py` keeps game data out of git (CI and pre-commit).
-- **Check:** the pipeline rebuilds synthetic PS2-shaped ELFs (with, without and fully stripped section headers)
-  byte-for-byte. Done on 2026-10-11.
+## Next
 
-## Phase 1: Byte-identical baseline from assembly (both games) ✅
+1. DNAS, Sony's online check. C covers 61% of the code bytes of File 1's `NETDNAS`, 70% of File 2's and 29% of
+   `INSDNAS`, mostly RSA's library. Most of Sony's own code is assembly.
+2. Names. About 900 functions are still called `func_XXXXXXXX`, and many struct members and globals have no name.
+3. The prototypes: File 1's Japanese preview (November 2003) and USA beta (December 2003), and File 2's USA review
+   build (January 2005).
 
-- Each game is a main ELF plus Metrowerks `MWo3` overlays: 9 binaries for File 1, 10 for File 2
-  ([LAYOUT.md](LAYOUT.md)). `configure.py` extracts and hashes all of them and writes one splat config each.
-- `config/<ELF>/main.yaml` splits the ELF's single load segment into EE code and the VU/data region by hand.
-- **Check:** `python -I tools/build.py f1 f2` prints OK for all 19 targets. Done on 2026-10-11.
-- Left for Phase 2: split the main ELF's data region (VU microcode, kernel-patch code, .data/.rodata/.sdata)
-  and each overlay's .data into proper sections.
-
-## Phase 2: Pin the compilers and map the binary (started)
-
-- 2026-10-11: game code is Metrowerks 3.0.x; `build.py` links decompiled C in place of asm, and 7 File 1
-  `game` functions are in `src/`, byte-identical ([COMPILER.md](COMPILER.md), [DECOMPILING.md](DECOMPILING.md)).
-- 2026-10-11: the boot path's system layer (IOP modules, memory, DMA queue, GS setup) is in C; `NON_MATCHING`
-  marks functions that are written but not byte-identical yet. Code layout: Sony libraries 0x100000-0x11DFFF,
-  CRI ADX/Sofdec 0x11E000-0x17FFFF, Sony pad/memory card/dbc 0x180000-0x188FFF, Capcom engine and game
-  0x189000-0x1D7FFF.
-
-
-1. Run the compiler test in [COMPILER.md](COMPILER.md) on 10–20 small functions per game. Both ELFs say
-   `MW MIPS C Compiler (2.4.1.01)` and the overlays are Metrowerks `MWo3`, so start with mwcps2 2.4.
-   Record the exact ids and flags.
-2. Split `.text` into libraries vs game code. Identify Sony SDK, CRI ADX/Sofdec and Capcom library functions
-   by signature: compare against symbol-bearing builds of other Capcom PS2 games and PS2 SDK objects of the same version.
-3. Cross-match f1 and f2: `tools/xmatch.py` already finds ~49% of File 2's code bytes identical in File 1
-   (89% of the main ELF, all of `nethttp`). Each shared function is decompiled once and built for both games.
-4. Find translation-unit boundaries (string/rodata grouping, alignment gaps) and split `text` into per-file
-   subsegments.
-- **Check:** `build.py` links C objects; one matched function per game is in `src/` and both builds stay OK.
-
-## Phase 3: Decompile
-
-- Order: small leaf functions → libraries already matched elsewhere (CRI ADXT exists in recvx-decomp) →
-  game systems in the order the PC port needs them: boot/main loop, file I/O, input, then rendering
-  front-end, then gameplay, then networking.
-- Track progress per game in `build/<ELF>/progress.json` (functions and bytes matched); list on decomp.dev
-  once there is a public repo.
-- Use m2c for first drafts, decomp.me scratches for hard functions, and decomp-permuter for register allocation.
-- **Check:** progress grows every week; both builds stay OK on every commit.
-
-## Phase 4: IOP side
-
-- List the IOP modules on each disc (`tools/iso_list.py`). Sony's modules (CDVD, pad, memory card, network
-  stack) get replaced on PC, not decompiled. Capcom's own modules, such as a sound driver, get decompiled.
-- **Check:** every IRX on the disc is classified as "replace on PC" or "decompile".
-
-## Phase 5: PC port (from the same source) (started)
-
-- 2026-10-11: a 32-bit Windows build runs the decompiled `main()` natively ([PCPORT.md](PCPORT.md)).
-
-
-A `PLATFORM_PC` build compiles the decompiled C with a modern compiler and links a platform layer in place
-of the PS2 libraries:
-
-| PS2 piece | PC replacement |
-|---|---|
-| libgraph/libdma/GIF/GS packets | native renderer (Vulkan or D3D11/12); start with a slow "packet → GS" reference path for debugging, then native renderers per draw type (OpenGOAL's approach) |
-| VU1 microcode | port each microprogram to CPU/GPU code; never emulate VU1 |
-| VU0 macro / MMI | C helpers (SSE) |
-| CDVD + AFS | read files straight from the user's disc image |
-| SPU2 + sound driver | software mixer; ADX via vgmstream-style decoder |
-| Sofdec movies | FFmpeg |
-| pad / memory card | SDL input; save files on disk |
-| network stack | see Phase 6 |
-
-The game logic stays at its original 30 Hz tick, which online play needs; rendering can interpolate on top later.
-- **Check:** f2 boots to the title screen, then plays a scenario offline, from a user-supplied image.
-
-## Phase 6: Online on Obsrv
-
-- Keep the game's own network code (lobby protocol and in-game messages) unchanged. The server relays
-  in-game packets without reading them, so PS2 peers accept only exactly what a PS2 would send.
-- Replace only the transport: Sony's network IOP stack becomes native sockets; DNAS and the KDDI login pages
-  go over HTTPS to the same hosts Obsrv answers on (legacy TLS ciphers, HTTP/1.0).
-- f1 only: the server pushes the v1.01 code patch; the PC build must ship v1.01 behaviour built from source.
-- Test against a local copy of the open-source server (AGPL, `corbin-zip/bioserver`) with PCSX2 clients first;
-  go live on Obsrv only with the admins' agreement.
-- **Check:** a mixed PC + PCSX2 room on a local server completes a scenario without desync.
-
-## Phase 7: English (baseline done ✅)
-
-- 2026-10-11: the v2.1 patch was measured ([TRANSLATION.md](TRANSLATION.md)): text data plus one instruction per
-  game. `f1en`/`f2en` targets rebuild byte-identical.
-- Remaining: support Silent Hell & REfan988's English patch (GPL-3.0) by building the patched executable as a third and
-  fourth target (`f1en`, `f2en`) and reading the patched data files from the user's patched image. See
-  [TRANSLATION.md](TRANSLATION.md).
-- **Check:** the PC build shows English text from a user-patched image and still plays with unpatched JP players.
-
-## Phase 8: Every version of both games (queued, decided 2026-12-11)
-
-Every release of both games joins the decomp, so the project holds everything there is to learn from them, and a
-player can run any version and still play with everyone else.
-
-Versions (all compared with the Japanese games on 2026-12-11, by a comparison kept outside this repository):
-
-| Version | Functions that differ from Japan's |
-|---|---|
-| File 1 USA v1.01, v2.00 | about 3,600 each |
-| File 1 Europe (5 languages, no online) | about 4,240 |
-| File 2 USA | about 3,980 |
-| File 2 Europe (5 languages) | about 4,700 |
-| File 1 USA public beta (Dec 2003), File 2 USA review build (Jan 2005) | about 3,560 and 3,980 |
-| File 1 Japan preview (Nov 2003) | 185 |
-
-Counting each function once, that is about 13,600 more functions (about 7,650 for File 1, 5,970 for File 2), most of
-them small variations of Japanese functions. Not counted yet: File 1 USA's DNAS installer and File 2 Europe's five
-language overlays (`BIN/10.DAT`–`14.DAT`).
-
-Steps:
-
-1. **All the information first.** Per-version function lists and names, the data differences (done: text, sound and
-   room files compared per version), and names carried over from the community's US-version projects (trackers,
-   cheats, Recompiled) through the version maps.
-2. **Each version as a byte-identical target**, sharing C with the Japanese games the way File 1 and File 2 share
-   `src/` (`VERSION_` macros for what differs). [VERSIONS.md](VERSIONS.md) has the release names, the one switch,
-   the markers that say which release each part is for, and a table of how the releases differ. Order: USA v2.00 and File 2 USA, then Europe, then the rest.
-3. **Decompile the version-only functions**, starting from the Japanese C they vary.
-4. **One PC build plays any version's disc**, with that version's text, sound and languages (all five European
-   languages included).
-5. **Any version online with any other.** Every version uses the Japanese online service Obsrv runs (the US/EU
-   services were never captured; Europe never had one), so a USA or Europe player can host and a Japanese player join,
-   and the other way round. Text, voices and menus stay each player's own; everything that has to agree between players
-   (game rules, the messages they exchange) follows one shared set, so the games stay in step.
-- **Check:** a room with a Japanese, a USA and a European player completes a scenario on a local server, each in their
-  own language, with no desync.
-
-## Realistic size
-
-Comparable matching decomps took 2–6 years with many contributors (SM64 ≈2 years, OoT ≈21 months, Paper Mario
-3+ years, DMC3 at ~14% after months of work). Two games share much of their engine, which helps. Phases 1–2
-fit in a semester solo; Phase 3 is where contributors matter.
+The PC port is a separate project: [OpenOutbreak](https://github.com/HAB3X/OpenOutbreak).

@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC65C0.c.
    Words: callback: a function handed over to be run later, when something happens; RSA, DSA, DH: key-pair methods; RSA
    and DSA sign and lock data with a public and a secret key, DH lets two sides agree a shared key over an open line.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "http/signature_methods.h"
 
@@ -31,9 +30,7 @@ extern void RSA_set_ASN1_OCTET_verify_cb(PalVerifyMethod);
 
 /* Installs the RSA signing and checking functions, so secure connections can use RSA. Out: 1.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by SSL_library_evp_setup.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by SSL_library_evp_setup. */
 // src: PES6 src/overlays/https/func_00BC65C0.c func_00BC65C0
 s32 SSL_enable_RSA(void) {
     RSA_set_sign_cb(rsa_sign_cb);

@@ -4,9 +4,7 @@
    runs the sound and the disc); the calls that make and end a message link. The game's sound and stream code (ADX,
    SJX) makes its links with DTX_Create when it starts.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dtx.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define dtx_rpc_client dtx_cd
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/stdio_2.h"
 #include "cri/string_2.h"
 #include "cri/dtx.h"
@@ -39,7 +37,7 @@ struct DtxObj {
 
 extern int dtx_def_rcvcbf_cnt;
 extern int dtx_def_sndcbf_cnt;
-extern sceSifClientData dtx_rpc_client;
+extern sceSifClientData dtx_cd;
 extern int dtx_sbuf[64];
 extern int dtx_rbuf[64];
 extern char Hello_from_EE_d[];
@@ -48,9 +46,7 @@ extern char Hello_from_EE_d[];
    memory on each side; `wklen`, its size in bytes. Out: the number the second processor gives its half (DTX_Destroy
    hands it back to end the link).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   DTX_Create calls it.
-   Games: Both games.
-   Versions: Japanese. */
+   DTX_Create calls it. */
 // src: DW4 src/cri/dtx.c dtx_create_rmt
 int dtx_create_rmt(unsigned int id, char *eewk, int iopwk, int wklen) {
     dtx_sbuf[0] = id;
@@ -58,26 +54,22 @@ int dtx_create_rmt(unsigned int id, char *eewk, int iopwk, int wklen) {
     dtx_sbuf[2] = iopwk;
     dtx_sbuf[3] = wklen;
     /* Remote call 2, "make a link": send the four words (16 bytes) and get one word (4 bytes) back. */
-    sceSifCallRpc(&dtx_rpc_client, 2, 0, dtx_sbuf, 0x10, dtx_rbuf, 4, 0, 0);
+    sceSifCallRpc(&dtx_cd, 2, 0, dtx_sbuf, 0x10, dtx_rbuf, 4, 0, 0);
     return dtx_rbuf[0];
 }
 
 /* Asks the second processor to end its half of a message link. In: `server`, its number for it.
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   DTX_Destroy calls it when the game ends a link.
-   Games: Both games.
-   Versions: Japanese. */
+   DTX_Destroy calls it when the game ends a link. */
 // src: DW4 src/cri/dtx.c dtx_destroy_rmt
 void dtx_destroy_rmt(int server) {
     dtx_sbuf[0] = server;
     /* Remote call 3, "end a link": send one word (4 bytes), get nothing back. */
-    sceSifCallRpc(&dtx_rpc_client, 3, 0, dtx_sbuf, 4, dtx_rbuf, 0, 0, 0);
+    sceSifCallRpc(&dtx_cd, 3, 0, dtx_sbuf, 4, dtx_rbuf, 0, 0, 0);
 }
 
 /* Stands in as a message link's "message arrived" function until the game sets one: it only counts the calls.
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/dtx.c dtx_def_rcvcbf
 void dtx_def_rcvcbf(void *obj, void *buf, int size) {
     dtx_def_rcvcbf_cnt++;
@@ -86,9 +78,7 @@ void dtx_def_rcvcbf(void *obj, void *buf, int size) {
 /* Stands in as a message link's "fill in a message" function until the game sets one: it fills the block with the
    test byte 0xAA, then writes the greeting "Hello from EE (n)" at its start, n being a running count.
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   A message link uses it until the game sets its own; no code calls it by name.
-   Games: Both games.
-   Versions: Japanese. */
+   A message link uses it until the game sets its own; no code calls it by name. */
 // src: DW4 src/cri/dtx.c dtx_def_sndcbf
 void dtx_def_sndcbf(void *obj, void *buf, int size) {
     int i;
@@ -101,9 +91,7 @@ void dtx_def_sndcbf(void *obj, void *buf, int size) {
 
 /* Takes the game's "arrived" and "fill in" functions out of a message link, so no more messages reach the game.
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   No code calls it by name.
-   Games: Both games.
-   Versions: Japanese. */
+   No code calls it by name. */
 // src: DW4 src/cri/dtx.c DTX_Close
 void DTX_Close(DtxObj *dtx) {
     dtx->recv = 0;
@@ -114,9 +102,7 @@ void DTX_Close(DtxObj *dtx) {
 
 /* Ends a message link: waits until it is not waiting for an answer (state 1), ends the second processor's half,
    and clears the record. The stream code calls it when it shuts (SJX_Finish).
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/dtx.c DTX_Destroy
 void DTX_Destroy(DtxObj *dtx) {
     dtx->flag = 0;
@@ -137,9 +123,7 @@ void SJCRS_Unlock(void);
    nothing, 2 make a link, 3 end one, 1,024 to 1,087 (0x400 and up) one of 64 functions the game registered;
    `buf`, `size`, the call's values (`size` in bytes). Out: `buf`, which carries the answer back.
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Runs on the main processor each time the second processor makes such a call.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs on the main processor each time the second processor makes such a call. */
 // src: DW4 src/cri/dtx.c dtx_rpc_func
 void *dtx_rpc_func(unsigned int command, void *buf, int size) {
     int *data = buf;

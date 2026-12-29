@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > obj_001419B0.gcc.c */
 /* NETHTTP.BIN: small getters of SSL-C's connections and certificate verification.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_001419B0.gcc.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* a connection, as far as these reach it */
 typedef struct {
@@ -24,9 +23,7 @@ typedef struct {
 
 /* Says what a connection is waiting for: nothing, to read, to write, or a certificate look-up.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_get_error.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_get_error. */
 // src: DMC3 src/lib/sdk/obj_001419B0.gcc.c func_00141A28
 int SSL_want(const SSL *s) {
     return s->rwstate;
@@ -35,9 +32,7 @@ int SSL_want(const SSL *s) {
 /* Gives the certificate the chain check is looking at.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); SSLCERT_normal_setup passes it on
-   to be called.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   to be called. */
 // src: DMC3 src/lib/sdk/obj_001419B0.gcc.c func_00141A48
 void *X509_STORE_CTX_get_current_cert(const X509_STORE_CTX *ctx) {
     return ctx->current_cert;
@@ -46,9 +41,7 @@ void *X509_STORE_CTX_get_current_cert(const X509_STORE_CTX *ctx) {
 /* Gives the step of the opening exchange a connection has reached.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_accept,
-   SSL_connect, SSL_do_handshake and others.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   SSL_connect, SSL_do_handshake and others. */
 // src: DMC3 src/lib/sdk/obj_001419B0.gcc.c func_00141A68
 int SSL_state(const SSL *s) {
     return s->state;
@@ -57,9 +50,7 @@ int SSL_state(const SSL *s) {
 /* Gives the program's own function stored on a connection.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: DMC3 src/lib/sdk/obj_001419B0.gcc.c func_00141A78
 void *SSL_get_app_data_cb(const SSL *s) {
     return s->app_data_cb;

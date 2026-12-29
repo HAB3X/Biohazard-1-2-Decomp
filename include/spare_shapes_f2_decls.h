@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > spare_shapes_f2_decls.h */
+/* FILE 2 ONLY | include > spare_shapes_f2_decls.h */
 /* What the lists of spare_shapes_f2.c point at. */
 #ifndef SPARE_SHAPES_F2_DECLS_H
 #define SPARE_SHAPES_F2_DECLS_H

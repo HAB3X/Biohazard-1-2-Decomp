@@ -6,17 +6,14 @@
 #include "effect.h"
 #include "common.h"
 #include "vu0.h"
-
-/* One number of each row of the places of effects: a turn, or how far from the bone. */
-typedef struct {
-    f32 v;
-    u8 unk4[20];
-} MotionEffectNumber;
+#include "game.h"
+#include "contact_effect_offsets.h"
 
 /* An item of the room, as far as its model. */
 typedef struct {
-    u8 *obj;
-    u8 unk4[0x38];
+    u8 unk0[0x1C];
+    u8 *obj;            /* 0x1C */
+    u8 unk20[0x3C - 0x20];
 } HeldItemModel;
 
 /* The place and turn of an effect. */
@@ -54,14 +51,7 @@ typedef struct {
     u8 *obj;            /* 0x28 */
 } HeldEffect;
 
-extern MotionEffectNumber D_00717DA0[];
-extern MotionEffectNumber D_00717DA4[];
-extern MotionEffectNumber D_00717DA8[];
-extern MotionEffectNumber D_00717DAC[];
-extern MotionEffectNumber D_00717DB0[];
-extern MotionEffectNumber D_00717DB4[];
-extern HeldItemModel D_003967EC[];
-extern u8 D_00491300[];
+extern HeldItemModel gRoomItems[];
 extern u16 D_003137BA[];
 extern u16 D_003137BC[];
 
@@ -71,7 +61,7 @@ void create_random_surface_mark();
 void func_00631C50();
 void Effect_StartOwnerEffect();
 void Eff_SpawnWaterSplash();
-void Effect_SpawnAtBoneByKind();
+void Effect_SpawnWeaponCasing();
 Obj250L *Effect_Spawn();
 void Effect_StartFiveFlares();
 void Effect_SpawnTintedAtSurface();

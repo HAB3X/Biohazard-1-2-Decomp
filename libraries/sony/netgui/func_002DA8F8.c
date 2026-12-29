@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DA8F8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/types_5.h"
 
 extern s32 sceNetcnfifInit(void);
@@ -18,9 +17,7 @@ extern char buf[];        /* the request area (NetcnfifRequest) */
 /* Gives the network settings driver memory to work in, before the online menus read the saved settings
    (sceNetcnfifFreeWorkarea takes it back). In: `arg0`, the number the driver is sent: the memory's size.
    Called by load_netcnf_modules.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's symbol table. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifAllocWorkarea.c sceNetcnfifAllocWorkarea
 void sceNetcnfifAllocWorkarea(s32 arg0) {
     s32 *entry;

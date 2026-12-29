@@ -2,9 +2,7 @@
 /* NETWK.BIN: choosing a saved network configuration (the settings the game connects with) and typing its name on the
    soft keyboard (the on-screen keyboard). Words: a "widget" is one thing drawn on the screen with its own small task; a
    "notice" is a message box shown until the player confirms it (show_notice_then_finish). Buttons: input_pressed(0x20)
-   is confirm, 0x10 cancel. Times are in frames.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   is confirm, 0x10 cancel. Times are in frames. */
 #include "common.h"
 #include "menu_ver.h"
 #include "keyboard_functions.h"
@@ -30,8 +28,6 @@ typedef struct NameEditor {
     s32 wait;                   /* 0x18: frames left before it reports done */
 } NameEditor;
 
-/* The saved configurations, as far as their names. */
-
 void Text_CensorEntry(char *, s32);
 
 /* The screen under the name editor. */
@@ -46,14 +42,11 @@ s32 cursor_nav_byte(s8 *, s32, s32);
 s32 run_confirm_choice_box(NameScreen *, NameEditor *, u8, u8);
 
 /* Runs the name editor for one configuration, a frame at a time: builds its page (layout page), shows the keyboard at x
-   76, y 280 for up to 16 letters, and keeps the name typed after censoring it (bad words taken out). Answers 1 on the
-   third frame after the keyboard closes (a wait of 2 counted down below 0), else 0. Name: worked out from what it
-   does.
+   76, y 280 for up to 16 bytes (8 Japanese letters), and keeps the name typed after censoring it (bad words taken out).
+   Answers 1 on the third frame after the keyboard closes (a wait of 2 counted down below 0), else 0.
 
-   How the games differ: File 2 keeps the name when the player cancels too; File 1 keeps it only when they finish.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   How the games differ: File 2 keeps the name when the player cancels too; File 1 keeps it, and goes on to the wait,
+   only when they finish. */
 s32 ConfigName_RunEditor(NameEditor *w, s32 page) {
     s8 answer;
 
@@ -110,8 +103,7 @@ s32 ConfigName_RunEditor(NameEditor *w, s32 page) {
 }
 
 /* The question on a configuration the player chose: use it (yes) or rename it, or cancel back to the list. Runs every
-   frame while the question is up. Answers 1 when the configuration has a name and is to be used as it is, else 0. Name:
-   worked out from what it does.
+   frame while the question is up. Answers 1 when the configuration has a name and is to be used as it is, else 0.
      0      build the question's page
      1      wait a frame
      2      up and down move; confirm goes on; cancel goes back to the list of configurations
@@ -119,9 +111,7 @@ s32 ConfigName_RunEditor(NameEditor *w, s32 page) {
      5      yes goes to 6, the other answer to 7
      6      use it: answer 1, or show a notice when it has no name
      7      rename it (ConfigName_RunEditor)
-     8      after renaming: a notice when the name was left empty (and the old name comes back)
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+     8      after renaming: a notice when the name was left empty (and the old name comes back) */
 s32 ConfigName_ConfirmOrRename(NameScreen *screen, NameEditor *w) {
     switch (w->step) {
     case 0:
@@ -220,15 +210,13 @@ s32 ConfigName_ConfirmOrRename(NameScreen *screen, NameEditor *w) {
 /* Names a new configuration from scratch: the player types its name, then chooses to keep it or type it again; leaving
    it empty goes back to the list when some are already saved, or shows a notice when none are. Runs every frame while
    the naming screen is up. Answers 1 when
-   the screen is done, else -1. Name: worked out from what it does.
+   the screen is done, else -1.
      0      start
      1      type the name
      2      empty with none saved: a notice; empty with some saved: back to the list; a name: on to 3
      3      keep it (5) or not (back to the start)
      4      the question after an empty name: 0 goes to 6, a later answer types it again, cancel goes back
-     5, 6   done (answer 1), or a notice for an empty name and back to 4
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+     5, 6   done (answer 1), or a notice for an empty name and back to 4 */
 s32 ConfigName_NameNew(NameScreen *screen, NameEditor *w) {
     switch (w->step) {
     case 0:

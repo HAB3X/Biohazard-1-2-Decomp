@@ -5,7 +5,8 @@
 #include "common.h"
 #include "thanatos_door_floor_f2.h"
 
-/* Whether his next door is on another floor of the room: 0 there is no way, 1 the same floor, 2 above, 3 below.
+/* Whether his next door is on another floor of the room: 1 the same floor, 2 above, 3 below. 0 when there is no way, on
+   a machine that does not run him, in rooms 0x56 and 4, and while he is interested (over 250) in any player.
    File 2 only. */
 s32 Thanatos_CompareDoorFloor(ActorF2 *o) {
     s16 i;

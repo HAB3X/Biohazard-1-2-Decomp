@@ -1,12 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > not identified > func_002BA950_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_00186510.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md. */
 extern int func_00183D48(int, int, char *);
 extern int _sceMcFatSearchFile(int, char *, char *, int, int);
 extern int _GetFreeEntrySize(int, int, int, int *);
@@ -16,9 +13,7 @@ extern int _GetFreeEntrySize(int, int, int, int *);
    func_002B8188_f1.c. In: `a`, the card; `b`, the folder's name. Out: the count, or an error code: 0x81010014 when the
    name is not a folder.
    Called by basic_thread.
-   Name: from Syphon Filter's decomp.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_00186510.c func_00186510
 int func_00186510(int a, int b) {
     char buf[0x200];

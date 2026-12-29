@@ -20,7 +20,7 @@ Code from GPL or unlicensed repos is not indexed.
 The evidence, each a number from 0 to 1:
 - shape: how alike the two instruction sequences are (opcodes only, so registers, offsets and addresses do not count;
   shared runs of four). A donor's instructions come from its C compiled with Outbreak's compiler: give --objects the
-  folder tools/cross-match/compile.py (in the workspace) fills, with obj/<profile>/<flags>/<path>.o.
+  folder that holds them as obj/<profile>/<flags>/<path>.o (the script that fills it is not in this repository).
 - strings: the texts the function points at (read from the game's program) that the donor's C also has.
 - calls: the named functions it calls that the donor calls too.
 - consts: the numbers of 0x100 and up it builds that the donor's C also has.
@@ -471,14 +471,14 @@ def twin_index(found, finished, game):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repos", type=Path, default=ROOT.parent, help="the folder with mh2-decomp and mh1-xbox")
-    ap.add_argument("--objects", type=Path, help="tools/cross-match/compile.py's output folder (for shape)")
+    ap.add_argument("--objects", type=Path, help="the folder with the donors' compiled C, obj/<profile>/<flags>/<path>.o (for shape)")
     ap.add_argument("--function", help="one function, finished or not: print its donors (both games)")
     ap.add_argument("--with-game", action="store_true", help="also game's functions")
     ap.add_argument("--blind", action="store_true", help="leave out the 'same name' evidence")
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args()
     if a.objects and not (a.objects / "obj").is_dir():
-        ap.error(f"{a.objects}/obj is missing: run tools/cross-match/compile.py into it first")
+        ap.error(f"{a.objects}/obj is missing: compile the donors' C into it first")
     found = outbreak()
     left, finished = state()
     if not any(found[g] for g in found):
@@ -517,8 +517,8 @@ def main():
     header = ("game", "program", "function", "instructions", "from", "rank", "donor", "score", "evidence")
     made = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     note = (f"# Made by tools/donors.py at {made or 'an unknown commit'}{' (with game)' if a.with_game else ''}; do not "
-            "edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py "
-            "output for mh2, mh1, mhg, dmc3, godhand and recvx). A score says where to look first, not that a port works.\n")
+            "edit. Again: python -I tools/donors.py --objects DIR (DIR: the "
+            "compiled C of mh2, mh1, mhg, dmc3, godhand and recvx). A score says where to look first, not that a port works.\n")
     write_table(a.out, note + "\t".join(header) + "\n", rows)
     print(f"{a.out.relative_to(ROOT) if a.out.is_relative_to(ROOT) else a.out}: "
           f"{len({r[:3] for r in rows}):,} functions, "

@@ -2,9 +2,7 @@
 /* NETWK.BIN, File 2: the menu shown inside a plaza: one row for each lobby to enter (six at most), then the received
    mail, friends, players, user search, the menu screen and personal data (PlazaMenu_TakeChoice), its widgets, and the
    friend marks. A widget is a record in the lobby's pool of on-screen helpers; its task runs every frame while it is
-   up.
-   Games: File 2 only.
-   Versions: Japanese. */
+   up. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -24,12 +22,9 @@ s32 FriendTimers_Find(F2Mark *, NetF2Friend *);
 void PlazaMenu_DrawPlayerCounts(NetWidget *w);
 
 /* Acts on the plaza menu's choice: row 0 asks the server to enter the first lobby (step 4); the other lobby rows open
-   the automatic room choice (LobbyListScreen_Open, screen 14), which finds the player a room in that lobby for the
+   the automatic room choice (AutoRoom_Open, screen 14), which finds the player a room in that lobby for the
    scenario the row shows; the six rows after them open the mailbox, the friends page, the players page, the user
-   search, the menu screen or the personal data. Runs when the player confirms a row.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   search, the menu screen or the personal data. Runs when the player confirms a row. */
 void PlazaMenu_TakeChoice(NetF2Work *w) {
     s32 n;
 
@@ -48,7 +43,7 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
         /* A lobby row: keep the row's scenario and the row (its lobby is the row + 1) for the room choice. */
         w->unk6 = gLobbyRowScenarios[(s8)w->menuCursor];
         w->picks = w->menuCursor;
-        LobbyListScreen_Open(w);
+        AutoRoom_Open(w);
     } else {
         /* Note the row chosen in a work byte (nothing in the C reads it back). */
         w->unk1046 = w->menuCursor;
@@ -96,10 +91,7 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
    the chat rows, number 1 a picture, number 2 nothing), the caption line under the menu (caption table 14, table 15
    for the automatic room choice's own line, following the menu's cursor), two panels, two list cursors, the twelve
    tabs, the window's heading (heading kind 5), the clock and the dark backing. Runs when the plaza menu opens
-   (PlazaMenu_StepEnter).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (PlazaMenu_StepEnter). */
 void PlazaMenu_Build(NetF2Work *w) {
     s32 i;
     NetWidget *t;
@@ -112,8 +104,8 @@ void PlazaMenu_Build(NetF2Work *w) {
         t->inUse = 1;
         t->drawn = 1;
         t->pic = D_005E8150[i].pic;
-        t->unk34 = D_005E8150[i].unk2;
-        t->unk30 = D_005E8150[i].unk4;
+        t->depth = D_005E8150[i].unk2;
+        t->layer = D_005E8150[i].unk4;
         t->channel = i;
         t->task = PlazaMenu_DrawPlayerCounts;
     }
@@ -133,13 +125,13 @@ void PlazaMenu_Build(NetF2Work *w) {
     }
     t->inUse = 1;
     t->index = 1;
-    t->task = LobbyList_DrawCursor;
+    t->task = PlazaMenu_DrawCursor;
     t = (NetWidget *)allocate_first_free_overlay_callback();
     if (t == NULL) {
         return;
     }
     t->inUse = 1;
-    t->task = LobbyList_DrawCursor;
+    t->task = PlazaMenu_DrawCursor;
     for (i = 0; i < F2_WEST(12, 10); i++) {
         t = (NetWidget *)allocate_first_free_overlay_callback();
         if (t == NULL) {
@@ -157,14 +149,11 @@ void PlazaMenu_Build(NetF2Work *w) {
 /* Widget task: widget 0 draws the plaza's two player counts (the two the server keeps for the plaza; what each counts
    is not known yet) and the chat rows; widget 1 shows picture 0x37 on the plaza menu (screen 2) and the automatic room
    choice (screen 14) while the chat line does not have the focus, else hides it; widget 2 does nothing. Runs every
-   frame while the plaza menu is up; step 2 removes it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   frame while the plaza menu is up; step 2 removes it. */
 void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
     char buf[92];
     s32 k;
-    u16 score[2];
+    u16 counts[2];
 
     switch (w->step) {
     case 0:
@@ -177,13 +166,13 @@ void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
 
             ui_draw_set_size(l->size);
             ui_draw_set_color((s8)l->unk2);
-            PlazaList_ReadPlayerCounts(ClassInfo_by39[0], score);
+            PlazaList_ReadPlayerCounts(ClassInfo_by39[0], counts);
 #if defined(NETFRONT_REGIONAL)
-            sprintf(buf, f2_D_005F8DF8, l[0].text, score[0], l[1].text, score[1]);
+            sprintf(buf, f2_D_005F8DF8, l[0].text, counts[0], l[1].text, counts[1]);
 #else
-            sprintf(buf, f2_D_005F8DF8, score[0], l[0].text, l[1].text, score[1], l[0].text);
+            sprintf(buf, f2_D_005F8DF8, counts[0], l[0].text, l[1].text, counts[1], l[0].text);
 #endif
-            draw_lobby_text(l->x, l->y, l->align, buf);
+            draw_lobby_text(l->x, l->y, l->layer, buf);
             ChatWindow_DrawRowsF2(0);
         } else if ((u8)k == 1) {
             if (gChatFocus[0] == 0 && (gNetFront[0] == 2 || gNetFront[0] == 0xE)) {
@@ -205,10 +194,7 @@ void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
    player is in. Once a room is chosen, the chosen lobby's tab moves down and gets another picture. Tab 6 shows whether
    there is unread mail (picture 0x10A, else 0x109); tabs 7 to 11 are only drawn. Places are in dots from the top left
    of the screen (0x146 is 326 down, 0x172 is 370 down); texts are 18 dots tall (size 0x12). Runs every frame while
-   the plaza menu is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the plaza menu is up. */
 void PlazaMenu_DrawLobbyTab(NetWidget *w) {
     char buf[64];
     s32 i;
@@ -288,13 +274,9 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
 /* Moves the friend marks (50, each with its own frame count) to their friend's new place in the friend list, drops the
    marks of friends no longer there, and gives each new friend a mark. Runs when the friend list changes: after a
    friend is added from a mail or the member list, or deleted on the friends page.
-   Name: worked out from what it does.
 
    @bug: (a mistake in the original game) the game freezes, looping for ever, when a new friend's place already holds
-   a mark.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   a mark. */
 void FriendMarks_Update(NetF2Friend *list) {
     s32 i;
     s32 j;

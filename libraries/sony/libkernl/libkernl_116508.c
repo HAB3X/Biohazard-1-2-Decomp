@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libkernl/libkernl_116508.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 extern void GetOsdConfigParam(unsigned int *);
 
@@ -13,9 +12,7 @@ extern void SetOsdConfigParam(unsigned int *);
 /* Tests whether this console's built-in program has a known fault in how it keeps the console's settings. Early
    consoles have it and get repairs at start-up. Out: 1 when the repairs are needed.
    Only InitExecPS2 calls it, at start-up.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SYPHON src/lib/libkernl/libkernl_116508.c PatchIsNeeded
 int PatchIsNeeded(void)  {
     unsigned int cfg[2];
@@ -113,9 +110,7 @@ extern void FlushCache(int);
 
 /* On consoles with the faulty built-in program (see PatchIsNeeded), installs repaired versions of the "run another
    program" requests. Runs once at start-up; the player sees nothing.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SYPHON src/lib/libkernl/libkernl_116508.c InitExecPS2
 void InitExecPS2(void)  {
     Pair6570 *p;

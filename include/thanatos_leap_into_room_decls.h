@@ -2,6 +2,7 @@
 #ifndef THANATOS_LEAP_INTO_ROOM_DECLS_H
 #define THANATOS_LEAP_INTO_ROOM_DECLS_H
 
+#include "ver.h"
 #include "common.h"
 #include "thing.h"
 #include "game_enemies_thanatos_types.h"
@@ -12,7 +13,7 @@
 typedef struct {
     u8 pad0[0xCC];
     f32 accel[3];           /* 0xCC */
-    u8 padD8[VER(0xD58, 0xD74) - VER(0xD8, 0xD8)];
+    u8 padD8[ENM_VER(0xD58, 0xD74) - VER(0xD8, 0xD8)];
     f32 vel[3];             /* 0xD58 (File 2: 0xD74) */
 } ThanatosLeapView;
 

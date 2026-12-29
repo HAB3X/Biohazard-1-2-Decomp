@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE8E20.c */
 /* netdnas: finds the bytes of a packed whole number. Packing (BER or DER, the standard way) writes each value as a kind
    number, its length, then its bytes; unpacking reads it back. The words these comments use are explained in
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "rcom/netdnas_bsafe.h"
 
@@ -11,9 +10,7 @@
    one byte and be zero or more (its top bit clear). The 0 bytes at its front are skipped, so 0 itself comes out with no
    bytes. Out: 0, or the wrong-data error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online). */
 // src: PES6 src/overlays/https/func_00BE8E20.c func_00BE8E20
 s32 BERDecodeUnsignedIntPointer(const BER_ELEMENT *item, ITEM *out) {
     *out = item->content;

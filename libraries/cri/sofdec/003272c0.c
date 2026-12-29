@@ -1,11 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > 003272c0.c */
-/* From God Hand's decomp (god-hand-decomp, MIT): src/cod/003272c0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* CRI Sofdec movies: the MPEG sound layer in a movie header. From God Hand's decomp (god-hand-decomp, MIT):
+   src/cod/003272c0.c.
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/MpvDec.h"
 
@@ -16,9 +13,7 @@ extern void *getElemInfPtr(void *, int);
    (SFHDS_ProcessHdr). In: the header reader's record; the track's number; where to put the answer. Out: 1 when read; 0
    when the header has no such track or it is not a sound track, or its packing is not kind 1 (MPEG sound), the only
    kind that has layers.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 2 also has its own copy in SFH_AnlyElemLayer_f2.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/003272c0.c SFH_AnlyElemLayer
 int SFH_AnlyElemLayer(void *a0, int a1, int *a2)  {
     int *s2;

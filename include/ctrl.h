@@ -13,21 +13,21 @@ typedef struct {
     u32 prev[3];        /* 0x0C: the last three frames */
     u32 repeat;         /* 0x18: pressed, plus held directions repeating */
     s32 repeatTimer;    /* 0x1C */
-    s16 rmag;           /* 0x20 */
-    s16 rangle;         /* 0x22: 0x10000 per turn, 0 up */
-    s16 rx;             /* 0x24 */
-    s16 ry;
-    s16 lmag;           /* 0x28 */
-    s16 langle;
-    s16 lx;             /* 0x2C */
+    s16 lmag;           /* 0x20 */
+    s16 langle;         /* 0x22: 0x10000 per turn, 0 up */
+    s16 lx;             /* 0x24 */
     s16 ly;
+    s16 rmag;           /* 0x28 */
+    s16 rangle;
+    s16 rx;             /* 0x2C */
+    s16 ry;
 } Ctrl;                 /* 0x30 */
 
 /* The menus' pad: player 1 with menu repeat (ctrl.c fills it). Read as this struct, the compiler reads `pressed`
    again after a byte store, as the game does. */
 extern Ctrl gMenuPad;
 
-/* A stick as Ctrl keeps it: the right one is (rmag, rangle, rx, ry), the left one the four after it. */
+/* A stick as Ctrl keeps it: the left one is (lmag, langle, lx, ly), the right one the four after it. */
 typedef struct {
     s16 mag;
     s16 angle;

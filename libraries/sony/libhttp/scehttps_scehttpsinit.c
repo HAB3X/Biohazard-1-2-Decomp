@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttps_scehttpsinit.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c).
    sceHTTPSInit and sceHTTPSInitCertFromMemory: load the CA certificates and the client certificate and key, from PEM
-   files or from memory.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   files or from memory. */
 
 #include <errno.h>
 #include <stdio.h>
@@ -49,18 +48,14 @@ const char D_0071AA48[] = "file path too long.\n";
 /* Starts the secure side of the web library using certificate files. No code in the game calls it; it comes with the
    library. In: `mode`, the protocol version (see
    https_init_common); `certfiles`, a list of files holding the trusted authorities' certificates, ended by 0;
-   `cafile`, `capath`, the files holding the game's own certificate and private key (either may be 0). Out: 0, or a
-   negative number on failure (everything loaded is then freed). The names cafile and capath are open-bn's; here they
-   hold the game's own certificate file and key file, not the authorities'. Nothing in the game calls it: the game
-   uses sceHTTPSInitCertFromMemory.
+   `certfile`, `keyfile`, the files holding the game's own certificate and private key (either may be 0). Out: 0, or a
+   negative number on failure (everything loaded is then freed). The game uses sceHTTPSInitCertFromMemory instead.
    A BIO (used below) is the security library's reader: it reads from a file or from a block of memory.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttps.c sceHTTPSInit
 #line 116
 
-int sceHTTPSInit(int mode, char **certfiles, char *cafile, char *capath) {
+int sceHTTPSInit(int mode, char **certfiles, char *certfile, char *keyfile) {
     int ret;
     int i;
     BIO *bio;
@@ -107,24 +102,24 @@ int sceHTTPSInit(int mode, char **certfiles, char *cafile, char *capath) {
 
     /* Step 3. Remember the names of the game's own certificate and key files, each under 256 characters. They are read
        when a connection opens. */
-    if (cafile != 0) {
-        if ((int)strlen(cafile) >= 256) {
+    if (certfile != 0) {
+        if ((int)strlen(certfile) >= 256) {
             scePrintf(D_0071AA48 /* "file path too long.\n" */);
             ret = -1;
             goto done;
         }
-        strncpy(cert_file_path, cafile, 256);
+        strncpy(cert_file_path, certfile, 256);
     } else {
         cert_file_path[0] = 0;
     }
 
-    if (capath != 0) {
-        if ((int)strlen(capath) >= 256) {
+    if (keyfile != 0) {
+        if ((int)strlen(keyfile) >= 256) {
             scePrintf(D_0071AA48 /* "file path too long.\n" */);
             ret = -1;
             goto done;
         }
-        strncpy(key_file_path, capath, 256);
+        strncpy(key_file_path, keyfile, 256);
     } else {
         key_file_path[0] = 0;
     }
@@ -150,14 +145,12 @@ const char D_0071AAB0[] = "PEM_read_bio_PrivateKey() failed\n";
 
 /* Starts the secure side of the web library using certificates held in memory (built into the game) and not in files.
    In: `mode`, the protocol version (see https_init_common); `ncert`, `certs`, the trusted authorities' certificates as
-   text; `ca`, `key`, the game's own certificate and private key as text (either may be 0). Out: 0, or a negative
-   number on failure (everything loaded is then freed). `ca` is open-bn's name; it holds the game's own certificate,
-   not an authority's. HttpTaskInitialize (cp_http.c) calls it when the game's web browser starts (Browser_Start).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   text; `cert`, `key`, the game's own certificate and private key as text (either may be 0). Out: 0, or a negative
+   number on failure (everything loaded is then freed). HttpTaskInitialize (cp_http.c) calls it when the game's web
+   browser starts (Browser_Start).
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttps.c sceHTTPSInitCertFromMemory
-int sceHTTPSInitCertFromMemory(int mode, int ncert, HttpsMemCert *certs, HttpsMemCert *ca, HttpsMemCert *key) {
+int sceHTTPSInitCertFromMemory(int mode, int ncert, HttpsMemCert *certs, HttpsMemCert *cert, HttpsMemCert *key) {
     int ret;
     BIO *bio;
     int i;
@@ -210,9 +203,9 @@ int sceHTTPSInitCertFromMemory(int mode, int ncert, HttpsMemCert *certs, HttpsMe
     BIO_reset(bio);
 
     /* Step 3. The game's own certificate, read in the same way. */
-    if (ca != 0) {
-        for (j = 0; j < ca->len; j++) {
-            BIO_printf(bio, D_0071AA78 /* "%c" */, ca->data[j]);
+    if (cert != 0) {
+        for (j = 0; j < cert->len; j++) {
+            BIO_printf(bio, D_0071AA78 /* "%c" */, cert->data[j]);
         }
         user_cert_X509 = (X509 *)PEM_ASN1_read_bio((char *(*)())d2i_X509, D_0071AA10 /* "CERTIFICATE" */, bio, 0, 0);
         if (user_cert_X509 == 0) {

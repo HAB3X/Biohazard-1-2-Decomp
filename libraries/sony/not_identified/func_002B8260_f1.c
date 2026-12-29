@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B8260.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { unsigned short mode; char pad[0x3E]; char name[0x20]; char rest[0x1A0]; } MC2Dirent;
 extern char D_00223430[]; /* the text "." */
 extern char D_00223438[]; /* the text ".." */
@@ -21,9 +20,7 @@ extern int _sceMcFatGetNextClust(int, int, int *);
    the folder's first block; `n`, how many entries the folder has.
    Out: 0 when found. 0x81010002 when it is not there. 0x81019002 when the folder is damaged. 0x8101006F on a card
    error.
-   Name: from Syphon Filter's decomp.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry
 int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, int cl, int n) {
     MC2Dirent buf[2];

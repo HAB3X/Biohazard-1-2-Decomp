@@ -3,15 +3,12 @@
 /* Getting pictures ready for the graphics chip (the GS, which draws the screen): pictures whose pixels are 4 or 8 bits
    each (16 or 256 colours from a colour table) must be "swizzled", their pixels put in the order the chip's memory
    stores them, before they are sent. The picture is cut into pages (128 x 128 pixels for 4-bit, 128 x 64 for 8-bit) and
-   each page is reordered. Tex_Swizzle4 and Tex_Swizzle8 do a whole picture; Tex_Swizzle8Kernel (and texconv.c's block
-   functions) do one page. flPS2GetTextureBuffWidth gives the width a texture is set up with. The game runs them when it
-   loads a picture.
+   each page is reordered. Tex_Swizzle4 and Tex_Swizzle8 do a whole picture; texconv.c's block functions do one page,
+   and Tex_Swizzle8Kernel one 16 by 16 piece of a page. flPS2GetTextureBuffWidth gives the width a texture is set up
+   with. The game runs them when it loads a picture.
 
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
-   src/anniversary/sf33rd/AcrSDK/ps2/flps2vram.c. These functions compile to the same bytes as Outbreak's.
-
-   Games: Both games.
-   Versions: Japanese. */
+   src/anniversary/sf33rd/AcrSDK/ps2/flps2vram.c. These functions compile to the same bytes as Outbreak's. */
 #include "capcom/flps2vram.h"
 #include "cri/common_11.h"
 #include "capcom/memfound.h"
@@ -20,9 +17,7 @@
 #include "capcom/flps2debug.h"
 #include "capcom/flps2dma.h"
 #include "capcom/flps2etc.h"
-#include "capcom/foundaps2.h"
 
-#include "capcom/libgraph_4.h"
 
 #include "capcom/memory.h"
 
@@ -34,9 +29,7 @@ void PageConv8to32(u8* p_input, u8* p_output, s32 p_page_w);
 /* Answers the width a texture of this many pixels is set up with, as a power of two: the smallest of 2, 4, 8 up to 1024
    that is at least the width, given as its power (1 to 10; 1 when the width is over 1024). The texture code asks it
    when it reads a texture's or a colour table's size.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/flps2vram.c flPS2GetTextureBuffWidth
 s16 flPS2GetTextureBuffWidth(s16 width) {
     s32 i = 1;
@@ -60,9 +53,7 @@ s16 flPS2GetTextureBuffWidth(s16 width) {
 /* Tex_Swizzle4: Tex_ stands for textures, Swizzle for pixel reordering.
    Swizzles a picture of 4-bit pixels (width x height; each row width / 2 bytes) from p_input into the graphics chip's
    order at p_output, one page of 128 x 128 pixels at a time. The texture loading code runs it on each 4-bit picture.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 void Tex_Swizzle4(s32 width, s32 height, u8* p_input, u8* p_output) {
     s32 i;
     s32 j;
@@ -109,9 +100,7 @@ void Tex_Swizzle4(s32 width, s32 height, u8* p_input, u8* p_output) {
 /* Tex_Swizzle8: Tex_ stands for textures, Swizzle for pixel reordering.
    Swizzles a picture of 8-bit pixels (width x height) from p_input into the graphics chip's order at p_output, one page
    of 128 x 64 pixels at a time. The texture loading code runs it on each 8-bit picture.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 void Tex_Swizzle8(s32 width, s32 height, u8* p_input, u8* p_output) {
     s32 i;
     s32 j;
@@ -158,9 +147,7 @@ void Tex_Swizzle8(s32 width, s32 height, u8* p_input, u8* p_output) {
 /* Swizzles one part of an 8-bit page: four groups of two rows of 32 bytes, picking each byte from the input by the
    column tables (clm_tbl8_ptr, one for each group). p_page_w is the picture's width in pages, which sets how far apart
    the output rows are (256 bytes per page). Runs for each part of each 8-bit page.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 void Tex_Swizzle8Kernel(u8* p_input, u8* p_output, s32 p_page_w) {
     s32 i;
     s32 j;

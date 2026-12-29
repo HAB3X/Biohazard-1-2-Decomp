@@ -6,15 +6,13 @@
 #include "job_ask_three_choices_f1.h"
 
 /* The bits of w that m picks. match: written out in place, two of the three flag tests give the original's registers
-   only this way.
-   Games: File 1 only.
-   Versions: Japanese. */
+   only this way. */
 static inline u32 MaskAnd(u32 w, u32 m) {
     return w & m;
 }
 
 /* The Hive (job 3 of its list, D_006D52D0): asks a question with three answers (message msg), with the room shown from
-   the job's camera, while our player stands still. Up and down move the choice (with a sound); confirm picks it; the
+   the job's camera, while our player stands still. Left and right move the choice (with a sound); confirm picks it; the
    third answer or the cancel button ends the job with no reply. The reply is message msg + 1, + 2 or + 3, shown for 60
    frames (2 seconds), and depends on four flags the script names: a global flag A (flagA), two flags counted across the
    flag banks, B (flagB) and C (flagB + 1), and an event flag D (flagC).
@@ -25,10 +23,7 @@ static inline u32 MaskAnd(u32 w, u32 m) {
    Second answer: with A clear, reply 2, or reply 3 and the sound when C is clear. With A set, reply 1 when D is set;
    else reply 2, or reply 3, the sound and flag D set when C is clear.
 
-   When it ends it lets the room camera go and our player move again.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When it ends it lets the room camera go and our player move again. */
 void Job_AskThreeChoicesThenReply(ThreeChoicesWork *w) {
     s32 reply;
     u32 c;

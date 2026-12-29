@@ -9,10 +9,9 @@
      look the same through it. Channels can be chained, each passing data on to the next.
    - watcher function (callback): a function handed in by the caller for the library to call at certain steps.
    - lock: a mark that stops two jobs changing the same record at once.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
-/* PAL BIO_free, adapted from SSLeay 0.9.1b, crypto/bio/bio_lib.c.
+/* BIO_free, adapted from SSLeay 0.9.1b, crypto/bio/bio_lib.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -74,15 +73,6 @@
 #include "http/ssleay_091b_types.h"
 #include "nethttp/sslc/common_global.h"
 
-typedef struct PalBio {
-    BIO_METHOD *method;
-    long (*callback)(struct PalBio *, int, char *, int, long, long);
-    unsigned char reserved08[0x2c - 8];
-    int references;
-    unsigned char reserved30[0x40 - 0x30];
-    CRYPTO_EX_DATA *extra;
-} PalBio;
-
 extern int R_locked_add(int *reference, int amount, int lock, char *file, int line);
 
 extern void CRYPTO_free_ex_data(STACK *methods, char *object, CRYPTO_EX_DATA *extra);
@@ -91,15 +81,14 @@ extern char D_0071B3D0[];
 
 /* Lets go of a data channel: takes one user away (holding the channels' lock) and stops while any is left. Then it
    tells the watcher function, when there is one; the watcher can stop the freeing, and its answer is given back.
-   Then it frees the channel's extra data and lets the kind's own release step free its parts, then the channel. Out:
-   1; 0 for no channel; the watcher's answer when it stopped the freeing.
+   Then it frees the channel's extra data and lets the kind's own release step free its parts, then the channel (a
+   channel with no release step is left unfreed). Out: 1; 0 for no channel; the watcher's answer when it stopped the
+   freeing.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA2B20.c func_00BA2B20
-int BIO_free(PalBio *bio) {
+int BIO_free(BIO *bio) {
     STACK *methods = (STACK *)get_common_global()->bio_ex_meth;
     int references;
 
@@ -116,9 +105,9 @@ int BIO_free(PalBio *bio) {
             return result;
         }
     }
-    if (bio->extra) {
-        CRYPTO_free_ex_data(methods, (char *)bio, bio->extra);
-        R_free(bio->extra);
+    if (bio->ex_data) {
+        CRYPTO_free_ex_data(methods, (char *)bio, bio->ex_data);
+        R_free(bio->ex_data);
     }
     if (!bio->method || !bio->method->destroy) {
         return 1;

@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define setup setup_void_2
 #include "sdk/sdk_libkernl.h"
@@ -15,9 +14,7 @@
    four to give the words; any last one to three bytes are not copied). Out: 0.
    No code calls it by name: Sony's start-up repair code installs it in the console's built-in program as a numbered
    request (see setup) and the built-in program runs it there.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DDS src/dds1/sdk/libkernl.c kCopy
 s32 kCopy(u32 *dst, const u32 *src, u32 count)  {
     u32 i;
@@ -44,20 +41,14 @@ extern void setup(u32 index, void *entry);
 
 extern u32 *FindAddress(u32 *start, const u32 *end, u32 instruction);
 
-/* Outbreak's GetSystemCallTableEntry looks for the kCopy copy beside it (kCopy_void_2), not the TLB one */
-extern s32 kCopy_syscalls(u32 *dst, const u32 *src, u32 count) __asm__("kCopy_void_2");
-
-// src: DDS src/dds1/sdk/libkernl.c GetSystemCallTableEntry
-void GetSystemCallTableEntry(void) __asm__("InitSystemCallTableAddress");
+/* The private copy of kCopy that stands beside this code, not the memory map code's copy above. */
+extern s32 kCopy_void_2(u32 *dst, const u32 *src, u32 count);
 
 /* Finds where the console's built-in program keeps its table of request routines. The address differs between console
-   models, so it is found by searching. Runs once at start-up. (File 2's copy of InitSystemCallTableAddress; the
-   __asm__ line above links it under that name.)
-   _InitSys calls it once at start-up.
-   Name: Sony's InitSystemCallTableAddress, from Monster Hunter's symbol list; the C name is Digital Devil Saga's.
-   Games: File 2 only.
-   Versions: Japanese. */
-void GetSystemCallTableEntry(void)  {
+   models, so it is found by searching. _InitSys calls it once at start-up.
+   Name: Sony's, from Monster Hunter's symbol list. */
+// src: DDS src/dds1/sdk/libkernl.c GetSystemCallTableEntry
+void InitSystemCallTableAddress(void)  {
     u32 *searchEntry;
     u32 *copyEntry;
     u32 *searchBase;
@@ -72,7 +63,7 @@ void GetSystemCallTableEntry(void)  {
     searchEntry = FindAddress((u32 *)0x80000000, (u32 *)0x80080000,
                               EE_ADDR(kFindAddress));
     copyEntry = FindAddress((u32 *)0x80000000, (u32 *)0x80080000,
-                            EE_ADDR(kCopy_syscalls));
+                            EE_ADDR(kCopy_void_2));
     /* Step 3. Each find suggests where the table starts: the search routine sits 131 entries (0x83, 524 bytes) into
        the table and the copy routine 90 entries (0x5A, 360 bytes). If the two disagree, a find was a chance match:
        search on from the lower one until they agree. */
@@ -85,7 +76,7 @@ void GetSystemCallTableEntry(void)  {
             searchBase = searchEntry - 0x83;
         } else {
             copyEntry = FindAddress(copyEntry + 1, (u32 *)0x80080000,
-                                    EE_ADDR(kCopy_syscalls));
+                                    EE_ADDR(kCopy_void_2));
             copyBase = copyEntry - 0x5A;
         }
     }

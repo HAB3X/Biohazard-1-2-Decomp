@@ -7,8 +7,7 @@
    room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound
    values; a loop is a stretch of a sound that plays again and again, as music does; the sound player (ADXT) plays one
    sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define fn_80041410 ADXSJD_RestoreSnapshot
 #define fn_80041554 ADXSJD_GetLpEndPos
 #define fn_80041578 ADXSJD_GetLpStartOfst
@@ -161,9 +160,7 @@ void adxt_trap_entry(void *object);
    ADXSJD_SetTrapCnt, fn_800416CC ADXSJD_SetTrapDtLen, fn_800416F0 ADXSJD_SetDecPos (the decoder's stopping point,
    its counts, and its position); fn_80041410 ADXSJD_RestoreSnapshot (restart from a saved state); fn_800474E4
    ADXERR_CallErrFunc1 with lbl_80091104 (D_0021D340, the error's text).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: FZERO src/dol/adx/adx_tsvr.c fn_8004DE70 (the same bytes as this function, under the donor's name)
 void adxt_trap_entry(void *object) {
     ADXTHandle *handle = (ADXTHandle *)object;

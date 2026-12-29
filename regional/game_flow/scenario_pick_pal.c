@@ -18,8 +18,7 @@ extern u8 gStartRooms[][4];
 extern u8 *gStartRoomsByPlayer[];
 
 /* Sets the scenario and the room the game starts in, from the start table of the game's mode.
-   Name: worked out from what it does.
-   Games: File 1 only.
+
    Versions: PAL. */
 void Scenario_SetStartFromMode(GameState *g) {
     s32 mode = g->unk20[g->unk27];

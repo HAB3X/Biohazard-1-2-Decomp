@@ -9,8 +9,7 @@
    - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
      calls.
    - Montgomery speed-up: a way of doing many multiply-and-take-remainder sums against the same number quickly.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -30,9 +29,7 @@ M2C_UNK R_free(void *);
    record, its two work areas (`unk_14` and `unk_18`, not yet named) and the record. Out: 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA84F8.c func_00BA84F8
 s32 bn_mont_ctx_free_word(BnMontWord *ctx) {
     void *buffer14;

@@ -4,8 +4,7 @@
    stopwatches and alarms lent out on top of it.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
    src/sony/libkernl/timer.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
@@ -38,9 +37,7 @@ extern Counter timerCounters[TIMER_COUNTERS];
 /* Sets the number the console's counter chip ("timer 2", the chip behind the game's stopwatch service, see InitTimer)
    is counting from. The service uses it to start the count at zero. In: `count`, the number. Nothing comes back.
    InitTimer and EndTimer call it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c SetT2_COUNT
 void SetT2_COUNT(unsigned int count)  {
     /* Write the number to the chip through SetT2, which holds interrupts off while it writes. */
@@ -51,9 +48,7 @@ void SetT2_COUNT(unsigned int count)  {
    which of its two signals (wrapped round to zero, reached the chosen number) it sends. In: `mode`, the new settings:
    one number in which each on-off place is one switch. Nothing comes back.
    The stopwatch service's own functions call it (InitTimer, EndTimer, SetNextComp and the clock start and stop).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c SetT2_MODE
 void SetT2_MODE(unsigned int mode)  {
     /* Write the settings to the chip through SetT2, which holds interrupts off while it writes. */
@@ -64,9 +59,7 @@ void SetT2_MODE(unsigned int mode)  {
    signals. This is how the stopwatch service asks to be woken at the moment the next alarm is due. In: `comp`, the
    number. Nothing comes back.
    InitTimer and SetNextComp call it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c SetT2_COMP
 void SetT2_COMP(unsigned int comp)  {
     /* Write the number to the chip through SetT2, which holds interrupts off while it writes. */
@@ -86,9 +79,7 @@ void SetT2_COMP(unsigned int comp)  {
    65,535, so the service counts the wrap-rounds to keep time for as long as the game runs. On that one chip it
    offers 128 stopwatches ("counters") that parts of the program can borrow; each can ring an alarm at a chosen time.
    Words: libraries/README.md, "Words used in these comments".
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c InitTimer
 int InitTimer(int clock)  {
     int i;          /* which stopwatch record the loop is on */
@@ -165,9 +156,7 @@ int InitTimer(int clock)  {
    What comes out: KE_OK (0) when the service is stopped. KE_ERROR when it was never started. KE_BUSY when some part of
    the program still has a stopwatch on loan, in which case nothing is changed.
    No code in either game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c EndTimer
 int EndTimer(void)  {
     int intr;
@@ -202,9 +191,7 @@ int EndTimer(void)  {
    for 256 times slower. Code that turns the chip's count into real time needs to know. Out: that number, or KE_ERROR
    when the service has not been started.
    No code in either game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c GetTimerPreScaleFactor
 int GetTimerPreScaleFactor(void)  {
     /* The service is not running, so there is no speed to report. */
@@ -220,9 +207,7 @@ int GetTimerPreScaleFactor(void)  {
    InitTimer.
 
    What comes out: 1 when the clock was already running (nothing is changed), 0 when this call started it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c StartTimerSystemTime
 int StartTimerSystemTime(void)  {
     /* Step 1. Hold off interrupts, and read the counter chip's settings. */
@@ -251,9 +236,7 @@ int StartTimerSystemTime(void)  {
 
    What comes out: 1 when the clock was running and is now stopped, 0 when it was already stopped.
    No code in either game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c StopTimerSystemTime
 int StopTimerSystemTime(void)  {
     /* Step 1. Hold off interrupts, and read the counter chip's settings. */
@@ -286,9 +269,7 @@ int StopTimerSystemTime(void)  {
    signal at a moment that has already passed.
    The service runs it whenever an alarm is added, rung or removed (iSetTimerHandler, cbTimerHandler, iStartTimerCounter
    and others).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c SetNextComp
 void SetNextComp(u_long now)  {
     u_long first, next;
@@ -343,9 +324,7 @@ void SetNextComp(u_long now)  {
    Nothing comes back.
    iSetTimerHandler and iStartTimerCounter call it when an alarm is set or its stopwatch starts, and cbTimerHandler when
    an alarm asks to ring again. The web library's time limits and DelayThread are the alarms the game sets.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c InsertAlarm
 void InsertAlarm(Counter *alarm)  {
     /* `prev` and `cur` walk along the list side by side; `due` is the moment this alarm should ring. */
@@ -377,9 +356,7 @@ void InsertAlarm(Counter *alarm)  {
    `alarm`, the stopwatch. Out: the alarm that came after it in the list (nothing, 0, when it was the last), so a
    caller walking the list can carry on from there.
    The service calls it when an alarm rings, is changed, or its stopwatch is stopped or handed back.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c UnlinkAlarm
 Counter *UnlinkAlarm(Counter *alarm)  {
     /* Remember the one after it before the links are changed. */
@@ -406,9 +383,7 @@ Counter *UnlinkAlarm(Counter *alarm)  {
    reading also does the tallying: if the chip's "wrapped round" light is on, it adds one to the tally and puts the
    light out.
    Only cbTimerHandler calls it.
-   Name: worked out from what it does (a helper inside Sony's timer code).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (a helper inside Sony's timer code). */
 static inline u_long serviceSystemTime(void) {
     /* Step 1. Read the chip's count and its settings. */
     unsigned int count = T2_COUNT;
@@ -437,9 +412,7 @@ static inline u_long serviceSystemTime(void) {
    Step map: (1) if the chip says the chosen moment has come, ring every alarm that is due, in order; (2) set the chip
    for the next alarm; (3) tidy up and go back to the game.
    InitTimer registers it with the console; the console runs it each time the counter chip signals.
-   Name: Sony's, from Syphon Filter's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Syphon Filter's decomp. */
 // src: SYPHON src/lib/libkernl/libkernl_21.c cbTimerHandler
 int cbTimerHandler(int cause, void *arg, void *addr) {
     Counter *alarm, *next;
@@ -513,9 +486,7 @@ int cbTimerHandler(int cause, void *arg, void *addr) {
    below is that one fixed block of instructions, pasted; the steps are: read the count and the settings, allow for
    a wrap the tally has not caught yet, then join tally and count and scale to ticks.
    iGetTimerSystemTime and GetTimerSystemTime call it.
-   Name: worked out from what it does (a helper inside Sony's timer code).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (a helper inside Sony's timer code). */
 /* match: pasted assembly, instruction forms the compiler cannot emit (the same registers and movz in both
    callers); taken from zm2283145, on the review list of 29 Dec 2026 */
 static inline u_long readSystemTime(void) {
@@ -548,9 +519,7 @@ static inline u_long readSystemTime(void) {
    second). This is the form that may be called from inside an interrupt handler, where interrupts are already
    held off. Out: the time.
    The service's own functions call it (iSetTimerHandler, SetTimerCount, iGetTimerCount and others).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c iGetTimerSystemTime
 u_long iGetTimerSystemTime(void)  {
     return readSystemTime();
@@ -559,9 +528,7 @@ u_long iGetTimerSystemTime(void)  {
 /* Gives the game's master clock reading: how long it has been since the stopwatch service started (see InitTimer), in
    ticks (147,456,000 a second). A caller would read it twice and take the difference to time something, but no code in
    either game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c GetTimerSystemTime
 u_long GetTimerSystemTime(void)  {
     u_long now;
@@ -583,9 +550,7 @@ u_long GetTimerSystemTime(void)  {
    What comes out: a ticket number for the stopwatch, to be shown on every later call about it. KE_NO_COUNTER when all
    128 are on loan.
    AllocTimerCounter and iSetTimerAlarm call it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c iAllocTimerCounter
 int iAllocTimerCounter(void)  {
     /* Step 1. Take the first stopwatch on the free list. No free one: say so. */
@@ -610,9 +575,7 @@ int iAllocTimerCounter(void)  {
 /* Lends out one of the stopwatch service's stopwatches (see iAllocTimerCounter, which does the work). This is the form
    for ordinary code. Out: the stopwatch's ticket number, or KE_NO_COUNTER when all 128 are on loan.
    SetTimerAlarm calls it each time the game sets an alarm (the web library's time limits, DelayThread).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c AllocTimerCounter
 int AllocTimerCounter(void)  {
     int intr;
@@ -632,9 +595,7 @@ int AllocTimerCounter(void)  {
    What comes out: KE_OK (0) when handed back. KE_ILLEGAL_ID when the ticket is not a current one. KE_BUSY when this
    stopwatch's alarm is being rung at this very moment.
    FreeTimerCounter and iReleaseTimerAlarm call it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c iFreeTimerCounter
 int iFreeTimerCounter(int id)  {
     /* Find the stopwatch's record from the ticket. */
@@ -658,9 +619,7 @@ int iFreeTimerCounter(int id)  {
 /* Hands a borrowed stopwatch back to the stopwatch service (see iFreeTimerCounter, which does the work). Form for
    ordinary code. In: `id`, the ticket. Out: KE_OK, KE_ILLEGAL_ID or KE_BUSY as there.
    ReleaseTimerAlarm calls it when an alarm is cancelled or done.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c FreeTimerCounter
 int FreeTimerCounter(int id)  {
     int intr;
@@ -678,9 +637,7 @@ int FreeTimerCounter(int id)  {
    handler. In: `used` and `unused`, where to put the two numbers (either may be left out). Out: KE_OK, or KE_ERROR
    when the service has not been started.
    Only GetTimerUsedUnusedCounters calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c iGetTimerUsedUnusedCounters
 int iGetTimerUsedUnusedCounters(int *used, int *unused)  {
     /* The service is not running: nothing to report. */
@@ -695,9 +652,7 @@ int iGetTimerUsedUnusedCounters(int *used, int *unused)  {
    Form for ordinary code. In: `used` and `unused`, where to put the two numbers (either may be left out). Out: KE_OK,
    or KE_ERROR when the service has not been started.
    No code in either game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c GetTimerUsedUnusedCounters
 int GetTimerUsedUnusedCounters(int *used, int *unused)  {
     int intr;
@@ -717,9 +672,7 @@ int GetTimerUsedUnusedCounters(int *used, int *unused)  {
    What comes out: KE_OK (0) when this call started it. 1 when it was running already. KE_ILLEGAL_ID for a bad ticket.
    KE_BUSY when its alarm is being rung right now.
    StartTimerCounter and iSetTimerAlarm call it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c iStartTimerCounter
 int iStartTimerCounter(int id)  {
     /* Find the stopwatch's record from the ticket. */
@@ -746,9 +699,7 @@ int iStartTimerCounter(int id)  {
 /* Starts a borrowed stopwatch running (see iStartTimerCounter, which does the work). Form for ordinary code. In: `id`,
    the ticket. Out: as there.
    SetTimerAlarm calls it each time the game sets an alarm.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c StartTimerCounter
 int StartTimerCounter(int id)  {
     int intr;
@@ -768,9 +719,7 @@ int StartTimerCounter(int id)  {
    What comes out: 1 when it was running and is now stopped. 0 when it was already stopped. KE_ILLEGAL_ID for a bad
    ticket. KE_BUSY when its alarm is being rung right now.
    Only StopTimerCounter calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c iStopTimerCounter
 int iStopTimerCounter(int id)  {
     /* Find the stopwatch's record from the ticket. */
@@ -796,9 +745,7 @@ int iStopTimerCounter(int id)  {
 /* Stops a borrowed stopwatch (see iStopTimerCounter, which does the work). Form for ordinary code. In: `id`, the
    ticket. Out: as there.
    No code in either game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c StopTimerCounter
 int StopTimerCounter(int id)  {
     int intr;
@@ -816,9 +763,7 @@ int StopTimerCounter(int id)  {
    `count`, the new reading in ticks. Out: the reading it had just before, or -1 for a bad ticket or when its alarm is
    being rung right now.
    No code in either game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c SetTimerCount
 u_long SetTimerCount(int id, u_long count)  {
     Counter *c = COUNTER_OF(id);
@@ -852,9 +797,7 @@ u_long SetTimerCount(int id, u_long count)  {
    had already counted. Form for use inside an interrupt handler. In: `id`, the ticket. Out: that moment in ticks;
    0 when the stopwatch is stopped; -1 for a bad ticket.
    Only GetTimerBaseTime calls it.
-   Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c iGetTimerBaseTime
 u_long iGetTimerBaseTime(int id)  {
     /* Find the stopwatch's record from the ticket and check the ticket. */
@@ -867,9 +810,7 @@ u_long iGetTimerBaseTime(int id)  {
 /* Says at what moment on the master clock a running stopwatch would have read zero (see iGetTimerBaseTime). Form for
    ordinary code. In: `id`, the ticket.
    No code in either game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c GetTimerBaseTime
 u_long GetTimerBaseTime(int id)  {
     int intr;
@@ -886,9 +827,7 @@ u_long GetTimerBaseTime(int id)  {
 /* Reads a borrowed stopwatch: how long it has run in total. Form for use inside an interrupt handler. In: `id`, the
    ticket. Out: the time in ticks (147,456,000 are one second), or -1 for a bad ticket.
    Only GetTimerCount calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c iGetTimerCount
 u_long iGetTimerCount(int id)  {
     /* Find the stopwatch's record from the ticket and check the ticket. */
@@ -904,9 +843,7 @@ u_long iGetTimerCount(int id)  {
 /* Reads a borrowed stopwatch: how long it has run in total, in ticks (see iGetTimerCount). Form for ordinary code. In:
    `id`, the ticket. Out: the time, or -1 for a bad ticket.
    No code in either game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c GetTimerCount
 u_long GetTimerCount(int id)  {
     int intr;
@@ -925,9 +862,7 @@ u_long GetTimerCount(int id)  {
    giving it `arg`. This is how time limits are made. Form for ordinary code; iSetTimerHandler does the work. Out:
    KE_OK; KE_ILLEGAL_ID for a bad ticket; KE_BUSY when that stopwatch's alarm is ringing right now.
    SetTimerAlarm calls it each time the game sets an alarm.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c SetTimerHandler
 int SetTimerHandler(int id, u_long schedule, TimerHandler handler, void *arg)  {
     int intr;

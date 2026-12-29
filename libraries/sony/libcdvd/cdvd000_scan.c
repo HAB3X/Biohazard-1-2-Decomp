@@ -5,11 +5,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
-#define init_thid my_thid
-#define init_thparam my_th_info
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
 #include "sdk/libcdvd.h"
@@ -42,9 +39,9 @@ extern int _scmd_dr_bind;
 
 extern int _scmd_bind;
 
-extern int init_thid;
+extern int my_thid;
 
-extern struct ThreadParam init_thparam;
+extern struct ThreadParam my_th_info;
 
 extern CdSearchBuffer _sf_data;
 
@@ -64,9 +61,7 @@ void _sceCd_cd_callback(void *reason);
    reported as finished.
    In: `param`, the record of those odd bytes.
    Name: Sony's library name, from Digimon World 4's decomp. Part of Sony's disc library; sceCdRead passes it on to
-   be called.
-   Games: Both games.
-   Versions: Japanese. */
+   be called. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_cd_read_intr
 void _sceCd_cd_read_intr(void *param)  {
     CdReadIntrData *data = UNCACHED(param);
@@ -110,9 +105,7 @@ extern char D_00219180[];
    In: `fp`, where to put the answer; `name`, the file's path; `layer`, 0 or 1. Out: 1 when found, 0 when not found or
    the drive was busy.
    Name: Sony's library name, from Digimon World 4's decomp. Part of Sony's disc library; called by dvCiCdSearchFile
-   and sceCdSearchFile.
-   Games: Both games; File 2 also has its own copy in cdvd000_f2.c.
-   Versions: Japanese. */
+   and sceCdSearchFile. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdLayerSearchFile
 int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)  {
     int i;
@@ -126,13 +119,14 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)  {
         return 0;
     }
     ncmd_sema_keep_cmd = 1;
-    ReferThreadStatus(init_thid, &init_thparam);
+    ReferThreadStatus(my_thid, &my_th_info);
     if (sceCdSync(1)) {
         SignalSema(_sceCd_ncmd_semid);
         return 0;
     }
     sceSifInitRpc(0);
-    /* Step 2. First use: connect to the drive's file-search service, asking again after a short pause until it is up. */
+    /* Step 2. First use: connect to the drive's file-search service, asking again after a short pause until it is
+       up. */
     if (_sf_bind < 0) {
         while (1) {
             if (sceSifBindRpc(&cdrdsf, CD_SEARCH_SERVER, 0) < 0) {
@@ -192,9 +186,7 @@ extern char D_002191C0[];
 /* The check every read or seek makes before it is sent to the drive. In: `cmd`, the command's number (kept for debug
    messages). Out: 1 when the command may go ahead, holding the lock; 0 when the drive is busy.
    Name: Sony's library name, from Digimon World 4's decomp. Part of Sony's disc library; called by
-   sceCdNcmdDiskReady, sceCdRead, sceCdSeek and sceCdStandby.
-   Games: Both games.
-   Versions: Japanese. */
+   sceCdNcmdDiskReady, sceCdRead, sceCdSeek and sceCdStandby. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_ncmd_prechk
 int _sceCd_ncmd_prechk(int cmd)  {
     int spin;
@@ -209,7 +201,7 @@ int _sceCd_ncmd_prechk(int cmd)  {
     }
     /* Step 2. Note which command holds the lock, and make sure the last one has really finished. */
     ncmd_sema_keep_cmd = cmd;
-    ReferThreadStatus(init_thid, &init_thparam);
+    ReferThreadStatus(my_thid, &my_th_info);
     if (sceCdSync(1)) {
         SignalSema(_sceCd_ncmd_semid);
         return 0;
@@ -250,9 +242,7 @@ extern char D_00219220[];
    command's number (kept for debug messages). Out: 1 when the command may go ahead, holding the lock; 0 when the drive
    is busy.
    Name: Sony's library name, from Digimon World 4's decomp. Part of Sony's disc library; called by sceCdBreak,
-   sceCdGetError, sceCdMmode and others.
-   Games: Both games; File 2 also has its own copy in libcdvd_1_f2.c.
-   Versions: Japanese. */
+   sceCdGetError, sceCdMmode and others. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_scmd_prechk
 int _sceCd_scmd_prechk(int cmd)  {
     int spin;
@@ -267,7 +257,7 @@ int _sceCd_scmd_prechk(int cmd)  {
     }
     scmd_sema_keep_cmd = cmd;
     /* Step 2. Make sure the last short command has really finished. */
-    ReferThreadStatus(init_thid, &init_thparam);
+    ReferThreadStatus(my_thid, &my_th_info);
     if (sceCdSyncS(1)) {
         SignalSema(_sceCd_scmd_semid);
         return 0;
@@ -308,9 +298,7 @@ extern char D_002192A0[];
    ready, 6 when it is not; when the last short command has not finished, 6, or -1 in mode 8. When the lock is taken
    by another command it returns 6 in every mode.
    Name: Sony's library name for the older copy, from Digimon World 4's decomp. Part of Sony's disc library; called
-   by sceCdDiskReady.
-   Games: Both games.
-   Versions: Japanese. */
+   by sceCdDiskReady. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdDiskReady_old
 int sceCdDiskReady_old(int mode)  {
     int spin;
@@ -375,9 +363,7 @@ extern char D_002192B8[];
    been opened and shut.
    In: `mode`, 0 to wait for the answer, 1 to return at once (8 is the library's own no-wait form). Out: 2 when the
    disc is ready, 6 when it is not (-1 in mode 8 when the drive is busy).
-   Name: Sony's library name, from Digimon World 4's decomp. Part of Sony's disc library; called by func_006AF0B0.
-   Games: Both games; File 2 also has its own copy in cdvd000_f2.c.
-   Versions: Japanese. */
+   Name: Sony's library name, from Digimon World 4's decomp. Part of Sony's disc library; called by func_006AF0B0. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdDiskReady
 int sceCdDiskReady(int mode)  {
     int tries;

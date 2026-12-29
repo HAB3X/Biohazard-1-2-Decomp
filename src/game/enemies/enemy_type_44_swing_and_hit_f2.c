@@ -6,11 +6,8 @@
 #include "enemy_type_44_swing_and_hit_f2.h"
 
 /* Runs the motions of its two arms, and swings one at the nearest player within 300 units at that side, then not again
-   for 240 frames.
-   Runs when Enemy44_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   for 4 seconds.
+   Runs when Enemy44_Update calls it. */
 void Enemy44_SwingSideArms(ActorF2 *o) {
     Enemy44Work *w = (Enemy44Work *)o;
     s32 side;
@@ -79,8 +76,8 @@ void Enemy44_SwingSideArms(ActorF2 *o) {
             far = 300.0f;
             best = -1;
             p = gPlayers;
-            for (i = 0; i < D_0024AFCC; i++, p++) {
-                if (p->active != 0 && p->visible != 0 && !(((ActorF2 *)p)->unkBB8 & 0x8DC8) &&
+            for (i = 0; i < gCharacterCount; i++, p++) {
+                if (p->active != 0 && p->visible != 0 && !(((ActorF2 *)p)->status & 0x8DC8) &&
                     !Char_IsOutOfGame(p, 0)) {
                     turn = Enemy44_GetTurnTo(o, p);
                     if (turn <= -0x4000 || turn >= 0x4000) {
@@ -94,38 +91,35 @@ void Enemy44_SwingSideArms(ActorF2 *o) {
                 }
             }
             if (best >= 0) {
-                D_0071A069[o->set].v = side + 1;
+                gEnemySets[o->set].ownState = side + 1;
                 Enemy_SendChangedMessage(o, 0x34);
             }
         }
     }
-    m = D_0071A069[o->set].v;
+    m = gEnemySets[o->set].ownState;
     if (m > 0) {
         side = m - 1;
         Enemy44_StartTrackMotion((DrawObjFull *)o, 0x27, side + 4, 0.0f);
         o->contactFlags &= ~1;
-        Sound_StartFromBank(o, side + 0xB2, 1);
-        D_0071A069[o->set].v = 0;
+        Attack_StartFromList(o, side + 0xB2, 1);
+        gEnemySets[o->set].ownState = 0;
         w->swingWait = 240 / gFrameStep;
     }
 }
 
 /* Takes the hit that waits: one part only makes it glow, another hurts it, and the rest hurts what holds a player.
    Returns 0 when it goes on as it was, 1 for a new action, 2 when it stays in the one it has.
-   Runs when Enemy44_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy44_Update calls it. */
 u8 Enemy44_TakeHit(ActorF2 *o) {
     s8 result = 0;
     ActorF2 *by = Enemy_FindAttacker(o);
     ActorF2 *held;
     f32 n;
 
-    o->unk11C = (s32)by;
-    if (o->unkB36 == 1) {
-        o->unkB36 = 0;
-        by->unkB36 = 6;
+    o->partner = by;
+    if (o->grabAnswer == 1) {
+        o->grabAnswer = 0;
+        by->grabAnswer = 6;
     }
     if (o->damage == 0) {
         return 0;
@@ -138,7 +132,7 @@ u8 Enemy44_TakeHit(ActorF2 *o) {
         o->timer0 = 120 / gFrameStep;
         Enemy44_StartTrackMotion((DrawObjFull *)o, 0x1F, 2, 0.0f);
         request_spatial_actor_sound_bank12(o, (random_number(1) & 1) + 0x30, 0);
-        Knockback_StartRandomPair(&D_24A5F8, &o->unkCF0);
+        Knockback_StartRandomPair(&D_24A5F8, &o->knockSlots);
         return 0;
     case 4:
         if (o->hp <= 0) {
@@ -174,20 +168,20 @@ u8 Enemy44_TakeHit(ActorF2 *o) {
         Player_ClearFrameCounterD2C(by);
     }
     if (result == 1) {
-        gEnemySetsDead[o->set].v = 1;
+        gEnemySets[o->set].dead = 1;
     } else if (result == 2) {
-        gEnemySetsDead[o->set].v = 2;
+        gEnemySets[o->set].dead = 2;
     }
-    o->unkBFC = o->act[0];
-    o->unkBFD = o->act[1];
+    o->prevAct[0] = o->act[0];
+    o->prevAct[1] = o->act[1];
     if (o->act[0] == 2) {
         if (o->act[1] == 2) {
             if (o->act[2] <= 1) {
                 held = o->held;
                 if (held != NULL) {
-                    held->unkB36 = 6;
+                    held->grabAnswer = 6;
                 }
-                Net_ReportHit(o);
+                Log_NoteHelpfulHit(o);
                 return 0;
             }
             return 2;

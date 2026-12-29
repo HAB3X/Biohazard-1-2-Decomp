@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509v3_cleanup_extensions: frees the registered extension methods.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/X509v3_cleanup_extensions.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssleay_091b_types.h"
@@ -15,9 +14,7 @@ extern STACK *extensions;
 
 /* Frees the list of handling records for certificate extras.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
-   with the library for the game's secure (HTTPS) online link, but nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   with the library for the game's secure (HTTPS) online link, but nothing in the game calls it. */
 // src: PES6 src/overlays/https/X509v3_cleanup_extensions.c X509v3_cleanup_extensions
 void X509v3_cleanup_extensions(void) {
     int i;

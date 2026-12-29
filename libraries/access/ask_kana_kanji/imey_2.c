@@ -5,8 +5,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imey.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_ver.h"
@@ -32,9 +31,7 @@ void khmem_raw();
 /* Request 33: make the clause being worked on one character longer, convert again from there, and copy out the texts.
    The player uses it when the engine cut a word in the wrong place. In: `a`, the request's values: where to put the clause's text, and where to put the text after it. Out:
    how many candidates the clause now has; 0 when it already reaches the end; -1 when no conversion is in progress.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00249D90
 int api_khlong(int *a) {
     u8 *clause;
@@ -62,9 +59,7 @@ int api_khlong(int *a) {
 /* Request 34: make the clause being worked on one character shorter, convert again from there, and copy out the texts.
    In: `a`, the request's values: where to put the clause's text, and where to put the text after it. Out: how many candidates the clause now has; 0 when it is only one
    character long; -1 when no conversion is in progress.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00249E80
 int api_khshort(int *a) {
     u8 *clause;
@@ -92,9 +87,7 @@ int api_khshort(int *a) {
 /* Request 35: move to the clause before the one being worked on, and copy out the texts. In: `a`, the request's values: where to
    put the clause's text, and where to put the text after it. Out: how many candidates that clause has; 0 at the start of the line; -1 when no conversion is in
    progress.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00249F60
 int api_backbunsetu(int *a) {
     u8 *clause;
@@ -133,9 +126,7 @@ int api_backbunsetu(int *a) {
 /* Request 36: move to the clause after the one being worked on, and copy out the texts. In: `a`, the request's values: where to
    put the clause's text, and where to put the text after it. Out: how many candidates that clause has; 0 at the end of the line; -1 when no conversion is in
    progress.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x0024A060
 int api_nextbunsetu(int *a) {
     u8 *clause;
@@ -157,12 +148,11 @@ int api_nextbunsetu(int *a) {
     return kh_count(hchar[cur_pos].kh);
 }
 
-/* Requests 37 to 40: show the clause being worked on as it was typed, in a chosen form: katakana (37), hiragana (38),
-   half-width (39: the narrow forms) or full-width (40: the square forms). In: `a`, the request's values: where to put the clause's text, and where to put the text after it. Out: 0, or -1 when no conversion is
-   in progress or memory ran out.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+/* Requests 37 to 44: show the clause being worked on as it was typed, in a chosen form: katakana (37), hiragana (38),
+   half-width (39: the narrow forms) or full-width (40, and 41 to 44 as well: the square forms). In: `a`, the request's
+   values: where to put the clause's text, and where to put the text after it. Out: 0, or -1 when no conversion is in
+   progress or memory ran out.
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x0024A130
 int api_khhenkan(int *a) {
     int mode;
@@ -202,9 +192,7 @@ int api_khhenkan(int *a) {
 
 /* Answers a request number the engine does not have: api_funcent's table points every unused number here. Out: -1
    (no such request).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x0024A230
 int api_none(void) {
     return -1;

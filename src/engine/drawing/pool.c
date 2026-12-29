@@ -4,9 +4,7 @@
    argument, its depth). The 256 entries come from a pool, a fixed block reused every frame; a stack of their numbers
    (gCallbackIdTop, gCallbackIdCount) says which are free. Entries are sorted into 0xA0 (160) buckets by depth, threaded
    into one list (gDrawCallbackBuckets, Capcom's plpl lists), which is walked far to near. Distances are in game units;
-   anything over 50,000 from the camera is not queued.
-   Games: Both games.
-   Versions: Japanese. */
+   anything over 50,000 from the camera is not queued. */
 #include "common.h"
 #include "sce.h"
 #include "drawcb.h"
@@ -29,10 +27,7 @@ typedef struct {
 /* DrawCb_Init: Cb stands for callback. Empties the draw list (the frame's list of things to draw, each a function to
    call with its value). It sets up the 0xA0 (160) buckets, the slots that set the drawing order (plplInit), and puts
    all 256 entry numbers back on the free stack (the pile of unused entries, taken from the top: 255 on the bottom, 0 on
-   top). DrawCb_ResetAndRun runs it at the start of every frame; the start-up and game set-up code also use it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   top). DrawCb_ResetAndRun runs it at the start of every frame; the start-up and game set-up code also use it. */
 void DrawCb_Init(void) {
     s32 id;
     s32 i;
@@ -47,10 +42,7 @@ void DrawCb_Init(void) {
 }
 
 /* Runs every frame (30 a second) from run_frame_tasks: empties the draw list (DrawCb_Init), then runs every function on
-   the frame callback list (gFrameCallbacks, gFrameCallbackCount of them), which queue this frame's drawing.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the frame callback list (gFrameCallbacks, gFrameCallbackCount of them), which queue this frame's drawing. */
 void DrawCb_ResetAndRun(void) {
     void (**cb)(void);
     s32 n;
@@ -68,10 +60,7 @@ void DrawCb_ResetAndRun(void) {
 /* DrawCb_Reset: Cb stands for callback.
    Puts all 256 entry numbers back on the free stack, as DrawCb_Init does, and is meant to clear the entries. The
    start-up, game set-up and COLLECTION code use it.
-   @bug: it clears the first entry 256 times and leaves the other 255 as they were.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   @bug: it clears the first entry 256 times and leaves the other 255 as they were. */
 void DrawCb_Reset(void) {
     s32 i;
     u16 id;
@@ -91,10 +80,7 @@ void DrawCb_Reset(void) {
    list is drawn, at depth depth (0 to 0x9F; a bigger depth is drawn earlier, further back), in bucket 0x9F minus depth.
    Answers the depth, or -1 when the pool is empty or depth is 0x100 or more (the entry then goes back). The effects
    code uses it.
-   @bug: depths 0xA0 to 0xFF pass the check and land before the buckets, in the words in front of them.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   @bug: depths 0xA0 to 0xFF pass the check and land before the buckets, in the words in front of them. */
 s32 DrawCb_AddByDepth(void *fn, void *arg, s32 depth) {
     DrawCb *e;
 
@@ -118,10 +104,8 @@ s32 DrawCb_AddByDepth(void *fn, void *arg, s32 depth) {
    its share of 128 of the range (0 near, 128 at 50,000), and it goes in bucket 127 minus depth, so far things are drawn
    first and near things over them. Answers the depth, or -1 when the pool is empty or dist is over 50,000. The in-game
    drawing uses it for pictures and effects.
-   @bug: a distance of exactly 50,000 gives depth 128, so its bucket (127 - depth) is -1, the word before the buckets.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   @bug: a distance of exactly 50,000 gives depth 128, so its bucket (127 - depth) is -1, the word before the
+   buckets. */
 s32 DrawCb_AddByDistance(void *fn, void *arg, f32 dist) {
     DrawCb *e;
     s32 far = 50000;
@@ -146,10 +130,7 @@ s32 DrawCb_AddByDistance(void *fn, void *arg, f32 dist) {
 
 /* DrawCb_RunFrame: Cb stands for callback.
    Draws the frame: walks the draw list from the far end to the near and runs each entry's function. The in-game frame
-   (Ingame_RenderFrame) runs it once a frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (Ingame_RenderFrame) runs it once a frame. */
 void DrawCb_RunFrame(void) {
     u32 p = (u32)gDrawCallbackBuckets;
 
@@ -164,10 +145,7 @@ void DrawCb_RunFrame(void) {
 
 /* DrawCb_Take: Cb stands for callback.
    Takes a free entry from the pool (its number off the top of the free stack), cleared; NULL when none is left. The
-   DrawCb_AddByDepth, DrawCb_AddByDistance and DrawCb_AddByCameraDistance use it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   DrawCb_AddByDepth, DrawCb_AddByDistance and DrawCb_AddByCameraDistance use it. */
 DrawCb *DrawCb_Take(void) {
     DrawCb *e;
     u16 id;
@@ -184,10 +162,7 @@ DrawCb *DrawCb_Take(void) {
 
 /* DrawCb_Return: Cb stands for callback.
    Gives back the entry just taken, by stepping the free stack back one (only the latest take can be returned). The
-   DrawCb_AddByDepth, DrawCb_AddByDistance and DrawCb_AddByCameraDistance use it when they refuse an entry.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   DrawCb_AddByDepth, DrawCb_AddByDistance and DrawCb_AddByCameraDistance use it when they refuse an entry. */
 void DrawCb_Return(void) {
     if (gCallbackIdCount < 0x100) {
         gCallbackIdTop--;
@@ -198,10 +173,7 @@ void DrawCb_Return(void) {
 /* DrawCb_InsertByDistance: Cb stands for callback. Links entry e into the list at head, in front of the first entry
    that is as near as it or nearer, so the list stays far to near. A link to an entry has 1 added to it (its lowest
    on-off digit set); a link without it leads to the next bucket, where the search stops. Runs each time something is
-   queued by distance (DrawCb_AddByDistance, DrawCb_AddByCameraDistance).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   queued by distance (DrawCb_AddByDistance, DrawCb_AddByCameraDistance). */
 void DrawCb_InsertByDistance(DrawCb *e, u32 *head) {
     u32 t;
     DrawCb *n;
@@ -227,10 +199,7 @@ void DrawCb_InsertByDistance(DrawCb *e, u32 *head) {
    pos is from the camera (gCamera.pos), as DrawCb_AddByDistance does with that distance. Answers the depth (0 to 128),
    or -1 when the pool is empty or pos is over 50,000 game units away. The in-game drawing uses it for held items and
    effect parts.
-   @bug: a distance of exactly 50,000 gives depth 128 and a bucket of -1, as DrawCb_AddByDistance does.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   @bug: a distance of exactly 50,000 gives depth 128 and a bucket of -1, as DrawCb_AddByDistance does. */
 s32 DrawCb_AddByCameraDistance(void *fn, void *arg, f32 *pos) {
     F4 d;
     f32 c[3];

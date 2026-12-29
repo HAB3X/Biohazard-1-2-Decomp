@@ -1,7 +1,6 @@
 #ifndef MLPAD_H
 #define MLPAD_H
 
-#include "capcom/structs_3.h"
 #include "capcom/types_6.h"
 
 extern FLPAD* flpad_adr[2];

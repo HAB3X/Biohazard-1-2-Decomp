@@ -11,8 +11,7 @@
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/inflate.c. MH2's names stay in the code and the game's
    symbol lists give the same names; a #define below maps a name to the one the symbol lists use. The rest of MH2's
    file is only declared here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "capcom/common_9.h"
 #define ZLIB_INTERNAL
@@ -31,9 +30,7 @@ uInt D_005FAB70[19] = {
    window. In: `z`, the stream (for its memory functions); `c`, the checksum function (0 for none); `w`, the window's
    size in bytes. Out: the reader, or 0 when memory ran out (anything got is freed). Runs when an unpacking session
    starts (inflateInit2_).
-   Name: from Monster Hunter 2's decomp (zlib's own name).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 2's decomp (zlib's own name). */
 // src: MH2 0x00753C10
 inflate_blocks_statef *inflate_blocks_new(z_streamp z, check_func c, uInt w) {
     inflate_blocks_statef *s;
@@ -68,13 +65,11 @@ inflate_blocks_statef *inflate_blocks_new(z_streamp z, check_func c, uInt w) {
    The work can stop at any point, when input runs out or the output is full, and carry on at the next call; `mode`
    remembers the place.
    In: `s`, the reader; `z`, the stream; `r`, the result so far. Out: 0 to carry on, 1 when the last block is done, a
-   negative number on bad data or lack of memory. Called by inflate_blocks_statemachine each time the game asks for
+   negative number on bad data or lack of memory. Called by inflate each time the game asks for
    more unpacked data.
    Step map: TYPE (block header) -> LENS -> STORED for a stored block; TYPE -> CODES for standard tables; TYPE ->
    TABLE -> BTREE -> DTREE -> CODES for a block with its own tables; after the last block, DRY -> DONE.
-   Name: from Monster Hunter 2's decomp (zlib's own name).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 2's decomp (zlib's own name). */
 // src: MH2 src/lobby/inflate.c inflate_blocks
 int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
 {
@@ -327,9 +322,7 @@ int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
 
 /* Frees a block reader of the zlib unpacker: what the current block holds, the output window, the room for code tables
    and the record. Out: 0. Runs when an unpacking session ends (inflateEnd).
-   Name: from Monster Hunter 2's decomp (zlib's own name).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 2's decomp (zlib's own name). */
 // src: MH2 0x00754C80
 int inflate_blocks_free(inflate_blocks_statef *s, z_streamp z) {
     inflate_blocks_reset(s, z, Z_NULL);
@@ -344,9 +337,7 @@ int inflate_blocks_free(inflate_blocks_statef *s, z_streamp z) {
 /* Makes a code reader for one block of zlib-compressed data, set to the block's two code tables. In: `bl`, `bd`, how
    many bits each table is looked up with; `tl`, `td`, the tables (bytes and lengths; distances); `z`, the stream. Out:
    the reader, or 0 when memory ran out. inflate_blocks calls it at the start of each packed block.
-   Name: from Monster Hunter 2's decomp (zlib's own name).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 2's decomp (zlib's own name). */
 // src: MH2 0x00754CF0
 inflate_codes_statef *inflate_codes_new(uInt bl, uInt bd, inflate_huft *tl, inflate_huft *td,
                                     z_streamp z) {
@@ -364,9 +355,7 @@ inflate_codes_statef *inflate_codes_new(uInt bl, uInt bd, inflate_huft *tl, infl
 }
 
 /* Frees a code reader of the zlib unpacker, at the end of each packed block.
-   Name: from Monster Hunter 2's decomp (zlib's own name).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 2's decomp (zlib's own name). */
 // src: MH2 0x007557F0
 void inflate_codes_free(inflate_codes_statef *c, z_streamp z) {
     ZFREE(z, c);
@@ -388,9 +377,7 @@ char D_005FAD10[] = "invalid literal/length code";
    In: `bl`, `bd`, `tl`, `td`, the two code tables and their look-up widths; `s`, the block reader; `z`, the stream.
    Out: 0 when input or room ran low (inflate_codes carries on); 1 at the end of the block; -3 on bad data. It runs
    while at least 258 bytes of output room (the longest copy) and 10 bytes of input remain.
-   Name: from Monster Hunter 2's decomp (zlib's own name).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 2's decomp (zlib's own name). */
 // src: MH2 0x00755810
 int inflate_fast(uInt bl, uInt bd, inflate_huft *tl, inflate_huft *td, inflate_blocks_statef *s,
                   z_streamp z) {
@@ -548,9 +535,7 @@ int inflate_fast(uInt bl, uInt bd, inflate_huft *tl, inflate_huft *td, inflate_b
 
 /* Puts a zlib unpacking session back to the start, keeping its memory, so another stream can be unpacked. In: `z`, the
    stream. Out: 0, or -2 when there is no session. inflateInit2_ calls it last, to start the session clean.
-   Name: from Monster Hunter 2's decomp (zlib's own name).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 2's decomp (zlib's own name). */
 // src: MH2 0x00755DD0
 int inflateReset(z_streamp z) {
     if (z == Z_NULL || z->state == Z_NULL) {
@@ -566,9 +551,7 @@ int inflateReset(z_streamp z) {
 
 /* Ends a zlib unpacking session and frees its memory. In: `z`, the stream. Out: 0, or -2 when there is no session.
    The picture code calls it when a picture is unpacked, and inflateInit2_ when setting up fails.
-   Name: from Monster Hunter 2's decomp (zlib's own name).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 2's decomp (zlib's own name). */
 // src: MH2 0x00755E40
 int inflateEnd(z_streamp z) {
     if (z == Z_NULL || z->state == Z_NULL || z->zfree == Z_NULL) {
@@ -586,9 +569,7 @@ int inflateEnd(z_streamp z) {
    far back copies may reach; negative for data with no zlib header or checksum); `version`, `stream_size`, the
    caller's idea of the library, checked first. Out: 0; -6 for a different library version; -2 for a bad window size or
    no record; -4 when memory ran out. Called through inflateInit_ before a picture is unpacked.
-   Name: from Monster Hunter 2's decomp (zlib's own name).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 2's decomp (zlib's own name). */
 // src: MH2 0x00755EC0 (the code of inflateInit2_)
 int inflateInit2_(z_streamp z, int w, const char *version, int stream_size)
 {
@@ -649,9 +630,7 @@ int inflateInit2_(z_streamp z, int w, const char *version, int stream_size)
 /* Starts a zlib unpacking session with the standard window size. In: `z`, the stream record; `version`, `stream_size`,
    checked as in inflateInit2_. Out: as inflateInit2_. The standard size is DEF_WBITS (15: a 32 KB window). The
    picture code (png_and_bmp.c) calls it before it unpacks a picture.
-   Name: from Monster Hunter 2's decomp (zlib's own name).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 2's decomp (zlib's own name). */
 // src: MH2 0x00756040
 // src: MH1 0x005EC3C0
 int inflateInit_(z_streamp z, const char *version, int stream_size) {
@@ -665,8 +644,7 @@ int inflateInit_(z_streamp z, const char *version, int stream_size) {
 #define NEEDBYTE {if(z->avail_in==0)return r;r=f;}
 #define NEXTBYTE (z->avail_in--,z->total_in++,*z->next_in++)
 
-/* Licence note for the code below, which is zlib 1.1.4's inflate() (inflate.c), named inflate_blocks_statemachine
- * in our symbol lists (a label first given by the PAL server project).
+/* Licence note for the code below, which is zlib 1.1.4's inflate() (inflate.c).
  * Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see the zlib licence in zlib.h
  * (https://zlib.net/zlib_license.html). Altered: ANSI parameter list, the messages named by their data symbols,
  * and the types and mode names (I_DONE, I_BAD) of include/capcom/zlib.h. */
@@ -677,7 +655,7 @@ char D_005FAD80[] = "incorrect header check";
 char D_005FADA0[] = "need dictionary";
 char D_005FADB0[] = "incorrect data check";
 
-/* Unpacks as much zlib-compressed data as the input and output room allow. zlib's own name for it is inflate. A zlib
+/* Unpacks as much zlib-compressed data as the input and output room allow. A zlib
    stream is a 2-byte header, the packed blocks, and a 4-byte checksum of the unpacked data; this walks through those
    parts and can stop and carry on at any byte.
    In: `z`, the stream, with its input and output areas; `f`, 4 when the caller will supply no more input. Out: 0 while
@@ -688,12 +666,9 @@ char D_005FADB0[] = "incorrect data check";
    CHECK1 (the checksum) -> I_DONE. A header asking for a preset dictionary goes FLAG -> DICT4 to DICT0 instead.
    `sub.marker` is left for zlib's inflateSync (a search for the next good block, which this game does not have): 0
    after an error inside the data, 5 after a bad header or checksum.
-   Name: worked out from what it does (first given by the PAL server project's labels); zlib's own name for it is
-   inflate.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: zlib's own. */
 // src: zlib-1.1.4 inflate.c
-int inflate_blocks_statemachine(z_streamp z, int f) {
+int inflate(z_streamp z, int f) {
   int r;
   uInt b;
 
@@ -844,9 +819,7 @@ int inflate_blocks_statemachine(z_streamp z, int f) {
    Code note: it is kept private to this file and placed above its callers, as in zlib; only then does it build to
    the game's exact bytes.
    Called by the two table builders below (inflate_trees_bits, inflate_trees_dynamic) while a block's tables are read.
-   Name: from Monster Hunter 2's decomp (zlib's own name).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 2's decomp (zlib's own name). */
 // src: MH2 src/lobby/inflate.c huft_build (mh2-decomp, CC0); zlib 1.1.4 inftrees.c
 local int huft_build(uIntf *b, uInt n, uInt s, const uIntf *d, const uIntf *e,
                         inflate_huft **t, uIntf *m, inflate_huft *hp, uInt *hn, uIntf *v)
@@ -1040,9 +1013,7 @@ char D_005FB040[] = "incomplete dynamic bit lengths tree";
    `z`, the stream. Out: 0; -3 with a message when the lengths cannot form a code; -4 when memory ran out.
    inflate_blocks calls it in its BTREE step. All 19 values are plain (no base or extra bits), so 19 is passed as both
    the count and the number of plain values.
-   Name: from Monster Hunter 2's decomp (zlib's own name).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 2's decomp (zlib's own name). */
 // src: MH2 0x00756C90
 int inflate_trees_bits(uIntf *c, uIntf *bb, inflate_huft **tb, inflate_huft *hp, z_streamp z) {
     int r;
@@ -1101,9 +1072,7 @@ char D_005FB100[] = "empty distance tree with lengths";
    replaced by the widths used; `tl`, `td`, where to put the tables; `hp`, table memory; `z`, the stream. Out: 0; -3
    with a message when a set of lengths cannot form a code; -4 when memory ran out. inflate_blocks calls it at the
    end of its DTREE step.
-   Name: from Monster Hunter 2's decomp (zlib's own name).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 2's decomp (zlib's own name). */
 // src: MH2 0x00756DA0 (zlib inftrees.c)
 int inflate_trees_dynamic(uInt nl, uInt nd, uIntf *c, uIntf *bl, uIntf *bd, inflate_huft **tl,
                   inflate_huft **td, inflate_huft *hp, z_streamp z)

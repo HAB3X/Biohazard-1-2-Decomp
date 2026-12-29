@@ -1,5 +1,5 @@
 /* FILE 1 ONLY | game > weapons > weapon_motion_tables_f1.c */
-/* Hold-style motions and the per-weapon four-condition motion index tables. */
+/* Hold-style motions, and tables with, for each motion number, the motion to use in each of the four health states. */
 
 #include "common.h"
 

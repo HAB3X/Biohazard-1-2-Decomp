@@ -36,12 +36,12 @@ s32 get_skeleton_bone_count(s32 h);
 void init_model_caches(GameWork *w);
 s32 init_room_sound_records_and_cue(void);
 void load_demo_bg_motion(s32 a, s32 b);
-void load_demo_motions(s32 room, s32 a);
+void load_demo_motions(s32 scenario, s32 scene);
 void load_enemy_type_sounds(u8 *types);
-void load_file_list_screen_model(void);
+void Msg_LoadSceneEffects(void);
 void load_held_item_model(u8 held, u8 model);
 s32 load_model_by_file_name(u32 arg, s32 id, Slot1468 *m, u32 flags);
-void load_model_motion_by_id(s32 id, Slot1468 *m, void *motion);
+void Model_LoadSkeletonByKey(s32 id, Slot1468 *m, void *motion);
 void load_model_picture_sets(u8 *data);
 void load_room_effects(u8 room, u8 a, u8 b);
 void load_room_npc_models(void);
@@ -50,7 +50,7 @@ void load_room_object_textures(u16 room);
 void load_room_objects(u8 room, u8 a, u8 b);
 void load_room_texture_list(u8 room, u8 a, u8 b);
 void load_scenario_effects(void);
-void load_scenario_motion_table(u8 room);
+void load_scenario_motion_table(u8 scenario);
 void load_slot_character_model(u8 slot, u8 model, u8 kind, u8 held);
 void load_slot_small_model(u8 *t, u8 slot, u16 id);
 void modelcache_bulk_clear_by_flags(s32 mode, s32 group);
@@ -85,7 +85,7 @@ extern char D_00238380[]; /* "data\\rom\\motion\\player\\pc_%03d.bin" */
 extern char D_002383B0[]; /* "data\\rom\\motion\\player\\pl%02d_pc_%03d.bin" */
 extern MotionSet gCharacterMotionSets[8];
 extern char D_002383E0[]; /* "data\\rom\\motion\\rn%02d_tbl.bin" */
-void cmdring_push_byte(s32 a);
+void SoundBank_ClearSlot(s32 a);
 extern Mat44 D_00474DC0[];
 void QueenLeech_AttachAtBone();
 

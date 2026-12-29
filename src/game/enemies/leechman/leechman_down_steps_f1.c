@@ -3,10 +3,7 @@
 
    How to read it: act[0] is the enemy's action (4 is "down", 5 is "hidden", 1 is "standing about"), act[1] the step of
    that action, and act[2] how far through the step it is. The game calls the step's function once a frame. In every
-   step here the Leech Man cannot be hit (moveFlags 4, set again each frame).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   step here the Leech Man cannot be hit (moveFlags 4, set again each frame). */
 
 #include "common.h"
 #include "ver.h"
@@ -25,11 +22,7 @@ s8 Actor_AdvanceMotionTracks(void *o, f32 speed);   /* a DrawObjFull or a Thing 
 
    What the player sees: the Leech Man lying on the ground finishes its quarter-turn roll (step 4 started it).
    When the game runs it: once a frame while it is in action 4, step 5.
-   In: o, the Leech Man. Out: nothing; it is changed.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the Leech Man. Out: nothing; it is changed. */
 void Leechman_PlayTurnedMotionStep(Thing *o) {
     o->moveFlags |= 4; /* it cannot be hit this frame */
     switch (o->act[2]) {
@@ -54,10 +47,7 @@ void Leechman_PlayTurnedMotionStep(Thing *o) {
    In: o, the Leech Man. Out: nothing; it is changed.
 
    When the game runs it: once a frame while the Leech Man is in action 4, step 7, after
-   Leechman_HoldTurnedOtherWayStep.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Leechman_HoldTurnedOtherWayStep. */
 void Leechman_PlayTurnedOtherWayMotionStep(Thing *o) {
     o->moveFlags |= 4; /* it cannot be hit this frame */
     switch (o->act[2]) {
@@ -80,11 +70,7 @@ void Leechman_PlayTurnedOtherWayMotionStep(Thing *o) {
    What the player sees: a Leech Man that was knocked down, or seemed dead, stands up again. If it had no health left it
    is back at full health.
    When the game runs it: once a frame while it is in action 4, step 1.
-   In: o, the Leech Man. Out: nothing; it is changed. At the end it is standing about (action 1, step 0).
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the Leech Man. Out: nothing; it is changed. At the end it is standing about (action 1, step 0). */
 void Leechman_GetUpStep(Thing *o) {
     o->moveFlags |= 4; /* it cannot be hit this frame */
     switch (o->act[2]) {
@@ -117,10 +103,7 @@ void Leechman_GetUpStep(Thing *o) {
    What the player sees: a Leech Man that lay still stands up again, at full health if it had none.
    In: o, the Leech Man. Out: nothing; it is changed.
 
-   When the game runs it: once a frame while the Leech Man is in action 4, step 3, after Leechman_LieStillStep.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: once a frame while the Leech Man is in action 4, step 3, after Leechman_LieStillStep. */
 void Leechman_GetUpAfterLieStillStep(Thing *o) {
     o->moveFlags |= 4; /* it cannot be hit this frame */
     switch (o->act[2]) {
@@ -153,10 +136,7 @@ void Leechman_GetUpAfterLieStillStep(Thing *o) {
    When the game runs it: once a frame while it is in action 4, step 4.
    In: o, the Leech Man. Out: nothing; it is changed.
 
-   How long it lies: its enemy set's reaction time (Enemy_StartReactionTimer).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   How long it lies: a wait that depends on the difficulty (timer1, from Leechman_SetStepTimers). */
 void Leechman_HoldTurnedStep(Thing *o) {
     s16 t; /* the wait, one less */
 
@@ -166,12 +146,12 @@ void Leechman_HoldTurnedStep(Thing *o) {
     switch (o->act[2]) {
     case 0:
         /* First call: turn a quarter turn (0x4000 of the 0x10000 in a full turn), start animation 0x21, forget who it
-           was after, and start its wait. */
+           was after, and start its enemy set's timer. */
         o->act[2]++;
         o->rot[1] += 0x4000;
         Leechman_PlayMotion(o, 0x21, 0.0f);
         Enemy_ForgetTargets(o);
-        Enemy_StartReactionTimer(o);
+        Enemy_StartSetTimer(o);
         break;
     case 1:
         /* After that: count the wait down; when it is over, go to step 5. The animation is moved on by 0 frames, so it
@@ -197,11 +177,8 @@ void Leechman_HoldTurnedStep(Thing *o) {
 
    In: o, the Leech Man. Out: nothing; it is changed.
 
-   When the game runs it: once a frame while the Leech Man is in action 4, step 6. How long it lies: its enemy set's
-   reaction time (Enemy_StartReactionTimer).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: once a frame while the Leech Man is in action 4, step 6. How long it lies: a wait that
+   depends on the difficulty (timer1, from Leechman_SetStepTimers). */
 void Leechman_HoldTurnedOtherWayStep(Thing *o) {
     s16 t; /* the wait, one less */
 
@@ -209,12 +186,13 @@ void Leechman_HoldTurnedOtherWayStep(Thing *o) {
     o->moveFlags |= 4;
     switch (o->act[2]) {
     case 0:
-        /* First call: turn a quarter turn the other way, start animation 0x22, forget its target, start the wait. */
+        /* First call: turn a quarter turn the other way, start animation 0x22, forget its target, start its enemy
+           set's timer. */
         o->act[2]++;
         o->rot[1] -= 0x4000;
         Leechman_PlayMotion(o, 0x22, 0.0f);
         Enemy_ForgetTargets(o);
-        Enemy_StartReactionTimer(o);
+        Enemy_StartSetTimer(o);
         break;
     case 1:
         /* After that: count the wait down, holding the first frame; then step 7. */
@@ -237,11 +215,7 @@ void Leechman_HoldTurnedOtherWayStep(Thing *o) {
 
    What the player sees: nothing, until the game lets this Leech Man out; then it appears (step 3).
    When the game runs it: once a frame while it is in action 5, step 2.
-   In: o, the Leech Man. Out: nothing; it is changed.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the Leech Man. Out: nothing; it is changed. */
 void Leechman_WaitToEmergeStep(Thing *o) {
     /* For this frame: walls do not stop it (1), it cannot be hit (4), and it is not scaled to its size (8). It stays
        where it is: its animation does not move it (skipRootMotion). */

@@ -4,7 +4,7 @@
 
 /* The small pointer lists in MAIN refer to these definitions in GAME.
    A shadow uses one definition, a hit list ends on a negative radius
-   and each drawing entry is one vector of four values. */
+   and each body sphere is a centre and a radius. */
 #include "hit_shapes.h"
 #include "actor_hit_sphere.h"
 #include "enemy_draw_values.h"

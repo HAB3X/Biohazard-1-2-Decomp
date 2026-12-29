@@ -6,7 +6,8 @@
 #include "pair_turn_bone_by_timer_f2.h"
 #include "enums/actor_type.h"
 
-/* Turns a bone while two of different size hold each other, less and less as the timer runs out.
+/* Turns a bone while two of different size hold each other; the turn grows to its full 15 or 31 degrees as the timer
+   runs out.
    File 2 only. */
 void Pair_TurnBoneByTimer(DrawObjFull *o) {
     DrawObjFull *other = Char_GetLinked(o);
@@ -21,11 +22,11 @@ void Pair_TurnBoneByTimer(DrawObjFull *o) {
         }
         o->timer0--;
     }
-    if (((PairView *)o)->bodyKind == 0 && ((PairView *)other)->bodyKind == 1) {
+    if (((PairView *)o)->motionGroup == 0 && ((PairView *)other)->motionGroup == 1) {
         turn[2] = (s16)(0.5f + 65536.0f * (360.0f - 15.0f / ((s16)(s32)o->timer0 ? (s16)(s32)o->timer0 : 1)) / 360.0f);
         Model_SetPartRotation(o, 13, turn);
-    } else if (((PairView *)o)->bodyKind == 1 && ((PairView *)other)->bodyKind == 0) {
-        if (other->type != ACTOR_TYPE_NPC || ((PairView *)other)->layerBusy != 0x1D) {
+    } else if (((PairView *)o)->motionGroup == 1 && ((PairView *)other)->motionGroup == 0) {
+        if (other->type != ACTOR_TYPE_NPC || ((PairView *)other)->npcModel != 0x1D) {
             turn[1] = (s16)(0.5f + 65536.0f * (31.0f / ((s16)(s32)o->timer0 ? (s16)(s32)o->timer0 : 1)) / 360.0f);
             Model_SetPartRotation(o, 13, turn);
         }

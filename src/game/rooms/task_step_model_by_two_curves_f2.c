@@ -7,10 +7,7 @@
 
 /* Moves a part of the room along two curves at once, one across and one up, both as the part faces. Step 0 notes the
    part's place and starts bank 2's sound 0x70; step 1 moves it until the curve across ends; step 2 makes that its place
-   for good and ends the task. Job_StartCallbackAndRelease starts it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   for good and ends the task. Job_StartCallbackAndRelease starts it. */
 void Task_StepModelByTwoCurves(struct TwoCurveTask *t) {
     s8 i;
     RoomModelMats *base = &D_00470090;

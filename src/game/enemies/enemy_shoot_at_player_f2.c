@@ -38,7 +38,7 @@ void Enemy_StepShootAtPlayer(Shooter *o) {
             break;
         }
         if (Actor_IsPlayerInClearLine(o, o->targetIndex)) {
-            o->wait = 60 / D_0024B1D0;
+            o->wait = 60 / gFrameStep;
             Mtx_SetAngles(o->rot[0], o->rot[1], o->rot[2], &o->mtx);
             at.x = 0.0f;
             at.y = 50.0f;
@@ -68,7 +68,7 @@ void Enemy_StepShootAtPlayer(Shooter *o) {
             break;
         }
         if (Actor_IsPlayerInClearLine(o, o->targetIndex)) {
-            o->wait = 60 / D_0024B1D0;
+            o->wait = 60 / gFrameStep;
             Mtx_SetAngles(o->rot[0], o->rot[1], o->rot[2], &o->mtx);
             request_spatial_actor_sound_bank12(o, 0, 0);
             kept2 = *(Vec3 *)o->pos;
@@ -100,7 +100,7 @@ void Enemy_StepShootAtPlayer(Shooter *o) {
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
-        o->timer0 = 150 / D_0024B1D0;
+        o->timer0 = 150 / gFrameStep;
         break;
     }
 }

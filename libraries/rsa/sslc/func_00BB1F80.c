@@ -7,8 +7,7 @@
    EVP_DigestFinal: writes the digest and its size and wipes the state.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB1F80.c.
    Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways). Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB1F80 EVP_DigestFinal
@@ -22,9 +21,7 @@ extern void *memset_call(void *buffer, s32 value, u32 size);
 /* Finishes a fingerprint sum: writes the fingerprint and, when asked, its length.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Called by crypto_sslc_digest_final, md_bytes and 1
-   more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   more. */
 // src: PES6 src/overlays/https/func_00BB1F80.c func_00BB1F80
 void EVP_DigestFinal(RcomEvpDigest *ctx, u8 *output, u32 *size) {
     ctx->method->final(output, ctx->state);

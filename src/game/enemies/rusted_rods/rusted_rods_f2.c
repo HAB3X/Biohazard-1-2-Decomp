@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > rusted rods > rusted_rods_f2.c */
 /* The rusted steel rods (enemy type 56), File 2: its own copies of three of the rods' actions. They do the same as File
-   1's in rusted_rods.c; only the step tables are File 2's own.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   1's in rusted_rods.c; only the step tables are File 2's own. */
 
 #include "common.h"
 #include "object.h"
@@ -25,12 +22,8 @@
    What the player sees: the standing rods move with the Queen Leech; when it is no longer drawn, the rods vanish too.
    When the game runs it: once a frame while the rods are in action 1.
    In: o, the rods. Out: nothing.
-   Name: worked out from what it does.
 
-   How the games differ: File 1's copy is in rusted_rods.c.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy is in rusted_rods.c. */
 void RustedRods_FollowQueenLeech(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5; /* the Queen Leech is hidden: action 5 (hide) */
@@ -43,12 +36,8 @@ void RustedRods_FollowQueenLeech(DrawObjFull *o) {
 /* Action 5: the rods are not drawn: you no longer see them.
 
    When the game runs it: once a frame while the rods are in action 5. In: a, the rods. Out: nothing.
-   Name: worked out from what it does.
 
-   How the games differ: File 1's copy is in rusted_rods.c.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy is in rusted_rods.c. */
 void RustedRods_Hide(ActorF2 *a) {
     a->visible = 0; /* not drawn */
 }
@@ -58,12 +47,8 @@ void RustedRods_Hide(ActorF2 *a) {
 
    When the game runs it: once a frame while the rods are in action 2.
    In: o, the rods. Out: nothing.
-   Name: worked out from what it does.
 
-   How the games differ: File 1's copy is in rusted_rods.c.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy is in rusted_rods.c. */
 void RustedRods_RunFallAction(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5; /* the Queen Leech is hidden: action 5 (hide) */

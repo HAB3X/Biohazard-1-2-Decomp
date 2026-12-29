@@ -8,10 +8,7 @@
 
 /* Sets the caterpillar up: its first target, its nav nodes for the room, and the action it starts with. One without
    health left lies there dead.
-   Runs through a table of functions; no code calls it by name.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs through a table of functions; no code calls it by name. */
 void Caterpillar_InitF2(ActorF2 *o) {
     CrawlState *s = (CrawlState *)o;
 
@@ -39,7 +36,7 @@ void Caterpillar_InitF2(ActorF2 *o) {
         o->unkBC4 = 0xFF;
         o->unkBC5 = 0xFF;
     } else {
-        o->unkBC4 = D_0073C750[o->room].v;
+        o->unkBC4 = gCaterpillarRoomNodes[o->room].v;
         o->unkBC5 = D_0073C751[o->room][0];
         o->unkCB7 = o->unkBC7 = o->unkBC4;
     }
@@ -107,7 +104,7 @@ void Caterpillar_InitF2(ActorF2 *o) {
     }
     o->shadowDef = D_249FA0[o->def];
     o->hitShape = D_249FA8[o->def];
-    *(FourFloats *)o->unkC8C = *D_007350C4[0][o->def];
+    *(FourFloats *)o->unkC8C = *gCaterpillarSpheres[0][o->def];
     *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
     *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
     o->collMask = 0x20FFFF;
@@ -119,10 +116,7 @@ void Caterpillar_InitF2(ActorF2 *o) {
 
 /* Runs the caterpillar for a frame: its target, a hit, its action, how it moves, bleeds, turns its head and tilts to
    the floor, and tells the others when its step changed.
-   Runs as entry 22 of the table that Placement_CreateRoomEnemies reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 22 of the table that Placement_CreateRoomEnemies reads. */
 void Caterpillar_UpdateF2(ActorF2 *o) {
     CrawlState *s = (CrawlState *)o;
 
@@ -162,7 +156,7 @@ void Caterpillar_UpdateF2(ActorF2 *o) {
     }
     D_0073C5D0[o->act[0]](o);
     if (s->unkD85 != 0) {
-        *(FourFloats *)o->unkC8C = *D_007350C4[0][2];
+        *(FourFloats *)o->unkC8C = *gCaterpillarSpheres[0][2];
         *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
     }
     if (s->unkD6E > 0) {
@@ -202,7 +196,7 @@ void Caterpillar_UpdateF2(ActorF2 *o) {
     }
     Caterpillar_SpawnEffectWhenWeak(o);
     Caterpillar_TurnHeadToTarget(o, 0);
-    Enemy_AddToHittableList(o);
+    Enemy_AddToPushList(o);
     Caterpillar_TurnHitPart(o);
     if (o->room != 25 && o->room != 27) {
         Caterpillar_TiltToFloor((Thing *)o, 0, 250, 100.0f, -50.0f);
@@ -213,10 +207,7 @@ void Caterpillar_UpdateF2(ActorF2 *o) {
 }
 
 /* Lets the part of its body that was hit give way to the blow, then come back over some frames.
-   Runs when Caterpillar_UpdateF2 calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Caterpillar_UpdateF2 calls it. */
 void Caterpillar_TurnHitPart(ActorF2 *o) {
     PartTurner *p = (PartTurner *)o;
     f32 back[4][4];
@@ -245,7 +236,7 @@ void Caterpillar_TurnHitPart(ActorF2 *o) {
         if (z < 0.0f) {
             z *= -1.0f;
         }
-        p->turn[0] = D_0073C680[p->part].x;
+        p->turn[0] = gCaterpillarKnockBacks[p->part].x;
         p->turn[1] = D_0073C682[p->part][0];
         if (!(x <= z)) {
             p->turn[0] = p->turn[0] * hit.x;

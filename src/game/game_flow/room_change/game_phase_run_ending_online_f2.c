@@ -5,7 +5,8 @@
 #include "common.h"
 #include "game_phase_run_ending_online_f2.h"
 
-/* Runs the end of a game played online: like the one alone, but waits for the others and goes back to their room.
+/* Runs the end of a game played online: like the one alone, but it first waits until our own messages have been sent.
+   Then come the results, or the way out of the game after a lost connection.
    File 2 only. */
 void GamePhase_RunEndingOnline(void) {
     OnlineEndingWork *g = &gGame;
@@ -15,7 +16,7 @@ void GamePhase_RunEndingOnline(void) {
         if (D_49136D[0] >= 0 && count_pending_send_bytes() != 0) {
             break;
         }
-        route_session_op_810AC0_or_812B80();
+        Session_End();
         D_308073[0] = D_3137BA[0];
         D_308076[0] = Score_FindResultPage(D_3137BA[0]);
         if (D_49136D[0] < 0) {
@@ -214,7 +215,7 @@ void GamePhase_RunEndingOnline(void) {
     case 19:
         g->timer--;
         if (Movie_GetState() == 2 || g->timer == 0) {
-            func_1C2920();
+            TimedText_Start();
             conditionally_release_stream_start_wait(0);
             g->step++;
         }

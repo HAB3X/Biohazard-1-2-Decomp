@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    i2d_X509_CRL: DER encoding of a certificate revocation list.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE16D0.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/sslc/asn1.h"
 
@@ -53,9 +52,7 @@ typedef struct X509_crl_st {
    only works out the length. Out: the length.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: PES6 src/overlays/https/func_00BE16D0.c func_00BE16D0
 int i2d_X509_CRL(X509_CRL *a, unsigned char **pp) {
     int r = 0;

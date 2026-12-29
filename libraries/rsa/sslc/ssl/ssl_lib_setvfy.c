@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_lib_setvfy.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_setvfy.c).
    SSL_CTX_set_verify and SSL_CTX_set_verify_depth, passing the callback on to the certificate store.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -71,9 +70,7 @@
    certificate: `mode` says whether to check it, `cb` is the function asked about each certificate in the chain. When
    the record has a certificate store, the function is passed on to it too.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by sceHTTPSOpen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by sceHTTPSOpen. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_setvfy.c SSL_CTX_set_verify
 void SSL_CTX_set_verify(ctx, mode, cb) SSL_CTX *ctx;
 int mode;
@@ -89,9 +86,7 @@ int (*cb)();
 /* Sets how long a chain of certificates a settings record accepts.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_setvfy.c SSL_CTX_set_verify_depth
 void SSL_CTX_set_verify_depth(ctx, depth) SSL_CTX *ctx;
 int depth;

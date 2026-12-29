@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > not sorted yet > zone_proxy_and_fixed_pose.c */
 /* Two zone lookups: the zone on top of a room object (where a player climbs onto it) that a point is outside of, and
-   the set place an enemy takes at a doorway zone.
-   Games: Both games.
-   Versions: Japanese. */
+   the set place an enemy takes at a doorway zone. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,7 +22,7 @@
 #include "game_effects_pool_decls.h"
 #include "neptune_shark.h"
 #include "game_not_sorted_yet_decls.h"
-#include "zone_proxy_and_fixed_pose_decls.h"
+#include "effect_blood_pool_and_parts_decls.h"
 #include "enums/actor_type.h"
 
 
@@ -40,10 +38,7 @@ void Zone_RunKindCallback(Zone *z);
 /* Looks for the switched-on zone on top of room object number subKind (a zone of kind 0x83, where a player climbs onto
    the object). When the point given (a character's feet) is outside that zone's outline, it hands the zone the
    character (who) and runs the zone's step (Zone_RunKindCallback). Either way it looks no further. Char_TouchZones and
-   Net_ReportHit call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Log_NoteHelpfulHit call it. */
 void dispatch_first_proxy_outside_polygon(const f32 *point, void *who, u8 subKind) {
     s32 xz[2];
     Zone *z;
@@ -53,15 +48,15 @@ void dispatch_first_proxy_outside_polygon(const f32 *point, void *who, u8 subKin
     z = gZoneList;
     while (z != NULL) {
         if (z->kind != 0x83) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
         if (*(u8 *)&z->unk44 != subKind) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
         if (z->on == 0) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
         if (Polygon_ContainsPointInt(z, xz, 4) == 0) {
@@ -75,12 +70,8 @@ void dispatch_first_proxy_outside_polygon(const f32 *point, void *who, u8 subKin
 /* Looks for the last doorway zone (kind 1) with number id; answers 1 when there is one, else 0. For a zombie (enemy
    kind 1), an alpha hunter (0x16), type 0x29 or Thanatos (0x2B) it also gives the zone's place in pos and its facing
    turned half a circle in angle (0x10000 is a full turn). Char_FindPosePlace asks it.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 also takes enemy kind 0x2D (caprado's File 2 notes call it the axeman).
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also takes enemy kind 0x2D (caprado's File 2 notes call it the axeman). */
 s32 find_fixed_interaction_pose(s32 id, DrawObjFull *o, f32 *pos, s32 *angle) {
     Zone *z;
     Zone *found;
@@ -92,15 +83,15 @@ s32 find_fixed_interaction_pose(s32 id, DrawObjFull *o, f32 *pos, s32 *angle) {
     found = NULL;
     while (z != NULL) {
         if (z->kind != 1) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
         if (z->u.id != (u8)id) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
         found = z;
-        z = z->next;
+        z = z->prev;
     }
     if (found == NULL) {
         return 0;

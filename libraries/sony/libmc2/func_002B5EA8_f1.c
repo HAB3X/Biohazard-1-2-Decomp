@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B5EA8.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int a; int op; int x8; } RQ;
 extern RQ D_0025BA00;
 extern int D_0025BF28;
@@ -14,9 +13,7 @@ extern int PollSema(int);
 /* Waits for the card job that was started, or checks whether it has finished. In: `poll`, 0 to wait, anything else to
    check; `op`, where to put the job's number; `res`, where to put its result. Out: 1 when the job has finished, 0 when
    it is still running, -1 when no job was started.
-   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2CheckAsync and every waiting call use it.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2CheckAsync and every waiting call use it. */
 // src: SYPHON src/lib/func_002B5EA8.c sceMc2Sync2
 int sceMc2Sync2(int poll, int *op, int *res) {
     RQ *r = &D_0025BA00;

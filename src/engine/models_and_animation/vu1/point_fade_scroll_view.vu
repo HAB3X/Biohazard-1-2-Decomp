@@ -233,7 +233,7 @@ vertices:
         NOP                                             | LQ.xyzw normal, 1(in)
         NOP                                             | LQ.xyzw st, 3(in)
         NOP                                             | LQ.xyzw newRgba, HELD_NEW_RGBA(vi00)
-    ; y and z: from the vertex to the two point lights. x stays the first light's direction, which has no position.
+    ; From the vertex to the point light, kept in x.
         SUBx.x toLightX, lightX, position.x             | LQ.xyzw newXyz, HELD_NEW_XYZ(vi00)
         SUBy.x toLightY, lightY, position.y             | SQI.xyzw oldSt, (out++)
         SUBz.x toLightZ, lightZ, position.z             | SQI.xyzw oldRgba, (out++)

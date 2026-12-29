@@ -1,7 +1,6 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* libcdvd.h - libcdvd's EE side (Sony libcdvd.h and the library's shared state): the RPC channels to
  * cdvdman, the buffers they use and the semaphores that guard them. The N-command channel carries disc
  * commands, the S-command channel drive commands. */

@@ -3,11 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_import.c).
    time_mi_import: reads UTCTime, GeneralizedTime, a colon-separated date or raw big-endian seconds into a time.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
-/* the donor headers' and sources' names for these */
-#define time_mi_scan str_to_ints
 #include <ctype.h>
 
 #include <stdio.h>
@@ -26,16 +23,14 @@ typedef struct {
     char sep;
 } R_TimeField;
 
-int time_mi_scan();
+int str_to_ints();
 
 /* Reads a time in one of several formats (the date texts used in certificates, or raw seconds) into a time record,
    turning year, month, day, hour, minute and second into seconds with big-number sums. Out: 0, or an error for bad data
    or format.
    @bug: the error returns after the first big number is made leave the working numbers' memory taken.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/time_mi_import.c time_mi_import
 int time_mi_import(scratch, kind, in, inLen) void *scratch;
 int kind;
@@ -87,7 +82,7 @@ int inLen;
             fields[0].width = 4;
             fields[1].sep = fields[2].sep = fields[3].sep = fields[4].sep = fields[5].sep = ':';
         }
-        fieldCount = time_mi_scan(in, inLen, fields, 10);
+        fieldCount = str_to_ints(in, inLen, fields, 10);
         year = fields[0].value;
         month = fields[1].value;
         day = fields[2].value;
@@ -268,4 +263,4 @@ end:
     return ret;
 }
 
-int time_mi_scan();
+int str_to_ints();

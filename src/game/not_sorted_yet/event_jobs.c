@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > not sorted yet > event_jobs.c */
 /* The jobs: running every active job each frame, starting one in a slot, and three room jobs of Outbreak and
-   Hellfire (an enemy in a zone, a random sound, a pair of sounds) that wait for a flag.
-   Games: Both games.
-   Versions: Japanese. */
+   Hellfire (an enemy in a zone, a random sound, a pair of sounds) that wait for a flag. */
 
 #include "common.h"
 #include "world_state.h"
@@ -49,13 +47,11 @@ s32 Zone_Contains(Zone *z, f32 *p);
 
 /* A room job (a small piece of work a room script starts; it runs every frame until it ends): it waits until the room
    has zones (while all 128 zone places are still free, 0x80, it does nothing; a zone is an invisible area of the room
-   that does something when touched). Then it looks once for the zone of kind 3 whose number is the job's event flag
-   (args[1]): when a zombie (enemy type 1) stands in that zone, it sets that event flag; either way the job ends. The
-   room's script reads the flag, for example to start a scene. It is kind 0 of the job table D_006D5CD0 (the jobs of
-   Outbreak and Hellfire, started by room script ops); run_active_jobs runs it every frame.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   that does something when touched). Then it looks each frame for the zone of kind 3 whose number is the job's event
+   flag (args[1]). Once it finds the zone the job ends, and when a zombie (enemy type 1) stands in it, sets that flag.
+   The room's script reads the flag, for example to start a scene. It is kind 0 of the job table D_006D5CD0 (the jobs
+   of Outbreak and Hellfire, started by room script ops); run_active_jobs runs it every frame.
+   Name: from a fan's label list. */
 void Job_EnemyInZoneEvent(Job *job) {
     Zone *z;
     Zone *found;
@@ -72,9 +68,9 @@ void Job_EnemyInZoneEvent(Job *job) {
                     found = z;
                     break;
                 }
-                z = z->next;
+                z = z->prev;
             } else {
-                z = z->next;
+                z = z->prev;
             }
         }
         if (found != NULL) {
@@ -98,9 +94,7 @@ void Job_EnemyInZoneEvent(Job *job) {
    job's fifth setting (args[4]) is 8, 0x33 when it is 0x12 (other values play nothing). It is kind 19 of the job table
    D_006D5CD0 (the jobs of Outbreak and Hellfire, started by room script ops); run_active_jobs runs it every frame.
    Which sounds those are in the game is not known yet.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Job_RandomSoundEvent(Job *job) {
     s8 step = job->step;
     u32 n;
@@ -140,9 +134,7 @@ void Job_RandomSoundEvent(Job *job) {
    30 a second) sound 0x36, and ends. Which sounds those are in the game is not known yet. It is kind 22 of the job
    table D_006D5CD0 (the jobs of Outbreak and Hellfire, started by room script ops); run_active_jobs runs it every
    frame.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Job_SoundPairEvent(Job *job) {
     s8 step = job->step;
 
@@ -174,9 +166,7 @@ void Job_SoundPairEvent(Job *job) {
    until it ends). Each player has a list of 10 places for jobs: list 0 always runs; offline, the lists of the two
    computer partners (1 and 2) run too, with gGame.playerNo set to that list's player while they run (0 again after).
    Game_UpdateFrame calls it every frame.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void run_active_jobs(void) {
     Job *j;
     s32 i;
@@ -206,9 +196,7 @@ void run_active_jobs(void) {
    player's list; online our own, list 0, with our player number), and marks it in use. Does nothing when there is no
    function (fn is NULL, empty). Room script ops (Scr_StartEvent, Scr_SetupEvent), zones and the zones' stand-in
    objects call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void install_job(u8 slot, u8 kind, void (*fn)(Job *j), u8 player) {
     u8 me;
     s32 p;

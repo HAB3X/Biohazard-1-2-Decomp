@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > sound > sound_f1.c */
 /* File 1's sound lists for the giant moth, the dog, the licker and others (how to read them: the top of sound.c),
-   a scenario's repeating sound, and a task that lowers a part of the room.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   a scenario's repeating sound, and a task that lowers a part of the room. */
 
 #include "common.h"
 #include "object.h"
@@ -69,11 +66,7 @@ typedef struct {
    The steps, by the number in e->act[0]:
         0  look for the person (none yet: look again next frame)
         1  count down; when the count goes below 0, play sound 5 from the person and start the 4 seconds again
-        2  end the task
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+        2  end the task */
 void repeat_npc_sound(Obj250L *e) {
     Npc *npc;
 
@@ -128,9 +121,7 @@ void repeat_npc_sound(Obj250L *e) {
    limit again on every pass of the loop, so the compiler's setting that would read it once before the loop
    (#pragma opt_loop_invariants) is switched off for this function.
 
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void ModelSlot_LowerByKeys(DropTask *t) {
     DropKey *key;
     f32 drop;
@@ -180,11 +171,7 @@ void ModelSlot_LowerByKeys(DropTask *t) {
 
 /* The giant moth's animation events: the sounds tied to frames of each of its animations. Enemy_RunMotionEvents runs
    it once a frame for each moth.
-   In: o, the moth; speed, how fast its animation plays. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the moth; speed, how fast its animation plays. Out: nothing. */
 void GiantMoth_PlayMotionEvents(Actor *o, f32 speed) {
     switch (((ClipView *)o)->clip) {
     case 0x69:
@@ -279,11 +266,7 @@ void GiantMoth_PlayMotionEvents(Actor *o, f32 speed) {
    a frame for each dog.
    In: o, the dog; speed, how fast its animation plays. Out: nothing.
 
-   Name: worked out from what it does.
-   How the games differ: File 2 has its own copy, Dog_PlayMotionEventsF2 (sound_f2.c).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own copy, Dog_PlayMotionEventsF2 (sound_f2.c). */
 void Dog_PlayMotionEvents(Actor *o, f32 speed) {
     switch (((ClipView *)o)->clip) {
     case 0x64:
@@ -442,11 +425,7 @@ void Dog_PlayMotionEvents(Actor *o, f32 speed) {
    Enemy_RunMotionEvents runs it once a frame for each licker.
    In: o, the licker; speed, how fast its animation plays. Out: nothing.
 
-   Name: worked out from what it does.
-   How the games differ: File 2 has its own copy, Licker_PlayMotionEventsF2 (sound_f2.c).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own copy, Licker_PlayMotionEventsF2 (sound_f2.c). */
 void Licker_PlayMotionEvents(Actor *o, f32 speed) {
     switch (((ClipView *)o)->clip) {
     case 0x64:

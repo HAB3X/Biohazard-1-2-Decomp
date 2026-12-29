@@ -9,8 +9,7 @@
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    DER: the plain binary layout of a certificate or key; d2i_ functions read it, i2d_ functions write it; RSA, DSA, DH:
    key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two sides agree a shared key
-   over an open line. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   over an open line. Other words: libraries/README.md. */
 
 typedef struct dsa_st DSA;
 
@@ -21,9 +20,7 @@ extern DSA *d2i_DSAparams(DSA **a, unsigned char **pp, long length);
 /* Copies a DSA key's shared numbers by packing and unpacking them.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Nothing calls it by name; it sits in a table
-   of functions (in ssl_lib_dsa.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in ssl_lib_dsa.c) and runs from there. */
 // src: PES6 src/overlays/https/X509_NAME_ENTRY_dup.c X509_NAME_ENTRY_dup
 DSA *do_DSAparams_dup(DSA *params) {
     return (DSA *)ASN1_dup((int (*)())i2d_DSAparams, (char *(*)())d2i_DSAparams, (char *)params);

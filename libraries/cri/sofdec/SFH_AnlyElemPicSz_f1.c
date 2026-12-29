@@ -2,8 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyElemPicSz_f1.c */
 /* CRI Sofdec movies: the picture size of one stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/yt8IM).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define FALSE	(0)
 #define TRUE	(1)
 
@@ -75,9 +74,7 @@ typedef SfhObj *Sfh;
    decoder reads the picture track's details (sfhds_AnlyVideo). In: the header reader's record; the track's number;
    where to put the width and the height. Out: 1 when read; 0 when the header has no such track or it is not a picture
    track.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME yt8IM.c SFH_AnlyElemPicSz
 Bool SFH_AnlyElemPicSz(Sfh sfh, Uint8 stream_id, Sint32* pic_width, Sint32* pic_height) {
     SfhPicDimensions* pic_size;

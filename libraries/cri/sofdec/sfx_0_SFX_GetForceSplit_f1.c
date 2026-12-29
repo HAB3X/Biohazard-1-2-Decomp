@@ -3,17 +3,14 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfx.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
 extern int sfxcnv_forcesplit;
 
 /* Gives the "always handle the two half-images apart" switch.
-   Name: from Digimon World 4's decomp. Nothing in the game calls it.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. Nothing in the game calls it. */
 // src: DW4 src/cri/sfx.c SFX_GetForceSplit
 int SFX_GetForceSplit(void)  {
     return sfxcnv_forcesplit;

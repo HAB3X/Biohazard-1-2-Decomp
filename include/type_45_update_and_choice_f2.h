@@ -15,7 +15,6 @@ extern Vec3 D_0071CD70;
 extern Vec3 D_0071CD50;
 extern void (*D_0071CC50[])();
 extern u8 D_0071CD30[];
-extern EnemyRowByte D_0071A052[];
 
 s32 Enemy_IsRunByThisMachine();
 void Enemy45_SetStep();
@@ -31,7 +30,7 @@ s32 Enemy45_TakeHit();
 void func_005EA0C0();
 void Zone_CheckFloorSwitches();
 void Char_RotatedDisplacement();
-void Enemy_AddToHittableList();
+void Enemy_AddToPushList();
 void Enemy_RunKnockbacks();
 void Enemy45_ApplyPushes();
 void Enemy_SendScenarioMessageOnce();

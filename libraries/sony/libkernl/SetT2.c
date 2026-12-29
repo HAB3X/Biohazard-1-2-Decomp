@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > SetT2.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libkernl/timer.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
@@ -25,9 +23,7 @@ void SetT2(unsigned int addr, unsigned int value);
    In: `addr`, which of the chip's settings; `value`, what to write. Out: nothing. The timer library's SetT2_COUNT,
    SetT2_MODE and SetT2_COMP call it, when InitTimer starts the stopwatch the library's alarms and time-limit counts
    run on.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/timer.c SetT2
 void SetT2(unsigned int addr, unsigned int value)  {
     unsigned int eie;

@@ -8,8 +8,7 @@
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
      look the same through it. Channels can be chained, each passing data on to the next.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* The shared headers below still use the address names (func_...) of the decomp the code came from; these lines
    turn them into the library's own names. */
@@ -24,9 +23,7 @@
    "try again" when nothing was ready yet. Out: the number read.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BAA258.c func_00BAA258
 int sock_read(BIO *bio, char *buffer, int length) {
     int result = 0;

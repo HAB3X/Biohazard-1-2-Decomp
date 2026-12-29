@@ -13,10 +13,7 @@
    again at frame 30 of each landing motion (a frame of the animation, not a second) until its count of leaps (one of
    four numbers from a small fixed table, picked at random) runs out. Each landing raises dust (effect 0x81) and marks
    him as landed; the last ends the action (Enemy_RecoverFromHit) when its motion ends.
-   Runs every frame while it leaps; you see it bound from point to point. Speeds are game units per frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame while it leaps; you see it bound from point to point. Speeds are game units per frame. */
 void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
     LeapsView *v = (LeapsView *)t;
     Mat44 m;
@@ -188,10 +185,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
 
 #ifdef VERSION_F2
 /* The second Thanatos leaps up out of sight and comes down where its target stands, once, then goes on.
-   Runs as entry 3 of the table that Enemy_RunActionWithTimer reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 3 of the table that Enemy_RunActionWithTimer reads. */
 void Thanatos_ScriptedJumpAtTarget(Thing *t) {
     LeapsView *v = (LeapsView *)t;
     Mat44 m;
@@ -309,7 +303,7 @@ void Thanatos_ScriptedJumpAtTarget(Thing *t) {
             Actor_ClearTrackRestartMarks(&t->actor);
             flmatInit(&m);
             Effect_SpawnWithCounter(0x81, &m, t->pos, 0);
-            func_00595390(0, 0, 2.0f, 30 / gFrameStep, 0);
+            Camera_ShakeByKeys(0, 0, 2.0f, 30 / gFrameStep, 0);
         }
         break;
     case 7:

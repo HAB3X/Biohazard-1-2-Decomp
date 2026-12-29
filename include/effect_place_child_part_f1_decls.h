@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > effect_place_child_part_f1_decls.h */
+/* FILE 1 ONLY | include > effect_place_child_part_f1_decls.h */
 #ifndef EFFECT_PLACE_CHILD_PART_F1_DECLS_H
 #define EFFECT_PLACE_CHILD_PART_F1_DECLS_H
 

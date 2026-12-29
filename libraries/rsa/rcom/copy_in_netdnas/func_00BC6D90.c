@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BC6D90.c */
 /* netdnas: reads a packed RSA public key into a key record. The words these comments use are explained in
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "ssl/netdnas_sslc.h"
 
@@ -17,9 +16,7 @@ extern SslcRsa *func_006F6780(void); /* RSA_new */
    RSA's secure-connection library): its instructions are the same as the routine of that name in NETHTTP.BIN, the
    game's secure web program. It keeps its address name because the game's symbol list already gives that name to the
    NETHTTP.BIN copy.
-   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online). */
 // src: PES6 src/overlays/https/func_00BC6D90.c func_00BC6D90
 SslcRsa *func_006F6D48(SslcRsa **owner, u8 **input, long length) {
     u64 consumed;

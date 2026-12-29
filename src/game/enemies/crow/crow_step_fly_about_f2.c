@@ -5,8 +5,12 @@
 #include "common.h"
 #include "crow_step_fly_about_f2.h"
 
-/* Flies about without a goal: turns now and then, stays at its height, and keeps clear of walls.
-   File 2 only. */
+/* Action 1, step 12: the crow flies from one route point to the next until it notices someone.
+
+   What the player sees: a crow roams the room in the air, leaning into its turns, swerving from walls and crying every
+   3 seconds; now and then feathers fall from it. When someone catches its interest it goes after them (step 8).
+   When the game runs it: once a frame while the crow is in the step. Within 125 game units of a route point it picks
+   the next. It keeps 200 to 250 game units above the floor (or 20 to 100 under a low ceiling). */
 void Crow_StepFlyAbout(WanderingCrow *o) {
     Vec3 hit;
     Vec3 to;
@@ -33,7 +37,7 @@ void Crow_StepFlyAbout(WanderingCrow *o) {
         }
         Crow_SetMotion((Thing*)o, 7, 20.0f);
         Actor_SetTrackRestartMarks(o);
-        o->next = flGetHierarchySI(&o->pos, -1);
+        o->next = Nav_NearestNodeInGroup(&o->pos, -1);
         o->from = o->next;
         o->next = Nav_NeighbourToward(&o->goal, &o->pos, o->from, 0, -1, o->rot[1]);
     case 1:
@@ -74,6 +78,8 @@ void Crow_StepFlyAbout(WanderingCrow *o) {
                 o->from = o->next;
                 o->next = Nav_NeighbourToward(&o->goal, &o->pos, o->from, 0, -1, o->rot[1]);
             }
+            /* @bug: the crow's own heading is not taken off, as it is when it swerves, so it does not always turn
+               toward the point. File 1's Crow_RoamFlyStep does the same. */
             o->turn = S16_ClampAbs((s16)(s32)Geom_HeadingTo((f32 *)&o->pos, (f32 *)&o->goal), o->turnRate);
             o->keepTurning = 0;
         }

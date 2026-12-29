@@ -7,8 +7,7 @@
    SSL_SESSION_list_add: puts a session at the head of the context's cache list.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9590.c.
    Words: session: the keys agreed with one server, kept so the next link can reuse them. Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 typedef struct ssl_session_st {
     unsigned char reserved_00[196];
@@ -27,9 +26,7 @@ extern void SSL_SESSION_list_remove(SSL_CTX *ctx, SSL_SESSION *s);
 
 /* Puts a session at the newest end of the store's chain of sessions, taking it out first when it is already there.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by SSL_CTX_add_session.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by SSL_CTX_add_session. */
 // src: PES6 src/overlays/https/func_00BD9590.c func_00BD9590
 void SSL_SESSION_list_add(SSL_CTX *ctx, SSL_SESSION *s) {
     if ((s->next != ((void *)0)) && (s->prev != ((void *)0))) {

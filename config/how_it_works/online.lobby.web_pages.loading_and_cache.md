@@ -1,2 +1,0 @@
-- Web addresses and loading: what kind of address a link is, refusing kinds the browser does not open, and comparing addresses with lists.
-- It also keeps the request queue, the history of pages and the cache, and hands out the browser's own memory.

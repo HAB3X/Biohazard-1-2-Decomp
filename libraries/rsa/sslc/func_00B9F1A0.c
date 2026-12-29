@@ -9,8 +9,7 @@
    - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 extern void asn1_put_length(unsigned char **pp, int length);
 
@@ -19,9 +18,7 @@ extern void asn1_put_length(unsigned char **pp, int length);
    open-ended mark (0x80) instead of a length.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9F1A0.c func_00B9F1A0
 void ASN1_put_object(unsigned char **pp, int constructed, int length, int tag, int xclass) {
     unsigned char *p = *pp;

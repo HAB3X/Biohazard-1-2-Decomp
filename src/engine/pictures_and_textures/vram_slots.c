@@ -4,17 +4,13 @@
    vram.c and vr01.c hold the rest of this.
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/vram_slots.c. The defines below give the donor's names to
-   symbols the game's lists name otherwise.
-
-   Games: Both games.
-   Versions: Japanese. */
+   symbols the game's lists name otherwise. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define VramSlot_Insert flPS2ChainVramWork
 #define gTexRecs flTexture
 #define gVramSlotHead flVramList
 
 #include "capcom/common_9.h"
-#include "capcom/dma.h"
 #include "capcom/texture.h"
 #include "capcom/mem_util.h"
 #define VRAM_END 0x4000     /* GS memory, 256-byte blocks */
@@ -22,9 +18,7 @@
 /* VramSlot_Insert: Vram stands for graphics memory.
    Links slot into the slot list just after pos, or at the front when pos is 0. Runs when a texture takes its place in
    GS memory (vr01.c).
-   Name: from Monster Hunter 2's decomp (the game's symbol is flPS2ChainVramWork).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp (the game's symbol is flPS2ChainVramWork). */
 // src: MH2 0x0017EAA0
 // src: MH1 0x0018B550
 void VramSlot_Insert(VramSlot *pos, VramSlot *slot) {
@@ -47,9 +41,9 @@ void VramSlot_Insert(VramSlot *pos, VramSlot *slot) {
 }
 
 /* Finds where texture texRec can go by throwing out the textures already there. Runs when a texture must be loaded into
-   GS memory (flPS2ReloadTexture, flRetrieveTextureInfo). Answers the first slot to throw out from, or one of three
-   numbers that are not slots: 1 when texRec fits after the last slot with nothing thrown out; -1 when nothing can be
-   thrown out; 0 when GS memory holds no textures.
+   GS memory (flPS2ReloadTexture). Answers the first slot to throw out from, or one of three numbers that are not slots:
+   1 when texRec fits after the last slot with nothing thrown out; -1 when nothing can be thrown out; 0 when GS memory
+   holds no textures.
 
    A slot can be thrown out only when it holds none of the handleCount textures in handles (the ones needed now) and,
    on the first pass, only when its texture is sent only when drawn (modes 1 and 4, TEX_MODE_DEFERRED and
@@ -57,10 +51,7 @@ void VramSlot_Insert(VramSlot *pos, VramSlot *slot) {
    (TEX_HANDLE_TEX) and a palette record in its high half (TEX_HANDLE_PAL). The run of slots must start at an address
    lined up for texRec and be long enough for it. A slot that fails a check skips straight to the next slot ("goto
    next").
-   Name: from Monster Hunter 2's decomp.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x0017F040
 VramSlot *VramSlot_FindVictim(TexRec *texRec, u32 *handles, s32 handleCount) {
     VramSlot *runSlot;

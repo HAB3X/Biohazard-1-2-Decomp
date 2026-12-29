@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > not identified > get_fp_from_fname_f2.c */
 /* CRI DVCI disc files: finding a file in a directory's list.
    From a matched decomp.me scratch (decomp.me/scratch/zq8nD).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef unsigned char u_char;
 typedef unsigned int u_int;
 typedef unsigned int Uint32;
@@ -38,9 +37,7 @@ Sint32 dvci_stricmp(const Char8 *a, const Char8 *b);
    a file (dvci_get_fstate), for example when a movie or sound file is opened. In: `fp`, where to put its position on
    the disc (its first sector, the disc's 2,048-byte unit) and its size in bytes, both 0 when it is not there; `fname`;
    `flist`, `nfile`, the table.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME zq8nD.c get_fp_from_fname
 void get_fp_from_fname(sceCdlFILE* fp, const Char8* fname, DVG_FLIST_SUB* flist, Sint32 nfile) {
     Sint32 i;

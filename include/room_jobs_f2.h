@@ -3,6 +3,7 @@
 #define ROOM_JOBS_F2_H
 
 #include "common.h"
+#include "turning_part_f2.h"
 #include "object.h"
 #include "job.h"
 #include "actor_f2.h"
@@ -10,20 +11,8 @@
 /* The task create_callback_task makes: what it calls back for, then the picture it uses. */
 typedef struct {
     u8 unk0[6];
-    s8 picture;         /* 0x06 */
-} PictureTask;
-
-/* A part of a room that turns while its timer runs. */
-typedef struct {
-    u8 unk0[4];
-    u8 flags;           /* 0x04: 0x80 turns it the other way */
-    u8 unk5;
-    u8 part;            /* 0x06: which part of the room */
-    u8 unk7[5];
-    s16 timer;          /* 0x0C */
-    u8 unkE[0x30 - 0xE];
-    f32 mtx[16];        /* 0x30 */
-} TurningPart;
+    s8 slot;            /* 0x06: the room model it moves */
+} ModelStepTask;
 
 typedef struct {
     u8 unk0[0xB20];
@@ -57,7 +46,7 @@ u16 random_number(s32 n);
 void PlayerFlag_Put(u32 n, s32 on, u8 player);
 void request_bank2_sound_remapped(f32 *pos, s32 id);
 void Job_Clear(Job *j);
-s32 Job_WaitIfPlayerBusy();
+s32 Job_LeaveIfPlayerBusy();
 void Actor_QueueReaction(DrawObjFull *o, u8 code);
 void *create_callback_task(void *owner, void *fn);
 u8 resolve_resource_byte_id_table32(u8 id);

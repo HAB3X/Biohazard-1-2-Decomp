@@ -1,14 +1,15 @@
-/* BOTH GAMES | include > thanatos_scripted_jump_at_target_f1_decls.h */
+/* FILE 1 ONLY | include > thanatos_scripted_jump_at_target_f1_decls.h */
 #ifndef THANATOS_SCRIPTED_JUMP_AT_TARGET_F1_DECLS_H
 #define THANATOS_SCRIPTED_JUMP_AT_TARGET_F1_DECLS_H
 
+#include "ver.h"
 #include "common.h"
 #include "thing.h"
 
 typedef struct {
     u8 pad0[0xCC];
     f32 accel[3];           /* 0xCC */
-    u8 padD8[VER(0xC44, 0xC60) - 0xD8];
+    u8 padD8[ENM_VER(0xC44, 0xC60) - 0xD8];
     Vec3 goal;              /* 0xC44 / 0xC60 */
     u8 padC50[VER(0xD58, 0xD74) - VER(0xC50, 0xC6C)];
     f32 vel[3];             /* 0xD58 / 0xD74 */
@@ -31,7 +32,7 @@ void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
 void Actor_ClearTrackRestartMarks(Actor *o);
 asm void flmatInit(void *lpmat);
 void *Effect_SpawnWithCounter(s32 id, Mat44 *m, f32 *ofs, s32 counter);
-void func_00595390(s16 a, u8 b, f32 d, s16 c, s32 mode);
+void Camera_ShakeByKeys(s16 a, u8 b, f32 d, s16 c, s32 mode);
 void Camera_AskForKind5View(f32 a, s32 b, s32 c, s16 d);
 void Enemy_RecoverFromHit(Thing *t);
 #endif

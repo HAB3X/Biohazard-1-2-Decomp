@@ -1,10 +1,7 @@
 /* FILE 1 ONLY | game > enemies > caterpillar > hit_shapes_f1.c */
-/* The giant caterpillar's hit lists and collision sphere, File 1. The list D_0023A840 points at them: [0] its hit
-   sphere, [1] the empty list it gets when it dies, [2] the collision sphere. A list is a run of spheres ended by one
-   of radius -1.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The giant caterpillar's hit lists and collision sphere, File 1. The list gCaterpillarHitShapes points at them: [0]
+   its hit sphere, [1] the empty list it gets when it dies, [2] the collision sphere. A list is a run of spheres ended
+   by one of radius -1. */
 #include "actor_hit_sphere.h"
 #include "thing.h"
 

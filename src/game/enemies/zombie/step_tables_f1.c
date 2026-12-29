@@ -2,16 +2,10 @@
 /* The zombie's action table and the step tables of actions 1 and 5, File 1. Each frame the zombie runs the function
    of its action (act[0], gZombieActions); actions 1 and 5 then run the function of their step (act[1]) from the
    tables below. The other actions' steps are in substeps_f1.c. Numbers in the comments are the row numbers that
-   act[0] and act[1] hold.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   act[0] and act[1] hold. */
 #include "zombie_steps.h"
 
-/* The actions (act[0]). 6, 8, 9 and 11 only play a looping motion (Enemy_PlayLoopingMotion).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The actions (act[0]). 6, 8, 9 and 11 only play a looping motion (Enemy_PlayLoopingMotion). */
 ZombieStep gZombieActions[12] = {
     /*  0 */ Zombie_Init,
     /*  1 */ Zombie_Move,
@@ -28,10 +22,7 @@ ZombieStep gZombieActions[12] = {
 };
 
 /* The steps of action 1, moving about (act[1]): idling, walking routes and slopes, chasing, patrolling, lying in
-   wait. "SlopePlus" is the step for going uphill, "SlopeMinus" downhill.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   wait. "SlopePlus" is the step for going uphill, "SlopeMinus" downhill. */
 ZombieStep gZombieMoveSteps[38] = {
     /*  0 */ Zombie_Idle,
     /*  1 */ Zombie_WalkRoute,
@@ -74,25 +65,22 @@ ZombieStep gZombieMoveSteps[38] = {
 };
 
 /* The steps of action 5 (act[1]): a zombie hidden or waiting until its enemy set is released, then coming in (by a
-   door, getting up, dropping in). Rows 30, 31 and 40 to 54 end the action at once (Zombie_EndActionStep).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   door, getting up, dropping in). Rows 30, 31 and 40 to 54 end the action at once (Zombie_EndActionStep). */
 ZombieStep gZombieHiddenSteps[55] = {
     /*  0 */ Zombie_IdleUntilSetReleased,
     /*  1 */ Zombie_IdleUntilSetReleased,
     /*  2 */ Zombie_WaitThenEnterByDoor,
     /*  3 */ Zombie_WaitForRelease,
     /*  4 */ Zombie_WaitForSetThenGetUp,
-    /*  5 */ Zombie_WaitForSetThenDown,
+    /*  5 */ Zombie_WaitForSetThenGetUpPoseA,
     /*  6 */ Zombie_WaitForSetThenStand,
-    /*  7 */ Zombie_WaitForSetThenDownVariant,
+    /*  7 */ Zombie_WaitForSetThenGetUpPoseD,
     /*  8 */ Zombie_HoldUntilReleased,
     /*  9 */ Zombie_WaitLyingThenRise,
     /* 10 */ Zombie_WaitThenFallIn,
-    /* 11 */ Zombie_SetFlagAndLeave,
-    /* 12 */ Zombie_WaitForSetThenWalk,
-    /* 13 */ Zombie_WaitForSetThenReach,
+    /* 11 */ Zombie_SetFlagThenGetUp,
+    /* 12 */ Zombie_WaitForSetThenReach,
+    /* 13 */ Zombie_StartLyingInWait,
     /* 14 */ Zombie_AppearAfterDelay,
     /* 15 */ Zombie_ComeOutOfDoor,
     /* 16 */ Zombie_HideThenReturnToStandSpot,

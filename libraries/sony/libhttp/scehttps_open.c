@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttps_open.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c): opening the TLS connection.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <stdio.h>
 #include <string.h>
@@ -17,9 +16,9 @@ void scePrintf(const char *fmt, ...);
 
 extern SSL_METHOD *meth;
 
+/* 2: certificate and key from files, 1: loaded from memory */
 extern int cert_style;
 
-/* 2: certificate and key from files, 1: loaded from memory */
 extern char cert_file_path[256];
 
 extern char key_file_path[256];
@@ -70,9 +69,7 @@ extern char D_0071AC30[];
    connection's SSL error set (-2001 for a failed exchange, -2003 for a set-up fault, or the certificate check's own
    number). open_connection and connect_proxy (http_connect.c) call it for each HTTPS address (a secure one), after
    the network connection is made.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttps.c sceHTTPSOpen
 int sceHTTPSOpen(struct sceHTTPClient *c) {
     int ret;
@@ -88,7 +85,6 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
         ret = -2003;
         goto closeFail;
     }
-    /* SSL library options 0xFFFF: its lowest sixteen option switches all on; what each does is not known yet. */
     SSL_CTX_ctrl(c->ssl_ctx, SSL_CTRL_OPTIONS, 0xffff, NULL);
 
     /* Step 2. Give it the game's own certificate, from a file or from memory, if the game has one. */
@@ -135,7 +131,8 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
     /* One more SSL library option, 0x40000; what it does is not known yet. */
     SSL_CTX_ctrl(c->ssl_ctx, SSL_CTRL_OPTIONS, 0x40000, NULL);
 
-    /* Step 5. Make the SSL record for this connection, register the trace functions, and set it to act as the client. */
+    /* Step 5. Make the SSL record for this connection, register the trace functions, and set it to act as the
+       client. */
     c->ssl = SSL_new(c->ssl_ctx);
     if (c->ssl == 0) {
         scePrintf(D_0071AB90 /* "SSL_new() failed\n" */);

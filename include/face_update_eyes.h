@@ -26,7 +26,7 @@ typedef struct {
 
 /* A character, as far as its eyes' swing; the next eye's is one pair on. */
 typedef struct {
-    u8 unk0[VER(0xE58, 0xE68)];
+    u8 unk0[CHR_VER(0xE58, 0xE68)];
     EyeDrift drift[2];
 } EyeDrifts;
 

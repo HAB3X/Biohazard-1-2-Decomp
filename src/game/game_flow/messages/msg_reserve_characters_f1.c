@@ -12,9 +12,7 @@
 #include "game_game_flow_messages_f1_decls.h"
 void configure_scene_actor(DrawObjFull *actor, MsgSet *set, s32 flag);
 
-/* Empties both character lists (filling them with 0x88), then copies n ids into the second.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Empties both character lists (filling them with 0x88), then copies n ids into the first. */
 static void Msg_SetCharacterLists(void *src, s8 n) {
     memset(gMsgNamedCharacters, 0x88, 0x20);
     memset(gMsgTakenCharacters, 0x88, 0x20);
@@ -24,9 +22,7 @@ static void Msg_SetCharacterLists(void *src, s8 n) {
     gMsgNamedCount = n;
 }
 
-/* Returns 1 for 0xFF or an id that is in either of the two character lists.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Returns 1 for 0xFF or an id that is in either of the two character lists. */
 static s32 Msg_IsCharacterReserved(s32 v) {
     s32 i;
 
@@ -46,9 +42,7 @@ static s32 Msg_IsCharacterReserved(s32 v) {
     return 0;
 }
 
-/* Adds a character id to the list gMsgTakenCharacters, without checking its size.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Adds a character id to the list gMsgTakenCharacters, without checking its size. */
 static void Msg_AddReservedCharacter(s8 v) {
     gMsgTakenCharacters[gMsgTakenCount] = v;
     gMsgTakenCount++;
@@ -59,7 +53,7 @@ static void Msg_AddReservedCharacter(s8 v) {
 #define RESERVE_FREE_CHARACTER(e, i, placed, used)                        \
     for (k = 0; k < gMsgWork.n; k++) {                                    \
         if (Msg_IsCharacterReserved(gMsgWork.chr[k]) == 0) {              \
-            actor = Players_FindFreeSlot();                               \
+            actor = Msg_FindFreeCharacter();                               \
             actor->character = gMsgWork.chr[k];                           \
             Msg_AddReservedCharacter(actor->character);           \
             configure_scene_actor(actor, &gMsgWork.sets[i], e->flag ^ 1); \
@@ -70,9 +64,7 @@ static void Msg_AddReservedCharacter(s8 v) {
     }
 
 /* When a message starts: reserves and sets up the characters its entries ask for (by id, or from the listed players)
-   and records which ids are taken.
-   Games: File 1 only.
-   Versions: Japanese. */
+   and records which ids are taken. */
 void Msg_ReserveCharacters(void) {
     s8 ids[32];
     s32 i = 0;
@@ -123,7 +115,7 @@ void Msg_ReserveCharacters(void) {
         }
         switch (e->kind) {
         case 0:
-            actor = Players_FindFreeSlot();
+            actor = Msg_FindFreeCharacter();
             actor->character = e->param;
             configure_scene_actor(actor, &gMsgWork.sets[i], e->flag ^ 1);
             Msg_AddReservedCharacter(actor->character);
@@ -134,7 +126,7 @@ void Msg_ReserveCharacters(void) {
                 if (gMsgWork.owner == 0) {
                     RESERVE_FREE_CHARACTER(e, i, placed, used)
                 } else if (Msg_IsCharacterReserved(gMsgWork.chr[gMsgWork.owner - 1]) == 0) {
-                    actor = Players_FindFreeSlot();
+                    actor = Msg_FindFreeCharacter();
                     actor->character = gMsgWork.chr[gMsgWork.owner - 1];
                     Msg_AddReservedCharacter(actor->character);
                     configure_scene_actor(actor, &gMsgWork.sets[i], e->flag ^ 1);

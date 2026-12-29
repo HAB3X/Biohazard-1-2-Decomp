@@ -22,11 +22,11 @@ typedef struct {
     u8 handItem;
     u8 useItem;
     u8 unkC80;
-    u8 unkCB0;
+    u8 pushObject;
     s16 aimPitch;
-    u8 unkCDC;
+    u8 aimedAt;
     u8 npcModel;
-    u8 unkCAA[2];
+    u8 load[2];         /* loadItem, loadWith */
     u8 flag29;
     u8 chance;
 #else
@@ -39,14 +39,14 @@ typedef struct {
     u8 handItem;
     u8 useItem;
     u8 unkC80;
-    u8 unkCB0;
+    u8 pushObject;
     s16 aimPitch;
     s16 aimPitchAdd;
     u8 room;
-    u8 unkCDC;
+    u8 aimedAt;
     u8 npcModel;
     u8 virusBand;
-    u8 unkCAA[2];
+    u8 load[2];         /* loadItem, loadWith */
     u8 flag29;          /* flags has 0x20000000 */
 #endif
 } CharStateMsg;
@@ -108,7 +108,7 @@ typedef struct {
     u8 hitterOwnerIndex;
     u8 hitStrength;
     u8 hitMotion;
-    u8 unk14C;
+    u8 hitTurn;
     u8 hitKind;
     u8 hitFlags;
     u8 virusBand;
@@ -142,7 +142,7 @@ typedef struct {
     u8 useItem;
 } CharItemMsg;
 
-/* Kind 8: a joint action (unkC64 to unkC6B): what, and with whom (0x8000: an NPC). */
+/* Kind 8: a joint action (jointRequest to unkC6B): what, and with whom (0x8000: an NPC). */
 typedef struct {
     s16 action;
     u16 with;
@@ -160,7 +160,7 @@ typedef struct {
 
 /* Kind 10: what it carries, with two bytes more. */
 typedef struct {
-    u8 unkCAA[2];
+    u8 load[2];         /* loadItem, loadWith */
     u8 items[4];
 } CharCarryMsg;
 
@@ -168,7 +168,7 @@ typedef struct {
 typedef struct {
     s32 entry;
     u16 listener;
-    u16 listenerPlayer;
+    u16 listenerIsNpc;
     s8 picked;
     s8 infected;        /* its virus stands at 90% or more */
     s8 cmd;

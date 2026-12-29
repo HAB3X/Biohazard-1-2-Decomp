@@ -30,10 +30,7 @@
     place.y += TEST_HEIGHT
 
 /* Tells whether the player stands inside the box that a room camera covers: behind all six of its sides. The camera is
-   chosen this way. The camera's number, the first argument, is not used.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   chosen this way. The camera's number, the first argument, is not used. */
 s8 RoomCam_IsPlayerInBox(u16 unused, void *camera) {
     RoomCam *cam = camera;
     /* match: the calls take each place as (f32 *)&place; with &place.x 42 instructions use other registers. */

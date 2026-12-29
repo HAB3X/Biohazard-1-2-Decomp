@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s23_clnt.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s23_clnt.c).
    The version-negotiating client handshake: sends an SSL 2 format CLIENT-HELLO offering the newest enabled version,
-   then switches to the protocol the server answers with.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   then switches to the protocol the server answers with. */
 
 /* ssl/s23_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -88,9 +87,7 @@ int ssl23_get_server_hello();
    hand-over is done; 0 or less while more data is needed or on an error.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); SSLv23_client_method passes it on
-   to be called.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   to be called. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_clnt.c ssl23_connect
 #line 109
 
@@ -136,7 +133,7 @@ SSL *s;
                 ret = -1;
                 goto end;
             }
-            s->new_session = 0;
+            s->server = 0;
 
             if (cb != NULL) {
                 cb(s, SSL_CB_HANDSHAKE_START, 1);
@@ -226,9 +223,7 @@ end:
    the cipher choices it offers and a fresh random challenge. Out: the answer of the write, or -1 with an error
    noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_clnt.c ssl23_client_hello
 #line 226
 
@@ -339,9 +334,7 @@ SSL *s;
    2 server-hello sets the connection up for SSL 2; an SSL 3 or TLS record sets it up for that. Then it carries on
    with the chosen version's own exchange. Out: that exchange's answer, or -1 with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_clnt.c ssl23_get_server_hello
 #line 335
 
@@ -432,7 +425,7 @@ SSL *s;
             goto err;
         }
 
-        /* setup the 5 bytes we have read so we get them from
+        /* setup the 7 bytes we have read so we get them from
          * the sslv2 buffer */
         s->rstate = SSL_ST_READ_HEADER;
         s->packet_length = n;
@@ -457,7 +450,7 @@ SSL *s;
         /* we are in this state */
         s->state = SSL3_ST_CR_SRVR_HELLO_A;
 
-        /* put the 5 bytes we have read into the input buffer
+        /* put the 7 bytes we have read into the input buffer
          * for SSLv3 */
         s->rstate = SSL_ST_READ_HEADER;
         s->packet_length = n;

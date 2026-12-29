@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > player > player_head_look_f2.c */
-/* File 2's choice of where a character's head looks each frame. File 1's is in player.c.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2's choice of where a character's head looks each frame. File 1's is in player.c. */
 
 #include "common.h"
 #include "enums/actor_type.h"
@@ -24,31 +21,28 @@
 /* Decides where a character's head looks this frame and turns it there (File 2's copy of player.c's).
 
    What the player sees: characters glance at the nearest monster in front of them, look at a point the room sets,
-   follow a script's target, or look at your own character; your character can look about with the left stick.
+   follow a script's target, or look at your own character; your character can look about with the right stick.
    When the game runs it: once a frame for each character (Players_AfterUpdate with mode 1, the NPC talk with mode 6,
    and the scripted looks). In: o, the character; mode, where to look. Out: nothing. Modes:
      0  back to the animation's own head turn
      1  at the nearest monster in view within 1000 game units, in front (less than a quarter turn to either side);
         after a wait, another one
-     2  along the room's look point, 170 units up
+     2  at the room's look point, 170 units up: only a turn already under way moves the head, as the original works the
+        new angle out and then never uses it
      4  at a script's target for lookFrames frames
-     5  by the left stick
+     5  by the right stick
      6  at this machine's player character (File 1 looks at the room's middle)
-   Mode 6 looks only when the character's byte unkFAB is set (what sets it is not known yet). After mode 1's glance
-   the next one waits a random 30 to 149 sixtieths of a second (half a second to 2.5 seconds; the count is halved at
-   30 frames a second).
-   The head goes back (mode 0) while status 0x40000000, 0x40 or 8 (dying) is set. No head looks at all while the
-   debug-check word D_0023BB98 is 1, unless a message plays (D_0048BF88). A player playing animation 0x6B on its
-   second animation layer looks straight ahead at once. While an animation turns
-   the head itself (bits 0x18 of its animation flags), a player with no target looks straight ahead; Jim and Alyssa,
-   in fine health, keep looking as usual in animation 0x64 and leave the head as it is in animation 0x6B; the others
-   go back to the animation's own turn.
-   Name: worked out from what it does.
-   Code note: match: (kept this way to rebuild the original exactly) the head's three turns are kept together in one
-   small record; as three separate numbers the compiler builds different code.
+   Mode 6 looks only when the character's byte unkFAB is set (what sets it is not known yet). After mode 1's glance the
+   next one waits a random 30 to 149 sixtieths of a second (half a second to 2.5 seconds; the count is halved at 30
+   frames a second). The head goes back (mode 0) while status 0x40000000, 0x40 or 8 (dying) is set. No head looks at all
+   while the debug-check word D_0023BB98 is 1, unless a message plays (D_0048BF88). A player playing animation 0x6B on
+   its second animation layer looks straight ahead at once. While an animation turns the head itself (bits 0x18 of its
+   animation flags), a player with no target looks straight ahead; Jim and Alyssa, in fine health, keep looking as usual
+   in animation 0x64; the others go back to the animation's own turn. (The case for animation 0x6B there is never
+   reached: a player in it has already returned.)
 
-   Games: File 2 only.
-   Versions: Japanese. */
+   Code note: match: (kept this way to rebuild the original exactly) the head's three turns are kept together in one
+   small record; as three separate numbers the compiler builds different code. */
 void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
     f32 m[4][4];
     s16 ang[3];
@@ -90,7 +84,7 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
         return;
     }
     /* the animation turns the head itself (its flags 0x18) */
-    if (((s8 *)o->unk204)[0xD] & 0x18) {
+    if (o->motionTracks[1].event & 0x18) {
         if (o->type == ACTOR_TYPE_PLAYER) {
             if (o->lookAt == NULL) {
                 Char_ResetHeadLook(o);
@@ -102,6 +96,7 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
                 switch (o->motionTracks[1].motion) {
                 case 0x64:
                     if (o->condition == CONDITION_FINE) {
+                        /* match: jumps past the test of mode below; folded into that test, other code is built */
                         goto turn;
                     }
                     break;
@@ -276,7 +271,7 @@ turn:
             case 1:
                 Actor_GetPartPosition(o->lookAtChar, 0, &tmp.x);
                 Actor_GetPartPosition(o->lookAtChar, 2, &tgt.x);
-                tgt.y = tmp.y + o->unkB50;
+                tgt.y = tmp.y + o->lookAtHeight;
                 break;
             }
             Actor_GetPartPosition(o, 0x15, &from.x);
@@ -298,15 +293,15 @@ turn:
         }
         Char_UpdateHeadLook(o, 0);
         break;
-    case 5: /* by the left stick */
+    case 5: /* by the right stick */
         if (o->lookMode != 5) {
             o->lookMode = 5;
             o->lookTime = 1;
             o->headAngle[0] = turn.x;
             o->headAngle[1] = turn.y;
         }
-        ang[0] = turn.x + (s16)((f32)(o->ctrl.ly * 0x1800) / 127.0f);
-        ang[1] = turn.y - (s16)((f32)(o->ctrl.lx << 13) / 127.0f);
+        ang[0] = turn.x + (s16)((f32)(o->ctrl.ry * 0x1800) / 127.0f);
+        ang[1] = turn.y - (s16)((f32)(o->ctrl.rx << 13) / 127.0f);
         ang[2] = 0.5f + 65536.0f * bones[0x15]->bind[1][2] / TWO_PI;
         Char_TurnHead(o, ang);
         break;

@@ -7,10 +7,7 @@
 
 /* Adds a triangle to the list of the room's things, its corners in the order of its normal. Returns 0 when 47 are in
    it.
-   Runs when Grid_AddCollision calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Grid_AddCollision calls it. */
 s32 Grid_AddRoomTriangle(Vec3 *a, Vec3 *b, Vec3 *c, Vec3 *normal, s32 kind) {
     GridTri *t;
     Vec3 n;

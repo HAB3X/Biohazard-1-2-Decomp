@@ -1,12 +1,8 @@
 /* FILE 2 ONLY | game > enemies > dog > step_tables_f2.c */
 /* The dog's step tables, File 2. Each frame the dog runs one function: gDogActions picks its action by act[0], and
-   that action's table picks the step by act[1]. dog_f2.c's file top says what each step does; func_ names are
-   steps not turned into C yet.
+   that action's table picks the step by act[1]. dog_f2.c's file top says what each step does.
 
-   The names are worked out from what each holds.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   The names are worked out from what each holds. */
 #include "dog_steps.h"
 
 /* The actions: 0 set-up, 1 moving, 2 attacking, 3 hurt, 4 down, 5 hidden. */
@@ -26,8 +22,8 @@ EnemyStep gDogMoveSteps[9] = {
     Dog_ReactToTargetStep,
     Dog_ChaseStepF2,
     Dog_StepRunToTarget,
-    Dog_MoveStep6,
-    Dog_IdleWaitStepF2,
+    Dog_SlowDownStep,
+    Dog_WatchTargetStepF2,
     Dog_StepTurnRound,
     Dog_GlideToSentPose,
 };
@@ -35,7 +31,7 @@ EnemyStep gDogMoveSteps[9] = {
 /* Action 3, hurt: its 5 steps. */
 ActorDStep gDogHurtStepsF2[5] = {
     Dog_FlinchF2,
-    Dog_TurnBackToAttackerStepF2,
+    Dog_ThrowBackStepF2,
     (ActorDStep)Dog_RecoilStepF2,
     (ActorDStep)Dog_FallDownStepF2,
     Dog_StepBallisticRecoilF2,
@@ -43,7 +39,7 @@ ActorDStep gDogHurtStepsF2[5] = {
 
 /* Action 4, down: its 6 steps. */
 ActorDStep gDogDownStepsF2[6] = {
-    Dog_PlayHurtMotionF2,
+    Dog_FallAfterHitStepF2,
     Dog_LieDownAndTwitchF2,
     Dog_GetUpStepF2,
     Dog_PlayFallMotion,

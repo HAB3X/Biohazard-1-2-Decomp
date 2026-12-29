@@ -3,8 +3,7 @@
 /* The memory stream joint's identifier, buffer and size.
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
    src/anniversary/cri/libadxe/sj_mem.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/sj_3.h"
 
@@ -26,9 +25,7 @@ typedef SJMEM_OBJ* SJMEM;
    this kind of pipe from the others.
    Name: from Monster Hunter's symbol table (CRI's own name).
    Pipe code reaches it through the pipe's table of functions (no code calls it by name), whenever a sound held whole in
-   memory or a movie picture is read from a fixed-memory pipe.
-   Games: Both games.
-   Versions: Japanese. */
+   memory or a movie picture is read from a fixed-memory pipe. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetUuid
 UUID* SJMEM_GetUuid(SJMEM sjmem)  {
     return sjmem->uuid;
@@ -36,18 +33,14 @@ UUID* SJMEM_GetUuid(SJMEM sjmem)  {
 
 /* Gives where a fixed-memory pipe's data starts in memory. A fixed-memory pipe hands out data that already sits in
    memory (the ADX player uses one for a sound loaded whole), instead of data streamed from the disc.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetBufPtr
 Sint8* SJMEM_GetBufPtr(SJMEM sjmem)  {
     return sjmem->buf_ptr;
 }
 
 /* Gives the size in bytes of a fixed-memory pipe's data, for the same callers as SJMEM_GetBufPtr.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetBufSize
 Sint32 SJMEM_GetBufSize(SJMEM sjmem)  {
     return sjmem->bsize;

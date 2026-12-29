@@ -8,7 +8,7 @@ u32 D_00715B90[4] = {
 };
 
 u32 D_00715C50[4] = {
-    (u32)func_005488D0, (u32)Effect_WaitThenShow, (u32)Effect_UpdateRoomMotionTrack, (u32)Effect_FreePartsAndSlotCF2,
+    (u32)func_005488D0, (u32)Effect_WaitThenShow, (u32)Effect_UpdateSpitDrop, (u32)Effect_FreePartsAndSlotCF2,
 };
 
 u32 D_00717870[16] = {
@@ -24,7 +24,7 @@ u32 D_00718738[3] = {
 u32 gPlayersModePageRows[80] = {
     0x00000065U, 0x00640047U, 0x00100193U, 0x00000065U, 0x007C0047U, 0x00100193U, 0x00000065U, 0x00940047U,
     0x00100193U, 0x00000065U, 0x00AC0047U, 0x00100193U, 0x00000065U, 0x00C40047U, 0x00100193U, 0x00000065U,
-    0x00E300BFU, 0x00180179U, 0x0000001BU, (u32)Npc_FindWantedTarget, 0x00180010U, 0x0000001DU, 0x00600050U,
+    0x00E300BFU, 0x00180179U, 0x0000001BU, 0x00600040U, 0x00180010U, 0x0000001DU, 0x00600050U,
     0x00180180U, 0x0000001CU, 0x006001D0U, 0x00180010U, 0x0000001BU, 0x00780040U, 0x00180010U, 0x0000001DU,
     0x00780050U, 0x00180180U, 0x0000001CU, 0x007801D0U, 0x00180010U, 0x0000001BU, 0x00900040U, 0x00180010U,
     0x0000001DU, 0x00900050U, 0x00180180U, 0x0000001CU, 0x009001D0U, 0x00180010U, 0x0000001BU, 0x00A80040U,
@@ -37,26 +37,26 @@ u32 gPlayersModePageRows[80] = {
 
 u32 D_006DDA80[48] = {
     (u32)Player_CancelForReaction,
-    (u32)Npc_StartAction1Step0AndTell, (u32)func_00601460,
+    (u32)Char_StartAction1Step0AndTell, (u32)func_00601460,
     (u32)func_006014B0, (u32)func_00601730,
-    (u32)Npc_MarkCommandPending,
-    (u32)Npc_StartAction1Step2ESub0,
-    (u32)Npc_StartAction1Step2ESub1, (u32)Char_StartStep2EVariant2,
+    (u32)Char_MarkCommandPending,
+    (u32)Char_StartAction1Step2ESub0,
+    (u32)Char_StartAction1Step2ESub1, (u32)Char_StartStep2EVariant2,
             (u32)Char_StartStep2EVariant3,
     (u32)Char_StartStep2EVariant4, (u32)Char_StartStepDBF2, (u32)Player_StartGrabbed,
     (u32)Npc_StartAction1AtSelectedStep,
     (u32)Npc_StartAction1AtSelectedStep, (u32)func_006017F0,
-    (u32)Npc_CancelAndStartAction1Step6F, (u32)func_00601780,
+    (u32)Char_CancelAndStartAction1Step6F, (u32)func_00601780,
     (u32)set_actor_secondary8c_or8d, (u32)func_0055B7C0, (u32)func_0055B810,
     (u32)func_0055B860,
     (u32)Reaction16_EnterStepDC, (u32)Char_StartStepD9F2, (u32)func_006A3EF0, (u32)Char_StartStepDFSyncedF2,
             (u32)Char_StartStepCFAndTell,
-    (u32)func_00558140, (u32)Npc_StartAction1StepE0From6D,
+    (u32)func_00558140, (u32)Char_StartAction1StepE0From6D,
     (u32)func_00601860, (u32)func_00601940, (u32)func_00601990, (u32)func_006019E0,
     (u32)func_006A3F40,
-    (u32)Char_ResetToStart, (u32)Reaction23_EnterStepDA, (u32)Reaction24_SetCommandFlag,
+    (u32)Char_StartFromHere, (u32)Reaction23_EnterStepDA, (u32)Reaction24_SetStatus1000,
             (u32)initialize_actor_zero_health_flags,
-    (u32)restore_actor_saved_transform, (u32)set_actor_action_one_secondary_0, (u32)Reaction28_SetCommandFlagAndMark,
+    (u32)restore_actor_saved_transform, (u32)set_actor_action_one_secondary_0, (u32)Reaction28_SetStatus1000AndMark,
     (u32)func_00601BB0, (u32)func_00601C10, (u32)Reaction2B_EnterStepB9, (u32)Char_StartStepDFSyncedVariant1,
             0x00000000U,
     0x00000000U, 0x00000000U,
@@ -64,10 +64,10 @@ u32 D_006DDA80[48] = {
 
 u32 D_006FF560[68] = {
     0x0000007EU, 0x00480040U, 0x00180018U, 0x0100007EU, 0x00480228U, 0x00180018U, 0x0000007FU, 0x01600040U,
-    0x00180018U, 0x0100007FU, 0x01600228U, 0x00180018U, 0x00000080U, (u32)Npc_FindWantedTarget, 0x01000018U,
+    0x00180018U, 0x0100007FU, 0x01600228U, 0x00180018U, 0x00000080U, 0x00600040U, 0x01000018U,
     0x00000080U, 0x00600228U, 0x01000018U, 0x00000080U, 0x00480058U, 0x013001D0U, 0x00000079U, 0x00480040U,
     0x00180018U, 0x01000079U, 0x00480228U, 0x00180018U, 0x0000007AU, 0x01600040U, 0x00180018U, 0x0100007AU,
-    0x01600228U, 0x00180018U, 0x0000007CU, 0x00480058U, 0x000801D0U, 0x0000007BU, (u32)Npc_FindWantedTarget,
+    0x01600228U, 0x00180018U, 0x0000007CU, 0x00480058U, 0x000801D0U, 0x0000007BU, 0x00600040U,
     0x00400008U, 0x0000007BU, 0x00A00040U, 0x00400008U, 0x0000007BU, 0x00E00040U, 0x00400008U, 0x0000007BU,
     0x01200040U, 0x00400008U, 0x0100007BU, 0x00600238U, 0x00400008U, 0x0100007BU, 0x00A00238U, 0x00400008U,
     0x0100007BU, 0x00E00238U, 0x00400008U, 0x0100007BU, 0x01200238U, 0x00400008U, 0x0000007DU, 0x01700058U,
@@ -86,10 +86,10 @@ u32 D_006D5CD0[20] = {
     (u32)func_006E6310,
     (u32)Job_AskToSetFlag,
     (u32)Job_RunThreeDigitLock,
-    (u32)tick_record_selected_transition_channel,
+    (u32)Job_ClaimThenFlag,
     (u32)Job_ShowFiveModelPairs,
     (u32)Job_UseItemAtSpot,
-    (u32)EffectJob_EndAtOnce,
+    (u32)Job_EndAtOnceF,
     (u32)Job_ShowDoorDamage,
     (u32)func_006E7130,
     (u32)ItemJob_TakeItemAndSetFlag,
@@ -107,7 +107,7 @@ u32 D_006D5CD0[20] = {
 u32 D_006D5D30[60] = {
     (u32)Job_Clear, (u32)Job_Clear, (u32)Job_AskToSetFlag, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear,
     (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear,
-    (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_PlacePlayerAtProxy,
+    (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_StartWalkOnReaction,
     (u32)Job_Clear, 0x00000000U, 0x43FA0000U, 0x42480000U, 0x44B86000U, 0x44228000U, 0x42480000U,
     0x44B86000U, 0x44480000U, 0x42480000U, 0x44B86000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x454BF000U,
     0x42480000U, 0x450B9000U, 0x454BF000U, 0x42480000U, 0x451D8000U, 0x454BF000U, 0x42480000U, 0x45305000U,

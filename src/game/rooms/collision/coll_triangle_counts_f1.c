@@ -12,10 +12,7 @@
 /* Coll_TriangleCounts: Coll_ stands for collision.
    Whether triangle t counts: its kind (low byte) is one of the bits of want's low half, its
    flags (high half) meet want's, it isn't one of skip's kinds or flags nor switched off
-   (gCollGrids.unk40[0]), and a kind-1 (door) triangle's switch is shut (with open: or opening).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (gCollGrids.unk40[0]), and a kind-1 (door) triangle's switch is shut (with open: or opening). */
 s32 Coll_TriangleCounts(CollTri *t, u32 want, u32 skip, s32 open) {
     s32 ok;
     s32 i;

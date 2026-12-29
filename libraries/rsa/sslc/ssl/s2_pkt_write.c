@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_pkt_write.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_pkt.c).
-   ssl2_write: sends application data as SSL 2 records, finishing the handshake first when needed.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   ssl2_write: sends application data as SSL 2 records, finishing the handshake first when needed. */
 
 /* ssl/s2_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -77,9 +76,7 @@ int do_ssl_write();
    record after record. Out: the bytes written, or the failing step's answer.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_do_write and
-   ssl2_write_error; the library reaches it through a table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl2_write_error; the library reaches it through a table of functions. */
 #line 234 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c ssl2_write

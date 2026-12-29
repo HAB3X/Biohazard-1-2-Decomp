@@ -33,7 +33,7 @@ typedef struct {
     u8 item;                /* 0x240: its item slot */
 } BoundItemView;
 
-/* Who holds an item slot: 1 to 4 a player. */
+/* Who holds an item slot: 1 to 4 a player, 0 nobody, more an NPC. */
 typedef struct {
     u16 v;
     u8 unk2[0x3A];

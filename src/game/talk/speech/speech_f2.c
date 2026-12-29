@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | game > talk > speech > speech_f2.c */
-/* GAME.BIN: File 2's own copies of the ad-lib helpers (speech.c has the shared ones): finding a line in the speech
-   data, resetting the talk state, saying a chosen line, scanning the idle lines, and a reaction sound pick.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* GAME.BIN: File 2's own copies of the ad-lib helpers (speech.c has the shared ones): resetting the talk state, saying
+   a chosen line, scanning the idle lines, and a reaction sound pick. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -25,14 +23,6 @@ s32 Talk_StartSpeech();
 void Char_SendUpdate(ActorF2 *a, s32 kind, s32 arg);
 
 TalkRef *Talk_GetEntryF2(s32 who, s32 i, s32 alt);
-
-/* Gives back the number it is handed; Talk_GetEntryF2 adds the line's offset through it so the code rebuilds the same.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-static inline s32 Identity_S32(s32 v) {
-    return v;
-}
 
 typedef struct {
     u8 pad0[0xE4];
@@ -71,10 +61,7 @@ extern s8 D_00730690[];
 /* File 2's Room_GetSpeechVariant: which variant of the scene's speech the current room uses. The room script holds
    a table of rows (its header's entry at byte 0x60 lists where each row is, ending in -1); the world state says
    which row is in use (speechRow), and the row has one byte per room. Answers that byte, or -1 when there is no
-   table or no such row. No caller has been found yet, in C or in the disassembly.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   table or no such row. No caller has been found yet, in C or in the disassembly. */
 s8 Script_LookupRoomTalkByte(void) {
     u8 *base;
     s32 n;
@@ -94,10 +81,7 @@ s8 Script_LookupRoomTalkByte(void) {
 
 /* File 2's Talk_ResetTables: clears all talk state when a session starts (Game_InitSession,
    Players_SetUpFromBootInfo): the talk work, the speeches, the 32 idle picks, the 1000-entry line history and each
-   player's talk members.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   player's talk members. */
 void Talk_ResetAll(void) {
     s32 i;
     u32 count;
@@ -134,10 +118,7 @@ void Talk_ResetAll(void) {
 }
 
 /* File 2's reset_scene_auxiliary_work_pools: Talk_ResetAll without clearing the talk work. Nothing in our C calls
-   it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   it. */
 void Talk_ResetKeepTable(void) {
     s32 i;
     u32 count;
@@ -172,16 +153,12 @@ void Talk_ResetKeepTable(void) {
     }
 }
 
-/* Picks a voice sound for a character as a line starts (Talk_StartSpeech, File 2's start of a chosen line, not
-   decompiled yet, calls it):
+/* Picks a voice sound for a character as a line starts (Talk_StartSpeech in talk_start_and_choose_f2.c calls it):
    1. while a number the character keeps at 0xBC8 is not 0 and not 0x5B (what sets it is not known yet): one of the
       six sounds from 0xB8 at random;
    2. else while value is not 0 and not 0x5B: one of the three sounds from 0x29;
    3. else one of two from the table D_00730690, by the character's set (16 entries a set) and kind (two each); -1
-      when that entry is 0.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+      when that entry is 0. */
 s32 Talk_PickReactionSound(ActorF2 *a, s32 kind, s32 value) {
     s32 id;
     s32 pick;
@@ -211,10 +188,7 @@ s32 Talk_PickReactionSound(ActorF2 *a, s32 kind, s32 value) {
 /* File 2's Talk_SayPicked, every frame after the choice: when the character chose a line (its "line picked" mark at
    0xDD0 is set), starts it (Talk_StartSpeech); when our own player says one, it waits 1 second (30
    frames at 30 a second) before the next and the other players' machines are told (update 0xB).
-   Talk_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Talk_Update calls it. */
 void Talk_AfterLine(ActorF2 *a) {
     s32 found;
     u8 flag;
@@ -237,10 +211,7 @@ void Talk_AfterLine(ActorF2 *a) {
 }
 
 /* File 2's Talk_RunKind3, every frame: checks our own character's automatic lines (kind 3, up to 3000 entries) and
-   offers each that may be said now as the idle line (Talk_PickLeastUsedIdleLine).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   offers each that may be said now as the idle line (Talk_PickLeastUsedIdleLine). */
 void Talk_ScanIdleEntries(void) {
     TalkRef *t;
     s32 i;

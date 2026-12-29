@@ -17,6 +17,6 @@ typedef struct {
     u8 unk460[4];
 } EffectData;
 
-extern EffectData D_00363950;
+extern EffectData gEffectData;
 
 #endif

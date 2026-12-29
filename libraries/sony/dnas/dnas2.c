@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnas2.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* netdnas: the DNAS library's state machine, its threads and its first entry point (File 2: netdnas too). */
 
 #include "dnas2.h"
@@ -42,9 +41,7 @@ s32 dnas2_IsCancelAsked(void);
    for one answer of the server): the first byte times 256, the second times 16 (both kept within 0x3F0), the third
    times 4. In: `step`, 1 to 4. Out: the detail number.
    match: (kept this way to rebuild the original exactly) the three single-byte copies and this order of the parts.
-   Name: worked out from what it does. _sce_dnas2_symbol15 calls it to fill in a failure's detail number.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    _sce_dnas2_symbol15 calls it to fill in a failure's detail number. */
 static inline u32 DnasErrSub(s32 step) {
     u8 a = _sce_dnas2_symbol110.unk10684;
     u8 b = _sce_dnas2_symbol110.unk10685;
@@ -56,9 +53,7 @@ static inline u32 DnasErrSub(s32 step) {
 /* Ends the disc check request in progress and puts the library back to "waiting for a request". In: `arg0`, the result
    to report; `arg1`, not 0 when the request was cancelled. A cancelled request ends with -1 as its "how it ended";
    any other ends with the stage the worker was in.
-   Name: worked out from what it does. The worker calls it when a request finishes or fails.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    The worker calls it when a request finishes or fails. */
 void dnas2_EndRequest(s32 arg0, s32 arg1) {
     u8 *p;
     u32 i;
@@ -78,9 +73,7 @@ void dnas2_EndRequest(s32 arg0, s32 arg1) {
 }
 
 /* Ends a disc check request that the game cancelled: back to "waiting for a request", with the "cancel" mark cleared.
-   Name: worked out from what it does. The worker calls it when it finds the cancel mark.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    The worker calls it when it finds the cancel mark. */
 void dnas2_EndCancelledRequest(void) {
     /* End the request as cancelled. */
     dnas2_EndRequest(0, 1);
@@ -96,9 +89,7 @@ void dnas2_EndCancelledRequest(void) {
    real names; "_sce_dnas2_symbol15" is the label it carries.)
    In: `state`, the stage to move to; `error`, for a move back to stage 0, how the request ended; `data`, a detail for
    the status. Out: 0 when moved, -1 when the move is not allowed from the present stage.
-   Name: Sony's hidden label, from Monster Hunter's symbol list. The worker calls it for every change of stage.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's hidden label, from Monster Hunter's symbol list. The worker calls it for every change of stage. */
 s32 _sce_dnas2_symbol15(s32 state, s32 error, s32 data) {
     /* The status record the game reads. match: (kept this way to rebuild the original exactly) it is reached by its
        own address name, D_00754830, not as _sce_dnas2_symbol110.status: the build tool finds this function's table
@@ -239,26 +230,20 @@ end:
 
 /* Says whether the disc check's worker is idle, waiting for a request. Out: 1 when it is.
    Name: Sony's hidden label, from Monster Hunter's symbol list. sceDNAS2Shutdown and the
-   library's request calls use it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   library's request calls use it. */
 s32 _sce_dnas2_symbol20(void) {
     return _sce_dnas2_symbol110.waitingToStart > 0;
 }
 
 /* Says whether the disc check's worker is paused in the middle of a request, waiting for the game to supply something.
    Out: 1 when it is.
-   Name: Sony's hidden label, from Monster Hunter's symbol list. sceDNAS2Shutdown and sceDNAS2Abort use it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's hidden label, from Monster Hunter's symbol list. sceDNAS2Shutdown and sceDNAS2Abort use it. */
 s32 _sce_dnas2_symbol19(void) {
     return _sce_dnas2_symbol110.waitingToResume > 0;
 }
 
 /* Wakes the disc check's worker to start a new request. Out: 0.
-   Name: Sony's hidden label, from Monster Hunter's symbol list. The library's request calls use it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's hidden label, from Monster Hunter's symbol list. The library's request calls use it. */
 s32 _sce_dnas2_symbol22(void) {
     SignalSema(_sce_dnas2_symbol110.startSema);
     return 0;
@@ -266,9 +251,7 @@ s32 _sce_dnas2_symbol22(void) {
 
 /* Wakes the disc check's worker to carry on with a request it paused in. Out: 0.
    Name: Sony's hidden label, from Monster Hunter's symbol list. sceDNAS2Shutdown and the calls
-   that resume a paused check use it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   that resume a paused check use it. */
 s32 _sce_dnas2_symbol12(void) {
     SignalSema(_sce_dnas2_symbol110.resumeSema);
     return 0;
@@ -280,9 +263,7 @@ s32 _sce_dnas2_symbol12(void) {
    called is not known yet). Then it overwrites those two bytes with random ones so they do not linger in memory.
    In: `arg0`, the number to test for. Out: 1 when they are equal.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine); dnas2_WorkerThread calls it while it
-   works through a check with Sony's server.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   works through a check with Sony's server. */
 s32 func_006C05A8(s32 arg0) {
     u8 buf[0x10];
     u8 *p;
@@ -304,9 +285,7 @@ s32 func_006C05A8(s32 arg0) {
    data. The two bytes are then overwritten with random ones. In: `arg0`, the number to test for. Out: 1 when they
    are equal.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine); dnas2_WorkerThread calls it while it
-   works through a check with Sony's server.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   works through a check with Sony's server. */
 s32 func_006C0698(s32 arg0) {
     u8 buf[0x10];
     u8 *p;
@@ -324,27 +303,20 @@ s32 func_006C0698(s32 arg0) {
 }
 
 /* Says whether the disc check library has been asked to shut down. Out: 1 when it has.
-   Name: worked out from what it does. The worker checks it between stages.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    The worker checks it between stages. */
 s32 dnas2_IsShutdownAsked(void) {
     return _sce_dnas2_symbol110.shutdownAsked > 0;
 }
 
 /* Says whether the game has asked to cancel the disc check in progress. Out: 1 when it has.
-   Name: worked out from what it does. The worker checks it between stages.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    The worker checks it between stages. */
 s32 dnas2_IsCancelAsked(void) {
     return _sce_dnas2_symbol110.cancelAsked > 0;
 }
 
 /* The whole life of the cancel helper job (a job: a task that runs beside the game's main one). Each time it is woken
    (abortSema), it marks the request as cancelled from outside and cancels it. It never returns in normal use.
-   Out: 0 when the network part of the system would not take the job on.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Out: 0 when the network part of the system would not take the job on. */
 s32 dnas2_AbortThread(void) {
     /* Join the network part of the system, or give up. */
     if (sceNetGlueThreadInit(GetThreadId()) < 0) {
@@ -371,10 +343,7 @@ s32 dnas2_AbortThread(void) {
    that could not move on; -110 and -109, the two special answers of stage 2.
    Two routines still named by their addresses do the talking: func_006C59B8 builds and sends message N to Sony's
    server, func_006C7778 reads and checks answer N. Two values the game supplied through the library's calls go
-   with stages 6 and 12 (unk1068C from sceDNAS2AuthRecordData, unk10694 from func_006C1F38).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   with stages 6 and 12 (unk1068C from sceDNAS2AuthRecordData, unk10694 from func_006C1F38). */
 s32 dnas2_WorkerThread(void) {
     s32 ret;
     s32 result = 0;
@@ -688,10 +657,7 @@ shutdown:
 
 /* Makes a job and starts it. The disc check library uses it for its worker. In: `entry`, the job's function; `stack`,
    `stackSize`, memory for it (bytes); `priority`, its turn order (a lower number runs first); `arg`, a value handed to
-   the function. Out: the job's number, or the error from making or starting it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the function. Out: the job's number, or the error from making or starting it. */
 s32 dnas2_StartThread(void *entry, void *stack, s32 stackSize, s32 priority, void *arg) {
     DnasThreadParam param;
     s32 id;
@@ -719,9 +685,7 @@ s32 dnas2_StartThread(void *entry, void *stack, s32 stackSize, s32 priority, voi
 /* Restarts the second processor (the IOP, the PlayStation 2's input/output chip) from a given file of system
    programs, through a routine still named by its address (func_00732FA8). In: `img`, the file.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No call to it was found in the C or
-   the disassembly yet.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the disassembly yet. */
 void func_006C10E8(const char *img) {
     func_00732FA8(img);
 }
@@ -730,9 +694,7 @@ void func_006C10E8(const char *img) {
    game disc is genuine; the game must pass it before the online lobby opens.) In: five values passed on unchanged
    to the library's start routine (still named by its address), with 1 and 0 added for this no-hard-disk form; the
    game passes its title record, 48 (0x30) and three zeros. Out: 0 when started, or a negative error number.
-   Name: Sony's, from Monster Hunter's symbol list. The game's disc check start-up calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check start-up calls it. */
 s32 sceDNAS2InitNoHDD(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
     return func_006C1100(arg0, arg1, arg2, arg3, 1, 0, arg4);
 }

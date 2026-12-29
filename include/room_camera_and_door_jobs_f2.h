@@ -67,7 +67,6 @@ typedef struct {
 
 extern DrawObjFull gPlayers[];
 extern MotRef D_00719060[];    /* by motion group and player: the motion */
-extern PlayerFlagsRow D_47C8E8[];
 extern u8 gRoomCamerasCurrent[];
 extern s16 gForcedCameraTime[];
 extern CameraRowByte gRoomCameraUse[];
@@ -90,7 +89,7 @@ extern u16 D_0024B0C4;
 extern RoomDoorBits D_00490218[];
 extern DoorByte D_0047972B[];
 extern DoorHalf gDoorBroken[];
-extern u8 D_00363950[];
+extern u8 gEffectData[];
 
 void RoomLight_SetCurrent(u8 n);
 s32 Task_Free();
@@ -102,7 +101,7 @@ void announce_own_player_left_room();
 s32 is_locally_controlled_actor();
 void or_primary_motion_track_flags_82();
 void Char_StartMotionRef(DrawObjFull *o, f32 a, f32 b, MotRef *m);
-void set_head_node_height_by_mode();
+void Char_SetChestHeightByMode();
 void Camera_ForceRoomCamera(u8 n, u16 v);
 void Prompt_ShowMessage();
 void Job_Clear();
@@ -115,7 +114,7 @@ void Effect_UpdateFallingFlare();
 void Job_HoldCameraFlag26(Job *job);
 void Job_HoldCameraFlag27(Job *job);
 void Job_HoldCameraFlag29(Job *job);
-void Task_LightFollowPlayer(ActorF2 *task);
+void Task_LightFacePlayerOnce(ActorF2 *task);
 void Door_MendAndMoveSwitch(u8 room, u8 n);
 void Effect_StartFiveFlares(void *owner, FlarePlace *at);
 void Char_StepLeaveGame(ActorF2 *o);

@@ -9,8 +9,7 @@
    Words: object number (NID): SSL-C's own number for one standard name, such as an algorithm or a certificate field;
    error report a/b/c: a note kept in a list for a developer (no player sees it); a is the library part, b the function,
    c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus that part's number). Other
-   words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -31,9 +30,7 @@ extern ASN1_OBJECT *ASN1_OBJECT_new(void);
    an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by ASN1_OBJECT_create, OBJ_add_object
-   and 1 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   and 1 more. */
 // src: PES6 src/overlays/https/func_00BB89C8.c func_00BB89C8
 ASN1_OBJECT *OBJ_dup(ASN1_OBJECT *o) {
     ASN1_OBJECT *r;

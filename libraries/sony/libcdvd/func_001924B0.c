@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libcdvd/checkModelVersion.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/types_5.h"
 
 extern s32 sceOpen(void *, s32);
@@ -18,9 +17,7 @@ extern u8 D_0021A238[];
    date 20010608 (8 June 2001). The screen set-up (sceGsSetDefDispEnv) calls it at start-up to learn whether the
    console keeps a screen-position setting. Out: 1 for a console made after that date, 0 for an older one, -1 when the
    text could not be opened.
-   Name: Sony's, from Pro Evolution Soccer 6's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Pro Evolution Soccer 6's decomp. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/checkModelVersion.c checkModelVersion
 s32 checkModelVersion(void) {
     s8 buf[0x100];

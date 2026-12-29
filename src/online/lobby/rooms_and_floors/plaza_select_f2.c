@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > plaza_select_f2.c */
 /* NETWK.BIN, File 2: the step that enters the plaza menu: asks the plaza for its players, then works out what each
-   lobby row shows (gLobbyRowScenarios).
-   Games: File 2 only.
-   Versions: Japanese. */
+   lobby row shows (gLobbyRowScenarios). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -28,14 +26,10 @@ void cnLBS_Read_PlazaJoinUser(u16, void *);
         the k-th allowed scenario goes into row k (k from 1) when that row has a lobby, and is dropped when it has
         none. A row that would show scenario 5 is set to 0 when the player may not choose scenario 5. Then the screen
         moves on to its next step.
-   Every frame it also marks the screen as one without a pop-up menu (w->unk45A = 0).
-   Name: worked out from what it does.
+   Every frame it also keeps the pop-up menu and the server's boxes from opening (w->unk45A = 0).
 
    @bug: the row counter (n) moves on for every allowed scenario, so with more than 7 allowed it runs past the 8
-   rows of gLobbyRowScenarios (up to row 11) and reads and may write the bytes after it.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   rows of gLobbyRowScenarios (up to row 11) and reads and may write the bytes after it. */
 void PlazaMenu_StepEnter(NetF2Work *w) {
     u32 mask;
     s32 i;
@@ -64,7 +58,7 @@ void PlazaMenu_StepEnter(NetF2Work *w) {
         break;
     case 2:
         if (--w->countdown < 0) {
-            cnLBS_Read_PlazaJoinUser(cnLbc_CheckInFloorOrder(0), unused_screen_check);
+            cnLBS_Read_PlazaJoinUser(cnLbc_CheckInFloorOrder(0), Plaza_IgnorePlayersAnswer);
             w->step++;
             w->step2 = 0;
             ScenarioPick_Fill(w);

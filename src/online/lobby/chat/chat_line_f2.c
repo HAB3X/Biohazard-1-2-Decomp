@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | online > lobby > chat > chat_line_f2.c */
 /* NETWK.BIN, File 2: the lobby's chat line (typing a chat message with the on-screen keyboard and sending it, and
    showing or hiding the chat window) and the chat log's row widgets. File 1's run_chat_line, in the shared
-   online_results_and_rankings_short.c, keeps its text and flags elsewhere.
-   Games: File 2 only.
-   Versions: Japanese. */
+   online_results_and_rankings_short.c, keeps its text and flags elsewhere. */
 #include "common.h"
 #include "menu_ver.h"
 #include "capcom/types_4.h"
@@ -21,10 +19,7 @@
 void Chat_Send(u8, char *, s32);
 
 /* Sends the typed line as a chat message, to where the first byte of the lobby's work (gNetFront) says.
-   run_chat_line calls it when the player sends a line.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   run_chat_line calls it when the player sends a line. */
 static inline void SendChat(void) {
     Chat_Send(gNetFront[0], gChatText, (u16)strlen(gChatText));
 }
@@ -33,10 +28,7 @@ static inline void SendChat(void) {
    screen). Typing a key opens the on-screen keyboard (softkbd_try_open sets the chat line's "open" byte,
    D_0062DE03, byte 0x13 of the lobby's work; D_0062DE04, byte 0x14, is the line's step). While it is open this
    returns 1 (the screen ignores the controller). Otherwise one button shows or hides the chat window and cancel hides
-   it; it then returns 1 when cancel hid the window, else 1 while the window is shown and 0 when it is not.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   it; it then returns 1 when cancel hid the window, else 1 while the window is shown and 0 when it is not. */
 s32 run_chat_line(void) {
     /* The keyboard is open (D_0062DE03 is 1; D_0062DE04 is its step: 0 not yet set up). */
     if (D_0062DE03[0] != 0) {
@@ -105,9 +97,7 @@ s32 run_chat_line(void) {
    when a room's detail screen is built (RoomDetail_Build). side picks how many rows: 0 ten, 1 five, 2 eleven. It stops
    early when no widget slot is free.
    Runs once when that screen is built; from then on the player sees the row markers.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void ChatLog_SpawnLineObjs(s32 side) {
     NetWidget *w;
     s32 i;

@@ -40,14 +40,14 @@ extern EnemySet gEnemySets[];
 
 void Actor_SetTrackRestartMarks(DrawObjFull *o);
 typedef struct SndOwner SndOwner;
-void Sound_StartFromBank(SndOwner *owner, s32 id, u8 table);
+void Attack_StartFromList(SndOwner *owner, s32 id, u8 table);
 void Quat_AlignToAxis(f32 *q, f32 *v, s8 mode);
 void Char_FindFloor(Actor *o, f32 *p, s32 want);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
 void GiantBee_CommitMovement(Thing *t);
 void Enemy_DecayKnockDown(Thing *t);
-void Enemy_AddToHittableList(Thing *t);
+void Enemy_AddToPushList(Thing *t);
 void GiantBee_TurnOntoWall(Thing *t);
 s32 GiantBee_FindWall(Actor *t, f32 *normal, f32 *point);
 /* match: s16 truncates summed angles to 16 bits before calling Angle_Sin16. */
@@ -61,7 +61,7 @@ void GiantBee_SetStepTimers(Thing *t);
 void GiantBee_MoveInSwoop(Thing *t);
 void *memset(void *p, s32 c, u32 n);
 u16 random_number(s32 n);
-void Enemy_StartReactionTimerAtStep(Thing *t, s32 sub);
+void Enemy_StartSetTimerAtStep(Thing *t, s32 sub);
 void GiantBee_FollowSurfaceEdge(Thing *t);
 s16 S16_ClampAbs(s16 v, s16 lim);
 void GiantBee_StartAction(Thing *t, s32 act, s32 step);

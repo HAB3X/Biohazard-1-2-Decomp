@@ -7,9 +7,7 @@
 /* Sends the others what NPC `o` does, unless its record says not to, and keeps the same in its record; what goes in
    depends on `kind`.
    Runs when Npc65_UpdateNormal, Npc67_UpdateNormal, Npc_DispatchCommandStep and 29 more call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_SendActionToOthers(Npc *o, u8 kind) {
     NpcMsg msg;
     ActorRec *t;

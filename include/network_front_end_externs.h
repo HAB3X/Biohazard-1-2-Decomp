@@ -27,7 +27,7 @@ extern u8 Lobby_ClearFrameCallbacks[];
 extern s32 D_0023C270;
 extern u8 gAccountList[];
 s32 rescache_lookup_current(s32);
-s32 get_selected_room_field(s32);
+s32 Lobby_GetGameStartValue(s32);
 void clear_frame_callbacks(void);
 void Movie_PlaySmallLoop(void);
 extern u8 gNetCommonStep[], gNetCommonSub[];

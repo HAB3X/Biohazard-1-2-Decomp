@@ -6,8 +6,7 @@
    - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
      change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/evp/evp_key.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,8 +66,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
-   library's own name. */
+/* The code uses readable names; each line below ties one to the address name the symbol lists have for it. */
 #define prompt_string D_007206A8
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -85,9 +83,7 @@ extern char prompt_string[80];
    clears it.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_key.c EVP_set_pw_prompt
 void EVP_set_pw_prompt(prompt) char *prompt;
 {
@@ -101,9 +97,7 @@ void EVP_set_pw_prompt(prompt) char *prompt;
 /* Gives the text shown when the library asks for a password, or nothing when none is set.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_key.c EVP_get_pw_prompt
 char *EVP_get_pw_prompt() {
     if (prompt_string[0] == '\0') {

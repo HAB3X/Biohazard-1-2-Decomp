@@ -5,9 +5,7 @@
 #include "loading_text_show_f1.h"
 
 /* Notes how many texts the load message file at m has and steps past its 8-byte heading. match: the count is read
-   before the step, as in the original.
-   Games: File 1 only.
-   Versions: Japanese. */
+   before the step, as in the original. */
 static inline u8 *advance_msg_hdr(u8 *m, TextWindowState *w) {
     s32 c = ((s32 *)m)[1];
 
@@ -22,10 +20,7 @@ extern s32 gLoadTextMemory[];      /* SLES_515.89: the word after gOptions (see 
 /* Shows a text on the loading screen: mode 0 picks the text of this room and kind from the load message file (shown for
    0x17 frames), any other mode the room's name and line from the map (0x80 frames); mode 2 keeps the memory areas
    load_loading_message set, and mode 1 does nothing while a message (cutscene) plays. Then it runs a frame.
-   Runs when the game changes room and when an online message starts.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the game changes room and when an online message starts. */
 void LoadingText_Show(u8 room, u8 kind, s32 unused, s32 mode) {
     TextWindowState *w;
     u8 *msg;

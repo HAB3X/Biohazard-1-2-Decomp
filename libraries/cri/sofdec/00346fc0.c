@@ -3,8 +3,7 @@
 /* From God Hand's decomp (god-hand-decomp, MIT): src/cod/00346fc0.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef signed char Sint8;
 typedef signed int  Sint32;
@@ -29,9 +28,7 @@ extern void SFX_GetTagInf(void *p, Sint32 *a, Sint32 *b);
    them) into the picture details handed to the game. Runs while a movie plays, as each picture's details are filled in
    (mwsfsfx_CnvFrmInfToSfx). The details record's members are named by their place in bytes: f80 and f84 get the place
    and the length, and f88 and f92 (not known yet) are set to 0; f168 of the movie's record is its picture converter.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00346fc0.c mwsfsfx_SetSfxInfTag
 void mwsfsfx_SetSfxInfTag(SFX *sfx, Sint32 unused, INF *inf) {
     Sint32 a;

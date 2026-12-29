@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > choosing_a_goal_f2_decls.h */
+/* FILE 2 ONLY | include > choosing_a_goal_f2_decls.h */
 #ifndef CHOOSING_A_GOAL_F2_DECLS_H
 #define CHOOSING_A_GOAL_F2_DECLS_H
 

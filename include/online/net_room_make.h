@@ -9,7 +9,7 @@
 typedef struct NetRoomMake {
     char name[0x41];            /* 0x00 */
     char pass[9];               /* 0x41: the password; empty for none */
-    u8 pick[0x20];              /* 0x4A: the value chosen for each rule (gNetAreaList[i].cur) */
+    u8 pick[0x20];              /* 0x4A: the value chosen for each rule (gRoomRules[i].cur) */
 } NetRoomMake;
 
 #endif

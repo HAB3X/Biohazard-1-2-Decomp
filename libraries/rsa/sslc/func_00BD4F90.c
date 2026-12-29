@@ -5,8 +5,8 @@
    certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD4F90.c.
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 #include "nethttp/sslc/common_global.h"
 
@@ -133,9 +133,7 @@ extern int des_is_weak_key(des_cblock *key);
 /* Prepares a DES key: checks it when checking is on (-1 for bad parity, -2 for a weak key), then works out the 16
    round keys. Out: 0.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called by EVP_des_ede_cbc and des_key_sched.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by EVP_des_ede_cbc and des_key_sched. */
 // src: PES6 src/overlays/https/func_00BD4F90.c func_00BD4F90
 int des_set_key(des_cblock *key, des_key_schedule schedule) {
     extern int D_00719300[16];

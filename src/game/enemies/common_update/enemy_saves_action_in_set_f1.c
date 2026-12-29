@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > common update > enemy_saves_action_in_set_f1.c */
-/* Enemies, File 1: is an enemy still in the part of an attack where it holds someone?
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Enemies, File 1: is an enemy still in the part of an attack where it holds someone? */
 
 #include "common.h"
 #include "thing.h"
@@ -18,10 +15,7 @@
    In: t, the enemy. Out: 1 when it is attacking (action 2) at one of the steps and pieces listed for its type; 0 when
    not. The Neptune shark (type 26) answers with its own mark instead. The list is by enemy type: for example the
    zombie (type 1) in attack steps 0, 1, 2 and 8.
-   Name: worked out from what it does (first given by a fan's label list); action 2 is the attack.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (first given by a fan's label list); action 2 is the attack. */
 s32 Enemy_HasActionTwoFlag(EnemyActionSaveView *t) {
     if (t->e.act[0] != 2) {
         return 0;

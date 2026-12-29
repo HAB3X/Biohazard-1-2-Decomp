@@ -75,7 +75,7 @@ void Scissortail_InitF2(ActorF2 *o) {
         l->normal.y = 1.0f;
         l->normal.z = 0.0f;
     }
-    l->ceiling = Coll_GetFloorHeight(o->pos, &floor, 0xFF);
+    l->floorY = Coll_GetFloorHeight(o->pos, &floor, 0xFF);
     if (v->unkC48 != 0) {
         o->act[0] = 5;
         o->act[1] = v->unkC48 - 1;
@@ -106,7 +106,7 @@ void Scissortail_InitF2(ActorF2 *o) {
         if (o->hp <= 0) {
             o->hp = o->maxHp;
         }
-        if (D_0071A069[o->set].v != 0) {
+        if (gEnemySets[o->set].ownState != 0) {
             o->visible = 0;
         }
         Scissortail_SetStepTimersF2(o);

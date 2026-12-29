@@ -2,9 +2,7 @@
 /* The Capcom library's fast memory copies and fills, in steps of 4, 16, 32 and 64 bytes (flPS2_Mem_move...,
    flPS2_Clear_Mem..., flPS2_Fill_Mem...), and flMemset and flMemcpy. Each fast one takes a count of steps, not of
    bytes, and the count must be at least 1 (0 would run on through memory). They are written by hand in the PS2's own
-   instructions (asm): a word is 4 bytes, a doubleword 8, a quadword 16. Many have no caller in the C yet.
-   Games: Both games.
-   Versions: Japanese. */
+   instructions (asm): a word is 4 bytes, a doubleword 8, a quadword 16. Many have no caller in the C yet. */
 #include "common.h"
 
 void flPS2_Mem_move16_16A(u128 *src, u128 *dst, s32 n);
@@ -16,9 +14,7 @@ void flPS2_Mem_move(u32 *src, u32 *dst, u32 count);
 
    Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
    counts one down; it stops when the count reaches 0.
-   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
-   Games: Both games.
-   Versions: Japanese. */
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way. */
 asm void flPS2_Mem_move(u32 *src, u32 *dst, u32 count) {
     .set noreorder
 L_loop:
@@ -38,9 +34,7 @@ void flPS2_Mem_move16(u32 *src, u32 *dst, s32 count);
 
    Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
    counts one down; it stops when the count reaches 0.
-   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
-   Games: Both games.
-   Versions: Japanese. */
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way. */
 asm void flPS2_Mem_move16(u32 *src, u32 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -73,9 +67,7 @@ void flPS2_Mem_move16_8A(Block16 *src, Block16 *dst, s32 count);
 
    Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
    counts one down; it stops when the count reaches 0.
-   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
-   Games: Both games.
-   Versions: Japanese. */
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way. */
 asm void flPS2_Mem_move16_8A(Block16 *src, Block16 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -97,9 +89,7 @@ L_loop:
 
    Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
    counts one down; it stops when the count reaches 0.
-   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
-   Games: Both games.
-   Versions: Japanese. */
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way. */
 asm void flPS2_Mem_move16_16A(u128 *src, u128 *dst, s32 n) {
     .set noreorder
 L_loop:
@@ -119,9 +109,7 @@ void flPS2_Mem_move32(u32 *src, u32 *dst, s32 count);
 
    Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
    counts one down; it stops when the count reaches 0.
-   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
-   Games: Both games.
-   Versions: Japanese. */
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way. */
 asm void flPS2_Mem_move32(u32 *src, u32 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -154,9 +142,7 @@ L_loop:
 
    Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
    counts one down; it stops when the count reaches 0.
-   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
-   Games: Both games.
-   Versions: Japanese. */
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way. */
 asm void flPS2_Mem_move32_8A(u64 *src, u64 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -182,9 +168,7 @@ void flPS2_Mem_move32_16A(u128 *src, u128 *dst, s32 count);
 
    Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
    counts one down; it stops when the count reaches 0.
-   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
-   Games: Both games.
-   Versions: Japanese. */
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way. */
 asm void flPS2_Mem_move32_16A(u128 *src, u128 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -206,9 +190,7 @@ L_loop:
 
    Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
    counts one down; it stops when the count reaches 0.
-   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
-   Games: Both games.
-   Versions: Japanese. */
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way. */
 asm void flPS2_Mem_move64(u128 *src, u128 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -233,9 +215,7 @@ L_loop:
 
    Each pass of its loop writes zero into one step's worth of memory at dst, moves on one step and
    counts one down; it stops when the count reaches 0.
-   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
-   Games: Both games.
-   Versions: Japanese. */
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way. */
 asm void flPS2_Clear_Mem(u32 *dst, u32 count) {
     .set noreorder
 L_loop:
@@ -252,9 +232,7 @@ L_loop:
 
    Each pass of its loop writes zero into one step's worth of memory at dst, moves on one step and
    counts one down; it stops when the count reaches 0.
-   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
-   Games: Both games.
-   Versions: Japanese. */
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way. */
 asm void flPS2_Clear_Mem16_16A(u128 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -272,9 +250,7 @@ void flPS2_Fill_Mem(u32 *dst, s32 count, u32 value);
 
    Each pass of its loop writes value into one step's worth of memory at dst, moves on one step and
    counts one down; it stops when the count reaches 0.
-   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
-   Games: Both games.
-   Versions: Japanese. */
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way. */
 asm void flPS2_Fill_Mem(u32 *dst, s32 count, u32 value) {
     .set noreorder
 L_loop:
@@ -291,9 +267,7 @@ L_loop:
 
    Each pass of its loop writes value into one step's worth of memory at dst, moves on one step and
    counts one down; it stops when the count reaches 0.
-   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
-   Games: Both games.
-   Versions: Japanese. */
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way. */
 asm void flPS2_Fill_Mem16_16A(u128 *dst, s32 count, u128 value) {
     .set noreorder
 L_loop:
@@ -308,9 +282,7 @@ L_loop:
 /* flMemset: fl stands for Capcom's low-level library.
    Fills size bytes at p with value, one byte at a time. The engine uses it to clear its records (system_work_init,
    flPS2VramInit and others).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 void flMemset(void *p, u8 value, s32 size) {
     u8 *dst = p;
     s32 i;
@@ -322,9 +294,7 @@ void flMemset(void *p, u8 value, s32 size) {
 
 /* flMemcpy: fl stands for Capcom's low-level library.
    Copies n bytes from src to dst, one byte at a time. The engine and the game use it for small copies.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x0017FEB0
 // src: MH1-SYM 0x0016F680
 void flMemcpy(void *dst, void *src, s32 n) {

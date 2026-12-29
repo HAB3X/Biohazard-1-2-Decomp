@@ -11,10 +11,7 @@
    can touch a character. Contact off: the bit is set, and a blow under way is dropped (attacks_in_progress.c). An
    attack turns contact on as it starts and off at its end. Frames: 30 a second; a count divided by gFrameStep (2 at 30
    a second, 1 at 60) is in 60ths of a second, so it lasts the same time either way. Distances are in game units; turns
-   are 0x10000 to a full turn.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   are 0x10000 to a full turn. */
 
 #include "common.h"
 #include "world_state.h"
@@ -49,8 +46,8 @@ s32 Grid_FindOccupantUnder(u8 *area, f32 *pos);
 void Actor_ChangeMotionSlow(Thing *t, s32 motion, f32 start);
 void Enemy32_ChooseNextAction(Thing *t);
 void Actor_StartMotionIfNew(Thing *t, s32 motion);
-void func_005625B0(Thing *t, s32 a, s32 b);
-void func_0057A6E0(Thing *t, s32 motion);
+void Enemy13_SetAction(Thing *t, s32 a, s32 b);
+void Enemy35_StartMotion(Thing *t, s32 motion);
 void Actor_ChangeMotion(Thing *t, s32 motion, f32 start);
 void hand_actor_over_to_target(Thing *t);
 
@@ -58,10 +55,10 @@ extern void (*D_00717E68[])(Thing *t);
 void Enemy_StartMotionF2(Thing *t, s16 motion, f32 start, f32 blend);
 void start_motion_on_all_tracks_set_two(Thing *t, s32 motion, f32 start, f32 blend);
 void Enemy_TiltBone(Thing *t, s32 a);
-void func_00709C60(Thing *t, s32 a, f32 x);
+void Enemy44Part_StartMotion(Thing *t, s32 a, f32 x);
 s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *o, f32 speed);
 void Actor_PlayMotionOnAllTracks(Thing *t, s32 id);
-void func_0056A330(Thing *t, s32 a, s32 b);
+void Enemy12_SetAction(Thing *t, s32 a, s32 b);
 void Effect_SpawnForEnemy();
 
 s32 Enemy_TakeCachedTarget(Thing *t);
@@ -72,15 +69,7 @@ typedef struct {
     u8 layers;          /* 0x01 */
 } MotBank;
 
-/* One entry of a character kind's motion table, with the start frames of its layers. */
-typedef struct {
-    s8 bank;            /* 0x00 */
-    u8 pad1[7];
-    s16 frame0;         /* 0x08 */
-    s16 frame1;         /* 0x0A */
-} MotEntry12;
-
-/* The same for the short table (8 bytes an entry). */
+/* One entry of an enemy type's short motion table (8 bytes; EnemyMotion is the 12-byte form). */
 typedef struct {
     s8 bank;            /* 0x00 */
     u8 pad1[3];
@@ -93,18 +82,17 @@ extern void (*D_007186E0[])(Thing *t);
 void Char_StartMotionIfNew(Thing *t, s32 motion, f32 start);
 void request_spatial_actor_sound_bank12(Thing *o, s32 a, s32 b);
 void Scissortail_ReactToHit(ActorD *a);
-void func_00701FE0(ActorF2 *a);
+void Enemy41_ChooseNext(ActorF2 *a);
 void Enemy_ResetShapesAndDecide(Thing *t);
 void Enemy44_PickMotion();
 s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void Enemy44_ChooseNextStep();
 
-void func_0058D5F0(Thing *t, s32 a, s32 b);
+void Enemy16_SetAction(Thing *t, s32 a, s32 b);
 void reroll_actor_step(Thing *t);
 s32 Enemy_CheckDeathOrHit(Thing *t);
-void func_0070DE40(Thing *t, u8 a, u8 b);
+void Enemy44_SetAction(Thing *t, u8 a, u8 b);
 
-void Spots_Get(s32 x, s32 y);
 f32 Angle_Sin16(s16 a);
 f32 Angle_Cos16(s16 a);
 
@@ -114,10 +102,7 @@ void request_actor_sound_or_class1_remap(ActorD *a, s32 x);
 
 /* Action 2 (attacking) of enemy type 13 (its action table is D_00717C20): once a frame it runs the current attack step
    from jtbl_249724 (Enemy13_StepAttack is one). On a step's first frame it shows the enemy at full colour.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00561D50(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1; /* drawn */
@@ -130,14 +115,11 @@ void func_00561D50(Thing *t) {
 }
 
 /* An attack of the same enemy (from jtbl_249724): it plays its attack animation 0xF0. At animation frame 100 the blow
-   starts: contact goes on, an effect appears above it (Effect_SpawnAboveActor) and it plays sound 0xD. hasGoal, which
+   starts: contact goes on, an effect appears above it (Effect_SpawnAboveActor) and it starts attack 0xD. hasGoal, which
    this enemy does not need for a goal, notes that this is done. When the animation ends it goes back to its normal
    moves (action 1, step 0), or with no health left it dies (action 4, step 2). The player sees it swing and hears the
    hit.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void Enemy13_StepAttack(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -148,15 +130,15 @@ void Enemy13_StepAttack(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
-                func_005625B0(t, 1, 0);
+                Enemy13_SetAction(t, 1, 0);
             } else {
-                func_005625B0(t, 4, 2);
+                Enemy13_SetAction(t, 4, 2);
             }
         } else if (!(t->layers[0].frame < 100.0f) && t->hasGoal == 0) {
             t->hasGoal = 1;
             Effect_SpawnAboveActor(t);
             t->contactFlags &= 0xFE; /* contact on */
-            Sound_StartFromBank(t, 0xD, 1);
+            Attack_StartFromList(t, 0xD, 1);
         }
         break;
     }
@@ -165,11 +147,7 @@ void Enemy13_StepAttack(Thing *t) {
 /* Hurt step 1 of the same enemy (action 3, from D_00717C20): it flinches from a hit with animation 0x12F once, then
    goes back to its normal moves (action 1, step 0), or with no health left it dies (action 4, step 2). Runs once a
    frame while the step lasts.
-   In: t, the enemy. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void Enemy_StepHitReact1(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -179,9 +157,9 @@ void Enemy_StepHitReact1(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
-                func_005625B0(t, 1, 0);
+                Enemy13_SetAction(t, 1, 0);
             } else {
-                func_005625B0(t, 4, 2);
+                Enemy13_SetAction(t, 4, 2);
             }
         }
         break;
@@ -190,10 +168,7 @@ void Enemy_StepHitReact1(Thing *t) {
 
 /* Hurt step 2 of the same enemy: the same flinch as Enemy_StepHitReact1 with animation 0x130, then back to its normal
    moves, or it dies with no health left.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00562040(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -203,9 +178,9 @@ void func_00562040(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
-                func_005625B0(t, 1, 0);
+                Enemy13_SetAction(t, 1, 0);
             } else {
-                func_005625B0(t, 4, 2);
+                Enemy13_SetAction(t, 4, 2);
             }
         }
         break;
@@ -214,11 +189,8 @@ void func_00562040(Thing *t) {
 
 /* Action 4 (down) of the same enemy (D_00717C20, entry 4): once a frame it runs the current step from jtbl_00717C48:
    step 0 knocked down (Enemy13_StepKnockedDown), 1 getting up (func_00562250), 2 dying (Enemy13_StepDie).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_005620F0(Thing *t) {
+   In: t, the enemy. Out: nothing. */
+void Enemy13_RunDownAction(Thing *t) {
     jtbl_00717C48[t->act[1]](t);
 }
 
@@ -230,10 +202,7 @@ void func_005620F0(Thing *t) {
      1  play the animation to its end
      2  hold the last frame until the wait runs out, then get up (action 4, step 1)
      5  (set from outside) lie at frame 150 of the animation, then piece 2
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void Enemy13_StepKnockedDown(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -250,7 +219,7 @@ void Enemy13_StepKnockedDown(Thing *t) {
         break;
     case 2:
         if (--t->timer1 < 0) {
-            func_005625B0(t, 4, 1);
+            Enemy13_SetAction(t, 4, 1);
         }
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
@@ -264,10 +233,7 @@ void Enemy13_StepKnockedDown(Thing *t) {
 /* Step 1 of the same enemy's action 4 (jtbl_00717C48, entry 1): it gets up after being knocked down. It plays animation
    0x132 once, its knock-down count goes back to 0 and its group is no longer marked down (gEnemySets dead 0), then it
    goes back to its normal moves. The player sees it rise.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00562250(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -278,7 +244,7 @@ void func_00562250(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            func_005625B0(t, 1, 0);
+            Enemy13_SetAction(t, 1, 0);
         }
         break;
     }
@@ -287,11 +253,7 @@ void func_00562250(Thing *t) {
 /* Starts the same enemy's animation on all its animation layers (the parts of the model that animate on their own) when
    it is set up in a room: lying down (animation 0x131 at its frame 150) when it is in action 4, else its standing
    animation 0x64.
-   In: t, the enemy. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void Enemy_StartIdleOrDeath(Thing *t) {
     if (t->act[0] == 4) {
         start_motion_on_all_tracks_set_two(t, 0x131, 150.0f, 0.0f);
@@ -301,14 +263,10 @@ void Enemy_StartIdleOrDeath(Thing *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* A step of enemy type 12's normal moves (its waits come from func_0056A380): it plays animation 0x96 or 0x97 (by the
-   lowest bit of its way, act[3]), with Enemy12_ReachForHead run on it each frame (it reaches for the target's head from
-   frame 100 to 4 frames past the animation's end), and part 4 of its model squashed to three quarters of its height;
-   then it goes back to its normal moves (action 1, step 0).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* A step of enemy type 12's normal moves (its waits come from Enemy12_SetStepTimer): it plays animation 0x96 or 0x97
+   (by the lowest bit of its way, act[3]), with Enemy12_ReachForHead run on it each frame (it reaches for the target's
+   head from frame 100 to 4 frames past the animation's end), and part 4 of its model squashed to three quarters of its
+   height; then it goes back to its normal moves (action 1, step 0). In: t, the enemy. Out: nothing. */
 void func_00569B70(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -318,7 +276,7 @@ void func_00569B70(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            func_0056A330(t, 1, 0);
+            Enemy12_SetAction(t, 1, 0);
         }
         Enemy12_ReachForHead((ActorF2 *)t, 1, 100.0f, 4.0f + t->motionTracks[0].endFrame);
         flmatScaleFactor33(((FlBone **)t->model->blockTable)[4]->local, 1.0f, 0.75f, 1.0f);
@@ -327,30 +285,24 @@ void func_00569B70(Thing *t) {
 }
 
 /* Action 2 (attacking) of enemy type 12: once a frame it runs the current step from jtbl_249740 (two attack steps).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00569C70(Thing *t) {
+   In: t, the enemy. Out: nothing. */
+void Enemy12_RunAttackAction(Thing *t) {
     jtbl_249740[t->act[1]](t);
 }
 
-/* The grab of enemy type 35 (action 2, step 0): it plays animation 0x15E with sound 0xF, its contact on. When the
+/* The grab of enemy type 35 (action 2, step 0): it plays animation 0x15E with attack 0xF, its contact on. When the
    animation ends it goes back to its normal moves; if the grab caught someone first (grabAnswer 1) and it takes them as
    its target (Enemy_TakeCachedTarget), it marks enemyFlags 0x2000 and starts holding them (action 2, step 1). The
    player sees it lunge and, if it catches them, hold on.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00579C50(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        func_0057A6E0(t, 0x15E);
+        Enemy35_StartMotion(t, 0x15E);
         t->grabAnswer = 0;
         t->contactFlags &= 0xFE; /* contact on */
-        Sound_StartFromBank(t, 0xF, 1);
+        Attack_StartFromList(t, 0xF, 1);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
@@ -368,11 +320,8 @@ void func_00579C50(Thing *t) {
 /* An action of the same enemy in which nothing can hit it and players' and partners' aim skips it (enemyFlags 0x201):
    once a frame it runs the current step from D_00717E68, then tilts part 3 of its model a little toward its count
    (Enemy_TiltBone; what the tilt shows is not worked out yet).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00579FA0(Thing *t) {
+   In: t, the enemy. Out: nothing. */
+void Enemy35_RunDownAction(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     D_00717E68[t->act[1]](t);
@@ -381,15 +330,12 @@ void func_00579FA0(Thing *t) {
 
 /* The same enemy gets up after being knocked down: it plays animation 0x12D once, its knock-down count goes back to 0
    and its group is no longer marked down, then it goes back to its normal moves.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_0057A140(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        func_0057A6E0(t, 0x12D);
+        Enemy35_StartMotion(t, 0x12D);
         t->knockDown = 0;
         gEnemySets[t->set].dead = 0;
         break;
@@ -403,11 +349,8 @@ void func_0057A140(Thing *t) {
 
 /* Starts the same enemy's animation on all its layers when it is set up in a room: lying down (animation 0x12C at its
    frame 110) in action 4, else its standing animation 0x64.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_0057A730(Thing *t) {
+   In: t, the enemy. Out: nothing. */
+void Enemy35_StartFirstMotion(Thing *t) {
     if (t->act[0] == 4) {
         start_motion_on_all_tracks_set_two(t, 0x12C, 110.0f, 0.0f);
         return;
@@ -420,14 +363,11 @@ void func_0057A730(Thing *t) {
    layer from its own start frame. Its kind's animation table (gEnemyMotionTables, 12 bytes an animation) gives which
    set of animations to use and the frames for the first two layers; layers past the second use the first's. Many
    enemies' "set animation" helpers call it.
-   In: t, the enemy; id, the animation; start, its first frame; blend, the animation frames to blend over. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy; id, the animation; start, its first frame; blend, the animation frames to blend over. Out:
+   nothing. */
 void Enemy_StartMotionLayers(Thing *t, s16 id, f32 start, f32 blend) {
-    MotEntry12 *table = gEnemyMotionTables[t->kind];
-    MotEntry12 *entry;
+    EnemyMotion *table = gEnemyMotionTables[t->kind];
+    EnemyMotion *entry;
     s32 frames[2];
     s32 frame;
     s32 i;
@@ -436,10 +376,10 @@ void Enemy_StartMotionLayers(Thing *t, s16 id, f32 start, f32 blend) {
     if (table != NULL) {
         i = 0;
         entry = &table[id];
-        bank = t->motions[entry->bank];
+        bank = t->motions[entry->set];
         t->motion = id;
-        frames[0] = entry->frame0;
-        frames[1] = entry->frame1;
+        frames[0] = entry->frame1;
+        frames[1] = entry->frame0;
         for (; i < bank->layers; i++) {
             frame = i < 2 ? frames[i] : frames[0];
             Actor_StartMotionTrack(t, bank, frame, i, start, blend);
@@ -452,10 +392,7 @@ void Enemy_StartMotionLayers(Thing *t, s16 id, f32 start, f32 blend) {
    keep its own animation this once (byte 0x1FF of the layer, set by a step that plays something there) is left alone
    and the mark is cleared. Many characters' and enemies' "change animation" helpers call it.
    In: t, the enemy; id, the animation; start, its first frame; blend, the animation frames to blend over. Out: nothing.
-   Name: worked out from what it does (the F2 marks it as File 2's form).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (the F2 marks it as File 2's form). */
 void Enemy_StartMotionF2(Thing *t, s16 id, f32 start, f32 blend) {
     MotEntry8 *table = (MotEntry8 *)gEnemyMotionTables[t->kind];
     MotEntry8 *entry;
@@ -487,14 +424,11 @@ void Enemy_StartMotionF2(Thing *t, s16 id, f32 start, f32 blend) {
     }
 }
 
-/* Action 1 (normal moves) of enemy type 16, the water enemy (its action table is D_007186C0): once a frame it counts
-   how often it came near each player (Enemy_UpdatePlayerInterest), looks for a target in steps 2 to 4 (the steps in
-   which it watches), and runs the current step from D_007186E0. The player sees it move in the water.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_0058B9D0(Thing *t) {
+/* Action 1 (normal moves) of enemy type 16, the water enemy (its action table is gEnemy16Actions): once a frame it
+   counts how often it came near each player (Enemy_UpdatePlayerInterest), looks for a target in steps 2 to 4 (the steps
+   in which it watches), and runs the current step from D_007186E0. The player sees it move in the water. In: t, the
+   enemy. Out: nothing. */
+void Enemy16_RunMoveAction(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0xC);
     if (t->act[1] >= 2 && t->act[1] < 5) {
         Enemy_PickTarget(t, 0xFA);
@@ -505,10 +439,7 @@ void func_0058B9D0(Thing *t) {
 /* Step 0 of the water enemy's normal moves: it plays animation 0 once, then rests (Enemy_ResetToIdle). If it sees a
    target within its sight meanwhile (Enemy_PickTarget), Enemy16_ChooseStep picks what to do about it, and when it is
    above the water (posture 0) it cries out (sound 4 or 5).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_0058BA50(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -531,10 +462,7 @@ void func_0058BA50(Thing *t) {
 
 /* Step 2 of the water enemy's normal moves: it plays animation 0 until its wait (timer1, frames at 30 a second) runs
    out, then Enemy16_ChooseStep picks its next move.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_0058BCD0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -557,11 +485,7 @@ void func_0058BCD0(Thing *t) {
 /* Step 5 of the water enemy's normal moves: it dives. It is put 108 game units below the water line, plays animation 8
    once with nothing able to hit it, and stays under (posture 1); then Enemy16_ChooseStep picks its next move. The
    player sees it sink out of sight.
-   In: t, the enemy. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void Enemy_StepSubmerge(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
     t->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
@@ -584,10 +508,7 @@ void Enemy_StepSubmerge(Thing *t) {
 /* Step 6 of the water enemy's normal moves: it rises. It is put 108 game units below the water line, plays animation 7
    once with nothing able to hit it, and is above the water again (posture 0); then Enemy16_ChooseStep picks its next
    move. Enemy_StepSubmerge is its dive.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_0058C310(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
     t->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
@@ -607,13 +528,9 @@ void func_0058C310(Thing *t) {
     }
 }
 
-/* Action 3 (hurt) of the water enemy (D_007186C0, entry 3): once a frame it marks its group as hurt (gEnemySets flag
-   0x10), once its health is gone nothing can hit it, and it runs the current hurt step from jtbl_249798
-   (Enemy16_StepFlinch, func_0058D080).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Action 3 (hurt) of the water enemy (gEnemy16Actions, entry 3): once a frame it marks its group as hurt (gEnemySets
+   flag 0x10), once its health is gone nothing can hit it, and it runs the current hurt step from jtbl_249798
+   (Enemy16_StepFlinch, func_0058D080). In: t, the enemy. Out: nothing. */
 void func_0058CFA0(Thing *t) {
     if (t->hp <= 0) {
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -624,10 +541,7 @@ void func_0058CFA0(Thing *t) {
 
 /* Hurt step 0 of the water enemy: it flinches above the water (animation 0xE once, posture 0), then Enemy16_ChooseStep
    picks its next move.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void Enemy16_StepFlinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -643,13 +557,10 @@ void Enemy16_StepFlinch(Thing *t) {
     }
 }
 
-/* Action 2 (attacking) of the water enemy (D_007186C0, entry 2): once a frame it runs the current attack step from
+/* Action 2 (attacking) of the water enemy (gEnemy16Actions, entry 2): once a frame it runs the current attack step from
    D_00718700 (Enemy16_StepLungeAndDive and four more).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_0058C570(Thing *t) {
+   In: t, the enemy. Out: nothing. */
+void Enemy16_RunAttackAction(Thing *t) {
     ((void (**)(Thing *))D_00718700)[t->act[1]](t);
 }
 
@@ -660,10 +571,7 @@ void func_0058C570(Thing *t) {
      2  put it 158 game units below the water line (deeper than its dive's 108), swimming (animation 2, posture 1), for
         60 / gFrameStep frames (one second)
      3  swim at its speed until that time runs out, then Enemy16_ChooseStep picks its next move
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void Enemy16_StepLungeAndDive(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -672,8 +580,8 @@ void Enemy16_StepLungeAndDive(Thing *t) {
         t->contactFlags &= 0xFE;
         t->contactFlags &= 0xFE;
         Char_StartMotionIfNew(t, 9, 0.0f);
-        Sound_StartFromBank(t, 0x39, 1);
-        Sound_StartFromBank(t, 0x3A, 1);
+        Attack_StartFromList(t, 0x39, 1);
+        Attack_StartFromList(t, 0x3A, 1);
         t->posture = 0;
         break;
     case 1:
@@ -702,14 +610,11 @@ void Enemy16_StepLungeAndDive(Thing *t) {
 
 /* Hurt step 1 of the water enemy: it dies. Nothing can hit it and players' and partners' aim skips it. It plays its
    death animation 0xF once, above the water, then goes to action 4 (dead), step 0.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_0058D080(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
-    t->enemyFlags |= 0x301; /* players' aim skips it (1), partners too (0x200), and 0x100 (not known yet) */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
+    t->enemyFlags |= 0x301; /* players' aim skips it (1), partners too (0x200), and 0x100 (no sight lines) */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -718,18 +623,15 @@ void func_0058D080(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            func_0058D5F0(t, 4, 0);
+            Enemy16_SetAction(t, 4, 0);
         }
         break;
     }
 }
 
-/* Action 4 (dead) of the water enemy (D_007186C0, entry 4): once a frame it runs the current step from jtbl_2497A0
+/* Action 4 (dead) of the water enemy (gEnemy16Actions, entry 4): once a frame it runs the current step from jtbl_2497A0
    (Enemy16_StepLieDead).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_0058D130(Thing *t) {
     jtbl_2497A0[t->act[1]](t);
 }
@@ -738,13 +640,10 @@ void func_0058D130(Thing *t) {
    is set to 0, it turns back 0x416B (about a quarter turn) when it comes from the death animation 0xF, plays animation
    0x10, and its group is marked dead; then the animation plays on. Piece 5 (set from outside) starts the animation
    again.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void Enemy16_StepLieDead(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     t->enemyFlags |= 0x301; /* players' aim skips it (1), partners too (0x200), and 0x100 (not known yet) */
     switch (t->act[2]) {
     case 0:
@@ -771,11 +670,8 @@ void Enemy16_StepLieDead(Thing *t) {
 
 /* Starts the water enemy's animation when it is set up in a room: lying dead (animation 0x10) in action 4, else its
    first animation (0).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_0058DA60(Thing *t) {
+   In: t, the enemy. Out: nothing. */
+void Enemy16_StartFirstMotion(Thing *t) {
     if (t->act[0] == 4) {
         Enemy_StartMotionF2(t, 0x10, 0.0f, 0.0f);
     } else {
@@ -786,10 +682,7 @@ void func_0058DA60(Thing *t) {
 
 /* Step 15 of enemy type 32's normal moves (D_0071C400): it plays animation 0xF to its end, then goes on to action 1,
    step 5.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_005D6720(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -805,10 +698,7 @@ void func_005D6720(Thing *t) {
 }
 
 /* Step 16 of the same enemy: it plays animation 0x10 to its end, then goes on to action 1, step 5.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_005D67B0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -824,12 +714,9 @@ void func_005D67B0(Thing *t) {
 }
 
 /* An attack of the same enemy (step 1 of its attack table D_0071C450): it strikes with animation 0x11, its contact on.
-   Its cry is sound 0xCD in Wild Things' room 0xC and in Showdown 1 to 3, else sound 0x2E. When the animation ends its
+   It starts attack 0xCD in Wild Things' room 0xC and in Showdown 1 to 3, else attack 0x2E. When the animation ends its
    contact goes off and Enemy32_ChooseNextAction picks what to do next. The player sees it lunge with a cry.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_005D6F60(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -838,9 +725,9 @@ void func_005D6F60(Thing *t) {
         Actor_ChangeMotionSlow(t, 0x11, 0.0f);
         if ((gOptions.scenario == SCENARIO_WILD_THINGS && gOptions.room == 0xC) ||
             (gOptions.scenario >= SCENARIO_SHOWDOWN_1 && gOptions.scenario <= SCENARIO_SHOWDOWN_3)) {
-            Sound_StartFromBank(t, 0xCD, 1);
+            Attack_StartFromList(t, 0xCD, 1);
         } else {
-            Sound_StartFromBank(t, 0x2E, 1);
+            Attack_StartFromList(t, 0x2E, 1);
         }
         break;
     case 1:
@@ -853,12 +740,9 @@ void func_005D6F60(Thing *t) {
 }
 
 /* An attack of the same enemy (step 2 of D_0071C450): enemies whose unk_4 is 3 or 5 strike with animation 0x13 and
-   sounds 0x31 and 0x32; the others with animation 0x12 and sounds 0x2F and 0x30. Its contact is on until the end; then
-   Enemy32_ChooseNextAction picks what to do next.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   attacks 0x31 and 0x32; the others with animation 0x12 and attacks 0x2F and 0x30. Its contact is on until the end;
+   then Enemy32_ChooseNextAction picks what to do next.
+   In: t, the enemy. Out: nothing. */
 void func_005D7060(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -866,12 +750,12 @@ void func_005D7060(Thing *t) {
         t->contactFlags &= 0xFE; /* contact on */
         if (t->unk_4 == 3 || t->unk_4 == 5) {
             Actor_ChangeMotionSlow(t, 0x13, 0.0f);
-            Sound_StartFromBank(t, 0x31, 1);
-            Sound_StartFromBank(t, 0x32, 1);
+            Attack_StartFromList(t, 0x31, 1);
+            Attack_StartFromList(t, 0x32, 1);
         } else {
             Actor_ChangeMotionSlow(t, 0x12, 0.0f);
-            Sound_StartFromBank(t, 0x2F, 1);
-            Sound_StartFromBank(t, 0x30, 1);
+            Attack_StartFromList(t, 0x2F, 1);
+            Attack_StartFromList(t, 0x30, 1);
         }
         break;
     case 1:
@@ -885,10 +769,7 @@ void func_005D7060(Thing *t) {
 
 /* An attack of the same enemy (step 7 of D_0071C450): it strikes with animation 0x14, its contact on until the end;
    then Enemy32_ChooseNextAction picks what to do next.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_005D7900(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -909,10 +790,7 @@ void func_005D7900(Thing *t) {
    and goes to action 4 (dead) when that ends. In room 0x1B, one second in (60 / gFrameStep frames), it raises event
    flag 0x3C as ours, unless that flag is already up (bit 0x10000000 of the event flags' word D_0048FFF4). What the flag
    starts is not worked out yet.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void Enemy32_StepDie(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
@@ -939,11 +817,8 @@ void Enemy32_StepDie(Thing *t) {
 
 /* Starts the same enemy's animation when it is set up in a room: lying dead (animation 0x17) in action 4, else its
    first animation (0).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_005D9E40(Thing *t) {
+   In: t, the enemy. Out: nothing. */
+void Enemy32_StartFirstMotion(Thing *t) {
     if (t->act[0] == 4) {
         Enemy_StartMotionF2(t, 0x17, 0.0f, 0.0f);
     } else {
@@ -955,11 +830,7 @@ void func_005D9E40(Thing *t) {
 /* Puts an enemy at the one of four fixed spots in the room (D_0071C3B0, each with its heading in D_249AC8) that is
    nearest to any shown player, counted only within 1000 game units. The player sees the enemy appear near them.
    In: a, the enemy; distOut, where to put the distance (may be left out). Out: the spot's number (0 to 3), or -1 for
-   none.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   none. */
 s32 snap_actor_to_nearest_point(ActorD *a, f32 *distOut) {
     s16 i;
     s16 j;
@@ -990,26 +861,23 @@ s32 snap_actor_to_nearest_point(ActorD *a, f32 *distOut) {
     return bestIdx;
 }
 
-/* Finds the door a roaming enemy takes next and gets its spot (Spots_Get): from room 4 when unhurt (top flag byte 0) it
-   is door 5; else the door toward the next room on its group's route (EnemySet_NextRouteRoom, then func_005DA960 for
+/* Finds the door a roaming enemy takes next and gets its spot (Spots_Get): from room 4 in posture 0 it is
+   door 5; else the door toward the next room on its group's route (EnemySet_NextRouteRoom, then func_005DA960 for
    the door).
-   In: a, the enemy; x, passed on to Spots_Get. Out: the door's number, or 0xFF for none.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 func_005DA710(ActorD *a, s32 x) {
+   In: a, the enemy. Out: the door's number, or 0xFF for none; out, the door's spot. */
+s32 Enemy32_GetNextDoorSpot(ActorD *a, f32 *out) {
     s32 result = -1;
-    s8 type;
+    s8 nextRoom;
 
-    if (a->unkBB8.byte[3] == 0 && a->room == 4) {
-        Spots_Get(x, 5);
+    if (a->posture == 0 && a->room == 4) {
+        Spots_Get(out, 5);
         return 5;
     }
-    type = EnemySet_NextRouteRoom(&gEnemySets[a->set]);
-    if (type > 0) {
-        result = func_005DA960(a->room, type & 0xFF);
+    nextRoom = EnemySet_NextRouteRoom(&gEnemySets[a->set]);
+    if (nextRoom > 0) {
+        result = func_005DA960(a->room, nextRoom & 0xFF);
         if (result >= 0) {
-            Spots_Get(x, result & 0xFF);
+            Spots_Get(out, result & 0xFF);
         }
     }
     return result & 0xFF;
@@ -1019,10 +887,7 @@ s32 func_005DA710(ActorD *a, s32 x) {
    (act[3]) for one round (or until its count of rounds runs out with animation 0), then picks a new moving step
    (reroll_actor_step). If it sees a target meanwhile it chooses what to do about it (Scissortail_ReactToTarget). Pieces
    0xA and 0xB, which another step sets, play its animation 6 to its end first (Scissortail_PlayMotion6).
-   In: t, the scissortail. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the scissortail. Out: nothing. */
 void func_0062A330(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1051,10 +916,7 @@ void func_0062A330(Thing *t) {
 
 /* The scissortail's step 1 of its moving action: it plays animation 7 once, then picks a new moving step; a target seen
    meanwhile is answered (Scissortail_ReactToTarget). Pieces 0xA and 0xB play its animation 6 first.
-   In: t, the scissortail. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the scissortail. Out: nothing. */
 void func_0062A430(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1080,10 +942,7 @@ void func_0062A430(Thing *t) {
    once; its group's timer is set to 0xFF (what it times is not worked out yet), its knock-down count goes back to 0 and
    its group is no longer marked down. Then, with health left, it answers the hit (Scissortail_ReactToHit); with none it
    goes down again (action 4, step 0).
-   In: t, the scissortail. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the scissortail. Out: nothing. */
 void func_0062D0A0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1107,11 +966,7 @@ void func_0062D0A0(Thing *t) {
 
 /* Starts the scissortail's animation for the move reactions.c chose (Scissortail_StepSurfaceTurn): animation 8 for
    moves 2 and 6, animation 9 for move 7, else animation 0, from the start.
-   In: t, the scissortail; k, the move. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the scissortail; k, the move. Out: nothing. */
 void Scissortail_StartMotion8Or9(Thing *t, s8 k) {
     switch (k) {
     case 2:
@@ -1131,10 +986,7 @@ void Scissortail_StartMotion8Or9(Thing *t, s8 k) {
 /* Online, for this machine's own player: once its hit count (unkFCA, set by func_00631C50 when a hit lands while it
    holds a weapon of gWeapons kind 8) is not 0, it sends the other machines update kind 6 (what it holds) and clears the
    count. The action checks, item drops and struggles call it.
-   In: t, the character. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the character. Out: nothing. */
 void func_00631CE0(ActorD *t) {
     if (t->type == ACTOR_TYPE_PLAYER && t->kind == gGame.playerNo && (gWeapons[t->unkCB8][0] & 8) && t->unkFCA != 0) {
         Char_SendUpdate(t, 6); /* (online) tell the other players' machines (update kind 6) */
@@ -1142,15 +994,12 @@ void func_00631CE0(ActorD *t) {
     }
 }
 
-/* Uses the item a character asked to use this frame (unkC8C), once a frame for the characters in our room. It clears
-   the "asked" mark (the top status bit) first. This machine's own player uses it when Char_UseHandItem
-   allows. Another player with an item marked 0x40 in the room's items only plays a sound. An NPC asks Item_CanUse: 0
-   only a sound, 1 use it when Char_UseHandItem allows, any other answer use it. Anyone else uses it. The player sees
-   the item used (or hears it fail).
-   In: a, the character. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Uses the item in a character's hand when it asked to this frame (unkC8C, the item in hand), once a frame for the
+   characters in our room. It clears the "asked" mark (the top status bit) first. This machine's own player uses it when
+   Char_UseHandItem allows. Another player with an item marked 0x40 in the room's items only plays a sound. An NPC asks
+   Item_CanUse: 0 only a sound, 1 use it when Char_UseHandItem allows, any other answer use it. Anyone else uses it. The
+   player sees the item used (or hears it fail).
+   In: a, the character. Out: nothing. */
 void update_held_item(ActorD *a) {
     u8 item = a->unkC8C;
 
@@ -1184,14 +1033,10 @@ void update_held_item(ActorD *a) {
 }
 
 /* Heals a character by mode, then tells the other players' machines (update kind 0xE, its health): 1 full health; 2
-   stops bleeding; 3 cures poison; 4 and 9 all three; 5 both bleeding and poison; 6 health and bleeding; 7 health and
-   poison; 8 and any other, nothing (and no message). Item_ApplyHealing (a herb or spray) and Char_TakePendingHit call
+   cures poison; 3 stops bleeding; 4 and 9 all three; 5 both bleeding and poison; 6 health and poison; 7 health and
+   bleeding; 8 and any other, nothing (and no message). Item_ApplyHealing (a herb or spray) and Char_TakePendingHit call
    it.
-   In: a, the character; mode, what to heal. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the character; mode, what to heal. Out: nothing. */
 void Char_Heal(ActorD *a, u8 mode) {
     switch (mode) {
     case 1:
@@ -1238,11 +1083,7 @@ void Char_Heal(ActorD *a, u8 mode) {
    When range is not 0 it answers 0 (no spot) if the character faces more than range away from that heading (0x10000 a
    full turn). It reads as the start of a wall action (pushing, climbing).
    In: a, the character; range, the most it may face away; dist, how far from the wall. Out: 1 with the spot kept, else
-   0.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   0. */
 s32 Char_FindStandSpot(ActorD *a, s16 range, f32 dist) {
     f32 origin[3];
     s16 ang;
@@ -1263,15 +1104,10 @@ s32 Char_FindStandSpot(ActorD *a, s16 range, f32 dist) {
     return 1;
 }
 
-/* Asks Grid_FindOccupantUnder about the point 100 game units past the character's stand spot, in the way it faces (by
-   the nearest quarter turn), with the room object at unkCC0. What that test answers (a free square for a box to be
-   pushed into, as a guess) is not worked out yet.
-   In: a, the character. Out: 1 or 0, the test's answer.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Char_IsAheadClear(ActorD *a) {
+/* Whether a room object stands in the way (Grid_FindOccupantUnder) 100 game units past the character's stand spot, in
+   the direction it faces (by the nearest quarter turn). unkCC0 gets the object's number.
+   In: a, the character. Out: 1 when something is there, 0 when the place is clear. */
+s32 Char_HasOccupantAhead(ActorD *a) {
     f32 p[3];
 
     p[0] = a->standPos[0];
@@ -1297,10 +1133,7 @@ s32 Char_IsAheadClear(ActorD *a) {
 /* Step 0 of enemy type 18's normal moves (f2_D_00720130, entry 0): it stands with animation 0 for its count of rounds
    (timer1), then picks its next action (Enemy_PickNextAction). If it sees a target meanwhile it goes after it
    (hand_actor_over_to_target).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00654A80(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1322,10 +1155,7 @@ void func_00654A80(Thing *t) {
 
 /* Step 3 of the same enemy's action 1 (and step 2 of its action 2): it stands with animation 0 until its wait (timer1,
    frames at 30 a second) runs out, then goes after its target.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00654FD0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1342,19 +1172,16 @@ void func_00654FD0(Thing *t) {
     }
 }
 
-/* An attack of the same enemy (action 2, step 3): animation 0x1B with sound 0xB, its contact on until the end; then it
+/* An attack of the same enemy (action 2, step 3): animation 0x1B with attack 0xB, its contact on until the end; then it
    goes after its target again.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00656BF0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
         t->contactFlags &= 0xFE; /* contact on */
         Actor_ChangeMotion(t, 0x1B, 0.0f);
-        Sound_StartFromBank(t, 0xB, 1);
+        Attack_StartFromList(t, 0xB, 1);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
@@ -1365,20 +1192,17 @@ void func_00656BF0(Thing *t) {
     }
 }
 
-/* An attack of the same enemy (action 2, step 5): animation 0x1E with sounds 0xCA and 0xCB, its contact on until the
+/* An attack of the same enemy (action 2, step 5): animation 0x1E with attacks 0xCA and 0xCB, its contact on until the
    end; then action 1, step 0xD (not worked out yet).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00656E00(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
         t->contactFlags &= 0xFE; /* contact on */
         Actor_ChangeMotion(t, 0x1E, 0.0f);
-        Sound_StartFromBank(t, 0xCA, 1);
-        Sound_StartFromBank(t, 0xCB, 1);
+        Attack_StartFromList(t, 0xCA, 1);
+        Attack_StartFromList(t, 0xCB, 1);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
@@ -1390,10 +1214,7 @@ void func_00656E00(Thing *t) {
 }
 
 /* A hurt step of the same enemy (action 3, step 0): animation 0xE to its end, then it goes down (action 4, step 0).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00657120(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1410,10 +1231,7 @@ void func_00657120(Thing *t) {
 
 /* A hurt step of the same enemy (action 3, step 2): it flinches with animation 0xC once, then goes after its target
    again, or with no health left goes on to action 3, step 4.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00657410(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1433,10 +1251,7 @@ void func_00657410(Thing *t) {
 }
 
 /* A hurt step of the same enemy (action 3, step 3): the same flinch as func_00657410 with animation 0xD.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_006574B0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1457,10 +1272,7 @@ void func_006574B0(Thing *t) {
 
 /* A hurt step of the same enemy (action 3, step 4): the same as func_00657120 (animation 0xE, then down, action 4, step
    0); a second copy.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void f2_func_00657550(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1477,10 +1289,7 @@ void f2_func_00657550(Thing *t) {
 
 /* A hurt step of the same enemy (action 3, step 6): it flinches with animation 0x10 once, then goes after its target
    again, or with no health left goes to action 4, step 4 (Boss_DeathUnderbelly).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_006575E0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1502,10 +1311,7 @@ void func_006575E0(Thing *t) {
 /* Step 0 of the same enemy's action 4 (down): it falls with animation 0x11, first turned so it lies the way the last
    animation left it (0x71C7, about 0.44 of a full turn, after animation 0xE; half a turn after 0xF). When the animation
    ends it goes to action 4, step 1, or to step 2 (Enemy_DeathCollapse) with no health left.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_006577B0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1534,10 +1340,7 @@ void func_006577B0(Thing *t) {
    0x55 is up (bank 6), then plays animation 1 to its end, with an effect at its start (Effect_SpawnForEnemy), then
    fades out, 8 a frame off its see-through amount, and is hidden in action 4 (Actor_Hide). What raises the flag is not
    worked out yet.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_006F20D0(Thing *t) {
     u8 alpha;
 
@@ -1577,10 +1380,7 @@ void func_006F20D0(Thing *t) {
 /* Step 7 of enemy type 49's normal moves (D_0074EC50). Type 49 has its own copy of the crow's code, and its functions
    were named for the crow. It plays animation 7 without moving by it, and from animation frame 20 on goes on to action
    1, step 8 (moving by its animation again).
-   In: t, the crow. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the crow. Out: nothing. */
 void func_006F3A70(Thing *t) {
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
@@ -1602,10 +1402,7 @@ void func_006F3A70(Thing *t) {
 /* Piece 0 of type 49's take-off (func_006F4D40, func_006F5500): it levels out (no tilt), sets its climb time to 30 /
    gFrameStep frames (half a second) and its climb speed to 4 game units a frame, and starts animation 9. The player
    sees the crow begin to lift off.
-   In: t, the crow. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the crow. Out: nothing. */
 void func_006F4DE0(Thing *t) {
     t->act[2]++; /* on to the next piece */
     t->rot[2] = 0;
@@ -1619,10 +1416,7 @@ void func_006F4DE0(Thing *t) {
 /* Piece 1 of type 49's take-off: it climbs by its speed each frame, without moving by its animation (those whose unk_4
    is not 0 stop 20 game units under the room's ceiling), turning toward its target by at most its turn speed. When the
    climb time runs out it starts animation 0xA and cries (sound 8). File 2's copy of the crow's Crow_AttackClimb.
-   In: t, the crow. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the crow. Out: nothing. */
 void func_006F4E50(Thing *t) {
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->pos[1] += t->accel[1];
@@ -1641,10 +1435,7 @@ void func_006F4E50(Thing *t) {
 
 /* Step 0 of type 49's hurt action (jtbl_0074ECB0): it plays animation 0x10 to its end, then animation 7 from its frame
    20, and goes on to action 1, step 8.
-   In: t, the crow. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the crow. Out: nothing. */
 void func_006F5A60(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1665,10 +1456,7 @@ void func_006F5A60(Thing *t) {
    (noHitTimer), and the aim of players and partners skips it (enemyFlags 1 and 0x200; 8 is not known yet). It plays
    animation 7 from frame 20 for 10 frames (a third of a second) for each count in its setting params[8], then goes on
    to action 1, step 8.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void Enemy49_StepAppear(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -1693,11 +1481,8 @@ void Enemy49_StepAppear(Thing *t) {
 }
 
 /* Enemy type 41, which walks between rooms, waits off the floor where nothing can hit it (action 11, step 1): it plays
-   its animation until its wait (timer1, frames) runs out, then gets ready for its next choice (func_00701FE0).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   its animation until its wait (timer1, frames) runs out, then gets ready for its next choice (Enemy41_ChooseNext).
+   In: t, the enemy. Out: nothing. */
 void Enemy41_StepWaitUntouchable(Thing *t) {
     t->moveFlags = MOVE_NO_WALLS | MOVE_KEEP_FLOOR | MOVE_UNSCALED;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -1708,7 +1493,7 @@ void Enemy41_StepWaitUntouchable(Thing *t) {
             t->act[2]++; /* on to the next piece */
             t->act[3] = 0;
             t->hiddenStep = 0; /* no longer hidden */
-            func_00701FE0((ActorF2 *)t);
+            Enemy41_ChooseNext((ActorF2 *)t);
         }
         break;
     }
@@ -1716,12 +1501,9 @@ void Enemy41_StepWaitUntouchable(Thing *t) {
 }
 
 /* Step 2 of the same enemy's table D_0074FF80: it plays animation 0x1B (blended over 10 animation frames) with its
-   contact off, then gets ready for its next choice (func_00701FE0). Started at piece 0xFF (by another machine's
+   contact off, then gets ready for its next choice (Enemy41_ChooseNext). Started at piece 0xFF (by another machine's
    message) it first marks message 0x43 to send to the other machines, then runs on into piece 0.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_007000E0(Thing *t) {
     switch (t->act[2]) {
     default:
@@ -1736,7 +1518,7 @@ void func_007000E0(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
-            func_00701FE0((ActorF2 *)t);
+            Enemy41_ChooseNext((ActorF2 *)t);
         }
         break;
     }
@@ -1747,12 +1529,9 @@ void func_007000E0(Thing *t) {
    machine) it marks message 0x3E for the others; both then run on. If it was in the animation whose number D_0071A0D4
    holds, it turns half round and the turn kept in bone 1 of its model is reset. It plays the flinch for where it was
    hit (D_24A590, by hitWhere), blended over 15 animation frames, then gets ready for its next choice.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00701AC0(Thing *t) {
-    t->moveFlags = MOVE_NO_HITS;
+    t->moveFlags = MOVE_NOT_PUSHED;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -1770,7 +1549,7 @@ void func_00701AC0(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
-            func_00701FE0((ActorF2 *)t);
+            Enemy41_ChooseNext((ActorF2 *)t);
         }
         break;
     }
@@ -1778,10 +1557,7 @@ void func_00701AC0(Thing *t) {
 
 /* The second kind of type 41 (its functions end in B) waits off the floor where nothing can hit it: at piece 0 or 0xFF
    it counts its wait (timer1, frames) down, then Enemy_ResetShapesAndDecide picks its next move.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void Enemy41_StepWaitUntouchableB(Thing *t) {
     t->moveFlags = MOVE_NO_WALLS | MOVE_KEEP_FLOOR | MOVE_UNSCALED;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -1803,10 +1579,7 @@ void Enemy41_StepWaitUntouchableB(Thing *t) {
 /* Step 5 of the second kind of type 41's table D_00750170: it plays animation 0x1B (blended over 10 animation frames)
    to its end, then Enemy_ResetShapesAndDecide picks its next move. Started at piece 0xFF it first marks message 0x3C
    for the other machines and runs on into piece 0.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00705370(Thing *t) {
     switch (t->act[2]) {
     default:
@@ -1829,11 +1602,7 @@ void func_00705370(Thing *t) {
 /* Answers 1 while an enemy's attack is at its striking frames (animation frames of its first layer): animation 0x82
    frames 0 to 28, 0xC8 frames 26 to 40, 0xC9 frames 120 to 148, 0xCA frames 134 to 150. The same test as
    Thanatos_IsInStrikeFrames, for another enemy (which one is not worked out yet).
-   In: t, the enemy. Out: 1 or 0.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: 1 or 0. */
 s32 Enemy_AttackIsActive(Thing *t) {
     switch (t->motionTracks[0].motion) {
     case 0x82:
@@ -1862,12 +1631,9 @@ s32 Enemy_AttackIsActive(Thing *t) {
 
 /* The second kind of type 41's hurt step (all four entries of D_007501B0): the same flinch as func_00701AC0, with its
    flinches from D_24A5C8 blended over 10 animation frames; then Enemy_ResetShapesAndDecide picks its next move.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00707F10(Thing *t) {
-    t->moveFlags = MOVE_NO_HITS;
+    t->moveFlags = MOVE_NOT_PUSHED;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -1892,17 +1658,14 @@ void func_00707F10(Thing *t) {
 }
 
 /* Entry 4 of the action table D_007502E0 (a File 2 enemy not worked out yet). Here the step number (act[1]) is used as
-   the piece: 0 starts animation 4 (func_00709C60) and moves to 1, which plays the animation on
+   the piece: 0 starts animation 4 (Enemy44Part_StartMotion) and moves to 1, which plays the animation on
    (Enemy_AdvanceTracksAndLoop).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_00709C00(Thing *t) {
     switch (t->act[1]) {
     case 0:
         t->act[1]++;
-        func_00709C60(t, 4, 0.0f);
+        Enemy44Part_StartMotion(t, 4, 0.0f);
         break;
     case 1:
         Enemy_AdvanceTracksAndLoop((DrawObjFull *)t, 1.0f);
@@ -1911,13 +1674,10 @@ void func_00709C00(Thing *t) {
 }
 
 /* Starts animation motion on every animation layer of the same enemy, each layer playing its own animation picked by
-   func_00709D40, blended over 8 x gFrameStep animation frames (at once when it had none yet), and keeps it as its
-   animation. Then all layers start over.
-   In: t, the enemy; motion, the animation; start, its first frame. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00709C60(Thing *t, s32 motion, f32 start) {
+   Enemy44Part_GetMotionId, blended over 8 x gFrameStep animation frames (at once when it had none yet), and keeps it as
+   its animation. Then all layers start over. In: t, the enemy; motion, the animation; start, its first frame. Out:
+   nothing. */
+void Enemy44Part_StartMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 8.0f * gFrameStep;
     s32 i;
 
@@ -1925,7 +1685,7 @@ void func_00709C60(Thing *t, s32 motion, f32 start) {
         blend = 0.0f;
     }
     for (i = 0; i < (u8)t->layerCount; i++) {
-        Actor_StartTrackMotionSet2((DrawObjFull *)t, func_00709D40(t, motion, i), i, start, blend);
+        Actor_StartTrackMotionSet2((DrawObjFull *)t, Enemy44Part_GetMotionId(t, motion, i), i, start, blend);
     }
     t->motion = motion;
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
@@ -1935,11 +1695,8 @@ void func_00709C60(Thing *t, s32 motion, f32 start) {
    for 3, 0x6D for 4; for 2, one of three at random from the layer's row (types 15 and 42 have their own rows,
    D_00750300 and D_00750310).
    In: t, the enemy; motion, the animation; layer, the layer. Out: the layer's animation.
-   @bug: for animation 2 of an enemy of any other type the answer is left unset.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 func_00709D40(Thing *t, s32 motion, s32 layer) {
+   @bug: for animation 2 of an enemy of any other type the answer is left unset. */
+s32 Enemy44Part_GetMotionId(Thing *t, s32 motion, s32 layer) {
     s32 m;
 
     switch (motion) {
@@ -1973,10 +1730,7 @@ s32 func_00709D40(Thing *t, s32 motion, s32 layer) {
 /* Step 0 of enemy type 44's normal moves (D_007507F0): it plays its first animation; when that ends,
    Enemy44_ChooseNextStep picks its next move; if it sees a target, or its setting params[6] is above 0,
    Enemy44_ChooseStep starts its next move at once.
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_0070BA50(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1998,10 +1752,7 @@ void func_0070BA50(Thing *t) {
 /* Step 6 of the same table D_007507F0: the enemy turns round. It plays its first animation with animation 0x29 on
    layers 4 and 5; when that ends it turns half a turn, and goes back to its normal moves at the step kept in its way
    (act[3]), unless it should die or was hit (Enemy_CheckDeathOrHit).
-   In: t, the enemy. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the enemy. Out: nothing. */
 void func_0070C2B0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -2019,13 +1770,13 @@ void func_0070C2B0(Thing *t) {
         t->rot[1] += -0x8000;
         Enemy44_PickMotion(t, 0, 0);
         if (!(s8)Enemy_CheckDeathOrHit(t)) {
-            func_0070DE40(t, 1, t->act[3]);
+            Enemy44_SetAction(t, 1, t->act[3]);
         }
         break;
     }
 }
 
-/* Type 35's last action, step by step: lie down, wait, die. */
+/* Type 35's last action, step by step: lie down, get up, die. */
 void (*D_00717E68[3])(Thing *t) = {
     (void (*)(Thing *t))Enemy35_StepLieDown, (void (*)(Thing *t))func_0057A140, (void (*)(Thing *t))Enemy35_StepDie,
 };

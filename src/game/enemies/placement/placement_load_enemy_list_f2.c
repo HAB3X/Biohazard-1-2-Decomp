@@ -35,7 +35,7 @@ void Placement_LoadEnemyList(void) {
     } else {
         sprintf(name, D_0070BFE0, gOptionsScenario[0]);
     }
-    if (gfx_decode_image_dispatch(name, (void *)base, 0x10001, 0) == 0) {
+    if (Archive_ReadFile(name, (void *)base, 0x10001, 0) == 0) {
         return;
     }
     diff = 1;

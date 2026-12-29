@@ -26,7 +26,7 @@ void Enemy12_Update(ActorF2 *o) {
     o->moveFlags = 0x17;
     o->noFloor = 1;
     o->noHitTimer = 0;
-    o->unkC54 = 0;
+    o->tellOthers = 0;
     o->enemyFlags &= ~0x2100;
     target = o->target;
     if (target != NULL) {
@@ -37,7 +37,7 @@ void Enemy12_Update(ActorF2 *o) {
         hit = Enemy_ReactToHitAndRelease(o);
         if (hit != 0) {
             if (hit == 1) {
-                func_0056A380(o);
+                Enemy12_SetStepTimer(o);
             }
             Enemy_SendChangedMessage(o, 2);
         }
@@ -48,8 +48,8 @@ void Enemy12_Update(ActorF2 *o) {
         o->enemyFlags &= ~0x201;
     }
     D_00717D40[o->act[0]](o);
-    Enemy_RunKnockbacks(o, D_00717D58, &o->unkCF0);
-    Enemy_SendChangedMessage(o, (s8)o->unkC54);
+    Enemy_RunKnockbacks(o, D_00717D58, &o->knockSlots);
+    Enemy_SendChangedMessage(o, (s8)o->tellOthers);
 }
 
 /* An enemy of type 35, each frame: how far and which way its target is, a hit on it, the handler of its action, and its
@@ -62,7 +62,7 @@ void Enemy35_Update(ActorF2 *o) {
     o->moveFlags = 0x17;
     o->noFloor = 1;
     o->noHitTimer = 0;
-    o->unkC54 = 0;
+    o->tellOthers = 0;
     o->enemyFlags &= ~0x2100;
     target = o->target;
     if (target != NULL) {
@@ -84,9 +84,9 @@ void Enemy35_Update(ActorF2 *o) {
     } else {
         o->enemyFlags &= ~0x201;
     }
-    D_00717E50[o->act[0]](o);
-    Enemy_RunKnockbacks(o, D_00717E78, &o->unkCF0);
-    Enemy_SendChangedMessage(o, (s8)o->unkC54);
+    gEnemy35Actions[o->act[0]](o);
+    Enemy_RunKnockbacks(o, gEnemy35KnockDefs, &o->knockSlots);
+    Enemy_SendChangedMessage(o, (s8)o->tellOthers);
 }
 
 /* An enemy of type 48, each frame: keeps where it was, looks at its target, takes a hit, and runs the handler of its
@@ -97,11 +97,12 @@ void Enemy48_Update(ActorF2 *o) {
     *(TurnF2 *)o->prevRot = *(TurnF2 *)o->rot;
     o->moveFlags = 0x10;
     o->noFloor = 1;
-    o->unkC9E = 0;
+    o->skipRootMotion = 0;
     o->noHitTimer = 0;
-    o->unkC54 = 0;
+    o->tellOthers = 0;
     Enemy_UpdateTargetRelation(o, o->target);
     Enemy_DecayKnockDown(o);
+    /* match: the original passes a 0 that Enemy48_TakeHit does not take; without it a nop stands in its place. */
     if ((u8)o->hitPending != 0 && Enemy48_TakeHit(o, 0)) {
         Enemy_ResetTimersForAction(o);
         Enemy_SendChangedMessage(o, 2);
@@ -111,11 +112,11 @@ void Enemy48_Update(ActorF2 *o) {
     o->enemyFlags &= ~8;
     D_0074E920[o->act[0]](o);
     o->moveFlags |= 0x25;
-    if (o->unkC9E == 0) {
+    if (o->skipRootMotion == 0) {
         Char_RotatedDisplacement(o);
     }
-    Enemy_AddToHittableList(o);
-    Enemy_SendChangedMessage(o, (s8)o->unkC54);
+    Enemy_AddToPushList(o);
+    Enemy_SendChangedMessage(o, (s8)o->tellOthers);
 }
 
 /* Lying down after a hit: motion 0x12C and sound 7, then it lies still until its time is up and starts action 4, step
@@ -125,10 +126,10 @@ void Enemy35_StepLieDown(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        func_0057A6E0(o, 0x12C);
+        Enemy35_StartMotion(o, 0x12C);
         Enemy_ForgetTargets(o);
         request_spatial_actor_sound_bank12(o, 7, 0);
-        o->timer1 += (s16)((s16)o->unk1E8 / gFrameStep);
+        o->timer1 += (s16)((s16)o->motionEndFrame / gFrameStep);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) > 0) {
@@ -148,8 +149,8 @@ void Enemy35_StepLieDown(ActorF2 *o) {
     }
 }
 
-/* Reaches out for a second: with a character caught it starts action 2, step 2; with none it goes back to action 1,
-   step 6.
+/* Reaches out for half a second: with a character caught it starts action 2, step 2; with none it goes back to action
+   1, step 6.
    File 2 only. */
 void Enemy16_StepWaitForGrab(ActorF2 *o) {
     switch (o->act[2]) {
@@ -157,27 +158,27 @@ void Enemy16_StepWaitForGrab(ActorF2 *o) {
         o->act[2]++;
         Char_StartMotionIfNew((DrawObjFull *)o, 1, 0.0f);
         Actor_SetTrackRestartMarks(o);
-        o->unkB36 = 0;
+        o->grabAnswer = 0;
         o->contactFlags &= 0xFE;
-        Sound_StartFromBank(o, 0x3B, 1);
+        Attack_StartFromList(o, 0x3B, 1);
         o->timer1 = 30 / gFrameStep;
         o->unkBBB = 1;
-        func_0058DBF0(o);
+        Enemy16_SpawnSurfaceEffect(o);
         break;
     case 1:
         if (--o->timer1 < 0) {
             o->contactFlags |= 1;
-            func_0058D5F0(o, 1, 6);
-        } else if (o->unkB36 == 1 && Enemy_TakeCachedTarget(o)) {
+            Enemy16_SetAction(o, 1, 6);
+        } else if (o->grabAnswer == 1 && Enemy_TakeCachedTarget(o)) {
             o->enemyFlags |= 0x2000;
-            func_0058D5F0(o, 2, 2);
+            Enemy16_SetAction(o, 2, 2);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeedsColumn1[((ActorAltF2 *)o)->unkBB9].speed);
+        Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeedsColumn1[o->speedRow].speed);
         break;
     }
 }
 
-/* Keeps the enemy at the surface of the water it is in, 158 or 108 below it, and sets how far it reaches: 600 when its
+/* Keeps the enemy at the surface of the water it is in, 158 or 108 below it, and sets how far it sees: 600 when its
    target is out of the water. Not in action 0, nor in steps 5 and 6 of action 1.
    File 2 only. */
 void Enemy16_StayAtWaterSurface(ActorF2 *o) {
@@ -200,9 +201,9 @@ void Enemy16_StayAtWaterSurface(ActorF2 *o) {
         }
     }
     if (o->target != NULL && !(((ActorF2 *)o->target)->pos[1] <= o->waterY)) {
-        o->unkBE4 = 600.0f;
+        o->sightRange = 600.0f;
     } else {
-        o->unkBE4 = o->unkC5C;
+        o->sightRange = o->unkC5C;
     }
 }
 
@@ -270,7 +271,7 @@ void Enemy_LinkToKind44(ActorF2 *o) {
     } else {
         o->unk550 = found->unk550;
         o->variant = found->variant;
-        if (gEnemySetsDead[found->set].v & 1) {
+        if (gEnemySets[found->set].dead & 1) {
             o->act[0] = 4;
             o->act[3] = 0;
             o->act[2] = 0;
@@ -284,7 +285,7 @@ void Enemy_LinkToKind44(ActorF2 *o) {
    File 2 only. */
 void Enemy_RunStepAndCountDown(ActorF2 *o) {
     if (o->act[1] < 4) {
-        Enemy_UpdatePlayerInterest((Thing *)o, o->unkBE4, o->unkCA8, o->unkBE8, 0x25);
+        Enemy_UpdatePlayerInterest((Thing *)o, o->sightRange, o->sightAngle, o->senseRange, 0x25);
         if (gGame.playerNo == get_first_room_owner(o->room)) {
             /* match: the test reads it through the other view; the same view twice keeps its address in a register. */
             if (*(s16 *)&o->unkD24 > 0) {
@@ -296,8 +297,8 @@ void Enemy_RunStepAndCountDown(ActorF2 *o) {
         Enemy_PickTarget(o, 0xFA);
     }
     if (o->act[2] == 0) {
-        *(BodySphere *)o->unkC8C = *D_24A608[0];
-        *(BodySphere *)o->sphere = *(BodySphere *)o->unkC8C;
+        *(BodySphere *)o->bodySphere = *D_24A608[0];
+        *(BodySphere *)o->sphere = *(BodySphere *)o->bodySphere;
         *(BodySphere *)o->prevSphere = *(BodySphere *)o->sphere;
     }
     D_007507F0[o->act[1]](o);
@@ -320,12 +321,12 @@ void Enemy_StepGetUpAgain(ActorF2 *o) {
         o->unkBBB = 100 - (s16)left;
         Enemy44_HurtSecondPart(o, 1, left);
         Enemy_ForgetTargets(o);
-        gEnemySetsDead[o->set].v = 0;
+        gEnemySets[o->set].dead = 0;
         break;
     case 1:
         if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0) {
             if ((s8)Enemy_CheckDeathOrHit(o) == 0) {
-                func_0070DE40(o, 1, 0);
+                Enemy44_SetAction(o, 1, 0);
             }
         }
         break;
@@ -333,25 +334,25 @@ void Enemy_StepGetUpAgain(ActorF2 *o) {
 }
 
 /* Dies: takes no more hits, its set is marked dead and motion 0x13 starts; the player who hit it gets the hit. Sub-step
-   0xFF is for one already dead when the room loads.
+   0xFF is a death on this machine, which the other players are told of; 0 is one another machine told us of.
    File 2 only. */
 void Thanatos_StepDie(ActorF2 *o) {
     o->moveFlags |= 4;
     o->noHitTimer = 0xFF;
     o->contactFlags |= 1;
     o->enemyFlags |= 0x201;
-    D_0024B260 = (DrawObjFull *)o->unk11C;
+    D_0024B260 = (DrawObjFull *)o->partner;
     switch (o->act[2]) {
     case 0:
         Enemy_RunHitReaction(o, o->kind);
         Player_CountHit(D_0024B260);
     case 0xFF:
         if (o->act[2] == 0xFF) {
-            o->unkC54 = 0x46;
+            o->tellOthers = 0x46;
         }
         o->act[2] = 1;
-        D_0071A04C[o->set].v = -1;
-        gEnemySetsDead[o->set].v |= 1;
+        gEnemySets[o->set].hp = -1;
+        gEnemySets[o->set].dead |= 1;
         Thanatos_SetMotion((Thing *)o, 0x13, 0, 0.0f, 10.0f);
         Actor_ClearTrackRestartMarks(o);
         break;
@@ -362,26 +363,26 @@ void Thanatos_StepDie(ActorF2 *o) {
     }
 }
 
-/* Lets go and falls: motion 0x1C moves it down until it is at the floor, then motion 0x1D ends the fall and its target
-   is told (hand_actor_over_to_target).
+/* Lets go and falls: motion 0x1C moves it down until it is at the floor, then motion 0x1D ends the fall and it
+   chooses its next step (hand_actor_over_to_target).
    File 2 only. */
 void Enemy_StepDropToFloor(ActorF2 *o) {
     o->noHitTimer = 0xFF;
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        o->unkC9E = 1;
+        o->skipRootMotion = 1;
         Actor_ChangeMotion(o, 0x1C, 0.0f);
         Actor_SetTrackRestartMarks(o);
         o->contactFlags &= 0xFE;
         break;
     case 1:
         o->noFloor = 1;
-        if (!(o->motionTracks < o->unk1EC)) {
-            Vec3_Add(o->pos, o->pos, &o->unkD18);
+        if (!(o->motionFrame < o->motionLoopFrame)) {
+            Vec3_Add(o->pos, o->pos, o->fallVel);
         }
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
-        if ((s8)Enemy_FallAndLand(o) != 0 && !(o->motionTracks < o->unk1EC)) {
+        if ((s8)Enemy_FallAndLand(o) != 0 && !(o->motionFrame < o->motionLoopFrame)) {
             o->act[2]++;
         }
         break;
@@ -408,17 +409,17 @@ void Crow_CheckDiveEnd(ActorF2 *o) {
     ActorF2 *target = o->target;
 
     Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
-    Vec3_Add(o->pos, o->pos, &o->unkD18);
-    func_005B8020(o);
+    Vec3_Add(o->pos, o->pos, o->fallVel);
+    Crow_HoldOverFloorAndSplash(o);
     switch (o->act[1]) {
     case 0:
         if (Enemy_HasTouchedCharacter(o)) {
-            func_005B7DE0(o);
+            Crow_BeginPullOut(o);
             return;
         }
         break;
     case 1:
-        if (o->unkB36 == 1 && Enemy_TakeCachedTarget(o)) {
+        if (o->grabAnswer == 1 && Enemy_TakeCachedTarget(o)) {
             Crow_StartActionF2(o, 2, 2);
             o->enemyFlags |= 0x2000;
             return;
@@ -428,7 +429,7 @@ void Crow_CheckDiveEnd(ActorF2 *o) {
     if (o->pos[1] <= ((HeadModel *)target->model)->bones[0x15]->world[3][1] ||
         Crow_ProbeForward((DrawObjFull *)o, normal, hit, 0, 70.0f) ||
         (o->floorKind != FLOOR_KIND_NONE && !(25.0f + o->floorY < o->pos[1]))) {
-        func_005B7DE0(o);
+        Crow_BeginPullOut(o);
         Crow_SetMotion((Thing *)o, 0xD, 0.0f);
         Actor_SetTrackRestartMarks(o);
     }
@@ -442,7 +443,7 @@ void Enemy_CheckDiveEnd(ActorF2 *o) {
     ActorF2 *target = o->target;
 
     Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
-    Vec3_Add(o->pos, o->pos, &o->unkD18);
+    Vec3_Add(o->pos, o->pos, o->fallVel);
     Actor_CheckSpecialFloor(o);
     switch (o->act[1]) {
     case 0:
@@ -452,7 +453,7 @@ void Enemy_CheckDiveEnd(ActorF2 *o) {
         }
         break;
     case 1:
-        if (o->unkB36 == 1 && Enemy_TakeCachedTarget(o)) {
+        if (o->grabAnswer == 1 && Enemy_TakeCachedTarget(o)) {
             Enemy_EnterActionStep(o, 2, 2);
             o->enemyFlags |= 0x2000;
             return;
@@ -498,7 +499,7 @@ void Zombie_StepLunge(ActorF2 *o) {
     Vec3 step;
     s8 ended;
 
-    if (o->motionTracks <= 74.0f) {
+    if (o->motionFrame <= 74.0f) {
         step.y = 0.0f;
         step.x = 0.0f;
         step.z = D_00726D10[o->timer0];
@@ -510,7 +511,7 @@ void Zombie_StepLunge(ActorF2 *o) {
     if (ended > 0) {
         o->contactFlags |= 1;
         Enemy_EnterAction(o, 1, 1);
-    } else if (!(o->motionTracks < 76.0f)) {
+    } else if (!(o->motionFrame < 76.0f)) {
         o->noHitTimer = 0;
         o->enemyFlags &= ~0x201;
     }
@@ -526,6 +527,7 @@ void Zombie_PickHeadTurn(ActorF2 *o, s32 track) {
     s32 on;
 
     if (o->unk5 == 0) {
+        /* match: a switch on one bit; as a plain if two instructions are missing. */
         switch (o->unkBB3 & 1) {
         case 0:
             break;
@@ -569,15 +571,16 @@ void Zombie_PickHeadTurn(ActorF2 *o, s32 track) {
 
 /* What type 12 does, by action. */
 void (*D_00717D40[5])(ActorF2 *) = {
-    (void (*)(ActorF2 *))Enemy12_Start, (void (*)(ActorF2 *))Enemy_StepDispatch, (void (*)(ActorF2 *))func_00569C70,
+    (void (*)(ActorF2 *))Enemy12_Start, (void (*)(ActorF2 *))Enemy_StepDispatch,
+    (void (*)(ActorF2 *))Enemy12_RunAttackAction,
     (void (*)(ActorF2 *))Enemy_PlayLoopingMotion, (void (*)(ActorF2 *))Enemy_PlayLoopingMotion,
 };
 
 /* What type 35 does, by action. */
-void (*D_00717E50[5])(ActorF2 *) = {
+void (*gEnemy35Actions[5])(ActorF2 *) = {
     (void (*)(ActorF2 *))Enemy35_Start, (void (*)(ActorF2 *))Enemy_UpdateStepA,
     (void (*)(ActorF2 *))Enemy_UpdateStepB, (void (*)(ActorF2 *))Enemy_PlayLoopingMotion,
-    (void (*)(ActorF2 *))func_00579FA0,
+    (void (*)(ActorF2 *))Enemy35_RunDownAction,
 };
 
 /* What type 48 does, by action. */

@@ -12,10 +12,7 @@
    the screen, the sub the part of it, the step the stage inside that part. Fade 8 fades the picture in from black and
    fade 7 fades it out to black (AreaFade_Start). Feature 0xE (disabled_feature_query_zero) switches the movies off, and
    feature 0x52 the menu's animated pictures; that function always answers 0, so both are always on. On the
-   Japanese discs O confirms and X cancels; triangle opens the event lists on the select screen.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Japanese discs O confirms and X cancels; triangle opens the event lists on the select screen. */
 #include "common.h"
 #include "menu_ver.h"
 #if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
@@ -62,7 +59,6 @@
 extern u8 D_00301D83[];
 extern char D_00556B90[];           /* the picture's path, from its file */
 char **Prize_GetPictureFiles(void);
-void load_online_overlay(s32 second);   /* US File 1: regional/ */
 s32 flReloadTexture(s32 n, s32 *handles);
 
 /* DEMO.BIN: the title screen and its menus, attract mode. Its task runs in slot 4. */
@@ -98,10 +94,7 @@ void run_title_frame(Task *t);
 /* Puts the title back on its main menu (state 1) with the cursor on the entry the player last chose, and clears the
    "start the game" mark (launch); it also clears one note and sets another (unk6C to 0, unk6 to 1) that nothing in
    the C code reads, so what they do is not known yet. Every screen of the main menu calls it
-   when the player backs out.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   when the player backs out. */
 void return_to_main_menu(TitleWork *w) {
     w->launch = 0;
     w->savedChoice = w->cursor;
@@ -115,12 +108,9 @@ void return_to_main_menu(TitleWork *w) {
 /* Skips the title and opens the select screen at once (state 2, the chosen entry's screen, at its sub-step 5, the
    select screen itself), used when a finished game comes back to the
    select screen. Clears the players' earlier choices in gBootInfo but keeps the title cursor.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 puts the cursor on the first entry; File 1 keeps the one saved in gBootInfoTitleCursor.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 puts the cursor on the first entry; File 1 keeps the one saved in
+   gBootInfoTitleCursor. */
 void open_select_screen_directly(TitleWork *w) {
     w->state = 2;
     w->sub = 5;
@@ -135,12 +125,9 @@ void open_select_screen_directly(TitleWork *w) {
 }
 
 /* Runs when the title task ends: frees the menu's shared pictures (stored under numbers 1 to 6) and stops the jobs
-   the drawing code runs every frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the drawing code runs every frame. */
 void release_title_keys_and_effects(void) {
-    release_common_ui_keys_1_to_6();
+    Title_ReleasePictures();
     clear_frame_callbacks();
 }
 
@@ -154,14 +141,10 @@ void reserve_image_buffer(void);
    the title to its main menu when it is set; no C code sets it yet. The second (D_00306659) is left by the game that
    just ended or by the online screens: 1 the main menu, 3 the select screen, 0 or 2 the intro. In: t, the title task;
    its step goes to 1 so that run_title_frame runs from the next frame.
-   Name: worked out from what it does.
 
    How the games differ: File 1 loads the network program (NETDNAS) and the title's sounds; File 2 loads one of its
    extra program parts (overlay 4 or 6: code loaded into memory only while needed) and its own start-up sounds
-   (func_001DAC60, File 2's form of load_start_sound_bank).
-
-   Games: Both games.
-   Versions: Japanese. */
+   (func_001DAC60, File 2's form of load_start_sound_bank). */
 void init_title_task(Task *t) {
 #ifdef VERSION_F2
 #ifdef VERSION_F2_PAL
@@ -232,10 +215,7 @@ void init_title_task(Task *t) {
 
 /* The title task's job, once a frame while the title is up (the task is the job the game's task list runs each
    frame; its step is how far it has got): step 0 sets the title up (init_title_task), step 1 runs it
-   (run_title_frame). No call by name is found; the game's task list holds it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (run_title_frame). No call by name is found; the game's task list holds it. */
 void Title_RunTaskStep(Task *t) {
     switch (t->step) {
     case 0:
@@ -258,10 +238,7 @@ void run_attract_movies(TitleWork *w);
 
 /* One frame of the title screen. Copies the first controller's buttons into the title work (held, just pressed,
    repeating, and the same with the left stick counted as the direction buttons), then runs the current state: 0 the
-   intro, 1 the main menu, 2 the screen of the chosen entry.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   intro, 1 the main menu, 2 the screen of the chosen entry. */
 void run_title_frame(Task *t) {
     /* The controller reading keeps the left stick's four directions just above the buttons (values 0x10000 to
        0x80000); moving them down into the direction buttons' places lets the stick work as the direction buttons. */
@@ -287,14 +264,10 @@ void run_title_frame(Task *t) {
 /* State 0: the logos and the attract mode. */
 
 /* State 0, the intro: runs its current part.
-   Name: worked out from what it does.
 
    How the games differ: File 1's parts are 0 the logo splash, 1 the attract movies, 2 the opening movie and title. File
    2 adds a first movie of its own (func_0054FE60: the opening film, with the music demo/opening.adx) and moves the
-   others: 1 opening and title, 2 attract, 3 splash.
-
-   Games: Both games.
-   Versions: Japanese. */
+   others: 1 opening and title, 2 attract, 3 splash. */
 void run_title_intro(TitleWork *w) {
     switch (w->sub) {
 #ifdef VERSION_F2   /* File 2 has a screen of its own first */
@@ -327,10 +300,7 @@ void run_title_intro(TitleWork *w) {
 /* Sends the intro back to its first part (the logo splash) and clears the step and the part's counters (the timer,
    the "PRESS START" pulse, and two notes, unk3 and unkA, that nothing in the C code reads).
    Runs at the attract movies' step 3, when the second of the two demo movies has run to its end. START during them
-   goes to restart_intro_at_opening_movie instead.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   goes to restart_intro_at_opening_movie instead. */
 static void Title_RestartAtSub0(TitleWork *w) {
     w->sub = 0;
     w->step = 0;
@@ -342,14 +312,11 @@ static void Title_RestartAtSub0(TitleWork *w) {
 
 #ifdef VERSION_F2
 /* Sends File 2's intro to its fourth part (the logo splash) and clears the step and the counters.
-   Name: worked out from what it does.
 
    Runs at File 2's attract movies' step 3, when the second of the two demo movies has run to its end. START during
    them goes to Title_RestartAtSub1F2 instead.
    Code note: kept static (private to this file), as File 1's Title_RestartAtSub0 is, so run_attract_movies rebuilds
-   the original.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the original. */
 static void Title_RestartAtSub3(TitleWork *w) {
     w->sub = 3;
     w->step = 0;
@@ -362,10 +329,7 @@ static void Title_RestartAtSub3(TitleWork *w) {
 /* Sends File 2's intro to its second part (the opening movie and title), clears the step and the counters, and forgets
    that START was pressed.
    Runs when File 2's first movie ends or is skipped, and when the attract movies end after the first demo movie or
-   the player presses START during them.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the player presses START during them. */
 void Title_RestartAtSub1F2(TitleWork *w) {
     w->sub = 1;
     w->step = 0;
@@ -378,15 +342,12 @@ void Title_RestartAtSub1F2(TitleWork *w) {
 #endif
 
 /* Sends the intro back to the opening movie and title, clearing the step and the counters.
-   Name: worked out from what it does.
 
    How the games differ: File 1 goes to part 2 and forgets that START was pressed; File 2 goes to its part 0 (its own
    first movie) and keeps the START note.
 
    Runs when the splash or the attract movies end, and (File 1) when the player presses START during the attract
-   movies.
-   Games: Both games.
-   Versions: Japanese. */
+   movies. */
 void restart_intro_at_opening_movie(TitleWork *w) {
 #ifdef VERSION_F2   /* File 2: back to the first screen, keeping skip */
     w->sub = 0;
@@ -404,10 +365,7 @@ void restart_intro_at_opening_movie(TitleWork *w) {
 }
 
 /* Out: 1 when the player pressed START this frame (the START button's value 0x8000 in the pressed buttons), and it
-   notes the press in w->skip; else 0. The title screen and the attract movies call it every frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   notes the press in w->skip; else 0. The title screen and the attract movies call it every frame. */
 s32 check_and_latch_start_pressed(TitleWork *w) {
     if (w->pressed & TITLE_BTN_START) {
         w->skip = 1;
@@ -419,10 +377,7 @@ s32 check_and_latch_start_pressed(TitleWork *w) {
 /* Draws one title picture: sprite s (a flat 2D picture) from the texture tex (a picture loaded for the graphics
    chip), with see-through edges, and without noting its depth, so later pictures always cover it. Does nothing when
    the texture is not loaded (tex 0).
-   Called every frame for each picture of the title, the main menu and its sub-menus.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame for each picture of the title, the main menu and its sub-menus. */
 void draw_title_picture(s32 tex, Sprite2D *s) {
     if (tex != 0) {
         begin_render_pass_once();
@@ -440,8 +395,6 @@ void draw_title_picture(s32 tex, Sprite2D *s) {
 
 #ifdef VERSION_F2
 #else
-/* Games: File 1 only.
-   Versions: Japanese. */
 Sprite2D gTitleSprites[14] = {
     { 50, 96, 540, 256, 0xFFFFFFFF, 0, 0, 512, 256 },
     { 0, 48, 640, 352, 0xFFFFFFFF, 0, 0, 512, 352 },
@@ -462,13 +415,10 @@ Sprite2D gTitleSprites[14] = {
 
 /* Draws title picture src in the given colour (0xAARRGGBB: the first byte is how solid it is), copying the sprite into
    s first.
-   Name: worked out from what it does.
 
    Code note: copying from this table entry makes the compiler copy it four bytes at a time, as the original does.
 
-   Called every frame by the logo and "PRESS START" drawing.
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame by the logo and "PRESS START" drawing. */
 static inline void DrawPicAt(s32 tex, Sprite2D *s, Sprite2D *src, u32 color) {
     *s = *src;
     s->color = color;
@@ -476,10 +426,7 @@ static inline void DrawPicAt(s32 tex, Sprite2D *s, Sprite2D *src, u32 color) {
 }
 
 #ifdef VERSION_F1_PAL
-/* As DrawPicAt, with the picture in the middle of the screen: PAL File 1's "PRESS START".
-   Games: File 1 PAL only.
-   Games: File 1 only.
-   Versions: The PAL release only. */
+/* As DrawPicAt, with the picture in the middle of the screen: PAL File 1's "PRESS START". */
 static inline void DrawPicCentred(s32 tex, Sprite2D *s, Sprite2D *src, u32 color) {
     *s = *src;
     s->color = color;
@@ -490,10 +437,7 @@ static inline void DrawPicCentred(s32 tex, Sprite2D *s, Sprite2D *src, u32 color
 
 /* Draws the title pictures: which 0 is the company logo of the splash; 1 is the title screen itself, in three parts (a
    dark background, the grey logo, and the white text).
-   Runs every frame of the splash and the main menu.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame of the splash; on the main menu only with the animated pictures off (developer switch 0x52). */
 void draw_title_logo(TitleWork *w, s32 which) {
     Sprite2D s;
 
@@ -511,10 +455,7 @@ void draw_title_logo(TitleWork *w, s32 which) {
 
 /* Intro part 0: the logo splash. Fades in, shows the logo for 160 frames, about 5 seconds (START cuts it to the last
    20, two thirds of a second), fades out, and goes on to the opening movie.
-   Runs every frame of the splash, the first thing the player sees after start-up.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame of the splash, the first thing the player sees after start-up. */
 void run_splash_screen(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -551,10 +492,7 @@ s32 Movie_GetState(void);    /* SUBMAIN: movie state, 2 finished */
 
 /* Sends File 1's intro to part 1 (the attract movies) and clears the step and the part's counters (the timer, the
    "PRESS START" pulse, and the unread notes unk3 and unkA).
-   Runs when nobody presses START on the title screen for 32 seconds (960 frames at 30 a second).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when nobody presses START on the title screen for 32 seconds (960 frames at 30 a second). */
 void Title_RestartAtSub1(TitleWork *w) {
     w->sub = 1;
     w->step = 0;
@@ -567,10 +505,7 @@ void Title_RestartAtSub1(TitleWork *w) {
 /* Goes to the main menu (state 1) from the intro, clearing the step, the counters (the timer, the "PRESS START"
    pulse, and the unread notes unk3 and unkA) and the START note, and setting the note unk6 to 1 (nothing in the C
    code reads it).
-   Runs when the player presses START on the title screen.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when the player presses START on the title screen. */
 void enter_main_menu_state(TitleWork *w) {
     w->state = 1;
     w->sub = 0;
@@ -585,10 +520,7 @@ void enter_main_menu_state(TitleWork *w) {
 
 /* Draws "PRESS START", fading in and out: its see-through level follows a sine wave, one swing every 43 frames (about
    1.4 seconds).
-   Runs every frame while the title screen waits for START.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame while the title screen waits for START. */
 void draw_press_start(TitleWork *w) {
     Sprite2D s;
     u32 a;
@@ -607,10 +539,7 @@ void draw_press_start(TitleWork *w) {
 
 /* Stops the movie and sets how long to wait for it to close: 10 frames (a third of a second), or 1 when movies are
    switched off.
-   Called when a title movie ends or is skipped, and when a menu entry starts.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called when a title movie ends or is skipped, and when a menu entry starts. */
 void stop_movie_and_set_wait(TitleWork *w) {
     if (disabled_feature_query_zero(0xE) == 0) {
         Movie_Destroy();
@@ -621,22 +550,15 @@ void stop_movie_and_set_wait(TitleWork *w) {
 }
 
 /* Starts the opening movie (Movie_PlayTitle), unless movies are switched off (feature 0xE).
-   Runs when the opening part of the intro starts.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the opening part of the intro starts. */
 void start_opening_movie_if_enabled(void) {
     if (disabled_feature_query_zero(0xE) == 0) {
         Movie_PlayTitle();
     }
 }
 
-/* A drawing job that draws nothing. run_opening_movie_and_title puts it on the list of jobs the drawing code runs
-   every frame as the opening movie starts, and takes it off when that part ends.
-   Runs every frame while the opening movie plays.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* A drawing job that draws nothing. run_opening_movie_and_title takes it off the list of jobs the drawing code runs
+   every frame; nothing puts it on that list. */
 void Render_EmptyCallback(void) {
 }
 
@@ -652,10 +574,7 @@ void stop_stream_channel(s32 stream);
 
 /* Watches the buttons for File 2's secret code on the title screen. Once the player has more than 800,000 points
    (gShopPoints above 0xC3500), the last five buttons pressed are kept; when they equal the code in gButtonCode, a sound
-   plays and the new-game unlocks are set (set_new_game_flags). Out: 1 on the frame the code is entered, else 0.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   plays and the new-game unlocks are set (Unlocks_OpenAll). Out: 1 on the frame the code is entered, else 0. */
 s32 Title_CheckButtonCode(TitleWork *w) {
     s32 i;
 
@@ -685,7 +604,7 @@ s32 Title_CheckButtonCode(TitleWork *w) {
             }
             w->f2_unk224[1]++;
             request_bank_twelve_sound_by_event(0x1A);
-            set_new_game_flags();
+            Unlocks_OpenAll();
             w->f2_unk224[1] = 0;
             return 1;
         }
@@ -699,10 +618,7 @@ s32 Title_CheckButtonCode(TitleWork *w) {
 
 /* Intro part 2 (File 2: part 1): the opening movie, then the title screen with "PRESS START". After 32 seconds (0x3C0
    frames, 960 at 30 a second) without START the intro moves on to the attract movies; START goes to the main menu.
-   Runs every frame of that part of the intro.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame of that part of the intro. */
 void run_opening_movie_and_title(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -833,14 +749,11 @@ extern u8 gPictureAt50Hz[];
 
 /* The attract movies, played when nobody presses START: one of two demo movies with its own music, taking turns each
    time (w->demo). START or the end of the movie goes back to the opening.
-   Name: worked out from what it does.
 
    How the games differ: this is intro part 1 in File 1 and part 2 in File 2, with different music files and lengths;
    File 2 also draws a picture over its movie (Title_DrawPictureB).
 
-   Runs every frame while they play.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame while they play. */
 void run_attract_movies(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -971,9 +884,7 @@ void run_attract_movies(TitleWork *w) {
 /* File 2's intro part 0: the first movie the player sees after the logos, the game's opening film (PS2opening.sfd,
    started by Movie_StartOpeningOnce), with the music "demo/opening.adx". START or the end of the movie goes on to the
    opening movie and title.
-   Runs every frame while that movie plays.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame while that movie plays. */
 void func_0054FE60(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -1057,21 +968,21 @@ void func_0054FE60(TitleWork *w) {
 
 void Menu_StartMovieIfEnabled(TitleWork *w);
 void draw_main_menu_entries(TitleWork *w);
-void Title_BlinkChoice(TitleWork *w);
+void Title_SettleHighlight(TitleWork *w);
 void Title_DrawMenuLabels(TitleWork *w, s32 a, s32 n);
 
 /* How the two main menus differ. OPENS_AT_ONCE: the entries whose screen opens on the confirm frame, with no fade
    out first (File 1: entry 0; File 2: entries 0 and 2). SEL_SETTLED: File 2's cursor moves only once the highlight
-   has caught up with it. HIGHLIGHT_ENTRY: what a cursor move does to the highlight. */
+   has caught up with it. HIGHLIGHT_ENTRY: what runs just before the cursor moves (File 2: nothing that shows). */
 #ifdef VERSION_F2
 void Menu_StartMovieIfEnabledF2(TitleWork *w);   /* File 2's Menu_StartMovieIfEnabled */
 #define OPENS_AT_ONCE(e) ((e) == 0 || (e) == 2)
 #define SEL_SETTLED(w) ((w)->sel == (w)->cursor)
-#define HIGHLIGHT_ENTRY(w) is_hdd_option_disabled(w)
+#define HIGHLIGHT_ENTRY(w) Title_TestPlainMenuSwitch(w)
 #else
 #define OPENS_AT_ONCE(e) ((e) == 0)
 #define SEL_SETTLED(w) 1
-#define HIGHLIGHT_ENTRY(w) Title_BlinkChoice(w)
+#define HIGHLIGHT_ENTRY(w) Title_SettleHighlight(w)
 #endif
 
 #ifdef VERSION_F1_PAL
@@ -1088,7 +999,6 @@ void Menu_StartMovieIfEnabledF2(TitleWork *w);   /* File 2's Menu_StartMovieIfEn
    player move the cursor up and down and choose. Cancel, or 60 seconds (0x708: 1800 frames at 30 a second) without a
    button, goes back to
    the intro. Out: nothing; a choice sets w->chosenEntry and goes to state 2, which runs that entry's screen.
-   Name: worked out from what it does.
 
    How the games differ: File 2's entries 0 and 2 go on at once (File 1: only entry 0); File 2's cursor waits until the
    highlight has caught up; entry 1 plays sound 0x10 in File 2 and 0x11 in File 1.
@@ -1100,10 +1010,7 @@ void Menu_StartMovieIfEnabledF2(TitleWork *w);   /* File 2's Menu_StartMovieIfEn
      4     10 more frames
      5     the player moves and chooses                 -> state 2, 6 (entry chosen) or 8 (back)
      6, 7  an entry was chosen: close the movie, then state 2
-     8, 9  back: close the movie, then the intro's opening part
-
-   Games: Both games.
-   Versions: Japanese. */
+     8, 9  back: close the movie, then the intro's opening part */
 void run_main_menu(TitleWork *w) {
     u16 nav = w->any;
 
@@ -1280,27 +1187,20 @@ void run_main_menu(TitleWork *w) {
 }
 
 /* Starts the main menu's background movie (Movie_StartMenuLoop), unless movies are switched off.
-   Name: worked out from what it does.
 
    Runs when the main menu opens.
-   Code note: it takes the title's working memory and does not use it, as the original does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Code note: it takes the title's working memory and does not use it, as the original does. */
 void Menu_StartMovieIfEnabled(TitleWork *w) {
     if (disabled_feature_query_zero(0xE) == 0) {
         Movie_StartMenuLoop();
     }
 }
 
-/* Starts the blink of the entry under the cursor, unless the menu's animated pictures are off (developer switch 0x52)
-   or it is already blinking.
-   Called through HIGHLIGHT_ENTRY each time the player moves the cursor on File 1's main menu (File 2 calls
-   is_hdd_option_disabled there instead).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Title_BlinkChoice(TitleWork *w) {
+/* Ends the blink of the entry under the cursor at once and leaves it white, so that the next entry can blink as soon as
+   the cursor moves. Does nothing when it has already ended or the animated pictures are off (developer switch 0x52).
+   Called through HIGHLIGHT_ENTRY just before the cursor moves on File 1's main menu (File 2 calls
+   Title_TestPlainMenuSwitch there instead). */
+void Title_SettleHighlight(TitleWork *w) {
     if (disabled_feature_query_zero(0x52) == 0 && w->step != 5) {
         w->sel = w->cursor;
         w->blink = 0;
@@ -1319,10 +1219,7 @@ void draw_menu_caption(void);   /* regional/ */
    colours, the entries appear grey, and the entry under the cursor flashes white three times over 5 frames (about a
    sixth of a second) and then stays white. When the cursor moves, the new entry flashes the same way. Steps 1 and 2
    (a frame opening up and a flash across it) are in the code but never reached: step 0 goes straight to step 3.
-   run_main_menu calls it every frame while the main menu shows.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   run_main_menu calls it every frame while the main menu shows. */
 void draw_main_menu_entries(TitleWork *w) {
     s32 i;
     s32 j;
@@ -1485,10 +1382,7 @@ void draw_text_at_cursor(u8 *s);
 /* Writes the main menu's entry names as text, centred, from entry first for n entries, the one under the cursor in
    another colour (yellow; the others grey). Letters are 28 dots square (0x1C) and 14 dots apart; the first line is 286
    dots (0x11E) from the top and each next one 24 dots (0x18) lower; the screen is 640 dots (0x280) wide. Used when
-   the animated menu pictures are switched off.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the animated menu pictures are switched off. */
 void Title_DrawMenuLabels(TitleWork *w, s32 first, s32 n) {
     u8 buf[128];
     s32 i;
@@ -1526,10 +1420,7 @@ void start_chosen_game(TitleWork *w);
 
 /* State 2: runs the screen of the main-menu entry the player chose: 0 the game start sub-menu, 1 the network game, 2
    the COLLECTION (File 1: a shop of prizes bought with points), 3 the records, 4 the options, 5 the hard disk install.
-   When that screen sets the launch mark (w->launch: "start the game now"), the chosen game starts.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   When that screen sets the launch mark (w->launch: "start the game now"), the chosen game starts. */
 void run_chosen_menu_entry(TitleWork *w) {
     switch (w->chosenEntry) {
     case 0:
@@ -1562,7 +1453,6 @@ void load_then_run_select_screen(TitleWork *w);
 void draw_start_submenu(TitleWork *w);
 
 /* Main menu entry 0: a sub-menu with two choices, then what the choice opens.
-   Name: worked out from what it does.
 
    How the games differ: in File 1 both choices open the select screen; choice 1 needs the first unlock mark (value 1)
    of gSaveUnlockFlags, the save's record of what the player has opened up (what sets it is not known yet), and sets
@@ -1576,10 +1466,7 @@ void draw_start_submenu(TitleWork *w);
      2      the player chooses                            -> 3 (chosen) or 6 (back)
      3, 4   close the movie, wait                         (each runs on into the next)
      5      run the chosen screen
-     6, 7   back: close the movie, then the main menu
-
-   Games: Both games.
-   Versions: Japanese. */
+     6, 7   back: close the movie, then the main menu */
 void run_single_player_entry(TitleWork *w) {
     switch (w->sub) {
     case 0:
@@ -1725,10 +1612,7 @@ void load_select_screen(TitleWork *w);
 void run_select_state_machine(TitleWork *w);
 
 /* Opens the select screen: on its first frame loads its pictures (load_select_screen), then runs it each frame. The
-   player sees the scenario wheel come up after choosing to start a game.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   player sees the scenario wheel come up after choosing to start a game. */
 void load_then_run_select_screen(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -1745,10 +1629,7 @@ void load_then_run_select_screen(TitleWork *w) {
 /* Draws File 1's game start sub-menu: the logo and the two choices, the one under the cursor blinking and then white.
    Choice 1 shows picture 11 when the first unlock mark (value 1) of gSaveUnlockFlags, the save's record of what the
    player has opened up, is on, and picture 12 (locked) when not.
-   Runs every frame while that sub-menu is up.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame while that sub-menu is up. */
 void draw_start_submenu(TitleWork *w) {
     s32 i;
     s32 k;
@@ -1823,10 +1704,7 @@ void draw_start_submenu(TitleWork *w) {
 /* Draws File 2's collection sub-menu: the logo and two choices, each with its own picture: 0 the collection itself,
    1 the screen that offers COLLECTION or DATA CONVERT. The one under the cursor blinks and then stays white. It
    works as draw_start_submenu does.
-   Runs every frame while that sub-menu is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame while that sub-menu is up. */
 void Title_DrawPictureMenu(TitleWork *w) {
     s32 i;
     switch (w->step) {
@@ -1891,10 +1769,7 @@ void Title_DrawPictureMenu(TitleWork *w) {
 /* Draws File 2's game start sub-menu: the logo and two choices (0 the select screen, 1 the memory card load screen),
    each centred across the screen, the one under the cursor blinking and then white. The same as
    Title_DrawPictureMenu except for the pictures and the centring.
-   Runs every frame while that sub-menu is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame while that sub-menu is up. */
 void Title_DrawTwoEntryMenu(TitleWork *w) {
     s32 i;
 
@@ -1963,10 +1838,7 @@ void Title_DrawPictureMenu(TitleWork *w);
 
 /* File 2's drawing job for the collection sub-menu (a drawing job is a small function the drawing code calls every
    frame). It draws the sub-menu while the player is choosing: the entry's sub-steps 1 (a short wait) and 2 (the
-   choice).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   choice). */
 void Title_DrawPictureMenuCb(void) {
     if (gTitleWork->sub != 0 && gTitleWork->sub < 3) {
         Title_DrawPictureMenu(gTitleWork);
@@ -1975,10 +1847,7 @@ void Title_DrawPictureMenuCb(void) {
 
 /* File 2's drawing job for the game start sub-menu (a drawing job is a small function the drawing code calls every
    frame). It draws the sub-menu and the memory card message box while the player is choosing: the entry's sub-steps
-   1 (a short wait) and 2 (the choice).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   1 (a short wait) and 2 (the choice). */
 void Title_DrawMenuParts(void) {
     TitleWork *w = gTitleWork;
 
@@ -2053,8 +1922,6 @@ s32 D_00559540[27] = {
 };
 #endif
 #else
-/* Games: File 1 only.
-   Versions: Japanese. */
 s32 gSelectTextureIds[27] = {
     0x0, 0x10500, 0x20A00, 0x30F00, 0x41400, 0x51900, 0x71E00,
     0x92300, 0xA2800, 0xB2D00, 0xC3200, 0xD3700, 0xE3C00, 0xF4100,
@@ -2066,8 +1933,6 @@ void *rescache_alloc_load_variantA(s32 id, u32 addr);
 
 #ifdef VERSION_F2
 #else
-/* Games: File 1 only.
-   Versions: Japanese. */
 char *gPrizePictureFiles[68] = {
     "prize01.tm2", "prize02.tm2", "gallery01.tm2", "gallery02.tm2",
     "gallery03.tm2", "gallery04.tm2", "gallery05.tm2", "gallery06.tm2",
@@ -2108,10 +1973,7 @@ extern u16 gOptionsScenario[];        /* the scenario */
 
 /* Loads the 68 (0x44) pictures of File 1's COLLECTION from data\rom\tex\etc\prize\ (prizes, gallery pictures,
    screenshots and costumes) and keeps each one under resource number 0x2600 on.
-   Runs when the player opens the COLLECTION from the main menu.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player opens the COLLECTION from the main menu. */
 void load_prize_pictures(void) {
 #ifdef VERSION_F1_PAL
     char **files;
@@ -2140,7 +2002,7 @@ void load_prize_pictures(void) {
 #else
         sprintf(name, kTwoStringsFormat, kPrizeFolder, gPrizePictureFiles[i]);
 #endif
-        if (gfx_decode_image_dispatch(p, (void *)buf, 0x10001, 0) != 0) {
+        if (Archive_ReadFile(p, (void *)buf, 0x10001, 0) != 0) {
             rescache_alloc_load_variantA(i + 0x2600, buf);
         }
         i++;
@@ -2160,10 +2022,7 @@ void Collection_RunTask(TitleWork *w);
 /* File 2's main menu entry 2, the collection: a sub-menu of two choices, then the screen chosen (0 the collection, 1
    the screen that offers COLLECTION or DATA CONVERT, CollectionChoice_RunTask). Cancel, or 60 seconds (1800 frames
    at 30 a second) without a button, goes back to the main menu. It works as run_single_player_entry does.
-   Runs every frame after the player picks it on the main menu.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame after the player picks it on the main menu. */
 void run_menu_entry_2(TitleWork *w) {
     switch (w->sub) {
     case 0:
@@ -2258,10 +2117,7 @@ void run_menu_entry_2(TitleWork *w) {
 #else
 /* File 1's main menu entry 2, the COLLECTION: shows "loading", loads its pictures and sounds, runs it
    (run_collection_menu_task) until it sets sub 3, then frees the pictures and goes back to the main menu.
-   Runs every frame after the player picks it on the main menu.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame after the player picks it on the main menu. */
 void run_menu_entry_2(TitleWork *w) {
     switch (w->sub) {
     case 0:
@@ -2291,10 +2147,7 @@ void run_menu_entry_2(TitleWork *w) {
 /* Gets File 1's select screen ready: black background, its working memory cleared, its 27 pictures from select.tex
    (stored under number 0x4200), and the memory card picture save.tm2. Keeps the title cursor and gBootInfo.flags,
    which the select screen puts back after it rebuilds its lists.
-   Runs when the player starts a single-player game from the main menu.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player starts a single-player game from the main menu. */
 void load_select_screen(TitleWork *w) {
     SelectWork *s;
     u32 buf;
@@ -2308,7 +2161,7 @@ void load_select_screen(TitleWork *w) {
     set_current_asset_registry_key(0x4200);
     if (rescache_lookup_current(0x421B) == 0) {
         buf = gOptionsWorkMemory[0];
-        if (gfx_decode_image_dispatch(kSavePictureFile, (void *)buf, 1, 0) != 0) {
+        if (Archive_ReadFile(kSavePictureFile, (void *)buf, 1, 0) != 0) {
             rescache_alloc_load_variantA(0x421B, buf);
             s->saveTex = rescache_lookup_current(0x421B);
         }
@@ -2361,13 +2214,11 @@ s32 func_0034B080(u8 c);
      6, 7   build the lists, start the background movie
      8      the scenario step     9 the character step     10 the partner step     11 the difficulty step
      12-14  back to the main menu
-   The background movie restarts when its clock reaches 0x1A5E0 (108,000). On steps 8 to 11 the clock goes up twice a
-   frame (in SELECT_MOVIE and again at the end), so that is every 54,000 frames: 30 minutes at 30 a second.
+   The background movie restarts when its clock reaches 0x1A5E0 (108,000). On steps 8 to 10 the clock goes up twice a
+   frame (in SELECT_MOVIE and again at the end), so that is every 54,000 frames: 30 minutes at 30 a second. On step 11
+   it goes up once a frame.
 
-   Runs every frame of the select screen.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame of the select screen. */
 void run_select_state_machine(TitleWork *w) {
 #ifdef VERSION_F1_PAL
     char buf[16];
@@ -2757,7 +2608,8 @@ void run_select_state_machine(TitleWork *w) {
         break;
 #endif
     }
-    /* The same clock again, with its own step (movieStep): with SELECT_MOVIE above it goes up twice a frame. */
+    /* The same clock again, with its own step (movieStep): with SELECT_MOVIE above, steps 8 to 10 count twice a frame.
+       */
     if (s->state >= 8 && s->state < 12 && s->moviePlaying != 0) {
         s->movieTimer++;
         switch (s->movieStep) {
@@ -2793,10 +2645,7 @@ void run_select_state_machine(TitleWork *w) {
 
 
 /* Leaving the select screen: stops the music and frees its pictures (28 of them, 0x1C; File 2: 36, 0x24).
-   Runs when the player leaves the select screen, either way.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when the player leaves the select screen, either way. */
 void Title_LeaveSelectScreen(TitleWork *w) {
     stop_three_stream_channels();
 #ifdef VERSION_F2
@@ -2809,10 +2658,7 @@ void Title_LeaveSelectScreen(TitleWork *w) {
 #endif
 }
 
-/* Draws the memory card picture (save.tm2) on the select screen while the card is in use, when it was loaded.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Draws the memory card picture (save.tm2) on the select screen while the card is in use, when it was loaded. */
 void draw_save_picture(SelectWork *s) {
     if (s->saveTex != 0) {
         begin_render_pass_once();
@@ -2906,8 +2752,6 @@ UiDef D_00558430[5] = {
 #endif
 #else
 
-/* Games: File 1 only.
-   Versions: Japanese. */
 UiDef gWheelPictures[18] = {
     { 6, 0, 0, 0, 0, 0, 56, 128, 0, 128, 56, 128 },
     { 6, 0, 0, 0, 0, 0, 56, 128, 56, 128, 56, 128 },
@@ -2929,8 +2773,6 @@ UiDef gWheelPictures[18] = {
     { 6, 0, 0, 0, 0, 0, 56, 128, 448, 0, 56, 128 },
 };
 
-/* Games: File 1 only.
-   Versions: Japanese. */
 UiDef gWheelArrowPictures[5] = {
     { 26, 2, 0, 0, 184, 72, 56, 32, 0, 0, 56, 32 },
     { 4, 4, 0, 0, 160, 76, 106, 18, 0, 190, 96, 18 },
@@ -2939,8 +2781,7 @@ UiDef gWheelArrowPictures[5] = {
     { 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
 };
 
-/* Games: File 1 only.
-   Versions: Japanese. */
+/* The boxes of the partner and difficulty steps (elements 256 on); not the event list, whatever the name says. */
 UiDef gEventListPictures[27] = {
     { 7, 0, 0, 0, 288, 112, 352, 320, 0, 0, 256, 256 },
     { 5, 0, 0, 0, 56, 32, 72, 32, 128, 192, 72, 32 },
@@ -2971,8 +2812,6 @@ UiDef gEventListPictures[27] = {
     { 1, 0, 0, 0, 56, 328, 256, 32, 0, 0, 256, 32 },
 };
 
-/* Games: File 1 only.
-   Versions: Japanese. */
 UiDef gSaveFileFrames[5] = {
     { 2, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
     { 4, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
@@ -2994,14 +2833,14 @@ typedef struct {
 typedef struct {
 #ifdef VERSION_F1_PAL       /* the PAL disc's save is shorter */
     u8 pad0[0x4C8];
-    s32 itemBits[5][2];     /* 0x4C8: per file, a bit per item */
+    s32 eventBits[5][2];     /* 0x4C8: per file, a bit per event done */
     u8 pad4F0[0x66C - 0x4F0];
     SaveFileRec file[5];    /* 0x66C */
     u8 pad964[0x2340 - 0x964];
     s32 fileBits[1];        /* 0x2340: a bit per file that exists */
 #else
     u8 pad0[0x51C];
-    s32 itemBits[5][2];     /* 0x51C: per file, a bit per item */
+    s32 eventBits[5][2];     /* 0x51C: per file, a bit per event done */
     u8 pad544[0x23A4 - 0x544];
     SaveFileRec file[5];    /* 0x23A4 */
     u8 pad269C[0x4078 - 0x269C];
@@ -3035,10 +2874,7 @@ typedef struct {
    that the scenario of the last game played (D_0030665B, the scenario's number), or the first when that one is not
    listed. The scroll bar: a list of more than 12 events gets a bar 200 dots long in all, a
    handle of 12/count of it, and a step per line, so that the handle reaches the bottom at the last line.
-   Runs when the select screen opens.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the select screen opens. */
 void build_select_lists(TitleWork *w) {
     SelectWork *s;
     BootInfo *opt;
@@ -3067,8 +2903,8 @@ void build_select_lists(TitleWork *w) {
     /* One player, no partners, until the player picks them. */
     opt->playerCount = 1;
     opt->partnerCount = 0;
-    /* Put up the screen's pictures: the main set at element 35, the wheel arrows and frames at 128, the item list at
-       256. */
+    /* Put up the screen's pictures: the main set at element 35, the wheel arrows and frames at 128, the partner
+       and difficulty steps' boxes at 256. */
     e = &s->elems[35];
     d = gSelectPictures;
     for (i = 6; i < 128; i++, d++, e++) {
@@ -3129,7 +2965,7 @@ void build_select_lists(TitleWork *w) {
             SELECT_ITEM_COUNT(col) = 0;
             k = 0;
             for (j = 0; j < 64; j++) {
-                if (SELECT_SAVE->itemBits[i][j >> 5] & (1 << (j & 0x1F))) {
+                if (SELECT_SAVE->eventBits[i][j >> 5] & (1 << (j & 0x1F))) {
                     s->items[n][k] = j;
                     k++;
                     SELECT_ITEM_COUNT(col)++;
@@ -3153,14 +2989,14 @@ void build_select_lists(TitleWork *w) {
             n++;
         }
         /* The percentage of this scenario's events the player has found. */
-        s->eventsFoundPercent[i] = Stats_GetItemsFoundPercent(i & 0xFF) & 0xFF;
+        s->eventsFoundPercent[i] = Stats_GetEventsFoundPercent(i & 0xFF) & 0xFF;
         /* Which of the eight costume slots of this scenario hold anything (shown lit). */
         for (j = 0; j < 8; j++) {
             if (SELECT_SAVE->file[i].slot[j][0] != 0 || SELECT_SAVE->file[i].slot[j][1] != 0
                     || SELECT_SAVE->file[i].slot[j][2] != 0 || SELECT_SAVE->file[i].slot[j][3] != 0) {
-                s->costumeSlotUsed[i][j] = 1;
+                s->recordUsed[i][j] = 1;
             } else {
-                s->costumeSlotUsed[i][j] = 0;
+                s->recordUsed[i][j] = 0;
             }
         }
     }
@@ -3261,29 +3097,21 @@ s16 D_005594A0[35] = {
 };
 #endif
 #else
-/* Games: File 1 only.
-   Versions: Japanese. */
 s16 gWheelX[35] = {
     112, 392, 554, 716, 800, 800, 800, 800, 800, 800, 800, 800,
     800, 800, 800, 800, 800, 800, 800, 800, 800, 800, 800, 800,
     800, 800, 800, 800, 800, 800, 800, 800, 800, -220, -66,
 };
-/* Games: File 1 only.
-   Versions: Japanese. */
 s16 gWheelY[35] = {
     80, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156,
     156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156,
     156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156,
 };
-/* Games: File 1 only.
-   Versions: Japanese. */
 s16 gWheelWidth[35] = {
     256, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154,
     154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154,
     154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154,
 };
-/* Games: File 1 only.
-   Versions: Japanese. */
 s16 gWheelHeight[35] = {
     192, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116,
     116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116,
@@ -3295,10 +3123,7 @@ s16 gWheelHeight[35] = {
    tables (gWheelX x, gWheelY y, gWheelWidth width, gWheelHeight height). The wheel has 35 places, as many as the
    select screen's scenario lists hold; only the opened scenarios fill some of them. Pictures off the screen are
    hidden; only the front one is bright.
-   Runs every frame of the scenario step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame of the scenario step. */
 static void place_scenarios_on_wheel(SelectWork *s) {
     UiElem *e;
     s32 k;
@@ -3338,10 +3163,7 @@ static void place_scenarios_on_wheel(SelectWork *s) {
 #pragma optimization_level 4
 /* Starts a turn of the scenario wheel by one place (dir 1: backwards). For each picture it works out where it goes and
    how far it moves each frame: 8 frames across, 4 for the change of size.
-   Runs when the player presses left or right on the scenario step.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when the player presses left or right on the scenario step. */
 static void start_scenario_wheel_turn(SelectWork *s, s32 dir) {
     s32 i;
     s32 v;
@@ -3393,10 +3215,7 @@ static void start_scenario_wheel_turn(SelectWork *s, s32 dir) {
    0  set the wheel up        1  the player chooses          2  the wheel turns (8 frames, about a quarter of a second)
      3  the event list           4  fade out                   5  go on, or back to the main menu
 
-   Runs every frame of the scenario step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame of the scenario step. */
 void run_scenario_step(TitleWork *w, SelectWork *s) {
     s32 i;
     s32 k;
@@ -3432,7 +3251,7 @@ void run_scenario_step(TitleWork *w, SelectWork *s) {
         }
         s->elems[SELECT_PIC_ARROW_LEFT].visible = 0;
         s->elems[SELECT_PIC_ARROW_RIGHT].visible = 0;
-        s->unk24 = 0;
+        s->cancelled = 0;
         s->sel++;
         s->timer2 = WHEEL_FADE_FRAMES;
         AreaFade_Start(8);
@@ -3450,11 +3269,11 @@ void run_scenario_step(TitleWork *w, SelectWork *s) {
             show_scenario_item_list(s);
             request_bank_twelve_sound_by_event(SOUND_MOVE);
             break;
-        /* Cancel: fade out and leave (s->unk24 set to 1: "the player is leaving", read by steps 4 and 5). */
+        /* Cancel: fade out and leave (s->cancelled set to 1: "the player is leaving", read by steps 4 and 5). */
         } else if (s->pressed & SELECT_BACK) {
             hide_scenario_wheel_arrows(s);
             request_bank_twelve_sound_by_event(SOUND_BACK);
-            s->unk24 = 1;
+            s->cancelled = 1;
             s->sel = 4;
             s->timer2 = WHEEL_FADE_FRAMES;
             AreaFade_Start(7);
@@ -3523,9 +3342,9 @@ void run_scenario_step(TitleWork *w, SelectWork *s) {
         }
         break;
     case 4:
-        /* Step 4: after the fade, close the movie when leaving (s->unk24 1). */
+        /* Step 4: after the fade, close the movie when leaving (s->cancelled 1). */
         if (--s->timer2 == 0) {
-            if (s->unk24 == 1) {
+            if (s->cancelled == 1) {
                 if (disabled_feature_query_zero(0xE) != 0) {
                     s->timer2 = 1;
                 } else {
@@ -3545,7 +3364,7 @@ void run_scenario_step(TitleWork *w, SelectWork *s) {
 #ifdef VERSION_F1_PAL
             unregister_render_callback(draw_scenario_step);
 #endif
-            if (s->unk24 == 1) {
+            if (s->cancelled == 1) {
                 Title_LeaveSelectScreen(w);
                 Fade_ResetAll();
                 return_to_main_menu(w);
@@ -3577,10 +3396,7 @@ static
 
 
 /* Goes to the select screen's character step (state 9), at its start.
-   Runs when the player confirms a scenario or backs out of the partner step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player confirms a scenario or backs out of the partner step. */
 void go_to_character_step(SelectWork *s) {
     s->state = 9;
     s->sel = 0;
@@ -3589,10 +3405,7 @@ void go_to_character_step(SelectWork *s) {
 
 /* Hides the scenario wheel's two arrows (elements 36 and 37) and stops their pulsing.
    Called when the player cancels or confirms on the scenario step, and as a turn of the wheel starts (File 2's
-   run_scenario_stepF2 too). The opening step and the event list hide the arrows themselves.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   run_scenario_stepF2 too). The opening step and the event list hide the arrows themselves. */
 void hide_scenario_wheel_arrows(SelectWork *s) {
     s->elems[SELECT_PIC_ARROW_LEFT].anim = 0;
     s->elems[SELECT_PIC_ARROW_RIGHT].anim = 0;
@@ -3605,10 +3418,7 @@ void hide_scenario_wheel_arrows(SelectWork *s) {
    numbers below are the screen's pictures ("elements", in the order of the select screen's layout table): 0 to 34
    the scenario pictures, 35 to 61 the wheel page's other pictures (36 and 37 its two arrows), 62 to 98 the event
    list's pictures.
-   Runs when the player closes the event list.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player closes the event list. */
 void show_scenario_wheel(SelectWork *s) {
     s32 i;
     UiElem *e;
@@ -3629,10 +3439,7 @@ void show_scenario_wheel(SelectWork *s) {
 
 /* Shows the chosen scenario's event list in place of the wheel: hides the wheel's pictures, shows the list's and the
    scenario's own heading (83 to 87), sizes the scroll bar and starts at the top.
-   Runs when the player presses the item-list button on the scenario step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player presses the item-list button on the scenario step. */
 void show_scenario_item_list(SelectWork *s) {
     s32 i;
     UiElem *e;
@@ -3667,10 +3474,7 @@ void show_scenario_item_list(SelectWork *s) {
 
 /* One frame of a turn of the scenario wheel: each picture still moving slides on, grows or shrinks toward its new
    place, stands on the same floor line (0x110: 272 dots from the top), and is hidden once it is off the screen. The
-   one that lands in front turns bright.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   one that lands in front turns bright. */
 void step_scenario_wheel_turn(SelectWork *s, s32 dir) {
     s32 i;
     UiElem *e = s->elems;
@@ -3748,10 +3552,7 @@ void step_scenario_wheel_turn(SelectWork *s, s32 dir) {
 
 /* Makes a wheel arrow pulse: it fades in, stays for 16 frames (about half a second), fades out, and starts again. Only
    pictures 0x24 and 0x25 (the scenario wheel's arrows) pulse.
-   Runs every frame for each wheel arrow.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame for each wheel arrow. */
 void ScenarioWheel_FadeArrow(UiElem *e, s32 n) {
     if (n == 0x24 || n == 0x25) {
         switch (e->anim) {
@@ -3797,9 +3598,7 @@ void draw_select_pictures(SelectWork *s, UiElem *e, s32 n);   /* draws n picture
 #if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
 #endif
 #ifdef VERSION_F1_PAL
-/* Draws the scenario step, as the copy below does for the other releases of File 1.
-   Games: File 1 only.
-   Versions: The PAL release only. */
+/* Draws the scenario step, as the copy below does for the other releases of File 1. */
 void draw_scenario_step(void) {
     /* match: this order of the locals */
     s32 t;
@@ -3819,10 +3618,7 @@ void draw_scenario_step(void) {
    yet animates), the screen's other pictures, and the chosen scenario's story text. With the event list up, it draws
    the list instead: the scroll bar, the lit costume slots, up to 12 events, and the percentage found. The text (story
    or list) is drawn only while one of the first five wheel places is in front (s->cur below 5).
-   Runs every frame of the scenario step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame of the scenario step. */
 void draw_scenario_step(SelectWork *s) {
     UiElem tmp;
     char buf[16];
@@ -3845,7 +3641,7 @@ void draw_scenario_step(SelectWork *s) {
         }
         s->elems[67].visible = 0;
         for (e = &s->elems[90], i = 0; i < 8; i++, e++) {
-            if (s->costumeSlotUsed[s->file[s->cur]][i] != 0) {
+            if (s->recordUsed[s->file[s->cur]][i] != 0) {
                 e->color = -1;
             } else {
                 e->color = 0xFF404040;
@@ -3985,10 +3781,7 @@ u32 gTexRectPacketHead[20] = {
 
 /* Draws a textured rectangle at depth z, so that pictures on the select screen can sit in front of or behind each
    other. It is the main program's Sprite2D_DrawTexRectScreen with the depth passed in: z 0 is the far plane, and a
-   negative z counts back from the near end. Nothing is drawn while drawing is switched off (flPs2State.drawOff).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   negative z counts back from the near end. Nothing is drawn while drawing is switched off (flPs2State.drawOff). */
 void Sprite2D_DrawTexRectAtDepth(Sprite2D *s, s32 z) {
 #ifdef VERSION_F2_PAL
     u64 *p;     /* match: PAL steps through the packet's words */
@@ -4071,10 +3864,7 @@ u32 gColourGridColours[56] = {
    red line across at screen lines 192 and 193 (0xC0, 0xC1).
    The screen asks the player to set the brightness so that the colours below the line can no longer be seen.
 
-   Runs every frame of the BRIGHTNESS ADJUST screen.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame of the BRIGHTNESS ADJUST screen. */
 void Title_DrawColourGrid(void) {
     s16 x;
     s16 y;
@@ -4110,9 +3900,7 @@ void Title_DrawColourGrid(void) {
     Sprite2D_DrawRectGame(&line);
 }
 #ifdef VERSION_F2_PAL    /* match: the same with the sprite's fields through pointers */
-/* Draws n of the select screen's pictures, as the copy below does for the other releases.
-   Games: File 2 only.
-   Versions: The PAL release only. */
+/* Draws n of the select screen's pictures, as the copy below does for the other releases. */
 void draw_select_pictures(SelectWork *s, UiElem *e, s32 n) {
     s32 i;
     Sprite2D sp;
@@ -4250,10 +4038,7 @@ void draw_select_pictures(SelectWork *s, UiElem *e, s32 n) {
    (-0x18, -0x20, -0x10), so they overlap in the right order. c set draws it mirrored left to right; d set draws it
    upside down (as two triangles). A picture
    with no texture is drawn as a plain coloured box.
-   Called every frame by each step of the select screen.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 2's PAL release. */
+   Called every frame by each step of the select screen. */
 void draw_select_pictures(SelectWork *s, UiElem *e, s32 n) {
     Sprite2D sp;
     Tri2D tri;
@@ -4385,13 +4170,10 @@ void draw_character_step(TitleWork *w, SelectWork *s);
 
 /* Hides the character wheel's two arrows and the eight characters' highlights, and stops their pulsing. The numbers
    are places in the select screen's list of pictures ("elements"): the character step's own start at 128.
-   Name: worked out from what it does.
 
    How the games differ: File 2's arrows are one element further on (152 and 153; File 1: 151 and 152).
 
-   Called when the character step opens or the wheel starts to turn.
-   Games: Both games.
-   Versions: Japanese. */
+   Called when the character step opens or the wheel starts to turn. */
 void Title_HideArrowsAndHighlights(SelectWork *s) {
     s32 i;
 
@@ -4414,10 +4196,7 @@ void Title_HideArrowsAndHighlights(SelectWork *s) {
 
 
 /* Goes to the select screen's scenario step (state 8), at its start.
-   Runs when the player backs out of the character step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player backs out of the character step. */
 static void go_to_scenario_step(SelectWork *s) {
     s->state = 8;
     s->sel = 0;
@@ -4425,10 +4204,7 @@ static void go_to_scenario_step(SelectWork *s) {
 }
 
 /* Goes to the select screen's partner step (state 10), at its start.
-   Runs when the player confirms a character or backs out of the difficulty step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player confirms a character or backs out of the difficulty step. */
 static void go_to_partner_step(SelectWork *s) {
     s->state = 10;
     s->sel = 0;
@@ -4436,10 +4212,7 @@ static void go_to_partner_step(SelectWork *s) {
 }
 
 /* Hides the event list on the character step (pictures 56 to 92 of the character set).
-   Runs when the player closes the event list on the character step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player closes the event list on the character step. */
 void hide_character_item_list(SelectWork *s) {
     s32 i;
     UiElem *e = &s->elems[56 + 128];
@@ -4452,10 +4225,7 @@ void hide_character_item_list(SelectWork *s) {
 
 /* Shows the event list on the character step: its pictures, the chosen scenario's heading (77 to 81), the scroll bar
    sized for it, and the list from the top.
-   Runs when the player presses the item-list button on the character step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player presses the item-list button on the character step. */
 void show_character_item_list(SelectWork *s) {
     s32 i;
     UiElem *e = &s->elems[56 + 128];
@@ -4481,10 +4251,7 @@ void show_character_item_list(SelectWork *s) {
    (the highlights) start hidden; 9 to 17 (the portraits) go to their places on the wheel; 23 and 24 (0x17, 0x18: the
    arrows) are made 30 by 30 dots and keep whatever showing they had; the frames, names and boxes listed show; the
    rest start hidden. (The code writes the numbers past 17 in hex.)
-   Runs when the character step opens.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the character step opens. */
 static void CharScreen_PlacePictures(UiElem *e, s32 n) {
     switch (n) {
     case 0:
@@ -4572,10 +4339,7 @@ static void CharScreen_PlacePictures(UiElem *e, s32 n) {
 /* Puts the characters' portraits on the wheel, the one under the cursor in the middle (two places in from the left),
    and records each portrait's place number (0 to 8) in s->wheel, which the wheel's turns move on. The wheel has 8
    places, or 9 when an extra character is unlocked.
-   Runs when the character step opens and after each turn of the wheel.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the character step opens; a turn of the wheel moves the places on by itself. */
 static void place_character_portraits(TitleWork *w, SelectWork *s) {
     UiElem *e;
     UiDef *d;
@@ -4617,10 +4381,7 @@ static void place_character_portraits(TitleWork *w, SelectWork *s) {
 
 /* Makes a character wheel arrow pulse: it fades in, stays for 16 frames (about half a second), fades out, and starts
    again. Only pictures 0x17 and 0x18 (the arrows) pulse. The same as ScenarioWheel_FadeArrow for the other wheel.
-   Runs every frame for each wheel arrow.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame for each wheel arrow. */
 void CharWheel_FadeArrow(UiElem *e, s32 n) {
     if (n == 0x17 || n == 0x18) {
         switch (e->anim) {
@@ -4666,13 +4427,10 @@ void CharWheel_FadeArrow(UiElem *e, s32 n) {
 #pragma push
 #pragma optimization_level 4
 /* One frame of a turn of the character wheel: each portrait slides along a sine curve toward its new place. The
-   portrait that goes off one end jumps to the other end and then slides in. s->unk7 is 1 while that portrait is still
-   on its way out (start_character_wheel_turn sets it) and 0 once it has jumped; portraits stop at their new places only
-   once it is 0. The turn takes 8 frames (about a quarter of a second).
-   Runs every frame while the character wheel turns, after the player presses left or right on the character step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   portrait that goes off one end jumps to the other end and then slides in. s->wrapped is 1 while that portrait is
+   still on its way out (start_character_wheel_turn sets it) and 0 once it has jumped; portraits stop at their new
+   places only once it is 0. The turn takes 8 frames (about a quarter of a second). Runs every frame while the character
+   wheel turns, after the player presses left or right on the character step. */
 void step_character_wheel_turn(TitleWork *w, SelectWork *s) {
 #ifdef VERSION_F1_US
     /* match: the disc's code needs this order of the locals */
@@ -4702,9 +4460,9 @@ void step_character_wheel_turn(TitleWork *w, SelectWork *s) {
         if (s->sub == 0) {
             if (s->wheel[i] == last && (f32)0x28A <= s->cfx[i]) {
                 s->cfx[i] = -1.0f * (f32)e->w;
-                s->unk7 = 0;
+                s->wrapped = 0;
             }
-            if (s->unk7 == 0 && !(s->cfx[i] < s->ctx[i])) {
+            if (s->wrapped == 0 && !(s->cfx[i] < s->ctx[i])) {
                 s->cfx[i] = s->ctx[i];
                 s->cdx[i] = 0.0f;
                 s->cspeed[i] = 0;
@@ -4713,9 +4471,9 @@ void step_character_wheel_turn(TitleWork *w, SelectWork *s) {
             /* Turning left: the portrait past the left edge jumps to the far right. */
             if (s->wheel[i] == 0 && !(-1.0f * (f32)e->w < s->cfx[i])) {
                 s->cfx[i] = 0x28A;
-                s->unk7 = 0;
+                s->wrapped = 0;
             }
-            if (s->unk7 == 0 && s->cfx[i] <= s->ctx[i]) {
+            if (s->wrapped == 0 && s->cfx[i] <= s->ctx[i]) {
                 s->cfx[i] = s->ctx[i];
                 s->cdx[i] = 0.0f;
                 s->cspeed[i] = 0;
@@ -4741,10 +4499,7 @@ void step_character_wheel_turn(TitleWork *w, SelectWork *s) {
      4  fade out                     5  go on, or back to the scenario step
      6  the event list
 
-   Runs every frame of the character step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame of the character step. */
 void run_character_step(TitleWork *w, SelectWork *s) {
     s32 n;
     s32 j;
@@ -4767,9 +4522,9 @@ void run_character_step(TitleWork *w, SelectWork *s) {
     switch (s->sel) {
     case 0:
         /* Step 0: back from the partner step: show the wheel as it was. Else build the lists and set the wheel up.
-           s->unk24 is 1 once the player backs out (cancel), 0 until then; steps 3 to 5 read it. */
+           s->cancelled is 1 once the player backs out (cancel), 0 until then; steps 3 to 5 read it. */
         gBootInfo.playerCount = 1;
-        s->unk24 = 0;
+        s->cancelled = 0;
         if (s->back != 0) {
             Title_HideArrowsAndHighlights(s);
             for (e = &s->elems[128 + 9], v = 9; v < 56; v++, e++) {
@@ -4855,7 +4610,7 @@ void run_character_step(TitleWork *w, SelectWork *s) {
             if (c != w->cursor) {
                 Title_HideArrowsAndHighlights(s);
                 request_bank_twelve_sound_by_event(5);
-                s->unk7 = 0;
+                s->wrapped = 0;
                 start_character_wheel_turn(w, s);
                 s->timer = 8;
                 s->sel++;
@@ -4889,7 +4644,7 @@ void run_character_step(TitleWork *w, SelectWork *s) {
                 if (s->pressed & SELECT_BACK) {
                     Title_HideArrowsAndHighlights(s);
                     request_bank_twelve_sound_by_event(1);
-                    s->unk24 = 1;
+                    s->cancelled = 1;
                     s->sel = 4;
                     s->timer2 = 0x14;
                     AreaFade_Start(7);
@@ -4902,7 +4657,7 @@ void run_character_step(TitleWork *w, SelectWork *s) {
                     AreaFade_Start(4);
                     s->timer2 = 8;
                 } else if (s->sel == 1) {
-                    /* Nothing pressed: the arrows and the highlights pulse. */
+                    /* Nothing pressed: the arrows pulse and the highlights show. */
                     CharWheel_FadeArrow(&s->elems[151], 0x17);
                     CharWheel_FadeArrow(&s->elems[152], 0x18);
                     s->elems[151].visible = 1;
@@ -4966,7 +4721,7 @@ void run_character_step(TitleWork *w, SelectWork *s) {
     case 3:
         /* Step 3: confirmed: for 8 frames show only the chosen character's pictures (18 to 22). */
         if (--s->timer2 == 0) {
-            if (s->unk24 == 1) {
+            if (s->cancelled == 1) {
                 s->timer2 = 0x14;
                 AreaFade_Start(7);
                 s->sel++;
@@ -4976,7 +4731,7 @@ void run_character_step(TitleWork *w, SelectWork *s) {
             }
 #ifdef VERSION_F1_PAL
         }
-        if (s->unk24 != 1) {
+        if (s->cancelled != 1) {
             for (e = &s->elems[128], i = 0; i < 128; i++, e++) {
                 switch (i) {
                 case 18:
@@ -4993,7 +4748,7 @@ void run_character_step(TitleWork *w, SelectWork *s) {
             }
         }
 #else
-        } else if (s->unk24 != 1) {
+        } else if (s->cancelled != 1) {
             for (e = &s->elems[128], i = 0; i < 128; i++, e++) {
                 switch (i) {
                 case 18:
@@ -5014,7 +4769,7 @@ void run_character_step(TitleWork *w, SelectWork *s) {
     case 4:
         /* Step 4: after the fade, close the movie unless going back. */
         if (--s->timer2 == 0) {
-            if (s->unk24 == 1) {
+            if (s->cancelled == 1) {
                 s->timer2 = 1;
             } else if (disabled_feature_query_zero(0xE) != 0) {
                 s->timer2 = 1;
@@ -5025,7 +4780,7 @@ void run_character_step(TitleWork *w, SelectWork *s) {
 #ifdef VERSION_F1_PAL
             s->sel++;
         }
-        if (s->unk24 != 1) {
+        if (s->cancelled != 1) {
             for (e = &s->elems[128], i = 0; i < 128; i++, e++) {
                 switch (i) {
                 case 18:
@@ -5050,7 +4805,7 @@ void run_character_step(TitleWork *w, SelectWork *s) {
     case 5:
         /* Step 5: back to the scenario step, or keep the choice in gBootInfo and go on. */
         if (--s->timer2 == 0) {
-            if (s->unk24 == 1) {
+            if (s->cancelled == 1) {
 #ifdef VERSION_F1_PAL
                 unregister_render_callback(draw_character_step);
 #endif
@@ -5090,7 +4845,7 @@ void run_character_step(TitleWork *w, SelectWork *s) {
 #ifdef VERSION_F1_PAL
                 go_to_partner_step(s);
             }
-            if (s->unk24 != 1) {
+            if (s->cancelled != 1) {
                 for (e = &s->elems[128], i = 0; i < 128; i++, e++) {
                     switch (i) {
                     case 18:
@@ -5141,13 +4896,10 @@ void run_character_step(TitleWork *w, SelectWork *s) {
 #pragma optimization_level 4
 /* Sets the character wheel at rest with the first character in front: the cursor and the costume back to 0, each
    portrait's place on the wheel, and its place on the screen.
-   Name: worked out from what it does.
 
    match: (kept this way to rebuild the original exactly) the working names are declared in this order.
 
-   Runs when the character step opens.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the character step opens. */
 void reset_character_wheel(TitleWork *w, SelectWork *s) {
     s32 i;
     s32 front;
@@ -5191,11 +4943,8 @@ void reset_character_wheel(TitleWork *w, SelectWork *s) {
 #pragma optimization_level 4
 /* Starts a turn of the character wheel by one place (sub 0: to the right). For each portrait it works out its place now
    and its next place, and how fast it moves. The portrait at the end goes round off the screen (650 dots across), and
-   s->unk7 is set to 1 to note that one is going round (step_character_wheel_turn clears it when it jumps).
-   Runs when the player presses left or right on the character step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   s->wrapped is set to 1 to note that one is going round (step_character_wheel_turn clears it when it jumps).
+   Runs when the player presses left or right on the character step. */
 void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
     s32 i;
     s32 last = 7;
@@ -5231,7 +4980,7 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
         if (s->sub == 0) {
             if (s->wheel[i] == last) {
                 d = (650.0f + e->w - s->cfx[i]) + (s->ctx[i] + e->w);
-                s->unk7 = 1;
+                s->wrapped = 1;
             } else {
                 d = s->ctx[i] - s->cfx[i];
             }
@@ -5239,7 +4988,7 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
         } else {
             if (s->wheel[i] == 0) {
                 d = s->cfx[i] + ((650.0f - s->ctx[i]) + e->w);
-                s->unk7 = 1;
+                s->wrapped = 1;
             } else {
                 d = s->cfx[i] - s->ctx[i];
             }
@@ -5252,9 +5001,7 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
 }
 #pragma pop
 #ifdef VERSION_F1_PAL
-/* Draws the character step, as the copy below does for the other releases of File 1.
-   Games: File 1 only.
-   Versions: The PAL release only. */
+/* Draws the character step, as the copy below does for the other releases of File 1. */
 void draw_character_step(void) {
     /* match: this order of the locals */
     s32 j;
@@ -5281,10 +5028,7 @@ void draw_character_step(void) {
 /* Draws the character step: the wheel, the chosen character's big picture and profile (five lines of text), the
    cursor's shine, and the costume name (or the extra character's name) when there is a choice. With the event list up
    (step 6), it draws the list instead: the scroll bar, the costume slots, up to 12 events and the percentage found.
-   Runs every frame of the character step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame of the character step. */
 void draw_character_step(TitleWork *w, SelectWork *s) {
     char buf[16];
     UiElem *e;
@@ -5316,7 +5060,9 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
             }
         }
         for (e = &s->elems[212], i = 0; i < 8; i++, e++) {
-            if (s->costumeSlotUsed[s->cur][i] != 0) {
+            /* @bug: read by the place on the wheel, not by the scenario there (file[cur]): with a scenario not
+               opened yet, the marks can be another scenario's. */
+            if (s->recordUsed[s->cur][i] != 0) {
                 e->color = -1;
             } else {
                 e->color = 0xFF404040;
@@ -5419,10 +5165,10 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
         }
     }
 #ifdef VERSION_F1_PAL
-    if ((s->unk24 != 1 && s->sel >= 3) || s->state != 9) {
+    if ((s->cancelled != 1 && s->sel >= 3) || s->state != 9) {
 #else
     /* Confirmed: draw only the chosen character's picture and its frame. */
-    if (s->unk24 != 1 && s->sel >= 3) {
+    if (s->cancelled != 1 && s->sel >= 3) {
 #endif
         e = &s->elems[146];
         if (w->cursor != 8) {
@@ -5573,10 +5319,7 @@ void change_debug_number(TitleWork *w);
    A debug screen (feature 0x52, which the discs never turn on) sets the partners up by hand instead: each partner's
    character, costume and a number.
 
-   Runs every frame of the partner step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame of the partner step. */
 void run_partner_step(TitleWork *w, SelectWork *s) {
     s32 i;
     char buf[32];
@@ -5757,7 +5500,7 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
     switch (s->sel) {
     case 0:
         /* Step 0: show the boxes. Coming back from the difficulty step: put the cursor on the last answer. */
-        s->unk24 = 0;
+        s->cancelled = 0;
         for (e = &s->elems[256], i = 0; i < 8; i++, e++) {
             e->visible = 1;
         }
@@ -5832,7 +5575,7 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
             s->sel++;
         } else if (s->pressed & SELECT_BACK) {
             request_bank_twelve_sound_by_event(1);
-            s->unk24 = 1;
+            s->cancelled = 1;
             s->anim[4] = 2;
             s->anim[1] = 2;
             s->anim[2] = 2;
@@ -5858,7 +5601,7 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
     case 6:
         /* Step 6: go back to the character step, or keep the answer and go on to the difficulty step. */
         if (--s->timer2 == 0) {
-            if (s->unk24 != 0) {
+            if (s->cancelled != 0) {
                 s->back = 1;
                 go_to_character_step(s);
             } else {
@@ -5879,10 +5622,7 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
 static
 #endif
 /* Goes to the select screen's difficulty step (state 11), at its start.
-   Runs when the player answers the partner question.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player answers the partner question. */
 void go_to_difficulty_step(SelectWork *s) {
     s->state = 11;
     s->sel = 0;
@@ -5895,7 +5635,7 @@ void go_to_difficulty_step(SelectWork *s) {
 void draw_difficulty_step(TitleWork *w, SelectWork *s);
 #endif
 
-/* Leaves the select screen with the choices made. */
+/* Starts the boxes closing, from the last open row (a), and goes on to step next. */
 #define SELECT_ANIM_OUT(s, w, a, next)  \
     do {                                \
         (s)->anim[a] = 2;               \
@@ -5916,13 +5656,9 @@ void draw_difficulty_step(TitleWork *w, SelectWork *s);
    and start the game.
 
    A debug screen (feature 0x52, never on the discs) picks one of the four with left and right instead.
-   Name: worked out from what it does.
 
    match: (kept this way to rebuild the original exactly) built with the compiler's speed-up level 4;
-   go_to_partner_step and go_to_scenario_step are kept private to this file.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   go_to_partner_step and go_to_scenario_step are kept private to this file. */
 void run_difficulty_step(TitleWork *w, SelectWork *s) {
     BootInfo *opt = &gBootInfo;
     UiElem *e;
@@ -5987,9 +5723,9 @@ void run_difficulty_step(TitleWork *w, SelectWork *s) {
     switch (s->sel) {
     case 0:
         /* Step 0: the rows: 2, plus one for each unlock mark. 0x301D83 is the system save's eighth unlock byte
-           (gSystemSave.unlockBytes[7]): value 4 unlocks HARD, 8 VERY HARD. s->unk24 (1: the player backs out)
+           (gSystemSave.unlockBytes[7]): value 4 unlocks HARD, 8 VERY HARD. s->cancelled (1: the player backs out)
            starts at 0. The boxes start to open. */
-        s->unk24 = 0;
+        s->cancelled = 0;
         w->rowSel = 1;
         w->rows = 2;
         if ((*(u8 *)0x301D83) & 4) {
@@ -6050,7 +5786,7 @@ void run_difficulty_step(TitleWork *w, SelectWork *s) {
         }
         break;
     case 5:
-        /* Step 5: up and down move; confirm or cancel fades the music and closes the boxes (from the last row). */
+        /* Step 5: up and down move; confirm fades the music; confirm and cancel close the boxes (from the last row). */
         if ((s->nav & CTRL_MENU_UP) && w->rowSel != 0) {
             w->rowSel--;
             request_bank_twelve_sound_by_event(2);
@@ -6073,7 +5809,7 @@ void run_difficulty_step(TitleWork *w, SelectWork *s) {
             }
         } else if (s->pressed & SELECT_BACK) {
             request_bank_twelve_sound_by_event(1);
-            s->unk24 = 1;
+            s->cancelled = 1;
             switch (w->rows) {
             case 2:
                 SELECT_ANIM_OUT(s, w, 4, 8);
@@ -6119,7 +5855,7 @@ void run_difficulty_step(TitleWork *w, SelectWork *s) {
     case 10:
         /* Step 10: back to the partner step, or keep the difficulty and fade out. */
         if (--s->timer2 == 0) {
-            if (s->unk24 != 0) {
+            if (s->cancelled != 0) {
                 s->back = 1;
                 go_to_partner_step(s);
             } else {
@@ -6165,10 +5901,7 @@ void run_difficulty_step(TitleWork *w, SelectWork *s) {
 /* Moves n of the select screen's boxes on by one frame: a box opening (anim 1) grows by a fifth, a box closing (anim 2)
    shrinks by a fifth, each between 0 and 1.
    Nothing calls it now: the functions that draw the partner and difficulty steps write the same loop out (see their
-   code notes).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   code notes). */
 static inline void SelectOpen(SelectWork *s, s32 n) {
     s32 i;
 
@@ -6199,9 +5932,7 @@ static inline void SelectOpen(SelectWork *s, s32 n) {
 #pragma optimization_level 4
 #pragma optimize_for_size on
 #ifdef VERSION_F1_PAL
-/* Draws the partner step, as the copy below does for the other releases of File 1.
-   Games: File 1 only.
-   Versions: The PAL release only. */
+/* Draws the partner step, as the copy below does for the other releases of File 1. */
 void draw_partner_step(void) {
     /* match: this order of the locals */
     s32 x;
@@ -6221,10 +5952,7 @@ void draw_partner_step(void) {
     w = gTitleWork;
 #else
 /* Draws the partner step: the player's character, the boxes (opening and closing, a fifth a frame), and while the
-   player chooses, the cursor on Yes or No with its shine and the two answers' words (gPartnerChoiceNames).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   player chooses, the cursor on Yes or No with its shine and the two answers' words (gPartnerChoiceNames). */
 void draw_partner_step(TitleWork *w, SelectWork *s) {
 #ifdef VERSION_F1_US
     /* match: the disc's code needs this order of the locals */
@@ -6363,9 +6091,7 @@ void draw_partner_step(TitleWork *w, SelectWork *s) {
 }
 #pragma pop
 #ifdef VERSION_F1_PAL
-/* Draws the difficulty step, as the copy below does for the other releases of File 1.
-   Games: File 1 only.
-   Versions: The PAL release only. */
+/* Draws the difficulty step, as the copy below does for the other releases of File 1. */
 void draw_difficulty_step(void) {
     SelectWork *s = D_003065FC[0];
     TitleWork *w = gTitleWork;
@@ -6378,9 +6104,7 @@ void draw_difficulty_step(void) {
    Code note: written as draw_partner_step is, for the same reason.
 
    Runs every frame while the difficulty step is on screen (state 11); the cursor's shine goes round once every 0x20
-   (32) frames, about a second. Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   (32) frames, about a second. */
 void draw_difficulty_step(TitleWork *w, SelectWork *s) {
 #endif
     UiElem tmp;
@@ -6504,10 +6228,7 @@ void draw_difficulty_step(TitleWork *w, SelectWork *s) {
 /* The title is done: leaves for what the player chose. Entry 0 starts an offline game (go_to_game) with the select
    screen's choices; entry 1 goes to the network screens (go_to_network_screens). Any other entry goes back to the main
    menu. Both free the menu's pictures and stop its drawing jobs first.
-   Runs once, when the main menu's choice is made.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs once, when the main menu's choice is made. */
 void start_chosen_game(TitleWork *w) {
     /* Two notes for the game that follows: D_003065C2 is 0 for a game on this console and 1 for the network (the
        network screens set it to 1 too); D_0023BB98 is a mark the game's room, model and message code tests, cleared
@@ -6515,10 +6236,10 @@ void start_chosen_game(TitleWork *w) {
     switch (w->chosenEntry) {
     case 0:
         gBootInfoTitleCursor[0] = w->savedChoice;
-        release_common_ui_keys_1_to_6();
+        Title_ReleasePictures();
         clear_frame_callbacks();
 #ifdef VERSION_F2_PAL
-        free_image_buffer();
+        Font_FreeSecond();
 #endif
 #if defined(VERSION_F1_US) || defined(VERSION_F1_PAL) || defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
         D_003065C2[0] = 0;
@@ -6530,7 +6251,7 @@ void start_chosen_game(TitleWork *w) {
         go_to_game();
         break;
     case 1:
-        release_common_ui_keys_1_to_6();
+        Title_ReleasePictures();
         clear_frame_callbacks();
         D_003065C2[0] = 1;
         D_0023BB98 = 0;
@@ -6551,14 +6272,11 @@ void start_chosen_game(TitleWork *w) {
 extern DemoWork *gDemoWork;
 
 /* Puts the options the options screen kept (16 bytes of its work) back into the game's saved options and applies them.
-   Name: worked out from what it does.
 
    How the games differ: the kept options start 12 bytes (0xC) into the screen's work memory (gDemoWork) in File 1
    and 20 bytes (0x14) in File 2.
 
-   Runs when the player leaves an options screen (brightness, controller, screen position).
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when the player leaves an options screen (brightness, controller, screen position). */
 void Title_ApplyDemoOptions(void) {
 #ifdef VERSION_F2
     memcpy(gSavedOptions, (u8 *)gDemoWork + 0x14, 0x10);
@@ -6580,27 +6298,18 @@ void Movie_PlayOpening(void);
 void ADXT_EntryAfs(void *adxt, s32 patid, s32 fid);
 
 /* Main menu entry 1, the network game: sets the launch mark (w->launch, "start now") at once, so the title leaves for
-   the network screens at the end of this frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the network screens at the end of this frame. */
 void request_launch_of_entry_one(TitleWork *w) {
     w->launch = 1;
 }
 
-/* Main menu entry 3: runs the records screen (run_entry_three_page).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Main menu entry 3: runs the records screen (run_entry_three_page). */
 void run_menu_entry_3(TitleWork *w) {
     run_entry_three_page(w);
 }
 
 /* Frees the 68 prize pictures (resource numbers 0x2600 on) and tidies the memory they used.
-   Runs when the player leaves the COLLECTION.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player leaves the COLLECTION. */
 void release_prize_pictures(void) {
     release_assets_by_key_range(0x2600, 0x44);
     flCompact();
@@ -6609,10 +6318,7 @@ void release_prize_pictures(void) {
 /* Stops the COLLECTION's movie and its music, by the way the music was started (gDemoMusicState): 2, read straight
    from the disc as it plays on music channel 1 (stop_stream_channel); 1, played on the second music player
    (Stream_StopChannel); 0, no music.
-   Runs when a COLLECTION movie ends or the player leaves it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when a COLLECTION movie ends or the player leaves it. */
 void Title_StopDemoMusicAndMovie(void) {
     if (gDemoMusicState == 2) {
         stop_stream_channel(1);
@@ -6626,10 +6332,7 @@ void Title_StopDemoMusicAndMovie(void) {
 /* Moves a list's cursor by `step` lines with the up and down buttons (in pad, the buttons pressed or repeating),
    staying inside the list of n. Plays
    the cursor sound when it moved. Out: the new cursor.
-   Called every frame by the options screens' lists.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called every frame by the options screens' lists. */
 s32 Title_MoveListCursor(u16 pad, s32 cur, s32 n, s32 step) {
     s32 old = cur;
 
@@ -6648,10 +6351,7 @@ s32 Title_MoveListCursor(u16 pad, s32 cur, s32 n, s32 step) {
 /* Moves a list's cursor by `step` with the left and right buttons (in pad, the buttons pressed or repeating), going
    round at the ends. Plays the
    cursor sound when it moved. Out: the new cursor.
-   Called every frame by the options screens' left-and-right settings.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame by the options screens' left-and-right settings. */
 s32 Title_MoveListCursorWrap(u16 pad, s32 cur, s32 n, s32 step) {
     s32 old = cur;
 
@@ -6675,10 +6375,7 @@ s32 Title_MoveListCursorWrap(u16 pad, s32 cur, s32 n, s32 step) {
 
 /* Demo scene 0: plays the opening movie and gets its music ("E3-Bio_Mix.adx") ready, paused, on the second music
    player. Out: 0, or -1 when the music file is not on the disc.
-   Runs when the player picks the opening in the COLLECTION's movie viewer.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player picks the opening in the COLLECTION's movie viewer. */
 s32 DemoCut_StartOpening(void) {
     s32 id;
 
@@ -6697,10 +6394,7 @@ s32 DemoCut_StartOpening(void) {
 
 /* Demo scene 0x46: plays the ending movie and gets its music ("demo/s414000a.adx") ready, paused, on the second music
    player. Out: 0, or -1 when the music file is not on the disc.
-   Runs when the player picks the ending in the COLLECTION's movie viewer.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player picks the ending in the COLLECTION's movie viewer. */
 s32 DemoCut_StartEnding(void) {
     s32 id;
 
@@ -6730,10 +6424,7 @@ s32 Movie_CreateFixedPlayer(s32 a, s32 b);
    ending, and 1 to 0x45 the game's cut scenes (gCutScenes). A cut scene loads its room's files, opens its movie, queues
    the voices that go with it ("NN_N_N" movie names), and gets its music ready ("demo\sRRNNNNx.adx"). Out: 0, or -1 when
    there is no such scene, the movie player cannot be made, or none of its voices is on the disc.
-   Runs when the player picks a movie in the COLLECTION's movie viewer.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the player picks a movie in the COLLECTION's movie viewer. */
 s32 DemoCut_Start(s32 n) {
     char buf[128];
     DemoCut *c;
@@ -6829,10 +6520,7 @@ s32 DemoCut_Start(s32 n) {
    gDemoMusicState says how the music runs: 0 no music, 1 on the second music player (the cut scenes, the opening and
    the ending set this), 2 read straight from the disc; no C code sets 2 yet. For 2, gDemoMusicPart counts how far the
    start has got (0 waiting for the music, 1 waiting for the movie, 2 both running), and only 2 is checked here.
-   Runs every frame while the COLLECTION's movie viewer plays a movie (run_collection_prerecorded_movie).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame while the COLLECTION's movie viewer plays a movie (run_collection_prerecorded_movie). */
 s32 is_demo_cutscene_done(void) {
     switch (gDemoMusicState) {
     case 0:
@@ -6865,14 +6553,12 @@ s32 is_demo_cutscene_done(void) {
     return 0;
 }
 
-/* Watches a COLLECTION movie while it starts. Out: 1 once the movie is playing, with its music started; else 0.
+/* Watches a COLLECTION movie while it starts. Out: 1 once the movie is playing, with its music started; else 0
+   (for gDemoMusicState 2, 1 from the frame the music is ready, before the movie plays).
    For music read straight from the disc (gDemoMusicState 2, which no C code sets yet), the ending movie starts only
    when that music is ready: gDemoMusicPart 0 waits for the music, 1 for the movie, and 2 has both running (see
    is_demo_cutscene_done).
-   Runs every frame while the COLLECTION's movie viewer waits for a movie to start (at most 150 frames, 5 seconds).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame while the COLLECTION's movie viewer waits for a movie to start (at most 150 frames, 5 seconds). */
 s32 is_demo_stream_ready(void) {
     switch (gDemoMusicState) {
     case 0:
@@ -6906,10 +6592,7 @@ s32 is_demo_stream_ready(void) {
 
 void Options_RunScreen(TitleWork *w);
 
-/* Main menu entry 4: runs the options screen.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Main menu entry 4: runs the options screen. */
 void run_menu_entry_4(TitleWork *w) {
     Options_RunScreen(w);
 }
@@ -6918,10 +6601,7 @@ void run_menu_entry_4(TitleWork *w) {
    with up and down: by 1, by 10 while a button the code knows only by its value (0x100; no name for it yet) is held,
    by 100 while triangle (0x200) is held, going round between 0 and 999. The screen is for developers and never
    appears on the discs (feature 0x52). The partner step (run_partner_step) runs it every frame while its cursor is
-   on the number line.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   on the number line. */
 void change_debug_number(TitleWork *w) {
     s32 i = w->subSel;
     s32 v = D_002F88CC[i];
@@ -6961,10 +6641,7 @@ void Title_RestoreDemoOptions(void);
    0x38 to 0xA4, else 128), and keeps vibration and sound to 0 or 1 (off or on). The button type is kept in the
    screen work's unk2C. Then it writes the checked copy back into the options
    (Title_RestoreDemoOptions).
-   Runs when the options screen or the save data screen opens.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when the options screen or the save data screen opens. */
 void Title_SaveDemoOptions(void) {
     gDemoWork->unk2C = gOptions.buttonType;
     gDemoWork->vibration = gOptions.vibration;
@@ -7002,10 +6679,7 @@ void Title_SaveDemoOptions(void) {
 #endif
 
 /* Puts the options the options screen kept back into the game's options (d->unk2C holds the button type).
-   Called when the options screen opens and when a setting is put back.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called when the options screen opens and when a setting is put back. */
 void Title_RestoreDemoOptions(void) {
     DemoWork *d = gDemoWork;
 
@@ -7028,13 +6702,9 @@ void Records_RunScreen(TitleWork *w, u16 pressed, u16 any);
 /* Main menu entry 3, the records screen. On its first frame it sets aside its working memory (just after the title's),
    loads the event list and the special item messages, and takes two title pictures; then it runs the screen each
    frame.
-   Name: worked out from what it does.
 
    How the games differ: File 2 scrolls the screen's background each frame, loads other lists and four more pictures,
-   the font, and the players' shooting records (hits per 100 shots, count per shot), and runs Records_RunScreenF2.
-
-   Games: Both games.
-   Versions: Japanese. */
+   the font, and the players' shooting records (hits per 100 shots, count per shot), and runs Records_RunScreenF2. */
 void run_entry_three_page(TitleWork *w) {
     u16 pressed = w->pressedStick;
     u16 any = w->any;
@@ -7043,13 +6713,13 @@ void run_entry_three_page(TitleWork *w) {
 #ifdef VERSION_F2
     /* File 2: scroll the background by its two speeds (D_00249198 across, D_002491EC down, in dots a frame), going
        round every 512 dots. */
-    gMenuBgScrollX += D_00249198;
-    if (gMenuBgScrollX >= 512.0f) {
-        gMenuBgScrollX -= 512.0f;
+    gMenuBgScrollStrip1 += D_00249198;
+    if (gMenuBgScrollStrip1 >= 512.0f) {
+        gMenuBgScrollStrip1 -= 512.0f;
     }
-    gMenuBgScrollY += D_002491EC;
-    if (gMenuBgScrollY >= 512.0f) {
-        gMenuBgScrollY -= 512.0f;
+    gMenuBgScrollStrip2 += D_002491EC;
+    if (gMenuBgScrollStrip2 >= 512.0f) {
+        gMenuBgScrollStrip2 -= 512.0f;
     }
 #endif
     switch (w->sub) {
@@ -7060,7 +6730,7 @@ void run_entry_three_page(TitleWork *w) {
         buf = ((u32)w + sizeof(TitleWork) + sizeof(DemoWork) + 0x3F) & ~0x3F;
 #ifdef VERSION_F2
         buf += load_event_list_to_addr(buf);
-        load_event_list((buf + 0x3F) & ~0x3F);
+        Item_LoadSpecialMessagesF2((buf + 0x3F) & ~0x3F);
 #else
         buf += load_item_message_event_list(buf);
         load_special_item_message_table((buf + 0x3F) & ~0x3F);
@@ -7079,12 +6749,11 @@ void run_entry_three_page(TitleWork *w) {
         load_font_and_start_text_list(7);
         set_text_no_shadow(1);
 #endif
-        /* The shooting records of player 1 and player 0 (func_350660 hits per 100 shots, func_350B80 count per shot;
-           neither decoded yet). */
-        gDemoWork->hits1 = func_350660(1);
-        gDemoWork->perShot1 = func_350B80(1);
-        gDemoWork->hits0 = func_350660(0);
-        gDemoWork->perShot0 = func_350B80(0);
+        /* The clear rate and the average virus gauge, both in per cent, that the records page shows. */
+        gDemoWork->clearRate1 = func_350660(1);
+        gDemoWork->averageVirus1 = func_350B80(1);
+        gDemoWork->clearRate0 = func_350660(0);
+        gDemoWork->averageVirus0 = func_350B80(0);
 #else
         w->sub++;
         set_active_font_no_shadow(1);
@@ -7105,18 +6774,15 @@ void run_entry_three_page(TitleWork *w) {
    new line starts lineH lower at the left; "<c0>" to "<c3>" change the colour: white, yellow, cyan, purple. (The font
    colour is written red, green, blue, see-through from its lowest byte up, so <c1>'s 0x80008080 is yellow and <c2>'s
    0x80808000 cyan.)
-   Called every frame by the records page and other COLLECTION text pages.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame by the records page and other COLLECTION text pages. */
 void draw_text_with_colour_tags(const char *text, s32 x, s32 y, s32 lineH) {
     char buf[256];
     char *d = buf;
     const char *str = text;
-    s32 left;
-    s32 len;
-    s32 half;
     s32 i;
+    s32 len;
+    s32 left;
+    s32 half;
     s32 n;
 
     buf[0] = 0;
@@ -7205,10 +6871,7 @@ char **get_hdd_install_msg_group(s32 a);
 char **get_hdd_status_msg_group(s32 id);
 
 /* Writes the hard disk page's Yes and No, the chosen one in red, with the mark between them.
-   Runs every frame of the hard disk install page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame of the hard disk install page. */
 static inline void DrawChoice(DemoPages *p) {
     char **msg = get_hdd_install_msg_group(3);
     s32 i;
@@ -7238,13 +6901,9 @@ static inline void DrawChoice(DemoPages *p) {
      10   the result: done, failed, or stopped; any button but the four directions leaves
      99   a hard disk error; the same buttons leave
      100  done: the caller closes the page
-   Name: worked out from what it does.
 
    match: page 1's answers are written out in full, while pages 2 and 5 share DrawChoice; with DrawChoice on page 1 too,
-   8 instructions differ.
-
-   Games: Both games.
-   Versions: Japanese. */
+   8 instructions differ. */
 void HddInstall_RunPage(DemoPages *p, void *task) {
     char buf[256];
     s32 y;
@@ -7483,10 +7142,7 @@ void MenuText_DrawList(void *items, s32 n, u32 color);
    4 tiles of 40 dots, or 5 by 5 of 32), with the hole left empty, and while a puzzle is being played the whole picture
    small in the corner as a guide.
    Runs every frame of the install's progress page, drawn by the install screen's drawing (collection_f1.c in File 1,
-   lists_f2.c in File 2).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   lists_f2.c in File 2). */
 void Puzzle_Draw(void) {
 #if defined(VERSION_F1_US) || defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
     /* match: the disc's code needs this order of the locals */
@@ -7568,10 +7224,7 @@ void Puzzle_Draw(void) {
 
 /* Moves a tile of the sliding puzzle into the hole, from the side dir gives (0 below, 1 above, 2 right, 3 left). Does
    nothing at the edge. Plays the move sound when `sound` is not 0 (the shuffle passes 0).
-   Runs when the player presses a direction in the puzzle, and 100 times in the shuffle.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when the player presses a direction in the puzzle, and 100 times in the shuffle. */
 void slide_puzzle_tile(s32 dir, s32 sound) {
     s32 row;
     s32 col;
@@ -7632,10 +7285,7 @@ found:
    Steps (gDemoWork->state): 0 start at picture 0, 4 by 4; 1 set up and shuffle; 2 the player plays; 3 show the picture,
    then the next one.
 
-   Runs every frame while the game copies itself to the hard disk (page 4 of HddInstall_RunPage).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame while the game copies itself to the hard disk (page 4 of HddInstall_RunPage). */
 void run_sliding_puzzle(TitleWork *w) {
     s32 i;
     s32 j;

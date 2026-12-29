@@ -1,7 +1,6 @@
-/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
-   libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* Carried over from SOCOM II's decomp: type and argument list macros that a few Sony files use, and that project's own
+   port, which is no part of Outbreak.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* <zport.h>: the switch between the matching build (Metrowerks 3.0b52 and ee-gcc, scored by
  * sccheck) and a native port (-DZ_PORT=1; docs/native-port-scope.md section 9). With Z_PORT 0 --
  * the PS2 build, the only one this tree scores -- every macro here is the tokens the source spelt
@@ -91,7 +90,6 @@ struct z_qword { unsigned int w[4]; } __attribute__((aligned(16)));
 
 /* what the C behind each asm site uses: fences, the EE's hardware hooks, VU0's register file and
  * its non-IEEE answers (M1) */
-#include "sdk/zport_ee.h"
 
 #ifdef __cplusplus
 /* a hot unit's register macro through the platform's direct calls instead of its trap (M3's frame

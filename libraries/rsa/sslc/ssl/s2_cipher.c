@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_cipher.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_cipher.c).
    SSL 2 record encryption and decryption with the connection's cipher context.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* ssl/s2_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,9 +67,7 @@
 /* SSL 2: scrambles a record about to be sent, or unscrambles one just received, in place.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by do_ssl_write and
-   ssl2_read.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl2_read. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_cipher.c ssl2_enc
 void ssl2_enc(s, send) SSL *s;
 int send;

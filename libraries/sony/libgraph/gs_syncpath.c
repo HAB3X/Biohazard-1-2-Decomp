@@ -3,8 +3,7 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/gs_syncpath.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libgraph_5.h"
 #define	D1_CHCR		((volatile u_int *)0x10009000)
@@ -54,9 +53,7 @@ extern char D_0021A3C0[];
    after far too long). When checking, one on-off value (bit) for each stage still busy: 1 and 2 the two copier lines
    (DMA channels), 4 VIF1 (the unit that unpacks drawing data), 8 VU1 (the small maths processor that prepares
    shapes), 0x10 the GIF (the graphics chip's way in).
-   Name: Sony's, from SOCOM II's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from SOCOM II's decomp. */
 // src: SOCOM2 src/lib/sdk/gs_syncpath.c sceGsSyncPath
 int sceGsSyncPath(int mode, u_short timeout)  {
 	u_int stat;

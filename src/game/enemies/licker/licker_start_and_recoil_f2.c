@@ -3,10 +3,7 @@
    hit and starting the first motion. File 1's are in licker.c and licker_choose_and_start.c.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "common.h"
 #include "thing.h"
@@ -33,10 +30,7 @@ void Licker_ChooseNextAction(Thing *t);
 
 /* Action 1 (moving about), step 14: the licker crawls up onto the ceiling. It runs every frame of the step; you see it
    crawl on in its running motion (7) until it clings to the ceiling (posture 2), then it starts an idle step. Pieces
-   10 and 11 first stand it up from its resting crouch (Licker_LeaveRestingPoseStep).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   10 and 11 first stand it up from its resting crouch (Licker_LeaveRestingPoseStep). */
 void Licker_WalkOntoCeilingStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -59,10 +53,7 @@ void Licker_WalkOntoCeilingStep(Thing *t) {
 }
 
 /* Action 3 (hurt), step 2: after a hard hit on the floor. It runs every frame of the step; you see the licker reel
-   back and fall over (motion 0x23), then it is down (action 4, step 0).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   back and fall over (motion 0x23), then it is down (action 4, step 0). */
 void Licker_RecoilFallStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -78,10 +69,7 @@ void Licker_RecoilFallStep(Thing *t) {
 }
 
 /* Action 4 (down), step 4: runs every frame while the licker settles on the floor (motion 0x2D). Then with health
-   left it lies on its other side (step 7), else it collapses dead (step 6).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   left it lies on its other side (step 7), else it collapses dead (step 6). */
 void Licker_LieDownStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -103,10 +91,7 @@ void Licker_LieDownStep(Thing *t) {
 /* Goes on after a hit, when the flinch or recoil animation ends (Licker_Flinch, Licker_RecoilStep call it). With no
    health left, or when its knock-down count (it builds with each hit; 1000 knocks it down) has reached 1000, it goes
    down (action 4, step 4). After the flinch whose motion is 0x21 (its flinches are motions 0x1F on) it crouches and
-   waits (action 1, step 10). Else it picks its next move.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   waits (action 1, step 10). Else it picks its next move. */
 void Licker_AfterHitStep(Thing *t) {
     if (t->hp <= 0 || t->knockDown >= 1000) {
         if (t->hp < 0) {
@@ -122,10 +107,7 @@ void Licker_AfterHitStep(Thing *t) {
 
 /* Starts the first animation of a licker the room has just placed, so you see it in the right pose: one placed down
    (action 4) lies in motion 0x2C (lying, step 3) or 0x30 (lying on its other side, other steps); any other stands in
-   motion 0, its idle. Who calls it: not found in the decompiled code yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   motion 0, its idle. Licker_InitF2 calls it. */
 void Licker_StartFirstMotion(Thing *t) {
     f32 z = 0.0f;
 
@@ -148,11 +130,8 @@ void Licker_StartFirstMotion(Thing *t) {
    - the side-steps (7 and 9): the sideways crawl that matches the one it had (motion 10 after 14 or 16, 11 after 15
      or 17);
    - any other: the idle (motion 0; 1 on the ceiling).
-   File 2 numbers its steps its own way: File 1's back-away (11) and walk onto the ceiling (17) are 14 here, and its
-   step 12 is gone.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2 numbers its steps its own way: File 1's walk onto the ceiling (17) is 14 here and its side-step 12 is 9; its
+   back-away (11) is not in File 2. */
 void Licker_RestoreStepMotion(Thing *t, s8 kind) {
     switch (kind) {
     case 1:

@@ -8,17 +8,14 @@
    of the library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns
    packed sound data back into sound values; AHX and AC-3 are two other ways of packing sound (AHX mostly for speech,
    AC-3 for surround sound).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define ADXB_SetAhxInSj notify_optional_AHX_plugin_of_outer_input_stream_replacement
 #include "cri/adx_bahx.h"
 #include "cri/adx_bsc.h"
 
 /* Sets the pipe a sound decoder takes its packed data from (a pipe is CRI's holder for data on its way from one part
    to another), and tells the AHX and AC-3 parts about it too. adxt_start_sj runs it when a sound player starts.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c ADXSJD_SetInSj
 void ADXSJD_SetInSj(ADXSJD sjd, SJ sj) {
     sjd->sji = sj;
@@ -28,18 +25,14 @@ void ADXSJD_SetInSj(ADXSJD sjd, SJ sj) {
 
 /* Gives the sampling rate (sound values a second) of the sound a decoder is working on. The game asks it for a
    sound's time and rate (ADXT_GetTime, ADXT_GetSfreq), and a sound player when its sound starts.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c ADXSJD_GetSfreq
 Sint32 ADXSJD_GetSfreq(ADXSJD sjd) {
     return ADXB_GetSfreq(sjd->adxb);
 }
 
 /* Gives how many sound values of one channel a block of the decoder's sound holds.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c ADXSJD_GetBlkSmpl
 Sint32 ADXSJD_GetBlkSmpl(ADXSJD sjd) {
     return ADXB_GetBlkSmpl(sjd->adxb);

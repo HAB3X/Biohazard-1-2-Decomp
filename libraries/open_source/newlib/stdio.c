@@ -3,17 +3,14 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/stdio.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "libc/newlib_stdio.h"
 #include "libc/newlib_syscalls.h"
 
 
 /* The C library's standard "read" step for a file: reads from the system and moves the file's remembered position on.
    A failed read makes the remembered position untrusted. In: `cookie`, the file; `buf`, `n`. Out: the bytes read, or
-   -1.
-   Games: Both games.
-   Versions: Japanese. */
+   -1. */
 // src: DW4 src/newlib/stdio.c __sread
 int __sread(void *cookie, char *buf, int n) {
     FILE *fp = cookie;
@@ -30,9 +27,7 @@ int __sread(void *cookie, char *buf, int n) {
 
 
 /* The C library's standard "write" step for a file. A file opened to add to is first moved to its end. The remembered
-   position is no longer trusted afterwards. In: `cookie`, the file; `buf`, `n`. Out: the bytes written, or -1.
-   Games: Both games.
-   Versions: Japanese. */
+   position is no longer trusted afterwards. In: `cookie`, the file; `buf`, `n`. Out: the bytes written, or -1. */
 // src: DW4 src/newlib/stdio.c __swrite
 int __swrite(void *cookie, const char *buf, int n) {
     FILE *fp = cookie;
@@ -48,9 +43,7 @@ long _lseek_r(struct _reent *ptr, int fd, long offset, int whence);
 
 
 /* The C library's standard "move" step for a file; it also remembers the new position. In: `cookie`, the file;
-   `offset`; `whence`, what the offset counts from. Out: the new position, or -1.
-   Games: Both games.
-   Versions: Japanese. */
+   `offset`; `whence`, what the offset counts from. Out: the new position, or -1. */
 // src: DW4 src/newlib/stdio.c __sseek
 long __sseek(void *cookie, long offset, int whence) {
     FILE *fp = cookie;
@@ -67,9 +60,7 @@ long __sseek(void *cookie, long offset, int whence) {
 }
 
 
-/* The C library's standard "close" step for a file. Out: 0, or -1.
-   Games: Both games.
-   Versions: Japanese. */
+/* The C library's standard "close" step for a file. Out: 0, or -1. */
 // src: DW4 src/newlib/stdio.c __sclose
 int __sclose(void *cookie) {
     FILE *fp = cookie;

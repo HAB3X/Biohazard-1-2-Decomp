@@ -3,10 +3,7 @@
 
    The dead action has a dozen steps, one for each way of dying; Actor_RunDeadAction in hurt_die_without_motion.c lists
    them all. The three here need no animation: the character is marked dead, and one of them also hides it. See hurt.c
-   for how actions, steps and pieces work.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   for how actions, steps and pieces work. */
 
 #include "common.h"
 #include "ver.h"
@@ -30,12 +27,9 @@
    What the player sees: the character vanishes.
    When the game runs it: once a frame while the character is in action 4, step 7; only the first call does anything.
    In: o, the character. Out: nothing; the character itself is changed.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Char_RemoveDeadFromGame(DrawObjFull *o) {
-    /* Every frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* Every frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, and one more movement flag (0x10, what it does is not known yet). It can never be hit again. */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
@@ -75,11 +69,7 @@ void Char_RemoveDeadFromGame(DrawObjFull *o) {
    In: o, the character. Out: nothing; the character itself is changed.
 
    How it differs from Char_RemoveDeadFromGame above: the character is not hidden, status flag 0x1000 is not set, and
-   the local player's sound and "out" note are added.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   the local player's sound and "out" note are added. */
 void Actor_DieVisible(DrawObjFull *o) {
     /* Every frame: the same five movement flags as Char_RemoveDeadFromGame above, and it can never be hit again. */
     o->moveFlags |= 0x1F;
@@ -121,13 +111,9 @@ void Actor_DieVisible(DrawObjFull *o) {
    What the player sees: the character stays in sight, dead; for the character played on this machine its own sound
    plays and the game notes that this player is out.
    When it runs: once a frame while the character is in step 11 of the dead action (Actor_RunDeadAction).
-   In: o, the character. Out: nothing; the character itself is changed.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the character. Out: nothing; the character itself is changed. */
 void Actor_DieVisibleB(DrawObjFull *o) {
-    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
+    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nobody pushes it, it moves
        as far as its animation does, and flag 0x10, not known yet), and it can never be hit again. */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;

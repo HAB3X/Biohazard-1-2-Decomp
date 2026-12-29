@@ -8,8 +8,7 @@
    (installs a routine as a system call, a numbered request to the console's built-in program) and Copy (makes system
    call 0x5A). The symbol lists need one name each, so they carry Syphon Filter's decomp's numbers: this part's are the
    fourth copies, kCopy_void_4, setup_void_4 and Copy_void_4.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define kCopy kCopy_void_4
 #define setup setup_void_4
 
@@ -36,10 +35,7 @@ int Copy_void_4(void *dst, const void *src, int size);
 /* Copies a block of memory one byte at a time. It is made to run inside the console's built-in program, where the
    ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0. It runs
    when SetArg calls Copy_void_4, before the game starts another program.
-   Name: Sony's, from Capcom Fighting Evolution's symbol list (kCopy; the fourth private copy, see the file top).
-   How the games differ: File 2 also builds its own copy, in libkernl_8_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Capcom Fighting Evolution's symbol list (kCopy; the fourth private copy, see the file top). */
 // src: DW4 src/sony/libkernl/exit.c kCopy
 int kCopy(unsigned char *dst, unsigned char *src, unsigned int size) {
     unsigned int i;
@@ -57,9 +53,7 @@ void setup(int number, void *handler);
 /* Writes a program's name and its start-up words into the area where the console's built-in program expects them,
    before the game hands over to another program.
    In: `filename`, the program; `argc`, `argv`, the words. Out: the copied name.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/exit.c SetArg
 char *SetArg(const char *filename, int argc, char **argv) {
     char **slot = (char **)_kExecArg;
@@ -93,9 +87,7 @@ char *SetArg(const char *filename, int argc, char **argv) {
 /* Puts the processor's memory map (its table of which addresses lead to which memory, the TLB; InitTLB is the
    console's call that resets it) back to its start-up state, the last step before the game hands the console to
    another program.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/exit.c TerminateLibrary
 void TerminateLibrary(void) {
     InitTLB();
@@ -107,9 +99,7 @@ extern char D_0021A8D0[]; /* an empty text: the program name SetArg stores when 
 /* Starts another program that is already in memory, in place of this one. In: `entry`, where it starts; `gp`, its data
    place ($gp, the setting its code uses to find its own data); `argc`, `argv`, its start-up words. Out: the
    console's result if the hand-over fails.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/exit.c ExecPS2
 int ExecPS2(void *entry, void *gp, int argc, char **argv) {
     int result;
@@ -123,9 +113,7 @@ int ExecPS2(void *entry, void *gp, int argc, char **argv) {
 
 /* Loads another program from the disc and runs it in place of this one. It does not return. In: `filename`, the
    program; `argc`, `argv`, its start-up words.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/exit.c LoadExecPS2
 void LoadExecPS2(const char *filename, int argc, char **argv) {
     /* Store the name and start-up words, reset the memory map, and ask the console to load and switch. */
@@ -136,10 +124,7 @@ void LoadExecPS2(const char *filename, int argc, char **argv) {
 
 
 /* Ends the program and returns to the console's own start screen. In: `status`, a number saying how it ended.
-   Name: Sony's, from Monster Hunter's symbol list.
-   How the games differ: File 2 also builds its own copy, in libkernl_9_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/exit.c Exit
 void Exit(int status) {
     TerminateLibrary();
@@ -150,9 +135,7 @@ void Exit(int status) {
 extern char D_0021A8D0[];
 
 /* Ends the program and starts the console's own menu. In: `argc`, `argv`, words for the menu.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/exit.c ExecOSD
 void ExecOSD(int argc, char **argv) {
     SetArg(D_0021A8D0 /* "" */, argc, argv);

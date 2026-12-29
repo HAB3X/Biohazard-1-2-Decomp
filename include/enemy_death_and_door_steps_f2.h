@@ -13,9 +13,7 @@
 
 extern u8 gFrameStep;
 extern u16 gOptionsRoom[];
-extern EnemyRowByte D_0071A074[];    /* by set: how it died */
 extern SpeedRow gEnemySpeeds[];
-extern EnemyRowByte D_0071A05A[];    /* by set: how it comes back */
 extern s8 D_0024B2A0;
 extern f32 D_0024B2E4;
 extern f32 D_0024B2E0;
@@ -34,15 +32,15 @@ s32 Thanatos_ScriptedTryRetarget();
 void Scissortail_StartMotion();
 void Scissortail_SetAction();
 u8 *Epp_LookUpRespawnPoint();
-s32 func_00708AF0();
+s32 Enemy41_IsWayToPointBlockedB();
 s16 Enemy_TurnTowardPosF2();
 s16 Enemy_RandomWaitFrames();
 s16 Enemy_RollWaitByDifficulty();
 void Scissortail_PickStepVariantF2();
 void Enemy41_StartMotion(Thing *, s32, u8, f32, f32);
 s32 read_zone_link_endpoint();
-void func_00701FE0();
-void Npc_PickRouteSpot();
+void Enemy41_ChooseNext();
+void Enemy_MoveGroupThroughDoor();
 void Enemy41_GlideToDoor();
 
 void GammaHunter_StepDieForward(ActorF2 *o);

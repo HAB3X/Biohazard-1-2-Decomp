@@ -33,7 +33,7 @@ typedef struct {
 
 extern u16 gOptionsRoom[];
 extern DoorBits D_0048AFB4[];
-extern s16 D_004776E0[][0x20];
+extern s16 gRoomCountersF2[][0x20];
 extern DoorByte D_47972B[];
 extern DoorShort gDoorBroken[];
 extern RoomModelMats D_00470090;

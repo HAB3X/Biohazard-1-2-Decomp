@@ -5,10 +5,7 @@
 
    The overlay numbers (also in task.c): 0 SUBMAIN, 1 DEMO, 2 GAME, 3 NETWK (these at 0x540000), 4 NETDNAS, 5 NETHTTP
    (at 0x6C0000), 6 EDITOR, 7 NETAQ, 8 SINGLE (at 0x820000). File 2 has 6 INSDNAS (at 0x6C0000), no 7, 8 SINGLE and 9
-   NETAQ.
-
-   Games: Both games.
-   Versions: Japanese. */
+   NETAQ. */
 #include "cri.h"
 #include "sce.h"
 #include "ps2mem.h"
@@ -37,40 +34,40 @@ void MWo3_Init(void *image, s32 size);   /* Metrowerks runtime: clears bss, runs
 extern const char D_0022A798[];    /* "BIN\\%d.DAT": File 2 names its overlays by number */
 #endif
 #if defined(VERSION_F1_PAL)
-#define OVL_GAME 5
-#define CASE_OVL_LOW case 1: case 2: case OVL_GAME
+#define OVL_NETWK 5
+#define CASE_OVL_LOW case 1: case 2: case OVL_NETWK
 #define CASE_OVL_MID case 6: case 7
-#define OVL_MID_IN_GAME 8
+#define OVL_MID_WITH_NETWK 8
 #define CASE_OVL_HIGH case 3: case 4: case 9
 #define OVL_NETDNAS 6
 #define IS_PACKED(ovl) ((ovl) != 6 && (ovl) != 7 && (ovl) != 8)
 #elif defined(VERSION_F1_US)
-#define OVL_GAME 3
-#define CASE_OVL_LOW case 1: case 2: case OVL_GAME
+#define OVL_NETWK 3
+#define CASE_OVL_LOW case 1: case 2: case OVL_NETWK
 #define CASE_OVL_MID case 4: case 5
-#define OVL_MID_IN_GAME 6
+#define OVL_MID_WITH_NETWK 6
 #define CASE_OVL_HIGH case 7: case 8: case 9
 #define OVL_NETDNAS 6
 #define IS_PACKED(ovl) ((ovl) != 4 && (ovl) != 5 && (ovl) != 6)
 #elif defined(VERSION_F2_PAL)   /* 10 on: the languages' overlays, in a slot of their own */
-#define OVL_GAME 3
-#define CASE_OVL_LOW case 2: case OVL_GAME
+#define OVL_NETWK 3
+#define CASE_OVL_LOW case 2: case OVL_NETWK
 #define CASE_OVL_MID case 4: case 6
-#define OVL_MID_IN_GAME 5
+#define OVL_MID_WITH_NETWK 5
 #define CASE_OVL_HIGH case 7: case 8: case 9
 #define OVL_NETDNAS 4
 #elif defined(VERSION_F2)
-#define OVL_GAME 3
-#define CASE_OVL_LOW case 1: case 2: case OVL_GAME
+#define OVL_NETWK 3
+#define CASE_OVL_LOW case 1: case 2: case OVL_NETWK
 #define CASE_OVL_MID case 4: case 6
-#define OVL_MID_IN_GAME 5
+#define OVL_MID_WITH_NETWK 5
 #define CASE_OVL_HIGH case 7: case 8: case 9
 #define OVL_NETDNAS 4
 #else
-#define OVL_GAME 3
-#define CASE_OVL_LOW case 1: case 2: case OVL_GAME
+#define OVL_NETWK 3
+#define CASE_OVL_LOW case 1: case 2: case OVL_NETWK
 #define CASE_OVL_MID case 4
-#define OVL_MID_IN_GAME 5
+#define OVL_MID_WITH_NETWK 5
 #define CASE_OVL_HIGH case 6: case 7: case 8
 #define OVL_NETDNAS 4
 #endif
@@ -90,9 +87,7 @@ extern u8 gLastNetOverlay[];     /* the network overlay last loaded (4 to 6), al
    parts) just read from the disc to the address it runs at and starts it: MWo3_Init clears its working memory (the part
    of it that starts empty) and runs its start-up code. Answers 1 when done, 0 when the file is not an overlay (it must
    start with "MWo") or is empty. load_overlay runs it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 load_mwo_image_and_init(OvlHeader *h) {
     s32 size;
     u32 load;
@@ -112,9 +107,7 @@ s32 load_mwo_image_and_init(OvlHeader *h) {
 
 /* Reads a whole file from the disc into buf, waiting until it is open and then until it is read (no other work goes on
    meanwhile). Always answers 1. load_overlay runs it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 read_whole_file_polled(const char *name, void *buf) {
     char path[2048];
     ADXF adxf;
@@ -135,14 +128,11 @@ s32 read_whole_file_polled(const char *name, void *buf) {
 
    Overlay 0 is SUBMAIN: loading it also notes the three ranges as empty. Loading overlay 2 empties the middle range
    (0x6C0000), since overlay 2 covers it too. NETDNAS (and File 2's INSDNAS) loads only when GAME is not in, since GAME
-   also covers their range; NETHTTP loads only with NETWK. An overlay already in is not loaded again.
-   Name: worked out from what it does.
+   also covers their range; NETHTTP loads only with NETWK. In the low and high ranges an overlay already in is not
+   loaded again.
 
    How the games differ: File 1 reads each overlay by its name from gOverlayPaths; File 2 reads "BIN\N.DAT", with N the
-   overlay's number. The numbers of the last three differ (see the top of this file).
-
-   Games: Both games.
-   Versions: Japanese. */
+   overlay's number. The numbers of the last three differ (see the top of this file). */
 void load_overlay(u32 ovl) {
     s8 *slot;
     void *buf;
@@ -174,7 +164,7 @@ void load_overlay(u32 ovl) {
         break;
     CASE_OVL_MID:
         /* NETDNAS (File 2 also INSDNAS): only while DEMO, NETWK or nothing is in the lowest range. */
-        if (gOverlayLow != OVL_GAME && gOverlayLow != 1 && gOverlayLow != -1) {
+        if (gOverlayLow != OVL_NETWK && gOverlayLow != 1 && gOverlayLow != -1) {
             return;
         }
 #ifdef VERSION_F2_PAL
@@ -184,9 +174,9 @@ void load_overlay(u32 ovl) {
 #endif
         slot = &gOverlayMid;
         break;
-    case OVL_MID_IN_GAME:
+    case OVL_MID_WITH_NETWK:
         /* NETHTTP: only with NETWK. */
-        if (gOverlayLow != OVL_GAME) {
+        if (gOverlayLow != OVL_NETWK) {
             return;
         }
 #ifdef VERSION_F2_PAL
@@ -227,10 +217,7 @@ void load_overlay(u32 ovl) {
 }
 
 /* Answers 1 when overlay id is in the range slot names (0 the one at 0x540000, 1 the one at 0x820000, 2 the network
-   overlay last loaded), else 0. The text, save and online code asks it before calling code that lives in an overlay.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   overlay last loaded), else 0. The text, save and online code asks it before calling code that lives in an overlay. */
 s32 is_overlay_loaded(s32 id, s32 slot) {
     switch (slot) {
     case 0:
@@ -253,20 +240,14 @@ s32 is_overlay_loaded(s32 id, s32 slot) {
 }
 
 /* Loads overlay 4 (NETDNAS, the online disc check) and notes it as the network overlay to come back to. Runs before the
-   disc check, from the title and the network screens.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   disc check, from the title and the network screens. */
 void load_netdnas_overlay(void) {
     load_overlay(OVL_NETDNAS);
     gLastNetOverlay[0] = OVL_NETDNAS;
 }
 
 /* Loads overlay 5 (NETHTTP, the web pages) and notes it as the network overlay to come back to. Runs when the network
-   screens open the web pages.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   screens open the web pages. */
 void load_overlay_5_and_record(void) {
     load_overlay(5);
     gLastNetOverlay[0] = 5;

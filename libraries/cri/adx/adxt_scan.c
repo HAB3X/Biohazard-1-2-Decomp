@@ -4,8 +4,7 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
    Words used here: a channel is one track of a sound, such as the left or the right; the sound player (ADXT) plays one
    sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxt.h"
 #include "cri/adxerrs.h"
 
@@ -17,9 +16,7 @@ extern char E02080838_ADXT_SetReloadTime_parameter_error[];
    and its rate in sound values (samples) a second. The seconds become whole 2,048-byte blocks (an ADX block holds 32
    sound values of one channel in 18 bytes); the limit is the whole input area at most. A missing player is reported as
    an error. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void ADXT_SetReloadTime(AdxtObj *adxt, float time, int nch, int sfreq) {
     int nsct;
 
@@ -32,9 +29,7 @@ void ADXT_SetReloadTime(AdxtObj *adxt, float time, int nch, int sfreq) {
 }
 
 /* Sets how low a sound player lets its stock of packed sound fall before reading more, in 2,048-byte blocks. A missing
-   player is reported as an error.
-   Games: Both games.
-   Versions: Japanese. */
+   player is reported as an error. */
 // src: DW4 src/cri/adxt.c ADXT_SetReloadSct
 void ADXT_SetReloadSct(AdxtObj *adxt, int minsct) {
     if (adxt == 0) {

@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > game flow > room change > game_phase_play_message_f1.c */
-/* File 1's phase 4: a message (cutscene) plays, then the room loads again.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* File 1's phase 4: a message (cutscene) plays, then the room loads again. */
 
 #include "common.h"
 #include "ver.h"
@@ -38,10 +36,7 @@ s32 Session_GetModeByJump(void);    /* SLES_515.89's main program, 0x1A8600: a j
    3 play the message until it ends, running its characters, enemies, faces, doors and effects each frame;
    4 the scenario ends here when the "end the scenario" request (gGame.endScenario) or ownCharOut (our character is out)
      is set, else open the message screen;
-   5 free the scene's models, load the room again, fade in and go back to phase 2.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   5 free the scene's models, load the room again, fade in and go back to phase 2. */
 void GamePhase_PlayMessage(void) {
     GameState *g = &gGame;
     DrawObjFull *p;
@@ -60,7 +55,7 @@ void GamePhase_PlayMessage(void) {
         configure_stream_channel_level_ramp(0, 0, 10);
         configure_stream_channel_level_ramp(1, 0, 10);
         LevelFade_ToColour(0x10, 0xFF000000);
-        run_pending_player_resets();
+        Door_ReleaseWaitingPlayers();
         g->step++;
         break;
     case 1:
@@ -102,10 +97,10 @@ void GamePhase_PlayMessage(void) {
             MsgPlay_UpdateActors(D_0035FFFF[0]);
             Enemy_UpdateAll();
             Face_UpdateMotion();
-            Players_RunTransition();
+            Msg_PoseCharacters();
             Npcs_PoseSkeletons();
             Enemies_PoseSkeletons();
-            Players_FinishFaces();
+            Msg_FinishFaces();
             Room_UpdateDoorsAndSwitches();
             Actor_UpdateActiveBank();
             func_005437C0();
@@ -113,14 +108,14 @@ void GamePhase_PlayMessage(void) {
             run_four_active_large_callbacks();
         }
         break;
-    /* The scene ended the scenario (unk29), or our character is out: go to the scenario's end. */
+    /* The scene ended the scenario (endScenario), or our character is out: go to the scenario's end. */
     case 4:
         if (g->endScenario != 0) {
             MsgPlay_End();
             g->unkA6 = 1;
             g->ownCharOut = 0;
             gOptions.scenario = D_0035FFFB[0];
-            route_session_op_810AC0_or_812B80();
+            Session_End();
             GamePhase_Enter(GAME_PHASE_SCENARIO_END);
             stop_pad0_vibration();
             break;
@@ -130,7 +125,7 @@ void GamePhase_PlayMessage(void) {
             g->unkA6 = 1;
             g->endScenario = 1;
             gOptions.scenario = D_0035FFFB[0];
-            route_session_op_810AC0_or_812B80();
+            Session_End();
             GamePhase_Enter(GAME_PHASE_SCENARIO_END);
             stop_pad0_vibration();
             break;
@@ -155,8 +150,8 @@ void GamePhase_PlayMessage(void) {
         } else {
             g->charactersSetUp = 1;
         }
-        if (gGame.unk37 == 0) {
-            g->unk37 = 3;
+        if (gGame.entryKind == 0) {
+            g->entryKind = 3;
         }
         Room_Reload();
         gOptions.doorTaken = 0;

@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > a_modular_ops.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_modular_ops.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/a_modular_ops.c
 /*
@@ -17,9 +16,7 @@
    library's own.
    Name: RCOM's own name, from its published source (a_modular_ops.c of RCOM 1.1.0), whose code has the same bytes.
    File 2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check
-   (DNAS), before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (DNAS), before you can play online. */
 void A_SetModularOperations(AModOpFn *ops, AModOpFn modExp, AModOpFn modExpCRT,
                             AModOpFn modExpMultiPrimeCRT, AModOpFn modInvert,
                             AModOpFn modularReduce, AModOpFn computeGCD,

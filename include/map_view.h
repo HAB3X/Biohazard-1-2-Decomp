@@ -19,7 +19,7 @@ typedef struct {
     s16 blink;          /* 0x0E: the marks of the other players step through four pictures by its bits 2-3 */
     u8 unk10[0x14 - 0x10];
     u8 floor;           /* 0x14: the floor shown */
-    u8 nrooms;          /* 0x15 */
+    u8 floorCount;    /* 0x15: how many floors there are to step through */
     s16 centreX;        /* 0x16: what is in the middle of the screen */
     s16 centreY;        /* 0x18 */
     u8 here;            /* 0x1A: the floor we are on */
@@ -51,7 +51,9 @@ typedef struct {
     u8 markShown[4];    /* 0x70: whether a mark's room is on the floor shown */
     u8 markRoom[4];     /* 0x74: the rooms with a mark, and how long the mark stays */
     s32 markTime[4];    /* 0x78 */
-    u8 unk88[0xB8 - 0x88];
+    f32 markX[4];       /* 0x88: where in the room each mark stands */
+    f32 markY[4];       /* 0x98 */
+    f32 markZ[4];       /* 0xA8 */
     s8 floorName[0x20]; /* 0xB8 */
     s8 areaName[0x20];  /* 0xD8 */
     s8 roomName[0x30];  /* 0xF8: the room in the middle of the screen */

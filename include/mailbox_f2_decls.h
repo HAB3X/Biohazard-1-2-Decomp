@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > mailbox_f2_decls.h */
+/* FILE 2 ONLY | include > mailbox_f2_decls.h */
 #ifndef MAILBOX_F2_DECLS_H
 #define MAILBOX_F2_DECLS_H
 

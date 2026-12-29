@@ -5,12 +5,9 @@
 #include "common.h"
 #include "type_45_motion_events_f2.h"
 
-/* Plays the steps and sounds of motions 0x64 to 0x73 on their frames; what it calls out in motion 0x69 goes by
-   what it is doing.
-   Runs as entry 45 of the table that Enemy_RunMotionEvents reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Plays the steps and sounds of motions 0x64 to 0x73 on their frames, and starts their attacks; the attack in motion
+   0x69 goes by what it is doing.
+   Runs as entry 45 of the table that Enemy_RunMotionEvents reads. */
 void Enemy45_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:

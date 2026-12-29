@@ -21,7 +21,7 @@ static inline void TurnWider(ActorF2 *o) {
 
     if ((o->unk9A += 0x80) >= 0x2000) {
         o->unk9A = 0x2000;
-        d = Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1];
+        d = Geom_HeadingTo(o->pos, o->goalPos) - o->rot[1];
         if (d < 0) {
             d += 0x10000;
         }
@@ -41,10 +41,7 @@ static inline void TurnWider(ActorF2 *o) {
 }
 
 /* Flies to a spot of the room, along the nav points while something is in between, and turns wider and wider at each.
-   Runs as entry 1 of the table that Enemy_UpdateTouchSounds reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that Enemy_UpdateTouchSounds reads. */
 void Enemy48_StepFlyToSpot(ActorF2 *o) {
     s32 hit;
     Vec3 from;
@@ -54,30 +51,30 @@ void Enemy48_StepFlyToSpot(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        Nav_GetNodePos(&from, (u8)flGetHierarchySI(o->pos, -1));
+        Nav_GetNodePos(&from, (u8)Nav_NearestNodeInGroup(o->pos, -1));
         to = D_0074E948;
         to.y += 50.0f;
         if (Coll_IsBlockedOnGrid0(&from.x, &to.x, 0x20FFFF, 0, &hit) == 1) {
-            o->unkCB7 = Nav_NextPoint(o->unkC60, &D_0074E948.x, o->pos);
+            o->nextNode = Nav_NextPoint(o->goalPos, &D_0074E948.x, o->pos);
             o->timer0 = 0;
         } else {
-            *(Vec3 *)o->unkC60 = D_0074E948;
+            *(Vec3 *)o->goalPos = D_0074E948;
             o->timer0 = 1;
         }
-        o->unkC60[1] += 50.0f;
+        o->goalPos[1] += 50.0f;
         Enemy_PlayOrContinueMotion(o, 0);
         Actor_SetTrackRestartMarks(o);
     case 1:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
-        Enemy_TurnTowardPoint(o, o->unkC60, 0x1000);
+        Enemy_TurnTowardPoint(o, o->goalPos, 0x1000);
         FlyAhead(o, &step);
-        if (o->pos[1] > o->unkC60[1] + 100.0f) {
+        if (o->pos[1] > o->goalPos[1] + 100.0f) {
             o->pos[1] -= 12.0f;
-        } else if (o->pos[1] < o->unkC60[1]) {
+        } else if (o->pos[1] < o->goalPos[1]) {
             o->pos[1] += 12.0f;
         }
-        if (o->pos[1] <= o->unkC60[1] + 100.0f && !(o->pos[1] < o->unkC60[1]) &&
-            Enemy_IsPointWithinRange(o->unkC60, o->pos, 80.0f) != 0) {
+        if (o->pos[1] <= o->goalPos[1] + 100.0f && !(o->pos[1] < o->goalPos[1]) &&
+            Enemy_IsPointWithinRange(o->goalPos, o->pos, 80.0f) != 0) {
             if (o->timer0 != 0) {
                 Enemy_SwitchAction(o, 1, 0);
             } else {
@@ -91,17 +88,17 @@ void Enemy48_StepFlyToSpot(ActorF2 *o) {
         break;
     case 2:
         o->act[2]++;
-        from = *(Vec3 *)o->unkC60;
+        from = *(Vec3 *)o->goalPos;
         to = D_0074E948;
         to.y += 50.0f;
         if (Coll_IsBlockedOnGrid0(&from.x, &to.x, 0x20FFFF, 0, &hit) == 1) {
-            o->unkCB7 = Nav_NextPoint(o->unkC60, &D_0074E948.x, &from.x);
+            o->nextNode = Nav_NextPoint(o->goalPos, &D_0074E948.x, &from.x);
             o->timer0 = 0;
         } else {
-            *(Vec3 *)o->unkC60 = D_0074E948;
+            *(Vec3 *)o->goalPos = D_0074E948;
             o->timer0 = 1;
         }
-        o->unkC60[1] += 50.0f;
+        o->goalPos[1] += 50.0f;
     case 3:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         TurnWider(o);
@@ -111,10 +108,7 @@ void Enemy48_StepFlyToSpot(ActorF2 *o) {
 }
 
 /* Flies from nav point to nav point, and turns wider and wider at each.
-   Runs as entry 2 of the table that Enemy_UpdateTouchSounds reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Enemy_UpdateTouchSounds reads. */
 void Enemy48_StepFlyRoute(ActorF2 *o) {
     Vec3 from;
     Vec3 step;
@@ -122,32 +116,32 @@ void Enemy48_StepFlyRoute(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        o->unkCB7 = flGetHierarchySI(o->pos, -1);
-        o->unkCB6 = o->unkCB7;
-        o->unkCB7 = Nav_NeighbourToward(o->unkC60, o->pos, o->unkCB6, 0, -1, o->rot[1]);
-        o->unkC60[1] += 50.0f;
+        o->nextNode = Nav_NearestNodeInGroup(o->pos, -1);
+        o->node = o->nextNode;
+        o->nextNode = Nav_NeighbourToward(o->goalPos, o->pos, o->node, 0, -1, o->rot[1]);
+        o->goalPos[1] += 50.0f;
         Enemy_PlayOrContinueMotion(o, 0);
         Actor_SetTrackRestartMarks(o);
     case 1:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
-        Enemy_TurnTowardPoint(o, o->unkC60, 0x1000);
+        Enemy_TurnTowardPoint(o, o->goalPos, 0x1000);
         FlyAhead(o, &step);
-        if (o->pos[1] > o->unkC60[1] + 100.0f) {
+        if (o->pos[1] > o->goalPos[1] + 100.0f) {
             o->pos[1] -= 12.0f;
-        } else if (o->pos[1] < o->unkC60[1]) {
+        } else if (o->pos[1] < o->goalPos[1]) {
             o->pos[1] += 12.0f;
         }
-        if (o->pos[1] <= o->unkC60[1] + 100.0f && !(o->pos[1] < o->unkC60[1]) &&
-            Enemy_IsPointWithinRange(o->unkC60, o->pos, 80.0f) != 0) {
+        if (o->pos[1] <= o->goalPos[1] + 100.0f && !(o->pos[1] < o->goalPos[1]) &&
+            Enemy_IsPointWithinRange(o->goalPos, o->pos, 80.0f) != 0) {
             o->act[2]++;
         }
         break;
     case 2:
         o->act[2]++;
-        o->unkCB6 = o->unkCB7;
-        from = *(Vec3 *)o->unkC60;
-        o->unkCB7 = Nav_NeighbourToward(o->unkC60, &from.x, o->unkCB6, 0, -1, o->rot[1]);
-        o->unkC60[1] += 50.0f;
+        o->node = o->nextNode;
+        from = *(Vec3 *)o->goalPos;
+        o->nextNode = Nav_NeighbourToward(o->goalPos, &from.x, o->node, 0, -1, o->rot[1]);
+        o->goalPos[1] += 50.0f;
         o->unk9A = 0x400;
     case 3:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);

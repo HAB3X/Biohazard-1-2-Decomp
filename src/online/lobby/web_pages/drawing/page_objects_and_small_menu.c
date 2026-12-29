@@ -2,9 +2,7 @@
 /* NETWK.BIN: two of the lobby web browser's draw jobs (each page object, a thing the browser keeps and draws, has one
    in BrowserObj.draw). DlgPage_Draw draws the page: every item's background from the last to the first, then each item,
    shading the chosen one. DlgMenu_Draw draws the small three-line menu window over the page. Both run every frame; an
-   object's state 0 is hidden, 1 drawn, 99 finished (the object is given back).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   object's state 0 is hidden, 1 drawn, 99 finished (the object is given back). */
 #include "common.h"
 #include "netwk_ver.h"
 #include "capcom/browser.h"
@@ -22,10 +20,7 @@
    the first items' backgrounds end on top), then the items themselves in order, with a faint see-through blue (colour
    0x400000FF: blue at a quarter strength) over the one the cursor has chosen, then any open drop-down list. Nothing is
    drawn on a plain page (one of the game's data pages, which set_csv_block_kind marks plain). State 0 draws nothing;
-   99 gives the object back.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   99 gives the object back. */
 void DlgPage_Draw(BrowserObj *obj) {
     u16 i;
     BrowserObj *item;
@@ -73,13 +68,10 @@ void DlgPage_Draw(BrowserObj *obj) {
     Font_DoNothing();
 }
 
-/* Draws the lobby web browser's small menu: a window 200 dots wide and 110 high with three choices (back to the page,
-   leave, close; lines 0 to 2 of the browser's text table 3), and a thin box round the choice under the cursor. Runs
-   every frame while the menu is open (the player opened it over a page). State 0 draws only the page's frame and fade
-   behind it; 99 gives the object back.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Draws the lobby web browser's small menu: a window 200 dots wide and 110 high with three choices (reload, leave
+   the network, exit; lines 0 to 2 of the browser's text table 3), and a thin box round the choice under the cursor.
+   Runs every frame while the menu is open (the player opened it over a page). State 0 draws only the page's frame and
+   fade behind it; 99 gives the object back. */
 void DlgMenu_Draw(BrowserObj *obj) {
     u8 i;
     f32 y;

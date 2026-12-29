@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B6FF0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define _sceMcFatGetFreeClustSize func_00182E98
 #define _sceMcFatReadFatData func_00182A70
 typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0x88]; int f890; int f894; } MC2Cache;
@@ -16,9 +15,7 @@ int __attribute__((weak, section(".dtors_drop"))) _sceMcFatReadFatData(int idx, 
 /* Counts how many blocks (clusters, 1,024 bytes each) are free on a memory card. The save screens show this as the
    room left. In: `idx`, the card; `err`, where to put an error code. Out: the count.
    Looking at a card, creating a file and writing a file call it.
-   Name: Sony's, from Viewtiful Joe's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. */
 // src: SYPHON src/lib/func_002B6FF0.c _sceMcFatGetFreeClustSize
 int _sceMcFatGetFreeClustSize(int idx, int *err) {
     MC2Super *sb = &D_00216018[idx];

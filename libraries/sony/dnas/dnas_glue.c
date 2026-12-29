@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnas_glue.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* netdnas: small pieces around the DNAS library's socket and IOP code. */
 
 #ifdef VERSION_F2
@@ -42,17 +41,13 @@ extern s32 func_007338B0(s32 a);
 
 /* Does nothing.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). A stand-in the library keeps where a
-   step needs a function; no call to it was found yet.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   step needs a function; no call to it was found yet. */
 void func_006CD690(void) {
 }
 
 /* Counts one user fewer of a shared lock in the disc check library, and deletes the lock when the last user is gone.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine); sceDNAS2Shutdown calls it when the
-   check is over.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check is over. */
 void func_006C9900(void) {
     D_00754870--;
     if (D_00754870 == 0) {
@@ -63,9 +58,7 @@ void func_006C9900(void) {
 /* Breaks off what the disc check's network connection is doing: a server-name lookup if one is running, otherwise the
    send or receive. Out: the network layer's result.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it runs
-   when a check is stopped part way.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   when a check is stopped part way. */
 s32 func_006CB818(void) {
     s32 r;
 
@@ -80,9 +73,7 @@ s32 func_006CB818(void) {
 /* Closes the disc check's connection to Sony's server: the secure (SSL) layer first, then the network socket (the
    connection's handle). Out: 0.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it runs
-   when the link to Sony's server is finished with.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   when the link to Sony's server is finished with. */
 s32 func_006CB5F8(void) {
     /* A time limit runs while it closes, and is cancelled at the end. */
     s32 timer = dnasnet_StartTimeout();
@@ -111,9 +102,7 @@ s32 func_006CB5F8(void) {
    second one (func_007338B0) gives 1 for the file, then calls func_006C9900, which counts one user fewer of the
    shared lock. In: `img`, the file. Out: the restart's result, or 0 when it was not done.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine); the restart helper in dnas2.c
-   (func_006C10E8) calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   (func_006C10E8) calls it. */
 s32 func_00732FA8(const char *img) {
     s32 r = 0;
 
@@ -131,9 +120,7 @@ s32 func_00732FA8(const char *img) {
    Name: AHChooseFeedbackSetNewIVFlag, the name netdnas's library list (config/SLPM_654.28/netdnas.lib.txt) gives
    this address; the C name stays an address until a rename batch. Part of the crypto library the disc check (DNAS,
    Sony's online check that the disc is genuine) uses. No call to it was found in the C or the disassembly yet; it is
-   likely reached through a table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   likely reached through a table of functions. */
 void func_00713388(s32 *a) {
     a[10] = 1;
 }

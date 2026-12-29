@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc_26B298.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libdbc/libdbc_rpc.h"
 #include "libpad2.h"
 #include "sdk/libpad2_port.h"
@@ -19,9 +18,7 @@ extern char D_00223220[];
    memory for the controller's data, whose place in memory must be a whole multiple of 64 bytes (the hardware copies
    in blocks of 64 bytes). Out: the connection's number, or a negative number on failure.
    Called by PADPortOpen.
-   Name: from Sony's library names (Syphon Filter's decomp).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Sony's library names (Syphon Filter's decomp). */
 // src: SYPHON src/lib/libdbc/libdbc_26B298.c scePad2CreateSocket
 int scePad2CreateSocket(scePad2SocketParam *p, void *buf) {
     DbcSocketParam s;

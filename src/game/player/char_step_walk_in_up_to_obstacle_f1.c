@@ -11,10 +11,8 @@
 #include "door_walk_on.h"
 #include "char_step_walk_in_up_to_obstacle_f1_decls.h"
 
-/* Lowers the weapon back to action 1 idle motion over blend frames.
-   Games: File 1 only.
-   Versions: Japanese. */
-static inline void lower_raised_weapon(DrawObjFull *o, s16 idle, f32 blend) {
+/* Lets the character stand again, its motion blended in over so many frames. */
+static inline void stand_again(DrawObjFull *o, s16 idle, f32 blend) {
     o->motionKind = 0;
     o->actionFlags &= ~1;
     o->act[0] = 1;
@@ -27,12 +25,9 @@ static inline void lower_raised_weapon(DrawObjFull *o, s16 idle, f32 blend) {
 }
 
 
-/* Steps a contact-bounded approach walk (action 1 step 0x3A, File 2 0x3B): probes ahead up to walkOn and caps the
+/* Steps a contact-bounded approach walk (action 1, step 0x3A): probes ahead up to walkOn and caps the
    travel 55 units short of a hit, steps Char_StepWalk while refreshing floor height at the model root, and compensates
-   the model root and bone Z until moveSum[2] reaches 0.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the model root and bone Z until moveSum[2] reaches 0. */
 void Char_StepWalkInUpToObstacle(DrawObjFull *o) {
     f32 v[3];
     UnalignedVec3 saved;
@@ -119,7 +114,7 @@ void Char_StepWalkInUpToObstacle(DrawObjFull *o) {
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
-        lower_raised_weapon(o, 0x2050, 10.0f);
+        stand_again(o, 0x2050, 10.0f);
         break;
     }
 }

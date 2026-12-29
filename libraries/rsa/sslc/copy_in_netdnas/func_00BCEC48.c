@@ -12,8 +12,7 @@
      of the library's name for a function still named by its address.
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -79,9 +78,7 @@
    its own function table. A table for the same version is simply swapped in; a different version first frees the old
    version's working parts, then sets up the new one's. Either way the connection is then reset. Out: 1, or 0 when the
    new version's set-up fails.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BCEC48.c func_00BCEC48
 int func_006FEC00(SSL *ssl, SSL_METHOD *method) {
     int result = 1;

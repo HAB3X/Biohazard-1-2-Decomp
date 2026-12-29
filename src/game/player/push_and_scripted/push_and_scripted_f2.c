@@ -16,10 +16,7 @@
    Step numbers are in hex (base 16): 0xB0 is step 176.
 
    Frames: 60 a second; with gOptions.halfRate the game runs at 30 and halves its frame counts. Angles: 0x10000 is a
-   full turn.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   full turn. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -62,25 +59,19 @@ void Player_StartYawModelTask(ActorD *a, u8 model, u8 b);
 
 /* File 2's control check (the test run each frame beside a step) for step 0xB0 of action 1, the shove of a heavy
    object (Char_PushBoxWithSoundF2). It does nothing and answers 0 ("no new action"): the player cannot break off a
-   shove.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   shove. */
 s32 func_00604230(void) {
     return 0;
 }
 
 /* File 2's control check (the test run each frame beside a step) for step 0xB1 of action 1, the last shove of a heavy
    object (Char_SendPushRequestAndStandF2). It does nothing and answers 0 ("no new action"): the player cannot break
-   it off.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   it off. */
 s32 func_00604240(void) {
     return 0;
 }
 
-/* File 2's control check for step 0xB6 of action 1 (File 1's roll_gauge_boost_or_reset). In piece 3 it picks one of
+/* File 2's control check for step 0xB6 of action 1. In piece 3 it picks one of
    two outcomes at random, even odds: the character's critical-hit chance (unkBD4, the 4 bytes at 0xBD4: a percentage,
    File 1's critChance) rises by 10 points, up to 100, and on-screen message 0x16 shows for 60 frames; or it drops to
    0 and message 0x17 shows. (The words of the two messages are in the game's message list, not read yet.)
@@ -89,14 +80,10 @@ s32 func_00604240(void) {
    When the game runs it: once a frame while a character is in step 0xB6, the coin toss (Actor_EnterStepB6 starts it
    when the character takes the coin, item 0x193).
    In: a, the character. Out: 1 when it rolled, or when a zone or push action started for a player; else 0.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 adds 10 points (File 1: 15) and answers 1 after the roll (File 1: 0).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 2 adds 10 points (File 1: 15) and answers 1 after the roll (File 1: 0). */
 s32 Player_RollCritChance(ActorD *a) {
-    u8 reset;
+    u8 boost;
 
     if (a->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(a) != 0) {
         return 1;
@@ -106,8 +93,8 @@ s32 Player_RollCritChance(ActorD *a) {
     }
     /* match: (kept this way to rebuild the original exactly) the "?:" form gives the same answer as "== 0" but builds
        the original's code; the plain test does not. */
-    reset = (random_number(1) & 1) ? 0 : 1;
-    if (reset != 0) {
+    boost = (random_number(1) & 1) ? 0 : 1;
+    if (boost != 0) {
         a->unkBD4 = a->unkBD4 + 10.0f;
         if (!(a->unkBD4 <= 100.0f)) {
             a->unkBD4 = 100.0f;
@@ -115,7 +102,7 @@ s32 Player_RollCritChance(ActorD *a) {
     } else {
         a->unkBD4 = 0.0f;
     }
-    if (reset != 0) {
+    if (boost != 0) {
         TimedText_ShowMode2For60(0x16);
     } else {
         TimedText_ShowMode2For60(0x17);
@@ -125,10 +112,7 @@ s32 Player_RollCritChance(ActorD *a) {
 
 /* File 2's control check (the test run each frame beside a step) for step 0x61 of action 1, the walk to a spot, wait
    and walk on (Char_AlignWaitThenMoveF2). It does nothing and answers 0 ("no new action"): a scripted walk cannot be
-   broken off.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   broken off. */
 s32 func_00604B80(void) {
     return 0;
 }
@@ -142,13 +126,10 @@ s32 func_00604B80(void) {
    Pieces (act[2]):
      2  holding: button 0x80 of the held controls (unkF90; which button is not named yet), or the stick pushed less
         than a quarter of the way down (unkFB6, its up/down reading, above -0x40 out of -0x80), moves on to piece 3
-     3  closing: once the closing animation's frame (unk200[1], the 4 bytes at 0x204) reaches 10, the step ends (piece
-        0xFF)
+     3  once the held pose's animation (unk200[1], its frame) has reached frame 10, piece 0xFF starts the closing
+        animation
      4  any direction held ends the held pose and starts normal moving about at once
-   Name: worked out from what it does (it routes the character by the stick; ending the held pose is what it does).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (it routes the character by the stick; ending the held pose is what it does). */
 s32 route_actor_by_stick(ActorD *a) {
     if (a->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(a) != 0) {
         return 1;
@@ -190,11 +171,7 @@ s32 route_actor_by_stick(ActorD *a) {
    Player_ReduceMashCount takes one off for each press. When the count runs out, the character breaks free: the step
    moves on to piece 0xA and the other players' machines are told.
    When the game runs it: once a frame while a character is in step 0xBA.
-   In: a, the character. Out: 1 when it died, won the round, or a zone action started; else 0.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the character. Out: 1 when it died, won the round, or a zone action started; else 0. */
 s32 check_virus_gauge_full(ActorD *a) {
     if (a->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(a) != 0) {
         return 1;
@@ -232,11 +209,7 @@ s32 check_virus_gauge_full(ActorD *a) {
    aim controls (0x440) ends the hold.
    What the player sees: while Mark holds his special pose, the player turns him left and right.
    When the game runs it: once a frame in his special action (File 2's action-2 step runner).
-   In: a, the character. Out: 1 when a zone or push action started instead, else 0.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the character. Out: 1 when a zone or push action started instead, else 0. */
 s32 Mark_CheckSpecialAction(ActorD *a) {
     s16 step = 0x16C;
     s32 flags;
@@ -263,16 +236,13 @@ s32 Mark_CheckSpecialAction(ActorD *a) {
     return 0;
 }
 
-/* Step 109 (0x6D) of action 1 (File 2's initialize_resource_flag): with the item in hand hidden, the character holds
+/* Step 109 (0x6D) of action 1 (File 2's Char_HoldAtDoorHandsEmpty): with the item in hand hidden, the character holds
    its pose at a door (D_0071DC78, this step's animation list) with no shadow. Others see motion kind 0x2B (at a door).
    What the player sees: the character stands at the door with empty hands until the door scene moves it on.
    When the game runs it: once a frame while the character is in step 0x6D (after step 0x6C).
-   In: a, the character. Out: nothing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00605820(ActorD *a) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+   In: a, the character. Out: nothing. */
+void Char_HoldAtDoorHandsEmptyF2(ActorD *a) {
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     a->moveFlags |= 0x1F;
     a->unkBBC.word |= 0x40; /* its flags (byte 0xBBC): mark 0x40 while at the door (what it changes is not known yet) */
@@ -295,7 +265,7 @@ void func_00605820(ActorD *a) {
         /* runs on into piece 1 */
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 0.0f, D_0071DC78);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -312,12 +282,9 @@ void func_00605820(ActorD *a) {
    What the player sees: the character works the door as it swings, then stands.
    When the game runs it: once a frame while the character is in step 0x6F.
    In: a, the character. Out: nothing.
-   Name: worked out from what it does (the numbers are the animation 0x2D6).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (the numbers are the animation 0x2D6). */
 void play_descriptor_2d6_with_task(ActorD *a) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     a->moveFlags |= 0x1F;
     a->unkBBC.word |= 0x40; /* its flags (byte 0xBBC): mark 0x40 while at the door (what it changes is not known yet) */
@@ -337,7 +304,7 @@ void play_descriptor_2d6_with_task(ActorD *a) {
         /* runs on into piece 1 */
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC128);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -369,13 +336,9 @@ void play_descriptor_2d6_with_task(ActorD *a) {
    What the player sees: the character turns on the spot while keeping that pose.
    When the game runs it: once a frame in one of these steps (both games' tables). An outside change of animation sends
    it back to step 0x74.
-   In: a, the character. Out: nothing. Others see motion kind 0x2D.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the character. Out: nothing. Others see motion kind 0x2D. */
 void Char_SteerWhileTurningInPlace(ActorD *a) {
-    a->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    a->moveFlags |= 0x14; /* for this frame: nobody pushes it, flag 0x10 (not known yet) */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a) != 0) { /* told from outside to change its animation: give up */
         a->act[0] = 1;
@@ -428,12 +391,9 @@ void Char_SteerWhileTurningInPlace(ActorD *a) {
    When the game runs it: once a frame in one of these steps; an outside change of animation sends it back to step
    0x74.
    In: a, the character. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list; the numbers are its three steps).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the numbers are its three steps. */
 void steer_states77_78_79(ActorD *a) {
-    a->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    a->moveFlags |= 0x14; /* for this frame: nobody pushes it, flag 0x10 (not known yet) */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a) != 0) { /* told from outside to change its animation: give up */
         a->act[0] = 1;
@@ -480,12 +440,9 @@ void steer_states77_78_79(ActorD *a) {
    When the game runs it: once a frame in one of these steps; an outside change of animation sends it back to step
    0x74.
    In: a, the character. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list; the numbers are its three steps).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the numbers are its three steps. */
 void steer_states7a_7b_7c(ActorD *a) {
-    a->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    a->moveFlags |= 0x14; /* for this frame: nobody pushes it, flag 0x10 (not known yet) */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a) != 0) { /* told from outside to change its animation: give up */
         a->act[0] = 1;
@@ -531,12 +488,9 @@ void steer_states7a_7b_7c(ActorD *a) {
    What the player sees: one movement in that pose, then the character holds still again.
    When the game runs it: once a frame while the character is in step 0x7D.
    In: a, the character. Out: nothing.
-   Name: worked out from what it does (the numbers are the animation 0x2DD and the step it goes back to).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (the numbers are the animation 0x2DD and the step it goes back to). */
 void play_descriptor_2dd_then_step_74(ActorD *a) {
-    a->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    a->moveFlags |= 0x14; /* for this frame: nobody pushes it, flag 0x10 (not known yet) */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a) != 0) { /* told from outside to change its animation: start this step again */
         a->act[2] = 0;
@@ -553,7 +507,7 @@ void play_descriptor_2dd_then_step_74(ActorD *a) {
         /* runs on into piece 1 */
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC198);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -575,12 +529,9 @@ void play_descriptor_2dd_then_step_74(ActorD *a) {
    What the player sees: the character comes out of that pose and stands normally.
    When the game runs it: once a frame while the character is in step 0x7E.
    In: a, the character. Out: nothing.
-   Name: worked out from what it does (the numbers are the animation 0x2E1).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (the numbers are the animation 0x2E1). */
 void play_descriptor_2e1_then_return(ActorD *a) {
-    a->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    a->moveFlags |= 0x14; /* for this frame: nobody pushes it, flag 0x10 (not known yet) */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a) != 0) { /* told from outside to change its animation: start this step again */
         a->act[2] = 0;
@@ -597,7 +548,7 @@ void play_descriptor_2e1_then_return(ActorD *a) {
         /* runs on into piece 1 */
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC1A0);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -628,12 +579,9 @@ void play_descriptor_2e1_then_return(ActorD *a) {
    What the player sees: the character turns round in that pose and holds still again.
    When the game runs it: once a frame while the character is in step 0xDE.
    In: a, the character. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list; the numbers are the animation 0x2E3).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the numbers are the animation 0x2E3. */
 void play_descriptor2e3_turn_half_circle(ActorD *a) {
-    a->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    a->moveFlags |= 0x14; /* for this frame: nobody pushes it, flag 0x10 (not known yet) */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a) != 0) { /* told from outside to change its animation: start this step again */
         a->act[2] = 0;
@@ -650,7 +598,7 @@ void play_descriptor2e3_turn_half_circle(ActorD *a) {
         /* runs on into piece 1 */
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC1C8);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -679,11 +627,7 @@ void play_descriptor2e3_turn_half_circle(ActorD *a) {
    When the game runs it: once a frame while the character is in step 0xB7; its control check (func_00604AC0) lets a
    player's zone action or lean break it off.
    In: a, the character. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list; the numbers are the motion kind 0x37 and the
-   animation 0xF6).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the numbers are the motion kind 0x37 and the animation 0xF6. */
 void play_visual37_descriptorf6(ActorD *a) {
     if (Char_TakeMotionChange(a) != 0) { /* told from outside to change its animation: give up */
         a->motionKind = 0; /* what others see it doing: nothing special */
@@ -710,7 +654,7 @@ void play_visual37_descriptorf6(ActorD *a) {
         /* runs on into piece 1 */
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 10.0f, D_006DC3C0);
         break;
@@ -740,11 +684,7 @@ void play_visual37_descriptorf6(ActorD *a) {
    What the player sees: one animation, then the character stands normally.
    When the game runs it: once a frame while the character is in step 0x3C; its control check (func_00604CA0) lets a
    player's zone action or lean break it off.
-   In: a, the character. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the character. Out: nothing. */
 void play_visual_42_then_return(ActorD *a) {
     if (Char_TakeMotionChange(a) != 0) { /* told from outside to change its animation: give up */
         a->motionKind = 0; /* what others see it doing: nothing special */
@@ -796,10 +736,7 @@ void play_visual_42_then_return(ActorD *a) {
    in the room's object list).
    When the game runs it: File 2's control check for step 0xAF (its code at 0x00604250 is not in C yet) asks it while
    a character gets ready to push, to join a push another player leads.
-   In: a, the character. Out: that player, or none (NULL) when nobody leads.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: a, the character. Out: that player, or none (NULL) when nobody leads. */
 ActorD *func_0060F750(ActorD *a) {
     u32 i;
     ActorD *e;
@@ -816,12 +753,8 @@ ActorD *func_0060F750(ActorD *a) {
 /* Hurts the enemy that has taken the character inside it, each time the player wins a round of the struggle: when the
    enemy (found through its place in the list of the room's enemies, gEnemySets) is in use and shown, it loses some
    health, glows and cries out (Enemy44_HurtByStruggle).
-   Char_StepScriptedStand runs it at its piece 10, which check_virus_gauge_full starts when the presses are done.
-   In: a, the character. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Char_StepStruggleInsideEnemy runs it at its piece 10, which check_virus_gauge_full starts when the presses are done.
+   In: a, the character. Out: nothing. */
 void Char_HurtHoldingEnemy(ActorD *a) {
     PoolEntry *enemy = &gEnemyPool[gEnemySets[a->grabPartner].obj];
 

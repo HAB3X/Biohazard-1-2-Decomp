@@ -13,15 +13,12 @@
    Words used below: flag 0x10000 is the character's "going through a door" mark (the door steps put it on); motion
    kind 0x1A is climbing (or dropping to another place), 0x21 to 0x24 going through a door and turning on the spot,
    0x27 and 0x31 two other way moves not named yet. unk1056 is the kind of way the partner takes next, moveWay the
-   one it is on.
-
-   Games: Both games.
-   Versions: Japanese. */
+   one it is on. */
 #include "partner_ai.h"
 #include "enemy_ai.h"
 #include "walking_decls.h"
 
-extern void (*jtbl_00839490[])(DrawObjFull *obj); /* the moving steps' movements (by unk1054) */
+extern void (*gPartnerMoveWays[])(DrawObjFull *obj); /* the moving steps' movements (by moveWay) */
 s32 check_yaw_opposite_heading(DrawObjFull *obj, s32 a, f32 r);
 
 /* One frame of the partner's walk to its goal. You see the partner walk on from place to place. Called every frame by
@@ -30,9 +27,7 @@ s32 check_yaw_opposite_heading(DrawObjFull *obj, s32 a, f32 r);
    (refresh_single_actor_route_and_action); heights do not count while it goes through a door or turns (motion kinds
    0x21 to 0x24). Answers 1 when it has reached the goal, -1 when the way is shut (or, in the room on screen, while
    its "pushed back" mark pushedBack is on: push_walls.c puts it on when a wall pushes a character back), else 0.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 advance_single_actor_navigation(DrawObjFull *obj) {
     s32 res;
     f32 r;
@@ -67,7 +62,7 @@ s32 advance_single_actor_navigation(DrawObjFull *obj) {
     /* Another room: plan on once it stands at the next place. Same room: plan on when near the next place, or answer 1
        near the goal (heights ignored in motion kinds 0x21 to 0x24). */
     if (obj->room != obj->goalRoom) {
-        if (obj->nextPlace != obj->prevNextPlace && obj->waitPlace == obj->nextPlace) {
+        if (obj->nextPlace != obj->secondPlace && obj->waitPlace == obj->nextPlace) {
             res = refresh_single_actor_route_and_action(obj);
         }
     } else if (obj->goalPlace != obj->nextPlace) {
@@ -106,9 +101,9 @@ s32 advance_single_actor_navigation(DrawObjFull *obj) {
     /* The next place is the goal: head for the goal position itself. */
     if (obj->room == obj->goalRoom && obj->goalPlace == obj->nextPlace) {
         *(F3 *)obj->nextPos = *(F3 *)obj->goalPos;
-        *(F3 *)obj->prevNextPos = *(F3 *)obj->goalPos;
+        *(F3 *)obj->secondPos = *(F3 *)obj->goalPos;
         obj->nextPlace = obj->goalPlace;
-        obj->prevNextPlace = obj->goalPlace;
+        obj->secondPlace = obj->goalPlace;
     }
     return res;
 }
@@ -116,10 +111,7 @@ s32 advance_single_actor_navigation(DrawObjFull *obj) {
 /* Plans the partner's next two places toward its goal (select_actor_room_route) and how it takes the way to the next
    one (it writes the way's kind to unk1056, from the room data; at a door, the kind of the way back into it). Called
    when the partner sets off and each time it reaches a place. It marks the place
-   it stands at as passed, so the ranked searches do not send it back. Answers 0, or -1 when there is no way.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   it stands at as passed, so the ranked searches do not send it back. Answers 0, or -1 when there is no way. */
 s32 refresh_single_actor_route_and_action(DrawObjFull *obj) {
     u16 kind = 0;
     SglLink *l;
@@ -157,7 +149,7 @@ s32 refresh_single_actor_route_and_action(DrawObjFull *obj) {
     obj->unk1056 = kind;
     if (obj->room == obj->goalRoom && obj->goalPlace == obj->nextPlace) {
         *(F3 *)obj->nextPos = *(F3 *)obj->goalPos;
-        *(F3 *)obj->prevNextPos = *(F3 *)obj->goalPos;
+        *(F3 *)obj->secondPos = *(F3 *)obj->goalPos;
     }
     return 0;
 }
@@ -170,9 +162,7 @@ s32 refresh_single_actor_route_and_action(DrawObjFull *obj) {
    (100 while it goes through a door or climbs); on a climbing way (kinds 1, 2, 8, 9) by heights instead, when that
    place and the next place are both above it or both below it. Answers 0, or -1 when there is no way (also while
    its "pushed back" mark pushedBack is on).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room) {
     s32 r;
     s32 turn;
@@ -269,8 +259,8 @@ s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room
                     break;
                 }
                 if (turn != 0) {
-                    obj->prevNextPlace = obj->nextPlace;
-                    *(F3 *)obj->prevNextPos = *(F3 *)obj->nextPos;
+                    obj->secondPlace = obj->nextPlace;
+                    *(F3 *)obj->secondPos = *(F3 *)obj->nextPos;
                     obj->nextPlace = obj->waitPlace;
                     *(F3 *)obj->nextPos = *(F3 *)v;
                 }
@@ -282,20 +272,18 @@ s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room
     }
     if (obj->room == obj->goalRoom && obj->goalPlace == obj->nextPlace) {
         *(F3 *)obj->nextPos = *(F3 *)obj->goalPos;
-        *(F3 *)obj->prevNextPos = *(F3 *)obj->goalPos;
+        *(F3 *)obj->secondPos = *(F3 *)obj->goalPos;
         obj->nextPlace = obj->goalPlace;
-        obj->prevNextPlace = obj->goalPlace;
+        obj->secondPlace = obj->goalPlace;
     }
     return r;
 }
 
 /* Moving step 2: takes the way to the next place. You see the partner walk, climb or go through a door. Runs every
    frame while the partner walks. It switches to the next way's kind (unk1056) once the way it is on lets go (its
-   "way busy" mark, wayBusy, is 0), then runs that kind's movement from the way-movement table (jtbl_00839490: 0
+   "way busy" mark, wayBusy, is 0), then runs that kind's movement from the way-movement table (gPartnerMoveWays: 0
    walk, 1, 2, 8, 9 climb, 3, 4 a door, 5 a zone, 6, 7 and 13 a way of motion kind 0x27 or 0x31, 10 to 12 a zone).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void dispatch_single_waypoint_action(DrawObjFull *obj) {
     s32 i;
 
@@ -311,7 +299,7 @@ void dispatch_single_waypoint_action(DrawObjFull *obj) {
         obj->moveWay = obj->unk1056;
     }
     /* Run that way kind's movement. */
-    jtbl_00839490[(u8)obj->moveWay](obj);
+    gPartnerMoveWays[(u8)obj->moveWay](obj);
 }
 
 /* Ways of kinds 3 and 4: through a door or the like (the zone the way names). You see the partner walk to the door,
@@ -324,9 +312,7 @@ void dispatch_single_waypoint_action(DrawObjFull *obj) {
              leaving the place;
      part 3: kind 3 ends at the goal; kind 4 goes back to part 2 once it is through the door (flag 0x10000 off).
    How the games differ: File 2 lets go of the way when a door zone (kind 2) is in state 6.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void run_waypoint_region_actions_3_4(DrawObjFull *obj) {
     s32 r = -1;
     u16 dir;
@@ -419,9 +405,7 @@ void run_waypoint_region_actions_3_4(DrawObjFull *obj) {
    Partner_PickHeading then presses the action button.
    How the games differ: File 1 also counts kinds 0x200 and 0x800; File 2 only when the partner faces within 20
    degrees (0xE39) of its wanted heading.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 test_near_selected_waypoint_collision(DrawObjFull *obj) {
     s32 r = 0;
     s32 kind;
@@ -470,11 +454,9 @@ s32 test_near_selected_waypoint_collision(DrawObjFull *obj) {
      zone's middle (kinds 1 and 6: its corner distance), else turns to the middle (2).
    It also presses the action button when test_near_selected_waypoint_collision finds something to open in the way.
    The way movements call it every frame.
-   How the games differ: File 2 outside a zone always walks to the next place, and while it holds someone up
-   (motion kind 0x16) it also presses run on that walk.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 outside a zone always walks to the next place, and with something to open in the way
+   it also presses run while it holds someone up (motion kind 0x16).
+   Name: from a fan's label list. */
 s32 Partner_PickHeading(DrawObjFull *obj, s32 sw) {
     s32 r = -1;
     Zone *z;
@@ -538,7 +520,7 @@ s32 Partner_PickHeading(DrawObjFull *obj, s32 sw) {
             c[0] = (z->corner[0][0] + z->corner[1][0] + z->corner[2][0] + z->corner[3][0]) >> 2;
             c[2] = (z->corner[0][1] + z->corner[1][1] + z->corner[2][1] + z->corner[3][1]) >> 2;
             c[1] = z->top;
-#ifdef VERSION_F2   /* File 2 always turns to the target; the distance it still takes is unused */
+#ifdef VERSION_F2   /* File 2 always walks to the next place; the distance it still takes is unused */
             switch (z->kind) {
             default:
             case 0:
@@ -620,9 +602,7 @@ s32 Partner_PickHeading(DrawObjFull *obj, s32 sw) {
    4 as 0 without the stick, forward only when within 11 degrees. (how is Partner_PickHeading's answer, or a number a
    way movement picks.) Then the run mark (unkFF2[0]) adds the run button and the "press action" mark (unkFF2[1]) the
    action button, as the step asked. Angles: 0x10000 is a full turn.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void apply_actor_steering_flags(DrawObjFull *obj, s32 how) {
     u16 d; u16 h;
     u16 cam;
@@ -651,8 +631,8 @@ void apply_actor_steering_flags(DrawObjFull *obj, s32 how) {
         } else {
             /* The stick works in the camera's terms, as for a player. */
             cam = Geom_HeadingTo(gCameraPos, gCameraTarget);
-            obj->ctrl.rangle = obj->wantHeading - cam;
-            obj->ctrl.rmag = 0x7F;
+            obj->ctrl.langle = obj->wantHeading - cam;
+            obj->ctrl.lmag = 0x7F;
         }
         break;
     /* Forward or back (climbing). */
@@ -720,9 +700,7 @@ void apply_actor_steering_flags(DrawObjFull *obj, s32 how) {
 
 /* Way kind 0: walk to the next place. Ends the step at the goal. Runs every frame while the partner takes that way
    (moving step 2, dispatch_single_waypoint_action).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void steer_single_waypoint_default_action(DrawObjFull *obj) {
     if (obj->navResult == 1) {
         Partner_SetAction(obj, 0);
@@ -738,13 +716,11 @@ void steer_single_waypoint_default_action(DrawObjFull *obj) {
              below its own; kinds 1 and 2 press the action button in a zone of kind 6 whose number at 0x4C is 0 to
              2 (a climb's end zone; the numbers are not named yet) when the way changes or it reached the goal;
      part 3: once off, end at the goal, else let go of the way.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void run_waypoint_actions_1_2_8_9(DrawObjFull *obj) {
     s32 r = -1;
     s32 i;
-    u8 how;             /* unk1054's low byte */
+    u8 how;             /* moveWay's low byte */
 
     switch (obj->moveSubStep[0]) {
     case 0:
@@ -822,18 +798,14 @@ void run_waypoint_actions_1_2_8_9(DrawObjFull *obj) {
 }
 
 /* Does nothing: an empty entry of the moving steps.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void single_actor_idle_action_noop(DrawObjFull *obj) {
 }
 
 /* Way kind 5: through a zone (the one the way names). Zones whose byte 0x31 is 0 have the partner face as the zone
    says, pressing the action button; any other walks to the next place. Ends the step when the zone is gone. Runs
    every frame while the partner takes that way (moving step 2, dispatch_single_waypoint_action).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void run_waypoint_condition_action_5(DrawObjFull *obj) {
     Zone *z = Partner_FindChosenZone(obj, (obj->moveWay >> 8) & 0xFF);
     s32 r;
@@ -842,8 +814,8 @@ void run_waypoint_condition_action_5(DrawObjFull *obj) {
         Partner_SetAction(obj, 0);
         return;
     }
-    /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: written as if/else,
-       not as a list of cases, so the machine steps come out in the original's order. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: written as a list
+       of cases, not as if/else, so the machine steps come out in the original's order. */
     switch (z->unk31) {
     default:
         r = Partner_PickHeading(obj, -1);
@@ -864,9 +836,7 @@ void run_waypoint_condition_action_5(DrawObjFull *obj) {
      part 1: walk to the way's zone until the partner is in motion kind 0x27;
      part 2: while in it, turn left or right toward the next place; once out, end at the goal or let go of the way and
              walk to the next place.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void run_single_waypoint_actions_six_seven(DrawObjFull *obj) {
     s32 how = -1;
 
@@ -909,9 +879,7 @@ void run_single_waypoint_actions_six_seven(DrawObjFull *obj) {
    (Partner_PickHeading answers -1);
    the step ends at the goal. Runs every frame while the partner takes that way (moving step 2,
    dispatch_single_waypoint_action).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void run_single_waypoint_action_ten(DrawObjFull *obj) {
     s32 how = -1;
 
@@ -933,9 +901,7 @@ void run_single_waypoint_action_ten(DrawObjFull *obj) {
 
 /* Ways of kinds 11 and 12: the same as kind 10 but it never ends the step itself. Runs every frame while the partner
    takes that way (moving step 2, dispatch_single_waypoint_action).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void run_waypoint_actions_11_12(DrawObjFull *obj) {
     s32 how = -1;
 
@@ -953,9 +919,7 @@ void run_waypoint_actions_11_12(DrawObjFull *obj) {
 }
 
 /* Way kind 13: the same as kinds 6 and 7 (run_single_waypoint_actions_six_seven) with motion kind 0x31.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void run_single_waypoint_action_thirteen(DrawObjFull *obj) {
     s32 how = -1;
 
@@ -997,9 +961,7 @@ void run_single_waypoint_action_thirteen(DrawObjFull *obj) {
 /* Stops the partner's way: clears the moving step's parts and lets go of the way, then puts the partner at its place
    (waitPlace), unless it is dead (status bit 0x20; File 2: 0x40). Called by going_to_other_rooms.c when a partner
    leaves the screen.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void clear_substates_and_snap_to_node(DrawObjFull *obj) {
     s32 i;
 
@@ -1018,9 +980,7 @@ void clear_substates_and_snap_to_node(DrawObjFull *obj) {
 
 /* Ends the moving step (back to step 0, standing). The entry of the moving steps for a partner in a room off screen
    that has nothing to do.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void reset_single_actor_action_to_zero(DrawObjFull *obj) {
     Partner_SetAction(obj, 0);
 }
@@ -1030,11 +990,9 @@ void reset_single_actor_action_to_zero(DrawObjFull *obj) {
 /* Moves the partner at once to the nearest other place it can reach that has no switch, and ends its goal and moving
    step. Nothing happens at a place without a switch whose mark byte (unk3C, not named yet) is 0, 1, 2 or 0x80.
    Called by
-   going_to_other_rooms.c. The name is older than what the code shows: it does not walk, it is put there.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
-void Partner_WalkToNearestPlace(DrawObjFull *obj) {
+   going_to_other_rooms.c.
+   Name: from a fan's label list. */
+void Partner_PutAtNearestPlace(DrawObjFull *obj) {
     SglPlace *pl;
     s32 i;
     s32 j;

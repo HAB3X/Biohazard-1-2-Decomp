@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > func_00136068_f2.c */
 /* CRI CVFS files: how much was transferred.
    From a matched decomp.me scratch (decomp.me/scratch/CNbD4).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define NULL	((void *)0)
 
 typedef int Sint32;
@@ -78,9 +77,7 @@ void cvFsError(const char *msg);
 
 /* Asks how many bytes of the read in progress on a file have arrived. Out: the count, or 0 on an error (reported). No
    code in File 2 calls it.
-   Name: from Digimon World 4's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: DECOMPME CNbD4.c cvFsGetNumTr
 Sint32 cvFsGetNumTr(CVFS cvfs) {
     Sint32 val;

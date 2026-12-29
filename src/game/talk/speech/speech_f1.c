@@ -1,7 +1,5 @@
 /* FILE 1 ONLY | game > talk > speech > speech_f1.c */
-/* GAME.BIN: File 1's room-part curve task with direct keys, where the speech files sit, and the idle-line pick.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* GAME.BIN: File 1's room-part curve task with direct keys, where the speech files sit, and the idle-line pick. */
 
 #include "common.h"
 #include "object.h"
@@ -68,9 +66,7 @@ HistoryPair *Talk_FindHistorySlot(s32 id);
    game frame (30 a second); when every channel is past its last key it ends, writing the matrix back to the slot
    when channel 0 asks. Its keys are given as places in memory, not as places in the room data. Room_StartPairCurveOnce
    starts it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void CurveTask_StepSlotMatrix(CurveTask *t) {
     SlotPoses *base = (SlotPoses *)D_00470090;
     f32 rot[16];
@@ -152,9 +148,7 @@ void CurveTask_StepSlotMatrix(CurveTask *t) {
    tables (the file says where they start, in the numbers at its bytes 0x10 and 0x14); for any other kind the file
    itself. It also notes which slot each player's character uses. Called when the scenario's speech files load
    (refresh_spk_spm_resource_tables).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void bind_actor_or_common_spk_subtables(u8 *p, s32 kind, s32 slot) {
     if (kind == 0) {
         D_00719ECC[slot] = p + *(s32 *)(p + 0x10);
@@ -169,10 +163,7 @@ void bind_actor_or_common_spk_subtables(u8 *p, s32 kind, s32 slot) {
 
 /* Offers line id as the idle line to say next (kind 3, the automatic lines): it replaces the current pick
    (D_007195A4) when it has been said fewer times than that one in the line history, or as often with a lower id.
-   Each line gets a history entry when first offered. Talk_RunKind3 calls it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Each line gets a history entry when first offered. Talk_RunKind3 calls it. */
 void Talk_PickLeastUsedIdleLine(s32 id) {
     HistoryPair *cur;
     HistoryPair *next;

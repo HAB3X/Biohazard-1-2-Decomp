@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > asn_stream.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn_stream.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/asn_stream.c
 /* This overlay's C already defines these under their address names. */
@@ -20,11 +19,8 @@
 extern AsnStreamVtbl asn_stream_asn_flush_stream_vtable;
 
 /* Sets up an input that reads from a given source, with no memory taken yet.
-   Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: the disc check installer uses its own copy, func_006BC1F0, in rcom_extra_plain_r8a_f2.c.
+   Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0). */
 void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
 {
     ctx->source = source;
@@ -35,9 +31,7 @@ void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
 /* Wipes and frees an input's memory.
    Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 void ASN_FlushStreamDestructor(AsnStream *ctx)
 {
     if (ctx->buffer != 0) {
@@ -49,9 +43,7 @@ void ASN_FlushStreamDestructor(AsnStream *ctx)
 /* Packs values by a template and writes them to an output. Out: 0, or an error.
    Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 int ASN_EncodeToStream(AsnTemplateEntry *e, unsigned int flags, void *values, AsnOutStream *stream)
 {
     AsnEncodeCtx ctx;
@@ -73,9 +65,7 @@ int ASN_EncodeToStream(AsnTemplateEntry *e, unsigned int flags, void *values, As
 /* Packs values by a template to an output, and on failure also gives the name of the item that failed.
    Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 int ASN_EncodeToStreamX(AsnTemplateEntry *e, unsigned int flags, void *values, AsnOutStream *stream, char **extraOut)
 {
     AsnEncodeCtx ctx;
@@ -91,11 +81,8 @@ int ASN_EncodeToStreamX(AsnTemplateEntry *e, unsigned int flags, void *values, A
 }
 
 /* Unpacks values by a template from an input source, fetching more as needed. Out: 0, or an error.
-   Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: the disc check installer uses its own copy, func_006BC390, in rcom_extra_plain_f2.c.
+   Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0). */
 int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values)
 {
     AsnStream ctx;
@@ -113,11 +100,8 @@ int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *sourc
 }
 
 /* Unpacks values by a template from an input source, and on failure also gives the name of the item that failed.
-   Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: the disc check installer uses its own copy, func_006BC420, in rcom_extra_plain_f2.c.
+   Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0). */
 int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values, char **name)
 {
     AsnStream ctx;
@@ -134,9 +118,7 @@ int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *sour
    source for more unless it has run dry. Out: 0, or an error.
    Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 int ASN_FlushStreamFlush(ctx, pcur, pcount)
     AsnStream *ctx;
     unsigned char **pcur;
@@ -160,7 +142,7 @@ int ASN_FlushStreamFlush(ctx, pcur, pcount)
         T_memmove(ctx->buffer, *pcur, ctx->used);
 
         ctx->pos = 0;
-        if (ctx->full == 0) {
+        if (ctx->ended == 0) {
             r = ctx->source->vtbl->read(
                     ctx->source,
                     ctx->buffer + ctx->used,
@@ -169,7 +151,7 @@ int ASN_FlushStreamFlush(ctx, pcur, pcount)
                 return r;
             ctx->used = ctx->used + written;
             if (ctx->used < ctx->size)
-                ctx->full = 1;
+                ctx->ended = 1;
         }
     }
 

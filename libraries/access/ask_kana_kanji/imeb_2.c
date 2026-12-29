@@ -4,8 +4,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imeb.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "capcom/g_alias.h"
 #include "capcom/types_4.h"
@@ -31,9 +30,7 @@ KH *take_kouho();
    whole conversion, clause by clause. It runs each time the converted line is redrawn (select_tostr, when the player
    confirms it). The clause the player is working on is drawn in the "selected" style (7) with its current
    candidate; the others in the "converted" style (6) with their first candidate. Out: how many codes were written.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x0023E630
 int disp_select(void) {
     u16 *p;
@@ -65,9 +62,7 @@ int disp_select(void) {
    candidate list when the list is open (sel_job, the engine's list-open mark, is 1, or a conversion is going
    on), otherwise the first. In: `pos`, `len`,
    where the clause starts and its length; `buf`, where to write. Out: how many codes were written.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x0023E720
 int current_makedisp(pos, len, buf)
 int pos;
@@ -89,9 +84,7 @@ int first_makedisp();
    the text after it (get_kouhostr). In: `arg0` (the name the code gives it), where the stretch of typed characters
    starts; `n`, how long it is.
    Out: the text, in outbuf (the next call writes over it).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x0023E920
 u8 *select_subtostr(int arg0, int n) {
     int k;

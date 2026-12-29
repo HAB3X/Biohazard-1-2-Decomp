@@ -3,8 +3,8 @@
 #define WEAPON_HIT_EFFECTS_H
 
 /* The effects shown where a weapon hits, by effect number (Effect_SpawnWeaponHit). Each is named for the weapons whose
-   row of the hit table (File 1 D_006D7B30, File 2 D_00719A70, by WEAPON_KIND_*) gives it. Bullets give the others:
-   0x28, and 0x2B for the shotguns. */
+   row of the hit table (File 1 gWeaponHitEffects, File 2 gWeaponHitEffects, by WEAPON_KIND_*) gives it. Bullets give
+   the others: 0x28, and 0x2B for the shotguns. */
 enum WeaponHitEffect {
     WEAPON_HIT_NONE = -1,
     WEAPON_HIT_BLUNT = 0x2A,    /* pipe, timber, hammer, crutch (File 2); also the second part of the acid */

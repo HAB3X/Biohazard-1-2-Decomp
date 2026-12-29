@@ -12,8 +12,7 @@
    - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
    - look-up table (hash table): a table that finds an entry fast through a number worked out from the entry (its
      look-up number).
-   Longer explanations: libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   Longer explanations: libraries/README.md. */
 #include "http/ssleay_091b_types.h"
 
 extern int strcmp(const char *a, const char *b);
@@ -27,9 +26,7 @@ extern void func_006E0178(void *memory); /* likely Free */
    The table starts with 16 slots, 8 in use; it grows when there are more than 2 entries a slot on average and shrinks
    below 1 (the 512 and 256 are those averages in 256ths). Out: the table, or 0 when memory runs out.
    Likely library name: lh_new (SSLeay's lhash.c function sets every member in the same order).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BB6020.c func_00BB6020
 LHASH *func_006E6010(unsigned long (*h)(), int (*c)()) {
     LHASH *ret;

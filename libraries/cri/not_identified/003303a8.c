@@ -4,11 +4,10 @@
    The functions below compile to the same bytes as Outbreak's. The code uses Outbreak's names for them.
    Everything else of the file is a
    declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/criStm.h"
 
-void * func_003A5148__as_memcpy(void *dst, const void *src, unsigned int n) __asm__("memcpy");
+void * memcpy(void *dst, const void *src, unsigned int n);
 extern void toUpperStr(char *s);
 extern char *getDevice(char *name);
 extern int strlen(const char *s);
@@ -22,9 +21,7 @@ extern struct DEVENT cvfs_devices[32];
    a device is added. In: `name`, its name (turned to capitals in place); `openfn`, the function
    that gives its table of file functions. Out: the table; also when the name is already listed, in which case nothing
    is added; 0 when the list is full.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/003303a8.c addDevice
 void *addDevice(char *name, void *(*openfn)(void)) {
     void *d;
@@ -41,8 +38,7 @@ void *addDevice(char *name, void *(*openfn)(void)) {
     if (i == 32) return 0;
     cvfs_devices[i].dev = d;
     dst = cvfs_devices[i].name;
-    /* Copy the name in, with its closing zero. func_003A5148__as_memcpy is the C library's memcpy ("copy these
-       bytes"), named by God Hand's decomp after its own address for it. */
-    func_003A5148__as_memcpy(dst, name, strlen(name) + 1);
+    /* Copy the name in, with its closing zero. */
+    memcpy(dst, name, strlen(name) + 1);
     return d;
 }

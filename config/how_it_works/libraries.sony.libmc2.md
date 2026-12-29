@@ -1,1 +1,0 @@
-- The second memory card library: opening and closing its lines to the card, waiting for or checking a job, and its own file system code (the card's file table, FAT).

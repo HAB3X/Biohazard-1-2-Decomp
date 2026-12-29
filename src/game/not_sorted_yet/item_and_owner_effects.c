@@ -1,10 +1,8 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > not sorted yet > item_and_owner_effects.c */
-/* Effects on items and their owners: the poisoned player's effect, the effects some items carry where they lie, an
+/* Effects on items and their owners: the bleeding player's effect, the effects some items carry where they lie, an
    effect that follows an actor, the set-up of a model-tint effect, and three small shot steps (one starts the orange
-   light).
-   Games: Both games.
-   Versions: Japanese. */
+   light). */
 
 #include "common.h"
 #include "options.h"
@@ -54,14 +52,12 @@ Obj250L *Effect_AllocForId(s16 id);
 void Effect_InitParts(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask);
 void Effect_FindDefinition(s32 unused, void **out, s32 n);
 
-/* Starts the effect a poisoned player carries (effect 7, kind 0x15, the poison effect's list number): after a random
+/* Starts the effect a bleeding player carries (effect 7, kind 0x15, the bleeding effect's list number): after a random
    wait of 0 to 15 frames, Effect_SpawnUnderOwnerPeriodically runs it every frame and keeps making small effects under
-   the player (what they look like is not known yet). set_status_bit_or_start_poison calls it when a player is
-   poisoned, and Players_RoomStart when a poisoned player enters a room.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
-void Effect_NewPoisonEffect(DrawObjFull *player) {
+   the player (what they look like is not known yet). Char_SetStatusOrStartBleeding calls it when a player
+   starts to bleed, and Players_RoomStart when a bleeding player enters a room.
+   Name: from a fan's label list. */
+void Effect_NewBleedingEffect(DrawObjFull *player) {
     Obj250L *p;
 
     if ((p = Effect_AllocForId(7)) != NULL) {
@@ -79,12 +75,12 @@ void Effect_NewPoisonEffect(DrawObjFull *player) {
 
 /* Starts the effect that some items carry where they lie, on the item's model, so the player can spot them: each item
    has its own effect and offset. ItemActor_New calls it when an item's model is made.
-   Items (the case numbers): 0x72 the Firebomb; 0x3200 a thing that is not in the item list (what it is is not known
+   Items (the case numbers): 0x72 the Firebomb; 0x3200 (File 2: 0x2B01) a thing that is not in the item list (not known
    yet); 0x1C the Pesticide Spray; 0x1D the Flame Spray (two effects); 0x135 the First Aid Spray; 0x75 the Stun Rod.
-   For 0x3200, `quiet` 0 starts its effect at once: its timer1 moves into timer2 and timer1 becomes 2 frames.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   For 0x3200 / 0x2B01, `quiet` 0 starts its effect at once: its timer1 moves into timer2 and timer1 becomes 2 frames.
+
+   How the games differ: File 2 adds items 0x1E, 0xA1 and 0x2CF7 (this one only with `quiet` 1), and does not turn the
+   effect with the item. */
 void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
     Mat44 m;
     f32 ofs[3];
@@ -230,9 +226,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
    every frame and makes splashes at the enemy, by its name; what they look like is not known yet). Zombie variants
    marked in the zombie's variant table (byte 5 is 1) get none. The start steps of zombies, the queen leech, the gamma
    hunter and Neptune call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Actor_StartFollowEffect(Thing *t, s8 n) {
     Obj250L *p;
 
@@ -254,10 +248,7 @@ void Actor_StartFollowEffect(Thing *t, s8 n) {
 /* Sets an effect up as one of a character's model-tint effects (effect list kind 0xF): row `k` of D_006D5660 (the
    table of these effects) gives the effect and its marks, `b` its variant, and JointEffect_Update runs it every frame
    on the character's bones. create_three_model_works and Effect_UpdateModelWork call it; the player sees the
-   character's model glow or change colour (which effects these are is not known yet).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   character's model glow or change colour (which effects these are is not known yet). */
 void Effect_InitOwnerEffect(Obj250L *p, s32 k, s32 b, DrawObjFull *owner) {
     void *def[2];
 
@@ -279,10 +270,7 @@ void Effect_InitOwnerEffect(Obj250L *p, s32 k, s32 b, DrawObjFull *owner) {
 
 /* A shot step (Shot_Update runs it every frame for shots of its kind; which attack uses it is not known yet): on its
    first frame it takes its owner's position as its own, then after 10 frames (a third of a second at 30 a second) it
-   ends.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   ends. */
 void Effect_HoldThenFree(Obj250L *e) {
     switch (e->act[0]) {
     case 0:
@@ -301,10 +289,7 @@ void Effect_HoldThenFree(Obj250L *e) {
 /* A shot step (Shot_Update runs it every frame for shots of its kind; which attack uses it is not known yet): on its
    first frame it moves the shot 400 game units back (along the room's z direction, one of the two floor directions);
    after that its timer goes down by one each frame (30 a second) while its byte 0x116 is 0 (what sets that byte is
-   not known yet). Shot_Update ends the shot when its time is up.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   not known yet). Shot_Update ends the shot when its time is up. */
 void Effect_OffsetThenCountdown(Obj250L *e) {
     switch (e->act[0]) {
     case 0:
@@ -323,9 +308,7 @@ void Effect_OffsetThenCountdown(Obj250L *e) {
    (what it looks like is not known yet) and the orange light task there for its owner (create_orange_light_task);
    75 frames later (2.5 seconds at 30 a second) it marks itself done (bit 1 of its byte 0x115) and ends. The player sees
    an orange glow for two and a half seconds.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Effect_StepOrangeLight(Obj250L *e) {
     if (e->act[0] == 0) {
         e->act[0] = 1;

@@ -15,10 +15,7 @@
    Zombie_GoAroundObstacle, 18 Zombie_ApproachObstacle, 29 Zombie_GoToTargetNode; action 7 is doors).
    unkD45 is the slope under the zombie: 1 uphill, -1 downhill, 0 flat. Its fast walk is motion 8 on flat ground,
    0xC uphill and 0xE downhill; its normal walk is 5, 0xB and 0xD (the chase and slope steps pick between them, and
-   the slope under it changes as it goes, so these are walks, not standing poses).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   the slope under it changes as it goes, so these are walks, not standing poses). */
 
 #include "zombie_f1.h"
 #include "enums/act_zombie.h"
@@ -31,9 +28,7 @@
    target directly, it goes for it instead.
    Runs every frame it is in action 1 (Zombie_Move), step 13 (Zombie_ChaseAround), piece 2; you see it shuffle round
    towards the player.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Zombie_ApproachDetourGoal(Thing *t) {
     f32 goalDist;
     s16 halfCone;
@@ -77,9 +72,7 @@ void Zombie_ApproachDetourGoal(Thing *t) {
    and grabs them (action 2, step 8, Zombie_PlacedGrab).
    Runs every frame it is in action 2 (Zombie_RunGrab), step 7 (Zombie_HopToSetPlace), piece 2; you see it stand and
    moan until a player comes too close.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Zombie_HoldSetOffset(Thing *t) {
     Vec3 ofs;
 
@@ -106,13 +99,9 @@ void Zombie_HoldSetOffset(Thing *t) {
    that motion (over 3 seconds in) on a slope, its body is tilted to the slope. When the motion ends it is down
    (action 4): with posture 2 at down step 0 (Zombie_LieDowned), else step 2 (Zombie_LieThenGetUp); when it is dead
    and will come back elsewhere (Zombie_IsDeadToRespawn), step 0xA or 0xB instead (Zombie_Relocate and
-   Zombie_RelocateOtherPose: it fades away and reappears at another place). The name "stand up" is a fan's label: the
-   code shows it going down.
-   Runs every frame it is in action 3 (Zombie_MarkSetAndRunStep), step 4; you see it collapse.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
-void Zombie_StandUp(Thing *t) {
+   Zombie_RelocateOtherPose: it fades away and reappears at another place).
+   Runs every frame it is in action 3 (Zombie_MarkSetAndRunStep), step 4; you see it collapse. */
+void Zombie_FallDownAfterHit(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     gEnemySets[t->set].unk45 &= 0xF7; /* its enemy set's 8 mark off (what that mark is for is not known yet) */
     switch (t->act[2]) {
@@ -153,15 +142,12 @@ void Zombie_StandUp(Thing *t) {
 
 /* The zombie walks for a while (timer1, in frames at 30 a second), using the fast walk for the ground under it: 8 on
    the flat, 0xC uphill, 0xE downhill, changing as the slope under it (unkD45) changes. Then it walks its route
-   (action 1, step 1, Zombie_WalkRoute). Its animation's move is not scaled and nothing can hit it (move marks 0xC).
-   No caller has been found, in C, in the machine code or as an address in a table.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
-void Zombie_SwitchIdleByIncline(Thing *t) {
+   (action 1, step 1, Zombie_WalkRoute). Its animation's move is not scaled and nobody pushes it (move marks 0xC).
+   No caller has been found, in C, in the machine code or as an address in a table. */
+void Zombie_WalkBySlope(Thing *t) {
     ZombieInclineView *z = (ZombieInclineView *)t;
 
-    t->moveFlags = 0xC; /* for this frame: nothing can hit it (4), its animation's move is not scaled (8) */
+    t->moveFlags = 0xC; /* for this frame: nobody pushes it (4), its animation's move is not scaled (8) */
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
         Enemy_EnterAction(t, 1, 1); /* to Zombie_WalkRoute */
@@ -208,9 +194,7 @@ void Zombie_SwitchIdleByIncline(Thing *t) {
 /* Hands back the number it is given. Zombie_HoldDoorAndStepToSpot passes a depth through it as it works out how far
    the zombie is from its spot.
    Code note: passing the number through makes the rebuilt program read it in the original's order; the game plays
-   the same. Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the same. */
 static inline f32 Z_F32(f32 v) {
     return v;
 }
@@ -221,17 +205,14 @@ static inline f32 Z_F32(f32 v) {
    0 for command 7.
    The commands:
      0  wait arg0 frames (cmdTarget is the count)
-     1  wait arg0 frames, or until event flag arg1 is set (cmdSub)
+     1  wait arg0 frames with sub-action arg1 (cmdSub); when event flag arg2 is set, at most arg3 frames more
      2  walk to place arg0 from the table D_006E4E60 (the row for this zombie's variant, unkBA7)
      3  walk to door arg0's spot (Char_FindPosePlace); with no spot, go straight on to the next command
      4  the same for fixed pose arg0 (pose numbers start at 16)
-     5  wait arg0 frames (as command 0)
+     5  as command 1 without a sub-action: event flag arg1, then at most arg2 frames more
      6  walk to place arg0 from the table D_0023AD48
      7  end the script: the zombie's variant (unk_4) becomes arg0
-   Zombie_TickScriptWait checks each frame whether the command is done.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Zombie_TickScriptWait checks each frame whether the command is done. */
 // src: BEHAVIOUR (kind 1 scripted command execution)
 s32 Zombie_RunScriptOp(Thing *t) {
     ZombieStreamView *v = (ZombieStreamView *)t;
@@ -297,9 +278,7 @@ s32 Zombie_RunScriptOp(Thing *t) {
    action (Enemy_EndAction) and chooses what to do next. Each frame it steps 5 game units towards its spot (spotPos,
    moved by accel) until it is within 5.
    Runs every frame it is in that piece; you see it push at the door until it gives.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: BEHAVIOUR (door wait and approach)
 void Zombie_HoldDoorAndStepToSpot(Thing *t) {
     ZombieStreamView *v = (ZombieStreamView *)t;
@@ -310,7 +289,7 @@ void Zombie_HoldDoorAndStepToSpot(Thing *t) {
     f32 dx;
     s16 yaw;
 
-    t->moveFlags = 5; /* for this frame: walls do not stop it (1) and nothing can hit it (4) */
+    t->moveFlags = 5; /* for this frame: walls do not stop it (1) and nobody pushes it (4) */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     status = Switch_GetStatus(v->link);
@@ -364,9 +343,7 @@ void Zombie_HoldDoorAndStepToSpot(Thing *t) {
    itself. So when the ground changes the zombie jumps to piece 1 or 2 of Zombie_OpenDoor and piece 0 restarts it;
    on flat ground (0) it starts the door's opening again. Whether this is meant is not known.
    Runs every frame it is in that piece; you see it step through the doorway.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: BEHAVIOUR (directional slope wait)
 void Zombie_WaitSlopeAndCrossDoor(Thing *t) {
     ZombieStreamView *v = (ZombieStreamView *)t;
@@ -374,7 +351,7 @@ void Zombie_WaitSlopeAndCrossDoor(Thing *t) {
     u8 bank;
     u8 id;
 
-    t->moveFlags = 0xF; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its
+    t->moveFlags = 0xF; /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, its
                            animation's move is not scaled */
     t->noHitTimer = 0xFF; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
@@ -440,9 +417,7 @@ void Zombie_WaitSlopeAndCrossDoor(Thing *t) {
    Then it sets its wait and clears its event code.
    Runs when a zombie's action ends or it starts to wander: rows 0, 8 and 10 of gZombieChoosersOnWander and
    gZombieChoosersAfterAction; you see it decide where to go.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: BEHAVIOUR (category 0 action choice)
 void Zombie_ChooseBaseAction(Thing *t) {
     Thing *target = t->target;
@@ -516,9 +491,7 @@ void Zombie_ChooseBaseAction(Thing *t) {
    Runs when a kind 1 zombie's action or move ends, or it starts to wander: row 1 of gZombieChoosersAfterAction,
    gZombieChoosersAfterMove and gZombieChoosersOnWander (run by Enemy_EndAction, Enemy_SaveOldActionAndEnd and
    Zombie_StartWander).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Zombie_ChooseNextAction(Thing *t) {
     Thing *target = t->target;
     ZombieGoalView *g = (ZombieGoalView *)t;
@@ -614,10 +587,7 @@ void Zombie_ChooseNextAction(Thing *t) {
 
 /* Answers whether event flag id is on. The event flags are kept 32 to a word in gWorldState.flagBanks[6], so flag id
    is in word id / 32, at mark id % 32. Called by Zombie_TickScriptWait.
-   Code note: the word is read before the mark is worked out, as the original does; the game plays the same.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Code note: the word is read before the mark is worked out, as the original does; the game plays the same. */
 static inline s32 Zombie_FlagSet(s16 id) {
     u32 word = gWorldState.flagBanks[6][id >> 5];
 
@@ -633,10 +603,7 @@ static inline s32 Zombie_FlagSet(s16 id) {
      2, 6   it is within 50 game units of the place
      3, 4   the door has been reached (cmdLatch set)
      7, 8   never: the script has ended
-   No caller has been found, in C, in the machine code or as an address in a table.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   No caller has been found, in C, in the machine code or as an address in a table. */
 void Zombie_TickScriptWait(Thing *t) {
     ZombieStreamView *v = (ZombieStreamView *)t;
     f32 dx;
@@ -714,13 +681,11 @@ void Zombie_TickScriptWait(Thing *t) {
    uphill, 0xE downhill). Then it ends the action and chooses what to do (Enemy_SaveOldActionAndEnd). While it walks
    in, walls do not stop it, nothing can hit it, the players' aim and partners skip it.
    Runs every frame it is in action 10 (Zombie_ReenterRoom), step 1; you see it shamble in.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Zombie_WaitInitialIncline(Thing *t) {
     ZombieInitInclineView *z = (ZombieInitInclineView *)t;
 
-    t->moveFlags = 0xD; /* for this frame: walls do not stop it, nothing can hit it, its move is not scaled */
+    t->moveFlags = 0xD; /* for this frame: walls do not stop it, nobody pushes it, its move is not scaled */
     t->noHitTimer = 0xFF; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8; /* the 8 enemy mark on (what it does is not known yet) */
@@ -740,9 +705,9 @@ void Zombie_WaitInitialIncline(Thing *t) {
         }
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         /* the walk's length: its enemy set's start delay picks one of eight times; the pick is kept in the set's
-           entry of D_0071A06E */
-        D_0071A06E[t->set].waitIdx = gEnemySets[t->set].startDelay % 8;
-        t->timer1 = gZombieWaitTimes[D_0071A06E[t->set].waitIdx];
+           walkTimeRow */
+        gEnemySets[t->set].walkTimeRow = gEnemySets[t->set].startDelay % 8;
+        t->timer1 = gZombieWaitTimes[gEnemySets[t->set].walkTimeRow];
         /* variant 1 (unk_4) follows a little room script: start it from the beginning */
         if (t->unk_4 == 1) {
             z->scriptReset = 0;

@@ -9,9 +9,7 @@
    text (4 bytes a character), 30 BMP text (2 bytes a character). The four kind names below are what the error
    details note when a text cannot be read or packed. A kind number with 0x800 added marks one part of an item that
    is packed in several parts. Errors here: 2184 (0x888) a text kind not allowed or of the wrong length; BER_ERR_DATA
-   (2052) a bad count of unused bits.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (2052) a bad count of unused bits. */
 
 #define BERDecodeDirectoryString func_006B8B90
 #define DEREncodeDirectoryString func_006B8CA8
@@ -40,9 +38,7 @@ typedef struct DerStringIn {
 /* Reads a packed name text: gives its kind, its number of characters and where its bytes are. Out: 0, or 2184 for a
    kind that is not allowed, or a length that is not a whole number of characters. Runs during the DNAS check, when
    it reads the names in a certificate.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeDirectoryString
 int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
 {
@@ -104,9 +100,7 @@ int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
 /* Packs a name text of one of the allowed kinds; the length in bytes is the number of characters times 1, 2 or 4.
    Nothing is written when no text is given, or when it is of another kind than the one asked for. Out: 0, or the
    packing's error. Runs during the DNAS check, when it packs a name.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeDirectoryString
 int DEREncodeDirectoryString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerStringIn *in)
 {
@@ -174,10 +168,7 @@ int DEREncodeDirectoryString(void *ctx, unsigned int tag, unsigned char *tagByte
 
    There are three ways out: no one bit at all packs an empty string (just a count byte of 0); a string that ends on
    a whole byte packs the count byte then the bytes; any other packs the count byte, the bytes but the last, then the
-   last byte with its unused bits cleared. The bytes after the count go in as parts (0x800 added to the kind number).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   last byte with its unused bits cleared. The bytes after the count go in as parts (0x800 added to the kind number). */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeNamedBitString
 int DEREncodeNamedBitString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerBitStringIn *in)
 {
@@ -234,9 +225,7 @@ plain_full:
 /* Packs a string of bits as it is given: a count of unused bits in the last byte, then the bytes (the last one with
    its unused bits cleared). Out: 0, BER_ERR_DATA (2052) for a count of 8 or more (or any with no bytes), or the
    packing's error. Runs during the DNAS check, when it packs a key or a signature.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeBitString
 int DEREncodeBitString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerBitStringIn *in)
 {

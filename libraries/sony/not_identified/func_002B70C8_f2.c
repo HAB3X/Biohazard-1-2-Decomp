@@ -3,15 +3,13 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B70C8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define _GetEntryByPos func_00182F70 /* File 2's lists still call it by its place in memory */
-#define _sceMcFatGetNextClust func_00182BD0 /* File 2's lists still call it by its place in memory */
 typedef struct { char d[0x200]; } MC2Ent;
 extern MC2Ent D_00278400[];
 extern int func_00187390(int, void *, int, int); /* reads blocks from the card (File 2's copy of
                                                   delegate_libmc2_single_cluster_read_through_bulk_cache) */
-extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
+extern unsigned int Mc2_GetNextClustOrEnd(int, unsigned int, int *);
 
 /* Reads one entry of a folder on a memory card, by its place in the folder. The card library uses it to look at a
    save's entry (its name, size and dates). A memory card's space is cut into "blocks" (clusters) of 1,024 bytes; a
@@ -19,9 +17,7 @@ extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
    says which block follows which. In: `idx`, the card; `out`, where to put the entry; `cl`, the folder's first block;
    `n`, which entry, counting from 0. Out: 0 when read. 0x81010002 when the folder is shorter than that. 0x8101006F on a
    card error.
-   Name: from Syphon Filter's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002B70C8.c _GetEntryByPos
 int _GetEntryByPos(int idx, MC2Ent *out, unsigned int cl, int n) {
     int err = 0;
@@ -37,7 +33,7 @@ int _GetEntryByPos(int idx, MC2Ent *out, unsigned int cl, int n) {
         }
         /* Further on: follow the chain to the folder's next block. This copy's chain step reports the chain's end as
            error 0x81010059, which becomes "not there" (0x81010002). */
-        cl = _sceMcFatGetNextClust(idx, cl, &err);
+        cl = Mc2_GetNextClustOrEnd(idx, cl, &err);
         if (err == 0x81010059) {
             return 0x81010002;
         }

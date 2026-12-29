@@ -36,7 +36,7 @@ extern u32 gCharacterCount;
 #define LIST_LEFT(n) gItemListCorner[n][0]
 #define LIST_TOP(n) gItemListTop[n][0]
 
-s32 test_any_room_owner_by_session_mode(s32 player);
+s32 Session_IsPlayerInRoom(s32 player);
 void place_inventory_cursor(u8 entry, u8 *outEntry, s32 player, s32 which, s32 second);
 
 #endif

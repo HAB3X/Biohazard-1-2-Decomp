@@ -1,13 +1,13 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SOFDEC_SFX_H
 #define SOFDEC_SFX_H
 
 #include "cri/types_3.h"
 
-/* CRI SFX/GC Ver.1.24: frame conversion and composition (sfx_*.c). */
+/* CRI SFX/GC Ver.1.24: frame conversion and composition (sfx_*.c). The layout is the GameCube's,
+ * not Outbreak's. */
 
 typedef struct SFXZObject {
     s32 active;

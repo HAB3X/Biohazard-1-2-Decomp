@@ -17,11 +17,11 @@ typedef struct {
 /* An enemy of type 41, as far as what its start sets. */
 typedef struct {
     u8 unk0[0x1E4];
-    TrackRestart tracks[8]; /* 0x200 */
+    TrackRestart tracks[8]; /* 0x1E4 */
     u8 unk2E4[0xBBC - 0x2E4];
-    u8 variant;         /* 0xBD8 */
+    u8 targetChoice;    /* 0xBBC */
     u8 unkBBD[0xBF0 - 0xBBD];
-    f32 pace;           /* 0xC0C */
+    f32 pace;           /* 0xBF0 */
     u8 unkBF4[0xD60 - 0xBF4];
     s16 unkD60;
     s16 unkD62;
@@ -32,8 +32,7 @@ typedef struct {
     u8 unkD6E;
 } Enemy41AtStart;
 
-extern EnemyRowByte D_0071A052[];
-extern ActorF2 *D_0024B2EC;
+extern ActorF2 *gEnemy41TargetB;
 extern u8 D_0024B2D4;
 extern u8 D_0024B2D8;
 extern f32 D_0024B2E4;
@@ -41,11 +40,11 @@ extern f32 D_0024B2E0;
 extern u32 gEventFlags[];
 extern void (*D_00750110[])(ActorF2 *);
 extern u8 gFrameStep;
-extern ActorF2 *D_0024B2C4;
+extern ActorF2 *gEnemy41Target;
 extern DrawObjFull gPlayers[];
 extern EnemyRowByte gEnemySetsStartDelay[];
 extern f32 D_007501C0[];
-extern s16 D_0024B2D0;
+extern s16 gEnemy41Loop;
 extern s16 D_0024B2F8;
 
 f32 Math_SafeSqrt(f32 x);
@@ -59,8 +58,8 @@ void Actor_MoveByMotionStep();
 void Char_RotatedDisplacement();
 void *memset();
 void Enemy41_TurnHeadToTargetB();
-void Enemy_AddToHittableList();
-void Npc_ApplyBoneAngles2();
+void Enemy_AddToPushList();
+void Enemy41_ApplyBoneAnglesB();
 void Enemy_SendChangedMessage();
 void Enemy41_StartMotion(Thing *, s32, u8, f32, f32);
 u8 Enemy_FindFirstPlayerInPlay(Thing *t);

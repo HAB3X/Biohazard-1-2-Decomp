@@ -10,8 +10,7 @@
  * software is freely granted, provided that this notice
  * is preserved.
  * ====================================================
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libc/math_2.h"
 #include "libc/ieee_words.h"
@@ -35,9 +34,7 @@ zero = 0.0;
 /* Works out the natural logarithm of a double-precision number. newlib's routine behind log. In: `x`. Out: the
    logarithm; minus infinity for 0; "not a number" for a negative number.
    Name: newlib's own name. The C library's log hands its work to it (the CRI movie player's sound speed setting uses
-   log).
-   Games: Both games.
-   Versions: Japanese. */
+   log). */
 double __ieee754_log(double x)
 {
     double hfsq, f, s, z, R, w, t1, t2, dk;

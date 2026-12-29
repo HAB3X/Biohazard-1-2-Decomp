@@ -1,6 +1,7 @@
-/* Declarations that come with the compiler: number limits and the like.
+/* Declarations that come with the compiler: reading a varying number of arguments on
+   MIPS processors.
    Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games (no C file includes it by name; kept for reference). Versions: Japanese. */
+   Games: Both games (no C file includes it by name; kept for reference). */
 /* ---------------------------------------- */
 /*           VARARGS  for MIPS/GNU CC       */
 /*                                          */

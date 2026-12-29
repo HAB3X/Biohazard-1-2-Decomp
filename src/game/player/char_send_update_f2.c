@@ -15,10 +15,7 @@
    kind 7: what it did with items this frame;
    kind 9: where the room object it pushes is;
    kind 0: nothing is sent. No caller uses another kind: that would send a message with nothing filled in.
-   The player sees nothing here; the others see our character move and act on their screens.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The player sees nothing here; the others see our character move and act on their screens. */
 void Char_SendOwnUpdate(DrawObjFull *o, u8 kind) {
     CharUpdateMsg m;
     s32 pri = 4;
@@ -64,11 +61,11 @@ void Char_SendOwnUpdate(DrawObjFull *o, u8 kind) {
         m.u.state.handItem = o->handItem;
         m.u.state.useItem = o->useItem;
         m.u.state.unkC80 = o->unk_C80;
-        m.u.state.unkCB0 = o->pushObject;
+        m.u.state.pushObject = o->pushObject;
         m.u.state.aimPitch = o->aimPitch;
-        m.u.state.unkCDC = o->aimedAt;
-        m.u.state.unkCAA[0] = o->loadItem;
-        m.u.state.unkCAA[1] = o->loadWith;
+        m.u.state.aimedAt = o->aimedAt;
+        m.u.state.load[0] = o->loadItem;
+        m.u.state.load[1] = o->loadWith;
         m.u.state.chance = o->doubleDamageRolls;
         if (o->flags & 0x20000000) {
             m.u.state.flag29 = 1;

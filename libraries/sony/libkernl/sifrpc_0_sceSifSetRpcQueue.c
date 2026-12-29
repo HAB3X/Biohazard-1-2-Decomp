@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define _data_table D_0023EEC0
 #include "sdk/sif.h"
@@ -19,9 +18,7 @@ extern sceSifRpcState _data_table;
    In: `queue`, the line; `key`, the job to wake when a request arrives.
    The film library's server (dtx_svr_proc) and the network settings' callback job (sce_callback_function) call it
    before offering their services.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifSetRpcQueue
 void sceSifSetRpcQueue(sceSifQueueData *queue, int key)  {
     sceSifQueueData *last;

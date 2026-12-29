@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > sceurl_escapen.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (sceurl.c). URL percent-encoding and decoding.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/http/scehttp.h"
 #include "http/sceurl.h"
@@ -20,9 +19,7 @@ extern const char *D_00715104;
 /* Copies the first `n` characters of a text, writing each character not allowed in a web address as "%" and two
    hexadecimal digits. Form data sent to a server is written this way. In: `s`, `n`. Out: the copy in newly got memory,
    or 0 when memory ran out. sceHTTPSetOption calls it for the form data the game sends.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/sceurl.c sceURLLibEscapeN
 char *sceURLLibEscapeN(const unsigned char *s, int n) {
     char *buf = xmalloc(url_encoded_lenN(s, n) + 1);

@@ -6,8 +6,8 @@
    File 1's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    lh_new: an empty hash table of 16 buckets (8 in use), with strcmp and lh_strhash as the defaults.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB6020.c.
-   Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go. Other words:
+   libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 
@@ -50,9 +50,7 @@ extern unsigned long lh_strhash(char *c);
    one that compares two entries. Out: the table, or nothing when memory runs out.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by ERR_get_state, OBJ_NAME_init and 2
-   more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   more. */
 // src: PES6 src/overlays/https/func_00BB6020.c func_00BB6020
 LHASH *lh_new(unsigned long (*h)(), int (*c)()) {
     LHASH *ret;

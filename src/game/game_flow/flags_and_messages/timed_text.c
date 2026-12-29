@@ -4,11 +4,7 @@
    TimedText_Request starts a task (Task_ShowTimedSpeechText, talk/speech/spk_text_and_history.c) that waits `delay`
    frames, shows the line and takes it down after `life` frames. Only one such line is up at a time: a new request
    takes down the line that is up, unless that line's priority number is lower than the new one's (the new request is
-   then dropped). The other TimedText_ functions only fix some of the arguments (timed_text_shortcuts.c). What the
-   two text kinds, mode 0 and mode 2, are is not known yet (it is the first argument of the text-bank drawing
-   function).
-   Games: Both games.
-   Versions: Japanese. */
+   then dropped). The other TimedText_ functions only fix some of the arguments (timed_text_shortcuts.c). */
 
 #include "common.h"
 #include "ver.h"
@@ -52,10 +48,7 @@ void Task_ShowTimedSpeechText(void);
    lock-pick messages, item messages and the like. Mode 0 shows an entry of a text bank (all its lines), mode 2 the
    one interaction prompt line (draw_text_bank_entries). A line already up (gGame.unk3A is 1 while one is) is taken
    down first; when its priority number is lower than prio, it stays and the new request is dropped. The line is shown
-   by a small job (a task: code the game runs each frame).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   by a small job (a task: code the game runs each frame). */
 void TimedText_Request(s16 text, u8 mode, s16 delay, s16 life, u8 prio) {
     TimedTextTask *t;
 

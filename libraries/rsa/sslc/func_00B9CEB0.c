@@ -10,8 +10,7 @@
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
    - read position: how far the reader has got in the packed bytes; it moves on past each item read.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -22,9 +21,7 @@ extern int ASN1_get_object(unsigned char **pp, long *plength, int *ptag, int *pc
    item head, 117 for an item of another kind, 108 for a length other than 1 byte.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9CEB0.c func_00B9CEB0
 int d2i_ASN1_BOOLEAN(int *a, unsigned char **pp, long length) {
     int ret = -1;

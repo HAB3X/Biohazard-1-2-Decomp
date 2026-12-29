@@ -125,7 +125,7 @@ Source: File 1: `gAlphaHunterHurtSteps` in `src/game/enemies/alpha_hunter/step_t
 |---|---|---|---|
 | 0 (0x0) | `AlphaHunter_Flinch` | `AlphaHunter_FlinchF2` | File 1: Action 3, step 0: the alpha hunter flinches from a hit, then goes for a target within 250 units or goes back to idling or roaming. File 2: Plays motion 9 when a flag is set, else one of motions 6 to 8 at random; when it ends, picks the next action, or idles or roams when it has no target. |
 | 1 (0x1) | `AlphaHunter_StaggerFromHit` | same | Staggers back or forward from a hit (motion 0xB or 0xA), noting whether a wall is within 150 that way, then picks the next action. |
-| 2 (0x2) | `AlphaHunter_RecoverFromHit` | `func_005EC680` | Action 3, step 2. (File 2: no C yet) |
+| 2 (0x2) | `AlphaHunter_FallThenGoDown` | `func_005EC680` | Action 3, step 2. (File 2: no C yet) |
 | 3 (0x3) | `AlphaHunter_HopFromHit` | same | Step 3 of the hurt action: turns to face whoever hit it (partner), or away from them when the hit landed behind (hitWhere), and hops away from them at 5 units a frame, backward or forward, with an upward speed of 12 (motion 0x1A or 0x1B). |
 | 4 (0x4) | `AlphaHunter_FallAfterHit` | same | Action 3, step 4: the alpha hunter falls from a hit (motion 0xC, or 0xD by where the hit landed), then is down. |
 | 5 (0x5) | `AlphaHunter_KnockedDown` | `AlphaHunter_KnockedDownF2` | File 1: Starts motion 0x1D, then goes to action 4: step 4 when a flag byte of its enemy set is 1, else step 2. File 2: Step handler: step 0 starts motion 0x1D; step 1 does a per-frame check after frame 100 while its aiming is on and starts motion 0x22 when the animation ends; step 2 plays it out and goes to action 4, step 4 when its set is set to keep it dead and step 2 otherwise. |
@@ -215,7 +215,7 @@ stateDiagram-v2
 
 #### The actions
 
-Source: File 1: `D_006D6230` in `src/game/enemies/gamma_hunter/step_tables_f1.c`; File 2: `D_00718440` in `src/game/enemies/gamma_hunter/step_tables_f2.c`.
+Source: File 1: `gGammaHunterActions` in `src/game/enemies/gamma_hunter/step_tables_f1.c`; File 2: `D_00718440` in `src/game/enemies/gamma_hunter/step_tables_f2.c`.
 
 | Action (act[0]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|

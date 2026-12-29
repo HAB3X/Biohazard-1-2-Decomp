@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgraph/libgraph_103228.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 int sceGsPutDrawEnv(unsigned long *tag);
 
@@ -25,9 +24,7 @@ extern int sceGsPutDrawEnv(void *);
    frame, so the player never sees a half-drawn picture.
    In: `db`, the settings for the pair; `field`, which of the two to show (odd or even). Out: 0 when done, -1 on
    failure.
-   Name: Sony's, from Syphon Filter's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Syphon Filter's decomp. */
 // src: SYPHON src/lib/libgraph/libgraph_103228.c sceGsSwapDBuff
 int sceGsSwapDBuff(char *db, int field)  {
     int odd = field & 1;

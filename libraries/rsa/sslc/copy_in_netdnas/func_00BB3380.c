@@ -4,8 +4,7 @@
    name without its folders, and the line. Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_put_error). licence:
    ssleay (see THIRD_PARTY.md)
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -73,9 +72,7 @@
    in the source. The list holds the last few errors; the oldest drops off. SSL-C's ERR_put_error: the disc check's list
    of names it shares with the secure web program (netdnas.lib.txt) gives ERR_put_error this address. That list already
    holds the name, so the C keeps the address name.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00BB3380.c func_00BB3380
 void func_006E3848(int library, int function, int reason, char *file, int line) {
     ERR_STATE *state;

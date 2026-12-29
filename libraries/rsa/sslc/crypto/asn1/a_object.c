@@ -10,8 +10,7 @@
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
    - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/asn1/a_object.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -86,9 +85,7 @@ const char D_0071B2E0[] = ".%ld";
    which the packed form stores 7 bits a byte. Out: the number of characters of the full text (which may be more than
    fit), or 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_object.c i2t_ASN1_OBJECT
 int i2t_ASN1_OBJECT(buf, buf_len, a)
 char *buf;

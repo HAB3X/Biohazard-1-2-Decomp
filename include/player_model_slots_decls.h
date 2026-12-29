@@ -18,7 +18,7 @@ extern u8 gCharacterMotionSets[][0x1F48];
 extern u8 gCharacterMotionSets[][0x1F44];
 #endif
 #ifdef VERSION_F2
-extern f32 D_00728450[]; /* File 2: the health scale by difficulty */
+extern f32 gDifficultyHealthScale[]; /* File 2: the health scale by difficulty */
 #endif
 typedef struct {
     u8 unk0[0x10];
@@ -26,11 +26,11 @@ typedef struct {
 } NpcModelInfo;
 typedef struct {
     u8 unk0[0xA];
-    s16 unkA;
+    s16 hp;             /* 0x0A */
     u8 unkC;
-    u8 unkD;
+    u8 condition;       /* 0x0D */
     u8 unkE[0x2E - 0xE];
-    u8 unk2E;
+    u8 handItem;        /* 0x2E */
     u8 unk2F[0x10C - 0x2F];
 } SavedChar;
 extern NpcModelInfo gNpcModelTable[];

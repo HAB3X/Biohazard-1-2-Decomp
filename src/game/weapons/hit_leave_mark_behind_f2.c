@@ -18,10 +18,7 @@
 
 /* Leaves a mark on the wall behind the one who was hit, a little to one side at random; with no wall
    within 300 units along `dir`, on the floor within 300 units below that point. None is left when fewer than 16 effects
-   are free, or over water.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   are free, or over water. */
 void Effect_LeaveTracedMark(f32 *pos, f32 *dir) {
     u8 floorKind;
     s32 triKind;
@@ -38,7 +35,7 @@ void Effect_LeaveTracedMark(f32 *pos, f32 *dir) {
     f32 s;
     f32 c;
 
-    if (D_0023BDC0 < 16) {
+    if (gFreeEffectCount < 16) {
         return;
     }
     start = *(Vec3 *)pos;
@@ -93,7 +90,7 @@ void Effect_LeaveTracedMark(f32 *pos, f32 *dir) {
     e->id = id;
     e->unk23A = Effect_FindModelIndex(id);
     e->unk30 = 0;
-    e->unk1F4 = D_00363950;
+    e->unk1F4 = gEffectData;
     s = Angle_Sin16(random_number(1));
     c = Angle_Cos16(random_number(1));
     if (kind == SURFACE_FLOOR) {

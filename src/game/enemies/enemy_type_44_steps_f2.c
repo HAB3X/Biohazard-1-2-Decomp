@@ -6,42 +6,39 @@
 #include "common.h"
 #include "enemy_type_44_steps_f2.h"
 
-/* Follows its route: near enough to a target it looks for its next step, or goes for the target; a joined part that was
-   hurt makes it go for the target at once.
-   Runs as entry 1 of the table that Enemy_RunStepAndCountDown reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Follows its route: near enough to a target it looks for its next step, or goes for the target; while it still has
+   players to answer (params[6]) it chooses its step at once.
+   Runs as entry 1 of the table that Enemy_RunStepAndCountDown reads. */
 void Enemy44_StepRouteWalk(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        if (o->unkBFC == 1 && o->unkBFD == 1) {
+        if (o->prevAct[0] == 1 && o->prevAct[1] == 1) {
             Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         } else {
             Enemy44_PickMotion(o, 1, 2);
         }
         if (gNavNodeCount > 0) {
-            if (o->unkBFC != 1 || o->unkBFD != 1) {
-                Enemy_UpdateRouteGoal(o, 0, o->unkBB5);
+            if (o->prevAct[0] != 1 || o->prevAct[1] != 1) {
+                Enemy_UpdateRouteGoal(o, 0, o->routeGroup);
             } else {
-                Enemy_UpdateRouteGoal(o, 1, o->unkBB5);
+                Enemy_UpdateRouteGoal(o, 1, o->routeGroup);
             }
         }
         break;
     case 1:
         o->timer1--;
-        if ((s8)func_0070F8F0(o) != 0) {
+        if ((s8)Enemy44_ArePartsFree(o) != 0) {
             if (o->timer1 < 0) {
                 Enemy44_ChooseNextStep(o);
             } else if (Enemy_PickTarget(o, 0xFA) != 0) {
                 Enemy44_ChooseStep(o);
             }
-        } else if (o->unkBCA > 0) {
+        } else if (o->params[6] > 0) {
             Enemy44_ChooseStep(o);
         } else if (gNavNodeCount > 0) {
-            Enemy_UpdateRouteGoal(o, 1, o->unkBB5);
-            o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], o->unkBF6);
+            Enemy_UpdateRouteGoal(o, 1, o->routeGroup);
+            o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, o->goalPos) - o->rot[1], o->turnSpeed);
         }
         Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         break;
@@ -49,21 +46,18 @@ void Enemy44_StepRouteWalk(ActorF2 *o) {
 }
 
 /* Runs after its target along the nav points until the step's time is up or it is within 400 units.
-   Runs as entry 3 of the table that Enemy_RunStepAndCountDown reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 3 of the table that Enemy_RunStepAndCountDown reads. */
 void Enemy44_StepChase(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        if (o->unkBFC == 1 && o->unkBFD == 3) {
+        if (o->prevAct[0] == 1 && o->prevAct[1] == 3) {
             Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         } else {
             Enemy44_PickMotion(o, 1, 2);
         }
         if (gNavNodeCount > 0) {
-            if (o->unkBFC != 1 || o->unkBFD != 3) {
+            if (o->prevAct[0] != 1 || o->prevAct[1] != 3) {
                 Enemy_UpdateChaseGoal(o, 0);
             } else {
                 Enemy_UpdateChaseGoal(o, 1);
@@ -71,12 +65,12 @@ void Enemy44_StepChase(ActorF2 *o) {
         }
         break;
     case 1:
-        if ((--o->timer1 < 0 || o->targetDist < 400.0f) && (s8)func_0070F8F0(o) != 0) {
+        if ((--o->timer1 < 0 || o->targetDist < 400.0f) && (s8)Enemy44_ArePartsFree(o) != 0) {
             Enemy44_ChooseStep(o);
-        } else if (o->unkBCA > 0) {
+        } else if (o->params[6] > 0) {
             Enemy44_ChooseStep(o);
         } else if (o->rootMove[2] > 0.0f && gNavNodeCount > 0) {
-            o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], o->unkBF6);
+            o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, o->goalPos) - o->rot[1], o->turnSpeed);
             Enemy_UpdateChaseGoal(o, 1);
         }
         Enemy44_AdvanceMotions((Thing *)o, 1.0f);
@@ -85,11 +79,8 @@ void Enemy44_StepChase(ActorF2 *o) {
 }
 
 /* Starts a motion on both of its first tracks, on the foot it stands on: how 0 to 3 is to start, to change foot, to
-   grab or to turn.
-   Runs when Enemy44_AdvanceMotions, Enemy44_StepAppear, Enemy44_StepChase and 14 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   grab or to throw again.
+   Runs when Enemy44_AdvanceMotions, Enemy44_StepStrike, Enemy44_StepChase and 14 more call it. */
 void Enemy44_PickMotion(ActorF2 *o, s32 how, s32 motion) {
     f32 start = 0.0f;
     s32 side;
@@ -98,7 +89,7 @@ void Enemy44_PickMotion(ActorF2 *o, s32 how, s32 motion) {
     now = o->motion;
     side = D_00750AC0[now] & 1;
 
-    if ((now == 2 || now == 3) && o->motionTracks < 0.5f * o->unk1E8) {
+    if ((now == 2 || now == 3) && o->motionFrame < 0.5f * o->motionEndFrame) {
         side ^= 1;
     }
     if (how == 0) {
@@ -141,10 +132,7 @@ void Enemy44_PickMotion(ActorF2 *o, s32 how, s32 motion) {
 }
 
 /* Starts the motions of all six tracks: standing, or lying (two ways) when it is dying.
-   Runs when Enemy44_Start calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy44_Start calls it. */
 void Enemy44_StartMotions(ActorF2 *o) {
     if (o->act[0] == 4) {
         if (o->act[1] == 2) {
@@ -173,10 +161,7 @@ void Enemy44_StartMotions(ActorF2 *o) {
 }
 
 /* Sets how long the step of its action lasts, from a random number and, when it lies, from the difficulty.
-   Runs when Enemy44_ChooseStep, Enemy44_Start, Enemy44_Update and 2 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy44_ChooseStep, Enemy44_Start, Enemy44_Update and 2 more call it. */
 void Enemy44_SetStepTimer(ActorF2 *o) {
     o->timer1 = 0;
     switch (o->act[0]) {
@@ -193,7 +178,7 @@ void Enemy44_SetStepTimer(ActorF2 *o) {
         break;
     case 2:
         if (o->act[1] == 3) {
-            if (o->unkBFC == 2 && o->unkBFD == 3) {
+            if (o->prevAct[0] == 2 && o->prevAct[1] == 3) {
                 o->timer1 = (random_number(1) % 60 + 120) / gFrameStep;
             } else {
                 o->timer1 = (random_number(1) % 60 + 60) / gFrameStep;
@@ -202,18 +187,15 @@ void Enemy44_SetStepTimer(ActorF2 *o) {
         break;
     case 4:
         if (o->act[1] == 0) {
-            o->timer1 = Enemy_RollWaitByDifficulty((Thing *)o, o->unkC47) + (s16)o->unkC48 * 60 / gFrameStep;
+            o->timer1 = Enemy_RollWaitByDifficulty((Thing *)o, o->unkC47) + (s16)o->hiddenStep * 60 / gFrameStep;
         }
         break;
     }
 }
 
 /* Sends one of its six parts (type 62) to the player it watches, or to a point 700 units ahead of it when it watches
-   none; a player behind it is gone to directly, one before it by its own place.
-   Runs when Enemy44_StepSendParts calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   none; a player behind it is aimed at where they are now, one in front at the place noted when the step began.
+   Runs when Enemy44_StepSendParts calls it. */
 void Enemy44_SendPart(ActorF2 *o, u8 n) {
     ActorF2 *p;
     s16 turn;
@@ -233,6 +215,7 @@ void Enemy44_SendPart(ActorF2 *o, u8 n) {
     found->timer1 = 300;
     if (o->unkC56 < (u32)gCharacterCount) {
         turn = Enemy44_GetTurnTo(o, &gPlayers[o->unkC56]);
+        /* match: gPlayers[..].pos by its own address; through gPlayers three instructions differ. */
         at = D_00476E08[o->unkC56].v;
     } else {
         at.y = 0.0f;
@@ -243,9 +226,9 @@ void Enemy44_SendPart(ActorF2 *o, u8 n) {
         Vec3_Add(&at, &at, o->pos);
     }
     if (turn < -0x4000 || turn > 0x4000) {
-        *(Vec3 *)found->unkC60 = at;
+        *(Vec3 *)found->goalPos = at;
     } else {
-        *(Vec3 *)found->unkC60 = *(Vec3 *)&o->unkD18;
+        *(Vec3 *)found->goalPos = *(Vec3 *)o->spot;
     }
     found->unk5 = o->unkC56;
     found->act[0] = 2;

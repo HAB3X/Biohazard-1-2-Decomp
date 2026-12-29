@@ -10,7 +10,7 @@
 
 /* Actions. */
 void QueenLeech_Init(Thing *t);
-void QueenLeech_RunMovingAction(Thing *t);
+void QueenLeech_RunWaitAction(Thing *t);
 void QueenLeech_RunAttackAction(Thing *t);
 void QueenLeech_RunHurtAction(Thing *t);
 void QueenLeech_PlayDeath(Thing *t);

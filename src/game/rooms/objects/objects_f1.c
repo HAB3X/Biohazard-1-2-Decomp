@@ -3,17 +3,14 @@
 
    - Grid_BuildFootprintQuad: the four corners of the floor an object covers.
    - Grid_Disable: takes an object out of the room (a room script does it).
-   - Grid_EntryHalfHeight and Grid_ExitHalfHeight: how high a player climbs onto an object, or down from one.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   - Grid_EntryHalfHeight and Grid_ExitHalfHeight: how high a player climbs onto an object, or down from one. */
 
 #include "common.h"
 #include "ver.h"
 #include "thing.h"
 #include "object.h"
 #include "vu0.h"
-#include "roomslot.h"
+#include "room_objects.h"
 #include "actor_step.h"
 #include "collection_f2.h"
 #include "game_rooms_objects_types.h"
@@ -38,7 +35,6 @@ typedef struct {
     s8 v;
     u8 pad[7];
 } Cap8;
-extern RoomExtraSlot gRoomObjects[32];
 extern Cap8 D_00716001[];
 void Grid_IncrementCount(s32 id);
 s32 Grid_FindUnder(u8 *area, f32 *pos);
@@ -46,10 +42,7 @@ s32 Grid_FindUnder(u8 *area, f32 *pos);
 /* The four corners (x, z) of the floor room object obj covers, turned the way it faces, into out (from D_006E5860,
    the corners of a square one unit wide round its middle, sized to the object). Nothing when obj is not in use.
    When the game runs it: as the object's areas are made or follow it (Grid_MakeAreas, Grid_UpdateActor): its side
-   areas and the area on top of it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   areas and the area on top of it. */
 void Grid_BuildFootprintQuad(RoomExtraSlot *obj, MapPoint *out) {
     f32 offset[3];
     f32 pos[3];
@@ -68,7 +61,7 @@ void Grid_BuildFootprintQuad(RoomExtraSlot *obj, MapPoint *out) {
     }
     /* its width and depth in game units (squares of 50), and its middle */
     sx = 50.0f * obj->w;
-    sz = 50.0f * obj->h;
+    sz = 50.0f * obj->depth;
     Grid_GetPos(pos, obj);
     /* match: (kept this way to rebuild the original exactly) the loop keeps where offset[1], offset[2] and pos[2] are,
        as the original does. */
@@ -90,10 +83,7 @@ void Grid_BuildFootprintQuad(RoomExtraSlot *obj, MapPoint *out) {
    model and the object's three areas (the places a player can reach it from: the area round it and its two side
    areas), and rebuilds the room's walls without it.
    What the player sees: the box or cabinet is gone from the room.
-   When the game runs it: when a room script takes an object away (Script_DisableGrid).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: when a room script takes an object away (Script_DisableGrid). */
 void Grid_Disable(s8 id) {
     RoomExtraSlot *obj;
     u8 slot;
@@ -135,9 +125,7 @@ void Grid_Disable(s8 id) {
    (byte 1 of each kind's row of gRoomObjTypes: how many may stand on it). Runs when a player
    asks to climb on (action_checks.c); 0 stops the climb: the object is not in use, is being moved (flag 2), or has
    as many players on it as its kind allows.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 Grid_EntryHalfHeight(s32 id, Actor *t) {
     RoomExtraSlot *e = &gRoomObjects[(u8)id & 0x1F];
     s8 r = 0;
@@ -154,7 +142,7 @@ s8 Grid_EntryHalfHeight(s32 id, Actor *t) {
             Grid_IncrementCount(id);
         }
         /* the object's top level minus the player's level (its height over the floor, in steps of 50 units) */
-        d = e->d - (s8)((s32)(1.0f + (t->pos[1] - D_00395EA4[0])) / 50);
+        d = e->height - (s8)((s32)(1.0f + (t->pos[1] - D_00395EA4[0])) / 50);
         r = d / 2;
     }
     return r;
@@ -165,9 +153,7 @@ s8 Grid_EntryHalfHeight(s32 id, Actor *t) {
    messages count it. D_00395EA4 is the height of the grid's floor. Runs when a player asks to
    climb down (action_checks.c); 0 stops it: t is on the floor, or the object under it is not in use or has no one on
    it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Grid_ExitHalfHeight(Actor *t) {
     u8 id = 0xFF;
     s8 h = (s32)(1.0f + (t->pos[1] - D_00395EA4[0])) / 50;

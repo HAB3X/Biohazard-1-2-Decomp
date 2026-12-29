@@ -7,17 +7,14 @@
    X509_LOOKUP_ctrl: runs the method's control call; 1 when it has none, -1 without a method.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD2A8.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "http/ssl_records.h"
 
 /* Sends a command to a certificate look-up, through its way's own function. Out: its answer; 1 when the way has no
    such function; -1 when there is no way.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_STORE_set_default_paths.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_STORE_set_default_paths. */
 // src: PES6 src/overlays/https/func_00BDD2A8.c func_00BDD2A8
 int X509_LOOKUP_ctrl(X509_LOOKUP *ctx, int cmd, char *argc, long argl, char **ret) {
     if (ctx->method == 0) {

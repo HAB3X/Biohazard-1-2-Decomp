@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > write_mail_f2_externs.h */
+/* FILE 2 ONLY | include > write_mail_f2_externs.h */
 #ifndef WRITE_MAIL_F2_EXTERNS_H
 #define WRITE_MAIL_F2_EXTERNS_H
 
@@ -23,7 +23,7 @@ void spawn_room_header_widget(s32);
 void enable_special_black_overlay_pass(void);
 void ui_draw_set_size(s32);
 void ui_draw_set_color(s16);
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
+void draw_lobby_text(s32 x, s32 y, s8 layer, void *s);
 extern u8 gMsgTarget[];
 extern char D_006AE3E1[], D_006AE3E9[];
 extern s32 gNetPad[], gNetPadPressed[], gNetPadRepeat[];

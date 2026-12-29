@@ -20,11 +20,7 @@
    caller found yet).
 
    Code note: this C does what the original does, but does not yet rebuild the same machine code (the line above),
-   so the build uses the original's code here.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   so the build uses the original's code here. */
 void Enemy_DecayInterest(Thing *t, u32 dist, u8 divisorIdx, u8 group, u8 slot) {
     dist = 2500;
 #ifdef VERSION_F2

@@ -1,11 +1,11 @@
-/* BOTH GAMES | include > front_end_setup_f2_decls.h */
+/* FILE 2 ONLY | include > front_end_setup_f2_decls.h */
 #ifndef FRONT_END_SETUP_F2_DECLS_H
 #define FRONT_END_SETUP_F2_DECLS_H
 
 #include "common.h"
 
 void invoke_overlay_callbacks(void);
-void FriendBuffer_Clear(void);
+void BlockList_Clear(void);
 void Menu_SetUpBackdropWidgets(void);
 extern u8 D_0024B38C;
 extern s32 D_00635844[];

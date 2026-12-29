@@ -5,10 +5,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "ver.h"
@@ -45,10 +42,7 @@ s8 func_006D4F90(Thing *t);
 /* Sets Thanatos turning to face point p: its turn each frame (turnStep, the field at 0x9A: rate times gFrameStep,
    the way that is shorter) and how many frames the turn takes (timer0, the field at 0xC).
    Called by Thanatos_StrikeStep, Thanatos_StrikeStepF2 and Thanatos_TurnAndWatchTarget as a swing starts; you see it
-   turn towards the player as it strikes.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   turn towards the player as it strikes. */
 void Thanatos_SetTurnToPoint(Thing *t, Vec3 *p, s16 rate) {
     Vec3 v = *p;
     u32 d;
@@ -80,10 +74,7 @@ void Thanatos_SetTurnToPoint(Thing *t, Vec3 *p, s16 rate) {
    at frame 0x1A, 0x30, 0x3E or 0x6C (26, 48, 62 or 108) the frame to start motion 4 from (0x2A, 0x18, 0x1A or 0x28);
    in any other motion 1.
    The frame is read as a whole number with its lowest bit dropped (& 0x7E), so frame 0x8C (140) never comes up.
-   Called by Thanatos_WanderStep.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Thanatos_WanderStep. */
 s32 func_006C21E0(Thing *t) {
     if (t->targetDist <= 300.0f) {
         return 0;
@@ -110,10 +101,7 @@ s32 func_006C21E0(Thing *t) {
 /* Thanatos leaves through a door: its enemy set moves on along its route list (when it has one), and the set's entry
    moves to the room the door link b leads to, the other players being told (event 0x23, with a random number 0 to 7).
    The route point it picks into pt is not used afterwards. In: a, the route point (node) number; b, the door link.
-   Called by Thanatos_OpenAndCrossDoor, as it goes through the door: Thanatos is gone from this room.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Thanatos_OpenAndCrossDoor, as it goes through the door: Thanatos is gone from this room. */
 void Thanatos_AdvanceRoute(Thing *t, s8 a, void *b) {
     void *seq;
     Vec3 pt;
@@ -140,10 +128,7 @@ void Thanatos_AdvanceRoute(Thing *t, s8 a, void *b) {
         `yaw`.
    While it slides, D_0023BFE0 is 1: Thanatos_Update then moves it by this forward speed, not by its motion.
    Out: 1 when done, 0 while moving.
-   Called by Thanatos_OpenAndCrossDoor every frame; you see it step onto its spot at the door.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Thanatos_OpenAndCrossDoor every frame; you see it step onto its spot at the door. */
 s32 Thanatos_SlideToSpot(Thing *t, Vec3 *to, u16 yaw, u16 frames) {
     Vec3 p = *to;
     s16 ang[4];
@@ -207,10 +192,7 @@ s32 Thanatos_SlideToSpot(Thing *t, Vec3 *to, u16 yaw, u16 frames) {
 #ifdef VERSION_F2
 /* The caterpillar's Thanatos_SlideToSpot: goes to `to` over `frames` frames and turns to `yaw`; the root motion a frame
    is worked out from a quarter of the time. Returns 1 at the end.
-   Runs when Caterpillar_RunToSpot calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Caterpillar_RunToSpot calls it. */
 s32 Caterpillar_SlideToSpot(Thing *t, Vec3 *to, u16 yaw, u16 frames) {
     Vec3 p = *to;
     s16 ang[4];
@@ -223,9 +205,9 @@ s32 Caterpillar_SlideToSpot(Thing *t, Vec3 *to, u16 yaw, u16 frames) {
     case 0:
         gCaterpillarIsSliding = 1;
         t->act[3]++;
-        D_24B1EC = t->pos[0] - p.x;
-        D_24B1E8 = t->pos[2] - p.z;
-        gCaterpillarGoalDistance = Math_SafeSqrt(D_24B1EC * D_24B1EC + D_24B1E8 * D_24B1E8);
+        gGoalGapX = t->pos[0] - p.x;
+        gGoalGapZ = t->pos[2] - p.z;
+        gCaterpillarGoalDistance = Math_SafeSqrt(gGoalGapX * gGoalGapX + gGoalGapZ * gGoalGapZ);
         t->rootMove[0] = 0.0f;
         t->rootMove[1] = 0.0f;
         CATERPILLAR_SLIDE(t) = t->rootMove[2] = gCaterpillarGoalDistance / (f32)((s32)((u32)frames >> 2) / gFrameStep);
@@ -274,10 +256,7 @@ s32 Caterpillar_SlideToSpot(Thing *t, Vec3 *to, u16 yaw, u16 frames) {
 /* Action 9, step 2: after coming into the room, Thanatos stands for 3 seconds (0xB4, 180 sixtieths), then chooses
    what to do, having forgotten everyone. Every frame its motion plays on and player flag 0x50 is set (what it marks
    is not known yet).
-   Runs every frame it is in action 9, step 2 (from Thanatos_ComeIntoRoom); you see it pause in the doorway.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 9, step 2 (from Thanatos_ComeIntoRoom); you see it pause in the doorway. */
 void Thanatos_PauseAfterEntryStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -303,10 +282,7 @@ void Thanatos_PauseAfterEntryStep(Thing *t) {
    waits another way (action 5, step 2). The piece is then set to 0xFF, so the step tells the others, and its wait
    (timer1) is 2, 3 or 5 seconds at random (D_0023B2F0).
    Called by Thanatos_ChooseNext.
-   How the games differ: File 2 uses its own check (func_006D4B20) and its own look behind (func_006D4F90).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 uses its own check (func_006D4B20) and its own look behind (func_006D4F90). */
 void Thanatos_PickCalmAction(Thing *t) {
     s32 i;
 
@@ -330,10 +306,7 @@ void Thanatos_PickCalmAction(Thing *t) {
    waits), which makes Thanatos_WanderStep ignore players for now.
    Called by Thanatos_WanderStep and Thanatos_Wait when they notice a player (File 2: Thanatos_StepMain); you see it
    go for the player or hold back.
-   How the games differ: File 2 uses its own check first, as in Thanatos_PickCalmAction.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 uses its own check first, as in Thanatos_PickCalmAction. */
 void Thanatos_PickSpottedAction(Thing *t) {
     s32 i;
 
@@ -355,10 +328,7 @@ void Thanatos_PickSpottedAction(Thing *t) {
    and once a wait (action 5, unkD65 1). It also rolls timer3 (Enemy_PickRandomWait with unkC88, a number kept in the
    enemy). When its target is in danger (condition 2, the player's status shown as "Danger"), step 2 becomes step 1.
    Called by Thanatos_WalkToDoorStep when a player comes near; you see it swing.
-   How the games differ: File 2 uses its own check first, as in Thanatos_PickCalmAction.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 uses its own check first, as in Thanatos_PickCalmAction. */
 void Thanatos_PickAttack(Thing *t) {
     s32 i;
 

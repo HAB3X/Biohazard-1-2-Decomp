@@ -14,8 +14,8 @@ extern s32 D_0038ADD0[];    /* of the score: how far we went */
 extern s32 D_0038ADE8[];    /* frames in good health */
 extern s32 D_0038ADEC[];    /* frames in caution */
 extern s32 D_0038ADF0[];    /* frames in danger */
-extern s32 D_0038ADF4[];    /* frames bleeding */
-extern s32 D_0038ADF8[];    /* frames poisoned */
+extern s32 D_0038ADF4[];    /* frames poisoned */
+extern s32 D_0038ADF8[];    /* frames bleeding */
 
 s32 is_session_offline();
 void Zone_CheckFloorSwitches();

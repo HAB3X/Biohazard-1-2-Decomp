@@ -9,24 +9,24 @@
    row, so a better function name gives a better action name. Rows whose function has no proper name yet are not
    listed. */
 enum GMutantAction {
-    G_MUTANT_ACT_INIT = 0, /* File 1. step_tables_f1.c: entry 0 of the action table D_006E04E0 is GMutant_Init */
-    /* step_tables_f1.c: entry 1 of the action table D_006E04E0 is GMutant_Move; File 2: step_tables_f2.c: entry 1
-       of the action table D_00721240 is GMutant_Move */
+    G_MUTANT_ACT_INIT = 0, /* File 1. step_tables_f1.c: entry 0 of the action table gGMutantActions is GMutant_Init */
+    /* step_tables_f1.c: entry 1 of the action table gGMutantActions is GMutant_Move; File 2: step_tables_f2.c:
+       entry 1 of the action table gGMutantActions is GMutant_Move */
     G_MUTANT_ACT_MOVE = 1,
-    /* step_tables_f1.c: entry 2 of the action table D_006E04E0 is GMutant_Attack; File 2: step_tables_f2.c: entry 2
-       of the action table D_00721240 is GMutant_Attack */
+    /* step_tables_f1.c: entry 2 of the action table gGMutantActions is GMutant_Attack; File 2: step_tables_f2.c:
+       entry 2 of the action table gGMutantActions is GMutant_Attack */
     G_MUTANT_ACT_ATTACK = 2,
-    /* step_tables_f1.c: entry 3 of the action table D_006E04E0 is GMutant_Hurt; File 2: step_tables_f2.c: entry 3
-       of the action table D_00721240 is GMutant_Hurt */
+    /* step_tables_f1.c: entry 3 of the action table gGMutantActions is GMutant_Hurt; File 2: step_tables_f2.c:
+       entry 3 of the action table gGMutantActions is GMutant_Hurt */
     G_MUTANT_ACT_HURT = 3,
-    /* step_tables_f1.c: entry 4 of the action table D_006E04E0 is GMutant_Dead; File 2: step_tables_f2.c: entry 4
-       of the action table D_00721240 is GMutant_Dead */
+    /* step_tables_f1.c: entry 4 of the action table gGMutantActions is GMutant_Dead; File 2: step_tables_f2.c:
+       entry 4 of the action table gGMutantActions is GMutant_Dead */
     G_MUTANT_ACT_DEAD = 4,
-    /* step_tables_f1.c: entry 5 of the action table D_006E04E0 is GMutant_FollowTarget; File 2: step_tables_f2.c:
-       entry 5 of the action table D_00721240 is GMutant_FollowTarget */
+    /* step_tables_f1.c: entry 5 of the action table gGMutantActions is GMutant_FollowTarget; File 2:
+       step_tables_f2.c: entry 5 of the action table gGMutantActions is GMutant_FollowTarget */
     G_MUTANT_ACT_FOLLOW_TARGET = 5,
-    /* step_tables_f1.c: entry 6 of the action table D_006E04E0 is GMutant_GlideToSentPose; File 2:
-       step_tables_f2.c: entry 6 of the action table D_00721240 is GMutant_GlideToSentPose */
+    /* step_tables_f1.c: entry 6 of the action table gGMutantActions is GMutant_GlideToSentPose; File 2:
+       step_tables_f2.c: entry 6 of the action table gGMutantActions is GMutant_GlideToSentPose */
     G_MUTANT_ACT_GLIDE_TO_SENT_POSE = 6
 };
 

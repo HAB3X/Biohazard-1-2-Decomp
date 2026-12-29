@@ -7,10 +7,7 @@
 
    Front end screens named here (gNetFront[0]): 2 the plaza menu (one plaza's lobbies), 4 a room, 6 the connection
    has ended, 14 (0xE) the automatic room choice. The plaza, lobby and room records here are the game's own copies of
-   the server's lists (gPlazaInfo, gLobbyRecords and, for the rooms, PlazaInfo, a name that fits poorly).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   the server's lists (gPlazaInfo, gLobbyRecords and, for the rooms, gRoomRecords, a name that fits poorly). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -24,32 +21,26 @@
 #include "lobby_rooms_and_floors_f2_decls.h"
 #include "room_list_records_f2_decls.h"
 
-/* Bytes per room in the lobby tables (PlazaInfo and the tables of its size), and per room in CnetSys_w. */
+/* Bytes per room in the lobby tables (gRoomRecords and the tables of its size), and per room in CnetSys_w. */
 #define PLAZA_RECORD_SIZE 0x15C
 void RoomScreen_DrawCaption(NetWidget *w);
 
-/* Reads the two player counts the server keeps for plaza number room (counted from 1; what each count is is not known
-   yet) into score[0] and score[1], each capped at 9,999. Runs when the plaza list or the plaza menu draws its player
-   counts.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void PlazaList_ReadPlayerCounts(u8 room, u16 *score) {
-    Cnet_GetPlazaPlayerCounts(room, 2, score);
-    if (score[0] > 9999) {
-        score[0] = 9999;
+/* Reads the two player counts the server keeps for a plaza (counted from 1; what each count is is not known yet) into
+   counts[0] and counts[1], each capped at 9,999. Runs when the plaza list or the plaza menu draws its player
+   counts. */
+void PlazaList_ReadPlayerCounts(u8 plaza, u16 *counts) {
+    Cnet_GetPlazaPlayerCounts(plaza, 2, counts);
+    if (counts[0] > 9999) {
+        counts[0] = 9999;
     }
-    if (score[1] > 9999) {
-        score[1] = 9999;
+    if (counts[1] > 9999) {
+        counts[1] = 9999;
     }
 }
 
-/* Handles news kind 1 (a member joined, or room data arrived): in a room (screen 4) or the automatic room choice
+/* Handles news kind 1 (the game is starting): in a room (screen 4) or the automatic room choice
    (screen 14) it sets the "hold the server's message" mark, and no message is fetched while it is set. The code does
-   not say why the message is held on these two screens. Runs when that news arrives.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   not say why the message is held on these two screens. Runs when that news arrives. */
 void RoomScreen_NoteUpdate(void) {
     if (gNetFront[0] == 4 || gNetFront[0] == 0xE) {
         gServerMessageBlocked[0] = 1;
@@ -57,83 +48,62 @@ void RoomScreen_NoteUpdate(void) {
 }
 
 /* Handles news kind 0xF: copies the players-in count of the plaza it names into that plaza's record. Runs when that
-   news arrives.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   news arrives. */
 void PlazaRecord_ReadPlayerCount(void) {
-    u16 room;
+    u16 plaza;
 
-    cnetGet_Room_LastRecvNumber(&room);
-    Lobby_ReadPlazaJoinedUsers(room, gPlazaInfo + ((room - 1) * PLAZA_RECORD_SIZE) + 2);
+    cnetGet_Room_LastRecvNumber(&plaza);
+    Lobby_ReadPlazaJoinedUsers(plaza, gPlazaInfo + ((plaza - 1) * PLAZA_RECORD_SIZE) + 2);
 }
 
 /* Handles news kinds 0x14 and 0x15: copies the players-in count of the lobby it names into that lobby's record. Runs
-   when that news arrives.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   when that news arrives. */
 void LobbyRecord_ReadPlayerCount(void) {
-    u16 room;
+    u16 lobby;
 
-    cnetGet_Room_LastRecvNumber(&room);
-    Lobby_ReadLobbyJoinedUsers(room, gLobbyRecords + ((room - 1) * PLAZA_RECORD_SIZE) + 2);
+    cnetGet_Room_LastRecvNumber(&lobby);
+    Lobby_ReadLobbyJoinedUsers(lobby, gLobbyRecords + ((lobby - 1) * PLAZA_RECORD_SIZE) + 2);
 }
 
 /* Handles news kind 0x18: copies the name of the room it names into that room's record (its name starts 24 bytes
-   in). Runs when that news arrives.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   in). Runs when that news arrives. */
 void RoomRecord_ReadName(void) {
     u16 room;
 
     cnetGet_Room_LastRecvNumber(&room);
-    Lobby_ReadRoomName(room, PlazaInfo + ((room - 1) * PLAZA_RECORD_SIZE) + 0x18);
+    Lobby_ReadRoomName(room, gRoomRecords + ((room - 1) * PLAZA_RECORD_SIZE) + 0x18);
 }
 
 /* Handles news kind 0x1A: copies the status of the room it names (a number for waiting, playing and so on) into that
-   room's record. Runs when that news arrives.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   room's record. Runs when that news arrives. */
 void RoomRecord_ReadStatus(void) {
     u16 room;
 
     cnetGet_Room_LastRecvNumber(&room);
-    cnLBS_Get_RoomStatus(room, PlazaInfo + ((room - 1) * PLAZA_RECORD_SIZE) + 0xE);
+    cnLBS_Get_RoomStatus(room, gRoomRecords + ((room - 1) * PLAZA_RECORD_SIZE) + 0xE);
 }
 
 /* Handles news kind 0x19: copies the players-in count of the room it names into that room's record. Runs when that
-   news arrives.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   news arrives. */
 void RoomRecord_ReadPlayerCount(void) {
     u16 room;
 
     cnetGet_Room_LastRecvNumber(&room);
-    Lobby_ReadRoomJoinedUsers(room, PlazaInfo + ((room - 1) * PLAZA_RECORD_SIZE) + 2);
+    Lobby_ReadRoomJoinedUsers(room, gRoomRecords + ((room - 1) * PLAZA_RECORD_SIZE) + 2);
 }
 
 /* Handles news kind 0x1E: copies the password mark of the room it names (whether the room needs a password) into
-   that room's record. Runs when that news arrives.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   that room's record. Runs when that news arrives. */
 void RoomRecord_ReadPasswordInfo(void) {
     u16 room;
 
     cnetGet_Room_LastRecvNumber(&room);
-    cnLBS_Get_RoomPasswordInfo(room, PlazaInfo + ((room - 1) * PLAZA_RECORD_SIZE) + 0xF);
+    cnLBS_Get_RoomPasswordInfo(room, gRoomRecords + ((room - 1) * PLAZA_RECORD_SIZE) + 0xF);
 }
 
 /* Handles news kind 9 on the plaza menu (screen 2): the first time it comes (a "notice taken" mark in the front end's
    work is still 0; this sets it), it copies the server's message for the screen to show. Runs when that news
-   arrives.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   arrives. */
 void PlazaScreen_TakeNotice(CNET_RES_IN(res)) {
     if (gNetFront[0] != 6 && gNetFront[0] == 2 && f2_D_0062E24B[0] == 0) {
         f2_D_0062E24B[0] = 1;
@@ -144,10 +114,7 @@ void PlazaScreen_TakeNotice(CNET_RES_IN(res)) {
 /* In a room (screen 4) or the automatic room choice (screen 14), copies the two counts of players entered for the
    match in the room the server named last into two numbers of the front end's work (the room's start choice reads
    the first, Room_StepStartChoice). Nothing is sent to the server. Runs when that news arrives (LobbyLogin_RunStep
-   hands it to the lobby client).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   hands it to the lobby client). */
 void RoomScreen_ReadJoinCount(void) {
     u16 room;
 
@@ -160,10 +127,7 @@ void RoomScreen_ReadJoinCount(void) {
 /* Puts up the plaza menu's help line: a small job (a widget) that each frame draws the line of help for the row the
    cursor is on. In: table, the caption table its lines come from; choiceTable, the table used instead while the
    automatic room choice asks its start question; cursorRow, where the menu keeps its cursor's row. Runs when the plaza
-   menu is built (PlazaMenu_Build).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   menu is built (PlazaMenu_Build). */
 void Panel_StartRow(s8 table, s8 choiceTable, s8 *cursorRow) {
     NetWidget *widget;
 
@@ -180,10 +144,7 @@ void Panel_StartRow(s8 table, s8 choiceTable, s8 *cursorRow) {
 /* Runs every frame for the widget Panel_StartRow made: draws the caption line for the row under the cursor (row 0 when
    there is no cursor), at caption place 5. While the automatic room choice (screen 14) is at its start choice in the
    room (step 3, part 1), it draws instead the line for the choice the cursor is on there (kept in the front end's
-   work), from the other table.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   work), from the other table. */
 void RoomScreen_DrawCaption(NetWidget *w) {
     u8 *row = w->unk10;
     u8 table, idx;

@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BC620.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct { int x8; int xC; int x10; int x14; } Sub;
 
@@ -36,9 +35,7 @@ extern void SyncDCache(void *, void *);
 
 /* Erases one erase-block of a memory card (card command 9). A card's memory must be erased, a block at a time, before
    it can be written again. In: `i`, the card connection; `a`, which block. Out: 1 when erased, 0 on failure.
-   Name: Sony's, from Viewtiful Joe's symbol list. Wiping a card's formatting calls it.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. Wiping a card's formatting calls it. */
 // src: SYPHON src/lib/func_002BC620.c _sceMcCoreBlockErase
 int _sceMcCoreBlockErase(int i, int a)  {
     int l;

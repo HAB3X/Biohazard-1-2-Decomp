@@ -12,8 +12,7 @@
    functions read it, i2d_ functions write it; BIO: SSL-C's stand-in for a file or a network line, so code reads and
    writes without caring which; error report a/b/c: a note kept in a list for a developer (no player sees it); a is the
    library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus
-   that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -33,7 +32,7 @@ extern unsigned long ERR_peek_error(void);
 
 extern void ERR_clear_error(void);
 
-typedef struct x509_st X509;
+typedef struct X509_crl_st X509_CRL;
 
 typedef struct x509_store_st X509_STORE;
 
@@ -42,26 +41,24 @@ typedef struct x509_lookup_st {
     X509_STORE *store_ctx;
 } X509_LOOKUP;
 
-extern int X509_STORE_add_crl(X509_STORE *ctx, X509 *x);
+extern int X509_STORE_add_crl(X509_STORE *ctx, X509_CRL *x);
 
-extern X509 *d2i_X509_CRL_bio(BIO *bp, X509 *x509);
+extern X509_CRL *d2i_X509_CRL_bio(BIO *bp, X509_CRL *crl);
 
-extern void X509_CRL_free(X509 *a);
+extern void X509_CRL_free(X509_CRL *a);
 
 /* Loads every list of withdrawn certificates in a file into a store, text-armoured or plain. Out: how many were
    loaded (1 for a DER file); 0 on failure. With no file name it loads nothing and still gives 1.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing in the game calls it; it came with
-   the library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the library. */
 // src: PES6 src/overlays/https/func_00BAB1A8.c func_00BAB1A8
 int X509_load_crl_file(X509_LOOKUP *ctx, char *file, int type) {
     int ret = 0;
     BIO *in = (void *)0;
     int i;
     int count = 0;
-    X509 *x = (void *)0;
+    X509_CRL *x = (void *)0;
     /* No file name: nothing is loaded, yet the answer is 1, as if one list had been loaded. */
     if (file == ((void *)0)) {
         return 1;

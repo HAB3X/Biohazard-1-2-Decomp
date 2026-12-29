@@ -4,8 +4,7 @@
    The single-precision routine in func_00120F38.c reduces the argument around
    1/2, 1, 3/2 or infinity. Each reference angle is split into two parts.
    Keep the last decimal digits. This EE compiler truncates float literals.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* newlib calls these one and huge. */
 const float atanf_one = 1.0f;

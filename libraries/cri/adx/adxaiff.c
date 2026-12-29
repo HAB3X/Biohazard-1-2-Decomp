@@ -6,8 +6,7 @@
    channel is one track of a sound, such as the left or the right; a header is the short description at the front of a
    sound file (its rate, channels, loop points and so on); the decoder (unpacker) turns packed sound data back into
    sound values.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 
@@ -34,9 +33,7 @@ extern char AIFF[];
    labelled pieces: "COMM" gives the channels, length, bits and sampling rate; "SSND" holds the sound itself. In:
    `buf`, the file's start; then where to put the sampling rate, channels, bits and length. Out: where the sound data
    starts, or 0 when the file is not AIFF.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/adxaiff.c AIFF_GetInfo
 unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits, int *nsmpl) {
     unsigned char *p;
@@ -132,9 +129,7 @@ unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits,
 }
 
 /* Says whether data starts the way an AIFF sound file does. Out: 1 when it does.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/adxaiff.c ADXB_CheckAiff
 int ADXB_CheckAiff(unsigned char *hdr) {
     if (memcmp(hdr, FORM, 4) == 0 && memcmp(hdr + 8, AIFF, 4) == 0) {
@@ -147,9 +142,7 @@ int ADXB_CheckAiff(unsigned char *hdr) {
    channels, sampling rate and length. In: `buf`, `len`, the data (at least 4,096 bytes); then where to put each
    value. Out: 0, or -1 when there is too little data or it is not AIFF. ADXB_DecodeHeaderAiff runs it when an AIFF
    sound starts playing.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/adxaiff.c ADX_DecodeInfoAiff
 int ADX_DecodeInfoAiff(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
                        signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl) {
@@ -185,9 +178,7 @@ int ADX_DecodeInfoAiff(unsigned char *buf, int len, short *hdrlen, signed char *
    each value swapped: AIFF stores the bigger byte first, the console wants it last. ADXB_ExecOneAiff runs it on each
    round of the sound library's work while such a sound plays. Two-channel sound
    is also split into its left and right areas. In: `adxb`, the unpacker.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/adxaiff.c ADXB_ExecOneAiff16
 void ADXB_ExecOneAiff16(AdxbObj *adxb) {
     AdxDecPara *buf;

@@ -1,10 +1,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > accounts and records > front_prefs.c */
 /* NETWK.BIN: the personal data step of the lobby's start-up, after login: File 1 shows the personal data page, both
    games send the player's details to the server if they changed, show the server's answer, and then load the lobby's
-   kanji dictionary. PersonalData_Run in online_front_end_small.c is this screen's other version.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   kanji dictionary. PersonalData_Run in online_front_end_small.c is this screen's other version. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_personal.h"
@@ -25,13 +24,9 @@ void cnLBS_RegistPersonalData();
    copy of the player's details, in File 1 lets them edit them, sends them to the server only when they changed, shows
    the server's answer, and then loads the lobby's kanji dictionary and goes on to the next start-up step. Times are
    frames at 30 a second.
-   Name: worked out from what it does.
 
    How the games differ: File 1 opens the personal data page in the web browser (afs://02/3, a page in the disc's
-   archive) for the player to edit; File 2 skips the page and goes straight to the check.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   archive) for the player to edit; File 2 skips the page and goes straight to the check. */
 void save_personal_data_and_load_dictionary(NetFrontWork *w) {
     s32 r;
 
@@ -97,7 +92,7 @@ void save_personal_data_and_load_dictionary(NetFrontWork *w) {
     case 6:
         /* Step 6: after 300 frames (10 seconds), or the action button (0x20) or the 0x10 button after the first 30
            frames (1 second), fade out. */
-        if (w->countdown++ >= 0x12C || (w->countdown >= 0x1E && input_pressed(0x30) != 0)) {
+        if (w->countdown++ >= 0x12C || (w->countdown >= 0x1E && input_pressed(PAD_OK | PAD_BACK) != 0)) {
             w->step2++;
             fade_screen_out(0, 0xA);
         }
@@ -125,9 +120,7 @@ void save_personal_data_and_load_dictionary(NetFrontWork *w) {
     }
 }
 
-/* A text this file uses.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* A text this file uses. */
 #ifndef VERSION_F2
 char D_005F29D8[] = "afs://02/3";
 #endif

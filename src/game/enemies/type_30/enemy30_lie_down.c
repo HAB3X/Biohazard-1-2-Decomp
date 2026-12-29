@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > enemies > type 30 > enemy30_lie_down.c */
 /* Enemy type 30 (probably the small creatures the G mutant lets loose; see type_30_motion_and_target.c): the step in
-   which it lies on the floor.
-
-   Games: Both games.
-   Versions: Japanese. */
+   which it lies on the floor. */
 
 #include "common.h"
 #include "ver.h"
@@ -25,11 +22,7 @@ void switch_motion_with_action_blend(DrawObjFull *o, s32 motion);
    (gEnemy30LieOffsetFar and gEnemy30LieOffsetNear), so it lies where that animation left it.
 
    Runs every frame it is in action 4, step 0 (both games' step tables); you see it lie stunned on the floor. In: o, the
-   enemy. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   enemy. Out: nothing. */
 void Enemy30_LieDown(DrawObjFull *o) {
     Enemy *e = (Enemy *)o; /* the same enemy, for its old action and step (prevAct) */
     Vec3 first;

@@ -1,5 +1,6 @@
 /* FILE 2 ONLY | menus > character select > unlock_step_tables_f2.c */
-/* File 2 collection unlock condition bytecode step tables. */
+/* The conditions that unlock each extra in the Collection (D_0035DA40), then the scenarios' event lists (RoomEvent,
+   listed in D_00359AF0): rows of five numbers up to 0xFF. */
 
 #include "common.h"
 

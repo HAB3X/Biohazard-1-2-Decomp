@@ -1,11 +1,8 @@
 /* BOTH GAMES | game > player > player_held_until_mashed.c */
 /* Players, File 1's catch that needs button mashing (action 1, steps 0xC3 to 0xC8: break free, or a helper comes),
-   the control check of step 0xCD, three questions about a character (can it be disturbed, does its poison work now,
+   the control check of step 0xCD, three questions about a character (can it be disturbed, does its bleeding work now,
    taking a partner through a door), three of File 1's enemy saved-pose checks, and the following effects' update.
-   Frames are 30 a second.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Frames are 30 a second. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,6 +33,7 @@
 
 void Effect_RampAndStepSheet(Obj250L *p, f32 *v);
 void update_ramp_follow_effect(Obj250L *p, f32 *v);
+/* the same function of the offline program in both games */
 #ifdef VERSION_F2
 #define func_00829830 Partner_TakeWayToRoom
 #endif
@@ -49,11 +47,7 @@ void func_00829830(DrawObjFull *o, s32 a);
    with help). Piece 0 sets the count of presses needed to 20 (struggle). In pieces 1 and 2 each press takes some off
    (Player_ReduceMashCount); at 0 the character moves to step 0xC6 (it breaks free); a press that counted sends the step
    back to piece 1, so the struggling animation starts again.
-   In: o, the caught character. Out: 1 when a helper freed it, else 0.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the caught character. Out: 1 when a helper freed it, else 0. */
 s32 Player_HeldUntilMashedOrHelped20(DrawObjFull *o) {
     u8 i;
     u8 old;
@@ -101,11 +95,7 @@ s32 Player_HeldUntilMashedOrHelped20(DrawObjFull *o) {
    Steps: a player in step 0xC3 at pieces 0 to 2 frees it (step 0xC4), as in step 0xC5. Piece 0 sets the count to 60 and
    the time to 600 frames at 30 a second (20 seconds; 1200 sixtieths under the 60-a-second rate). Pieces 1 and 2 take
    presses off as in step 0xC5 (at 0: step 0xC6, it breaks free) and count the time down.
-   In: o, the caught character. Out: 1 when a helper freed it or the time ran out, else 0.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the caught character. Out: 1 when a helper freed it or the time ran out, else 0. */
 s32 Player_HeldUntilMashedOrHelped60(DrawObjFull *o) {
     u8 i;
     u8 old;
@@ -163,12 +153,8 @@ s32 Player_HeldUntilMashedOrHelped60(DrawObjFull *o) {
    0xC4 (freed with help) the helper goes on to piece 3 and tells the other machines online; while one is still caught
    (step 0xC5 or 0xC8) or falling in (0xC9) it keeps waiting; when nobody is, it ends (piece 0xFF).
    When it runs: once a frame while the character is in step 0xC3.
-   In: o, the helper. Out: 1 in piece 2, else 0.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 Player_WaitForHelpers(DrawObjFull *o) {
+   In: o, the helper. Out: 1 in piece 2, else 0. */
+s32 Char_WaitForPartner(DrawObjFull *o) {
     u8 i;
 
     if (o->act[2] != 2) {
@@ -202,13 +188,9 @@ s32 Player_WaitForHelpers(DrawObjFull *o) {
    When it runs: once a frame while the character is in step 0xCD.
    Steps, first that applies: an empty check that never starts anything (Char_CheckNothingAfterStickFlick; it sits
    here as in the standing checks); the action button (doors, zones, pick-ups); a player's zone checks; right on the
-   stick or pad starts step 0xD0, left starts step 0xD1 (moving sideways, Char_StepSideRoll); an aim button starts
+   stick or pad starts step 0xD0, left starts step 0xD1 (moving sideways, Char_StepSideMove); an aim button starts
    action 3, step 0x14 at its piece 1 (an animation, then action 1, step 0x81).
-   In: o, the character. Out: 1 when it started something, else 0 (an aim press also answers 0).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: o, the character. Out: 1 when it started something, else 0 (an aim press also answers 0). */
 s32 Player_ReadControlsWhileWaiting(DrawObjFull *o) {
     u32 f;
 
@@ -222,9 +204,9 @@ s32 Player_ReadControlsWhileWaiting(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    /* Right (8, CTRL_RIGHT): side roll, step 0xD0. */
+    /* Right: the sideways move, step 0xD0. */
     f = o->ctrl.cur;
-    if (f & 8) {
+    if (f & CTRL_RIGHT) {
         o->act[0] = 1;
         o->act[1] = 0xD0;
         o->act[2] = 0;
@@ -232,8 +214,8 @@ s32 Player_ReadControlsWhileWaiting(DrawObjFull *o) {
         Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
-    /* Left (4, CTRL_LEFT): side roll, step 0xD1. */
-    if (f & 4) {
+    /* Left: the sideways move, step 0xD1. */
+    if (f & CTRL_LEFT) {
         o->act[0] = 1;
         o->act[1] = 0xD1;
         o->act[2] = 0;
@@ -260,11 +242,8 @@ s32 Player_ReadControlsWhileWaiting(DrawObjFull *o) {
    going through a door or a lift, 0x21 to 0x24 the deep-water moves, 0x27 the sideways stance, 0x30 an interaction at
    a room spot, and 8, 0xB, 0xD, 0x2B and 0x31 (not named yet; docs/VALUES.md "Motion kinds" lists who sets them);
    else 0.
-   Name: worked out from what it does.
-   How the games differ: File 2's own copy is in player_36_f2.c.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's own copy is in player_36_f2.c. */
 s32 Char_CannotBeDisturbed(DrawObjFull *o) {
     /* Not shown, or dying, dead or down. */
     if (o->visible == 0) {
@@ -302,17 +281,14 @@ s32 Char_CannotBeDisturbed(DrawObjFull *o) {
    When it runs: from the door steps, while a player waits for the screen to fade (player.c, player_3.c,
    motion_bind_and_door_walk.c).
    In: o, the partner. Out: nothing.
-   Name: worked out from what it does.
-   How the games differ: File 2 calls Partner_TakeWayToRoom (how 1: go through); File 1 calls func_00829830 at that
-   place (not named yet). The status bit it clears is the "walking through a door" bit: 0x10000 in File 1, 0x2000000
-   in File 2.
 
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 calls Partner_TakeWayToRoom (how 1: go through); File 1 calls the same function by its
+   address, func_00829830. The status bit it clears is the "walking through a door" bit: 0x10000 in File 1, 0x2000000
+   in File 2. */
 void Npc_TakePartnerThroughDoor(DrawObjFull *o) {
     if (is_session_offline() != 0 && o->atDoor != 0 && o->type == ACTOR_TYPE_PLAYER && o->kind != 0) {
-        /* Through the door into the next room; any scripted reaction it had (unkBD0) is dropped. */
-        o->unkBD0 = 0;
+        /* Through the door into the next room; any scripted reaction it had (scriptedReaction) is dropped. */
+        o->scriptedReaction = 0;
         func_00829830(o, 1);
         /* Not the room on screen: hide it and stop its colour fade (flags 0xC000 and the fade's step, time and
            colour). */
@@ -333,17 +309,13 @@ void Npc_TakePartnerThroughDoor(DrawObjFull *o) {
     }
 }
 
-/* Answers whether a poisoned character's poison works this frame: only then does the poison take 5 health
+/* Answers whether a bleeding character's wound works this frame: only then does the bleeding take 5 health
    (Char_UpdateBleedPoison in player.c) and drip its effect on the floor (Effect_SpawnUnderOwnerPeriodically).
-   Out: 1 when the character is poisoned (status bit 2), flag 0x10000 is off (the lift and door steps set it every
+   Out: 1 when the character is bleeding (status bit 2), flag 0x10000 is off (the lift and door steps set it every
    frame, so not while it rides a lift or goes through a door) and it is moving about: its motion kind is 1 or 3
    (walking or running, as their setters Char_StepWalk and Char_StepRun show), 2 or 7, the deep-water moves 0x22 to
-   0x24, 0x2E or 0x2F, or 0x1A (going through a door or a lift) outside step 0x34; else 0.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 Char_PoisonGivesOffEffect(DrawObjFull *o) {
+   0x24, 0x2E or 0x2F, or 0x1A (going through a door or a lift) outside step 0x34; else 0. */
+s32 Char_BleedingGivesOffEffect(DrawObjFull *o) {
     if (!(o->status & 2)) {
         return 0;
     }
@@ -376,11 +348,7 @@ s32 Char_PoisonGivesOffEffect(DrawObjFull *o) {
    (Eff_StepParentDelayedUvGrid). Numbers 1 to 7 are the seven effects of the scenario Outbreak, room 0x14 (20): 1 to
    4 share one update (Effect_RampAndStepSheet), and 5, 6 and 7 each have their own (update_ramp_follow_effect,
    Eff_StepFollowCurveSix, Eff_StepFollowCurveSeven). What they show in the room is not known yet.
-   Any other number frees the effect.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Any other number frees the effect. */
 void Effect_StepFollowing(Obj250L *p) {
     switch (p->unk4) { /* the effect's number */
     case 0:
@@ -410,18 +378,15 @@ void Effect_StepFollowing(Obj250L *p) {
 /* The leechman's saved-pose check (enemy type 27, File 1's gEnemyPoseChecks): whether it can slide to the pose another
    machine sent (src/game/enemies/common/saved_pose_checks.c says more).
    Out: 1 when it has a saved pose less than 500 game units away and the saved step is 0 to 9 or 11 to 13 of action 1;
-   else 0. It also keeps the line to the place, how far it must turn, and whether the place is over 200 away (farBand).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   else 0. It also keeps the line to the place, how far it must turn, and whether the place is over 200 away
+   (farBand). */
 s32 Target_UpdateSavedOffset(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
 
     /* A pose was sent, in one of the allowed steps. */
-    if (t->hasSaved == 1) {
-        switch (t->savedKind) {
+    if (t->savedAct == 1) {
+        switch (t->savedStep) {
         case 0:
         case 1:
         case 2:
@@ -456,18 +421,15 @@ s32 Target_UpdateSavedOffset(SavedTargetThing *t) {
 
 /* The dog's saved-pose check in File 1 (enemy type 2, gEnemyPoseChecks): as Target_UpdateSavedOffset, with saved steps
    0, 1 and 3 to 14 of action 1.
-   Name: worked out from what it does.
-   How the games differ: File 2's dog uses Dog_CheckSavedPose.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's dog uses Dog_CheckSavedPose. */
 s32 Target_UpdateSavedOffsetB(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
 
     /* A pose was sent, in one of the allowed steps. */
-    if (t->hasSaved == 1) {
-        switch (t->savedKind) {
+    if (t->savedAct == 1) {
+        switch (t->savedStep) {
         case 0:
         case 1:
         case 3:
@@ -503,18 +465,15 @@ s32 Target_UpdateSavedOffsetB(SavedTargetThing *t) {
 
 /* The saved-pose check of enemy type 30 in File 1 (gEnemyPoseChecks): as Target_UpdateSavedOffset, with saved steps 1
    to 7 of action 1.
-   Name: worked out from what it does.
-   How the games differ: File 2's type 30 uses Enemy30_CheckSavedPose.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's type 30 uses Enemy30_CheckSavedPose. */
 s32 Target_UpdateSavedOffsetC(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
 
     /* A pose was sent, in one of the allowed steps. */
-    if (t->hasSaved == 1) {
-        switch (t->savedKind) {
+    if (t->savedAct == 1) {
+        switch (t->savedStep) {
         case 1:
         case 2:
         case 3:
@@ -547,11 +506,7 @@ s32 Target_UpdateSavedOffsetC(SavedTargetThing *t) {
    Pieces (step): 0 sets it up at its parent's place, three quarters opaque, and runs straight on; 1 waits 22 frames
    (about three quarters of a second at 30 a second), then moves to the next picture every 2 frames, left to right, then
    down a row, back to the first after the eighth; 2 hides it; 3 frees it (also at once when it has no parent). What
-   sets piece 2 is not in this function.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   sets piece 2 is not in this function. */
 void Eff_StepParentDelayedUvGrid(Obj250L *p) {
     UvGridEffect *e = (UvGridEffect *)p;
     Obj250L *parent = e->parent;

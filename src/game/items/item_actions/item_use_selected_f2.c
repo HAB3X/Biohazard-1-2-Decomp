@@ -7,10 +7,7 @@
 
 /* Uses the item in slot `slot` on the one who holds it, or gives it to the character nearest to that one, who turns to
    it first. Returns 1 when that is over.
-   Runs when func_005C8220 calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when func_005C8220 calls it. */
 s32 Item_UsePickedSlot(ActorF2 *o, u8 *slot) {
     ItemSlotsUsed *s = (ItemSlotsUsed *)o;
     ActorF2 *other = o;

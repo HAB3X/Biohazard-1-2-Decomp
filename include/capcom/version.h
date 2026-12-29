@@ -14,7 +14,7 @@
 #ifdef __MWERKS__
 #define EMW_STRIDE 0xA00
 #else
-#define EMW_STRIDE 0xA10    /* G on the PC keeps MH1's EMW stride (include/em.h) */
+#define EMW_STRIDE 0xA10    /* G on the PC keeps MH1's EMW stride */
 #endif
 #define IPREP_LIST 0xC80 /* known-recipe bit list: offset in User_data */
 #define IPREP_NUM 108 /* recipe pairs in Item_preparation_tbl2 */

@@ -7,8 +7,7 @@
    ssl_get_ciphers_by_id: the connection's cipher list sorted by identifier, or the context's.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCE1A0.c.
    Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); stack (sk_): SSL-C's growable list
-   of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   of pointers. Other words: libraries/README.md. */
 
 typedef struct stack_st STACK;
 
@@ -27,9 +26,7 @@ typedef struct ssl_st {
 
 /* Gives a connection's list of cipher choices sorted by identity number: its own, or its settings record's.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BCE1A0.c func_00BCE1A0
 STACK *ssl_get_ciphers_by_id(SSL *s) {
     if ((s != ((void *)0)) && (s->cipher_list_by_id != ((void *)0))) {

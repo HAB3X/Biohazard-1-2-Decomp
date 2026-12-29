@@ -15,5 +15,5 @@ void func_34D520(void);
 void func_34D560(void);
 void StreamChannel0_Stop(void);
 void func_005C5670(void);
-void Light_SetFromKeys(s8 i);
+void LightKey_Interpolate(s8 i);
 #endif

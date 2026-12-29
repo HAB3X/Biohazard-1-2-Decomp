@@ -7,8 +7,7 @@
    X509_STORE_CTX_get_ex_new_index: registers an extra-data index for certificate store contexts.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD8788.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
-   stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md. */
 
 #include "nethttp/sslc/stack.h"
 
@@ -22,9 +21,7 @@ extern STACK *D_00719AB8;
 /* Reserves a new extra-data slot on chain-checking records. Out: the slot's number.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in func_00BAB748.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BAB748.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BD8788.c func_00BD8788
 int X509_STORE_CTX_get_ex_new_index(long argl, char *argp, int (*new_func)(), int (*dup_func)(), void (*free_func)()) {
     D_00719ABC++;

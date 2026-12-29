@@ -12,8 +12,7 @@
    - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
      one.
    - @bug: a mistake in the original code, kept because the game has it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 extern void BIO_clear_retry_flags(struct bio_st *);
 
@@ -43,9 +42,7 @@ extern void BIO_copy_next_retry(BIO *b);
    the line can be ended early, wherever the two happen to be equal.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA26F8.c func_00BA26F8
 int buffer_gets(BIO *b, char *buf, int size) {
     BIO_F_BUFFER_CTX *ctx;

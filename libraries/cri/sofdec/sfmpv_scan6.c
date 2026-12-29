@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan6.c */
 /* CRI Sofdec video: its set-up for a handle.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
@@ -20,9 +19,7 @@ int sfmpv_DestroySub(void *handle);
    adjustment) start at 0; 6 is the picture memory layout; 7 is 0x7FFFFFFF (the largest number: no limit); 8 (the
    decoder's own callback function) and 9 start at 0.
    Runs when the game sets up a movie player (sfply_TrCreate).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c SFMPV_Create
 int SFMPV_Create(SfdPly *player) {
     SfdMpv *mpv = &player->mpv;

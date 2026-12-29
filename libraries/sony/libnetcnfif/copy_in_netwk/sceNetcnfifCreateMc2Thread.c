@@ -1,12 +1,9 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libnetcnfif > copy in netwk > sceNetcnfifCreateMc2Thread.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BCA88.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md. */
 extern void my_open(void);
 extern void my_read(void);
 extern void my_close(void);
@@ -19,9 +16,7 @@ extern char netcnfif_card_service_stack[]; /* 0x1000 (4,096) bytes of working me
    netcnfif_glue.c). The online menus start it before the saved settings are read.
    In: `arg`, the job's priority (which jobs run first). Out: the job's number, or a negative number.
    Called by load_netcnf_modules.
-   Name: from Syphon Filter's decomp.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002BCA88.c sceNetcnfifCreateMc2Thread
 int sceNetcnfifCreateMc2Thread(int arg) {
     struct {int v; void (*a)(void),(*b)(void),(*c)(void);} callbacks;

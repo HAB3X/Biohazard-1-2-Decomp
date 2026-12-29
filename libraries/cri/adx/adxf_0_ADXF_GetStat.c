@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_GetStat.c */
 /* CRI ADXF: the state of a file.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
 #include "cri/adxerrs.h"
@@ -40,9 +39,7 @@ extern char D_0021BE90[];
    The game asks it again and again while it waits for a file to load (read_whole_file, read_partition_file,
    select_room_archive).
    Name: from the game's own text ("'adxf' is NULL.(ADXF_GetStat)").
-   How the games differ: File 2 also has its own copy in adxf_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in adxf_f2.c. */
 // src: DW4 src/cri/adxf.c ADXF_GetStat
 int ADXF_GetStat(AdxfHandle *adxf) {
     if (adxf == 0) {

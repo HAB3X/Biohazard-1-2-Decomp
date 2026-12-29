@@ -11,9 +11,7 @@ static void write_dma_tag(u32 *p, u32 n);
 /* Writes the graphics chip's see-through settings for the menu's background picture: blend (0 to 5) picks how the
    picture mixes with what is behind it, and mode picks the chip's test settings (which dots are drawn at all). Runs
    when the menu's background picture is drawn (append_background_sprite).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 static u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
     switch (mode) {
     case 0:
@@ -99,9 +97,7 @@ static u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
    chip's memory (tbp) and where its colour list is (cbp), with an order to forget the old picture first when flush
    is set. The chip wants each size as a power of two, so it works those out from w and h. Runs when the menu's
    background picture is drawn (append_background_sprite).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 static u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flush, s32 filter) {
     s32 tw;
     s32 th;
@@ -178,10 +174,7 @@ static void write_dma_tag(u32 *p, u32 n) {
 
 /* Appends one sprite of the background to its packet: how it blends, its texture and its corners, scaled to the
    screen's width.
-   Runs when Menu_DrawVirusPicture, draw_screen_tab_strip, queue_menu_background and 1 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Menu_DrawVirusPicture, draw_screen_tab_strip, queue_menu_background and 1 more call it. */
 static void append_background_sprite(FileBgSprite *spr) {
     FileBgPart *part;
     FileBgPrev *prev;
@@ -202,7 +195,7 @@ static void append_background_sprite(FileBgSprite *spr) {
     void **uv;
 
     bg = gFilesBackground;
-    p = (u64 *)bg->unk34;
+    p = (u64 *)bg->cursor;
     part = &D_006FF7C0[spr->part];
     prev = &bg->prev;
     tbp = bg->tbp + part->tbp;
@@ -251,7 +244,7 @@ static void append_background_sprite(FileBgSprite *spr) {
     }
     end = append_sprite_geometry(end, box, uv);
     write_dma_tag((u32 *)tag, (u32)((u8 *)end - (u8 *)body) >> 4);
-    bg->unk34 = (u8 *)end;
+    bg->cursor = (u8 *)end;
     bg->spriteCount++;
 }
 
@@ -276,10 +269,7 @@ static void write_background_scroll_uv(FilesBackground *t, s64 *out) {
 }
 
 /* Draws the strip of three tabs across the top of the screen, then the open one over it with its scrolling picture.
-   Runs when queue_menu_background calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when queue_menu_background calls it. */
 void draw_screen_tab_strip(void) {
     FileBgSprite spr;
     s32 i;
@@ -315,9 +305,9 @@ void Menu_DrawItemPagePanels(s32 onlySpark) {
     s32 i;
     u32 *clut;
     FilesBackground *bg = gFilesBackground;
-    s32 level;
+    /* match: the player's health first, then a y place in the list of actions; with a local for each, that list's code
+       keeps its values in other registers. */
     s32 bottom;
-    s32 n;
     s32 left;
     FileBgSprite spr;
 
@@ -365,7 +355,7 @@ void Menu_DrawItemPagePanels(s32 onlySpark) {
             spr = D_00740800;
             spr.x += D_0073F9C0[k].x;
             spr.y += D_0073F9C0[k].y;
-            if (8 == gUiScreen->itemCursor[i] && D_00720B80.boxOpen[i] == 1) {
+            if (8 == gUiScreen->itemCount[i] && D_00720B80.boxOpen[i] == 1) {
                 spr.h *= 2;
             }
             spr.color = 0x19300000;
@@ -457,10 +447,7 @@ popup:
 
 /* Keeps spark i of the files screen's background inside its box (x 522 to 580, y 334 to 392 on screen): a spark
    that reaches an edge is put back on it and turns round on that axis. Runs every frame for each spark while the files
-   screen is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   screen is up. */
 static void bounce_spark_in_box(s32 i) {
     FilesBackground *bg = gFilesBackground;
 
@@ -484,10 +471,7 @@ static void bounce_spark_in_box(s32 i) {
 
 /* Lets the 32 sparks of the virus picture drift for a frame: each sways across its way, takes another way every 64
    frames, and stays in the box. While something holds the player's virus they stand still.
-   Runs when Menu_DrawVirusPicture calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Menu_DrawVirusPicture calls it. */
 void Menu_MoveVirusSparks(void) {
     s32 n;
     s32 i;
@@ -528,10 +512,7 @@ void Menu_MoveVirusSparks(void) {
 
 /* Draws the virus picture: its background, the colour of the virus level, as many sparks as the level has, and its
    frame.
-   Runs when queue_menu_background calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when queue_menu_background calls it. */
 void Menu_DrawVirusPicture(void) {
     FileBgSprite *t;
     FileBgSprite spr;

@@ -2,9 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > mwsfsfx_f2.c */
 /* CRI Sofdec effects: composition mode, output Z values, Z tables and largest alpha value.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsfx.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
-#define SFX_GetCompoMode func_0017CF10 /* the shared sfxa_1.c uses this name; the link finds its address here */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -24,9 +22,7 @@ void mwsfsfx_CnvFrmInfToSfx(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm);
 
 /* Gives how a movie's pictures are combined with what is behind them (the modes are listed at mwsfsfx.c's
    mwPlyFxGetCompoMode). 0 with an error report for an invalid player. No code in File 2 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetCompoMode
 int mwPlyFxGetCompoMode(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -38,9 +34,7 @@ int mwPlyFxGetCompoMode(MwsfdPly *ply) {
 
 /* Sets the scale applied to a depth movie's depth values. (A depth movie stores how far away each point is, so drawn
    objects can pass in front of it or behind it.) An invalid player is reported as an error. No code in File 2 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxSetOutZscale
 void mwPlyFxSetOutZscale(MwsfdPly *ply, int value) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -52,9 +46,7 @@ void mwPlyFxSetOutZscale(MwsfdPly *ply, int value) {
 
 /* Gives the scale applied to a depth movie's depth values. 0 with an error report for an invalid player. No code in
    File 2 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetOutZscale
 int mwPlyFxGetOutZscale(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -66,9 +58,7 @@ int mwPlyFxGetOutZscale(MwsfdPly *ply) {
 
 /* Sets the amount added to a depth movie's depth values. An invalid player is reported as an error. No code in File 2
    calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxSetOutZoffset
 void mwPlyFxSetOutZoffset(MwsfdPly *ply, int value) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -80,9 +70,7 @@ void mwPlyFxSetOutZoffset(MwsfdPly *ply, int value) {
 
 /* Gives the amount added to a depth movie's depth values. 0 with an error report for an invalid player. No code in File
    2 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetOutZoffset
 int mwPlyFxGetOutZoffset(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -95,9 +83,7 @@ int mwPlyFxGetOutZoffset(MwsfdPly *ply) {
 /* Builds the table that turns a depth movie's values into 2-byte depth values for the screen's depth memory (where
    the graphics chip keeps how far away each drawn point is), from one decoded picture. An invalid player, or a picture
    record with no picture in it, is reported as an error. No code in File 2 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_MakeTblZ16
 void MWSFD_MakeTblZ16(MwsfdPly *ply, MwsfdFrm *frm) {
     SfxFrame prm;
@@ -119,9 +105,7 @@ void MWSFD_MakeTblZ16(MwsfdPly *ply, MwsfdFrm *frm) {
 /* Builds the table that turns a depth movie's values into 4-byte depth values for the screen's depth memory, from one
    decoded picture. An invalid player, or a picture record with no picture in it, is reported as an error. No code in
    File 2 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_MakeTblZ32
 void MWSFD_MakeTblZ32(MwsfdPly *ply, MwsfdFrm *frm) {
     SfxFrame prm;
@@ -142,9 +126,7 @@ void MWSFD_MakeTblZ32(MwsfdPly *ply, MwsfdFrm *frm) {
 
 /* Gives the largest see-through value a movie's pictures are given (0 is clear, 128 fully solid). 0 with an error
    report for an invalid player. No code in File 2 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_GetMaxAlpha
 int MWSFD_GetMaxAlpha(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {

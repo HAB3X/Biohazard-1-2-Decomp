@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > objmot_f2_decls.h */
+/* FILE 2 ONLY | include > objmot_f2_decls.h */
 #ifndef OBJMOT_F2_DECLS_H
 #define OBJMOT_F2_DECLS_H
 
@@ -12,7 +12,7 @@ void flSetSkinTrans();
 void flSetMatrixList();
 s32 flExecuteClay(u32 n, s32 unused);
 extern u8 gPlayers[]; /* eight viewer characters */
-s32 gfx_decode_image_dispatch(char *name, void *buf, s32 flags, s32 unused);
+s32 Archive_ReadFile(char *name, void *buf, s32 flags, s32 unused);
 void Actor_PoseSkeleton(void *o);
 s32 find_and_clear_animation_track_links(FlBone *anim, u16 layer);
 f32 flGetMotionSetTime(s32 id);

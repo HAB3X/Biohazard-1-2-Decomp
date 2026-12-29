@@ -2,10 +2,7 @@
 /* The scissortail: leaping down at its target from a wall or ceiling, and clinging to a character it has caught.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -37,14 +34,10 @@
    The pieces, by the number in act[2]:
         0  the crouch (animation 0x13)
         1  wait for its timer; then leap (animation 0x14)
-        2  the flight. High enough and early in the animation its attack can hurt (and sound 0x19 plays); late and low,
-           it stops. If it caught someone it can take: grab (step 3)
+        2  the flight. High enough and early in the animation its attack can hurt (and attack 0x19 starts); late and
+           low, it stops. If it caught someone it can take: grab (step 3)
         3  land at the floor height noted before the leap (animation 0x15)
-        4  when the landing ends, pick its response to the target
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+        4  when the landing ends, pick its response to the target */
 void Scissortail_StepLeap(Thing *t) {
     ScissortailLeapView *v = (ScissortailLeapView *)t;
     f32 floor;
@@ -57,7 +50,7 @@ void Scissortail_StepLeap(Thing *t) {
         t->act[2]++;
         Scissortail_StartMotion(t, 0x13);
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
-        v->canGrab = 0;
+        t->grabAnswer = 0;
         t->timer0 = 0;
         break;
     case 1:
@@ -82,12 +75,12 @@ void Scissortail_StepLeap(Thing *t) {
         floor = t->floorY;
         if (t->timer0 == 0 && t->layers[0].frame < 16.0f && t->pos[1] - floor > D_00239E20) {
             v->bits &= ~1;
-            Sound_StartFromBank((SndOwner *)t, 0x19, 1);
+            Attack_StartFromList((SndOwner *)t, 0x19, 1);
             t->timer0 = 1;
         } else if (!(t->layers[0].frame <= 16.0f) && t->pos[1] - floor < D_00239E20) {
             v->bits |= 1;
         }
-        if (v->canGrab == 1 && Enemy_TakeTouchedAsTarget(t)) {
+        if (t->grabAnswer == 1 && Enemy_TakeTouchedAsTarget(t)) {
             v->inFront = Char_IsInFrontOf((DrawObjFull *)t, t->target, 0);
             Scissortail_SetAction(t, 2, 3);
             break;
@@ -124,16 +117,12 @@ void Scissortail_StepLeap(Thing *t) {
            ahead
         2  the flight. For 22 60ths of a second (about a third of a second) it falls faster and faster and its body
            turns from the wall's slope to upright (its up direction rises by the stored constant D_00239D7C a frame);
-           after that it counts as on the floor. High enough and early in the animation, its attack can hurt (and sound
-           0x19 plays); late and low, it stops. If it caught someone it can take: grab (step 3)
+           after that it counts as on the floor. High enough and early in the animation, its attack can hurt (and attack
+           0x19 starts); late and low, it stops. If it caught someone it can take: grab (step 3)
         3  land at the floor height noted before the leap (animation 0x15)
         4  when the landing ends, pick its response to the target
-   Name: worked out from what it does.
 
-   How the games differ: File 1 does nothing without a target. File 2 sets enemy flag 0x2000 on a grab.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 1 does nothing without a target. File 2 sets enemy flag 0x2000 on a grab. */
 void Scissortail_LeapDownAttack(Thing *t) {
     ScissortailLeapView *v = (ScissortailLeapView *)t;
     WallLeapView *w = (WallLeapView *)t;
@@ -149,7 +138,7 @@ void Scissortail_LeapDownAttack(Thing *t) {
         t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 0x13);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-        v->canGrab = 0;
+        t->grabAnswer = 0;
         t->timer0 = 0;
         t->timer1 += (s16)((s16)w->endFrame / (s16)gFrameStep);
         break;
@@ -171,7 +160,7 @@ void Scissortail_LeapDownAttack(Thing *t) {
         t->noFloor = 1; /* it is not put on the floor */
         Vec3_Add(t->pos, t->pos, v->leap);
         if (--t->timer0 > 0) {
-            Vec3 at = D_006DE6F0; /* a point a little ahead of it, to keep turning toward */
+            Vec3 at = D_006DE6F0; /* 100 straight down: it turns to face down the wall */
 
             t->skipRootMotion = 1; /* its animation does not move it this frame */
             v->leap[1] -= w->fallAccel;
@@ -189,16 +178,16 @@ void Scissortail_LeapDownAttack(Thing *t) {
             t->unkC40 = (t->pos[1] - v->landY) / 174.0f;
         }
         /* Higher above the floor than the stored height D_00239E20 and before animation frame 16: its attack can hurt
-           (mark 1 of its contact byte off) and its leap sound (0x19) plays; past frame 16 and lower: it stops. */
+           (mark 1 of its contact byte off) and its leap attack (0x19) starts; past frame 16 and lower: it stops. */
         floor = t->floorY;
         if (t->timer0 == 0 && t->layers[0].frame < 16.0f && t->pos[1] - floor > D_00239E20) {
             v->bits &= ~1;
-            Sound_StartFromBank((SndOwner *)t, 0x19, 1);
+            Attack_StartFromList((SndOwner *)t, 0x19, 1);
             t->timer0 = 1;
         } else if (!(t->layers[0].frame <= 16.0f) && t->pos[1] - floor < D_00239E20) {
             v->bits |= 1;
         }
-        if (v->canGrab == 1 && Enemy_TakeTouchedAsTarget(t)) {
+        if (t->grabAnswer == 1 && Enemy_TakeTouchedAsTarget(t)) {
             v->inFront = Char_IsInFrontOf((DrawObjFull *)t, t->target, 0);
 #ifdef VERSION_F2
             t->enemyFlags |= 0x2000; /* File 2 marks the grab */
@@ -243,12 +232,8 @@ void Scissortail_LeapDownAttack(Thing *t) {
         4   100 60ths of a second (about 1.7 seconds); then the thrown-off animation (0x1B)
         5   play that animation to its end
         10, 11  land (animation 0x15); then pick its response, or die (action 4) with no health
-   Name: worked out from what it does.
 
-   How the games differ: File 2 keeps enemy flag 0x2000 set until piece 10.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 keeps enemy flag 0x2000 set until piece 10. */
 void Scissortail_GrabTarget(Thing *t) {
     ScissortailLeapView *v = (ScissortailLeapView *)t;
     Thing *target = t->target;
@@ -256,7 +241,7 @@ void Scissortail_GrabTarget(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, and it moves as far as its animation does */
+    t->moveFlags |= 0xC; /* for this frame: nobody pushes it, and it moves as far as its animation does */
 #ifdef VERSION_F2
     if (t->act[2] < 10) { /* File 2 marks the grab until piece 10 */
         t->enemyFlags |= 0x2000;
@@ -288,13 +273,13 @@ void Scissortail_GrabTarget(Thing *t) {
             Scissortail_StartMotion(t, 0x18);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             t->timer1 = 1;
-            ((ScissortailLeapView *)target)->canGrab = 0x62;
+            target->grabAnswer = 0x62; /* held */
         }
         break;
     case 2:
         if (Enemy_BothOnUnmarkedFloor(t) == 0) {
             t->act[2]++; /* on to the next piece */
-            ((ScissortailLeapView *)target)->canGrab = 0x63;
+            target->grabAnswer = 0x63; /* let go */
             t->timer0 = 60 / gFrameStep;
             break;
         }
@@ -304,12 +289,12 @@ void Scissortail_GrabTarget(Thing *t) {
             Scissortail_StartMotion(t, 0x1A);
             break;
         }
-        if (v->canGrab == 5) {
+        if (t->grabAnswer == 5) {
             t->act[2] = 4;
             t->timer0 = 100 / gFrameStep; /* 100 60ths: about 1.7 seconds */
             break;
         }
-        if (v->canGrab == 4 || target->motionKind != 0xB0) {
+        if (t->grabAnswer == 4 || target->motionKind != 0xB0) {
             t->act[2] = 3;
             t->timer0 = 60 / gFrameStep;
             break;
@@ -317,7 +302,7 @@ void Scissortail_GrabTarget(Thing *t) {
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
                 t->act[2]++; /* on to the next piece */
-                ((ScissortailLeapView *)target)->canGrab = 0x63;
+                target->grabAnswer = 0x63; /* let go */
                 t->timer0 = 60 / gFrameStep;
             }
         }

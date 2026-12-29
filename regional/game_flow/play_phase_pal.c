@@ -32,14 +32,14 @@ void build_menu_input_snapshot(void);
     (c).cur = (in).cur;                                                     \
     (c).pressed = 0;                                                        \
     (c).released = 0;                                                       \
-    (c).rx = (in).right.x;                                                  \
-    (c).ry = (in).right.y;                                                  \
     (c).lx = (in).left.x;                                                   \
     (c).ly = (in).left.y;                                                   \
-    (c).rmag = (in).right.mag;                                              \
+    (c).rx = (in).right.x;                                                  \
+    (c).ry = (in).right.y;                                                  \
     (c).lmag = (in).left.mag;                                               \
-    (c).rangle = (flConvertRtoS((in).right.rad) & 0xFFFF) - 0x4000;         \
-    (c).langle = (flConvertRtoS((in).left.rad) & 0xFFFF) - 0x4000;
+    (c).rmag = (in).right.mag;                                              \
+    (c).langle = (flConvertRtoS((in).left.rad) & 0xFFFF) - 0x4000;          \
+    (c).rangle = (flConvertRtoS((in).right.rad) & 0xFFFF) - 0x4000;
 
 /* Updates the first player's controls from the pad for the frame's second run of the game phase, and the menu
    repeat of all four. The two apply_stick_dead_zone calls fill a local array that nothing reads, as in

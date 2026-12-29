@@ -7,8 +7,7 @@
    SSL_SESSION_get_ex_new_index: registers an extra-data index for sessions.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD8788.c.
    Words: session: the keys agreed with one server, kept so the next link can reuse them; stack (sk_): SSL-C's growable
-   list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   list of pointers. Other words: libraries/README.md. */
 
 #include "nethttp/sslc/stack.h"
 
@@ -21,9 +20,7 @@ extern STACK *D_0071994C;
 
 /* Reserves a new extra-data slot on session records. Out: the slot's number.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Nothing in the game calls it; it came with the library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Nothing in the game calls it; it came with the library. */
 // src: PES6 src/overlays/https/func_00BD8788.c func_00BD8788
 int SSL_SESSION_get_ex_new_index(long argl, char *argp, int (*new_func)(), int (*dup_func)(), void (*free_func)()) {
     D_00719948++;

@@ -7,10 +7,7 @@
 #include "enemy_death_and_door_steps_f2.h"
 
 /* Dies with motion 0x30, lies there with 0x2F, and starts step 4 once its set's time is up.
-   Runs as entry 5 of the table that GammaHunter_Down reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 5 of the table that GammaHunter_Down reads. */
 void GammaHunter_StepDieForward(ActorF2 *o) {
     o->enemyFlags |= 0x201;
     o->moveFlags |= 4;
@@ -30,7 +27,7 @@ void GammaHunter_StepDieForward(ActorF2 *o) {
         }
         break;
     case 2:
-        if (D_0071A074[o->set].v != 2) {
+        if (gEnemySets[o->set].respawn != 2) {
             if (gGame.playerNo == get_first_room_owner(o->room) && gEnemySetTimer[o->set] == 0xFF) {
                 GammaHunter_StartAction(o, 4, 4);
             }
@@ -48,10 +45,7 @@ void GammaHunter_StepDieForward(ActorF2 *o) {
 
 /* Dies with motion 0x33, turned round after motion 0x28, lies there with 0x32, and starts step 7 once its set's time is
    up.
-   Runs as entry 8 of the table that GammaHunter_Down reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 8 of the table that GammaHunter_Down reads. */
 void GammaHunter_StepDieBackward(ActorF2 *o) {
     o->enemyFlags |= 0x201;
     o->moveFlags |= 4;
@@ -74,7 +68,7 @@ void GammaHunter_StepDieBackward(ActorF2 *o) {
         }
         break;
     case 2:
-        if (D_0071A074[o->set].v != 2) {
+        if (gEnemySets[o->set].respawn != 2) {
             if (gGame.playerNo == get_first_room_owner(o->room) && gEnemySetTimer[o->set] == 0xFF) {
                 GammaHunter_StartAction(o, 4, 7);
             }
@@ -89,12 +83,9 @@ void GammaHunter_StepDieBackward(ActorF2 *o) {
     }
 }
 
-/* Dies with motion 0x26 and lies there with 0x27, or fades at once when its set is not to come back; starts step 1 once
-   its set's time is up.
-   Runs as entry 2 of the table that Boss_UpdateTable3 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Dies with motion 0x26, then lies there with 0x27 and starts step 1 once its set's time is up; or fades out at once
+   when its set brings it back elsewhere (respawn 1).
+   Runs as entry 2 of the table that Scissortail_RunDyingAction reads. */
 void Scissortail_StepDie(ActorF2 *o) {
     o->noHitTimer = 0xFF;
     o->enemyFlags |= 0x201;
@@ -108,7 +99,7 @@ void Scissortail_StepDie(ActorF2 *o) {
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            if (D_0071A074[o->set].v == 1) {
+            if (gEnemySets[o->set].respawn == 1) {
                 Scissortail_SetAction(o, 4, 4);
             } else {
                 o->act[2]++;
@@ -134,15 +125,12 @@ void Scissortail_StepDie(ActorF2 *o) {
 }
 
 /* Hidden until its set's time is up; then it stands at the room's respawn point and comes in as the point's kind says.
-   Runs as entry 0 of the table that Actor_UpdateInvulnerable reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Actor_UpdateInvulnerable reads. */
 void Scissortail_StepComeBack(ActorF2 *o) {
     RespawnSpot *at;
 
     o->noFloor = 1;
-    o->unkC9E = 1;
+    o->skipRootMotion = 1;
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
@@ -150,7 +138,7 @@ void Scissortail_StepComeBack(ActorF2 *o) {
         break;
     case 1:
         if (gGame.playerNo == get_first_room_owner(o->room) && gEnemySetTimer[o->set] == 0xFF) {
-            at = (RespawnSpot *)Epp_LookUpRespawnPoint(gOptionsRoom[0], gOptionsRoom[1], o->unkBCD);
+            at = (RespawnSpot *)Epp_LookUpRespawnPoint(gOptionsRoom[0], gOptionsRoom[1], o->params[9]);
             if (at != NULL) {
                 o->pos[0] = at->pos[0];
                 o->pos[1] = at->pos[1];
@@ -158,14 +146,14 @@ void Scissortail_StepComeBack(ActorF2 *o) {
                 o->rot[1] = at->yaw;
                 switch (at->kind) {
                 case 2:
-                    o->unkC48 = 2;
-                    D_0071A05A[o->set].v = 2;
+                    o->hiddenStep = 2;
+                    gEnemySets[o->set].hiddenStep = 2;
                     Enemy_SendChangedMessage(o, 0x32);
                     Scissortail_SetAction(o, 5, 1);
                     break;
                 case 4:
-                    o->unkC48 = 3;
-                    D_0071A05A[o->set].v = 3;
+                    o->hiddenStep = 3;
+                    gEnemySets[o->set].hiddenStep = 3;
                     Enemy_SendChangedMessage(o, 0x32);
                     Scissortail_SetAction(o, 5, 2);
                     break;
@@ -181,11 +169,8 @@ void Scissortail_StepComeBack(ActorF2 *o) {
     }
 }
 
-/* Sets how long the scissortail goes on with its step, by chance, and by difficulty for its waits when hurt.
-   Runs when Scissortail_ReactToTarget, Scissortail_SetAction, Scissortail_Update and 2 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Sets how long the scissortail goes on with its step, by chance, and by difficulty for its waits when it is down.
+   Runs when Scissortail_ReactToTarget, Scissortail_SetAction, Scissortail_Update and 2 more call it. */
 void Scissortail_SetStepTimersF2(ActorF2 *o) {
     o->timer1 = 0;
     switch (o->act[0]) {
@@ -222,10 +207,7 @@ void Scissortail_SetStepTimersF2(ActorF2 *o) {
 }
 
 /* Plays the motion of a hit; when its time is up and the motion ended, the enemy goes on.
-   Runs as entries 0, 1 and 2 of the table that func_006DB4C0 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 0, 1 and 2 of the table that func_006DB4C0 reads. */
 void Enemy_StepHurtMotion(ActorF2 *o) {
     switch (o->act[2]) {
     case 0xFF:
@@ -233,7 +215,7 @@ void Enemy_StepHurtMotion(ActorF2 *o) {
         Enemy_StartMotionForSet((Thing *)o, o->act[1], 0, 0.0f, 20.0f);
         o->unkD81 = 1;
         o->unkD70 = 30 / gFrameStep;
-        o->unkC54 = 0x3D;
+        o->tellOthers = 0x3D;
         break;
     case 0:
         o->act[2] = 1;
@@ -268,10 +250,7 @@ void Enemy_StepHurtMotion(ActorF2 *o) {
 }
 
 /* Opens a door with motions 0x13 and 0x11, then goes through it into the next room, or on when nothing is behind it.
-   Runs as entry 3 of the table that func_00700190 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 3 of the table that Enemy41_RunDoorAction reads. */
 void Enemy_StepGoThroughDoor(ActorF2 *o) {
     u8 kind;
     u8 room;
@@ -282,7 +261,7 @@ void Enemy_StepGoThroughDoor(ActorF2 *o) {
     o->enemyFlags |= 1;
     switch (o->act[2]) {
     case 0xFF:
-        o->unkC54 = 0x3C;
+        o->tellOthers = 0x3C;
     case 0:
         o->act[2] = 1;
         Enemy41_StartMotion((Thing *)o, 0x13, 0, 0.0f, 10.0f);
@@ -296,37 +275,35 @@ void Enemy_StepGoThroughDoor(ActorF2 *o) {
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) != 0 && read_zone_link_endpoint(o->doorId, &kind, &room, &bit) != 0) {
             if (kind == 0) {
-                func_00701FE0(o);
+                Enemy41_ChooseNext(o);
             } else {
                 o->act[0] = 9;
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
                 o->visible = 0;
-                Npc_PickRouteSpot(o, room, o->doorId);
-                o->unkC54 = 0x48;
+                Enemy_MoveGroupThroughDoor(o, room, o->doorId);
+                o->tellOthers = 0x48;
             }
         }
         break;
     case 3:
         break;
     }
-    Enemy41_GlideToDoor(o, o->unkD20, *(s16 *)&o->standHeading);
+    Enemy41_GlideToDoor(o, o->savedPoint, *(s16 *)&o->standHeading);
 }
 
-/* Walks to the door it saved along the room's nav points; there it goes on to its next step.
-   Runs as entries 1 and 4 of the table that Enemy_StepAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Walks to the door it saved along the room's nav points; once nothing blocks the straight way to the door it goes on
+   to its next step.
+   Runs as entries 1 and 4 of the table that Enemy_StepAction reads. */
 void Enemy_StepWalkNavToDoor(ActorF2 *o) {
-    if (func_00708AF0(o, o->unkD20) == 0) {
+    if (Enemy41_IsWayToPointBlockedB(o, o->savedPoint) == 0) {
         o->act[1]++;
         o->act[2] = 0;
         o->act[3] = 0;
     } else {
-        D_0024B2E4 = o->unkC60[0] - o->pos[0];
-        D_0024B2E0 = o->unkC60[2] - o->pos[2];
+        D_0024B2E4 = o->goalPos[0] - o->pos[0];
+        D_0024B2E0 = o->goalPos[2] - o->pos[2];
         o->targetDist = Math_SafeSqrt(D_0024B2E4 * D_0024B2E4 + D_0024B2E0 * D_0024B2E0);
         if (o->unkD6E != 0) {
             if (--o->timer1 <= 0) {
@@ -336,16 +313,16 @@ void Enemy_StepWalkNavToDoor(ActorF2 *o) {
             o->targetDist = 0.0f;
         }
         if (o->targetDist <= 40.0f) {
-            o->unkCB6 = o->unkCB7;
-            o->unkCB7 = Nav_NextPoint(o->unkC60, o->unkD20, o->pos);
+            o->node = o->nextNode;
+            o->nextNode = Nav_NextPoint(o->goalPos, o->savedPoint, o->pos);
             o->timer1 = 600 / gFrameStep;
         }
         o->unkD6E = 1;
     }
-    Actor_AdvanceMotionTracks(o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
-    if (o->unkC9F != 0) {
-        o->rot[1] += Enemy_TurnTowardPosF2(o, o->unkC60, o->unkBF8, 0xE38, 0);
+    Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].speed);
+    if (o->targetHidden != 0) {
+        o->rot[1] += Enemy_TurnTowardPosF2(o, o->goalPos, o->turnSpeed2, 0xE38, 0);
     } else {
-        o->rot[1] += Enemy_TurnTowardPosF2(o, o->unkC60, o->unkBF6, 0x6AA4, o->unkCA0);
+        o->rot[1] += Enemy_TurnTowardPosF2(o, o->goalPos, o->turnSpeed, 0x6AA4, o->unkCA0);
     }
 }

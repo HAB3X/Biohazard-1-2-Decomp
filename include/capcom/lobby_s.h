@@ -1,15 +1,14 @@
 #ifndef LOBBY_S_H
 #define LOBBY_S_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 /* lobby_a.h plus a typed lbShop / shopList for the lobby shop files (types copied from include/lobby.h).
  * lobby_a.h declares lbShop as an untyped u8[0x90]; keep that one under another name. */
 #define lbShop lbShop_hdr   /* lobby_a.h declares lbShop as an untyped u8[0x90]; keep that one under another name */
-#define lb_pit lb_pit_hdr   /* same for lb_pit (untyped char[]) */
 #include "capcom/lobby_a.h"
 #undef lbShop
 #ifdef XM_lbShop
 #define lbShop XM_lbShop
 #endif
-#undef lb_pit
 #ifdef XM_lb_pit
 #define lb_pit XM_lb_pit
 #endif

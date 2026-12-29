@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > placement > update_slots_f2.c */
 /* Putting enemies into a room, File 2: which function runs each enemy type every frame. The first table gives, for each
-   enemy type, a place in the second; the second holds the functions. A type not listed uses place 0, the default.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   enemy type, a place in the second; the second holds the functions. A type not listed uses place 0, the default. */
 #include "common.h"
 #include "enums/enemy_type.h"
 #include "enemy_room_update.h"
@@ -68,10 +65,10 @@ EnemyStep D_00719220[47] = {
     /* Giant spider */ GiantSpider_UpdateF2,
     /* Type 11 */ Enemy11_Update,
     /* Type 12 */ Enemy12_Update,
-    /* Type 13 */ Enemy_Step,
+    /* Type 13 */ Enemy13_Update,
     /* Type 14 */ Enemy11_Update,
     /* Type 15 */ Enemy_RunFrameUnhittable,
-    /* Type 16 */ func_0058B640,
+    /* Type 16 */ Enemy16_Update,
     /* Type 18 */ Enemy18_Update,
     /* Queen leech */ QueenLeech_Update,
     /* Regis licker */ RegisLicker_Update,

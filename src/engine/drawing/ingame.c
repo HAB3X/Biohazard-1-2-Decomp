@@ -4,9 +4,7 @@
    and effects each frame. Start with Ingame_RenderFrame, which draws one in-game frame in order. Words such as matrix,
    packet, GS and VU are in docs/GLOSSARY.md. "Render state" is one of the drawing library's settings (blend, depth,
    textures); flSetRenderState changes one. "Sorted" parts are see-through or glowing parts, held back and drawn last,
-   farthest first, so things behind them still show.
-   Games: Both games.
-   Versions: Japanese. */
+   farthest first, so things behind them still show. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "world_state.h"
@@ -31,10 +29,7 @@
 extern u32 gShadowQueueCount;           /* drop shadows queued this frame (gShadowQueue) */
 
 /* Empties the list of drop shadows to draw this frame (a drop shadow is the dark shape a character casts on the floor).
-   Runs when the in-game screen or a message screen starts drawing (Ingame_StartDrawing, MsgScreen_StartDrawing).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when the in-game screen or a message screen starts drawing (Ingame_StartDrawing, MsgScreen_StartDrawing). */
 void clear_shadow_queue(void) {
     gShadowQueueCount = 0;
 }
@@ -52,10 +47,7 @@ void Mtx_RotAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 /* Turns the matrix m by three angles in the game's units (0x10000 is a full turn): about the left-right line, then
    up-down, then front-back. The matrix holds where a thing is and which way it faces; it is changed in place. A matrix
    is a 4 by 4 table of numbers that holds a thing's place and facing. Used across the game to turn models, bones and
-   effects (31 places).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   effects (31 places). */
 void Mtx_RotAngles(s32 rx, s32 ry, s32 rz, Mat44 *m) {
     f32 x = flConvertStoR((u16)rx);
     f32 y = flConvertStoR((u16)ry);
@@ -66,10 +58,7 @@ void Mtx_RotAngles(s32 rx, s32 ry, s32 rz, Mat44 *m) {
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 /* As Mtx_RotAngles, but replaces m's turn instead of adding to it. Used across the game to set the facing of
-   characters, effects and puzzle pieces (130 places).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   characters, effects and puzzle pieces (130 places). */
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m) {
     f32 x = flConvertStoR((u16)rx);
     f32 y = flConvertStoR((u16)ry);
@@ -80,10 +69,7 @@ void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m) {
 
 #ifndef VERSION_F2
 /* As Mtx_RotAngles, but turns about the front-back line first, then up-down, then left-right ("ZYX"). ZYX names the
-   order of the three turns. Used to turn an effect's parts (Effect_BuildPartMatrix, Effect_SamplePartPose).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   order of the three turns. Used to turn an effect's parts (Effect_BuildPartMatrix, Effect_SamplePartPose). */
 void Mtx_RotAnglesZYX(s32 rx, s32 ry, s32 rz, Mat44 *m) {
     f32 x = flConvertStoR((u16)rx);
     f32 y = flConvertStoR((u16)ry);
@@ -97,10 +83,7 @@ extern f32 kEpsilon;          /* (the least that counts) */
 
 /* Copies the direction v to out, setting each of its three numbers to 0 when it is smaller than kEpsilon. This stops
    rounding errors leaving a tiny tilt. kEpsilon is 0.001. Rounding errors are the small mistakes left when the console
-   stores a number with too few digits. Used by the collision code (Coll_SphereVsTriangle).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   stores a number with too few digits. Used by the collision code (Coll_SphereVsTriangle). */
 void Vec3_ZeroTinyParts(Vec3 *out, Vec3 *v) {
     out->x = v->x;
     out->y = v->y;
@@ -118,10 +101,7 @@ void Vec3_ZeroTinyParts(Vec3 *out, Vec3 *v) {
 
 /* Moves the camera and points it. The camera moves by its move step, turned the way it faces (angX, angY); then it
    looks at a point aimDist ahead. Last, it hands the camera to the drawing library. Runs every frame the online screens
-   move their own camera (update_camera).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   move their own camera (update_camera). */
 void Camera_MoveAndAim(void) {
     Vec3 v;
     Mat44 m;
@@ -145,10 +125,7 @@ void Camera_MoveAndAim(void) {
 
 /* Makes the view matrix (gViewMatrix): the matrix that turns the world into what the camera sees. It is built from the
    camera's place, the point it looks at, its up direction and its roll. Runs each time the camera is handed to the
-   drawing library (Camera_SendToRenderer).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   drawing library (Camera_SendToRenderer). */
 void build_view_matrix(void) {
     Vec3 dir;
     Mat44 look;
@@ -173,10 +150,7 @@ void build_view_matrix(void) {
 }
 
 /* Hands the camera to the drawing library: the lens (field of view, near and far limits, a 4:3 screen) and the view
-   matrix. Runs whenever the camera changes, and several times a frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   matrix. Runs whenever the camera changes, and several times a frame. */
 void Camera_SendToRenderer(void) {
     /* No field of view yet: use the tiny default (kFovWhenZero, 0.001 degrees). */
     if (gCamera.fov == 0.0f) {
@@ -202,11 +176,7 @@ void Camera_SendToRenderer(void) {
    a 27 degree field of view. Then hands it to the drawing library. Runs when the in-game screen starts.
 
    match: the values are written in an order that builds the original's bytes; the original's own order of these
-   lines is not known.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   lines is not known. */
 void Camera_SetDefaults(void) {
     /* The point it looks at, its place, its move step and its angles. */
     gCamera.target.z = 0;
@@ -259,10 +229,7 @@ void register_unique_render_callback_up(void (*fn)(void));
 void Ingame_RenderFrame(void);
 
 /* Gets the in-game screen ready to draw: clears the last screen's per-frame jobs and shadows, has Ingame_RenderFrame
-   run each frame, starts the message list and resets the camera. Runs when play starts.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   run each frame, starts the message list and resets the camera. Runs when play starts. */
 void Ingame_StartDrawing(void) {
     clear_frame_callbacks();
     clear_shadow_queue();
@@ -313,11 +280,7 @@ void Ingame_RunEmptyHook(void);
    room first, then the shadows, then the characters, then see-through things, then the screen-wide tints on top.
 
    Steps: the room; the drop shadows; the characters and what they hold; NPCs (people who are not players), enemies,
-   items, shots; an event scene's things; effects; the brightness tint, the black bars and the fade.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   items, shots; an event scene's things; effects; the brightness tint, the black bars and the fade. */
 void Ingame_RenderFrame(void) {
     s8 i;
     DrawObj *enemy;
@@ -386,7 +349,7 @@ void Ingame_RenderFrame(void) {
     RoomItems_DrawAll();
     Camera_SendToRenderer();
     Shot_DrawAll();
-    Actor_DrawSecondaryList();
+    Task_DrawAll();
     flSetRenderState(RS_ZWRITE, 1);
     /* In an event scene: its 16 things (D_00360104 points at them, 0x11A0 bytes each), those in use and shown. */
     if (D_0048BF88[0] != 0) {
@@ -439,9 +402,9 @@ typedef struct {
 
 #define SORTED (((SortedPart *)gSortedPartArea)[gSortedPartCount])
 
-extern MotionEntry D_003559A0[];
+extern SpecialParts D_003559A0[];
 
-void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void *, s32), u32 color);
+void Model_DrawParts(void *obj, u8 *shown, SpecialParts *anim, void (*extra)(void *, s32), u32 color);
 #include "crowd_draw.h"
 void draw_room_parts(void *obj);
 void draw_own_model_object(void *obj);
@@ -458,11 +421,7 @@ void RoomItem_Draw(void *obj);
    own pose; then its model is drawn with its materials. Does nothing when the item has no model (-1). Runs every frame
    for each item shown in the room, and for the item screen's model.
 
-   match: built at the compiler's level 4 while the file is at level 3, as the original.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   match: built at the compiler's level 4 while the file is at level 3, as the original. */
 void RoomItem_Draw(void *obj) {
     ItemObj *o = obj;
     Slot1468 *t;
@@ -511,10 +470,7 @@ void apply_part_render_state(RoomPart *p, s32 *a);
 /* Answers where glow pass n keeps its 8 KiB of work memory (0xFF: the pass running now); 0 for pass 8 or more. A
    skinned model (one whose surface bends with its bones) keeps its bones' matrices there while it is drawn
    (flSetSkinTransMatrixList); each model drawn with glowing parts moves on to the next pass (gGlowPass), so each gets
-   its own block.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   its own block. */
 s32 Model_GetSkinWorkArea(u8 n) {
     n = n == 0xFF ? gGlowPass : n;
     if (n >= 8) {
@@ -536,10 +492,7 @@ extern f32 gFixedCameraUp[3];       /* its up */
 
 /* Sets a fixed view: a lens of its own (D_00239CEC the field of view and D_00239D38 the screen's shape, both from the
    game's data; seeing from 1 to 50,000 units, in matrix slot 0x20) and a camera at gFixedCameraEye looking at
-   gFixedCameraTarget. Runs when the item screen shows an item's model (draw_item_screen_item_model).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   gFixedCameraTarget. Runs when the item screen shows an item's model (draw_item_screen_item_model). */
 void Camera_SetFixedView(void) {
     Mat44 m;
 
@@ -560,15 +513,12 @@ void draw_sorted_skinned_part(DrawCb *cb);
    256 a frame) to be drawn last, farthest first. The rest are drawn now with their materials and lighting; shiny parts
    get a reflection (an "environment map": a picture of the surroundings slid across the surface as it turns).
    In: obj, the thing; shown, one byte per part (0: hidden); anim, its see-through and glow lists, or NULL; extra, a
-   function run after each part, or NULL; color, the tint. Runs every frame for each character, NPC and enemy shown
-   (Actor_DrawByKind).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void *, s32), u32 color) {
+   function run just before each part is drawn, or NULL; color, the tint. Runs every frame for each character, NPC and
+   enemy shown (Actor_DrawByKind). */
+void Model_DrawParts(void *obj, u8 *shown, SpecialParts *anim, void (*extra)(void *, s32), u32 color) {
     DrawObjFull *o = obj;
     s32 i;
-    MotionEntry *an = anim;     /* a copy of anim, kept so the code builds the same bytes */
+    SpecialParts *an = anim;     /* a copy of anim, kept so the code builds the same bytes */
     Slot1468 *model = (Slot1468 *)o->model;
     Mat44 m;
     f32 pos[4];
@@ -667,7 +617,7 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
         for (k = 0; k < ((ModelPart *)model->buf)[i].nmats; k++) {
             flSetRenderState((u8)(k + 0x3A), (u32)gMaterials[model->ids[((ModelPart *)model->buf)[i].mats[k]]]);
         }
-        if (((ModelPart *)model->buf)[i].lit) {
+        if (((ModelPart *)model->buf)[i].hasRenderState) {
             apply_part_render_state((RoomPart *)&((ModelPart *)model->buf)[i], (s32 *)&color);
         } else {
             set_model_render_defaults();
@@ -707,17 +657,13 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
    hand bone that anim names for it. They are drawn last, farthest first. Runs every frame for each character holding
    something (draw_character_and_held_item, Npcs_Draw).
 
-   match: built at the compiler's level 4, as the original.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   match: built at the compiler's level 4, as the original. */
 void Character_QueueHeldItemParts(s8 *held, void *tbl, void *obj) {
     DrawObjFull *o = obj;
     Slot1468 *model = (Slot1468 *)(held + 4);
     Slot1468 *body = (Slot1468 *)o->model;
     PartXf *xf;
-    MotionEntry *anim = tbl;
+    SpecialParts *anim = tbl;
     ModelPart *part;
     f32 pos[4];
     s32 i;
@@ -767,7 +713,7 @@ void Character_QueueHeldItemParts(s8 *held, void *tbl, void *obj) {
 #define COLOR(o) ((o)->color)
 #endif
 
-#define OBJ_COLOR(o) ((o)->color[2] | ((o)->color[1] << 8 | ((o)->color[3] << 24 | (o)->color[0] << 16)))
+#define OBJ_COLOR(o) (COLOR(o)[2] | (COLOR(o)[1] << 8 | (COLOR(o)[3] << 24 | COLOR(o)[0] << 16)))
 
 #include "ingame_decls.h"
 /* Draws one thing by its kind: players, NPCs and enemies through their models (lit by the two nearest lights), the room
@@ -777,19 +723,15 @@ void Character_QueueHeldItemParts(s8 *held, void *tbl, void *obj) {
    The look-up lists, by form: D_003559A0 the players' see-through and glow parts (by character), D_00355A40 the NPCs'
    (by model), D_00356850 and D_0034F680 the enemies' (by kind; the first for form 1). Enemy kinds 0x11 (17, the flat
    crowd zombies) and 0x25 (37, the low-detail zombies) draw as crowds; 0x16 (22, the Alpha Hunter) and 0x1B (27, the
-   Leechman) run a step of their own after each part, from the game program (D_005E4800, D_005A04C0). The room is kind
+   Leechman) run a step of their own before each part, from the game program (D_005E4800, D_005A04C0). The room is kind
    4, an item 8 (lit at its unk200 place, unk241 its floor kind; not named yet).
 
-   match: the kinds that draw nothing `return`, as the original does.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   match: the kinds that draw nothing `return`, as the original does. */
 void Actor_DrawByKind(void *obj) {
     DrawObjFull *o = obj;
     f32 m[4];
-    MotionEntry *anim = NULL;
-    MotionEntry *tbl;
+    SpecialParts *anim = NULL;
+    SpecialParts *tbl;
 
     switch (o->type) {
     case ACTOR_TYPE_PLAYER:
@@ -822,12 +764,12 @@ void Actor_DrawByKind(void *obj) {
         } else {
             tbl = D_0034F680[o->kind];
         }
-        anim = &tbl[o->virusHold3];
+        anim = &tbl[((Enemy *)o)->def];
         /* Some enemy kinds draw in their own way: crowds (0x11, 0x25), and two (0x16, 0x1B) with an extra step per
            part. */
         switch (o->kind) {
         case 0x11:
-            CrowdProp_DrawSwayGroup((Enemy *)o, o->virusHold3, anim);
+            CrowdProp_DrawSwayGroup((Enemy *)o, ((Enemy *)o)->def, anim);
             break;
         case 0x16:
             Model_DrawParts(o, o->unkF4, anim, (void (*)(void *, s32))D_005E4800, OBJ_COLOR(o));
@@ -836,7 +778,7 @@ void Actor_DrawByKind(void *obj) {
             Model_DrawParts(o, o->unkF4, anim, (void (*)(void *, s32))D_005A04C0, OBJ_COLOR(o));
             break;
         case 0x25:
-            LowZombie_DrawCrowd((Enemy *)o, o->virusHold3, anim);
+            LowZombie_DrawCrowd((Enemy *)o, ((Enemy *)o)->def, anim);
             break;
         default:
             Model_DrawParts(o, o->unkF4, anim, NULL, OBJ_COLOR(o));
@@ -869,10 +811,7 @@ void Actor_DrawByKind(void *obj) {
 extern Mat44 gIdentityTextureMatrix;
 
 /* Stops any texture slide: sets the texture matrix to "no change". A texture matrix slides or turns the pictures on a
-   model; this one leaves them where they are. Runs before rooms, items, effects and models draw.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   model; this one leaves them where they are. Runs before rooms, items, effects and models draw. */
 void reset_texture_matrix(void) {
     flmatInit(&gIdentityTextureMatrix);
     flSetRenderState(RS_UV_MTX, (u32)&gIdentityTextureMatrix);
@@ -880,10 +819,7 @@ void reset_texture_matrix(void) {
 /* Sets how a part of a model is drawn, from the part's own settings (unk89 to unk8F, not named yet): unk89 and unk8A
    the blend's two factors, unk8B the blend's operation, unk8D a see-through test (when set only fully solid dots, 255,
    are drawn), unk8C the texture smoothing, unk8F whether it hides what is behind it. Its tint comes from a when one is
-   given, else plain white. Used for each part that carries its own settings: room parts, effects, models.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   given, else plain white. Used for each part that carries its own settings: room parts, effects, models. */
 void apply_part_render_state(RoomPart *p, s32 *a) {
     flSetRenderState(RS_BLEND, (u32)(p->unk89 | (p->unk8A << 4)));
     flSetRenderState(RS_BLEND_OP, (u32)(p->unk8B << 10));
@@ -912,10 +848,7 @@ typedef struct {
 
 /* Draws the room: each shown part, group by group. Each group is lit by the lights near it. Each part is drawn at its
    place (or where a moving part has been put), moved by the room's offset, with its textures. Runs every frame, from
-   the frame draw (Actor_DrawByKind for the room).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the frame draw (Actor_DrawByKind for the room). */
 void draw_room_parts(void *obj) {
     Room *r = obj;
     RoomModel *model;
@@ -979,9 +912,9 @@ void draw_room_parts(void *obj) {
 
 extern u8 D_003AEF74[];         /* (GAME.BIN) */
 #ifdef PLATFORM_PC
-s8 Zone_IsNearCamera(f32 *pos, s8 range);
+s8 Camera_IsPointInRange(f32 *pos, s8 range);
 #else
-s32 Zone_IsNearCamera(f32 *pos, s8 range);  /* as the original declared it here (s8 in GAME.BIN) */
+s32 Camera_IsPointInRange(f32 *pos, s8 range);  /* as the original declared it here (s8 in GAME.BIN) */
 #endif
 #ifdef VERSION_F2
 s32 Camera_IsPointInRangeLongReach(f32 *pos, s8 range, u8 alive);  /* (File 2, GAME.BIN) */
@@ -989,10 +922,7 @@ s32 Camera_IsPointInRangeLongReach(f32 *pos, s8 range, u8 alive);  /* (File 2, G
 
 /* Queues a character's drop shadow, unless something says not to: it has no shadow, the camera hides it, or it is too
    near the camera. The room's cameras can hide (0) the character you play, (1) the other players, (3) NPCs. Runs every
-   frame for each player and NPC, from the frame draw.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   frame for each player and NPC, from the frame draw. */
 void draw_object_shadow(void *obj) {
     DrawObjFull *o = obj;
 
@@ -1024,11 +954,11 @@ void draw_object_shadow(void *obj) {
             if (gWorldState.cameraSwitch[1] != 0) {
                 goto end;
             }
-            if (Zone_IsNearCamera(o->pos, 1) != 0) {
+            if (Camera_IsPointInRange(o->pos, 1) != 0) {
                 goto end;
             }
         }
-    } else if (gWorldState.cameraSwitch[3] != 0 || Zone_IsNearCamera(o->pos, 1) != 0) {
+    } else if (gWorldState.cameraSwitch[3] != 0 || Camera_IsPointInRange(o->pos, 1) != 0) {
         /* Anyone else: camera switch 3, or near the camera. */
         goto end;
     }
@@ -1043,11 +973,7 @@ end:
    is not too near the camera for its kind (the reach unkC, not named yet, of its kind's form in gThingKinds). Runs
    every frame for each enemy, from the frame draw.
 
-   How the games differ: File 2 asks Camera_IsPointInRangeLongReach, which also knows whether the enemy is alive.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 asks Camera_IsPointInRangeLongReach, which also knows whether the enemy is alive. */
 void draw_enemy_shadow(void *obj) {
     DrawObjFull *o = obj;
 
@@ -1055,7 +981,7 @@ void draw_enemy_shadow(void *obj) {
 #ifdef VERSION_F2
         Camera_IsPointInRangeLongReach(o->pos, gThingKinds[o->kind].defs[o->form].unkC, o->hp > 0) == 0) {
 #else
-        Zone_IsNearCamera(o->pos, gThingKinds[o->kind].defs[o->form].unkC) == 0) {
+        Camera_IsPointInRange(o->pos, gThingKinds[o->kind].defs[o->form].unkC) == 0) {
 #endif
         choose_actor_auxiliary_geometry(o);
     }
@@ -1077,11 +1003,7 @@ void build_zyx_rotation_matrix(s32 rx, s32 ry, s32 rz, Mat44 *m);
    sees it (for pictures that always face the camera). Runs for each picture effect that is turned or faces the camera
    (Effect_DrawQueuedPicture).
 
-   match: built with the compiler's optimize_for_size setting, as the original.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   match: built with the compiler's optimize_for_size setting, as the original. */
 void Points_RotateAboutCenter(Vec3 *pts, const Vec3 *center, s32 n, const f32 *angles, s32 camera) {
     f32 out[4];
     f32 d[4];
@@ -1121,10 +1043,7 @@ void SetFilterMode(s32 mode);
 
 /* Draws one flat picture (an effect such as a spark or a glow) from the packet p. The first byte says how: flat on the
    screen or in the world, plain or with the texture tex, or a movie frame. The setting 0x20 in that byte smooths the
-   texture. Runs when each picture effect's turn comes in the frame's draw list (Effect_DrawQueuedPicture).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   texture. Runs when each picture effect's turn comes in the frame's draw list (Effect_DrawQueuedPicture). */
 void draw_picture_with_texture(u8 *p, s32 tex) {
     s32 h[1];
 
@@ -1182,10 +1101,7 @@ void Vec3_AddScaledDirection(f32 s, const f32 *dir, const f32 *p, f32 *out);
 /* Queues a picture effect to be drawn later, farthest first (Effect_DrawQueuedPicture draws it). Flat-on-screen ones
    are sorted by depth; ones in the world by their distance from the camera. Flag 0x800 pushes it toward the camera by
    the effect's unk234 (not named yet), in game units. Flag 0x8000 skips it. The place it is drawn at is kept in the
-   effect's unk1E4 (not named yet). Runs every frame for each picture effect in the effect lists (Effect_QueueList0).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   effect's unk1E4 (not named yet). Runs every frame for each picture effect in the effect lists (Effect_QueueList0). */
 void Effect_QueuePictureDraw(Obj250L *o) {
     f32 dir[3];
     f32 pos[4];
@@ -1264,12 +1180,8 @@ typedef struct PicturePacket {
    draws it flat, in the world, or turned about its middle as two triangles. Runs when the effect's turn comes in the
    frame's draw list; the player sees sparks, glows and flashes.
 
-   Flags (o->flags): 0x100 stretched by velocity; 0x40 tinted; 0x80 faded; 0x200 the texture slides; 0x400 added light;
-   0x800 faces the camera; 0x10 turned. The frame's flags: 0x10 mirrored, 0x20 upside down.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Flags (o->flags): 0x100 its own size (size), else 1; 0x40 tinted; 0x80 faded; 0x200 the texture slides; 0x400 added
+   light; 0x800 faces the camera; 0x10 turned. The frame's flags: 0x10 mirrored, 0x20 upside down. */
 void Effect_DrawQueuedPicture(DrawCb *cb) {
     Vec3 a;
     Vec3 b;
@@ -1325,8 +1237,8 @@ void Effect_DrawQueuedPicture(DrawCb *cb) {
     flags = o->flags;
     /* Stretched, or at its own size. */
     if (flags & 0x100) {
-        sx = o->velocity[0];
-        sy = o->velocity[1];
+        sx = o->size.x;
+        sy = o->size.y;
     } else {
         sy = sx = 1.0f;
     }
@@ -1595,10 +1507,7 @@ extern f32 gSceneShadowLightPos[3];       /* (Scene) */
 #ifndef VERSION_F2
 /* Works out a character's shadow shape, then queues its drop shadow, cast from gSceneShadowLightPos. Answers 1 when
    queued, 0 when the queue is full (16). Runs every frame for each character casting a drop shadow
-   (choose_actor_auxiliary_geometry).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (choose_actor_auxiliary_geometry). */
 s32 queue_drop_shadow(void *obj) {
     compute_shadow_normals(obj);
     if (gShadowQueueCount < 0x10) {
@@ -1647,10 +1556,7 @@ extern s32 D_0024B004;          /* which of File 2's two packet areas this frame
 
 /* Draws this frame's queued drop shadows, once a frame. It builds a packet for the graphics chip: the shadows are drawn
    into a separate picture (open_shadow_packet), which is then laid over the frame (Shadow_LayBufferOverScreen). File 2
-   builds in one of two memory areas in turn, and in game state 2 lays the picture even with no shadows queued.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   builds in one of two memory areas in turn, and in game state 2 lays the picture even with no shadows queued. */
 void Shadow_DrawQueued(void) {
     s16 i;
     u32 start;
@@ -1702,10 +1608,7 @@ void Shadow_DrawQueued(void) {
 }
 #else
 /* Draws this frame's queued drop shadows, once a frame. It builds a packet for the graphics chip: the shadows are drawn
-   into a separate picture (open_shadow_packet), which is then laid over the frame (Shadow_LayBufferOverScreen).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   into a separate picture (open_shadow_packet), which is then laid over the frame (Shadow_LayBufferOverScreen). */
 void Shadow_DrawQueued(void) {
     s16 i;
     u32 start;
@@ -1741,10 +1644,7 @@ void Shadow_DrawQueued(void) {
 extern u16 gOptionsVramBlock[];        /* a GS buffer's address (movie.c) */
 
 /* Adds one setting for the graphics chip (a value and the number of the setting it goes in: the chip's "register") to
-   the end of the shadow packet. Used for every setting the drop shadows send.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the end of the shadow packet. Used for every setting the drop shadows send. */
 static inline void PutGsReg(u64 data, u64 reg) {
     ((u64 *)gShadowPacketPos)[0] = data;
     ((u64 *)gShadowPacketPos)[1] = reg;
@@ -1753,10 +1653,7 @@ static inline void PutGsReg(u64 data, u64 reg) {
 
 /* Starts the shadow packet: has the graphics chip draw into the shadow picture (at gOptionsVramBlock) and clears it to
    mid grey with one screen-sized rectangle. The packet's first 32 bytes are left for SEND_EFFECT_PACKET to fill. Runs
-   once a frame when the drop shadows are drawn (Shadow_DrawQueued).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   once a frame when the drop shadows are drawn (Shadow_DrawQueued). */
 void open_shadow_packet(void) {
     s32 w;
     s32 x0;
@@ -1803,11 +1700,7 @@ extern u8 D_0034363E[];     /* not 0: the picture is always drawn into the secon
    which darkens it where the shadows are. PRIM 0x46 is a blended sprite, 0x156 a blended sprite with a picture given by
    dot places (UV); 0x720 (1824) is the screen's top line in the chip's 4096-dot drawing space.
 
-   match: the sums and locals are written as the original's code needs them to build the same bytes.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   match: the sums and locals are written as the original's code needs them to build the same bytes. */
 void Shadow_LayBufferOverScreen(u32 alpha) {
     s32 w;
     s32 psm;
@@ -1930,11 +1823,7 @@ void sceVu0Normalize(f32 *d, f32 *s);
    it works out the direction the side faces (its "normal") and keeps it 8 points on. Runs every frame for each
    character casting a drop shadow (queue_drop_shadow).
 
-   How the games differ: File 2 stops when the model has no shadow parts.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 stops when the model has no shadow parts. */
 void compute_shadow_normals(void *obj) {
     DrawObjFull *o = obj;
     s32 i;              /* match: declared in this order, as the original needs. */
@@ -2030,11 +1919,7 @@ void sceVu0DropShadowMatrix(f32 sm[4][4], f32 lv[4], f32 a, f32 b, f32 c, s32 mo
    flattened onto the floor 200 units below the character's root bone, part by part. Always answers 1. Runs once a frame
    for each queued shadow (Shadow_DrawQueued).
 
-   How the games differ: File 2 stops when the model has no shadow parts.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 stops when the model has no shadow parts. */
 s32 draw_drop_shadow(DrawObjFull *o) {
     s32 i;
     s32 j;
@@ -2113,11 +1998,7 @@ s32 draw_drop_shadow(DrawObjFull *o) {
    the chip's screen place holds, in sixteenths of a dot).
 
    match: built at the compiler's level 4 (the file is at level 3), with the locals and tests laid out as the
-   original's code needs.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   original's code needs. */
 s32 Shadow_DrawStripVolume(ShadowPoint *p) {
     s32 i;
     s32 bits;
@@ -2125,7 +2006,7 @@ s32 Shadow_DrawStripVolume(ShadowPoint *p) {
     u32 n;
     s8 *list;
     s8 *caps;
-    s32 far;
+    s32 nearest;
     s8 k;
     u8 back;
     s32 d;
@@ -2133,7 +2014,7 @@ s32 Shadow_DrawStripVolume(ShadowPoint *p) {
     s32 dy;
 
     /* Turn the side directions and the middle by the part's bone. */
-    far = -2;
+    nearest = -2;
     for (i = 0; i < 4; i++) {
         D_0035C840[i][0] = p[i + 8].v[0];
         D_0035C840[i][1] = p[i + 8].v[1];
@@ -2171,15 +2052,15 @@ s32 Shadow_DrawStripVolume(ShadowPoint *p) {
         sceVu0ApplyMatrix(D_0035C9D0[i], gShadowMatrix, D_0035CB50[i]);
         sceVu0ApplyMatrix(((f32 (*)[4])D_0035D150)[i], (f32 (*)[4])D_0023BD10, D_0035CB50[i]);
         sceVu0ApplyMatrix(D_0035CE50[i], (f32 (*)[4])D_0023BD10, D_0035C9D0[i]);
-        if (far < ((f32 (*)[4])D_0035D150)[i][2]) {
-            far = ((f32 (*)[4])D_0035D150)[i][2];
+        if (nearest < ((f32 (*)[4])D_0035D150)[i][2]) {
+            nearest = ((f32 (*)[4])D_0035D150)[i][2];
         }
-        if (far < D_0035CE50[i][2]) {
-            far = D_0035CE50[i][2];
+        if (nearest < D_0035CE50[i][2]) {
+            nearest = D_0035CE50[i][2];
         }
     }
     /* A point behind the camera: draw nothing. */
-    if (far > -2.0f) {
+    if (nearest > -2.0f) {
         return 0;
     }
     for (i = 0; i < n; i++) {
@@ -2272,10 +2153,7 @@ s32 Shadow_DrawStripVolume(ShadowPoint *p) {
 /* Sets the drawing library's usual settings for models: normal blending (RS_BLEND 0x32: by the dots' see-through
    level), the see-through test 5 with level 0 (fully clear dots are skipped), no tint, texture smoothing on
    (RS_TEX_FILTER 0: blended between neighbouring dots), and hiding what is behind. Runs several times each frame before
-   models are drawn.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   models are drawn. */
 void set_model_render_defaults(void) {
     flSetRenderState(RS_BLEND, 0x32);
     flSetRenderState(RS_BLEND_OP, 0);
@@ -2287,21 +2165,18 @@ void set_model_render_defaults(void) {
 }
 
 extern u8 D_0023BCBC;
-extern u8 *D_00360100[];        /* [0]: 8 objects of 0x10E0 bytes (online: the other players) */
+extern u8 *gMsgCharacters[];        /* [0]: the message's 8 characters, 0x10E0 bytes each */
 
-/* In an event scene (D_0048BF88 set), draws the scene's 8 players with their drop shadows, and the NPCs' and enemies'
-   shadows. The players are the 8 records D_00360100 points at (online, the other players). Nothing happens while
-   D_0023BCBC (not named yet) is set. Runs from the frame draw (Ingame_RenderFrame), while a scene plays.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* In an event scene (D_0048BF88 set), draws the scene's 8 characters with their drop shadows, and the NPCs' and
+   enemies' shadows. The characters are the 8 records gMsgCharacters points at. Nothing happens while D_0023BCBC (not
+   named yet) is set. Runs from the frame draw (Ingame_RenderFrame), while a scene plays. */
 void Scene_DrawPlayersAndShadows(void) {
     s32 i;
     u8 *p;
     DrawObj *o;
 
     if (D_0048BF88[0] != 0 && D_0023BCBC == 0) {
-    p = D_00360100[0];
+    p = gMsgCharacters[0];
     if (p != NULL) {
         for (i = 0; i < 8; i++, p += sizeof(DrawObjFull)) {
             draw_object_shadow(p);
@@ -2314,7 +2189,7 @@ void Scene_DrawPlayersAndShadows(void) {
         draw_enemy_shadow(o);
     }
     Shadow_DrawQueued();
-    p = D_00360100[0];
+    p = gMsgCharacters[0];
     if (p != NULL) {
         for (i = 0; i < 8; i++, p += sizeof(DrawObjFull)) {
             draw_character_and_held_item(p);
@@ -2328,10 +2203,7 @@ void Character_QueueHeldItemParts(s8 *held, void *tbl, void *obj);
 
 /* Draws a character, then notes what they hold to be drawn later. Nothing is drawn when the character is hidden, or the
    room's camera hides them (0: the character you play; 1: the others, who also hide when near the camera). o->drawn
-   says whether it was drawn. Runs every frame for each of the 8 player slots, from the frame draw.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   says whether it was drawn. Runs every frame for each of the 8 player slots, from the frame draw. */
 void draw_character_and_held_item(void *obj) {
     DrawObjFull *o = obj;
     s8 *held;
@@ -2358,7 +2230,7 @@ void draw_character_and_held_item(void *obj) {
         if (gWorldState.cameraSwitch[0] != 0) {
             goto end;
         }
-    } else if (gWorldState.cameraSwitch[1] != 0 || Zone_IsNearCamera(o->pos, 1) != 0) {
+    } else if (gWorldState.cameraSwitch[1] != 0 || Camera_IsPointInRange(o->pos, 1) != 0) {
         goto end;
     }
     o->draw(o);
@@ -2373,19 +2245,13 @@ end:
 
 
 /* Runs func_001CF590, which is empty in the release (a leftover of the developers' tools). Runs every frame, from the
-   frame draw (Ingame_RenderFrame).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   frame draw (Ingame_RenderFrame). */
 void Ingame_RunEmptyHook(void) {
     func_001CF590();
 }
 
 
-/* The square root of x, or 0 for 0. Used by the enemies' and characters' movement code for distances (83 places).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* The square root of x, or 0 for 0. Used by the enemies' and characters' movement code for distances (83 places). */
 f32 Math_SafeSqrt(f32 x) {
     if (x == 0.0f) {
         return 0.0f;
@@ -2395,10 +2261,7 @@ f32 Math_SafeSqrt(f32 x) {
 
 
 /* The square root of x's size, sign dropped: -3 and 3 both give the square root of 3; 0 gives 0. Used by the angle
-   helpers (get_yaw_between_points, get_pitch_between_points, get_matrix_yaw).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   helpers (get_yaw_between_points, get_pitch_between_points, get_matrix_yaw). */
 f32 sqrt_abs(f32 x) {
     if (x == 0.0f) {
         return 0.0f;
@@ -2411,10 +2274,7 @@ f32 sqrt_abs(f32 x) {
 #include "effect_draw.h"
 
 /* Draws an effect when its turn comes in the frame's draw jobs. Called when the effect's turn comes in the frame's draw
-   list (from code not yet in C).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   list (from code not yet in C). */
 void Effect_DrawCallback(DrawCb *cb) {
     Effect_Draw(cb->arg);
 }
@@ -2425,10 +2285,7 @@ void Character_DrawBlobShadow(DrawCb *cb);
 #include "crow_actions.h"
 /* Draws a character's round shadow: a dark disc model laid on the floor under the character, stretched to its size and
    length and turned its way. A draw job, run late in the frame. The player sees a dark round shape under characters on
-   floors that have no drop shadow.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   floors that have no drop shadow. */
 void Character_DrawBlobShadow(DrawCb *cb) {
     DrawObjFull *o = cb->arg;
     Mat44 m;
@@ -2470,7 +2327,7 @@ void Character_DrawBlobShadow(DrawCb *cb) {
         for (k = 0; k < ((ModelPart *)t->buf)[id].nmats; k++) {
             flSetRenderState((u8)(k + 0x3A), (u32)gMaterials[t->ids[((ModelPart *)t->buf)[id].mats[k]]]);
         }
-        if (((ModelPart *)t->buf)[id].lit != 0) {
+        if (((ModelPart *)t->buf)[id].hasRenderState != 0) {
             apply_part_render_state((RoomPart *)&((ModelPart *)t->buf)[id], NULL);
         } else {
             set_model_render_defaults();
@@ -2512,10 +2369,7 @@ void Effect_BuildPartMatrix(EffDraw *e, EffPart *p, u32 flags, Mat44 *m);
 /* Draws one queued part of a 3D effect (fire, smoke, a burst) when its turn comes in the frame's draw jobs: its texture
    slide, its materials (with the part's own fade and tint when its flags say so), its matrix and its lighting. Flags
    (p->flags): 0x400 added light; 0x8000 shown; 0x80 its own fade; 0x40 its own tint; 0x10000 does not hide what is
-   behind. Called from code not yet in C; the player sees fire, smoke and bursts.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   behind. Called from code not yet in C; the player sees fire, smoke and bursts. */
 void Effect_DrawQueuedPart(DrawCb *cb) {
     EffDraw *e;
     EffPart *p;
@@ -2591,20 +2445,14 @@ void Effect_DrawQueuedPart(DrawCb *cb) {
 
 
 /* Lets go of the movie an effect was showing. Runs when a room or scene is left and its memory let go
-   (Room_ClearForLeaving, release_scene_subsystems).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (Room_ClearForLeaving, release_scene_subsystems). */
 void Effect_ReleaseMovie(void) {
     release_effect_movie();
 }
 
 
 /* A turn matrix from three angles (0x10000 is a full turn), turned front-back first, then up-down, then left-right.
-   Used when shadows and turned pictures are built (draw_enemy_shadow, Points_RotateAboutCenter).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Used when an effect's picture is turned (Points_RotateAboutCenter). */
 void build_zyx_rotation_matrix(s32 rx, s32 ry, s32 rz, Mat44 *m) {
     f32 x = flConvertStoR((u16)rx);
     f32 y = flConvertStoR((u16)ry);
@@ -2613,10 +2461,7 @@ void build_zyx_rotation_matrix(s32 rx, s32 ry, s32 rz, Mat44 *m) {
 }
 
 /* Slides the textures drawn next by pos (a texture slide moves the picture across a surface). Used when held-back
-   see-through parts are drawn (draw_sorted_part, draw_sorted_skinned_part).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   see-through parts are drawn (draw_sorted_part, draw_sorted_skinned_part). */
 void set_texture_matrix_translation(f32 *pos) {
     Mat44 m;
 
@@ -2628,10 +2473,7 @@ void set_texture_matrix_translation(f32 *pos) {
 /* Works out how far to slide a shiny surface's reflection (u across, v down), from which way the surface and the camera
    face, so the reflection moves as you look around. The two calls whose answers are thrown away (the angles from pos to
    the camera) do nothing; the original makes them too. The turn is multiplied by four (<< 2), so the reflection slides
-   four times as fast as the surface turns. Runs for each shiny part drawn.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   four times as fast as the surface turns. Runs for each shiny part drawn. */
 void get_env_map_offsets(f32 *pos, s16 *rot, f32 *mat, f32 *u, f32 *v) {
     u16 a;
     f32 x;
@@ -2654,10 +2496,7 @@ void get_env_map_offsets(f32 *pos, s16 *rot, f32 *mat, f32 *u, f32 *v) {
 }
 
 /* Slides the textures drawn next for a shiny surface facing rot, seen by the camera; the slide is five times as fast as
-   get_env_map_offsets's. Runs for each shiny part of a thing with its own model (draw_object_model).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   get_env_map_offsets's. Runs for each shiny part of a thing with its own model (draw_object_model). */
 void set_env_map_texture_matrix(f32 *pos, s16 *rot) {
     f32 x;
     f32 c;
@@ -2681,10 +2520,7 @@ void set_env_map_texture_matrix(f32 *pos, s16 *rot) {
 }
 
 /* Slides the textures drawn next by the reflection offsets of get_env_map_offsets. Runs for each shiny part of a
-   character or enemy (Model_DrawParts).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   character or enemy (Model_DrawParts). */
 void set_env_map_texture_matrix_at(f32 *pos, s16 *rot, f32 *mat) {
     Mat44 m;
     f32 u;
@@ -2702,11 +2538,7 @@ void set_env_map_texture_matrix_at(f32 *pos, s16 *rot, f32 *mat) {
    and NPCs by a bone, others 100 units above where they stand), then drawn with its materials at its noted place. Runs
    late in the frame, from the draw list, for each held-back part.
 
-   match: built at the compiler's level 4, as the original.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   match: built at the compiler's level 4, as the original. */
 void draw_sorted_part(DrawCb *cb) {
     Slot1468 *model;
     SortedPart *s;
@@ -2740,7 +2572,7 @@ void draw_sorted_part(DrawCb *cb) {
     off = s->part * sizeof(ModelPart);
     part = (ModelPart *)model->buf;
     part = (ModelPart *)(off + (s32)part);
-    if (part->lit != 0) {
+    if (part->hasRenderState != 0) {
         apply_part_render_state((RoomPart *)part, NULL);
     } else {
         set_model_render_defaults();
@@ -2767,11 +2599,7 @@ void draw_sorted_part(DrawCb *cb) {
 /* As draw_sorted_part, for a glowing part: it is drawn with its bones from its glow pass's work memory instead of one
    matrix. Runs late in the frame, from the draw list, for each held-back skinned part.
 
-   match: built at the compiler's level 4, as the original.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   match: built at the compiler's level 4, as the original. */
 void draw_sorted_skinned_part(DrawCb *cb) {
     Slot1468 *model;
     SortedPart *s;
@@ -2804,7 +2632,7 @@ void draw_sorted_skinned_part(DrawCb *cb) {
     off = s->part * sizeof(ModelPart);
     part = (ModelPart *)model->buf;
     part = (ModelPart *)(off + (s32)part);
-    if (part->lit != 0) {
+    if (part->hasRenderState != 0) {
         apply_part_render_state((RoomPart *)part, NULL);
     } else {
         set_model_render_defaults();
@@ -2848,12 +2676,9 @@ void draw_object_model(void *obj);
 
 void flSetSkinTransMatrixList(s32 h, u32 a);
 
-/* Draws a thing that carries its own model (kind 10). When one of its shown parts is lit, the whole thing waits to be
-   drawn in order of distance; else it is drawn now. "lit" here is the part's flag for having drawing settings of its
-   own (apply_part_render_state), not light. Runs every frame for each such thing, from Actor_DrawByKind.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Draws a thing that carries its own model (kind 10). When one of its shown parts has drawing settings of its own
+   (hasRenderState), the whole thing waits to be drawn in order of distance; else it is drawn now. Runs every frame for
+   each such thing, from Actor_DrawByKind. */
 void draw_own_model_object(void *obj) {
     OwnModelObj *o = obj;
     f32 pos[3];
@@ -2869,7 +2694,7 @@ void draw_own_model_object(void *obj) {
     sorted = 0;
     for (i = 0; i < ((Slot1468 *)o->slot)->nparts; i++) {
         part = &((ModelPart *)m->buf)[i];
-        if (part->group != -1 && part->group != 0 && o->shown[i] != 0 && part->lit != 0) {
+        if (part->group != -1 && part->group != 0 && o->shown[i] != 0 && part->hasRenderState != 0) {
             sorted = 1;
         }
     }
@@ -2885,12 +2710,9 @@ void draw_own_model_object(void *obj) {
     }
 }
 
-/* Draws a thing's own model: each shown part with its materials and bones. Lit parts get a reflection (an environment
-   map) that follows the thing's turn. Runs every frame for each thing with its own model (draw_own_model_object), or
-   late from the draw list.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Draws a thing's own model: each shown part with its materials and bones. Parts with drawing settings of their own get
+   a reflection (an environment map) that follows the thing's turn. Runs every frame for each thing with its own model
+   (draw_own_model_object), or late from the draw list. */
 void draw_object_model(void *obj) {
     OwnModelObj *o = obj;
     ModelPart *part;
@@ -2910,7 +2732,7 @@ void draw_object_model(void *obj) {
         *(Vec3 *)pos = *(Vec3 *)o->pos;
     }
     /* Light it from where it is. */
-    sample_position_sector(pos);
+    Lights_SelectAtPoint(pos);
     /* No texture slide, normal blending, no tint, then hand over its bones. */
     flmatMakeTrans(&mat, 0.0f, 0.0f, 0.0f);
     flmatSetXYZ33(&mat, 0.0f, 0.0f, 0.0f);
@@ -2928,14 +2750,14 @@ void draw_object_model(void *obj) {
             for (j = 0; j < ((ModelPart *)m->buf)[i].nmats; j++) {
                 flSetRenderState((u8)(j + 0x3A), (u32)gMaterials[m->ids[((ModelPart *)m->buf)[i].mats[j]]]);
             }
-            if (((ModelPart *)m->buf)[i].lit != 0) {
+            if (((ModelPart *)m->buf)[i].hasRenderState != 0) {
                 apply_part_render_state((RoomPart *)&((ModelPart *)m->buf)[i], NULL);
             } else {
                 set_model_render_defaults();
             }
             /* The part's own bone matrix list: unk818 (not named yet), 0x42 (66) words a part. */
             flSetMatrixList(m->unk818 + i * 0x42, h);
-            if (((ModelPart *)m->buf)[i].lit != 0) {
+            if (((ModelPart *)m->buf)[i].hasRenderState != 0) {
                 flmatGetTrans(pos, o->bones[2]);
                 set_env_map_texture_matrix(pos, rot);
             }
@@ -2945,10 +2767,7 @@ void draw_object_model(void *obj) {
 }
 
 /* draw_object_model_cb: cb stands for callback. Draws a thing's own model when its turn comes in the frame's draw jobs.
-   Runs late in the frame, from the draw list.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs late in the frame, from the draw list. */
 void draw_object_model_cb(DrawCb *cb) {
     draw_object_model(cb->arg);
 }

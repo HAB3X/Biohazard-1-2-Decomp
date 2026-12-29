@@ -6,10 +6,7 @@
 #include "file_reader_found_f2.h"
 
 /* Opens the nth file that was found in the file reader, or the nth of all in a game that shows them all.
-   Runs when update_file_pages_menu calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when update_file_pages_menu calls it. */
 void FoundFile_OpenF2(s32 n) {
     s32 end;
     s32 i;
@@ -26,7 +23,7 @@ void FoundFile_OpenF2(s32 n) {
     if (D_0076A6B8[0] == 0) {
         return;
     }
-    file = (s32 *)D_0024B224;
+    file = (s32 *)gFileTexts;
     bank = (u8 *)file;
     if (file == NULL) {
         return;

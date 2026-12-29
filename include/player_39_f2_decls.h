@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > player_39_f2_decls.h */
+/* FILE 2 ONLY | include > player_39_f2_decls.h */
 #ifndef PLAYER_39_F2_DECLS_H
 #define PLAYER_39_F2_DECLS_H
 
@@ -32,7 +32,7 @@ void Char_StartMotionRef(DrawObjFull *a, f32 start, f32 blend, MotRef *ref);
 void or_primary_motion_track_flags_82(DrawObjFull *a);
 void interpolate_position_smooth(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
 void Angle_Ease(s16 *out, s16 *v, s16 *to, f32 a, f32 b);
-void func_00590380(Thing *a);
+void InteractionJob_FinishForPlayerF2(Thing *a);
 extern u8 D_006D5970[];
 extern f32 kWheelTwoPi;
 #endif

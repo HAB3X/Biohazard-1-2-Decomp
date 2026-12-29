@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > crow_init_f1_decls.h */
+/* FILE 1 ONLY | include > crow_init_f1_decls.h */
 #ifndef CROW_INIT_F1_DECLS_H
 #define CROW_INIT_F1_DECLS_H
 

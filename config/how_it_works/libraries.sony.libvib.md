@@ -1,1 +1,0 @@
-- Controller vibration: one function that sets how a controller shakes.

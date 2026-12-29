@@ -22,7 +22,6 @@ void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void flmatCopy(void *dst, void *src);
 void flQuatCnv(f32 *q, void *m);
 void flmatMul33_2(void *a, void *b);
-void flmatMakeScale(f32 x, f32 y, f32 z, f32 *m);
 void flvecApplyMat33(void *out, void *v, void *m);
 f32 flvecInnerProduct(const void *lpvec1, const void *lpvec2);
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);

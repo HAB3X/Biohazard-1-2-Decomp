@@ -1,7 +1,6 @@
 /* Declarations for Sony's web pages library (libhttp): the names, record layouts and function lists that the code in
    libraries/sony/libhttp shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef PES6_HTTPS_CERTIFICATE_STORE_H
 #define PES6_HTTPS_CERTIFICATE_STORE_H
 
@@ -65,21 +64,11 @@
  */
 
 #include "http/ssleay_091b_types.h"
+#include "http/x509_cinf.h"
 
 typedef struct X509_name_st X509_NAME;
 typedef struct X509_crl_st X509_CRL;
 typedef struct x509_lookup_st X509_LOOKUP;
-
-typedef struct x509_cinf_st {
-    ASN1_STRING *version, *serialNumber;
-    X509_ALGOR *signature;
-    X509_NAME *issuer;
-    X509_VAL *validity;
-    X509_NAME *subject;
-    X509_PUBKEY *key;
-    ASN1_STRING *issuerUID, *subjectUID;
-    STACK *extensions;
-} X509_CINF;
 
 typedef struct x509_st {
     unsigned char reserved00[4];

@@ -1,11 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g -fno-builtin
 /* BOTH GAMES | libraries > open source > newlib > mallocr.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/mallocr.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. Their names are the ones Outbreak's lists use. The donor
+   file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libc/newlib_mallocr.h"
 #include "libc/newlib_stdio.h"
@@ -38,9 +36,7 @@ void malloc_extend_top(RARG INTERNAL_SIZE_T nb);
    Step map: 1 a free block of exactly the right size; 2 the piece left over from the last split; 3 the smallest bigger
    block, split in two; 4 the unused top of the pool, grown from the system if need be.
    Name: newlib's own name, as Digimon World 4's decomp has it. malloc, calloc and realloc call it, so it runs
-   whenever the game asks this pool for memory.
-   Games: Both games.
-   Versions: Japanese. */
+   whenever the game asks this pool for memory. */
 // src: DW4 src/newlib/mallocr.c _malloc_r
 void *_malloc_r(RARG size_t bytes)  {
 

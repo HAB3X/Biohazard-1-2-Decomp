@@ -4,10 +4,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
-   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -30,7 +27,7 @@ typedef struct {
     f32 fallSpeed;
     u8 padB0[0xD0 - 0xB0];
     f32 gravity;
-    u8 padD4[VER(0xBA3, 0xBBB) - 0xD4];
+    u8 padD4[ENM_VER(0xBA3, 0xBBB) - 0xD4];
     s8 posture;
     u8 padBA4;
     s8 unkBA5;
@@ -56,10 +53,7 @@ void Licker_StartFall(DrawObjFull *o, f32 height, f32 speed);
    (Licker_StartFall), until its fall time ends or it is down at 31.3 game units above its floor (D_00239E80); then it
    goes down (action 4, step 0). Its drop height is its height above that point, or 0.001 (D_00239E14) when that is
    nothing.
-   Runs every frame it is in action 3, step 4; you see it fall to the floor.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 3, step 4; you see it fall to the floor. */
 void Licker_FallFromSurfaceStep(DrawObjFull *o) {
     HopView *v = (HopView *)o;
     f32 height;
@@ -102,10 +96,7 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
 
 /* Action 3 (hurt), step 3: a hit knocks the licker off the wall or ceiling it holds on to. You see it jerk (motion
    0x24), fly off the surface turning face down, then drop (motion 0x25) to the floor, where it is down.
-   Runs every frame it is in action 3 (Licker_RunHurtAction), step 3.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 3 (Licker_RunHurtAction), step 3. */
 void Licker_KnockedOffSurfaceStep(DrawObjFull *o) {
     HopView *v = (HopView *)o;
 

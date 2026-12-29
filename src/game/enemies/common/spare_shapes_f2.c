@@ -1,8 +1,7 @@
 /* FILE 2 ONLY | game > enemies > common > spare_shapes_f2.c */
-/* Spheres that take hits (place, size, number; size -1 ends a list), each reached from a list elsewhere, and numbers
-   that sit among the enemy tables with nothing in the game reading them.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Leftovers that sit among File 2's enemy tables: spheres that take hits (place, size, number; size -1 ends a list),
+   each reached from a list elsewhere; a list of nine things nobody has identified; numbers that nothing in the game
+   reads; and the bones that enemy type 30's flight uses (type_30/flight.c). */
 #include "common.h"
 #include "thing.h"
 #include "actor_hit_sphere.h"

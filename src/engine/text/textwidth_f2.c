@@ -1,7 +1,5 @@
 /* FILE 2 ONLY | engine > text > textwidth_f2.c */
-/* How wide a line of text is on screen, so that menus can centre it or fit it in a box. Part of the main program.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* How wide a line of text is on screen, so that menus can centre it or fit it in a box. Part of the main program. */
 #include "drawlist.h"
 #include "sce.h"
 #include "engine_text_decls.h"
@@ -18,9 +16,7 @@
    picture for it and 2 when it does not.
    What comes out: the width in cells. The COLLECTION, the item screen, the lists and the boot notice call it each frame
    they centre a line.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 s32 measure_text_width(const u8 *s) {
     s32 w;
     DrawList *dl = &gDrawList;

@@ -31,7 +31,7 @@ typedef struct {
         };
         struct {
             u8 padC40[ENM_VER(0xC40, 0xC5C)];
-            f32 leapScale;              /* 0xC40 / 0xC5C */
+            f32 leapScale;              /* 0xC40 / 0xC5C: how much the reach is stretched (1: not at all) */
             u8 padC44[ENM_VER(0xD00, 0xD18) - ENM_VER(0xC44, 0xC60)];
             f32 normal[3];              /* 0xD00 / 0xD18 */
             Vec3 wallHit;               /* 0xD0C / 0xD24 */

@@ -24,25 +24,22 @@
 
 
 /* Shows what a hit looks like where it lands, by the weapon that made it. pos is the spot (moved a little for a bullet)
-   and m the way the hit faces; owner is not used. Each weapon kind has an effect in the table D_006D7B30:
+   and m the way the hit faces; owner is not used. Each weapon kind has an effect in the table gWeaponHitEffects:
    - burst and flame: the effect alone;
    - acid: the effect and the one of a blunt hit;
    - rocket: the effect at twice its size;
    - gas: the effect, and the fog that lights up (it is started, or woken when it is there already);
    - axe: the effect with its parts turned at random;
-   - bullets: three effects in a row, the first turned at random.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   - bullets: three effects in a row, the first turned at random. */
 void Effect_SpawnWeaponHit(Character *owner, f32 *m, Vec3 *pos, s32 weapon) {
-    Vec3 v = D_006D7BB8;
+    Vec3 v = gBulletHitOffset;
     Obj250L *e;
     s32 id;
 
     if (weapon >= WEAPON_HIT_ROWS) {
         return;
     }
-    id = D_006D7B30[weapon];
+    id = gWeaponHitEffects[weapon];
     switch (id) {
     case WEAPON_HIT_NONE:
         return;

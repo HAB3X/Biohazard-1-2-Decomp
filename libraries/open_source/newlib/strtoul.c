@@ -3,10 +3,9 @@
 /* newlib 1.10.0, libc/stdlib/strtoul.c. Outbreak's C library was built from this file: with Sony's ee-gcc 2.96 and newlib's
    own flags (line 1) it gives the game's bytes for _strtoul_r.
    The file's other functions are not built here (declarations only), and its data stays in the game's data.
-   newlib's licence notice for the file follows the defines, unchanged.
+   newlib's manual text and licence notice for the file follow, unchanged.
    _ctype_ is the byte before D_002193E9, the table pointer the game's code names.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 /*
 FUNCTION

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > thanatos_scripted_chase_walk_step_f1_decls.h */
+/* FILE 1 ONLY | include > thanatos_scripted_chase_walk_step_f1_decls.h */
 #ifndef THANATOS_SCRIPTED_CHASE_WALK_STEP_F1_DECLS_H
 #define THANATOS_SCRIPTED_CHASE_WALK_STEP_F1_DECLS_H
 

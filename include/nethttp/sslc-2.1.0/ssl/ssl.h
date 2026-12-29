@@ -1,7 +1,6 @@
 /* Declarations for the web and secure-connection code in the game's network programs: the names, record layouts and
    function lists that its files share.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* ssl/ssl.h */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -252,7 +251,7 @@ typedef struct ssl_session_st
 
     SSL_CIPHER *cipher;
     unsigned long cipher_id;
-    STACK /* SSL_CIPHER */ *ciphers; /* ground truth @176, SSL_SESSION_free */
+    STACK /* SSL_CIPHER */ *ciphers; /* the ciphers offered (SSL_SESSION_free frees the list) */
 
     CRYPTO_EX_DATA ex_data; /* application specific data */
 
@@ -486,10 +485,8 @@ typedef struct ssl_st
     int in_handshake;
     int (*handshake_func)();
 
-/*  int server;*/   /* are we the server side? */
-
-    int new_session;/* 1 if we are to use a new session */
-    int quiet_shutdown;/* don't send shutdown packets */
+    int server;     /* 1 when this side is the server */
+    int renegotiating; /* 1 while fresh keys are agreed on an open connection: no old session is offered */
     int shutdown;   /* we have shut things down, 0x01 sent, 0x02
              * for received */
     int state;  /* where we are */
@@ -585,10 +582,10 @@ typedef struct ssl_st
     EVP_MD_CTX *md_ctx;
     } SSL;
 
-/* SSL-C: the two symmetric blocks of ssl_st at 104 (read) and 120 (write). */
+/* SSL-C: the two symmetric blocks of ssl_st at 104 (read) and 116 (write). */
 struct ssl_rw_st
     {
-    int mac_size;           /* +0  : s+104 / s+120 */
+    int mac_size;           /* +0  : s+104 / s+116 */
     EVP_MD *hash;           /* +4  : read_hash / write_hash */
     EVP_CIPHER_CTX *enc_ctx;    /* +8  : enc_read_ctx / enc_write_ctx */
     };
@@ -1340,7 +1337,7 @@ int SSL_CTX_get_ex_new_index();
 #define SSL_F_SSL_CTX_SET_CLIENT_CA_LIST_EX  169
 #define SSL_F_SSL_CTX_SET_DEFAULT_VERIFY_PATHS   221
 #define SSL_F_SSL_CTX_SET_SESSION_ID_CONTEXT     222
-#define SSL_F_SSL_CTX_SET_SSL_VERSION            167
+#define SSL_F_SSL_CTX_SET_SSL_VERSION            170
 #define SSL_F_SSL_CTX_USE_CERTIFICATE            171
 #define SSL_F_SSL_CTX_USE_CERTIFICATE_ASN1       172
 #define SSL_F_SSL_CTX_USE_CERTIFICATE_FILE       173
@@ -1533,7 +1530,7 @@ int SSL_CTX_get_ex_new_index();
 #define SSL_R_SSLV3_ALERT_UNSUPPORTED_CERTIFICATE    1043
 #define SSL_R_SSL_CTX_HAS_NO_DEFAULT_SSL_VERSION     228
 #define SSL_R_SSL_HANDSHAKE_FAILURE          229
-#define SSL_R_SSL_LIBRARY_HAS_NO_CIPHERS         226
+#define SSL_R_SSL_LIBRARY_HAS_NO_CIPHERS         230
 #define SSL_R_SSL_MODE_NOT_SET           1101
 #define SSL_R_SSL_SESSION_ID_CONTEXT_TOO_LONG    1106
 #define SSL_R_SSL_SESSION_ID_IS_DIFFERENT        231

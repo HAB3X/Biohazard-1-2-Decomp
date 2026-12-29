@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_ctx_code.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_ctx_code.c).
    OP_CTX_free: frees a coder context's items, tables and stack, and the context if it was allocated.
-   It runs when the game opens a secure connection (a scrambled link to its online servers).
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers). */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
@@ -12,9 +11,7 @@
 /* Frees a script-runner record: its items, its three working lists and, when it was made with fresh memory, the record
    itself. OP_decode and OP_encode call it when a key has been read or written.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/op_ctx_code.c OP_CTX_free
 #line 115
 

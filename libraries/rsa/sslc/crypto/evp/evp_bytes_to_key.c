@@ -10,8 +10,7 @@
    - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
      read it.
    - starting value (IV): extra bytes mixed into the first block, so the same message scrambles differently each time.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/evp/evp_key.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -85,9 +84,7 @@
    with no password it only gives that length; 0 on failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_bytes_to_key.c EVP_BytesToKey
 int EVP_BytesToKey(type, md, salt, data, datal, count, key, iv)
 EVP_CIPHER *type;

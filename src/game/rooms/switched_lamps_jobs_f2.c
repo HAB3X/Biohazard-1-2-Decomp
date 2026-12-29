@@ -6,10 +6,7 @@
 #include "switched_lamps_jobs_f2.h"
 
 /* Moves or turns a model of the room by its keys each time its job is switched on, with a sound.
-   Runs as entry 1 of the table that resolve_scenario_callback_pointer reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that resolve_scenario_callback_pointer reads. */
 void ModelTask_MoveWhenSwitched(SwitchedModelTask *t) {
     Vec3 at;
     Mat44 turn;
@@ -88,23 +85,20 @@ void ModelTask_MoveWhenSwitched(SwitchedModelTask *t) {
 
 /* Picks one of four patterns, by the difficulty, and sets the flags of its lamps for step `k`; alone, also the variants
    of the rooms it changes. Below 0 it puts all back.
-   Runs when Job_TurnToNextFlag calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Job_TurnToNextFlag calls it. */
 void Job_SetLampPattern(Job *j, s32 k) {
-    LampPattern **sets;
-    LampPattern *rows;
+    RoomVariantStep **sets;
+    RoomVariantStep *rows;
     s32 base;
     s32 lamps;
     s32 n;
     u16 i;
     s8 *p;
-    s8 *v;
+    RoomVariant *v;
 
-    sets = (LampPattern **)D_0074FD30[gGameDifficulty[0]];
+    sets = D_0074FD30[gGameDifficulty[0]];
     rows = sets[random_number(0) & 3];
-    for (i = 0; rows[i].room >= 0; i++) {
+    for (i = 0; rows[i].delay >= 0; i++) {
     }
     n = i;
     base = ((LampPatternArgs *)j)->first;
@@ -124,23 +118,23 @@ void Job_SetLampPattern(Job *j, s32 k) {
         gWorldState.flagBanks[0][((LampPatternArgs *)j)->flag >> 5] |= 1 << (((LampPatternArgs *)j)->flag & 31);
         id = base + k;
         gGlobalFlags[id >> 5] |= 1 << (id & 31);
-        p = rows[k].flags;
+        p = rows[k].lamps;
         for (i = 0; p[i] >= 0; i++) {
             s32 id = lamps + p[i];
             gWorldState.flagBanks[0][id >> 5] |= 1 << (id & 31);
         }
         if (is_session_offline() == 1) {
-            v = rows[k].variants;
+            v = rows[k].changes;
             for (i = 0; i < D_0024B2A8; i++) {
                 select_single_resource_variant(D_0076AE40[i].room, D_0076AE40[i].variant, D_0076AE40[i].before);
             }
             D_0024B2A8 = 0;
-            for (i = 0; v[0] > 0; i++) {
-                D_0076AE40[i].room = v[0];
-                D_0076AE40[i].variant = v[1];
-                D_0076AE40[i].before = func_7D63E0(v[0], v[1]);
-                select_single_resource_variant(v[0], v[1], v[2]);
-                v += 3;
+            for (i = 0; v->room > 0; i++) {
+                D_0076AE40[i].room = v->room;
+                D_0076AE40[i].variant = v->entry;
+                D_0076AE40[i].before = func_7D63E0(v->room, v->entry);
+                select_single_resource_variant(v->room, v->entry, v->variant);
+                v++;
                 D_0024B2A8++;
             }
         }
@@ -153,15 +147,12 @@ void Job_SetLampPattern(Job *j, s32 k) {
         }
         k = 0;
     }
-    D_00491278[0] = rows[k].room;
+    D_00491278[0] = rows[k].delay;
 }
 
 /* Makes the tasks of nine models, shows the lamps whose flags are set, and breaks those that are on when its flag
    comes.
-   Runs as entry 9 of the table that ScenarioTask_RunTypeHandlerA reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 9 of the table that ScenarioTask_RunTypeHandlerA reads. */
 void Job_RunSwitchedLamps(Job *j) {
     SwitchLampsJob *w = (SwitchLampsJob *)j;
     SixLampModels slots = D_0074EF30;

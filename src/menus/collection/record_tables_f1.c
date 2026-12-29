@@ -1,6 +1,6 @@
 /* FILE 1 ONLY | menus > collection > record_tables_f1.c */
-/* File 1 collection record catalog entries, group placements, and unlock condition
-   description line tables. */
+/* File 1 collection record catalog entries, group placements, and the lines that
+   give each extra's number and say what it is. */
 
 #include "common.h"
 

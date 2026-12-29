@@ -14,8 +14,6 @@ typedef union {
     f32 v[4];
 } FourFloatsAligned;
 
-extern EnemyRowByte gEnemySetsDead[];
-extern EnemyRowByte D_0071A05A[];
 extern f32 gDogDropInReach[4];    /* how far it jumps, by its number */
 
 u16 random_number(s32 n);

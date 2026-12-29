@@ -1,7 +1,6 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef	_ADXT_H_INCLUDED
 #define	_ADXT_H_INCLUDED
 /****************************************************************************/
@@ -241,53 +240,53 @@ typedef struct _adx_talk {
 	/* 0x2C */ Sint16	*obuf;						/*	出力バッファ					*/
 	/* 0x30 */ Sint32	obufsize;					/*	出力バッファサイズ（サンプル）	*/
 	/* 0x34 */ Sint32	obufdist;					/*	出力バッファ間隔（サンプル）	*/
-	/* 0x00 */ Sint32	svrfreq;					/*	サーバ関数呼び出し頻度			*/
+	/* 0x38 */ Sint32	svrfreq;					/*	サーバ関数呼び出し頻度			*/
 	/* 0x3C */ Sint16	maxsct;						/*	入力バッファ内の最高セクタ数	*/
 	/* 0x3E */ Sint16	minsct;						/*	入力バッファ内の最低セクタ数	*/
 	/* 0x40 */ Sint16	outvol;						/*	出力ボリューム					*/
 	/* 0x42 */ Sint16	outpan[ADXT_MAX_NCH];		/*	出力パンポットの設定値			*/
 	/* 0x46 */ Sint16   unk46;
-	/* 0x00 */ Sint32	maxdecsmpl;					/*	最大デコードサンプル数			*/
-	/* 0x00 */ Sint32	lpcnt;						/*	ループカウンタ					*/
-	/* 0x00 */ Sint32	lp_skiplen;					/*	ループスキップバイト数			*/
-	/* 0x00 */ Sint32	trp;						/*	トランスポーズ量 (セント)		*/
-	/* 0x00 */ Sint32	wpos;						/*	メディア上の書き込み位置		*/
-	/* 0x00 */ Sint32	mofst;						/*	メディア上のオフセット			*/
-	/* 0x00 */ Sint16	ercode;						/*	エラーコード					*/
-	/* 0x00 */ Sint32	edecpos;					/*	エラー検出用デコード位置		*/
-	/* 0x00 */ Sint16	edeccnt;					/*	デコード位置カウンタ			*/
-	/* 0x00 */ Sint16	eshrtcnt;					/*	入力ﾊﾞｯﾌｧｴﾝﾌﾟﾃｨｰｶｳﾝﾀ			*/
-	/* 0x00 */ Sint8	lpflg;						/*	ループするか否か				*/
-	/* 0x00 */ Sint8	autorcvr;					/*	自動的にエラー復帰するか否か	*/
-	/* 0x00 */ Sint8	fltmode;					/*	フィルタモード					*/
-	/* 0x00 */ Sint8	execflag;					/*	サーバを実行するか否か			*/
-	/* 0x00 */ Sint8	pstwait_flag;				/*	音声出力開始待ちフラグ			*/
-	/* 0x00 */ Sint8	pstready_flag;				/*	音声出力準備完了フラグ			*/
-	/* 0x00 */ Sint8	pause_flag;					/*	一時停止フラグ					*/
-	/* 0x00 */ void	*amp;						/*	振幅抽出器						*/
-	/* 0x00 */ SJ		ampsji[ADXT_MAX_NCH];		/*	振幅抽出用入力SJ				*/
-	/* 0x00 */ SJ		ampsjo[ADXT_MAX_NCH];		/*	振幅抽出用出力SJ				*/
-	/* 0x00 */ Sint32	time_ofst;					/*	時刻のオフセット				*/
-	/* 0x00 */ Sint32	lesct;						/*	ループ再生時の最終セクタ番号	*/
-	/* 0x00 */ Sint32	trpnsmpl;					/*			トラップサンプル番号	*/
-	/* 0x00 */ void	*lsc;						/*	連結ストリームコントローラ		*/
-	/* 0x00 */ Sint8	lnkflg;						/*	連結再生フラグ					*/
-	/* 0x00 */ Sint8	rsv;						/*	予約							*/
-	/* 0x00 */ Sint16	rsv2;						/*	予約２							*/
-	/* 0x00 */ Uint32 tvofst;						/*	スタート時間オフセット			*/
-	/* 0x00 */ Uint32 svcnt;						/*	スタートV-Syncカウント			*/
+	/* 0x48 */ Sint32	maxdecsmpl;					/*	最大デコードサンプル数			*/
+	/* 0x4C */ Sint32	lpcnt;						/*	ループカウンタ					*/
+	/* 0x50 */ Sint32	lp_skiplen;					/*	ループスキップバイト数			*/
+	/* 0x54 */ Sint32	trp;						/*	トランスポーズ量 (セント)		*/
+	/* 0x58 */ Sint32	wpos;						/*	メディア上の書き込み位置		*/
+	/* 0x5C */ Sint32	mofst;						/*	メディア上のオフセット			*/
+	/* 0x60 */ Sint16	ercode;						/*	エラーコード					*/
+	/* 0x64 */ Sint32	edecpos;					/*	エラー検出用デコード位置		*/
+	/* 0x68 */ Sint16	edeccnt;					/*	デコード位置カウンタ			*/
+	/* 0x6A */ Sint16	eshrtcnt;					/*	入力ﾊﾞｯﾌｧｴﾝﾌﾟﾃｨｰｶｳﾝﾀ			*/
+	/* 0x6C */ Sint8	lpflg;						/*	ループするか否か				*/
+	/* 0x6D */ Sint8	autorcvr;					/*	自動的にエラー復帰するか否か	*/
+	/* 0x6E */ Sint8	fltmode;					/*	フィルタモード					*/
+	/* 0x6F */ Sint8	execflag;					/*	サーバを実行するか否か			*/
+	/* 0x70 */ Sint8	pstwait_flag;				/*	音声出力開始待ちフラグ			*/
+	/* 0x71 */ Sint8	pstready_flag;				/*	音声出力準備完了フラグ			*/
+	/* 0x72 */ Sint8	pause_flag;					/*	一時停止フラグ					*/
+	/* 0x74 */ void	*amp;						/*	振幅抽出器						*/
+	/* 0x78 */ SJ		ampsji[ADXT_MAX_NCH];		/*	振幅抽出用入力SJ				*/
+	/* 0x80 */ SJ		ampsjo[ADXT_MAX_NCH];		/*	振幅抽出用出力SJ				*/
+	/* 0x88 */ Sint32	time_ofst;					/*	時刻のオフセット				*/
+	/* 0x8C */ Sint32	lesct;						/*	ループ再生時の最終セクタ番号	*/
+	/* 0x90 */ Sint32	trpnsmpl;					/*			トラップサンプル番号	*/
+	/* 0x94 */ void	*lsc;						/*	連結ストリームコントローラ		*/
+	/* 0x98 */ Sint8	lnkflg;						/*	連結再生フラグ					*/
+	/* 0x99 */ Sint8	rsv;						/*	予約							*/
+	/* 0x9A */ Sint16	rsv2;						/*	予約２							*/
+	/* 0x9C */ Uint32 tvofst;						/*	スタート時間オフセット			*/
+	/* 0xA0 */ Uint32 svcnt;						/*	スタートV-Syncカウント			*/
     										// 2001.11.14 oshimi
-	/* 0x00 */ Uint32 decofst;						/*	トータルデコードオフセット		*/
+	/* 0xA4 */ Uint32 decofst;						/*	トータルデコードオフセット		*/
 	/* 0x00 */ #ifdef __EE__
-	/* 0x00 */ Sint32	flush_nsmpl;				/*	フラッシュ時に挿入したサンプル数	*/
+	/* 0xA8 */ Sint32	flush_nsmpl;				/*	フラッシュ時に挿入したサンプル数	*/
 	/* 0x00 */ #endif
-	/* 0x00 */ Sint8  unkAC;
-	/* 0x00 */ Sint8  padAD[1];
-    /* 0x00 */ Char8* unkB0;
-    /* 0x00 */ Sint32 padB4;
-    /* 0x00 */ Sint32 padB8;
-    /* 0x00 */ Sint32 padBC;
-    /* 0x00 */ Sint32 padC0;
+	/* 0xAC */ Sint8  unkAC;
+	/* 0xAD */ Sint8  padAD[1];
+    /* 0xB0 */ Char8* unkB0;
+    /* 0xB4 */ Sint32 padB4;
+    /* 0xB8 */ Sint32 padB8;
+    /* 0xBC */ Sint32 padBC;
+    /* 0xC0 */ Sint32 padC0;
 } ADX_TALK;
 typedef	ADX_TALK	*ADXT;
 

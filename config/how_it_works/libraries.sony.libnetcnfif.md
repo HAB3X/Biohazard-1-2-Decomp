@@ -1,1 +1,0 @@
-- The network configuration library: reads and writes the network settings file the player sets up (src/online/lobby/network_settings). Built into NETWK.

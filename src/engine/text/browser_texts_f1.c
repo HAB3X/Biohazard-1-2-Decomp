@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | engine > text > browser_texts_f1.c */
 /* Short texts and lists of the online program's web browser. File 1 keeps them in the main program because they are
-   small; the longer ones are in src/online/lobby/web_pages.
-   Games: File 1 only.
-   Versions: Japanese. */
+   small; the longer ones are in src/online/lobby/web_pages. */
 #include "common.h"
 #include "browser_texts_f1_decls.h"
 

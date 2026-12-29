@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > lobby_rooms_and_floors_f2_decls.h */
+/* FILE 2 ONLY | include > lobby_rooms_and_floors_f2_decls.h */
 #ifndef LOBBY_ROOMS_AND_FLOORS_F2_DECLS_H
 #define LOBBY_ROOMS_AND_FLOORS_F2_DECLS_H
 
@@ -34,11 +34,11 @@ extern u16 D_0062B672[];
 extern s16 D_005E8208[];
 extern u8 gLobbyRowScenarios[8];
 extern char f2_D_005F8DF8[];
-void LobbyList_DrawCursor(NetWidget *);
+void PlazaMenu_DrawCursor(NetWidget *);
 void Panel_Setup();
 void PlazaList_ReadPlayerCounts(u8, u16 *);
 void ChatWindow_DrawRowsF2(s32);
-void LobbyListScreen_Open(NetF2Work *);
+void AutoRoom_Open(NetF2Work *);
 void PersonalData_Open(NetF2Work *);
 extern u8 *D_0062E6D8[];
 extern s8 gServerMessageBlocked[];

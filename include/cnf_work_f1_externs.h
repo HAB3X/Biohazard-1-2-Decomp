@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > cnf_work_f1_externs.h */
+/* FILE 1 ONLY | include > cnf_work_f1_externs.h */
 #ifndef CNF_WORK_F1_EXTERNS_H
 #define CNF_WORK_F1_EXTERNS_H
 
@@ -15,7 +15,7 @@ void func_0058D760(void);
 s32 NetFile_Load(void);
 s32 NetFile_Create(void);
 void init_card_work(void);
-void start_card_save(int data);
+void Card_StartSaveCheck(int data);
 s32 run_card_job(void);
 void start_card_check(void);
 s32 step_card_check(void);

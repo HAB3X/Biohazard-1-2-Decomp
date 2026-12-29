@@ -1,6 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > thanatos > thanatos_start_and_drop_in_f2.c */
-/* Thanatos in File 2: his start, and how he drops into a room. */
+/* Thanatos in File 2: his start. */
 
 #include "common.h"
 #include "enums/scenario.h"
@@ -15,10 +15,7 @@
    - 2, 3: coming into the room, step 0 or 1;
    - 4: hidden, in another room;
    - any other: waiting, from part 1.
-   Then come his resting motion, full health (what he has now), shadow, hit places and collision.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Then come his resting motion, full health (what he has now), shadow, hit places and collision. */
 void Thanatos_Init(Thing *t) {
     ThanatosWork *w = (ThanatosWork *)t;
 
@@ -105,12 +102,12 @@ void Thanatos_Init(Thing *t) {
     w->unkD5B = 12;
     t->shadowDef = (void *)D_00707D70[0];
     t->hitShape = (void *)D_24A320[0];
-    *(FourFloats *)&t->postureQuat = *D_007350EC[0][0];
-    *(FourFloats *)t->sphere = *(FourFloats *)&t->postureQuat;
+    *(FourFloats *)&t->bodySphere = *D_007350EC[0][0];
+    *(FourFloats *)t->sphere = *(FourFloats *)&t->bodySphere;
     *(FourFloats *)t->prevSphere = *(FourFloats *)t->sphere;
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
-    t->unk551 = 16;
+    t->aimBone = 16;
     t->lookBone = 22;
     t->unkC84 = 1;
 }

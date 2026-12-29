@@ -1,11 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g -fno-builtin
 /* BOTH GAMES | libraries > open source > newlib > freer.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/freer.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. Their names are the ones Outbreak's lists use. The donor
+   file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libc/newlib_mallocr.h"
 #define RARG struct _reent *reent_ptr,
@@ -17,9 +15,7 @@
 /* Gives unused memory at the top of the C library's memory pool back to the system, when there is at least a page of
    it. In: `pad`, how much to keep back. Out: 1 when memory was given back, 0 when not.
    Name: newlib's own name, as Digimon World 4's decomp has it. The C library's free calls it after a block is given
-   back, so it runs whenever the game frees memory from that pool.
-   Games: Both games.
-   Versions: Japanese. */
+   back, so it runs whenever the game frees memory from that pool. */
 // src: DW4 src/newlib/freer.c _malloc_trim_r
 int _malloc_trim_r(RARG size_t pad)  {
   /* sbrk is the system call that moves the end of the program's memory: 0 asks where it is, a minus amount gives

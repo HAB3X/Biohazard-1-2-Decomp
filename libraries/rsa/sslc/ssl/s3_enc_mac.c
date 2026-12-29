@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_enc_mac.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_enc.c).
-   SSL 3's key block derivation, handshake hash and record MAC.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   SSL 3's key block derivation, handshake hash and record MAC. */
 
 /* ssl/s3_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -83,9 +82,7 @@ int ssl3_handshake_mac();
 /* SSL 3: stretches the master secret into as much key material as the cipher needs, 16 bytes a round, by SHA-1
    inside MD5 over a growing run of letters ("A", "BB", "CCC"...).
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_setup_key_block.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_setup_key_block. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_generate_key_block
 void ssl3_generate_key_block(s, km, num) SSL *s;
 unsigned char *km;
@@ -148,9 +145,7 @@ int num;
    master secret and two rounds of filling. Out: the fingerprint's length, or 0 on failure.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_cert_verify_mac
-   and ssl3_final_finish_mac.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   and ssl3_final_finish_mac. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_handshake_mac
 int ssl3_handshake_mac(s, in_ctx, sender, len, p)
 SSL *s;
@@ -195,9 +190,7 @@ unsigned char *p;
    kind, length and data. Out: the fingerprint's length.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
-   table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   table of functions. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_mac
 int ssl3_mac(ssl, md, send)
 SSL *ssl;

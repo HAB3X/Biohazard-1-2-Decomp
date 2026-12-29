@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > player > char_step_sink_to_death_f1.c */
-/* Characters, File 1: sinking out of sight and dying.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Characters, File 1: sinking out of sight and dying. */
 
 #include "common.h"
 #include "ver.h"
@@ -27,11 +24,7 @@
    The pieces, by the number in act[2]: 0 and 1 start the animation (the one the motion reference D_006D59B8 names);
    2 plays it to its end; 3 sinks the body for 2 seconds, then marks the character dead (action 4, step 5, and
    status bit 0x1000). File 1's extra step table (game_extra_tables_f1.c) holds it; which place or enemy makes a
-   character sink is not traced yet.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   character sink is not traced yet. */
 void Char_StepSinkToDeath(DrawObjFull *o) {
     SinkRoot *root;
 

@@ -1,10 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_dh_compute.c */
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_dh_compute.c). pk_dh_sslc_compute_key,
-   pk_dh_sslc_final and pk_dh_sslc_get.
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_dh_compute.c). pk_dh_sslc_final.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "rcom/pk_dh_impl_2.h"
 
@@ -13,9 +11,7 @@
    secret of its own.) With no place to write to, it gives only the length. It does not check that the place given is
    big enough. Out: 0; 2 when asked for any operation but 8; 3 when there is no public value yet.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/pk_dh_compute.c pk_dh_sslc_final
 int pk_dh_sslc_final(PK_CTX *ctxArg, int op, void *outBuf, int *outLenPtr) {
     DhImpl *dh;

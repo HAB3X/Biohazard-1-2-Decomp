@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > game_rooms_lights_f1_decls.h */
+/* FILE 1 ONLY | include > game_rooms_lights_f1_decls.h */
 #ifndef GAME_ROOMS_LIGHTS_F1_DECLS_H
 #define GAME_ROOMS_LIGHTS_F1_DECLS_H
 

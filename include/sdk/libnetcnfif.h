@@ -3,8 +3,7 @@
    IOP). The library sends it numbered requests and collects the answers; the online menus use it to list, load, save
    and delete the player's saved connection settings.
    Each request is named after the function that sends it (libraries/sony/libnetcnfif and libraries/sony/netgui).
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SDK_LIBNETCNFIF_H
 #define SDK_LIBNETCNFIF_H
 
@@ -91,7 +90,7 @@ typedef struct NetcnfData {
 
 /* The library's record of its memory card connection (the "socket": an open line to one card). The driver reads
    settings files through it (my_open, my_read, my_close). The first 16 bytes are what sceMc2CreateSocket is given
-   (the order of include/sdk/libmc2.h's Mc2SocketParam). */
+   (sceMc2SocketParam in include/sdk/mc2_socket_param.h). */
 typedef struct NetcnfifCardLink {
     int flag;    /* 0x00: the options word handed to sceMc2CreateSocket; create_mc2_socket sets 2 */
     int port;    /* 0x04: the card port the library opened itself, 2 or 3; -1 when it opened none */

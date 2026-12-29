@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > func_00139E40_f2.c */
 /* CRI DVCI disc files: the extra requests.
    From a matched decomp.me scratch (decomp.me/scratch/W1ey5).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef signed int Sint32;
 typedef struct DVG_CI_OBJ *DVG_CI;
@@ -19,9 +18,7 @@ Sint32 dvci_getnumtr_upper(DVG_CI handl);
    (answer 1). A number that big does not fit in one of the console's usual numbers, so it comes in two parts: the upper
    part counts in steps of 4 gigabytes. Out: the answer, 0 for an unknown request or no file. The file layer reaches it
    through the disc device's table of functions.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME W1ey5.c dvCiOptFn1
 Sint32 dvCiOptFn1(DVG_CI handl, Sint32 arg1) {
     Sint32 result = 0;

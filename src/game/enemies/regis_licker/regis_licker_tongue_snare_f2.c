@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > regis licker > regis_licker_tongue_snare_f2.c */
-/* The Regis Licker, File 2: catching a victim with its tongue and pulling them in.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The Regis Licker, File 2: catching a victim with its tongue and pulling them in. */
 
 #include "common.h"
 #include "ver.h"
@@ -26,16 +23,12 @@
 
    The pieces, by the number in act[2]:
         0  start the tongue animation (5); aim at one bone of the target; work out how long the tongue must stretch
-           (up to 300 game units); its tongue can catch now (its tongue sound, 0x3F of its bank, plays)
+           (up to 300 game units); its tongue can catch now (its tongue attack, 0x3F of its list, starts)
         1  play it. Caught someone it can take: enemy flag 0x2000 and step 2 (the pull). The animation ended first:
            choose the next action. Each frame the head bone is turned at the aim point and the tongue bone is
            stretched: out until frame 36, then back
-   Name: worked out from what it does.
 
-   How the games differ: File 1's copy does not set enemy flag 0x2000.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy does not set enemy flag 0x2000. */
 void RegisLicker_TongueSnareF2(Thing *t) {
     RegisVec3 baseAxis = D_006D64F0;
     f32 dir[3];
@@ -67,7 +60,7 @@ void RegisLicker_TongueSnareF2(Thing *t) {
         t->unkC40 = dist / (headPos.v[1] - t->goalPos[1]); /* the tongue's stretch (1 is its own length) */
         t->grabAnswer = 0;
         t->contactFlags &= ~1;
-        Sound_StartFromBank((SndOwner *)t, 0x3F, 1);
+        Attack_StartFromList((SndOwner *)t, 0x3F, 1);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
@@ -124,13 +117,9 @@ void RegisLicker_TongueSnareF2(Thing *t) {
            tongue's end
         2  the tongue shrinks back as the letting-go animation plays; then choose the next action, or die if it has
            no health left
-   Name: worked out from what it does.
 
    How the games differ: File 2 keeps enemy flag 0x2000 set during the pull, and in scenarios 21 to 23 turns the licker
-   toward heading 0.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   toward heading 0. */
 void RegisLicker_PullHeldVictimF2(Thing *t) {
     Thing *target = t->target;
     s16 diff;

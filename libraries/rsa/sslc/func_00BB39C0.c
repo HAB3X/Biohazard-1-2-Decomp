@@ -5,8 +5,8 @@
    certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    ERR_set_error_data: attaches a text to the newest error. Derived from SSLeay / OpenSSL (notice below).
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_set_error_data).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -74,9 +74,7 @@
 /* Attaches an extra text to the newest error in the list.
    @bug: when top is 0 the text goes to the last slot while its flags go to slot 0. SSLeay does the same.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by ERR_add_error_data.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by ERR_add_error_data. */
 // src: PES6 src/overlays/https/func_00BB39C0.c func_00BB39C0
 void ERR_set_error_data(char *data, int flags) {
     ERR_STATE *state = ERR_get_state();

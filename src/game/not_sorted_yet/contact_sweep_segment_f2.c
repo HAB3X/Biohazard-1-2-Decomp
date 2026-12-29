@@ -45,11 +45,10 @@ s32 Grid_FirstTriangleHit(const f32 *from, const f32 *to, f32 *hit, f32 *normal,
         u8 *kind);
 
 /* Sweeps a segment tied to an owner against the room and the characters, ends it at the first hit and records the
-   contact. Returns 1 for a hit on a door and 2 on something of the room that breaks, with its number in k.
+   contact. Returns 1 for a hit on a door that is not open and 2 on something of the room that breaks, with its number
+   in k.
    Runs when Attacks_UpdateInProgress calls it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Contact_SweepSegment(SegHit *h, SegOwner *o, SegHitDefHolder *d, s32 *k, s32 *done) {
     SegDef *s = d->seg;
     f32 *m;
@@ -103,7 +102,7 @@ s32 Contact_SweepSegment(SegHit *h, SegOwner *o, SegHitDefHolder *d, s32 *k, s32
                 to = *(Vec3 *)h->end;
                 h->result = 1;
                 *done = 1;
-                if (o != NULL && (kind & 0x4000) && ((s16 (*)[0x20])D_004776E0)[gOptionsRoom[0]][*k] != 0) {
+                if (o != NULL && (kind & 0x4000) && ((s16 (*)[0x20])gRoomCountersF2)[gOptionsRoom[0]][*k] != 0) {
                     ((u8 *)o)[0x11B] |= 1;
                 }
             } else {

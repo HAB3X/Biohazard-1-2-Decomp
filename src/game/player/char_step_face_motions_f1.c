@@ -13,10 +13,7 @@
    a list of keys (how much of each shows, 0 to 100, at which frame), and the sixth gets what is left of 100. This works
    out the six shares, moves the slot on by 2 frames and its keys past those now behind it, and mixes the matrices of
    the six into each bone of the face of the character's model.
-   When a list of keys ends, its slot is freed and the whole pass stops: the slots after it wait a frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When a list of keys ends, its slot is freed and the whole pass stops: the slots after it wait a frame. */
 void Char_StepFaceMotions(void) {
     f32 w[6];
     u8 *mats;

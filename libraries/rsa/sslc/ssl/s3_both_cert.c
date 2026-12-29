@@ -1,10 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_both_cert.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_cert.c).
-   ssl_cert_type and ssl_verify_alarm_type: which key slot a certificate belongs to, and the alert for a verification
-   error.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   ssl_cert_type: which key slot a certificate belongs to.
+   The words these comments use are explained in libraries/README.md. */
 
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -75,9 +73,7 @@
    Diffie-Hellman kinds. Out: the slot's number, or -1 for an unknown kind.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
-   ssl3_get_server_certificate, ssl_set_cert and ssl_set_pkey.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl3_get_server_certificate, ssl_set_cert and ssl_set_pkey. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_cert.c ssl_cert_type
 int ssl_cert_type(x, pkey)
 X509 *x;

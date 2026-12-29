@@ -9,10 +9,7 @@
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/page_input.c.
 
-   The names are those projects'; a #define gives the one the game's symbol lists use.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   The names are those projects'; a #define gives the one the game's symbol lists use. */
 #define Page_PointerScroll Page_PointerScroll
 #define Browser_Move move_page_by_pad
 
@@ -27,9 +24,7 @@
 #include "lobby_web_pages_input_and_focus_decls.h"
 
 /* Puts the pointer at (150, 100) with no drag and no dialog open. Runs when a lobby web page starts. Name: from Monster
-   Hunter 1's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Hunter 1's decomp. */
 // src: MH1 0x005F73C0
 void reset_pointer_and_dialog(void) {
     gBrowserSub->dlgStep = DLG_STEP_RUN;
@@ -43,9 +38,7 @@ void reset_pointer_and_dialog(void) {
 /* A click (confirm) of the pointer on the page's scroll bars, when no drop-down list is open. Runs on the frame confirm
    is pressed (Dialog_PageStep). An arrow scrolls 20 pixels and is drawn pressed; a click on the track before or after
    the thumb scrolls a page (359 pixels down, 512 across) and places the thumb again. Name: from Monster Hunter 2's
-   decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   decomp. */
 void Page_PointerScroll(void) {
     if (gBrowserSub->listCount != 0) {
         return;
@@ -109,9 +102,7 @@ void Page_PointerScroll(void) {
 
 /* Keeps the view inside the page (it cannot scroll past the top, the bottom or the sides) and the pointer inside the
    screen's margins (x to 630, y to 438). Runs every frame while a lobby web page is up. Name: from Monster Hunter 2's
-   decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   decomp. */
 // src: MH2 0x0073D4D0
 void Page_Clamp(void) {
     s32 lim;
@@ -146,9 +137,7 @@ void Page_Clamp(void) {
 
 
 /* Scrolls the page by (dx, dy) screen dots and closes any open drop-down list. Name: from Monster Hunter 1's decomp.
-   Called every frame the player scrolls a page.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called every frame the player scrolls a page. */
 // src: MH1 0x005FD3B0
 void ScrollXY(s32 dx, s32 dy) {
     gBrowserState->x += dx;
@@ -158,9 +147,7 @@ void ScrollXY(s32 dx, s32 dy) {
 
 /* A move by the scroll bars' arrows (BMOVE_*): scrolls the page by (dx, dy) pixels, or an open drop-down list by dy
    lines. The pressed arrow shows for 2 frames (pressTimer). Name: from Monster Hunter 2's decomp (Browser_Move); the
-   symbol lists call it move_page_by_pad.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   symbol lists call it move_page_by_pad. */
 void move_page_by_pad(s32 dx, s32 dy, u8 kind) {
     switch (kind) {
     case BMOVE_UP:
@@ -208,10 +195,7 @@ void move_page_by_pad(s32 dx, s32 dy, u8 kind) {
    A plain picture, a followed link and a submit button let the search go on to the objects after it.
    Code note: the object under test is read a second way, through its place in the list taken as a number (for its
    width, height and the radio buttons' name), and the second switch has its own value (obj): both as the original
-   does, so the code rebuilds it.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   does, so the code rebuilds it. */
 void Page_Click(void) {
     const NetBrowserWork *work;
     const BrowserState *state;
@@ -230,7 +214,7 @@ void Page_Click(void) {
 
 #ifdef VERSION_F2
     /* File 2: the pointer may not act now. */
-    if ((s8)check_pointer_move_allowed() < 0) {
+    if ((s8)Pointer_CanClick() < 0) {
         return;
     }
 #endif
@@ -393,7 +377,7 @@ void Page_Click(void) {
                 PAGE_OBJ(i)->sub = 1;
                 gBrowserWork->pressTimer = 2;
                 if (gBrowserState->page == PAGE_LOAD_IMAGES) {
-                    To_ReqCancelWait(PAGE_STEP_RELOAD);
+                    To_ReqCancelWait(PAGE_STEP_NEXT_URL);
                     return;
                 }
                 Browser_ResetToModeOne();
@@ -523,9 +507,7 @@ void Page_Click(void) {
 }
 
 /* A form's reset button: finds the form the button belongs to (the last form start before it) and empties every text
-   and password box of that form. Runs when the player clicks a reset button. Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   and password box of that form. Runs when the player clicks a reset button. Name: from Monster Hunter 2's decomp. */
 // src: MH2 src/lobby/page_input.c Form_Reset (mh2-decomp, CC0)
 void Form_Reset(s32 button) {
     s32 i;

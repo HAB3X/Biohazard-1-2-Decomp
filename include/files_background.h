@@ -36,11 +36,11 @@ typedef struct FilesBackground {
     u8 *pkt[2];             /* 0x20: the upload packets, one per buffer */
     u8 *pktEnd[2];          /* 0x28 */
     s32 uvSlot;             /* 0x30: which buffer is in use */
-    u8 *unk34;              /* 0x34: the next free place in the packet */
+    u8 *cursor;             /* 0x34: the next free place in the packet */
     u32 tbp;                /* 0x38 */
     s32 tbp2;               /* 0x3C */
     s32 used;               /* 0x40: bytes the block and its packets take */
-    s32 unk44;              /* 0x44 */
+    s32 count;              /* 0x44: init_files_background keeps its count here (0x20) */
     u8 unk48[0x58 - 0x48];
     s64 *tabUv[2];          /* 0x58: per buffer, the open tab's texture coordinates */
     u8 unk60[8];

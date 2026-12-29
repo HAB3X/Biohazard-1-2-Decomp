@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_clnt.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_clnt.c).
    The SSL 2 client handshake: ssl2_connect's state machine, CLIENT-HELLO, the master key exchange, the client
-   certificate reply and the server's verify message.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   certificate reply and the server's verify message. */
 
 /* ssl/s2_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -113,9 +112,7 @@ int ssl_rsa_public_encrypt();
    Out: 1 when the connection is open; 0 or less while more data is needed or on an error.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); SSLv2_client_method passes it on
-   to be called.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   to be called. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c ssl2_connect
 #line 116
 
@@ -152,7 +149,7 @@ SSL *s;
         case SSL_ST_BEFORE | SSL_ST_CONNECT:
         case SSL_ST_OK | SSL_ST_CONNECT:
 
-            s->new_session = 0;
+            s->server = 0;
 
             if (cb != NULL) {
                 cb(s, SSL_CB_HANDSHAKE_START, 1);
@@ -336,9 +333,7 @@ int get_server_hello();
 /* SSL 2: builds and sends the client's greeting: version, the cipher choices offered, the identity of a session to
    pick up (when there is one) and a fresh random challenge.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c client_hello
 #line 475
 
@@ -427,9 +422,7 @@ SSL *s;
 /* SSL 2: makes the master key for the connection from random bytes, scrambles the secret part with the server's
    public key, and sends it.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c client_master_key
 #line 560
 
@@ -535,9 +528,7 @@ int client_finished();
    and sends it with a signature over the keys and the server's challenge; with none to give it sends the "no
    certificate" error.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c client_certificate
 #line 667
 
@@ -698,9 +689,7 @@ err:
 /* SSL 2: reads the server's verify message and checks that it returns the challenge this side sent. Out: 1 when it
    does; 0 or less while more data is needed or on an error.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect. */
 #line 799 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c get_server_verify

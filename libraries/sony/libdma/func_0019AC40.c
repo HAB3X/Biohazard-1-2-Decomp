@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libusbkb/func_0019AC40.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct DmaChan {
     volatile int chcr;
@@ -22,9 +21,7 @@ extern int EIntr(void);
 /* Pauses the copy running on one channel. The hardware needs all copying held for a moment while one channel is
    stopped. The body is Sony's sceDmaPause. In: `ch`, the channel. Out: the channel's control value from before the
    pause. WaitDma and WatchDma call it when a copy has run far too long.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/sceDmaPause.c sceDmaPause
 int sceDmaPause(DmaChan *ch) {
     /* Step 1. Hold back hardware signals (interruptions off), so none breaks in while the channel is stopped. */

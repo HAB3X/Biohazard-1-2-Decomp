@@ -6,10 +6,7 @@
 #include "enemy_hit_and_pose_messages_f2.h"
 
 /* Writes the message of a hit: the enemy's place, actions, timers and health, who hit it and how hard.
-   Runs when Enemy_WriteMessage and Enemy_WritePlaceFullMsg42 call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_WriteMessage and Enemy_WriteHitPlaceMsg42 call it. */
 void Enemy_WriteHitMsg(ActorF2 *o, NetRecord *r) {
     s8 bit;
     u16 i;
@@ -46,10 +43,7 @@ void Enemy_WriteHitMsg(ActorF2 *o, NetRecord *r) {
 
 /* Applies the message of a pose: actions, timers and interest, sliding to its place when it can. Returns the enemy or
    NULL.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *Enemy_ApplyPoseMsg(NetRecord *r, EnemySetMsg *m) {
     s32 pos[3];
     s32 n[16];

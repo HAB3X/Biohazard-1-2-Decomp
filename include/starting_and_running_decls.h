@@ -5,6 +5,5 @@
 #include "common.h"
 
 extern u8 ParseReq; /* 1 while a page is being read */
-extern s16 ParseCk_ret;
 
 #endif

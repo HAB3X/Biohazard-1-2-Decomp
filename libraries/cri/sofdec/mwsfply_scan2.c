@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfply_scan2.c */
 /* CRI Sofdec player: playing from memory or from a stream joint, the file request, and stopping the decoder.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfply.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 int strlen(const char *s);
@@ -13,9 +12,7 @@ void mw_sfd_start_ex(MwsfdPly *ply);
 
 /* Sets a player's counts of pictures handed out and given back to 0, ready for a new movie. mw_sfd_start_ex calls it
    each time a movie starts.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfply.c mwsfd_InitForStart
 void mwsfd_InitForStart(MwsfdPly *ply) {
     ply->limit = 0;
@@ -27,9 +24,7 @@ extern char D_00220DA0[];
 /* Plays a movie that is held whole in memory. In: `ply`; `buf`, `size`, the movie (`size` in bytes). A pipe (a queue
    of bytes) is made over that memory and the decoder is pointed at it. An invalid player is reported as an error. It
    sits in the player's table of functions (mwsfd_if), but no code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfply.c mwSfdStartMem
 void mwSfdStartMem(MwsfdPly *ply, char *buf, int size) {
     SfdSj *sj;
@@ -54,9 +49,7 @@ extern char D_00220DD0[];
 /* Plays a movie whose data comes through a given pipe (a queue of bytes). An invalid player is reported as an error.
    mwPlyStartSeamless calls it with the player's own input pipe each time a movie starts; mwPlyStartAfs calls it
    through the player's table of functions.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfply.c mwSfdStartSj
 void mwSfdStartSj(MwsfdPly *ply, SfdSj *sj) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -77,9 +70,7 @@ extern char D_00220EE0[];
 
 /* Copies a file name into a player's record. A name too long for the room (256 bytes) is reported and cut short.
    MWSFPLY_ReqStartFname calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfply.c MWSFPLY_RecordFname
 void MWSFPLY_RecordFname(MwsfdPly *ply, const char *fname) {
     if (ply->fnameMax < strlen(fname)) {
@@ -93,9 +84,7 @@ void MWSFPLY_RecordFname(MwsfdPly *ply, const char *fname) {
 /* Notes a file name in a player with a request to start reading the whole file (0xFFFFF disc blocks, more than any
    file has, so it reads to the end); the read begins at the player's next regular job. mwSfdStartFnameSub calls it
    (under its #define name mwply_SetFnameAll); no code in either game starts a movie by file name.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void MWSFPLY_ReqStartFname(MwsfdPly *ply, const char *fname) {
     MWSFPLY_RecordFname(ply, fname);
     ply->stmReq = 1;
@@ -111,9 +100,7 @@ int SFD_Stop(void *sfd);
    track, clears the `rsv` word (no known use yet), and asks for any disc read to stop. A stop the decoder refuses
    stores error code -308 (the movie could not be stopped) and is reported ("mwSfdStop: can't stop SFD"). Every start
    and stop calls it: mwSfdStop, mwSfdDestroy and the start functions.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void mwSfdStopDec(MwsfdPly *ply) {
     void *sfd = ply->sfd;
 

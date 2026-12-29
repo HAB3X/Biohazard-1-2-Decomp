@@ -16,8 +16,7 @@
      command number.
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -82,9 +81,7 @@
 /* Sends a request (a command number with its values, such as "load this file") to a certificate look-up, through its
    way's own control function. Out: that function's answer; 1 when the way has no control function; -1 when the
    look-up has no way (function table) at all.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BDD2A8.c func_00BDD2A8
 int func_0070C9B8(X509_LOOKUP *ctx, int cmd, char *argc, long argl, char **ret) {
     if (ctx->method == 0) {

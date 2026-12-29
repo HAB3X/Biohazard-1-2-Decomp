@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > items > item actions > item_actions_give_and_take.c */
-/* Taking an item from the room that another player had: the item comes to the taker and leaves the one who had it.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Taking an item from the room that another player had: the item comes to the taker and leaves the one who had it. */
 #include "common.h"
 #include "ver.h"
 #include "object.h"
@@ -16,7 +13,7 @@
    up; the item comes off the list of items it left behind instead. */
 #ifdef VERSION_F2
 #define HELD_APART 0x3F0
-#define report_item_transfer Item_ReportTransferF2     /* File 2's twin, unnamed there */
+#define report_item_transfer Item_ReportTransferF2     /* File 2's own */
 #else
 #define HELD_APART 0x5E4
 #endif
@@ -41,11 +38,7 @@ void report_item_transfer(DrawObjFull *o, s32 owner, s32 item);
 
    How the games differ: the status bits for a downed holder differ (HELD_APART: 0x5E4 in File 1, 0x3F0 in File 2), and
    File 2 reports the move through its own copy of report_item_transfer.
-   Runs when a pick-up goes into a free slot (Item_TakeConfirmed), and on the others' machines.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when a pick-up goes into a free slot (Item_TakeConfirmed), and on the others' machines. */
 s32 Item_PickUpFromRoom(DrawObjFull *o, u8 mode, s32 owner, s32 item) {
     if (o->type != ACTOR_TYPE_PLAYER) {
         return -1;

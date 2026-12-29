@@ -2,10 +2,7 @@
 /* File 2's own copies of two of the characters' special actions: George's, and the second form of Yoko's. Each plays
    one set animation to its end and then hands the character on to another step of action 2 (aiming and the special
    actions). File 2's action-2 step table f2_D_00720000 holds the eight characters' specials twice, Kevin to Cindy at
-   entries 0xA to 0x11 and again at 0x14 to 0x1B.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   entries 0xA to 0x11 and again at 0x14 to 0x1B. */
 #include "common.h"
 #include "object.h"
 #include "alpha_hunter_actions.h"
@@ -32,10 +29,7 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
      5  (entered from elsewhere) play to frame 40, then go on to action 2, step 0xF
    A change of animation asked from outside starts the step again from piece 0. Piece 0 runs on into piece 1.
 
-   How the games differ: File 1's George step is Char_PlayMotionThenStep10 (push_and_scripted_play_motion.c).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's George step is Char_PlayMotionThenStep10 (push_and_scripted_play_motion.c). */
 void func_0060D7E0(DrawObjFull *o) {
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -59,7 +53,7 @@ void func_0060D7E0(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_0071E010);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -103,10 +97,7 @@ void func_0060D7E0(DrawObjFull *o) {
    instead. What those two steps show is not worked out yet.
    What the player sees: Yoko's special move; nothing can hurt her while it plays.
    When the game runs it: once a frame while she is in that step.
-   In: o, the character. Out: nothing. Piece 0 runs on into piece 1.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: o, the character. Out: nothing. Piece 0 runs on into piece 1. */
 void func_0060E340(DrawObjFull *o) {
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -130,7 +121,7 @@ void func_0060E340(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_0071E088);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */

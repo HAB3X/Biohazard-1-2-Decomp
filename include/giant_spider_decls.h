@@ -12,7 +12,7 @@
 #include "enemy_ai.h"
 #include "giant_spider.h"
 
-void Sound_StartFromBank();
+void Attack_StartFromList();
 void Char_BounceHeadingOffWall(Actor *t, f32 *v);
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 extern Vec3 D_006FD158;

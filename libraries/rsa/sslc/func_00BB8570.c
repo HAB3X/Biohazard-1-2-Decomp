@@ -7,16 +7,13 @@
    OBJ_bsearch: binary search with the caller's comparison.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB8570.c.
    Words: object number (NID): SSL-C's own number for one standard name, such as an algorithm or a certificate field.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 /* Finds an entry in a sorted table by halving the range each time, with the caller's comparing function. Out: the
    entry, or nothing.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by OBJ_obj2nid, OBJ_ln2nid and 1
-   more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   more. */
 // src: PES6 src/overlays/https/func_00BB8570.c func_00BB8570
 char *OBJ_bsearch(char *key, char *base, int num, int size, int (*cmp)()) {
     int l;

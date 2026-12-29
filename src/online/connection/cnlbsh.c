@@ -1,11 +1,9 @@
 /* BOTH GAMES | online > connection > cnlbsh.c */
-/* The 10-byte length header of the lobby's message blocks, written as two columns of decimal digits.
+/* The 10-byte header of the lobby's message blocks, written as two columns of decimal digits.
    read_col_numeric from Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67
    and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbsh.c; write_col_numeric from
    Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/net_codes.c.
-   match: the helpers are static: the original keeps values in a1-a3/t-registers across their calls.
-   Games: Both games.
-   Versions: Japanese. */
+   match: the helpers are static: the original keeps values in a1-a3/t-registers across their calls. */
 #include "capcom/lbnet_proto.h"
 #include "common.h"
 #pragma readonly_strings on
@@ -17,9 +15,7 @@
    0.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    mmbbc_encode uses it when the game builds a lobby message (the answer to the lobby server's challenge, and a
-   connection pair message).
-   Games: Both games.
-   Versions: Japanese. */
+   connection pair message). */
 // src: MH2 0x0030AB90
 // src: MH1 0x005AE5C0
 static int write_col_numeric(char *out, int value, int width) {
@@ -37,9 +33,7 @@ static int write_col_numeric(char *out, int value, int width) {
 /* read_col_numeric: reads a number written as digits in text. In: str, the text; n, how many characters to look at.
    Characters that are not digits are skipped: only '0' to '9' (letter codes 0x30 to 0x39) count. Out: the number.
    mmbbc_encode uses it when the game builds a lobby message.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x005AE7F0
 static int read_col_numeric(str, n)
 char *str;
@@ -68,9 +62,7 @@ int n;
    in, the text holding the two 4-digit numbers; add, the amount. Out: 0; -1 when either text is missing. What the
    two numbers stand for in the lobby's messages is not known yet ("mmbbc" is Capcom's name, not explained). The game
    calls it when it answers the lobby server's challenge as it logs in, and when it sends a connection pair message.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 int mmbbc_encode(out, in, add)
 char *out;
 char *in;

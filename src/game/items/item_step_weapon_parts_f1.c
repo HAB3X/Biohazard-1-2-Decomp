@@ -22,14 +22,11 @@
    When the game runs it: once a frame, as the update of items whose kind has moving parts (File 1's item update
    table); it runs the normal item update first (ItemActor_Update).
    In: o, the item object. Out: nothing. Nothing more happens unless the item is shown in a hand (model flag 0x20000).
-   While the player holding it has status mark 0x200 (a state not named yet), or nobody owns it, every part sits in
-   its rest place. While its animation runs (anim 1), each of up to six parts is placed from its six curves (three for
-   position, three for turn); the animation frame goes up by 2 a call (in normal play, 30 calls a second, it counts
-   60ths of a second), and the animation ends when all six parts have run out of curve.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   While the player holding it has status mark 0x200 (a state not named yet), every part sits in its rest place.
+   @bug: the loop that rests the parts of an item nobody owns never runs: owner 0 is below 5, so case 0 returns first.
+   While its animation runs (anim 1), each of up to six parts is placed from its six curves (three for position, three
+   for turn); the animation frame goes up by 2 a call (in normal play, 30 calls a second, it counts 60ths of a second),
+   and the animation ends when all six parts have run out of curve. */
 void Item_StepWeaponParts(ItemObj *o) {
     DrawObjFull *pl;
     s32 off;

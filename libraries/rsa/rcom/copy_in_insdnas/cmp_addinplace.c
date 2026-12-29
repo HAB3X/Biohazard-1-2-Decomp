@@ -4,9 +4,7 @@
    number into another. The DNAS check (Sony's disc and network check, run before File 2 goes online) uses it inside
    the RSA sums; the player sees only the check's progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn
    (the published source of Sony's BB Navigator). Words such as big number and piece are explained in
-   libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_addinplace.c
 
@@ -15,9 +13,7 @@
 
 /* Adds the first big number into the second, carrying as it goes and making the second longer when needed. Out: 0,
    or 0x100 when memory runs out. Runs during the DNAS check, inside the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_AddInPlace(CMPInt *a, CMPInt *b)
 {
     int alen;

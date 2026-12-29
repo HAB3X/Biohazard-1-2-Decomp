@@ -3,28 +3,16 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
+#include "cri/adxenc.h"
 #include "cri/string_2.h"
-
-typedef struct IirFilt {
-    signed char used;   /* 0x00 */
-    char rsv1;          /* 0x01 */
-    short rsv2;         /* 0x02 */
-    short k0;           /* 0x04 */
-    short k1;           /* 0x06 */
-    short d0;           /* 0x08 */
-    short d1;           /* 0x0a */
-} IirFilt;
 
 extern IirFilt adxsje_iirflt_obj[16];
 
 /* Clears all 16 rebuild workers.
    No code in File 1 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxenc.c iirflt_init
 void iirflt_init(void)  {
     memset(adxsje_iirflt_obj, 0, sizeof(adxsje_iirflt_obj));

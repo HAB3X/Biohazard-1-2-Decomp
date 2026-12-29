@@ -1,10 +1,9 @@
 /* BOTH GAMES | game > effects > effect_sampled_updates.c */
 /* Effect updates that wait out a delay and then read their parts' poses every frame, the tumbling fragment, and the
-   poison cloud under a character.
-   Games: Both games.
-   Versions: Japanese. */
+   effect a bleeding character leaves on the floor. */
 
 #include "common.h"
+#include "effect_switches.h"
 #include "ver.h"
 #include "object.h"
 #include "enemy.h"
@@ -56,7 +55,6 @@ typedef struct {
 void Effect_AdjustPartFade(Obj250L *e, f32 delta);
 void Effect_PushPartTowardCamera(f32 range, Obj250L *e, void *part);
 void build_matrix_from_rotation_and_position(Obj250L *e);
-f32 func_3400C0(s32 angle);
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Effect_ReleaseParts(Obj250L *e);
 s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
@@ -72,10 +70,7 @@ extern f32 D_00239CCC;
    again). The end mode is set when the effect is made: Effect_Spawn gives 1, and some effect starters change it. Its
    parts' records are freed with it only when the effect's switch 0x2000 is on.
    Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame. File 1's standard effects
-   use it: the ones Effect_SpawnStandard starts (for items, characters and floors), Effect_SpawnInZone's and others.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   use it: the ones Effect_SpawnStandard starts (for items, characters and floors), Effect_SpawnInZone's and others. */
 void Effect_UpdateStandard(Obj250L *e) {
     EffectSampledEffectPartTab *tab;
     s32 i;
@@ -86,8 +81,9 @@ void Effect_UpdateStandard(Obj250L *e) {
            its animation data starts. */
         e->act[0]++;
         e->visible = 0; /* not drawn */
-        e->flags |= 0x8000;
+        e->flags |= EFFECT_IN_WORLD;
         e->unk1F8 = *(s32 *)((u8 *)e->unk1F4 + 0x18);
+        /* fall through */
     case 1:
         switch (e->act[1]) {
         case 0:
@@ -99,22 +95,23 @@ void Effect_UpdateStandard(Obj250L *e) {
             e->pos.x = e->ofs[0];
             e->pos.y = e->ofs[1];
             e->pos.z = e->ofs[2];
+            /* fall through */
         case 1:
             e->timer1 -= 2;
             tab = (EffectSampledEffectPartTab *)e->partIds;
             if (e->timer1 < 0) {
-                if (e->unk1FF == 2) {
+                if (e->endMode == EFFECT_END_HOLD) {
                     e->act[1]++;
                 } else {
                     e->act[0] = 0;
                     e->act[1] = 0;
-                    if (e->unk1FF == 1) {
-                        if (e->flags & 0x2000) {
+                    if (e->endMode == EFFECT_END_FREE) {
+                        if (e->flags & EFFECT_BY_PARTS) {
                             Effect_ReleaseParts(e);
                         }
                         Effect_Free(e);
                     } else {
-                        e->timer1 = e->unk240;
+                        e->timer1 = e->duration;
                         e->timer2 = 0;
                     }
                 }
@@ -137,10 +134,7 @@ void Effect_UpdateStandard(Obj250L *e) {
    name: the code that starts an effect stores it as that effect's every-frame update.
    At the end of its time it starts again, holds, or frees itself, as its end mode says (1 free, 2 hold, else start
    again; set when the effect is made).
-   Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame. */
 void Effect_UpdateWithRandomPartRoll(Obj250L *e) {
     ChildPlace *part;
     EffectSampledEffectPartTab *tab;
@@ -151,6 +145,7 @@ void Effect_UpdateWithRandomPartRoll(Obj250L *e) {
         e->act[0]++;
         e->visible = 0; /* not drawn */
         e->unk1F8 = *(s32 *)((u8 *)e->unk1F4 + 0x18);
+        /* fall through */
     case 1:
         switch (e->act[1]) {
         case 0:
@@ -162,23 +157,24 @@ void Effect_UpdateWithRandomPartRoll(Obj250L *e) {
             e->pos.x = e->ofs[0];
             e->pos.y = e->ofs[1];
             e->pos.z = e->ofs[2];
-            e->unk9C = (random_number(1) & 0xF) << 12;
+            e->spin[2] = (random_number(1) & 0xF) << 12;
+            /* fall through */
         case 1:
             e->timer1 -= 2;
             tab = (EffectSampledEffectPartTab *)e->partIds;
             if (e->timer1 < 0) {
-                if (e->unk1FF == 2) {
+                if (e->endMode == EFFECT_END_HOLD) {
                     e->act[1]++;
                 } else {
                     e->act[0] = 0;
                     e->act[1] = 0;
-                    if (e->unk1FF == 1) {
-                        if (e->flags & 0x2000) {
+                    if (e->endMode == EFFECT_END_FREE) {
+                        if (e->flags & EFFECT_BY_PARTS) {
                             Effect_ReleaseParts(e);
                         }
                         Effect_Free(e);
                     } else {
-                        e->timer1 = e->unk240;
+                        e->timer1 = e->duration;
                         e->timer2 = 0;
                     }
                 }
@@ -188,7 +184,7 @@ void Effect_UpdateWithRandomPartRoll(Obj250L *e) {
                 part = tab->parts[i];
                 if (Effect_SamplePartPose(e, part, tab->ids[i]) != 0) {
                     if (i == 1) {
-                        part->rot[2] = e->unk9C;
+                        part->rot[2] = e->spin[2];
                     }
                     e->unkF4[i] = 1;
                 } else {
@@ -206,12 +202,9 @@ void Effect_UpdateWithRandomPartRoll(Obj250L *e) {
 
 /* Runs one frame of a contact effect (Effect_SpawnContactByKind): like Effect_UpdateStandard, but all its parts get
    one random size when it appears and are moved 45 game units toward the camera; it frees itself when its time runs
-   out. The size is half the sine (Angle_Sin16, func_3400C0) of a random one of 16 angles, so it lies between -0.5
+   out. The size is half the sine (Angle_Sin16) of a random one of 16 angles, so it lies between -0.5
    and 0.5.
-   Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame. */
 void Effect_UpdateWithRandomScale(Obj250L *e) {
     SampleView *v = (SampleView *)e;
     ChildPlace *part;
@@ -222,8 +215,9 @@ void Effect_UpdateWithRandomScale(Obj250L *e) {
     case 0:
         e->act[0]++;
         e->visible = 0; /* not drawn */
-        e->flags |= 0x8000;
+        e->flags |= EFFECT_IN_WORLD;
         e->unk1F8 = *(s32 *)((u8 *)e->unk1F4 + 0x18);
+        /* fall through */
     case 1:
         switch (e->act[1]) {
         case 0:
@@ -235,13 +229,14 @@ void Effect_UpdateWithRandomScale(Obj250L *e) {
             e->pos.x = e->ofs[0];
             e->pos.y = e->ofs[1];
             e->pos.z = e->ofs[2];
-            e->unk9C = (random_number(1) & 0xF) << 12;
-            v->childScale = func_3400C0((s16)((random_number(1) & 0xF) << 12)) / 2.0f;
+            e->spin[2] = (random_number(1) & 0xF) << 12;
+            v->childScale = Angle_Sin16((s16)((random_number(1) & 0xF) << 12)) / 2.0f;
+            /* fall through */
         case 1:
             e->timer1 -= 2;
             tab = (EffectSampledEffectPartTab *)e->partIds;
             if (e->timer1 < 0) {
-                if (e->flags & 0x2000) {
+                if (e->flags & EFFECT_BY_PARTS) {
                     Effect_ReleaseParts(e);
                 }
                 Effect_Free(e);
@@ -271,13 +266,11 @@ void Effect_UpdateWithRandomScale(Obj250L *e) {
 /* Runs one frame of an effect that shows, waits, then fades: after its delay its parts' poses are read until its
    time runs out; then it waits a number of frames its starter gives (its third timer) and fades out by a step its
    starter gives (its see-through level drops by that much each frame, from 1 solid to 0 gone) before it frees itself.
-   Bursts, glints and the poison cloud under a character use it.
+   Bursts, glints and the effect of a bleeding character use it.
    Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
-   Name: worked out from what it does.
+
    How the games differ: File 2 does not switch on the effect's switch 0x8000 when it starts (what the drawing code
-   does with that switch is not known yet), and always frees its parts at the end.
-   Games: Both games.
-   Versions: Japanese. */
+   does with that switch is not known yet), and always frees its parts at the end. */
 void Effect_UpdateThenFadeOut(Obj250L *e) {
     FadeEffectView *v = (FadeEffectView *)e;
     EffectPartTab *tab;
@@ -291,7 +284,7 @@ void Effect_UpdateThenFadeOut(Obj250L *e) {
         e->act[0]++;
         e->visible = 1; /* drawn */
 #ifndef VERSION_F2
-        e->flags |= 0x8000; /* File 2 sets no flag here */
+        e->flags |= EFFECT_IN_WORLD; /* File 2 sets no flag here */
 #endif
         e->unk1F8 = *(s32 *)((u8 *)e->unk1F4 + 0x18);
 #ifdef VERSION_F2
@@ -301,9 +294,9 @@ void Effect_UpdateThenFadeOut(Obj250L *e) {
         e->pos.y = e->ofs[1];
         e->pos.z = e->ofs[2];
 #endif
-        if (e->unk23E & 0x80) {
-            e->unk92 = random_number(1);
-            e->unk23E |= 2;
+        if (e->placeFlags & EFFECT_PLACE_RANDOM_YAW) {
+            e->rot[1] = random_number(1);
+            e->placeFlags |= EFFECT_PLACE_TURNED;
         }
     case 1:
         tab = (EffectPartTab *)e->partIds;
@@ -313,7 +306,7 @@ void Effect_UpdateThenFadeOut(Obj250L *e) {
         }
         for (i = 0; i < e->nparts; i++) {
             e->unkF4[i] = Eff_SampleChildTrack(e, tab->parts[i], tab->ids[i],
-                e->unk23E);
+                e->placeFlags);
         }
         e->timer1 -= 2;
         e->timer2 += 2;
@@ -324,19 +317,19 @@ void Effect_UpdateThenFadeOut(Obj250L *e) {
         }
         break;
     case 3:
-        v->fade -= e->unkF0;
+        v->fade -= e->fadeStep;
         if (v->fade < 0.0f) {
 #ifdef VERSION_F2
             Effect_ReleaseParts(e); /* File 2 always lets its parts go */
 #else
-            if (e->flags & 0x2000) {
+            if (e->flags & EFFECT_BY_PARTS) {
                 Effect_ReleaseParts(e);
             }
 #endif
             Effect_Free(e);
             break;
         }
-        Effect_AdjustPartFade(e, -e->unkF0);
+        Effect_AdjustPartFade(e, -e->fadeStep);
         break;
     }
 }
@@ -345,11 +338,9 @@ void Effect_UpdateThenFadeOut(Obj250L *e) {
    direction with three random spins, then moves, and each frame its speed changes by a fixed amount (its
    acceleration, set by its starter). After a number of frames its starter gives (its third timer) it fades out by
    its fade step each frame, and it ends when it has faded away (or 1000 frames, about 33 seconds, later).
-   Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
-   Name: worked out from what it does.
-   How the games differ: File 2 does not free the fragment's parts when it ends.
-   Games: Both games.
-   Versions: Japanese. */
+   Timers: timer0 (the delay) and timer3 (the frames before it fades) both count frames.
+
+   How the games differ: File 2 does not free the fragment's parts when it ends. */
 void Effect_UpdateTumblingFragment(Obj250L *e) {
     SpinView *v = (SpinView *)e;
     f32 m[16];
@@ -381,7 +372,7 @@ void Effect_UpdateTumblingFragment(Obj250L *e) {
     v->vel[2] += v->acc[2];
     build_matrix_from_rotation_and_position(e);
     if (--e->timer3 < 0) {
-        v->fade -= e->unkF0;
+        v->fade -= e->fadeStep;
         if (v->fade < 0.0f || e->timer3 < -1000) {
 #ifndef VERSION_F2
             Effect_ReleaseParts(e);
@@ -392,15 +383,12 @@ void Effect_UpdateTumblingFragment(Obj250L *e) {
 }
 
 #ifdef VERSION_F1
-/* Runs one frame of the poison cloud a poisoned character gives off (Effect_NewPoisonEffect): while its owner has
-   poisoned mark (bit 2 of its status) and is in our room, and while the poison works this frame
-   (Char_PoisonGivesOffEffect: it does only while the character walks, runs or is in some other motions), it drops a
-   cloud effect (effect 7) 5 game units above the floor under the owner every 30 to 37 frames (1 to 1.2 seconds) and
-   plays the owner's sound 22 (0x16). The cloud stays 90 frames (3 seconds) and then fades by 0.01 a frame (about 3
-   more seconds). It frees itself when the owner is gone or no longer poisoned.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Runs one frame of the effect a bleeding character leaves behind (Effect_NewBleedingEffect): while its owner has the
+   bleeding mark (bit 2 of its status) and is in our room, and while the bleeding works this frame
+   (Char_BleedingGivesOffEffect: it does only while the character walks, runs or is in some other motions), it drops an
+   effect (effect 7) 5 game units above the floor under the owner every 30 to 37 frames (1 to 1.2 seconds) and
+   plays the owner's sound 22 (0x16). The effect stays 90 frames (3 seconds) and then fades by 0.01 a frame (about 3
+   more seconds). It frees itself when the owner is gone or no longer bleeding. */
 void Effect_SpawnUnderOwnerPeriodically(Obj250L *e) {
     DrawObjFull *owner = e->target;
     Obj250L *child;
@@ -408,7 +396,7 @@ void Effect_SpawnUnderOwnerPeriodically(Obj250L *e) {
     s32 frames;
 
     if (owner != NULL && (owner->status & 2)) {
-        if ((Char_PoisonGivesOffEffect(owner) & 0xFF) &&
+        if ((Char_BleedingGivesOffEffect(owner) & 0xFF) &&
             owner->room == gOptions.room) {
             frames = e->timer0 - 1;
             e->timer0 = frames;
@@ -417,11 +405,11 @@ void Effect_SpawnUnderOwnerPeriodically(Obj250L *e) {
                 pos[2] = owner->pos[2];
                 pos[1] = 5.0f + owner->floorY;
                 child = Effect_Spawn(
-                    NULL, pos, 0xFFFF, 7, -1, 0x1A193, Effect_UpdateThenFadeOut);
-                /* The cloud waits 90 frames (3 seconds), then fades by 0.01 a frame (the word D_00239CCC). */
+                    NULL, pos, 0xFFFF, 7, -1, EFFECT_FLAGS_STANDARD, Effect_UpdateThenFadeOut);
+                /* It waits 90 frames (3 seconds), then fades by 0.01 a frame (the word D_00239CCC). */
                 if (child != NULL) {
                     child->timer3 = 0x5A;
-                    child->unkF0 = D_00239CCC;
+                    child->fadeStep = D_00239CCC;
                 }
                 e->timer0 = (random_number(1) & 7) + 0x1E;
                 request_class0_actor_sound(owner, 0x16);

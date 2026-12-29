@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > gamma hunter > motion_sounds.c */
-/* The Gamma Hunter's sounds: which ones each of its motions plays, and on which frame.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The Gamma Hunter's sounds: which ones each of its motions plays, and on which frame. */
 
 #include "gamma_hunter_motion_sounds.h"
 
@@ -14,10 +11,7 @@
    (Actor_StartBoneEffectOnFrame).
    The case numbers are animations in the hunter's motion file, not the motion numbers its steps use.
    Called every frame for the motion it plays (by Enemy_RunMotionEvents); you hear its steps, splashes and cries in time
-   with its movements.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   with its movements. */
 void GammaHunter_PlayMotionEvents(Thing *t, f32 speed) {
     FloorSounds step = gGammaHunterStepSounds;
     FloorSounds stepB = gGammaHunterStepSoundsB;

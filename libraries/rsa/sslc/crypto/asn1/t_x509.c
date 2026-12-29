@@ -10,8 +10,7 @@
      vouches for it.
    - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
      look the same through it. Channels can be chained, each passing data on to the next.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/asn1/t_x509.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -97,9 +96,7 @@ const char D_0071F860[] = "Bad time value";
    time-zone difference written after it, such as "+09:00". Out: 1; 0 for a bad value (it writes "Bad time value") or
    a failed write.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/t_x509.c ASN1_UTCTIME_print
 int ASN1_UTCTIME_print(bp, tm)
 BIO *bp;

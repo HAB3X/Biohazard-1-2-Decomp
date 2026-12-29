@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/kprintf2.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl.h"
 
@@ -19,9 +18,7 @@ void deci2Putchar(int c);
 void kvprintf(const char *fmt, va_list ap);
 
 /* Prints a line of debug text, built from a pattern and values (see kvprintf), down the developer's debugging cable.
-   Sony's libraries report problems through it; a player never sees it.
-   Games: Both games.
-   Versions: Japanese. */
+   Sony's libraries report problems through it; a player never sees it. */
 // src: DW4 src/sony/libkernl/kprintf2.c scePrintf
 void scePrintf(const char *format, ...)  {
     void (*saved)(int c) = putchar_hook;

@@ -42,7 +42,8 @@ typedef struct RenderParent {
     f32 pos[3];
 } RenderParent;
 
-/* A render work object: up to `count` child records (the pointers start at 0x134), per-child flag bytes at 0xF4. */
+/* A render work object: an effect (Obj250L in effect.h, whose names some members also have): up to `count` child
+   records (the pointers start at 0x114), per-child flag bytes at 0xF4. */
 typedef struct RenderWork {
     s8 active; /* 0x000 */
     s8 visible; /* 0x001 */
@@ -53,10 +54,10 @@ typedef struct RenderWork {
     u8 unk9; /* 0x009 */
     u8 unkA; /* 0x00A */
     u8 unkB; /* 0x00B */
-    s16 unkC; /* 0x00C */
-    s16 unkE; /* 0x00E */
-    s16 unk10; /* 0x010 */
-    s16 unk12; /* 0x012 */
+    union { s16 unkC; s16 timer0; }; /* 0x00C */
+    union { s16 unkE; s16 timer1; }; /* 0x00E */
+    union { s16 unk10; s16 timer2; }; /* 0x010 */
+    union { s16 unk12; s16 timer3; }; /* 0x012 */
     u8 unk14[0x18 - 0x14];
     void *unk18; /* 0x018 */
     struct RenderWork *next; /* 0x01C */
@@ -77,20 +78,20 @@ typedef struct RenderWork {
     f32 unkB8; /* 0x0B8 */
     f32 unkBC; /* 0x0BC */
     u8 unkC0[0xF0 - 0xC0];
-    f32 unkF0; /* 0x0F0 */
+    union { f32 unkF0; f32 cameraPull; }; /* 0x0F0 */
     u8 unkF4[0x114 - 0xF4];
     RenderChild *list[55]; /* 0x114 */
     RenderParent *unk1F0; /* 0x1F0 */
     BankRef *unk1F4; /* 0x1F4 */
     s32 unk1F8; /* 0x1F8 */
     u8 unk1FC[0x1FF - 0x1FC];
-    s8 unk1FF; /* 0x1FF */
+    union { s8 unk1FF; s8 endMode; }; /* 0x1FF */
     u32 flags; /* 0x200 */
     u16 unk204; /* 0x204 */
     u8 unk206[0x23C - 0x206];
-    s16 unk23C; /* 0x23C */
+    union { s16 unk23C; s16 soundId; }; /* 0x23C */
     u8 unk23E[0x240 - 0x23E];
-    s16 unk240; /* 0x240 */
+    union { s16 unk240; s16 duration; }; /* 0x240 */
 } RenderWork;
 
 #endif

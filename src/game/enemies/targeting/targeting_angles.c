@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > targeting > targeting_angles.c */
-/* Enemies choosing a target: directions between enemies and players, turn rates, and small helpers.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Enemies choosing a target: directions between enemies and players, turn rates, and small helpers. */
 
 #include "common.h"
 #include "thing.h"
@@ -20,14 +17,12 @@
 s32 Enemy_GetAngleFromPlayer(Actor *t, s8 p);
 void get_angles_between_characters(DrawObjFull *o, DrawObjFull *p, s16 *ang);
 
-/* Puts an enemy on this frame's list of things that can be hit (register_hit_entry: list 2, the hittable things;
-   kind 7, an enemy), unless this frame's movement flags have mark 4 (nothing can hit it). Every enemy's update calls
-   it once a frame (Dog_Update, AlphaHunter_Update, Neptune_Update and others), so your shots can find it.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
-void Enemy_AddToHittableList(Thing *t) {
+/* Puts an enemy on this frame's list of bodies that push each other apart (register_hit_entry: kind 2, an
+   enemy, against all kinds, mask 7), unless this frame's movement flags have mark 4 (nobody pushes it). Every enemy's
+   update calls it once a frame (Dog_Update, AlphaHunter_Update, Neptune_Update and others). Attacks do not use this
+   list.
+   Name: from a fan's label list. */
+void Enemy_AddToPushList(Thing *t) {
     if (!(t->moveFlags & 4)) {
         register_hit_entry(t, 2, 7);
         return;
@@ -39,11 +34,7 @@ void Enemy_AddToHittableList(Thing *t) {
 
    In: row, which eight waits to pick from. Code note: the random number is cut to a two-byte number before the table
    is read, as the original does (match: the random number is masked into a u16 before the table is read, and the
-   division is on its own line).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   division is on its own line). */
 s16 Enemy_PickRandomWait(u8 row) {
     u16 r = random_number(1) & 7;
     s16 v = D_006F7700[row][r];
@@ -65,10 +56,8 @@ s16 Enemy_PickRandomWait(u8 row) {
    Code note (match): the difference is kept twice, once as a 16-bit value for its size and once as a whole number
    for its sign, and limit comes in as a whole number that is narrowed where it is used; that gives the original's
    code.
-   Name: worked out from what it does.
-   How the games differ: File 2 has its own copy with another name (targeting_f2.c).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: File 2 has its own copy with another name (targeting_f2.c). */
 s32 Angle_TurnStepToward(s16 from, s16 to, s32 limit) {
     s16 size = to - from; /* how far apart, made positive below */
     s32 sign = size;      /* the same, kept for its sign */
@@ -95,10 +84,7 @@ s32 Angle_TurnStepToward(s16 from, s16 to, s32 limit) {
    game units from its target.
 
    In: ang, the angles; v, the direction. Out: out, the turned direction.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Vec_RotateByAngles(Angles16 ang, f32 *v, f32 *out) {
     Vec3 in;
     f32 res[3];
@@ -118,20 +104,14 @@ void Vec_RotateByAngles(Angles16 ang, f32 *v, f32 *out) {
    Code note: Enemy_GetAngleFromPlayer is declared as giving a full-size number here, so its answer is cut as the
    original cuts it (match: Enemy_GetAngleFromPlayer is declared s32 here, as the original masks its result with
    andi).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 u16 Enemy_BearingToPlayer(DrawObjFull *o, u8 *t) {
     return (s16)(u16)Enemy_GetAngleFromPlayer(&o->actor, (s8)t[3]) - (o->rot[1] - 0x4000);
 }
 
 /* The same answer as Enemy_BearingToPlayer, but measured afresh from the two places instead of read from the table.
    GMutant_TakeHit uses it.
-   Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: a fan's label list; an early name, still in lower case. */
 u16 return_geometric_target_bearing_relative(DrawObjFull *o, DrawObjFull *t) {
     s16 ang[3];
 
@@ -143,10 +123,7 @@ u16 return_geometric_target_bearing_relative(DrawObjFull *o, DrawObjFull *t) {
    answer divided into four quarters (the answer's top two binary digits, answer >> 14) gives the side the player is
    on: 0 front, 1 one side, 2 behind, 3 the other side. The caterpillar's and Neptune's hit answers use it to tell
    which side a hit came from.
-   Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; an early name, still in lower case. */
 u16 return_cached_target_bearing_relative(DrawObjFull *o, u8 *t) {
     s16 a = Enemy_GetAngleFromPlayer(&o->actor, (s8)t[3]);
     s16 b = o->rot[1] - 0x2000;
@@ -156,10 +133,7 @@ u16 return_cached_target_bearing_relative(DrawObjFull *o, u8 *t) {
 /* Starts the plain hit effect (kind 1) at a place, turned by three angles. The zombies' bite effect uses it
    (Zombie_ShowBiteEffect). The 0 in its name is the first number it passes (Effect_SpawnContactByKind's slot 0), not
    the kind.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Effect_StartContactEffect0(f32 *pos, s16 *angles) {
     Mat44 m;
 
@@ -168,11 +142,7 @@ void Effect_StartContactEffect0(f32 *pos, s16 *angles) {
     Effect_SpawnContactByKind(0, &m, pos, 1);
 }
 
-/* Shows nothing: the entry for hit kind 0 in the table of hit effects.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Shows nothing: the entry for hit kind 0 in the table of hit effects. */
 void Enemy_NoHitEffect(Thing *t, u8 enemyType) {
 }
 
@@ -181,11 +151,7 @@ void Enemy_NoHitEffect(Thing *t, u8 enemyType) {
    In: a, the enemy; idx, the player's number. Out: 1 when it may; -1 when not. Not when the player is in another room,
    out of the game, has status mark 8 (one of the two "dying" marks), or is playing animation 0x41 (which animation
    that is, not known yet) or motion kind 10.
-   When the game runs it: as an enemy picks a player (Enemy_PickBestPlayer) and as Thanatos looks for a new target.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: as an enemy picks a player (Enemy_PickBestPlayer) and as Thanatos looks for a new target. */
 s32 Enemy_CanTargetPlayer(DrawObjFull *a, s16 idx) {
     DrawObjFull *p = &gPlayers[idx];
 
@@ -211,11 +177,7 @@ s32 Enemy_CanTargetPlayer(DrawObjFull *a, s16 idx) {
 
    In: base, the distance; factor, how much distance slows the turn; angle, twice the fastest turn. Out: the turn rate,
    at least 1. The distance is divided by 10 and kept between 1 and 100; the rate is half of "angle" less twice that
-   number times the factor. The turning code asks it (Enemy_TurnTowardPos, step_actor_heading_to_point).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   number times the factor. The turning code asks it (Enemy_TurnTowardPos, step_actor_heading_to_point). */
 s16 Enemy_GetTurnRate(f32 base, f32 factor, s16 angle) {
     s16 counter;
 

@@ -31,9 +31,9 @@ typedef struct {
 /* The room, as far as where its doors are. */
 typedef struct {
     u8 unk0[0xB20];
-    DoorMatrix rest[1];         /* 0xB40 */
+    DoorMatrix rest[1];         /* 0xB20 */
     u8 unkB80[0x5540-0xB20-64];
-    DoorMatrix start[1];        /* 0x5580 */
+    DoorMatrix start[1];        /* 0x5540 */
 } DoorMatrices;
 
 /* The task that slides a door. */
@@ -55,7 +55,7 @@ typedef struct {
 } DoorSlider;
 
 extern DoorMatrices D_00470090;
-extern u8 D_00472F10[];
+extern u8 gDoorModelKinds[];
 extern u8 D_003137AC[];
 extern DoorSlideKey *D_249F50[2];
 extern DoorSlideCue **D_249F60[2];

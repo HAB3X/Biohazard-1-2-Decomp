@@ -7,8 +7,7 @@
    ssl3_peek: returns buffered application data without consuming it, reading a record first if none is held.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCCFB8.c.
    Words: SSL, TLS, handshake: the agreed way two computers set up a scrambled link; the opening exchange of keys and
-   certificates is the handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   certificates is the handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md. */
 
 typedef unsigned int size_t;
 
@@ -40,9 +39,7 @@ extern int ssl3_read(SSL *s, char *buf, int len);
 /* Looks at waiting application data on an SSL 3 or TLS connection without taking it. Out: the bytes copied.
    Name: from Monster Hunter 1's symbols (the same library).
    Used while the game's HTTPS link is set up and used. Nothing calls it by name; it sits in a table of functions (in
-   sslc_extra_tables_f1.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   sslc_extra_tables_f1.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BCCFB8.c func_00BCCFB8
 int ssl3_peek(SSL *s, char *buf, int len) {
     SSL3_RECORD *rr;

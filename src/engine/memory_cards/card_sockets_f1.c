@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | engine > memory cards > card_sockets_f1.c */
-/* Opening the memory cards at start-up (MemcardInit): a libmc2 socket for each port, then reads the clock.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Opening the memory cards at start-up (MemcardInit): a libmc2 socket for each port, then reads the clock. */
 #include "sce.h"
 #include "mcjob.h"
 #include "engine_memory_cards_f1_decls.h"
@@ -16,9 +14,7 @@
    and reads the console's clock so saves can be dated.
 
    File 2's form is in card_sockets_f2.c.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 void MemcardInit(void) {
     sceMc2SocketParam p;
     s32 i;

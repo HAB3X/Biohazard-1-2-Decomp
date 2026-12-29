@@ -29,9 +29,7 @@
    two-byte Japanese letter takes two bytes). The page loaders run it for each line when the window shows a page.
    Code note: the text's first byte and the byte after the dots are reached through names of their own
    (gKbdCandText, gKbdCandLinesCut), as in the original, so the rebuilt code matches.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void kouhogun_table_set(s32 i) {
     s32 off = i << 8;
     s32 entryOff = off + i;
@@ -50,9 +48,7 @@ void kouhogun_table_set(s32 i) {
 /* Makes candidate line `line` the symbol number first + line, for choosing a symbol (the entry's first byte, which
    holds the engine's value for a kanji, holds the symbol's number; its text is the symbol from the symbol table).
    The page loaders run it on a symbol board.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void yn_kouho_work_set(s32 line, s32 first) {
     s32 symbol = line + first;
     u8 *entry = (u8 *)kouho_work + line * CAND_ENTRY_SIZE;
@@ -63,9 +59,7 @@ void yn_kouho_work_set(s32 line, s32 first) {
 
 /* On a symbol board: copies the symbol that is highlighted (candIdx) into the current clause and into the typed
    kana. The page loaders run it, so the symbol shows as the player moves.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void yn_kigou_inbuf_set(void) {
     memset(lpSKey->clause, 0, sizeof(lpSKey->clause));
     strcpy(lpSKey->clause, (char *)kouho_work + (lpSKey->candIdx % CANDS_PER_PAGE) * CAND_ENTRY_SIZE + 1);
@@ -80,9 +74,7 @@ void yn_kigou_inbuf_set(void) {
    then puts the engine's cursor back on the candidate that was highlighted. On a symbol board the page is read from
    the symbol table and the highlighted symbol is applied (yn_kigou_inbuf_set). Runs when the player's
    choice moves onto another page.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void load_page_of_choices(int start, int backwards) {
     char w1[sizeof(lpSKey->clause)];
     char w2[sizeof(lpSKey->clause)];
@@ -143,9 +135,7 @@ void load_page_of_choices(int start, int backwards) {
    from the engine) into kouho_work and the window's lines, and highlights the first (candIdx and candPage to 0). On a
    symbol board the page is read from the symbol table and the first symbol is applied (yn_kigou_inbuf_set). Does
    nothing else when there are no candidates. Runs when a conversion starts and when it moves to another clause.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void load_first_page_of_choices(void) {
     char w1[sizeof(lpSKey->clause)];
     char w2[sizeof(lpSKey->clause)];
@@ -194,9 +184,7 @@ void load_first_page_of_choices(void) {
    candidates when it leaves it, and copies the chosen candidate's text into the clause and its value into candValue.
    Does nothing unless a conversion is running. Runs when the player presses up on the pad, Up, or Shift with the space
    bar.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void cmd_prev_kouho(void) {
     char w1[sizeof(lpSKey->clause)];
     char w2[sizeof(lpSKey->clause)];
@@ -231,9 +219,7 @@ void cmd_prev_kouho(void) {
    candidates when it leaves it, and copies the chosen candidate's text into the clause and its value into candValue.
    Does nothing unless a conversion is running. Runs when the player presses down on the pad, Down, or the space bar
    while choosing.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void cmd_next_kouho(void) {
     char w1[sizeof(lpSKey->clause)];
     char w2[sizeof(lpSKey->clause)];
@@ -270,9 +256,7 @@ void cmd_next_kouho(void) {
    (kata_kouho_set), cuts the clause off the end of the text before, recounts the candidates and loads the first page.
    Does nothing unless a conversion is running with a clause before, and not on a symbol board. Runs when the player
    presses left with the clause button held.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void cmd_prev_bun(void) {
     int r;
     int n;
@@ -301,9 +285,7 @@ void cmd_prev_bun(void) {
    (kata_kouho_set), recounts the candidates, adds the settled text to the text before and loads the first page. Does
    nothing unless a conversion is running with a clause after, and not on a symbol board. Runs when the player
    presses right with the clause button held.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void cmd_next_bun(void) {
     s16 x;
 
@@ -324,9 +306,7 @@ void cmd_next_bun(void) {
    on, and when the player types or converts kana.
    Name: from Monster Hunter 1's symbols.
    Code note: the table is a 17-byte block of fixed values that the original copies whole before reading one byte
-   (Monster Hunter 1's symbols call it @913).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (Monster Hunter 1's symbols call it @913). */
 s32 sk_zenkaku_ck(void) {
     ZK z;
 

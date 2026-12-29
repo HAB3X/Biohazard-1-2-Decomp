@@ -5,7 +5,7 @@
 #include "common.h"
 #include "zombie_hide_then_burst_up_f2.h"
 
-/* Whether the target is near, by two distances that are kept apart.
+/* Whether the target is within the greater of the two distances.
    File 2 only. */
 static inline s32 near_target(ActorF2 *o, f32 a, f32 b) {
     f32 dx;

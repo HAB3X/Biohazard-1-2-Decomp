@@ -5,18 +5,14 @@
    memory pool that owns the settings' memory. The DNAS check (Sony's disc and network check, run before File 2 goes
    online) uses this library to scramble, unscramble and check its data; the player sees only the check's progress.
    Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB Navigator). Words such
-   as descriptor and record are explained in libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   as descriptor and record are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_infocache.c
 #include "rcom/bsafe.h"
 
 /* Sets up an empty store of settings: an empty memory pool, and its 8 bytes of count and list cleared to 0. Runs
    during the DNAS check, when an algorithm or key record is made.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0/bsafe_infocache.c
 void B_InfoCacheConstructor(BsafeInfoCache *cache)
 {
@@ -28,9 +24,7 @@ void B_InfoCacheConstructor(BsafeInfoCache *cache)
    when memory runs out.
    Not built into the game: INSDNAS uses its own copy, func_006BC940, in func_00BECE80_f2.c (this one's bytes
    differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_InfoCacheAddInfo(BsafeInfoCache *cache, void *key, void *value)
 {
     int status = B_MemoryPoolRealloc(&cache->pool, (void **)&cache->items,
@@ -45,9 +39,7 @@ int B_InfoCacheAddInfo(BsafeInfoCache *cache, void *key, void *value)
 
 /* Finds the setting kept under a descriptor. Out: 0 with the setting, or BE_NOT_SUPPORTED when there is none. Runs
    during the DNAS check, whenever a step looks up a setting.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_InfoCacheFindInfo(BsafeInfoCache *cache, void *outValue, void *key)
 {
     unsigned int i;
@@ -63,9 +55,7 @@ int B_InfoCacheFindInfo(BsafeInfoCache *cache, void *outValue, void *key)
 
 /* Empties a store of settings: frees what its pool holds and clears its 8 bytes of count and list to 0. Runs during
    the DNAS check, when a record's settings are thrown away.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void B_InfoCacheReset(BsafeInfoCache *cache)
 {
     B_MemoryPoolReset(&cache->pool);

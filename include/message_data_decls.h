@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-/* Where the work memory holds the model load_file_list_screen_model loads. */
+/* Where the work memory holds the model Msg_LoadSceneEffects loads. */
 #define ROOM_LIST_MODEL_AT 0x2FF000
 
 extern u8 D_00360002[];

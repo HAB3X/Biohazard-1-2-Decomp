@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #ifndef VERSION_F2
 #define _ctype_ D_002193E8
 #endif
@@ -22,9 +21,7 @@ extern const char D_002193E9[];
 
 
 /* Compares two texts ignoring capitals (the C library's strcasecmp). Out: 0 when equal, otherwise the difference
-   between the first two characters that differ.
-   Games: Both games.
-   Versions: Japanese. */
+   between the first two characters that differ. */
 // src: DW4 src/newlib/strcasecmp.c strcasecmp
 int strcasecmp(const char *s1, const char *s2) {
   while (*s1 != '\0' && tolower(*s1) == tolower(*s2))

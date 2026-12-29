@@ -14,11 +14,9 @@
    - @bug: a mistake in the original code, kept because the game has it.
    - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
-/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
-   library's own name. */
+/* The code uses readable names; each line below ties one to the address name the symbol lists have for it. */
 #define rsa_default_meth_hook D_00718718
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -33,9 +31,7 @@ extern PK_METH *(*rsa_default_meth_hook)(void);
    RSA_set_default_meth). Out: the record, or 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj.c RSA_new
 RSA *RSA_new(void) {
     return RSA_new_meth((*rsa_default_meth_hook)());
@@ -44,9 +40,7 @@ RSA *RSA_new(void) {
 /* Installs the supplier: the function RSA_new calls to get the default RSA function table.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj.c RSA_set_default_meth
 void RSA_set_default_meth(PK_METH *(*fn)(void)) {
     rsa_default_meth_hook = fn;
@@ -59,9 +53,7 @@ void RSA_set_default_meth(PK_METH *(*fn)(void)) {
    @bug: it gives 0, "found", also when the part is missing.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj.c RSA_get
 int RSA_get(RSA *r, int component, unsigned char **data, int *len) {
     int result = 0;
@@ -92,9 +84,7 @@ int RSA_get(RSA *r, int component, unsigned char **data, int *len) {
    are not negative, is not counted. Out: the length; 0 when the key has none.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj.c RSA_size
 int RSA_size(RSA *r) {
     int result = 0;

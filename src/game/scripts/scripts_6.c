@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > scripts > scripts_6.c */
 /* GAME.BIN: a room script if that tests a flag bank, and steps of the room script's Thanatos: walking its route,
-   reacting to hits and starting its motions.
-   Games: Both games.
-   Versions: Japanese. */
+   reacting to hits and starting its motions. */
 
 #include "common.h"
 #include "ver.h"
@@ -27,7 +25,7 @@ typedef struct {
 
 /* The route step and the destination of an actor that walks between waypoints. */
 typedef struct {
-    u8 pad0[VER(0xC44, 0xC60)];
+    u8 pad0[ENM_VER(0xC44, 0xC60)];
     f32 dest[3]; /* 0xC44 */
     u8 padC50[VER(0xD6F, 0xD8B) - VER(0xC50, 0xC6C)];
     u8 step; /* 0xD6F */
@@ -58,9 +56,7 @@ s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
    flag group args[0] (0 to 2: the world state's first three groups of story flags; what each group is for is not
    known yet). With args[2] set the block runs when the flag is set; with it 0, when the flag is clear. Otherwise it
    skips to the block's end and answers 2 (an if failed and jumped); a group of 3 or more answers 0 (go on).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 script_op_condition_flag_bank(u32 *args) {
     u32 n = args[1];
     u32 bank = args[0];
@@ -93,9 +89,7 @@ s32 script_op_condition_flag_bank(u32 *args) {
    Scr_MotionStepSpawningFloorEffects): you see him land at the next spot.
    @bug: the test takes a node when its number is not -1 OR the node is in use; it should need both. So a node the
    room does not have is still taken, and for -1 the game reads the "in use" mark from just before the first node.
-   Name: worked out from what it does. The name says "Enemy", but only Thanatos uses it.
-   Games: Both games.
-   Versions: Japanese. */
+    The name says "Enemy", but only Thanatos uses it. */
 void Enemy_StepToWaypoint(Thing *t) {
     RouteView *v = (RouteView *)t;
     s8 wp;
@@ -127,9 +121,7 @@ void Enemy_StepToWaypoint(Thing *t) {
    mark 0x10 on Thanatos's enemy set (what that mark does is not known yet), copies one of Thanatos's values into a
    shared place the steps read (what the value is is not known yet), and runs this frame's sub-step from the list of
    hit-reaction steps (Enemy_StepHitReaction and the others). Runs every frame while Thanatos is in action 3: you
-   see him react to the hit.
-   Games: Both games.
-   Versions: Japanese. */
+   see him react to the hit. */
 void func_006D3320(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     D_0023C024 = FIELD(t, s32, 0x11C);
@@ -143,10 +135,7 @@ void func_006D3320(Thing *t) {
    second list of 8. Blending: 10 motion frames for the half turn, 20 for a normal reaction. Runs every frame while
    he reacts: you see him flinch, or turn round and flinch.
    @bug: on the half-round branch the step is not moved on to 1, so the next frame starts the reaction again (from 0
-   it runs Enemy_RunHitReaction a second time), and the normal reaction motion replaces the turn-round one at once.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   it runs Enemy_RunHitReaction a second time), and the normal reaction motion replaces the turn-round one at once. */
 void Enemy_StepHitReaction(Thing *t) {
     switch (t->act[2]) {
     /* start: pick the reaction (runs on into 0xFF) */
@@ -179,10 +168,7 @@ void Enemy_StepHitReaction(Thing *t) {
 
 /* Starts a motion (by its row in a fixed table of motion numbers) on every animation layer (one part of the body's
    animation) of the enemy whose motion bank number is 0, from frame start, blended in from the old motion over blend
-   frames. Layers with a bank number of their own keep what they play. Enemy_StartMotionForSet calls it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   frames. Layers with a bank number of their own keep what they play. Enemy_StartMotionForSet calls it. */
 void Enemy_StartMotionsFromTable(Thing *t, s32 motion, u32 blend, f32 start) {
     s16 i;
     s16 *id = &D_00709500[(s16)motion].motion;

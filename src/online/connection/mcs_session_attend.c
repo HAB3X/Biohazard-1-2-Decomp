@@ -6,10 +6,7 @@
    it is polled; the step counter is mcsls_w.step.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/main/net/mcsls_r01.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   LICENSES/borrowed-mh1.txt): src/main/net/mcsls_r01.c. */
 #include "capcom/types_4.h"
 #include "capcom/mcsls.h"
 #include "collection_f2.h"
@@ -19,9 +16,7 @@
 /* Moves the session on to waiting for the players to attend (status 1, MCSLS_ST_WAIT_ATTEND).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    The session's state table runs it once, the first frame of a new online session (a session is the online game's
-   group of players kept in step).
-   Games: Both games.
-   Versions: Japanese. */
+   group of players kept in step). */
 // src: MH1 0x00230C10
 void mcsls_r0_init(void) {
     mcsls_set_status(MCSLS_ST_WAIT_ATTEND);
@@ -32,9 +27,7 @@ void mcsls_r0_init(void) {
    pings (MCSLS_ST_PINGPONG).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    The session's state table runs it every frame while the players join. A poll is one look at the replies; every
-   30th poll is once a second at 30 frames a second.
-   Games: Both games.
-   Versions: Japanese. */
+   30th poll is once a second at 30 frames a second. */
 // src: MH1 0x00230C20
 void mcsls_r0_wait_attend(void) {
     switch (mcsls_w.step) {
@@ -52,14 +45,13 @@ void mcsls_r0_wait_attend(void) {
     }
 }
 
-/* Sends eight rounds of pings, one round at a time, each when every player still in has answered the last. Then it
-   keeps each other player's best, worst and average round trip, and for this console the best and worst of those and
-   the average of the averages, and moves on to waiting for the start (MCSLS_ST_WAIT_START).
-   Name: worked out from what it does.
+/* Sends eight rounds of pings, one round at a time, each when every player still in has answered the last (round 0's
+   answers are not waited for: every ping_id starts at 0). Then it keeps each other player's best, worst and average
+   round trip, and for this console the best and worst of those and the average of the averages, and moves on to waiting
+   for the start (MCSLS_ST_WAIT_START).
+
    The session's state table runs it every frame while the link is measured (a ping is a short message the other
-   side answers at once; the round trip is how long the answer takes).
-   Games: Both games.
-   Versions: Japanese. */
+   side answers at once; the round trip is how long the answer takes). */
 // src: MH1 0x00230CD0
 void mcsls_r0_pingpong(void) {
     int i;

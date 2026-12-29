@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > menu_draw_player_items_f1_decls.h */
+/* FILE 1 ONLY | include > menu_draw_player_items_f1_decls.h */
 #ifndef MENU_DRAW_PLAYER_ITEMS_F1_DECLS_H
 #define MENU_DRAW_PLAYER_ITEMS_F1_DECLS_H
 

@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): asking a proxy for a tunnel (CONNECT), and opening a client's
    connection on a thread of its own while this one waits, with a kernel alarm for the connect timeout. Written from
    the original code: open-bn's Linux build does this with threads and signals.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include <stdio.h>
 #include <string.h>
 #include <netinet/in.h>
@@ -44,9 +43,7 @@ extern char D_0071A4A0[]; /* "libhttp c_wait1" */
    network settings name a proxy. In: `conn`, the connection. Out: 0 when the proxy said "200" (OK), -1
    otherwise, with the connection closed.
    @bug: also returns 0 when reading the headers after the status line fails.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int connect_proxy(struct sceHTTPClient *conn) {
     char port[16];
     int len;
@@ -133,9 +130,7 @@ extern char D_0071A478[]; /* "HTTPS" */
    "https" address sets up the secure layer. The player sees this as the pause before a lobby page starts to load.
    In: `conn`, the connection. Out: 0 when connected, -1 on failure; the connection's error number says why.
    It runs on its own helper job (open_thread), started by http_open.
-   Name: Sony's, from Monster Hunter's symbol list; open-bn's source calls the same steps http_do_open.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list; open-bn's source calls the same steps http_do_open. */
 // src: OPENBN src/http/scehttpio.c http_do_open, moved onto the net glue (the game's code)
 int open_connection(struct sceHTTPClient *conn) {
     struct sockaddr_in sin;
@@ -262,9 +257,7 @@ out:
 /* Opens a web connection with a time limit. sceHTTPOpen calls it, or runs it as a job of its own. The connecting
    itself runs on a helper job, so this job can give up when the limit passes or the game cancels.
    In: `conn`, the connection. Out: 0 when connected, -1 on failure, time-out or cancel.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int http_open(struct sceHTTPClient *conn) {
     struct ThreadParam thread;
     struct SemaParam sema;

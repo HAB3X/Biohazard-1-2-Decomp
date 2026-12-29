@@ -3,8 +3,7 @@
 /* netdnas: making room in a big number, from RSA's scrambling library (the code is the library's own, as open-bn has
    it). A big number is one too long for the processor, kept as a row of 8-byte pieces (64 bits each), with a count of
    the pieces in use and of the pieces there is room for. The words these comments use are explained in
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #define CMP_realloc func_0071E3F8
 #define CMP_reallocNoCopy func_0071E4F0
@@ -25,9 +24,7 @@
    may hold part of a key). When memory runs out, the old memory is wiped and given back and the number is left empty.
    Out: 0, or 256 (0x100), the out-of-memory error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 int CMP_realloc(int newAllocated, CMPInt *x)
 {
     unsigned long *p;
@@ -67,9 +64,7 @@ int CMP_realloc(int newAllocated, CMPInt *x)
    zeros and given back, and the number's length becomes 0. Nothing happens when there is room already. Out: 0, or 256
    (0x100), the out-of-memory error (the number is then left empty).
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 int CMP_reallocNoCopy(int newAllocated, CMPInt *x)
 {
     unsigned long *p;

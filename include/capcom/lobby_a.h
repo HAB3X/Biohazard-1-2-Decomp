@@ -1,6 +1,7 @@
 /* Lobby overlay (online town) shared declarations. Add only; do not change existing lines. */
 #ifndef LOBBY_A_H
 #define LOBBY_A_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 /* generated from lobby_f.h by tools/lbauto.py (overwritten on each run: edit lobby_f.h): function prototypes replaced by K&R declarations, which change how arguments are passed (a matching trick) */
 #include "capcom/version.h"
 #include "capcom/types_4.h"

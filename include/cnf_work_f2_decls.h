@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > cnf_work_f2_decls.h */
+/* FILE 2 ONLY | include > cnf_work_f2_decls.h */
 #ifndef CNF_WORK_F2_DECLS_H
 #define CNF_WORK_F2_DECLS_H
 
@@ -33,7 +33,7 @@ s32 NetMenu_Run(void);
 s32 NetMenu_EraseLogin(void);
 s32 NetSetup_DnasF2(void);
 s32 run_network_start_steps(void);
-s32 run_join_yes_no(void);
+s32 OnlineTerms_Run(void);
 void Net_work_move();
 s32 disabled_feature_query_zero();
 void set_active_font_render_flag(s32 v);

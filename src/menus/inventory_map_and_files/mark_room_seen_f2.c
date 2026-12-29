@@ -11,10 +11,10 @@ void mark_room_seen(s32 room) {
     s32 parts[16];
     s32 i;
     s32 k;
-    MapMark *f;
+    MarkerEntry *f;
     s32 used;
-    MapMarkGroup *g;
-    MapMarks *t;
+    MarkerGroup *g;
+    MapData *t;
     s32 h;
     s32 part;
     s32 j;
@@ -23,8 +23,8 @@ void mark_room_seen(s32 room) {
     reload_map_if_loaded();
     used = 0;
     t = &gMapData;
-    if (gMapData.loaded != 0) {
-        t->admitted[room] = 1;
+    if (gMapData.buf != NULL) {
+        t->seen[room] = 1;
         for (i = 15; i >= 0; i--) {
             parts[i] = -1;
         }
@@ -39,15 +39,15 @@ void mark_room_seen(s32 room) {
             if (part != -1) {
                 g = t->groups;
                 for (j = 0; j < part; j++) {
-                    f = g->e;
-                    g = (MapMarkGroup *)(g->count * 8 + (u32)f);
+                    f = g->entries;
+                    g = (MarkerGroup *)(g->count * 8 + (u32)f);
                 }
                 if (g < t->end) {
-                    f = g->e;
+                    f = g->entries;
                     n = g->count;
                     if (f != NULL) {
                         j = 0;
-                        if (f->id != -1) {
+                        if (*(s16 *)f != -1) {
                             for (; j < n; j++) {
                                 f->marked = 1;
                                 f++;

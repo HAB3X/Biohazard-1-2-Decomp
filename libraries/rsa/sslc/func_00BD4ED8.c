@@ -6,8 +6,8 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    des_check_parity: true when every key byte has odd parity.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD4ED8.c.
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -15,9 +15,7 @@ extern const unsigned char odd_parity[256];
 
 /* Checks that every byte of a DES key has an odd number of 1 bits. Out: 1 when so.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called by des_set_key.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by des_set_key. */
 // src: PES6 src/overlays/https/func_00BD4ED8.c func_00BD4ED8
 int des_check_parity(des_cblock *key) {
     int i;

@@ -2,9 +2,7 @@
 /* File 2's item notices and item texts: show_item_notice_lines shows the two-line notice of a character asking for an
    item, fill_item_cell_text fills an item cell's name and description for the item screen, and close_status_menu closes
    the open item or map page. Item numbers from 10,000 (0x2710) on are the scenario's own items, whose texts are in the
-   scenario's message block; the others are in the shared item text file (D_24B230), in nine number ranges.
-   Games: File 2 only.
-   Versions: Japanese. */
+   scenario's message block; the others are in the shared item text file (D_24B230), in nine number ranges. */
 
 #include "common.h"
 #include "inventory_screens_f2.h"
@@ -27,6 +25,7 @@
 #include "src/game/game_flow/room_change/game_phases.h"
 #include "inventory_map_and_files_f2_decls.h"
 #include "inventory_map_and_files_f1_decls.h"
+#include "inventory_ui_screen.h"
 
 
 extern u8 D_00720890[];
@@ -36,26 +35,8 @@ void split_text_at_tag(u8 *a, u8 *b, u8 *c);
 void Char_PlayVoiceStream(DrawObjFull *o);
 char *get_inventory_action_help_text_unchecked(s32 n);
 char *Character_GetName(s32 kind);
-void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
+void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 frames, s32 size, u8 *text);
 char *get_alternate_character_name(s32 a);
-
-/* The item screen's cell this function fills in. */
-typedef struct {
-    u8 pad0;
-    u8 index;
-    u16 itemId;
-    s16 count;
-    s16 unk6;
-    char name[0x44];
-    u8 pad4C;
-    u8 fromScene;
-    u8 pad4E[2];
-    s8 unk50;
-    u8 inRange;
-    u16 rangeBase;
-    char text[0x40];
-    u8 *entry;
-} ItemCellText;
 
 extern u8 gItemModelShown[];
 
@@ -63,10 +44,7 @@ extern u8 gItemModelShown[];
    letter size 20, for 90 frames), after taking away the last one: with isGuest 0, "<name>'s request" and "wants <item>"
    (help texts 25 and 23), and the character's voice; else "<name>'s instruction" and "please use <item>" (texts 26 and
    24). Only online (session mode 1), and not while the game's screen mode (Menu_GetOpenPageNumber) is 5 or 6.
-   Runs when such a request comes in.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when such a request comes in. */
 void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
     u8 labelBuf[128];
     u8 itemName[128];
@@ -195,11 +173,8 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
 
 /* Fills an item cell record for the item screen from an item slot: its id, its count, its name and its description,
    decoded from the scenario's block for a scenario item (10,000 on) or from the shared item text file; an item with no
-   text gets a stand-in name and no description. Runs when the item screen shows an item.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
+   text gets a stand-in name and no description. Runs when the item screen shows an item. */
+void fill_item_cell_text(ItemSlot *slot, InvCell *out) {
     u8 *scene;
     u8 *entry;
     u8 *row;
@@ -210,12 +185,12 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
     u8 nameSrc[64];
     u8 textSrc[64];
 
-    out->index = slot->index;
-    out->itemId = slot->itemId;
+    out->id = slot->index;
+    out->content = slot->itemId;
     out->count = slot->count;
-    out->unk6 = slot->unk26;
-    out->unk50 = *(s8 *)&slot->unk2C;
-    if (out->itemId >= 0x2710) {
+    out->bombWait = slot->bombWait;
+    out->pickShape = slot->pickShape;
+    if (out->content >= 0x2710) {
         out->fromScene = 1;
     } else {
         out->fromScene = 0;
@@ -226,10 +201,10 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
         if (scene == NULL) {
             strcpy(out->name, D_0023B1A8[out->fromScene]);
             out->text[0] = 0;
-            out->entry = NULL;
+            out->icon = NULL;
             return;
         }
-        key = out->itemId - D_00723EC4[0];
+        key = out->content - D_00723EC4[0];
         entry = scene + 4;
         for (i = 0; i < 32; i++, entry += 4) {
             if (key == entry[3]) {
@@ -239,23 +214,23 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
         if (scene[3] < i) {
             strcpy(out->name, D_0023B1A8[out->fromScene]);
             out->text[0] = 0;
-            out->entry = NULL;
+            out->icon = NULL;
             return;
         }
         row = scene + (i << 6);
         strcpy((char *)nameSrc, (char *)row + 0x84);
         strcpy((char *)textSrc, (char *)row + 0x884);
-        out->entry = entry;
+        out->icon = entry;
     } else {
         /* A shared item: find its row in its number range of the item text file. */
         if (D_24B230 == NULL) {
             strcpy(out->name, D_0023B1A8[out->fromScene & 0xFF]);
             out->text[0] = 0;
-            out->entry = NULL;
+            out->icon = NULL;
             return;
         }
         for (i = 0; i < 9; i++) {
-            if (out->itemId < D_006FE4E0[i].base + D_006FE4E0[i].count) {
+            if (out->content < D_006FE4E0[i].base + D_006FE4E0[i].count) {
                 break;
             }
         }
@@ -263,7 +238,7 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
             i = 8;
         }
         out->rangeBase = D_006FE4E0[i].base;
-        out->inRange = (u16)(out->itemId - out->rangeBase);
+        out->inRange = (u16)(out->content - out->rangeBase);
         entry = D_24B230 + 4;
         first = D_006FE508[i];
         last = D_006FE509[i];
@@ -278,12 +253,12 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
         if ((s32)last < (s32)first) {
             strcpy(out->name, D_0023B1A8[out->fromScene]);
             out->text[0] = 0;
-            out->entry = NULL;
+            out->icon = NULL;
             return;
         }
         strcpy((char *)nameSrc, (char *)D_24B230 + (first << 6) + 0x204);
         strcpy((char *)textSrc, (char *)D_24B230 + (first << 6) + 0x2204);
-        out->entry = entry;
+        out->icon = entry;
     }
     /* Decode both texts into the record. */
     decode_ff_xor_message_string(nameSrc, (u8 *)out->name);
@@ -292,11 +267,8 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
 
 /* Closes the open page of the in-game menu and resets the menu's state. Page 1, the item screen: an item request still
    open is called off (kind 2), the item model and message go and the close sound plays. Page 2, the map: the close
-   sound plays unless scenario_silences_map_close answers. Runs from the item confirm screens, the file pages menu, the
-   room change and the font code.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   sound plays unless Scenario_HasNoMap answers. Runs from the item confirm screens, the file pages menu, the
+   room change and the font code. */
 void close_status_menu(void) {
     Menu *m = &gMenu;
     s32 k = gGamePlayerNo[0];
@@ -317,16 +289,16 @@ void close_status_menu(void) {
         gGame.unkB0 = 0;
         break;
     case 2:
-        if (scenario_silences_map_close() == 0) {
+        if (Scenario_HasNoMap() == 0) {
             request_bank_zero_sound_event_one();
         }
         break;
     }
-    /* Both pages: the menu is closed; its drawing, one menu setting (D_0048BF7E, not named yet) and the virus meter
+    /* Both pages: the menu is closed; its drawing, one menu setting (gMapOpenPlayer, not named yet) and the virus meter
        go. */
     m->open = 0;
     unregister_menu_draw();
-    D_0048BF7E[0] = 0;
+    gMapOpenPlayer[0] = 0;
     MenuPage_SetShown(0);
     hide_virus_meter();
 }

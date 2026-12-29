@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > collapse_and_room_sound_steps_f2_decls.h */
+/* FILE 2 ONLY | include > collapse_and_room_sound_steps_f2_decls.h */
 #ifndef COLLAPSE_AND_ROOM_SOUND_STEPS_F2_DECLS_H
 #define COLLAPSE_AND_ROOM_SOUND_STEPS_F2_DECLS_H
 

@@ -3,9 +3,8 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B84E0.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
-char * Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
+   The words these comments use are explained in libraries/README.md. */
+char * strcpy(char *, const char *);
 typedef struct { unsigned short mode; unsigned short pad; int f4; int f8; int fC; int f10; char pad2[0x2C]; char name[0x20]; char rest[0x1A0]; } MC2Dirent;
 typedef struct { char pad[0x3C]; int f3C; char pad2[0x144]; } MC2Super;
 extern MC2Super D_00211F98[];
@@ -24,9 +23,7 @@ extern int _SearchEntry(int, MC2Dirent *, int *, char *, int, int);
    Out: 0x81010011 when found. 0x81010002 when the last name does not exist (`st` then gets the folder it would be in).
    0x81019FFF when a folder on the way does not exist. 0x8101000D when a name on the way is a protected entry.
    0x81019002 when the card's top folder is damaged.
-   Name: Sony's, from Viewtiful Joe's symbol list. The card worker and the file jobs call it.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. The card worker and the file jobs call it. */
 // src: SYPHON src/lib/func_002B84E0.c _sceMcFatSearchFile
 int _sceMcFatSearchFile(int idx, char *path, MC2Dirent *st, int *x, int *y) {
     MC2Dirent buf;
@@ -57,7 +54,7 @@ int _sceMcFatSearchFile(int idx, char *path, MC2Dirent *st, int *x, int *y) {
     /* Step 4. Cut the path at each "/" and look each name up in the folder found so far. */
     p = _strtok(f + 1, D_00223448);
     for (;;) {
-        Libc_Strcpy__as_strcpy(name, p);
+        strcpy(name, p);
         p = _strtok(0, D_00223448);
         if (p == 0) last = 1;
         dir = buf;

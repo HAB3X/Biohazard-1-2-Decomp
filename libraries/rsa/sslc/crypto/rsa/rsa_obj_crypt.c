@@ -14,8 +14,7 @@
    - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
      calls.
    - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -29,9 +28,7 @@
    2048; any other kind as 0 (the standard filling). Out: the result's length in bytes, or 0 on failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_crypt.c RSA_public_encrypt
 int RSA_public_encrypt(int flen, unsigned char *from, unsigned char *to, RSA *rsa, int padding) {
     int result = 0;
@@ -60,9 +57,7 @@ end:
    key. Filling kinds as in RSA_public_encrypt. Out: the result's length in bytes, or 0 on failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_crypt.c RSA_private_encrypt
 int RSA_private_encrypt(int flen, unsigned char *from, unsigned char *to, RSA *rsa, int padding) {
     int result = 0;
@@ -91,9 +86,7 @@ end:
    kinds as in RSA_public_encrypt. Out: the result's length in bytes, or 0 on failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_crypt.c RSA_public_decrypt
 int RSA_public_decrypt(int flen, unsigned char *from, unsigned char *to, RSA *rsa, int padding) {
     int result = 0;

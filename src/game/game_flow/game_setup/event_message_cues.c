@@ -2,9 +2,7 @@
 /* BOTH GAMES | game > game flow > game setup > event_message_cues.c */
 /* What an event message (cutscene) shows by time: its captions, room part changes and controller vibrations.
    Msg_RunFrame runs them for the message shown as a scenario starts; the MsgPlay_ versions sit in the per-frame step
-   table of a message played in a room.
-   Games: Both games.
-   Versions: Japanese. */
+   table of a message played in a room. */
 
 #include "common.h"
 #include "ver.h"
@@ -38,10 +36,7 @@ void Msg_StartDueVibrations(void);
 /* Runs one frame of the event message (cutscene) shown as a scenario starts (GamePhase_ScenarioIntro calls it):
    shows the captions, room part changes and vibrations whose time has come, moves the backdrop colour on, counts the
    caption down and moves the message clock on. The clock counts in 60ths of a second: 2 a frame at half rate (30
-   frames a second, normal play), else 1.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   frames a second, normal play), else 1. */
 void Msg_RunFrame(void) {
     Msg_StartDueCues();
     Msg_RunDueActions();
@@ -56,10 +51,7 @@ void Msg_RunFrame(void) {
 }
 
 /* Returns its number unchanged. The caption code passes the caption time through it.
-   Code note: match: this makes the caption time get read first, as in the original.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Code note: match: this makes the caption time get read first, as in the original. */
 static inline s32 Identity_S32(s32 v) {
     return v;
 }
@@ -69,10 +61,8 @@ static inline s32 Identity_S32(s32 v) {
    ends the list.
    The message clock counts in 60ths of a second; at half rate (normal play, 30 frames a second) both times are
    halved before they are compared.
-   Name: worked out from what it does.
-   How the games differ: File 2 halves the caption time only at half rate; File 1 always halves it.
-   Games: Both games.
-   Versions: Japanese. */
+
+   How the games differ: File 2 halves the caption time only at half rate; File 1 always halves it. */
 void Msg_StartDueCues(void) {
     MsgCue *e = gNextMsgCue;
     u16 now;
@@ -97,24 +87,24 @@ void Msg_StartDueCues(void) {
            height on screen for that many lines; each further line is 22 pixels lower. */
         base = (u8 *)((s32)gOptions.unk6C + 0x10000);
         tab = (s32 *)(base + 4);
-        memset(&gMsgCueFx, 0, sizeof(gMsgCueFx));
+        memset(&gMsgCaption, 0, sizeof(gMsgCaption));
         if (*tab != 0) {
 #ifdef VERSION_F2
             if (gOptions.halfRate != 0) {
-                gMsgCueFx.dur = e->dur / 2;
+                gMsgCaption.dur = e->dur / 2;
             } else {
-                gMsgCueFx.dur = e->dur;
+                gMsgCaption.dur = e->dur;
             }
 #else
-            gMsgCueFx.dur = e->dur / 2;
+            gMsgCaption.dur = e->dur / 2;
 #endif
-            gMsgCueFx.index = e->fx;
-            gMsgCueFx.data = (s32 *)(base + tab[gMsgCueFx.index * 2]);
-            n = tab[gMsgCueFx.index * 2 + 1];
+            gMsgCaption.index = e->fx;
+            gMsgCaption.data = (s32 *)(base + tab[gMsgCaption.index * 2]);
+            n = tab[gMsgCaption.index * 2 + 1];
             pp = D_0023A950 + n - 1;
             for (i = 0; i < n; i++) {
-                create_text_message_unless_suppressed(0, 0, *pp + i * 0x16, Identity_S32(gMsgCueFx.dur), 0x18,
-                        base + gMsgCueFx.data[i]);
+                create_text_message_unless_suppressed(0, 0, *pp + i * 0x16, Identity_S32(gMsgCaption.dur), 0x18,
+                        base + gMsgCaption.data[i]);
             }
         }
         /* Move on to the next caption; 0xFFFF ends the list. */
@@ -132,10 +122,7 @@ void Msg_StartDueCues(void) {
    Kind 2 starts a backdrop colour change; it is not marked done. You see parts of the room appear or vanish as the
    message plays.
    The message clock counts in 60ths of a second; at half rate (normal play, 30 frames a second) both times are
-   halved before they are compared.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   halved before they are compared. */
 void Msg_RunDueActions(void) {
     MsgAction *e = D_0023BD6C;
     u16 t;
@@ -182,10 +169,7 @@ void Msg_RunDueActions(void) {
    played (gMsgWorkPtr), though the count of actions still comes from the scenario-start message's work (gMsgWork). It
    is one of the jobs Msg_Play runs in turn once a frame while a cutscene plays (a list of sixteen in each game).
    The message clock counts in 60ths of a second; at half rate (normal play, 30 frames a second) both times are
-   halved before they are compared.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   halved before they are compared. */
 void MsgPlay_RunDueActions(void) {
     MsgAction *e = D_0023BD6C;
     u16 t;
@@ -233,10 +217,8 @@ void MsgPlay_RunDueActions(void) {
    in turn once a frame while a cutscene plays.
    The message clock counts in 60ths of a second; at half rate (normal play, 30 frames a second) both times are
    halved before they are compared.
-   Name: worked out from what it does.
-   How the games differ: File 2 halves the caption time only at half rate; File 1 always halves it.
-   Games: Both games.
-   Versions: Japanese. */
+
+   How the games differ: File 2 halves the caption time only at half rate; File 1 always halves it. */
 void MsgPlay_StartDueCues(void) {
     MsgCue *e = gNextMsgCue;
     u16 t;
@@ -261,38 +243,38 @@ void MsgPlay_StartDueCues(void) {
            height on screen for that many lines; each further line is 22 pixels lower. */
         base = gOptions.speech;
         tab = (s32 *)(base + 4);
-        memset(&gMsgCueFx, 0, sizeof(gMsgCueFx));
+        memset(&gMsgCaption, 0, sizeof(gMsgCaption));
 #ifdef VERSION_F1_PAL
-        if (tab[gMsgCueFx.index * 2] != 0) {    /* SLES_515.89 reads the entry through the index it has just cleared */
+        if (tab[gMsgCaption.index * 2] != 0) { /* SLES_515.89 reads the entry through the index it has just cleared */
 #else
         if (*tab != 0) {
 #endif
 #ifdef VERSION_F2
             /* File 2 halves the duration only at the half frame rate. */
             if (gOptions.halfRate != 0) {
-                gMsgCueFx.dur = e->dur / 2;
+                gMsgCaption.dur = e->dur / 2;
             } else {
-                gMsgCueFx.dur = e->dur;
+                gMsgCaption.dur = e->dur;
             }
 #else
-            gMsgCueFx.dur = e->dur / 2;
+            gMsgCaption.dur = e->dur / 2;
 #endif
-            gMsgCueFx.index = e->fx;
-            gMsgCueFx.data = (s32 *)(base + tab[gMsgCueFx.index * 2]);
-            n = tab[gMsgCueFx.index * 2 + 1];
+            gMsgCaption.index = e->fx;
+            gMsgCaption.data = (s32 *)(base + tab[gMsgCaption.index * 2]);
+            n = tab[gMsgCaption.index * 2 + 1];
 #ifdef VERSION_F1_PAL
             if (n != 0 && n < 4) {    /* SLES_515.89 shows one to three lines only */
                 pp = D_0023A948 + n - 1;
                 for (i = 0; i < n; i++) {
-                    create_text_message_unless_suppressed(0, 0, *pp + i * 0x16, Identity_S32(gMsgCueFx.dur), 0x18,
-                            base + gMsgCueFx.data[i]);
+                    create_text_message_unless_suppressed(0, 0, *pp + i * 0x16, Identity_S32(gMsgCaption.dur), 0x18,
+                            base + gMsgCaption.data[i]);
                 }
             }
 #else
             pp = D_0023A948 + n - 1;
             for (i = 0; i < n; i++) {
-                create_text_message_unless_suppressed(0, 0, *pp + i * 0x16, Identity_S32(gMsgCueFx.dur), 0x18,
-                        base + gMsgCueFx.data[i]);
+                create_text_message_unless_suppressed(0, 0, *pp + i * 0x16, Identity_S32(gMsgCaption.dur), 0x18,
+                        base + gMsgCaption.data[i]);
             }
 #endif
         }
@@ -308,10 +290,7 @@ void MsgPlay_StartDueCues(void) {
 /* Starts the controller vibration of each vibration entry of the scenario-start message whose time has come, once
    (Msg_RunFrame, once a frame).
    The message clock counts in 60ths of a second; at half rate (normal play, 30 frames a second) both times are
-   halved before they are compared.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   halved before they are compared. */
 void Msg_StartDueVibrations(void) {
     MsgCall *e = gMsgCallList;
     u16 t;
@@ -337,10 +316,7 @@ void Msg_StartDueVibrations(void) {
 
 /* The same as Msg_StartDueVibrations for a message (cutscene) played in a room: timed by the clock of the message
    being played (gMsgWorkPtr). It is one of the jobs Msg_Play runs in turn once a frame while a cutscene plays; you
-   feel the controller shake at the moments the cutscene sets.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   feel the controller shake at the moments the cutscene sets. */
 void MsgPlay_StartDueVibrations(void) {
     MsgCall *e = gMsgCallList;
     u16 t;
@@ -365,15 +341,12 @@ void MsgPlay_StartDueVibrations(void) {
 }
 
 /* Counts the caption on screen down by one frame and clears it when its time runs out. Msg_RunFrame and Msg_Play
-   call it once a frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   call it once a frame. */
 void Msg_TickCue(void) {
-    MsgFx *fx = &gMsgCueFx;
+    MsgCaption *fx = &gMsgCaption;
     s16 d;
 
-    if (gMsgCueFx.dur != 0) {
+    if (gMsgCaption.dur != 0) {
         d = fx->dur - 1;
         fx->dur = d;
         if (d <= 0) {

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > char_step_ready_weapon_f1_decls.h */
+/* FILE 1 ONLY | include > char_step_ready_weapon_f1_decls.h */
 #ifndef CHAR_STEP_READY_WEAPON_F1_DECLS_H
 #define CHAR_STEP_READY_WEAPON_F1_DECLS_H
 

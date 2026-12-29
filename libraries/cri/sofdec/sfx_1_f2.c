@@ -2,17 +2,14 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > sfx_1_f2.c */
 /* CRI Sofdec effects: the CCS mark of a frame.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfx.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/sud.h"
 
 /* Says whether the present picture's extra data carries the "C" mark, which asks for colour correction (CRI's name for
    the mark is CCS; what the correction changes is not known yet).
    Name: CRI's, from Monster Hunter's symbol list, which names File 1's copy. The movie player asks it for each picture
-   while a movie plays (MWSFSFX_IsFrmCcs).
-   Games: File 2 only.
-   Versions: Japanese. */
+   while a movie plays (MWSFSFX_IsFrmCcs). */
 // src: DW4 src/cri/sfx.c SFX_GetExtFlag (the same bytes as this function, under the donor's name)
 int SFX_GetTypeCcs(SfxHn *hn) {
     /* Code note: both words are read from one place, as the original program does. */

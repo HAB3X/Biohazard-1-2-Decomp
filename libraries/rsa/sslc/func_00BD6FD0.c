@@ -13,8 +13,7 @@
    agree a shared key over an open line; object number (NID): SSL-C's own number for one standard name, such as an
    algorithm or a certificate field; error report a/b/c: a note kept in a list for a developer (no player sees it); a is
    the library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another part (2048
-   plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   plus that part's number). Other words: libraries/README.md. */
 
 /* Adapted from OpenSSL 0.9.1c, crypto/rsa/rsa_sign.c (RSA_verify). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -108,9 +107,7 @@ extern enum {
    @bug: when the allocation fails the cleanup path wipes the null buffer. SSLeay does the same.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in func_00BC65C0.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BC65C0.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BD6FD0.c func_00BD6FD0
 int rsa_verify_cb(int type, unsigned char *digest, unsigned int length, unsigned char *encoded,
                   unsigned int encodedLength, RSA *rsa) {

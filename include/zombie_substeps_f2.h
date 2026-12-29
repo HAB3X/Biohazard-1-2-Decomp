@@ -67,9 +67,9 @@ void Zombie_ThirdGrabConnect(ActorF2 *a);
 void Zombie_NextPhaseMotion25(Thing *t);
 void Zombie_ThirdGrabRelease(Thing *t);
 void Zombie_TurnGrabHalfTurn(Thing *t);
-void Zombie_TurnGrabSettle(Thing *t);
-void Zombie_TurnGrabReach(ActorF2 *a);
-void Zombie_TurnGrabFinish(ActorF2 *a);
+void Zombie_HalfTurnGrabLunge(Thing *t);
+void Zombie_HalfTurnGrabFace(ActorF2 *a);
+void Zombie_HalfTurnGrabCatch(ActorF2 *a);
 void Zombie_PlacedGrabStart(ActorF2 *a);
 void Zombie_PlacedGrabWait(ActorF2 *a);
 void Zombie_FinishGrab(ActorF2 *a);
@@ -141,7 +141,7 @@ void Zombie_StepLunge();
 
 /* The two-entry sub-step tables in MAIN. */
 void Zombie_RushStart(Thing *t);
-void Zombie_SlowToStop(ActorF2 *a);
+void Zombie_RushLoop(ActorF2 *a);
 void Zombie_PauseStart(Thing *t);
 void Zombie_PauseTick(ActorF2 *a);
 void Zombie_ReachForTargetStart(Thing *t);

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > thanatos_attack_f1_decls.h */
+/* FILE 1 ONLY | include > thanatos_attack_f1_decls.h */
 #ifndef THANATOS_ATTACK_F1_DECLS_H
 #define THANATOS_ATTACK_F1_DECLS_H
 

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > player_interaction_checks_f2_decls.h */
+/* FILE 2 ONLY | include > player_interaction_checks_f2_decls.h */
 #ifndef PLAYER_INTERACTION_CHECKS_F2_DECLS_H
 #define PLAYER_INTERACTION_CHECKS_F2_DECLS_H
 

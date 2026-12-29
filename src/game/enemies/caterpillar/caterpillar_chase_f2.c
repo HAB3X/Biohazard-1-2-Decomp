@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > caterpillar > caterpillar_chase_f2.c */
 /* The giant caterpillar (enemy type 10), File 2: crawling after its target. Times written as N / gFrameStep are N
-   60ths of a second (gFrameStep is 2 at the game's 30 frames a second): 60 / gFrameStep is 1 second.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   60ths of a second (gFrameStep is 2 at the game's 30 frames a second): 60 / gFrameStep is 1 second. */
 
 #include "common.h"
 #include "object.h"
@@ -15,24 +12,18 @@
 #include "enums/act_caterpillar.h"
 
 /* For the caterpillar of the first variant (def 0): it takes part in hits and collision again (its "left out"
-   switch, contactFlags, cleared) and plays its sound 146 (0x92). Caterpillar_ChaseTarget calls it each time the chase
+   switch, contactFlags, cleared) and starts its attack 146 (0x92). Caterpillar_ChaseTarget calls it each time the chase
    starts or starts again. The name (ours) is loose: the caterpillar is already in view; what changes is that it can
-   be hit and is heard again.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   be hit and is heard again. */
 static inline void show_itself(Thing *t) {
     if (t->def == 0) {
         t->contactFlags = 0;
-        Sound_StartFromBank((DrawObjFull *)t, 0x92, 1);
+        Attack_StartFromList((DrawObjFull *)t, 0x92, 1);
     }
 }
 
 /* Starts its chase motion (motion 3, its crawl), or moves it on by one frame when it is playing already.
-   Caterpillar_ChaseTarget calls it as the chase starts.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Caterpillar_ChaseTarget calls it as the chase starts. */
 static inline void start_crawl_motion(Thing *t) {
     if (gCaterpillarChaseMotion[0] != t->motionTracks[0].motion) {
         Caterpillar_SetMotion((ActorF2 *)t, 3, 0, 0.0f, 10.0f);
@@ -42,10 +33,7 @@ static inline void start_crawl_motion(Thing *t) {
 }
 
 /* Stops the chase: piece 3 (slow down and rest), motion 4, and it is left out of hits and collision again (the "left
-   out" switch, value 1 of contactFlags). Caterpillar_ChaseTarget calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   out" switch, value 1 of contactFlags). Caterpillar_ChaseTarget calls it. */
 static inline void stop_crawling(Thing *t) {
     t->act[2] = 3;
     t->contactFlags |= 1;
@@ -53,10 +41,7 @@ static inline void stop_crawling(Thing *t) {
 }
 
 /* Goes on to the next point of its route to the target, with 10 seconds to reach it (600 60ths of a second, so 300
-   frames at the game's 30 a second). Caterpillar_ChaseTarget calls it when it is within 50 game units of its goal.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   frames at the game's 30 a second). Caterpillar_ChaseTarget calls it when it is within 50 game units of its goal. */
 static inline void next_route_node(Thing *t) {
     t->node = t->nextNode;
     t->nextNode = Nav_NextPointInSight((u8 *)t, t->targetIndex, t->goalPos, gCaterpillarTarget->pos, t->pos);
@@ -64,15 +49,12 @@ static inline void next_route_node(Thing *t) {
 }
 
 /* How far the caterpillar is from its goal, in game units, measured across the floor (height left out). It keeps the
-   two parts of the gap, across (D_24B1EC) and along the depth (D_24B1E8), in two words of the game's data on the way.
-   Caterpillar_ChaseTarget calls it every frame it steers.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   two parts of the gap, across (gGoalGapX) and along the depth (gGoalGapZ), in two words of the game's data on the way.
+   Caterpillar_ChaseTarget calls it every frame it steers. */
 static inline f32 measure_goal_distance(Thing *t) {
-    D_24B1EC = t->goalPos[0] - t->pos[0];
-    D_24B1E8 = t->goalPos[2] - t->pos[2];
-    return Math_SafeSqrt(D_24B1EC * D_24B1EC + D_24B1E8 * D_24B1E8);
+    gGoalGapX = t->goalPos[0] - t->pos[0];
+    gGoalGapZ = t->goalPos[2] - t->pos[2];
+    return Math_SafeSqrt(gGoalGapX * gGoalGapX + gGoalGapZ * gGoalGapZ);
 }
 
 /* When its goal is not ahead of its head (seen from the head bone, within 0xF1B8, about 340 degrees), it stops to
@@ -101,7 +83,7 @@ static inline f32 measure_goal_distance(Thing *t) {
 
    Step map (act[2]):
      first  when a sight test (Enemy_GetSideInView) finds the target in a 20-degree view within 400 game
-            units, it attacks (Caterpillar_ChooseMoveFromTable2)
+            units, it attacks (Caterpillar_ChooseAttack)
      0xFF   pick the route point toward the goal (none: pick another move, Caterpillar_ChooseNextF2), start
             the chase motion, turn round if needed, and tell the other players (message 0x3B)
      0      start the chase motion again after a turn, with a one-second timer
@@ -115,11 +97,7 @@ static inline f32 measure_goal_distance(Thing *t) {
      15     wait until it may keep its target, then chase again
 
    Code note: the head bone's turn and place (its matrix) is copied whole each time, to a place of its own, as the
-   original does, so it rebuilds exactly.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   original does, so it rebuilds exactly. */
 void Caterpillar_ChaseTarget(Thing *t) {
     ChaseState *s = (ChaseState *)t;
     Vec3 from;
@@ -133,7 +111,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
     /* First: an attack when the target is close in front. */
     if (!(u8)Caterpillar_WaitIfNotRoomOwner(t) &&
         Enemy_GetSideInView((ActorF2 *)t, (ActorF2 *)gCaterpillarTarget, 0xE38, 0x16, 400.0f) &&
-        Caterpillar_ChooseMoveFromTable2((ActorF2 *)t)) {
+        Caterpillar_ChooseAttack((ActorF2 *)t)) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         return;
     }

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > geom_f2_decls.h */
+/* FILE 2 ONLY | include > geom_f2_decls.h */
 #ifndef GEOM_F2_DECLS_H
 #define GEOM_F2_DECLS_H
 

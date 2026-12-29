@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > shoulder_partner.c */
 /* A character taking a partner on its shoulder (action 1, step 0xA1): the two step together and turn, before they
-   walk on as a pair.
-
-   Games: Both games.
-   Versions: Japanese. */
+   walk on as a pair. */
 
 #include "grabbed.h"
 #include "shoulder_partner.h"
@@ -19,7 +16,6 @@
    Runs every frame while the character is in action 1, step 0xA1 (entry 0xA1 of both games' action 1 step tables;
    Char_HandleJointRequest starts it for request 3); you see the character take the partner's arm over its shoulder.
    In: o, the character. Out: nothing.
-   Name: worked out from what it does.
 
    Pieces (act[2]):
      0, 1  waits up to 5 seconds for the partner (piece 2 is set from outside this function)
@@ -35,10 +31,7 @@
 
    How the games differ: the partner's step (PARTNER_STEP) is the partner's act[3] in File 1 and the character's
    timer2 in File 2; File 1's carrier animation also goes by the partner's motion set; File 2's log entry adds the
-   NPC model.
-
-   Games: Both games.
-   Versions: Japanese. */
+   NPC model. */
 void Char_ShoulderPartner(DrawObjFull *o) {
     DrawObjFull *partner = Char_GetLinked(o);
     Vec3 beside;
@@ -46,7 +39,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
     u16 own;
     u16 theirs;
 
-    /* For this frame: nothing can hit it, its animation moves it its own distance, bit 0x10 (not known yet). */
+    /* For this frame: nobody pushes it, its animation moves it its own distance, bit 0x10 (not known yet). */
     o->moveFlags |= 0x1C;
     /* Something outside the step asked for a new animation: stand up at once, blending over 10 frames. */
     if (Char_TakeMotionChange(o)) {
@@ -95,7 +88,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
         o->timer0 = gOptions.halfRate ? 150 : 300;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -112,8 +105,8 @@ void Char_ShoulderPartner(DrawObjFull *o) {
     /* Piece 2: two seconds in which it cannot be hit (60 frames at 30 a second). When this machine runs the character
        and the partner is a player, record event 5 with the partner in the game's event log. Work out the spot beside
        the partner and the headings both turn to (the partner a quarter turn from the character), choose the partner's
-       step (2 when it is in danger, else 3), and start the first animations: the "partner is down" ones when its status
-       bit 8 is set. */
+       step (2 when it is in danger, else 3), and start the first animations: the "partner is dying" ones when its
+       status bit 8 is set. */
     case 2:
         partner->status |= STATUS_PAIRED;
         o->noHitTimer = gOptions.halfRate ? 60 : 120;
@@ -141,9 +134,9 @@ void Char_ShoulderPartner(DrawObjFull *o) {
             PARTNER_STEP(o, partner) = 3;
             o->timer3 = TOGETHER_FRAMES;
         }
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(partner);
         /* the first animations of the two lists (OWN_FIRST_MOTION and PARTNER_FIRST_MOTION, shoulder_partner.h): one
            pair when the partner is dying (mark 8 in its status), another when it is not */
@@ -198,8 +191,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         o->pos[1] = partner->pos[1];
         o->rot[0] = partner->rot[0];
         o->rot[2] = partner->rot[2];
-        /* line the two bodies up at bone 0xD: a helper still only in the original's machine code (its raw label
-           guesses it corrects the pair's pose from a timer) */
+        /* bends the character at bone 0xD as the pair's timer (timer0) runs down */
         Pair_TurnBoneByTimer(o);
         break;
     /* Piece 5: both animations play until the partner's ends. */

@@ -3,8 +3,7 @@
 /* netdnas: hashes the DER encoding of an object with the given digest. PAL ASN1_digest, adapted from SSLeay 0.9.1b,
    crypto/asn1/a_digest.c. See THIRD_PARTY.md.
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -76,9 +75,7 @@
    fingerprint method, and frees the packed copy. Out: 1, or 0 on failure. SSL-C's ASN1_digest: the disc check's list of
    names it shares with the secure web program (netdnas.lib.txt) gives ASN1_digest this address. That list already holds
    the name, so the C keeps the address name.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00B9D9A0.c func_00B9D9A0
 int func_006CE510(int (*encode)(char *, unsigned char **), const EVP_MD *method, char *data, unsigned char *digest,
                   unsigned int *digestLength) {

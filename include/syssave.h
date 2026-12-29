@@ -41,9 +41,9 @@ typedef struct {
     u32 unk4;               /* 0x04: the same */
     u8 unk8[0x10 - 8];
     u32 unk10[6];           /* 0x10: a bit per D_0035A080 entry; 6 is the room up to facts, not proven */
-    s32 facts[10];          /* 0x28: a bit per fact collected; 10 is the room up to itemBits, not proven */
-    s32 itemBits[0x10][2];  /* 0x50: per scenario, a bit per item found (Stats_GetItemsFoundPercent); 0x10 unproven */
-    u8 itemCount[0x10];     /* 0xD0: per scenario, how many items it has */
+    s32 facts[10];          /* 0x28: a bit per fact collected; 10 is the room up to eventBits, not proven */
+    s32 eventBits[0x10][2]; /* 0x50: per scenario, a bit per event done (Stats_GetEventsFoundPercent) */
+    u8 eventCount[0x10];    /* 0xD0: per scenario, how many events it has */
     PlayerBlock player[2];  /* 0xE0 */
     u32 fresh[5][5];        /* 0x13A8: by kind, a bit per collection entry got and not yet shown */
     u32 got[5][5];          /* 0x140C: by kind, a bit per collection entry got (unlock_collection_entry) */
@@ -54,8 +54,8 @@ typedef struct {
    run_character_step) reads it as SystemSaveF1. */
 /* One of a file block's 48 records. */
 typedef struct {
-    u16 unk0;               /* 0x00 */
-    u16 unk2;               /* 0x02 */
+    u16 plays;              /* 0x00: games played */
+    u16 clears;             /* 0x02 */
     u32 unk4[4][2];         /* 0x04: [0]s are the record pages' four times, in frames */
     u32 unk24[4][2];        /* 0x24: [0]s are its four amounts */
     u16 count[9][4];        /* 0x44 */
@@ -94,23 +94,23 @@ typedef struct {
     u8 costumeBits[8];      /* 0x0004: per character, a bit per extra costume unlocked (bits 0 and 1) */
     u32 extraCharacters[4]; /* 0x000C: a bit per extra character unlocked (128 bits) */
     u8 unlockBytes[8];      /* 0x001C: unlock bytes. A new game sets [0] to 1, [7] |= 3 and [4] to how many names
-                               it filled (init_new_game_state). The COLLECTION's extras set bits 1 and 4 of [3] and
-                               bits 4 and 8 of [7]. The title screen reads bit 0 of [3] (the game start sub-menu's
-                               second choice), bit 2 of [3] (the partner question) and bits 4 and 8 of [7] (HARD and
+                               it filled (init_new_game_state). The COLLECTION's extras set the bits worth 1 and 4 of
+                               [3] and 4 and 8 of [7]. The title screen reads 1 of [3] (the game start sub-menu's
+                               second choice), 4 of [3] (the partner question) and 4 and 8 of [7] (HARD and
                                VERY HARD); gSaveUnlockFlags is [3] by its own name. */
     s32 unk24[3][10];       /* 0x0024: per D_00306645, a bit per description (decode_description_name); 3 is not proven
                                */
     char names[48][24];     /* 0x009C: a new game prints gScenarioNamesJapanese[n] into names[D_00239F58[n]]
                                (init_new_game_state);
-                               24 bytes each (its stride); 48 is the room up to itemBits, not proven */
-    s32 itemBits[5][2];     /* 0x051C: per scenario, a bit per item found (Stats_GetItemsFoundPercent); 0x10 unproven */
+                               24 bytes each (its stride); 48 is the room up to eventBits, not proven */
+    s32 eventBits[5][2];    /* 0x051C: per scenario, a bit per event done (Stats_GetEventsFoundPercent) */
     u8 unk544[0x69C - 0x544];
-    u8 itemCount[5];        /* 0x069C: per scenario, how many items it has */
+    u8 eventCount[5];        /* 0x069C: per scenario, how many events it has */
     u8 unk6A1[0x6CC - 0x6A1];
     SaveBlock file[2];      /* 0x06CC */
     u32 unk4094[8];         /* 0x4094: a bit per document found (add_found_documents_to_save) */
     u8 unk40B4[0x40F4 - 0x40B4];
-    u32 seen[3][8];         /* 0x40F4: per character, a bit per record */
+    u32 bought[3][8];       /* 0x40F4: per character, a bit per record bought */
     ClearRun runs[8];       /* 0x4154: per character */
     u32 unk41B4;            /* 0x41B4: the record page's money */
     u8 unk41B8[0x4234 - 0x41B8];

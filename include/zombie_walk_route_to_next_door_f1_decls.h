@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > zombie_walk_route_to_next_door_f1_decls.h */
+/* FILE 1 ONLY | include > zombie_walk_route_to_next_door_f1_decls.h */
 #ifndef ZOMBIE_WALK_ROUTE_TO_NEXT_DOOR_F1_DECLS_H
 #define ZOMBIE_WALK_ROUTE_TO_NEXT_DOOR_F1_DECLS_H
 

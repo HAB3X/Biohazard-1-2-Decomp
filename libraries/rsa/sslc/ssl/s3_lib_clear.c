@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_lib_clear.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
-   ssl3_clear: resets SSL 3 connection state, keeping its buffers and handshake digests.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   ssl3_clear: resets SSL 3 connection state, keeping its buffers and handshake digests. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -63,26 +62,23 @@
  */
 
 /* the donor headers' and sources' names for these */
-#define ssl3_cleanup_tmp ssl3_tmp_free
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 #ifndef NOPROTO
 
-void ssl3_cleanup_tmp(SSL *s);
+void ssl3_tmp_free(SSL *s);
 
 #else
 
-void ssl3_cleanup_tmp();
+void ssl3_tmp_free();
 
 #endif
 /* SSL 3: resets a connection's SSL 3 state for a new connection, keeping its read and write areas and fingerprint
    records.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by tls1_clear; the library
-   reaches it through a table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   reaches it through a table of functions. */
 #line 467 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_clear
@@ -105,7 +101,7 @@ void ssl3_clear(s) SSL *s;
         Free(s->s3->rrec.comp);
         s->s3->rrec.comp = NULL;
     }
-    ssl3_cleanup_tmp(s);
+    ssl3_tmp_free(s);
 
     memset(s->s3, 0, sizeof(SSL3_CTX));
     s->s3->rbuf.alloc_size = rlen;
@@ -128,7 +124,7 @@ void ssl3_clear(s) SSL *s;
     s->s3->rrec.off = 0;
 }
 
-void ssl3_cleanup_tmp();
+void ssl3_tmp_free();
 
 #line 683 /* the line number is part of the binary */
 #line 729 /* the line number is part of the binary */

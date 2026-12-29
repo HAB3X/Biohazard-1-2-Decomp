@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > plaza_and_lobby_lists_f2_decls.h */
+/* FILE 2 ONLY | include > plaza_and_lobby_lists_f2_decls.h */
 #ifndef PLAZA_AND_LOBBY_LISTS_F2_DECLS_H
 #define PLAZA_AND_LOBBY_LISTS_F2_DECLS_H
 
@@ -19,6 +19,6 @@ void NetFront_ResetBackground();
 int LobbyReq_EnterLevels(u16 plaza, u16 lobby, u16 room, void (*done)());
 void CharChoice_Build(u8 *w);
 void show_notice_then_return_to_menu();
-extern NetPlazaInfo PlazaInfo[];
+extern NetPlazaInfo gRoomRecords[];
 
 #endif

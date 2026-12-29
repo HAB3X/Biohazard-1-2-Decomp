@@ -8,10 +8,7 @@
 
 /* Gives it its shapes back and has it choose: going away when it lost much health, an attack to the side its target is
    on, or the next move of its pattern.
-   Runs when Caterpillar_AttackDouble, Caterpillar_AttackSingle, Caterpillar_ChaseTarget and 15 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Caterpillar_AttackDouble, Caterpillar_AttackSingle, Caterpillar_ChaseTarget and 15 more call it. */
 void Caterpillar_ChooseNextF2(ActorF2 *o, s32 how) {
     u16 side;
 
@@ -21,7 +18,7 @@ void Caterpillar_ChooseNextF2(ActorF2 *o, s32 how) {
     o->contactFlags |= 1;
     o->shadowDef = D_249FA0[o->def];
     o->hitShape = D_249FA8[o->def];
-    *(FourFloats *)o->unkC8C = *D_007350C4[0][o->def];
+    *(FourFloats *)o->unkC8C = *gCaterpillarSpheres[0][o->def];
     *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
     *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
     o->unkD70 = 0;

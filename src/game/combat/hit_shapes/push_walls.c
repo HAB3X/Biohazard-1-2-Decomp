@@ -1,11 +1,11 @@
 /* BOTH GAMES | game > combat > hit shapes > push_walls.c */
 /* The wall that keeps the players behind the Queen Leech.
 
-   The game has room for one such wall (gPushWalls) and uses it for one kind only, kind 0. The Queen Leech turns it on
-   when it starts (set_push_wall) and off when it dies or leaves (clear_push_wall). While it is on, run_push_wall (once
-   a frame, from the frame's update in actor_pushing.c) calls push_players_behind_wall, which moves players with y below
-   -870 whose z is past the point 200 units before the leech's z back to that point: offline the players in the room on
-   screen, online only our own. clear_push_walls empties the table when a room is set up. */
+   The game has room for eight such walls (gPushWalls) but uses only the first, for one kind only, kind 0. The Queen
+   Leech turns it on when it starts (set_push_wall) and off when it dies or leaves (clear_push_wall). While it is on,
+   run_push_wall (once a frame, from the frame's update in actor_pushing.c) calls push_players_behind_wall, which moves
+   players with y below -870 whose z is past the point 200 units before the leech's z back to that point: offline the
+   players in the room on screen, online only our own. clear_push_walls empties the table when a room is set up. */
 
 #include "common.h"
 #include "options.h"
@@ -51,7 +51,8 @@ void set_push_wall(s8 kind, DrawObjFull **obj) {
 void clear_push_wall(s8 kind) {
     PushWall *wall;
 
-    if ((wall = (PushWall *)gPushWalls)->on == 1 && wall->kind == kind) {
+    wall = (PushWall *)gPushWalls;
+    if (wall->on == 1 && wall->kind == kind) {
         wall->on = 0;
     }
 }
@@ -76,10 +77,7 @@ void clear_push_walls(void) {
    When it runs: every frame the wall is active, from run_push_wall; the player feels the wall push them along.
    In: wall, whose obj is the actor that is the wall. Offline it holds back every player in the room on screen;
    online only our own player, whatever room they are in (each console moves its own). Each one it moves is marked
-   pushedBack, which makes a computer partner give up its way (walking.c).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   pushedBack, which makes a computer partner give up its way (walking.c). */
 void push_players_behind_wall(PushWall *wall) {
     DrawObjFull *o = wall->obj;
     u32 i;
@@ -112,7 +110,8 @@ void push_players_behind_wall(PushWall *wall) {
 void run_push_wall(void) {
     PushWall *wall;
 
-    if ((wall = (PushWall *)gPushWalls)->on != 0) {
+    wall = (PushWall *)gPushWalls;
+    if (wall->on != 0) {
         switch (wall->kind) {
         case 0:
             push_players_behind_wall(wall);

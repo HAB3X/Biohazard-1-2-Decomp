@@ -12,9 +12,9 @@ enum QueenLeechAction {
     /* step_tables.c: entry 0 of the action table D_006FB870 is QueenLeech_Init; File 2: step_tables.c: entry 0 of
        the action table D_006FB870 is QueenLeech_Init */
     QUEEN_LEECH_ACT_INIT = 0,
-    /* step_tables.c: entry 1 of the action table D_006FB870 is QueenLeech_RunMovingAction; File 2: step_tables.c:
-       entry 1 of the action table D_006FB870 is QueenLeech_RunMovingAction */
-    QUEEN_LEECH_ACT_RUN_MOVING_ACTION = 1,
+    /* step_tables.c: entry 1 of the action table D_006FB870 is QueenLeech_RunWaitAction; File 2: step_tables.c:
+       entry 1 of the action table D_006FB870 is QueenLeech_RunWaitAction */
+    QUEEN_LEECH_ACT_RUN_WAIT_ACTION = 1,
     /* step_tables.c: entry 2 of the action table D_006FB870 is QueenLeech_RunAttackAction; File 2: step_tables.c:
        entry 2 of the action table D_006FB870 is QueenLeech_RunAttackAction */
     QUEEN_LEECH_ACT_RUN_ATTACK_ACTION = 2,

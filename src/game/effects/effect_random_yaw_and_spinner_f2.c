@@ -1,18 +1,15 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > effects > effect_random_yaw_and_spinner_f2.c */
-/* Effects (File 2): the simple every-frame update most effects use, and a falling, spinning piece.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Effects (File 2): the simple every-frame update most effects use, and a falling, spinning piece. */
 
 #include "common.h"
+#include "effect_switches.h"
 #include "object.h"
 #include "effect.h"
 #include "thing.h"
 #include "crow_actions.h"
 #include "game_effects_pool_decls.h"
 #include "game_types.h"
-
-/* The effect's child records: their ids, then their parts. */
 
 typedef struct {
     s8 active;          /* 0x000 */
@@ -55,10 +52,7 @@ s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
 /* The every-frame update most simple effects use (splashes, followers and others, as their spawners set it): on its
    first frame it shows the effect at its offset, turned a random way when the effect's switch 0x80 ("turn at random")
    is on. Each frame it places its parts from their tracks; it ends when its time (60ths of a second, 2 off each
-   frame) runs out.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   frame) runs out. */
 void Effect_UpdateSimple(Obj250L *e) {
     PartList *list;
     s32 i;
@@ -72,9 +66,9 @@ void Effect_UpdateSimple(Obj250L *e) {
         e->pos.y = e->ofs[1];
         e->pos.z = e->ofs[2];
         /* Switch 0x80: pick a random heading, and switch on switch 2, which tells the part reader to use it. */
-        if (e->unk23E & 0x80) {
-            e->unk92 = random_number(1);
-            e->unk23E |= 2;
+        if (e->placeFlags & EFFECT_PLACE_RANDOM_YAW) {
+            e->rot[1] = random_number(1);
+            e->placeFlags |= EFFECT_PLACE_TURNED;
         }
     }
     list = (PartList *)e->partIds;
@@ -86,7 +80,7 @@ void Effect_UpdateSimple(Obj250L *e) {
     for (i = 0; i < e->nparts; i++) {
         s32 id = list->id[i];
 
-        e->unkF4[i] = Eff_SampleChildTrack(e, list->part[i], id, e->unk23E);
+        e->unkF4[i] = Eff_SampleChildTrack(e, list->part[i], id, e->placeFlags);
     }
     e->timer1 -= 2;
     e->timer2 += 2;
@@ -97,10 +91,7 @@ void Effect_UpdateSimple(Obj250L *e) {
    (frames) lasts it also drifts sideways; when the flight ends it picks a new fall speed (1.6 to 3.7 game units a
    frame, downward) and pull (0 to 0.21 game units a frame, added to the fall speed each frame) at random. It ends
    when its life (60ths of a second, 2 off each frame) runs out. No code calls it by name: the code that starts an
-   effect stores it as that effect's every-frame update.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   effect stores it as that effect's every-frame update. */
 void Effect_UpdateFallingSpinner(DropFx *e) {
     PartList *list;
     s32 i;
@@ -114,7 +105,7 @@ void Effect_UpdateFallingSpinner(DropFx *e) {
            them is not known yet. Then keep where its animation data starts, read from its definition. */
         e->kind = 0x12;
         e->visible = 0; /* not drawn */
-        e->flags |= 0x8000;
+        e->flags |= EFFECT_IN_WORLD;
         e->unk1F8 = *(s32 *)(e->def + 0x18);
         e->pos = *(Vec3 *)e->ofs;
         e->rot[2] = 0;

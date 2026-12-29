@@ -7,10 +7,7 @@
 
 /* Turns to the nearest player it can go for and starts the step that fits how far it has to turn. Returns 1 when it
    does.
-   Runs when Enemy44_ChooseStep and Enemy44_ChooseNextStep call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy44_ChooseStep and Enemy44_ChooseNextStep call it. */
 s8 Enemy44_AnswerNearestPlayer(ActorF2 *o) {
     f32 far = 10000;
     s32 i;
@@ -22,8 +19,8 @@ s8 Enemy44_AnswerNearestPlayer(ActorF2 *o) {
     if (gGame.playerNo != get_first_room_owner(o->room)) {
         return 0;
     }
-    for (i = 0; i < D_0024AFCC; i++, p++) {
-        if (p->active != 0 && p->visible != 0 && !(((ActorF2 *)p)->unkBB8 & 0x8DC8) && !Char_IsOutOfGame(p, 0)) {
+    for (i = 0; i < gCharacterCount; i++, p++) {
+        if (p->active != 0 && p->visible != 0 && !(((ActorF2 *)p)->status & 0x8DC8) && !Char_IsOutOfGame(p, 0)) {
             d = Enemy_GetPlayerDistance(o, (s8)i);
             if (d < far) {
                 far = d;
@@ -34,24 +31,24 @@ s8 Enemy44_AnswerNearestPlayer(ActorF2 *o) {
     if (best >= 0) {
         turn = Enemy44_GetTurnTo(o, &gPlayers[best]);
         if (turn <= -0x6000 || turn >= 0x6000) {
-            func_0070DE40(o, 2, 3);
+            Enemy44_SetAction(o, 2, 3);
         } else if (turn >= -0x2000 && turn <= 0x2000) {
-            func_0070DE40(o, 1, 7);
+            Enemy44_SetAction(o, 1, 7);
             o->act[2] = 10;
         } else {
-            func_0070DE40(o, 1, 7);
+            Enemy44_SetAction(o, 1, 7);
         }
         o->act[3] = best & 3;
-        if (o->unkBCA == 0) {
-            o->unkBCA = 1;
+        if (o->params[6] == 0) {
+            o->params[6] = 1;
         }
         return 1;
     }
-    if (o->unkBCA > 0) {
-        func_0070DE40(o, 2, 3);
+    if (o->params[6] > 0) {
+        Enemy44_SetAction(o, 2, 3);
         o->act[3] = 4;
-        if (o->unkBCA == 0) {
-            o->unkBCA = 1;
+        if (o->params[6] == 0) {
+            o->params[6] = 1;
         }
         return 1;
     }
@@ -59,10 +56,7 @@ s8 Enemy44_AnswerNearestPlayer(ActorF2 *o) {
 }
 
 /* Watches a player, wakes the three actors that wait for it, then sends its six parts one by one.
-   Runs as entry 3 of the table that Enemy44_RunUntouchableAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 3 of the table that Enemy44_RunAttackAction reads. */
 void Enemy44_StepSendParts(ActorF2 *o) {
     Vec3 back;
     Vec3 mouth;
@@ -72,20 +66,21 @@ void Enemy44_StepSendParts(ActorF2 *o) {
         o->act[2]++;
         Enemy44_PickMotion(o, 0, 0x14);
         o->unkC56 = o->act[3];
-        if (o->unkC56 < D_0024AFCC) {
-            *(Vec3 *)&o->unkD18 = D_00476E08[o->unkC56].v;
+        if (o->unkC56 < gCharacterCount) {
+            /* match: gPlayers[..].pos by its own address; through gPlayers three instructions differ. */
+            *(Vec3 *)o->spot = D_00476E08[o->unkC56].v;
         } else {
             back = D_00750860;
             flvecRotY(&back, 6.2831855f * (s32)(u16)o->rot[1] / 65536.0f);
             Vec3_Add(&back, &back, o->pos);
-            *(Vec3 *)&o->unkD18 = back;
+            *(Vec3 *)o->spot = back;
         }
-        o->timer1 += (s16)((s16)o->unk1EC / gFrameStep);
+        o->timer1 += (s16)((s16)o->motionLoopFrame / gFrameStep);
         if (gGame.playerNo == get_first_room_owner(o->room)) {
-            if (o->unkBCA > 0) {
-                o->unkBCA--;
+            if (o->params[6] > 0) {
+                o->params[6]--;
             }
-            if (o->unkBCA <= 0) {
+            if (o->params[6] <= 0) {
                 ((Enemy44Work *)o)->rest = random_number(1) % 180 + 120;
             }
         }
@@ -96,18 +91,18 @@ void Enemy44_StepSendParts(ActorF2 *o) {
         }
         Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         if (Motion_PassesFrame((DrawObjFull *)o, 0, 40.0f, 1.0f) != 0) {
-            func_0070FDC0(o, 0);
+            Enemy44_WakeThrownPart(o, 0);
         } else if (Motion_PassesFrame((DrawObjFull *)o, 0, 50.0f, 1.0f) != 0) {
-            func_0070FDC0(o, 1);
+            Enemy44_WakeThrownPart(o, 1);
         } else if (Motion_PassesFrame((DrawObjFull *)o, 0, 60.0f, 1.0f) != 0) {
-            func_0070FDC0(o, 2);
+            Enemy44_WakeThrownPart(o, 2);
         }
         break;
     case 2:
         o->act[2]++;
         o->contactFlags &= ~1;
         Enemy44_PickMotion(o, 0, 0x16);
-        o->unkBC5 = 0;
+        o->params[1] = 0;
         break;
     case 3:
         if (Motion_PassesFrame((DrawObjFull *)o, 0, 12.0f, 1.0f) != 0) {
@@ -115,16 +110,16 @@ void Enemy44_StepSendParts(ActorF2 *o) {
             flvecApplyMat33(&mouth, &mouth, ((ModelHead *)o->model)->head);
             Vec3_Add(&mouth, &mouth, ((ModelHead *)o->model)->head->pos);
             Effect_SpawnSpill(o, &mouth, 0);
-            Enemy44_SendPart(o, o->unkBC5);
-            o->unkBC5++;
+            Enemy44_SendPart(o, o->params[1]);
+            o->params[1]++;
         } else if (Motion_PassesFrame((DrawObjFull *)o, 0, 16.0f, 1.0f) != 0) {
-            Enemy44_SendPart(o, o->unkBC5);
-            o->unkBC5++;
+            Enemy44_SendPart(o, o->params[1]);
+            o->params[1]++;
         } else if (Motion_PassesFrame((DrawObjFull *)o, 0, 20.0f, 1.0f) != 0) {
-            Enemy44_SendPart(o, o->unkBC5);
-            o->unkBC5++;
+            Enemy44_SendPart(o, o->params[1]);
+            o->params[1]++;
         } else if (Motion_PassesFrame((DrawObjFull *)o, 0, 38.0f, 1.0f) != 0) {
-            if (o->unkBC5 < 6) {
+            if (o->params[1] < 6) {
                 Enemy44_PickMotion(o, 3, 0x16);
                 break;
             }
@@ -143,10 +138,7 @@ void Enemy44_StepSendParts(ActorF2 *o) {
 }
 
 /* Runs the motions of its body and its mouth; while it stands or walks the next motion follows by itself.
-   Runs when Enemy44_CheckScriptedDeath, Enemy44_StepAppear, Enemy44_StepChase and 14 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy44_CheckScriptedKnockDown, Enemy44_StepStrike, Enemy44_StepChase and 14 more call it. */
 s8 Enemy44_AdvanceMotions(Thing *t, f32 speed) {
     ActorF2 *o = (ActorF2 *)t;
     s32 next = 0;
@@ -175,47 +167,38 @@ s8 Enemy44_AdvanceMotions(Thing *t, f32 speed) {
     return done;
 }
 
-/* Runs a step of an action in which nothing touches its body.
-   Runs as entry 2 of the table that Enemy44_Update reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Enemy44_RunUntouchableAction(ActorF2 *o) {
+/* Action 2, attacking: puts its normal body sphere back as a step starts, and runs the step.
+   Runs as entry 2 of the table that Enemy44_Update reads. */
+void Enemy44_RunAttackAction(ActorF2 *o) {
     if (o->act[2] == 0) {
-        *(FourFloats *)&o->unkC8C = *D_0024A608[0];
-        *(FourFloats *)o->sphere = *(FourFloats *)&o->unkC8C;
+        *(FourFloats *)&o->bodySphere = *D_0024A608[0];
+        *(FourFloats *)o->sphere = *(FourFloats *)&o->bodySphere;
         *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
     }
-    D_00750820[o->act[1]](o);
+    gEnemy44AttackSteps[o->act[1]](o);
 }
 
-/* Plays the motion with which it appears, then begins to watch.
-   Runs as entry 0 of the table that Enemy44_RunUntouchableAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Enemy44_StepAppear(ActorF2 *o) {
+/* Strikes a target that is near: its touch hurts while the motion plays; then it begins to watch.
+   Runs as entry 0 of the table that Enemy44_RunAttackAction reads. */
+void Enemy44_StepStrike(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
         Enemy44_PickMotion(o, 0, 10);
         o->contactFlags &= ~1;
-        Sound_StartFromBank(o, 0x4B, 1);
+        Attack_StartFromList(o, 0x4B, 1);
         break;
     case 1:
         if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0) {
             o->contactFlags |= 1;
-            func_0070DE40(o, 1, 2);
+            Enemy44_SetAction(o, 1, 2);
         }
         break;
     }
 }
 
 /* Has it change to the glow it is to have, in as many frames as that is far.
-   Runs when Enemy44_StepHurt, Enemy44_TakeHit, Enemy44_UpdateGlow and 1 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy44_StepHurt, Enemy44_TakeHit, Enemy44_UpdateGlow and 1 more call it. */
 void Enemy44_StartGlowChange(ActorF2 *o) {
     Enemy44Work *t = (Enemy44Work *)o;
     f32 d = t->glowTo - t->glow;
@@ -232,10 +215,7 @@ void Enemy44_StartGlowChange(ActorF2 *o) {
 }
 
 /* Changes its glow a step, tells the others when it has gone, and sizes and lights its body by it; dead, it goes dark.
-   Runs when Enemy44_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy44_Update calls it. */
 void Enemy44_UpdateGlow(ActorF2 *o) {
     Enemy44Work *w = (Enemy44Work *)o;
     f32 base;
@@ -263,9 +243,9 @@ void Enemy44_UpdateGlow(ActorF2 *o) {
             if (gGame.playerNo == get_first_room_owner(o->room)) {
                 ((Enemy44Work *)o)->rest = 0;
                 if (o->act[0] == 2 && o->act[1] == 3) {
-                    o->unkBCA = 2;
+                    o->params[6] = 2;
                 } else {
-                    o->unkBCA = 3;
+                    o->params[6] = 3;
                 }
             }
         }

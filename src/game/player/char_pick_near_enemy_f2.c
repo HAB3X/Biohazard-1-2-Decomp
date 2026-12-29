@@ -20,10 +20,7 @@ static inline f32 *Enemy_GetMiddle(ActorF2 *e) {
 
 /* The nearest enemy within `range` that the character sees, near enough in height and to the front, and keeps its set;
    NULL when there is none.
-   Runs when Char_PickAimTarget calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_PickAimTarget calls it. */
 ActorF2 *Char_PickEnemyInReach(ActorF2 *o, f32 range) {
     Relation *rel;
     u8 *ids;

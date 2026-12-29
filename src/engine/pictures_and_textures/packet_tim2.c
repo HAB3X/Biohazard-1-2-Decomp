@@ -4,10 +4,7 @@
    and height of the last, drawn when the thing is far away.
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/packet_tim2.c. The defines below give the donor's names to
-   symbols the game's lists name otherwise.
-
-   Games: Both games.
-   Versions: Japanese. */
+   symbols the game's lists name otherwise. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define Tim2_GetClut plTIM2GetPaletteAddressFromImage
 #define Mem_GetAddr flPS2GetSystemBuffAdrs
@@ -25,8 +22,6 @@
 
 #include "capcom/common_9.h"
 #include "capcom/texture.h"
-#include "capcom/dma.h"
-#include "capcom/pad_2.h"
 #include "capcom/syswork.h"
 #include "capcom/packet_tim2.h"
 #include "capcom/mem_util.h"
@@ -37,9 +32,7 @@
    palette too. Answers the texture's handle (its number) in the low 16 bits and the palette's (0 if none) in the high
    16; 0 when the file is not TIM2. mode goes to the texture and palette set-up calls. Runs when a picture file is
    loaded into the resource cache (rescache_alloc_load_variantA).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x00180210
 u32 Tex_CreateFromTim2(u8 *file, s32 mode) {
     Image levels[7];
@@ -72,7 +65,8 @@ u32 Tex_CreateFromTim2(u8 *file, s32 mode) {
     levelHeight = texRec->height;
     for (i = 0; i <= lastLevel; i++) {
         /* Each level by its pixel format: 0 4-bit, 1 8-bit (both reordered into the chip's layout when the record asks,
-           "swizzled"), 2 16-bit, 3 and 4 32-bit (4 with its see-through values changed to the chip's range). */
+           "swizzled"), 2 16-bit, 3 24-bit (copied as 4 bytes a pixel), 4 32-bit (its see-through values changed to the
+           chip's range). */
         switch (levels[i].bpp) {
         case 0: /* 4 bits */
             size = (levelWidth * levelHeight) >> 1;

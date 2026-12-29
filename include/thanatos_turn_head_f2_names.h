@@ -19,9 +19,9 @@ typedef struct {
 
 extern u16 D_007502C0[];
 extern HeadPoseRow D_0071A0A0[];
-extern ActorF2 *D_24B2C4;
-extern ActorF2 *D_24B2EC;
-extern s16 D_24B2D0;
+extern ActorF2 *gEnemy41Target;
+extern ActorF2 *gEnemy41TargetB;
+extern s16 gEnemy41Loop;
 extern s16 D_24B2F8;
 /* match: Enemy_IsHiddenFromPlayer and Coll_IsBlockedOnGrid0 are not declared here: their answers are read as whole
    ints. */

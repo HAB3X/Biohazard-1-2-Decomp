@@ -5,8 +5,7 @@
    overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB1A28.c.
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006F0A40 func_006E0178
@@ -25,9 +24,7 @@ extern char D_00775FC0[]; /* "./pubkey/dh/../../pubkey/dh/dh_meth.c" */
    frees the record's PK record (unk0C), its list of named values (unk04) and the record itself. SSL-C's DH_free: the
    disc check's list of names it shares with the secure web program (netdnas.lib.txt) gives DH_free this address. That
    list already holds the name, so the C keeps the address name.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00BB1A28.c func_00BB1A28
 void func_006E1EF0(SslcDh *dh) {
     if (dh != NULL) {

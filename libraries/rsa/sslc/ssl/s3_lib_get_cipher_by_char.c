@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_lib_get_cipher_by_char.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
-   ssl3_get_cipher_by_char: finds an SSL 3 cipher by its two wire bytes, sorting the table on first use.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   ssl3_get_cipher_by_char: finds an SSL 3 cipher by its two wire bytes, sorting the table on first use. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -88,9 +87,7 @@ extern SSL_CIPHER *D_00720820[SSL3_NUM_CIPHERS];
    it is unknown or not usable.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
-   ssl23_get_cipher_by_char; the library reaches it through a table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl23_get_cipher_by_char; the library reaches it through a table of functions. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_get_cipher_by_char
 SSL_CIPHER *ssl3_get_cipher_by_char(p)
 unsigned char *p;

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_get_long.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_get_long.c). BER_ITEM_get_long: reads a BER
    INTEGER item into a long.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
@@ -13,9 +12,7 @@
    when it is too long to fit (more than 8 bytes). Negative numbers are stored with their top bit set and are read as
    such. A whole number is kind 2.
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. op_asn1_get calls it while the
-   online security code reads a certificate or key.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   online security code reads a certificate or key. */
 // src: OPENBN ref/rcom-1.1.0/ber_get_long.c BER_ITEM_get_long
 int BER_ITEM_get_long(BER_ITEM *item, long *outVal) {
     int status;

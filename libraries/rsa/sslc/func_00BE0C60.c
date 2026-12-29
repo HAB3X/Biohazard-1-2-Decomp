@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    i2d_X509_REVOKED: DER encoding of one revoked-certificate entry.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE0C60.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -24,9 +23,7 @@ extern int i2d_X509_EXTENSION(X509_EXTENSION *a, unsigned char **pp);
    `*pp` past them; with no `pp` it only works out the length. Out: the length in bytes.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); i2d_X509_CRL_INFO passes it on to
-   be called.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   be called. */
 // src: PES6 src/overlays/https/func_00BE0C60.c func_00BE0C60
 int i2d_X509_REVOKED(X509_REVOKED *a, unsigned char **pp) {
     int r = 0;

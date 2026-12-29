@@ -3,7 +3,7 @@
 /* The line SLES_515.89 shows when a character asks for an item or offers one.
 
    The PAL disc of File 1 was built from later code than the Japanese one. Its text puts the character's name
-   inside the sentence (at a <xy> tag), as File 2's does, so the function below is File 2's
+   inside the sentence (at a three-letter tag that starts with <), as File 2's does, so the function below is File 2's
    (src/menus/inventory_map_and_files/item_asking_notices_f2.c); the Japanese File 1 has show_item_use_message
    (src/menus/inventory_map_and_files/files_and_map_10_f1.c) in its place. */
 

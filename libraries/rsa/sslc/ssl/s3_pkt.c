@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_pkt.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_pkt.c).
    The SSL 3 and TLS record layer: reading, checking and decrypting records, building and sending them, applying a
-   change of cipher, and sending alerts.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   change of cipher, and sending alerts. */
 
 /* ssl/s3_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -89,9 +88,7 @@ int do_change_cipher_spec();
    @bug: both branches of the final test add n to packet_length, where a read that does not extend should set it;
    harmless while the caller clears it.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_get_record.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_get_record. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_read_n
 int ssl3_read_n(s, n, max, extend)
 SSL *s;
@@ -188,9 +185,7 @@ int extend;
    checks its fingerprint and strips it. Out: 1 with the record ready; 0 or less while more data is needed or on an
    error (an alert is sent).
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_read_bytes.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_read_bytes. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_get_record
 #line 190
 
@@ -397,9 +392,7 @@ err:
    is still under way. Out: the total written, or the failing step's answer.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_do_write and
-   ssl3_write.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl3_write. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_write_bytes
 #line 425
 
@@ -484,9 +477,7 @@ int len;
    in use, all scrambled, and sends it. Out: the bytes of the caller's data taken, or -1.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_dispatch_alert and
-   ssl3_write_bytes.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl3_write_bytes. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_lwrite
 int ssl3_lwrite(s, type, buf, len)
 SSL *s;
@@ -587,9 +578,7 @@ err:
 /* SSL 3: goes on sending a record that could not all go last time. The caller must pass the same data again. Out:
    the count first promised when all of it went; the channel's answer when not.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_lwrite.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_lwrite. */
 #line 689 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_write_pending
@@ -603,7 +592,7 @@ unsigned int len;
 {
     int i;
 
-    /* The retry must pass the same data (XXXX is the original's note). */
+    /* The retry must pass the same data. */
     if ((s->s3->wpend_tot > (int)len) || (s->s3->wpend_buf != buf) || (s->s3->wpend_type != type)) {
         SSLerr(160, SSL_R_BAD_WRITE_RETRY); /* error note: ssl3_write_pending, "bad write retry" */
         return (-1);
@@ -634,9 +623,7 @@ unsigned int len;
 /* SSL 3: acts on the other side's "from here on I use the new keys" message: switches reading to the new keys and
    works out the fingerprint the other side's closing message must carry. Out: 1, or 0 on failure.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_read_bytes.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_read_bytes. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c do_change_cipher_spec
 int do_change_cipher_spec(s)
 SSL *s;
@@ -704,9 +691,7 @@ SSL *s;
    version does not send.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
-   ssl3_check_cert_and_algorithm, ssl3_enc, ssl3_get_certificate_request and others.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl3_check_cert_and_algorithm, ssl3_enc, ssl3_get_certificate_request and others. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_send_alert
 int ssl3_send_alert(s, level, desc)
 SSL *s;
@@ -729,7 +714,7 @@ int desc;
     s->s3->alert_dispatch = 1;
     s->s3->send_alert[0] = level;
     s->s3->send_alert[1] = desc;
-    if (s->s3->wbuf.left == 0) { /* data still being written out */
+    if (s->s3->wbuf.left == 0) { /* nothing half-sent */
         ret = ssl3_dispatch_alert(s);
     } else {
         /* data still being written out, we will get written
@@ -743,9 +728,7 @@ int desc;
    answer.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_lwrite,
-   ssl3_send_alert and ssl3_shutdown.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl3_send_alert and ssl3_shutdown. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_dispatch_alert
 int ssl3_dispatch_alert(s)
 SSL *s;

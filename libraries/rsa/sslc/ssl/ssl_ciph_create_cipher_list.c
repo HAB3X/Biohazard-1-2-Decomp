@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_ciph_create_cipher_list.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_ciph.c).
    ssl_create_cipher_list: builds the ordered cipher list from a rule string of names, aliases and hex identifiers,
-   leaving out algorithms that are not available.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   leaving out algorithms that are not available. */
 
 /* ssl/ssl_ciph.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -65,7 +64,6 @@
 
 /* the donor headers' and sources' names for these */
 #define cipher_aliases D_00719378
-#define cmp_by_id cmp_by_num
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
@@ -217,7 +215,7 @@ void load_ciphers();
 
 int cmp_by_name();
 
-int cmp_by_id();
+int cmp_by_num();
 
 void load_ciphers();
 
@@ -230,9 +228,7 @@ void ll_append_tail();
    library can use, then applies each rule in turn (add, remove, move to the end, delete for good). It also makes the
    copy sorted by identity. Out: the list, or nothing with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_CTX_new.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_CTX_new. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c ssl_create_cipher_list
 #line 309
 
@@ -318,7 +314,7 @@ char *str;
     if ((ca_list = (STACK *)sk_new(cmp_by_name)) == NULL) {
         goto err;
     }
-    if ((ca_list2 = (STACK *)sk_new(cmp_by_id)) == NULL) {
+    if ((ca_list2 = (STACK *)sk_new(cmp_by_num)) == NULL) {
         goto err;
     }
     if ((list = (CIPHER_ORDER *)Malloc(sizeof(CIPHER_ORDER) * num + 1)) == NULL) {

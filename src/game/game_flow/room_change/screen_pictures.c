@@ -34,15 +34,6 @@ typedef struct {
 } SpriteBox;
 
 
-/* What RoomChange_DrawSprites draws a picture at. */
-typedef struct {
-    s32 unk0;
-    s16 unk4;
-    s16 unk6;
-    s16 w;
-    s16 h;
-} SpriteAt;
-
 extern SpritePicW D_006D8F80[];
 /* gNpcIdRecords: one 12-byte row for each NPC character (id, a character number, its health and speed
    bands, a float), ending with id 999. Its readers settle what it is: this file and the results screens find a row by
@@ -54,7 +45,7 @@ extern Entry358F00 gNpcIdRecords[];        /* ends with id 999 */
 extern SpritePicW gPlayersListRows[];
 s32 Sprite2D_DrawTexRectScreen();
 s32 Sprite2D_DrawRectScreen();
-void RoomChange_DrawSprites(void *pic, SpriteAt *at, s32 n, u32 color, s32 a);
+void ResultScreen_DrawSpritesFromPicture(void *sprites, SpritePicW *picture, s32 n, u32 color, s32 opaque);
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: this function and its
    neighbours were built with size optimisation off (the default here is on). */
@@ -131,7 +122,7 @@ test:
 #pragma pop
 
 /* Returns the index of an id in gNpcIdRecords, the list of custom NPC records (initialize_custom_actor reads it too;
-   the single overlay has the same loop as find_single_picture_index), or 999 when it is not there.
+   the single overlay has the same loop as NpcRecord_FindIndexOffline), or 999 when it is not there.
    Both games. */
 u16 NpcRecord_FindIndex(u16 id) {
     u16 r = 999;
@@ -170,7 +161,7 @@ void SaveNotice_LoadPicture(void) {
 
     if (rescache_lookup_current(0x2600) == 0) {
         buf = (void *)gOptions.workMemory;
-        if (gfx_decode_image_dispatch(D_0070AC40, buf, 1, 0) != 0) {
+        if (Archive_ReadFile(D_0070AC40, buf, 1, 0) != 0) {
             rescache_alloc_load_variantA(0x2600, buf);
         }
     }
@@ -200,14 +191,14 @@ void ErrorPicture_Draw(void) {
 /* Draws the results screen's cursor picture and its two sprites and steps the cursor's animation.
    Both games. */
 void ResultScreen_DrawCursor(void) {
-    SpriteAt at;
+    SpritePicW picture;
 
-    at.unk0 = 5;
-    at.unk4 = gResultWork->cursorFrame;
-    at.w = 0x20;
-    at.h = 0x19;
-    at.unk6 = 0;
-    RoomChange_DrawSprites(D_006D9A78, &at, 1, 0xFF804000, 0);
+    picture.tex = 5;
+    picture.u = gResultWork->cursorFrame;
+    picture.w = 0x20;
+    picture.h = 0x19;
+    picture.v = 0;
+    ResultScreen_DrawSpritesFromPicture(D_006D9A78, &picture, 1, 0xFF804000, 0);
     ScreenSprites_Draw(D_006D9A60, 2, -1, 0);
     gResultWork->cursorFrame = (gResultWork->cursorFrame + 1) & 0x1F;
 }
@@ -215,14 +206,14 @@ void ResultScreen_DrawCursor(void) {
 /* Draws a 32 by 32 picture of the picture table with the cursor's animation and steps it.
    Both games. */
 void ResultScreen_DrawPictureCursor(u16 n) {
-    SpriteAt at;
+    SpritePicW picture;
 
-    at.unk0 = 5;
-    at.unk4 = gResultWork->cursorFrame;
-    at.w = 0x20;
-    at.h = 0x20;
-    at.unk6 = 0;
-    RoomChange_DrawSprites(&gPlayersListRows[n + 5], &at, 1, 0xFF804000, 0);
+    picture.tex = 5;
+    picture.u = gResultWork->cursorFrame;
+    picture.w = 0x20;
+    picture.h = 0x20;
+    picture.v = 0;
+    ResultScreen_DrawSpritesFromPicture(&gPlayersListRows[n + 5], &picture, 1, 0xFF804000, 0);
     gResultWork->cursorFrame = (gResultWork->cursorFrame + 1) & 0x1F;
 }
 
@@ -234,7 +225,7 @@ void ErrorPicture_Load(void) {
     TexCache_FreeAll();
     if (rescache_lookup_current(ERROR_PICTURE) == 0) {
         buf = (void *)gOptions.workMemory;
-        if (gfx_decode_image_dispatch(D_0070A7A0, buf, 1, 0) != 0) {
+        if (Archive_ReadFile(D_0070A7A0, buf, 1, 0) != 0) {
             rescache_alloc_load_variantA(ERROR_PICTURE, buf);
         }
     }

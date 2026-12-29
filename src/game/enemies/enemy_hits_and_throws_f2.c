@@ -7,20 +7,17 @@
 
 /* Takes a hit: who did it, from which side, its effect and sound, and the damage. Goes to its death, its hurt step or a
    knockback. Returns 1 for a new step, 2 for a knockback, 0 for none.
-   Runs when func_0058B640 calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy16_Update calls it. */
 s32 Enemy16_TakeHit(ActorF2 *o) {
     ActorF2 *by = Enemy_FindAttacker(o);
     s8 r;
 
-    o->unk11C = (s32)by;
-    if (o->unkB36 == 1) {
-        o->unkB36 = 0;
-        by->unkB36 = 6;
+    o->partner = by;
+    if (o->grabAnswer == 1) {
+        o->grabAnswer = 0;
+        by->grabAnswer = 6;
     }
-    o->unkB37 = (u32)(u16)(Enemy_GetPlayerAngleFromFacing((Thing *)o, by->kind) + 0x4000) >> 15;
+    o->hitWhere = (u32)(u16)(Enemy_GetPlayerAngleFromFacing((Thing *)o, by->kind) + 0x4000) >> 15;
     gHitEffects[o->hitKind](o, 0x10);
     request_spatial_actor_sound_bank12(o, 6, 0);
     if (o->damage > 0) {
@@ -28,28 +25,28 @@ s32 Enemy16_TakeHit(ActorF2 *o) {
     }
     r = Enemy_ApplyHitDamage(o, by, 1000);
     if (r == 1) {
-        gEnemySetsDead[o->set].v = 1;
+        gEnemySets[o->set].dead = 1;
     }
-    o->unkBFC = o->act[0];
-    o->unkBFD = o->act[1];
+    o->prevAct[0] = o->act[0];
+    o->prevAct[1] = o->act[1];
     if (o->act[0] == 2) {
         o->contactFlags |= 1;
         if (o->act[1] == 2 || o->act[1] == 4) {
             if (o->act[2] < 2) {
                 if (o->held != NULL) {
-                    ((ActorF2 *)o->held)->unkB36 = 6;
+                    ((ActorF2 *)o->held)->grabAnswer = 6;
                 }
-                Net_ReportHit(o);
+                Log_NoteHelpfulHit(o);
                 return 0;
             }
-            Knockback_StartRandomPair(D_2497A8, &o->unkCF0);
+            Knockback_StartRandomPair(gEnemy16KnockbackPairs, &o->knockSlots);
             return 2;
         }
         if (r == 1) {
             o->act[0] = 3;
             o->act[1] = 1;
         } else {
-            Knockback_StartRandomPair(D_2497A8, &o->unkCF0);
+            Knockback_StartRandomPair(gEnemy16KnockbackPairs, &o->knockSlots);
             return 2;
         }
     } else if (o->act[0] == 3) {
@@ -57,7 +54,7 @@ s32 Enemy16_TakeHit(ActorF2 *o) {
             o->act[0] = 3;
             o->act[1] = 1;
         } else {
-            Knockback_StartRandomPair(D_2497A8, &o->unkCF0);
+            Knockback_StartRandomPair(gEnemy16KnockbackPairs, &o->knockSlots);
             return 2;
         }
     } else if (o->act[0] == 4) {
@@ -77,19 +74,16 @@ s32 Enemy16_TakeHit(ActorF2 *o) {
 
 /* Takes a hit: who did it, from which of eight sides, and the damage, a fifth of it but for a hit of kind 4. Goes to
    its death, to an attack or to a knockback. Returns 0 when the hit does nothing or kills it.
-   Runs when Thanatos_UpdateScripted calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Thanatos_UpdateScripted calls it. */
 s32 Thanatos_TakeHitB(ActorF2 *o) {
     s16 ang[4];
 
     Enemy_RollWaitByDifficulty((Thing *)o, o->unkC47);
     D_0024B294 = Enemy_FindAttacker(o);
-    o->unk11C = (s32)D_0024B294;
+    o->partner = D_0024B294;
     get_angles_between_characters(o, D_0024B294, ang);
-    o->unkB37 = (u16)((u32)(u16)(o->rot[1] - ang[1]) >> 13);
-    o->unkB37 &= 7;
+    o->hitWhere = (u16)((u32)(u16)(o->rot[1] - ang[1]) >> 13);
+    o->hitWhere &= 7;
     o->hitShape = D_0024A324[0];
     o->timer2 = 8 / gFrameStep;
     Player_ClearFrameCounterD2C(D_0024B294);
@@ -101,7 +95,7 @@ s32 Thanatos_TakeHitB(ActorF2 *o) {
         o->damage /= 5;
         Enemy_SwitchTargetToAttacker(o, o->unkC41);
         if (o->enemyFlags & 0x20) {
-            o->unkC54 = 0x58;
+            o->tellOthers = 0x58;
         }
     }
     switch ((s8)Enemy_ApplyHitDamage(o, D_0024B294, 500)) {
@@ -128,23 +122,20 @@ s32 Thanatos_TakeHitB(ActorF2 *o) {
         } else {
             o->unkD00 = 0;
             o->unkD14 = 0;
-            Knockback_StartRandomPair(D_24A340, &o->unkCF0);
+            Knockback_StartRandomPair(D_24A340, &o->knockSlots);
         }
         return 1;
     }
 }
 
 /* Is thrown away from its attacker at 10 units a frame, falling, then lies down where it lands.
-   Runs as entry 4 of the table that Dog_RunHurtActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that Dog_RunHurtActionF2 reads. */
 /* match: Enemy_GetBearingToPlayer has no prototype here: the original takes its result as a full int. */
 void Dog_StepBallisticRecoilF2(ActorF2 *o) {
     Vec3 way;
     f32 len;
     f32 h;
-    ActorF2 *who = (ActorF2 *)o->unk11C;
+    ActorF2 *who = o->partner;
 
     if (who == NULL) {
         return;
@@ -164,7 +155,7 @@ void Dog_StepBallisticRecoilF2(ActorF2 *o) {
         } else {
             way.x = way.z = 0.0f;
         }
-        *(Vec3 *)&o->unkD20[1] = way;
+        *(Vec3 *)o->recoilVel = way;
         h = o->pos[1] - o->floorY;
         if (h == 0.0f) {
             h = 0.001f;
@@ -177,8 +168,8 @@ void Dog_StepBallisticRecoilF2(ActorF2 *o) {
         break;
     case 1:
         o->noFloor = 1;
-        ((f32 *)&o->unkD20[1])[1] -= o->unkD0;
-        Vec3_Add(o->pos, o->pos, &o->unkD20[1]);
+        o->recoilVel[1] -= o->accel[1];
+        Vec3_Add(o->pos, o->pos, o->recoilVel);
         if ((s8)Actor_AdvanceMotionTracks(o, 18.0f / o->timer1) > 0) {
             o->act[2]++;
             Dog_ChangeMotion((Thing *)o, 0x1E, 0.0f);
@@ -194,10 +185,7 @@ void Dog_StepBallisticRecoilF2(ActorF2 *o) {
 }
 
 /* Waits, unseen, until its set is let out, then drops from above, lands with a shake and dust, and begins.
-   Runs through a table of functions; no code calls it by name.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Enemy41_RunDropInActionB reads. */
 void Enemy41_StepDropInB(ActorF2 *o) {
     o->moveFlags = 0xB;
     o->noHitTimer = 0xFF;
@@ -211,27 +199,27 @@ void Enemy41_StepDropInB(ActorF2 *o) {
             o->act[3] = 0;
             o->visible = 1;
             o->castsShadow = 1;
-            o->unkC48 = 0;
+            o->hiddenStep = 0;
             o->unkD54[1] = -2.0f;
-            o->unkD0 = -3.0f;
+            o->accel[1] = -3.0f;
             Enemy41_StartMotionB((Thing *)o, 0x18, 0, 0.0f, 0.0f);
             Actor_ClearTrackRestartMarks(o);
-            D_0071A05A[o->set].v = 0;
-            o->unkC48 = 0;
-            Nav_GetNodePos(o->unkC60, (u8)flGetHierarchySI(o->pos, -1));
+            gEnemySets[o->set].hiddenStep = 0;
+            o->hiddenStep = 0;
+            Nav_GetNodePos(o->goalPos, (u8)Nav_NearestNodeInGroup(o->pos, -1));
             Enemy_SendChangedMessage(o, 0x5A);
         }
         break;
     case 1:
         o->pos[1] += o->unkD54[1];
-        o->unkD54[1] += o->unkD0;
+        o->unkD54[1] += o->accel[1];
         if (o->pos[1] <= o->floorY) {
             o->act[2]++;
             o->pos[1] = o->floorY;
             o->contactFlags |= 1;
             Enemy41_StartMotionB((Thing *)o, 0x19, 0, 0.0f, 0.0f);
             Actor_ClearTrackRestartMarks(o);
-            func_00595390(0, 0, 2.0f, 30 / gFrameStep, 0);
+            Camera_ShakeByKeys(0, 0, 2.0f, 30 / gFrameStep, 0);
             Effect_SpawnWithCounter(0x81, &o->mtx, 0, 0);
         }
         Actor_AdvanceMotionTracks(o, 1.0f);
@@ -246,10 +234,7 @@ void Enemy41_StepDropInB(ActorF2 *o) {
 }
 
 /* Comes in through the door its set names, or through one it breaks first, then goes on.
-   Runs as entry 8 of the table that Enemy41_Update reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 8 of the table that Enemy41_Update reads. */
 void Enemy41_StepComeThroughDoor(ActorF2 *o) {
     u8 n;
 
@@ -264,7 +249,7 @@ void Enemy41_StepComeThroughDoor(ActorF2 *o) {
         o->castsShadow = 1;
         o->doorPending = 0;
         o->doorAction = 0;
-        n = D_0071A054[o->set].v;
+        n = gEnemySets[o->set].place;
         if (n < 0x10) {
             Char_StartDoorOrPose(1, n, o);
             Enemy41_StartMotion((Thing *)o, 0x13, 0, 0.0f, 10.0f);
@@ -285,23 +270,20 @@ void Enemy41_StepComeThroughDoor(ActorF2 *o) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) != 0) {
-            func_00701FE0(o);
+            Enemy41_ChooseNext(o);
         }
         break;
     case 3:
         Actor_AdvanceMotionTracks(o, 1.0f);
         if (--o->timer1 <= 0) {
-            func_00701FE0(o);
+            Enemy41_ChooseNext(o);
         }
         break;
     }
 }
 
 /* Sets up enemy type 13: its shapes and marks, and its first step, or its death when its set was already dead.
-   Runs as entry 0 of the table that Enemy_Step reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Enemy13_Update reads. */
 void Enemy13_Start(ActorF2 *o) {
     Mtx_SetAngles(o->rot[0], o->rot[1], o->rot[2], (Mat44 *)o->mtx);
     o->visible = 1;
@@ -310,28 +292,28 @@ void Enemy13_Start(ActorF2 *o) {
     o->unkC9C = 0;
     o->shadowDef = D_00249AE0[0];
     o->hitShape = D_00249AE4[0];
-    *(FourFloats *)o->unkC8C = *D_00249AE8[0];
-    *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
+    *(FourFloats *)o->bodySphere = *D_00249AE8[0];
+    *(FourFloats *)o->sphere = *(FourFloats *)o->bodySphere;
     *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
     o->enemyFlags |= 0x1040;
     o->enemyFlags |= 0x201;
     ((DrawObjFull *)o)->collMask = 0x20FFFF;
     ((DrawObjFull *)o)->collMask2 = 0;
-    ((DrawObjFull *)o)->unk551 = 1;
+    ((DrawObjFull *)o)->aimBone = 1;
     ((DrawObjFull *)o)->lookBone = 1;
     o->unkD00 = 0;
     o->unkD14 = 0;
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
     *(ShortVec4 *)o->prevRot = *(ShortVec4 *)o->rot;
-    memset(&o->unkBFC, 0, 4);
+    memset(&o->prevAct[0], 0, 4);
     memset(&o->timer0, 0, 8);
-    if (gEnemySetsDead[o->set].v & 1) {
+    if (gEnemySets[o->set].dead & 1) {
         o->act[0] = 4;
         o->act[1] = 2;
         o->act[2] = 5;
         o->act[3] = 0;
         o->visible = 0;
-    } else if (gEnemySetsDead[o->set].v & 2) {
+    } else if (gEnemySets[o->set].dead & 2) {
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = 5;
@@ -342,7 +324,7 @@ void Enemy13_Start(ActorF2 *o) {
         o->act[2] = 0;
         o->act[3] = 0;
     }
-    func_00562600(o);
-    o->unkC54 = 0x18;
+    Enemy13_SetStepTimer(o);
+    o->tellOthers = 0x18;
     Enemy_StartIdleOrDeath(o);
 }

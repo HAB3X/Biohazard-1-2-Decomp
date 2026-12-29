@@ -84,7 +84,7 @@ void Msg_ReserveCharacters(void) {
         if (e->time != 0xFFFF) {
             switch (e->kind) {
             case 0:
-                o = (MessagePlayer *)Players_FindFreeSlot();
+                o = (MessagePlayer *)Msg_FindFreeCharacter();
                 o->character = e->param;
                 configure_scene_actor(o, (MessagePlace *)&((MsgWork *)&gMsgWork)->sets[i], e->flag ^ 1);
                 Msg_AddReservedCharacter(o->character);
@@ -95,7 +95,7 @@ void Msg_ReserveCharacters(void) {
                     if (gMsgWork.owner == 0) {
                         for (k = 0; k < gMsgWork.n; k++) {
                             if (Msg_IsCharacterReserved(gMsgWork.chr[k]) == 0) {
-                                o = (MessagePlayer *)Players_FindFreeSlot();
+                                o = (MessagePlayer *)Msg_FindFreeCharacter();
                                 o->character = gMsgWork.chr[k];
                                 Msg_AddReservedCharacter(o->character);
                                 configure_scene_actor(o, (MessagePlace *)&((MsgWork *)&gMsgWork)->sets[i], e->flag ^ 1);
@@ -105,7 +105,7 @@ void Msg_ReserveCharacters(void) {
                             }
                         }
                     } else if (Msg_IsCharacterReserved(gMsgWork.chr[gMsgWork.owner - 1]) == 0) {
-                        o = (MessagePlayer *)Players_FindFreeSlot();
+                        o = (MessagePlayer *)Msg_FindFreeCharacter();
                         o->character = gMsgWork.chr[gMsgWork.owner - 1];
                         Msg_AddReservedCharacter(o->character);
                         configure_scene_actor(o, (MessagePlace *)&((MsgWork *)&gMsgWork)->sets[i], e->flag ^ 1);
@@ -114,7 +114,7 @@ void Msg_ReserveCharacters(void) {
                     } else {
                         for (k = 0; k < gMsgWork.n; k++) {
                             if (Msg_IsCharacterReserved(gMsgWork.chr[k]) == 0) {
-                                o = (MessagePlayer *)Players_FindFreeSlot();
+                                o = (MessagePlayer *)Msg_FindFreeCharacter();
                                 o->character = gMsgWork.chr[k];
                                 Msg_AddReservedCharacter(o->character);
                                 configure_scene_actor(o, (MessagePlace *)&((MsgWork *)&gMsgWork)->sets[i], e->flag ^ 1);
@@ -127,7 +127,7 @@ void Msg_ReserveCharacters(void) {
                 } else if (gMsgWork.n - (used + 1) >= 0 && placed != 0) {
                     for (k = 0; k < gMsgWork.n; k++) {
                         if (Msg_IsCharacterReserved(gMsgWork.chr[k]) == 0) {
-                            o = (MessagePlayer *)Players_FindFreeSlot();
+                            o = (MessagePlayer *)Msg_FindFreeCharacter();
                             o->character = gMsgWork.chr[k];
                             Msg_AddReservedCharacter(o->character);
                             configure_scene_actor(o, (MessagePlace *)&((MsgWork *)&gMsgWork)->sets[i], e->flag ^ 1);

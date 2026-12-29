@@ -10,8 +10,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAD258.c.
    Words: HMAC: a fingerprint mixed with a secret key, so only the key holder can make or check it; digest: a
    fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways). Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "http/rcom_digest.h"
 
@@ -22,9 +21,7 @@ extern void EVP_DigestUpdate(void *ctx, const void *data, u32 length);
 /* Feeds more data into a fingerprint sum on a working record, keyed or plain. Out: 0.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Nothing calls it by name; it sits in a table of
-   functions (in sslc_lib_tables_f1.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   functions (in sslc_lib_tables_f1.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BAD258.c func_00BAD258
 s32 crypto_sslc_digest_update(RcomDigest *ctx, const u8 *data, s32 length) {
     if (ctx->type == 3) {

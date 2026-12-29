@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | menus > inventory map and files > item_pickup_prompt_f2.c */
 /* The question "pick this item up?" on the item screen. It is part of GAME.BIN, the program that holds the game
-   proper.
-   Games: File 2 only.
-   Versions: Japanese. */
+   proper. */
 #include "common.h"
 #include "ver.h"
 #include "thing.h"
@@ -30,10 +28,7 @@ void func_005C3950(DrawObjFull *o, s32 a);
    Out, mode 1: always 1; the item has been taken.
 
    It keeps two bytes in gGame: pickUpStep, the question's stage, and pickUpAnswer, which take sound to play.
-   File 1's copy is in menu_sprite_packets_f1.c; it differs only in where those two bytes are kept.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 1's copy is in menu_sprite_packets_f1.c; it differs only in where those two bytes are kept. */
 s32 update_item_prompt(DrawObjFull *o, s32 mode) {
     s32 item;
     u8 picked;

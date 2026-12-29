@@ -3,8 +3,7 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/gs_setdefdrawenv.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libgraph_5.h"
 
@@ -12,9 +11,7 @@
    screen.
    In: `dp`, the settings to fill; `psm`, the colour format; `w`, `h`, the size; `ztest`, the depth test (0 for none);
    `zpsm`, the depth format. Out: 8, the settings' size in 16-byte units.
-   Name: Sony's, from SOCOM II's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from SOCOM II's decomp. */
 // src: SOCOM2 src/lib/sdk/gs_setdefdrawenv.c sceGsSetDefDrawEnv
 int sceGsSetDefDrawEnv(sceGsDrawEnv1 *dp, short psm, short w, short h, short ztest, short zpsm) {
 	/* Where to draw: the picture's width in 64-dot units and its colour format. */

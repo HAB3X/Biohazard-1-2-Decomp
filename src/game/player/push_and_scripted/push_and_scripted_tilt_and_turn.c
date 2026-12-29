@@ -2,16 +2,13 @@
 /* Two of the characters' own special actions (Jim's lie-down and Yoko's turn-and-tilt), a turn on the spot, and a walk
    to a door spot that plays a set animation.
 
-   Special actions are steps of action 2 (using an item; act[1] is the step): File 1's table D_006DF100
+   Special actions are steps of action 2 (aiming and the special actions; act[1] is the step): File 1's table D_006DF100
    (game_ptr_tables_f1.c) has one per character at steps 0x14 to 0x1B, Kevin to Cindy. File 2's table f2_D_00720000
    (game_ptr_tables_f2.c) lists them twice, at rows 0x0A to 0x11 and 0x14 to 0x1B. "Tilt" is the body's lean towards
    the ground: tilt runs from 0 (upright) to 1 (flat), moved each frame by tiltStep while action flag 1 is on.
 
    Frames: 60 a second; with gOptions.halfRate the game runs at 30 and halves its frame counts. Angles: 0x10000 is a
-   full turn.
-
-   Games: Both games.
-   Versions: Japanese. */
+   full turn. */
 
 #include "common.h"
 #include "ver.h"
@@ -44,7 +41,7 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    32 frames at 60 a second, 16 at 30), an effect as he lands at frame 32 of it (Effect_Spawn41AtActor: effect 0x41,
    the one the fall and knock-down steps also start), the lying pose (D_006DC488), then the get-up (D_006DC490,
    tilting back over two thirds of a second: 40 frames at 60 a second, 20 at 30).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    Pieces (act[2]):
      0     start (runs on into 1)
@@ -57,11 +54,8 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
    How the games differ: File 1 keeps him unhittable in every piece until the get-up (noHitTimer 0xFF); File 2 makes
    him unhittable only in pieces 0 and 1 and the first 30 frames of piece 2. From piece 3 on he keeps a mark set in his
-   status: 0x20000000 in File 1, 0x800 in File 2 (in File 2 that mark is "cannot be hurt"; what File 1's mark changes
-   is not known yet).
-
-   Games: Both games.
-   Versions: Japanese. */
+   status: 0x20000000 in File 1, 0x800 in File 2 (an enemy right beside it does not pick a character
+   with this mark, Enemy_PickBestPlayer). */
 void Char_StepTilt(DrawObjFull *o) {
     o->flags &= ~0x100; /* flag 0x100 off (what it does is not known yet) */
 #ifndef VERSION_F2
@@ -73,7 +67,7 @@ void Char_StepTilt(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
+        o->motionKind = 0x41; /* what others see it doing: number 0x41, a character's own special action */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -91,7 +85,7 @@ void Char_StepTilt(DrawObjFull *o) {
 #ifdef VERSION_F2
         o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
 #endif
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC480); /* lying down, blended in over 10 frames */
         /* tilt from upright to flat over 32 frames (16 at 30 frames a second) */
@@ -121,7 +115,7 @@ void Char_StepTilt(DrawObjFull *o) {
     case 3:
         o->act[2]++; /* on to the next piece */
         o->status |= VER(0x20000000, 0x800); /* his status mark (see the opening), set every frame from here on */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC488); /* the lying pose */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -135,7 +129,7 @@ void Char_StepTilt(DrawObjFull *o) {
         /* get up: start the get-up animation and tilt back to upright over 40 frames (20 at 30 a second) */
         o->act[2] = 5;
         o->status |= VER(0x20000000, 0x800);
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC490); /* start the animation D_006DC490, blended in over 10 frames */
         o->actionFlags |= 1;
@@ -176,7 +170,7 @@ void Char_StepTilt(DrawObjFull *o) {
    In: o, the character. Out: nothing. The tilt takes the length of the animation (motionLength, the animation's
    length in frames at 60 a second; half as many frames at 30 a second).
    What the player sees: Yoko leans to the ground, turns round, holds a second pose, then gets up.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    Pieces (act[2]):
      0     start (runs on into 1)
@@ -186,10 +180,7 @@ void Char_StepTilt(DrawObjFull *o) {
      4     play it to the end
      0xFF  start getting up (D_006DC4F0), tilting back
      5     play the get-up to its end
-     6     stand
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     6     stand */
 void Char_StepTiltTurn(DrawObjFull *o) {
     MotionLengthView *v = (MotionLengthView *)o;
 
@@ -209,7 +200,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
+        o->motionKind = 0x41; /* what others see it doing: number 0x41, a character's own special action */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -221,7 +212,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
         /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4E0); /* the first animation, blended in over 10 frames */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -241,7 +232,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
     case 3:
         o->act[2]++; /* on to the next piece */
         o->rot[1] += -0x8000; /* turn half round */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC4E8); /* the second animation, at once */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -255,7 +246,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
         break;
     case 0xFF:
         o->act[2] = 5;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4F0); /* getting up */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -293,13 +284,9 @@ void Char_StepTiltTurn(DrawObjFull *o) {
 
    When the game runs it: once a frame in one of these steps. An outside change of animation sends it back to step
    0x74.
-   In: o, the character. Out: nothing. Others see motion kind 0x2D.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the character. Out: nothing. Others see motion kind 0x2D. */
 void Char_SteerWhileTurningInPlace(DrawObjFull *o) {
-    o->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    o->moveFlags |= 0x14; /* for this frame: nobody pushes it, flag 0x10 (not known yet) */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* told to change its animation: back to step 0x74 */
     if (Char_TakeMotionChange(o)) {
@@ -360,22 +347,19 @@ void Char_SteerWhileTurningInPlace(DrawObjFull *o) {
    In: o, the character (standPos and standHeading are the spot). Out: nothing. The animation is row 0 of D_006DC270
    (the door-hold and leaving animations) for step 0x8E, row 5 for 0x8F, three rows on when the character is in
    Danger (CONDITION_DANGER).
-   Name: worked out from what it does (first given by a fan's label list; the numbers are its two steps).
+   Name: a fan's label list; the numbers are its two steps.
 
    Pieces (act[2]):
      0  start; walk to the spot (runs on into the walk)
      any other number: walk to the spot, then piece 1
      1  start the animation
      2  play it to the end
-     3  go on to step 0x90 or 0x91
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     3  go on to step 0x90 or 0x91 */
 void align_states8e_8f(DrawObjFull *o) {
     u16 base;
     u16 extra;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     if (Char_TakeMotionChange(o)) {
@@ -413,7 +397,7 @@ void align_states8e_8f(DrawObjFull *o) {
         break;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         /* the animation's row: 0 for step 0x8E, 5 for 0x8F, three rows on in danger */
         base = o->act[1] == 0x8E ? 0 : 5;

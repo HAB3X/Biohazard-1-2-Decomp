@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > engine_drawing_f2_decls.h */
+/* FILE 2 ONLY | include > engine_drawing_f2_decls.h */
 #ifndef ENGINE_DRAWING_F2_DECLS_H
 #define ENGINE_DRAWING_F2_DECLS_H
 
@@ -13,7 +13,6 @@
 #include "crowd_draw.h"
 
 void Effect_Draw(void *arg);
-/* the matrix first, as ingame.c declares these (vu0.h has it last; the same registers) */
 extern f32 D_00249150; /* pi / 4: one unit is an eighth of a turn */
 extern f32 kAngleToRadians; /* a turn of 0x10000 in radians */
 
@@ -26,17 +25,17 @@ extern u8 *D_360104[];              /* [0]: 16 objects of 0x11A0 bytes */
 extern u32 gSortedPartArea;
 extern s32 gSortedPartCount;
 extern u8 gGlowPass;
-extern MotionEntry D_003559A0[];
-extern MotionEntry D_00355A40[];
-extern MotionEntry *D_00356850[];
-extern MotionEntry *D_0034F680[];
+extern SpecialParts D_003559A0[];
+extern SpecialParts D_00355A40[];
+extern SpecialParts *D_00356850[];
+extern SpecialParts *D_0034F680[];
 void begin_render_pass_once(void);
 void Lights_SetMode(s32 mode);
 s32 Render_GetState(u8 cmd);
 #include "capcom/render_state.h" /* flSetRenderState */
 void select_top_two_eligible_lights(f32 *p, s32 group);
 void draw_actor_node_axes(DrawObjFull *obj);
-void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void *, s32), u32 color);
+void Model_DrawParts(void *obj, u8 *shown, SpecialParts *anim, void (*extra)(void *, s32), u32 color);
 void draw_room_parts(void *obj);
 void draw_own_model_object(void *obj);
 void draw_object_shadow(void *obj);
@@ -49,7 +48,7 @@ void Npcs_Draw(void);
 void Enemies_DrawAll(void);
 void f2_func_00564CA0(void);
 void Shot_DrawAll(void);
-void Actor_DrawSecondaryList(void);
+void Task_DrawAll(void);
 void Effect_QueueBothListsF2(void);
 void draw_brightness_overlay(void);
 void func_00344AE0(void);

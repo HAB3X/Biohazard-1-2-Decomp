@@ -1,7 +1,6 @@
 /* Declarations for RSA's secure-connection library (SSL-C, which grew out of SSLeay): the names, record layouts and
    function lists that the code in libraries/rsa shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* crypto/bn/bn.org */
 /* Copyright (C) 1995-1997 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -375,7 +374,7 @@ int BN_reciprocal(BIGNUM *r, BIGNUM *m, BN_CTX *ctx);
 int BN_rshift(BIGNUM *r, BIGNUM *a, int n);
 int BN_rshift1(BIGNUM *r, BIGNUM *a);
 void    BN_clear(BIGNUM *a);
-BIGNUM *bn_expand2(BIGNUM *b, int bits);
+BIGNUM *bn_expand2(BIGNUM *b, int words);
 BIGNUM *BN_dup(BIGNUM *a);
 int BN_ucmp(BIGNUM *a, BIGNUM *b);
 int BN_set_bit(BIGNUM *a, int n);

@@ -1,9 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > net_party.c */
 /* NETWK.BIN: the answer to the server's message and the users a search found.
  *
- * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_party.c.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+ * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_party.c. */
 #include "capcom/lbnet_proto.h"
 #include "netwk_ver.h"
 #include "net_party_decls.h"
@@ -11,9 +9,7 @@
 
 /* Tells the lobby server that the player has seen its notice from the service's staff (command 0x6706). Runs when the
    player closes that notice (AdminMessage_Show; File 2's Notice_StepConfirm).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x0070AAD0
 void cnLBS_AnswerAdminMessage(void) {
     SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ADMIN_MESSAGE, 0xF1));
@@ -25,10 +21,7 @@ void cnLBS_AnswerAdminMessage(void) {
    (_cnet_RecvFromLbs: message from the lobby server). If the search worked (result 0), it reads how many users were
    found and then, for each one, the id (8 bytes), the name (16 bytes) and a small block of details from byte 28
    (0x1C, leaving 4 bytes free after the name), into the list of results (gUserSearchResults; the count goes to
-   gUserSearchCount). Then it calls the function that was waiting for the answer.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   gUserSearchCount). Then it calls the function that was waiting for the answer. */
 void _cnet_RecvFromLbs_AnswerUserSearch(void) {
     if (CnetSys_w.rres == 0) {
         u8 count;

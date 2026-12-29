@@ -39,9 +39,9 @@ typedef struct {
     u8 timeS;           /* 0x32 */
     u8 timeF;           /* 0x33 */
     u8 unk34;
-    u8 unk35;           /* 0x35 */
+    u8 entryDoor;       /* 0x35: the door we come into the next room by */
     s8 unk36;           /* 0x36 */
-    u8 unk37;           /* 0x37 */
+    u8 entryKind;       /* 0x37: how we come in (Char_StartDoorOrPose), 0 no entry waits */
     u8 unk38;
     s8 unk39;           /* 0x39: a message is up */
     s8 unk3A;           /* 0x3A */
@@ -54,14 +54,14 @@ typedef struct {
     s32 bgm[3];         /* 0x54: the music on each ADX stream (main's options.c) */
     s8 unk60;           /* 0x60: (set by script op script_op_raise_global_request_4bae30) */
     u8 unk61;
-    u8 unk62;           /* 0x62: offline */
+    u8 humanPlayers;    /* 0x62: how many people are playing: 1 offline, online those still in */
     s8 unk63;           /* 0x63 */
     u8 unk64;           /* 0x64: a room is being set up */
     u8 unk65;
     u8 msgs[19][3];     /* 0x66: the messages being shown: text (two bytes), speaker */
     u8 unk9F[1];
-    u8 unkA0;                        /* 0xA0 / 0xA0 */
-    u8 unkA1[5];        /* 0xA1: per player, its voice bank (character kind + 1; 0: none) */
+    u8 itemsCombined;   /* 0xA0: 1: Player_SendItemChanges skips this frame's send */
+    u8 voiceBank[5];    /* 0xA1: per player, its voice bank (character kind + 1; 0: none) */
     union {
         s8 unkA6;       /* (the old name, for files not yet moved over) */
         s8 scenarioEnding;  /* 0xA6: the scenario is ending */
@@ -100,7 +100,7 @@ typedef struct {
     };
     union {
         struct {
-            u8 mapOpen;           /* 0xC4: the offline overlay's per-frame work is paused */
+            u8 mapOpen;           /* 0xC4: the map is open; the offline game waits while it is */
             u8 unkC5;
             u8 unkC6;           /* 0xC6: (game start byte 1) */
             union {

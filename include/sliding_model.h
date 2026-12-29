@@ -2,6 +2,7 @@
 #ifndef SLIDING_MODEL_H
 #define SLIDING_MODEL_H
 
+#include "ver.h"
 #include "common.h"
 #include "object.h"
 #include "thing.h"
@@ -52,7 +53,7 @@ typedef struct {
     Vec3 home;         /* 0x508 */
     u8 pad514[0x524 - 0x514];
     s8 layerCount;
-    u8 pad525[0xC36 - 0x525];
+    u8 pad525[ENM(0xC36) - 0x525];
     u8 event;
     u8 step;
     u8 padC38[8];
@@ -62,6 +63,13 @@ typedef struct {
     u8 padC98[0xCD8 - 0xC98];
     u8 work[0x80];     /* 0xCD8 */
 } SlidingModel;
+
+/* The part of the sliding model's record that says where its solid floor rectangle is. */
+typedef struct {
+    u8 pad0[0x4C];
+    f32 offset[3]; /* 0x4C: the rectangle's middle, from the model's place */
+    f32 half[3];   /* 0x58: half its size each way */
+} SlidingRectDef;
 
 typedef void (*SlidingAction)(Thing *t);
 

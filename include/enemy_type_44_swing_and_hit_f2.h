@@ -7,18 +7,16 @@
 #include "enemy_type_44_work_f2.h"
 #include "common.h"
 
-extern EnemyRowByte D_0071A069[];
-extern u32 D_0024AFCC;
+extern u32 gCharacterCount;
 extern void (*gHitEffects[])();
 extern EnemyRowByte D_00760670[];
-extern EnemyRowByte gEnemySetsDead[];
 extern u8 gFrameStep;
 extern u8 D_24A5F8[8];
 
 s32 get_first_room_owner();
 u8 Char_IsOutOfGame();
 f32 Enemy_GetPlayerDistance();
-void Sound_StartFromBank();
+void Attack_StartFromList();
 void *Enemy_FindAttacker();
 f32 Enemy44_HurtFirstPart();
 void Enemy44_StartGlowChange();
@@ -29,7 +27,7 @@ void Knockback_StartRandomPair();
 s32 Enemy_ApplyHitDamage();
 s32 Enemy44_HurtSecondPart(ActorF2 *a, s32 all, s16 n);
 void Player_ClearFrameCounterD2C();
-void Net_ReportHit();
+void Log_NoteHelpfulHit();
 
 void Enemy44_SwingSideArms(ActorF2 *o);
 u8 Enemy44_TakeHit(ActorF2 *o);

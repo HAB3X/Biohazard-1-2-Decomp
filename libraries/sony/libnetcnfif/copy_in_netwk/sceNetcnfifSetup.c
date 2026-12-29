@@ -3,8 +3,7 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/func_0027C328.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. Its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/sif.h"
 extern sceSifClientData netcnfif_driver; /* the driver's connection record; `serve` is set once the driver answers */
 #include "sdk/libnetcnfif.h"
@@ -13,9 +12,7 @@ extern int ginit; /* 1 once the library is connected to the driver */
 /* Connects to the network settings driver on the second processor (the IOP), so requests can be sent to it. Only the
    first call does anything. Out: 0 when connected, -1 when the request link failed.
    sceNetcnfifInit calls it before every request to the driver.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/func_0027C328.c sceNetcnfifSetup
 int sceNetcnfifSetup(void) {
     int i;

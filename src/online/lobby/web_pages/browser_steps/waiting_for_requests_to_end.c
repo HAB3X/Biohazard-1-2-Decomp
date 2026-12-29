@@ -5,7 +5,7 @@
    loading (CheckAllImages).
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_at.c, src/lobby/f/lb_dd04.c. The names are those projects'.
+   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_at.c, src/lobby/f/lb_dd04.c.
 
    Page steps 6 to 15 (BrowserState.step while BrowserState.mode is BMODE_RUN; PAGE_STEP_*), from the step table
    gBrowserLobbySteps, each run once a frame:
@@ -13,12 +13,8 @@
      6 wait_for_cancel_then_show_page         7 wait_for_cancel_then_go_in_history   8 end_wait_and_reset_browser
      9 end_wait_and_request_url (File 2: Browser_AddressAction)                      10 end_wait_and_reload_page
      11 wait_for_cancel_then_quit_one          12 wait_for_cancel_then_quit_two
-        (File 2 has its own copies of these two, in waiting_for_requests_to_end_f2.c)
      13 wait_for_answer_then_show_error        14 wait_for_cancel_then_show_error
-     15 Page_WaitPostThenLeave (frame.c)
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+     15 Page_WaitPostThenLeave (frame.c) */
 
 #include "capcom/browser.h"
 #include "netwk_browser.h"
@@ -34,10 +30,7 @@ void To_NetErrorDialog(s32);
 s32 BsRequestCheck(void *);
 
 /* Page step 6: waits until what was stopped has ended, then shows the page again: the page's request (until its answer
-   comes or fails), the reading of its HTML (dropped at once) or its pictures (until they are all in).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   comes or fails), the reading of its HTML (dropped at once) or its pictures (until they are all in). */
 // src: MH1 0x005F3920
 void wait_for_cancel_then_show_page(void) {
     MoveAndTransSet();
@@ -71,10 +64,7 @@ void wait_for_cancel_then_show_page(void) {
     }
 }
 
-/* Page step 7: once the page and its pictures are in, goes back (histDir 1) or forward (2) in the page history.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Page step 7: once the page and its pictures are in, goes back (histDir 1) or forward (2) in the page history. */
 // src: MH1 0x005F3A20
 void wait_for_cancel_then_go_in_history(void) {
     MoveAndTransSet();
@@ -95,10 +85,7 @@ void wait_for_cancel_then_go_in_history(void) {
     }
 }
 
-/* Page step 8: once the page and its pictures are in, sends the browser back to the start of its normal mode.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Page step 8: once the page and its pictures are in, sends the browser back to the start of its normal mode. */
 // src: MH1 0x005F3AB0 (the code of MH1's BsBody08_WaitCancel3; calls Browser_ResetToModeOne)
 void end_wait_and_reset_browser(void) {
     MoveAndTransSet();
@@ -113,10 +100,7 @@ void end_wait_and_reset_browser(void) {
 }
 
 /* Page step 9: once the page and its pictures are in, asks for the page at the address kept in gBrowserState->url, and
-   waits for it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   waits for it. */
 void end_wait_and_request_url(void) {
     MoveAndTransSet();
     switch (gBrowserState->page) {
@@ -131,10 +115,7 @@ void end_wait_and_request_url(void) {
     }
 }
 
-/* Page step 10: once the page and its pictures are in, loads the page again.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Page step 10: once the page and its pictures are in, loads the page again. */
 // src: MH1 0x005F3AB0 (the code of MH1's BsBody08_WaitCancel3; calls Page_ReloadOrShow)
 void end_wait_and_reload_page(void) {
     MoveAndTransSet();
@@ -149,10 +130,7 @@ void end_wait_and_reload_page(void) {
 }
 
 /* Page step 11: once the page and its pictures are in, leaves the browser with end type 1 (bs_end_type, which the
-   screen that opened it reads).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   screen that opened it reads). */
 // src: MH1 0x005F3BF0
 void wait_for_cancel_then_quit_one(void) {
     MoveAndTransSet();
@@ -167,10 +145,7 @@ void wait_for_cancel_then_quit_one(void) {
     }
 }
 
-/* Page step 12: once the page and its pictures are in, leaves the browser with end type 2.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Page step 12: once the page and its pictures are in, leaves the browser with end type 2. */
 // src: MH1 0x005F3C60
 void wait_for_cancel_then_quit_two(void) {
     MoveAndTransSet();
@@ -186,10 +161,7 @@ void wait_for_cancel_then_quit_two(void) {
 }
 
 /* Page step 13: once the request has its answer, puts up the network error box over the page, with its cursor on the
-   second choice, and goes back to step 5 (the page on screen).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   second choice, and goes back to step 5 (the page on screen). */
 void wait_for_answer_then_show_error(void) {
     if (BsRequestCheck(gBrowserWork->urlWork) != 0) {
 #ifdef VERSION_F2
@@ -202,10 +174,7 @@ void wait_for_answer_then_show_error(void) {
 }
 
 /* Page step 14: once the page and its pictures are in, puts up the network error box over the page, with its cursor on
-   the second choice, and goes back to step 5.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the second choice, and goes back to step 5. */
 // src: MH1 0x005F3D20
 void wait_for_cancel_then_show_error(void) {
     switch (gBrowserState->page) {

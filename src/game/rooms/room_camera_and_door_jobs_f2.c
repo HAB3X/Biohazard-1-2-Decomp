@@ -7,13 +7,13 @@
 #include "enums/actor_type.h"
 #include "room_camera_and_door_jobs_f2.h"
 
-/* Once flag 0x04000000 is set, the job holds the camera it names, then shows its line for 110 frames. A player who is
-   out ends it, and the camera goes back to normal.
+/* Once flag 0x04000000 is set, the job waits 40 frames on the camera it names, then shows its line for 60 frames and
+   keeps the camera for 110. A player who is out ends it, and the camera goes back to normal.
    File 2 only. */
 void Job_HoldCameraFlag26(Job *job) {
     s32 *args = job->args;
 
-    if (D_47C8E8[gGame.playerNo].flags & 0x04000000) {
+    if (gPlayers[gGame.playerNo].status & 0x04000000) {
         job->step = 3;
     }
     job->unk3 = 3;
@@ -51,13 +51,13 @@ void Job_HoldCameraFlag26(Job *job) {
     }
 }
 
-/* Once flag 0x08000000 is set, the job holds the camera it names, then shows its line for 110 frames. A player who is
-   out ends it, and the camera goes back to normal.
+/* Once flag 0x08000000 is set, the job waits 40 frames on the camera it names, then shows its line for 60 frames and
+   keeps the camera for 110. A player who is out ends it, and the camera goes back to normal.
    File 2 only. */
 void Job_HoldCameraFlag27(Job *job) {
     s32 *args = job->args;
 
-    if (D_47C8E8[gGame.playerNo].flags & 0x04000000) {
+    if (gPlayers[gGame.playerNo].status & 0x04000000) {
         job->step = 3;
     }
     job->unk3 = 3;
@@ -95,13 +95,13 @@ void Job_HoldCameraFlag27(Job *job) {
     }
 }
 
-/* Once flag 0x20000000 is set, the job holds the camera it names, then shows its line for 140 frames. A player who is
-   out ends it, and the camera goes back to normal.
+/* Once flag 0x20000000 is set, the job waits on the camera it names, then shows its line for 110 frames and keeps the
+   camera for 140. A player who is out ends it, and the camera goes back to normal.
    File 2 only. */
 void Job_HoldCameraFlag29(Job *job) {
     s32 *args = job->args;
 
-    if (D_47C8E8[gGame.playerNo].flags & 0x04000000) {
+    if (gPlayers[gGame.playerNo].status & 0x04000000) {
         job->step = 3;
     }
     job->unk3 = 3;
@@ -139,9 +139,10 @@ void Job_HoldCameraFlag29(Job *job) {
     }
 }
 
-/* Points the room's light the way a player faces, or against it; off, it gives the room's light back and ends.
+/* Points the room's light once the way a player faces as it starts, or against it; off, it gives the room's light back
+   and ends.
    File 2 only. */
-void Task_LightFollowPlayer(ActorF2 *task) {
+void Task_LightFacePlayerOnce(ActorF2 *task) {
     DrawObjFull *o = &gPlayers[D_3B31F4[0]];
     u8 way = D_3B31F5[0];
     s32 yaw;
@@ -209,7 +210,7 @@ void Effect_StartFiveFlares(void *owner, FlarePlace *at) {
                 e->on = 1;
                 e->type = 6;
                 e->id = id;
-                e->model = D_00363950;
+                e->model = gEffectData;
                 e->kind = 0x37;
                 e->number = i;
                 e->update = Effect_UpdateFallingFlare;
@@ -255,11 +256,11 @@ void Char_StepLeaveGame(ActorF2 *o) {
         Char_StartMotionRef((DrawObjFull *)o, 0.0f, 0.0f, &D_00719060[o->kind + o->unkBB1 * 4]);
         Char_StartMotionRef((DrawObjFull *)o, o->unk1EC, 0.0f, &D_00719060[o->kind + o->unkBB1 * 4]);
         Actor_SetTrackRestartMarks(o);
-        set_head_node_height_by_mode(o, 3);
+        Char_SetChestHeightByMode(o, 3);
         break;
     case 1:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
-        set_head_node_height_by_mode(o, 3);
+        Char_SetChestHeightByMode(o, 3);
         break;
     }
 }

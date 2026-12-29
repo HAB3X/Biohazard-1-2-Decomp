@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define _data_table D_0023D498
 #include "sdk/sif.h"
@@ -52,9 +51,7 @@ void _change_addr(sceSifCmdChangeAddr *packet, sceSifCmdState *state);
 /* Starts the message link between the game's main processor and the second processor. Nothing on the disc, sound,
    controller or network side works before this. Runs once at start-up; later calls do nothing.
    sceSifInitRpc calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifInitCmd
 void sceSifInitCmd(void)  {
     int i;

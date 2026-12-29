@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > player > push and scripted > align_wait_then_move_f2.c */
-/* Characters, File 2: walk to a spot, wait there, then walk on.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Characters, File 2: walk to a spot, wait there, then walk on. */
 
 #include "common.h"
 #include "ver.h"
@@ -26,9 +23,9 @@
    When the game runs it: once a frame while the character is in action 1, step 0x61 (File 2's step table,
    action_tables_f2.c).
    In: o, the character. standPos and standHeading are the spot; the wait there is in frames at 30 a second (the
-   character's wait setting, kept at unkAEA, which scenes set to 60, 2 seconds, or 0 for no wait; it counts down by one
-   a frame); walkOn is the distance to walk after, in game units. Out:
-   nothing; at the end it stands in the normal action.
+   character's wait setting, kept at spotWait, which scenes set to 60, 2 seconds, or 0 for no wait; it counts down by
+   one a frame); walkOn is the distance to walk after, in game units. Out: nothing; at the end it stands in the normal
+   action.
 
    The pieces, by the number in act[3] (act[2] is left to Char_StepToDoorSpot, which counts its own walking pieces
    there):
@@ -36,15 +33,11 @@
         2     snap exactly onto the spot; with a wait, start the standing animation 0x2051
         3     wait
         4     walk on until the distance is covered; then stand
-   What others see it doing: motion kind 0x38 ("being moved to a spot") on the way, then 0x40 (not named yet).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   What others see it doing: motion kind 0x38 ("being moved to a spot") on the way, then 0x40 (not named yet). */
 void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
-    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
-        o->moveFlags |= 0xD;
-    o->unk31[1] = 0xFF; /* its no-hit timer at "never runs out" (NO_HIT_FOREVER): nothing can hit it */
+    /* For this frame: walls do not stop it, nobody pushes it, it moves as far as its animation does. */
+    o->moveFlags |= 0xD;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         o->act[3] = 0;
     }
@@ -52,8 +45,8 @@ void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
     case 0:
         o->act[3]++;
         /* What others see it doing: 0x38, "being moved to a spot (a door's, or one a script gives)". */
-                o->motionKind = 0x38;
-        o->unkD10[0] = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0x38;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
@@ -75,18 +68,17 @@ void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
         *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
         o->rot[1] = o->moveHeading;
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         o->act[2] = 0;
         o->moveSum[2] = o->walkOn;
-        o->timer0 = o->unkAEA;
+        o->timer0 = o->spotWait;
         if (o->timer0 == 0) {
             o->act[3] = 4;
             break;
         }
         o->act[3]++;
-                /* The standing animation 0x2051, blended in over 16 animation frames in danger, 8 otherwise. The blend
-                   is given
+        /* The standing animation 0x2051, blended in over 16 animation frames in danger, 8 otherwise. The blend is given
            as a negative number (as in Char_StepDoorHit): the animation code takes its size and marks the layer for a
            second way of blending (layer flag 0x10; what it changes on screen is not known yet). */
         Char_StartMotion(o, 0x2051, 0.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f);

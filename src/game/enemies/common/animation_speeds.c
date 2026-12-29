@@ -1,10 +1,7 @@
 /* BOTH GAMES | game > enemies > common > animation_speeds.c */
 /* How fast enemies play their animations: three speeds a row (1.0 is normal speed). An enemy's speedRow picks its row;
    a step picks the column. The names gEnemySpeedsColumn1 and gEnemySpeedsColumn2 point at the second and third number
-   of the first row.
-
-   Games: Both games.
-   Versions: Japanese. */
+   of the first row. */
 #include "common.h"
 
 f32 gEnemySpeeds[32][3] = {

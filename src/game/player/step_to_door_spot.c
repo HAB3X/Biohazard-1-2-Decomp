@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > step_to_door_spot.c */
-/* Bringing a character to the spot in front of a door, and to the right heading, before the door's animation.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Bringing a character to the spot in front of a door, and to the right heading, before the door's animation. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,10 +14,7 @@
 
 /* How much turn the character has still to do to face moveHeading (0x10000 is a full turn; above 0 is one way, below
    0 the other). Char_StepToDoorSpot asks it to share the turn out over the frames of its walk.
-   Name: worked out from what it does (the turn still left, not a turn to the left).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the turn still left, not a turn to the left). */
 static inline s16 turn_left(DrawObjFull *o) {
     return (u16)o->moveHeading - (u16)o->rot[1];
 }
@@ -34,7 +28,6 @@ static inline s16 turn_left(DrawObjFull *o) {
    away in push_walk_steps.c), slides there instead (Char_SlideToDoorSpot).
    Runs every frame from the door steps (Char_StepDoor, Char_StepDoorMotion and others) until it answers 1. You see the
    character step up to the door. In: o, the character; how. Out: 1 once it is there, else 0.
-   Name: worked out from what it does.
 
    Pieces (act[2]): 0 chooses; 0xF0 the walk's start; 0xF1 the curve; 0xF2 the turn on the spot; 0xF3 there.
    Frames: 30 a second, so each frame moves the walk on twice (speed 2; speed 1 only at 60 a second).
@@ -43,10 +36,7 @@ static inline s16 turn_left(DrawObjFull *o) {
 
    How the games differ: File 2 plays the side-step with a blend of -8 (-16 in danger) over its whole length, and
    works out the turn speed as if the stick were not used (mark 0x800000 of its status off); File 1 blends the side-step
-   with a second animation (start_motion_with_second_motion) and keeps 12 frames of it back.
-
-   Games: Both games.
-   Versions: Japanese. */
+   with a second animation (start_motion_with_second_motion) and keeps 12 frames of it back. */
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
     Vec3 to;
     Vec3 ahead;
@@ -91,7 +81,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
 #ifdef VERSION_F2
             status = o->status;
             o->status &= ~0x800000;
-            o->easeHeading = Char_GetTurnSpeed(o); /* unk_C4E (two bytes at 0xC4E): the turn for each frame */
+            o->easeHeading = Char_GetTurnSpeed(o); /* the turn for each frame */
             o->status = status;
 #else
             o->easeHeading = Char_GetTurnSpeed(o);
@@ -185,7 +175,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         case 1:
             ref = *Char_GetMotionRef(o, (u16)D_006E78F0[o->doorAction].motion);
             Char_UnpackMotionRef(o, &info, &ref);
-            Player_StartOwnMotion(o, info.frame1, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
+            Player_StartOwnMotion(o, info.motion1, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
             o->motionTracks2[1].endFrame = 0.0f;
             break;
         }

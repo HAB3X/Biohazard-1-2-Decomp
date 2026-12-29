@@ -23,6 +23,6 @@ void Thanatos_ChooseNext(Thing *t);
 
 #define JUMP(t) (((ThanatosJumpView *)(t))->jump)
 /* match: the moves read the jump through a raw offset from 0xD54, the step before it. */
-#define JUMP_RAW(t) ((f32 *)((u8 *)(t) + VER(0xD54, 0xD70)))
+#define JUMP_RAW(t) ((f32 *)((u8 *)(t) + ENM_VER(0xD54, 0xD70)))
 
 #endif

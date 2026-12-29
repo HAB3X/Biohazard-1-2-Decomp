@@ -2,10 +2,7 @@
 /* Zombie (type 1), both games: Zombie_EnterDown puts the zombie into its down action (action 4) at the step its kind
    and its health decide.
 
-   When the game runs it: Zombie_ReactToHit calls it as a hit puts a zombie down.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: Zombie_ReactToHit calls it as a hit puts a zombie down. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,10 +21,7 @@
    step 9 (Zombie_FadeOutBody). Any other, when it is dead and its set brings it back, fades out to come back
    elsewhere (step 10, or 11 when it fell the other way, posture 1); else it lies where it fell (step 0, or 2 when
    it fell the other way). You see it drop to the floor.
-   Called by Zombie_ReactToHit when a hit puts it down.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Zombie_ReactToHit when a hit puts it down. */
 void Zombie_EnterDown(Thing *t) {
     u8 kind;
 

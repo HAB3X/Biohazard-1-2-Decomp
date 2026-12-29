@@ -69,7 +69,7 @@ typedef struct CNET_SYS {
     s16 rcmd;                   /* 0x0FE4 command of the last packet */
     u16 rcat;                   /* 0x0FE6 category of the last packet */
     u16 rseq;                   /* 0x0FE8 sequence of the last packet */
-    u16 rseq2;                  /* 0x0FEA */
+    u16 rsize;                  /* 0x0FEA: the message's size (MH1's name: rseq2) */
     s8 rres;                    /* 0x0FEC result byte */
     u8 _pad0FED[0x1];
     u16 xfee;                   /* 0x0FEE */
@@ -80,8 +80,8 @@ typedef struct CNET_SYS {
     s32 patch_cnt;              /* 0x1000 */
     s16 x1004;                  /* 0x1004 */
     u16 patch_x;                /* 0x1006 */
-    s32 patch_ver;              /* 0x1008 patch information version */
-    s32 patch_size;             /* 0x100C */
+    s32 patch_size;              /* 0x1008: the patch's size in bytes (MH1's name: patch_ver) */
+    s32 patch_sum;             /* 0x100C: its checksum (MH1's name: patch_size) */
     u8 _pad1010[0x4];
     char patch_a[0x10];         /* 0x1014 patch information string */
     char patch_b[8];            /* 0x1024 patch information string 2 */
@@ -129,7 +129,7 @@ typedef struct CNET_SYS {
     /* US and PAL File 2 (SLUS_209.84, SLES_533.19): everything up to here is US File 1's, 0xA4 later. The tables
        have entries of 0x144 bytes again: 47 of them lie between the place bytes and the last received item, which
        is one more entry, and the rule table follows it. From the rule table on the layout is US File 1's, 0x222C
-       later. The rooms are the last 30 entries; that the 17 before them are 2 plazas and 15 lobbies is a guess. */
+       later. The rooms are the last 30 entries; that the 17 before them are 10 plazas and 7 lobbies is a guess. */
     CNET_PIECE plaza[10];           /* 0x3C84 */
     CNET_PIECE lobby[7];            /* 0x492C */
     CNET_PIECE room[30];            /* 0x5208 (SLUS_209.84 0x5A25E0 clears a room's counts) */

@@ -4,10 +4,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "enemy_knock.h"
@@ -30,18 +27,14 @@ void Enemy30_SetStepTimers(Thing *t);
 
    In order: remember where it was, reset this frame's flags, look at its target, let a knock-down wear off, take any
    hit, run its current action, let the animation move it, run any knock-backs, and tell the other players' machines
-   what changed. In: t, the enemy. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   what changed. In: t, the enemy. Out: nothing. */
 void Enemy30_Update(Thing *t) {
     s32 result;
 
     /* Remember last frame's position and angles. */
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
-    /* This frame's flags start afresh: 0x14 is "nothing can hit it" (4) and flag 0x10 (not known yet). */
+    /* This frame's flags start afresh: 0x14 is "nobody pushes it" (4) and flag 0x10 (not known yet). */
     t->moveFlags = 0x14;
     t->noFloor = 0;
     t->skipRootMotion = 0;
@@ -86,11 +79,7 @@ void Enemy30_Update(Thing *t) {
     in one (the player's kind plus one times 16, plus the point);
     action 4, steps 3 and 7 (dead): one of eight at random.
 
-   When the game runs it: as each step starts, from Enemy30_SetStepTimers. In: t, the enemy. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: as each step starts, from Enemy30_SetStepTimers. In: t, the enemy. Out: nothing. */
 void Enemy30_PickActionDetail(Thing *t) {
     if (t->act[0] == 1) {
         switch (t->act[1]) {
@@ -111,7 +100,7 @@ void Enemy30_PickActionDetail(Thing *t) {
             /* the held player's kind plus one (targetKindPlusOne, the byte at 0xD0C) and the point (slot, 0xD0D) */
             t->act[3] = ((t->pushB.unk2[0] & 0xF) << 4) | (t->pushB.unk2[1] & 0xF);
         }
-    } else if (t->act[0] == TYPE_30_ACT_DIE) {
+    } else if (t->act[0] == TYPE_30_ACT_RUN_DOWN_ACTION) {
         if (t->act[1] == 3 || t->act[1] == 7) {
             t->act[3] = random_number(1) & 7;
         }

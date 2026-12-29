@@ -62,12 +62,12 @@ typedef struct Obj250L {
             s16 spin[3];             /* 0x098: added to rot each frame (Effect_StepFallAndFade) */
         };
     };
-    f32 scale;          /* 0x0A8 */
-    u8 unkAC[0xB4 - 0xAC];
     union {
-        f32 velocity[3];             /* 0x0B4: an older name for size; it is no speed */
-        Vec3 size;                   /* 0x0B4: multiplies its parts' places and sizes (EFFECT_PLACE_SCALED) */
+        f32 scale;                   /* 0x0A8: an older name for fadeLevel */
+        f32 fadeLevel;               /* 0x0A8: how solid it is; fades its parts (EFFECT_PLACE_FADE) */
     };
+    u8 unkAC[0xB4 - 0xAC];
+    Vec3 size;                       /* 0x0B4: multiplies its parts' places and sizes (EFFECT_PLACE_SCALED) */
     union {
         u8 unkC0[0x28];
         struct {
@@ -95,10 +95,14 @@ typedef struct Obj250L {
             Vec3 speed;              /* 0xC0: how far it moves each frame */
             Vec3 gain;               /* 0xCC: added to speed each frame; y is the pull down */
             u8 unkD8[0xE4 - 0xD8];
-            Vec3 landing;            /* 0xE4: where what it follows ended (Effect_UpdateRoomMotionTrack) */
+            Vec3 landing;            /* 0xE4: where what it follows ended (Effect_UpdateSpitDrop) */
         };
     };
-    f32 unkF0;          /* 0x0F0 */
+    union {
+        f32 unkF0;                   /* 0x0F0 */
+        f32 fadeStep;                /* 0x0F0: (an effect that fades) how much of it goes each frame */
+        f32 cameraPull;              /* 0x0F0: (Effect_UpdateDelayed) how far its parts are moved toward the camera */
+    };
     union {
         struct {
             u8 unkF4[2];
@@ -122,7 +126,10 @@ typedef struct Obj250L {
     s32 unk1F8;         /* 0x1F8 */
     u8 unk1FC[2];
     u8 unk1FE;                       /* 0x1FE / 0x1FE */
-    s8 unk1FF;          /* 0x1FF */
+    union {
+        s8 unk1FF;                   /* 0x1FF */
+        s8 endMode;                  /* 0x1FF: what it does when its time is up: EFFECT_END_ */
+    };
     u32 flags;          /* 0x200 */
     s16 id;             /* 0x204 */
     s16 unk206;         /* 0x206 */
@@ -151,9 +158,13 @@ typedef struct Obj250L {
         s16 turnEach;                /* 0x234: (on a drop of liquid) its parts' turn about the depth axis each frame */
     };
     u8 unk238[2];
-    s16 unk23A;         /* 0x23A */
+    union {
+        s16 unk23A;                  /* 0x23A */
+        s16 modelIndex;              /* 0x23A: which loaded model it is drawn with (Effect_FindModelIndex) */
+    };
     union {
         s16 unk23C;                  /* 0x23C */
+        s16 soundId;                 /* 0x23C: (Effect_UpdateWithSound) the sound it plays */
         s16 tableFlags;              /* 0x23C: (from the effect table) its EFFECT_TABLE_ switches */
     };
     union {
@@ -166,5 +177,21 @@ typedef struct Obj250L {
     };
     u8 unk242[0x250 - 0x242];
 } Obj250L;
+
+/* The worker that flips a material's texture through its pictures (Material_AnimateFrames), one per animated texture
+   record of the room: how Room_StartTextureEffects fills an effect's record in. */
+typedef struct MaterialAnim {
+    u8 unk0[8];
+    u8 act[4];          /* 0x008: [0] its step */
+    s16 timer0;         /* 0x00C: frames until the next picture */
+    s16 timer1;         /* 0x00E: frames each picture stays */
+    s16 wait;           /* 0x010: frames before it starts */
+    u8 unk12[0x13B - 0x12];
+    u8 texture;         /* 0x13B: which of the room's animated textures */
+    s8 hold;            /* 0x13C: frames each picture stays, as the record gives it */
+    u8 first;           /* 0x13D: the run's first picture */
+    u8 last;            /* 0x13E: its last */
+    u8 current;         /* 0x13F: the one showing */
+} MaterialAnim;
 
 #endif

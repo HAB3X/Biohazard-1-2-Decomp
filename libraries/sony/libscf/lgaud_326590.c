@@ -3,12 +3,11 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/lgaud/lgaud_326590.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct { char days[12]; } MonthTable;
 
-/* The console clock's reading (the same layout as libscf_f2.c's sceCdCLOCK): two-digit year, month 1-12, day 1-31. */
+/* The console clock's reading (the same layout as Sony's sceCdCLOCK): two-digit year, month 1-12, day 1-31. */
 typedef struct {
     unsigned char stat;   /* 0: the clock's status */
     unsigned char second; /* 1 */
@@ -25,9 +24,7 @@ extern const unsigned int D_002323B8[4];
 
 /* Moves a date on by one day, rolling into the next month and year when needed. The clock functions use it when a
    time change runs past midnight. In: `d`, the date, changed in place.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/lgaud/lgaud_3264D8.c adddate (its leap-year test written as subdate's, `% 4`)
 void adddate(ScfClock* d)
 {
@@ -51,9 +48,7 @@ void adddate(ScfClock* d)
 
 /* Moves a date back by one day, rolling into the previous month and year when needed. The clock functions use it
    when a time change runs back past midnight. In: `d`, the date, changed in place.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/lgaud/lgaud_326590.c subdate
 void subdate(ScfClock* d)  {
     /* Take a copy of the days-in-each-month table, and give February 29 days when the two-digit year divides by 4. */
@@ -76,9 +71,7 @@ void subdate(ScfClock* d)  {
 
 /* Moves a date and time on by one hour; past midnight the date moves on too. In: `t`, changed in place.
    Called by AdjustTime.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/lgaud/lgaud_326590.c addhour
 void addhour(ScfClock* t)  {
     if (++t->hour == 24) {
@@ -89,9 +82,7 @@ void addhour(ScfClock* t)  {
 
 /* Moves a date and time back by one hour; before midnight the date moves back too. In: `t`, changed in place.
    Called by AdjustTime.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/lgaud/lgaud_326590.c subhour
 void subhour(ScfClock* t)
 {

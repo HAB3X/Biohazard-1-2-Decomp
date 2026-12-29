@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > files > dvci.c */
 /* CRI disc file system (DVCI): the device "files on the CD or DVD": its file table, settings and state calls.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dvci.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define dvci_dir_table dvg_flist_tbl
 #define dvci_files dvg_ci_obj
 #define dvci_option dvg_ci_dbg_out_lv
@@ -67,9 +66,7 @@ int dvci_get_fstate(const char *name, sceCdlFILE *fp);
    that lets the sound and movie players read files from any device) adds so it can read the disc through this device.
    It also sets the device's starting folder to the disc's top folder. The ADX library hands it to CRI's file system
    when it sets up the disc (ADXPS2_SetupDvdFs, through cvFsAddDev).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvCiGetInterface
 CvFsVtbl *dvCiGetInterface(void) {
     dvci_build; /* reads the library's build text, so it is kept in the game */
@@ -80,9 +77,7 @@ CvFsVtbl *dvCiGetInterface(void) {
 /* Hands an error message from the game disc device to the error function the game stored (dvCiEntryErrFunc), if there
    is one. The device's open, read and state calls use it for each error they find.
    Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in dvci_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in dvci_f2.c. */
 // src: DW4 src/cri/dvci.c dvci_call_errfn
 void dvci_call_errfn(void *detail, const char *message) {
     if (dvci_err_func != 0) {
@@ -93,9 +88,7 @@ void dvci_call_errfn(void *detail, const char *message) {
 /* Searches the game disc for a file by name, on the disc layer chosen earlier (dvCiSetDvdLayer). In: `fp`, where to put
    the file's position and size; `name`. Out: the drive library's answer, 0 when not found. The device calls it when it
    opens a file or asks a file's size.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvCiCdSearchFile
 int dvCiCdSearchFile(sceCdlFILE *fp, const char *name) {
     int result;
@@ -109,9 +102,7 @@ int dvCiCdSearchFile(sceCdlFILE *fp, const char *name) {
 
 /* Says whether any open file on the game disc is being read right now. Out: 1 when one is. No code in either game calls
    it.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvci_is_exec_hn
 int dvci_is_exec_hn(void) {
     int i;
@@ -131,9 +122,7 @@ void dvCiExecHndl(DvCiFile *h);
    brought up to date (dvCiExecHndl). If it is called again while a pass is running, the second call does nothing. CRI's
    file system runs it over and over while files are read; dvCiStopTr also calls it while it waits for a read to stop.
    Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in dvci_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in dvci_f2.c. */
 // src: DW4 src/cri/dvci.c dvCiExecServer
 void dvCiExecServer(void) {
     int i;
@@ -151,9 +140,7 @@ void dvCiExecServer(void) {
 
 /* Stores the function the game disc device reports errors to, and `context`, a value of the game's own that the device
    hands back with each call. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvCiEntryErrFunc
 void dvCiEntryErrFunc(void (*callback)(void *context, const char *message, void *detail), void *context) {
     dvci_err_func = callback;
@@ -163,9 +150,7 @@ void dvCiEntryErrFunc(void (*callback)(void *context, const char *message, void 
 /* Puts a path in the form the disc's file system uses: capitals, and backslashes in place of slashes. ("Yen" in the
    name: on Japanese computers the backslash shows as the yen sign.) The device calls it on every name before it looks
    it up.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvci_to_large_to_yen
 void dvci_to_large_to_yen(char *path) {
     unsigned int len;
@@ -188,9 +173,7 @@ extern char D_0021E868[];
    reported as an error and gives 0. dvCiStopTr asks it while it waits for a read to stop; CRI's file system asks it
    through the device's list of functions.
    Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in dvci_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in dvci_f2.c. */
 // src: DW4 src/cri/dvci.c dvCiGetStat
 int dvCiGetStat(DvCiFile *h) {
     if (h == 0) {
@@ -202,9 +185,7 @@ int dvCiGetStat(DvCiFile *h) {
 
 /* Gives the game disc's block size: always 2,048 bytes. CRI's file system asks it through the device's list of
    functions.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvCiGetSctLen
 int dvCiGetSctLen(void) {
     return 0x800;
@@ -214,9 +195,7 @@ int dvCiGetSctLen(void) {
    count is kept in blocks: `<< 11` is times 2,048, blocks into bytes. CRI's file system asks it through the device's
    list of functions.
    Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in func_00139CA8_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in func_00139CA8_f2.c. */
 // src: DW4 src/cri/dvci.c dvCiGetNumTr
 int dvCiGetNumTr(DvCiFile *h) {
     if (h == 0) {
@@ -231,9 +210,7 @@ int dvCiGetNumTr(DvCiFile *h) {
 
 /* Gives how much the game disc device prints on the developers' debug screen (0 prints everything). No code in either
    game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvCiGetOutputDebugLevel
 int dvCiGetOutputDebugLevel(void) {
     return dvci_option;
@@ -241,9 +218,7 @@ int dvCiGetOutputDebugLevel(void) {
 
 /* Chooses which layer of a two-layer DVD files are looked up on, 0 or 1. Any other number counts as 0. The ADX library
    passes it on (ADXPS2_SetDvdLayer).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvCiSetDvdLayer
 void dvCiSetDvdLayer(unsigned int layer) {
     dvci_layer = layer;
@@ -253,9 +228,7 @@ void dvCiSetDvdLayer(unsigned int layer) {
 }
 
 /* Says which DVD layer files are looked up on. The ADX library passes it on (ADXPS2_GetDvdLayer).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvCiGetDvdLayer
 int dvCiGetDvdLayer(void) {
     return dvci_layer;
@@ -266,9 +239,7 @@ int dvci_getfilesize32(const char *fname);
 /* Gives the upper part of the count of bytes a disc read has brought. CRI's file system can take numbers too big for
    one answer (over 4 gigabytes) in two parts: the upper part counts whole lots of 4 gigabytes, the lower part the rest.
    dvCiOptFn1 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvci_getnumtr_upper
 int dvci_getnumtr_upper(h)
     DvCiFile *h;
@@ -278,9 +249,7 @@ int dvci_getnumtr_upper(h)
 
 /* Gives the lower part of the count of bytes a disc read has brought (see dvci_getnumtr_upper): the blocks read times
    2,048 (`<< 11`), past 4 gigabytes cut off. dvCiOptFn1 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvci_getnumtr_lower
 int dvci_getnumtr_lower(h)
     DvCiFile *h;
@@ -290,9 +259,7 @@ int dvci_getnumtr_lower(h)
 
 /* Gives the upper part of a disc file's size (see dvci_getnumtr_upper): always 0, since disc files stay under 4
    gigabytes. dvCiOptFn1 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvci_filesize_upper
 int dvci_filesize_upper(fname)
     const char *fname;
@@ -302,9 +269,7 @@ int dvci_filesize_upper(fname)
 
 /* Gives the lower part of a disc file's size: the whole size, as disc files stay under 4 gigabytes. dvCiOptFn1 calls
    it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvci_filesize_lower
 int dvci_filesize_lower(fname)
     const char *fname;
@@ -317,9 +282,7 @@ int dvci_filesize_lower(fname)
    (answer 1). Out: the answer, 0 for an unknown request or no `obj`. CRI's file system calls it through the device's
    list of functions.
    Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in func_00139E40_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in func_00139E40_f2.c. */
 // src: DW4 src/cri/dvci.c dvCiOptFn1
 int dvCiOptFn1(void *obj, int code) {
     /* In plain words: the four calls below hand on `obj` without naming it (the value is still where the call left
@@ -359,9 +322,7 @@ extern char D_0021E8F8[];
 /* Makes the full disc path of a file name: the device's starting folder in front, a backslash between, the version mark
    ";1" at the end if it is not there (the disc's file system puts it after every name), and the whole in capitals with
    backslashes. In: `name`; `path`, where to write. The device calls it before every look-up on the disc.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvci_conv_fname
 void dvci_conv_fname(const char *name, char *path) {
     char c;
@@ -380,9 +341,7 @@ void dvci_conv_fname(const char *name, char *path) {
 
 /* Puts one character in the form two file names are compared in: a small letter becomes a capital, and a backslash
    becomes a slash. dvci_charicmp calls it for each character.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvci_conv_cmp
 char dvci_conv_cmp(char c) {
     char upper;
@@ -399,9 +358,7 @@ char dvci_conv_cmp(char c) {
 /* Says whether two characters of a file name count as the same (capitals and slash direction aside). Out: 0 when the
    same, -1 when not. dvci_stricmp calls it for each character.
    Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in func_00139FE8_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in func_00139FE8_f2.c. */
 // src: DW4 src/cri/dvci.c dvci_charicmp
 int dvci_charicmp(char a, char b) {
     int ca;
@@ -413,9 +370,7 @@ int dvci_charicmp(char a, char b) {
 /* Says whether two file names count as the same (capitals and slash direction aside). Out: 0 when the same, -1 when
    not. The device calls it to find a name in the table of disc files (get_fp_from_fname).
    Name: from Digimon World 4's decomp (CRI's own name).
-   How the games differ: File 2 also has its own copy in func_0013A040_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in func_0013A040_f2.c. */
 // src: DW4 src/cri/dvci.c dvci_stricmp
 int dvci_stricmp(const char *a, const char *b) {
     int len;
@@ -436,9 +391,7 @@ int dvci_stricmp(const char *a, const char *b) {
    `listlen`, the text and its length in bytes; `n`, the most names; `nameLen`, the longest name in characters. Out: how
    many names were taken. The table holds, first, 8 bytes for each of the `n` files (its place on the disc and its
    size), then the names, `nameLen` + 1 bytes each. dvCiSetFcache calls it.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvci_analysis_flist
 int dvci_analysis_flist(char *buf, char *list, int listlen, int n, int nameLen) {
     int i;
@@ -500,9 +453,7 @@ int search_fstate(DvCiFileLoc *files, int n);
    so later opens need no slow search of the disc. In: `list`, `listlen`, the text and its length; `buf`, `size`, the
    table's memory and its size in bytes; `nameLen`, the longest name. Out: the bytes of the table used; 0 when anything
    is missing. The ADX library passes it on (ADXPS2_SetFcacheDvd).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvCiSetFcache
 int dvCiSetFcache(char *list, int listlen, char *buf, unsigned int size, int nameLen) {
     int n;
@@ -543,9 +494,7 @@ int dvCiSetFcache(char *list, int listlen, char *buf, unsigned int size, int nam
 
 /* Says whether the table of disc files knows where a file is. Out: 1 when it does. The ADX library passes it on
    (ADXPS2_IsExistFileDvd).
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvCiIsExistFcache
 int dvCiIsExistFcache(const char *name) {
     sceCdlFILE fp;
@@ -557,9 +506,7 @@ int dvCiIsExistFcache(const char *name) {
    drive's spinning speed setting; `datapattern`, how each block's data is laid out (both Sony's sceCdRMode settings);
    `mode`, whether reads wait until they finish. The ADX library sets it when it sets up the disc (ADXPS2_SetupDvdFs,
    ADXPS2_SetRdModeDvd).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvCiSetRdMode
 void dvCiSetRdMode(int trycount, int spindlctrl, int datapattern, int mode) {
     dvci_rdmode.trycount = trycount;
@@ -569,9 +516,7 @@ void dvCiSetRdMode(int trycount, int spindlctrl, int datapattern, int mode) {
 }
 
 /* Gives the starting folder the game disc device puts in front of file names. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvCiGetRootDir
 char *dvCiGetRootDir(void) {
     return dvci_root_dir;
@@ -579,9 +524,7 @@ char *dvCiGetRootDir(void) {
 
 /* Asks the disc reader to move the drive's reading head to a block ahead of time, so the next read starts sooner. In:
    `lsn`, the block's number from the disc's start. The ADX library passes it on (ADXPS2_SeekDvd).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/dvci.c dvCiSetSeekPos
 int dvCiSetSeekPos(int lsn) {
     return SRD_SetDvdSeekPos(lsn);

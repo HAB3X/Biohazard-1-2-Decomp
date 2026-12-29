@@ -14,22 +14,21 @@
 #include "row_views_f2.h"
 
 extern u8 gFrameStep;
-extern EnemyRowByte D_0071A069[];
 extern u32 gEventFlags[];
 extern SpeedRow gEnemySpeeds[];
 extern Vec3 D_0071C490;
 extern s32 gNavNodeCount;
 extern Vec3 D_0071C4C8;
 extern Vec3 D_0071C4D8;
-extern f32 D_002492E0;
+extern f32 kTwoPi;
 
 f32 Enemy32_SteerAlongNav();
 s8 Enemy32_ChooseAttack();
-void func_005D8C20();
+void Enemy32_ChooseStepByVariant();
 void Vec3_Add();
 s32 Enemy_PickTarget();
 void Actor_ChangeMotionSlow(ActorD *, s32, f32);
-s32 func_005DA710();
+s32 Enemy32_GetNextDoorSpot();
 s8 Nav_NextPoint();
 void Enemy32_ChooseNextAction();
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
@@ -51,9 +50,9 @@ extern void (*gHitEffects[])();
 s32 get_first_room_owner();
 void Vec3_Sub();
 void Enemy_ChooseApproach();
-void func_005D9440();
-void func_005D9490();
-void Enemy_PickAttackStep();
+void Enemy32_ChooseStepVariant4();
+void Enemy32_ChooseStepVariant2();
+void Enemy32_PickAttackStep();
 void Enemy_RollStepTimer();
 void request_spatial_actor_sound_bank12();
 void *Enemy_FindAttacker();
@@ -75,12 +74,10 @@ extern s32 D_0071E3CC[];
 extern s32 D_00249CA0[];
 extern s32 D_00249CA4[];
 extern FourFloats *D_00249CA8[];
-extern EnemyRowByte D_0071A05A[];
-extern EnemyRowByte D_0071A052[];
 extern EnemyRowByte gEnemySetsReleased[];
 
 void EvFlag_PutAsOurs();
-void func_005D9E40();
+void Enemy32_StartFirstMotion();
 void Effect_SpawnForEnemy();
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Enemy32_StepWalkToPerch(ActorF2 *o);

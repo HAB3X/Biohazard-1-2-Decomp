@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | online > lobby > menus > menu_input_f2.c */
 /* NETWK.BIN, File 2: whether a menu button is held, on the pad or on the keyboard (File 1's
-   test_requested_held_menu_input_mask only reads the pad).
-   Games: File 2 only.
-   Versions: Japanese. */
+   test_requested_held_menu_input_mask only reads the pad). */
 #include "common.h"
 #include "netwk_ver.h"
 #include "capcom/types_4.h"
@@ -20,14 +18,11 @@
    F2 (0x100).
    Runs every frame a lobby menu or list waits for a held button (the main menu's cursor, the lists' scrolling and
    cursor repeat).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    @bug: only the first button of the mask, in the order of the tests below, is tried against the keyboard. A mask of
    two buttons (such as 0x30, confirm and cancel) never tests the second one's key, so Escape does nothing where the
-   game asks for "confirm or cancel". File 1's input_pressed does the same.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   game asks for "confirm or cancel". File 1's input_pressed does the same. */
 s32 test_requested_held_menu_input_mask(s32 mask) {
     /* Held on the controller (gNetPad, this frame's held buttons). */
     if (gNetPad[0] & mask) {

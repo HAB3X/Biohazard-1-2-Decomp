@@ -2,11 +2,8 @@
 /* FILE 2 ONLY | game > items > inventory > item_combine_f2.c */
 /* File 2's combining of two carried items (the item screen's "combine"), and three ways an item's count is spent.
 
-   Words used below: gGame.unkC6 bit 0 is one of the online option screen's choices (apply_option_flags copies it in;
-   which choice is not known yet); while it is on, counts do not run down.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Words used below: gGame.unkC6 bit 0 is the "never runs out" setting (other files read the same byte as gRuleBits);
+   while it is on, counts do not run down. */
 
 #include "common.h"
 #include "thing.h"
@@ -46,14 +43,10 @@ void Item_LogPlaceUse(s16 where, s16 item, s16 count, DrawObjFull *who);    /* m
 void ItemSlot_LetGoOfModel(s32 slot, void *vecA, void *vecB);
 
 /* Takes one less than step off the item's count (step is the number its caller passes), never leaving less than 1.
-   When it runs: when a character fires a weapon that spends several at a time (ItemSlot_UseUpShots, not turned into
-   C yet); the player sees the count drop.
-   Out: 1 when taken; 0 when the count was already used up; 2, taking nothing, while the online option bit
-   (gGame.unkC6 bit 0) keeps counts from running down.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When it runs: when a character fires a weapon that spends several at a time (ItemSlot_UseUpShots); the player sees
+   the count drop.
+   Out: 1 when taken; 0 when the count was already used up; 2, taking nothing, while the "never runs out" setting
+   (gGame.unkC6 bit 0) keeps counts from running down. */
 s32 ItemSlot_SpendCount(ItemSlot *e, s16 step) {
     if (gGame.unkC6 & 1) {
         return 2;
@@ -84,11 +77,7 @@ s32 ItemSlot_SpendCount(ItemSlot *e, s16 step) {
    counts (func_00587A50); 13, 14 fill the first; 15, 16 the medical set; 17 David's vinyl tape; 18, 19 the junk
    parts; 20 change with a follow-up; 24, 25 add eight. When anything happened, Item_LogPlaceUse
    runs for the owner; it takes the same four values as File 1's Item_RecordCombineInFile, which records the
-   combination in the player's file.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   combination in the player's file. */
 s8 Item_Combine(u8 ia, u8 ib) {
     s8 r = 0;
     s16 kind;
@@ -225,12 +214,7 @@ s8 Item_Combine(u8 ia, u8 ib) {
    launcher (or b's count is below 0); 1 when loaded; 3 when b was used up.
 
    How the games differ: File 1's Combine_ChangeLauncherRounds knows only the grenade launchers, does not cap b's
-   count, and does not run func_1DABC0 (a main-program routine not worked out yet) for the player holding a grenade
-   launcher.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   count, and does not load the weapon's sounds (func_1DABC0) for the player holding a grenade launcher. */
 s32 Combine_ChangeLauncherRoundsF2(ItemSlot *a, ItemSlot *b, s32 item) {
     s16 max;
     s32 r;
@@ -318,11 +302,7 @@ s32 Combine_ChangeLauncherRoundsF2(ItemSlot *a, ItemSlot *b, s32 item) {
    In: item, the medical set (anything else does nothing); target, the item it is used on; id, what it becomes. Out: 1
    when it changed, 0 when not.
 
-   How the games differ: File 1's copy is Combine_UseMedicalSet.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy is Combine_UseMedicalSet. */
 s32 ItemCombine_ReplaceTarget(ItemSlot *item, ItemSlot *target, s32 id) {
     s32 r = 0;
 
@@ -359,11 +339,7 @@ s32 ItemCombine_ReplaceTarget(ItemSlot *item, ItemSlot *target, s32 id) {
    0x1D, made from the pesticide spray), it keeps the pesticide spray's count. Runs from Item_Combine, when the player
    combines the two items on the item screen.
    In: a and b, the two items; id, what a becomes (below 0: nothing). Out: 3 when made, 0 when not (a computer-played
-   holder, or an empty item).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   holder, or an empty item). */
 s32 ItemCombine_UseVinylTapeF2(ItemSlot *a, ItemSlot *b, s32 id) {
     s32 r = 0;
     s16 count = 1;
@@ -420,11 +396,7 @@ s32 ItemCombine_UseVinylTapeF2(ItemSlot *a, ItemSlot *b, s32 id) {
    down.
    Out: what the move answered; 0 when nothing moved.
 
-   How the games differ: File 1 has its own copy of the same name.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1 has its own copy of the same name. */
 s32 ItemSlot_MovePairQuantity(u8 item, u8 other, s16 n) {
     s32 result = 0;
     ItemSlot *a;
@@ -463,14 +435,10 @@ s32 ItemSlot_MovePairQuantity(u8 item, u8 other, s16 n) {
 
 /* Spends one of the item in slot i as it is thrown, and lets go of its model (ItemSlot_LetGoOfModel, given the two
    groups of numbers that steer the flying model: three in vecA, two in vecB).
-   When it runs: when a character throws the item it holds (File 2's Char_ThrowHeldItem, and a routine beside it; both
-   not turned into C yet); the player sees the item fly from the hand.
-   Out: 0 the slot is empty; 2 some are left (or the online option bit gGame.unkC6 bit 0 keeps them); 1 the last one
-   is gone.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When it runs: when a character throws the item it holds (Char_ThrowHeldItem) or a wrench out of the bag
+   (Char_ThrowItem198); the player sees the item fly from the hand.
+   Out: 0 the slot is empty; 2 some are left (or the "never runs out" setting, gGame.unkC6 bit 0, keeps them); 1 the
+   last one is gone. */
 s32 use_up_item_charge(s32 i, void *vecA, void *vecB) {
     ItemSlot *e = &gRoomItems[i & 0xFF];
 

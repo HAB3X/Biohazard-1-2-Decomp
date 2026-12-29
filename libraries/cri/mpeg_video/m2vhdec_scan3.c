@@ -6,17 +6,14 @@
    a header is the short description in front of each part of a movie (the whole movie, a group of pictures, one
    picture); user data is the movie maker's own data, stored between the headers; the MPEG-2 decoder (M2V) is the
    picture decoder's part for MPEG-2, the newer movie format.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/m2v_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 #include "cri/cri_adxt.h"
 
 /* Clears every header value an MPEG-2 decoder holds (1,376 bytes of them), ready for a new movie. m2vlib_InitHn calls
    it when a decoder is set up.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vhdec.c M2VHDEC_InitHn
 void M2VHDEC_InitHn(M2vObj *hn) {
     Mpeg2Ext *h = &hn->ext;
@@ -38,9 +35,7 @@ void M2VHDEC_InitHn(M2vObj *hn) {
    function to call; `obj`, a value of the caller's own handed to `fn`. No check is made that `hn` is a decoder in use.
    The picture decoder reaches it through its hook table (mpv_InstallHooks puts it there).
    Name: from Monster Hunter's symbol table (CRI's own name), at the same place; Digimon World 4's decomp calls the same
-   code M2V_SetUsrSj.
-   Games: Both games.
-   Versions: Japanese. */
+   code M2V_SetUsrSj. */
 void m2v_SetUsrSj(M2vObj *hn, int idx,
                                                                                             SfdSj *sj, M2vUsrDatFn fn,
                                                                                             void *obj) {
@@ -54,9 +49,7 @@ void m2v_SetUsrSj(M2vObj *hn, int idx,
 /* Sets the memory that gets a copy of each picture's user data (extra bytes a movie's maker can store with a picture),
    and empties it. In: `hn`, the decoder; `buf`, the memory; `size`, its size in bytes. The picture decoder reaches it
    through its hook table (mpv_InstallHooks puts it there).
-   Name: from Monster Hunter's symbol table (CRI's own name), at the same place.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name), at the same place. */
 void m2v_SetPicUsrBuf(M2vObj *hn, char *buf, int size) {
     M2vPicUsr *usr = &hn->picusr;
 
@@ -68,9 +61,7 @@ void m2v_SetPicUsrBuf(M2vObj *hn, char *buf, int size) {
 /* Gives the memory for picture user data (extra bytes a movie's maker can store with a picture) and how many bytes it
    holds now. Either place to put an answer may be left out. The picture decoder reaches it through its hook table
    (mpv_InstallHooks puts it there).
-   Name: from Monster Hunter's symbol table (CRI's own name), at the same place.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name), at the same place. */
 void m2v_GetPicUsr(M2vObj *hn, char **buf, int *len) {
     M2vPicUsr *usr = &hn->picusr;
 

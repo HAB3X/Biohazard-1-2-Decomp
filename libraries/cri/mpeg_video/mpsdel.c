@@ -3,17 +3,14 @@
 /* Written from Outbreak's code; the start code kinds are those of dw4/cri/mps.h.
    Words used here: a marker is the 4 bytes that start each header of a movie: 0, 0, 1 and one byte for its kind; a
    header is the short description in front of each part of a movie (the whole movie, a group of pictures, one picture).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/mps.h"
 
 /* Says what kind of marker stands at a place in a movie file. Every marker is the bytes 0, 0, 1 and a kind byte. Runs
    while a movie plays, for each header the splitter meets. Out: a code for a pack header, a system header, the end of
    the file, or a packet (private data, padding, sound or pictures); 0 for anything else.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 int MPSDEL_CheckDelim(unsigned char *p) {
     unsigned int code;
 

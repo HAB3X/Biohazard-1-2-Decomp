@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_mem.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp_mem.c). Memory of the HTTP library: the xmalloc family (through
    replaceable function pointers), the user allocation hooks and the internal page pool.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <pthread.h>
 #include <stdlib.h>
@@ -19,9 +18,7 @@ extern void (*sceHTTPLibFreeFunction)(void *);
 
 /* Gets memory for `n` items of `size` bytes each, filled with zeros, through the function the game gave the web
    library or the C library's own. Out: the memory, or 0 when none is left or the total size is too big to count.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttp_mem.c xcalloc
 void *xcalloc(size_t n, size_t size) {
     size_t total = size * n;
@@ -83,12 +80,12 @@ extern int memlock;
 
 extern unsigned int free_memory_size;
 
+/* lowest free_memory_size so far */
 extern unsigned int min_free_memory_size;
 
-/* lowest free_memory_size so far */
+/* the semaphore's name, "httpLock" */
 extern char D_0071A988[];
 
-/* the semaphore's name, "httpLock" */
 struct SemaParam {
     int currentCount;
     int maxCount;
@@ -110,9 +107,7 @@ int lfree(void *p);
    The block is cut into pages of
    4,096 bytes. The first pages hold a table with one 16-byte entry for each page; the rest are handed out.
    In: `mem`, `size`, the block. Out: 0, or -1 when the block is too small.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttp_mem.c lmalloc_init
 int lmalloc_init(unsigned int mem, int size) {
     char *aligned;
@@ -164,9 +159,7 @@ int lfree(void *p);
    in the game calls it, so the pool is never used: the library's memory comes from the game's own function (see
    cooked_malloc). In: `pool`, `size`, the block (0 leaves things as they are). Out: 0, or -1 when the block is too
    small.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttp_mem.c sceHTTPInitMemory
 int sceHTTPInitMemory(unsigned int pool, unsigned int size) {
     if (pool == 0) {
@@ -187,9 +180,7 @@ int sceHTTPInitMemory(unsigned int pool, unsigned int size) {
    kinds ("type" 0, 1, 2, 4 to 11) are listed at struct PoolEntry above.
    In: `size`. Out: the memory, or 0 when nothing fits.
    Step map: 1 lock; 2 a large request; 3 a small request; 4 count and unlock.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttp_mem.c lmalloc
 void *lmalloc(size_t size) {
     char *ret = 0;
@@ -315,9 +306,7 @@ fail:
 /* Changes the size of a block from the web library's pool. A block already big enough is kept as it is; otherwise a
    new block is got, the contents copied and the old block freed. In: `p`, the block (0 just gets a new one); `size` (0
    just frees it). Out: the block, or 0 on failure or when `p` is not a block in use.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttp_mem.c lrealloc
 void *lrealloc(void *p, size_t size) {
     unsigned int page;
@@ -369,9 +358,7 @@ void *lrealloc(void *p, size_t size) {
    piece of a page is free, the page itself becomes free. A free page or run of pages is joined to free neighbours on
    either side, so large runs form again.
    In: `p`, the block. Out: 0, or -1 when `p` is not a block in use.
-   Name: Sony's, from Monster Hunter's symbol list (open-bn's source calls it pool_free).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list (open-bn's source calls it pool_free). */
 // src: OPENBN src/http/scehttp_mem.c pool_free
 int lfree(void *p) {
     unsigned int i, next, prev, link, j, head;
@@ -501,9 +488,7 @@ int lfree(void *p) {
 
 /* Reports how much of the web library's pool is free now and the least that has ever been free. A developers' aid for
    sizing the pool. Out: 0, or -1 when the pool is not in use or a place to put an answer is missing.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttp_mem.c sceHTTPGetMemoryStatus
 int sceHTTPGetMemoryStatus(unsigned int *out_free, unsigned int *out_min) {
     if (sceHTTPLibMallocFunction != lmalloc) {
@@ -541,9 +526,7 @@ extern void *last_mfunc_ra; /* where the last memory call came from, kept for fi
    own data ($gp, the data base register) to the game's for the call, and back afterwards, so the game's function can
    find its data. The lobby's web browser sets the game's function at start-up (HttpTaskInitialize, through
    sceHTTPSetMallocFunction), so the web library's memory requests come through here. In: `size`. Out: the memory.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 void *cooked_malloc(size_t size) {
     void *gp;
     void *p;
@@ -558,9 +541,7 @@ void *cooked_malloc(size_t size) {
 
 /* Asks the game's own function to resize a block of memory, switching the data place ($gp) for the call as
    cooked_malloc does. In: `old`, `size`. Out: the block.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 void *cooked_realloc(void *old, size_t size) {
     void *gp;
     void *p;
@@ -575,9 +556,7 @@ void *cooked_realloc(void *old, size_t size) {
 
 /* Hands a block of memory back through the game's own function, switching the data place ($gp) for the call as
    cooked_malloc does. In: `old`, the block. Out: whatever the game's function answers.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 void *cooked_free(void *old) {
     void *gp;
     void *p;
@@ -592,9 +571,7 @@ void *cooked_free(void *old) {
 
 /* Tells the web library to get its memory ("malloc": memory allocate) from the game's function. The library then
    calls cooked_malloc, which calls the game's function with the game's data place ($gp), saved here. In: `fn`.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 void sceHTTPSetMallocFunction(void *(*fn)(size_t)) {
     raw_malloc = fn;
     GET_GP(raw_malloc_gp);
@@ -603,9 +580,7 @@ void sceHTTPSetMallocFunction(void *(*fn)(size_t)) {
 
 /* Tells the web library to resize its memory ("realloc") through the game's function, through cooked_realloc. The
    game's data place ($gp) is saved for the calls. In: `fn`, the function.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 void sceHTTPSetReallocFunction(void *(*fn)(void *, size_t)) {
     raw_realloc = fn;
     GET_GP(raw_realloc_gp);
@@ -614,9 +589,7 @@ void sceHTTPSetReallocFunction(void *(*fn)(void *, size_t)) {
 
 /* Tells the web library to hand memory back ("free") through the game's function, through cooked_free. The game's
    data place ($gp) is saved for the calls. In: `fn`, the function.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 void sceHTTPSetFreeFunction(void *(*fn)(void *)) {
     raw_free = fn;
     GET_GP(raw_free_gp);

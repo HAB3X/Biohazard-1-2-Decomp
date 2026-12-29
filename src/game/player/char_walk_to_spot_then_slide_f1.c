@@ -19,15 +19,12 @@
 #include "char_walk_to_spot_then_slide_f1_decls.h"
 
 
-/* Action 0x25 at a door spot: (0) walks to its stand spot (unless within 40), (1) plays motion D_006D54C8, raises
-   its event flag (unkAD6, below 0x200: ours, or anyone's offline) and works out where the motion's root travel of 20
-   frames, turned to its heading, will take it, (2) slides there and turns to that heading over 20 frames (10 at
-   half rate) while the motion plays, (3) stands.
+/* Step 0xDA (motion kind 0x25), at a door spot: (0) walks to its stand spot (unless within 40), (1) plays motion
+   D_006D54C8, raises its event flag (unkAD6, below 0x200: ours, or anyone's offline) and works out where the motion's
+   root travel of 20 frames, turned to its heading, will take it, (2) slides there and turns to that heading over 20
+   frames (10 at half rate) while the motion plays, (3) stands.
    match: the second and third offsets are read through byte offsets from v, which loads them before the spot.
-   File 2 blends the slide motion in from 16 frames back for character type 2 and 8 for the others.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   File 2 blends the slide motion in from 16 frames back for a character in danger and 8 for the others. */
 void Char_WalkToSpotThenSlideWithMotion(DrawObjFull *o) {
     f32 v[3];
     s32 n;
@@ -66,12 +63,7 @@ void Char_WalkToSpotThenSlideWithMotion(DrawObjFull *o) {
         o->motionKind = 0x10;
         o->motionSpeed = 1.0f;
         or_primary_motion_track_flags_82(o);
-#ifdef VERSION_F2
-        /* File 2 blends in from 16 frames back for character type 2 (byte 0xBB2), 8 for the others */
-        Char_StartMotionRef(o, D_006D54C8, 0.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f);
-#else
         Char_StartMotionRef(o, D_006D54C8, 0.0f, 10.0f);
-#endif
         if (*(u16 *)o->unkAD6 < 0x200 && (o->kind == gGame.playerNo || is_session_offline() == 1)) {
             EvFlag_PutAsOurs(*(u16 *)o->unkAD6, 1);
         }

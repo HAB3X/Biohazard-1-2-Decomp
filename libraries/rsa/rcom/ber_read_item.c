@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_read_item.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_read.c).
    BER_read_item: decodes one item's tag and length from a buffer.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
@@ -17,9 +16,7 @@
    number, where 31 says "more bytes follow", 7 bits (0x7f) each; a kind number over 32 bits is too large (1). In the
    length byte, 0x80 says "a count of length bytes follows" (0x7f is the count).
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BER_parse calls it for each
-   item, while the online security code reads a certificate or key.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   item, while the online security code reads a certificate or key. */
 // src: OPENBN ref/rcom-1.1.0/ber_read.c BER_read_item
 int BER_read_item(BER_ITEM *item, unsigned char *buf, unsigned long len) {
     unsigned int pos;

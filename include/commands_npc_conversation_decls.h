@@ -5,7 +5,6 @@
 #include "common.h"
 #include "npc.h"
 
-/* An NPC's turn in a conversation (at 0x10A4). */
 extern Npc *gNpcList; /* the list */
 extern DrawObjFull *gEnemyList; /* the things */
 void Npc_SendActionToOthers(Npc *o, u8 kind);

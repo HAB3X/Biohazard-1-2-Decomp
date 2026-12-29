@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > sound > sound_footstep_f1.c */
-/* An enemy's footstep sounds, File 1.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* An enemy's footstep sounds, File 1. */
 
 #include "common.h"
 #include "ver.h"
@@ -28,9 +25,7 @@ void play_footstep_sound(Thing *t, s8 kind);
    When the game runs it: from the leech man's motion events (Leechman_PlayMotionEvents), every frame. In: frame;
    t, the enemy; kind, the kind of step; speed, the animation's speed. Out: nothing.
 
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Sound_PlayFootstep(s32 frame, Thing *t, s32 kind, f32 speed) {
     s32 sound;
 

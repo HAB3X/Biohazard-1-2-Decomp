@@ -192,7 +192,7 @@ s16 NetUdp_Open(u32 address, u16 port, u16 localPort) {
     return result;
 }
 
-/* Returns how many bytes were sent: none if the wrapper reports an error. */
+/* Returns the wrapper's answer, or 0 when that is an error. Net_SendTo takes any answer but 0 as a failure. */
 s16 NetUdp_Send(s16 handle, s16 size, u32 address, u16 port, void *data) {
     WrapUdpSend *payload;
     s16 result;

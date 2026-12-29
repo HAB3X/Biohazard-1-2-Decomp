@@ -7,11 +7,8 @@
 
 /* Lets a shot of kind 15 fly straight on, 50 game units a frame along its facing, for up to 60 frames (2 seconds).
    Shot_Update calls it every frame. When the time runs out the shot ends. When it hits something, the table at
-   D_006D5610 may name what it becomes for its kind: a new shot that plays its sound, with a white flash of light for
-   0x6B. With no such row it ends. The table may also give a sound for the hit.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   D_006D5610 may name an attack that starts there in its place, with a white flash of light for attack 0x6B.
+   With no such row it just ends. The table may also give a sound for the hit. */
 void Shot_FlyStraightThenReplace(StraightShot *w) {
     Vec3 move;
     u32 i;
@@ -51,7 +48,7 @@ void Shot_FlyStraightThenReplace(StraightShot *w) {
             if (i >= 100) {
                 w->step = 2;
                 w->touch.flags &= ~1;
-                Sound_StartFromBank(w, i, 0);
+                Attack_StartFromList(w, i, 0);
                 if (i == 0x6B) {
                     Light_SpawnWhiteAt(&w->pos);
                 }

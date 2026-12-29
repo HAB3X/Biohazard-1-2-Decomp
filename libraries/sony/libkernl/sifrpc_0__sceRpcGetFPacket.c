@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/sifrpc.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/sif.h"
 #include "sdk/libkernl/eekernel.h"
@@ -14,9 +13,7 @@
 /* Picks the next spare reply message. The spares are used in turn, round and round. In: `state`, the link's record.
    Out: the message.
    The link's reply senders call it: sceSifExecRequest, _request_bind, _request_rdata and _sceRpcGetFPacket2.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/sifrpc.c _sceRpcGetFPacket
 sceSifRpcRendPkt *_sceRpcGetFPacket(sceSifRpcState *state)  {
     sceSifRpcRendPkt *rend;

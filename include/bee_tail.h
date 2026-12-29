@@ -2,10 +2,7 @@
 #ifndef BEE_TAIL_H
 #define BEE_TAIL_H
 
-/* The giant bee's own state (BeeTail), in a header of its own so that both enemy_ai.h and giant_bee.h can give it.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The giant bee's own state (BeeTail), in a header of its own so that both enemy_ai.h and giant_bee.h can give it. */
 
 #include "common.h"
 #include "ver.h"
@@ -14,7 +11,7 @@
    clings to floors, walls and ceilings: refVec is the normal (the direction the surface faces) of the surface it holds
    on to and contact where it touches it. The giant spider keeps the same first members (SpiderTail). */
 typedef struct {
-    u8 pad0[VER(0xCD8, 0xCF0)];
+    u8 pad0[ENM_VER(0xCD8, 0xCF0)];
     u8 knocks[16];          /* 0xCD8: its two knockbacks (Enemy_RunKnockbacks, Knockback_StartRandomPair) */
     u8 unkCE8;              /* 0xCE8: set to 0 when it is placed */
     u8 padCE9[0x13];

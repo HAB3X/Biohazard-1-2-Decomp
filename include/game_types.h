@@ -2,6 +2,7 @@
 #ifndef GAME_TYPES_H
 #define GAME_TYPES_H
 
+#include "ver.h"
 #include "common.h"
 #include "coll_grid.h"
 
@@ -51,7 +52,7 @@ typedef struct HitEnemy {
     u8 pad144[0x540 - 0x144];
     s16 hp;                 /* 0x540 */
     u8 pad542[0xB36 - 0x542];
-    u8 unkB1E;              /* 0xB36: 1 hit by the held object, 6 hit */
+    u8 grabAnswer;          /* 0xB36: how a grab goes: 1 caught, 6 shaken off */
     u8 behind;              /* 0xB37: the held object is behind it */
     u8 padB38[0xB3C - 0xB38];
     struct HitEnemy *unkB24;    /* 0xB3C: the one that hit it */
@@ -72,8 +73,8 @@ typedef struct HitEnemy {
 #else
     u8 pad144[0x544 - 0x144];
     s16 hp;                 /* 0x544 */
-    u8 pad546[0xB1E - 0x546];
-    u8 unkB1E;              /* 0xB1E: 1 hit by the held object, 6 hit */
+    u8 pad546[ENM(0xB1E) - 0x546];
+    u8 grabAnswer;          /* 0xB1E: how a grab goes: 1 caught, 6 shaken off */
     u8 behind;              /* 0xB1F: the held object is behind it */
     u8 padB20[0xB24 - 0xB20];
     struct HitEnemy *unkB24;    /* 0xB24: the one that hit it */
@@ -195,8 +196,8 @@ typedef struct {
     u8 moveKind;        /* 0x0A: 0 turn, 1 slide sideways, 2 lift, 3 slide forwards */
     union { u8 unkB; u8 startPending; };  /* 0x0B: 1: start its program once it is still */
     s16 frame;          /* 0x0C */
-    s16 key;            /* 0x0E: in D_006ED8D0[unk9] */
-    s16 ev;             /* 0x10: in D_006EDD70[unk9] (-1 done) */
+    s16 key;            /* 0x0E: in D_006ED8D0[curve] */
+    s16 ev;             /* 0x10: in D_006EDD70[curve] (-1 done) */
     u8 unk12[3];
     u8 hitMark;         /* 0x15: (File 2) an attack has hit it (Attacks_UpdateInProgress sets it); 0x80 in advance */
     s16 hitMarkTime;    /* 0x16: (File 2) frames until Switch_UpdateAll clears hitMark, 0 not counting */
@@ -243,7 +244,7 @@ typedef struct SceneRec {
     s32 yaw;                /* 0x58 */
     u8 pad5C[0x6C - 0x5C];
     u32 kind;               /* 0x6C */
-    u32 timer;              /* 0x70 */
+    u32 walkOn;             /* 0x70: how far the character walks on */
     u8 pad74[0x78 - 0x74];
     s32 pose;               /* 0x78 */
     u8 pad7C[0x86 - 0x7C];
@@ -255,11 +256,6 @@ typedef struct {
     u8 resident[4];         /* 0x8000: the scene's resident data starts here (curve key offsets count from it) */
     u8 *slotByModel;        /* 0x8004 */
 } SceneWork;
-
-typedef struct {
-    u8 v;
-    u8 pad[0x60 - 1];
-} SetSlotByte;
 
 typedef struct {
     u8 heavy;           /* 0x00: (1) a weapon with its own walk */

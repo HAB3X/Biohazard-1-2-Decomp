@@ -1,11 +1,9 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SDF_KERNEL_THREAD_PARAM_H
 #define SDF_KERNEL_THREAD_PARAM_H
 
-#include "sdk/common_3.h"
 
 /* Native EE CreateThread descriptor. The observed sound-worker setup reads or
  * writes the first six slots; retain the remaining descriptor bytes opaque. */

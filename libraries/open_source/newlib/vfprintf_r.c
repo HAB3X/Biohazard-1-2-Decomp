@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > open source > newlib > vfprintf_r.c */
 /* newlib 1.9.0 stdio/vfprintf.c, from Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp,
    used with the author's permission): src/lib/vfprintf/vfprintf.c. The functions below compile to the same bytes as Outbreak's.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef unsigned int size_t;
 typedef int wchar_t;
@@ -46,9 +45,8 @@ extern void __sinit(struct _reent *);                  /* __sinit */
 extern int __sfvwrite(FILE *, struct __suio *);           /* __sfvwrite */
 extern int __swsetup(FILE *);                            /* __swsetup */
 extern int _mbtowc_r(struct _reent *, wchar_t *, const char *, size_t, int *); /* _mbtowc_r */
-extern void *Libc_Memchr(const void *, int, size_t);       /* memchr */
+extern void *memchr(const void *, int, size_t);
 extern size_t strlen(const char *);
-#define memchr Libc_Memchr
 
 #define CHECK_INIT(fp) \
     do { if ((fp)->_data == 0) (fp)->_data = _REENT; if (!(fp)->_data->__sdidinit) __sinit((fp)->_data); } while (0)

@@ -5,9 +5,7 @@
    JIS code that Sony's font has. font.c calls both. From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp,
    used with the author's permission): src/anniversary/sf33rd/Source/PS2/mc/knjsub.c. These functions compile to
    the same bytes as Outbreak's. Their names stay as the donor has them; a #define maps the table names to the ones
-   the assembly uses.
-   Games: Both games.
-   Versions: Japanese. */
+   the assembly uses. */
 #define kata1 D_00216C40
 #define kata2 D_00216C50
 #include "capcom/knjsub.h"
@@ -20,9 +18,7 @@
    arrangement is the JIS table as NEC's computers laid it out, which the font follows. (Font_SjisToJis in
    sjis_to_jis.c does the same job for another font; its comment explains the two schemes.)
    map_char_pair_to_glyph_index calls it for every Japanese letter drawn in fonts that use this arrangement.
-   Name: from Street Fighter III 3rd Strike's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp. */
 // src: SF3 src/anniversary/sf33rd/Source/PS2/mc/knjsub.c sjis2jis_nec
 u32 sjis2jis_nec(u32 code) {
     u16 hib;
@@ -71,9 +67,7 @@ u32 sjis2jis_nec(u32 code) {
    forms. The narrow katakana letters (0xA1 to 0xDF) are looked up in two tables; three of them (the long-vowel mark
    and the two voicing marks) have codes of their own. Out: the Shift JIS number (the Japanese text code) of the
    wide form. remap_single_byte_font_code calls it for every one-byte letter drawn in a Shift JIS font.
-   Name: from Street Fighter III 3rd Strike's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp. */
 // src: SF3 src/anniversary/sf33rd/Source/PS2/mc/knjsub.c ascii2sjis_sce
 u32 ascii2sjis_sce(u8 data) {
     // Codes up to 0x20 (control codes and the space) give the wide space.

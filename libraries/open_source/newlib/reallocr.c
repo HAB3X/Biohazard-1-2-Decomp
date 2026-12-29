@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/reallocr.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "libc/newlib_mallocr.h"
 #include "libc/newlib_stdio.h"
 
@@ -16,9 +15,7 @@
    and copies.
    In: `reent_ptr`, the library's working record; `oldmem`, the block (0 just gets a new one); `bytes`, the new size.
    Out: the block, which may have moved, or 0 when there is no memory (the old block is then untouched).
-   Name: newlib's own name, as Digimon World 4's decomp has it. realloc and ungetc's extra room (__submore) call it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: newlib's own name, as Digimon World 4's decomp has it. realloc and ungetc's extra room (__submore) call it. */
 // src: DW4 src/newlib/reallocr.c _realloc_r
 void *_realloc_r(struct _reent *reent_ptr, void *oldmem, unsigned int bytes) {
   INTERNAL_SIZE_T    nb;      /* the new size plus the block's header, rounded up */

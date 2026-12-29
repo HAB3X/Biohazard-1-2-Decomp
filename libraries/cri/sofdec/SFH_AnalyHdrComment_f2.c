@@ -3,8 +3,7 @@
 /* From a matched decomp.me scratch (decomp.me/scratch/gSKzg): gSKzg.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define TRUE (1)
 
@@ -34,9 +33,7 @@ void *memset(void *dst, int value, unsigned int size);
 /* Copies the comment text out of a movie file's header, with an ending zero byte added. Nothing in the game calls it.
    In: the header reader's record; memory for the text (65 bytes). Out: 1 when copied; 0 when the header is not a
    version this library reads.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME gSKzg.c SFH_AnalyHdrComment
 Sint32 SFH_AnalyHdrComment(SfhObj *sfh, SfhComment *comment)  {
     Sint32 is_ok;

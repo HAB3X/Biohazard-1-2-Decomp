@@ -8,9 +8,9 @@
 #include "player_head_look_f2.h"
 
 extern u8 gFrameStep;
-extern ActorF2 *D_0024B2C4;    /* the target of the brain being run */
-extern u8 D_0024B2C8;
-extern ActorF2 *D_0024B2EC;    /* the same, for the second brain */
+extern ActorF2 *gEnemy41Target;    /* the target of the brain being run */
+extern u8 gEnemy41Roll;
+extern ActorF2 *gEnemy41TargetB;    /* the same, for the second brain */
 extern u8 D_0024B2F0;
 extern s16 D_0024B2F8;
 extern u8 D_00750280[][4];    /* by chance: action, step, sub-step and the byte 0xD6B */
@@ -21,9 +21,9 @@ extern BodySphere **D_007350EC[];    /* the spheres of this kind: [1] standing *
 extern s32 D_00719FB0[];    /* by shape: the shadow */
 extern s32 f2_D_0071A060[];    /* by shape: the hit shape */
 extern BodySphere **D_007350E4[];    /* by shape: the sphere */
-extern s16 D_0024B2D0;
+extern s16 gEnemy41Loop;
 extern u8 D_00750010[][4];    /* by chance: action, step and sub-steps */
-extern s16 D_24A598[4];    /* how long to go on with it */
+extern s16 D_24A598[4];    /* by chance: the wait */
 extern u8 D_00750200[][4];    /* the same, for the second brain */
 extern SpeedRow gEnemySpeeds[];
 
@@ -32,15 +32,15 @@ u16 random_number(s32 n);
 s16 Enemy_PickRandomWait(u8 row);
 s32 func_006DE5A0();
 void func_006DDFB0();
-s32 func_00708890();
-s32 func_00701F00();
+s32 Enemy41_MayHeadForNextDoorB();
+s32 Enemy41_IsRunHere();
 s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c);
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 void Actor_RotateVector();
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which);
-s8 Enemy_FindPlayerInSight();
-s32 func_00708950();
-s32 func_00702650();
+s8 Enemy_FindPlayerBehind();
+s32 Enemy41_NoticeTargetBehindB();
+s32 Enemy41_IsWayToPointBlocked();
 s8 Nav_NextPoint();
 s16 Enemy_TurnTowardPosF2();
 

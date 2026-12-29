@@ -9,7 +9,7 @@
 /* A zone of kind 1, as far as whom it is for. */
 typedef struct {
     u8 unk0[0x31];
-    u8 forWhom;         /* 0x31: Zone.forWhom */
+    u8 way;             /* 0x31: Zone.way */
     u8 unk32[0x6C - 0x32];
     s32 mode;           /* 0x6C: 6: switched off */
     u8 unk70[0x7C - 0x70];

@@ -36,6 +36,9 @@ void load_nbd_texture_bundle(const char *name, s16 *ids, s32 base);
 void load_nested_archive_partition(const char *name, void *ptinfo, s32 ptid, s32 afs);
 void load_netbio_partitions(void);
 void load_netdnas_overlay(void);
+#ifdef VERSION_F1_US
+void load_online_overlay(s32 second);   /* 0: overlay 4, else overlay 5 */
+#endif
 void load_overlay(u32 ovl);
 void load_overlay_5_and_record(void);
 void load_room_nbd_bundle(u8 scenario, u8 room, u8 variant);

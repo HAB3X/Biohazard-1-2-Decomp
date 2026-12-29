@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    sceHTTPLibCleanUp: stops the client's threads and closes an open connection.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C0A5B0.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00C09FD0 sceHTTPLibCleanUpThreads
@@ -15,9 +14,7 @@ extern s32 sceHTTPClose(HttpClient *client);
 
 /* Stops a web connection's helper jobs and closes its network connection if anything is still open. sceHTTPDestroy
    calls it when the lobby's web browser is done with a connection. In: `client`. Out: 0.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: PES6 src/overlays/https/func_00C0A5B0.c func_00C0A5B0
 s32 sceHTTPLibCleanUp(HttpClient *client) {
     sceHTTPLibCleanUpThreads(client);

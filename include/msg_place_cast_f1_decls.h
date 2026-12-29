@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > msg_place_cast_f1_decls.h */
+/* FILE 1 ONLY | include > msg_place_cast_f1_decls.h */
 #ifndef MSG_PLACE_CAST_F1_DECLS_H
 #define MSG_PLACE_CAST_F1_DECLS_H
 
@@ -25,7 +25,7 @@ void MsgSet_LoadMoves(s32 slot);
 Npc *Npc_NewWithOptionalAttachment(u16 model, u8 form);
 s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index);
 void Char_DataLoadHook();
-Thing *Enemy_AllocModelNode(u8 slot, u8 kind, u8 def, u8 form);
+Thing *Enemy_CreateForMessage(u8 slot, u8 kind, u8 def, u8 form);
 void *Msg_ClaimActorSlot(void);
 s32 sprintf(char *s, const char *fmt, ...);
 #endif

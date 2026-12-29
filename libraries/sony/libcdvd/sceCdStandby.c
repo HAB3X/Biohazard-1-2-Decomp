@@ -2,16 +2,13 @@
 /* BOTH GAMES | libraries > sony > libcdvd > sceCdStandby.c */
 /* Sony's libcdvd: sceCdStandby. Written after sceCdSeek.c beside it (from Digimon World 4's decomp), which is the
    same command with a sector number to send; this one sends nothing.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libcdvd.h"
 
 /* Spins the disc up and holds the laser where it is, ready for a quick read. The online disc check (DNAS) calls it
    before it reads the disc. Out: 1 when the order was sent, 0 when the disc is not ready or the drive is busy.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int sceCdStandby(void) {
     /* Step 1. Check that a disc is in and ready. */
     if (sceCdNcmdDiskReady() == 6) {

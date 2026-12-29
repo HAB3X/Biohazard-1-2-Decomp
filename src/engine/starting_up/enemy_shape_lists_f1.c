@@ -40,8 +40,8 @@ Vec4f *D_0023AC70[] = { &D_006DC5B0 };
 Vec4f *D_0023AC88[] = { &D_006DCFB0 };
 
 /* Dog */
-ShadowDef *D_0023AC98[] = { &D_006DDEC0 };
-ActorHitSphere *D_0023AC9C[] = { D_006DDF00 };
+ShadowDef *gDogShadowDefs[] = { &D_006DDEC0 };
+ActorHitSphere *gDogHitShapes[] = { D_006DDF00 };
 Vec4f *D_0023ACA0[] = { &D_006DDF40 };
 
 /* Type 0 */
@@ -50,6 +50,6 @@ ActorHitSphere *D_0023ACA8[] = { D_006DE1D0 };
 Vec4f *D_0023ACAC[] = { &D_006DE220 };
 
 /* G-Mutant */
-ShadowDef *D_0023ACCC[] = { &D_006DF500 };
-ActorHitSphere *D_0023ACD0[] = { D_006DF540 };
+ShadowDef *gGMutantShadowDefs[] = { &D_006DF500 };
+ActorHitSphere *gGMutantHitShapes[] = { D_006DF540 };
 Vec4f *D_0023ACD4[] = { &D_006DF5D0 };

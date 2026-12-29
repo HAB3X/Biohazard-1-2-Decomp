@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > sdk_runtime_tables_f2.c */
 /* Sony PS2 SDK, newlib, and CRI ADX/Sofdec runtime globals and tables.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 // src: BEHAVIOUR Sony PS2 SDK, newlib, and CRI runtime globals
 
 extern unsigned int D_001EBD88[];
@@ -153,7 +152,6 @@ extern unsigned int D_001F29F8[];
 extern unsigned int D_001F38D0[];
 extern unsigned int D_001F6A68[];
 extern unsigned int D_001F6A70[];
-extern unsigned char D_00200000[];
 extern unsigned int D_00211750[];
 extern unsigned int D_00211828[];
 extern unsigned int pad2_started[];
@@ -302,9 +300,7 @@ extern unsigned int dvg_flist_tbl[];
 extern unsigned int dvg_fpath[];
 extern unsigned int ee_retbuf_sel[];
 extern unsigned int f2_D_001F0200[];
-extern unsigned char f2_D_001FE000[];
 extern unsigned char f2_D_00222D08[];
-extern unsigned char f2_func_00100000[];
 extern unsigned char func_0011D640[];
 extern unsigned char func_0011DA60[];
 extern unsigned char SJMEM_GetUuid[];
@@ -1110,24 +1106,24 @@ unsigned int D_001F07C8[52] = {
 };
 
 unsigned int D_001F0898[72] = {
-    0x0007E000U, 0x00080000U, 0x0000201FU, 0x0000301FU, 0x0007E000U, (unsigned int)f2_func_00100000,
+    0x0007E000U, 0x00080000U, 0x0000201FU, 0x0000301FU, 0x0007E000U, 0x00100000U,
     0x0000401FU, 0x0000501FU, 0x0007E000U, 0x00180000U, 0x0000601FU, 0x0000701FU,
-    (unsigned int)f2_D_001FE000, (unsigned int)D_00200000, 0x0000801FU, 0x0000C01FU,
-    (unsigned int)f2_D_001FE000, 0x00400000U, 0x0001001FU, 0x0001401FU, (unsigned int)f2_D_001FE000,
+    0x001FE000U, 0x00200000U, 0x0000801FU, 0x0000C01FU,
+    0x001FE000U, 0x00400000U, 0x0001001FU, 0x0001401FU, 0x001FE000U,
     0x00600000U, 0x0001801FU, 0x0001C01FU, 0x007FE000U, 0x00800000U, 0x0002001FU, 0x0003001FU, 0x007FE000U,
     0x01000000U, 0x0004001FU, 0x0005001FU, 0x007FE000U, 0x01800000U, 0x0006001FU, 0x0007001FU, 0x0007E000U,
     0x20080000U, 0x00002017U, 0x00003017U, 0x0007E000U, 0x20100000U, 0x00004017U, 0x00005017U, 0x0007E000U,
-    0x20180000U, 0x00006017U, 0x00007017U, (unsigned int)f2_D_001FE000, 0x20200000U, 0x00008017U,
-    0x0000C017U, (unsigned int)f2_D_001FE000, 0x20400000U, 0x00010017U, 0x00014017U,
-    (unsigned int)f2_D_001FE000, 0x20600000U, 0x00018017U, 0x0001C017U, 0x007FE000U, 0x20800000U,
+    0x20180000U, 0x00006017U, 0x00007017U, 0x001FE000U, 0x20200000U, 0x00008017U,
+    0x0000C017U, 0x001FE000U, 0x20400000U, 0x00010017U, 0x00014017U,
+    0x001FE000U, 0x20600000U, 0x00018017U, 0x0001C017U, 0x007FE000U, 0x20800000U,
     0x00020017U, 0x00030017U, 0x007FE000U, 0x21000000U, 0x00040017U, 0x00050017U, 0x007FE000U, 0x21800000U,
     0x00060017U, 0x00070017U,
 };
 
 unsigned int D_001F09B8[32] = {
     0x0007E000U, 0x30100000U, 0x0000403FU, 0x0000503FU, 0x0007E000U, 0x30180000U, 0x0000603FU, 0x0000703FU,
-    (unsigned int)f2_D_001FE000, 0x30200000U, 0x0000803FU, 0x0000C03FU, (unsigned int)f2_D_001FE000,
-    0x30400000U, 0x0001003FU, 0x0001403FU, (unsigned int)f2_D_001FE000, 0x30600000U, 0x0001803FU,
+    0x001FE000U, 0x30200000U, 0x0000803FU, 0x0000C03FU, 0x001FE000U,
+    0x30400000U, 0x0001003FU, 0x0001403FU, 0x001FE000U, 0x30600000U, 0x0001803FU,
     0x0001C03FU, 0x007FE000U, 0x30800000U, 0x0002003FU, 0x0003003FU, 0x007FE000U, 0x31000000U, 0x0004003FU,
     0x0005003FU, 0x007FE000U, 0x31800000U, 0x0006003FU, 0x0007003FU,
 };

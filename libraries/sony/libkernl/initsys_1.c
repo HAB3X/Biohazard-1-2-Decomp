@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define kCopy kCopy_void_2
 #include "sdk/libkernl/eekernel.h"
@@ -16,9 +15,7 @@
    called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
    No code calls it by name: Sony's start-up repair code installs it in the console's built-in program as a numbered
    request (see setup) and the built-in program runs it there.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games; File 2 also has its own copy in libkernl_8_f2.c.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/initsys.c kCopy
 int kCopy(int *dst, int *src, unsigned int size)  {
     unsigned int i;

@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7B40.c.
    Words: stack (sk_): SSL-C's growable list of pointers; LHASH: SSL-C's hash table, which grows and shrinks as entries
    come and go; object number (NID): SSL-C's own number for one standard name, such as an algorithm or a certificate
-   field. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   field. Other words: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/object_names.h"
@@ -23,9 +22,8 @@ extern STACK *D_00716FD0;
 /* Takes a name out of the table of named methods and frees it. Out: 1, or 0 when it was not there.
    @bug: a type registered without a free function has a null slot, which is called. SSLeay does the same.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used inside the secure-connection library the game's HTTPS link runs on. Called by names_lh_free and EVP_OBJ_cleanup.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used inside the secure-connection library the game's HTTPS link runs on. Called by names_lh_free and
+   EVP_OBJ_cleanup. */
 // src: PES6 src/overlays/https/func_00BB7B40.c func_00BB7B40
 int OBJ_NAME_remove(char *name, int type) {
     OBJ_NAME on;

@@ -4,8 +4,7 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
    Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
    (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
 #include "cri/adxerrs.h"
@@ -45,9 +44,7 @@ int adxf_read_sj32(AdxfHandle *adxf, int nsct, SfdSj *sj);
    the pipe. Out: how many blocks will come; 0 while another read is going on; -3 for a missing value or a negative
    block count.
    ADXF_ReadSj passes its work on to it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxf.c ADXF_ReadSj32
 int ADXF_ReadSj32(AdxfHandle *adxf, int nsct, SfdSj *sj) {
     int count;

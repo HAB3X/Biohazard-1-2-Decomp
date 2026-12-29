@@ -2,9 +2,7 @@
 /* NETWK.BIN: starting the lobby's web browser. One function, run once each time the browser opens (from the account
    screens, the network settings' start page or a lobby page reload; it is not in a step table): it clears the browser's
    work and lists, points the browser's state blocks into its work, sets the default page style and loads the kanji
-   dictionary and the font.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   dictionary and the font. */
 
 #include "common.h"
 #include "netwk_browser.h"
@@ -24,7 +22,7 @@
 
 
 void *memset(void *, int, u32);
-s32 gfx_decode_image_dispatch(u8 *source, s32 to, s32 flags, s32);
+s32 Archive_ReadFile(u8 *source, s32 to, s32 flags, s32);
 #ifdef VERSION_F1_US
 extern s32 us_D_002B8480;   /* US File 1 only (SLUS_207.65 0x2B8480, in the main program): set to 1 when the browser
                                starts in any mode but 1 */
@@ -36,10 +34,7 @@ extern s32 us_D_002B8480;   /* US File 1 only (SLUS_207.65 0x2B8480, in the main
    the account details to a web page: gBrowserTopModes runs BsPoster_RunStage in top mode 1), it only resets the
    requests and the state block and keeps the rest. Top mode 0, the ordinary browser (the KDDI portal and other
    pages), goes on to set everything up. Runs when the player opens a web page from the online screens (the portal,
-   an account page, the lobby's start page).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   an account page, the lobby's start page). */
 void Browser_Start(u8 mode) {
     s32 i;
     s32 size;
@@ -125,7 +120,7 @@ void Browser_Start(u8 mode) {
     Lobby_InitKeyboard();
     Frame_RunSystemFrames(3);
     reset_typing_engine();
-    size = gfx_decode_image_dispatch(gPathKanjiDictionary, gDictionaryBuffer[0], 0x10001, 0);
+    size = Archive_ReadFile(gPathKanjiDictionary, gDictionaryBuffer[0], 0x10001, 0);
     if (size != 0) {
         AskRom_SetDictionary(gDictionaryBuffer[0], size);
     }

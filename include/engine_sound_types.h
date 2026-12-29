@@ -21,6 +21,12 @@ typedef struct {
     u8 pad[10];
 } SdrQueueHalf;
 
+/* An entry of the COLLECTION's soundtrack list: how to play it, and the sound or stream. */
+typedef struct {
+    s16 kind;
+    s16 id;
+} SoundTableEntry;
+
 /* One sound's settings in a bank's table (gBankSoundTable), copied from the bank's .snd file. The field names are
    their places (b0 is byte 0); what each holds is from play_bank_sound. */
 typedef struct {

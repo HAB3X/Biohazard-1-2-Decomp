@@ -4,8 +4,7 @@
    DER, the standard way) writes each value as a kind number, its length, then its bytes; unpacking reads them back. A
    packing template is a list that says which values a message holds, in what order, and where each goes in the caller's
    list of values. A packing job writes its bytes to an output; the output here takes memory for them and keeps them.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/asn_alloc.c
 #include "rcom/bsafe.h"
@@ -25,9 +24,7 @@ extern AsnOutStreamVtbl asn_alloc_asn_alloc_stream_vtable;
    the caller's place; or an error number.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ASN_EncodeAlloc(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM *out)
 {
     AsnAllocStream stream;
@@ -54,9 +51,7 @@ int ASN_EncodeAlloc(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM 
    of the value that failed. Out: 0, or an error number.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ASN_EncodeAllocX(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM *out,
                      char **extraOut)
 {
@@ -79,9 +74,7 @@ int ASN_EncodeAllocX(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM
    (empty to start with).
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 void ASN_AllocStreamConstructor(AsnAllocStream *ctx, ITEM *out)
 {
     ctx->out = out;
@@ -95,9 +88,7 @@ void ASN_AllocStreamConstructor(AsnAllocStream *ctx, ITEM *out)
    bad-value error, or the out-of-memory error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ASN_AllocStreamWrite(AsnAllocStream *ctx, void *data, unsigned int len)
 {
     void *p;

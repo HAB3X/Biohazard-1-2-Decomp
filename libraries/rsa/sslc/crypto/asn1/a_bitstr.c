@@ -14,8 +14,7 @@
    - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
      game's exact code.
    - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
-     must stay.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     must stay. */
 
 /* crypto/asn1/a_bitstr.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -84,9 +83,7 @@
    is given.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_bitstr.c i2d_ASN1_BIT_STRING
 int i2d_ASN1_BIT_STRING(a, pp)
 ASN1_BIT_STRING *a;
@@ -133,9 +130,7 @@ unsigned char **pp;
    position past it. Out: the record, or nothing with an error noted.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_bitstr.c d2i_ASN1_BIT_STRING
 #line 102
 

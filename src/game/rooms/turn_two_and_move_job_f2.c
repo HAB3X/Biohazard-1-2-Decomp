@@ -7,17 +7,15 @@
 
 /* Shows two models turn, and then a third one move, through two cameras; the player is held for as long. It sets its
    flag at the end, also when it is broken off.
-   Runs as entry 10 of the table that dispatch_guest_callback_category reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 10 of the table that dispatch_guest_callback_category reads. */
 void Job_ShowModelsTurnAndMove(Job *j) {
     TimedJobWork *w = (TimedJobWork *)j->args;
     SwayTask *task;
     s32 cam;
 
-    if ((D_47C8E8[gGame.playerNo].v & 0x4000000) || D_4912BE[0] != 0 || (D_47C8E8[gGame.playerNo].v & 0x8000000)) {
-        if (D_47C8E8[gGame.playerNo].v & 0x4000000) {
+    if ((gPlayers[gGame.playerNo].status & 0x4000000) || D_4912BE[0] != 0 ||
+        (gPlayers[gGame.playerNo].status & 0x8000000)) {
+        if (gPlayers[gGame.playerNo].status & 0x4000000) {
             j->step = 6;
         }
     }
@@ -31,7 +29,7 @@ void Job_ShowModelsTurnAndMove(Job *j) {
             Camera_ForceRoomCamera(j->args[2], 0xFFFF);
         }
         Actor_QueueReaction(&gPlayers[gGame.playerNo], 0x28);
-        D_47C804[gGame.playerNo].v = 2;
+        gPlayers[gGame.playerNo].reactionPending = 2;
         w->left = 20;
         break;
     case 1:

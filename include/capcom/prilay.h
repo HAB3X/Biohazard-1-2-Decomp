@@ -2,7 +2,6 @@
 #define PRILAY_H
 
 #include "capcom/plcommon.h"
-#include "capcom/structs_3.h"
 #include "capcom/types_6.h"
 
 extern void* (*plmalloc)(s32);

@@ -2,17 +2,14 @@
 /* FILE 1 ONLY | libraries > cri > system > UTY_TmrToUsec_f1.c */
 /* CRI utilities: timer ticks in microseconds.
    From a matched decomp.me scratch (decomp.me/scratch/XLklB).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef long int Sint64;
 
 extern Sint64 utytmr_unit;      /* ticks in a second */
 
 /* Turns a count of CRI's clock into millionths of a second.
-   Name: CRI's, from Monster Hunter's symbol list. No code calls it by name.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. No code calls it by name. */
 // src: DECOMPME XLklB.c UTY_TmrToUsec
 Sint64 UTY_TmrToUsec(Sint64 tmr) {
     return (tmr * 1000000) / utytmr_unit;

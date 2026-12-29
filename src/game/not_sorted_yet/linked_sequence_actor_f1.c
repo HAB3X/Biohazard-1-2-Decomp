@@ -1,7 +1,5 @@
 /* FILE 1 ONLY | game > not sorted yet > linked_sequence_actor_f1.c */
-/* File 1's cocoon part that follows the actor it is tied to through its scene.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* File 1's cocoon part that follows the actor it is tied to through its scene. */
 
 #include "common.h"
 #include "world_state.h"
@@ -28,9 +26,7 @@
    - step 0xD9: it plays animation 1, shows its opened parts, sets event flag 0x1C, plays bank-2 sound 0x67, sets its
      enemy set's posture to 1 (open), and from then on plays out and fades (Cocoon_PlayAndFade).
    With the cocoon in any other state the part ends (action 3). The player sees the cocoon split open.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void follow_linked_sequence_actor(DrawObjFull *o) {
     DrawObjFull *parent = (DrawObjFull *)o->unk24;
 
@@ -65,6 +61,6 @@ void follow_linked_sequence_actor(DrawObjFull *o) {
             o->act[0] = 3;
         }
     } else {
-        Cocoon_PlayAndFade(o);
+        Cocoon_PlayAndFade((Thing *)o);
     }
 }

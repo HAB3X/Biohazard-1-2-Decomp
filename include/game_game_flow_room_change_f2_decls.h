@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > game_game_flow_room_change_f2_decls.h */
+/* FILE 2 ONLY | include > game_game_flow_room_change_f2_decls.h */
 #ifndef GAME_GAME_FLOW_ROOM_CHANGE_F2_DECLS_H
 #define GAME_GAME_FLOW_ROOM_CHANGE_F2_DECLS_H
 
@@ -44,4 +44,5 @@ void GamePhase_Enter(s8 state);
 void SaveNotice_Draw(void);
 void SaveNotice_ReleasePicture(void);
 
+extern u8 gLobbyRecord[];
 #endif

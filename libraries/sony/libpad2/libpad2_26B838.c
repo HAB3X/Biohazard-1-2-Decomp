@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc_26B838.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libpad2_port.h"
 extern int sceDbcGetDepNumber(int port);
 
@@ -12,9 +11,7 @@ extern int sceDbcGetDepNumber(int port);
    `port`, the connection. Out: the kind's number, or a negative number on failure.
    Runs the first time the game reads a controller after it is plugged in or opened (scePad2Read, scePad2GetState and
    scePad2GetButtonProfile call it).
-   Name: from Sony's library names (Syphon Filter's decomp).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Sony's library names (Syphon Filter's decomp). */
 // src: SYPHON src/lib/libdbc/libdbc_26B838.c scePad2LinkDriver
 int scePad2LinkDriver(int port) {
     int n = sceDbcGetDepNumber(port);

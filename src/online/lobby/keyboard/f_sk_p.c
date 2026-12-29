@@ -551,9 +551,7 @@ u8 moji_tbl_abn_sh[864] = {
 /* Gives the free-key and fixed-phrase boards of a group (the fifth and sixth boards from n in the board list,
    board_tbl) the cursor positions, grid and texts of the kind of entry the keyboard is open for. Runs when the
    keyboard opens (SoftKeyboard_set).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void setup_rw_sub(int n) {
     s32 *a = (s32 *)board_tbl[n + 4];
 
@@ -568,9 +566,7 @@ void setup_rw_sub(int n) {
 
 /* Gives the palette keys of every board (key 4 opens the free keys, key 5 the fixed phrases) the label and action of
    the kind of entry's sets. Runs when the keyboard opens (SoftKeyboard_set).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void setup_rw_moji(void) {
     /* Code note: the keyboard is reached as plain bytes (char *), as the original does. */
     char *k = (char *)lpSKey;

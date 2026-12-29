@@ -1,13 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > not identified > func_002B6518_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B6518.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
-int Libc_Strncmp__as_strncmp(char *a, char *b, int n) __asm__("strncmp");
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md. */
+int strncmp(char *a, char *b, int n);
 extern int find_char_offset_or_minus_one(char *s, char c);
 extern int strcmp(const char *a, const char *b);
 
@@ -16,9 +13,7 @@ extern int strcmp(const char *a, const char *b);
    save screens use patterns to list only this game's saves. In: `s`, the name; `p`, the pattern. Out: 1 when it fits,
    0 when not.
    Called by _sceMcFatGetDir.
-   Name: from Syphon Filter's decomp.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002B6518.c isWildFit
 int isWildFit(char *s, char *p) {
     int q, a, n;
@@ -32,7 +27,7 @@ int isWildFit(char *s, char *p) {
         else
             n = q < a ? q : a;
         /* Step 2. The plain characters before it must match the name. */
-        if (Libc_Strncmp__as_strncmp(p, s, n) != 0)
+        if (strncmp(p, s, n) != 0)
             return 0;
         p += n;
         s += n;

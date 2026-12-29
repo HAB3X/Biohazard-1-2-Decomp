@@ -5,11 +5,11 @@
 #include "common.h"
 #include "model.h"
 
-extern DrawObjFull *gNpcList; /* enemies in use */
+extern DrawObjFull *gNpcList; /* the NPCs in use */
 void Character_QueueHeldItemParts(s8 *held, void *tbl, void *obj);
 #ifdef VERSION_F2
 void Player_ResetProgressF2(DrawObjFull *obj);
 #endif
-extern MotionEntry D_00355A40[]; /* (SUBMAIN.BIN) */
+extern SpecialParts D_00355A40[]; /* (SUBMAIN.BIN) */
 
 #endif

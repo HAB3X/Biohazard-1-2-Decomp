@@ -47,7 +47,7 @@ void ItemNotice_SendOrShow(s32 from, s32 to, s32 item, s32 count, s32 guest) {
         msg.kind = 0xD;
         msg.size = 8;
         msg.item = item;
-        msg.unk2 = 0;
+        msg.from = 0;
         msg.to = to;
         msg.guest = guest;
         Session_SendMessage(from + 1, &msg, 0, 4);

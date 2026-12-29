@@ -44,8 +44,8 @@ typedef struct AnchorOwner {
     u8 padF8[0x1E4 - 0xF8];
     f32 frame;              /* 0x1E4 */
     u8 pad1E8[0x1F2 - 0x1E8];
-    u16 state;              /* 0x1F2 */
-    u8 pad1F4[VER(0xD32, 0xD4A) - 0x1F4];
+    u16 motionId;           /* 0x1F2: the second motion */
+    u8 pad1F4[ENM_VER(0xD32, 0xD4A) - 0x1F4];
     s8 done;                /* 0xD32 / 0xD4A */
 } AnchorOwner;
 

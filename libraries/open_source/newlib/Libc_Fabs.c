@@ -1,10 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > Libc_Fabs.c */
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/libgcc/libgcc_3.c.
-   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   The functions below compile to the same bytes as Outbreak's, under the C library's names.
    Everything else of the file is a declaration here. Its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 
 __asm__(".set nomove");
@@ -12,15 +11,11 @@ __asm__(".set nomove");
 /* the original was assembled without delay-slot filling */
 typedef union { double value; struct { unsigned int lsw; unsigned int msw; } parts; } ieee_double_shape_type;
 
-// src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Fabs
-double Libc_Fabs(double x) __asm__("fabs");
-
 /* Gives a number without its sign (the C library's fabs), by clearing the sign bit in the number's stored form.
-   Name: from Syphon Filter's decomp; the C library's name is fabs. Who calls it: no C in the tree yet; parts of the
-   game still in assembly may.
-   Games: Both games.
-   Versions: Japanese. */
-double Libc_Fabs(double x)  {
+   Name: the C library's own; Syphon Filter's decomp calls it Libc_Fabs. The arc tangent routines (atan,
+   __ieee754_atan2) call it. */
+// src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Fabs
+double fabs(double x)  {
     unsigned int high;
     do { ieee_double_shape_type gh_u; gh_u.value = (x); (high) = gh_u.parts.msw; } while (0);
     do { ieee_double_shape_type sh_u; sh_u.value = (x); sh_u.parts.msw = (high & 0x7fffffff); (x) = sh_u.value; } while (0);
@@ -35,26 +30,22 @@ __asm__(".set nomove");
 
 static const double huge = 1.0e300;
 
-// src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floor
-double Libc_Floor(double x) __asm__("floor");
-
 /* Rounds a decimal number down to the whole number at or below it (the C library's floor): 2.7 gives 2, -2.3 gives
    -3. It works on the number's stored binary digits (bits): it finds how many lie after the point and clears them.
    A negative number with a fraction is first made one bigger in size (one further below zero), so that clearing the
    fraction steps it down, not up. The stored form keeps the exponent in 11 bits (0x7ff picks them out) with 1023
    (0x3ff) added.
-   Name: from Syphon Filter's decomp; the C library's name is floor. Who calls it: no C in the tree yet; parts of the
-   game still in assembly may.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: the C library's own; Syphon Filter's decomp calls it Libc_Floor. CRI's rounding sum (UTY_MulDivRound) calls
+   it. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floor
-double Libc_Floor(double x)  {
+double floor(double x)  {
 	int i0,i1,j0;
 	unsigned int i,j;
 	/* Step 1. Take the stored number apart and read its exponent. */
 	EXTRACT_WORDS(i0,i1,x);
 	j0 = ((i0>>20)&0x7ff)-0x3ff;
-	/* Case A. The fraction bits reach into the high half. Under 1 in size: the answer is 0, or -1 for a negative number. */
+	/* Case A. The fraction bits reach into the high half. Under 1 in size: the answer is 0, or -1 for a negative
+	   number. */
 	if(j0<20) {
 	    if(j0<0) {
 		if(x+huge>0.0) {
@@ -96,17 +87,3 @@ double Libc_Floor(double x)  {
 	INSERT_WORDS(x,i0,i1);
 	return x;
 }
-
-#include "libgcc/types_7.h"
-
-__asm__(".set nomove");
-
-extern const double D_00499BE0;
-
-#undef huge /* merge_units */
-#define huge D_00499BE0
-
-__asm__(".set nomove");
-
-#undef huge /* merge_units */
-#define huge 1.0e30f

@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | engine > memory cards > card_sockets_f2.c */
-/* Opening the memory cards at start-up (MemcardInit): File 2's form of File 1's card_sockets_f1.c.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Opening the memory cards at start-up (MemcardInit): File 2's form of File 1's card_sockets_f1.c. */
 #include "common.h"
 #include "ver.h"
 #include "sce.h"
@@ -10,7 +8,7 @@
 #include "engine_memory_cards_f2_decls.h"
 #include "card_sockets_f2_decls.h"
 
-s32 func_00180848(s32 mode);    /* File 2's own copy of sceMc2Init (libraries/sony/libmc2/run6_lib_mc2_f2.c), so it
+s32 func_00180848(s32 mode);    /* File 2's own copy of sceMc2Init (libraries/sony/libmc2/mc2_calls_f2.c), so it
                                    keeps the library's address name */
 
 /* MemcardInit: gets the memory card slots ready when the game starts.
@@ -22,9 +20,7 @@ s32 func_00180848(s32 mode);    /* File 2's own copy of sceMc2Init (libraries/so
    dated.
 
    File 1's form is in card_sockets_f1.c; File 2 also clears the first slot's line before it starts.
-   Name: from Monster Hunter 1's symbols (as File 1's form).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols (as File 1's form). */
 void MemcardInit(void) {
     sceMc2SocketParam p;
     s32 i;

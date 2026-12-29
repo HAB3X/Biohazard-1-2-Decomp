@@ -20,10 +20,7 @@
 
    The "Runs every frame" lines give each step's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
-
-   Games: Both games.
-   Versions: Japanese. */
+   pieces are numbered from 0. */
 
 #include "common.h"
 #include "ver.h"
@@ -52,10 +49,7 @@
 /* Action 1, step 3: the gamma hunter stands still (treading water when it swims) for one play of its idle motion, then
    chooses its next action toward its target.
    Motions: 0 the idle on land, 3 the one in water.
-   Runs every frame it is in action 1, step 3 (both games); you see it pause before it acts.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 3 (both games); you see it pause before it acts. */
 void GammaHunter_IdleStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -77,10 +71,7 @@ void GammaHunter_IdleStep(Thing *t) {
 
 /* Action 2, attacking: runs the attack step the gamma hunter is in, from the table jtbl_006D6280 (its list of attack
    steps; the step list is at the top of this file).
-   Runs every frame it is in action 2 (from the hunter's action table); you see it leap, grab or swipe.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 2 (from the hunter's action table); you see it leap, grab or swipe. */
 void GammaHunter_Attack(Thing *t) {
     jtbl_006D6280[t->act[1]](t);
 }
@@ -89,10 +80,7 @@ void GammaHunter_Attack(Thing *t) {
    attack sound (0x4D in File 1, 0x4E in File 2). The leap's upward move is stretched to reach the target's head: the
    head's height above the hunter divided by 200 game units, at most 2.5 times (GammaHunter_ApplyRootMotion uses it).
    When the motion ends it idles (action 1, step 3).
-   Runs every frame it is in action 2, step 0, while it has a target; you see it spring at you.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 2, step 0, while it has a target; you see it spring at you. */
 void GammaHunter_LeapAttackStep(Thing *t) {
     Thing *p = t->target;
 
@@ -106,7 +94,7 @@ void GammaHunter_LeapAttackStep(Thing *t) {
             /* Turns to face the target. */
             t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)p->kind);
             GammaHunter_PlayMotion(t, 0xF, 0.0f);
-            Sound_StartFromBank(t, VER(0x4D, 0x4E), 1);
+            Attack_StartFromList(t, VER(0x4D, 0x4E), 1);
             /* How far up to stretch the leap: how high the target's head (bone 9 of its model) is above the hunter,
                over the 200 game units the plain leap is made for; at most 2.5. */
             t->leapStretch = (((FlBone **)p->model->blockTable)[9]->world[3][1] - t->pos[1]) / 200.0f;
@@ -127,18 +115,14 @@ void GammaHunter_LeapAttackStep(Thing *t) {
 /* Action 2, step 1: the gamma hunter lunges out of the water at a player on the bank. It surfaces at the edge between
    them, 50 game units out from it and 170 game units below the floor the player stands on (found from 200 above the
    player), facing the edge, and lunges (motion 0x11). From animation frame 16, for 2 animation frames in play (1 at 60
-   a second; D_0023A838 by gOptionsHalfRate, the game's half-rate switch) its attack can hurt and it plays sound 0x4E.
-   If it touches a player it can take, it grabs them (action 2, step 2). Then it sinks back over 16 60ths of a second (8
-   frames) to 135 game units under the water's surface, 75 back (motion 0x12), and idles (action 1, step 3). With
-   nothing between them it goes straight back to idling.
+   a second; D_0023A838 by gOptionsHalfRate, the game's half-rate switch) its attack can hurt and it starts attack 0x4E.
+   If it touches a player it can take, it grabs them (action 2, step 2). Then it sinks back (motion 0x12), in steps of
+   an eighth of the way to 135 game units under the water's surface, 75 back, and idles (action 1, step 3). It makes
+   only 7 of the 8 steps, so it stops an eighth short. With nothing between them it goes straight back to idling.
    Runs every frame it is in action 2, step 1; you see it burst out of the water at you.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, GammaHunter_LungeFromWaterStepF2, which plays sound 0x4F and sets enemy
-   flag 0x2000 when it grabs. The VERSION_F2 lines below never build here.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, GammaHunter_LungeFromWaterStepF2, which starts attack 0x4F and sets enemy
+   flag 0x2000 when it grabs. The VERSION_F2 lines below never build here. */
 void GammaHunter_LungeFromWaterStep(Thing *t) {
     GammaAmbushView *v = (GammaAmbushView *)t;
     GammaReach reach = D_0023A838;
@@ -174,11 +158,11 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
         } else {
             GammaHunter_StartAction(t, 1, 3);
         }
-        v->canGrab = 0;
+        t->grabAnswer = 0;
         GammaHunter_PlayMotion(t, 0x11, 0.0f);
         break;
     case 1:
-        t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+        t->moveFlags |= 5; /* for this frame: walls do not stop it, nobody pushes it */
         if ((s8)Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             break;
@@ -186,10 +170,10 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
         if (!(t->layers[0].frame < 16.0f) && t->layers[0].frame < 16.0f + reach.v[gOptionsHalfRate[0]]) {
             /* Its attack can hurt (bit 0 of its contact byte off). */
             v->bits &= ~1;
-            Sound_StartFromBank(t, VER(0x4E, 0x4F), 1);
+            Attack_StartFromList(t, VER(0x4E, 0x4F), 1);
             break;
         }
-        if (v->canGrab == 1 && Enemy_TakeTouchedAsTarget(t)) {
+        if (t->grabAnswer == 1 && Enemy_TakeTouchedAsTarget(t)) {
 #ifdef VERSION_F2
             t->enemyFlags |= 0x2000; /* enemy flag 0x2000 while it holds someone */
 #endif
@@ -229,9 +213,7 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
    0x12). Then it idles (action 1, step 3), or falls down (action 3, step 2) if it has no health.
    File 2 also sets enemy flag 0x2000 while it holds someone (what the flag does is not known yet).
    Runs every frame it is in action 2, step 2; you see it pull you under.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void GammaHunter_StepSwallowPull(Thing *t) {
     GammaPullView *gh = (GammaPullView *)t;
     Thing *target = t->target;
@@ -248,7 +230,7 @@ void GammaHunter_StepSwallowPull(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
+    t->moveFlags |= 0xC; /* for this frame: nobody pushes it, it moves as far as its animation does */
     t->noFloor = 1; /* it is not put on the floor */
 #ifdef VERSION_F2
     t->enemyFlags |= 0x2000; /* enemy flag 0x2000 while it holds someone */
@@ -314,10 +296,7 @@ void GammaHunter_StepSwallowPull(Thing *t) {
 
 /* Action 2, step 7: the gamma hunter swipes at the target close in front of it (motion 0x10) with its swipe sound
    (0x6A), then idles (action 1, step 3).
-   Runs every frame it is in action 2, step 7; you see it lash out at you.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 2, step 7; you see it lash out at you. */
 void GammaHunter_SwipeStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -325,7 +304,7 @@ void GammaHunter_SwipeStep(Thing *t) {
         /* Its attack can hurt again (bit 0 of its contact byte off). */
         t->contactFlags &= 0xFE;
         GammaHunter_PlayMotion(t, 0x10, 0.0f);
-        Sound_StartFromBank(t, 0x6A, 1);
+        Attack_StartFromList(t, 0x6A, 1);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
@@ -340,12 +319,8 @@ void GammaHunter_SwipeStep(Thing *t) {
    The mark is bit 0x10 of the set's dead byte: the game clears it before every enemy's update, and the computer
    partners' fighting plans read it to see the enemy reeling.
    Runs every frame it is in action 3; you see it flinch, fall or fly back.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 first makes a hunter with no health left unhittable.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 first makes a hunter with no health left unhittable. */
 void GammaHunter_Hurt(Thing *t) {
 #ifdef VERSION_F2
     if (t->hp <= 0) {
@@ -358,10 +333,7 @@ void GammaHunter_Hurt(Thing *t) {
 
 /* Action 3, step 0: the gamma hunter flinches with one of two motions picked at random (0x1D or 0x1E on land, 0x1F or
    0x20 in water), then chooses its next action.
-   Runs every frame it is in action 3, step 0, after a light hit; you see it recoil.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 3, step 0, after a light hit; you see it recoil. */
 void GammaHunter_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -383,12 +355,8 @@ void GammaHunter_Flinch(Thing *t) {
 /* Action 4, down: runs the step the knocked-down gamma hunter is in, from the table jtbl_006D62B0 (the step list is at
    the top of this file).
    Runs every frame it is in action 4; you see it lie, get up or die.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 first makes a hunter with no health left unhittable.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 first makes a hunter with no health left unhittable. */
 void GammaHunter_Down(Thing *t) {
 #ifdef VERSION_F2
     if (t->hp <= 0) {
@@ -406,13 +374,10 @@ void GammaHunter_Down(Thing *t) {
    restart delay has run out), then gets up.
    Piece 5 starts its lying motion again: GammaHunter_Init starts it there when the hunter enters the room already
    knocked down or dead.
-   Runs every frame it is in action 4, step 0; you see it lie still.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 4, step 0; you see it lie still. */
 void GammaHunter_LieDownStep(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
 #ifdef VERSION_F1
     if (t->hp <= 0) {
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -429,7 +394,7 @@ void GammaHunter_LieDownStep(Thing *t) {
         Enemy_ForgetTargets(t);
 #ifdef VERSION_F1
         if (t->timer1 < 0) {
-            Enemy_StartReactionTimer(t);
+            Enemy_StartSetTimer(t);
             t->act[2] = 2;
             t->hp = 0; /* no health left */
         }
@@ -461,10 +426,7 @@ void GammaHunter_LieDownStep(Thing *t) {
 /* Action 3, step 1: the gamma hunter flinches with one of four motions, by whether it swims and by the side the hit
    came from (hitWhere 0 in front, 1 behind): 0x21 / 0x22 on land, 0x23 / 0x24 in water; then it chooses its next
    action.
-   Runs every frame it is in action 3, step 1, after a medium hit; you see it reel.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 3, step 1, after a medium hit; you see it reel. */
 void GammaHunter_FlinchBySide(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -496,12 +458,8 @@ void GammaHunter_FlinchBySide(Thing *t) {
    steps 0, 2, 6 and 7, and action 3 step 0.
    Called by GammaHunter_SetStepTimers whenever a step starts; you see it turn left or right, or flinch one way or the
    other.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in gamma_hunter_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in gamma_hunter_f2.c. */
 void GammaHunter_RollVariant(Thing *t) {
     if (t->act[0] == GAMMA_HUNTER_ACT_MOVE) {
         switch (t->act[1]) {
@@ -530,10 +488,7 @@ void GammaHunter_RollVariant(Thing *t) {
    -1 (stay down) when it has no health.
    Called whenever a step starts (GammaHunter_ChooseAction, GammaHunter_StartAction, GammaHunter_StartMoving,
    GammaHunter_Init and GammaHunter_Update); you see how long it walks or lies.
-   Code note: the case order follows the original so it rebuilds exactly.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Code note: the case order follows the original so it rebuilds exactly. */
 void GammaHunter_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     switch (t->act[0]) {

@@ -4,9 +4,9 @@
 Single_ForwardControlMsg = 0x00820E70; // type:func
 // src: MH1 0x0022D810
 sync_host_sub = 0x00821030; // type:func
-// src: MH1 0x00102B00
-eft01_set = 0x008300F0; // type:func
-// src: BEHAVIOUR the same step as File 2's at 0x007E0410: eft01_set kind 2 (what kind 2 is is not known); Monster Hunter's decomp calls it em07_local_init
+// src: BEHAVIOUR sends the partner to a spot near the enemy (send_partner_near_enemy, Partner_StepWalk) (MH1 name eft01_set, 0x00102B00)
+Partner_FightWalkToSpot = 0x008300F0; // type:func
+// src: BEHAVIOUR the same step as File 2's at 0x007E0410: Partner_FightWalkToSpot kind 2 (what kind 2 is is not known); Monster Hunter's decomp calls it em07_local_init
 Partner_FightStepKind2 = 0x008301C0; // type:func
 // src: MH1-SYM 0x0028A3B0
 SaveNetFile_init = 0x00820AA0; // type:func
@@ -142,8 +142,8 @@ run_room_wander_follow_goal = 0x008247B0; // type:func guess
 goal5_target_policy_adapter = 0x00824AE0; // type:func guess
 // src: BEHAVIOUR what the code does
 Partner_GoalReset = 0x00824AF0; // type:func
-// src: BEHAVIOUR what the code does
-Partner_GoalUseItemA = 0x00824B10; // type:func
+// src: BEHAVIOUR goal 7: starts moving step 4, pick up the item
+Partner_GoalPickUpItem = 0x00824B10; // type:func
 // src: COMMUNITY unverified community label (probable)
 run_single_actor_goal_eight_action_five = 0x00824B90; // type:func guess
 // src: COMMUNITY unverified community label (probable)
@@ -182,8 +182,8 @@ get_script_link_count = 0x00826000; // type:func guess
 get_script_links = 0x00826020; // type:func guess
 // src: BEHAVIOUR returns the end of the link records: start plus count times 12
 get_script_links_end = 0x00826040; // type:func guess
-// src: BEHAVIOUR returns the end of the link records plus count squared bytes, rounded up to whole words
-get_script_link_matrix = 0x00826080; // type:func guess
+// src: BEHAVIOUR formerly get_script_link_matrix: the end of the link records plus count squared bytes, rounded up to whole words, so what follows the table
+RoomScript_GetLinkMatrixEnd = 0x00826080; // type:func guess
 // src: BEHAVIOUR returns the first word of the room table, the number of rooms
 get_script_room_count = 0x008260C0; // type:func guess
 // src: BEHAVIOUR returns entry i of the 12-byte entries after the room count
@@ -322,20 +322,20 @@ run_single_waypoint_action_ten = 0x0082AF50; // type:func guess
 run_waypoint_actions_11_12 = 0x0082AFF0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 run_single_waypoint_action_thirteen = 0x0082B070; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-run_single_actor_request_669340 = 0x0082B1C0; // type:func guess
+// src: BEHAVIOUR moving step 4: Char_StartPickUp for wantItem (fan label run_single_actor_request_669340)
+Partner_StepPickUpItem = 0x0082B1C0; // type:func
 // src: BEHAVIOUR what the code does
 Partner_StepUseItem = 0x0082B260; // type:func
 // src: BEHAVIOUR partner moving step: combines wantItem with the item at itemPlace
 Partner_StepCombineItem = 0x0082B300; // type:func
 // src: COMMUNITY unverified community label (probable)
 maintain_reference_interaction = 0x0082B3D0; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-request_reference_facing_669340 = 0x0082B5C0; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-request_reference_facing_669270 = 0x0082B710; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-run_single_reference_request_6694c0 = 0x0082B7D0; // type:func guess
+// src: BEHAVIOUR moving step 8: takes the item the player holds out, Char_StartPickUp (fan label request_reference_facing_669340)
+Partner_StepTakeItem = 0x0082B5C0; // type:func
+// src: BEHAVIOUR moving step 9: holds an item out to the player, motion kind 0x15 (fan label request_reference_facing_669270)
+Partner_StepOfferItem = 0x0082B710; // type:func
+// src: BEHAVIOUR moving step 10: Char_UseItemOnCharacter on the player (fan label run_single_reference_request_6694c0)
+Partner_StepUseItemOnPlayer = 0x0082B7D0; // type:func
 // src: COMMUNITY unverified community label (probable)
 Partner_PickHeading = 0x0082B870; // type:func guess
 // src: COMMUNITY unverified community label (probable)
@@ -348,10 +348,10 @@ dispatch_single_actor_off_room_action = 0x0082BE60; // type:func guess
 reset_single_actor_action_to_zero = 0x0082BEB0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 advance_off_room_waypoint_timer = 0x0082BEC0; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-Partner_SetActionForMoveStep2 = 0x0082C150; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-run_single_off_room_request_824120 = 0x0082C210; // type:func guess
+// src: BEHAVIOUR only writes motionKind for a partner off screen (fan label Partner_SetActionForMoveStep2)
+Partner_SetOffScreenMotionKind = 0x0082C150; // type:func
+// src: BEHAVIOUR moving step 4 in a room off screen: apply_inventory_admission (fan label run_single_off_room_request_824120)
+Partner_StepPickUpOffScreen = 0x0082C210; // type:func
 // src: BEHAVIOUR what the code does
 Partner_StepEquipItem = 0x0082C270; // type:func
 // src: BEHAVIOUR what the code does
@@ -360,8 +360,8 @@ Partner_StepReload = 0x0082C2D0; // type:func
 select_nearby_unclaimed_room_record = 0x0082C330; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 apply_room_transition_effects = 0x0082C4B0; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-Partner_WalkToNearestPlace = 0x0082C640; // type:func guess
+// src: BEHAVIOUR sets the partner's place at once; it does not walk (was Partner_WalkToNearestPlace)
+Partner_PutAtNearestPlace = 0x0082C640; // type:func
 // src: BEHAVIOUR what the code does
 Partner_RunFightThink = 0x0082C8C0; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -460,8 +460,8 @@ single_task_step_route_request_kind_two = 0x00830030; // type:func guess
 single_task_step_route_kind_zero_thunk = 0x008301A0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 single_task_step_route_kind_one_thunk = 0x008301B0; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-single_task_step_request_823040_and_wait = 0x008301D0; // type:func guess
+// src: BEHAVIOUR fight action 12: Partner_StartWalkToLink, then Partner_StepWalk (fan label single_task_step_request_823040_and_wait)
+Partner_FightWalkToDoorway = 0x008301D0; // type:func
 // src: COMMUNITY unverified community label (probable)
 task_step_reference_target_action6 = 0x00830270; // type:func guess
 // src: COMMUNITY unverified community label (probable)
@@ -498,14 +498,14 @@ control_primitive0_stub = 0x00830C40; // type:func guess
 Partner_HoldButton400UntilAction = 0x00830C50; // type:func guess
 // src: BEHAVIOUR what the code does
 Partner_StepFireWeapon = 0x00830D30; // type:func
-// src: COMMUNITY unverified community label (probable)
-Partner_WaitForAction0 = 0x00830FE0; // type:func guess
-// src: BEHAVIOUR what the code does
-Partner_StepWalkWaitFinish = 0x00831040; // type:func
+// src: BEHAVIOUR moving row 3: waits until the motion kind is 0, standing (fan label Partner_WaitForAction0)
+Partner_StepStand = 0x00830FE0; // type:func
+// src: BEHAVIOUR moving row 4: runs rows 1 (raise the weapon), 2 (fire) and 3 (stand)
+Partner_StepAimFireStand = 0x00831040; // type:func
 // src: COMMUNITY unverified community label (probable)
 approach_target_until_near = 0x00831140; // type:func guess
-// src: BEHAVIOUR what the code does
-Partner_StepWalkFirstThenWait = 0x00831280; // type:func
+// src: BEHAVIOUR moving row 6: runs row 5 (walk up), then rows 1, 2 and 3
+Partner_StepWalkUpAndFire = 0x00831280; // type:func
 // src: BEHAVIOUR what the code does
 Partner_StepAimAndUse = 0x008313E0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -528,8 +528,8 @@ wait_within_waypoint_radius = 0x008316D0; // type:func guess
 Partner_ShouldEndFightStep = 0x00831760; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 single_policy_optional_gate_always_false = 0x00831C70; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-dispatch_single_policy_condition_by_id = 0x00831C80; // type:func guess
+// src: BEHAVIOUR runs row k of the fight-action table jtbl_00839C10 (fan label dispatch_single_policy_condition_by_id)
+Partner_RunFightAction = 0x00831C80; // type:func
 // src: COMMUNITY unverified community label (probable)
 dispatch_alt_task_with_status = 0x00831CA0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -570,8 +570,8 @@ Partner_IsReadyToAct = 0x00832B20; // type:func guess
 Partner_ListReachableLinks8 = 0x00832C20; // type:func
 // src: BEHAVIOUR what the code does
 Partner_StartWalkToLink = 0x00832FE0; // type:func
-// src: COMMUNITY unverified community label (confirmed/static)
-single_actor_special_reason_or_slot_flag = 0x008330E0; // type:func guess
+// src: BEHAVIOUR Player_UpdateGunElevation sets the gun's tilt to 0 when it answers 1 (fan label single_actor_special_reason_or_slot_flag)
+Partner_KeepsGunLevel = 0x008330E0; // type:func
 // src: BEHAVIOUR what the code does
 Partner_IsNotIdle = 0x00833130; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -734,7 +734,8 @@ draw_results_note = 0x00838070; // type:func guess
 get_results_note_text = 0x008381D0; // type:func guess
 draw_single_sprites = 0x00838260; // type:func guess
 draw_single_sprites_one_picture = 0x00838490; // type:func guess
-find_single_picture_index = 0x008386B0; // type:func guess
+// src: BEHAVIOUR place of a character id in gNpcIdRecords, the same loop as GAME.BIN's NpcRecord_FindIndex; was find_single_picture_index
+NpcRecord_FindIndexOffline = 0x008386B0; // type:func
 // src: BEHAVIOUR it draws two sprite lists and advances the animation counter; every caller drops the result
 draw_animated_cursor = 0x00838710; // type:func guess
 run_results_screen = 0x00837040; // type:func guess
@@ -811,6 +812,12 @@ gRouteSearchMarks = 0x008A34C0;
 gItemsTakenCount = 0x0038968E;
 // src: BEHAVIOUR offline mode: by room, the four players in it (0xFF empty), the first its owner; reset_offline_session fills it with 0xFF (read-names)
 gOfflineRoomPlayers = 0x0083BD60;
+// src: BEHAVIOUR formerly D_0083BB60: emit_single_room_owner_deltas copies each changed room here once it has sent it
+gRoomPlayersSent = 0x0083BB60;
+// src: BEHAVIOUR formerly D_0083B960: emit_single_room_owner_deltas compares it with the lists last sent and sends what differs
+gRoomPlayersNow = 0x0083B960;
+// src: BEHAVIOUR formerly jtbl_00839490: walking.c runs the partner's movement from it, by moveWay
+gPartnerMoveWays = 0x00839490;
 // src: BEHAVIOUR partner_ai.h: per character, the range a partner keeps from its enemy before using an item or reloading (read-names)
 gPartnerKeepRange = 0x0083A1F0;
 // src: BEHAVIOUR relation.h: Relation [8][8], how each character stands to each other one (distance, angle); beside gPlayerRelations for things (read-names)
@@ -835,3 +842,5 @@ gWorldState = 0x0048AC10;
 gGameOwnCharOut = 0x0048C007;
 // src: BEHAVIOUR gGame + 0x18 (GameState.playFrames, the frames played) read on its own; the results screen and the shark's motion pick read it (read-names)
 gGamePlayFrames = 0x0048BF78;
+// src: BEHAVIOUR each character's virus per cent, health per cent and list order for taking medicine (PartnerHeal)
+gMedicineRules = 0x0083A1B0;

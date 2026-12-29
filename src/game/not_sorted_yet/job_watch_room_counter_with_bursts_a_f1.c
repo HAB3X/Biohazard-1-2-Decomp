@@ -21,10 +21,7 @@
 
 /* A job that watches one of the room's counters. Each time it drops it makes a burst of effects and a sound; at 80
    or below it warns once and sets event flag 16; at 0 it sets event flag 17, makes a bigger burst and ends.
-   File 1 only.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   File 1 only. */
 void Job_WatchRoomCounterWithBurstsA(BurstJob_11F0 *j) {
     Vec3 pos = D_006D5D90;
     BurstArgs *a = &j->a;

@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_SFPL2_Pause.c */
 /* CRI Sofdec handles: counting pauses.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfpl2_PauseExec(SfdPly *h, int mode);
@@ -12,9 +11,7 @@ int sfpl2_PauseExec(SfdPly *h, int mode);
    4). Pauses are counted, because two things can ask for one at once (the game, and the decoder itself when data runs
    short): the clock and sound stop on the first pause and start again only when the count is back to 0. Out: 0, or an
    error from the stages. SFD_Pause and sfply_ChkBpa call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdply.c SFPL2_Pause
 int SFPL2_Pause(SfdPly *h, unsigned int mode) {
     int r = 0;

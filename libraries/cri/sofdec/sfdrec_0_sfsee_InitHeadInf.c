@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdrec_0_sfsee_InitHeadInf.c */
 /* CRI Sofdec seeking (SFSEE): clearing the analysis.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 /* Clears the part of a jump record that holds what was read from the movie: its header, and the rates of the file, the
@@ -12,16 +11,14 @@
    0x7FFFFFFF, the largest number, as "none seen yet". The sound's time unit starts at 1, not 0, so later sums never
    divide by 0.
    Runs from sfsee_InitSeekInf, which nothing in either game reaches.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdrec.c sfsee_InitHeadInf
 void sfsee_InitHeadInf(SfdRec *rec) {
     SfdRecSys *sys = &rec->sys;
     SfdRecAudio *audio = &rec->audio;
     SfdRecVideo *video = &rec->video;
     rec->state = 0;
-    rec->time = 0;
+    rec->byteRate = 0;
     rec->unit = 0;
     SFHDS_InitFhd(&rec->hdrInf);
     sys->valid = 0;
@@ -38,7 +35,7 @@ void sfsee_InitHeadInf(SfdRec *rec) {
     video->unit = 0;
     SFTIM_InitTtu(&rec->video.stamp, 0x7FFFFFFF);
     audio->valid = 0;
-    audio->time = 0;
+    audio->byteRate = 0;
     audio->nch = 0;
     audio->sfreq = 0;
     audio->nsmpl = 0;

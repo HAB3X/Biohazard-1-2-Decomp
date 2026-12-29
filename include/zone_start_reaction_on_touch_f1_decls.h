@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > zone_start_reaction_on_touch_f1_decls.h */
+/* FILE 1 ONLY | include > zone_start_reaction_on_touch_f1_decls.h */
 #ifndef ZONE_START_REACTION_ON_TOUCH_F1_DECLS_H
 #define ZONE_START_REACTION_ON_TOUCH_F1_DECLS_H
 
@@ -7,7 +7,7 @@
 
 typedef struct {
     u8 unk0[VER(0xB20, 0xB20)];
-    f32 mats[0x80][16];         /* 0xB20: per model (Aot p.w[3]) its matrix */
+    f32 mats[0x80][16];         /* 0xB20: per model (ZoneReact.model) its matrix */
     u8 unk2B20[0x2E80 - 0x2B20];
     u8 flags[VER(0x4730, 0x4F40) - 0x2E80];  /* 0x2E80 */
     u8 entries[0x10][0x60];     /* 0x4730 */

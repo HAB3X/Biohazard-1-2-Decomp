@@ -8,10 +8,7 @@
 #include "enums/actor_type.h"
 
 /* Falls: into water, to the floor or into a pit, and gets up, swims or is gone there.
-   Runs when Char_RunHurtStep calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_RunHurtStep calls it. */
 void Actor_StepFall(DrawObjFull *o) {
     u8 floor = 0;
 
@@ -161,11 +158,8 @@ void Actor_StepFall(DrawObjFull *o) {
     }
 }
 
-/* Action 4, step 4: turns to whoever hit it, staggers and dies; a blow from behind only knocks it down.
-   Runs when Char_RunHurtStep calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Action 3, step 0x51: turns to whoever hit it, staggers and dies; a blow from behind only knocks it down.
+   Runs when Char_RunHurtStep calls it. */
 void Char_DieFromBlowAhead(DrawObjFull *o) {
     o->moveFlags |= 8;
     if (Char_TakeMotionChange(o)) {
@@ -187,14 +181,14 @@ void Char_DieFromBlowAhead(DrawObjFull *o) {
             stand_again(o, 10.0f);
             break;
         }
-        back = !(o->unk14C & 0x80);
+        back = !(o->hitTurn & 0x80);
         yaw = Geom_HeadingTo(o->pos, who->pos);
         if (flAbs((s16)(yaw - o->rot[1])) < 16384.0f) {
             row = (s16)(back ? 0 : 1) + 1 + (u8)o->motionGroup * 3;
             o->rot[1] = yaw;
         } else {
             o->hitStrength = 2;
-            o->unk14C = 0;
+            o->hitTurn = 0;
             start_step(o, 3, 0);
             Char_SendUpdate(o, 1);
             o->noHitTimer = 0xFF;
@@ -242,10 +236,7 @@ void Char_DieFromBlowAhead(DrawObjFull *o) {
 
 /* Goes down with no health left and lies there. A partner is dead at once; a player lies until the virus makes an end
    of it, or until it is finished off.
-   Runs when Char_RunDeathAction calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_RunDeathAction calls it. */
 void Char_StepCollapse(DrawObjFull *o) {
     u8 condition = o->condition;
 
@@ -265,7 +256,7 @@ void Char_StepCollapse(DrawObjFull *o) {
             o->startingMotion = 1;
             o->status |= 0x40;
             Char_SaveStart(o);
-            set_head_node_height_by_mode(o, 0);
+            Char_SetChestHeightByMode(o, 0);
             Player_StartVibration(o, 4);
             o->hp = 0;
         case 1:
@@ -315,7 +306,7 @@ void Char_StepCollapse(DrawObjFull *o) {
             o->motionKind = 0xA0;
             o->startingMotion = 1;
             Char_SaveStart(o);
-            set_head_node_height_by_mode(o, 0);
+            Char_SetChestHeightByMode(o, 0);
             o->status |= 0x40;
             o->hp = 0;
             or_primary_motion_track_flags_82(o);

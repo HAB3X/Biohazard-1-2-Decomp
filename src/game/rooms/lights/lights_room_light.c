@@ -5,10 +5,7 @@
    fog's start and end (in game units), the colours (the mode 0 fog colour, the ambient colours of modes 1 and 2), the
    shadow setting, the direction of a light, and the scene's first light of the second set, b[0]. One of them is the
    room's at a time (RoomLight_SetCurrent); the camera and the cutscenes change it. See lights.c for the lights
-   themselves.
-
-   Games: Both games.
-   Versions: Japanese. */
+   themselves. */
 
 #include "common.h"
 #include "gamedecl.h"
@@ -20,12 +17,13 @@
 #include "vu0.h"
 #include "collection_f2.h"
 #include "game_rooms_lights_decls.h"
+#include "room_lights.h"
 
 typedef struct {
     s32 used;           /* 0x00 */
     f32 fogNear;        /* 0x04 */
     f32 fogFar;         /* 0x08 */
-    u32 ambient;        /* 0x0C: 0xRRGGBB */
+    u32 fogColor;       /* 0x0C: 0xRRGGBB */
     u32 colorA;         /* 0x10 */
     u32 colorB;         /* 0x14 */
     u32 unk18;          /* 0x18: Scene.unk32C (low byte; not worked out yet) and the shadow setting (high half) */
@@ -52,47 +50,37 @@ extern LightSet D_003ACD80[16];
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 
 extern u8 D_007131A0[];
-extern s8 D_0023BF64;
-extern void *D_007122A0[];
+extern s8 gRoomLightsUsed;
 extern void *D_0023BF58;
 void *allocate_lighting_primary_record(void *def, u8 group, u8 kind);
-typedef struct {
-    s32 a;
-    s32 b;
-} LightPair;
-extern LightPair D_0035FE60[32];
 
 /* Makes lighting setup n (one of the room's 16, D_003ACD80) the room's, unless it already is: its fog's start and end,
-   its fog colour (mode 0's, kept in ambient[]), its two ambient colours (color1 and color2, red, green, blue, fully
+   its fog colour (mode 0's, kept in fogColor[]), its two ambient colours (color1 and color2, red, green, blue, fully
    seen), unk32C and the shadow setting, the scene's light direction unk320 (the light's base direction D_006EC0D8
    turned by the setup's two angles), light b[0]'s colours and words 5 to 8, its two angles, and the scene's flags.
    A setup that is not there (n of 16 or more, or one not in use) changes nothing, but n is still noted as the
-   current one (unk31D).
+   current one (lightSet).
    What the player sees: the room's fog, light and shadows change (for example when the camera moves to another part
    of the room).
    When the game runs it: when the room's light file is loaded (RoomLight_Load, setup 0), when the room's default
    lights are switched on, when the camera changes (RoomCam_ChooseAndUpdate), and from cutscenes (Msg_RunRoomLights,
-   Msg_RunSectionMoves) and the fog flash (Effect_UpdateFogFlash).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Msg_RunSectionMoves) and the fog flash (Effect_UpdateFogFlash). */
 void RoomLight_SetCurrent(u8 n) {
     LightSet *l;
     f32 m[16];
     Vec3 dir = D_006EC0D8;
 
     l = &D_003ACD80[n];
-    if (gSceneLights.unk31D == n) {
+    if (gSceneLights.lightSet == n) {
         return;
     }
     if (n < 16 && l->used != 0) {
         /* the colours come as one number each: red in the third byte, green in the second, blue in the first */
         gSceneLights.fogNear = l->fogNear;
         gSceneLights.fogFar = l->fogFar;
-        gSceneLights.ambient[0] = l->ambient >> 16;
-        gSceneLights.ambient[1] = l->ambient >> 8;
-        gSceneLights.ambient[2] = l->ambient;
+        gSceneLights.fogColor[0] = l->fogColor >> 16;
+        gSceneLights.fogColor[1] = l->fogColor >> 8;
+        gSceneLights.fogColor[2] = l->fogColor;
         gSceneLights.color1[0] = l->colorA >> 16;
         gSceneLights.color1[1] = l->colorA >> 8;
         gSceneLights.color1[2] = l->colorA;
@@ -114,18 +102,14 @@ void RoomLight_SetCurrent(u8 n) {
         gSceneLights.angB[0].y = l->unk58;
         gSceneLights.flags = l->unk5C;
     }
-    gSceneLights.unk31D = n;
+    gSceneLights.lightSet = n;
 }
 
 /* Loads the room's lighting setups from the room's light file f (version 2 only): up to 16 setups of 0x60 bytes
-   each, then, after them, the colour behind everything (fogColor: one number, red in its third byte, green in the
+   each, then, after them, the colour behind everything (backColor: one number, red in its third byte, green in the
    second, blue in the first). Then setup 0 becomes the room's (RoomLight_SetCurrent).
    What the player sees: the room's first fog and lighting.
-   When the game runs it: as each room loads, when its lighting is read (load_room_lighting, after the light sets).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: as each room loads, when its lighting is read (load_room_lighting, after the light sets). */
 void RoomLight_Load(LightFile *f) {
     s32 version;
     s32 i;
@@ -151,26 +135,22 @@ void RoomLight_Load(LightFile *f) {
         memcpy(l, (u8 *)f + *off, sizeof(LightSet));
     }
     memcpy(&w, (u8 *)off + n * sizeof(LightSet), 4);
-    gSceneLights.fogColor[2] = w;
-    gSceneLights.fogColor[0] = w >> 16;
-    gSceneLights.fogColor[1] = w >> 8;
+    gSceneLights.backColor[2] = w;
+    gSceneLights.backColor[0] = w >> 16;
+    gSceneLights.backColor[1] = w >> 8;
     RoomLight_SetCurrent(0);
 }
 
 /* Takes a free light of the room's own list (D_007131A0, the 64 lights that light the scenery: 0x38 bytes each),
-   marks it in use (its first byte 1) and counts it in D_0023BF64. Out: the light, or none (NULL, a pointer to
+   marks it in use (its first byte 1) and counts it in gRoomLightsUsed. Out: the light, or none (NULL, a pointer to
    nothing) when all 64 are in use.
-   When the game runs it: whenever a light of the room's list is made (allocate_lighting_auxiliary_record).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: whenever a light of the room's list is made (allocate_lighting_auxiliary_record). */
 u8 *Light_AllocRecord(void) {
     s32 i;
     u8 *e;
     u8 *r = NULL;
 
-    if (D_0023BF64 >= 0x40) {
+    if (gRoomLightsUsed >= 0x40) {
         return r;
     }
     for (i = 0; i < 64; i++) {
@@ -178,7 +158,7 @@ u8 *Light_AllocRecord(void) {
         if (*e == 0) {
             r = e;
             *e = 1;
-            D_0023BF64++;
+            gRoomLightsUsed++;
             break;
         }
     }
@@ -191,10 +171,7 @@ u8 *Light_AllocRecord(void) {
    work (D_0023BF58).
    What the player sees: the room's lamps come on as it appears.
    When the game runs it: as each room loads, after its light files are read (load_room_lighting).
-   Name: worked out from what it does (first given by a fan's label list; the "handles" are the lights it makes).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: a fan's label list; the "handles" are the lights it makes. */
 void instantiate_default_lighting_handles(void) {
     s32 i;
 
@@ -213,18 +190,15 @@ void instantiate_default_lighting_handles(void) {
    towards (D_0035FE60, two for each light; see LightKey_Bind).
    What the player sees: nothing by itself; a new cutscene starts with no light changes left over.
    When the game runs it: as a message scene (a cutscene) loads its resources (Msg_LoadResources).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void clear_light_pairs(void) {
     s32 i;
-    LightPair *p;
+    LightKey **p;
 
     for (i = 0; i < 32; i++) {
-        p = &D_0035FE60[i];
-        p->a = 0;
-        p->b = 0;
+        p = D_0035FE60[i];
+        p[0] = NULL;
+        p[1] = NULL;
     }
 }
 
@@ -233,11 +207,8 @@ void clear_light_pairs(void) {
    Coll_GetFloorSubKind).
    What the player sees: an enemy is lit by the lamps near it.
    When the game runs it: as each enemy's shadow is drawn (draw_enemy_shadow).
-   Name: worked out from what it does (first given by a fan's label list; the "sector" is the floor's group).
-
-   Games: Both games.
-   Versions: Japanese. */
-void sample_position_sector(f32 *p) {
+   Name: a fan's label list; the "sector" is the floor's group. */
+void Lights_SelectAtPoint(f32 *p) {
     u8 sub;
 
     Coll_GetFloorSubKind(p, &sub, 0xFF);

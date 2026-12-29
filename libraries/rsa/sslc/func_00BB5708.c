@@ -6,8 +6,7 @@
    File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB5708.c.
    Words: HMAC: a fingerprint mixed with a secret key, so only the key holder can make or check it. Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -31,9 +30,7 @@ M2C_UNK R_free(s32 *);
 /* Frees a keyed-fingerprint record and its three working parts.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Called by crypto_sslc_digest_ctx_init and
-   crypto_sslc_digest_ctx_final.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   crypto_sslc_digest_ctx_final. */
 // src: PES6 src/overlays/https/func_00BB5708.c func_00BB5708
 void HMAC_free(s32 *ctx) {
     s32 mdCtx;

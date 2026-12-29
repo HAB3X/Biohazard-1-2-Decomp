@@ -4,21 +4,14 @@
 
    The table (D_00306634): how many rooms, then a key for each (room number and variant), then for each where its
    routes are. A room's routes: how many points and paths, where each point is, then where each path is: from which
-   room, to which room, how many points, and their numbers.
-
-   Games: Both games.
-   Versions: Japanese. */
+   room, to which room, how many points, and their numbers. */
 
 #include "common.h"
 #include "route_points.h"
 #include "route_points_decls.h"
 
 /* Picks a spot up to 70 units round point k of the path that leads through a room from one room to another (to -1:
-   any). Returns 1 when it is the path's last point, 0 when not, -1 when there is no such path.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   any). Returns 1 when it is the path's last point, 0 when not, -1 when there is no such path. */
 s8 Route_PickPointNearby(f32 *pos, ROUTE_TARGET_TYPE room, s8 to, s8 from, s8 k) {
     s32 *table;
     u16 key;
@@ -80,11 +73,7 @@ s8 Route_PickPointNearby(f32 *pos, ROUTE_TARGET_TYPE room, s8 to, s8 from, s8 k)
 }
 
 /* Finds which point of the path through a room, from one room to another, is nearest to a place; for a set that starts
-   in the room, any path to that other room will do. Returns -1 when there is no such path.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   in the room, any path to that other room will do. Returns -1 when there is no such path. */
 s8 Route_FindNearestPoint(f32 *pos, ROUTE_TARGET_TYPE room, s8 to, s8 from) {
     s32 *table;
     u16 key;

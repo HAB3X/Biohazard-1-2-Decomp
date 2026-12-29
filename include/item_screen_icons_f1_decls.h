@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > item_screen_icons_f1_decls.h */
+/* FILE 1 ONLY | include > item_screen_icons_f1_decls.h */
 #ifndef ITEM_SCREEN_ICONS_F1_DECLS_H
 #define ITEM_SCREEN_ICONS_F1_DECLS_H
 

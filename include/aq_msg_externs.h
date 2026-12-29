@@ -4,6 +4,10 @@
 
 #include "common.h"
 
+typedef struct VEC3 {
+    f32 x, y, z;
+} VEC3;
+
 extern u8 D_00825410[][4];
 extern u8 D_00825610[][4];
 int read_vblank_counter(void);

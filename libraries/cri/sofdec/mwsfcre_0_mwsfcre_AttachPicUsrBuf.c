@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_0_mwsfcre_AttachPicUsrBuf.c */
 /* CRI Sofdec player, creation: the buffer for the pictures' user data.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -14,9 +13,7 @@ const char E02120502_mwsfcre_AttachPicUsrBuf_usrdatbuf_is_short[] =
 
 /* Gives a player an area of its own for the extra data stored with pictures: the first `unit` bytes as working room,
    the rest as storage in units of that size. mwsfcre_CreateSfd calls it when the game makes a movie player.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void mwsfcre_SetupInnerPicUsrBuf(MwsfdPly *ply, char *buf, int size, int unit) {
     MwsfdPicUsrBuf *pu = &ply->sysPicUsrBuf;
 
@@ -34,9 +31,7 @@ void mwsfcre_SetupInnerPicUsrBuf(MwsfdPly *ply, char *buf, int size, int unit) {
    waiting to be shown, plus 4 more (CRI's own allowance; the code does not show what the 4 are for). A missing or
    short area is reported. Nothing is handed over when extra-data reading is switched off. It runs when the game makes
    a movie player and each time a movie starts (through MWSFCRE_ResetSfdHn).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_AttachPicUsrBuf
 void mwsfcre_AttachPicUsrBuf(MwsfdPly *ply) {
     MwsfdPicUsrBuf *buf = ply->picUsrBuf;

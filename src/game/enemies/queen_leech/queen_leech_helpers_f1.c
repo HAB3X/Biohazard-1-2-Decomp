@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > queen leech > queen_leech_helpers_f1.c */
-/* The Queen Leech (enemy type 19), File 1: finding players, telling the other machines, and starting its glide.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The Queen Leech (enemy type 19), File 1: finding players, telling the other machines, and starting its glide. */
 
 #include "common.h"
 #include "object.h"
@@ -24,11 +21,7 @@ f32 Enemy_GetPlayerDistance(Thing *t, s8 p);
 /* Waiting, step 6: nothing can hit the Queen Leech while it rears up and watches (QueenLeech_WatchPlayersStep).
 
    What the player sees: after a hit it shrugged off, the Queen Leech rears up and your attacks pass through it.
-   When the game runs it: once a frame in action 1, step 6. In: n, the Queen Leech. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: once a frame in action 1, step 6. In: n, the Queen Leech. Out: nothing. */
 void QueenLeech_WatchPlayersInvulnerable(Npc *n) {
     n->unk31[1] = 0xFF; /* its no-hit timer (noHitTimer) at 0xFF: nothing can hit it */
     QueenLeech_WatchPlayersStep((Thing *)n);
@@ -41,11 +34,7 @@ void QueenLeech_WatchPlayersInvulnerable(Npc *n) {
    and not in motion kind 0x41 (what 0x41 is is not known yet).
 
    @bug (the original's): the status mark 8 test (what mark 8 is is not known yet) looks at the nearest player found so
-   far, not at the one being tested. Until one is found it reads player number 0xFF, far past the four players.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   far, not at the one being tested. Until one is found it reads player number 0xFF, far past the four players. */
 u8 QueenLeech_FindNearestPlayer(s32 who) {
     u8 best;
     f32 bestd;
@@ -72,11 +61,7 @@ u8 QueenLeech_FindNearestPlayer(s32 who) {
    In: t, the Queen Leech; limit, the distance in game units. Out: the first such player's number plus 1 (1 to 4); 0
    when there is
    none; 0xFF when another player's machine runs this enemy. A player counts when in the game, without status mark 8,
-   and not in motion kind 0x41 (what 8 and 0x41 are is not known yet).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   and not in motion kind 0x41 (what 8 and 0x41 are is not known yet). */
 s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit) {
     s16 i;
     DrawObjFull *o;
@@ -100,11 +85,7 @@ s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit) {
    When the game runs it: at the end of each frame, from QueenLeech_Update. Only in an online game
    (is_session_submode_1_or_2 answers 1 in one). In: t, the Queen Leech; its tellOthers holds the message to send (0:
    none). Out:
-   nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   nothing. */
 void QueenLeech_SendActionOnline(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
         Enemy_SendChangedMessage(t, t->tellOthers);
@@ -114,11 +95,7 @@ void QueenLeech_SendActionOnline(Thing *t) {
 /* Puts the Queen Leech in action 5, the glide back to its saved place (QUEEN_LEECH_ACT_GLIDE_TO_SAVED_SPOT_STEP is
    that action's number), from its first piece. Online, the shared slide code runs it from its table of enemy handlers
    (enemy_handlers_f1.c, enemy_handlers_f2.c: row 19, the Queen Leech) to start the slide to a place another player's
-   console sent.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   console sent. */
 void QueenLeech_StartGlide(Thing *t) {
     t->act[0] = QUEEN_LEECH_ACT_GLIDE_TO_SAVED_SPOT_STEP;
     t->act[1] = 0;

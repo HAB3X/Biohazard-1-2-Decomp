@@ -5,8 +5,7 @@
    NUL), 2 GeneralizedTime "YYYYMMDDhhmmss.dZ" (17), 6 "YYYY:MM:DD:hh:mm:ss" (20), 3 the raw big-endian seconds with
    sign padding; other kinds: R_ERROR_BAD_FORMAT.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/bn/bn.h"
@@ -25,9 +24,7 @@ extern char D_0071F8B8[];
    error for a bad value, format or room.
    @bug: the error returns after the first big number is made leave the working numbers' memory taken.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/time_mi_export.c time_mi_export
 int time_mi_export(scratch, kind, out, outLen, bufLen) void *scratch;
 int kind;

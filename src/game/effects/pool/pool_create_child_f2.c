@@ -1,10 +1,9 @@
 // cc: mwcps2-3.0b52-030722 -O3 -str readonly
 /* FILE 2 ONLY | game > effects > pool > pool_create_child_f2.c */
-/* The effect pool (File 2): making a new effect, and placing its parts each frame from their animation tracks.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The effect pool (File 2): making a new effect, and placing its parts each frame from their animation tracks. */
 
 #include "common.h"
+#include "effect_switches.h"
 #include "object.h"
 #include "effect.h"
 #include "thing.h"
@@ -33,10 +32,7 @@ extern u8 Effect_DrawQueuedPart[];
    world, not as a flat picture) and 0x2000 (its parts are drawn, and freed at the end, one by one). When m is given
    it keeps a copy of m: a matrix, a grid of numbers that holds a turn and a place, which the effect is then measured
    from. Then it sets up its parts (mask picks which). Returns the effect, or NULL when no slot is free or
-   the variant has no definition (0xFF or more). Most effect starters call it (Effect_SpawnSurfaceEffect and others).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the variant has no definition (0xFF or more). Most effect starters call it (Effect_SpawnSurfaceEffect and others). */
 Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update) {
     void *def[2];
     Obj250L *p;
@@ -54,7 +50,7 @@ Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 fla
                 flmatCopy(&p->mtxCopy, m);
                 p->mtx = &p->mtxCopy;
             }
-            p->flags = flags | 0xA000;
+            p->flags = flags | EFFECT_IN_WORLD | EFFECT_BY_PARTS;
             Effect_InitParts(p, def[0], def[1], mask);
             return p;
         }
@@ -68,10 +64,7 @@ Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 fla
    effect's animation, and its colour values from their channels. It turns the place the way the effect is turned (the
    effect's matrix, when it has one); a part with its switch 0x80000 on is also turned with the camera, so its offset
    stays the same on screen. Then it adds the effect's offset. Returns 1 when it placed the part, 0 when there is no
-   part or id is 0. The effect updates call it each frame for every part.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   part or id is 0. The effect updates call it each frame for every part. */
 s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id) {
     ChildXform *p = part;
     SampledXform x;
@@ -96,9 +89,9 @@ s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id) {
             p->pos[2] = e->ofs[2] + x.trans.z;
             p->rot = x.rot;
             p->scale = x.scale;
-            p->origin[0] = ((ChildOriginView *)e)->origin[0];
-            p->origin[1] = ((ChildOriginView *)e)->origin[1];
-            p->origin[2] = ((ChildOriginView *)e)->origin[2];
+            p->colour[0] = e->tint[0];
+            p->colour[1] = e->tint[1];
+            p->colour[2] = e->tint[2];
             p->unk20 = 0;
             p->unk1C = 0;
             return 1;
@@ -118,10 +111,7 @@ s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id) {
         2      the effect's own angles added to the part's (a random heading, for example)
         0x20   the part moved toward the camera, so it shows in front of what it sits on
    Returns 1 when it placed the part, 0 when there is no part or id is 0. The falling and simple effect updates call
-   it each frame for every part, with their own switches.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   it each frame for every part, with their own switches. */
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags) {
     SampledXform x;
     PieceTrackSetA *a;
@@ -134,31 +124,31 @@ s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags) {
             x.scale.x = x.scale.y = x.scale.z = 1.0f;
             x.rot.x = x.rot.y = x.rot.z = 0;
             Effect_SampleTrackPose(e, &x, e->unk206, id - 1);
-            if (flags & 8) {
+            if (flags & EFFECT_PLACE_FULL_COLOUR) {
                 a = ((PieceTrackSets *)e->unk1F4)->a;
                 off = a->table[p->block][p->row] * 0x98;
                 for (i = 0; i < ((PieceChanList *)(off + (s32)a->lists))->count; i++) {
                     p->chan[i] = 1.0f;
                 }
-            } else if (flags & 0x100) {
+            } else if (flags & EFFECT_PLACE_FADE) {
                 Effect_SamplePartChannel11(
-                    (PieceOwner *)e, (PieceState *)p, e->scale);
+                    (PieceOwner *)e, (PieceState *)p, e->fadeLevel);
             } else {
                 Eff_SamplePieceChannels(e, (PieceScalePart *)p);
             }
             /* The second offset: three numbers kept 0x18 bytes into the effect's speed block (0xD8 of its record). */
-            if (flags & 1) {
-                x.trans.x += *(f32 *)&e->unkC0[0x18];
-                x.trans.y += *(f32 *)&e->unkC0[0x1C];
-                x.trans.z += *(f32 *)&e->unkC0[0x20];
+            if (flags & EFFECT_PLACE_OFFSET) {
+                x.trans.x += e->boneOfs[0];
+                x.trans.y += e->boneOfs[1];
+                x.trans.z += e->boneOfs[2];
             }
-            if (flags & 4) {
-                x.trans.x *= e->velocity[0];
-                x.trans.y *= e->velocity[1];
-                x.trans.z *= e->velocity[2];
-                x.scale.x *= e->velocity[0];
-                x.scale.y *= e->velocity[1];
-                x.scale.z *= e->velocity[2];
+            if (flags & EFFECT_PLACE_SCALED) {
+                x.trans.x *= e->size.x;
+                x.trans.y *= e->size.y;
+                x.trans.z *= e->size.z;
+                x.scale.x *= e->size.x;
+                x.scale.y *= e->size.y;
+                x.scale.z *= e->size.z;
             }
             p->scale = x.scale;
             if (e->mtx != NULL) {
@@ -167,19 +157,19 @@ s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags) {
             p->pos[0] = e->ofs[0] + x.trans.x;
             p->pos[1] = e->ofs[1] + x.trans.y;
             p->pos[2] = e->ofs[2] + x.trans.z;
-            if (flags & 2) {
-                x.rot.x += *(s16 *)&e->unk90[0];
-                x.rot.y += e->unk92;
-                x.rot.z += *(s16 *)&e->unk94[0];
+            if (flags & EFFECT_PLACE_TURNED) {
+                x.rot.x += e->rot[0];
+                x.rot.y += e->rot[1];
+                x.rot.z += e->rot[2];
             }
             p->rot = x.rot;
-            if (!(p->flags & 0x40)) {
-                p->origin[0] = p->origin[1] = p->origin[2] = 1.0f;
+            if (!(p->flags & EFFECT_PART_TINTED)) {
+                p->colour[0] = p->colour[1] = p->colour[2] = 1.0f;
             }
             p->clearB = 0;
             p->clearA = 0;
-            if (flags & 0x20) {
-                Effect_PushPartTowardCamera(e, (EffectPart *)p, e->unkEC);
+            if (flags & EFFECT_PLACE_TO_CAMERA) {
+                Effect_PushPartTowardCamera(e, (EffectPart *)p, e->toCamera);
             }
             return 1;
         }

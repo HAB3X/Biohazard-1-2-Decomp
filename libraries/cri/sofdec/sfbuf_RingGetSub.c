@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfbuf_RingGetSub.c */
 /* CRI Sofdec buffers (SFBUF): the pieces of a ring buffer.
    From a decomp.me scratch (decomp.me/scratch/X13jD), changed to Outbreak's version.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/sj.h"
@@ -13,8 +12,6 @@ typedef struct {
 } SfdCs;
 
 int sfbuf_PeekChunk(SfdSj *sj, int id, SfdSjChunk *first, SfdSjChunk *second);
-void SFLIB_LockCs(SfdCs *cs);
-void SFLIB_UnlockCs(SfdCs *cs);
 
 /* Says where the free room (`id` 0) or the waiting data (`id` 1) of one of the decoder's ring areas lies, as up to two
    pieces (a ring is memory used as a loop, so the data can wrap round from the end to the front). It only looks;
@@ -23,9 +20,7 @@ void SFLIB_UnlockCs(SfdCs *cs);
    always 0. SFBUF_RingGetRead and SFBUF_RingGetWrite call it while a movie plays.
    Code note: the area is reached in two steps (bufs, then ring) and the early return is written out only so the rebuild
    matches the original byte for byte; the game behaves the same.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME X13jD.c sfbuf_RingGetSub
 int sfbuf_RingGetSub(SfdPly *sfd, int index, SfdBufStat *stat, int id) {
     SfdCs cs;

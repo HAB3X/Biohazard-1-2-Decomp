@@ -1,9 +1,7 @@
 /* BOTH GAMES | online > connection > netdev_rpc_init.c */
 /* Network devices: initialises the CpInet RPC.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev09.c.
-   Games: Both games.
-   Versions: Japanese. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev09.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
 #include "online_connection_decls.h"
@@ -17,10 +15,7 @@
    number has changed, it asks about each of the 32 USB places in turn and files what is there (set_device_no), then
    adds the built-in kinds (places 32 to 34) that are present to get the total. Out: 1 when the list changed; 0 when
    not.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 DeviceUpdateStatus(void) {
     s32 count;
     s32 i;
@@ -74,10 +69,7 @@ s32 DeviceUpdateStatus(void) {
    pause between tries, made too short to matter. Runs when the network programs start, and when the USB device searcher
    is loaded again after a driver is taken out.
    Code note: the original keeps that number in memory and reads it back, so the code does too ("volatile").
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00233940
 void bind_rpc_blocking(SifClientData *client, int id) {
     volatile int i;
@@ -94,9 +86,7 @@ void bind_rpc_blocking(SifClientData *client, int id) {
 /* rpc_initialize: gets the game's internet calls ready (CpInetInitialize), which talk to the network program by remote
    calls (RPC: asking a program on the console's second processor to run a function). Runs once the network device's
    driver programs are loaded (DeviceLoadDriver, DeviceLoadDriver2). Out: always 0.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x002339E0
 int rpc_initialize(void) {
     CpInetInitialize();

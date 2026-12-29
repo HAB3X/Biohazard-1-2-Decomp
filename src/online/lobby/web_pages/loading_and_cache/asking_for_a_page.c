@@ -4,11 +4,7 @@
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
    LICENSES/borrowed-mh1.txt): src/lobby/f/lb_z61.c.
 
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/page_input.c.
-
-   The names are those projects'; a #define gives the one the game's symbol lists use.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/page_input.c. */
 
 #include "capcom/common_9.h"
 #include "capcom/browser.h"
@@ -31,12 +27,8 @@ void To_NetErrorDialog(s32);
    them. The connection id is read 17 bytes (0x11) into the account record (gBrowserAccount, the MMBB data:
    MmbbData.connectionId, just after the 17-byte user id). Runs when the browser starts its first page request
    (Page_RequestStep) and when it goes back to its start address (return_to_start_address).
-   Name: worked out from what it does.
 
-   How the games differ: File 2 also notes that an answer is awaited.
-
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 2 also notes that an answer is awaited. */
 s32 Browser_PostLogin(void) {
     s32 r;
     char *id = gBrowserState->formLoginId;
@@ -52,8 +44,8 @@ s32 Browser_PostLogin(void) {
     if (BrowserForm_Add(gConnectionIdField, gBrowserAccount + 0x11) < 0) {
         return -1;
     }
-    /* Send the form, and mark the page as one of the portal's own (plain: drawn with no frame colour and no back
-       button). File 2 also notes that an answer is awaited (gBrowserAwaitingAnswer). */
+    /* Send the form, and mark the page as a data page (plain: shown black, with no scroll bars or status bar). File 2
+       also notes that an answer is awaited (gBrowserAwaitingAnswer). */
     BrowserReq_Post((char **)gBrowserWork->urlWork);
 #ifdef VERSION_F2
     gBrowserState->plain = gBrowserAwaitingAnswer = 1;
@@ -65,9 +57,7 @@ s32 Browser_PostLogin(void) {
 
 
 /* SetNextURL: sets the address of the web page the viewer is to load next. In: url, the address.
-   Name: from Monster Hunter 2's decomp.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 void SetNextURL(char *url) {
     memset(gBrowserState->url, 0, sizeof(gBrowserState->url));
     strcpy(gBrowserState->url, url);
@@ -79,11 +69,7 @@ void SetNextURL(char *url) {
    It sets that address as the next page first, even when the tries then turn out to be used up. If the address is
    the sign-in page (gSignInUrl), the ids are sent again; otherwise the page is simply loaded again. Out: 2
    when it is trying again; 0 when this was not the first page, or the tries are used up (three in File 1, two in
-   File 2).
-   Name: worked out from what it does.
-
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   File 2). */
 s32 return_to_start_address(void) {
     if (gBrowserWork->firstPage != 1) {
         return 0;
@@ -103,10 +89,7 @@ s32 return_to_start_address(void) {
 
 /* retry_page_load: tries once more to read the data of a page that failed. Out: 1 when it worked. Otherwise, or when
    the tries are used up (three in File 1, two in File 2), it puts up the "network error" box and answers 2. Runs
-   when a page's data could not be read (Browser_WaitForPage, BsBody03_PrsSrc).
-   Name: worked out from what it does.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   when a page's data could not be read (Browser_WaitForPage, BsBody03_PrsSrc). */
 s32 retry_page_load(void) {
     if (++gBrowserWork->tries != BY_GAME(3, 2)) {
         if (Portal_HandleData() == 1) {

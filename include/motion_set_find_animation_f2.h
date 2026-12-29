@@ -27,9 +27,8 @@ typedef struct {
 } MotionCells;
 
 
-
-
-
+#ifdef VERSION_F2
 u16 MotionSet_FindMotion(ActorF2 *o, MotionCells *set, u16 id);
+#endif
 
 #endif

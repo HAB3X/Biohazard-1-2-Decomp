@@ -41,9 +41,7 @@ static inline u8 Face_GetForm(Character *o) {
 
 /* Moves the face of a character for this frame: finds the face that goes with its look, moves its eyes and joins the
    face to the head's bones. Cindy in her first costume, and NPC model 0xCF, first have the parts that hang from two
-   of their bones moved. A hidden character, or a look with no face, gets nothing.
-   Games: File 2 only.
-   Versions: Japanese. */
+   of their bones moved. A hidden character, or a look with no face, gets nothing. */
 void Char_UpdateFace(Character *o) {
     u8 n;
 

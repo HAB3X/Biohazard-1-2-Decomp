@@ -6,10 +6,7 @@
 #include "type_45_go_through_door_f2.h"
 
 /* Turns to the door, opens it and leaves the room by it.
-   Runs as entry 1 of the table that dispatch_step_5E7790 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that dispatch_step_5E7790 reads. */
 void Enemy45_GoThroughDoor(ActorF2 *o) {
     f32 at[3];
     f32 ahead[3];
@@ -74,7 +71,7 @@ void Enemy45_GoThroughDoor(ActorF2 *o) {
             if (read_zone_link_endpoint(o->doorId + 0x10, &there, &node, &third) == 0) {
                 Enemy45_SetStep(o, 5, 1);
             } else if (there == 0) {
-                Enemy45_GoIdle(o);
+                Enemy45_ChooseWanderStep(o);
             } else {
                 Enemy45_MoveThroughDoor(o, node, (u8)(o->doorId + 0x10));
             }

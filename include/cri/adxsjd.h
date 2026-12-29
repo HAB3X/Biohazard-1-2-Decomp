@@ -1,9 +1,9 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* CRI ADXSJD: decodes an ADX stream from an input SJ into one output SJ per channel through an ADXB
- * handle; src/cri/adxsjd.c. */
+ * handle.
+   The records here are a later version's of the library; Outbreak's are in adxsjd_ob.h. */
 #ifndef DW4_CRI_ADXSJD_H
 #define DW4_CRI_ADXSJD_H
 

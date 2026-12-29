@@ -1,6 +1,8 @@
 /* BOTH GAMES | include > netwk_browser.h */
 #ifndef NETWK_BROWSER_H
 #define NETWK_BROWSER_H
+
+#include "menu_ver.h"
 /* NETWK.BIN: the browser's work area (0x6A000 bytes; gBrowserWork points at it) and the nodes it keeps there.
  * Members are named by their offset unless the code that uses them shows what they are. */
 
@@ -9,10 +11,10 @@
 #define BROWSER_PAD_DOWN 0x2
 #define BROWSER_PAD_LEFT 0x4
 #define BROWSER_PAD_RIGHT 0x8
-#define BROWSER_PAD_CANCEL 0x10     /* backs out of a dialog, or stops a load */
-#define BROWSER_PAD_CONFIRM 0x20    /* chooses the item in front of the pointer */
+#define BROWSER_PAD_CANCEL PAD_BACK /* backs out of a dialog, or stops a load */
+#define BROWSER_PAD_CONFIRM PAD_OK  /* chooses the item in front of the pointer */
 #define BROWSER_PAD_RELOAD 0x100    /* reloads a page with the RELOAD style (Dialog_PageStep; MH2's PAD_SQUARE) */
-#define BROWSER_PAD_FORWARD 0x200   /* goes forward in the history on a FORWARD-style page (MH2's PAD_TRIANGLE) */
+#define BROWSER_PAD_FORWARD PAD_THIRD /* goes forward in the history on a FORWARD-style page (MH2's PAD_TRIANGLE) */
 /* The four buttons that scroll the page by 20 (Page_ScrollInput; MH2's R2, L2, R1 and L1) */
 #define BROWSER_PAD_SCROLL_RIGHT 0x40
 #define BROWSER_PAD_SCROLL_LEFT 0x80
@@ -63,20 +65,35 @@ typedef struct NetBsWork {
     u8 unk5E[0x80 - 0x5E];
 } NetBsWork;
 
-/* A cell of the browser's small heap list (BsMemFree, _inet_mem_get_this_cell). */
+/* A cell of the browser's heap list (BsMemFree) or of its image heap's (Img_InitHeap): one block. */
 typedef struct NetMemCell {
-    s32 used;                               /* 0x0 */
-    s32 id;                                 /* 0x4 */
+    s32 size;                               /* 0x0: the block's bytes; 0 for a free cell */
+    s32 addr;                               /* 0x4: where the block starts */
     struct NetMemCell *next;                /* 0x8 */
 } NetMemCell;
 
-/* One entry of the browser's request queue (bs_request_queue_add), linked from the queue's head at 0x4F694. */
+/* The members of Outbreak's HTTP request that the browser reads (the library's own copy, HttpReq in capcom/nethttp.h,
+   has some of them further on). */
 typedef struct NetBsReqHandler {
-    u8 unk0[0x35];
-    u8 cancel;                              /* 0x35: set to stop a running request (HttpReq.cancel) */
-    u8 unk36[0x64 - 0x36];
-    void (*run)(struct NetBsReqHandler *);  /* 0x64: its step (HttpReq.run, which is at 0x78 in the library's copy) */
+    u8 unk0[0x10];
+    char *buf;                              /* 0x10: the reply */
+    u8 unk14[0x34 - 0x14];
+    s8 toSjis;                              /* 0x34 */
+    s8 cancel;                              /* 0x35: set to stop a running request */
+    u8 unk36[2];
+    s32 len;                                /* 0x38: the reply's length */
+    s8 errStep;                             /* 0x3C */
+    s8 err;                                 /* 0x3D */
+    s8 httpErr;                             /* 0x3E */
+    s8 sjis;                                /* 0x3F */
+    u8 unk40[0x46 - 0x40];
+    s8 index;                               /* 0x46: the request's number */
+    u8 unk47[0x64 - 0x47];
+    void (*run)(struct NetBsReqHandler *);  /* 0x64: its step */
+    s8 used;                                /* 0x68: 2 = finished */
 } NetBsReqHandler;
+
+/* One entry of the browser's request queue (bs_request_queue_add), linked from the queue's head at 0x4F694. */
 
 typedef struct NetBsReq {
     struct NetBsReq *next;                  /* 0x000 */
@@ -144,9 +161,9 @@ typedef struct NetBrowserWork {
     u16 padPressed;                         /* 0x4F8A4: the buttons newly pressed this frame (BROWSER_PAD_*) */
     u16 padReleased;                        /* 0x4F8A6: the buttons let go this frame (as MH2's padReleased) */
     /* Browser_ReadPad sets the four below each frame, as MH2's members of the same names. */
-    u8 stickTilt;   /* 0x4F8A8: the first stick's tilt, 0 to 3 (Input.right); nonzero stops the pointer's move */
+    u8 stickTilt;   /* 0x4F8A8: the left stick's tilt, 0 to 3 (Input.left); nonzero stops the pointer's move */
     u8 stickDir;                            /* 0x4F8A9: and its direction in 16 steps (List_MoveCursor) */
-    u8 stick2Tilt;                          /* 0x4F8AA: the second stick's tilt, 0 to 3 (Input.left) */
+    u8 stick2Tilt;                          /* 0x4F8AA: the right stick's tilt, 0 to 3 (Input.right) */
     u8 stick2Dir;                           /* 0x4F8AB: and its direction */
     u8 unk4F8AC[0x4F8B9 - 0x4F8AC];
     u8 exitArgs;  /* 0x4F8B9: the n of the page style EXIT:n, read by the parser (as MH2's exitArgs) */
@@ -198,7 +215,7 @@ typedef struct NetBrowserWork {
     u8 dlgInputState;                       /* 0x68E84: the soft keyboard (DlgInput_Update) */
     u8 dlgBoxKind;                          /* 0x68E85: the dialog box shown, BDLG_KIND_* (Browser_OpenDialog) */
     u8 dlgPointerState;                     /* 0x68E86: the pointer (DlgPointer_Update) */
-    u8 errorKind;  /* 0x68E87: the error the message box shows (dialog kind 4), as MH2's; func_005D5B30 sets both */
+    u8 errorKind;  /* 0x68E87: the message the box shows (kind 4), as MH2's; Browser_ShowCardBox sets both */
     u8 cursorOnLink;  /* 0x68E88: 1: the focus moved onto an item (PageObj_Activate); the pointer's start clears it */
     char kbdText[0x100];                    /* 0x68E89: the software keyboard's text (as MH2's BrowserWork.kbdText) */
     u8 unk68F89[0x68F90 - 0x68F89];

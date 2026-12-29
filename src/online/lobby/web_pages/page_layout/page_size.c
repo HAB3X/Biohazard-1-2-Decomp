@@ -2,11 +2,7 @@
 /* NETWK.BIN: the page's size and margins.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_ak.c.
-
-   The names are those projects'; a #define gives the one the game's symbol lists use.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_ak.c. */
 
 #include "capcom/browser.h"
 #include "capcom/html.h"
@@ -16,10 +12,7 @@ void grow_page_size(s32 x, s32 y);
 
 /* grow_page_size_to_u16: the same as grow_page_size, below, with each number first cut to what a 16-bit number holds
    (0 to 65535; the part above is dropped). Runs when the browser has read a whole page (Html_Parse calls it with the
-   page's width and height).
-   Name: worked out from what it does.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   page's width and height). */
 // src: MH1 0x005E2A20
 void grow_page_size_to_u16(s32 x, s32 y) {
     grow_page_size(x & 0xFFFF, y & 0xFFFF);
@@ -28,10 +21,7 @@ void grow_page_size_to_u16(s32 x, s32 y) {
 /* grow_page_size: makes a lobby web page big enough to hold something just laid out. In: x and y, how far right and
    how far down that thing reaches. If the page becomes taller or wider than the screen's view, the scroll bar for
    that direction is switched on, and the length of its sliding part is worked out (shorter for a longer page). Runs
-   for each thing the browser adds to a page (Draw_Cell, Draw_Image, Draw_LinkText and the other Draw_ functions).
-   Name: worked out from what it does.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   for each thing the browser adds to a page (Draw_Cell, Draw_Image, Draw_LinkText and the other Draw_ functions). */
 // src: MH1 0x005E2C00
 void grow_page_size(s32 x, s32 y) {
     if (gBrowserState->pageH < y) {
@@ -56,9 +46,7 @@ void grow_page_size(s32 x, s32 y) {
    (session, account, server list, result) and not a page to show. Out: 1 for a data page; 0 otherwise. Runs when a
    picture is added to a page (Draw_Image, Draw_ImageMap, Draw_InputImage, stockBgImage call it): a data page gets no
    pictures.
-   Name: from Monster Hunter 2's decomp.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 s32 Page_IsDataPage(void) {
     switch (gBrowserState->pageMode) {
     case CSV_KIND_SESSION:
@@ -72,12 +60,10 @@ s32 Page_IsDataPage(void) {
 
 /* Page_SetMargins: sets how much empty space, in dots, a lobby web page keeps at its four edges. In: frontLabel, not 0
    for a page with a title strip (it gets taller top and bottom margins); scroll, the page's <GAME-STYLE> SCROLL
-   setting: 1 on a title-strip page that scrolls up and down switches on the bar along the bottom of the screen
+   setting: 1 on a title-strip page that scrolls up and down hides the bar along the bottom of the screen
    (dlgHScrollState). Other pages get margins by their style: narrow ones for a page with a pointer, wider ones
    without. Runs when the browser starts and when a page sets its style (Browser_Start, Page_SetStyle).
-   Name: from Monster Hunter 2's decomp.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 void Page_SetMargins(u8 frontLabel, u8 scroll) {
     /* At first: 16 dots top and bottom, 20 left and right. */
     gBrowserState->marginTop = 0x10;
@@ -91,7 +77,7 @@ void Page_SetMargins(u8 frontLabel, u8 scroll) {
         gBrowserState->marginLeft = 0x14;
         gBrowserState->marginRight = 0x14;
         if ((gBrowserState->style & PAGE_STYLE_VSCROLL) >> 1 && scroll == 1) {
-            gBrowserWork->dlgHScrollState = 1;
+            gBrowserWork->dlgHScrollState = BDLG_SCROLL_HIDDEN;
         }
     } else if (gBrowserState->style & PAGE_STYLE_POINTER) {
         if ((gBrowserState->style & PAGE_STYLE_VSCROLL) >> 1) {

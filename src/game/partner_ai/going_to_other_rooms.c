@@ -6,20 +6,17 @@
    used rounds, lost health and changed weapon.
 
    Ways that lead into another room have kinds 4, 5, 8, 9, 11 and 12 (the way kinds are listed in finding_the_way.c
-   and walking.c). Times: 30 frames a second. Distances are in game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   and walking.c). Times: 30 frames a second. Distances are in game units. */
 #include "partner_ai.h"
 #include "giant_moth.h"
 #include "game_partner_ai_decls.h"
 #include "going_to_other_rooms_decls.h"
 
 #ifdef VERSION_F2
-#define STATUS_HELD 0x40    /* the status bit skipping Partner_WalkToNearestPlace (File 1: 0x20) */
+#define STATUS_DEAD 0x40    /* the bit the hurt code puts on at death (File 1: 0x20) */
 #define STATUS_KEEP 0xD7FFE7FF
 #else
-#define STATUS_HELD 0x20
+#define STATUS_DEAD 0x20
 #define STATUS_KEEP 0xDBD7FFFF
 #endif
 
@@ -41,15 +38,13 @@ void apply_room_transition_effects(void *p, s32 room, s32 here);
                     obj->moveWay = 0; \
                 } \
             } else { \
-                Partner_WalkToNearestPlace(obj); \
+                Partner_PutAtNearestPlace(obj); \
                 obj->navResult = 1; \
             } \
         } \
     } while (0)
 
 s32 lookup_policy_value(s32 key, s32 a, s32 b, s32 col);
-
-/* Per key (a room and variant): rows of (a, b) with four values, ending with a == 0xFF. */
 
 void Actor_PlaceFromRoomData(DrawObjFull *obj, u16 room, u8 id, u8 kind);
 
@@ -60,13 +55,11 @@ void Actor_PlaceFromRoomData(DrawObjFull *obj, u16 room, u8 id, u8 kind);
    place and its current action starts again; with any other mode its moving step just starts over. Then mode 1 (a
    script or an item job moved it) restarts its script (Script_StartPartnerThread, the partner's own running copy of
    the room script). Every call clears the partner's passing states: the status marks outside STATUS_KEEP (the ones
-   kept from frame to frame), its tilt and its motion. None of this moves a dead partner (STATUS_HELD: status bit
-   0x20 in File 1, 0x40 in File 2, the bit the hurt code puts on at death; the name is older than that finding).
+   kept from frame to frame), its tilt and its motion. None of this moves a dead partner (STATUS_DEAD: status bit
+   0x20 in File 1, 0x40 in File 2, the bit the hurt code puts on at death).
    Called when the room changes (mode 0) and by the scripts and the item jobs (mode 1) when a partner changes room.
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 keeps other status bits, and calls func_00635950 (assembly, not yet in C) at the end.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2 keeps other status bits, and calls func_00635950 (assembly, not yet in C) at the end. */
 void Partner_EnterOrLeaveRoom(DrawObjFull *obj, s32 mode) {
 #ifdef VERSION_F2   /* File 2 also calls func_00635950 at the end, and tests other status bits */
     /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: the old mark is kept
@@ -83,8 +76,8 @@ void Partner_EnterOrLeaveRoom(DrawObjFull *obj, s32 mode) {
         obj->unk105B = 1;
         if ((u8)old == 0) {
             obj->unk1060 = 0x1C2;
-            if (!(obj->status & STATUS_HELD)) {
-                Partner_WalkToNearestPlace(obj);
+            if (!(obj->status & STATUS_DEAD)) {
+                Partner_PutAtNearestPlace(obj);
             }
             clear_substates_and_snap_to_node(obj);
         }
@@ -92,8 +85,8 @@ void Partner_EnterOrLeaveRoom(DrawObjFull *obj, s32 mode) {
         obj->unk105B = 0;
         if ((u8)old == 1) {
             if (mode == 0) {
-                if (!(obj->status & STATUS_HELD)) {
-                    Partner_WalkToNearestPlace(obj);
+                if (!(obj->status & STATUS_DEAD)) {
+                    Partner_PutAtNearestPlace(obj);
                 }
                 start_action_one_for_request(obj, obj->motionKind);
             } else {
@@ -125,9 +118,7 @@ void Partner_EnterOrLeaveRoom(DrawObjFull *obj, s32 mode) {
    whether it may (Partner_TakeWayToRoom), applies what happened on the way (apply_room_transition_effects), and
    then goes through; a partner with no health left is put on its nearest place instead (the GO_THROUGH steps above).
    It notes the kind of the way on, and stands (moving step 0) at the goal.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void advance_off_room_waypoint_timer(DrawObjFull *obj) {
     s32 room;
     s32 through = 0;
@@ -164,7 +155,7 @@ void advance_off_room_waypoint_timer(DrawObjFull *obj) {
         if (obj->navResult != 1) {
             pl = &gPartnerRooms[obj->room].places[obj->waitPlace];
             for (i = 0; i < pl->n; i++) {
-                if (pl->next[i] == obj->prevNextPlace) {
+                if (pl->next[i] == obj->secondPlace) {
                     obj->moveWay = pl->kind[i];
                     break;
                 }
@@ -184,10 +175,8 @@ void advance_off_room_waypoint_timer(DrawObjFull *obj) {
    dropping to another place), 0x27 for 6 and 7 and 0x31 for 13 (other moves, not named yet); at any other step 0
    (nothing special).
    Runs every frame before the off-screen moving step (dispatch_single_actor_off_room_action).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
-void Partner_SetActionForMoveStep2(DrawObjFull *obj) {
+   Name: from a fan's label list. */
+void Partner_SetOffScreenMotionKind(DrawObjFull *obj) {
     if (obj->aiStep != 2) {
         obj->motionKind = 0; /* what others see it doing: nothing special */
         return;
@@ -217,10 +206,7 @@ void Partner_SetActionForMoveStep2(DrawObjFull *obj) {
     }
 }
 
-/* A random number from 0 to n - 1 (0 when n is 0).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* A random number from 0 to n - 1 (0 when n is 0). */
 static inline s32 RandBelow(s32 n) {
     if (n != 0) {
         s32 r = random_number(1) & 0xFFFF;
@@ -244,12 +230,10 @@ static inline s32 RandBelow(s32 n) {
      - it loses a random 0 to n - 2 times 20, 40 or 60 health (the damage table D_0023B978, by the partner's damage
        level unk10A8, which room script op 0x1A8 sets);
      - it looks over its items, takes its best weapon in hand and loads it.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    Written this way so it rebuilds the original exactly; the game plays the same. Code note: the partner is taken
    from a plain address and declared second, which keeps the original's choice of where it holds the partner and
-   the count.
-   Games: Both games.
-   Versions: Japanese. */
+   the count. */
 void apply_room_transition_effects(void *p, s32 room, s32 here) {
     s32 n;
     DrawObjFull *obj = p;
@@ -279,10 +263,7 @@ void apply_room_transition_effects(void *p, s32 room, s32 here) {
 /* Starts the partner walking (moving step 2) to the nearest door it can reach from its nearest place (the first in
    the list of reachable doors, nearest first, that Partner_ListReachableLinks8 makes). Answers 0 when it set off, 1
    when there is no door or no route. Used by fight action 12, which leaves the room (fighting_steps.c); you see the
-   partner run for a doorway.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   partner run for a doorway. */
 s32 Partner_StartWalkToLink(DrawObjFull *obj, s32 unused) {
     F3 pos;
     u8 link[16];
@@ -309,11 +290,9 @@ s32 Partner_StartWalkToLink(DrawObjFull *obj, s32 unused) {
 
 /* Finds, in the rows starting at r, the first row for room a and layout b, and answers its value number col (the
    difficulty's column); 0 when there is none (the rows end at a room of 0xFF). Only lookup_policy_value uses it.
-   Name: worked out from what it does.
+
    Written this way so it rebuilds the original exactly; the game plays the same. Code note: kept as its own small
-   function; written inside its caller, the end mark 0xFF is fetched in another place than the original's.
-   Games: Both games.
-   Versions: Japanese. */
+   function; written inside its caller, the end mark 0xFF is fetched in another place than the original's. */
 static inline s32 WayValue(WayRow *r, s32 a, s32 b, s32 col) {
     while (r->a != 0xFF) {
         if (r->a == a && r->b == b) {
@@ -328,9 +307,7 @@ static inline s32 WayValue(WayRow *r, s32 a, s32 b, s32 col) {
    and layout b, then value number col (the difficulty). Answers 0 when there is none. The same rows also carry the
    room's partner mode set (File 2's Partner_SetModesForRoom reads that byte). apply_room_transition_effects calls
    it when a partner off screen goes through a door.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 lookup_policy_value(s32 key, s32 a, s32 b, s32 col) {
     WayTable *t;
     WayRow *r = NULL;
@@ -355,9 +332,7 @@ s32 lookup_policy_value(s32 key, s32 a, s32 b, s32 col) {
    places it leads to (4, 5, 8 or 9 doors; 11 for kinds 11 and 12, the two-step doors), else by the place's switch
    (switch kind 0 gives 4, kind 1 gives 5, kind 6 with id 4 gives 8, with id 5 gives 9). Answers -1 when there is
    none. Partner_TakeWayToRoom calls it to know which door code to run.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 classify_single_node_reverse_edge_action(s32 room, s32 place) {
     s32 i;
     s32 j;
@@ -438,10 +413,8 @@ s32 classify_single_node_reverse_edge_action(s32 room, s32 place) {
    script). Used off screen by the GO_THROUGH steps and by File 2's scripts.
    @bug: for a door with a switch into a room the game does not show, the arrival kind is never set, so whatever
    number was left over from earlier code is passed on.
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 also turns down any other switch status.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2 also turns down any other switch status. */
 s32 Partner_TakeWayToRoom(DrawObjFull *obj, s32 how) {
     s32 room;
     s32 id;

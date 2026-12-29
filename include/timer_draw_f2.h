@@ -39,7 +39,7 @@ void SetFilterMode();
 void Timer_DrawGlyph(s8, s8, u32);
 void Timer_DrawWhiteGlyph(s8, s8);
 s32 is_session_offline();
-u8 EnemySets_CountListed();
+u8 EnemySets_CountUnlisted();
 
 void Timer_Draw(void);
 

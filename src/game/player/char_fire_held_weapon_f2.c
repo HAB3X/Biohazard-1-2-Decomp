@@ -54,7 +54,7 @@ void Char_FireHeldWeapon(DrawObjFull *o, u8 item) {
             if (!disabled_feature_query_zero(0xAF)) {
                 Effect_SpawnAtMuzzle(o, &m, &p, D_00726F97[(u16)o->weaponKind].kind);
             }
-            Effect_SpawnAtBoneByKind(o, thing->mtx, (u16)o->weaponKind - 1);
+            Effect_SpawnWeaponCasing(o, thing->mtx, (u16)o->weaponKind - 1);
         }
         Weapon_SelectMotionSet(o, 0);
     } else {
@@ -70,7 +70,7 @@ void Char_FireHeldWeapon(DrawObjFull *o, u8 item) {
                 Light_SpawnFlash(o, thing->pos);
             }
             if ((u16)o->weaponKind < WEAPON_KIND_SHOTGUN || (u16)o->weaponKind > WEAPON_KIND_HUNTING_RIFLE) {
-                Effect_SpawnAtBoneByKind(o, thing->mtx, (u16)o->weaponKind - 1);
+                Effect_SpawnWeaponCasing(o, thing->mtx, (u16)o->weaponKind - 1);
             }
             if ((gWeapons[(u16)o->weaponKind].flags & 0x10) && o->act[3] == 0 && !disabled_feature_query_zero(0xAF)) {
                 Effect_SpawnAtMuzzle(o, &m, &p, D_00726F97[(u16)o->weaponKind].kind);

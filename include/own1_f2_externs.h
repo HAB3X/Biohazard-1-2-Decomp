@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > own1_f2_externs.h */
+/* FILE 2 ONLY | include > own1_f2_externs.h */
 #ifndef OWN1_F2_EXTERNS_H
 #define OWN1_F2_EXTERNS_H
 
@@ -13,4 +13,5 @@ void set_active_font_draw_order(s32 z);
 s32 rescache_lookup_current(s32 id);
 void draw_filled_rectangle();
 
+extern char **gShopTextByLanguage[];     /* PAL File 2: the shop's texts in each language */
 #endif

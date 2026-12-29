@@ -4,8 +4,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imen.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "capcom/types_4.h"
 
 #include "access/ime_types.h"
@@ -18,9 +17,7 @@ extern int kana_len;
    Out: the length; 0 past the end of the typed text, and 0 while the player is still typing (im_state, the engine's
    typing state, is 2) for a clause the conversion has not settled yet. The engine uses it whenever it steps from
    clause to clause.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00245650
 int bunsetu_len(int pos) {
     HCHAR *h;

@@ -4,10 +4,7 @@
 
    An "enemy set" is one row of gEnemySets: one place an enemy can appear at, and what the game remembers about that
    enemy while it is not in the player's room. Its "route work" is the small record that says where it is going on its
-   route and how long it still waits (EnemySetRouteWork in enemy_set_routes.h).
-
-   Games: Both games.
-   Versions: Japanese. */
+   route and how long it still waits (EnemySetRouteWork in enemy_set_routes.h). */
 
 #include "common.h"
 #include "ver.h"
@@ -34,10 +31,7 @@ void EnemySet_PlaceOnRoute(EnemySet *e, EnemySetRouteWork *t);
    When the game runs it: when a wandering enemy is set up or moves on to its next room (zombies, Thanatos, File 2's
    enemy 45, the enemy list). You see it later, when the enemy turns up in another room.
    In: the enemy set. Out: its list of rooms (ended by a negative number), or NULL when this enemy has no route.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 *EnemySet_FindRouteList(EnemySet *s) {
     /* The enemy type's number for this room (0xFFFF: the scenario has no such type here). */
     u16 m = lookup_halfword_from_one_two_matching((s8)s->type, s->room);
@@ -69,10 +63,7 @@ s8 *EnemySet_FindRouteList(EnemySet *s) {
    is not on it.
 
    Runs when a wandering enemy's route starts (start_enemy_set_route, EnemySet_PlaceOnRoute) and when the enemy list
-   looks a route up. Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   looks a route up. */
 s8 Route_FindRoom(s8 room, s8 *list) {
     s8 i;
     s8 r;
@@ -97,10 +88,7 @@ s8 Route_FindRoom(s8 room, s8 *list) {
    own room at that end.
 
    Runs when a wandering enemy's route starts (start_enemy_set_route, EnemySet_PlaceOnRoute) and when an enemy looks
-   for the door to its next room (Enemy_FindNextRouteDoorPose). Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   for the door to its next room (Enemy_FindNextRouteDoorPose). */
 void Route_RoomsEitherSide(u8 *o, s8 *ring, s8 at, s8 *out) {
     s8 i;
 
@@ -134,11 +122,7 @@ void Route_RoomsEitherSide(u8 *o, s8 *ring, s8 at, s8 *out) {
    In: the enemy set and its route work.
 
    Runs when a wandering enemy is put on its route or reaches the next room (EnemySet_PlaceOnRoute,
-   EnemySet_StartRouteWork, advance_enemy_set_route). You see it as the pause before the enemy moves on.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   EnemySet_StartRouteWork, advance_enemy_set_route). You see it as the pause before the enemy moves on. */
 void EnemySet_StartRouteWait(EnemySet *e, EnemySetRouteWork *t) {
     s16 n = FIELD(e, s16, 0x3C) * 10;
 
@@ -152,19 +136,13 @@ void EnemySet_StartRouteWait(EnemySet *e, EnemySetRouteWork *t) {
    second) for most types, 90 (3 seconds) for enemy type 1 (gEnemyTypeRouteWait, one number per type).
 
    Runs from the door waits of a wandering enemy (EnemySet_WaitAtDoor, poll_enemy_set_door_gate and others).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s16 EnemySet_RouteWaitValue(EnemySet *e) {
     return gEnemyTypeRouteWait[e->type];
 }
 
 /* Answers 1 when this enemy comes back after it dies (the set's respawn byte is 1), else 0. Asked when an enemy set's
-   route work starts (Room_ChooseRecordStep, EnemySet_InitRouteWorkPhase). Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   route work starts (Room_ChooseRecordStep, EnemySet_InitRouteWorkPhase). */
 s8 EnemySet_Respawns(EnemySet *e) {
     s8 r = 0;
 
@@ -177,17 +155,12 @@ s8 EnemySet_Respawns(EnemySet *e) {
 /* Puts a wandering enemy on its route at the start: picks the route point nearest to where it stands and a point to
    walk to, starts its wait, and records its new position.
 
-   In: e, the enemy set; t, its route work; a, b and c, three more values for the record of its pose
-   (write_record_pose; what they hold is not known yet); v, three rooms (as Route_RoomsEitherSide gives them: before,
-   its own, after).
+   In: e, the enemy set; t, its route work; hp, its health; dead, its dead marks; at, its place on the route list
+   (write_record_pose records them); v, three rooms (as Route_RoomsEitherSide gives them: before, its own, after).
 
-   Runs from the route step machines (File 1's service_record_route_substates_... and both games'
-   EnemySet_RunRouteSteps) when an enemy that came back starts its walk again.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
-void EnemySet_StartRouteWork(EnemySet *e, EnemySetRouteWork *t, s32 a, s32 b, s8 *v, s32 c) {
+   Runs from the route step machines (Leechman_MoveToNextRoom and both games' EnemySet_RunRouteSteps) when an enemy that
+   came back starts its walk again. */
+void EnemySet_StartRouteWork(EnemySet *e, EnemySetRouteWork *t, s32 hp, s32 dead, s8 *v, s32 at) {
     f32 pos[3];
 
     /* Where it stands now (the set keeps whole numbers). */
@@ -199,7 +172,7 @@ void EnemySet_StartRouteWork(EnemySet *e, EnemySetRouteWork *t, s32 a, s32 b, s8
     t->endPoint = Route_PickPointNearby(pos, v[1], v[2], v[0], (s8)t->nearestPoint);
     EnemySet_StartRouteWait(e, t);
     /* Record the new position (and tell the other players). */
-    write_record_pose(e, pos, a, b, (s8)c);
+    write_record_pose(e, pos, hp, dead, (s8)at);
     t->step = 0;
 }
 
@@ -215,13 +188,10 @@ void EnemySet_StartRouteWork(EnemySet *e, EnemySetRouteWork *t, s32 a, s32 b, s8
      22  its second dead bit is set (what that bit stands for is not known yet);
      10  otherwise, once its route is set up, while a byte that the end of an event scene clears is set (with that
          byte 0 the step is left as it was).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    How the games differ: File 1 also has Room_ChooseRecordStep (rooms_2.c), which picks the same steps but starts the
-   route with EnemySet_PlaceInRoom.
-
-   Games: Both games.
-   Versions: Japanese. */
+   route with EnemySet_PlaceInRoom. */
 s32 EnemySet_InitRouteWorkPhase(EnemySet *e, EnemySetRouteWork *t) {
     if (e->released == 0) {
         t->step = 8;
@@ -247,10 +217,7 @@ s32 EnemySet_InitRouteWorkPhase(EnemySet *e, EnemySetRouteWork *t) {
    last.
 
    Runs when a wandering enemy goes through a door to its next room (zombies, Thanatos, File 2's enemy 45,
-   advance_enemy_set_route). Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   advance_enemy_set_route). Name: from a fan's label list. */
 void EnemySet_AdvanceRouteCursor(EnemySet *e, s8 *list) {
     e->routeNode++;
     if (list[e->routeNode] < 0) {
@@ -259,12 +226,8 @@ void EnemySet_AdvanceRouteCursor(EnemySet *e, s8 *list) {
 }
 
 /* Answers 1 when an enemy set is dead, comes back after it dies (its respawn byte is 1) and has no wait timer running
-   (its timer reads 0xFF, "off"), else 0. Such an enemy is ready to start coming back: the route step machines (File
-   1's service_record_route_substates_... and both games' EnemySet_RunRouteSteps) ask it before they start its walk
-   again. Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (its timer reads 0xFF, "off"), else 0. Such an enemy is ready to start coming back: the route step machines
+   (Leechman_MoveToNextRoom and both games' EnemySet_RunRouteSteps) ask it before they start its walk again. */
 s8 EnemySet_DeadRespawnsNoTimer(EnemySet *e) {
     s8 r = 0;
 

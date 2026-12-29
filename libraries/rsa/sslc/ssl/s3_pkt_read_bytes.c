@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_pkt_read_bytes.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_pkt.c).
    ssl3_read_bytes: returns bytes of the wanted record type, handling alerts, change cipher spec, hello requests and
-   renegotiation on the way.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   renegotiation on the way. */
 
 /* ssl/s3_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -93,14 +92,12 @@ extern char D_0071E150[];
    3 deal with records of another kind (a server's "please agree keys again" request, alerts, the "new keys"
    message, opening-exchange messages) and go back to step 2; 4 hand out up to `len` bytes of the record.
    Alert numbers: level 1 is a warning, level 2 is fatal; description 0 is "closing".
-   @bug: on renegotiation (agreeing keys afresh) the new step is picked by new_session OR SSL_ST_BEFORE, which is
+   @bug: on renegotiation (agreeing keys afresh) the new step is picked by server OR SSL_ST_BEFORE, which is
    never zero, so it is always the server's starting step (SSL_ST_ACCEPT), even on a client. SSLeay, the older
    library SSL-C grew from, has the same slip.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_get_message,
-   ssl3_read and ssl3_shutdown.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl3_read and ssl3_shutdown. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_read_bytes
 int ssl3_read_bytes(s, type, buf, len)
 SSL *s;
@@ -315,8 +312,8 @@ start:
                     s->state = 4560;
                     s->s3->flags &= ~0x10;
                 } else {
-                    s->state = (s->new_session | SSL_ST_BEFORE) ? SSL_ST_ACCEPT : SSL_ST_CONNECT;
-                    s->quiet_shutdown = 1;
+                    s->state = (s->server | SSL_ST_BEFORE) ? SSL_ST_ACCEPT : SSL_ST_CONNECT;
+                    s->renegotiating = 1;
                 }
             }
             n = s->handshake_func(s);

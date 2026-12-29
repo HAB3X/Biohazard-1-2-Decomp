@@ -7,7 +7,7 @@
 #include "enums/act_licker.h"
 
 /* Takes a hit: the damage, and which step it goes to by its surface and how strong the hit was. Returns 1 when it goes
-   to another step, 2 when it was only pushed.
+   to another step, 2 when it was only pushed, 0 when it let go of someone it had just caught.
    File 2 only. */
 u8 Licker_TakeHitF2(ActorF2 *o) {
     s32 result;
@@ -43,7 +43,7 @@ u8 Licker_TakeHitF2(ActorF2 *o) {
                 if (held != NULL) {
                     held->unkB36 = 6;
                 }
-                Net_ReportHit(o);
+                Log_NoteHelpfulHit(o);
                 return 0;
             }
             Knockback_StartRandomPair(&D_249C20, &o->unkCF0);
@@ -152,7 +152,7 @@ u8 Licker_TakeHitF2(ActorF2 *o) {
                 }
             }
         }
-        Enemy_StartReactionTimerAtStep(o, step);
+        Enemy_StartSetTimerAtStep(o, step);
     }
     return kept + 1;
 }

@@ -4,9 +4,7 @@
    bits of each key byte; the lowest bit of each byte is a check bit, set so the byte has an odd number of one bits)
    and the weak keys. The DNAS check (Sony's disc and network check, run before File 2 goes online) uses the library
    to scramble, unscramble and check its data; the player sees only the check's progress. Names are RSA's, from the
-   RCOM 1.1.0 source in open-bn (the published source of Sony's BB Navigator).
-   Games: File 2 only.
-   Versions: Japanese. */
+   RCOM 1.1.0 source in open-bn (the published source of Sony's BB Navigator). */
 
 // src: OPENBN ref/rcom-1.1.0/kit_misc.c
 
@@ -18,9 +16,7 @@ extern unsigned char kit_misc_DES_WEAK_KEYS[16][8];
 /* Says whether a DES key is one of the 16 weak or half-weak keys the DES standard lists, which scramble badly (with
    the 4 weak ones, scrambling twice gives the data back). Out: 0, or BE_KEY_WEAK when it is one. Runs during the
    DNAS check, when a DES key is checked.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int DESIsWeakKey(void *key)
 {
     int i;
@@ -36,9 +32,7 @@ int DESIsWeakKey(void *key)
 
 /* Sets the check bit of each byte of a DES key: the lowest bit is set or cleared so that every byte has an odd
    number of one bits. Runs during the DNAS check, when a DES key is stored.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void SetDESParity(void *key)
 {
     unsigned char *p = (unsigned char *)key;
@@ -64,9 +58,7 @@ void SetDESParity(void *key)
 /* Checks that every byte of a DES key has its check bit right, by setting the bits on a copy and comparing; the copy
    is wiped after. Out: 0, or BE_WRONG_KEY_INFO when one is wrong. Runs during the DNAS check, when a DES key is read
    from a key record.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CheckDESParity(void *key)
 {
     unsigned char tmp[8];

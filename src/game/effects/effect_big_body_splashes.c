@@ -5,6 +5,7 @@
    same for others, with a table of bones for each kind. */
 
 #include "common.h"
+#include "effect_switches.h"
 #include "thing.h"
 #include "effect.h"
 #include "character.h"
@@ -26,13 +27,10 @@
 #define BONE_IN_WATER 4
 
 /* Makes the splashes of one player's character, while they are in the room on screen and over water. A bone that is in
-   the water makes effect 0x36, turned at random, every time a wait of 10 frames ends, even when it keeps still. A bone
+   the water makes effect 0x36, turned at random, every 11 frames, even when it keeps still. A bone
    that goes in or comes out, or moves 8 game units or more in a frame in the water, makes effect 0x33, at most every
-   15 frames.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-void Effect_UpdateBigBodySplashes(Obj250L *e) {
+   16 frames. */
+void Effect_UpdatePlayerSplashes(Obj250L *e) {
     DrawObjFull *player;
     SplashBone *bone;
     SplashState *st = (SplashState *)e->partIds;
@@ -70,7 +68,7 @@ void Effect_UpdateBigBodySplashes(Obj250L *e) {
         return;
     }
     splashY = 3.0f + waterY;
-    bone = D_006D8478;
+    bone = gPlayerSplashBones;
     for (i = 0; i < SPLASH_BONES; i++, bone++) {
         does = 0;
         node = ((TentacleModelView *)player->model)->bones[bone->bone];
@@ -109,23 +107,21 @@ void Effect_UpdateBigBodySplashes(Obj250L *e) {
         at[1] = splashY;
         at[2] = pos[2];
         yaw = random_number(1);
-        /* unk23E says how the effect's parts are drawn (Eff_SampleChildTrack): 2 turned by its own angles (unk92 is the
-           one round the upright axis), 4 sized by the three numbers in velocity. */
         if (does & BONE_STAYS_IN) {
-            splash = Effect_Spawn(NULL, at, D_006DE4B6[0], 0x36, 0, 0x1A193, Effect_UpdateSimple);
+            splash = Effect_Spawn(NULL, at, gEffectMasks[0x36], 0x36, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
             if (splash != NULL) {
-                *(Vec3 *)splash->velocity = *(Vec3 *)bone->size;
-                splash->unk92 = yaw;
-                splash->unk23E = 2 | 4;
+                splash->size = *(Vec3 *)bone->size;
+                splash->rot[1] = yaw;
+                splash->placeFlags = EFFECT_PLACE_TURNED | EFFECT_PLACE_SCALED;
                 Effect_SetDefaultTint(splash);
                 st->waitA[i] = 10;
             }
         }
         if (does & BONE_SPLASHES) {
-            splash = Effect_Spawn(NULL, at, D_006DE4B3[0], 0x33, 0, 0x1A193, Effect_UpdateSimple);
+            splash = Effect_Spawn(NULL, at, gEffectMasks[0x33], 0x33, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
             if (splash != NULL) {
-                *(Vec3 *)splash->velocity = *(Vec3 *)bone->size;
-                splash->unk23E = 4;
+                splash->size = *(Vec3 *)bone->size;
+                splash->placeFlags = EFFECT_PLACE_SCALED;
                 Effect_SetDefaultTint(splash);
                 st->waitB[i] = 15;
             }

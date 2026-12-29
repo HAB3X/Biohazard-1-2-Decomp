@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_X509: decodes a certificate and records its subject as a printable line.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE2FA8.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -66,14 +65,12 @@ extern void X509_free(X509 *a);
    the certificate, or nothing with an error noted.
    It reads (d2i; see libraries/README.md) packed bytes, as they travel inside a certificate, from the read position
    `*pp`; fills the caller's record (`*a`) or makes a new one; and moves `*pp` past what it read. `length` is the
-   bytes there are (0: no limit). The c.line numbers are the original source lines of each check, kept for the error
-   note.
+   bytes there are (0: no limit). The c.line numbers are the original source lines of each check, stored but
+   never read.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); PEM_read_bio_X509,
    SSLCERT_normal_setup, d2i_X509_bio and others pass it on to be called; the library reaches it through a table of
-   functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   functions. */
 // src: PES6 src/overlays/https/func_00BE2FA8.c func_00BE2FA8
 X509 *d2i_X509(X509 **a, unsigned char **pp, long length) {
     ASN1_CTX c;

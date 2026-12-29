@@ -1,9 +1,7 @@
 /* FILE 1 ONLY | menus > inventory map and files > file_reader_page_f1.c */
 /* GAME.BIN (File 1 only): the in-game menu's file pages (the documents found in the scenario: their list and the reader
    that shows one, page by page), the special item list page, and the virus percentage counter. File 2's versions have
-   another layout. Places are in pixels on the 640 by 448 screen.
-   Games: File 1 only.
-   Versions: Japanese. */
+   another layout. Places are in pixels on the 640 by 448 screen. */
 
 #include "common.h"
 #include "capcom/render_state.h"
@@ -12,7 +10,7 @@
 #include "uiscreen.h"
 #include "options.h"
 #include "enemy.h"
-#define TEXT_LENGTH(s) strlen(s)
+#include "text_length.h"
 #include "actor_step.h"
 #include "gamedecl.h"
 #include "inventory_screens_f2.h"
@@ -29,7 +27,7 @@
 /* A 12-byte entry of the UI atlas tables (draw_ui_sprites). */
 
 extern s8 D_00720BA4[];
-extern u8 *D_0023BFB4;
+extern u8 *gFileTexts;
 
 s32 count_sprites(UiSprite *s);
 void draw_ui_sprites(UiSprite *s, s32 n, u32 color);
@@ -43,9 +41,9 @@ void String_CopyInverted();
 #if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
 /* Draws the open file's text page: the title, the page counter, then the page body with its line breaks and the
    <c0> and <c1> colour tags, and the arrows for the neighbouring pages.
-   SLES_515.89 and the US discs: the letters are one size in every language, and the body is walked to its end
-   mark.
-   Games: File 1 only.
+   SLES_515.89 and the US discs: the letters are one size in every language. SLES_515.89 walks the body to its end
+   mark; the US discs count its letters.
+
    Versions: The USA and PAL releases only. */
 void draw_file_text_page(void) {
     /* match: the disc's code needs this order of the locals */
@@ -69,7 +67,7 @@ void draw_file_text_page(void) {
     s32 pos;
 #endif
 
-    base = D_0023BFB4;
+    base = gFileTexts;
     entry = gUiScreen->pages;
     for (i = 0; i < gUiScreen->page; i++) {
         entry++;
@@ -169,8 +167,8 @@ void draw_file_text_page(void) {
 /* Draws the open file's text page: the title, the page counter ("2/5"), then the page's text with its line breaks and
    colour tags (<c0> grey, <c1> green), and the arrows when there is a page before or after. Runs every frame while a
    file is open in the menu (draw_file_reader_page). Pages longer than 255 bytes (about 127 Japanese letters) are not
-   drawn. The text is 20 dots a line in Japanese, 18 in other languages. Name: worked out from what it does.
-   Games: File 1 only.
+   drawn. The text is 20 dots a line in Japanese, 18 in other languages.
+
    Versions: Japanese; not in the USA and PAL releases. */
 void draw_file_text_page(void) {
     char line[256];
@@ -198,7 +196,7 @@ void draw_file_text_page(void) {
     } else {
         height = 0x12;
     }
-    base = D_0023BFB4;
+    base = gFileTexts;
     /* Find this page's text in the file: from its start to the next page's start (or the end of the text bank). */
     entry = gUiScreen->pages;
     for (i = 0; i < gUiScreen->page; i++) {
@@ -305,9 +303,7 @@ void draw_file_text_page(void) {
 /* Draws the file list page each frame while it is up (draw_item_file_pages): the frame, then the open file (its icon
    and text page) when one is open (menu step 3), or else up to six file names from the scenario's file texts, from
    the scroll place, with the selection bars on the chosen row and the scroll arrows. A file shows only when it has
-   been found, or when the game's switch 0x5B (a developer setting) is on. Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   been found, or when the game's switch 0x5B (a developer setting) is on. */
 void draw_file_reader_page(void) {
     UiSprite s;
     u8 text[256];
@@ -339,7 +335,7 @@ void draw_file_reader_page(void) {
         draw_file_text_page();
         return;
     }
-    p = (s32 *)D_0023BFB4;
+    p = (s32 *)gFileTexts;
     base = (u8 *)p;
     if (p != NULL) {
         set_font_square_size(0x14);
@@ -384,12 +380,10 @@ void draw_file_reader_page(void) {
 }
 
 
-/* Draws the chosen player's virus percentage at the bottom right of the item screen ("12.34%"), as picture digits: the
+/* Draws the local player's virus percentage at the bottom right of the item screen ("12.34%"), as picture digits: the
    whole part 14 by 24 dots, the dot and the fraction 10 by 16. Runs every frame while the item screen is up. Not
    drawn when the player's status mark 0x1000 (not named yet) is on, or the four number pictures (picture slots 0x2600
-   to 0x2603) are not loaded. Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   to 0x2603) are not loaded. */
 void Inventory_DrawVirusPercent(void) {
     UiSprite s;
     u8 text[32];
@@ -480,7 +474,7 @@ void Inventory_DrawVirusPercent(void) {
    read; left and right then turn its pages, and cancel goes back to the list.
 
    When the game runs it. Once every frame while this page of the menu is open (gameplay_ui_update_dispatch calls
-   it). Name: worked out from what it does.
+   it).
 
    The steps (MenuListStep, kept in gMenu.step):
      0 SET_UP   count the files found, highlight the first row          -> 1
@@ -492,9 +486,7 @@ void Inventory_DrawVirusPercent(void) {
    from count_found_files and is taken once, at step 0; and step 3 can turn pages. File 2's version of this page is
    update_file_pages_menu (item_screen_f2.c).
 
-   Nothing comes out: the function changes the menu's memory and plays the menu sounds.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Nothing comes out: the function changes the menu's memory and plays the menu sounds. */
 void update_file_reader_page(void) {
     u8 *row_ptr;
     s16 *scroll_ptr;
@@ -648,9 +640,7 @@ extern s16 gListTabLabelWidths[];       /* 0x6F2AB0: each tab's label width in e
 /* Draws the special item list page each frame: the frame, then either the chosen item's name and description (menu step
    3) or up to six names from the scroll place with the selection bars on the chosen row, and the scroll arrows. Without
    the game's switch 0x5B (a developer setting), the list holds only the items found. Runs each frame while the page is
-   up (draw_item_file_pages). Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   up (draw_item_file_pages). */
 void draw_special_item_list_page(void) {
 #if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
     /* match: the disc's code needs this order of the locals */

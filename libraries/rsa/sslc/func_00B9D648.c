@@ -15,8 +15,7 @@
    - control function, command: the one function of a channel or look-up that takes every other request, picked by a
      command number.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -37,9 +36,7 @@ M2C_UNK ERR_put_error(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
    Out: the unpacked record, or 0 (an error noted when the channel cannot be made).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9D648.c func_00B9D648
 s32 ASN1_d2i_fp(s32 newItem, s32 decode, s32 fp, s32 item) {
     s32 result;

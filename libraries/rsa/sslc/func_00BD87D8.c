@@ -7,8 +7,7 @@
    SSL_SESSION_set_ex_data: stores a value in a session's extra data (offset 0xbc).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD87D8.c.
    Words: session: the keys agreed with one server, kept so the next link can reuse them; extra data (ex_data): numbered
-   places where the program using the library can hang its own values on a record. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   places where the program using the library can hang its own values on a record. Other words: libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -16,9 +15,7 @@ extern s32 CRYPTO_set_ex_data(void *, s32, s8 *);
 
 /* Stores a value in an extra-data slot of a session.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Nothing in the game calls it; it came with the library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Nothing in the game calls it; it came with the library. */
 // src: PES6 src/overlays/https/func_00BD87D8.c func_00BD87D8
 s32 SSL_SESSION_set_ex_data(s32 session, s32 index, s8 *value) {
     /* The session's extra data is kept at byte 0xBC of its record. */

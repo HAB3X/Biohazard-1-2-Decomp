@@ -13,17 +13,14 @@
      top mode (gBrowserTopMode)           0 BsNormalMode (here); 1 and 2 belong to the page poster
                                           (talking_to_the_server/page_poster.c)
      mode (BrowserState.mode)             0 BsInitMain (here)             1 Browser_RunLobbyStep (here)
-                                          2 BsQuitMain (assembly)         3 BsRetValOnly (changing_step.c)
+                                          2 BsQuitMain (frame.c)          3 BsRetValOnly (changing_step.c)
      page step (BMODE_RUN)                0 Page_RequestStep (here)       1 Browser_WaitForPage (waiting_for_the_page.c)
                                           2 Page_ParseStep (here)         3 BsBody03_PrsSrc (waiting_for_the_page.c)
                                           4 lay_out_arrived_page (page_has_arrived.c)   5 run_shown_page (here)
                                           6 to 15: waiting_for_requests_to_end.c, in the order of its functions
                                           (File 2's step 9 is Browser_AddressAction, in browser_dialog_steps_f2.c)
      end step (BMODE_END)                 0 Browser_CloseAllDialogs (here, File 1); 1 to 3 in leaving.c
-   BsNormalMode picks the mode's function; Browser_RunLobbyStep picks the page step's.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   BsNormalMode picks the mode's function; Browser_RunLobbyStep picks the page step's. */
 
 #include "capcom/browser.h"
 #include "netwk_browser.h"
@@ -42,7 +39,7 @@ extern void (*normal_browser_jmp_383[4])();     /* the modes' frames */
 extern void (*gBrowserStartSteps[2])();            /* the start's steps */
 #define gMmbbData ((MmbbData *)gBrowserAccount)
 char *strcpy(char *, const char *);
-extern void (*gBrowserLobbySteps[8])(void);
+extern void (*gBrowserLobbySteps[16])(void);
 
 void To_ReqCancelWait(s32);
 
@@ -50,9 +47,7 @@ void To_ReqCancelWait(s32);
    empties the list of things to draw, runs the current mode's frame (from the browser's mode table: start, run a page,
    close, done), then the step of the open boxes over the page (BsCsMain). Runs every frame while a page is open, as
    top mode 0 of the browser's top mode table.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005F27A0
 void BsNormalMode(void) {
     TransReset();
@@ -63,19 +58,14 @@ void BsNormalMode(void) {
 /* BsInitMain: Bs stands for lobby web browser.
    Runs the browser's start's current step (from the table gBrowserStartSteps). Runs every frame while the browser is
    starting (mode 0).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005F2C70
 void BsInitMain(void) {
     gBrowserStartSteps[gBrowserState->step]();
 }
 
 /* Gives back every object (a link, a picture, a form box) the last page made, up to the first empty place in the list,
-   and empties those places. Page_New runs it before a new page loads.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   and empties those places. Page_New runs it before a new page loads. */
 void Page_FreeObjs(void) {
     u16 i;
 
@@ -93,10 +83,7 @@ void Page_FreeObjs(void) {
 /* A start step: clears the browser's result, copies the first page's address (gBrowserStartUrl), marks whether it is
    one of the KDDI account pages (KDDI is the Japanese telephone company that ran the online service; the account pages
    are the session or the next address, and the browser posts the login to those), empties the drawing command list
-   and moves on to the start's next step. Reached through a step table, not called by name.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   and moves on to the start's next step. Reached through a step table, not called by name. */
 void Browser_TakeStartUrl(void) {
     gBrowserResult = 0;
     strcpy(gBrowserWork->startUrl, gBrowserStartUrl);
@@ -114,10 +101,7 @@ void Browser_TakeStartUrl(void) {
 /* A start step: sets up the page's frame (scroll bars and status line shown), asks for the first page, clears the six
    login boxes (17 bytes each) and fills in the default login id (10 letters at most) and password (8), blacks the
    screen, puts the browser in mode 1 (running a page) and loads the browser's font (font file 7). Reached through a
-   step table, not called by name.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   step table, not called by name. */
 void Browser_StartFirstPage(void) {
     /* The frame around the page, with its scroll bars and its title line. */
     Page_CreateFrame();
@@ -155,9 +139,7 @@ void Browser_StartFirstPage(void) {
 
 /* Mode 1 (running a page): runs the page's current step (from gBrowserLobbySteps), then the picture loader
    (Loading_Request). Runs every frame while a page is open.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x00732D60
 void Browser_RunLobbyStep(void) {
     gBrowserLobbySteps[gBrowserState->step]();
@@ -169,12 +151,8 @@ void Browser_RunLobbyStep(void) {
    by its address. Then moves to the step that waits for the page (To_BodyMain_RcvSrc; after a login post it runs
    twice, which changes nothing).
    Runs for one frame when the lobby's browser opens a page (gBrowserLobbySteps lists the steps).
-   Name: worked out from what it does.
 
-   How the games differ: File 2 also marks that it is waiting for an answer (gBrowserAwaitingAnswer).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   How the games differ: File 2 also marks that it is waiting for an answer (gBrowserAwaitingAnswer). */
 void Page_RequestStep(void) {
     /* Queue this frame's drawing. */
     MoveAndTransSet();
@@ -199,10 +177,7 @@ void Page_RequestStep(void) {
 
 /* Page step 2: reads the page that came (its HTML, the text that describes a web page) and marks whether its address is
    one of the disc's or the game's own index pages. Then moves on to the next step.
-   Runs for one frame once the page has come.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs for one frame once the page has come. */
 void Page_ParseStep(void) {
     MoveAndTransSet();
     /* Forget the last page's base address, then read the new page. */
@@ -227,10 +202,7 @@ void Page_ParseStep(void) {
 
 /* Page step 5: runs a page that is on screen. While its pictures are still loading, the player can stop the load with
    Start, when the page's style allows it (CANCEL) and no box, menu or keyboard is open; when the picture check fails,
-   the page is loaded again or shown as it is. Otherwise it queues the frame's drawing and counts the page's timers.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the page is loaded again or shown as it is. Otherwise it queues the frame's drawing and counts the page's timers. */
 void run_shown_page(void) {
     u8 *page = &gBrowserState->page;
 
@@ -258,10 +230,7 @@ void run_shown_page(void) {
 /* End step 0, when the browser closes: marks every box around the page (background, page, status line, scroll bars,
    menu, keyboard, message box, pointer) to close and clears the count of objects freed by their own step, draws the
    frame's fade when the browser was not opened in its black-start mode (initMode 0), and moves to end step 1.
-   Runs for one frame when the player closes the browser.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs for one frame when the player closes the browser. */
 void Browser_CloseAllDialogs(void) {
     gBrowserWork->freedObjs = 0;
     gBrowserWork->dlgBackImgState = BDLG_BACK_CLOSE;

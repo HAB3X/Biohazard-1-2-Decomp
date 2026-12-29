@@ -4,10 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
-#define Math_RemPio2Kernel __kernel_rem_pio2f
 #include "libgcc/types_7.h"
 
 typedef union { float value; unsigned int word; } ieee_float_shape_type;
@@ -67,20 +65,15 @@ pio2_3t =  6.1232342629e-17;
 extern float Libc_Fabsf(float x) __asm__("fabsf");
 
 /* a call, not gcc's inline fabsf */
-extern int Math_RemPio2Kernel(float *x, float *y, int e0, int nx, int prec, const int *ipio2);
-
-// src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_RemPio2
-int Math_RemPio2(float x, float *y) __asm__("__ieee754_rem_pio2f");
+extern int __kernel_rem_pio2f(float *x, float *y, int e0, int nx, int prec, const int *ipio2);
 
 /* Reduces an angle to within an eighth of a turn (pi/4) either side of zero by taking off whole quarter turns, and
    says how many it took off: the first step of working out a sine or cosine. In: `x`, the angle in radians (a full
    turn is 2 pi, about 6.28); `y`, where to put the reduced angle, as a main part and a small correction. Out: the
    number of quarter turns taken off (negative for a negative angle). The C library's cosf and sinf call it.
-   Name: from Syphon Filter's decomp; newlib's own name for it is __ieee754_rem_pio2f.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: newlib's own; Syphon Filter's decomp calls it Math_RemPio2. */
 // src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_RemPio2
-int Math_RemPio2(float x, float *y)  {
+int __ieee754_rem_pio2f(float x, float *y)  {
 	float z,w,t,r,fn;
 	float tx[3];
 	int i,j,n,ix,hx;
@@ -166,7 +159,7 @@ int Math_RemPio2(float x, float *y)  {
 	tx[2] = z;
 	nx = 3;
 	while(tx[nx-1]==zero) nx--;
-	n  =  Math_RemPio2Kernel(tx,y,e0,nx,2,two_over_pi);
+	n  =  __kernel_rem_pio2f(tx,y,e0,nx,2,two_over_pi);
 	if(hx<0) {y[0] = -y[0]; y[1] = -y[1]; return -n;}
 	return n;
 }

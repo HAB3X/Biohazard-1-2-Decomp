@@ -5,7 +5,7 @@
 
 
 /* Rush, pause and reach. */
-ZombieStep D_00249D60[2] = { Zombie_RushStart, (ZombieStep)Zombie_SlowToStop };
+ZombieStep D_00249D60[2] = { Zombie_RushStart, (ZombieStep)Zombie_RushLoop };
 ZombieStep D_00249D68[2] = { Zombie_PauseStart, (ZombieStep)Zombie_PauseTick };
 ZombieStep D_00249D70[2] = { Zombie_ReachForTargetStart, Zombie_ReachForTargetLoop };
 

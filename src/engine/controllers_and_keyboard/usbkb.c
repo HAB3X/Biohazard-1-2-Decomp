@@ -8,15 +8,15 @@
      0 UsbKb_SkipStep         nothing; go on
      1 UsbKb_StartLibrary     start Sony's library
      2 UsbKb_WaitForKeyboard  is a keyboard plugged in?
-     3 UsbKb_Configure        key repeat, key numbering, key layout, read mode
-     4 UsbKb_SetLeds          who works the keyboard's lights
+     3 UsbKb_SetLeds          who works the keyboard's lights
+     4 UsbKb_Configure        key repeat, key numbering, key layout, read mode
      5 UsbKb_FinishSetup      mark the keyboard ready
    A keyboard plugged in later runs a second list, D_00219080, from read_usb_keyboard: 0 UsbKb_WaitForKeyboard,
-   1 UsbKb_SetLeds, 2 UsbKb_Configure, 3 UsbKb_FinishSetup (the lights before the settings, the other way round).
+   1 UsbKb_SetLeds, 2 UsbKb_Configure, 3 UsbKb_FinishSetup.
    File 1 keeps that list in libraries/cri/sofdec/cri_sdk_tables_f1.c, followed by the library's name stamp.
    Every step is given the step number, changes it (the next step, or 0 when the set-up is over), and answers 1 while
    the set-up is still going and 0 when it is over, with or without a keyboard.
-   Games: Both games.
+
    Versions: Japanese. File 2 keeps its data at other addresses (the #define list below) and clears its copy of the
    last read before each read. */
 #include "common.h"
@@ -74,10 +74,7 @@ s32 sceUsbKbRead(s32 no, void *data);
    In: step, the set-up's step number, which this step changes.
    Out: 1 and the next step when the library started. 0, with the step back at 0, when the set-up is over: the
    library was already started, would not start, or has room for no keyboard at all.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0023D3C0
 s32 UsbKb_StartLibrary(s8 *step) {
     s32 max;    /* how many keyboards the library can handle at once */
@@ -114,10 +111,7 @@ s32 UsbKb_StartLibrary(s8 *step) {
    In: step, the set-up's step number, which this step changes.
    Out: 1 while waiting for the answer, or with the next step chosen when a keyboard is there. 0, with the step back
    at 0, when asking failed or no keyboard is plugged in: the set-up is over.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0023D450
 s32 UsbKb_WaitForKeyboard(s8 *step) {
     s32 r;
@@ -143,15 +137,12 @@ s32 UsbKb_WaitForKeyboard(s8 *step) {
     return 1;
 }
 
-/* UsbKb_Configure: set-up step 3, tells the first keyboard how the game wants its keys.
+/* UsbKb_Configure: set-up step 4, tells the first keyboard how the game wants its keys.
 
    In: step, the set-up's step number, which this step changes.
    Out: 1, with the next step chosen once all four settings were taken; if one was refused, the same step runs
    again next frame. 0, with the step back at 0, when the keyboard has been unplugged: the set-up is over.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0023D4F0
 s32 UsbKb_Configure(s8 *step) {
     s32 repeatSet, codeSet, layoutSet, readSet;     /* each call's answer: 0 is "done" */
@@ -178,16 +169,13 @@ s32 UsbKb_Configure(s8 *step) {
     return 1;
 }
 
-/* UsbKb_SetLeds: set-up step 4, chooses who works the keyboard's lights (Num Lock, Caps Lock, Scroll Lock).
+/* UsbKb_SetLeds: set-up step 3, chooses who works the keyboard's lights (Num Lock, Caps Lock, Scroll Lock).
 
    The game uses only mode 2: the library switches the lights itself as the lock keys are pressed.
    In: step, the set-up's step number, which this step changes.
    Out: always 1. The next step is chosen once the keyboard has confirmed the setting; until then this step runs
    again each frame.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0023D5D0
 s32 UsbKb_SetLeds(s8 *step) {
     s32 r;
@@ -207,11 +195,7 @@ s32 UsbKb_SetLeds(s8 *step) {
    (UsbKb: USB keyboard).
    In: step, the set-up's step number; it goes back to 0. Out: 0, the set-up is over.
    Both marks go up: gUsbKbReady stops read_usb_keyboard from running set-up steps, gUsbKbSetUp tells the rest of
-   the game a keyboard is ready.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   the game a keyboard is ready. */
 s32 UsbKb_FinishSetup(s8 *step) {
     *step = 0;
     gUsbKbReady = 1;
@@ -228,13 +212,11 @@ s32 UsbKb_FinishSetup(s8 *step) {
    Out: nothing (NULL) when there is no ready keyboard or no key is down. Otherwise where to find nine bytes
    (gUsbKbKeys): the modifier keys held (Shift, Ctrl and so on), the lights that are on, then up to seven key
    numbers.
-   Name: worked out from what it does.
 
    @bug: the nine bytes sit in a space of eight, so the seventh key number lands on the first byte of the word
    stored after it (D_00322598). The player notices nothing: this function writes that word again on every read,
    before the keys, and nothing else is known to use it.
 
-   Games: Both games.
    Versions: Japanese. File 2 wipes its copy of the last read first, so a key from an old read never shows when
    this read finds nothing. */
 u8 *read_usb_keyboard(void) {
@@ -287,10 +269,7 @@ u8 *read_usb_keyboard(void) {
 /* UsbKb_RunSetupStep: runs the current step of the keyboard set-up, once a frame while the game starts (UsbKb: USB
    keyboard).
    Out: 1 while the set-up is still going, 0 when it is over.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0023D370
 s32 UsbKb_RunSetupStep(void) {
     /* jtbl_00219060: the list of set-up step functions, in step order (see the file's top). */
@@ -300,20 +279,14 @@ s32 UsbKb_RunSetupStep(void) {
 /* UsbKb_SkipStep: set-up step 0, does nothing but go on to the next step (UsbKb: USB keyboard). Step 0 is also where a
    finished set-up's number goes back to: if the set-up is run again, this step leads into step 1, which finds the
    library started and ends it.
-   Out: 1, the set-up is still going.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Out: 1, the set-up is still going. */
 s32 UsbKb_SkipStep(s8 *step) {
     (*step)++;
     return 1;
 }
 
 #ifndef VERSION_F2
-/* The set-up steps at start-up, in order.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The set-up steps at start-up, in order. */
 KbStep jtbl_00219060[6] = {
     UsbKb_SkipStep, UsbKb_StartLibrary, UsbKb_WaitForKeyboard, UsbKb_SetLeds, UsbKb_Configure, UsbKb_FinishSetup,
 };

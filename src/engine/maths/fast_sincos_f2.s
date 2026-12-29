@@ -1,4 +1,4 @@
-# Capcom's fast sine and cosine on VU0 (the flPS2 library); the version giving both is in run6_cap_rotation.c.
+# Capcom's fast sine and cosine on VU0 (the flPS2 library); the version giving both is in engine_math.c (flPS2SinCosFast).
 # These two were written in assembly: each branches with `j` into its own middle and splits an address load around other instructions, which the C compiler's assembler cannot
 # express. Their names carry File 1's addresses. Each function has its own section, placed at its address by
 # tools/build.py like the C functions.

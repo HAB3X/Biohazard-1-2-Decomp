@@ -1,8 +1,6 @@
 /* FILE 1 JP/US ONLY | online > lobby > network settings > network_screens_start_and_close_f1.c */
 /* NETWK.BIN, File 1: two modes of the network front end (the screens between choosing "network" on the title menu and
-   the lobby; network_front_end.c lists the modes): mode 6 runs the network settings screens, mode 0 closes them.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release (it has no online play). */
+   the lobby; network_front_end.c lists the modes): mode 6 runs the network settings screens, mode 0 closes them. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -18,12 +16,9 @@
 
 /* Mode 6 of File 1's network front end: runs the network settings screens (where the player picks or changes how the
    console connects), one step a frame. It runs after the player says yes to "join?" (ms_network_sub's mode 5).
-   It sets the screens up, tells them how to start (set_yn_font: despite its name it picks no font, it passes on the
-   start mode the network front end chose), then runs run_settings_screens until the player is done. Returns 1 once
-   a setting was chosen, -1 when the player left without one (or an error closed the screens), 0 meanwhile.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   It sets the screens up, tells them how to start (NetSettings_SetStartMode passes on the start mode the network front
+   end chose), then runs run_settings_screens until the player is done. Returns 1 once a setting was chosen, -1 when the
+   player left without one (or an error closed the screens), 0 meanwhile. */
 s32 NetSettings_RunSession(void) {
     s32 result = 0;
 
@@ -38,7 +33,7 @@ s32 NetSettings_RunSession(void) {
         break;
     case 1:
         gNetCommonStep[0]++;
-        set_yn_font(D_0068C600[0]);
+        NetSettings_SetStartMode(D_0068C600[0]);
         break;
     case 2:
         /* Step 2: run the screens. Their answer: 1, the setting in use was kept; 2, a different setting was chosen,
@@ -72,10 +67,7 @@ extern s8 gUsWrongVersionTries; /* 0x8A54C0: see FrontEnd_WaitTimers */
 /* Mode 0 of File 1's network front end: closes the network settings screens, clears the front end's state, puts a
    default name in place when there is none, and starts the menus' small movie and their music (sound stream 59). It
    runs first when the player picks network play, and again whenever the front end comes back to mode 0. Returns 1
-   once done, 0 meanwhile.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   once done, 0 meanwhile. */
 s32 Netcnf_CloseScreens(void) {
     s32 result = 0;
 

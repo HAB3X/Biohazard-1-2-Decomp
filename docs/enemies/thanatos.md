@@ -30,7 +30,7 @@ stateDiagram-v2
     a1 --> a5 : Thanatos_WanderStep, Thanatos_TurnAndWaitStep
     a5 --> a1 : Thanatos_WaitStep
     a5 --> a8 : Thanatos_WaitStep
-    any --> a7 : Thanatos_StartAction4Or7
+    any --> a7 : Thanatos_StartSlideToSavedSpot
     any --> a8 : Thanatos_WalkToDoorStep
     any --> a3 : a hit, Thanatos_TakeHit
     any --> a10 : Thanatos_Hide

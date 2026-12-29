@@ -8,8 +8,7 @@
    entry.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7F30.c.
    Words: object number (NID): SSL-C's own number for one standard name, such as an algorithm or a certificate field.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 #include "nethttp/sslc/asn1.h"
@@ -26,9 +25,7 @@ typedef struct added_obj_st {
    and frees the name with its last one.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Nothing calls it by name; it sits in a table
-   of functions (in func_00BB7F70.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BB7F70.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BB7F30.c func_00BB7F30
 void cleanup3(ADDED_OBJ *a) {
     if ((--a->obj->nid) == 0) {

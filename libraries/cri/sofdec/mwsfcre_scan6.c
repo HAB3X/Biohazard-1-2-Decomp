@@ -2,11 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan6.c */
 /* CRI Sofdec player, creation: making its Sofdec handle.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define E2053002_not_enough_work D_00220418
-#define E20010703C_mwPlyCreateSofdec_create_error D_00220438
-#define E20010703D_mwPlyCreateSofdec_set_errcb D_00220468
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -33,7 +29,8 @@ int mwsfd_packsize = 2048;   /* the size of one unit read from a movie file */
 const char E2053002_not_enough_work[] = "E2053002: not enough work";
 const char E20010703C_mwPlyCreateSofdec_create_error[] = "E20010703C mwPlyCreateSofdec: create error";
 const char E20010703D_mwPlyCreateSofdec_set_errcb[] = "E20010703D mwPlyCreateSofdec: set errcb";
-void mwsfcre_CalcWorkStmBuf(MwsfdCreInf *cprm, int *inBuf, int *f1, int *xBuf, int *mpv0, int *mpv1, int *mpv2);
+void mwsfcre_CalcWorkStmBuf(MwsfdCreInf *cprm, int *inBuf, int *unused, int *videoIn, int *audioIn, int *adxtIn,
+                            int *adxtWork);
 void mwsfcre_CalcWorkFrmBuf(MwsfdCreInf *cprm, int *frmSize, int *picBufSize);
 int mwsfcre_CalcWorkCtrl(MwsfdCreInf *cprm, int *size_a, int *size_b);
 int mwsfcre_GetAlignMargin(void);
@@ -49,9 +46,7 @@ int mwsfcre_ConvBufFmtFromMwsfd(int format);
    In: `ply`, the player; `cprm`, the settings. Out: the decoder, or 0 after an error report. A failed creation stores
    error code -305 (the decoder could not be made); a failed error-function setting stores -303. mwPlyCreateSofdec
    calls it when the game makes a movie player.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CreateSfd
 void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm) {
     void *cwk1;

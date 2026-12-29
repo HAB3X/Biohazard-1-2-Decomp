@@ -74,7 +74,7 @@ s32 advance_track_and_extract_motion(DrawObjFull *, u16, f32);
 u8 Char_AdvanceWithAimTrack(TrackedCharF2 *, f32);
 void Char_TurnRootMoveToStick();
 void Char_StopAtTarget();
-void Room_ClearUnusedScratch();
+void Char_ClearUnusedLocalBytes();
 void request_actor_sound_or_class1_remap();
 void Char_StartAimWalkMotion();
 void Char_ClearStart();

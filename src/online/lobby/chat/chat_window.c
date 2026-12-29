@@ -1,8 +1,6 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > chat > chat_window.c */
 /* NETWK.BIN: the lobby's chat window: its message log (the last 50 lines), the colours and markers of its rows, and the
-   word filter that masks banned words with asterisks before a message is sent.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   word filter that masks banned words with asterisks before a message is sent. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -13,17 +11,14 @@
 #include "chat_window_decls.h"
 
 /* The chat log, kept in the work memory (gScreenWorkMem). */
-#define CHAT_LOG ((NetChatLog *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100)))
+#define CHAT_LOG ((NetChatLog *)(gScreenWorkMem[0] + BY_GAME(0xD7640, F2_WEST(0xC2100, 0xC8000))))
 
 /* Reads the scroll-down keys of the chat and message lists: down on the pad or the down arrow key (USB key 0x51) gives
    1 line, Page Down (USB key 0x4E) gives 5. Down on the controller is button bits 0x20002 (CTRL_MENU_DOWN 0x2 plus
    bit 0x20000). A new press counts at once; a held key repeats after 20 frames (two thirds of a second; the game runs
    30 frames a second) and then every 4 frames (about an eighth of a second). The wait is counted in D_0023C1C0.
    Answers 0 when there is nothing. Called every frame by the chat window's drawing (ChatWindow_DrawRows,
-   ChatWindow_DrawRowsF2) while the window has the focus.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   ChatWindow_DrawRowsF2) while the window has the focus. */
 s32 Chat_ReadScrollKeys(void) {
     NetPadState *pad = &gNetPad;
 
@@ -65,10 +60,7 @@ s32 Chat_ReadScrollKeys(void) {
 /* Answers 1 when the character code c (one byte, a number from 0 to 255) is the first half of a two-byte Japanese
    letter. In Shift-JIS, the way the game stores Japanese text, those first halves are the codes 0x80 to 0x9F and 0xE0
    to 0xFF; every other code is a letter on its own. Called for each letter when a long chat line is cut in two
-   (ChatLog_AddMessage), so a two-byte letter is never split.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (ChatLog_AddMessage), so a two-byte letter is never split. */
 static inline s32 IsLead0(s8 c) {
     return ((u8)c >= 0x80 && (u8)c < 0xA0) || ((u8)c >= 0xE0 && (u8)c < 0x100);
 }
@@ -86,10 +78,7 @@ inline s32 IsLead0(s8 c);
    on its first line (the id's mark takes room the width test does not count; the two numbers differ in the game
    itself); a line with no id counts and leaves 1.
    @bug buf holds 47 letters and its end mark, but the room on the first line can be up to 65 letters when the name is
-   short, so such a line writes past the end of buf.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   short, so such a line writes past the end of buf. */
 void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c, s32 d) {
     char buf[48];
     NetChatLog *log = CHAT_LOG;
@@ -146,23 +135,17 @@ void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c,
 }
 #endif
 
-/* Empties the chat log (all 3,912 bytes). Runs when the player enters a room (Lb_mix_init_member).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Empties the chat log (all 3,912 bytes). Runs when the player enters a room (Lb_mix_init_member). */
 void clear_chat_log(void) {
     memset(CHAT_LOG, 0, F2_WEST(0xF48, 0x10D8));
 }
 
-/* Sets the text colour for one line of the chat log before a part of it is drawn. The numbers are entries in the
-   lobby text's colour list (ui_draw_set_color). Kind 0, the sender's id: colour 0x10. Kind 1, the name: 0x11, or 0x15
-   for the player's own name (D_0062FC0C holds it). Kind 2, the message: 0 normally, 0x14 while the chat window has the
-   focus. A colour mark kept with the line ('0' to '7', from ChatLog_AddMessage) picks one of eight colours
+/* Sets the text colour for one line of the chat log before a part of it is drawn. The numbers are entries in the lobby
+   text's colour list (ui_draw_set_color). Kind 0, the sender's id: colour 0x10. Kind 1, the name: 0x11, or 0x15 when
+   the line is the player's own (their ID, D_0062FC0C). Kind 2, the message: 0 normally, 0x14 while the chat window has
+   the focus. A colour mark kept with the line ('0' to '7', from ChatLog_AddMessage) picks one of eight colours
    (D_0023B7C8) instead; for the message only while the window has no focus. Runs every frame for each line drawn
-   (ChatWindow_DrawRows, ChatWindow_DrawRowsF2).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (ChatWindow_DrawRows, ChatWindow_DrawRowsF2). */
 void ChatLog_SetLineColour(s32 i, u8 kind) {
     u8 *work = (u8 *)(gScreenWorkMem[0] + BY_GAME(0xD7640, F2_WEST(0xC2100, 0xC8000)));
     s32 c; /* Code note: kept as a whole number, cut to one byte at each use, as the original does. */
@@ -207,10 +190,7 @@ void ChatLog_SetLineColour(s32 i, u8 kind) {
 void mask_dictionary_terms(char *text);
 
 /* Answers whether the text can be sent: 0 when it holds only full-width spaces (or nothing), else 1, after masking its
-   banned words (mask_dictionary_terms). Runs when the player sends a chat line.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   banned words (mask_dictionary_terms). Runs when the player sends a chat line. */
 s32 Chat_CanSend(char *text) {
     u16 c;
     s32 i;
@@ -237,16 +217,14 @@ s32 Chat_CanSend(char *text) {
 /* The task (the code a widget runs every frame) of a chat row's marker widget: while the chat window is up, it shows
    a button picture just after the sender's name on its row (w[3] is the row) when that row's marker is set
    (D_0062EB40, the lobby's chatRowFlag list) and the saved profile's mode setting is on
-   (read_profile_signed_mode_byte); otherwise it hides it. Placed 4 pixels after the name's end (D_0062EB50, the
+   (LobbyScenario_GetSetting); otherwise it hides it. Placed 4 pixels after the name's end (D_0062EB50, the
    lobby's chatRowNameEnd list), at the row's height: rows are 20 pixels apart, from y 0x60 (96) in the small window
    (w[2] set) or else 0x6D (109; File 2 0x54, 84). The picture's number is the marker plus 0x5F (File 2 0x63).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void update_chat_row_markers(s8 *w) {
     if (D_0062EB40[w[3]] == 0) {
         w[1] = 0;
-    } else if (read_profile_signed_mode_byte() != 0) {
+    } else if (LobbyScenario_GetSetting() != 0) {
         w[1] = 1;
         *(s16 *)(w + 0x28) = ((u8)w[2] != 0 ? 0x60 : BY_GAME(0x6D, 0x54)) + w[3] * 20;
         *(s16 *)(w + 0x26) = D_0062EB50[w[3]] + 4;
@@ -258,9 +236,7 @@ void update_chat_row_markers(s8 *w) {
 
 /* Clears a text (size bytes) that starts with a full-width space; masks the banned words of any other. Runs when the
    player enters a login name (config_name_entry.c).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 void Text_CensorEntry(u8 *text, s32 size) {
     if (text[0] == 0x81 && text[1] == 0x40) {
         memset(text, 0, size);
@@ -277,14 +253,12 @@ void Text_CensorEntry(u8 *text, s32 size) {
    and a separator or the end of the text after it. A match at the start is masked whatever follows. A match that does
    not stand alone stops the search for that word, so a later match of the same word stays unmasked. Runs when a chat
    line or entry is checked (Chat_CanSend, Text_CensorEntry).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    Code note: three odd spellings below are there only so the rebuilt program comes out byte for byte the same as the
    original; they do not change what the function does. The outer `while` around the word loop runs once; the two
-   strlen calls turn their address into a number first; and the byte after a match is read as `*(char *)((u32)&end[1])`.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   strlen calls turn their address into a number first; and the byte after a match is read as `*(char
+   *)((u32)&end[1])`. */
 void mask_dictionary_terms(char *text) {
     char *word;
     char *hit;

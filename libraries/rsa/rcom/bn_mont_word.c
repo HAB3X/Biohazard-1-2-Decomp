@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_mont_word.c). BN_MONT_CTX_set_word: BN_MONT_CTX_set
    for the word method. The inverse is BN_mod_inverse_word on the low word, ri is 1, nwords is the word count of the
    modulus, RR is 2^(nwords * 128) mod N, and RR is padded with zero words up to nwords without changing its top.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -16,9 +15,7 @@ void bn_zexpand(BIGNUM *a, int words);
    later sum needs. Out: 1, or 0 for a modulus of 0. R is 2 to the power 64 (one piece); RR is 2 to the power
    (128 times the number of pieces), remainder taken by the modulus, used to bring numbers into Montgomery form.
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. bn_mont_ctx_set_word calls it
-   when a key's modulus is set, while the game sets up a secure connection to the online servers.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   when a key's modulus is set, while the game sets up a secure connection to the online servers. */
 // src: OPENBN ref/rcom-1.1.0/bn_mont_word.c BN_MONT_CTX_set_word
 int BN_MONT_CTX_set_word(mont, mod, ctx)
 BN_MONT_CTX *mont;

@@ -9,8 +9,8 @@
 
 /* What File 2's sweeps of a swing or a shot use. */
 
-extern HitTarget *D_003937A0[];     /* the targets of this frame */
-extern u16 D_0023BE08;              /* how many */
+extern HitTarget *gHitTargets[];     /* the targets of this frame */
+extern u16 gHitTargetCount;              /* how many */
 extern u8 gRuleBits[];
 extern u8 D_2496E4[8];              /* by actor type: its HIT_TARGET_* bit (File 1's gTargetBitOfType) */
 

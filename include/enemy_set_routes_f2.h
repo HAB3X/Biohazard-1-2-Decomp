@@ -19,8 +19,9 @@ void EnemySet_MoveToRoomOnline(EnemySet *set, s32 room, s32 kind);
 s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
 s32 EnemySet_InitRouteWorkPhase();
 s32 EnemySet_RunRouteSteps(void *set, void *work);
-/* The route's next rooms both ways: from `from` toward `to` into *fwd and back into *back; < 0 when there is none. */
-s8 Room_FindRouteStep(s8 from, s8 to, s8 *a, s8 *b);
+/* The next room on the way from `from` to `to`, with the door's number there in *farDoor and here in *nearDoor;
+   < 0 when there is none. */
+s8 Room_FindRouteStep(s8 from, s8 to, s8 *farDoor, s8 *nearDoor);
 void Door_DamageAndTellOthers(u8 node, u8 edge, s32 value);
 
 /* Room graph pointers and the two scenario 40 node lists in MAIN. */

@@ -20,9 +20,9 @@ void Zone_StartWalkThrough(WalkZone *z) {
         who->doorAction = D_006D6D70[z->kind];
         who->atDoor = 1;
         if (is_locally_controlled_actor(who) != 0) {
-            gGame.unk35 = z->other;
-            gGame.unk37 = 2;
-            gOptions.unk20 = gOptions.scenario;
+            gGame.entryDoor = z->other;
+            gGame.entryKind = 2;
+            gOptions.nextScenario = gOptions.scenario;
             gOptions.nextRoom = z->room;
         }
         break;

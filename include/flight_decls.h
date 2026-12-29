@@ -28,7 +28,7 @@ void Enemy_SendChangedMessage(Thing *t, s32 se);
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 void set_action_and_step_keeping_previous(Thing *t, s32 act, s32 step);
 extern Vec3 gEnemy30JumpStep;
-void Sound_StartFromBank();
+void Attack_StartFromList();
 s32 Enemy_HasTouchedCharacter(Thing *t);
 extern Vec3 gEnemy30LetGoStep;
 extern Vec3 gEnemy30LetGoOffset;

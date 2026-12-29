@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDDAE8.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -37,9 +36,8 @@ extern s32 D_00719AB8;
 
 /* Sets a chain-checking record up with the store, the certificate to check and the others that came with it.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into
+   C. */
 // src: PES6 src/overlays/https/func_00BDDAE8.c func_00BDDAE8
 void X509_STORE_CTX_init(s32 ctx, s32 store, s32 cert, s32 untrusted) {
     s32 *exData;

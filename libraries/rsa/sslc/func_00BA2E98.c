@@ -9,8 +9,7 @@
    - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
      look the same through it. Channels can be chained, each passing data on to the next.
    - watcher function (callback): a function handed in by the caller for the library to call at certain steps.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/stack.h"
@@ -55,9 +54,7 @@ typedef struct bio_st {
    not set up.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA2E98.c func_00BA2E98
 int BIO_gets(BIO *b, char *in, int inl) {
     int i;

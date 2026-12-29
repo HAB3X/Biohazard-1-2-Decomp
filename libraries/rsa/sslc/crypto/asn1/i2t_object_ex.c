@@ -9,8 +9,7 @@
    - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -25,9 +24,7 @@ const char D_0071B2F0[] = ".%ld";
    as "2.5.4.3", without looking for a known name; the packed form stores the numbers 7 bits a byte. Out: the number of
    characters of the full text, or 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/i2t_object_ex.c i2t_ASN1_OBJECT_ex
 int i2t_ASN1_OBJECT_ex(buf, buf_len, a)
 char *buf;

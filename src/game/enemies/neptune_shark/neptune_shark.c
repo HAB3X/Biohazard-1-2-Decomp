@@ -2,8 +2,7 @@
 /* The mutant shark Neptune (enemy type 26): the step where the hidden shark waits for a player. The rest of the shark
    is in neptune_shark_actions_f1.c and neptune_shark_hit_f1.c.
 
-   Games: File 1 only (the file is built for both, but only File 1 has the shark).
-   Versions: Japanese. */
+   Games: File 1 only (the file is built for both, but only File 1 has the shark). */
 
 #include "common.h"
 #include "ver.h"
@@ -19,17 +18,13 @@ void Neptune_PickStartPosition(Thing *t);
    What the player sees: nothing, until the shark bursts out beside them.
    When the game runs it: once a frame in action 1, step 0 (kind 0, the shark that waits out of sight). Its trigger
    box is a strip beside the pool (Neptune_FindPlayerInTriggerBox gives where).
-   In: t, the shark. Out: nothing; may start action 2 (attack).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: t, the shark. Out: nothing; may start action 2 (attack). */
 void Neptune_WaitForPlayerStep(Thing *t) {
     switch (t->act[2]) {
     case 0xFF: /* a fresh start: online, message 0x1C sends the others its action and timer; then straight on into 0 */
         t->tellOthers = 0x1C;
     case 0:
-        /* Piece 0: not drawn; walls do not stop it (1) and it keeps its floor (2); nothing can hit it (4). */
+        /* Piece 0: not drawn; walls do not stop it (1) and it keeps its floor (2); nobody pushes it (4). */
         t->act[2] = 1;
         t->visible = 0; /* not drawn */
         t->moveFlags = 7;

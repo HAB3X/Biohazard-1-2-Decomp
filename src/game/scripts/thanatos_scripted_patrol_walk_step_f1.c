@@ -17,31 +17,27 @@
 #include "thanatos_scripted_patrol_walk_step_f1_decls.h"
 
 
-/* A scripted Thanatos's patrol walk: it walks (motion 3) from route node to node, each time taking the neighbour
-   most nearly ahead, steering at its own turn speed, and ends the action (Enemy_RecoverFromHit) when there is no next
-   node
-   or its timer (D_0023B3D8) runs out. Unless unkD65 is set, a target within 250 makes it pick a calm action
-   (Thanatos_PickActionFromTable); in action 1 step 0 it then starts to run (motion 4) at the speed func_006D2B30 gives.
-   Thanatos_ScriptedTryRetarget may switch it to its target on the way.
+/* A scripted Thanatos's patrol walk: it walks (motion 3) from route node to node, each time taking the neighbour most
+   nearly ahead, steering at its own turn speed, and ends the action (Enemy_RecoverFromHit) when there is no next node
+   or its timer (D_0023B3D8) runs out. Unless unkD65 is set, a target that holds 250 or more of its interest makes it
+   pick a calm action (Thanatos_PickActionFromTable); in action 1 step 0 it then starts to run (motion 4) from the frame
+   func_006D2B30 gives. Thanatos_ScriptedTryRetarget may switch it to its target on the way.
    File 2 looks for a target only past the first steps, and after each start holds off for 30 frames (the counter at
-   0xD70); starting also adds 120 frames to its time.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   0xD70); starting also adds 120 frames to its time. */
 void Thanatos_ScriptedPatrolWalkStep(Thing *t) {
     RouteGoalView *g = (RouteGoalView *)t;
-    f32 speed;
+    f32 start;
 
     t->parts[33] |= 1;
     if (VER(1, t->act[2] != 0xFF && t->act[2] != 0) && t->unkD65 == 0 && Enemy_PickTarget(t, 0xFA)) {
         Thanatos_PickActionFromTable(t);
         if (t->act[0] == 1 && t->act[1] == 0) {
-            speed = (f32)func_006D2B30(t);
-            if (speed) {
+            start = (f32)func_006D2B30(t);
+            if (start) {
                 t->act[1] = 1;
                 t->parts[33] = 0;
                 or_primary_motion_track_flags_82((DrawObjFull *)t);
-                Enemy_StartMotionForSet(t, 4, 0, speed, 10.0f);
+                Enemy_StartMotionForSet(t, 4, 0, start, 10.0f);
                 return;
             }
         }

@@ -1,11 +1,11 @@
 /* BOTH GAMES | game > enemies > zombie > zombie_lie_downed.c */
 /* Action 4, lying down: starts the motion, counts its timers down (starting action 4 again once the room's owner
-   allows it) and, at step 3, refills its health and goes back to its saved state. */
+   allows it) and, when dead, refills its health and gets up once its set's timer is free. */
 
 #include "zombie_lie_downed_decls.h"
 
-/* Action 4, step 0: a File 1 zombie lies on the floor after it was put down. Pieces:
-     0  it lies down (motion 0x32) and forgets its targets; a dead one goes to piece 3
+/* Action 4, step 0: a zombie lies on the floor after it was put down. Pieces:
+     0  it lies down (motion 0x32 in File 1, 0x12 in File 2) and forgets its targets; a dead one goes to piece 3
      1  it lies still until its get-up wait (timer1, set by Zombie_SetWait from its difficulty) is over, then gets up
         (action 4, step 1, Zombie_GetUpPoseA) on the machine that runs it; when timer0 is over first, piece 2
      2  it twitches (plays the lying motion once), then lies still again for 1 to 3 seconds (piece 1)
@@ -13,13 +13,10 @@
         runs it, it comes back to life at full health, gets up (action 4, step 1) and the others are told
      5, 6  lie dead (to piece 3) or alive with a new get-up wait (to piece 1); other code sets these two pieces
    Players' aim and partners skip it; a dead one cannot be hit. You see it lie twitching, then rise.
-   Runs every frame it is in action 4 (Zombie_Downed), step 0.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 4 (Zombie_Downed), step 0. */
 void Zombie_LieDowned(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags = 4; /* nothing can hit it as it moves */
+    t->moveFlags = 4; /* nobody pushes it as it moves */
     if (t->hp <= 0) {
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
@@ -86,7 +83,7 @@ void Zombie_LieDowned(Thing *t) {
         if (Enemy_IsRunByThisMachine(t)) {
             if (gEnemySetTimer[t->set] == 0xFF) {
                 gEnemySets[t->set].dead = 0;
-                t->hp = D_0071A04E[t->set].v; /* full health: its set's maxHp (byte 0x1E) */
+                t->hp = gEnemySets[t->set].maxHp; /* full health: its set's maxHp (byte 0x1E) */
                 t->prevAct[0] = t->act[0];
                 t->prevAct[1] = t->act[1];
                 t->act[0] = ZOMBIE_ACT_DOWNED;

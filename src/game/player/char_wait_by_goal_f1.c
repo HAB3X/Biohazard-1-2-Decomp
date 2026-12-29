@@ -7,14 +7,11 @@
 #include "actor_step.h"
 #include "char_wait_by_goal_f1_decls.h"
 
-/* Action 0x30 at a spot 10 in front of the goal: walks there (unless within 40), plays motion 0x2001 and slides back
-   onto it over 20 frames (10 at half rate); after 300 frames (150 at half rate) plays D_006D5978, then D_006D5990
-   turning a quarter right, and finishes.
+/* Step 0xC3 (motion kind 0x30), at a spot 10 in front of the goal: walks there (unless within 40), plays motion 0x2001
+   and slides back onto it over 20 frames (10 at half rate), and stands again after 300 frames (150 at half rate).
+   Pieces 3 to 6, two more motions and a quarter turn to the right, run only when other code sets piece 3.
    File 2 uses its own status bit and its own copy of 2 pi, and starts the wait with a blend of -16 or -8, by
-   the byte at 0xBB2.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the character's condition. */
 void Char_WaitByGoalThenTurnAway(DrawObjFull *a) {
     f32 delta[3];
     f32 total;

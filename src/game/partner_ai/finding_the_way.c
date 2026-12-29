@@ -16,10 +16,7 @@
    Notation: "Out:" lists what a function writes back for its caller besides its answer; a name with * before it
    (*link) is one of those written answers.
    Status bits these tests read: 8 the partner is dying (no health left, crawling: it uses no doors); PARTNER_NO_LINKS
-   (File 1 0x80, which Char_EnterDownOrDead puts on when a character goes down; File 2 0x20): no doors either.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (File 1 0x80, which Char_EnterDownOrDead puts on when a character goes down; File 2 0x20): no doors either. */
 #include "partner_ai.h"
 #include "game_partner_ai_decls.h"
 
@@ -29,7 +26,8 @@ s8 select_single_cross_room_route(DrawObjFull *obj, s32 id, s32 room, s32 from, 
 s32 Partner_SearchLinkChain(DrawObjFull *obj, s32 from, s32 to, u8 *closed);
 u8 Links_ReachableBy(s32 i, s32 player);
 
-#ifdef VERSION_F2   /* File 2 keeps collect_sorted_room_links's links in the type it writes */
+/* File 2 and PAL File 1 keep the links of collect_sorted_room_links in the type it writes. */
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL)
 typedef u16 LinkId;
 #else
 typedef u8 LinkId;  /* @bug collect_sorted_room_links writes u16s; File 1 reads them back as bytes */
@@ -54,9 +52,7 @@ f32 search_neighbor_room_costs(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s
    Out: the list idx gets the doors' numbers, nearest first; unless noPaths is set, the lists na and nb get the first
    two places of the way to each door and pa and pb their positions. Answers how many doors it listed. You see the
    result when a partner heads for the nearest door it can use.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 collect_sorted_room_links(DrawObjFull *obj, s32 id, s32 variant, s32 place, u16 *idx, s8 *na, s8 *nb, F3 *pa,
                   F3 *pb, u8 *used, s32 reverse, s32 noPaths) {
     f32 cost[16];
@@ -136,10 +132,7 @@ s32 collect_sorted_room_links(DrawObjFull *obj, s32 id, s32 variant, s32 place, 
    two; the game has both copies. Used by going_to_other_rooms.c when a partner leaves the screen and is put by the
    nearest door.
    Out: the list idx gets the doors' numbers, nearest first; unless noPaths is set, the lists na and nb get the first
-   two places of the way to each door and pa and pb their positions. Answers how many doors it listed.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   two places of the way to each door and pa and pb their positions. Answers how many doors it listed. */
 s32 Partner_ListReachableLinks8(DrawObjFull *obj, s32 id, s32 variant, s32 place, u8 *idx, s8 *na, s8 *nb, F3 *pa,
                   F3 *pb, u8 *used, s32 reverse, s32 noPaths) {
     f32 cost[16];
@@ -223,9 +216,7 @@ s32 Partner_ListReachableLinks8(DrawObjFull *obj, s32 id, s32 variant, s32 place
    the next two places, their positions and the door it will take (kept in the partner's unk10AA, -1 none), and
    answers the next place, or
    -1 when there is no way.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 select_actor_room_route(DrawObjFull *obj, s32 unused, s32 room) {
     s8 r;
     f32 dist;
@@ -233,11 +224,11 @@ s8 select_actor_room_route(DrawObjFull *obj, s32 unused, s32 room) {
     /* Inside its own room, or through doors to another. */
     if (obj->room == room) {
         r = dispatch_single_room_route_policy(obj, obj->room, obj->waitPlace, obj->goalPlace, &obj->nextPlace,
-                          &obj->prevNextPlace, obj->nextPos, obj->prevNextPos, &dist, &obj->unk10AA, 0);
+                          &obj->secondPlace, obj->nextPos, obj->secondPos, &dist, &obj->unk10AA, 0);
     } else {
         r = select_single_cross_room_route(obj, obj->room, obj->goalRoom, obj->waitPlace, obj->goalPlace,
                 &obj->nextPlace,
-                          &obj->prevNextPlace, obj->nextPos, obj->prevNextPos, &obj->unk10AA);
+                          &obj->secondPlace, obj->nextPos, obj->secondPos, &obj->unk10AA);
     }
     /* Remember where this plan was made from. */
     obj->searchPlace = obj->waitPlace;
@@ -251,9 +242,7 @@ s8 select_actor_room_route(DrawObjFull *obj, s32 unused, s32 room) {
    none). Answers the first place, or -1 (no way; also while the partner is dying, status bit 8, or has the status
    bit PARTNER_NO_LINKS). When the next place is the chosen door itself, it marks every door out of this room tried,
    so it will not plan them again.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 select_single_cross_room_route(DrawObjFull *obj, s32 id, s32 room, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa,
                  f32 *pb, s16 *link) {
     s32 i;
@@ -344,11 +333,10 @@ found:
 #pragma optimization_level 4
 /* Follows doors from room to room: from the far end of door `from`, looks for a door out of that room whose other end
    is door `to`; else goes on through each door from which `to` can be reached (Links_ReachableBy). Doors it has
-   looked at go into the list `closed`, so it never goes round in a circle. Answers which door of the far room's
-   list it took (its number in that list, -1 none). Called by select_single_cross_room_route.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   looked at go into the list `closed`, so it never goes round in a circle. Answers -1 when there is
+   no way; any other answer says there is one (it is a number in the list of the last room looked at).
+   @bug: it does not stop at the first door that has a way, so a later door with none can turn the answer back to -1.
+   Called by select_single_cross_room_route. */
 s32 Partner_SearchLinkChain(DrawObjFull *obj, s32 from, s32 to, u8 *closed) {
     LinkId ids[16];
     SglLink *l;
@@ -395,9 +383,7 @@ done:
    length (*e, in game units), and the number of the door at `to` the partner can use (*link, -1 none). Answers the
    next place, or -1 when there is no way. Only modes 0 and 1 are asked for by our C.
    Called whenever the partner plans a walk.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 dispatch_single_room_route_policy(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *e, s16 *link, s32 mode) {
     s32 r;
@@ -455,9 +441,7 @@ s8 dispatch_single_room_route_policy(DrawObjFull *obj, s32 id, s32 from, s32 to,
 /* The door at a place of a room in a layout: the three numbers room, variant (layout) and place pick it ("triplet"
    in the name). Answers the door, or nothing (NULL) when the place is no door. Used to tell whether a place is a
    door.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 SglLink *find_single_cross_room_link_by_triplet(s32 room, s32 variant, s32 place) {
     SglLink *l = gPartnerBufs.links;
     s32 i;
@@ -471,9 +455,7 @@ SglLink *find_single_cross_room_link_by_triplet(s32 room, s32 variant, s32 place
 }
 
 /* The same as find_single_cross_room_link_by_triplet, but only a door whose switch lets the partner through.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 SglLink *find_admitted_single_cross_room_link(DrawObjFull *obj, s32 room, s32 variant, s32 place) {
     s32 i;
     SglLink *l = gPartnerBufs.links;
@@ -490,9 +472,7 @@ SglLink *find_admitted_single_cross_room_link(DrawObjFull *obj, s32 room, s32 va
 
 /* Whether a door's switch lets the partner through (admit_single_room_condition_record with the door's switch).
    Answers 1 yes, 0 no.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 admit_single_cross_room_link_condition(DrawObjFull *obj, SglLink *l) {
     return admit_single_room_condition_record(obj, l->unk3, l->room);
 }
@@ -502,9 +482,7 @@ s32 admit_single_cross_room_link_condition(DrawObjFull *obj, SglLink *l) {
    not yet passed). It adds each way's length to the written length (*dist) and writes the second place of the way
    to *next. Answers 1 when it got there, -1 when not.
    Note: it adds the length of the place's way number k (always 0), not the way c it walks.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 follow_first_ranked_room_route_recursive(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth,
                                              s32 *next,
                   f32 *dist) {
@@ -556,10 +534,7 @@ s32 follow_first_ranked_room_route_recursive(DrawObjFull *obj, s32 id, SglPlace 
    (search_neighbor_room_costs). Out: the next two places and their positions; the length only when there is a way
    (with no way it writes no length, and the two places are `from`). Answers the next place, or -1 for no way. No C
    caller asks for search 2, so this does not run in play.
-   @bug: when `to` is one step away (or is `from`), it writes 10000, the "no way" length, though there is a way.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   @bug: when `to` is one step away (or is `from`), it writes 10000, the "no way" length, though there is a way. */
 s8 Route_PickCheapestHop(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist) {
     f32 best;
@@ -625,9 +600,7 @@ s8 Route_PickCheapestHop(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 
 /* The rest of search 2: from place `at` it tries all four ways out, and on from each, without going back over a place.
    Answers the length of the shortest way to `to` (in game units; 10000 when none) and writes its second place to
    *next.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 f32 search_neighbor_room_costs(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next,
                                f32 total) {
     f32 r;
@@ -681,9 +654,7 @@ f32 search_neighbor_room_costs(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s
    follows the best ways on (follow_first_ranked_room_route_recursive); the first that gets there is taken. Out: the
    next two places, their positions and the length. Answers the next place, or -1 (the two places are then `from`).
    Note: the length it starts with is the place's way number k, not the way c it walks.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 select_room_route_from_four_rankeds(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist) {
     s32 nb2 = -1;
@@ -761,9 +732,7 @@ s8 select_room_route_from_four_rankeds(DrawObjFull *obj, s32 id, s32 from, s32 t
    until it reaches `to`, without going back over a place, adding each way's length to *dist and writing the second
    place of the way to *next. Its code is the same as follow_first_ranked_room_route_recursive's. Answers 1 when it
    got there, -1 when not.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 follow_ranked_room_route(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next,
                   f32 *dist) {
     s32 k = 0;
@@ -814,9 +783,7 @@ s32 follow_ranked_room_route(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32
    first step and then each place's best way on (follow_ranked_room_route). Out: the next two places, their
    positions and the length. Answers the next place, or -1 (the two places are then `from`). It is search 0 with
    only rank 0 tried. Used to list the doors a partner can reach and the places it can walk to.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 select_room_route_from_first_ranked(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist) {
     s32 nb2 = -1;
@@ -890,10 +857,8 @@ s8 select_room_route_from_first_ranked(DrawObjFull *obj, s32 id, s32 from, s32 t
 }
 
 /* Whether yes-or-no mark number b of the word w is on (not 0: on). Only admit_single_room_condition_record uses it,
-   to read a room's saved flags. Name: worked out from what it does. Code note: kept as its own small function so
-   the test builds as in the original.
-   Games: Both games.
-   Versions: Japanese. */
+   to read a room's saved flags.  Code note: kept as its own small function so
+   the test builds as in the original. */
 static inline s32 BitOf(u16 w, s32 b) {
     return w & (1 << b);
 }
@@ -904,9 +869,7 @@ static inline s32 BitOf(u16 w, s32 b) {
    0 or 1 everyone, 2 one character, 3 one player number, 4 any computer-controlled person, 5 or 6 a
    computer-controlled one of that character or player number, 7 or 8 no one. Every other kind concerns everyone.
    Answers n when it does, -1 when not.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 resolve_actor_applicable_room_condition(DrawObjFull *obj, s32 n, s32 id) {
     SglSwitch *sw;
     SglRoom *rm;
@@ -985,9 +948,7 @@ s32 resolve_actor_applicable_room_condition(DrawObjFull *obj, s32 n, s32 id) {
    6, 13, and kind 7 with a second number (id2) of 19 or 20: only when it concerns the partner. Every other switch
    lets it through. Answers 1 yes, 0 no. Called whenever a way, a door or a place's switch is tested.
    How the games differ: File 2's kind 7 lists four more id2 numbers (41 to 44); they let it through too.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 admit_single_room_condition_record(DrawObjFull *obj, s32 n, s32 id) {
     SglSwitch *sw = gPartnerRooms[id].sw + n;
 
@@ -1082,13 +1043,11 @@ s32 admit_single_room_condition_record(DrawObjFull *obj, s32 n, s32 id) {
 
 /* Whether the partner may take the way from place `from` to `to` in room id (`to` -1: whether it may leave `from`
    at all). Ways of kinds 1 to 13 (doors and such) are closed while the partner is dying (status bit 8) or has
-   PARTNER_NO_LINKS. Each way has four conditions, one for each of the room's four marks (ids[0] to [3], which a room
+   PARTNER_NO_LINKS. Each way has four conditions, one for each of the room's four marks (marks[0] to [3], which a room
    script sets): 1 or 3 the mark must be on, 2 it must be off, 0 no condition; kind 10 skips them. A door way
    (kinds 1 to 13), or leaving at all, also needs the place's switch to agree. Answers 1 yes, 0 no. Called for every
    way a search tries.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 admit_single_room_node_edge(DrawObjFull *obj, s32 from, s32 to, s32 id) {
     s32 slot = -1;
     s32 sw = 0;
@@ -1159,12 +1118,12 @@ s32 admit_single_room_node_edge(DrawObjFull *obj, s32 from, s32 to, s32 id) {
                 break;
             case 1:
             case 3:
-                if (gPartnerRooms[id].ids[i] == 0) {
+                if (gPartnerRooms[id].marks[i] == 0) {
                     return 0;
                 }
                 break;
             case 2:
-                if (gPartnerRooms[id].ids[i] != 0) {
+                if (gPartnerRooms[id].marks[i] != 0) {
                     return 0;
                 }
                 break;
@@ -1184,9 +1143,7 @@ check:
 /* Player n's list of doors it has tried: a list with one entry per door (1 tried, 0 not), kept for each player one
    after another in the partners' shared work area (gPartnerBufs.buf). Answers where player n's list starts. The
    door planners call it when they skip doors already tried.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 u8 *get_single_actor_cross_room_visit_mask(s32 n) {
     return gPartnerBufs.buf + n * gPartnerBufs.size;
 }
@@ -1195,9 +1152,7 @@ u8 *get_single_actor_cross_room_visit_mask(s32 n) {
    player) on every place of every room
    (128 rooms, 128 places each). Called when the partner is given a new goal
    place (walking.c) and by places_and_zones.c.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void clear_link_visits_and_occupancy(s32 n) {
     s32 i;
     u8 *p;
@@ -1223,10 +1178,7 @@ void clear_link_visits_and_occupancy(s32 n) {
 
 /* Whether door i leads on to a second door through other rooms (1 yes, 0 no), from the door-to-door table in the
    partners' shared work area (gPartnerBufs.unk8, one entry for each pair of doors).
-   The second parameter is named player, but the callers pass a door number. The door planners call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-u8 Links_ReachableBy(s32 i, s32 player) {
-    return gPartnerBufs.unk8[i + player * gPartnerBufs.size];
+   The door planners call it. */
+u8 Links_ReachableBy(s32 i, s32 to) {
+    return gPartnerBufs.unk8[i + to * gPartnerBufs.size];
 }

@@ -5,14 +5,15 @@
 #include "common.h"
 #include "job.h"
 
+/* The arguments of the script op that gives an item: each value sits in the low half of a four byte slot. */
 typedef struct {
     s16 player; /* 0x00: the player's slot */
     u8 pad2[2];
     s16 item;   /* 0x04 */
     u8 pad6[2];
-    s16 param;  /* 0x08: handed to the item slot as it is made */
+    s16 count;  /* 0x08: how many the item holds */
     u8 padA[2];
-    s16 count;  /* 0x0C */
+    s16 takeArg; /* 0x0C: handed to the partner's take-item code */
 } GiveItemArgs;
 
 typedef struct {

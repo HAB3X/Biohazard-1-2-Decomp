@@ -7,7 +7,6 @@
 #include "ver.h"
 #include "object.h"
 #include "game.h"
-#include "zonerec.h"
 #include "item.h"
 #include "effect.h"
 #include "job.h"
@@ -17,12 +16,15 @@
 #include "vu0.h"
 #include "shot.h"
 #include "talkcond.h"
-#include "room_variant_step.h"
+#include "crow_update.h"
 #include "scenario_room_tasks.h"
 #include "room_change_decls.h"
 #include "game_player_f2_decls.h"
 #include "game_rooms_decls.h"
 #include "rooms_2_decls.h"
+#include "coll_grid.h"
+#include "game_types.h"
+#include "room_switch.h"
 
 s8 EnemySet_Respawns(void *e);
 void EnemySet_PlaceInRoom(EnemySet *rec, u8 *o, s32 a);
@@ -42,39 +44,20 @@ typedef struct {
     u8 unk0[8];
     s32 unk8;           /* 0x08: (the rest from here: offsets from here) */
     s32 unkC;
-    u32 ny;             /* 0x10 */
-    u32 nx;             /* 0x14 */
+    u32 cellsX;         /* 0x10 */
+    u32 cellsZ;         /* 0x14 */
     s32 unk18;
     s32 unk1C;
     s32 cells;          /* 0x20 */
     s32 list;           /* 0x24 */
 } CollFile;
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    u32 ny;             /* 0x08 */
-    u32 nx;             /* 0x0C */
-    s32 unk10;
-    s32 unk14;
-    s32 **cells;        /* 0x18 */
-    u8 *list;           /* 0x1C */
-} CollGrid;
-
-/* The two grids (0x3938A8, 0x3938C8), and a word for each (0x3938E8). */
-typedef struct {
-    CollGrid g[2];
-    s32 unk40[2];
-} CollGrids;
-
-extern CollGrids gCollGrids;
-
 /* Sends the item record's type to the actor command that handles it: 0x193 to the b6 snapshot, 0x3201 to the b8 one;
    returns 1 for those two.
    Written this way so it rebuilds the original exactly; the game plays the same. match: the two commands are
    declared with the item index as a second argument, which the original's caller leaves in a1. */
-void Npc_StartAction1StepB6AndTell(DrawObjFull *o, u8 id);
-void Npc_StartAction1StepB8AndTell(DrawObjFull *o, u8 id);
+void Char_StartAction1StepB6AndTell(DrawObjFull *o, u8 id);
+void Char_StartAction1StepB8AndTell(DrawObjFull *o, u8 id);
 
 typedef struct {
     u8 key1;
@@ -86,47 +69,6 @@ typedef struct {
 
 extern RecordRow *D_0030663C[];
 
-/* One of the room's switches (16 of 0x60 bytes in the room's animated textures block). */
-typedef struct {
-    u8 unk0;
-    u8 unk1;   /* 0x01 */
-    u8 unk2;
-    u8 state;  /* 0x03 */
-    u8 unk4;   /* 0x04 */
-    u8 unk5;
-    u8 model;  /* 0x06: its room model */
-    u8 anim;   /* 0x07: its animation */
-    u8 step;   /* 0x08: in the animation */
-    u8 unk9;   /* 0x09 */
-    u8 unkA;   /* 0x0A */
-    u8 unkB;
-    u8 unkC[0x20 - 0xC];
-    Mat44 mtx; /* 0x20 */
-} SwitchSlot;
-
-/* The fields of the zone (kind 0 or 2) that works a switch. */
-typedef struct {
-    u8 unk0[0x30];
-    u8 kind; /* 0x30 */
-    u8 unk31[0x40 - 0x31];
-    s32 id;     /* 0x40 */
-    u8 model2;  /* 0x44: (kind 2) */
-    u8 unk45[3];
-    s32 base2;  /* 0x48: (kind 2) */
-    u8 model0;  /* 0x4C: (kind 0) */
-    u8 unk4D[0x54 - 0x4D];
-    s32 base0;  /* 0x54: (kind 0) */
-    u8 type2;   /* 0x58: (kind 2) */
-    u8 unk59[0x60 - 0x59];
-    u8 type0;   /* 0x60: (kind 0) */
-    u8 unk61[0x71 - 0x61];
-    u8 dir;     /* 0x71 */
-} SwitchZoneView;
-
-extern u8 D_00470090[0x6D40];
-extern u8 *D_006ED840[];
-extern u8 D_006ED780[][2];
-void *Zone_FindDoor(u8 id);
 void bind_model_slot_to_pose(u8 k, Mat44 *m);
 
 s8 *EnemySet_FindRouteList(EnemySet *rec);
@@ -220,10 +162,7 @@ s32 EnemySet_WriteFixedSpawnPositionOnce(EnemySet *r, SpawnWork *w) {
    In: o, the enemy. Out: nothing. The animation speed is not named here: the caller's speed stays where
    Enemy_SetAttackAtFrame reads it, so the calls below leave it out.
 
-   How the games differ: File 2 has its own copy, Enemy41_PlayMotionEventsF2 (enemy_frames_and_small_tasks_f2.c).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own copy, Enemy41_PlayMotionEventsF2 (enemy_frames_and_small_tasks_f2.c). */
 void Enemy41_PlayMotionEvents(Thing *o) {
     switch ((u16)o->layers[0].motion) {
     case 0xC8:
@@ -253,19 +192,19 @@ void initialize_and_relocate_collision_grid(CollFile *f) {
     s32 k;
     s32 **c;
 
-    gCollGrids.g[0].unk0 = f->unk8;
-    gCollGrids.g[0].unk4 = f->unkC;
-    gCollGrids.g[0].ny = f->ny;
-    gCollGrids.g[0].nx = f->nx;
-    gCollGrids.g[0].unk10 = f->unk18;
-    gCollGrids.g[0].unk14 = f->unk1C;
+    gCollGrids.g[0].cellWidth = f->unk8;
+    gCollGrids.g[0].cellDepth = f->unkC;
+    gCollGrids.g[0].cellsX = f->cellsX;
+    gCollGrids.g[0].cellsZ = f->cellsZ;
+    gCollGrids.g[0].originX = f->unk18;
+    gCollGrids.g[0].originZ = f->unk1C;
     gCollGrids.g[0].cells = (s32 **)(base + f->cells);
     gCollGrids.g[0].list = base + f->list;
-    gCollGrids.unk40[0] = 0;
+    gCollGrids.offFlags[0] = 0;
     func_005E8600();
-    for (y = 0; y < ((CollFile *)(base - 8))->ny; y++) {
-        for (x = 0; x < ((CollFile *)(base - 8))->nx; x++) {
-            c = &gCollGrids.g[0].cells[x + y * ((CollFile *)(base - 8))->nx];
+    for (y = 0; y < ((CollFile *)(base - 8))->cellsX; y++) {
+        for (x = 0; x < ((CollFile *)(base - 8))->cellsZ; x++) {
+            c = &gCollGrids.g[0].cells[x + y * ((CollFile *)(base - 8))->cellsZ];
             *c = (s32 *)((u8 *)*c + (s32)base);
             for (k = 0; (*c)[k] != -1; k++) {
                 (*c)[k] += (s32)gCollGrids.g[0].list;
@@ -289,18 +228,18 @@ void initialize_and_relocate_floor_grid_b(CollFile *f) {
     s32 k;
     s32 **c;
 
-    gCollGrids.g[1].unk0 = f->unk8;
-    gCollGrids.g[1].unk4 = f->unkC;
-    gCollGrids.g[1].ny = f->ny;
-    gCollGrids.g[1].nx = f->nx;
-    gCollGrids.g[1].unk10 = f->unk18;
-    gCollGrids.g[1].unk14 = f->unk1C;
+    gCollGrids.g[1].cellWidth = f->unk8;
+    gCollGrids.g[1].cellDepth = f->unkC;
+    gCollGrids.g[1].cellsX = f->cellsX;
+    gCollGrids.g[1].cellsZ = f->cellsZ;
+    gCollGrids.g[1].originX = f->unk18;
+    gCollGrids.g[1].originZ = f->unk1C;
     gCollGrids.g[1].cells = (s32 **)(base + f->cells);
     gCollGrids.g[1].list = base + f->list;
-    gCollGrids.unk40[1] = 0;
-    for (y = 0; y < ((CollFile *)(base - 8))->ny; y++) {
-        for (x = 0; x < ((CollFile *)(base - 8))->nx; x++) {
-            c = &gCollGrids.g[1].cells[x + y * ((CollFile *)(base - 8))->nx];
+    gCollGrids.offFlags[1] = 0;
+    for (y = 0; y < ((CollFile *)(base - 8))->cellsX; y++) {
+        for (x = 0; x < ((CollFile *)(base - 8))->cellsZ; x++) {
+            c = &gCollGrids.g[1].cells[x + y * ((CollFile *)(base - 8))->cellsZ];
             *c = (s32 *)((u8 *)*c + (s32)base);
             for (k = 0; (*c)[k] != -1; k++) {
                 (*c)[k] += (s32)gCollGrids.g[1].list;
@@ -333,10 +272,10 @@ u8 *Epp_LookUpRespawnPoint(u16 a, u16 b, u16 slot) {
 s32 route_item_to_npc_step_b6_or_b8(DrawObjFull *o, u8 id) {
     switch (gRoomItems[id].itemId) {
     case 0x193:
-        Npc_StartAction1StepB6AndTell(o, id);
+        Char_StartAction1StepB6AndTell(o, id);
         break;
     case 0x3201:
-        Npc_StartAction1StepB8AndTell(o, id);
+        Char_StartAction1StepB8AndTell(o, id);
         break;
     default:
         return 0;
@@ -347,15 +286,15 @@ s32 route_item_to_npc_step_b6_or_b8(DrawObjFull *o, u8 id) {
 /* Starts the animation of switch n (from 0xC, by its zone's direction; 0x18 or 0x19 for types 1 and 3).
    Both games. */
 void start_switch_motion_c(u8 n) {
-    SwitchSlot *e;
-    SwitchZoneView *z;
+    RoomSwitch *e;
+    SwitchZone *z;
     u8 model;
     u8 type;
     u8 base;
     u8 dir;
     u8 *a;
 
-    e = (SwitchSlot *)(D_00470090 + n * 0x60 + VER(0x4730, 0x4F40));
+    e = SWITCH(n);
     z = Zone_FindDoor(n);
     if (z == NULL) {
         return;
@@ -388,27 +327,27 @@ void start_switch_motion_c(u8 n) {
     bind_model_slot_to_pose(model, &e->mtx);
     e->model = model;
     e->state = 1;
-    e->unk4 = 1;
+    e->runStep = 1;
     a = D_006ED840[e->anim];
     e->step = 0;
-    e->unkA = a[e->step];
+    e->moveKind = a[e->step];
     e->step++;
-    e->unk1 = D_006ED780[a[e->step]][0];
-    e->unk9 = a[e->step] << 2;
+    e->part = D_006ED780[a[e->step]][0];
+    e->curve = a[e->step] << 2;
 }
 
 /* Starts the animation of switch n (from 0x1D, by its zone's direction; 0x21 or 0x22 for types 1 and 3).
    Both games. */
 void start_switch_motion_1d(u8 n) {
-    SwitchSlot *e;
-    SwitchZoneView *z;
+    RoomSwitch *e;
+    SwitchZone *z;
     u8 model;
     u8 type;
     u8 base;
     u8 dir;
     u8 *a;
 
-    e = (SwitchSlot *)(D_00470090 + n * 0x60 + VER(0x4730, 0x4F40));
+    e = SWITCH(n);
     z = Zone_FindDoor(n);
     if (z == NULL) {
         return;
@@ -441,13 +380,13 @@ void start_switch_motion_1d(u8 n) {
     bind_model_slot_to_pose(model, &e->mtx);
     e->model = model;
     e->state = 1;
-    e->unk4 = 1;
+    e->runStep = 1;
     a = D_006ED840[e->anim];
     e->step = 0;
-    e->unkA = a[e->step];
+    e->moveKind = a[e->step];
     e->step++;
-    e->unk1 = D_006ED780[a[e->step]][0];
-    e->unk9 = a[e->step] << 2;
+    e->part = D_006ED780[a[e->step]][0];
+    e->curve = a[e->step] << 2;
 }
 
 /* Plays a sound at a position: its number is the scenario's byte for the slot, with the extra bits added.
@@ -459,8 +398,8 @@ void Scenario_PlaySoundAtPosition(f32 *pos, u8 slot, u16 extra) {
 /* Takes an enemy set off its route and tells the other players.
    Both games. */
 void EnemySet_TakeOffRoute(EnemySet *rec) {
-    rec->unk3B[5] = 0xFF;
-    EnemySet_SetByte40AndSend(rec, rec->unk3B[5]);
+    rec->routeNode = 0xFF;
+    EnemySet_SetByte40AndSend(rec, rec->routeNode);
 }
 
 /* Starts an enemy set on its route: finds its room in the route, picks its first point and publishes its position.
@@ -482,10 +421,10 @@ void EnemySet_PlaceOnRoute(EnemySet *rec, EnemySetRouteWork *w) {
         EnemySet_TakeOffRoute(rec);
         return;
     }
-    Route_RoomsEitherSide(rec, seq, (s8)rec->unk3B[5], tri);
+    Route_RoomsEitherSide(rec, seq, rec->routeNode, tri);
     p1 = &tri[1];
     if (rec->room == *p1) {
-        at = (s8)rec->unk3B[5];
+        at = rec->routeNode;
     }
     Route_RoomsEitherSide(rec, seq, at, tri);
     p2 = &tri[2];
@@ -501,10 +440,10 @@ void EnemySet_PlaceOnRoute(EnemySet *rec, EnemySetRouteWork *w) {
 }
 
 #ifndef VERSION_F2
-/* Runs a crow/variant-E enemy's per-frame hit, floor-height, action table, displacement, and sync steps.
+/* Runs a crow's per-frame hit, floor-height, action table, displacement, and sync steps.
    File 1 only. */
 void Crow_Update(Thing *actor) {
-    VariantEActor *o = (VariantEActor *)actor;
+    CrowActor *o = (CrowActor *)actor;
     u8 attr;
     f32 down[3];
 
@@ -544,9 +483,9 @@ void Crow_Update(Thing *actor) {
     if (o->skipMove == 0) {
         Char_RotatedDisplacement((DrawObjFull *)actor);
     }
-    Enemy_AddToHittableList(actor);
+    Enemy_AddToPushList(actor);
     Enemy_RunKnockbacks(actor, D_006D7F78, o->nodeWork);
-    apply_variant_e_deltas((DrawObjFull *)actor);
+    Actor_MoveByPushes((DrawObjFull *)actor);
     Enemy_SendChangedMessage(actor, o->syncCode);
 }
 #endif

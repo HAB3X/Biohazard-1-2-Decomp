@@ -11,8 +11,7 @@
    - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
      game's exact code.
    - exclusive-or: joins two numbers bit by bit: each result bit is 1 where the two bits differ.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/rc4/rc4_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -78,9 +77,7 @@
    bytes made from the key's shuffled table, which keeps shuffling as it goes. The same step does both ways.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc4/rc4_enc.c RC4
 void RC4(key, len, indata, outdata) RC4_KEY *key;
 unsigned long len;

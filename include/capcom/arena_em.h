@@ -1,6 +1,9 @@
 #ifndef ARENA_EM_H
 #define ARENA_EM_H
 
+/* From Monster Hunter 2's decomp (mh2-decomp). It describes that game; Outbreak's shared Capcom code uses
+   parts of it. */
+
 #include "capcom/common_9.h"
 
 /*

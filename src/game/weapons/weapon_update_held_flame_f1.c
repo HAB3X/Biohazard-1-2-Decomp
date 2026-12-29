@@ -9,10 +9,7 @@
    whether it shows, its size and how see-through it is. It can wait until the player holding the item fires, start
    again when its time runs out, or fade away; it ends when the item is gone or has become another one.
    Pieces (act[0]): 0 starts; 1 follows the item; 2 ends; 3 stays as it is; 4 waits for the player's action 2, step 0xB;
-   5 waits a while, then goes on; 6 fades out once the item is gone.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   5 waits a while, then goes on; 6 fades out once the item is gone. */
 void Weapon_UpdateHeldFlame(Obj250L *e) {
     BoundItemView *target = e->target;
     DrawObjFull *player = NULL;
@@ -46,7 +43,7 @@ void Weapon_UpdateHeldFlame(Obj250L *e) {
     case 1:
         if (target->active != 0 && target->id == id && e->unk5 == target->item) {
             e->visible = target->visible;
-            *(Vec3 *)e->velocity = target->scale;
+            e->size = target->scale;
             if (e->unk23C & 4) {
                 if (player == NULL) {
                     e->act[0] = 2;

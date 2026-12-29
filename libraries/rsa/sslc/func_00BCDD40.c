@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCDD40.c.
    Words: error report a/b/c: a note kept in a list for a developer (no player sees it); a is the library part, b the
    function, c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus that part's number).
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -32,9 +31,7 @@ typedef struct ssl_st {
 /* Writes application data to a secure connection, through its version's function. Out: the bytes written; -1 with an
    error noted when this side has already closed.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by ssl23_write and sceHTTPSSend.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by ssl23_write and sceHTTPSSend. */
 // src: PES6 src/overlays/https/func_00BCDD40.c func_00BCDD40
 int SSL_write(SSL *s, char *buf, int num) {
     if (s->shutdown & 1) {

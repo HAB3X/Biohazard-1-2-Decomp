@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfh.c */
 /* CRI Sofdec header (SFH): finds the header at the start of a movie and reads its version and streams.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfh.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfh.h"
 #include "cri/string_2.h"
 
@@ -26,66 +25,66 @@ typedef struct SfhMagic {
 } SfhMagic;
 
 typedef struct SfhSysInf {
-    int bitRate;
-    unsigned char sysType;
+    int hdrSize;
+    unsigned char packType;
     char pad5[3];
-    short nStm;
+    short pketSizLen;
     char pad10[2];
-    int totalSize;
+    int packSize;
 } SfhSysInf;
 
 typedef struct SfhMuxInf {
-    unsigned char kind[4];
-    int muxRate;      /* bytes per second; from header version 1.10 */
-    int nFrm;
-    int totalTime;
-    int timeUnit;
-    int extFirst;     /* from header version 2.25 */
+    unsigned char numElem[4];
+    int byteRate;  /* bytes per second; from header version 1.10 */
+    int maxPlyLenAud;
+    int maxPlyLenVid;
+    int maxFrmNum;
+    int extFirst;  /* from header version 2.25 */
     int extSecond;
 } SfhMuxInf;
 
 typedef struct SfhStm {
     SfhStr12 name;
-    SfhStr12 codecName;
+    SfhStr12 timStmp;
     unsigned char id;
     char pad25[64 - 25];
 } SfhStm;
 
 typedef struct SfhAudioStm {
     SfhStr12 name;
-    SfhStr12 codecName;
+    SfhStr12 timStmp;
     unsigned char id;
     unsigned char codec;
-    unsigned char layer;     /* MPEG audio layer; valid when codec is 1 */
-    unsigned char chNum;     /* channel count */
+    unsigned char layer;  /* MPEG audio layer; valid when codec is 1 */
+    unsigned char chNum;  /* channel count */
     int smpHz;
     unsigned char avail;
 } SfhAudioStm;
 
 typedef struct SfhVideoStm {
     SfhStr12 name;
-    SfhStr12 codecName;
+    SfhStr12 timStmp;
     unsigned char id;
     unsigned char codec;
     unsigned short bitRate;  /* 0xFFFF: unknown */
     unsigned char size[3];   /* 12-bit width, 12-bit height */
     unsigned char frmRateCode;
     unsigned char avail;
+    unsigned char colType;
     unsigned char picType;
-    unsigned char profile;
     unsigned char flags;     /* bit 0, bit 4 */
-    unsigned char chroma;
-    unsigned char zFirst;    /* 64 and up: none */
-    unsigned char zSecond;   /* 64 and up: none */
-    unsigned char alpha;     /* from header version 2.10 */
+    unsigned char expand;
+    unsigned char gopN;      /* 64 and up: none */
+    unsigned char gopM;      /* 64 and up: none */
+    unsigned char fxType;    /* from header version 2.10 */
 } SfhVideoStm;
 
 typedef struct SfhHdr {
     char pad0[32];
     SfhMagic magic;
     char pad58[6];
-    SfhStr12 date;
-    SfhStr12 time;
+    SfhStr12 fname;
+    SfhStr12 timStmp;
     char pad88[8];
     SfhStr32 creator;     /* "<tool> Ver.<major>.<minor>" */
     SfhSysInf sys;
@@ -140,9 +139,7 @@ extern char sfh_ver_str[];
 
 /* Gives the movie-header reader's version text ("CRI SFH/PS2EE Ver.1.15", built 29 July 2003).
    Runs once, as the movie library starts the header reader at start-up (SFH_Init).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c SFH_GetSbverStr
 char *SFH_GetSbverStr(void) {
     return SFH_sbver_str /* "\nCRI SFH/PS2EE Ver.1.15 Build:Jul 29 2003 15:13:47\n" */;
@@ -151,9 +148,7 @@ char *SFH_GetSbverStr(void) {
 /* Says whether a header record's state is 2, "checked: a movie header". The name speaks of a size check, but that is
    not what the code does. Out: 1 or 0.
    Nothing in either game calls it; it came with CRI's library.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c SFH_CheckStructSiz
 int SFH_CheckStructSiz(int stat) {
     return stat == SFH_STAT_ANALYSED;
@@ -164,9 +159,7 @@ int SFH_CheckStructSiz(int stat) {
    Code note: the version text's address is taken into a variable before the call; the other order builds different
    code.
    Runs once at start-up, as the movie library starts (SFHDS_Init).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games; File 2 also has its own copy in SFH_Init_f2.c.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c SFH_Init
 void SFH_Init(int maxHn, SfhHn *hns) {
     char **verstr;
@@ -184,9 +177,7 @@ void SFH_Init(int maxHn, SfhHn *hns) {
 
 /* Counts one user of the movie-header reader out; the last one clears its list of records.
    Runs when the game shuts the movie library down (SFHDS_Finish).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c SFH_Finish
 void SFH_Finish(void) {
     if (--sfh_init_cnt <= 0) {
@@ -197,9 +188,7 @@ void SFH_Finish(void) {
 /* Takes a free header record for a movie header at the place given. In: where the header is and how many bytes are
    there. Out: the record, not yet checked; 0 when all are in use.
    Runs as each movie's header is read, when a movie starts (SFHDS_ProcessHdr and others).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c SFH_Create
 SfhHn *SFH_Create(void *hdr, unsigned int size) {
     SfhHn *hn = 0;
@@ -224,9 +213,7 @@ SfhHn *SFH_Create(void *hdr, unsigned int size) {
 
 /* Frees a header record.
    Runs as each movie's header has been read (SFHDS_ProcessHdr and others).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c SFH_Destroy
 void SFH_Destroy(SfhHn *hn) {
     initSfhObj(hn);
@@ -235,9 +222,7 @@ void SFH_Destroy(SfhHn *hn) {
 
 /* Clears the header reader's list of records.
    Runs when the game shuts the movie library down (SFH_Finish).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c clearObjInf
 void clearObjInf(SfhPool *pool) {
     pool->maxHn = 0;
@@ -247,9 +232,7 @@ void clearObjInf(SfhPool *pool) {
 
 /* Sets up the header reader's list of records: where they are and how many there can be.
    Runs once at start-up (SFH_Init).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c initObjInf
 void initObjInf(SfhPool *pool, int maxHn, SfhHn *hns) {
     pool->hns = hns;
@@ -259,9 +242,7 @@ void initObjInf(SfhPool *pool, int maxHn, SfhHn *hns) {
 
 /* Clears one header record and marks it free.
    Runs at start-up for every record (initLibWork), and as each record is freed (SFH_Destroy).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c initSfhObj
 void initSfhObj(SfhHn *hn) {
     hn->stat = SFH_STAT_FREE;
@@ -272,9 +253,7 @@ void initSfhObj(SfhHn *hn) {
 
 /* Gives a header record its header: taken, but not yet checked (state 1).
    Runs as each movie's header is read (SFH_Create).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c setHnCreate
 void setHnCreate(SfhHn *hn, SfhHdr *hdr, unsigned int size) {
     hn->stat = SFH_STAT_TAKEN;
@@ -284,9 +263,7 @@ void setHnCreate(SfhHn *hn, SfhHdr *hdr, unsigned int size) {
 
 /* Clears every header record.
    Runs once at start-up (SFH_Init).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c initLibWork
 void initLibWork(int count, SfhHn *hns) {
     int i;
@@ -298,9 +275,7 @@ void initLibWork(int count, SfhHn *hns) {
 
 /* Says whether a header record is free (1) or not (0).
    Runs as each movie's header is read (SFH_Create, SFH_IsSfdHeader).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c isFreeObj
 int isFreeObj(SfhHn *hn) {
     return hn->stat == SFH_STAT_FREE;
@@ -309,9 +284,7 @@ int isFreeObj(SfhHn *hn) {
 /* Says whether a header has been checked, is valid, and was made by a tool version this library reads. Versions are
    kept as major times 100 plus minor, so 107 is 1.07 and 110 is 1.10: it takes 1.07, or 1.10 and later. Out: 1 or 0.
    Runs as each movie's header is read, before each detail is taken from it.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c isEffectiveVer
 int isEffectiveVer(SfhHn *hn) {
     int ok = isEffectiveObj(hn);
@@ -329,9 +302,7 @@ int isEffectiveVer(SfhHn *hn) {
 /* Says whether a header has been checked and is valid: any state but -1 (not a header), 0 (free) and 1 (not yet
    checked). Out: 1 or 0.
    Runs as each movie's header is read (isEffectiveVer and others).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c isEffectiveObj
 int isEffectiveObj(SfhHn *hn) {
     switch (hn->stat) {
@@ -348,9 +319,7 @@ int isEffectiveObj(SfhHn *hn) {
    a movie header"). Then it reads the tool's version from the header: when it cannot, the record stays marked as a
    header but the answer is 0. In: the record; `ok`, set to 1 when it is a header with a version. Out: 1 when it is one.
    Runs as each movie's header is read, when a movie starts (SFHDS_IsSfdHeader and others).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c SFH_IsSfdHeader
 int SFH_IsSfdHeader(SfhHn *hn, int *ok) {
     char *magic;
@@ -381,9 +350,7 @@ int SFH_IsSfdHeader(SfhHn *hn, int *ok) {
 /* Says, through `exist`, whether a movie header lists a track with the given number. Out: 1; 0 when the header cannot
    be read.
    Runs as each movie's header is read (sfhds_AnlyUsedStmid and others).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c SFH_IsExistStmId
 int SFH_IsExistStmId(SfhHn *hn, unsigned char id, int *exist) {
     SfhHdr *hdr;
@@ -405,9 +372,7 @@ int SFH_IsExistStmId(SfhHn *hn, unsigned char id, int *exist) {
    tool version 1.10, kept as 110, on can). Out: 1 when answered; 0 for older headers, a missing track, or another kind
    of track.
    Runs as each movie's header is read (sfhds_AnlyVideo).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c SFH_IsEffFtrInf
 int SFH_IsEffFtrInf(SfhHn *hn, unsigned char id, int *avail) {
     void *stm;
@@ -436,9 +401,7 @@ int SFH_IsEffFtrInf(SfhHn *hn, unsigned char id, int *avail) {
 
 /* Finds a track's entry among the 26 a movie header can hold. Out: the entry, or 0.
    Runs as each movie's header is read (getElemInfPtr, SFH_IsExistStmId).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c searchStmId
 SfhStm *searchStmId(SfhHdr *hdr, int id) {
     SfhStm *found = 0;
@@ -455,21 +418,18 @@ SfhStm *searchStmId(SfhHdr *hdr, int id) {
     return found;
 }
 
-/* Copies the 12-byte text at byte 64 of a movie header, with an ending zero byte added. This file's layout calls that
-   field the date; CRI's name for the function speaks of a file name. Out: 1; 0 when the header cannot be read.
-   Nothing in either game calls it; it came with CRI's library.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+/* Copies the movie's file name, the 12-byte text at byte 64 of its header, with an ending zero byte added. Out: 1; 0
+   when the header cannot be read. Nothing in either game calls it; it came with CRI's library.
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c SFH_AnlySfdFname
 int SFH_AnlySfdFname(SfhHn *hn, char *out) {
-    SfhStr12 *date = &hn->hdr->date;
+    SfhStr12 *fname = &hn->hdr->fname;
 
     if (isEffectiveVer(hn) == 0) {
         return 0;
     }
     memset(out, 0, sizeof(SfhStr12) + 1);
-    *(SfhStr12 *)out = *date;
+    *(SfhStr12 *)out = *fname;
     return 1;
 }
 
@@ -477,9 +437,7 @@ int SFH_AnlySfdFname(SfhHn *hn, char *out) {
    starts 4 bytes on, just after "Ver.", and the second 1 byte after the first ends, just after the dot. Out: 1, or 0
    when the word is not there.
    Runs as each movie's header is read (SFH_AnlyHdrToolVer).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c getToolVer
 int getToolVer(char *text, int *major, int *minor) {
     char *found = strstr(text, sfh_ver_str /* "Ver." */);
@@ -493,9 +451,7 @@ int getToolVer(char *text, int *major, int *minor) {
 
 /* Reads a run of digits as a number. Out: the place just after them.
    Runs as each movie's header is read (getToolVer).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c convAsciiToDigit
 char *convAsciiToDigit(char *text, int *value) {
     char c = *text;
@@ -512,9 +468,7 @@ char *convAsciiToDigit(char *text, int *value) {
 
 /* Gives a movie header's entry for a track number; 0 when there is none or the header cannot be read.
    Runs as each movie's header is read, for each track detail (SFH_AnlyElemBitRate and the others).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c getElemInfPtr
 void *getElemInfPtr(SfhHn *hn, int id) {
     SfhHdr *hdr = hn->hdr;
@@ -527,10 +481,8 @@ void *getElemInfPtr(SfhHn *hn, int id) {
 
 /* Says whether a header entry belongs to a sound track and carries its further details (its "avail" byte is 1).
    Code note: the test for 1 is written in two steps; the game's code compares twice.
-   No C code calls it; one function still in assembly in the game calls it.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs as each movie's header is read (SFH_IsEffFtrInf).
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c isEnableAudFtr
 int isEnableAudFtr(int id, SfhAudioStm *stm) {
     unsigned char avail;
@@ -546,9 +498,7 @@ int isEnableAudFtr(int id, SfhAudioStm *stm) {
 /* Says whether a header entry belongs to a picture track and carries its further details (its "avail" byte is 1).
    Code note: the test for 1 is written in two steps; the game's code compares twice.
    Runs as each movie's header is read, for each picture detail (SFH_AnlyFtrPicType and the others).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c isEnableVidFtr
 int isEnableVidFtr(int id, SfhVideoStm *stm) {
     unsigned char avail;
@@ -564,9 +514,7 @@ int isEnableVidFtr(int id, SfhVideoStm *stm) {
 /* Says what kind of track a number stands for: sound (0xC0 to 0xDF), pictures (0xE0 to 0xEF), other data (0xBD and
    0xBF), or 0 for none of these. (These are the stream numbers of the MPEG movie format.)
    Runs as each movie's header is read, for each track detail.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfh.c chkStmId
 int chkStmId(int id) {
     if ((unsigned int)(id - 0xC0) < 32) {

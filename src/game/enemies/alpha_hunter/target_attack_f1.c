@@ -4,10 +4,7 @@
 
    When the game runs it: every frame of the steps that look for an attack (standing and aiming, the chase, the
    approach). Times are written in 60ths of a second divided by gFrameStep (2 at 30 frames a second), so 180 /
-   gFrameStep is 3 seconds. Distances are game units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   gFrameStep is 3 seconds. Distances are game units. */
 
 #include "alpha_hunter.h"
 #include "alpha_hunter_actions.h"
@@ -29,10 +26,7 @@
        a quarter or less: step 2 (the tracking attack); that wait then starts again: 5 seconds
      - the pounce (step 4) at a target almost straight ahead (within 0x1000, about 22 degrees, either side): during
        the approach (action 1, step 4) once its timer is down to 4 seconds or less, or just after a flinch (action 3,
-       step 0) at 150 game units or more. Not in room 24 (0x18) of Below Freezing Point, where it never pounces
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+       step 0) at 150 game units or more. Not in room 24 (0x18) of Below Freezing Point, where it never pounces */
 s32 AlphaHunter_TryStartAttack(Thing *t) {
     HunterTarget *p = (HunterTarget *)t->target;
     HunterStepSet steps = gAlphaHunterMidRangePicks;
@@ -43,7 +37,7 @@ s32 AlphaHunter_TryStartAttack(Thing *t) {
     if (p == NULL) {
         return 0;
     }
-    if (t->unkBF8[(u8)t->targetIsNpc][t->targetIndex] < 250) {
+    if (t->interest[(u8)t->targetIsNpc][t->targetIndex] < 250) {
         return 0;
     }
     if ((p->statusFlags & 0x02000178) || p->act[0] == 5) {
@@ -84,7 +78,7 @@ s32 AlphaHunter_TryStartAttack(Thing *t) {
     if (gOptions.scenario != SCENARIO_BELOW_FREEZING_POINT || gOptions.room != 0x18) {
         if (!(t->targetAngle >= 0x1000 || t->targetAngle <= -0x1000)) {
             if (t->act[0] == ALPHA_HUNTER_ACT_RUN_MOVE_ACTION && t->act[1] == 4) {
-                if (t->unkE <= 240 / gFrameStep) {
+                if (t->timer1 <= 240 / gFrameStep) {
                     AlphaHunter_ChangeAction(t, 2, 4);
                     AlphaHunter_ClearAim(t);
                     AlphaHunter_AimBodyAtTarget(t, 0);

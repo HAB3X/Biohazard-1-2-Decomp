@@ -11,8 +11,7 @@
    callback: a function handed over to be run later, when something happens; error report a/b/c: a note kept in a list
    for a developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more
    is one passed up from another part (2048 plus that part's number); provider (slot N): the table of certificate
-   functions SSLCERT_normal_setup installs, one numbered slot per job. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   functions SSLCERT_normal_setup installs, one numbered slot per job. Other words: libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error
@@ -21,13 +20,11 @@
 extern RcomApiFunction D_00720478[];
 
 /* Frees a certificate-name record. The secure-connection layer does all its certificate work through a table of
-   installed functions, so the certificate code can be swapped; this one calls the table's entry for the job. Does
-   nothing when none is installed.
+   installed functions, so the certificate code can be swapped; this one calls the table's entry for the job. Only
+   notes an error when none is installed.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in func_00BCC458.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BCC458.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BAC3B0.c func_00BAC3B0
 void SSLCERT_NAME_free(X509_NAME *name) {
     typedef void (*Operation)(X509_NAME *name);

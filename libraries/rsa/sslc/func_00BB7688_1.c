@@ -7,8 +7,7 @@
    init_added: creates the table of objects added at run time, once.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7688.c.
    Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go; object number (NID): SSL-C's own
-   number for one standard name, such as an algorithm or a certificate field. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   number for one standard name, such as an algorithm or a certificate field. Other words: libraries/README.md. */
 
 typedef struct lhash_node_st {
     char *data;
@@ -65,9 +64,7 @@ extern int add_cmp(ADDED_OBJ *ca, ADDED_OBJ *cb);
 
 /* Makes the table of added method names on first use. Out: 1 when the table exists.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used inside the secure-connection library the game's HTTPS link runs on. Called by OBJ_add_object.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used inside the secure-connection library the game's HTTPS link runs on. Called by OBJ_add_object. */
 // src: PES6 src/overlays/https/func_00BB7688.c func_00BB7688
 int init_added(void) {
     if (added != ((void *)0)) {

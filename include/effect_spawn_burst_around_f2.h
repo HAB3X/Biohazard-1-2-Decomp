@@ -14,12 +14,12 @@ typedef struct {
     u8 looks[8];        /* 0x03: how a piece looks: one of these, by chance */
 } AroundBurst;
 
-extern AroundBurst D_00719CF0[];    /* by burst */
+extern AroundBurst gBurstsAround[];    /* by burst */
 
 u16 random_number(s32 n);
 Obj250L *Effect_AllocForId();
 void Effect_SelectVariant();
-void func_0055F560();
+void Effect_RunFragmentStep();
 void Actor_DrawByKind();
 
 void Effect_SpawnBurstAround(Vec3 *at, s32 dir, s32 burst);

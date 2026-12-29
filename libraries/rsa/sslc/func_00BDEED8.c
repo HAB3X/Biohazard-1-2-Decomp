@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDEED8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509v3_add_extension: registers a copy of an extension method. Derived from SSLeay / OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/x509/x509_v3.c (X509v3_add_extension). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -77,9 +76,7 @@ extern int sk_push(STACK *stack, void *item);
    @bug: only the identifier and the two kinds are copied; the copy's function slots (the functions the library
    would call for this kind) are left holding whatever was in that memory before.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
-   with the library for the game's secure (HTTPS) online link, but nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   with the library for the game's secure (HTTPS) online link, but nothing in the game calls it. */
 // src: PES6 src/overlays/https/func_00BDEED8.c func_00BDEED8
 int X509v3_add_extension(const X509_EXTENSION_METHOD *method) {
     X509_EXTENSION_METHOD *copy;

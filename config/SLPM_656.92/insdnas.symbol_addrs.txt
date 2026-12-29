@@ -51,7 +51,8 @@ AHChooseEncryptDestructor = 0x006b38b0; // type:func size:0x18
 AHChooseEncryptGetBlockLen = 0x006b38c8; // type:func size:0x3c
 AHChooseEncryptEncryptInit = 0x006b3908; // type:func size:0x50
 AHChooseEncryptDecryptInit = 0x006b3958; // type:func size:0x50
-AHChooseEncryptEncryptFinal = 0x006b3a80; // type:func size:0x44
+// src: OPENBN rcom-1.1.0/ah_chooseenc.c AHChooseEncryptDecryptFinal; formerly AHChooseEncryptEncryptFinal, its twin with the same code: AH_RSAEncryptionDecryptFinal (0x006B47F0) calls this one, AH_RSAEncryptionEncryptFinal (0x006B4738) calls 0x006B3A38
+AHChooseEncryptDecryptFinal = 0x006b3a80; // type:func size:0x44
 AHChooseEncryptInstantiate = 0x006b3ac8; // type:func size:0x10c
 AHChooseFeedbackConstructor = 0x006b3bd8; // type:func size:0x8c
 AHChooseFeedbackDestructor = 0x006b3c68; // type:func size:0x18

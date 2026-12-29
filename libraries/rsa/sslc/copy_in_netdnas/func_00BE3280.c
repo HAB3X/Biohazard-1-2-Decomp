@@ -14,8 +14,7 @@
    - lock: a mark that stops two jobs changing the same record at once.
    - signature: a fingerprint scrambled with a private key; anyone with the public key can check it.
    - open-bn: the published source of Sony's BB Navigator, which includes this library's source.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006D0028 func_006BF760
@@ -36,9 +35,7 @@ extern char D_007798C0[];              /* "./crypto/asn1/../../crypto/asn1/x_x50
    When no user is left it frees its four parts (the main body, the signing method and the signature, each through the
    release function for that kind of part, then one plain memory area not yet named) and the certificate.
    Likely library name: X509_free (the library's published source in open-bn frees the same four parts).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BE3280.c func_00BE3280
 void func_00712138(X509 *x) {
     if (x != NULL) {

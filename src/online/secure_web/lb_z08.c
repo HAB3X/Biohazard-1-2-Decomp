@@ -1,9 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > secure web > lb_z08.c */
 /* NETHTTP.BIN: state 2 of Capcom's HTTP client: makes the libhttp client.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/lobby/f/lb_z08.c.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   contributors; LICENSES/borrowed-mh1.txt): src/lobby/f/lb_z08.c. */
 #include "nethttp/cp_http.h"
 
 struct sceHTTPClient *sceHTTPCreate(void);
@@ -13,9 +11,7 @@ struct sceHTTPClient *sceHTTPCreate(void);
    was called off, it ends at once with error 17 (0x11, "called off"); if the client cannot be made, it ends with
    error 2. Either way CP_HTTP_END notes the error, that it came at stage 1, and sends the fetch to step 11 (0xB),
    where a failed fetch ends. Otherwise the fetch goes on to step 3.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x005D9C70
 void http_test_02(CpHttp *http) {
     struct sceHTTPClient *client;

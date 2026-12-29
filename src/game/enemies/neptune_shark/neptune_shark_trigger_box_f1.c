@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > enemies > neptune shark > neptune_shark_trigger_box_f1.c */
 /* The mutant shark Neptune (enemy type 26), File 1: looking for a player beside the pool, and keeping the shark at the
-   water's surface.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   water's surface. */
 
 #include "common.h"
 #include "ver.h"
@@ -22,12 +19,8 @@ s32 Char_IsMotionKind21To24(DrawObjFull *o);
    When the game runs it: each frame while the hidden shark waits (Neptune_WaitForPlayerStep).
    In: t, the shark. Out: 1 when a player is there (the first found becomes the shark's target); if none, 1 when mark
    0x20 of the byte D_00306500 is set and 0 otherwise. What that byte is and what sets the mark is not known yet: with
-   it set the shark leaps with no player in the box. Players in motion kinds 21 to 24 (probably: in the water) are
-   passed over. The loop goes through the four players. Places are in game units.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   it set the shark leaps with no player in the box. Players in the water (motion kinds 0x21 to 0x24) are passed over.
+   The loop goes through the four players. Places are in game units. */
 s32 Neptune_FindPlayerInTriggerBox(Thing *t) {
     s16 i;
     DrawObjFull *o;
@@ -49,11 +42,7 @@ s32 Neptune_FindPlayerInTriggerBox(Thing *t) {
 
    When the game runs it: at the end of each frame, from Neptune_Update. In: t, the shark. Out: nothing. Neptune_Update
    sets noFloor to 0x63 (99) at the start of each frame; an action that moves the shark up or down sets it to
-   something else, and then this leaves the height alone.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   something else, and then this leaves the height alone. */
 void Neptune_ForceDepth(Thing *t) {
     if (t->noFloor == 0x63) {
         t->pos[1] = -1280.0f;

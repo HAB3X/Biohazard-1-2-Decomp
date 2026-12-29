@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > zombie > chase_and_grab_data.c */
-/* Chase motion numbers. Each row has eight choices, with the numbers changing between games.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Chase motion numbers. Each row has eight choices, with the numbers changing between games. */
 #include "zombie_home.h"
 
 s8 gZombieChaseMotions[8 * 8] = {
@@ -47,5 +44,5 @@ ZombieHomeCircle D_006E5380[8] = {
 Vec3 D_006E5548 = { 0.0f, 0.0f, 30.0f };
 Vec3 D_006E5568 = { 0.0f, 0.0f, 42.0f };
 
-/* Zombie_SetSideSpeedFromFacing rotates this vector to get the sideways movement. */
+/* Zombie_SetStepAlongDoorHeading rotates this vector to get its step a frame. */
 Vec3 D_006E56B8 = { 0.0f, 0.0f, 40.0f };

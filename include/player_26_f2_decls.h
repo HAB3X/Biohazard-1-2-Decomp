@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > player_26_f2_decls.h */
+/* FILE 2 ONLY | include > player_26_f2_decls.h */
 #ifndef PLAYER_26_F2_DECLS_H
 #define PLAYER_26_F2_DECLS_H
 
@@ -34,4 +34,5 @@ typedef struct {
 } Vec3Pad;
 extern Vec3Pad D_007530B4[];
 
+extern u8 gRoomCamerasCurrent[];
 #endif

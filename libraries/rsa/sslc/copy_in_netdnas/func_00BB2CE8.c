@@ -4,8 +4,7 @@
    Returns the number of characters. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2CE8.c.
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define D_00756010 f2_D_00741E10
@@ -19,9 +18,7 @@ extern unsigned char D_00756010[65];
    characters, with "=" filling at the end. Out: the number of characters. SSL-C's EVP_EncodeBlock: the disc check's
    list of names it shares with the secure web program (netdnas.lib.txt) gives EVP_EncodeBlock this address. That list
    already holds the name, so the C keeps the address name.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00BB2CE8.c func_00BB2CE8
 int func_006E31B0(unsigned char *t, unsigned char *f, int dlen) {
     int i;

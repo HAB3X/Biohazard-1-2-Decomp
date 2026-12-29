@@ -6,8 +6,6 @@
 #include "menus_inventory_map_and_files_types.h"
 #include "thing.h"
 
-extern DoorData gMapData;
-
 extern u32 D_007209A4[];
 
 extern PositionRecord gPositionRecords[];

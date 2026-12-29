@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > items > items_2.c */
-/* Items: the moving parts of a carried weapon (a draft), and loading a weapon's motion file.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Items: loading a weapon's motion file. */
 
 #include "common.h"
 #include "ver.h"
@@ -27,19 +24,13 @@
 
 f32 interpolate_key_pairs_and_mark_end(KeyPair *k, s32 t, s32 n, s32 *end);
 void Item_StepWeaponParts(ItemObj *o);
-/* Not finished: this C plays the same but does not rebuild the original byte for byte yet, so the build uses the
-   original's machine code. The original reads three of the six curve values through a saved place in memory, and
-   works out the holder's place in the player list in a different order. */
 
 /* Loads the motion file of weapon w (data/rom/motion/weapon/wpNN.wmd, the file name the program builds from its own
    text) for player kind, into that player's own 2,048-byte store for it (D_00713FC0 holds one per player). A player
    with nothing in its hand gets an empty store.
    Runs when a player's weapon changes (load_actor_weapon_sound_bank_sync and queue_actor_weapon_sound_bank in
    scenario.c). Those two callers were named for the weapon's sound bank; what this function loads is the weapon's
-   motions.
-
-   Games: Both games.
-   Versions: Japanese. */
+   motions. */
 void func_00682750(s32 kind, s32 w) {
     char name[256];
     u8 *buf = D_00713FC0[kind];
@@ -47,6 +38,6 @@ void func_00682750(s32 kind, s32 w) {
     memset(buf, 0, 0x800);
     if (gPlayers[kind].handItem != 0) {
         sprintf(name, D_0070BEE0, w);
-        gfx_decode_image_dispatch(name, buf, 1, 0);
+        Archive_ReadFile(name, buf, 1, 0);
     }
 }

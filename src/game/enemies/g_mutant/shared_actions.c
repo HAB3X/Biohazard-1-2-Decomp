@@ -6,10 +6,7 @@
    Words used: act[0] is its action, act[1] the step, act[2] the piece of the step (a step started at piece 0xFF, 255,
    first tells the other players' machines, then runs on into piece 0). Animations are known by number, written 0x...
    (hexadecimal, counting in sixteens). Frames: play runs at 30 a second; a count written N / gFrameStep (the frame
-   step, 2 in play) is N 60ths of a second. Distances are game units; angles are 65536ths of a full turn.
-
-   Games: Both games.
-   Versions: Japanese. */
+   step, 2 in play) is N 60ths of a second. Distances are game units; angles are 65536ths of a full turn. */
 
 #include "g_mutant.h"
 #include "g_mutant_actions.h"
@@ -34,7 +31,7 @@
    motions 0x143 and 0x13C (the death-route test read as a byte, as the original does). */
 #ifdef VERSION_F2
 #define GMUTANT_MAY_FLINCH(t, g) \
-    (!(u8)GMutant_IsInDeathRouteStep(t) && (g)->motionTag != 0x143 && (g)->motionTag != 0x13C)
+    (!(u8)GMutant_IsHeldByHits(t) && (g)->motionTag != 0x143 && (g)->motionTag != 0x13C)
 #else
 #define GMUTANT_MAY_FLINCH(t, g) 1
 #endif
@@ -44,11 +41,7 @@
    enemy set (in seconds, turned into frames). Then its first action: dead (action 4, step 1, at its last piece) when
    its set's timer is running (it was killed before), else moving (action 1, the step its posture gives).
 
-   When the game runs it: once, on its first frame. In: t, the G mutant. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: once, on its first frame. In: t, the G mutant. Out: nothing. */
 void GMutant_Init(Thing *t) {
     GMutantActor *g = (GMutantActor *)t;
 
@@ -61,7 +54,7 @@ void GMutant_Init(Thing *t) {
     t->unk520 = -1;
     t->knockDown = 0;
     g->cueMask = 0;
-    g->seenFlag = 0;
+    g->hidden = 0;
     g->attackByte = 0;
     g->burstTicks = 0;
     t->enemyFlags = 0; /* all enemy flags off */
@@ -82,14 +75,14 @@ void GMutant_Init(Thing *t) {
     /* Its normal shadow, hit spheres and bumping sphere (hit_shapes.c), and what it bumps into (0x20FFFF). */
     g->hitCountA = 0;
     g->hitCountB = 0;
-    t->unk1A8 = D_0023ACCC[0];
-    t->unk1D8 = D_0023ACD0[0];
-    t->postureQuat = **D_006F4CF4[0];
-    t->quat = t->postureQuat;
-    t->prevQuat = t->quat;
+    t->unk1A8 = gGMutantShadowDefs[0];
+    t->unk1D8 = gGMutantHitShapes[0];
+    t->bodySphere = **D_006F4CF4[0];
+    t->sphereVec = t->bodySphere;
+    t->prevSphereVec = t->sphereVec;
     t->unk190 = 0x20FFFF;
     t->unk194 = 0;
-    t->unk551 = 0x36; /* the bone others look at: 0x36 */
+    t->aimBone = 0x36; /* the bone others look at: 0x36 */
     t->unk552 = 0x36;
     g->swayA = 0;
     g->swayB = 0;
@@ -97,7 +90,7 @@ void GMutant_Init(Thing *t) {
     memset(t->unkC, 0, 8); /* its four timers start at 0 */
     memset(gGMutantJointScales, 0, 0x528); /* the 22 swelling joints start afresh */
     /* The wait from its enemy set, in seconds; times 60 and over gFrameStep gives frames (30 a second). */
-    g->timerReload = D_0071A060[t->set].setDelay;
+    g->timerReload = gEnemySets[t->set].params[1];
     g->timerReload *= 60;
     g->timerReload /= gFrameStep;
     g->timerCur = g->timerReload;
@@ -122,14 +115,10 @@ void GMutant_Init(Thing *t) {
 
    When the game runs it: once a frame in those steps; you see it reel from a strong hit. In: t, the G mutant. Out:
    nothing.
-   Name: worked out from what it does.
 
    How the games differ: File 1, in a step 6 that starts at piece 0, also sets off another enemy
    (Enemy_StartKind34Action: the first enemy of type 52 attacks, action 2, step 3, for 45 frames; which enemy type 52
-   is is not known yet); File 2 also clears the animation layers' restart marks after each new animation.
-
-   Games: Both games.
-   Versions: Japanese. */
+   is is not known yet); File 2 also clears the animation layers' restart marks after each new animation. */
 void GMutant_HeavyHitSequence(Thing *t) {
     GMutantActor *g = (GMutantActor *)t;
     u16 mot;
@@ -228,11 +217,7 @@ void GMutant_HeavyHitSequence(Thing *t) {
    point towards its goal, turning towards the next point, until its pattern's wait runs out. Route points are places
    laid out in the room for enemies to move between.
 
-   When the game runs it: once a frame in those steps; you see it lumber along. In: t, the G mutant. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: once a frame in those steps; you see it lumber along. In: t, the G mutant. Out: nothing. */
 void GMutant_WalkAlongRoute(Thing *t) {
     GMutantActor *g = (GMutantActor *)t;
     f32 dx;
@@ -274,7 +259,7 @@ void GMutant_WalkAlongRoute(Thing *t) {
             }
             return;
         default:
-            Actor_AdvanceMotionTracks((DrawObjFull *)t, D_0023BF20); /* play it at the shared enemy animation speed */
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, gGMutantAnimSpeed);
             break;
         }
         break;
@@ -315,11 +300,11 @@ void GMutant_WalkAlongRoute(Thing *t) {
                 t, (SeePos *)t->goalPos, t->turnSpeed, 0x6AA4, g->turnSide);
         }
 #endif
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, D_0023BF20); /* play it at the shared enemy animation speed */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gGMutantAnimSpeed);
         break;
     }
     if (--*(s16 *)t->unkC <= 0) {
-        /* The pattern's wait (its second timer) runs out: the next move. */
+        /* The pattern's wait (its first timer) runs out: the next move. */
         GMutant_StartNextPatternStep(t);
     }
 }
@@ -332,11 +317,7 @@ void GMutant_WalkAlongRoute(Thing *t) {
    The pieces: 0 check the view and start the turn or the move; 1 move on, turning toward the route point as it goes,
    until the follow wait is over and the animation has ended; 2 turn on the spot.
 
-   When the game runs it: once a frame in those steps; you see it come after you. In: t, the G mutant. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: once a frame in those steps; you see it come after you. In: t, the G mutant. Out: nothing. */
 void GMutant_ChaseAlongRoute(Thing *t) {
     GMutantActor *g = (GMutantActor *)t;
     u32 curYaw;
@@ -352,7 +333,7 @@ void GMutant_ChaseAlongRoute(Thing *t) {
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, D_0023BF20); /* play it at the shared enemy animation speed */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gGMutantAnimSpeed);
         return;
     }
     /* Its interest in its target has fallen under 250: stop following, and let go of the target. */
@@ -366,8 +347,8 @@ void GMutant_ChaseAlongRoute(Thing *t) {
     case 0xFF:
         t->tellOthers = 0x13;
     case 0:
-        /* Piece 0: is the route point in view? If not, turn on the spot towards it (piece 2), at a speed by how far it
-           must turn, for at most 180 / frame step frames (3 seconds); else move on (piece 1). */
+        /* Piece 0: is the route point in view? If not, turn on the spot towards it (piece 2), for at most 180 / frame
+           step frames (3 seconds); else move on (piece 1). To the right it turns faster the farther it must turn. */
         if (Enemy_IsInView(&t->actor, (f32 *)t->unkC44, 0x3FFC) == 0) {
             t->act[2] = 2;
             t->unkE = 180 / gFrameStep;
@@ -378,6 +359,8 @@ void GMutant_ChaseAlongRoute(Thing *t) {
             }
             diff -= curYaw;
             if (diff > 0x8000) {
+                /* @bug: the turn to the left is 0x10000 - diff, not diff - 0x8000, so it turns fastest when the point
+                   is almost straight ahead and slowest when it is behind. */
                 over = diff - 0x8000;
                 if (over > 0x5550) {
                     g->rotVelY = -(((f32)over / (f32)0x5555 * 65536.0f / 360.0f) * (f32)(u32)gFrameStep);
@@ -410,14 +393,14 @@ void GMutant_ChaseAlongRoute(Thing *t) {
         } else {
             GMutant_SyncSecondTrack(t, 3);
         }
-        done = Actor_AdvanceMotionTracks((DrawObjFull *)t, D_0023BF20);
+        done = Actor_AdvanceMotionTracks((DrawObjFull *)t, gGMutantAnimSpeed);
         if (--*(s16 *)t->unkC <= 0 && done > 0) {
             GMutant_StartFollowPattern(t);
         }
         break;
     case 2:
         /* Piece 2: turning on the spot, until the animation ends, the view test says stop, or the time is up. */
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, D_0023BF20); /* play it at the shared enemy animation speed */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gGMutantAnimSpeed);
         t->rot[1] += g->rotVelY;
         if (!(t->layers[0].frame < g->motionEnd) ||
             GMUTANT_PIVOT_ENDS(Enemy_IsInView(&t->actor, (f32 *)t->unkC44, 0x71C)) ||
@@ -446,11 +429,7 @@ void GMutant_ChaseAlongRoute(Thing *t) {
    When it is holding on to someone who hit it (its "holding on" mark), a burst of hit cues follows as the third
    animation starts (a cue value of 50, for 20 / frame step frames, a third of a second).
 
-   When the game runs it: once a frame in that step; you see it stagger. In: t, the G mutant. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: once a frame in that step; you see it stagger. In: t, the G mutant. Out: nothing. */
 void GMutant_StaggerSequence(Thing *t) {
     GMutantActor *g = (GMutantActor *)t;
     u16 mot;
@@ -523,23 +502,20 @@ void GMutant_StaggerSequence(Thing *t) {
     who hit it, and which side the hit came from (1 or 2);
     a hit whose reel kind is 2 (probably a hit on its weak spot) does double damage;
     the damage (a knock-down limit of 1000 points), the hit's effect (0x1D is its enemy type, 29), its set's health;
-    killed: dead (action 4; step 1 while it is in the pieces GMutant_IsInDeathRouteStep picks, else step 0);
+    killed: dead (action 4; step 1 while it is in the pieces GMutant_IsHeldByHits picks, else step 0);
     a hit whose stop value is 0x7F (127): the heavy hit (action 3, step 2);
-    on this machine, a kind-2 hit wears it right down (its knock-down count set to 1000, the limit) and makes it turn
-    on the one who hit it; a kind-1 hit makes it lurch (action 3, step 5) 4 times in 16;
+    on this machine, a kind-2 hit wears it right down (its knock-down count set to 1000, the limit), unless its side
+    was worked out from the hit's place (hitFromGeom), and makes it turn on the one who hit it; a kind-1 hit makes it
+    lurch (action 3, step 5) 4 times in 16;
     while it is hurt, a new hit during the death-route pieces takes it to step 4; in another hurt step it is only
     pushed;
     else by the hit's strength: 1 a harder hit (step 1; a stagger, step 3, when worn down), 2 the heavy hit (step 2), 0
     a stagger only when worn down.
-   Name: worked out from what it does.
 
    How the games differ: File 1 also calls effect_family_noop (it does nothing) and, on a hit whose stop value is 0x7F,
    sets off another enemy (Enemy_StartKind34Action: the first enemy of type 52 attacks for 45 frames; which enemy type
    52 is is not known yet); File 2 lurches only outside the death-route pieces and outside animations 0x143 and 0x13C
-   (what those two show is not known yet).
-
-   Games: Both games.
-   Versions: Japanese. */
+   (what those two show is not known yet). */
 void GMutant_TakeHit(Thing *t) {
     GMutantActor *g = (GMutantActor *)t;
     s8 res;
@@ -579,7 +555,7 @@ void GMutant_TakeHit(Thing *t) {
     }
     if (res == 1) {
         t->unk32 = 0xFF;
-        D_0023BF2C = GMutant_IsInDeathRouteStep(t);
+        D_0023BF2C = GMutant_IsHeldByHits(t);
         t->act[0] = G_MUTANT_ACT_DEAD;
         t->act[2] = 0xFF;
         t->act[3] = 0;
@@ -622,7 +598,7 @@ void GMutant_TakeHit(Thing *t) {
     case G_MUTANT_ACT_ATTACK:
         break;
     case G_MUTANT_ACT_HURT:
-        if (GMutant_IsInDeathRouteStep(t) != 0) {
+        if (GMutant_IsHeldByHits(t) != 0) {
             t->act[1] = 4;
             t->act[2] = 0xFF;
             t->act[3] = 0;
@@ -674,11 +650,7 @@ void GMutant_TakeHit(Thing *t) {
        (28 each) and a 90-frame timer (3 seconds) are set.
 
    When the game runs it: not known yet (no caller in the C code so far). In: t, the G mutant. Out: nothing. You see
-   the hit's after-effects: a burst, a jolt, or a joint swelling.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   the hit's after-effects: a burst, a jolt, or a joint swelling. */
 void GMutant_RunPendingCues(Thing *t) {
     GMutantActor *g = (GMutantActor *)t;
     u8 tmp[8];

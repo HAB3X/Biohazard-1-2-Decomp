@@ -9,8 +9,7 @@
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); stack (sk_): SSL-C's growable list of
    pointers; LHASH: SSL-C's hash table, which grows and shrinks as entries come and go; extra data (ex_data): numbered
-   places where the program using the library can hang its own values on a record. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   places where the program using the library can hang its own values on a record. Other words: libraries/README.md. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_STORE_free).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -91,9 +90,7 @@ void cleanup(X509_OBJECT *object);
    look-ups, its table of certificates and its extra data.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in func_00BAB748.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BAB748.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BDD458.c func_00BDD498
 void X509_STORE_free(X509_STORE *store) {
     int i;

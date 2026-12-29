@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > cocoon_f1_decls.h */
+/* FILE 1 ONLY | include > cocoon_f1_decls.h */
 /* What the lists of cocoon_f1.c point at. */
 #ifndef COCOON_F1_DECLS_H
 #define COCOON_F1_DECLS_H

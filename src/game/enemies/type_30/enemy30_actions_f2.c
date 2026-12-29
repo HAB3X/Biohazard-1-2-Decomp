@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > type 30 > enemy30_actions_f2.c */
 /* Enemy type 30 (probably the small creatures the G mutant lets loose), File 2: its frame, its online slide, its
-   return from hiding, and File 2's own copies of its step picking and swinging turn.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   return from hiding, and File 2's own copies of its step picking and swinging turn. */
 
 #include "common.h"
 #include "world_state.h"
@@ -30,10 +27,7 @@
 
 /* Answers whether flag n of a block of flags is on: the flags are kept 32 to a word, so flag n is in word n / 32,
    at mark n % 32 (n >> 5 and n & 0x1F in the code). Called by Enemy30_HideInFlaggedRooms.
-   Code note: the word is read into w first, in the original's order; the game plays the same.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Code note: the word is read into w first, in the original's order; the game plays the same. */
 static inline s32 FlagTest(u32 *flags, s32 n) {
     u32 w = flags[n >> 5];
 
@@ -65,7 +59,7 @@ extern SignedBytes4 D_249B20;
 /* Runs one frame of enemy type 30 in File 2: what the game does for it before and after its action.
    Runs every frame for each such enemy, from File 2's enemy update table (update_slots_f2.c); everything you see it do
    starts here. In: a, the enemy. Out: nothing.
-   The steps: keep last frame's place and turn; clear this frame's marks (movement marks 0x14: nothing can hit it, and
+   The steps: keep last frame's place and turn; clear this frame's marks (movement marks 0x14: nobody pushes it, and
    0x10, not known yet; noFloor, skipRootMotion, noHitTimer and tellOthers to 0; the 0x100 enemy mark off); update how
    it stands to its target and let its knock-down count fade; take a hit that landed (Enemy30_OnHit), telling the
    other players; when it has no health, players' aim and partners skip it (enemy marks 0x201); keep a copy of how it
@@ -73,17 +67,13 @@ extern SignedBytes4 D_249B20;
    says so; move it as its animation says; run its knock-backs; and tell the other players what changed.
    File 2's record keeps these fields under older numbered names: unkBBC.byte[1] is noFloor (0xBBD), unkC9E
    skipRootMotion, unkC54 tellOthers, unkCB0 enemyFlags, unkBB8.byte[3] how it is lined up (0xBBB) and unkC46 its
-   copy.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   copy. */
 void Enemy30_UpdateF2(ActorD *a) {
     s32 r;
 
     *(Vec3 *)a->prevPos = *(Vec3 *)a->pos;
     *(Rot4 *)a->prevRot = *(Rot4 *)a->rot;
-    a->moveFlags = 0x14; /* this frame's move marks start afresh: nothing can hit it (4) and 0x10 (not known yet) */
+    a->moveFlags = 0x14; /* this frame's move marks start afresh: nobody pushes it (4) and 0x10 (not known yet) */
     a->unkBBC.byte[1] = 0;
     a->unkC9E = 0;
     a->noHitTimer = 0;
@@ -123,14 +113,10 @@ void Enemy30_UpdateF2(ActorD *a) {
    File 2's record keeps the slide's fields under older numbered names: unkCC8 is slideStep, unkCD4 slideTime, unkCD8
    slideTurn, unkCE2 slideRun (1 when the place is far), unkCBC slideEnd, unkCD6 slideHeading, unkCDA slideAct,
    unkCDE and unkCE0 the two timers sent.
-   Name: worked out from what it does.
 
-   How the games differ: File 1's copy is Enemy30_GlideToSentPose (enemy30_glide_shrink_and_turn.c).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy is Enemy30_GlideToSentPose (enemy30_glide_shrink_and_turn.c). */
 void Enemy30_GlideToSentPoseF2(ActorF2 *o) {
-    o->moveFlags = 5; /* for this frame: walls do not stop it (1) and nothing can hit it (4) */
+    o->moveFlags = 5; /* for this frame: walls do not stop it (1) and nobody pushes it (4) */
     o->unkC9E = 1; /* skipRootMotion: its animation does not move it this frame */
     switch (o->act[2]) {
     case 0:
@@ -166,8 +152,8 @@ void Enemy30_GlideToSentPoseF2(ActorF2 *o) {
     }
 }
 
-/* Action 5: the enemy waits hidden, without health, to come back, then goes for someone or stands. Nothing happens
-   at all while it has no target.
+/* Action 5: the enemy waits hidden, without health, to come back, then goes for someone or jumps into the room. Nothing
+   happens at all while it has no target.
    Runs every frame in action 5 (File 2's action table). In: a, the enemy. Out: nothing.
    Every frame (with a target): it is not put on the floor (unkBBC.byte[1], noFloor), its animation does not move it
    (unkC9E, skipRootMotion), nothing can hit it, and the players' aim and partners skip it (enemy marks 0x301 in
@@ -176,14 +162,10 @@ void Enemy30_GlideToSentPoseF2(ActorF2 *o) {
                 (message 0x32)
         step 1  wait for "entered" (0xC48, see Type30Flight in flight.c), then give it full health
         step 2  when timer1 runs out: with a target it can go for, jump at it and latch on (action 2, step 2); else
-                stand (action 1). "Can go for": none of the marks 0x8DC8 of the target's status (unkBB8.word) is on
-                (which states those marks are has not been checked)
-   Name: worked out from what it does.
+                jump into the room (action 1, step 0). "Can go for": none of the marks 0x8DC8 of the target's status
+                (unkBB8.word) is on (which states those marks are has not been checked)
 
-   How the games differ: File 1's copy is Enemy30_ComeBack (enemy30_glide_shrink_and_turn.c).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy is Enemy30_ComeBack (enemy30_glide_shrink_and_turn.c). */
 void Enemy30_ComeBackF2(ActorD *a) {
     ActorD *t = a->target;
     s16 left;
@@ -234,12 +216,8 @@ void Enemy30_ComeBackF2(ActorD *a) {
    D_249B20.
    Runs when a step of action 1 ends (Enemy30_Idle, Enemy30_IdleTwoPart, Enemy30_Roam and
    choose_approach_or_contact_step). In: a, the enemy. Out: nothing.
-   Name: worked out from what it does.
 
-   How the games differ: File 1's copy is in enemy30_glide_shrink_and_turn.c.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy is in enemy30_glide_shrink_and_turn.c. */
 void Enemy30_PickRandomStep(ActorD *a) {
     SignedBytes4 steps = D_249B20;
 
@@ -267,11 +245,7 @@ void Enemy30_PickRandomStep(ActorD *a) {
    byte at 0xD24, times 16, plus its place, the byte at 0xD25); 0 to 7 at random when it dies (action 4, steps 3 and
    7).
 
-   Runs as each new step starts, from Enemy30_SetStepTimers. In: a, the enemy. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as each new step starts, from Enemy30_SetStepTimers. In: a, the enemy. Out: nothing. */
 void Enemy30_PickActionDetail(ActorD *a) {
     if (a->act[0] == 1) {
         switch (a->act[1]) {
@@ -291,7 +265,7 @@ void Enemy30_PickActionDetail(ActorD *a) {
         } else if (a->act[1] == 1) {
             a->act[3] = ((a->unkD24 & 0xF) << 4) | (a->unkD25 & 0xF);
         }
-    } else if (a->act[0] == TYPE_30_ACT_DIE) {
+    } else if (a->act[0] == TYPE_30_ACT_RUN_DOWN_ACTION) {
         if (a->act[1] == 3 || a->act[1] == 7) {
             a->act[3] = random_number(1) & 7;
         }
@@ -306,12 +280,8 @@ void Enemy30_PickActionDetail(ActorD *a) {
    (every 2 seconds: 0x78, 120 sixtieths); the swing builds up in unk9A, the field others call turnStep, and the side
    is the lowest mark of unkC55 (unkC37 in File 1).
    Called by Enemy30_ChaseTurn and Enemy30_Roam; you see it weave as it runs.
-   Name: worked out from what it does.
 
-   How the games differ: File 1's copy is in enemy30_glide_shrink_and_turn.c.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy is in enemy30_glide_shrink_and_turn.c. */
 void Enemy30_SwingTurn(ActorD *a, s16 yaw, s16 turn) {
     s16 limit = turn / 120 * gFrameStep - 1;
     s32 bias;
@@ -336,18 +306,13 @@ void Enemy30_SwingTurn(ActorD *a, s16 yaw, s16 turn) {
 
 /* Hides the enemy in rooms whose event flag says so, only in the three Showdown scenarios (21 to 23): there, when the
    event flag numbered as the room (in gWorldState.flagBanks[6], the event flags) is on, it is not drawn. The same check
-   as Licker_HideInFlaggedRooms, in a second copy the original program keeps for type 30. The local named room holds
-   the scenario.
+   as Licker_HideInFlaggedRooms, in a second copy the original program keeps for type 30.
 
-   Runs every frame, from Enemy30_UpdateF2. In: a, the enemy. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame, from Enemy30_UpdateF2. In: a, the enemy. Out: nothing. */
 void Enemy30_HideInFlaggedRooms(ActorD *a) {
-    u16 room = gOptions.scenario;
+    u16 scenario = gOptions.scenario;
 
-    if (room < SCENARIO_SHOWDOWN_1 || room > SCENARIO_SHOWDOWN_3) {
+    if (scenario < SCENARIO_SHOWDOWN_1 || scenario > SCENARIO_SHOWDOWN_3) {
         return;
     }
     if (FlagTest(gWorldState.flagBanks[6], gOptions.room)) {

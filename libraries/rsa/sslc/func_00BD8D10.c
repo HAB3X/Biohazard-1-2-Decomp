@@ -6,8 +6,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD8D10.c.
    Words: session: the keys agreed with one server, kept so the next link can reuse them; reference count: how many
    parts of the program still use a record; it is freed when that reaches 0; LHASH: SSL-C's hash table, which grows and
-   shrinks as entries come and go. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   shrinks as entries come and go. Other words: libraries/README.md. */
 
 extern char D_0071F558[];
 
@@ -62,9 +61,7 @@ extern void SSL_SESSION_list_add(SSL_CTX *ctx, SSL_SESSION *s);
    when added.
    @bug: while the cache is over its size and session_cache_tail is null, the loop never ends.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BD8D10.c func_00BD8D10
 int SSL_CTX_add_session(SSL_CTX *ctx, SSL_SESSION *c) {
     int ret = 0;

@@ -8,11 +8,8 @@
 #include "enums/act_zombie.h"
 
 /* Updates an enemy of type 45 for one frame: hits, the step of its action, movement, knockbacks and the message of the
-   frame; when its set belongs in another room it leaves.
-   Runs as entry 30 of the table that Placement_CreateRoomEnemies reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   frame; when its set belongs in another room it is put away, hidden.
+   Runs as entry 30 of the table that Placement_CreateRoomEnemies reads. */
 void Enemy45_Update(ActorF2 *o) {
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
     *(ShortVec4 *)o->prevRot = *(ShortVec4 *)o->rot;
@@ -42,13 +39,13 @@ void Enemy45_Update(ActorF2 *o) {
     if (o->unkC9E == 0) {
         Char_RotatedDisplacement(o);
     }
-    Enemy_AddToHittableList(o);
+    Enemy_AddToPushList(o);
     Enemy_RunKnockbacks(o, D_0071CD30, &o->unkCF0);
     Enemy45_ApplyPushes(o);
     Enemy_SendChangedMessage(o, (s8)o->unkC54);
     Enemy_SendScenarioMessageOnce(o, 0);
     if (o->act[0] != 0 && (o->act[0] != ZOMBIE_ACT_WAIT_TO_APPEAR || o->act[1] != 1) &&
-        gOptionsScenario[1] != D_0071A052[o->set].v) {
+        gOptionsScenario[1] != gEnemySets[o->set].room) {
         o->act[0] = ZOMBIE_ACT_WAIT_TO_APPEAR;
         o->act[1] = 1;
         o->act[2] = 0;
@@ -58,10 +55,7 @@ void Enemy45_Update(ActorF2 *o) {
 
 /* Chooses the next step: standing while no target interests it, turning along a wall between it and a target in motion,
    else as another function chooses.
-   Runs when Enemy45_Hurt, Enemy45_StandAndWatch, Enemy45_StepGoToTargetNode and 2 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy45_Hurt, Enemy45_StandAndWatch, Enemy45_StepGoToTargetNode and 2 more call it. */
 /* match: Geom_HeadingTo is not declared here, so that the call gives an int, which the original cuts to 16 bits. */
 void Enemy45_ChooseNextStep(ActorF2 *o) {
     Vec3 hit;
@@ -111,10 +105,7 @@ void Enemy45_ChooseNextStep(ActorF2 *o) {
 }
 
 /* Goes to the point 50 units ahead of its target and turns round to it while its attack plays.
-   Runs as entry 5 of the table that dispatch_step_5E5ED0 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 5 of the table that dispatch_step_5E5ED0 reads. */
 void Enemy45_StepAttackFromAhead(ActorF2 *o) {
     ActorF2 *who = o->target;
     Vec3 ahead = D_0071CD60;
@@ -133,8 +124,8 @@ void Enemy45_StepAttackFromAhead(ActorF2 *o) {
         Enemy45_GoOnWithMotion(o, 9, 0);
         break;
     case 1:
-        if (o->motionTracks >= 6.0f) {
-            if (o->motionTracks <= 230.0f) {
+        if (o->motionFrame >= 6.0f) {
+            if (o->motionFrame <= 230.0f) {
                 if (Enemy_TurnYawLimited((Actor *)o, o->timer2 - o->rot[1], 0xA00) != 0) {
                     o->act[2]++;
                 }
@@ -153,10 +144,7 @@ void Enemy45_StepAttackFromAhead(ActorF2 *o) {
 }
 
 /* Walks to its spot, turns as it wants and lies down there; then its set's flag says whether it is gone.
-   Runs as entry 3 of the table that dispatch_step_5E68A0 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 3 of the table that dispatch_step_5E68A0 reads. */
 void Enemy45_StepLieAtSpot(ActorF2 *o) {
     o->moveFlags = 0xF;
     o->noHitTimer = 0xFF;
@@ -183,7 +171,7 @@ void Enemy45_StepLieAtSpot(ActorF2 *o) {
         break;
     case 2:
         Actor_AdvanceMotionTracks(o, 1.0f);
-        if (o->motionTracks >= 80.0f) {
+        if (o->motionFrame >= 80.0f) {
             o->act[2]++;
             request_spatial_actor_sound_bank12(o, 0x3E, 0);
         }

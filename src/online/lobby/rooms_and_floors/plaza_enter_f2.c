@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > plaza_enter_f2.c */
 /* NETWK.BIN, File 2: choosing a plaza (the lobby server's top level; the screen calls plazas "areas") from the plaza
-   list and entering it, with the checks on who may enter. Frames are at 30 a second.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   list and entering it, with the checks on who may enter. Frames are at 30 a second. */
 #include "common.h"
 #include "menu_ver.h"
 #include "capcom/types_4.h"
@@ -23,11 +20,7 @@ s32 PlazaList_CheckEntry(NetF2Work *w, s32 n);
 
    Step map (w->step2): 0 fade in and build the screen; 1 wait 10 frames (a third of a second); 2 move the cursor,
    confirm picks; 3 the entry checks; 4 ask to enter; 5 wait for the answer; 6 show the server's message; 7 wait for
-   a button, then back to step 2.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   a button, then back to step 2. */
 void PlazaList_StepChoose(NetF2Work *w) {
     switch (w->step2) {
     case 0:
@@ -38,7 +31,7 @@ void PlazaList_StepChoose(NetF2Work *w) {
         PlazaList_Build();
         break;
     case 1:
-        /* Step 1: wait the 10 frames, then mark the screen as one with a pop-up menu (w->unk45A = 1). */
+        /* Step 1: wait the 10 frames, then let the pop-up menu and the server's boxes open (w->unk45A = 1). */
         if (--w->countdown < 0) {
             w->step2++;
             w->countdown = 0;
@@ -46,10 +39,10 @@ void PlazaList_StepChoose(NetF2Work *w) {
         }
         break;
     case 2:
-        /* Step 2: the pop-up menu may open while choosing (w->unk98A = 1). Left (0x40004) and right (0x80008) jump
-           between the columns, up (0x10001) and down (0x20002) move in a column (wrapping round), each with sound 9
-           (this list's cursor sound); confirm (0x20) picks. */
-        w->unk98A = 1;
+        /* Step 2: the pop-up menu may open while choosing (w->popupAllowed = 1). Left (0x40004) and right (0x80008)
+           jump between the columns, up (0x10001) and down (0x20002) move in a column (wrapping round), each with sound
+           9 (this list's cursor sound); confirm (0x20) picks. */
+        w->popupAllowed = 1;
         if (input_pressed(0x40004) != 0) {
             if (w->menuCursor > 4) {
                 w->menuCursor -= 5;
@@ -78,13 +71,13 @@ void PlazaList_StepChoose(NetF2Work *w) {
             request_bank12_sound_by_event(9);
         } else if (input_pressed(PAD_OK) != 0) {
             w->step2++;
-            w->unk98A = 0;
+            w->popupAllowed = 0;
         }
         break;
     case 3:
         /* Step 3: the entry checks: 1 may enter (the confirm sound, sound 1, on to step 4), -1 refused (the buzz,
            sound 5, back to step 2), 0 still asking. */
-        w->unk98A = 0;
+        w->popupAllowed = 0;
         switch (PlazaList_CheckEntry(w, w->menuCursor)) {
         case 0:
             break;
@@ -124,7 +117,7 @@ void PlazaList_StepChoose(NetF2Work *w) {
         /* Step 7: on confirm or cancel (0x30), the confirm sound, close the message and back to the list. */
         if (w->countdown != 0) {
             w->countdown--;
-        } else if (input_pressed(0x30) != 0) {
+        } else if (input_pressed(PAD_OK | PAD_BACK) != 0) {
             request_bank12_sound_by_event(1);
             w->step2 = 2;
             request_modal_close_by_id_or_all_marker(0x4C);
@@ -145,11 +138,7 @@ void PlazaList_StepChoose(NetF2Work *w) {
 
    Step map (w->step3): 0 the checks; 1 ask to switch to the HDD; 2 ask to switch to the disc; 3 the "no hard disk"
    message (ready-made message -0x4F), closed by confirm or cancel after 16 frames (about half a second); 4 the "no
-   tries left" message (ready-made message -0x4B), then step 3's wait.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   tries left" message (ready-made message -0x4B), then step 3's wait. */
 s32 PlazaList_CheckEntry(NetF2Work *w, s32 n) {
     u8 k;
     s32 kind;
@@ -203,8 +192,8 @@ s32 PlazaList_CheckEntry(NetF2Work *w, s32 n) {
                 break;
             }
         }
-        w->unk98A = 0;
-        w->unk98A = 0;
+        w->popupAllowed = 0;
+        w->popupAllowed = 0;
         ClassInfo_by39[0] = n + 1;
         return 1;
     case 1:
@@ -214,7 +203,7 @@ s32 PlazaList_CheckEntry(NetF2Work *w, s32 n) {
             if (r < 0) {
                 return -1;
             }
-            w->unk98A = 0;
+            w->popupAllowed = 0;
             ClassInfo_by39[0] = n + 1;
             return 1;
         }
@@ -226,7 +215,7 @@ s32 PlazaList_CheckEntry(NetF2Work *w, s32 n) {
             if (r < 0) {
                 return -1;
             }
-            w->unk98A = 0;
+            w->popupAllowed = 0;
             ClassInfo_by39[0] = n + 1;
             return 1;
         }
@@ -246,7 +235,7 @@ s32 PlazaList_CheckEntry(NetF2Work *w, s32 n) {
             }
             break;
         case 2:
-            if (input_pressed(0x30) != 0) {
+            if (input_pressed(PAD_OK | PAD_BACK) != 0) {
                 request_modal_close_by_id_or_all_marker(0x4C);
                 request_bank12_sound_by_event(1);
                 return -1;

@@ -9,7 +9,7 @@ typedef struct {
     u8 unk0[0xCC];
     Vec3 pull;          /* 0xCC: how his leap changes a frame */
     u8 unkD8[0x4EC - 0xD8];
-    f32 bodyY;          /* 0x4EC: how high his body is above him */
+    f32 rootMoveZ;      /* 0x4EC: rootMove[2], how far ahead he moves this frame */
     u8 unk4F0[0xD2C - 0x4F0];
     Vec3 spot;          /* 0xD2C: where he goes back to */
     u8 unkD38[0xD49 - 0xD38];

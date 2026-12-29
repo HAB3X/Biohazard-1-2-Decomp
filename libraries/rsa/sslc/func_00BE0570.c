@@ -3,10 +3,9 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_X509_CINF: decodes a certificate's signed part, reading the unique identifiers and extensions only for the
    versions that have them. Derived from SSLeay / OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
-/* PAL d2i_X509_CINF, adapted from crypto/asn1/x_cinf.c and asn1_mac.h
+/* d2i_X509_CINF, adapted from crypto/asn1/x_cinf.c and asn1_mac.h
  * in SSLeay 0.9.1b. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -142,12 +141,10 @@ extern void asn1_add_error(unsigned char *start, int offset);
    it. Out: the record, or nothing with an error noted.
    It reads (d2i; see libraries/README.md) packed bytes, as they travel inside a certificate, from the read position
    `*input`; fills the caller's record (`*out`) or makes a new one; and moves `*input` past what it read. `length`
-   is the bytes there are (0: no limit). The c.line numbers are the original source lines of each check, kept for
-   the error note.
+   is the bytes there are (0: no limit). The c.line numbers are the original source lines of each check, stored but
+   never read.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by d2i_X509.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by d2i_X509. */
 // src: PES6 src/overlays/https/func_00BE0570.c func_00BE0570
 X509_CINF *d2i_X509_CINF(X509_CINF **out, unsigned char **input, long length) {
     int version = 0;

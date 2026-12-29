@@ -1,7 +1,5 @@
 /* FILE 1 JP/US ONLY | online > lobby > chat > chat_window_f1.c */
-/* NETWK.BIN, File 1: adding a message to the chat window and the markers beside its rows.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+/* NETWK.BIN, File 1: adding a message to the chat window and the markers beside its rows. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -13,10 +11,7 @@
 
 /* IsLead0: says whether a character code (one byte, a number from 0 to 255) is the first half of a two-byte Japanese
    letter. In Shift JIS, the way the game stores Japanese text, those first halves are 0x80 to 0x9F and 0xE0 and
-   above. Out: 1 or 0. Called for each letter when ChatLog_AddMessage cuts a long chat line in two.
-   Name: worked out from what it does.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   above. Out: 1 or 0. Called for each letter when ChatLog_AddMessage cuts a long chat line in two. */
 static inline s32 IsLead0(s8 c) {
     return ((u8)c >= 0x80 && (u8)c < 0xA0) || ((u8)c >= 0xE0 && (u8)c < 0x100);
 }
@@ -34,11 +29,7 @@ inline s32 IsLead0(s8 c);
    longer, it is cut where the room runs out, never in the middle of a two-byte Japanese letter, and the rest goes
    on a second line with no name. Runs when a chat message comes in (Chat_FetchMessage).
    @bug buf holds 47 letters and its end mark, but the room on the first line can be up to 63 letters when the name is
-   short, so such a line writes past the end of buf.
-   Name: worked out from what it does.
-
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   short, so such a line writes past the end of buf. */
 void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c, s32 d) {
     char buf[48];
     NetChatLog *log = (NetChatLog *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100));
@@ -94,10 +85,8 @@ void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c,
    5 for any other kind. In: kind. Each is one of the lobby's "widgets" (things it runs every frame), run by
    update_chat_row_markers. It stops early if no more can be had. ("cbs" in the fan label: callbacks, the code a
    widget runs.) Runs when a room's member list or the hand-over screen's room summary is built
-   (MemberList_BuildWidgets, build_joined_room_summary, RoomDetail_Build).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   (PlazaMenu_BuildWidgets, build_joined_room_summary, RoomDetail_Build).
+   Name: from a fan's label list. */
 void alloc_chat_row_marker_cbs(u8 kind) {
     s32 i;
     s32 n;

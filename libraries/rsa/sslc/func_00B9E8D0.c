@@ -9,8 +9,7 @@
    - error noted: the library writes a fault number to its error list; no player ever sees it.
    - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/asn1.h"
@@ -24,9 +23,7 @@ void *R_malloc(M2C_UNK);
    noted.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9E8D0.c func_00B9E8D0
 void *ASN1_OBJECT_new(void) {
     ASN1_OBJECT *object;

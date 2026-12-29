@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BADC0.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int a; int b; int s; int c; char d[0x2000]; } R;
 typedef struct { char pad0[0x2A]; unsigned short m; unsigned short n; char pad2E[6]; int base; char pad38[0x14C]; } Info;
 extern R D_00269580[];
@@ -17,9 +16,7 @@ extern int flush_libmc2_cluster_cache(int);
    In: `i`, the card; `src`, the 1,024 bytes; `blk`, which block. Out: 1, or 0 when writing out the store failed.
    The card code's buffered block writer (delegate_libmc2_buffered_single_cluster_write) calls it while a save is
    written.
-   Name: Sony's, from Viewtiful Joe's symbol list.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. */
 // src: SYPHON src/lib/func_002BADC0.c _sceMcpWriteUserClustOnCache
 int _sceMcpWriteUserClustOnCache(int i, char *src, int blk) {
     Info *p = &D_00211F98[i];

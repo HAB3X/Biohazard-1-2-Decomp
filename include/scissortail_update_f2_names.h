@@ -10,9 +10,9 @@
 extern u8 D_249CD0[8];
 s32 Enemy_ApplyHitDamage(Thing *t, void *src, s16 cap);
 void Knockback_StartRandomPair(u8 *pairs, Knock *slots);
-void Net_ReportHit(DrawObjFull *o);
+void Log_NoteHelpfulHit(DrawObjFull *o);
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
 void *memset(void *p, s32 c, u32 n);
-void Enemy_StartReactionTimerAtStep(Thing *t, s32 step);
+void Enemy_StartSetTimerAtStep(Thing *t, s32 step);
 
 #endif

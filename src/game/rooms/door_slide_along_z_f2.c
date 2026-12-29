@@ -27,7 +27,7 @@ void task_slide_door_slot_along_z(DoorSlider *t) {
         *(DoorMatrix *)t->m = tab->start[t->id];
     case 1:
         n = D_003137AC[0] ? 2 : 1;
-        sched = D_249F60[D_00472F10[t->id]];
+        sched = D_249F60[gDoorModelKinds[t->id]];
         for (i = 0; i < n; i++) {
             f32 step[3];
             f32 local[3];

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > browser_dialog_tables_f1_decls.h */
+/* FILE 1 ONLY | include > browser_dialog_tables_f1_decls.h */
 /* What the lists of browser_dialog_tables_f1.c point at. */
 #ifndef BROWSER_DIALOG_TABLES_F1_DECLS_H
 #define BROWSER_DIALOG_TABLES_F1_DECLS_H

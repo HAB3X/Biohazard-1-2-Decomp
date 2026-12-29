@@ -6,8 +6,7 @@
    a marker is the 4 bytes that start each header of a movie: 0, 0, 1 and one byte for its kind; a header is the short
    description in front of each part of a movie (the whole movie, a group of pictures, one picture); error numbers
    starting 0xFF are CRI's (listed in libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/mpv.h"
 
 // src: DW4 src/cri/mpvapi.c MPV_SkipFrmSj
@@ -16,9 +15,7 @@
    one was reached; error 0xFF030305 when the data ran out first; 0xFF03020A for a record that is not a valid MPEG-2
    decoder. It is the "skip a picture" entry of the picture decoder's table of MPEG-2 jobs (mpv_InstallHooks puts it
    there); nothing in the game runs that entry.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 int m2v_SkipFrm(M2vObj *hn, SfdSj *sj) {
     int code;
     int kind;

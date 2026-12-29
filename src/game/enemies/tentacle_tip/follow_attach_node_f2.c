@@ -7,10 +7,7 @@
 
 /* Keeps the tip at the place where it holds on to its target, and turns it the way the body bends there. Returns 0 when
    it holds nobody.
-   Runs when TentacleTip_ClingAndBite calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when TentacleTip_ClingAndBite calls it. */
 s32 TentacleTip_FollowAttachNode(TipActor *t) {
     AttachPlace *node;
     TipActor *target = (TipActor *)t->target;

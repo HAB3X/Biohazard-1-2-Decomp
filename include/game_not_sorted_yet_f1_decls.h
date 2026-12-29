@@ -5,7 +5,7 @@
 #include "common.h"
 #include "scenario_room_tasks.h"
 
-s8 flGetHierarchySI(const f32 *pos, s8 group);
+s8 Nav_NearestNodeInGroup(const f32 *pos, s8 group);
 /* One of the leech effects on a leech man: its effect id, the bone of the model it rides on and where on the bone. */
 typedef struct {
     s16 id;

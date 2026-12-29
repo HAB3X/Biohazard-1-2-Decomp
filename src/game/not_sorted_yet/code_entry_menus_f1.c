@@ -1,10 +1,9 @@
 /* FILE 1 ONLY | game > not sorted yet > code_entry_menus_f1.c */
 /* File 1's two four-character code entry menus, jobs of Below Freezing Point that run every frame. Steps (j->step):
-   0 start, 1 confirm, 2 edit the characters, 3 compare with the codes, 4 wait after success, 5 and 6 clean up.
+   0 start, 1 confirm, 2 edit the characters, 3 compare with the codes, 4 wait after success, 5 and 6 clean up; in the
+   alphanumeric menu 4 cleans up at once and there is no 5 or 6.
    The job keeps five numbers (args): args[1] is the story flag a right code sets, args[3] the room camera to show,
-   args[4] the first message; the alphanumeric menu uses args[0] to args[2] as its three codes' story flags.
-   Games: File 1 only.
-   Versions: Japanese. */
+   args[4] the first message; the alphanumeric menu uses args[0] to args[2] as its three codes' story flags. */
 
 #include "common.h"
 #include "object.h"
@@ -29,11 +28,9 @@ typedef struct {
 
 /* Is flag n set? The flags are kept 32 to a word: word n / 32, bit n % 32. The two code menus below use it to test
    their story flags.
-   Name: worked out from what it does.
+
    Code note: kept this way to rebuild the original exactly: the word is fetched first and then tested, the
-   original's order.
-   Games: File 1 only.
-   Versions: Japanese. */
+   original's order. */
 static inline u32 FlagTest(u32 *flags, u32 n) {
     u32 w = flags[n >> 5];
     return w & (1 << (n & 0x1F));
@@ -72,9 +69,7 @@ extern struct {
    message for 60 frames (2 seconds). It is the first job of Below Freezing Point's job table (scenario 35,
    D_006D65A0); run_active_jobs runs it every frame while the job lives, so the player sees the number pad and types
    a code.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void tick_four_decimal_digit_code_menu(CodeJob *j) {
     s32 kind;
     s32 flags;
@@ -166,13 +161,11 @@ void tick_four_decimal_digit_code_menu(CodeJob *j) {
 /* The menu of a four character code (letters and digits): each of three codes sets its own story flag (the job's
    first three numbers, args[0] to args[2]); the third works only once story flag 19 (0x13) is set. The codes come
    from the same list in the program's data (D_006D6570); which of them are right depends on two world flags (numbers
-   62 and 63; what sets them is not traced yet). The message shown afterwards is the job's first message (args[4])
-   plus a number that says what happened: 2, 3 or 4 a right code (the first, second or third), 5 its flag was set
-   already, 6 a wrong code, 7 the third code before its time. It is the sixteenth job (row 15) of Below Freezing
-   Point's job table (scenario 35, D_006D65A0); run_active_jobs runs it every frame while the job lives.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   62 and 63; what sets them is not traced yet). The message shown afterwards is the job's first message (args[4]) plus
+   a number that says what happened: 2 or 3 a right code (the first or second; the third shows no message), 5 its flag
+   was set already, 6 a wrong code, 7 the third code before its time. It is the sixteenth job (row 15) of Below
+   Freezing Point's job table (scenario 35, D_006D65A0); run_active_jobs runs it every frame while the job lives.
+   Name: from a fan's label list. */
 void tick_four_alphanumeric_code_menu(CodeJob *j) {
     s32 kind;
     s32 flags;

@@ -20,7 +20,7 @@ static inline void set_part_pos(TargetHeadModel *m, s32 n, Vec3 *from) {
 /* Keeps a part of an enemy on the head of the one it holds, as long as motion 0x15F runs.
    File 2 only. */
 void Task_PinPartToTargetHead(ActorF2 *o) {
-    Vec3 at = D_00715CB0;
+    Vec3 at = gHeadPinOffset;
     ActorF2 *who = o->owner;
     DrawObjFull *by = who->target;
 

@@ -1,9 +1,7 @@
 /* BOTH GAMES | online > connection > netdev_search_module.c */
 /* Network devices: calls the IOP search module over SIF RPC.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev07.c.
-   Games: Both games.
-   Versions: Japanese. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev07.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
 #include "collection_f2.h"
@@ -14,9 +12,7 @@
 /* search_sif_call_rpc: sends a command to the small program on the console's second processor that looks for USB
    network devices (the name: SIF is the link between the two processors, RPC a remote call). DeviceUpdateStatus uses it
    to count and list the USB devices. In: cmd, the command's number. Out: the answer; -1 when the call failed.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00233130
 int search_sif_call_rpc(int cmd) {
     int r;
@@ -35,11 +31,7 @@ int search_sif_call_rpc(int cmd) {
    can use: modems and network adaptors. In: out, the notes to fill in; vendor and product, the two numbers; one unused
    value; status, kept in the notes. DeviceUpdateStatus calls it for each USB place that has a device. Out: 0 when the
    device is on a list (its kind, driver and names are copied); -1 when it is unknown (the notes are filled with 0xFF
-   bytes, the "empty" mark).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   bytes, the "empty" mark). */
 // src: MH1 0x00233180
 s32 set_device_no(NetDevice *out, s32 vendor, s32 product, s32 unused, s32 status) {
     NetDevice *p;

@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    sk_pop: removes the last item.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9F08.c.
-   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -16,9 +15,7 @@ extern char *sk_delete(STACK *st, int loc);
 /* Takes the last entry off a list. Out: the entry, or nothing for an empty list.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by d2i_X509_NAME, R_lockids_free and
-   4 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   4 more. */
 // src: PES6 src/overlays/https/func_00BD9F08.c func_00BD9F08
 char *sk_pop(STACK *st) {
     if (st == 0) {

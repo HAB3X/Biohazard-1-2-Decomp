@@ -6,9 +6,7 @@
    player sees only the check's progress. Words such as packed item and function table are explained in
    libraries/README.md. The lines above the function declare T_memset (the library's memory fill) a second time,
    under a name that gives back a value: the same function, declared the way the game's code calls it here, so the
-   call rebuilds its exact bytes.
-   Games: File 2 only.
-   Versions: Japanese. */
+   call rebuilds its exact bytes. */
 
 #define ASN_FlushStreamConstructor func_006BC1F0
 #define asn_stream_asn_flush_stream_vtable D_006D9448
@@ -25,9 +23,7 @@ extern AsnStreamVtbl asn_stream_asn_flush_stream_vtable;
    that hands them out a piece at a time). It notes the source, clears its 8 bytes of holding memory (where and how
    long; none taken yet), and gives it the stream's function table. Runs during the DNAS check, when it unpacks data
    that arrives in pieces (ASN_DecodeFromStream).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 ASN_FlushStreamConstructor
 void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
 {

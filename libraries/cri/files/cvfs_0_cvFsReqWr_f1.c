@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/cri_cvfs.h"
 
@@ -13,9 +12,7 @@ extern char cvFsReqWr_1_handle_error[];
 extern char cvFsReqWr_2_vtbl_error[];
 
 /* Starts a write on an open file. In: `hdl`; `nsct`, how many blocks; `buf`, the data. Out: how many blocks the device
-   took on, or 0 on an error (reported).
-   Games: File 1 only.
-   Versions: Japanese. */
+   took on, or 0 on an error (reported). */
 // src: DW4 src/cri/cvfs.c cvFsReqWr
 int cvFsReqWr(CvFsHandle *hdl, int nsct, void *buf)  {
     int nreq = 0;

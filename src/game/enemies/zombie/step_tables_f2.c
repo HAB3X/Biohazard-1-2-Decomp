@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > zombie > step_tables_f2.c */
 /* The action byte selects a handler. Actions 1 and 5 use the next
-   byte to pick their movement or entrance step.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   byte to pick their movement or entrance step. */
 #include "zombie_steps.h"
 
 /* Actions. */
@@ -71,15 +68,15 @@ ZombieStep D_007266B0[50] = {
     /*  2 */ Zombie_WaitThenEnterByDoor,
     /*  3 */ Zombie_WaitForRelease,
     /*  4 */ Zombie_WaitForSetThenGetUp,
-    /*  5 */ Zombie_WaitForSetThenDown,
+    /*  5 */ Zombie_WaitForSetThenGetUpPoseA,
     /*  6 */ Zombie_WaitForSetThenStand,
-    /*  7 */ Zombie_WaitForSetThenDownVariant,
+    /*  7 */ Zombie_WaitForSetThenGetUpPoseD,
     /*  8 */ (ZombieStep)Zombie_WaitThenTurnAround,
     /*  9 */ (ZombieStep)Zombie_AppearWithEffect,
     /* 10 */ (ZombieStep)Zombie_WaitAtFixedSpot,
-    /* 11 */ Zombie_SetFlagAndLeave,
-    /* 12 */ Zombie_WaitForSetThenWalk,
-    /* 13 */ Zombie_WaitForSetThenReach,
+    /* 11 */ Zombie_SetFlagThenGetUp,
+    /* 12 */ Zombie_WaitForSetThenReach,
+    /* 13 */ Zombie_StartLyingInWait,
     /* 14 */ (ZombieStep)Zombie_WaitThenWalkIn,
     /* 15 */ (ZombieStep)func_0067FE80,
     /* 16 */ (ZombieStep)func_0067FE90,

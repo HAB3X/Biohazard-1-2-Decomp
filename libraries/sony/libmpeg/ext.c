@@ -1,12 +1,9 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libmpeg > ext.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libmpeg/ext.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libmpeg.h"
 #define IPU_CTRL (*(volatile unsigned int *)0x10002010)
@@ -43,9 +40,7 @@ void _pictureCodingExtension(_sceMpegDecoder *dec);
    picture and strip. In: `dec`, the decoder.
    The header readers (_sceMpegNextHeader, _extensionAndUserData) and the strip decoder (_sliceA0) call it while a film
    plays.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/ext.c _nextStartCode
 void _nextStartCode(_sceMpegDecoder *dec)  {
     int n;
@@ -70,9 +65,7 @@ void _nextStartCode(_sceMpegDecoder *dec)  {
    that says whether more follows. If it does: 1 bit (whether the strip holds only blocks stored whole, not used here),
    7 spare bits, and any extra bytes (_extraBitInformation).
    _sliceA0 calls it at the start of every strip of a film picture.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/ext.c _sliceHeader
 int _sliceHeader(_sceMpegDecoder *dec)  {
     dec->quantiser_scale_code = _ipuGetBits(dec, 5);
@@ -88,9 +81,7 @@ int _sliceHeader(_sceMpegDecoder *dec)  {
    `dec`, the decoder. Out: the next picture's kind (1 stored whole, 2 changed from before, 3 changed from before and
    after); 0 at the end of the movie; -1 when the game stopped it.
    _decodeOrSkipField calls it before every film picture.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/ext.c _sceMpegNextHeader
 int _sceMpegNextHeader(_sceMpegDecoder *dec)  {
     unsigned int code;
@@ -134,9 +125,7 @@ int _sceMpegNextHeader(_sceMpegDecoder *dec)  {
    pictures whole, called I; some as changes from an earlier one, P; some as changes from both an earlier and a later
    one, B.) In: `dec`, the decoder.
    _sceMpegNextHeader calls it for every film picture.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/ext.c _pictureHeader
 void _pictureHeader(_sceMpegDecoder *dec)  {
     int temporal_reference;
@@ -168,9 +157,7 @@ void _extensionAndUserData(_sceMpegDecoder *dec);
 /* Reads the extra header an MPEG-2 picture carries (MPEG-2 is the newer version of the movie format; MPEG-1 pictures
    have no such header). In: `dec`, the decoder.
    _extensionAndUserData calls it for every picture of a newer-format film.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/ext.c _pictureCodingExtension
 void _pictureCodingExtension(_sceMpegDecoder *dec)  {
     /* Step 1. Four ranges for how far things may move, sideways and up-and-down, from the earlier and the later
@@ -217,9 +204,7 @@ void _pictureCodingExtension(_sceMpegDecoder *dec)  {
 /* Skips optional extra bytes in a movie header. Before each byte one on-off place (a bit) says whether a byte follows:
    on, one follows; off, they end. In: `dec`, the decoder.
    _pictureHeader and _sliceHeader call it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/ext.c _extraBitInformation
 void _extraBitInformation(_sceMpegDecoder *dec)  {
     while (_ipuGetBits(dec, 1) != 0) {
@@ -231,9 +216,7 @@ void _extraBitInformation(_sceMpegDecoder *dec)  {
    group, and stores some out of order; this turns the number into one that keeps rising through the whole movie. In:
    `dec`, the decoder; `temporal_reference`, the picture's number within its group.
    _pictureHeader calls it for every film picture.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/ext.c _temporalOrder
 void _temporalOrder(_sceMpegDecoder *dec, int temporal_reference)  {
     int fresh = 0; /* never set in practice: see step 1 */
@@ -270,9 +253,7 @@ void _temporalOrder(_sceMpegDecoder *dec, int temporal_reference)  {
 /* Reads the header of a "group of pictures": a run of movie pictures that begins with one stored whole, so playback
    can start there. In: `dec`, the decoder.
    _sceMpegNextHeader calls it at the start of each group of pictures.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/ext.c _groupOfPicturesHeader
 void _groupOfPicturesHeader(_sceMpegDecoder *dec)  {
     /* Step 1. A new group: its pictures are numbered on from the highest seen so far. Any request to treat the group
@@ -302,9 +283,7 @@ extern char D_0021FBD0[];
 /* Reads new "quantiser" tables when the movie brings its own. The tables say how coarsely each detail of the picture
    was stored. In: `dec`, the decoder.
    _extensionAndUserData calls it when a film brings its own tables.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/ext.c _quantMatrixExtension
 void _quantMatrixExtension(_sceMpegDecoder *dec)  {
     /* A new table for pictures stored whole: the movie chip reads it straight from the data, with its "set table"
@@ -333,9 +312,7 @@ void _quantMatrixExtension(_sceMpegDecoder *dec)  {
    one, two or three shifts, one for each TV field (a TV draws each frame as two half-pictures, called fields) it
    lasts. In: `dec`, the decoder.
    _extensionAndUserData calls it when a picture carries screen shifts.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/ext.c _pictureDisplayExtension
 void _pictureDisplayExtension(_sceMpegDecoder *dec)  {
     int i;
@@ -372,9 +349,7 @@ void _pictureDisplayExtension(_sceMpegDecoder *dec)  {
     }
 }
 
-/* Reads the movie's copyright details and throws them away; the decoder has no use for them. In: `dec`, the decoder.
-   Games: Both games.
-   Versions: Japanese. */
+/* Reads the movie's copyright details and throws them away; the decoder has no use for them. In: `dec`, the decoder. */
 // src: DW4 src/sony/libmpeg/ext.c _copyrightExtension
 void _copyrightExtension(_sceMpegDecoder *dec)  {
     _ipuGetBits(dec, 1); /* copyright_flag */

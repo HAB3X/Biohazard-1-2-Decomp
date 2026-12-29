@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/svm.h"
 
@@ -20,9 +19,7 @@ extern int mwsfsvr_vsync_svr_id;
 /* Hands CRI's job runner (SVM) a function to run after each screen refresh (60 times a second), and remembers the place
    in the runner's list it was given, so it can be taken off later. `obj` is a value handed to the function each time.
    No code in File 1 calls it (MWSFSVM_EntryIdVfunc, which picks the place, is used instead).
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_EntryVfunc
 void MWSFSVM_EntryVfunc(SvmSvrFunc fn, void *obj)  {
     mwsfsvr_vsync_svr_id = SVM_SetCbSvr(SVM_SVR_VSYNC, fn, obj);

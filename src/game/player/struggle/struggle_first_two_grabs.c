@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > player > struggle > struggle_first_two_grabs.c */
 /* A character held by an enemy (action 5, the "struggle"): File 2's runner of the held steps' control checks, and the
-   check of held steps 1 and 2 (step 1 is the zombie's hold), which both games use. Frames: 30 a second.
-
-   Games: Both games.
-   Versions: Japanese. */
+   check of held steps 1 and 2 (step 1 is the zombie's hold), which both games use. Frames: 30 a second. */
 
 #include "common.h"
 #include "ver.h"
@@ -32,14 +29,10 @@
    by their code's address (struggle_f2.c, struggle_mash_steps.c): each loads, lowers and tests the button-press count
    of its own hold. Steps 3, 9, 10, 12 and any number not listed share the empty func_00567830.
    What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Name: worked out from what it does.
 
    How the games differ: File 1's is Player_StepStruggle (struggle.c). File 2's also runs the code at 0x00631CE0 every
    frame (for this machine's own player it sends the count of shots used, update kind 6, when there is one), and has a
-   step 22 check but none for steps 16 and 21 (those take func_00567830).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   step 22 check but none for steps 16 and 21 (those take func_00567830). */
 s32 Struggle_RunStepF2(DrawObjFull *o) {
     s32 r;
 
@@ -53,7 +46,7 @@ s32 Struggle_RunStepF2(DrawObjFull *o) {
     func_00631CE0(o); /* File 2's extra part of every struggle frame: send our player's count of shots used */
     if (o->act[2] == 0) {
         /* on the first frame: set mark 0x800000 in its flags (always, or for an offline computer partner by chance) */
-        choose_actor_gauge_flag(o);
+        Struggle_RollItemUse(o);
     }
     /* The steps. */
     switch (o->act[1]) {
@@ -113,7 +106,6 @@ s32 Struggle_RunStepF2(DrawObjFull *o) {
    players' machines.
    In: o, the character. Out: 1 when the hold ended and normal moving started this frame, else 0.
    What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
-   Name: worked out from what it does.
 
    Pieces:
    - 0: loads the button-mash count for this grab and character (D_006E7840, the table of counts, eight bytes a row:
@@ -131,10 +123,7 @@ s32 Struggle_RunStepF2(DrawObjFull *o) {
    - 0x34: the character dies (health 0).
    - 0xB, 0x15, 0x24, 0x26: the recovery pieces. Once the animation passes its two end marks (unkCE2, the animation's
      passed marks at byte 0xCE2: 0x80 and 0x40), the character cannot be hit for 1 second (30 frames at 30 a second)
-     and moves normally again (action 1, step 0).
-
-   Games: Both games.
-   Versions: Japanese. */
+     and moves normally again (action 1, step 0). */
 s32 Struggle_StepGrab1And2(DrawObjFull *o) {
     u8 row;
 

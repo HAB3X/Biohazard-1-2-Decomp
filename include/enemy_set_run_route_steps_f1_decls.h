@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > enemy_set_run_route_steps_f1_decls.h */
+/* FILE 1 ONLY | include > enemy_set_run_route_steps_f1_decls.h */
 #ifndef ENEMY_SET_RUN_ROUTE_STEPS_F1_DECLS_H
 #define ENEMY_SET_RUN_ROUTE_STEPS_F1_DECLS_H
 

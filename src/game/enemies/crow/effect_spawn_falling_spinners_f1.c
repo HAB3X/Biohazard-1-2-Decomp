@@ -11,10 +11,7 @@
 
 /* Scatters the crow's feathers around it. When it is hit (FEATHERS_HIT) two to four fly out along its heading and slow
    down; in flight and when it pecks (the other kinds) one or two, or none, only fall. Each starts at a random place
-   about 51 units to either side of its middle.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   about 51 units to either side of its middle. */
 void Crow_SpawnFeathers(Thing *t, s32 kind) {
     Vec3 at = {0};
     CrowWork *crow = (CrowWork *)t;

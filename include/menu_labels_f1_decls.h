@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > menu_labels_f1_decls.h */
+/* FILE 1 ONLY | include > menu_labels_f1_decls.h */
 /* What the lists of menu_labels_f1.c point at. */
 #ifndef MENU_LABELS_F1_DECLS_H
 #define MENU_LABELS_F1_DECLS_H

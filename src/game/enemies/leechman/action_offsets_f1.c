@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > leechman > action_offsets_f1.c */
-/* The Leech Man's fixed offsets: places counted from the Leech Man or its victim (left-right, up-down, front-back).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The Leech Man's fixed offsets: places counted from the Leech Man or its victim (left-right, up-down, front-back). */
 #include "common.h"
 
 /* Leechman_StrikeDoor: where it tests for a surface in its way (110 up, 120 ahead) */

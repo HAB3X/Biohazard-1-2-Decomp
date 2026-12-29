@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > enemies > targeting > random_waits.c */
 /* Enemies waiting: tables of random waits. A wait is picked from eight columns with equal chances, so a number that
-   appears more often is picked more often.
-
-   Games: Both games.
-   Versions: Japanese. */
+   appears more often is picked more often. */
 #include "common.h"
 
 /* Short waits (in 60ths of a second): the enemy's waitRow picks the row. */

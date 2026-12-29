@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    SIO_sock_should_retry: for a result of 0 or -1, whether the socket error is a temporary condition.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD7168.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -17,9 +16,7 @@ s32 SIO_sock_non_fatal_error(s32);
 
 /* Says whether a network read or write that gave 0 or -1 only needs trying again, by the error it left.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by sock_read and sock_write.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by sock_read and sock_write. */
 // src: PES6 src/overlays/https/func_00BD7168.c func_00BD7168
 s32 SIO_sock_should_retry(s32 result) {
     s32 failed;

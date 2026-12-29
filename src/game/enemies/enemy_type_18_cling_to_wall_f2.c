@@ -5,18 +5,9 @@
 #include "common.h"
 #include "enemy_type_18_cling_to_wall_f2.h"
 
-/* Its value as it is: the original adds two of the three sums in the other order.
-   File 2 only. */
-static inline f32 Identity_F32(f32 x) {
-    return x;
-}
-
 /* Looks for a wall ahead of it and hangs on it: turned to the wall, leaning as the wall does, moved by what pushes it.
    Returns 1 when there is one.
-   Runs when Enemy_Revive calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_Revive calls it. */
 s32 Enemy18_ClingToWall(WallClinger *w) {
     ActorF2 *o = (ActorF2 *)w;
     Vec3 ahead = D_00720298;
@@ -46,9 +37,9 @@ s32 Enemy18_ClingToWall(WallClinger *w) {
         flQuatCnv(w->lean, &lean);
         flmatMul33_2(m, &lean);
         flvecApplyMat33(&move, &w->pushLocal, m);
-        o->pos[0] += move.x + Identity_F32(w->pushWorld.x);
-        o->pos[1] += move.y + Identity_F32(w->pushWorld.y);
-        o->pos[2] += move.z + Identity_F32(w->pushWorld.z);
+        o->pos[0] += move.x + (w->pushWorld.x);
+        o->pos[1] += move.y + (w->pushWorld.y);
+        o->pos[2] += move.z + (w->pushWorld.z);
         w->pushLocal.x = w->pushLocal.y = w->pushLocal.z = 0.0f;
         w->pushWorld.x = w->pushWorld.y = w->pushWorld.z = 0.0f;
         m->m[3][0] = o->pos[0];

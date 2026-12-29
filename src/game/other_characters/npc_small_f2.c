@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | game > other characters > npc_small_f2.c */
 /* File 2: the every-frame update of two kinds of computer-run character (NPC), and small helpers. Which NPC models are
    of each kind is decided by File 2's NPC code (Npc_PlaceFromScenario). Words used here (state, way, request, held) are
-   explained in command_steps/command_steps.c.
-   Games: File 2 only.
-   Versions: Japanese. */
+   explained in command_steps/command_steps.c. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -22,7 +20,7 @@ s32 Npc_GetLifeStatus(Npc *n);
 void Npc_StepConversationTurn(Npc *n, NpcCycle *cycle);
 void queue_actor_message_with_zero_payload(u8 slot);
 void Npc_SendActionToOthers(Npc *n, u8 kind);
-void Player_StepReduced(Npc *n);
+void Npc_StepReduced(Npc *n);
 void send_periodic_actions_to_others(Npc *n);
 void actor_command_post_update_original_noop(Npc *n);
 void func_006A0A90(Person *n);
@@ -43,12 +41,10 @@ void func_00713CC0(Npc *n);
 void func_00713CE0(Npc *n);
 void func_00713CF0(Npc *n);
 
-/* File 2: state 2 of the first kind of NPC (its update is func_006A07D0), every frame while it lives: runs its own
+/* File 2: state 2 of the first kind of NPC (its update is Npc12_Update), every frame while it lives: runs its own
    scene (func_006A0A90) and its turn in a conversation. When it is hurt it goes to state 3 (hurt: it waits for its
    health to settle); when it dies, to state 4 with no health left, and the message that says so is queued. A change of
-   state is sent to the other players.
-   Games: File 2 only.
-   Versions: Japanese. */
+   state is sent to the other players. */
 void func_006A0A10(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
@@ -67,13 +63,11 @@ void func_006A0A10(Npc *n) {
     Npc_SendActionToOthers(n, 0);
 }
 
-/* File 2: runs the second kind of NPC for one frame: the step for its state, then the updates every such character gets
-   (it moves its body with Player_StepReduced, plays any message waiting for it, sends its actions to the other players
+/* File 2: runs an NPC of model 0x2F for one frame: the step for its state, then the updates every such character gets
+   (it moves its body with Npc_StepReduced, plays any message waiting for it, sends its actions to the other players
    online, and runs an empty step the original keeps). File 2's NPC code (Npc_PlaceFromScenario) runs it every frame for
-   each NPC of that kind.
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00712D10(Npc *n) {
+   each NPC of that kind. */
+void Npc2F_Update(Npc *n) {
     switch (n->state) {
     case 0:
         func_00712E00(n);
@@ -100,17 +94,15 @@ void func_00712D10(Npc *n) {
         func_00712FE0(n);
         break;
     }
-    Player_StepReduced(n);
+    Npc_StepReduced(n);
     Npc_PlayQueuedTransitionMessage(n);
     send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);
 }
 
-/* File 2: runs the third kind of NPC for one frame: the step for its state, then the same updates every such character
-   gets as func_00712D10. File 2's NPC code (Npc_PlaceFromScenario) runs it every frame for each NPC of that kind.
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00713AC0(Npc *n) {
+/* File 2: runs an NPC of model 0x81 for one frame: the step for its state, then the same updates every such character
+   gets as Npc2F_Update. File 2's NPC code (Npc_PlaceFromScenario) runs it every frame for each NPC of that kind. */
+void Npc81_Update(Npc *n) {
     switch (n->state) {
     case 0:
         Npc81_Init(n);
@@ -137,16 +129,14 @@ void func_00713AC0(Npc *n) {
         func_00713CF0(n);
         break;
     }
-    Player_StepReduced(n);
+    Npc_StepReduced(n);
     Npc_PlayQueuedTransitionMessage(n);
     send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);
 }
 
 /* File 2: moves the scene of NPC model 0x81 on to its next phase, and clears the counters of the phase's own steps.
-   Npc81_RunScript calls it when the character's motion starts.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Npc81_RunScript calls it when the character's motion starts. */
 void Npc81_AdvancePhase(ActorF2 *a) {
     a->scriptStep[0] = 0;
     a->scriptPhase++;

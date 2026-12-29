@@ -34,18 +34,22 @@ typedef struct {
     f32 z;
 } Point2;
 
+/* A marked square of the room's grid. */
 typedef struct {
-    f32 pos[3];         /* 0x000 */
-    s16 unkC;           /* 0x00C */
-    s16 unkE;           /* 0x00E */
+    s8 on;
+    s8 x;               /* its column */
+    s8 y;               /* its row */
+    s8 object;          /* the room object on it, -1 none */
+} MarkedSquare;
+
+/* The room's grid of squares (gRoomGrid). */
+typedef struct {
+    f32 pos[3];         /* 0x000: its corner */
+    s16 width;          /* 0x00C: in squares */
+    s16 depth;          /* 0x00E */
     u8 a[0x480];        /* 0x010 */
     u8 b[0x480];        /* 0x490 */
-    struct {
-        u8 on;
-        u8 x;
-        u8 y;
-        s8 unk3;
-    } e[8];             /* 0x910 */
+    MarkedSquare e[8];  /* 0x910 */
 } RoomExtra;
 
 typedef struct {

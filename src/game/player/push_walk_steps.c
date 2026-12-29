@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > push_walk_steps.c */
 /* Online: which walking step another machine's character shows while it is moved smoothly to the place it reached
-   there.
-
-   Games: Both games.
-   Versions: Japanese. */
+   there. */
 
 #include "common.h"
 #include "ver.h"
@@ -55,10 +52,7 @@
    (aiming):
    it walks aiming (step 0x32) when moved 0.6 a frame or more, and stands aiming (step 1, or step 2 at piece 0x1E for
    weapons with flag 8 in gWeapons) when slower, keeping its count in act[3]. File 2's shouldered pair also stands
-   when moved under 0.5 a frame.
-
-   Games: Both games.
-   Versions: Japanese. */
+   when moved under 0.5 a frame. */
 void Char_ChoosePushStep(DrawObjFull *o) {
     f32 dist = flvecCalcLength(o->pushStep);
     s16 heading = Geom_HeadingTo(o->pos, o->pushEnd);
@@ -73,12 +67,12 @@ void Char_ChoosePushStep(DrawObjFull *o) {
         return;
     }
 #ifdef VERSION_F2
-    /* File 2: weapon up. D_002492A4 is a number kept in the game's data: 0.6 game units a frame. */
+    /* File 2: weapon up. gSwellFullRed is a number kept in the game's data: 0.6 game units a frame. */
     if (o->status & 0x40000) {
         if (o->act[0] == 2) {
             switch (o->act[1]) {
             case 0x32:
-                if (dist <= D_002492A4) {
+                if (dist <= gSwellFullRed) {
                     if (o->act[2] < 0x14) {
                         start_step(o, 2, 1);
                     } else if (gWeapons[(u16)o->weaponKind][0] & 8) {
@@ -93,12 +87,12 @@ void Char_ChoosePushStep(DrawObjFull *o) {
                 }
                 break;
             case 1:
-                if (dist >= D_002492A4) {
+                if (dist >= gSwellFullRed) {
                     start_step(o, 2, 0x32);
                 }
                 break;
             case 2:
-                if ((gWeapons[(u16)o->weaponKind][0] & 8) && o->pushTime != 0 && dist >= D_002492A4) {
+                if ((gWeapons[(u16)o->weaponKind][0] & 8) && o->pushTime != 0 && dist >= gSwellFullRed) {
                     volleys = o->act[3];
                     o->act[0] = 2;
                     o->act[1] = 0x32;

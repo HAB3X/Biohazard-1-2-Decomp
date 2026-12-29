@@ -1,7 +1,5 @@
 /* BOTH GAMES | game > not sorted yet > bounce_heading_off_wall.c */
-/* Turning an enemy that lands against a wall.
-   Games: Both games.
-   Versions: Japanese. */
+/* Turning an enemy that lands against a wall. */
 
 #include "common.h"
 #include "thing.h"
@@ -15,10 +13,8 @@
    the floor, and reflects the character's forward direction across that line to give its new heading. Does nothing
    when vec points straight up (a floor, not a wall). Angles are 0x10000 a full turn. The drop and jump steps of the
    giant spider, the licker and the giant bee call it when they land against a wall (GiantSpider_Drop,
-   Licker_FallFromSurfaceStep, GiantBee_FallFromCeilingStep and others). Name: worked out from what it does. Games: Both
-   games. Versions: Japanese.
-   Games: Both games.
-   Versions: Japanese. */
+   Licker_FallFromSurfaceStep, GiantBee_FallFromCeilingStep and others).  Games: Both
+   games. */
 void Char_BounceHeadingOffWall(Actor *t, f32 *vec) {
     Vec3 fwd = D_006D6210;
     f32 spare[3] = {0};

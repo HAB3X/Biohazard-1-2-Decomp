@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > menu_screens_f2_decls.h */
+/* FILE 2 ONLY | include > menu_screens_f2_decls.h */
 #ifndef MENU_SCREENS_F2_DECLS_H
 #define MENU_SCREENS_F2_DECLS_H
 
@@ -39,7 +39,7 @@ int sprintf(char *, const char *, ...);
 void ui_draw_set_color(s16);
 void ui_draw_set_size(s32);
 void draw_lobby_text(s32, s32, s8, void *);
-char *get_scenario_name(s32);
+char *Character_GetCapitalName(s32);
 char *get_alternate_character_name(s32);
 s32 lookup_id_to_index(s32);
 void release_overlay_callback_record();

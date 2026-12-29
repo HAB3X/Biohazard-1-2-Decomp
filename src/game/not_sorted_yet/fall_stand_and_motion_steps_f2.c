@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | game > not sorted yet > fall_stand_and_motion_steps_f2.c */
 /* File 2 code with no folder of its own yet: a falling pose (a body part or an item that tumbles and falls), putting a
    character back to standing, a task for a sound that sits at a place, and small enemy steps and updates that start
-   or move on an animation.
-   Games: File 2 only.
-   Versions: Japanese. */
+   or move on an animation. */
 
 #include "common.h"
 #include "motionm.h"
@@ -75,7 +73,7 @@ typedef struct PositionalSoundTask {
     SoundSmoothing smooth; /* 0x80 */
 } PositionalSoundTask;
 
-void Sound_StartFromBank(void *o, s32 a, s32 b);
+void Attack_StartFromList(void *o, s32 a, s32 b);
 void Shot_HideAndFree(void *o);
 void request_spatial_actor_sound_bank12(DrawObjFull *owner, s32 sound, s32 a);
 s32 compute_placed_sound_volume_pan(f32 *pos, s32 a, s32 *out1, s32 *out2);
@@ -99,9 +97,7 @@ typedef struct Pos3 {
    below, plays a sound and starts its bone effects. Then each frame it moves forward 1.5 game units along its facing
    and falls faster by its pull (D_0024917C, added to its fall speed each frame); when it reaches the floor it lands,
    marks itself landed, ends, and plays its owner's bank-12 sound 7 (a landing sound).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Pose_FallForward(FallingPose *e) {
     f32 rot[16];
     f32 moved[3];
@@ -117,7 +113,7 @@ void Pose_FallForward(FallingPose *e) {
         e->fallSpeed = -2.0f;
         e->gravity = D_0024917C;
         e->floorY = Coll_GetFloorHeight(e->pos, &kind, 0xFF);
-        Sound_StartFromBank(e, 3, 1);
+        Attack_StartFromList(e, 3, 1);
         Effect_StartAtTargetBone(e);
         Eff_SpawnBoneFollow65(e);
         break;
@@ -146,10 +142,7 @@ void Pose_FallForward(FallingPose *e) {
 
 /* Puts a character back to standing: action 1 (moving about), step 0, with the standing animation (0x2050) blended in
    over 10 frames (a third of a second). Nothing in the C code calls it; its code sits after File 2's action 3 handler
-   (Char_RunHurtStep).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (Char_RunHurtStep). */
 void Char_StartStanding(DrawObjFull *t) {
     t->unk31[1] = 0xFF; /* (what this does is not known yet) */
     t->motionKind = 0; /* what others see it doing: nothing special */
@@ -169,9 +162,7 @@ void Char_StartStanding(DrawObjFull *t) {
    with the hearing setting D_0021C954). Then every frame it eases them toward the new values over four frames (at once
    when the player changes the sound option, gOptions.sound). Script_PlaySoundAtPosition (a room script op) starts it;
    the player hears the sound move as they walk about.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Sound_StepPositional(PositionalSoundTask *t) {
     SoundSmoothing *s = &t->smooth;
     s32 gain;
@@ -246,11 +237,9 @@ void Sound_StepPositional(PositionalSoundTask *t) {
 
 /* Starts an animation from frame `start` (blended in over 10 frames when the enemy is in action 1, at once otherwise),
    or, when that animation is already playing, moves it on one frame. The tentacle tip's steps call it every frame.
-   (The name speaks of a variant, but the code does not look at one.)
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
-void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start) {
+
+   Name: from a fan's label list. */
+void TentacleTip_PlayOrContinueMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
 
@@ -265,10 +254,7 @@ void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start) {
 }
 
 /* An enemy step: on its first frame it starts animation 2 (Enemy_PlayOrContinueMotion), then moves it on one frame
-   each frame. No caller or table naming it was found in File 2's code, so which enemy uses it is not known yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   each frame. No caller or table naming it was found in File 2's code, so which enemy uses it is not known yet. */
 void Enemy_PlayMotion2Step(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -284,10 +270,7 @@ void Enemy_PlayMotion2Step(Thing *t) {
 /* Starts an animation for an enemy, blended in over 10 times gFrameStep (the game's frame step: 2 in normal play at
    30 frames a second, so 20; 1 at 60 a second), or at once in action 0. When that animation is already playing it
    moves it on one frame.
-   Enemy_FallToFloorAction, Enemy_ReappearAction, Enemy_PlayMotion2Step and three other enemy steps call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Enemy_FallToFloorAction, Enemy_ReappearAction, Enemy_PlayMotion2Step and three other enemy steps call it. */
 void Enemy_PlayOrContinueMotion(Thing *t, s32 motion) {
     f32 blend = 10.0f * (f32)gFrameStep;
 
@@ -301,13 +284,10 @@ void Enemy_PlayOrContinueMotion(Thing *t, s32 motion) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
-/* The every-frame update of enemy type 62 (not named yet; File 2's enemy update table gives it this function):
-   nothing can hit it and it is not put on the floor; it saves where it stands and how it faces, runs the function of
-   its action (D_00750340: 1 hide at the start, 4 hide, the others not named yet), then moves it by its pushes and
-   rebuilds its turn (apply_variant_e_deltas).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The every-frame update of enemy type 62 (not named yet; File 2's enemy update table gives it this function): nothing
+   can hit it and it is not put on the floor; it saves where it stands and how it faces, runs the function of its
+   action (D_00750340: 1 hide at the start, 4 hide, the others not named yet), then moves it by its pushes and rebuilds
+   its turn (Actor_MoveByPushes). */
 void Enemy_RunFrameSavingPlace(ActorF2 *a) {
     a->moveFlags = 0x17; /* this frame: walls do not stop it, it keeps its floor, nothing hits it, and bit 0x10 */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -315,16 +295,13 @@ void Enemy_RunFrameSavingPlace(ActorF2 *a) {
     *(Pos3 *)a->prevPos = *(Pos3 *)a->pos;
     *(Rot4 *)a->prevRot = *(Rot4 *)a->rot;
     D_00750340[a->act[0]](a);
-    apply_variant_e_deltas(a);
+    Actor_MoveByPushes(a);
 }
 
 /* Moves one figure of the crowd with the second controller, ten game units at a time, and shows where it is. A button
    goes on to the next figure. Left over from making the game: nothing shows the words any more.
-   Name: worked out from what it does.
-   match: it stands after a function that works with a double, for then the compiler takes other registers here.
 
-   Games: File 2 only.
-   Versions: Japanese. */
+   match: it stands after a function that works with a double, for then the compiler takes other registers here. */
 void Crowd_DebugMoveFigure(void) {
     u32 pad;
 

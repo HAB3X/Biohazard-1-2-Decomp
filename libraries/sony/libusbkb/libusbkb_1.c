@@ -3,8 +3,7 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libusbkb.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. Its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libusbkb.h"
 
@@ -39,9 +38,7 @@ extern char D_00238D78[];
 
 /* Starts the USB keyboard library. The game's keyboard set-up calls it once at start-up (UsbKb_RunInitStep). In:
    `max`, where to put how many keyboards can be plugged in. Out: 0 when started, -1 on any failure.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbInit
 int sceUsbKbInit(int *max)  {
 	UsbKbInfo info;

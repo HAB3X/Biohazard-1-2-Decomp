@@ -5,8 +5,7 @@
    that sets up the link). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD8E58.c.
    Words: session: the keys agreed with one server, kept so the next link can reuse them. Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/session.h"
@@ -20,9 +19,7 @@ extern char D_0071F558[];
 /* Takes a session out of the store of saved sessions, with the library's lock held, and lets go of it. Out: 1 when
    it was there.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BD8E58.c func_00BD8E58
 s32 SSL_CTX_remove_session(s32 ctx, void *session) {
     s32 removed;

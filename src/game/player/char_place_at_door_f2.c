@@ -18,10 +18,7 @@
    0x30), any other how comes in the ordinary way. A door of state 0 that is broken down is always walked through.
    In: o, the character; door, the door's number; how, the way it comes in.
    Runs when Actor_PlaceFromRoomData calls it.
-   How the games differ: File 1 walks on 168 instead of 140.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1 walks on 168 instead of 140. */
 void Char_PlaceAtDoor(DrawObjFull *o, u8 door, u8 how) {
     f32 offset[4];
     s32 broken;

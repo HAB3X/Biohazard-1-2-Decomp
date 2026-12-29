@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsfx_scan3.c */
 /* CRI Sofdec effects: setting the composition mode, reading the luminance key.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsfx.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -17,9 +16,7 @@ void *MWSFSFX_GetSfxHn(MwsfdPly *ply);
    mwPlyFxGetCompoMode). The depth mode (0x101, COMPO_Z) and the automatic mode (0, COMPO_AUTO) need the extra-data
    pipe, which exists only if the player was made for them; asking for them otherwise is reported. An invalid player
    is reported as an error. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxSetCompoMode
 void mwPlyFxSetCompoMode(MwsfdPly *ply, int mode) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -42,9 +39,7 @@ void mwPlyFxSetCompoMode(MwsfdPly *ply, int mode) {
 /* Gives how a movie is made see-through by brightness: the low and high brightness limits (0 to 255), and which way
    round it works: MWSFD_LUMIKEY_WHITE (dark is solid, bright is clear) or MWSFD_LUMIKEY_BLACK (the reverse). Any other
    stored way is given as MWSFD_LUMIKEY_BLACK. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetLumiPrm
 void mwPlyFxGetLumiPrm(MwsfdPly *ply, int *lo, int *hi, MwsfdLumiKey *key) {
     int loNow;

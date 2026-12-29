@@ -111,10 +111,7 @@ void Licker_InitF2(ActorF2 *o) {
    its movement, unless the step placed it itself (skipRootMotion); the pitch of the slope under it; shaking from
    blows; and moving over to another surface when it walks into one (on the floor or ceiling) or past the edge of its
    wall. Then it is kept under the ceiling and, on a wall, 50 units off the floor and the ceiling, its matrix is built,
-   and the other players are told what changed.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   and the other players are told what changed. */
 void Licker_UpdateF2(Thing *t) {
     SurfaceWalker *w = (SurfaceWalker *)t;
     DrawObjFull *target;
@@ -165,9 +162,9 @@ void Licker_UpdateF2(Thing *t) {
     }
     Licker_PitchToSlopeF2(t);
     if (t->posture == SURFACE_WALL) {
-        t->moveFlags |= 4; /* for this frame: nothing can hit it */
+        t->moveFlags |= 4; /* for this frame: nobody pushes it */
     }
-    Enemy_AddToHittableList(t);
+    Enemy_AddToPushList(t);
     Enemy_RunKnockbacks(t, D_0071D938, ENEMY_KNOCKS(t));
     if (t->posture != SURFACE_FLOOR) {
         t->noFloor = 1;

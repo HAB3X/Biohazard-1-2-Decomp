@@ -39,19 +39,19 @@ typedef struct {
     s32 unkCB0;
 } ScissortailLeaper;
 
-/* How fast the leap goes ahead and up. */
+/* The leap's reach for act[3] 0 and 1. */
 typedef struct {
     f32 v[2];
-} LeapSpeeds;
+} LeapLengths;
 
-extern LeapSpeeds D_00249CD8;
+extern LeapLengths D_00249CD8;
 extern u8 D_0024B1D0;
 extern f32 D_0024928C;
 extern f32 D_002492CC;
 
 void Scissortail_StartMotion();
 void Actor_SetTrackRestartMarks();
-void Sound_StartFromBank();
+void Attack_StartFromList();
 s8 Actor_AdvanceMotionTracks(DrawObjFull *, f32);
 s16 S16_ClampAbs(s16, s16);
 s32 Enemy_TakeCachedTarget();

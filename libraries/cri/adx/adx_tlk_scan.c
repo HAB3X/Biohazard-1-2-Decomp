@@ -1,11 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > adx_tlk_scan.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_tlk.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. The donor file's other parts are only
+   declared here.
+   The words these comments use are explained in libraries/README.md. */
 
 #define adxt_def_svrfreq D_001FDCD8
 #ifdef VERSION_F2   /* File 2's names for these */
@@ -34,9 +32,7 @@ extern Sint32 adxt_def_svrfreq;
 #endif
 
 /* Sets how many rounds a second the library takes itself to be run at.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tlk.c ADXT_SetDefSvrFreq
 void ADXT_SetDefSvrFreq(Sint32 freq)  {
     adxt_def_svrfreq = freq;

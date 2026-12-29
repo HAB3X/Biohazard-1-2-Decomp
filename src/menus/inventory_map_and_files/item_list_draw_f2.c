@@ -7,11 +7,8 @@
 
 /* Draws a player's items in a column of the item screen, under that player's name: the icons two by two, and the item
    carried apart. While the local player chooses an item for a container, that one's cells are drawn instead. Notes the
-   cells the cursor is on and was on.
-   Runs when Menu_DrawPlayerItems calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   cell the cursor is on and the cell already picked.
+   Runs when Menu_DrawPlayerItems calls it. */
 void ItemScreen_DrawPlayerItems(s32 who, s32 column) {
     PickedCell *slot = &D_0076A544;
     s32 rows;
@@ -33,8 +30,8 @@ void ItemScreen_DrawPlayerItems(s32 who, s32 column) {
         draw_text_at_cursor(gUiScreen->names[who]);
     }
     if (gItemSelecting[0] != 1 || who != gGamePlayerNo[0]) {
-        rows = gUiScreen->itemCursor[who] / 2;
-        if (gUiScreen->itemCursor[who] % 2 != 0) {
+        rows = gUiScreen->itemCount[who] / 2;
+        if (gUiScreen->itemCount[who] % 2 != 0) {
             rows++;
         }
         flSetRenderState(4, D_00723EB4[0]);

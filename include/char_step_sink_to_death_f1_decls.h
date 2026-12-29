@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > char_step_sink_to_death_f1_decls.h */
+/* FILE 1 ONLY | include > char_step_sink_to_death_f1_decls.h */
 #ifndef CHAR_STEP_SINK_TO_DEATH_F1_DECLS_H
 #define CHAR_STEP_SINK_TO_DEATH_F1_DECLS_H
 

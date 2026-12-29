@@ -10,8 +10,7 @@
    DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two sides agree a
    shared key over an open line; error report a/b/c: a note kept in a list for a developer (no player sees it); a is the
    library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus
-   that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -67,9 +66,7 @@ extern int asn1_GetSequence(ASN1_CTX *c, long *length);
    @bug: in the sequence form the public key is decoded into ret->p's number, not ret->pub_key's; decoding into a key
    that already has p leaves both members pointing at one number holding p.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by d2i_PublicKey.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by d2i_PublicKey. */
 // src: PES6 src/overlays/https/func_00BAED68.c func_00BAED68
 DSA *d2i_DSAPublicKey(DSA **a, unsigned char **pp, long length) {
     int i = 130;

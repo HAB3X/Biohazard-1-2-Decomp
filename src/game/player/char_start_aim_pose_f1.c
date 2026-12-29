@@ -10,10 +10,7 @@
 /* Starts the pose of a character aiming (mode 0) or firing (mode 1) the weapon in hand: the level pose from the
    weapon's hold style, then on both layers the pose for the highest or the lowest aim, blended in by how far up or
    down the character aims. Two hold styles fire with one of three motions, at random.
-   Runs when a character raises the weapon, aims or fires (aiming_and_firing.c).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when a character raises the weapon, aims or fires (aiming_and_firing.c). */
 void Char_StartAimPose(DrawObjFull *o, u8 mode) {
     u16 hold;
     u16 idx;
@@ -26,8 +23,8 @@ void Char_StartAimPose(DrawObjFull *o, u8 mode) {
     MotRefRaw *ref;
     s8 setNo;
     void *set;
-    s16 frame1;
-    s16 frame0;
+    s16 motion1;
+    s16 motion0;
 
     cond = o->condition;
     pick = random_number(1) % 3;
@@ -92,14 +89,14 @@ void Char_StartAimPose(DrawObjFull *o, u8 mode) {
     ref = &D_006F2780[m];
     setNo = (ref->setByte & 0xF0) >> 4;
     if (setNo == 15) {
-        ref = &D_006F2780[ref->frame0 + o->character];
+        ref = &D_006F2780[ref->motion0 + o->character];
         setNo = (ref->setByte & 0xF0) >> 4;
     }
-    frame1 = ref->frame1 & 0xFFF;
-    frame0 = ref->frame0 & 0xFFF;
+    motion1 = ref->motion1 & 0xFFF;
+    motion0 = ref->motion0 & 0xFFF;
     set = Char_GetMotionSet(o, setNo);
-    Actor_StartTrackOfBank(0.0f, o, set, frame1, 1, 1);
-    Actor_StartTrackOfBank(0.0f, o, set, frame0, 0, 1);
+    Actor_StartTrackOfBank(0.0f, o, set, motion1, 1, 1);
+    Actor_StartTrackOfBank(0.0f, o, set, motion0, 0, 1);
     Actor_BlendTracks(o, 1, o->motionTracks[1].weight, 1.0f - o->motionTracks[1].weight);
     Actor_BlendTracks(o, 0, o->motionTracks[0].weight, 1.0f - o->motionTracks[0].weight);
 }

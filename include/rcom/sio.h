@@ -1,7 +1,6 @@
 /* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
    that the code in libraries/rsa shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * SIO_*: the socket helpers of RCOM (sio_ioctl.c, sio_nbio.c, sio_retry.c).
  */

@@ -6,7 +6,7 @@
 
 extern s16 gCaterpillarLoop;
 extern DrawObjFull gPlayers[];
-extern Vec4f **D_006F4CA8[];
+extern Vec4f **gCaterpillarSpheres[];
 
 f32 Coll_GetFloorHeight(const f32 *pos, u8 *kind, s32 want);
 u8 Enemy_FindFirstPlayerInPlay(Thing *t);

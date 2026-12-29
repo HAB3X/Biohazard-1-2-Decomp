@@ -1,14 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > system > dtx_2.c */
-/* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/dtx.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* CRI DTX, message links between the two processors: starting, ending and running them.
+   From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
+   src/anniversary/cri/libadxe/dtx.c. The words these comments use are explained in libraries/README.md. */
 
-#define dtx_rpc_rcv_buf dtx_rbuf
-#define dtx_rpc_snd_buf dtx_sbuf
 #include "cri/common_11.h"
 #include "cri/dtx_2.h"
 #include "cri/structs_2.h"
@@ -23,9 +18,9 @@
 /* the number the two processors know this service by */
 Sint32 dtx_rpc_id __attribute__((section(".data.dtx_rpc_id"))) = 0x90000200;
 
-extern intptr_t dtx_rpc_rcv_buf[64];
+extern intptr_t dtx_rbuf[64];
 
-extern intptr_t dtx_rpc_snd_buf[64];
+extern intptr_t dtx_sbuf[64];
 
 void DTX_ExecServer();
 
@@ -60,9 +55,7 @@ const char D_0021E658[] = "DTX_Create: can't create DTX of server\n";
    and on the second processor's; `wklen`, its size in bytes (a whole number of 64 bytes). Out: the link, or 0 when a
    value is wrong, the number is taken, or the second processor could not make its half.
    Name: CRI's, from Monster Hunter's symbol list. Runs when the sound output starts (PS2RNA_Init) and when the pipe
-   links start (SJX_Init).
-   Games: Both games.
-   Versions: Japanese. */
+   links start (SJX_Init). */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_Create
 DTX DTX_Create(Sint32 id, void* eewk, void* iopwk, Sint32 wklen)  {
     DTX dtx;
@@ -129,9 +122,7 @@ DTX DTX_Create(Sint32 id, void* eewk, void* iopwk, Sint32 wklen)  {
 void DTX_Destroy(DTX dtx);
 
 /* Sets the function a message link calls when a message has arrived, and a value handed to it.
-   Name: CRI's, from Monster Hunter's symbol list. Runs when the sound output and the pipe links start.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the sound output and the pipe links start. */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_SetRcvCbf
 void DTX_SetRcvCbf(DTX dtx, RcvCbf func, void* object)  {
     dtx->rcvcbf = func;
@@ -139,9 +130,7 @@ void DTX_SetRcvCbf(DTX dtx, RcvCbf func, void* object)  {
 }
 
 /* Sets the function a message link calls to fill in the next message to send, and a value handed to it.
-   Name: CRI's, from Monster Hunter's symbol list. Runs when the sound output and the pipe links start.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the sound output and the pipe links start. */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_SetSndCbf
 void DTX_SetSndCbf(DTX dtx, SndCbf func, void* object)  {
     dtx->sndcbf = func;
@@ -156,9 +145,7 @@ const char D_0021E680[] = "E0092101: DTX_Init bind errr\n";
    processor, trying again after a short pause until the service is there; later callers are only counted. If the call
    to connect fails, it prints a message ("E0092101: DTX_Init bind errr") and halts the game for good.
    Name: CRI's, from Monster Hunter's symbol list. Runs once, when the sound output starts (PS2RNA_Init); a halt here
-   stops the game before the title screen.
-   Games: Both games.
-   Versions: Japanese. */
+   stops the game before the title screen. */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_Init
 void DTX_Init()  {
     Sint32 x;
@@ -188,9 +175,7 @@ void DTX_Init()  {
 }
 
 /* Counts one user of the message-link part out. When the last one leaves, every link still in use is ended.
-   Name: CRI's, from Monster Hunter's symbol list. Runs when the sound output shuts down (PS2RNA_Finish).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the sound output shuts down (PS2RNA_Finish). */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_Finish
 void DTX_Finish()  {
     DTX dtx;
@@ -215,9 +200,7 @@ void DTX_Finish()  {
    `snd_buf`, `snd_buf_len`, the values to send and how many; `rcv_buf`, `rcv_buf_len`, where to put the answer and how
    many values it holds (each value is 4 bytes). Out: the first value of the answer.
    Name: CRI's, from Monster Hunter's symbol list. The sound output uses it for each command to the second processor,
-   such as when it starts, stops or sets up sound.
-   Games: Both games.
-   Versions: Japanese. */
+   such as when it starts, stops or sets up sound. */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_CallUrpc
 intptr_t DTX_CallUrpc(Uint32 call_id, intptr_t* snd_buf, Sint32 snd_buf_len, intptr_t* rcv_buf, Sint32 rcv_buf_len)  {
     Sint32 i;
@@ -227,32 +210,30 @@ intptr_t DTX_CallUrpc(Uint32 call_id, intptr_t* snd_buf, Sint32 snd_buf_len, int
     SVM_Lock();
 
     for (i = 0; i < snd_buf_len; i++) {
-        dtx_rpc_snd_buf[i] = snd_buf[i];
+        dtx_sbuf[i] = snd_buf[i];
     }
 
     sceSifCallRpc(&dtx_cd,
                   call_id + 0x400,
                   0,
-                  dtx_rpc_snd_buf,
+                  dtx_sbuf,
                   snd_buf_len * sizeof(intptr_t),
-                  dtx_rpc_rcv_buf,
+                  dtx_rbuf,
                   rcv_buf_len * sizeof(intptr_t),
                   0,
                   0);
 
     for (i = 0; i < rcv_buf_len; i++) {
-        rcv_buf[i] = dtx_rpc_rcv_buf[i];
+        rcv_buf[i] = dtx_rbuf[i];
     }
 
     SVM_Unlock();
-    return dtx_rpc_rcv_buf[0];
+    return dtx_rbuf[0];
 }
 
 /* Does one round of work for every message link in use, with the library's lock held.
    Name: CRI's, from Monster Hunter's symbol list. The sound output's regular work and the pipe links call it, many
-   times a second while the game runs.
-   Games: Both games.
-   Versions: Japanese. */
+   times a second while the game runs. */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_ExecServer
 void DTX_ExecServer()  {
     DTX dtx;

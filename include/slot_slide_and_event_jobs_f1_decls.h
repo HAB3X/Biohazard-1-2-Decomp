@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > slot_slide_and_event_jobs_f1_decls.h */
+/* FILE 1 ONLY | include > slot_slide_and_event_jobs_f1_decls.h */
 #ifndef SLOT_SLIDE_AND_EVENT_JOBS_F1_DECLS_H
 #define SLOT_SLIDE_AND_EVENT_JOBS_F1_DECLS_H
 

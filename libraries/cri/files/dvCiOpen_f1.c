@@ -2,8 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > files > dvCiOpen_f1.c */
 /* CRI DVCI disc files: opening a file.
    From a matched decomp.me scratch (decomp.me/scratch/5kHhM).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define NULL 0
 
 typedef unsigned char u_char;
@@ -63,9 +62,7 @@ Sint32 dvci_get_fstate(s8*, sceCdlFILE*);
    file. In: `fname`, the name; `arg1`, not used; `rw`, must be 0 (read). Out: the open-file record, or 0 on an error
    (reported). The file layer (cvFs) reaches it through the disc device's table of functions whenever the game opens a
    file on the disc.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME 5kHhM.c dvCiOpen
 DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw) {
     DVG_CI dvg_ci;

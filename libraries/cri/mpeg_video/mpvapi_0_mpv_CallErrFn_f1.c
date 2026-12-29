@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/mpv.h"
 
@@ -15,9 +14,7 @@
    while a movie plays. Out: the error function's answer; 0 when the number is 0 or no function is set. The same box,
    `code`, holds the function while it is tested: that is how the original was written, and writing it any other way
    changes the game's code.
-   Name: from Digimon World 4's decomp.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: DW4 src/cri/mpvapi.c mpv_CallErrFn
 int mpv_CallErrFn(MpvErrObj *err, int code)  {
     err->code = code;

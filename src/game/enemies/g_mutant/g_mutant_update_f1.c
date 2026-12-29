@@ -1,10 +1,8 @@
 /* FILE 1 ONLY | game > enemies > g mutant > g_mutant_update_f1.c */
-/* The G-Mutant (enemy type 29), File 1: what it does every frame. File 2 has its own copy in g_mutant_update_f2.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The G-Mutant (enemy type 29), File 1: what it does every frame. File 2 has its own copy in g_mutant_update_f2.c. */
 
 #include "common.h"
-#include "g_mutant_update_f1.h"
+#include "g_mutant_update.h"
 #include "g_mutant_actions.h"
 #include "game_enemies_types.h"
 #include "enums/act_g_mutant.h"
@@ -13,10 +11,7 @@
    its joints, the G-Larva it brings in from time to time, its sounds, and what it tells the other players.
    When the game runs it: once a frame while the enemy is in the room (update_slots_f1.c). In: t, the G-Mutant. Out:
    nothing.
-   Name: worked out from what it does (its twin in File 2 has it).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (its twin in File 2 has it). */
 void GMutant_Update(Thing *t) {
     GMutantUpdate *g = (GMutantUpdate *)t;
     s16 ang[4];
@@ -38,17 +33,17 @@ void GMutant_Update(Thing *t) {
     Enemy_DecayKnockDown(t);
     GMutant_NextStaggerMotion(t);
     if (t->act[0] != G_MUTANT_ACT_HURT && t->act[0] != G_MUTANT_ACT_DEAD) {
-        Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x35);
+        Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->senseRange, 0x35);
     }
     if (t->act[0] != G_MUTANT_ACT_INIT && t->act[0] != G_MUTANT_ACT_DEAD && t->hitPending != 0) {
         GMutant_TakeHit(t);
     }
     if (t->targetHoldFrames != 0) {
-        D_0023BF20 = 1.5f;
+        gGMutantAnimSpeed = 1.5f;
     } else {
-        D_0023BF20 = 1.0f;
+        gGMutantAnimSpeed = 1.0f;
     }
-    D_006E04E0[t->act[0]](t);
+    gGMutantActions[t->act[0]](t);
     g->oldCues = g->cues;
     GMutant_RunPendingCues(t);
     if (t->skipRootMotion == 0) {
@@ -56,7 +51,7 @@ void GMutant_Update(Thing *t) {
     } else {
         memset(t->vel, 0, 0xC);
     }
-    Enemy_AddToHittableList(t);
+    Enemy_AddToPushList(t);
     GMutant_SwayHitParts(g);
     if (t->hp <= 0) {
         t->enemyFlags |= 0x201;
@@ -69,7 +64,7 @@ void GMutant_Update(Thing *t) {
     if (GMutant_CanAct(t) && t->act[0] != G_MUTANT_ACT_HURT && t->act[0] != G_MUTANT_ACT_DEAD) {
         behind = GMutant_LookBehind(t);
         if (--g->throwWait <= 0) {
-            if ((s8)GMutant_IsOneWaiting() == 0) {
+            if ((s8)GMutant_IsLarvaWaiting() == 0) {
                 g->throwWait = g->throwEvery;
             } else {
                 g->cues |= 4;
@@ -88,7 +83,7 @@ void GMutant_Update(Thing *t) {
     Geom_PitchAndHeadingTo(ang, gPlayers[g->player].pos, t->pos);
     joint = gGMutantScaleJoints[slot].joint;
     if (g->moveWait != 0 && --g->moveWait <= 0) {
-        GMutant_MoveWaitingOne(&((FlBone **)t->model->blockTable)[joint]->world[3][0], ang[1], 1);
+        GMutant_ReleaseLarva(&((FlBone **)t->model->blockTable)[joint]->world[3][0], ang[1], 1);
         g->sound = 5;
         g->soundWait = 20 / gFrameStep;
     }

@@ -1,14 +1,11 @@
 /* FILE 1 ONLY | game > enemies > licker > licker_steps_f1.c */
 /* The licker (enemy type 0), File 1: its steps for moving to another surface, walking to a goal and resting there,
-   holding its target, being knocked off a wall or ceiling, coming back from hiding and dropping in; then how it builds
-   its pose and position each frame and how it reacts to its target. licker.c's file top lists every action and step.
+   coming back from hiding and dropping in; then how it builds its pose and position each frame and how it reacts to
+   its target. licker.c's file top lists every action and step.
 
    The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   pieces are numbered from 0. */
 
 #include "common.h"
 #include "world_state.h"
@@ -71,11 +68,7 @@ void Licker_LeaveRestingPoseStep(Thing *t);
 /* Answers whether one yes/no mark (bit number `bit`, 0 to 31) of a number holding 32 such marks (word) is set. The
    licker's goal steps use it on the story's event flags.
    Code note: passing the number in as a parameter makes the compiler test it in the original's order, so the rebuilt
-   code is the same.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   code is the same. */
 static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
@@ -100,13 +93,10 @@ void Licker_RestoreStepMotion(Thing *t, s8 kind);
      4  when the motion ends: back to the step it came from, lined up with and stuck to the new surface
      5  the same, its posture swapped between floor (0) and wall (1)
      6  the same, its posture swapped between wall (1) and ceiling (2)
-   Runs every frame it is in action 1 (Licker_RunMovingAction), step 15.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Licker_RunMovingAction), step 15. */
 void Licker_ChangeSurfaceStep(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
-    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nobody pushes it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0: /* a wall ahead: motion 14 or 15 after a sideways crawl (10 or 11), else 8; then piece 4 */
@@ -222,10 +212,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
    (step 19). It gives up and idles when the flag goes down.
    The goal's number is its event flag's number: 0x85 to 0x87 pick the three points in D_006DBCB0 (the goal list)
    and the matching entry of D_006DB674 / D_006DB67C (the same points as the route code reads them).
-   Runs every frame it is in action 1 (Licker_RunMovingAction), step 18.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Licker_RunMovingAction), step 18. */
 void Licker_WalkToGoalStep(Thing *t) {
     f32 dist;
     f32 dx;
@@ -294,10 +281,7 @@ void Licker_WalkToGoalStep(Thing *t) {
    story sent it to. Each time its wait (timer1) runs out it looks again: on the console that runs the room (the
    room's owner), one time in 2 it reaches for the goal (step 20); otherwise it waits 3 more seconds. If the goal's
    event flag has gone down by then, it idles instead.
-   Runs every frame it is in action 1 (Licker_RunMovingAction), step 19.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Licker_RunMovingAction), step 19. */
 void Licker_RestWhileFlagStep(Thing *t) {
     f32 start;
 
@@ -352,16 +336,13 @@ void Licker_RestWhileFlagStep(Thing *t) {
 /* Action 5 (hidden), step 1: a licker that died and comes back later. It stays hidden, with its health back, until its
    enemy set's timer has run out; you then see it walk in at the room's respawn point for it (step 3), or drop in from
    400 game units above the floor where it died (step 2).
-   Runs every frame it is in action 5 (Licker_RunHiddenAction), step 1.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5 (Licker_RunHiddenAction), step 1. */
 void Licker_ReturnFromHidingStep(Thing *t) {
     Licker *licker = (Licker *)t;
     RelocRecord *record;
     s8 step;
 
-    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nobody pushes it */
     switch (t->act[2]) {
     case 0: /* hide, with full health, and start its set's timer */
         t->act[2]++; /* on to the next piece */
@@ -370,7 +351,7 @@ void Licker_ReturnFromHidingStep(Thing *t) {
         t->hp = t->maxHp;
         t->knockDown = 0;
         gEnemySets[t->set].dead = 0;
-        Enemy_StartReactionTimer(t);
+        Enemy_StartSetTimer(t);
         break;
     case 1: /* the timer has run out: come back at the room's place for it, or drop in from above */
         if (gEnemySetTimer[t->set] == 0xFF) { /* 0xFF: the set's timer has run out (stopped) */
@@ -401,15 +382,12 @@ void Licker_ReturnFromHidingStep(Thing *t) {
 /* Action 5 (hidden), step 2: the licker comes back by dropping from the ceiling. You see it appear above, fall and
    land, then it starts moving about (action 1). Its falling motion's 20 animation frames are stretched to last as long
    as the fall.
-   Runs every frame it is in action 5 (Licker_RunHiddenAction), step 2.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5 (Licker_RunHiddenAction), step 2. */
 void Licker_DropInStep(Thing *t) {
     Licker *licker = (Licker *)t;
     f32 height;
 
-    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nobody pushes it */
     switch (t->act[2]) {
     case 0: /* appear on the ceiling and start the drop (motion 0x13), timed to the fall */
         t->act[2]++; /* on to the next piece */
@@ -456,10 +434,7 @@ void Licker_DropInStep(Thing *t) {
    wall or ceiling. It builds its matrix (the table of 16 numbers the game draws a model with: its turn and its place)
    from its rotation and the tilt of the surface it holds, moves it by its own movement and the outside push stored
    for this frame, and clears both. In Hellfire's room 0x1B it keeps a ceiling licker from going past a set point.
-   Called by Licker_AlignAndMove, Licker_ApplyTiltAndMove, Licker_FollowSurfaceEdge and Licker_StepOntoWallAhead.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Licker_Update, Licker_AlignAndMove, Licker_FollowSurfaceEdge and Licker_StepOntoWallAhead. */
 void Licker_BuildMatrixAndMove(Thing *t) {
     Licker *licker = (Licker *)t;
     f32 move[3];
@@ -506,10 +481,7 @@ void Licker_BuildMatrixAndMove(Thing *t) {
    - the side-steps (7, 9 and 12): the sideways crawl that matches the turn it made (motion 10 after 14 or 16, 11 after
      15 or 17);
    - any other: the idle (motion 0; 1 on the ceiling).
-   Called by Licker_ChangeSurfaceStep.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Licker_ChangeSurfaceStep. */
 void Licker_RestoreStepMotion(Thing *t, s8 kind) {
     switch (kind) {
     case 1:
@@ -549,10 +521,7 @@ void Licker_RestoreStepMotion(Thing *t, s8 kind) {
 
 /* Returns the direction (0x10000 a full turn) from the licker to a point, as the licker sees it on the surface it
    holds on to, so it can turn toward where it is going on a wall or ceiling too.
-   Called by Licker_SteerOffSurface and Licker_Update (not decompiled yet).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Licker_SteerOffSurface and Licker_Update. */
 s16 Licker_GetHeadingToPoint(Thing *t, f32 *target) {
     Licker *licker = (Licker *)t;
     Vec3 rel;
@@ -593,10 +562,7 @@ s16 Licker_GetHeadingToPoint(Thing *t, f32 *target) {
    goal first. You see it start a chase, an attack or a turn. A target that interests it little (interest below 250;
    interest is a score that builds while it senses you, 4000 is strong) sends it back to idling; a target well to
    the side gets a turn to face it first.
-   Called by Licker_IdleStep, Licker_LookAroundStep, Licker_WalkRouteStep and tick_spin_in_place.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Licker_IdleStep, Licker_LookAroundStep, Licker_WalkRouteStep and tick_spin_in_place. */
 void Licker_ReactToTarget(Thing *t) {
     s8 pick;
 

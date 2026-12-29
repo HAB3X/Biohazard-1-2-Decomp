@@ -10,8 +10,7 @@
  * software is freely granted, provided that this notice
  * is preserved.
  * ====================================================
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libc/math_2.h"
 #include "libc/ieee_words.h"
@@ -47,10 +46,7 @@ static const double one = 1.0, huge = 1.0e300;
 
 /* Works out the arc tangent of a double-precision number: the angle whose slope is that number (the C library's atan).
    In: `x`. Out: the angle in radians, between minus and plus a quarter turn.
-   Name: the C library's own name (newlib's, from Sun's fdlibm). Who calls it: no C in the tree yet; parts of the
-   game still in assembly may.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: the C library's own name (newlib's, from Sun's fdlibm). __ieee754_atan2 calls it. */
 double atan(double x)
 {
     double w, s1, s2, z;

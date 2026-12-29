@@ -1,15 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > sofdec > sfmps_f2.c */
-/* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+/* CRI Sofdec stream splitter: the rates it notes for jumping about in a movie. From Digimon World 4's decomp
+   (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
+   The words these comments use are explained in libraries/README.md. */
 
-/* File 2's symbol list still calls SFMPS_GetConcatCnt by a long made-up name; this line lets the code use CRI's
-   name. */
-#define SFMPS_GetConcatCnt Sofdec_get_program_context_counter14_candidate
 #include "cri/mps_ob.h" /* Outbreak's layout */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -26,9 +20,7 @@ SfdRecSys *sfmps_GetHd(SfdPly *hn);
    moved on to a file joined on after the first. (The jump record holds the notes CRI's library needs to start a movie
    part-way; neither game gives one, so this always answers 0.)
    Runs while a movie plays (sfmps_UpdateOther and others).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_GetHd
 SfdRecSys *sfmps_GetHd(SfdPly *hn)  {
     if (hn->see.rec == 0) {
@@ -49,9 +41,7 @@ int SFMPS_GetConcatCnt(void *sfd);
    counts; the first time stamps; and the first tracks' numbers. A first time stamp of 0x7FFFFFFF (the largest number)
    is "none seen yet", and nothing is done.
    Runs while a movie gets ready (sfmps_ProcPrep); with no jump record, which neither game gives, it does nothing.
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 void sfmps_UpdateOther(SfdPly *hn) {
     SfdRecSys *sys = sfmps_GetHd(hn);
     SfdMpsPrm *prm;

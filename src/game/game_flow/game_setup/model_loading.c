@@ -1,7 +1,5 @@
 /* BOTH GAMES | game > game flow > game setup > model_loading.c */
-/* Loading and releasing the models of the characters, the NPCs, the enemies and the room.
-   Games: Both games.
-   Versions: Japanese. */
+/* Loading and releasing the models of the characters, the NPCs, the enemies and the room. */
 
 #include "common.h"
 #include "ver.h"
@@ -53,7 +51,7 @@ extern u8 gCharacterMotionSets[][0x1F44];
 
 extern SlotBufView D_0047FCD8[];    /* gCharacterModelSlots[].buf (0x808) */
 
-extern u8 D_0038E774[];       /* the room's geometry, when it isn't the one loaded */
+extern u8 D_0038E774[];       /* the room's object model's slot (D_004700F0 is the room's own) */
 
 extern DrawObjFull *gEnemyList;     /* the things in use */
 void release_active_model_record(u8 *held);
@@ -65,10 +63,7 @@ void Npc_ModelLoadHook(u8 slot, u8 model, u8 a);
 /* Frees a character slot's model and the 8 pieces the loader filed it under (its "asset keys": numbers that
    label loaded data, here 8 per slot starting at slot x 8 + tex; tex is 0x1000, or 0x1100 when the slot holds the
    character's other model, form 1), hides the character and empties the memory that held its model.
-   CharModel_EnsureSlot and CharModel_ClearSlot call it when a character's model must change.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   CharModel_EnsureSlot and CharModel_ClearSlot call it when a character's model must change. */
 void CharModel_ReleaseSlotAssets(s32 slot, DrawObjFull *obj, s32 tex) {
     u8 **buf = &D_0047FCD8[slot].buf;
 
@@ -86,20 +81,15 @@ void CharModel_ReleaseSlotAssets(s32 slot, DrawObjFull *obj, s32 tex) {
 }
 
 /* Frees the motion set (the character's animations) of character kind.
-   Name: worked out from what it does.
-   How the games differ: File 2's motion sets are 4 bytes longer each (0x1F48 against 0x1F44).
-   Games: Both games.
-   Versions: Japanese. */
+
+   How the games differ: File 2's motion sets are 4 bytes longer each (0x1F48 against 0x1F44). */
 void CharModel_ReleaseMotionSet(s32 kind) {
     release_char_motion_record(gCharacterMotionSets[kind]);
 }
 
 /* Loads character obj's model into slot slot from single files: it files the loaded pieces under the slot's numbers
    (from slot x 8 + 0x1000; see CharModel_ReleaseSlotAssets), then loads the list of pictures (textures) and the model
-   for its character and costume.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   for its character and costume. */
 void CharModel_LoadSlot(s32 slot, DrawObjFull *obj) {
     set_current_asset_registry_key(slot * 8 + 0x1000);
     select_actor_texture_list(obj, obj->character, obj->costume);
@@ -107,10 +97,7 @@ void CharModel_LoadSlot(s32 slot, DrawObjFull *obj) {
     initialize_or_restore_actor_slot_models(obj, obj->character);
 }
 
-/* Loads the character's motion set, if it is not loaded yet, unless a message (cutscene) is playing.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Loads the character's motion set, if it is not loaded yet, unless a message (cutscene) is playing. */
 void CharModel_LoadMotionsUnlessMsg(DrawObjFull *obj) {
     if (gGame.msgPlaying == 0) {
         load_character_motion_set_if_empty(obj->character);
@@ -120,10 +107,7 @@ void CharModel_LoadMotionsUnlessMsg(DrawObjFull *obj) {
 /* Makes sure slot slot holds character obj's model when a scenario starts or a room reloads: keeps it when the
    character and its form (which of the character's models it uses) match what the slot holds, else frees the slot and
    loads the model again: from separate files, or from the packed files of many models (archives) when
-   gOptions.useArchives is set. Motions are loaded only when no other slot holds the same character.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   gOptions.useArchives is set. Motions are loaded only when no other slot holds the same character. */
 void CharModel_EnsureSlot(s32 slot, DrawObjFull *obj) {
     LoadedChars *p;
     s32 shared;
@@ -175,10 +159,7 @@ void CharModel_EnsureSlot(s32 slot, DrawObjFull *obj) {
    filed under the numbers 0x1800 to 0x1FFF), then loads the room's pictures, objects, effects and the shapes that
    stop movement (collision). Its three numbers are the scenario, room and variant (as in the room files' names,
    r%03d%02d%02d; the first parameter is named room but takes the scenario). Room_ReloadResources and the message
-   (cutscene) loader call it; you see the new room after the loading screen.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (cutscene) loader call it; you see the new room after the loading screen. */
 void Room_LoadResourcesIfChanged(u8 room, u8 a, u8 b) {
     LoadedChars *p;
 
@@ -210,10 +191,7 @@ void Room_LoadResourcesIfChanged(u8 room, u8 a, u8 b) {
 /* Frees the model and the motion set held in a character slot and marks the slot empty. The slot's record sits in
    the table of loaded characters (D_0070E4D0): two bytes per slot from byte 4, the character's number (0xFF for
    none) and its form. The pieces are freed from 0x1100 for form 1, else 0x1000. The cutscene start and end code
-   calls it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   calls it. */
 void CharModel_ClearSlot(s32 slot, DrawObjFull *obj) {
     u8 *base = (u8 *)&D_0070E4D0;
     u8 *high;
@@ -233,10 +211,7 @@ void CharModel_ClearSlot(s32 slot, DrawObjFull *obj) {
 
 /* When the room is left: frees the model of every enemy in the enemy list (only when called with a 1 and b 1 or -1;
    its one caller, Room_ReleaseModelsForChange, always passes 1 and -1), then empties the enemy pool, the store of
-   enemy motions, and the enemy pool once more (the original does it twice).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   enemy motions, and the enemy pool once more (the original does it twice). */
 void Room_ReleaseEnemyModels(s32 a, s32 b) {
     DrawObjFull *o = gEnemyList;
 
@@ -254,10 +229,7 @@ void Room_ReleaseEnemyModels(s32 a, s32 b) {
 
 /* When the room is left (Room_ClearForLeaving): frees the enemy models, then clears the cached models and pictures:
    with a 0 the wider clear (func_005BB110 mode 4, groups 1 and 4, and the enemy motions), else the narrower one
-   (mode 1, group 1 only). Which models each group holds is not known yet.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (mode 1, group 1 only). Which models each group holds is not known yet. */
 void Room_ReleaseModelsForChange(s32 a) {
     Room_ReleaseEnemyModels(1, -1);
     if (a == 0) {
@@ -269,10 +241,7 @@ void Room_ReleaseModelsForChange(s32 a) {
 
 /* Loads the model of partner (NPC) slot slot: its model number and two more numbers the loaders take (a and b, not
    known yet). Before and after, it packs the used memory together. The NPC pool calls it when a computer-run character
-   is made.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   is made. */
 void Npc_LoadModelSlot(u8 slot, u8 model, u8 a, u8 b) {
     flCompact();
     Npc_ModelLoadHook(slot, model, a);
@@ -281,23 +250,20 @@ void Npc_LoadModelSlot(u8 slot, u8 model, u8 a, u8 b) {
 }
 
 /* At the end of a room's loading (Room_FinishLoading): starts our player's entry into the room, the door walk-in or
-   lift start that was waiting, through Char_StartDoorOrPose. The game record keeps which kind of entry (gGame.unk37)
-   and which door (gGame.unk35). It runs only when an entry is waiting (gGame.charactersSetUp not 0) and no message is
-   playing. When gGame.unk64 is set (not known yet) it uses entry kind 1 at door 0. The kind is then cleared. You see
-   your character walk in through the door.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   lift start that was waiting, through Char_StartDoorOrPose. The game record keeps which kind of entry
+   (gGame.entryKind) and which door (gGame.entryDoor). It runs only when an entry is waiting (gGame.charactersSetUp not
+   0) and no message is playing. When gGame.unk64 is set (not known yet) it uses entry kind 1 at door 0. The kind is
+   then cleared. You see your character walk in through the door. */
 void Player_RunPendingInteraction(void) {
     DrawObjFull *p;
 
     if (gGame.charactersSetUp != 0 && gGame.state != GAME_PHASE_PLAY_MESSAGE) {
         p = &gPlayers[gGame.playerNo];
         if (gGame.unk64 != 0) {
-            gGame.unk35 = 0;
-            gGame.unk37 = 1;
+            gGame.entryDoor = 0;
+            gGame.entryKind = 1;
         }
-        Char_StartDoorOrPose(gGame.unk37, gGame.unk35, p);
-        gGame.unk37 = 0;
+        Char_StartDoorOrPose(gGame.entryKind, gGame.entryDoor, p);
+        gGame.entryKind = 0;
     }
 }

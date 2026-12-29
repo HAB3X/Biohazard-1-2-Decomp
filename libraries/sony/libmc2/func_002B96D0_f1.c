@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B96D0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { unsigned short mode; unsigned short pad; int size; int f8; int fC; int cl; char pad2[0x1EC]; } MC2Dirent;
 extern char D_00269180[];
 extern void *memcpy(void *, const void *, unsigned int);
@@ -19,9 +18,7 @@ extern int _sceMcFatGetNextClust(int, int, int *);
    read, 0x81010002 it is a folder, 0x81010016 the start is past the end, 0x8101006F card error, 0x81019002 the file's
    chain of blocks is broken.
    The card worker (basic_thread) runs it for the "read a file" job.
-   Name: Sony's, from Syphon Filter's decomp.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002B96D0.c _sceMcFatReadFile
 int _sceMcFatReadFile(int idx, char *path, char *buf, int off, int len) {
     MC2Dirent st;

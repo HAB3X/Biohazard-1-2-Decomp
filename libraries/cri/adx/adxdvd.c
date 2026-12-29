@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxdvd.c */
 /* CRI ADX on the PS2: setting up the DVD file system.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxdvd.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define ADXPS2_IsExistFileDvd ADXPS2_IsExistFcacheDvd
 #define ADXPS2_LoadFcacheDvd ADXPS2_LoadFileListDvd
 #include "cri/adx_ps2.h"
@@ -23,9 +22,7 @@ extern char D_0021CAC0[]; /* "CDV" */
 
 /* Passes an error from the file layer on to the sound library's error path.
    ADXPS2_SetupDvdFs hands it to the file layer, which calls it with each error it finds.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxdvd.c adxps2_err_dvd
 void adxps2_err_dvd(void *obj, const char *msg, int code) {
     ADXERR_CallErrFunc1(msg);
@@ -35,9 +32,7 @@ void adxps2_err_dvd(void *obj, const char *msg, int code) {
    the usual device, and applies the caller's read settings and starting folder (or the defaults). The game calls it
    at start-up (set_up_file_systems), and again when the files' source changes between the disc and the hard disk
    (reset_host_file_system).
-   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/adx_sudv.c ADXPS2_SetupDvdFs
 void ADXPS2_SetupDvdFs(AdxDvdFsPrm *prm) {
     /* Step 1. Read CRI's six version texts once; reading them keeps them in the program. Nothing uses what is
@@ -70,9 +65,7 @@ void ADXPS2_SetupDvdFs(AdxDvdFsPrm *prm) {
    The game loads its lists of disc files with it (load_numbered_file_list) and drops them with it
    (unload_dvd_file_list).
    Name: from Digimon World 4's decomp (CRI's own name); the symbol lists call it ADXPS2_LoadFileListDvd, the name the
-   game's code uses.
-   Games: Both games.
-   Versions: Japanese. */
+   game's code uses. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_LoadFcacheDvd
 int ADXPS2_LoadFcacheDvd(AdxFcachePrm *prm) {
     int size = 0;
@@ -88,9 +81,7 @@ int ADXPS2_LoadFcacheDvd(AdxFcachePrm *prm) {
 /* Builds the table of disc files from a list already in memory. In: `prm`, the memory for the table; `list`,
    `listlen`, the list. Out: the bytes of the table used.
    No code in either game calls it.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetFcacheDvd
 int ADXPS2_SetFcacheDvd(AdxFcachePrm *prm, char *list, int listlen) {
     int size = 0;
@@ -105,9 +96,7 @@ int ADXPS2_SetFcacheDvd(AdxFcachePrm *prm, char *list, int listlen) {
 
 /* Sets how the disc is read and the starting folder; with nothing given, the defaults.
    No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetRdModeDvd
 void ADXPS2_SetRdModeDvd(AdxDvdFsPrm *prm) {
     if (prm != 0) {
@@ -123,9 +112,7 @@ void ADXPS2_SetRdModeDvd(AdxDvdFsPrm *prm) {
    No code in either game calls it.
    Name: from Digimon World 4's decomp (CRI's own name); the symbol lists call it ADXPS2_IsExistFcacheDvd (Monster
    Hunter's symbol table).
-   How the games differ: File 2 also has its own copy in adxdvd_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in adxdvd_f2.c. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_IsExistFileDvd
 int ADXPS2_IsExistFileDvd(const char *fname) {
     return dvCiIsExistFcache(fname);
@@ -134,9 +121,7 @@ int ADXPS2_IsExistFileDvd(const char *fname) {
 /* Chooses the layer of a two-layer disc that files are looked up on.
    No code in either game calls it.
    Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in adxdvd_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in adxdvd_f2.c. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetDvdLayer
 void ADXPS2_SetDvdLayer(unsigned int layer) {
     dvCiSetDvdLayer(layer);
@@ -145,9 +130,7 @@ void ADXPS2_SetDvdLayer(unsigned int layer) {
 /* Gives the layer of a two-layer disc that files are looked up on.
    No code in either game calls it.
    Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in adxdvd_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in adxdvd_f2.c. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_GetDvdLayer
 int ADXPS2_GetDvdLayer(void) {
     return dvCiGetDvdLayer();
@@ -156,9 +139,7 @@ int ADXPS2_GetDvdLayer(void) {
 /* Moves the disc drive's head to a block ahead of time.
    No code in either game calls it.
    Name: from Digimon World 4's decomp (CRI's own name).
-   How the games differ: File 2 also has its own copy in adxdvd_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in adxdvd_f2.c. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SeekDvd
 int ADXPS2_SeekDvd(int lsn) {
     return dvCiSetSeekPos(lsn);
@@ -168,9 +149,7 @@ int ADXPS2_SeekDvd(int lsn) {
    the playing work, the file work and the main work run as three separate rounds; off, one round does all three.
    The source tag below names a different function: the donor's function whose code is the same as this one's.
    No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxdvd.c ADXT_SetSrdRmodeSw (the same bytes as this function, under the donor's name)
 void ADXT_ConfigVsyncSvr(int sw) {
     adxt_vsync_svr_flag = sw;

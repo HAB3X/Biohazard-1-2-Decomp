@@ -4,61 +4,59 @@
 
 #include "common.h"
 #include "room_model_push_and_sway_f2.h"
+#include "room_objects.h"
 
 /* Updates the model of a thing: starts it moving when a push begins, with its place in the grid and the message for the
    others, and keeps the thing where the model is.
-   Runs as entries 0, 1, 2 and 3 of the table that Grid_CreateActor reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 0, 1, 2 and 3 of the table that Grid_CreateActor reads. */
 void RoomModel_UpdatePushed(PushedModel *t) {
-    RoomObjRec *r = &gRoomObjects[t->slot];
+    RoomExtraSlot *r = &gRoomObjects[t->slot];
 
     if (t->flags & 8) {
         t->visible = 0;
     } else {
         t->visible = 1;
     }
-    if (r->unk25 > 0) {
+    if (r->pushNeed > 0) {
         if (r->flags & 2) {
-            if (r->unk30 != 0) {
-                Grid_GetFootprintCorners(r, r->unk30);
+            if (r->area != 0) {
+                Grid_GetFootprintCorners(r, r->area);
             }
-            RoomModel_StepPushed((ActorF2 *)t, r);
+            RoomModel_StepPushed(t, r);
         } else if (r->flags & 0x80) {
-            switch (r->unk1B) {
+            switch (r->move) {
             case 1:
-                r->unk17++;
+                r->y++;
                 break;
             case 2:
-                r->unk16++;
+                r->x++;
                 break;
             case 4:
-                r->unk17--;
+                r->y--;
                 break;
             case 8:
-                r->unk16--;
+                r->x--;
                 break;
             }
             if (get_session_mode_byte() == 1) {
-                if ((r->unk27 & (1 << D_47BD33[gGame.playerNo].v)) && r->index == D_47C9F0[gGame.playerNo].v &&
-                    (D_47C8E8[gGame.playerNo].v & 0x20000000)) {
+                if ((r->pushers & (1 << D_47BD33[gGame.playerNo].v)) && r->index == D_47C9F0[gGame.playerNo].v &&
+                    (gPlayers[gGame.playerNo].status & 0x20000000)) {
                     Char_SendOwnUpdate(&gPlayers[gGame.playerNo], 9);
                 }
             }
-            if (r->unk34 != 0 && r->unk38 != 0) {
-                Grid_GetSideAreaQuads(r, r->unk34, r->unk38);
+            if (r->sideAreaA != 0 && r->sideAreaB != 0) {
+                Grid_GetSideAreaQuads(r, r->sideAreaA, r->sideAreaB);
             }
-            if (r->unk3C != 0) {
-                Grid_BuildFootprintQuad(r, r->unk3C);
+            if (r->topArea != 0) {
+                Grid_BuildFootprintQuad(r, r->topArea);
             }
-            t->dir = r->unk1B;
+            t->dir = r->move;
             t->step = 0;
             r->flags &= ~0x80;
             r->flags |= 2;
             D_0024B1A0 = 1;
         }
-        r->at = t->at;
+        *(Vec3 *)r->pos = t->at;
     }
     if (t->flags & 8) {
         t->drawnAt = t->at;
@@ -66,17 +64,13 @@ void RoomModel_UpdatePushed(PushedModel *t) {
 }
 
 /* Moves a thing by 50 units the way it is pushed: faster for a strong character, and faster still for two.
-   Runs when RoomModel_UpdatePushed calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void RoomModel_StepPushed(ActorF2 *t, RoomObjRec *s) {
-    DrawObjFull *o = (DrawObjFull *)t;
+   Runs when RoomModel_UpdatePushed calls it. */
+void RoomModel_StepPushed(PushedModel *t, RoomExtraSlot *s) {
     f32 speed = 0.0f;
     u32 i;
 
     for (i = 0; i < D_0024AFCC; i++) {
-        if (s->unk27 & (1 << i)) {
+        if (s->pushers & (1 << i)) {
             if (speed != 0.0f) {
                 speed = 2.5f;
             } else {
@@ -87,33 +81,33 @@ void RoomModel_StepPushed(ActorF2 *t, RoomObjRec *s) {
     if (speed == 0.0f) {
         speed = 1.0f;
     }
-    switch (t->act[0]) {
+    switch (t->step) {
     case 0:
-        t->act[0]++;
-        t->timer0 = (u32)(50.0f / speed);
-        o->motionTracks[1].weight = 0.0f;
-        request_bank2_sound_unremapped(&s->at, 0x1B, Grid_GetPushSoundF2(s->index));
+        t->step++;
+        t->left = (u32)(50.0f / speed);
+        t->moved = 0.0f;
+        request_bank2_sound_unremapped(s->pos, 0x1B, Grid_GetPushSoundF2(s->index));
     case 1:
-        switch (t->unk5) {
+        switch (t->dir) {
         case 1:
-            o->motionTracks[1].endFrame += speed;
+            t->at.z += speed;
             break;
         case 2:
-            *(f32 *)&o->motionTracks[0].unk1C += speed;
+            t->at.x += speed;
             break;
         case 4:
-            o->motionTracks[1].endFrame -= speed;
+            t->at.z -= speed;
             break;
         case 8:
-            *(f32 *)&o->motionTracks[0].unk1C -= speed;
+            t->at.x -= speed;
             break;
         }
-        o->motionTracks[1].weight += speed;
-        if (--t->timer0 <= 0) {
-            t->act[0]++;
+        t->moved += speed;
+        if (--t->left <= 0) {
+            t->step++;
         }
-        if (o->motionTracks[1].weight > 50.0f + speed) {
-            t->act[0] = 0xFF;
+        if (t->moved > 50.0f + speed) {
+            t->step = 0xFF;
         }
         break;
     default:
@@ -124,10 +118,7 @@ void RoomModel_StepPushed(ActorF2 *t, RoomObjRec *s) {
 
 /* Moves a model of the room up and down by a table of keys, two keys' frames at a time at the half frame rate, with a
    sound at both ends.
-   Job_ShowModelsTurnAndMove hands it on to be run.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Job_ShowModelsTurnAndMove hands it on to be run. */
 void ModelTask_MoveByKeys(SwayTask *t) {
     s8 n;
     RoomModelMats *room = &D_00470090;

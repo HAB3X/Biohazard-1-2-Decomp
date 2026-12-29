@@ -2,7 +2,7 @@
 /* BOTH GAMES | menus > inventory map and files > player_status_bytes.c */
 /* The in-game menu's row of players: which players the menu lists, and for each one the picture of how badly hurt
    they are and how far the virus has got. Part of GAME.BIN, the program with the gameplay.
-   Games: Both games.
+
    Versions: Japanese. File 2 keeps the "out of the game" marks in other bits of a player's status. */
 
 #include "common.h"
@@ -32,9 +32,7 @@ extern PlayerRecord gPlayers[];
    What goes in: the player's number (0 to 3). Nothing comes out.
    The "out of the game" marks sit at other places in the status number in each game (File 1: the marks in 0x4A0;
    File 2: those in 0x70).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void refresh_player_ui_status_bytes(s32 player) {
     PlayerRecord *rec;
     u32 flags;
@@ -81,17 +79,14 @@ extern u32 gCharacterCount;      /* how many players */
    What the player sees. The menu shows up to four players. You are always first. The others follow in player order,
    but only those the game lets you see: in an online game (session mode 1), a player who is out is listed only when
    in the room the game is showing (gOptionsRoom), and anyone else only when the online part of the game says that
-   player may be shown (test_any_room_owner_by_session_mode; what it checks is not known yet); in every other kind
+   player may be shown (Session_IsPlayerInRoom; what it checks is not known yet); in every other kind
    of game, only players in the room the game is showing.
 
    When the game runs it. Each frame the item page of the menu is drawn (update_item_page).
 
    What it leaves behind: gUiScreen->players, four entries, each a player's number or 0xFF for an empty place; and
    the condition pictures of every listed player (refresh_player_ui_status_bytes).
-   File 2 tests its own "out of the game" marks (those in 0x70, in place of 0x4A0).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   File 2 tests its own "out of the game" marks (those in 0x70, in place of 0x4A0). */
 void rebuild_menu_player_list(void) {
     s32 n;
     s32 i;
@@ -116,7 +111,7 @@ void rebuild_menu_player_list(void) {
                     refresh_player_ui_status_bytes(i);
                     n++;
                 }
-            } else if (test_any_room_owner_by_session_mode(i) == 1) {
+            } else if (Session_IsPlayerInRoom(i) == 1) {
                 /* Anyone else is listed when this test passes. */
                 gUiScreen->players[n] = i;
                 refresh_player_ui_status_bytes(i);

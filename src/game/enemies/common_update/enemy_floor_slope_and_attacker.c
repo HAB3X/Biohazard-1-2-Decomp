@@ -4,10 +4,7 @@
    finding who hit it, answering a hit, and moving all the enemies each frame.
 
    The function that moves every enemy settles each on its floor; Enemy_UpdateFloorAndSlope does it for the types
-   that lean on slopes. Two functions find who hit an enemy and answer the hit.
-
-   Games: Both games.
-   Versions: Japanese. */
+   that lean on slopes. Two functions find who hit an enemy and answer the hit. */
 
 #include "common.h"
 #include "ver.h"
@@ -44,10 +41,7 @@ u16 Char_LookUpMotionVariant(Thing *t, u16 id);
    heading and the way the floor tips down: under 67.5 degrees the answer is -1 (facing down the slope), 67.5 to 112.5
    degrees 0 (facing across it), more than that 1 (facing up it). Where the floor is not a slope (its floor kind is
    not 1, the sloped kind), the answer is 0.
-   Called when an enemy is put on its floor (Enemy_UpdateFloorAndSlope); slope-walking enemies lean to match.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called when an enemy is put on its floor (Enemy_UpdateFloorAndSlope); slope-walking enemies lean to match. */
 s8 Enemy_ClassifySlopeFacing(Thing *t, f32 *p) {
     f32 v[3];
     f32 n[4];
@@ -91,10 +85,7 @@ s8 Enemy_ClassifySlopeFacing(Thing *t, f32 *p) {
 
 /* Turns the enemy's heading by the given difference when that is within one step either way (returns 1), else by one
    step toward it (returns 0).
-   Runs each frame an enemy turns; you see it swing round by up to one step a frame (angles: 0x10000 is a full turn).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs each frame an enemy turns; you see it swing round by up to one step a frame (angles: 0x10000 is a full turn). */
 u8 Enemy_TurnBy(Actor *t, s16 diff, s16 step) {
     u8 r;
 
@@ -118,10 +109,7 @@ u8 Enemy_TurnBy(Actor *t, s16 diff, s16 step) {
    sets the enemy's floor kind to 1 (sloped); File 1 also sets it to 0 when the answer is flat, File 2 leaves it as it
    was.
    Runs every frame for zombies (type 1), type 41 (caprado's notes call it the Tyrant) and type 45 (a File 2 zombie
-   kind); you see them lean on slopes.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   kind); you see them lean on slopes. */
 void Enemy_UpdateFloorAndSlope(Thing *t, s8 *s) {
     f32 p[3];
     f32 v[4];
@@ -176,10 +164,7 @@ void Enemy_UpdateFloorAndSlope(Thing *t, s8 *s) {
    its type (a type with 0 there never does this) and for 5 seconds on a second timer, and its interest in them is
    set to the highest value (8191). Returns whether it did.
    Runs from an enemy's update; you see it turn on that player. Play runs at 30 frames a second: each second is
-   counted as 60 divided by the frame step (2 in play), 30 frames.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   counted as 60 divided by the frame step (2 in play), 30 frames. */
 s32 Enemy_FollowPendingTarget(Thing *t) {
     s16 n;
     DrawObjFull *p;
@@ -194,7 +179,7 @@ s32 Enemy_FollowPendingTarget(Thing *t) {
     }
     Enemy_ForgetTargets(t);
     t->targetHoldFrames = n * (s16)(60 / gFrameStep);
-    FIELD(t, s16, VER(0xC32, 0xC50)) = 300 / gFrameStep;
+    FIELD(t, s16, ENM_VER(0xC32, 0xC50)) = 300 / gFrameStep;
     t->enemyFlags |= 0x20;
     p = &gPlayers[t->targetIndex];
     if (p->type == ACTOR_TYPE_PLAYER) {
@@ -209,10 +194,7 @@ s32 Enemy_FollowPendingTarget(Thing *t) {
 }
 
 /* Clears the follow flag of an enemy set.
-   Called when a set's enemy has taken its new target.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called when a set's enemy has taken its new target. */
 void EnemySet_ClearFollowFlag(EnemySet *set) {
     set->dead &= ~0x20;
 }
@@ -221,10 +203,7 @@ void EnemySet_ClearFollowFlag(EnemySet *set) {
    kind and number kept with the hit: a player, an NPC, the enemy of an enemy set, a flying shot, or one of the 32
    objects in the game's object list). When the hit has no such owner, it takes whatever hit the enemy directly, read
    the same way. It answers none when that is no longer in play.
-   Called when an enemy is hit (Enemy_RunHitReaction).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called when an enemy is hit (Enemy_RunHitReaction). */
 void *Enemy_FindAttacker(Thing *t) {
     void *p = NULL;
     u8 i;
@@ -290,10 +269,7 @@ void *Enemy_FindAttacker(Thing *t) {
 
 /* Answers a hit: remembers who or what hit the enemy, runs the hit effect for the kind of hit (from the table of hit
    effects, one per kind) and sets back to 0 a frame counter the attacker keeps (what it counts is not known yet).
-   Runs when an enemy is hit; you see the hit's effect.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when an enemy is hit; you see the hit's effect. */
 void Enemy_RunHitReaction(Thing *t, s32 a) {
     void *p = Enemy_FindAttacker(t);
 
@@ -305,10 +281,7 @@ void Enemy_RunHitReaction(Thing *t, s32 a) {
 /* Moves every enemy, by what carries it or into the walls, then puts it on its floor. Zombies (type 1), type 41
    (caprado's notes call it the Tyrant) and type 45 (a File 2 zombie kind) find their floor with
    Enemy_UpdateFloorAndSlope, so they lean on slopes.
-   Runs every frame for all enemies; you see them stay on the ground.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame for all enemies; you see them stay on the ground. */
 void Enemy_MoveAllOntoFloor(void) {
     Thing *t;
     u8 kind;
@@ -323,13 +296,13 @@ void Enemy_MoveAllOntoFloor(void) {
         }
         switch (t->kind) {
         case 1:
-            Enemy_UpdateFloorAndSlope(t, (s8 *)t + VER(0xD44, 0xD5C));
+            Enemy_UpdateFloorAndSlope(t, (s8 *)t + ENM_VER(0xD44, 0xD5C));
             break;
         case 0x29:
-            Enemy_UpdateFloorAndSlope(t, (s8 *)t + VER(0xD38, 0xD50));
+            Enemy_UpdateFloorAndSlope(t, (s8 *)t + ENM_VER(0xD38, 0xD50));
             break;
         case 0x2D:
-            Enemy_UpdateFloorAndSlope(t, (s8 *)t + VER(0xD24, 0xD3C));
+            Enemy_UpdateFloorAndSlope(t, (s8 *)t + ENM_VER(0xD24, 0xD3C));
             break;
         default:
             Char_FindFloor(&t->actor, t->pos, 0xFF);
@@ -347,9 +320,7 @@ void Enemy_MoveAllOntoFloor(void) {
 /* Picks at random one animation from a list of animation numbers, among the first 16 that this enemy has (a number
    it lacks is skipped); 0 when it has none of them. The list ends with the number 65535.
    Called by enemy steps that play one of several animations, so the enemy does not always move the same way.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 pick_random_available_motion(Thing *t, u16 *list) {
     u16 ok[16];
     s32 n = 0;
@@ -369,10 +340,7 @@ s32 pick_random_available_motion(Thing *t, u16 *list) {
 /* Counts frames for an enemy that this machine runs and returns 1 about once a second, 0 otherwise. It returns 1 when
    the count passes 60 divided by the frame step: at the normal 30 frames a second (frame step 2) that is on the
    31st frame, so once every 31 frames.
-   Called by enemy steps that do something once a second.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by enemy steps that do something once a second. */
 s32 Enemy_TickEverySecond(Thing *t) {
     u8 n;
 

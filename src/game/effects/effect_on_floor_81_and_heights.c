@@ -1,10 +1,9 @@
 /* BOTH GAMES | game > effects > effect_on_floor_81_and_heights.c */
 /* Effects on floors and in water: an effect on a floor of collision kind 0x81, the water splash a falling character
-   makes, and the height noted when a player starts to fall.
-   Games: Both games.
-   Versions: Japanese. */
+   makes, and the height noted when a player starts to fall. */
 
 #include "common.h"
+#include "effect_switches.h"
 #include "thing.h"
 #include "effect.h"
 #include "character.h"
@@ -22,10 +21,7 @@
    becomes the effect's size: it is written into the effect's three speed numbers, and the effect's switch 4 is set,
    which tells the effect to read them as a size instead. An enemy's animation event (Enemy_SpawnFloorEffectAtFrame)
    calls it.
-   @bug: the spawn gives NULL when the effect pool is full, and the size write does not test for it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   @bug: the spawn gives NULL when the effect pool is full, and the size write does not test for it. */
 void Effect_SpawnSurfaceEffectOnFloor(u8 *pos, f32 *scale, s32 kind) {
     Vec3 p;
     u8 floor;
@@ -35,23 +31,19 @@ void Effect_SpawnSurfaceEffectOnFloor(u8 *pos, f32 *scale, s32 kind) {
     p.y = Coll_GetFloorHeight(&p.x, &floor, 0x81);
     if (floor == 0x81) {
         e = Effect_SpawnSurfaceEffect(NULL, kind, &p.x);
-        /* @bug: the spawn returns NULL when the effect pool is full; the write below has no test. */
         if (scale != NULL) {
-            *(Vec3 *)e->velocity = *(Vec3 *)scale;
-            e->unk23E |= 4;
+            e->size = *(Vec3 *)scale;
+            e->placeFlags |= EFFECT_PLACE_SCALED;
         }
     }
 }
 
-/* Notes the height a player (number 0 to 3) is at, in a table of four heights, one for each player (D_0070E4C0), as
-   they start to fall; the water splash later
-   sizes itself from it. The fall steps call it (Actor_StepFall, Player_DropIntoWater).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Notes the height a player (number 0 to 3) is at, in a table of four heights, one for each player
+   (gPlayerFallStartHeight), as they start to fall; the water splash later sizes itself from it. The fall steps call it
+   (Actor_StepFall, Player_DropIntoWater). */
 void Effect_RecordHeight(Actor *t) {
     if (t->kind < 4) {
-        D_0070E4C0[t->kind] = t->pos[1];
+        gPlayerFallStartHeight[t->kind] = t->pos[1];
     }
 }
 
@@ -60,13 +52,10 @@ void Effect_RecordHeight(Actor *t) {
 /* Makes the splash you see and hear when a character falls into water or moves in it. which 1: a splash sound and
    two splashes (surface effects 1 and 4) at the water's height, sized 1 to 2 times by how far they fell (each 100 game
    units of fall adds one size); which 0x12: two ripples (surface effects 3 and 1) 110 game units ahead while the
-   character stands in water. Each splash gets switch 4, which makes it read its three speed numbers as its size. The
+   character stands in water. Each splash gets switch 4, which makes it read its size. The
    fall steps and the animation events (MotEvent_Effect) call it.
    Code note: built with the compiler's optimisation turned down to level 3, as the original was, so it rebuilds
-   exactly (match: the #pragma lines around it).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   exactly (match: the #pragma lines around it). */
 void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which) {
     Vec3 p;
     f32 s;
@@ -83,7 +72,7 @@ void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which) {
         p.z = o->unk38[2];
         Effect_GetSpawnPoint(&p.x, o, 0xFF, 0.0f, 0.0f);
         request_bank2_sound_remapped(&p.x, 0x23);
-        s = (D_0070E4C0[o->kind] - s) / 100.0f;
+        s = (gPlayerFallStartHeight[o->kind] - s) / 100.0f;
         if (s < 1.0f) {
             s = 1.0f;
         } else if (s > 2.0f) {
@@ -91,13 +80,13 @@ void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which) {
         }
         e = Effect_SpawnSurfaceEffect(o, which, &p.x);
         if (e != NULL) {
-            e->unk23E |= 4;
-            e->velocity[0] = e->velocity[1] = e->velocity[2] = s;
+            e->placeFlags |= EFFECT_PLACE_SCALED;
+            e->size.x = e->size.y = e->size.z = s;
         }
         e = Effect_SpawnSurfaceEffect(o, 4, &p.x);
         if (e != NULL) {
-            e->unk23E |= 4;
-            e->velocity[0] = e->velocity[1] = e->velocity[2] = s;
+            e->placeFlags |= EFFECT_PLACE_SCALED;
+            e->size.x = e->size.y = e->size.z = s;
         }
         break;
     /* standing in water: two ripples ahead */
@@ -118,10 +107,7 @@ void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which) {
 /* Works out where an effect starts on a character: at the character, or at one joint (a moving point of the model's
    skeleton, number node; 0xFF: none, use the character's own place), plus an offset x, z turned the way the character
    faces. The caller sets out's height first; this adds 3 game units to it.
-   Eff_SpawnWaterSplash uses it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Eff_SpawnWaterSplash uses it. */
 void Effect_GetSpawnPoint(f32 *out, Character *actor, s32 node, f32 x, f32 z) {
     Vec3 off = {0};
     u8 n;

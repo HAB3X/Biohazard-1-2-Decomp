@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define setD4_CHCR setD4_CHCR_IpuInit
 #include "sdk/eetypes_2.h"	/* u_char ... u_long, and the one 128-bit type */
@@ -22,9 +21,7 @@ void setD4_CHCR(u_int val);
 
 /* Starts the console's movie chip (the IPU, which unpacks movie pictures). The movie player calls it before a movie
    plays.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SOCOM2 src/lib/sdk/ipu_init.c sceIpuInit
 void sceIpuInit(void)  {
 	/* Step 1. Stop the data channel that feeds the chip, and reset the chip. */

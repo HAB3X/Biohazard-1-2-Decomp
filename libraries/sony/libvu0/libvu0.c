@@ -3,12 +3,9 @@
 /* From Kingdom Hearts' decomp (ethteck/kh1, used with the owner's permission): src/lib/libvu0.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_8.h"
-#include "sdk/libvu0.h"
-#include "sdk/eeregs_3.h"
 
 /* Works out the sine and cosine of an angle on the maths co-processor (VU0, a helper chip that does four sums at
    once), with a short sum of powers that is accurate enough for drawing. Only the library's own rotation functions
@@ -22,9 +19,7 @@
    Steps: (1) load the four fixed numbers of the sum; (2) call the input a and work out a times a; (3) build a, a
    cubed, and a to the powers 5, 7 and 9, each times its fixed number, and add them up: that sum is the sine of a,
    which is the cosine of the angle; (4) copy it to the cosine's place; (5) the sine's size is the square root of 1
-   minus the cosine squared; (6) give it the angle's sign.
-   Games: Both games.
-   Versions: Japanese. */
+   minus the cosine squared; (6) give it the angle's sign. */
 // src: KH1ETHTECK src/lib/libvu0.c _sceVu0ecossin
 void _sceVu0ecossin(f32 t)  {
     __asm__ __volatile__("          \n\

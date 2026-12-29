@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > menus_title_screen_f2_decls.h */
+/* FILE 2 ONLY | include > menus_title_screen_f2_decls.h */
 #ifndef MENUS_TITLE_SCREEN_F2_DECLS_H
 #define MENUS_TITLE_SCREEN_F2_DECLS_H
 
@@ -22,7 +22,7 @@ void Select_ShowElem89(SelectWork *w);
 void hide_scenario_wheel_arrows(SelectWork *s);
 void step_scenario_wheel_turn(SelectWork *s, s32 dir);
 void start_scenario_wheel_turn(SelectWork *s, s32 dir);
-void setup_rank_elements(SelectWork *w);
+void SelectScreen_SetUpEventList(SelectWork *w);
 void func_00552B70(void *w);
 void flush_dma_and_frames(void);
 

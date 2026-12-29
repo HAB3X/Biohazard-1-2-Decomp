@@ -1,5 +1,6 @@
 /* FILE 2 ONLY | menus > character select > submain_const_tables_f2.c */
-/* SUBMAIN.BIN: initialized character select and menu constants. */
+/* SUBMAIN.BIN: the scenarios' numbers by place, the level of each logged event, which event lists a scenario uses,
+   score factors, the paths of the enemies' motion tables, and the movies' file names and debug texts. */
 #include "common.h"
 
 u8 D_00358EE8[32] = {

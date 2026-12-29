@@ -8,12 +8,9 @@
 #pragma push
 /* match: only level 4 gives the original's registers for the player's place in the tables and the loops */
 #pragma optimization_level 4
-/* Fills the cells of a player's page with the items carried: the name of the character, each item with its picture, and
-   where the cursor starts. Someone who is out of the game shows what was kept of them. With reset 1 it clears the whole
-   screen first.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Fills the cells of a player's page with the items carried: the name of the character, each item with its picture, how
+   many cells there are, and which item is in hand. Someone who is out of the game shows what was kept of them. With
+   reset 1 it clears the whole screen first. */
 void Menu_LoadPlayerItems(UiScreen *scr, s32 player, s32 reset) {
     DrawObjFull *o;
     s32 nameIdx;
@@ -37,13 +34,13 @@ void Menu_LoadPlayerItems(UiScreen *scr, s32 player, s32 reset) {
         strcpy(gUiScreen->names[player], get_alternate_character_name(nameIdx));
     }
     cell = (InvCell *)&scr->items[player][0];
-    ((s16 *)scr->storageCursor)[player] = -1;
+    scr->handItem[player] = -1;
     if (player != gGame.playerNo && (o->status & 0x4A0)) {
         gPlayerItemsHidden[player] = 1;
-        gUiScreen->itemCursor[player] = 8;
+        gUiScreen->itemCount[player] = 8;
         i = 0;
         deadSlots = ((u8 (*)[8])&gWorldState)[player];
-        for (; i < gUiScreen->itemCursor[player]; i++, cell++) {
+        for (; i < gUiScreen->itemCount[player]; i++, cell++) {
             /* match: bankIds[player][i], with its offset added last, as the original does */
             u8 *slotPtr = &((WorldState *)&deadSlots[i])->bankIds[0][0];
 
@@ -68,10 +65,10 @@ void Menu_LoadPlayerItems(UiScreen *scr, s32 player, s32 reset) {
     } else {
         gPlayerItemsHidden[player] = 0;
         if (player != gGame.playerNo && o->character == CHARACTER_YOKO) {
-            handOut = (s16 *)&scr->storageCursor[player];
+            handOut = &scr->handItem[player];
             i = 0;
-            gUiScreen->itemCursor[player] = 8;
-            for (; i < gUiScreen->itemCursor[player]; i++, cell++) {
+            gUiScreen->itemCount[player] = 8;
+            for (; i < gUiScreen->itemCount[player]; i++, cell++) {
                 if (i < 4) {
                     cell->present = (o->items[i] != 0);
                 } else {
@@ -102,10 +99,10 @@ void Menu_LoadPlayerItems(UiScreen *scr, s32 player, s32 reset) {
                 }
             }
         } else {
-            handOut2 = (s16 *)&scr->storageCursor[player];
+            handOut2 = &scr->handItem[player];
             i = 0;
-            gUiScreen->itemCursor[player] = 4;
-            for (; i < gUiScreen->itemCursor[player]; i++, cell++) {
+            gUiScreen->itemCount[player] = 4;
+            for (; i < gUiScreen->itemCount[player]; i++, cell++) {
                 u8 *slotPtr = &o->items[i];
 
                 cell->present = (*slotPtr != 0);

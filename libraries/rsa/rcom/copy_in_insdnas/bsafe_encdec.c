@@ -8,20 +8,16 @@
    algorithm record and key record are explained in libraries/README.md. The values: the chooser is the list of
    versions (implementations) of each algorithm the caller allows; the random record is an optional random-number
    maker, used by scramblers that add random filling; the cancel check is a function long sums call now and then, so
-   a caller can stop them.
-   Games: File 2 only.
-   Versions: Japanese. */
+   a caller can stop them. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_encdec.c
 #include "rcom/bsafe.h"
 
 /* Starts scrambling: checks the algorithm record and the key record, then starts the algorithm with the key, picking
    its version from the chooser. Out: 0, or an error. Runs during the DNAS check, before it scrambles a message.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0/bsafe_encdec.c
-int B_EncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, BsafeAlgorithmObj *surrender)
+int B_EncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, void *surrender)
 {
     int status = AlgorithmWrapCheck(obj);
     if (status != 0)
@@ -35,9 +31,7 @@ int B_EncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, Bsafe
 /* Scrambles more data: checks the algorithm record and the optional random record, then passes the data on. Out: 0,
    or an error.
    Not built into the game: INSDNAS's own copy is func_006C2AE0, in func_00BF3020_f2.c.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_EncryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
                      void *input, unsigned int inputLen, BsafeAlgorithmObj *randomAlg, void *surrender)
 {
@@ -52,9 +46,7 @@ int B_EncryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, 
 
 /* Finishes scrambling: checks the algorithm record and the optional random record, then writes the last output. Out:
    0, or an error. Runs during the DNAS check, when a scrambled message ends.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_EncryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
                     BsafeAlgorithmObj *randomAlg, void *surrender)
 {
@@ -70,10 +62,8 @@ int B_EncryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, u
 /* Starts unscrambling: checks the algorithm record and the key record, then starts the algorithm with the key,
    picking its version from the chooser. Out: 0, or an error. Runs during the DNAS check, before it unscrambles a
    message.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
-int B_DecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, BsafeAlgorithmObj *surrender)
+   Name: RSA's, from the RCOM source in open-bn. */
+int B_DecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, void *surrender)
 {
     int status = AlgorithmWrapCheck(obj);
     if (status != 0)
@@ -87,9 +77,7 @@ int B_DecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, Bsafe
 /* Unscrambles more data: checks the algorithm record and the optional random record, then passes the data on. Out:
    0, or an error.
    Not built into the game: INSDNAS's own copy is func_006C2D08, in func_00BF3020_1_f2.c.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_DecryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
                      void *input, unsigned int inputLen, BsafeAlgorithmObj *randomAlg, void *surrender)
 {
@@ -104,9 +92,7 @@ int B_DecryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, 
 
 /* Finishes unscrambling: checks the algorithm record and the optional random record, then writes the last output.
    Out: 0, or an error. Runs during the DNAS check, when an unscrambled message ends.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_DecryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
                     BsafeAlgorithmObj *randomAlg, void *surrender)
 {

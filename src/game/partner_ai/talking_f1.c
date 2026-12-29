@@ -13,10 +13,7 @@
    other. The remaining situations call ad-lib 0xB instead of the table's, by the third column's chance. Delays are
    in frames, 30 a second. Ad-libs 0xA and 0xB (10 and 11) are two of the game's stock calls; which words each one
    says is not mapped yet. The talk tables: gAdLibChance (each character's chance, in 100, to speak at all),
-   gAdLibNumber (the ad-lib), gAdLibDelay (its delay) and gAdLibExtra (the chance, in 100, to say ad-lib 11 instead).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   gAdLibNumber (the ad-lib), gAdLibDelay (its delay) and gAdLibExtra (the chance, in 100, to say ad-lib 11 instead). */
 #include "partner_ai.h"
 #include "partner_ai_talking.h"
 
@@ -31,10 +28,7 @@
        ad-lib 0xB by the extra chance (gAdLibExtra);
      5 to 8 (answers to the player's ad-libs 2, 4, 5, 8): the table's ad-lib by chance when its strongest wish
        (weights) is the situation's goal; ad-lib 0xB when that is goal 3, else ad-lib 0xA;
-     12: always the table's.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+     12: always the table's. */
 void Partner_QueueAdLib(DrawObjFull *obj, u32 what) {
     s8 *chances;
     s32 i;
@@ -100,12 +94,9 @@ void Partner_QueueAdLib(DrawObjFull *obj, u32 what) {
    100), raised by 30 per cent (the number kept at D_00239E34) while the player is in danger and cut by 30 per cent
    (D_00239D80) while the partner is. With oncePerRoom set: its once-a-room chance instead, never while it sees
    enemies, and after a failed roll not again in the same room (the failed room is kept in unk107C).
-   Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. Code note: the answer is kept in
-   `hit` and given back at the end, in the original's order.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   Written this way so it rebuilds the original exactly; the game plays the same. Code note: the answer is kept in
+   `hit` and given back at the end, in the original's order. */
 s32 Partner_RollObeyAdLib(DrawObjFull *obj, DrawObjFull *player, s32 oncePerRoom) {
     f32 chance;
     s32 percent;

@@ -4,10 +4,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count frames, 30 a second in play; a count written as 60 / gFrameStep is one second in frames (gFrameStep is
-   2 at 30 frames a second). Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   2 at 30 frames a second). Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -42,16 +39,13 @@ void Enemy_SendChangedMessage(Thing *t, s32 a);
    is within 200 game units and almost behind it (more than about 135 degrees, 0x6000, to either side), it makes a half
    turn (motion 0x1C) and goes on. Goes to step 0 when it loses the target and to step 3 (the chase) when its timer
    runs out.
-   How the games differ: File 2 also puts it on the floor each frame (noFloor, the byte at 0xBBD of File 2's record,
-   set to 0) and uses its own motion and attack routines.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also puts it on the floor each frame (noFloor 0) and uses its own motion and attack
+   routines. */
 void AlphaHunter_ApproachTarget(Thing *t) {
     s32 frames;
 
 #ifdef VERSION_F2
-    ((u8 *)t)[0xBBD] = 0;   /* File 2 clears this byte every frame */
+    t->noFloor = 0;
 #endif
     switch (t->act[2]) {
     case 0:
@@ -63,11 +57,11 @@ void AlphaHunter_ApproachTarget(Thing *t) {
         break;
     case 1:
         /* The short wait first; after it, try an attack each frame. */
-        if (*(s16 *)t->unkC != 0) {
-            frames = *(s16 *)t->unkC - 1;
-            *(s16 *)t->unkC = frames;
+        if (t->timer0 != 0) {
+            frames = t->timer0 - 1;
+            t->timer0 = frames;
             if ((s16)frames <= 0) {
-                *(s16 *)t->unkC = 0;
+                t->timer0 = 0;
             }
         } else if (AlphaHunter_TryStartAttack(t) != 0) {
             AlphaHunter_ClearAim(t);
@@ -113,12 +107,9 @@ void AlphaHunter_ApproachTarget(Thing *t) {
    All the while nothing can hit it and players' aim and partners skip it (enemyFlags 1 and 0x200; 8 not known yet).
    Its push weight (how hard it is to shove) is 100 until it has appeared; then it gets its normal weight back.
    Runs every frame it is in that step.
-   Name: worked out from what it does.
 
    How the games differ: File 2 keeps the fade in other bytes (0xCBA and 0xCBB) and does not call
-   Effect_SpawnCeilingDebris.
-   Games: Both games.
-   Versions: Japanese. */
+   Effect_SpawnCeilingDebris. */
 void AlphaHunter_AppearAfterDelay(Thing *t) {
     s32 frames;
 
@@ -137,7 +128,7 @@ void AlphaHunter_AppearAfterDelay(Thing *t) {
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
-            t->unkC2B = 0;
+            t->hiddenStep = 0;
             Enemy_SendChangedMessage(t, 0x32);
         }
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */

@@ -4,10 +4,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
-   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "common.h"
 #include "object.h"
@@ -29,12 +26,9 @@ void Licker_SetMotionF2(Thing *o, s32 motion, f32 start);
    you see it for params[5] seconds (a number set by the room) in motion 6, its shown pose. Then it hides for good
    (hidden step 5) and, online, tells the other players so.
    Pieces (act[2], the part of the step it is in): 0 hide it; 1 wait for the release; 2 show it and count down;
-   3 stay hidden.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   3 stay hidden. */
 void Licker_HiddenSignalStep(Thing *t) {
-    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nobody pushes it */
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
@@ -69,16 +63,14 @@ void Licker_HiddenSignalStep(Thing *t) {
 /* Starts one of the licker's idle steps of action 1 (moving about). It runs when the licker has nothing worth chasing:
    after a step ends or when its target interests it too little. You see it stand, walk its route, look round or turn
    on the spot. Steps by chance, out of 8: walk the route (step 1) 3; look around (step 2) 1; spin on the spot (step 3)
-   2; the plain idle (step 0) 2. A licker that is not in action 1, step 0 takes the plain idle.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   2; the plain idle (step 0) 2. A licker that was not in step 0 (of any action) takes the plain idle. */
 void Licker_PickIdleStep(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     t->act[0] = LICKER_ACT_RUN_MOVING_ACTION;
     t->act[2] = 0;
     t->act[3] = 0;
+    /* @bug: act[0] was set just above, so this looks only at the step; File 1 tests the action it had. */
     if (t->act[0] == LICKER_ACT_RUN_MOVING_ACTION && t->act[1] == 0) {
         switch (random_number(1) & 7) {
         case 0:
@@ -112,10 +104,7 @@ void Licker_PickIdleStep(Thing *t) {
    you see it start a chase, an attack or a turn. A target that interests it little (interest below 250; interest is a
    score that builds while it senses you, 4000 is strong) sends it back to idling. A chase or close move toward a
    target more than 0x800 (about 11 degrees; 0x10000 is a full turn) to either side starts with a turn to face it
-   (step 4); the planned step waits in act[3].
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (step 4); the planned step waits in act[3]. */
 void Licker_ReactToTarget(Thing *t) {
     s8 pick;
 

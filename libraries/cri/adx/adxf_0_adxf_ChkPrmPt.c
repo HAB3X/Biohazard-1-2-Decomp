@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_adxf_ChkPrmPt.c */
 /* CRI ADXF: checking the arguments of a load.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxf.h"
 #include "cri/adxerrs.h"
 
@@ -14,9 +13,7 @@ extern char D_0021B920[];
 
 /* Checks an archive number (0 to 255) and that memory for its table was given. Out: 0, or -3 after an error report.
    adxf_LoadPtBothNw checks with it before it loads an archive's table.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxf.c adxf_ChkPrmPt
 int adxf_ChkPrmPt(unsigned int ptid, AdxfPtInfo *ptinfo) {
     if (ptid >= 256) {

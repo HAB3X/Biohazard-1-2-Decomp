@@ -1,5 +1,5 @@
 /* FILE 1 ONLY | game > enemies > zombie > zombie_set_wait_f1.c */
-/* frames per game frame. */
+/* How long a File 1 zombie stays in each step. */
 
 #include "common.h"
 #include "ver.h"
@@ -18,10 +18,7 @@ s16 Enemy_RandomWaitFrames(void);
 s16 Enemy_RollWaitByDifficulty(WaitThing *t, u8 kind);
 void Zombie_RandomiseChaseWait(WaitThing *t);
 /* Sets an enemy's wait before its next move from its action and step: a fixed, random or difficulty-scaled number of
-   frames (-1 when a downed fighter should not wait at all).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   frames (-1, never, for a downed one with no health left). */
 void Zombie_SetWait(Thing *enemy) {
     WaitThing *t = (WaitThing *)enemy;
 

@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define iWakeupThread interrupt_wakeup_thread_or_defer_current_thread_candidate
 #include "sdk/sif.h"
@@ -19,9 +18,7 @@ void _request_call(sceSifRpcCallPkt *call);
    waiting line and wakes the job that serves it. sceSifExecRequest carries it out later.
    In: `call`, the message.
    sceSifInitRpc registers it; the link calls it when that message arrives.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/sifrpc.c _request_call
 void _request_call(sceSifRpcCallPkt *call)  {
     sceSifServeData *serve = call->req.serve;

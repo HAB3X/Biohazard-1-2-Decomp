@@ -27,11 +27,7 @@
 
 /* Does what a message of another player says: 0 an event flag, 1 a flag of the room, 2 and 3 a claim taken or given
    back and the server's answer, 4 damage to doors, 5 that one's claims are void, 6 an enemy set let out, 7 a door
-   locked, 9 something done with an item.
-   No caller found yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   locked or unlocked by hand, 9 something done with an item. No caller found yet. */
 void Net_RecvRoomMessage(RoomNetMsg *m) {
     s32 i;
 

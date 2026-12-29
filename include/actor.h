@@ -42,7 +42,7 @@ typedef struct {
         f32 unk8;       /* (the old name, for files not yet moved over) */
         f32 loopFrame;  /* 0x08: the frame it loops back to (flGetMotionSetLoopInfo) */
     };
-    s8 restart;         /* 0x0C: start it over (set_animation_layer_flags) */
+    s8 restart;         /* 0x0C: 1: it loops (ActorMotionTrack.loops) */
     s8 event;           /* 0x0D: the event its frame carries */
     u16 motion;         /* 0x0E: which motion */
     s32 unk10;          /* 0x10 */
@@ -87,18 +87,19 @@ typedef struct {
     s16 motion;
     u8 unk10[0x20 - 0x10];
 } ThingLayer;
-/* The first sketch of an enemy (Licker_AlignAndMove still uses it). */
 /* The bits of an actor's moveFlags (actor_fields.h). They hold for one frame: an action that wants one sets it
    again every frame. */
 #define MOVE_NO_WALLS 1    /* walls do not stop it */
 #define MOVE_KEEP_FLOOR 2  /* it stays on the floor it is on */
-#define MOVE_NO_HITS 4     /* nothing can hit it */
+#define MOVE_NOT_PUSHED 4     /* nobody pushes it: it is left out of the frame's body pushing (attacks still reach
+it) */
 #define MOVE_UNSCALED 8    /* its motion moves it by the motion's own distance, not scaled to its size */
 #define MOVE_CARRIED 0x20  /* it is moved along by carryMove */
 
 /* noHitTimer counts the frames until an actor can be hit again. This value never counts down: it cannot be hit. */
 #define NO_HIT_FOREVER 0xFF
 
+/* The first sketch of an enemy (Licker_AlignAndMove still uses it). */
 typedef struct ActorSketch {
     /* 0x000 */ u8 unk0[8];
     /* 0x008 */ u8 state;
@@ -114,7 +115,7 @@ typedef struct ActorSketch {
     /* 0x0D4 */ f32 liftVel;
     /* 0x0D8 */ u8 unkD8[0x174 - 0xD8];
     /* 0x174 */ u8 groundFlag;
-    /* 0x175 */ u8 unk175[0xBA3 - 0x175];
+    /* 0x175 */ u8 unk175[ENM(0xBA3) - 0x175];
     /* 0xBA3 */ s8 unkBA3;
     /* 0xBA4 */ u8 unkBA4[0xBD4 - 0xBA4];
     /* 0xBD4 */ f32 unkBD4;

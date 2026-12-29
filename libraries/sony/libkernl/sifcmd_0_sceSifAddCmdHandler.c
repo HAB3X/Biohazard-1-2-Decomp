@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define _data_table D_0023D498
 #include "sdk/sif.h"
@@ -19,9 +18,7 @@ extern sceSifCmdState _data_table;
    this at start-up for the answers it expects.
    In: `cid`, the kind of message; `func`, the function; `data`, a value handed to it.
    sceSifInitRpc, the file library (sceFsInit) and the disc library's power-off code (PowerOffCB) call it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifAddCmdHandler
 void sceSifAddCmdHandler(unsigned int cid, sceSifCmdHandler func, void *data)  {
     /* Kinds numbered 0x80000000 and up go in the table for Sony's libraries, the rest in the game's table. Either way

@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > common > motion_events_f2.c */
 /* Animation events, File 2: for each enemy type, the function that plays the sounds and effects tied to frames of its
-   animations. Enemy_RunMotionEvents runs the entry for an enemy's type; a type left out here has none.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   animations. Enemy_RunMotionEvents runs the entry for an enemy's type; a type left out here has none. */
 #include "enemy_motion_events_f2.h"
 #include "enums/enemy_type.h"
 
@@ -29,10 +26,10 @@ EnemyMotionEvent D_00718320[72] = {
     [33] = (EnemyMotionEvent)MotionEvents_00697BA0,
     [34] = Enemy_PlayWaitMotionSounds,
     [35] = Enemy35_PlayMotionEvents,
-    [ENEMY_SCISSORTAIL] = (EnemyMotionEvent)Enemy_PlayMotionSounds2,
+    [ENEMY_SCISSORTAIL] = (EnemyMotionEvent)Scissortail_PlayMotionEventsF2,
     [41] = (EnemyMotionEvent)Enemy41_PlayMotionEventsF2,
     [ENEMY_THANATOS] = Thanatos_PlayMotionEvents,
-    [44] = (EnemyMotionEvent)MotionEvents_007102B0,
+    [44] = (EnemyMotionEvent)Enemy44_PlayMotionEvents,
     [45] = Enemy45_PlayMotionEvents,
     [48] = Enemy48_PlayMotionEvents,
     [49] = (EnemyMotionEvent)Enemy49_PlayMotionEvents,

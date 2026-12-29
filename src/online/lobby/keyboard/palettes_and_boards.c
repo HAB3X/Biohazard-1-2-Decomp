@@ -7,9 +7,7 @@
    kbdExecServer_flag_clear lets the USB keyboard be read again each frame; yn_mask_char_check (and File 2's
    SoftKeyboard_IsKeyRefused) say which keys a name or an input mode refuses.
    Names: Capcom's, from Monster Hunter's symbol list, where the same functions come in the same order. The code was
-   first written from Monster Hunter's decomp (mh1-xbox, MIT licence: LICENSES/borrowed-mh1.txt), src/main/sk/f_sk.c.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   first written from Monster Hunter's decomp (mh1-xbox, MIT licence: LICENSES/borrowed-mh1.txt), src/main/sk/f_sk.c. */
 #include "common.h"
 #include "netwk_ver.h"
 #include "capcom/types_4.h"
@@ -20,9 +18,7 @@
 /* Enter on the fixed-phrase palette (reibun, Capcom's word for example phrases): types the phrase under the cursor,
    unless the cursor is on the palette's own row (where its palette key sits: palette_set_tbl). Runs when the player
    presses Enter on the fixed-phrase palette. Name: from Monster Hunter 1's symbol table (the same functions in the same
-   order).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   order). */
 void kbd_reibun_input_sub() {
     u8 row = lpSKey->row;
 
@@ -37,9 +33,7 @@ void kbd_reibun_input_sub() {
 /* sk_zen_han_check: sk_ stands for soft keyboard, zen for full-width, han for half-width.
    The full-width or half-width twin of a board, or -1 when it has none or the input mode bars it. Name: from Monster
    Hunter 1's symbol table (the same functions in the same order).
-   Called when the player switches boards on the on-screen keyboard.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called when the player switches boards on the on-screen keyboard. */
 static s8 sk_zen_han_check(u8 board) {
     int twin = han_zen_tbl_671[board];
     s8 twin8 = twin;
@@ -58,9 +52,7 @@ static s8 sk_zen_han_check(u8 board) {
    pal + 13; or the digit board); *palette gets pal and *board that board, and 0 comes
    back. 0 at once when pal is already shown; 1 when no board is allowed. The free-key and phrase palettes also need the
    entry kind to have texts for them. Runs when the keyboard changes palette. Name: from Monster Hunter 1's symbol table
-   (the same functions in the same order).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (the same functions in the same order). */
 s32 palette_ng_sub(pal, palette, board)
 u8 pal;
 u8 *palette;
@@ -171,9 +163,7 @@ barred:
    out the switch keys that are refused).
    Code note: written in the old C style (the parameters' types after the brackets), as the original was: its
    callers pass it different kinds of value.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 int palette_ng_sub2(p, palette, board)
 int p;
 u8 *palette;
@@ -190,7 +180,7 @@ u8 *board; {
         cur = *board;
     }
     switch (q) {
-#ifdef VERSION_F1_US
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
     /* US File 1 has no width switch (SLUS_207.65 0x5828D0). */
     case KBD_SWITCH_TO_HALF:
     case KBD_SWITCH_TO_FULL:
@@ -224,10 +214,7 @@ u8 *board; {
    the same order).
 
    How the games differ: File 2's copy plays the confirm sound, and refuses Enter (sound 5) while the keyboard holds it
-   back; File 1's plays no sound and never holds it.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   back; File 1's plays no sound and never holds it. */
 void sk_speaking(void) {
     SoftKeyboard *k = lpSKey;
     s32 *hold;
@@ -254,10 +241,7 @@ void sk_speaking(void) {
    SoftKeyboard_move clears the text). Runs when the player presses Enter (the pad's or the USB keyboard's). Name: from
    Monster Hunter 1's symbol table (the same functions in the same order).
 
-   How the games differ: File 2's copy plays sounds and can hold Enter back (see above).
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   How the games differ: File 2's copy plays sounds and can hold Enter back (see above). */
 void sk_speaking(void) {
     SoftKeyboard *k = lpSKey;
 
@@ -272,9 +256,7 @@ void sk_speaking(void) {
 /* sk_zen_han_chg: sk_ stands for soft keyboard, zen for full-width, han for half-width, chg for change.
    Switches the board to its full-width or half-width twin, keeping the cursor where it is, and enters the letters
    typed (cmd_kakutei_all); the refusal sound when it has no twin. Runs when the player presses the full-width /
-   half-width key. Name: from Monster Hunter 1's symbol table (the same functions in the same order).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   half-width key. Name: from Monster Hunter 1's symbol table (the same functions in the same order). */
 void sk_zen_han_chg(void) {
     s32 se = 5;
     s8 twin = sk_zen_han_check(lpSKey->board);
@@ -305,9 +287,7 @@ void sk_zen_han_chg(void) {
    Backspace: while converting, stops converting; else removes the character before the cursor, of the letters typed
    or of the text. With both empty it enters the text and closes the keyboard, except in the input modes that keep it
    open. Runs when the player presses Backspace (the pad's or the USB keyboard's). Name: from Monster Hunter 1's symbol
-   table (the same functions in the same order).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   table (the same functions in the same order). */
 void sk_backspace(s32 unused) {
     s32 n;
     s32 len;
@@ -330,16 +310,16 @@ void sk_backspace(s32 unused) {
             n = lpSKey->kanaPos;
             if (n != 0) {
                 t = s + n;
-                t[-F1_US(2, 1)] = 0;
+                t[-F1_US(F2_US(2, 1), 1)] = 0;
                 strcat((char *)s, (char *)t);
-                lpSKey->kanaPos -= F1_US(2, 1);
+                lpSKey->kanaPos -= F1_US(F2_US(2, 1), 1);
                 if (lpSKey->kanaPos == 0) {
                     sk_key_repeat(0, 0);
                 }
                 goto done;
             }
         } else {
-#ifdef VERSION_F1_US
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
             s = (u8 *)lpSKey->text;
             n = lpSKey->textPos;
 #else
@@ -348,7 +328,7 @@ void sk_backspace(s32 unused) {
             s = (u8 *)lpSKey->text;
 #endif
             if (n != 0) {
-#ifdef VERSION_F1_US
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
                 t = s + n;
                 t[-1] = 0;
                 strcat((char *)s, (char *)t);
@@ -385,9 +365,7 @@ void sk_backspace(s32 unused) {
 /* sk_pltchange: sk_ stands for soft keyboard, pltchange for change palette.
    Steps to the next palette (back: the one before) of the four the pad cycles through that the input mode allows;
    sound 5 when none is. Runs when the player presses the palette key. Name: from Monster Hunter 1's symbol table (the
-   same functions in the same order).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   same functions in the same order). */
 void sk_pltchange(s32 back) {
     s32 tries = 0;
     s32 ok = 0;
@@ -441,9 +419,7 @@ void sk_pltchange(s32 back) {
    The twin of a board in big and small (daisyo, Capcom's word for big and small): small or big kana, or small letters
    or capitals (KBD_SET_SHIFTED); -1 when it has none or the input mode bars it. Name: from Monster Hunter 1's symbol
    table (the same functions in the same order).
-   Called when the player switches boards on the on-screen keyboard.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called when the player switches boards on the on-screen keyboard. */
 s8 sk_daisyo_check(u8 board) {
     int twin = daisyo_tbl_1423[board];
     s8 twin8 = twin;
@@ -457,9 +433,7 @@ s8 sk_daisyo_check(u8 board) {
 /* Picks the layout shown for the board: names (SK_INPUT_NAME_*) and input modes SK_INPUT_CAPITALS and SK_INPUT_DIAL
    have layouts of their own; in a name the full-width symbol board becomes the half-width one. (A free-key palette with
    freeKeysFailed set would show the first layout, but nothing in Outbreak sets it.) Runs whenever the board changes.
-   Name: from Monster Hunter 1's symbol table (the same functions in the same order).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbol table (the same functions in the same order). */
 void sk_board_ptr_replace(void) {
     u8 mode = lpSKey->inputMode;
     u8 board;
@@ -518,9 +492,7 @@ void sk_board_ptr_replace(void) {
 /* Going to the free-key palette: enters the letters typed, then asks Softkey_free_0 for the free keys. In Outbreak
    that is an empty stub that returns 0, so no free keys are made and freeKeysFailed is never set. Name: from Monster
    Hunter 1's symbol table (the same functions in the same order).
-   Called when the player goes to the free-key palette.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called when the player goes to the free-key palette. */
 void kbd_free_set(void) {
     cmd_kakutei_all();
     if (Softkey_free_0(lpSKey->text, &lpSKey->textPos) < 0) {
@@ -530,20 +502,15 @@ void kbd_free_set(void) {
 
 /* Lets kbdExecServer read the USB keyboard again: clears the mark that says it has read the keyboard this frame
    (softkeyboard.polled). The front end runs it once a frame. Name:
-   from Monster Hunter 1's symbol table (the same functions in the same order).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   from Monster Hunter 1's symbol table (the same functions in the same order). */
 void kbdExecServer_flag_clear(void) {
     softkeyboard.polled = 0;
 }
 
 /* True for a key a name may not use (sk_moji_input asks while a name is typed): on the hiragana and katakana boards,
-   the keys drawn with eleven of the font's letter pictures (glyphs: the key's picture number, KbdKey.glyph, is 0x98,
-   0x99, 0xA8, 0xB5 to 0xB9, 0xE0, 0xE1 or 0xF3). Which characters those pictures show is not yet worked out. Runs
-   for each key typed in a name. Name: from Monster Hunter 1's
-   symbol table (the same functions in the same order).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   the keys drawn with eleven of the font's pictures (KbdKey.glyph): 0x98 、, 0x99 。, 0xA8 ～, 0xB5 「, 0xB6 」, 0xB7 （,
+   0xB8 ）, 0xB9 ・, 0xE0 ！, 0xE1 ？ and 0xF3 ：. Runs for each key typed in a name. Name: from Monster Hunter 1's symbol
+   table (the same functions in the same order). */
 s32 yn_mask_char_check(u8 *key) {
     s32 r = 0;
     u8 board = lpSKey->board;
@@ -578,9 +545,8 @@ s32 softkbd_stub_check_zero(KbdKey *key);
    In: key, one key of the board that is showing. The keyboard has several boards of keys (Capcom's code calls
    them "palettes": letters, hiragana, katakana, symbols...) and keys that switch between them.
    Out: 1 when the key is refused (drawn greyed out), 0 when it can be pressed.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+
+   Versions: Japanese; also in File 1's US release. */
 s32 SoftKeyboard_IsKeyRefused(KbdKey *key) {
     s32 r = 0;
 

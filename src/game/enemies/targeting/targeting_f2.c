@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > targeting > targeting_f2.c */
 /* Enemies choosing a target, File 2: angles and views, picking a partner or another enemy as the target, and the list
-   of enemies in use.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   of enemies in use. */
 
 #include "common.h"
 #include "actord.h"
@@ -37,11 +34,7 @@ s32 Char2_IsInMotion41(ActorD *a);
 /* Returns the angle, seen from above, between the way an actor faces and the direction of a point.
 
    In: a, the actor; x and z, the point on the floor. Out: the angle (0x10000 is a full turn): small one way round, near
-   0x10000 the other way. No decompiled code calls it yet.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   0x10000 the other way. Enemy_ScoreTargetInView asks it. */
 s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
     f32 cosA;
     f32 sinA;
@@ -83,12 +76,8 @@ s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
    sign) while more than that is left; 1 once less is left on the plus side; 0 when the angles are equal. On the minus
    side d is 0x8000 or more and step at most 0x7FFF, so it always answers -step and the "return -1" never runs (the
    original's code). step_actor_heading_to_point uses it each time it looks.
-   Name: worked out from what it does.
 
-   How the games differ: File 1's is Angle_TurnStepToward.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's is Angle_TurnStepToward. */
 s16 Enemy_GetTurnStep(s16 cur, s16 target, s16 step) {
     u16 d = (u16)target - cur;
 
@@ -114,12 +103,8 @@ s16 Enemy_GetTurnStep(s16 cur, s16 target, s16 step) {
 
    When the game runs it: from room scripts that look for a player near an actor. In: t, the enemy; p, whom to test;
    a, b and c, passed on to the test. Out: the test's answer (not 0: noticed), or 0.
-   Name: worked out from what it does.
 
-   How the games differ: File 1's copy (targeting.c) asks Enemy_Notices.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy (targeting.c) asks Enemy_Notices. */
 s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
         return 0;
@@ -134,11 +119,7 @@ s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c) {
    The first partner with enough interest is taken. A nearer one replaces it only if it is within 170 game units of the
    enemy's height, or the enemy has flag 0x40 (unkCB0 is File 2's enemyFlags: with 0x40 it skips the height test).
    When the game runs it: as an enemy picks a target (Enemy_PickTarget).
-   D_24B134 and D_24B13C hold the distance and the height gap while it works.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   D_24B134 and D_24B13C hold the distance and the height gap while it works. */
 void Enemy_PickNpcTarget(ActorD *a, s16 limit) {
     ActorD *npc;
     s16 j;
@@ -177,11 +158,7 @@ void Enemy_PickNpcTarget(ActorD *a, s16 limit) {
    In: a, the enemy; limit, the interest it must be over. Out: nothing; gBestTargetKind becomes 2 (an enemy) and
    gBestTargetIndex the other enemy's number, from that enemy's set (unkC43 is the number of its row in gEnemySets).
    When the game runs it: as an enemy that may go for other enemies picks a target (Enemy_PickTarget, choices 3 to
-   5).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   5). */
 void Enemy_PickEnemyTarget(ActorD *a, s16 limit) {
     if (a->unkC28 > limit) {
         gBestTargetKind = 2;
@@ -195,11 +172,7 @@ void Enemy_PickEnemyTarget(ActorD *a, s16 limit) {
    cannot be seen.
    In: a, the enemy; slot, the player's number (0 to 3). Out: 1 when it may; -1 when not. Each test below says what
    it rules out; where what a number does in the game is not known yet, the comment says so.
-   When the game runs it: as an enemy picks a player (File 2's player pick, still in machine code).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: as an enemy picks a player (Enemy_PickBestPlayer). */
 s32 Enemy_CanTargetPlayerF2(ActorD *a, s16 slot) {
     ActorD *e = &gPlayers[slot];
 
@@ -235,11 +208,7 @@ s32 Enemy_CanTargetPlayerF2(ActorD *a, s16 slot) {
 
    When the game runs it: as the room's enemies are set up (Placement_SetUpRoomEnemies, after
    Placement_CreateRoomEnemies). Out: nothing; the list D_00766730 (room for 40 numbers)
-   gets the numbers of the first ten enemies in use; the rest are 0xFF (empty).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   gets the numbers of the first ten enemies in use; the rest are 0xFF (empty). */
 void Enemy_ListActive(void) {
     ActorD *e = gEnemyList;
     s8 i;
@@ -267,11 +236,7 @@ void Enemy_ListActive(void) {
    original's code). A full turn is 0x10000.
 
    When the game runs it: from step_actor_heading_to_point. In: a, the actor; to, the point; range, the slice's width.
-   Out: 1 when inside; 0 when outside.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Out: 1 when inside; 0 when outside. */
 s32 Enemy_IsPointInHeadingRange(ActorD *a, f32 *to, u32 range) {
     s16 ang[4];
 
@@ -285,11 +250,7 @@ s32 Enemy_IsPointInHeadingRange(ActorD *a, f32 *to, u32 range) {
    all round). Out: 0xFFFF for an all-round view. Otherwise the mark 0x8000 in the answer says "in view" and the low
    number the side:
    0x8002 in view, turned the plus way from straight ahead; 0x8001 in view, turned the minus way; 2 out of view on the
-   plus side; 1 out of view on the minus side. Who calls it: not found in the decompiled code yet.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   plus side; 1 out of view on the minus side. Who calls it: not found in the decompiled code yet. */
 s32 Enemy_GetViewSide(ActorD *a, f32 *from, f32 *to, u32 range) {
     s16 ang[4];
     u32 half;

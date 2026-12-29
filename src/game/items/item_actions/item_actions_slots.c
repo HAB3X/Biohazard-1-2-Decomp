@@ -2,10 +2,7 @@
 /* BOTH GAMES | game > items > item actions > item_actions_slots.c */
 /* A character's item slots: putting an item into them and keeping them in order. Everyone has four slots (o->items).
    Some have extra places (o->extraItems, place 0 kept apart): Yoko's rucksack (places 1-4) and Cindy's herb case (nine
-   places for each herb: green from place 1, blue from 10, red from 19).
-
-   Games: Both games.
-   Versions: Japanese. */
+   places for each herb: green from place 1, blue from 10, red from 19). */
 
 #include "common.h"
 #include "object.h"
@@ -17,11 +14,7 @@ void Char_TidyItems(DrawObjFull *p);
 void flMemcpy(void *dst, const void *src, s32 n);
 
 /* Puts the item in slot into the first free one of character o's four slots, then tidies them.
-   Runs when a character gets an item.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when a character gets an item. */
 void Char_AddItem(DrawObjFull *o, u8 slot) {
     u32 i;
 
@@ -36,11 +29,7 @@ void Char_AddItem(DrawObjFull *o, u8 slot) {
 
 /* Puts the item in slot into character p's extra places: Yoko's rucksack takes any item (first free of places 1-4);
    Cindy's herb case takes herbs, each in its own nine places. Then tidies p's slots. Other characters get nothing.
-   Runs when Yoko or Cindy gets an item into an extra place.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when Yoko or Cindy gets an item into an extra place. */
 void Char_AddExtraItem(DrawObjFull *p, u8 slot) {
     u32 i;
     u16 id;
@@ -92,11 +81,7 @@ void Char_AddExtraItem(DrawObjFull *p, u8 slot) {
    Pieces: the four slots: large items (flag 0x20000) first, then the rest, a repeat of the same item dropped, gaps
    closed. The extra places (from place 1): for Cindy, each herb into its own nine places of the herb case and anything
    else into place 28; for everyone else, large items first, then the rest, gaps closed.
-   Runs after any change to a character's items.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs after any change to a character's items. */
 void Char_TidyItems(DrawObjFull *p) {
     u8 a[5];
     u8 b[33];
@@ -214,11 +199,7 @@ void Char_TidyItems(DrawObjFull *p) {
 
 /* Whether the item in slot cannot be taken into the hand: 1 when its row lacks flag 1 (the weapon mark), so it
    cannot; 0 when it has it, so it can.
-   Used by the "equip" action (Char_StartItemStep2F), which takes the item in hand only on a 0.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Used by the "equip" action (Char_StartItemStep2F), which takes the item in hand only on a 0. */
 s32 ItemSlot_LacksFlag1(DrawObjFull *o, u8 slot) {
     return ItemSlot_TestFlags(slot, 1) == 0;
 }

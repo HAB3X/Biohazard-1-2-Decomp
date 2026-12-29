@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > add_friend_f2_decls.h */
+/* FILE 2 ONLY | include > add_friend_f2_decls.h */
 #ifndef ADD_FRIEND_F2_DECLS_H
 #define ADD_FRIEND_F2_DECLS_H
 

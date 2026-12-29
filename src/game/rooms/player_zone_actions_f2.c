@@ -4,18 +4,15 @@
    for (Char_DoZoneAction).
 
    - handle_zone_action_phase is the check of steps 0x90 and 0x91 (holding at a door for a minute);
-   - check_player_zones_and_idle runs the zone and lean checks for a player's character.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   - check_player_zones_and_idle runs the zone and lean checks for a player's character. */
 
 #include "common.h"
+#include "game.h"
 #include "actor_steps_f2.h"
 #include "enums/actor_type.h"
 
 /* The word at 0x4912B8 (symbol gGamePlayFrames: the count of frames of play). It is read at its address: using the
    symbol changes the original's code. Its mark 1 is set on every other frame. */
-#define gPartnerZoneLock (*(s32 *)0x4912B8)
 
 /* The control check of steps 0x90 and 0x91 of action 1 in File 2 (the character holds at a door for a minute,
    Char_EndInteractionAndHoldF2). When a zone action fires (Char_DoZoneAction) it tells the other players' machines
@@ -30,18 +27,15 @@
    What the player sees: while the character waits at the door, the action button goes on through it and the run
    button walks away.
    When the game runs it: once a frame beside steps 0x90 and 0x91 (File 2's control-check table D_0071ED30).
-   Out: 1 when it changed the step or a zone action started, else 0.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Out: 1 when it changed the step or a zone action started, else 0; also 0 after the action button, though that moves
+   to piece 1. */
 s32 handle_zone_action_phase(ActorD *a) {
     if (Char_DoZoneAction((DrawObjFull *)a, 0) != 0) {
         Char_SendUpdate((DrawObjFull *)a, 3); /* (online) tell the other players' machines (update kind 3) */
         return 1;
     }
     if (a->unkBB4 != 0) {
-        if (gPartnerZoneLock & 1) {
+        if (gGame.playFrames & 1) {
             return 0;
         }
         a->unkC92 = a->unkC8F;
@@ -72,11 +66,7 @@ s32 handle_zone_action_phase(ActorD *a) {
 
 /* File 2's control check (the test run each frame beside a step) for steps 0x21, 0x22, 0x25, 0x2F, 0x31, 0x38 and
    others of action 1: for a player (type 0) it tries a zone action (a door or marked place it asked for) or a lean
-   against a pushable object (Char_CheckZonesAndIdle); either breaks off the step. Out: 1 when one started.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   against a pushable object (Char_CheckZonesAndIdle); either breaks off the step. Out: 1 when one started. */
 s32 check_player_zones_and_idle(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;

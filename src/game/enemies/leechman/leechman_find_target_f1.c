@@ -4,7 +4,7 @@
  * steps, and the words used, are at the top of leechman_steps_f1.c.
  *
  * Games: File 1 only.
- * Versions: Japanese. */
+ * */
 
 #include "common.h"
 #include "ver.h"
@@ -44,13 +44,10 @@ s8 Leechman_IsRoomClosed(u8 variant, u16 room);
    What the player sees: online, a Leech Man that has drifted from where the other machine has it walks (or, from more
    than 200 units, runs) across in 20 frames (two thirds of a second) and carries on.
    When the game runs it: once a frame while the Leech Man is in action 1, step 15.
-   In: t, the Leech Man, holding what was sent. Out: nothing; after 20 frames it is exactly as the other machine has it.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: t, the Leech Man, holding what was sent. Out: nothing; after 20 frames it is exactly as the other machine has
+   it. */
 void Leechman_GlideStep(Thing *t) {
-    /* For this frame: walls do not stop it, nothing can hit it, and only this function moves it. */
+    /* For this frame: walls do not stop it, nobody pushes it, and only this function moves it. */
     t->moveFlags = 5;
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
@@ -95,13 +92,9 @@ void Leechman_GlideStep(Thing *t) {
 
    What the player sees: nothing; after a minute the Leech Man comes back into the room (step 1).
    When the game runs it: once a frame while the Leech Man is in action 5, step 4.
-   In: t, the Leech Man. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: t, the Leech Man. Out: nothing. */
 void Leechman_HideForAWhileStep(Thing *t) {
-    /* For this frame: walls do not stop it (1), it keeps its floor (2), nothing can hit it (4), it is not scaled to its
+    /* For this frame: walls do not stop it (1), it keeps its floor (2), nobody pushes it (4), it is not scaled to its
        size (8), and movement flag 0x10 (what it does is not known yet). */
     t->moveFlags |= 0x1F;
     t->visible = 0; /* not drawn */
@@ -136,10 +129,7 @@ void Leechman_HideForAWhileStep(Thing *t) {
 
    In: t, the Leech Man.
    Out: 1 when it picked a target (someone it is interested in enough: 250 or more) or chose an item or a remembered
-   player to go for; 0 when neither. Both are always tried.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   player to go for; 0 when neither. Both are always tried. */
 u8 Leechman_FindTargetOrItem(Thing *t) {
     u8 target = Enemy_PickTarget(t, 250);
     u8 resource = Leechman_ChooseItemOrPlayer(t);
@@ -153,11 +143,7 @@ u8 Leechman_FindTargetOrItem(Thing *t) {
    the last player who started bleeding, if that player is in the room.
    When the game runs it: from Leechman_FindTargetOrItem, whenever the Leech Man looks about.
    In: t, the Leech Man. Out: 1 when it chose one, 0 when not. In steps 8 and up (already going for an item, leaving
-   the room, and the door steps) it never looks.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the room, and the door steps) it never looks. */
 u8 Leechman_ChooseItemOrPlayer(Thing *t) {
     u8 nearest; /* the nearest item, or 0 */
     u8 r = 0; /* the answer */
@@ -205,11 +191,7 @@ u8 Leechman_ChooseItemOrPlayer(Thing *t) {
 
    The tests are laid out as in the original; the game plays the same either way. The first test (slot == 0xFF) can
    never be true, and p can never be NULL; both stay so the code rebuilds the same (so do the two ends of the range,
-   tested apart, and the one "return 0" the three failures share).
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   tested apart, and the one "return 0" the three failures share). */
 s8 Leechman_GetRememberedPlayer(Thing *t) {
     s8 slot = ((Leechman *)t)->rememberedSlot; /* the player it remembers (-1: nobody) */
     DrawObjFull *p; /* that player */
@@ -234,11 +216,7 @@ s8 Leechman_GetRememberedPlayer(Thing *t) {
    When the game runs it: from func_0069C4C0 (leechman_change_room_f1.c), when the item timer of a leechman that no
    player's machine runs is over; you see the item gone from that room.
    In: room, the room. Out: 1 when there was such an item that nobody carries (it is removed and the other players'
-   machines are told), 0 when there was none.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   machines are told), 0 when there was none. */
 s32 Room_RemoveLeechmanItem(void *room) {
     u8 id = ItemSlot_FindUnownedFlagged(room, 0x3200); /* the item found, or 0 */
 

@@ -1,9 +1,7 @@
 /* BOTH GAMES | engine > starting up > gameinit.c */
 /* Game start-up: the memory for the game's systems (one 5.75 MB block, cut into named areas), the heap checkpoints that
    let a part of the game take memory and give it all back at once, the small arena (a simple memory area handed out in
-   order, never given back piece by piece), and the build id. Sizes are in bytes.
-   Games: Both games.
-   Versions: Japanese. */
+   order, never given back piece by piece), and the build id. Sizes are in bytes. */
 #include "system.h"
 #include "sce.h"
 #include "options.h"
@@ -41,21 +39,16 @@ extern s16 gFrameCounter;
 
 
 /* Clears the eight heap checkpoints (the heap is the big pool of memory the game takes pieces from as it needs
-   them) and their two "most used" counters. Runs at start-up (clear_session_settings).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   them) and their two "most used" counters. Runs at start-up (clear_session_settings). */
 void clear_heap_checkpoints(void) {
     memset(gHeapCheckpoints, 0, sizeof(gHeapCheckpoints));
     gHeapDeepestMark = 0;
     gHeapMostUnderMark = 0;
 }
 
-/* Clears the game's settings (gOptions, 224 bytes, 0xE0) and the heap checkpoints, at start-up. Name: worked out from
-   what it does (first given by a fan's label list).
-   Runs once at start-up (allocate_game_system_memory).
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Clears the game's settings (gOptions, 224 bytes, 0xE0) and the heap checkpoints, at start-up. Name: from a fan's
+   label list.
+   Runs once at start-up (allocate_game_system_memory). */
 void clear_session_settings(void) {
 #if defined(VERSION_F1_PAL)
     memset(&gOptions, 0, 0xF4);
@@ -70,10 +63,7 @@ void clear_session_settings(void) {
 /* Marks the heap's position (how much of the game's memory pool is taken, flGetFrame) in the first free one of eight
    checkpoint slots, so everything taken after it can be given back at once (pop_front_arena_checkpoint). With all
    eight in use the game stops here for good (an endless loop). Runs at start-up and when a game or a viewer sets up
-   its model memory; the player never sees it. Name: worked out from what it does (first given by a fan's label
-   list).
-   Games: Both games.
-   Versions: Japanese. */
+   its model memory; the player never sees it. Name: from a fan's label list. */
 void push_front_arena_checkpoint(u32 *mark) {
     s32 i = 0;
     HeapMark *m = gHeapCheckpoints;
@@ -95,10 +85,8 @@ void push_front_arena_checkpoint(u32 *mark) {
 }
 
 /* Takes size bytes from the heap (the game's memory pool) under the newest checkpoint, counts them against it, and
-   answers their address. Name: worked out from what it does (first given by a fan's label list).
-   Called at start-up and when sound streams or model memory are set up.
-   Games: Both games.
-   Versions: Japanese. */
+   answers their address. Name: from a fan's label list.
+   Called at start-up and when sound streams or model memory are set up. */
 u32 alloc_front_arena_bytes(u32 size) {
     s32 i = 7;
     HeapMark *m = &gHeapCheckpoints[7];
@@ -116,11 +104,8 @@ u32 alloc_front_arena_bytes(u32 size) {
 }
 
 /* Gives back to the heap (the game's memory pool) everything taken since checkpoint mark, and clears that checkpoint
-   and the ones made after it. An unknown mark stops the game for good (an endless loop). Name: worked out from what
-   it does (first given by a fan's label list).
-   Called when model memory or the game's settings are cleared.
-   Games: Both games.
-   Versions: Japanese. */
+   and the ones made after it. An unknown mark stops the game for good (an endless loop). Name: from a fan's label list.
+   Called when model memory or the game's settings are cleared. */
 void pop_front_arena_checkpoint(u32 *mark) {
     s32 i = 0;
     HeapMark *m = gHeapCheckpoints;
@@ -142,18 +127,14 @@ void pop_front_arena_checkpoint(u32 *mark) {
 }
 
 /* Does nothing; start-up calls it (allocate_game_system_memory). Its name is its address and two notes for
-   programmers: it calls nothing ("leaf") and leaves the answer register as it was ("preserving v0"). Name: worked out
-   from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   programmers: it calls nothing ("leaf") and leaves the answer register as it was ("preserving v0"). Name: from a
+   fan's label list. */
 void empty_leaf_1AF900_preserving_v0(void) {
 }
 
 /* Sets up the small arena over size bytes from base: nothing used yet. The arena is a block that is handed out piece
    after piece, in order and with no lining up ("unaligned bump arena"). Start-up gives it the first 2.25 MB
-   (0x240000) of the systems' block. Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   (0x240000) of the systems' block. Name: from a fan's label list. */
 void initialize_small_unaligned_bump_arena(u32 base, u32 size) {
     memset(&gSmallArena, 0, sizeof(GameInitArena));
     gSmallArena.base = base;
@@ -162,9 +143,7 @@ void initialize_small_unaligned_bump_arena(u32 base, u32 size) {
 }
 
 /* Takes size bytes from the small arena, in order, and answers their address, or 0 when too little is left. Start-up
-   uses it to cut the systems' block into areas. Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   uses it to cut the systems' block into areas. Name: from a fan's label list. */
 u32 alloc_small_arena_bytes(u32 size) {
     GameInitArena *a = &gSmallArena;
     u32 p = 0;
@@ -188,18 +167,13 @@ u32 alloc_small_arena_bytes(u32 size) {
     return p;
 }
 
-/* Sets the eight characters' pad numbers (gCharacterPads) to 0xFF: no pad yet. Runs at start-up. Name: worked out from
-   what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Sets the eight characters' pad numbers (gCharacterPads) to 0xFF: no pad yet. Runs at start-up. */
 void CharPads_Clear(void) {
     memset(gCharacterPads, 0xFF, sizeof(gCharacterPads));
 }
 
 /* Answers 1, whatever it is given; File 1's start-up calls it (allocate_game_system_memory). Its name is still its
-   address, as it holds nothing to name it by.
-   Games: File 1 only.
-   Versions: Japanese. */
+   address, as it holds nothing to name it by. */
 s32 func_001A85B0(s32 unused) {
     return 1;
 }
@@ -209,12 +183,9 @@ s32 func_001A85B0(s32 unused) {
    two digits. This build's texts are "Nov 17 2003" and "22:18:28" (D_00217248, D_00217258), so the id is
    0311172218. The split marks are space, colon, tab and new line (D_00239FA0), the month names "Jan" to "Dec"
    (D_00217270), and the number patterns "%02d", "0%s", "%s" and "%s%s%s%s%s" (D_00232020 to D_00232038). Runs at
-   start-up; the update-patch record keeps it and the online front end sends it. Name: worked out from what it does.
+   start-up; the update-patch record keeps it and the online front end sends it.
    Code note: the text buffers are written in the order the original keeps them, and the split marks are copied in
-   as one block, as the original was built.
-
-   Games: Both games.
-   Versions: Japanese. */
+   as one block, as the original was built. */
 void Build_MakeStamp(void) {
     Delims delim = D_00239FA0;
     char year[8];
@@ -265,10 +236,7 @@ void Build_MakeStamp(void) {
    and version text (4 letters: "1000", D_00239B90), and clears its last value (unk14, not named yet). Runs at
    start-up, after Build_MakeStamp, and when the update patch fails to decode. Name: from Monster Hunter 1's decomp
    (the code is 93 percent the same as its PatchInitCS).
-   match: built with two compiler settings off (propagation and common subexpressions), as the original was.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: built with two compiler settings off (propagation and common subexpressions), as the original was. */
 void PatchInitCS(void) {
     BuildInfo *info = &gUpdatePatchInfo;
 
@@ -284,9 +252,7 @@ void PatchInitCS(void) {
 /* Clears the system save (unlocks and records) and sets a new game's starting values: four first unlock values (what
    each one unlocks is not named yet), the flags in the list D_002167D0 (flag numbers, ended by -1), and each
    scenario's name in its slot (the slot list D_00239F58, ended by 0xFF; the count goes in unlockBytes[4]). Runs at
-   start-up. Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   start-up. */
 void init_new_game_state(void) {
     s32 i;
     s32 bit;
@@ -331,22 +297,18 @@ void func_001AF180(void);
 void Options_SetFrameWait(s32 wait);
 void func_001A0990(s32 value);
 void func_001AC0C0(void);
-void start_new_game_state(void);      /* new game state (init_new_game_state in File 1) */
+void SystemSave_Init(void);      /* empties the system save (init_new_game_state in File 1) */
 
 /* Start-up of the game's systems: resets the frame counter, the pads and the session, takes the systems' 5.75 MB block
    (0x5C0000) from the heap and clears it, cuts its first 2.25 MB into the named areas (the clay buffer, the screen
    work, the message pack, the main load buffer and the rest), puts the work memory after them, takes the dictionary's
    buffer (1.06 MB, 64-byte aligned), then sets up a new game's state, the build id and the update patch. It also sets
-   the frame rate: Options_SetFrameWait(1), 30 frames a second. Runs once when the game starts. Name: worked out from
-   what it does.
+   the frame rate: Options_SetFrameWait(1), 30 frames a second. Runs once when the game starts.
    Steps: 1 counters, pads, session, frame rate; 2 the 5.75 MB block; 3 cut its first 2.25 MB into areas (sizes in
    hex bytes: 0x3C000 is 240 KB, 0x10000 64 KB, 0x80000 512 KB); 4 the places inside them; 5 the dictionary buffer;
    6 a new game's state, the build id, the update patch.
 
-   How the games differ: File 2 also sets a 128 KB area (D_0031383C) and calls func_001AC0C0 at the end.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 2 also sets a 128 KB area (D_0031383C) and calls func_001AC0C0 at the end. */
 void allocate_game_system_memory(void) {
     func_001A8A90(0);
     gFrameCounter = 0;
@@ -393,7 +355,7 @@ void allocate_game_system_memory(void) {
     /* Step 5: the dictionary buffer, its start moved up to a 64-byte boundary. Step 6: the rest. */
     gDictionaryBuffer[0] = ((u32)malloc(0x110000 + 0x3F) + 0x3F) & ~0x3F;
 #endif
-    start_new_game_state();
+    SystemSave_Init();
 #ifndef VERSION_F2_PAL
     Build_MakeStamp();
 #endif
@@ -415,12 +377,10 @@ void allocate_game_system_memory(void) {
    D_003065D8, named by its address: the clay buffer, the screen work, the message pack, the main load buffer and the
    rest), puts the work memory after them, takes the dictionary's buffer (1.06 MB, 64-byte aligned), then sets up a
    new game's state, the build id and the update patch. It also sets the frame rate: flSetFPS(1), 30 frames a second.
-   Runs once when the game starts. Name: worked out from what it does.
+   Runs once when the game starts.
    Steps: 1 counters, pads, settings, frame rate; 2 the 5.75 MB block; 3 cut its first 2.25 MB into areas (sizes in
    hex bytes: 0x3C000 is 240 KB, 0x10000 64 KB, 0x80000 512 KB); 4 the places inside them; 5 the dictionary buffer;
-   6 a new game's state, the build id, the update patch.
-   Games: File 1 only.
-   Versions: Japanese. */
+   6 a new game's state, the build id, the update patch. */
 void allocate_game_system_memory(void) {
     func_001A85B0(0);
     gFrameCounter = 0;

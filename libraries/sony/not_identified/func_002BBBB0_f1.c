@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BBBB0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int x8; int xC; int x10; int x14; } Sub;
 typedef struct { int used; int sock; Sub s; int x18; } SBBBB0;
 typedef struct { int x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24; } PBBBB0;
@@ -24,9 +23,7 @@ extern E2BB520 *SyncDma(int);
    answer's result. The card library uses it when it sets up a card. What the driver does with command 4 is not shown
    here. Its own name is still its place in memory (Sony's name is not known). In: `i`, the card connection. Out: the
    result, or 0 when nothing is plugged in.
-   Called by delegate_libmc2_card_geometry_probe.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by delegate_libmc2_card_geometry_probe. */
 // src: SYPHON src/lib/func_00187770.c func_00187770
 int func_00187770(int i) {
     LBBBB0 l;

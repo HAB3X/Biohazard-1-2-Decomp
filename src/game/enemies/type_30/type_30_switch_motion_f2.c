@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > type 30 > type_30_switch_motion_f2.c */
-/* Enemy type 30, File 2: starting its animations.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Enemy type 30, File 2: starting its animations. */
 #include "common.h"
 #include "thing.h"
 #include "game.h"
@@ -21,10 +18,7 @@
    animation 8. When it is already playing that animation, it just moves on a frame.
 
    When the game runs it: as most steps begin. In: t, the enemy; motion, the animation's number. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void switch_motion_with_action_blend(Thing *t, s32 motion) {
     f32 blend = 0.0f;
     s16 cur = t->motion;

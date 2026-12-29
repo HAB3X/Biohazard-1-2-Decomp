@@ -7,8 +7,7 @@
    X509_STORE_add_lookup: the store's lookup for a method, adding one on first use.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD580.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
-   stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md. */
 
 typedef struct stack_st {
     int num;
@@ -40,9 +39,7 @@ extern void X509_LOOKUP_free(X509_LOOKUP *ctx);
 /* Gives a store one more way of finding certificates, unless it has that way already. Out: the look-up record, or
    nothing.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_STORE_set_default_paths.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_STORE_set_default_paths. */
 // src: PES6 src/overlays/https/func_00BDD580.c func_00BDD580
 X509_LOOKUP *X509_STORE_add_lookup(X509_STORE *v, X509_LOOKUP_METHOD *m) {
     int i;

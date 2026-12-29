@@ -6,8 +6,7 @@
      change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - string record: a record holding a run of bytes, its length and its kind.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 
@@ -87,9 +86,7 @@ typedef struct asn1_string_st {
    1, or 0 when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9F528.c func_00B9F528
 int ASN1_STRING_set(ASN1_STRING *str, unsigned char *data, int len) {
     char *c;

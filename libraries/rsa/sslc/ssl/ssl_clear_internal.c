@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_clear_internal.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_clear.c). SSL_clear and ssl_clear_internal: SSL_clear is a
-   wrapper of ssl_clear_internal in SSL-C.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   wrapper of ssl_clear_internal in SSL-C. */
 
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
@@ -16,9 +15,7 @@
    Out: 1, or 0 with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_accept, SSL_clear,
-   SSL_connect and SSL_new.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   SSL_connect and SSL_new. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_clear.c ssl_clear_internal
 #line 17
 
@@ -47,7 +44,7 @@ int flag;
     state = s->state;
     s->type = 0;
 
-    s->state = (s->new_session) ? (SSL_ST_BEFORE | SSL_ST_ACCEPT) : (SSL_ST_BEFORE | SSL_ST_CONNECT);
+    s->state = (s->server) ? (SSL_ST_BEFORE | SSL_ST_ACCEPT) : (SSL_ST_BEFORE | SSL_ST_CONNECT);
     s->version = s->method->version;
     s->client_version = s->version;
     s->rwstate = SSL_NOTHING;

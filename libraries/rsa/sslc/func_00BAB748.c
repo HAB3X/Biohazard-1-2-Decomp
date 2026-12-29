@@ -13,8 +13,7 @@
    over to be run later, when something happens; digest: a fingerprint, a short number worked out from data (MD2, MD5
    and SHA-1 are three ways); reference count: how many parts of the program still use a record; it is freed when that
    reaches 0; stack (sk_): SSL-C's growable list of pointers; provider (slot N): the table of certificate functions
-   SSLCERT_normal_setup installs, one numbered slot per job. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   SSLCERT_normal_setup installs, one numbered slot per job. Other words: libraries/README.md. */
 
 #include "http/rcom_certificate.h"
 
@@ -38,7 +37,7 @@ extern X509 *d2i_X509(X509 **cert, u8 **input, long length);
 
 extern s32 X509_reference_inc(X509 *cert);
 
-extern void X509_get_signature_type(void);
+extern s32 X509_get_signature_type(void *cert);
 
 extern s32 X509_subject_name_cmp(X509 *a, X509 *b);
 
@@ -139,9 +138,7 @@ extern void X509_get_version(void);
    starting the secure-connection library. Out: 1.
    @bug: slot 0x38 (X509_get_version) is one SSLCERT_set_field does not store, so SSLCERT_get_version never has a
    function.
-   Name: from Monster Hunter 1's symbols (the same library).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 1's symbols (the same library). */
 // src: PES6 src/overlays/https/func_00BAB748.c func_00BAB748
 s32 SSLCERT_normal_setup(void) {
     /* Empty the table and set its two switches on (0 and 1; what each controls is not known yet). */

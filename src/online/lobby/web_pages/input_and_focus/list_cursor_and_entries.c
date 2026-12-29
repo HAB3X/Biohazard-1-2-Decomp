@@ -2,9 +2,8 @@
 /* NETWK.BIN: the cursor of a web page's list of choices, the entries of that list, and the <CSV> blocks (quoted texts
    separated by commas, which the server puts in its account pages) that fill it. From Monster Hunter's decomp
    (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt):
-   src/lobby/f/lb_z68.c. Html_Csv is shaped after Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/html_parse.c.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   src/lobby/f/lb_z68.c. Html_Csv is shaped after Monster Hunter 2's decomp (mh2-decomp, CC0):
+   src/lobby/html_parse.c. */
 #include "capcom/lobby_f.h"
 #include "web_pages.h"
 #include "capcom/browser.h"
@@ -26,10 +25,7 @@
 
    @bug File 1 takes the tilt of the right stick (stick2Tilt) with the left stick's direction, so the stick moves the
    cursor only while the right stick is pushed, and then by the way the left stick points. File 2 takes the left
-   stick's own tilt (stickTilt).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   stick's own tilt (stickTilt). */
 void List_MoveCursor(u8 arg0) {
     u32 pad;
     int key;
@@ -38,7 +34,7 @@ void List_MoveCursor(u8 arg0) {
     u8 old;
     NetBrowserWork *base;
 
-#ifdef VERSION_F1_US    /* US File 1 reads the two pointers the other way round */
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)    /* US File 1 reads the two pointers the other way round */
     cur = &gBrowserSub->dlgCursor;
     base = gBrowserWork;
     pad = base->padPressed;
@@ -83,9 +79,7 @@ void List_MoveCursor(u8 arg0) {
 /* Reads lobby server entry n's name (12 letters at most) and text (244 bytes at most) from a comma-separated record
    ("id,name,value"), then sets the entry's value from the digit after them: '0' gives 3, '1' 1, '2' 2, anything else
    0. What each value shows the player is not known yet. Html_Csv runs it for each server of the server list page.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 void parse_list_entry_fields(u8 n, u8 *src) {
     int i;
     ListName *e;
@@ -167,9 +161,7 @@ void parse_list_entry_fields(u8 n, u8 *src) {
    AccountForm_SetText's kinds, which its comment lists (6 the result, 11 the error's text, 1 the user id, 2 the
    connection id ...). The menu rows' third text goes to kind 19, which keeps nothing. Runs when the page reader meets
    <CSV> in a page from the server.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 Html_Csv (mh2-decomp, CC0): the same blocks in the same order
 void Html_Csv(u8 kind) {
     char buf[784];
@@ -181,7 +173,7 @@ void Html_Csv(u8 kind) {
     gHtml->cur += 5;
     switch (kind) {
     case CSV_KIND_SESSION:
-        /* The session: result and three addresses. */
+        /* The session: result, connection id, session address and next address. */
         set_csv_block_kind(kind);
         if (Html_ReadQuotedText(buf, 0x100) != 0) {
             break;
@@ -201,7 +193,7 @@ void Html_Csv(u8 kind) {
         AccountForm_SetText(5, 0, buf);
         break;
     case CSV_KIND_ACCOUNT:
-        /* The account: result and four addresses. */
+        /* The account: result, user id, connection id, session address and next address. */
         set_csv_block_kind(kind);
         if (Html_ReadQuotedText(buf, 0x100) != 0) {
             break;

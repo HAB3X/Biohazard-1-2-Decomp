@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > action_three_dispatch_f1_decls.h */
+/* FILE 1 ONLY | include > action_three_dispatch_f1_decls.h */
 #ifndef ACTION_THREE_DISPATCH_F1_DECLS_H
 #define ACTION_THREE_DISPATCH_F1_DECLS_H
 

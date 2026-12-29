@@ -11,11 +11,11 @@
 
 extern u8 gEnemySetTimer[];
 extern void (*D_006D6250[])(Thing *t);
-void Sound_StartFromBank(Thing *t, s32 a, s32 b);
+void Attack_StartFromList(Thing *t, s32 a, s32 b);
 void GammaHunter_AlignToFloor(Thing *t, s32 a);
 extern void (*jtbl_006D62A0[])(Thing *t);
 extern void (*jtbl_006D62B0[])(Thing *t);
-void Enemy_StartReactionTimer(Thing *t);
+void Enemy_StartSetTimer(Thing *t);
 extern void (*jtbl_006D6280[])(Thing *t);
 u16 Enemy_GetBearingToPlayer(Thing *t, s8 p);
 s16 Enemy_RollWaitByDifficulty(Thing *t, u8 p);

@@ -10,7 +10,7 @@
 /* The width of a grid square, in game units. */
 #define GRID_SQUARE_SIZE 50.0f
 
-/* RoomExtraSlot.flags: its size is its own w, h and d, not its shape's. */
+/* RoomExtraSlot.flags: its size is its own w, height and depth, not its shape's. */
 #define ROOM_OBJECT_OWN_SIZE 4
 
 /* The squares a shape covers for one turn, counted from the object's own square: the first column and row, and the
@@ -46,58 +46,71 @@ typedef struct {
 
 extern RoomObjKind gRoomObjTypes[];
 
-/* Something placed in a room that takes up cells of its grid. */
+/* One room object: a box or cabinet that takes up squares of its room's grid (a row of gRoomObjects). */
 typedef struct {
-    s8 used;
+    s8 used;            /* 0x00 */
     u8 room;            /* 0x01 */
-    union {
-        u8 unk2[0x2];
-        struct {
-            u8 unk_2;                /* 0x2 / 0x2 */
-            u8 unk3[1];
-        };
-    };
+    u8 id;              /* 0x02: the number the room scripts know it by */
+    u8 index;           /* 0x03: its own row in gRoomObjects */
+#ifdef VERSION_F2
+    u8 kind;            /* 0x04: which of the four update functions its model runs (Grid_CreateActor) */
+    u8 pushSound;       /* 0x05: the sound its push plays */
+    u8 model;           /* 0x06: its model, 0xFF none */
+    u8 unk7;
+#else
     u16 kind;           /* 0x04: gRoomObjTypes entry */
     u8 unk6[2];
+#endif
     f32 pos[3];         /* 0x08 */
     u16 dir;            /* 0x14: its turn (& 3) */
-#ifndef VERSION_F2       /* File 2 has x to h two bytes earlier */
-    u8 unk16[2];
-#endif
-    s8 x;               /* 0x18 / 0x16 */
-    s8 y;               /* 0x19 / 0x17 */
-    u8 sides;           /* 0x1A / 0x18: which sides it is reached from (by turn) */
-    s8 standing;        /* 0x1B / 0x19: File 1: how many players stand on it (Grid_EntryHalfHeight); File 2: one bit
-                           for each; while not 0 it cannot be moved */
-    s8 push;            /* 0x1C: how many push strokes it has had (Grid_CountPush adds one a stroke) */
-    u8 move;            /* 0x1D: the way it is pushed (1 +y, 2 +x, 4 -y, 8 -x) */
-    u8 helperSide;      /* 0x1E / 0x1C: the side a second player claims to help push (Grid_ClaimSecondaryDirection) */
-    s8 w;               /* 0x1F / 0x1D */
-    s8 d;               /* 0x20 / 0x1E: (own size) its height, in steps of 50 game units */
-    s8 h;               /* 0x21 / 0x1F */
 #ifdef VERSION_F2
-    s32 flags;          /* 0x20 */
-    u8 pad24[4];
-    u8 unk28;           /* 0x28: cleared with helperSide by Grid_ClearPushes */
-    u8 pad29[2];
+    s8 x;               /* 0x16: the square it is on (column) */
+    s8 y;               /* 0x17: (row) */
+    u8 sides;           /* 0x18: which sides it is reached from (by turn) */
+    u8 standing;        /* 0x19: who stands on it, one bit for each player; while not 0 it cannot be moved */
+    s8 push;            /* 0x1A */
+    u8 move;            /* 0x1B: the way it is pushed (1 +y, 2 +x, 4 -y, 8 -x) */
+    u8 helperSide;      /* 0x1C: the side a second player pushes from */
+    s8 w;               /* 0x1D: its width, in squares */
+    s8 height;          /* 0x1E: in steps of 50 game units */
+    s8 depth;           /* 0x1F: in squares */
+    u32 flags;          /* 0x20: 1 placed, 2 moving, 4 own size, 8 a model of the room's own, 0x10 and 0x20 stop pushes,
+                           0x40 held still, 0x80 marked by a push message */
+    s8 mostStanding;    /* 0x24: the most players who may stand on it */
+    s8 pushNeed;        /* 0x25: how much pushing it needs (Mark counts as two players); 0 it cannot be pushed */
+    s8 mostPushers;     /* 0x26: the most players who may push it together */
+    u8 pushers;         /* 0x27: who pushes it, one bit for each player */
+    u8 helpers;         /* 0x28: who pushes it from helperSide, one bit for each player */
+    s8 startX;          /* 0x29: the square it was placed on (column) */
+    s8 startY;          /* 0x2A: (row) */
     u8 blockedSides;    /* 0x2B: the sides with a wall next to them (1 +y, 2 +x, 4 -y, 8 -x), set by
                            Grid_AddCollision */
-    ItemObj *obj;       /* 0x2C */
-    s32 area;           /* 0x30 */
-    s32 sideAreaA;      /* 0x34 */
-    s32 sideAreaB;      /* 0x38 */
-    s32 topArea;        /* 0x3C */
+    ItemObj *obj;       /* 0x2C: its thing */
 #else
-    u8 unk22[2];
-    s32 flags;          /* 0x24: 1 placed, 4 own size (w, h) */
+    s8 startX;          /* 0x16: the square it was placed on (column) */
+    s8 startY;          /* 0x17: (row) */
+    s8 x;               /* 0x18: the square it is on (column) */
+    s8 y;               /* 0x19: (row) */
+    u8 sides;           /* 0x1A: which sides it is reached from (by turn) */
+    s8 standing;        /* 0x1B: how many players stand on it (Grid_EntryHalfHeight); while not 0 it cannot be moved */
+    s8 push;            /* 0x1C: how many push strokes it has had (Grid_CountPush adds one a stroke) */
+    u8 move;            /* 0x1D: the way it is pushed (1 +y, 2 +x, 4 -y, 8 -x) */
+    u8 helperSide;      /* 0x1E: the side a second player claims to help push (Grid_ClaimSecondaryDirection) */
+    s8 w;               /* 0x1F: its width, in squares */
+    s8 height;          /* 0x20: in steps of 50 game units */
+    s8 depth;           /* 0x21: in squares */
+    u8 mostPushers;     /* 0x22: the most players who may push it together (copied from its kind) */
+    u8 unk23;
+    s32 flags;          /* 0x24: 1 placed, 2 moving, 4 own size, 8 a model of the room's own, 0x10 and 0x20 stop pushes
+                           (room script ops 0xC5 to 0xC7) */
     ItemObj *obj;       /* 0x28: its thing */
+#endif
     /* Its areas (zones: the places a player can reach it from; Grid_MakeAreas makes them, Zone_Free frees them).
        Names worked out from Grid_MakeAreas. */
-    s32 area;           /* 0x2C: the area of its own footprint */
-    s32 sideAreaA;      /* 0x30: the first of its two side areas (Grid_GetSideAreaQuads) */
-    s32 sideAreaB;      /* 0x34: the second */
-    s32 topArea;        /* 0x38: the area on top of it, 50 game units high */
-#endif
+    s32 area;           /* 0x2C / 0x30: the area of its own footprint */
+    s32 sideAreaA;      /* 0x30 / 0x34: the first of its two side areas (Grid_GetSideAreaQuads) */
+    s32 sideAreaB;      /* 0x34 / 0x38: the second */
+    s32 topArea;        /* 0x38 / 0x3C: the area on top of it, 50 game units high */
 } RoomExtraSlot;        /* 0x3C / 0x40 */
 
 /* The four corners' directions, as (x, z). */

@@ -1,8 +1,6 @@
 /* BOTH GAMES | engine > files and disc > overlay_patch.c */
 /* Patches for the overlays: a block of {overlay, address, bytes} records that is written over an
-   overlay's code or data right after it loads. The block is checked against this executable's key.
-   Games: Both games.
-   Versions: Japanese. */
+   overlay's code or data right after it loads. The block is checked against this executable's key. */
 #include "sce.h"
 #include "kernel.h"
 #include "ps2mem.h"
@@ -35,17 +33,13 @@ typedef struct {
 
    Capcom could send small fixes to the game through the online service. An update is a list of records, each saying:
    which program part ("overlay"), which address, and the new bytes to write there. In: id, the part just loaded.
-   Nothing is done unless an update is loaded and it carries this game's key (so an update for another game or
-   version is refused). Each record for this part has its bytes copied into place. A record whose size has its
-   highest bit on (0x80000000 added) holds, in place of the bytes, where in memory to copy them from. Each record
-   then runs on to the next multiple of 4 bytes, so the next one starts there. Last, FlushCache makes the processor
-   forget its remembered copy of the changed code. When the update has any records, its name is also kept as the
-   game's version stamp (gVersionStamp: a date and time, set at start-up and sent to the lobby server) if it sorts
-   after the stamp kept (names are dates, so a later name is a newer update).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Nothing is done unless an update is loaded and it carries this game's key (so an update for another game or version
+   is refused). Each record for this part has its bytes copied into place. A record whose size has its highest bit on
+   (0x80000000 added) holds, in place of the bytes, where in memory to copy them from. Each record then runs on to the
+   next multiple of 4 bytes, so the next one starts there. Last, FlushCache writes the changed bytes out from the
+   processor's cache to main memory. When the update has any records, its name is also kept as the game's version stamp
+   (gVersionStamp: a date and time, set at start-up and sent to the lobby server) if it sorts after the stamp kept
+   (names are dates, so a later name is a newer update). */
 void apply_overlay_patch(s32 id) {
     u8 *p;
     s32 n;

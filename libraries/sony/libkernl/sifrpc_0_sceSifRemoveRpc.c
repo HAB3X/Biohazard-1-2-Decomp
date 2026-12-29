@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/sifrpc.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/sif.h"
 #include "sdk/libkernl/eekernel.h"
@@ -14,9 +13,7 @@
 /* Withdraws a service the main processor offered. In: `serve`, the service; `queue`, its waiting line. Out: the list
    entry that was found (0 when the service was not on the list).
    The network settings call it when they close their callback job (sce_delete_callback_thread).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifRemoveRpc
 sceSifServeData *sceSifRemoveRpc(sceSifServeData *serve, sceSifQueueData *queue)  {
     sceSifServeData *s;

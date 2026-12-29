@@ -12,10 +12,8 @@
 
 /* The every-frame update of effect 0x65: it shows after five frames, plays its first ten, then rides on its owner. When
    the owner is gone it starts the two effects of the fall (Eff_StepBoneFollow65Children), plays the rest of its motion
-   and frees itself. timer0 is the wait, timer3 the ten frames, timer1 what is left of the motion and timer2 its frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   and frees itself. timer0 is the wait, timer3 the ten frames, timer1 what is left of the motion and timer2 its
+   frame. */
 void Effect_FollowThenFallOff(Obj250L *e) {
     /* match: the two part loops below have a set of locals each; sharing one set changes 28 instructions. */
     f32 out[4];
@@ -90,7 +88,7 @@ void Effect_FollowThenFallOff(Obj250L *e) {
                     part->pos[2] = e->ofs[2] + out[2];
                     part->rot = x.rot;
                     part->scale = x.scale;
-                    part->origin[0] = part->origin[1] = part->origin[2] = 1.0f;
+                    part->colour[0] = part->colour[1] = part->colour[2] = 1.0f;
                     part->clearA = part->clearB = 0;
                 }
             }

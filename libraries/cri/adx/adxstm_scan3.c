@@ -4,8 +4,7 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
    Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
    (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the error numbers and texts are CRI's (listed in libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/svm.h"
 #include "cri/adxcrs.h"
@@ -26,9 +25,7 @@ extern int adxstm_max_retry;
    1 MB, at a time), stopped, at the start. The "end" block is the stretch's size in blocks, rounded up. The pipe's
    whole size (its free room plus its waiting data) becomes both of the reader's limits. It holds the pipes' lock
    (ADXCRS_Lock: no other thread changes the record meanwhile). ADXSTMF_CreateCvfs and ADXSTMF_CreateCvfsRt call it.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/adxstm.c ADXSTMF_SetupHandleMember
 void ADXSTMF_SetupHandleMember(AdxStmObj *stm, CvFsHandle *fd, int fofst, int fsize, SfdSj *sj) {
     int nsct;
@@ -66,9 +63,7 @@ void ADXSTMF_SetupHandleMember(AdxStmObj *stm, CvFsHandle *fd, int fofst, int fs
    for reads under 256 blocks at a time, and real-time readers kept apart for reads of 256 blocks or more. In: `fd`, an
    open file, or 0; `fofst`, `fsize`, the stretch (where it starts in the file and its length in bytes); `sj`, the pipe.
    Out: the reader, or 0 when none is free. ADXSTM_Create calls it for small reads.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games; File 2 also has its own copy in adxstm_f2.c.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/adxstm.c ADXSTMF_CreateCvfs
 AdxStmObj *ADXSTMF_CreateCvfs(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj) {
     AdxStmObj *stm;
@@ -90,9 +85,7 @@ AdxStmObj *ADXSTMF_CreateCvfs(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj) {
 
 /* Takes a free file reader of the real-time kind (see ADXSTMF_CreateCvfs) and sets it up. In: as ADXSTMF_CreateCvfs.
    Out: the reader, or 0 when none is free. ADXSTM_Create calls it for reads of 256 blocks or more.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/adxstm.c ADXSTMF_CreateCvfsRt
 AdxStmObj *ADXSTMF_CreateCvfsRt(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj) {
     AdxStmObj *stm = 0;
@@ -113,9 +106,7 @@ AdxStmObj *ADXSTMF_CreateCvfsRt(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj)
 
 /* Does a file reader's reading: one step of getting the next piece of the file from the disc into the pipe. In: `stm`,
    the reader. ADXSTMF_ExecHndl runs it while the reader is reading and its file is open.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxstm.c adxstmf_stat_exec
 void adxstmf_stat_exec(AdxStmObj *stm) {
     SfdSj *sj;
@@ -231,9 +222,7 @@ retry:
    here, between disc reads, so they never cut a read in half. A stop is only marked when no start was asked for at the
    same time (the start wins). In: `stm`, the reader. The file readers' server runs it for every reader in use
    (ADXSTM_ExecServer); ADXSTM_OpenCvfs runs it to open a file at once.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/adxstm.c ADXSTMF_ExecHndl
 void ADXSTMF_ExecHndl(AdxStmObj *stm) {
     CvFsHandle *fd;

@@ -1,6 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > player > char_action_steps_f2.c */
-/* File 2's steps of a character's actions: at a door, hit from behind, stunned, and in a scripted motion. */
+/* File 2's steps of a character's actions: hit and turned round, stunned, and struggling inside an enemy. */
 
 #include "common.h"
 #include "char_action_steps_f2.h"
@@ -23,10 +23,7 @@ static inline void stand_again(DrawObjFull *o, f32 blend) {
 }
 
 /* Motion kind 0x90: hit, the character turns its back to who hit it and staggers.
-   Runs when Char_RunHurtStep calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_RunHurtStep calls it. */
 void Char_StepHitTurned(DrawObjFull *o) {
     ActorF2 *a = (ActorF2 *)o;
     ActorF2 *by;
@@ -69,10 +66,7 @@ void Char_StepHitTurned(DrawObjFull *o) {
 
 /* Motion kind 0x45: stunned for a time, longer by the low bits of its fourth action byte, then it falls the way the top
    bit says.
-   Runs as entry 185 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 185 of the table that Char_RunKindStep reads. */
 void Char_StepStunned(DrawObjFull *c) {
     ActorF2 *o = (ActorF2 *)c;
 
@@ -118,11 +112,8 @@ void Char_StepStunned(DrawObjFull *c) {
 
 /* Motion kind 0x46, the struggle inside an enemy that has taken the character: the character puts its item away and
    plays the motion of its group until something else starts. Each round of button presses the player wins (piece 10,
-   set by check_virus_gauge_full) hurts the enemy. Runs as entry 186 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Char_StepScriptedStand(DrawObjFull *o) {
+   set by check_virus_gauge_full) hurts the enemy. Runs as entry 186 of the table that Char_RunKindStep reads. */
+void Char_StepStruggleInsideEnemy(DrawObjFull *o) {
     ActorF2 *a = (ActorF2 *)o;
 
     a->moveFlags |= 0x1F;

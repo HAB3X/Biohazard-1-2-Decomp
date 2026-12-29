@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_0_mwSfdGetTime.c */
 /* CRI Sofdec player: the playing time.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
@@ -14,9 +13,7 @@ extern char D_00221310[];
    seconds). An invalid player, a failed reading or a negative count gives 0 and 1. A failed reading also stores error
    code -309 (the time could not be read). update_movie would ask it through the player's table of functions, but only
    behind a debug check that always answers 0, so the game never does.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c mwSfdGetTime
 void mwSfdGetTime(MwsfdPly *ply, int *count, int *unit) {
     if (MWSFD_IsEnableHndl(ply) == 0) {

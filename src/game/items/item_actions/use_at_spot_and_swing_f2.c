@@ -7,9 +7,7 @@
 
 /* Runs the use of an item at a spot, asking the server first when we play together. Returns 1 when it is over.
    Runs as entry 6 of the table that ItemMenu_RunSelected reads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Item_UseAtSpotWithServer(SpotItemUser *o, u8 *item) {
     u8 h;
 
@@ -104,10 +102,7 @@ s32 Item_UseAtSpotWithServer(SpotItemUser *o, u8 *item) {
 }
 
 /* Moves an item in the room along two curves, how it turns and how high it is, while its owner's motion runs.
-   create_class_two_actor_callback hands it on to be run.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   MotEvent_StartJimItemMove hands it on to be run. */
 void Task_MoveItemAlongKeyCurves(CurveSwingTask *task) {
     ActorF2 *owner;
     s32 n;

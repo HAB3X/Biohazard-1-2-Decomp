@@ -4,22 +4,16 @@
    body here is that assembly pasted into C, not C the compiler turned into it.
    From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is LICENSES/borrowed-kfiv.txt):
    src/sce/libmpeg/mpc.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libmpeg/libmpeg_2.h"
-#include "sdk/libmpeg/libmpeg_internal.h"
-#include "sdk/libkernl/eeregs_2.h"
-#include "sdk/libkernl/eekernel_5.h"
 #include "libc/stdio_3.h"
 
 /* Builds one 16-by-16 block of the picture (384 bytes: 256 of brightness, 128 of colour) from an area of an earlier
    picture plus the stored changes: adds the two, keeps each sum between 0 and 255 (D_00143CB0 holds the 255s), and
    packs the result from 16-bit numbers to bytes. In: `dst`, where the block goes; `ref`, the earlier picture's area;
    `diff`, the changes. _doMC in mpc.c calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 /* match: pasted assembly. The makers wrote this function in assembly with the EE's 128-bit instructions (paddh, pminh,
    pmaxh and ppacb), and the compiler has no C form for those. */
 // src: KFIV src/sce/libmpeg/mpc.c _copyAddRefImage

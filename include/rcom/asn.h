@@ -1,7 +1,6 @@
 /* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
    that the code in libraries/rsa shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * The ASN.1 template engine of BSAFE: the template entries, the elements an encoding collects and
  * the encoding context.
@@ -64,7 +63,7 @@ typedef struct AsnStreamVtbl {
 struct AsnStream {
     /* 0x00 */ AsnStreamVtbl *vtbl;
     /* 0x04 */ unsigned char *buffer;  /* 32000 bytes, allocated by the first refill */
-    /* 0x08 */ unsigned int full;  /* the source gave less than asked: do not ask again */
+    /* 0x08 */ unsigned int ended;  /* the source gave less than asked: do not ask again */
     /* 0x0C */ unsigned int size;
     /* 0x10 */ unsigned int used;  /* bytes in the buffer */
     /* 0x14 */ unsigned int pos;  /* bytes consumed by the decoder */
@@ -77,7 +76,7 @@ typedef struct AsnEncodeCtx {
     /* 0x04 */ unsigned int count;  /* elements added */
     /* 0x08 */ unsigned int capacity;  /* elements allocated (all valid) */
     /* 0x0C */ AsnElement **elements;
-    /* 0x10 */ unsigned int elemSize;  /* size of buffer */
+    /* 0x10 */ unsigned int bufferSize;
     /* 0x14 */ void *buffer;
     /* 0x18 */ char *encodeFieldName;  /* set on an encoding error */
     /* 0x1C */ AsnOutStream *stream;
@@ -109,7 +108,7 @@ int ASN_EncodeCtxConstructor(AsnEncodeCtx *ctx, AsnOutStream *stream);
 void ASN_EncodeCtxDestructor(AsnEncodeCtx *ctx);
 int _A_DecodeElement(AsnTemplateEntry *e, void *info, unsigned char *buf, unsigned int len,
                      AsnStream *st, unsigned int *elemLen, AsnElement **items, char **out);
-int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned int *extraCount,
+int _A_DecodeType(unsigned int *totalLen, unsigned int *decodedType, unsigned int *extraCount,
                   ITEM *out, unsigned char *data, unsigned int maxlen);
 int _A_EncodeElement(AsnEncodeCtx *ctx, AsnTemplateEntry *e, AsnElement **items, char **out);
 int _A_EncodeType(unsigned char *buf, unsigned int *outLen, unsigned int size, unsigned int type,
@@ -117,7 +116,7 @@ int _A_EncodeType(unsigned char *buf, unsigned int *outLen, unsigned int size, u
 
 /* a_stream.c */
 int _A_FlushStreamFlushExtended(AsnStream *ctx, unsigned char **outBuf, unsigned int *outLen,
-                                unsigned int growAmount);
+                                unsigned int neededSize);
 
 /* asn.c */
 int ASN_AddElement(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, void *data, unsigned int size);

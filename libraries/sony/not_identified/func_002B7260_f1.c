@@ -1,21 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > not identified > func_002B7260_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B7260.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md. */
 extern int _sceMcFatGetNextClust(int ctx, int id, int* status);
 
 /* Counts how many blocks a file's chain has ("FAT chain trace": the card's chain table, its file allocation table,
    says which 1,024-byte block of the card follows which). The card library uses it to work out a file's size on the
    card. In: `ctx`, the card; `id`, the chain's first block. Out: the count (0 for
    a file with no block); 0x81019002 when the chain is broken; another error code from the card.
-   Name: from Syphon Filter's decomp.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002B7260.c _fat_chain_trace
 int _fat_chain_trace(int ctx, int id) {
     int status; int depth = 1; int cl; int more;

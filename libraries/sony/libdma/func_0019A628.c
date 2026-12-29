@@ -3,13 +3,12 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libusbkb/func_0019A628.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct {
-    unsigned char mfd;
-    unsigned char sts;
-    unsigned char std;
+    unsigned char sts; /* stall source */
+    unsigned char std; /* stall drain */
+    unsigned char mfd; /* MFIFO drain */
     unsigned char rcyc;
     unsigned short cde;
     unsigned short cpc;
@@ -37,9 +36,7 @@ extern int sceDmaPutEnv(DmaEnv *env);
    from a chip while the processor gets on with other work. It has ten channels, one copying line for each chip it
    serves. The game's start-up calls sceDmaReset once (init_iop_and_graphics_hardware, init_boot_graphics_and_image).
    In: `mode`, 1 to switch the copiers on afterwards. Out: 1 when they were switched on before, 0 when not.
-   Name: Sony's, from Pro Evolution Soccer 6's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Pro Evolution Soccer 6's decomp. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/sceDmaReset.c sceDmaReset
 int sceDmaReset(int mode) {
     DmaEnv env;

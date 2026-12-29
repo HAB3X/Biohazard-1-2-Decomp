@@ -11,8 +11,6 @@ void ItemSlot_Free(u8 i);
 void ItemSlot_MakeArea(ItemSlot *item);
 s32 ItemSlot_TestFlags(u8 i, s32 mask);
 void *ItemSlot_MakeActor(ItemSlot *e);
-/* An animated item thing: each of its bones gets six keyframed channels (position, then
-rotation) until all are done; a carried one shows its holder's pose when it aims. */
 extern RoomObjModel D_0039A3D0;
 void ItemActor_Update(ItemObj *o);
 extern s32 gItemSlotsUsed; /* items placed */

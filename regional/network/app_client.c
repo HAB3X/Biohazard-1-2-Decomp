@@ -177,7 +177,7 @@ extern u8 gAppReceived[0x310];
 extern u8 gAppSent[0xE0];
 extern u8 gAppFileBuffer[FILE_SIZE];
 extern AppStatus gAppStatus;
-extern int gWebPort;
+extern int gNetBytesPerMs;
 extern char gWebAddress[0x100];
 extern char gSnapAddress[0x100];
 extern u32 gSnapHostAddress;
@@ -197,7 +197,7 @@ extern u16 gAppPort;
 extern char *gAppKey;
 extern int (*gAppStates[8])(AppClient *client);
 
-/* Clears everything after an error. */
+/* Notes the error, moves the client to its failed state and clears its step and timers. */
 static inline void App_Fail(AppClient *client, int error) {
     client->error = error;
     client->state = APP_FAILED;
@@ -1060,9 +1060,9 @@ int App_OnAddresses(AppClient *client) {
     if (gAppMode != APP_FAREWELL) {
         port = App_Read16(client);
         if (port != 0) {
-            gWebPort = port;
+            gNetBytesPerMs = port;
         } else {
-            gWebPort = 100;
+            gNetBytesPerMs = 100;
         }
         result = App_ReadText(client, text, 0xFF);
         if (result < 0) {
@@ -1207,7 +1207,7 @@ int App_Connect(AppClient *client) {
     switch (client->step) {
         case 0:
             strcpy(gWebAddress, "http://regweb.reo.capcom.sf.yav4.com/reweb/index.jsp");
-            gWebPort = 100;
+            gNetBytesPerMs = 100;
             strcpy(gSnapAddress, "snap01.reo.capcom.sf.yav4.com");
             gAppHost = "app01.reo.capcom.sf.yav4.com";
             gAppPort = SWAP16(36647);

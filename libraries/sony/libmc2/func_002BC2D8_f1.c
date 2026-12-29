@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BC2D8.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct { int x8; int xC; int x10; int x14; } Sub;
 
@@ -43,9 +42,7 @@ extern void SyncDCache(void *, void *);
 /* Writes pages to a memory card. Every save to a card ends up here.
    In: `i`, the card connection; `buf`, the data; `sec`, the first page; `n`, how many. Out: `n` when written, 0 on
    failure.
-   Name: Sony's, from Viewtiful Joe's symbol list.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. */
 // src: SYPHON src/lib/func_002BC2D8.c _sceMcCoreWritePage
 int _sceMcCoreWritePage(int i, char *buf, int sec, int n)  {
     int l;

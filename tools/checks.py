@@ -13,13 +13,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# The labels over every function's comment (docs/CHECKS.md, "Labels"). Switch this on in the commit that runs
-# tools/game_lines.py --mark and tools/name_lines.py --mark on the whole tree: before that they would all fail.
-CHECK_LABELS = True
 CHECKS = (("firewall.py",), ("ratchet.py",), ("names.py", "--check"), ("bugs.py", "--check"),
           ("versions.py", "--check"), ("skipped.py", "--check"), ("todo.py", "--check"), ("drafts.py",),
-          ("enums.py", "--check"), ("naming.py", "--check"),
-          *((("game_lines.py", "--check"), ("name_lines.py", "--check")) if CHECK_LABELS else ()))
+          ("enums.py", "--check"), ("naming.py", "--check"))
 
 
 # The checks only read the tree, so they run side by side (CHECKS_JOBS at a time, 1 = one after another); each one's

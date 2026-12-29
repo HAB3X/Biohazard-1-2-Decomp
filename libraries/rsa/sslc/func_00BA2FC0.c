@@ -11,8 +11,7 @@
    - control function, command: the one function of a channel or look-up that takes every other request, picked by a
      command number.
    - watcher function (callback): a function handed in by the caller for the library to call at certain steps.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/stack.h"
@@ -56,9 +55,7 @@ typedef struct bio_st {
    before and after when there is one. Out: the command's answer; -2 when the channel takes no commands.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA2FC0.c func_00BA2FC0
 long BIO_ctrl(BIO *b, int cmd, long larg, char *parg) {
     long ret;

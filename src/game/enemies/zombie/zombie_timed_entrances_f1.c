@@ -4,10 +4,9 @@
    zombie that waits hidden for its enemy set or for an event flag.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in normal play (gFrameStep turns a time in 60ths of a second into frames).
+   Distances are game units. */
+#include "ver.h"
 #include "thing.h"
 #include "gamedecl.h"
 #include "actor_step.h"
@@ -28,7 +27,7 @@ void Enemy_SaveOldActionAndEnd(Thing *t);
 
 /* The entrance's own byte: its wait in seconds or its event flag. */
 typedef struct {
-    u8 pad0[0xBB1];
+    u8 pad0[ENM(0xBB1)];
     u8 value; /* 0xBB1 */
 } EntranceEnemy;
 
@@ -37,10 +36,7 @@ typedef struct {
    action (piece 2) to pick its next one. Only in the Outbreak scenario's room 1, variant 1 (gOptionsScenario: scenario,
    room and variant all 1) it skips the walk: it plays three motions in turn (pieces 3 to 5) and then gets up (action
    4, step 12, Zombie_GetUpBlend).
-   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 33; you see a zombie appear and walk in.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 33; you see a zombie appear and walk in. */
 void Zombie_HideThenWalkAndGetUp(Thing *t) {
     s16 left;
     u8 who;
@@ -107,10 +103,7 @@ void Zombie_HideThenWalkAndGetUp(Thing *t) {
 }
 
 /* Tells whether event flag id is on. The event flags are flag bank 6 of gWorldState: one on/off mark per flag, 32 to a
-   word. Zombie_StandThenRaiseFlag below asks it before it raises its flag.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   word. Zombie_StandThenRaiseFlag below asks it before it raises its flag. */
 static inline s32 EvFlagIsSet(s32 id) {
     u8 b = id;
     u32 word = gWorldState.flagBanks[6][b >> 5];
@@ -119,13 +112,10 @@ static inline s32 EvFlagIsSet(s32 id) {
 
 /* Action 5, entrance with an event flag: the zombie stands in view, waits for its enemy set, counts the set's delay
    down, raises its event flag, plays its next motion and then walks its route (action 1 step 1, Zombie_WalkRoute).
-   It skips to that last motion at once only when it has a flag number (its entrance byte not 0) and that flag is
-   already raised.
+   When it has a flag number (its entrance byte not 0) and that flag is already raised, it skips the wait: it plays its
+   idle motion (0) once and then walks.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 36; you see a zombie standing still that starts to
-   move.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   move. */
 void Zombie_StandThenRaiseFlag(Thing *t) {
     s16 left;
     u8 flag;

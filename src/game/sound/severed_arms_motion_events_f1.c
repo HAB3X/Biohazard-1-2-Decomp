@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > sound > severed_arms_motion_events_f1.c */
-/* The severed arms' sounds and attack timing, played as their animations pass set frames (File 1).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The severed arms' sounds and attack timing, played as their animations pass set frames (File 1). */
 
 #include "common.h"
 #include "ver.h"
@@ -12,18 +9,15 @@
 #include "motionm.h"
 
 /* Plays the severed arms' sounds and switches their attack on and off as their animations pass set frames. In its
-   motions (0x64 to 0x66) it plays sound 0 on frames 2, 62, 122 and 182 (one of four at random) and sound 0x32 on
-   frame 210; its attack can hurt from frame 4 (with sound 0x5E as it starts) until frame 2 of the next pass. Motions
-   0x6F and 0x72 play sound 4 on frame 14; motions 0x70 and 0x73 sound 0x30 on frame 2.
+   motions (0x64 to 0x66) it plays sound 0 on frames 2, 62, 122 and 182 (one of four at random) and sound 0x32 or 0x33
+   on frame 210; its attack can hurt from frame 4 (with sound 0x5E as it starts) until frame 2 of the next pass. Motions
+   0x6F and 0x72 play sound 4 on frame 14; motions 0x70 and 0x73 sound 0x30 or 0x31 on frame 2.
 
    When the game runs it: every frame, from the enemies' motion events, for the severed arms. In: t, the arms; speed,
    the animation's speed. Out: nothing.
 
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 reads the motion from unk1F2.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2 reads the motion from unk1F2. */
 void SeveredArms_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:

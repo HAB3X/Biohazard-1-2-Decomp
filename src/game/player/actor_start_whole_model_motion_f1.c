@@ -14,10 +14,7 @@
    actor starts again at nothing, and the root bone's first move is taken off the bone and kept. Last, the layer gets
    the motion's length, the frame it loops back to (not below 0) and whether it loops.
    blend below 0 blends over as many frames, with flag 0x10 set besides flag 8 (blending in); what 0x10 changes is not
-   known here.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   known here. */
 void Actor_StartWholeModelMotion(DrawObjFull *o, u16 *ids, s32 motion, f32 start, f32 blend) {
     ModelMotion **m = (ModelMotion **)o->model;
     ActorMotionTrack *l = (ActorMotionTrack *)o->motionTracks;

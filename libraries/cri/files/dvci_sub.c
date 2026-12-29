@@ -3,8 +3,7 @@
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/dvci_sub.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/cri_srd_2.h"
@@ -43,9 +42,7 @@ const char D_0021E900[] = "HST:";
    Out: 1 when read, 0 when not found or the read failed. The numbers 0x9000 to 0x9301 it notes in the disc reader's
    history (SRD_SetHistory, a list of recent steps kept for developers) mark each step. dvCiLoadFcache calls it when the
    game loads its list of disc files.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/dvci_sub.c load_flist
 Sint32 load_flist(Char8* flist, Sint8* buf)  {
     sceCdlFILE fp;
@@ -120,9 +117,7 @@ const char D_0021E950[] = "DVCI: Warning, Can't load all cache file.%c";
    `dvg_flist_tbl.unk8` files, then the names, each `dvg_flist_tbl.unkC` + 1 bytes long (the longest name and its end
    mark); so name number i starts at unk8 * 8 + (unkC + 1) * i. Out: how many files were found. Files not found are
    printed for developers. dvCiLoadFcache calls it when the game loads its list of disc files.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/dvci_sub.c search_fstate
 Sint32 search_fstate(Sint8* arg0, Sint32 arg1)  {
     sceCdlFILE fp;
@@ -189,9 +184,7 @@ Sint32 search_fstate(Sint8* arg0, Sint32 arg1)  {
    there); `fname`, the name; `arg2`, the table; `arg3`, how many entries. The table holds first a place and size (8
    bytes) for each of `dvg_flist_tbl.unk8` files, then the names, each `dvg_flist_tbl.unkC` + 1 bytes long; so name
    number i starts at unk8 * 8 + (unkC + 1) * i. dvci_get_fstate calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/dvci_sub.c get_fp_from_fname
 void get_fp_from_fname(sceCdlFILE* fp, const Char8* fname, uintptr_t arg2, Sint32 arg3)  {
     DVG_FLIST_SUB* flist_sub = (DVG_FLIST_SUB*)arg2;
@@ -209,9 +202,7 @@ void get_fp_from_fname(sceCdlFILE* fp, const Char8* fname, uintptr_t arg2, Sint3
     fp->size = 0;
 }
 
-/* Forgets the table of disc files.
-   Games: Both games.
-   Versions: Japanese. */
+/* Forgets the table of disc files. */
 // src: SF3 src/anniversary/cri/libadxe/dvci_sub.c dvci_init_flist
 void dvci_init_flist()  {
     memset(&dvg_flist_tbl, 0, sizeof(DVG_FLIST_TBL));

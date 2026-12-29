@@ -1,17 +1,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > page layout > cell_widths.c */
 /* NETWK.BIN: the widths of a web page table's columns. The lobby shows some screens as web pages (HTML: text with tags
    such as <TABLE>, <TR> for a row and <TD> for a cell). Before it draws a table, the page reader measures what is in
-   each cell (its narrowest width, where text breaks at every space, and its widest, with no breaks), works out where
+   each cell (its narrowest width, where text breaks at every letter, and its widest, with no breaks), works out where
    each column's edge goes, and shares any room left over between the columns. Widths and places are in screen dots. A
    column edge with HTML_SIZE_WIDTH set comes from a WIDTH the page gave, and does not move; one with HTML_SIZE_SPANNED
    is inside a cell that spans several columns (COLSPAN).
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/layout_cells.c.
 
-   Some names are still listed by address or under another name; a #define gives each the name used here.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   Some names are still listed by address or under another name; a #define gives each the name used here. */
 
 #include "capcom/common_9.h"
 #include "capcom/html.h"
@@ -27,9 +24,7 @@ void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s
 #pragma optimization_level 4
 /* Answers the cell of the row above, in the same column, when it spans down into this row (ROWSPAN 2 or more), else
    0 (none). The page reader uses it on every pass when a table row ends (Layout_BeforeClose and
-   open_cells_spanned_from_above call it). Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   open_cells_spanned_from_above call it). Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x0074D9C0
 // src: MH1 0x00606000
 HtmlCell *Layout_CellAbove(HtmlCell *cell) {
@@ -58,9 +53,7 @@ HtmlCell *Layout_CellAbove(HtmlCell *cell) {
    after the moved edge move with it. A row's edge inside a COLSPAN cell (marked HTML_SIZE_SPANNED) is never moved right
    to meet the table's: the spanning cell's last edge carries the width. Layout_MeasureColumns calls it for each row,
    once for the narrowest widths and once for the widest, when a table ends (</TABLE>). Name: from
-   Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Monster Hunter 2's decomp. */
 // src: MH2 0x0074EDD0
 void Layout_MergeColumns(HtmlCol *acc, HtmlCol *row, s32 n) {
     s32 i;
@@ -155,9 +148,7 @@ void Layout_MergeColumns(HtmlCol *acc, HtmlCol *row, s32 n) {
    the first row, the table has more than HTML_COLS (32) columns, or a spanning cell reaches past the row's last cell.
    Runs when the page reader reads a table's </TABLE> (Html_TagEndTable calls it); the player sees the table's
    columns line up.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
     HtmlCol minCols[HTML_COLS];
     HtmlCol maxCols[HTML_COLS];
@@ -176,7 +167,7 @@ u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
     u16 wmax;
     u16 x;
 
-    if (gHtml->measure != measure) {
+    if (gHtml->pass != measure) {
         return 0;
     }
     if (row->rowNo != 0) {
@@ -237,7 +228,7 @@ u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
                 } else {
                     /* A one-column cell: its narrowest and widest edges (a fixed width uses its narrowest for both).
                        The narrowest edge is marked fixed (HTML_SIZE_WIDTH): a cell can never be narrower than its
-                       longest word, so the merge only pushes that edge right, never back. */
+                       widest letter, picture or box, so the merge only pushes that edge right, never back. */
                     wmin = cell->minW + (row->spacing + row->padding * 2);
                     wmax = cell->maxW + (row->spacing + row->padding * 2);
                     if (wmin > wmax || (cell->sizeFlags & HTML_SIZE_WIDTH)) {
@@ -305,9 +296,7 @@ u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
    out (Layout_Input). Text and password boxes are w letters of 8 dots plus 8 (at least 8 letters); submit and reset
    buttons the same (at least 2); radio buttons and tick boxes 20 dots; a picture button w dots. Runs on every pass when
    the page reader reaches a form field inside a table (Layout_InputEnd calls it); the player sees the field in its
-   cell. Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   cell. Name: from Monster Hunter 2's decomp. */
 void Layout_CellInput(u16 w) {
     u16 base = 0;
     u16 x;
@@ -316,13 +305,13 @@ void Layout_CellInput(u16 w) {
     u16 ind;
 
     cell = &gHtml->cells[gHtml->curCell];
-    if (gHtml->measure != HTML_PASS_MEASURE) {
+    if (gHtml->pass != HTML_PASS_MEASURE) {
         x = cell->indent + gHtml->cellPen.runX;
         /* Code note (FAKEMATCH, a stand-in that is not the original's code): base is already 0, so this test changes
          * nothing in the game. It is kept only so the program comes out the same as the original. The other cell
          * functions take base from the cell's up-and-down alignment (valignY) here; what the original had is not
          * known. */
-        if (gHtml->measure == HTML_PASS_DRAW) {
+        if (gHtml->pass == HTML_PASS_DRAW) {
             base = 0;
         }
         Layout_Input(x, base + gHtml->cellPen.runY, &gHtml->cellPen.runX, &gHtml->cellPen.x, w);
@@ -373,9 +362,7 @@ void Layout_CellInput(u16 w) {
    gets a share of the room past the narrowest widths, by how wide it would like to be, up to that wide; what is left
    after that goes round again, and last to every column that may grow. minCols then holds the final edges. Name: from
    Monster Hunter 2's decomp.
-   Called while the lobby's web browser lays out a table.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called while the lobby's web browser lays out a table. */
 void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s32 n) {
     u16 widest;
     u16 least;

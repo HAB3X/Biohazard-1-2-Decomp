@@ -1,11 +1,8 @@
 /* BOTH GAMES | game > enemies > g mutant > hit_shapes.c */
 /* The G mutant (enemy type 29): its shadow and the spheres that take hits.
 
-   GMutant_ChooseNext puts these back on the enemy through the pointers D_0023ACCC, D_0023ACD0 and the first entry of
-   D_006F4CF4.
-
-   Games: Both games.
-   Versions: Japanese. */
+   GMutant_ChooseNext puts these back on the enemy through the pointers gGMutantShadowDefs, gGMutantHitShapes and the
+   first entry of D_006F4CF4. */
 #include "hit_shapes.h"
 #include "actor_hit_sphere.h"
 #include "thing.h"

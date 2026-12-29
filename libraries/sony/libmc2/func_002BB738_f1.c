@@ -3,15 +3,12 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BB738.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 extern int D_0026DDC0[];
 extern void DeleteSema(int);
 
 /* Shuts down the lowest layer of the memory card library by deleting its two locks. Out: 1.
-   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2End calls it.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2End calls it. */
 // src: SYPHON src/lib/func_002BB738.c _sceMcCoreEnd
 int _sceMcCoreEnd(void) {
     if (D_0026DDC0[0] >= 0) DeleteSema(D_0026DDC0[0]);

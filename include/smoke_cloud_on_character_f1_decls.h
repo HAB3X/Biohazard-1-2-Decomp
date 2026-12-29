@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > smoke_cloud_on_character_f1_decls.h */
+/* FILE 1 ONLY | include > smoke_cloud_on_character_f1_decls.h */
 #ifndef SMOKE_CLOUD_ON_CHARACTER_F1_DECLS_H
 #define SMOKE_CLOUD_ON_CHARACTER_F1_DECLS_H
 
@@ -18,7 +18,7 @@ typedef struct {
 } ShockSizePairs;
 
 extern ShockSizePairs D_006D7E60;
-extern ShockEnemyPlace D_006D7E10[];
+extern ShockEnemyPlace gShockedEnemies[];
 void Effect_UpdateSimple(Obj250L *e);
 void Effect_WaitThenStart(Obj250L *e);
 Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);

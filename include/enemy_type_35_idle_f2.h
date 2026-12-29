@@ -35,7 +35,7 @@ void Char_StartMotionOnTrack(DrawObjFull *o, s32 motion, s32 layer, s32 d, f32 s
 void Actor_BlendTracks(DrawObjFull *, u16, f32, f32);
 s8 Actor_AdvanceTrackAndEvaluate(DrawObjFull *, u16, f32, s32);
 void Enemy_SetAction();
-s32 Npc_MayInteractWith(Thing *, DrawObjFull *, u32, s32, f32);
+s32 Enemy_NoticesCharacter(Thing *, DrawObjFull *, u32, s32, f32);
 s32 Enemy_PickTarget();
 u16 random_number(s32 n);
 

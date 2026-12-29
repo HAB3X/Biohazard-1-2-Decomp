@@ -20,8 +20,8 @@
 #include "game_player_types.h"
 #include "effect_spawns_and_flash_f2.h"
 
-extern Vec3 D_00719A28;
-extern ThreeTints D_00719A40;
+extern Vec3 gMuzzlePlace;
+extern ThreeTints gMuzzleTints;
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Effect_SpawnHeldSpray();

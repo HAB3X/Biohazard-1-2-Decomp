@@ -1,20 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0 -g -fno-builtin
 /* BOTH GAMES | libraries > open source > newlib > sprintf.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/sprintf.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. Their names are the ones Outbreak's lists use. The donor
+   file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 #include "libc/newlib_stdio.h"
 
 #define INT_MAX 0x7fffffff
 
 
 /* Writes formatted text into memory, for a given working record of the C library. Out: how many characters were
-   written.
-   Games: Both games.
-   Versions: Japanese. */
+   written. */
 // src: DW4 src/newlib/sprintf.c _sprintf_r
 int _sprintf_r(struct _reent *ptr, char *str, const char *fmt, ...) {
     int ret;
@@ -37,9 +33,7 @@ int _sprintf_r(struct _reent *ptr, char *str, const char *fmt, ...) {
 
 /* Writes formatted text into memory (the C library's sprintf): the format text is copied with each "%d", "%s" and so
    on replaced by the matching value. The game builds file names and on-screen numbers with it. In: `str`, where to
-   write; `fmt`; then the values. Out: how many characters were written.
-   Games: Both games.
-   Versions: Japanese. */
+   write; `fmt`; then the values. Out: how many characters were written. */
 // src: DW4 src/newlib/sprintf.c sprintf
 int sprintf(char *str, const char *fmt, ...) {
     int ret;

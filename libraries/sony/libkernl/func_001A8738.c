@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libkernel/func_001A8738.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 
 typedef int __int32_t;
@@ -29,14 +28,11 @@ extern const float PIo2[];
    exact however big the angle is.
    In: `x`, the angle split into small pieces (each a whole number from 0 to 255); `e0`, its scale; `nx`, how many
    pieces; `prec`, how exact the answer must be; `ipio2`, the digit table. Out: how many whole quarter turns were taken
-   out, counted round from 0 to 7 (only which of the eight eighths-of-a-circuit it lands in is kept); the remainder
-   goes to `y`.
+   out, of which only the lowest three bits are kept (0 to 7, which is two whole circuits); the remainder goes to `y`.
    Step map: (1) pick the digits needed; (2) multiply; (3) split off the whole quarter turns; (4) if the remainder is
    too close to zero to trust, take more digits and do it again; (5) turn what is left into the answer.
    Name: Sony's, from Monster Hunter's symbol list.
-   Only the maths library's own angle code (written in assembly) calls it; no C in the games calls it.
-   Games: Both games.
-   Versions: Japanese. */
+   Only the maths library's own angle code (written in assembly) calls it; no C in the games calls it. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/__kernel_rem_pio2f.c __kernel_rem_pio2f
 int __kernel_rem_pio2f(float *x, float *y, int e0, int nx, int prec, const __int32_t *ipio2)  {
         __int32_t jz,jx,jv,jp,jk,carry,n,iq[20],i,j,k,m,q0,ih;

@@ -1,7 +1,6 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SOFDEC_SFD_HANDLE_H
 #define SOFDEC_SFD_HANDLE_H
 
@@ -12,8 +11,8 @@
 #include "cri/sj_2.h"
 
 /* CRI SFD (Sofdec core), GX version 1.852. Names come from the CC0 MK Deception reconstruction of a
- * later version; the layout (0x29D8 bytes) is GX's. Fields that no recovered code names keep their
- * offset. */
+ * later version; the layout (0x29D8 bytes) is the GameCube's, not Outbreak's (sfdply_ob.h). Fields that no
+ * recovered code names keep their offset. */
 
 typedef struct SfdHandle SfdHandle;
 
@@ -77,7 +76,7 @@ typedef struct SfdCreateConfig {
     u32 handle_memory_size;
 } SfdCreateConfig;
 
-/* SFD_GetHdrInf: what the stream headers say. */
+/* SFD_GetMvInf: what the stream headers say. */
 typedef struct SfdPlaybackSettings {
     int values_00[5];
     int frame_rate_code;
@@ -124,8 +123,10 @@ typedef struct SfdTimerState {
     int audio_start_pts;
     int history_fields[3];
     int history_samples[32];
-    int window_enabled;
-    int window_fields[3];
+    int sample_rate;
+    int joined_samples;
+    int window_written;
+    int window_read;
     int window_samples[32];
     int video_end_value;
     int video_end_scale;

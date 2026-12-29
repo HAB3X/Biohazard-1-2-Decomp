@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > type 30 > step_tables_f2.c */
 /* Enemy type 30, File 2: its table of actions and, for each action that has steps, its table of steps. The game runs
-   the entry for act[0] (the action) and, inside it, the entry for act[1] (the step).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   the entry for act[0] (the action) and, inside it, the entry for act[1] (the step). */
 #include "type_30_steps.h"
 
 /* Its actions: 0 set up, 1 move about, 2 attack, 3 hurt, 4 down or dying, 5 hidden. */
@@ -12,7 +9,7 @@ ActorDStep gEnemy30ActionsF2[6] = {
     (ActorDStep)Enemy30_RunMoveAction,
     (ActorDStep)Enemy30_Attack,
     (ActorDStep)Enemy30_RunHurtAction,
-    (ActorDStep)Enemy30_Die,
+    (ActorDStep)Enemy30_RunDownAction,
     Enemy30_ComeBackF2,
 };
 

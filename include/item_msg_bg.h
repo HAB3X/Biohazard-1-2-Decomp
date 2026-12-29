@@ -56,6 +56,6 @@ void Menu_DrawVirusPicture(void);
 void append_background_sprite(FileBgSprite *p);
 void Menu_DrawItemPagePanels(s32 onlySpark);
 void draw_screen_tab_strip(void);
-void queue_menu_background(s32 onlySpark);
+void queue_menu_background(s32 onlyVirus);
 
 #endif

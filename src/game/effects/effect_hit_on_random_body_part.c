@@ -8,10 +8,7 @@
 #include "effect_hit_on_random_body_part_decls.h"
 
 /* Shows a hit: its effect at one of four bones picked by the hit's motion, turned to who did it.
-   Runs when Actor_StepHitThenDie, Char_DieFromAttackA, Char_DieFromAttackB and 15 more call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when Actor_StepHitThenDie, Char_DieFromAttackA, Char_DieFromAttackB and 15 more call it. */
 void Effect_HitOnRandomBodyPart(DrawObjFull *o) {
     Mat44 **bones;
     Vec3 pos;
@@ -27,19 +24,19 @@ void Effect_HitOnRandomBodyPart(DrawObjFull *o) {
 #ifdef VERSION_F2
         Effect_SpawnShockSparks((ActorF2 *)o, NULL);
 #else
-        Effect_SpawnSmokeCloudOnChar(o);
+        Effect_SpawnShockSparks(o);
 #endif
         return;
     }
     n = random_number(1) & 3;
     bones = ((HitModel *)o->model)->bones;
-    m = *bones[VER(D_006E77F0, D_00728F80)[o->hitMotion][n].bone];
+    m = *bones[gHitEffectBones[o->hitMotion][n].bone];
     pos.x = m.m[3][0];
     pos.y = m.m[3][1];
     pos.z = m.m[3][2];
     local.x = 0.0f;
     local.y = 0.0f;
-    local.z = VER(D_006E77F0, D_00728F80)[o->hitMotion][n].z;
+    local.z = gHitEffectBones[o->hitMotion][n].z;
     if (o->hitterOwnerIndex != 0xFF) {
         by = Char_Get(o->hitterOwnerType, o->hitterOwnerIndex);
     } else {
@@ -51,6 +48,7 @@ void Effect_HitOnRandomBodyPart(DrawObjFull *o) {
         way.z = by->pos[2] - o->pos[2];
         flvecNormalize(&way);
         flmatInit(&m);
+        /* match: read as an array; as way.x, way.y and way.z the function is six instructions longer. */
         flmatSetXYZ33(&m, ((f32 *)&way)[0], ((f32 *)&way)[1], ((f32 *)&way)[2]);
         flvecApplyMat33(&off, &local, &m);
         pos.x += off.x;

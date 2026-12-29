@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > sony > libmc2 > libmc2_00188138_f2.c */
 /* Sony's memory card library (libmc2): writing pages to a card. Source: decompiled for this project from the game's
    code; no donor. It has its own file because the build keeps one function's read-only data per file.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libmc2.h"
 
@@ -13,9 +12,7 @@ void *memcpy();
 
 /* Writes pages to a memory card (File 2's copy of _sceMcCoreWritePage). In: `i`, the card connection; `buf`, the data;
    `sec`, the first page; `n`, how many. Out: `n` when written, 0 on failure.
-   func_00186E08 calls it for every write to the card, so every save goes through it.
-   Games: File 2 only.
-   Versions: Japanese. */
+   func_00186E08 calls it for every write to the card, so every save goes through it. */
 s32 func_00188138(s32 i, char *buf, s32 sec, s32 n) {
     s32 req;
     u32 size;
@@ -35,8 +32,8 @@ s32 func_00188138(s32 i, char *buf, s32 sec, s32 n) {
     D_0027D0C0.unk8 = D_0027D048[i].unk8.w[0];
     D_0027D0C0.unkC = D_0027D048[i].unk8.w[1];
     D_0027D0C0.unk10 = D_0027D048[i].unk8.w[2];
-    D_0027D0C0.unk14 = D_0027D048[i].unk20;
-    D_0027D0C0.unk18 = D_0027D048[i].unk1C;
+    D_0027D0C0.unk14 = D_0027D048[i].backupBlock1;
+    D_0027D0C0.unk18 = D_0027D048[i].backupBlock2;
     D_0027D0C0.unk1C = 0;
     D_0027D0C0.unk20 = 0;
     D_0027D0C0.unk24 = D_0027D048[i].unk8.w[3];

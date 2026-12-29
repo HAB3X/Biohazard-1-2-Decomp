@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_lib_access.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_access.c).
    Connection accessors for the protocol version and the application data and alert callbacks.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -73,9 +72,7 @@
 /* Gives the number of the protocol version a connection speaks.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_version
 int SSL_version(s)
 SSL *s;
@@ -86,9 +83,7 @@ SSL *s;
 /* Sets the program's own function a connection calls with data for the program, and the value handed to it.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_set_app_data_cb
 void SSL_set_app_data_cb(s, cb, arg) SSL *s;
 void (*cb)();
@@ -101,9 +96,7 @@ char *arg;
 /* Gives the value handed to a connection's alert function.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_alert_info_cb_arg
 char *SSL_get_alert_info_cb_arg(s)
 SSL *s;
@@ -114,9 +107,7 @@ SSL *s;
 /* Gives the value handed to the program's own data function stored on a connection.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_app_data_cb_arg
 char *SSL_get_app_data_cb_arg(s)
 SSL *s;

@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxf_LoadPtBothNw_f2.c */
 /* CRI ADXF files: starting to load a partition (an AFS archive's file table).
    From a matched decomp.me scratch (decomp.me/scratch/ngNls).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define NULL 0
 #define ADXF_ERR_FATAL (-1)
 #define ADXF_ERR_PRM (-3)
@@ -86,9 +85,7 @@ Sint32 adxf_ChkPrmPt(Uint32 ptid, void *ptinfo);
    the table; `tmpbuf`, `tbsize`, work memory; `rev`, which layout of table. Out: 0, or a negative error.
    ADXF_LoadPtNwEx, ADXF_LoadPtFmgLongNwEx, ADXF_LoadPtFromAfsNwEx and ADXF_LoadPtFromAfsFmgLongNwEx pass their work on
    to it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME ngNls.c adxf_LoadPtBothNw
 Sint32 adxf_LoadPtBothNw(Sint32 ptid, Sint32 arg1, Sint32 arg2, Char8* fname, void* dir, void* ptinfo, void* tmpbuf,
                          Sint32 tbsize, Sint32 rev) {

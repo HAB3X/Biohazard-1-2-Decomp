@@ -1,9 +1,9 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* The MWSFD player handle (MWPLY) as Outbreak's older Sofdec lays it out: 168 bytes shorter than DW4's
- * (dw4/cri/mwply.h): it has no compoSet, logWrite or picture log; the offsets come from Outbreak's code. It uses mwply.h's include guard: a file includes it first, and mwply.h then adds nothing. */
+ * (dw4/cri/mwply.h): it has no compoSet, logWrite or picture log; the offsets come from Outbreak's code. It uses
+   mwply.h's include guard: a file includes it first, and mwply.h then adds nothing. */
 #ifndef DW4_CRI_MWPLY_H
 #define DW4_CRI_MWPLY_H
 
@@ -12,7 +12,7 @@
 
 typedef struct MwsfdPly MwsfdPly;
 
-/* the player's function table (mwply_vtbl); CRI's mwPly* calls on a handle go through it */
+/* the player's function table (mwsfd_if); CRI's mwPly* calls on a handle go through it */
 typedef struct MwsfdPlyVtbl {
     void *reserved0[3];
     void (*vsyncProc)(void);                                  /* 12: mwSfdVsync */
@@ -156,7 +156,7 @@ typedef struct MwsfdSst {
     char *work;             /* 4 */
     int workSize;           /* 8 */
     SfdSj *sj;              /* 12: SJRBF over work */
-    int stmNo;              /* 16: video stream number; SFD_SetStmObject id = 0xC0 + stmNo */
+    int stmNo;              /* 16: sound track number; SFD_SetElementOutSj id = 0xC0 + stmNo */
     int extHn;              /* 20: handle from the callback table's create */
 } MwsfdSst;
 
@@ -188,61 +188,62 @@ struct MwsfdPly {
     struct LscObj *lsc;             /* 76: the link stream controller of seamless playback */
     int compoMode;                  /* 80 */
     int frmSync;                    /* 84: mwPlySetFrmSync */
-    int sjbSize;                    /* 92: the input buffer size mwsfcre_CalcMpvWorkSizes gives (RE4 x5c; medium, from the value stored) */
-    int waitingSvr;                 /* 96: set while a caller waits for the server */
-    int svrBusy;                    /* 100: set by the server around a pass */
-    int inSfdExec;                  /* 104: set by the server around its SFD execution */
-    int execFlg;                    /* 108: the server pass's used-state */
-    int rsvMade2;                   /* 112: set to 1 when the player is made; nothing reads it (RE4 x70) */
-    signed char linkReq;            /* 116: mwPlyLinkStm's switch */
-    signed char linkPrev;           /* 117: set on a 1 -> 0 link switch: a term is pending */
-    signed char pause;              /* 118: the pause switch, re-applied on start */
+    /* 88: the input buffer size mwsfcre_CalcMpvWorkSizes gives (RE4 x5c; medium, from the value stored) */
+    int sjbSize;
+    int waitingSvr;                 /* 92: set while a caller waits for the server */
+    int svrBusy;                    /* 96: set by the server around a pass */
+    int inSfdExec;                  /* 100: set by the server around its SFD execution */
+    int execFlg;                    /* 104: the server pass's used-state */
+    int rsvMade2;                   /* 108: set to 1 when the player is made; nothing reads it (RE4 x70) */
+    signed char linkReq;            /* 112: mwPlyLinkStm's switch */
+    signed char linkPrev;           /* 113: set on a 1 -> 0 link switch: a term is pending */
+    signed char pause;              /* 114: the pause switch, re-applied on start */
     char pad119;
-    int nEntry;                     /* 120: files entered by mwPlyEntryFname, cleared by mwSfdStop */
-    void *curFrm;                   /* 124: the frame held by mwPlyGetCurFrm */
-    int limit;                      /* 128 */
-    int count;                      /* 132 */
-    int numSkipDisp;                /* 136 */
-    MwsfdPicInf pic;                /* 140 */
-    void *sfx;                      /* 172 */
-    char *sfxWork;                  /* 176 */
-    int sfxWorkSize;                /* 180 */
+    int nEntry;                     /* 116: files entered by mwPlyEntryFname, cleared by mwSfdStop */
+    void *curFrm;                   /* 120: the frame held by mwPlyGetCurFrm */
+    int limit;                      /* 124 */
+    int count;                      /* 128 */
+    int numSkipDisp;                /* 132 */
+    MwsfdPicInf pic;                /* 136 */
+    void *sfx;                      /* 168 */
+    char *sfxWork;                  /* 172 */
+    int sfxWorkSize;                /* 176 */
     MwsfdColAdj colAdj;             /* 180: the colour-adjust check of the stream header (mwsffrm_CheckColAdj) */
-    MwsfdPicUsrBuf sysPicUsrBuf;    /* 356: carved from the buffer given to mwPlySetSysPicUsrBuf */
-    MwsfdPicUsrBuf attPicUsrBuf;    /* 368: the one given to mwPlyAttachPicUsrBuf */
-    MwsfdPicUsrBuf *picUsrBuf;      /* 380: the one in use */
-    char *udbuf;                    /* 384 */
-    int udbufsize;                  /* 388 */
-    char *ud;                       /* 392: the current picture's user data */
-    int udsize;                     /* 396 */
-    SfdSj *addInfSj;               /* 400 */
-    char *addInfBase;               /* 404 */
-    int addInfSize;                 /* 408 */
-    MwsfdUsrBuf usrBuf;             /* 412 */
-    MwsfdAddInf addInf;             /* 424 */
+    MwsfdPicUsrBuf sysPicUsrBuf;    /* 188: carved from the buffer given to mwPlySetSysPicUsrBuf */
+    MwsfdPicUsrBuf attPicUsrBuf;    /* 200: the one given to mwPlyAttachPicUsrBuf */
+    MwsfdPicUsrBuf *picUsrBuf;      /* 212: the one in use */
+    char *udbuf;                    /* 216 */
+    int udbufsize;                  /* 220 */
+    char *ud;                       /* 224: the current picture's user data */
+    int udsize;                     /* 228 */
+    SfdSj *addInfSj;               /* 232 */
+    char *addInfBase;               /* 236 */
+    int addInfSize;                 /* 240 */
+    MwsfdUsrBuf usrBuf;             /* 244 */
+    MwsfdAddInf addInf;             /* 256 */
     char pad436[4];
-    char *fname;                    /* 440 */
-    int fnameMax;                   /* 444: capacity of fname */
-    int stmReq;                     /* 448: a file read is still to be started on stm */
-    void *stmDir;                   /* 452 */
-    int stmOfst;                    /* 456 */
-    int stmNsct;                    /* 460 */
-    SfdSj *sj;                      /* 464: the SJ the SFD reads from */
-    SfdSj *defSj;                   /* 468: the player's own input SJ, mwPlyGetInputSj */
-    char *inputBuf;                 /* 472: the input ring buffer */
-    int inputBufSize;               /* 476 */
-    int inputXSize;                 /* 480 */
-    int srcType;                    /* 484: SfdSupplyKind of a caller's SJ (2) */
-    unsigned int srcBuf;            /* 488: the caller's SJ: buffer address, size and extra size, all 0 */
-    int srcSize;                    /* 492 */
-    int srcXSize;                   /* 496 */
-    SfdSj *memSj;                   /* 500: the SJ made over mwSfdStartMem's buffer */
-    char *memBuf;                   /* 504 */
-    int memSize;                    /* 508 */
-    MwsfdMemPool pool;              /* 512 */
-    int mallocCnt;                  /* 528 */
-    void *mallocBlk[32];            /* 532: MWSFD_Malloc's blocks, freed together */
-    MwsfdSst sst;                   /* 660: the SST input */
+    char *fname;                    /* 272 */
+    int fnameMax;                   /* 276: capacity of fname */
+    int stmReq;                     /* 280: a file read is still to be started on stm */
+    void *stmDir;                   /* 284 */
+    int stmOfst;                    /* 288 */
+    int stmNsct;                    /* 292 */
+    SfdSj *sj;                      /* 296: the SJ the SFD reads from */
+    SfdSj *defSj;                   /* 300: the player's own input SJ, mwPlyGetInputSj */
+    char *inputBuf;                 /* 304: the input ring buffer */
+    int inputBufSize;               /* 308 */
+    int inputXSize;                 /* 312 */
+    int srcType;                    /* 316: SfdSupplyKind of a caller's SJ (2) */
+    unsigned int srcBuf;            /* 320: the caller's SJ: buffer address, size and extra size, all 0 */
+    int srcSize;                    /* 324 */
+    int srcXSize;                   /* 328 */
+    SfdSj *memSj;                   /* 332: the SJ made over mwSfdStartMem's buffer */
+    char *memBuf;                   /* 336 */
+    int memSize;                    /* 340 */
+    MwsfdMemPool pool;              /* 344 */
+    int mallocCnt;                  /* 360 */
+    void *mallocBlk[32];            /* 364: MWSFD_Malloc's blocks, freed together */
+    MwsfdSst sst;                   /* 492: the SST input */
     char pad684[8];
     int rsv;                        /* 524: cleared by mwSfdStopDec, read nowhere */
     /* Outbreak's handle ends here (528 bytes): it has no compoSet, logWrite or picture log */

@@ -12,7 +12,7 @@ extern s8 D_006A72F0[]; /* per entry: 0 none, else the mark's kind */
 extern s8 D_0062EB05[]; /* the list is shown */
 extern s8 D_0062EB06[]; /* the line picked */
 extern s8 D_0062EB07[]; /* the first entry shown */
-s8 read_profile_signed_mode_byte(void);
+s8 LobbyScenario_GetSetting(void);
 void ui_draw_set_size(s32 size);
 void ui_draw_set_color(s16 i);
 typedef struct {

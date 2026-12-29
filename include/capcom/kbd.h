@@ -1,5 +1,6 @@
 #ifndef KBD_H
 #define KBD_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 #include "capcom/syssave_2.h"
 
 /* Where a key of a keyboard layout is drawn. */
@@ -71,7 +72,9 @@ typedef struct KbdEntry {
     KbdKeyPos *keyPos;          /* 0x004: the key under the cursor: where it is drawn, layout->cursors[keyIdx] (Kbd_LookupKey) */
     KbdKey *key;                /* 0x008: the key under the cursor, in layout->keys (Kbd_LookupKey; Kbd_TypeKey) */
     u8 *keyInfo;                /* 0x00C: the key under the cursor: its 16-byte entry (Kbd_LookupKey; +0xC a phrase, Kbd_InsertPhrase) */
-    u8 *kindConf;               /* 0x010: the entry kind settings, gKbdKindConfs[kind] (Kbd_Open): the colours (KBD_COLW), +0x30 a phrase list, +0x34 an extra layout (Kbd_BindLayouts) */
+    /* 0x010: the entry kind settings, gKbdKindConfs[kind] (Kbd_Open): the colours (KBD_COLW), +0x30 phraseBinds,
+       +0x34 the phrase list (Kbd_BindLayouts) */
+    u8 *kindConf;
     f32 drawScale;              /* 0x014: the horizontal draw scale, 1.0 (Kbd_Draw) */
     u16 frame;                  /* 0x018: counted up each frame (Kbd_Run) */
     s16 repeatKeys;             /* 0x01A: the buttons held for key repeat (Kbd_KeyRepeat) */
@@ -345,7 +348,6 @@ typedef struct UsbKbData {
     u16 keys[7];                /* 0x0C: key codes, the report's bytes 2-8 */
 } UsbKbData;
 
-/* Whether the software keyboard is open (nonzero); the follow camera tests it. */
 s32 sk_letlenB(u8 *str, s32 pos);
 s32 sk_letlenU(char *str, s32 pos);
 void comkan_init(void);
@@ -384,6 +386,7 @@ void Kbd_RefreshLayout(void);
 s32 Kbd_DakutenKeyKind(KbdKey *kbdKey);
 s32 Kana_AddDakuten(void);
 s32 Kana_AddHandakuten(void);
+/* Whether the software keyboard is open (nonzero); the follow camera tests it. */
 s8 Kbd_IsOpen(void);
 void Kbd_Cancel(void);
 void Kbd_Close(void);

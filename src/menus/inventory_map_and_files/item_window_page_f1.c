@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b52-030722 -O3 -str readonly -sdatathreshold 0
 /* FILE 1 ONLY | menus > inventory map and files > item_window_page_f1.c */
 /* The item window's per-frame page callback for File 1, built with -sdatathreshold 0 so its resource pointers are
-   addressed without gp.
-   Games: File 1 only.
-   Versions: Japanese. */
+   addressed without gp. */
 
 #include "ui_page_cb.h"
 
@@ -17,9 +15,7 @@
    two notes are is not known yet). The pages are drawn from four pictures (numbers 0x2600 to 0x2603 in the picture
    store). They are looked up every frame and kept in the menu's four picture places (gMenu.tex); until all four are
    loaded, nothing but the backdrop is drawn.
-   Name: worked out from what it does.
 
-   Games: File 1 only.
    Versions: Japanese. File 2's copy is in item_window_page_f2.c. */
 void draw_menu_page(void) {
     if (gOpenMenuPage != 5) {
@@ -46,7 +42,7 @@ void draw_menu_page(void) {
         func_006B92B0();
         break;
     default:
-        if (D_0048BF88[0] == 0 && gGame[0] == 2) {
+        if (D_0048BF88[0] == 0 && gGame.state == 2) {
             Inventory_DrawVirusPercent();
         }
         break;

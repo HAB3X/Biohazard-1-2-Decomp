@@ -3,8 +3,7 @@
 /* netdnas: squares a big number, with fixed scratch space for four and eight words. Adapted from OpenSSL 0.9.4,
    crypto/bn/bn_sqr.c (BN_sqr). licence: ssleay (see THIRD_PARTY.md)
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -74,9 +73,7 @@ extern void func_006D65E8(unsigned long *out, unsigned long *in, int words,
 /* Squares a big number. Out: 1, or 0 when memory runs out. SSL-C's BN_sqr: the disc check's list of names it shares
    with the secure web program (netdnas.lib.txt) gives BN_sqr this address. That list already holds the name, so the C
    keeps the address name.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00BA5AC0.c func_00BA5AC0
 int func_006D6458(BIGNUM *result, BIGNUM *a, BN_CTX *ctx) {
     BIGNUM *temporary = &ctx->bn[ctx->tos];

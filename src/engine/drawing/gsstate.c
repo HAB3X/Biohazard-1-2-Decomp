@@ -3,9 +3,7 @@
    Each function here writes a few of the chip's settings (its registers) into a small packet, a block of data sent to
    the chip, and queues it to be sent with the frame's drawing. They choose which texture (picture laid over a model)
    the next things are drawn with, and how it is sampled. The chip has two sets of settings, context 1 and context 2;
-   ctx picks one (0 context 1, 1 context 2, 2 both).
-   Games: Both games.
-   Versions: Japanese. */
+   ctx picks one (0 context 1, 1 context 2, 2 both). */
 #include "system.h"
 #include "capcom/render_state.h"
 
@@ -28,12 +26,8 @@ s32 Gs_BuildTexRegisters(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64
 
 /* Queues a change to how textures (pictures laid over models) are smoothed, in one of the graphics chip's two sets of
    drawing settings (contexts; ctx 0 picks the first, any other the second): smooth, blended between neighbouring dots
-   (bilinear), or blocky, each dot taken as it is (point sampling), when the flags hold RF_TEX_NEAREST. Despite its name
-   it sets the smoothing, not a texture. Runs when the drawing settings are set up and whenever the game's render state
-   changes. Always answers 1.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (bilinear), or blocky, each dot taken as it is (point sampling), when the flags hold RF_TEX_NEAREST. Runs when the
+   drawing settings are set up and whenever the game's render state changes. Always answers 1. */
 s32 Gs_QueueTexFilter(s32 flags, s32 ctx) {
 #ifdef VERSION_F2_PAL   /* a later version of the library, which moves the pointer along */
     PktQw *p = (PktQw *)flPS2GetSystemTmpBuff(0x30, 0x10);
@@ -88,10 +82,7 @@ s32 Gs_QueueTexFilter(s32 flags, s32 ctx) {
 
 /* Makes texture h the one the next things are drawn with: fills the texture's block of commands with its settings
    (under the current drawing flags, flSystemRenderOperation) and queues it. Answers 0 when the texture is not in the
-   graphics chip's memory, else 1. Runs when the game's render state changes.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   graphics chip's memory, else 1. Runs when the game's render state changes. */
 // src: MH1 0x00179570
 s32 Gs_SendTexRegisters(u32 h) {
     if (Gs_BuildTexRegisters(h, gTexaWrite, gTex1Write, gTex0Write, gClampWrite, gMiptbp1Write, gMiptbp2Write,
@@ -110,11 +101,7 @@ s32 Gs_SendTexRegisters(u32 h) {
    h holds two numbers: the texture's number (h & 0xFFFF, 1 to 65535) and, for a texture whose colours come from a
    colour table (a palette), the table's number (h >> 16). flags: RF_TEX_NEAREST (0x10000) blocky sampling, RF_TEX_CLAMP
    (0x20000) stop at the texture's edge, RF_MIPMAP_NEAREST (0x400000) or RF_MIPMAP_LINEAR (0x800000) mipmaps (smaller
-   copies of the texture for things far away: the nearest copy, or a blend of the two nearest).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   copies of the texture for things far away: the nearest copy, or a blend of the two nearest). */
 s32 Gs_BuildTexRegisters(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1, u64 *mip2, u32 flags) {
     FlTexture *t = &flTexture[(h & 0xFFFF) - 1];
     FlTexture *c;

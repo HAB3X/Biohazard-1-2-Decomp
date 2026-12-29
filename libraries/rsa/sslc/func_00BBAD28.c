@@ -13,10 +13,9 @@
    DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two sides agree a shared
    key over an open line; error report a/b/c: a note kept in a list for a developer (no player sees it); a is the
    library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus
-   that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   that part's number). Other words: libraries/README.md. */
 
-/* PAL PEM_ASN1_read_bio, adapted from SSLeay 0.9.1b, crypto/pem/pem_lib.c.
+/* PEM_ASN1_read_bio, adapted from SSLeay 0.9.1b, crypto/pem/pem_lib.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -116,9 +115,7 @@ extern char D_0071D368[];
    or 0 with an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Called by PEM_read_bio_X509,
-   PEM_read_bio_X509_CRL and 3 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   PEM_read_bio_X509_CRL and 3 more. */
 // src: PES6 src/overlays/https/func_00BBAD28.c func_00BBAD28
 char *PEM_ASN1_read_bio(PemDecoder decode, char *label, BIO *input, char **out, PasswordCallback password) {
     CipherState *cipher;

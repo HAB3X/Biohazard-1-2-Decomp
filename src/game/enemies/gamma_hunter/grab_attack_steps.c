@@ -1,12 +1,12 @@
 /* BOTH GAMES | game > enemies > gamma hunter > grab_attack_steps.c */
-/* Gamma hunter (type 23): its two grab attacks (action 2, steps 3 and 5).
+/* Gamma hunter (type 23): its two grab attacks (action 2, steps 3 and 5), for both games.
+
+   It also has a second File 2 copy of the two swallow steps that follow them (steps 4 and 6). File 2 is built from the
+   copy in gamma_hunter_start_and_grab_f2.c, not from this one; File 1's are in actions.c.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
-   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,18 +36,14 @@ s32 Enemy_TakeCachedTarget(Thing *t);
 #define Enemy_TakeTouchedAsTarget Enemy_TakeCachedTarget
 #endif
 
-/* Action 2, step 3: the gamma hunter reaches out to grab its target (motion 0x13, with its grab sound 0x68). If its
+/* Action 2, step 3: the gamma hunter reaches out to grab its target (motion 0x13, with its grab attack 0x68). If its
    hand touches a player (grab answer 1) it can take, it holds them and goes to the swallow (action 2, step 4); when the
    motion ends with nothing caught it idles (action 1, step 3).
    When it leaves the attack it may not grab again for 6 seconds (timer0 = 0x168 / gFrameStep: 360 60ths).
    Runs every frame it is in action 2, step 3; you see it lunge with its arms out.
-   Name: worked out from what it does.
 
    How the games differ: File 2 takes the player with its own helper (Enemy_TakeCachedTarget) and sets enemy flag 0x2000
-   while it holds someone (what the flag does is not known yet).
-
-   Games: Both games.
-   Versions: Japanese. */
+   while it holds someone (what the flag does is not known yet). */
 void GammaHunter_GrabAttackStep(Thing *o) {
     if (o->target != NULL) {
         o->noFloor = 1; /* it is not put on the floor */
@@ -58,7 +54,7 @@ void GammaHunter_GrabAttackStep(Thing *o) {
             o->parts[33] &= 0xFE;
             GammaHunter_PlayMotion(o, 0x13, 0.0f);
             o->grabAnswer = 0;
-            Sound_StartFromBank(o, 0x68, 1);
+            Attack_StartFromList(o, 0x68, 1);
             break;
         case 1:
             if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) > 0) {
@@ -91,9 +87,7 @@ void GammaHunter_GrabAttackStep(Thing *o) {
    It sets enemy flag 0x2000 while it holds someone (what the flag does is not known yet). When it leaves the attack it
    may not grab again for 6 seconds (timer0 = 360 / gFrameStep).
    Runs every frame it is in action 2, step 4; you see it swallow the player.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: BEHAVIOUR (action 2, step 4 standing swallow)
 void GammaHunter_GrabSwallowFront(Thing *t) {
     Thing *target = t->target;
@@ -102,7 +96,7 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
+    t->moveFlags |= 0xC; /* for this frame: nobody pushes it, it moves as far as its animation does */
 #ifdef VERSION_F2
     t->enemyFlags |= 0x2000; /* enemy flag 0x2000 while it holds someone */
 #endif
@@ -156,17 +150,13 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
 }
 #endif
 
-/* Action 2, step 5: the gamma hunter's grab from the water: the same as step 3 with its other reach (motion 0x18, sound
-   0x69). A player it touches and can take is held and swallowed in action 2, step 6.
-   When it leaves the attack it may not grab again for 3 seconds (timer0 = 0xB4 / gFrameStep: 180 60ths).
-   Runs every frame it is in action 2, step 5; you see it lunge at a swimmer.
-   Name: worked out from what it does.
+/* Action 2, step 5: the gamma hunter's grab from the water: the same as step 3 with its other reach (motion 0x18,
+   attack 0x69). A player it touches and can take is held and swallowed in action 2, step 6. When it leaves the attack
+   it may not grab again for 3 seconds (timer0 = 0xB4 / gFrameStep: 180 60ths). Runs every frame it is in action 2, step
+   5; you see it lunge at a swimmer.
 
    How the games differ: File 2 takes the player with its own helper (Enemy_TakeCachedTarget) and sets enemy flag 0x2000
-   while it holds someone.
-
-   Games: Both games.
-   Versions: Japanese. */
+   while it holds someone. */
 void GammaHunter_GrabAttackOtherStep(Thing *o) {
     if (o->target != NULL) {
         o->noFloor = 1; /* it is not put on the floor */
@@ -177,7 +167,7 @@ void GammaHunter_GrabAttackOtherStep(Thing *o) {
             o->parts[33] &= 0xFE;
             GammaHunter_PlayMotion(o, 0x18, 0.0f);
             o->grabAnswer = 0;
-            Sound_StartFromBank(o, 0x69, 1);
+            Attack_StartFromList(o, 0x69, 1);
             break;
         case 1:
             if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) > 0) {
@@ -210,9 +200,7 @@ void GammaHunter_GrabAttackOtherStep(Thing *o) {
    It sets enemy flag 0x2000 while it holds someone. When it leaves the attack it may not grab again for 3 seconds
    (timer0 = 180 / gFrameStep).
    Runs every frame it is in action 2, step 6; you see it swallow the player.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: BEHAVIOUR (action 2, step 6 leaping swallow)
 void GammaHunter_GrabSwallowJump(Thing *t) {
     Thing *target = t->target;
@@ -221,7 +209,7 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
+    t->moveFlags |= 0xC; /* for this frame: nobody pushes it, it moves as far as its animation does */
     t->noFloor = 1; /* it is not put on the floor */
 #ifdef VERSION_F2
     t->enemyFlags |= 0x2000; /* enemy flag 0x2000 while it holds someone */

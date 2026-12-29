@@ -44,11 +44,9 @@ typedef struct {
 } RoomModels;
 
 extern DrawObjFull gPlayers[];
-extern s16 D_004776E0[][0x20];
+extern s16 gRoomCountersF2[][0x20];
 extern u32 gEventFlags[];
 extern u8 gEventFlagOwners[];
-extern PlayerByte D_47C804[];
-extern PlayerWord D_47C8E8[];
 extern s8 D_00491359[];
 extern u8 D_24A568[4];
 extern CameraByte gRoomCameraUse[];

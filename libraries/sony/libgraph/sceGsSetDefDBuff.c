@@ -3,8 +3,7 @@
 /* From Sly 2's decomp (Komasia/sly2-decomp, used with the author's permission): src/lib/sceGsSetDefDBuff.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. Its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef unsigned long u_long;
 typedef unsigned int u_int;
@@ -37,9 +36,7 @@ int sceGszbufaddr(short, short, short);
    once when it sets up the screen.
    In: `dp`, the settings to fill; `psm`, the colour format; `w`, `h`, the size; `ztest`, `zpsm`, the depth test and
    depth format; `clear`, whether each frame starts by wiping the picture.
-   Name: Sony's, from Sly 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Sly 2's decomp. */
 // src: SLY2 src/lib/sceGsSetDefDBuff.c sceGsSetDefDBuff
 void sceGsSetDefDBuff(sceGsDBuff *dp, short psm, short w, short h, short ztest, short zpsm, short clear) {
     sceGsGParam *gp = sceGsGetGParam();

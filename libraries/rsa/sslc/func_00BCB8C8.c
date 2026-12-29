@@ -7,8 +7,7 @@
    ssl3_cleanup_key_block: wipes and frees the negotiated key block.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCB8C8.c.
    Words: SSL, TLS, handshake: the agreed way two computers set up a scrambled link; the opening exchange of keys and
-   certificates is the handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   certificates is the handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BCB8C8 ssl3_cleanup_key_block
@@ -19,9 +18,7 @@ extern void *memset(void *, int, unsigned int);
 
 /* Wipes and frees the block of key material a connection made its keys from.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by ssl3_tmp_free.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by ssl3_tmp_free. */
 // src: PES6 src/overlays/https/func_00BCB8C8.c func_00BCB8C8
 void ssl3_cleanup_key_block(SSL *ssl) {
     if (ssl->s3->keyBlock) {

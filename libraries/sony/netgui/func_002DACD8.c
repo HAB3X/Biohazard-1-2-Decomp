@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DACD8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libnetcnfif.h"
 #define printf scePrintf
 
@@ -14,9 +13,7 @@ extern void printf(const char *, ...);
    name and the choices. A player never sees it. In: `p`, the record (include/sdk/libnetcnfif.h's NetcnfData, where each
    field is explained).
    No C file in the tree calls it.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's symbol table. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifDataDump.c sceNetcnfifDataDump
 void sceNetcnfifDataDump(NetcnfData *p) {
     printf("-----------------------\n");

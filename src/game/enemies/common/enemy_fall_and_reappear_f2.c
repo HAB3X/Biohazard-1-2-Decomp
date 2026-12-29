@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > common > enemy_fall_and_reappear_f2.c */
-/* Three enemy actions, File 2: a zombie's pause, dropping to the floor, and coming back after being killed.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Three enemy actions, File 2: a zombie's pause, dropping to the floor, and coming back after being killed. */
 
 #include "common.h"
 #include "ver.h"
@@ -21,14 +18,10 @@ void Enemy_ChooseStepNearPoint(ActorF2 *a, s32 slot, Vec3 *pos);
 /* A zombie's pause: it stands and plays its animation until the pause is over.
 
    In: a, the zombie. Out: nothing; when timer1 runs out the action ends. If the animation ends first and timer0 has run
-   out, other code (f2_func_00687AD0, not turned into C yet) picks what follows.
+   out, f2_func_00687AD0 picks what follows.
    How it differs from Zombie_PauseTick: timer1 ends the pause at 0, not below 0.
    When the game runs it: every frame of the pause; it is the second of a pair of zombie steps in the game's data
-   (D_00249DA8, zombie_step_pairs_f2.c).
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (D_00249DA8, zombie_step_pairs_f2.c). */
 void Zombie_PauseTickEndAtZero(ActorF2 *a) {
     s16 left;
 
@@ -55,11 +48,7 @@ void Zombie_PauseTickEndAtZero(ActorF2 *a) {
    through an enemy's table of actions), so which enemies use it and the action's number are not known yet.
    In: a, the enemy. Out: nothing; on landing it goes to action 4, step 1.
 
-   The pieces, by the number in act[2]: 0 starts animation 1; 1 plays it up to frame 16; 2 is the fall.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The pieces, by the number in act[2]: 0 starts animation 1; 1 plays it up to frame 16; 2 is the fall. */
 void Enemy_FallToFloorAction(ActorF2 *a) {
     f32 y;
     f32 lim;
@@ -74,7 +63,7 @@ void Enemy_FallToFloorAction(ActorF2 *a) {
         break;
     case 1:
         Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
-        if (!(a->motionTracks < 16.0f)) {
+        if (!(a->motionFrame < 16.0f)) {
             a->act[2]++; /* on to the next piece */
         }
         break;
@@ -104,11 +93,7 @@ void Enemy_FallToFloorAction(ActorF2 *a) {
               32 frames (a second); then it is not drawn, and the level is set back to full for next time
         3     back: drawn, at a fixed place kept in the game's data (D_0074E9C8: 7431, 100, 2664 in game units),
               with full health; the room's record no longer says dead; its next step is chosen
-        5     hidden at once, then piece 3
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+        5     hidden at once, then piece 3 */
 void Enemy_ReappearAction(ActorF2 *a) {
     Vec3 pos;
     u8 val;

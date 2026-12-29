@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_lib_ctx_ctrl.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
    ssl3_ctx_ctrl: the SSL 3 context controls: temporary RSA and DH keys by export length, and extra chain
-   certificates.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   certificates. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -63,40 +62,35 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
-#define ssl3_set_tmp_dh set_dh
-#define ssl3_set_tmp_rsa set_rsa
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 #ifndef NOPROTO
 
-int ssl3_set_tmp_dh(DH **pp, DH *dh);
+int set_dh(DH **pp, DH *dh);
 
-int ssl3_set_tmp_rsa(RSA **pp, RSA *rsa);
+int set_rsa(RSA **pp, RSA *rsa);
 
 #else
 
-int ssl3_set_tmp_dh();
+int set_dh();
 
-int ssl3_set_tmp_rsa();
+int set_rsa();
 
 #endif
 #line 467 /* the line number is part of the binary */
 #line 683 /* the line number is part of the binary */
 
-int ssl3_set_tmp_dh();
+int set_dh();
 
-int ssl3_set_tmp_rsa();
+int set_rsa();
 
 /* SSL 3: the settings record's control function: ask whether a temporary RSA key is needed, set the temporary RSA or
-   Diffie-Hellman key or the function that makes one, and add an extra certificate to send. Out: 1, or 0 with an
-   error noted.
+   Diffie-Hellman key or the function that makes one, and add an extra certificate to send. Out: 1 for done or yes; 0
+   for no, for an unknown command or on a failure.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
-   table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   table of functions. */
 #line 729 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_ctx_ctrl
@@ -140,16 +134,16 @@ char *parg;
         rsa = (RSA *)parg;
         bits = RSA_size(rsa) * 8;
         if (bits < 513) {
-            if (!ssl3_set_tmp_rsa(&(cert->rsa_tmp_b), rsa)) {
+            if (!set_rsa(&(cert->rsa_tmp_b), rsa)) {
                 return (0);
             }
             if (cert->rsa_tmp == NULL) {
-                if (!ssl3_set_tmp_rsa(&(cert->rsa_tmp), rsa)) {
+                if (!set_rsa(&(cert->rsa_tmp), rsa)) {
                     return (0);
                 }
             }
         } else {
-            if (!ssl3_set_tmp_rsa(&(cert->rsa_tmp), rsa)) {
+            if (!set_rsa(&(cert->rsa_tmp), rsa)) {
                 return (0);
             }
         }
@@ -162,7 +156,7 @@ char *parg;
             return (0);
         }
         rsa = (RSA *)parg;
-        if (!ssl3_set_tmp_rsa(&(cert->rsa_tmp_c), rsa)) {
+        if (!set_rsa(&(cert->rsa_tmp_c), rsa)) {
             return (0);
         }
         return (1);
@@ -181,16 +175,16 @@ char *parg;
         dh = (DH *)parg;
         bits = DH_size(dh) * 8;
         if (bits < 513) {
-            if (!ssl3_set_tmp_dh(&(cert->dh_tmp_b), dh)) {
+            if (!set_dh(&(cert->dh_tmp_b), dh)) {
                 return (0);
             }
             if (cert->dh_tmp == NULL) {
-                if (!ssl3_set_tmp_dh(&(cert->dh_tmp), dh)) {
+                if (!set_dh(&(cert->dh_tmp), dh)) {
                     return (0);
                 }
             }
         } else {
-            if (!ssl3_set_tmp_dh(&(cert->dh_tmp), dh)) {
+            if (!set_dh(&(cert->dh_tmp), dh)) {
                 return (0);
             }
         }

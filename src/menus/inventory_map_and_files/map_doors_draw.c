@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | menus > inventory map and files > map_doors_draw.c */
 /* GAME.BIN: draws the doors on the map screen, as small coloured bars on the edges of the rooms you have seen. A door
-   is red once you have found it locked, blue once you have found it open, and yellow before you have tried it.
-   Games: Both games.
-   Versions: Japanese. */
+   is red once you have found it locked, blue once you have found it open, and yellow before you have tried it. */
 
 #include "common.h"
 #include "capcom/render_state.h"
@@ -25,15 +23,11 @@
    every frame for the floor on screen, after the rooms. Colours are 0xAARRGGBB: 0xFFFF0000 red, 0xFF0000FF blue,
    0xFFFFFF00 yellow. Widths are in screen dots, at least 2 wide and 1 tall; across the screen they are squeezed to 0.8
    for the TV's shape; boxes off the 640 by 448 screen are not drawn.
-   Name: worked out from what it does.
 
    How the games differ: File 1 skips parts with no room and draws kind 5 slanted; File 2 draws kind 5 as a tall thin
    box (3 by 22).
 
-   match: the jumps (draw, flat, next) join the paths of a door where the game joins them.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: the jumps (draw, flat, next) join the paths of a door where the game joins them. */
 void Map_DrawDoors(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
     s32 count;
     Rect2D rect;
@@ -52,7 +46,7 @@ void Map_DrawDoors(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
     MapState *map = &gMapScreen;
     s32 k;
     MapRoom *room;
-    u16 open;
+    u16 locked;
     u16 known;
     s32 turn;
     u8 kind;
@@ -65,7 +59,7 @@ void Map_DrawDoors(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
     f32 t;
     f32 angle;
 
-    if (gImagePacketBase[0] != 0 && *(u8 *)VER(0x3065D5, 0x3137F5) == 1) {
+    if (gImagePacketBase[0] != 0 && gOptionsVramKind[0] == 1) {
         /* Only when the map's pictures are ready and the map setting byte is 1. Draw over everything (no depth). */
         flSetRenderState(RS_ZWRITE, 0);
         f = map->floors;
@@ -89,7 +83,7 @@ void Map_DrawDoors(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
             }
             /* match: gRoomState is reached through the block it sits in, as the original. */
             /* The room's door words: bit n is door n (first: locked, second: tried). */
-            open = gWorldState.rooms[room->id][0];
+            locked = gWorldState.rooms[room->id][0];
             known = gWorldState.rooms[room->id][1];
             door = get_or_mark_marker_group(part->roomKey, &count);
             /* Each door of the room; one with no place (-1, -1) is skipped. */
@@ -126,7 +120,7 @@ void Map_DrawDoors(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
                             kind = 0;
                             goto flat;
                         }
-                        if (open & 1) {
+                        if (locked & 1) {
                             tri.color = 0xFFFF0000;
                         } else {
                             tri.color = 0xFF0000FF;
@@ -253,7 +247,7 @@ void Map_DrawDoors(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
                 /* Draw the box when it is on screen, in the door's colour. */
                 if (rect.x1 >= 0 && rect.x0 < 640 && rect.y1 >= 0 && rect.y0 < 448) {
                     if (known & 1) {
-                        if (open & 1) {
+                        if (locked & 1) {
                             rect.color = 0xFFFF0000;
                         } else {
                             rect.color = 0xFF0000FF;
@@ -265,7 +259,7 @@ void Map_DrawDoors(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
                 }
             next:
                 /* The next door's bits. */
-                open >>= 1;
+                locked >>= 1;
                 known >>= 1;
             }
         }

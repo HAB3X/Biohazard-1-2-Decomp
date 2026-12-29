@@ -11,13 +11,13 @@ typedef struct {
 } GammaHunter;
 
 typedef struct {
-    u8 pad0[VER(0xD00, 0xD18)];
+    u8 pad0[ENM_VER(0xD00, 0xD18)];
     f32 savedFloorY;    /* 0xD00 / 0xD18: last valid ground floor height */
 } GammaHunterView;
 
 /* Its pull speed while it swallows (0xD04 / 0xD1C). */
 typedef struct {
-    u8 pad0[VER(0xD04, 0xD1C)];
+    u8 pad0[ENM_VER(0xD04, 0xD1C)];
     f32 pullVel[3];     /* 0xD04 / 0xD1C */
 } GammaPullView;
 

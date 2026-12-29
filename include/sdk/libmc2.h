@@ -1,7 +1,6 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef LIBMC2_H
 #define LIBMC2_H
 
@@ -24,8 +23,8 @@ typedef struct DbcSocket {
     s32 socket;     /* 0x04: the connection's number in the controller-port layer (libdbc) */
     DbcBlock unk8;  /* 0x08 */
     s32 unk18;
-    s32 unk1C;
-    s32 unk20;
+    s32 backupBlock2; /* 0x1C: the card's second spare erase-block */
+    s32 backupBlock1; /* 0x20: its first; both are kept back for safe writing */
 } DbcSocket;
 
 extern DbcSocket D_0027D048[2];

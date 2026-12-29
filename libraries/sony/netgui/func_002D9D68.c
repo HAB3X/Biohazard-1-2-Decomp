@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002D9D68.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/m2c.h"
 
 extern void sce_delete_callback_thread(s32);
@@ -23,9 +22,7 @@ extern NetcnfifRequest buf;
    In: `steps`, the record of the open, read and close steps the job uses (see sce_create_callback_thread); `stack`,
    `stackSize`, the job's stack memory (its own scratch memory) and that memory's size; `priority`, the job's priority.
    Out: the job's number; -101 when no step record was given; -1 when the job could not be made; another negative
-   number when the driver could not be told. Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   number when the driver could not be told. Name: from Monster Hunter's symbol table. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifCreateCallbackThread.c sceNetcnfifCreateCallbackThread
 s32 sceNetcnfifCreateCallbackThread(s32 *steps, M2C_UNK stack, M2C_UNK stackSize, s32 priority) {
     s32 result;

@@ -3,17 +3,14 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libcdvd/sceCdGetError.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libcdvd.h"
 
 
 /* Asks the drive what went wrong with the last disc command. The game calls it after a failed read to decide between
    trying again and showing the disc error screen. Out: the drive's error number (0 is no error), or -1 when the
-   question could not be sent.
-   Games: Both games.
-   Versions: Japanese. */
+   question could not be sent. */
 // src: DW4 src/sony/libcdvd/sceCdGetError.c sceCdGetError
 int sceCdGetError(void) {
     int error;

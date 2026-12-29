@@ -3,9 +3,7 @@
    asked): a message from another player, a room member leaving; and the drawing of the ID and handle windows and of the
    message boxes' text. (File 2's lobby_events_f2.c has the same handlers with other data.) Each function stands alone;
    read them in any order. A widget is one thing on a lobby screen (a box, a line of text) with its own small task, run
-   each frame in steps.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release (it has no online play). */
+   each frame in steps. */
 #include "common.h"
 #include "netwk_config_list.h"
 #include "capcom/types_4.h"
@@ -65,10 +63,7 @@ unsigned int strlen(const char *);
 /* Draws the windows for choosing and confirming the player's ID and handle name (the name others see) on the login
    screens: their rows of text ("ID:", "HN:", and 未登録, "not registered", for an empty one), then what the window's kind
    adds. Runs every frame while one of those windows is up (a widget, one thing on a lobby screen with its own small
-   task, run each frame in steps; the lobby's widget table starts it).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   task, run each frame in steps; the lobby's widget table starts it). */
 void draw_id_and_handle_windows(LobbyLayoutWork *w) {
     char buf[80];
     s8 *sel;
@@ -194,14 +189,12 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
     }
 }
 
-/* Hears event 3: a message (mail) from another player has arrived. Unless the sender is on the block list (D_008B5440:
+/* Hears event 3: a message (mail) from another player has arrived. Unless the sender is on the block list (gBlockList:
    up to 30 ids; the player adds a sender to it after a yes/no question, add_name_to_first_free_slot), it moves the kept
    messages down one place (8 at most) and puts the new one first: the sender's 8-byte id, 16-byte name and 128-byte
    text. It then sets four marks on the new message: one is a slide-in offset of -32 (-0x20), the others are set to 1
    (what they mark is not known yet). File 2's copy, func_0054CAC0, also plays the arrival sound; File 1 does not. Runs
-   when that news arrives, any time after the login (LobbyLogin_RunStep sets it to hear event 3).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   when that news arrives, any time after the login (LobbyLogin_RunStep sets it to hear event 3). */
 void func_0054DA20(NET_RES(res)) {
     NET_RES_TAKE(res)
     F1Recv m;
@@ -210,7 +203,7 @@ void func_0054DA20(NET_RES(res)) {
 
     memset(&m, 0, sizeof(m));
     cnLBS_Get_RecvMessage(m.id, m.name, m.text);
-    if (find_first_name_row(D_008B5440, 0x1E, m.id) == -1) {
+    if (find_first_name_row(gBlockList, 0x1E, m.id) == -1) {
         for (j = 6, i = 7; i > 0; i--, j--) {
             ((F1Work *)gNetFront)->line[i] = ((F1Work *)gNetFront)->line[j];
         }
@@ -228,22 +221,20 @@ void func_0054DA20(NET_RES(res)) {
     }
 }
 
-/* the front-end work seen from room i * 0x3A8 on: one of the four rooms it lists */
+/* the front-end work seen from member i * 0x3A8 on: one of the room's four member places */
 typedef struct {
     u8 unk0[0x2C24];
     char id[8];                     /* 0x2C24 */
     char name[0x14];                /* 0x2C2C */
     u8 data[0xF0];                  /* 0x2C40 */
-} F1RoomAt;
-#define F1_ROOM(i) ((F1RoomAt *)(gNetFront + (i) * 0x3A8))
+} F1MemberAt;
+#define F1_MEMBER(i) ((F1MemberAt *)(gNetFront + (i) * 0x3A8))
 
 /* Hears event 0x25, the server's news that a player left the annex (_sub_InOutRoomMember's kind 5), while front end
    screen 0xE (File 1's room screen) is up: takes the player out of the screen's four member places (id, name and short
    profile) and out of its four member records, moving the rest up and clearing the last. The player sees the member go
-   from the list. Runs when that news arrives, any time after the login (LobbyLogin_RunStep sets it to hear event 0x25).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   from the list. Runs when that news arrives, any time after the login (LobbyLogin_RunStep sets it to hear event
+   0x25). */
 void RoomMember_Leave(NET_RES(res)) {
     NET_RES_TAKE(res)
     char id[272];
@@ -256,7 +247,7 @@ void RoomMember_Leave(NET_RES(res)) {
         cnLBS_Get_RoomLeaveUser(id);
         /* Find the member by their ID in the room's list, and close the gap. */
         for (i = 0; i < 4; i++) {
-            F1RoomAt *r = F1_ROOM(i);
+            F1MemberAt *r = F1_MEMBER(i);
 
             if (strcmp(r->id, id) == 0) {
                 memset(r->id, 0, 8);
@@ -266,8 +257,8 @@ void RoomMember_Leave(NET_RES(res)) {
             }
         }
         for (j = i + 1; i < 4; i++, j++) {
-            F1RoomAt *from = F1_ROOM(j);
-            F1RoomAt *to = F1_ROOM(i);
+            F1MemberAt *from = F1_MEMBER(j);
+            F1MemberAt *to = F1_MEMBER(i);
 
             strcpy(to->id, from->id);
             strcpy(to->name, from->name);
@@ -299,10 +290,7 @@ void RoomMember_Leave(NET_RES(res)) {
 void set_text_cell_20(f32, f32);
 
 /* Gives back y moved by d (the callers pass -20: a text line drawn 20 pixels above its place in the table). A helper of
-   draw_message_box_text, used every frame a message box is drawn.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   draw_message_box_text, used every frame a message box is drawn. */
 static inline f32 Raised(f32 y, f32 d) {
     return y + d;
 }
@@ -312,10 +300,7 @@ static inline f32 Raised(f32 y, f32 d) {
    after their lines: a word from the lobby's text table (D_005DF1FC) 190 pixels to the right of the next line (boxes
    0x1D, 0x23, 0x31, 0x32, 0x58, and 0x66 to 0x70 but not 0x6D), of the next two lines (0x2C, 0x72), or, for box 0x2D,
    that word and the number 123 (0x7B). Boxes 0x18 and 0x51 have no lines of their own here. Runs every frame the
-   browser's dialog box shows a numbered message (BrowserDlg_DrawMsgBox).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   browser's dialog box shows a numbered message (BrowserDlg_DrawMsgBox). */
 void draw_message_box_text(s64 modal) {
     F1ModalLine *l;
     u8 idx;
@@ -331,11 +316,11 @@ void draw_message_box_text(s64 modal) {
         if (id != 0x18 && id != 0x51) {
             while (!l->kind) {
                 set_lobby_text_colour(l->style);
-                Lobby_DrawTextAlignedPlain(l->x, Raised(l->y, -20.0f), 2, l->text);
+                Lobby_DrawTextOnLayer(l->x, Raised(l->y, -20.0f), 2, l->text);
                 l++;
             }
             set_lobby_text_colour(l->style);
-            Lobby_DrawTextAlignedPlain(l->x, Raised(l->y, -20.0f), 2, l->text);
+            Lobby_DrawTextOnLayer(l->x, Raised(l->y, -20.0f), 2, l->text);
         }
         /* What the box adds, by its number. */
         switch (idx) {
@@ -355,24 +340,24 @@ void draw_message_box_text(s64 modal) {
         case 0x6A:
         case 0x6B:
             set_lobby_text_colour(l[1].style);
-            Lobby_DrawTextAlignedPlain(l[1].x + 0xBE, Raised(l[1].y, -20.0f), 2, D_005DF1FC[0]);
+            Lobby_DrawTextOnLayer(l[1].x + 0xBE, Raised(l[1].y, -20.0f), 2, D_005DF1FC[0]);
             break;
         case 0x2C:
             /* Two added lines. */
         case 0x72:
             set_lobby_text_colour(l[1].style);
-            Lobby_DrawTextAlignedPlain(l[1].x + 0xBE, Raised(l[1].y, -20.0f), 2, D_005DF1FC[0]);
+            Lobby_DrawTextOnLayer(l[1].x + 0xBE, Raised(l[1].y, -20.0f), 2, D_005DF1FC[0]);
             set_lobby_text_colour(l[2].style);
-            Lobby_DrawTextAlignedPlain(l[2].x + 0xBE, Raised(l[2].y, -20.0f), 2, D_005DF1FC[0]);
+            Lobby_DrawTextOnLayer(l[2].x + 0xBE, Raised(l[2].y, -20.0f), 2, D_005DF1FC[0]);
             break;
         case 0x2D:
             /* One added line and the number. */
             set_lobby_text_colour(l[1].style);
-            Lobby_DrawTextAlignedPlain(l[1].x + 0xBE, Raised(l[1].y, -20.0f), 2, D_005DF1FC[0]);
+            Lobby_DrawTextOnLayer(l[1].x + 0xBE, Raised(l[1].y, -20.0f), 2, D_005DF1FC[0]);
             memset(buf, 0, 8);
             sprintf(buf, D_005F2B08, 0x7B);
             set_lobby_text_colour(l[2].style);
-            Lobby_DrawTextAlignedPlain(l[2].x + 0xBE, Raised(l[2].y, -20.0f), 2, buf);
+            Lobby_DrawTextOnLayer(l[2].x + 0xBE, Raised(l[2].y, -20.0f), 2, buf);
             break;
         }
     }
@@ -383,9 +368,7 @@ void draw_message_box_text(s64 modal) {
    box's number) and then what that box adds: a player's id and handle with a closing word, a word from the lobby's text
    table, blinking lines, the chosen profile's name inside a sentence, or the "ID: <id> HN: <handle>" line of a player's
    id and handle (boxes 0xA5 to 0xAA). It ends when the box's channel is closed, and step 2 frees the widget. Runs every
-   frame while a message box is up (the message box code starts it).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   frame while a message box is up (the message box code starts it). */
 void func_005511B0(NetWidget *w) {
     char buf[80];
     char num[8];
@@ -424,7 +407,7 @@ void func_005511B0(NetWidget *w) {
             while (1) {
                 ui_draw_set_color(e->style);
                 ui_draw_set_size(e->size);
-                draw_lobby_text(e->x, e->y, e->align, e->text);
+                draw_lobby_text(e->x, e->y, e->layer, e->text);
                 if (e->kind != 0) {
                     break;
                 }
@@ -437,13 +420,13 @@ void func_005511B0(NetWidget *w) {
                bytes on), then a closing word. */
             nm = w->unk10;
             ui_draw_set_color(0x12);
-            draw_lobby_text(e[1].x, e[1].y, e[1].align, nm);
+            draw_lobby_text(e[1].x, e[1].y, e[1].layer, nm);
             memset(buf, 0, sizeof(buf));
             memcpy(buf, nm + 8, 0x10);
             n = strlen(buf);
-            draw_lobby_text(e[2].x, e[2].y, e[2].align, buf);
+            draw_lobby_text(e[2].x, e[2].y, e[2].layer, buf);
             ui_draw_set_color(0);
-            draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].align, *D_005DE228[0]);
+            draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].layer, *D_005DE228[0]);
             break;
         case 0x20:
         case 0x16:
@@ -451,43 +434,43 @@ void func_005511B0(NetWidget *w) {
                same: the id and handle of the player the lobby keeps for these questions (D_0062F09D, D_0062F0A5),
                then a closing word. */
             ui_draw_set_color(0x12);
-            draw_lobby_text(e[1].x, e[1].y, e[1].align, D_0062F09D);
+            draw_lobby_text(e[1].x, e[1].y, e[1].layer, D_0062F09D);
             n = strlen(D_0062F0A5);
             ui_draw_set_color(0x11);
-            draw_lobby_text(e[2].x, e[2].y, e[2].align, D_0062F0A5);
+            draw_lobby_text(e[2].x, e[2].y, e[2].layer, D_0062F0A5);
             ui_draw_set_color(0);
-            draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].align, *D_005DE228[0]);
+            draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].layer, *D_005DE228[0]);
             break;
         case 0x15:
         case 0x5:
         case 0x83:
             ui_draw_set_color(0x12);
-            draw_lobby_text(e[1].x, e[1].y, e[1].align, D_0062F09D);
+            draw_lobby_text(e[1].x, e[1].y, e[1].layer, D_0062F09D);
             n = strlen(D_0062F0A5);
             ui_draw_set_color(0x11);
-            draw_lobby_text(e[2].x, e[2].y, e[2].align, D_0062F0A5);
+            draw_lobby_text(e[2].x, e[2].y, e[2].layer, D_0062F0A5);
             ui_draw_set_color(0);
-            draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].align, *D_005DE228[0]);
+            draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].layer, *D_005DE228[0]);
             break;
         case 0x5D:
         case 0x60:
             ui_draw_set_color(0x12);
-            draw_lobby_text(e[1].x, e[1].y, e[1].align, D_0062F09D);
+            draw_lobby_text(e[1].x, e[1].y, e[1].layer, D_0062F09D);
             n = strlen(D_0062F0A5);
             ui_draw_set_color(0x11);
-            draw_lobby_text(e[2].x, e[2].y, e[2].align, D_0062F0A5);
+            draw_lobby_text(e[2].x, e[2].y, e[2].layer, D_0062F0A5);
             ui_draw_set_color(0);
-            draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].align, *D_005DE228[0]);
+            draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].layer, *D_005DE228[0]);
             break;
         case 0x5E:
         case 0x61:
             ui_draw_set_color(0x12);
-            draw_lobby_text(e[1].x, e[1].y, e[1].align, D_0062F09D);
+            draw_lobby_text(e[1].x, e[1].y, e[1].layer, D_0062F09D);
             ui_draw_set_color(0x11);
             n = strlen(D_0062F0A5);
-            draw_lobby_text(e[2].x, e[2].y, e[2].align, D_0062F0A5);
+            draw_lobby_text(e[2].x, e[2].y, e[2].layer, D_0062F0A5);
             ui_draw_set_color(0);
-            draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].align, *D_005DE228[0]);
+            draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].layer, *D_005DE228[0]);
             break;
         case 0x31:
         case 0x32:
@@ -580,7 +563,7 @@ void func_005511B0(NetWidget *w) {
             break;
         case 0xA0:
             /* Box 0xA0: the chosen profile's name inside each of the next two lines, centred. */
-            nm = (char *)resolve_profile_label_record(D_0062E6CD[0]);
+            nm = (char *)LobbyScenario_GetLabel(D_0062E6CD[0]);
             sprintf(buf, D_005F2B10, nm, e[1].text);
             ui_draw_set_size(e[1].size);
             len = strlen(buf);
@@ -625,7 +608,7 @@ void func_005511B0(NetWidget *w) {
             draw_lobby_text(x, e[1].y, 2, D_0062F142);
             x += (s16)(e[1].size / 2 * (s32)strlen(D_0062F142));
             ui_draw_set_color(0);
-            nm = (char *)resolve_profile_label_record(D_0062E6CD[0]);
+            nm = (char *)LobbyScenario_GetLabel(D_0062E6CD[0]);
             sprintf(buf, D_005F2B28, nm, e[2].text);
             len = strlen(buf);
             x = 320 - e[2].size / 2 * len / 2;

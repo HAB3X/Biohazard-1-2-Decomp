@@ -2,8 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyMaxPlyLenAud_f1.c */
 /* CRI Sofdec movies: the audio length in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/sOUZH).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define TRUE	(1)
 
 typedef int Sint32;
@@ -20,9 +19,7 @@ typedef struct {
    is not known yet). Runs as a movie starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr).
    In: the header reader's record; where to put the answer. Out: 1 when read; 0 when the header is not a version this
    library reads.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME sOUZH.c SFH_AnlyMaxPlyLenAud
 Bool SFH_AnlyMaxPlyLenAud(SfhObj* sfh, Sint32* max_ply_len_aud) {
     Bool is_ok;

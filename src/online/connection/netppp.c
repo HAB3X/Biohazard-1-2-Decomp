@@ -2,31 +2,30 @@
 /* BOTH GAMES | online > connection > netppp.c */
 /* Starting a dial-up connection (PPP: the way a modem, or broadband that logs in the same way, PPPoE, connects to the
    provider). It sits apart from the thin calls in net_if.c because it was built with a different compiler setting
-   (-O4,p, for speed).
-   Games: Both games.
-   Versions: Japanese. */
+   (-O4,p, for speed). */
 #include "common.h"
 #include "capcom/net_tcp.h"
 #include "capcom/ave.h"
 #include "netppp_decls.h"
 
 
-#ifdef VERSION_F1_US
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
 /* CpInetPppStart: network layer, dial-up connection (PPP) start.
    The US and PAL builds pass the settings to the wrapper one by one, and send no modem options.
-   Games: File 1 only.
-   Versions: The USA releases only. */
+
+   Versions: The USA releases only.
+   File 1's USA releases only; File 2's USA and PAL releases only. */
 int CpInetPppStart(NetDialArg *arg) {
-    s16 authFlag;
+    s16 dialType;
     s16 lineMode;
     int v;
 
-    switch (arg->cfg->auth->flag) {
+    switch (arg->cfg->dial->dialType) {
     default:
-        authFlag = 0;
+        dialType = 0;
         break;
     case 1:
-        authFlag = 1;
+        dialType = 1;
         break;
     }
     switch (*arg->cfg->lineMode) {
@@ -43,8 +42,8 @@ int CpInetPppStart(NetDialArg *arg) {
         lineMode = 4;
         break;
     }
-    v = Ave_PppStart(1, authFlag, arg->cfg->confText, arg->cfg->authName, arg->cfg->authKey,
-                     arg->cfg->auth->authText, arg->cfg->chat0, arg->isPppoe, arg->phyMode, lineMode);
+    v = Ave_PppStart(1, dialType, arg->cfg->dialNumber, arg->cfg->authName, arg->cfg->authKey,
+                     arg->cfg->dial->outsideLine, arg->cfg->chat0, arg->isPppoe, arg->phyMode, lineMode);
     Inet_interface_status[0] = NET_IF_CONNECTING;
     return (s16)v;
 }
@@ -57,8 +56,9 @@ int CpInetPppStart(NetDialArg *arg) {
    (Capcom's network program) to start, and marks the connection as connecting. Answers AVE's result. Runs when a
    dial-up connection dials (prot_00, step 3).
    Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH1 0x00235E40
 int CpInetPppStart(NetDialArg *arg) {
     AveConfig st;
@@ -66,18 +66,18 @@ int CpInetPppStart(NetDialArg *arg) {
     int v;
     char **pp;
 
-    /* The settings that copy straight across; an empty text stands in for a missing login text. */
+    /* The settings that copy straight across; an empty text stands in for a missing outside line text. */
     dummy[0] = 0;
     st.unk0 = 1; /* always 1; what AVE uses it for is not known yet */
     st.isPppoe = arg->isPppoe;
     st.phyMode = arg->phyMode;
     st.chat0 = arg->cfg->chat0;
     st.chat1 = arg->cfg->chat1;
-    st.confText = arg->cfg->confText;
+    st.dialNumber = arg->cfg->dialNumber;
     st.authName = arg->cfg->authName;
     st.authKey = arg->cfg->authKey;
-    pp = &st.authText;
-    *pp = arg->cfg->auth->authText;
+    pp = &st.outsideLine;
+    *pp = arg->cfg->dial->outsideLine;
     if (*pp == 0) {
         *pp = dummy;
     }
@@ -143,16 +143,16 @@ int CpInetPppStart(NetDialArg *arg) {
         st.modemOpt[4] = 0;
         break;
     }
-    /* The login settings: without login kind 1 the login text is left empty. */
-    if (arg->cfg->auth->flag != 1) {
-        st.authFlag = 0;
+    /* The dial type; with no outside line to dial for, its text is left empty. */
+    if (arg->cfg->dial->dialType != 1) {
+        st.dialType = 0;
     } else {
-        st.authFlag = 1;
+        st.dialType = 1;
     }
-    if (arg->cfg->auth->authKind != 1) {
+    if (arg->cfg->dial->hasOutsideLine != 1) {
         **pp = 0;
     }
-    /* The line's kind: 0, 1 and 2 stay, 3 becomes AVE's 4. */
+    /* The PppRecognize setting: 0, 1 and 2 stay, 3 becomes AVE's 4. */
     switch (*arg->cfg->lineMode) {
     case 0:
         st.lineMode = 0;

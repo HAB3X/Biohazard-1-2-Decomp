@@ -10,10 +10,7 @@
 
 /* Whether an enemy sees a player, NPC or enemy that is within the distance and may be attacked. Its callers pass a
    fourth value that it does not use.
-   Runs when Enemy_WaitForCharacterInView calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_WaitForCharacterInView calls it. */
 s32 Enemy_CanSeeWithin(ActorF2 *o, ActorF2 *who, u32 view, s32 unused, f32 far) {
     f32 d;
     f32 dx;
@@ -60,10 +57,7 @@ s32 Enemy_CanSeeWithin(ActorF2 *o, ActorF2 *who, u32 view, s32 unused, f32 far) 
 }
 
 /* Works out how much the enemy wants each NPC: by view for one in its room, less and less for one that left.
-   Runs when Enemy_ScoreAll calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ScoreAll calls it. */
 void Enemy_ScoreNpcTargets(ActorF2 *o, f32 far, u32 view, f32 near, f32 *bone) {
     Npc *n;
     s8 i;
@@ -88,10 +82,7 @@ void Enemy_ScoreNpcTargets(ActorF2 *o, f32 far, u32 view, f32 near, f32 *bone) {
 }
 
 /* Takes an alpha hunter or an enemy of type 41 that it sees, or that is near enough, as its target.
-   Runs when Enemy_ScoreAll calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ScoreAll calls it. */
 void Enemy_LookForRival(ActorF2 *o, f32 unused, u32 unused2, f32 near, f32 *unused3) {
     ActorF2 *e = gEnemyList;
     s32 hit;
@@ -135,10 +126,7 @@ void Enemy_LookForRival(ActorF2 *o, f32 unused, u32 unused2, f32 near, f32 *unus
 
 /* Claims the front or the back of a player for its attack, unless another of its type is there already. Returns 1 when
    it did.
-   Runs when Enemy18_StepJumpAtTarget calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy18_StepJumpAtTarget calls it. */
 s32 Enemy18_ClaimTargetSide(ActorF2 *o) {
     u8 taken = 0;
     ActorF2 *who = o->target;
@@ -181,10 +169,7 @@ s32 Enemy18_ClaimTargetSide(ActorF2 *o) {
 }
 
 /* The player farthest away with nothing in between, 0xFF when there is none. Where the enemy is not run: its target.
-   Runs when Enemy_WaitForTarget calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_WaitForTarget calls it. */
 u8 Enemy_PickFarthestSeenPlayer(ActorF2 *o) {
     f32 best = -1.0f;
     u8 r = 0xFF;

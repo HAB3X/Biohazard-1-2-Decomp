@@ -4,10 +4,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "thing.h"
@@ -27,10 +24,7 @@ void Thanatos_ChooseNext(Thing *t);
    (0x1554 wide, about 30 degrees), it turns after them at the step's rate (D_0023B2B8), but only while the motion is
    in its striking frames (Thanatos_IsInStrikeFrames), until they are inside the step's view (D_0023B2B0). With the
    target in view it stops looking (act[3] 99, a value no case handles). When the motion ends it chooses again.
-   Runs every frame it is in action 2, step 2 (both games' attack tables); you see it track a player with its swing.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 2, step 2 (both games' attack tables); you see it track a player with its swing. */
 void Thanatos_TurnAndWatchTarget(Thing *t) {
     ThanatosHitView *v = (ThanatosHitView *)t;
 

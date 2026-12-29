@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_infocache.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_infocache.c).
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_infocache.c
 /*
@@ -12,9 +11,7 @@
 #include "rcom/bsafe.h"
 
 /* Sets up an empty store of settings.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0/bsafe_infocache.c
 void B_InfoCacheConstructor(BsafeInfoCache *cache)
 {
@@ -24,9 +21,7 @@ void B_InfoCacheConstructor(BsafeInfoCache *cache)
 
 /* Adds one setting to a store, under a descriptor (a small record naming one kind of setting) it belongs to. Out: 0, or
    an error when memory runs out.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int B_InfoCacheAddInfo(BsafeInfoCache *cache, void *key, void *value)
 {
     int status = B_MemoryPoolRealloc(&cache->pool, (void **)&cache->items,
@@ -41,9 +36,7 @@ int B_InfoCacheAddInfo(BsafeInfoCache *cache, void *key, void *value)
 
 /* Finds the setting kept under a descriptor (a small record naming one kind of setting). Out: 0, or "not supported"
    when there is none.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int B_InfoCacheFindInfo(BsafeInfoCache *cache, void *outValue, void *key)
 {
     unsigned int i;
@@ -58,9 +51,7 @@ int B_InfoCacheFindInfo(BsafeInfoCache *cache, void *outValue, void *key)
 }
 
 /* Empties a store of settings and frees its memory.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 void B_InfoCacheReset(BsafeInfoCache *cache)
 {
     B_MemoryPoolReset(&cache->pool);

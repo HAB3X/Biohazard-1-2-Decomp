@@ -1,16 +1,13 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > thanatos > thanatos_strike_and_die_f2.c */
-/* Thanatos in File 2: when it goes for a player at once, and how it dies. */
+/* Thanatos in File 2: how the one a room script drives dies. */
 
 #include "common.h"
 #include "thanatos_strike_and_die_f2.h"
 
 /* Dies: marks its set, plays its fall, turned round when it was in the middle of a turn, then its last motion; after a
    second and a half it sets the event flag for it.
-   Runs as entry 4 of the table that Thanatos_UpdateScripted reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that Thanatos_UpdateScripted reads. */
 void Thanatos_StepDieB(ActorF2 *o) {
     o->noHitTimer = 0xFF;
     o->contactFlags |= 1;
@@ -26,9 +23,9 @@ void Thanatos_StepDieB(ActorF2 *o) {
             o->unkC54 = 0x46;
         }
         o->act[2] = 1;
-        D_0071A04C[o->set].v = -1;
+        gEnemySets[o->set].hp = -1;
         gEnemySetsDead[o->set].v |= 1;
-        if (D_00709540[0] == o->unk1F2 && o->motionTracks >= 40.0f) {
+        if (D_00709540[0] == o->unk1F2 && o->motionFrame >= 40.0f) {
             o->rot[1] += -0x8000;
             flmatInit33((u8 *)((ModelPartsNext *)o->model)->parts[0] + 0x40);
         }

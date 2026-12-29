@@ -51,11 +51,6 @@ typedef struct {
 } GMutantPlayerSlot;
 
 typedef struct {
-    u8 setDelay;
-    u8 pad1[0x5F];
-} GMutantSetDelay;
-
-typedef struct {
     u8 pad0[0x820];
     FlBone *bones[83];      /* 0x820 */
 } GMutantModelView;
@@ -75,7 +70,7 @@ typedef struct {
     u16 motionTag;
     u8 pad1F4[VER(0x553, 0x54F) - 0x1F4];
     u8 drawReady;
-    u8 pad554[VER(0xC83, 0xC9F) - VER(0x554, 0x550)];
+    u8 pad554[ENM_VER(0xC83, 0xC9F) - VER(0x554, 0x550)];
 #ifdef VERSION_F2
     s8 narrowTurn;
 #else
@@ -106,19 +101,19 @@ typedef struct {
     u8 padD28;
     u8 hitCountA;
     u8 hitCountB;
-    u8 seenFlag;
+    u8 hidden;
     u8 attackByte;
     u8 hitPendingClear;
 } GMutantActor;
 
 extern u8 gFrameStep;
 extern s16 gLoopIndex;
-extern f32 D_0023BF20;
+extern f32 gGMutantAnimSpeed;
 extern void *gGMutantAttacker;
 extern void *gGMutantTarget;
 extern s8 D_0023BF2C;
-extern void *D_0023ACCC[];
-extern void *D_0023ACD0[];
+extern void *gGMutantShadowDefs[];
+extern void *gGMutantHitShapes[];
 extern u8 gGMutantFlinchMotionsSide1[8];
 extern u8 gGMutantFlinchMotionsSide2[8];
 extern u8 D_0023ACF8[8];
@@ -139,7 +134,6 @@ extern GMutantJoint gGMutantScaleJoints[22];
 extern s8 gGMutantScaleDelays[22];
 extern ScaleKey *D_006DF170[15];
 extern EnemySet gEnemySets[];
-extern GMutantSetDelay D_0071A060[];
 
 s32 Enemy_ApplyHitDamage(Thing *t, void *who, s16 max);
 void Player_ClearFrameCounterD2C(DrawObjFull *who);
@@ -179,7 +173,7 @@ void GMutant_StartFollowPattern(Thing *t);
 void GMutant_StartNextPatternStep(Thing *t);
 void set_flag28_only_for_scenario23();
 s32 Enemy_IsRunByThisMachine(Thing *t);
-s32 GMutant_IsInDeathRouteStep(Thing *t);
+s32 GMutant_IsHeldByHits(Thing *t);
 void *Enemy_FindAttacker(Thing *t);
 s32 Enemy_IsInView(Actor *t, f32 *pos, u32 ang);
 s32 Enemy_PickTarget(Thing *t, s32 range);

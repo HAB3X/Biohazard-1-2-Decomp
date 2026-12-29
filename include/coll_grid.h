@@ -25,8 +25,8 @@ typedef struct {
 typedef struct {
     u32 cellWidth;      /* 0x00: a cell's size left-right (x) */
     u32 cellDepth;      /* 0x04: a cell's size front-back (z) */
-    u32 ny;             /* 0x08: cells along x */
-    u32 nx;             /* 0x0C: cells along z (a cell's number is its x cell times this, plus its z cell) */
+    u32 cellsX;         /* 0x08: cells along x */
+    u32 cellsZ;         /* 0x0C: cells along z (a cell's number is its x cell times this, plus its z cell) */
     u32 originX;        /* 0x10: the grid's corner, left-right */
     u32 originZ;        /* 0x14: the grid's corner, front-back */
     s32 **cells;        /* 0x18: each cell's triangle list (-1 ends a list) */

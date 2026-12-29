@@ -46,10 +46,11 @@ enqueue_outgoing_net_message = 0x007D4900; // type:func guess
 refresh_joined_player_flags = 0x007D4A40; // type:func guess
 // src: BEHAVIOUR body: CngNetPS2ModuleBootInitialize(1, 11); call sites in title_wait_f2.c and boottask_f2.c
 configure_network_backend = 0x007D4B20; // type:func guess
-clamp_time_value = 0x007D4EF0; // type:func guess
+// src: BEHAVIOUR stores the scenario's score in gSessionScore (was clamp_time_value)
+Session_SetScore = 0x007D4EF0; // type:func
 set_session_time_clamped = 0x007D4F10; // type:func guess
-// src: BEHAVIOUR body: returns gSessionTime and gClampedTime, the two times set_session_time_clamped and clamp_time_value store
-get_stored_times = 0x007D4F50; // type:func
+// src: BEHAVIOUR gives gSessionTime and gSessionScore (formerly get_stored_times)
+Session_GetTimeAndScore = 0x007D4F50; // type:func
 func_00822DC0 = 0x007D4F70; // type:func
 // src: BEHAVIOUR body: counts the lines of the 16-byte result records the way get_result_text_line does: 1 for kind 1, D_00824640[id] for kind 2
 count_result_record_lines = 0x007D4F80; // type:func
@@ -187,7 +188,8 @@ D_00824868 = 0x007D71E8;
 D_00824878 = 0x007D71F8;
 D_00824880 = 0x007D7200;
 // called by dispatch_received_gameplay_message, defined in game
-Item_ApplyReceivedAck = 0x0065D100;
+// src: BEHAVIOUR another player's message 0x10: calls Msg_MarkPlayerAcknowledged; no item is in it (community label Item_ApplyReceivedAck)
+Msg_ApplySkipRequest = 0x0065D100;
 Item_SetRequestReply = 0x0065F590;
 RoomMark_ReadMessage = 0x00660BD0;
 Enemy_ApplyMessage = 0x006E84A0;

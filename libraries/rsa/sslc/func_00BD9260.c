@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9260.c.
    Words: session: the keys agreed with one server, kept so the next link can reuse them. Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/session.h"
@@ -19,9 +18,7 @@ extern s32 R_time_size(void);
 
 /* Sets the time a session was made from the caller's time record. Out: that record, or 0 when either is missing.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Nothing in the game calls it; it came with the library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Nothing in the game calls it; it came with the library. */
 // src: PES6 src/overlays/https/func_00BD9260.c func_00BD9260
 s32 SSL_SESSION_set_time(void *session, s32 value) {
     s32 stored;

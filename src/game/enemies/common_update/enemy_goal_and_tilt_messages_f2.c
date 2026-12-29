@@ -8,10 +8,7 @@
 
 /* Applies a message with an enemy's step, both timers, its place and one interest; an enemy of type 32 that is coming
    out in room 7 is left alone. Returns the enemy, or NULL.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *EnemyMsg_ApplyStepOneInterest(NetRecord *r, StepMsg3 *m) {
     s32 pos[3];
     s32 n[16];
@@ -64,10 +61,7 @@ ActorF2 *EnemyMsg_ApplyStepOneInterest(NetRecord *r, StepMsg3 *m) {
 
 /* Applies a message with an enemy's step, its place, how it leans and both of its interests. Returns the enemy, or NULL
    when it is not there.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *EnemyMsg_ApplyStepAndTiltB(NetRecord *r, TiltMsg2 *m) {
     s32 pos[3];
     s32 n[16];
@@ -122,10 +116,7 @@ ActorF2 *EnemyMsg_ApplyStepAndTiltB(NetRecord *r, TiltMsg2 *m) {
 
 /* Applies a message with an enemy's step, its timer, its place and the point it goes to, and what types 33, 41 and 43
    add. Returns the enemy, or NULL when it is not there.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *EnemyMsg_ApplyStepAndGoal(NetRecord *r, GoalMsg *m) {
     ActorF2 *o;
     u16 i;

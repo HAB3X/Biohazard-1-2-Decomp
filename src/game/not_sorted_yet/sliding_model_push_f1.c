@@ -1,10 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > not sorted yet > sliding_model_push_f1.c */
 /* The sliding model (a big room part, run as an enemy, that slides back and forth along a track) pushing characters out
-   of its way. The rest of it is in effects_pools_and_room_camera.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+   of its way. The rest of it is in effects_pools_and_room_camera.c. */
 
+#include "ver.h"
 #include "common.h"
 #include "thing.h"
 #include "object.h"
@@ -12,26 +11,16 @@
 #include "hit_shapes.h"
 #include "sliding_model.h"
 
-/* The part of the sliding model's record that says where its solid floor rectangle is. */
-typedef struct {
-    u8 pad0[0x4C];
-    f32 offset[3]; /* 0x4C: the rectangle's middle, from the model's place */
-    f32 half[3];   /* 0x58: half its size each way */
-} SlidingRectDef;
-
 /* The sliding model as an enemy, with the pointer to that record. */
 typedef struct {
-    u8 pad0[0xC40];
+    u8 pad0[ENM(0xC40)];
     SlidingRectDef *rect; /* 0xC40 */
 } SlidingModelView;
 
 /* Pushes every registered character, NPC and enemy that touches the sliding model out of its floor rectangle, along the
    axis it is least far in on. A character's body is a circle at its shadow's point, or half way between the two points
    when its shape has two.
-   When the game runs it: once a frame from SlidingModel_Update. In: t, the sliding model. Out: nothing.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: once a frame from SlidingModel_Update. In: t, the sliding model. Out: nothing. */
 void SlidingModel_PushActorsOut(Thing *t) {
     ShadowDef def;
     f32 points[2][3];
@@ -42,7 +31,7 @@ void SlidingModel_PushActorsOut(Thing *t) {
     s32 left;
     s32 used;
 
-    left = D_0023BD94;
+    left = gPushEntryCount;
     centreX = t->pos[0] + rect->offset[0];
     centreZ = t->pos[2] + rect->offset[2];
     halfX = rect->half[0];
@@ -50,7 +39,7 @@ void SlidingModel_PushActorsOut(Thing *t) {
     if (left == 0) {
         return;
     }
-    entry = D_00386650;
+    entry = gPushEntries;
     do {
         if (entry->mask != 0 && (entry->kind & (HIT_KIND_CHARACTER | HIT_KIND_ENEMY)) != 0) {
             o = entry->obj;

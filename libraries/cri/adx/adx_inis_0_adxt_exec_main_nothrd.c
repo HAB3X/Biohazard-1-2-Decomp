@@ -3,8 +3,7 @@
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_inis.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/structs_2.h" // This import shouldn't be necessary, but right now it is
@@ -31,9 +30,7 @@ Sint32 adxt_exec_main_thrd(void* object);
 
 /* The one round used when the library has no jobs of its own: the timing round, the file round and the main round, one
    after another. Out: 0.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c adxt_exec_main_nothrd
 Sint32 adxt_exec_main_nothrd(void* object)  {
     adxt_exec_tsvr(NULL);

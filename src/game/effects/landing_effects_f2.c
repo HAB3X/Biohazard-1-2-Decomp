@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > effects > landing_effects_f2.c */
-/* Effects (File 2): the effect a falling rusted rod sets off where it lands.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Effects (File 2): the effect a falling rusted rod sets off where it lands. */
 
 #include "common.h"
 #include "object.h"
@@ -25,10 +23,7 @@ typedef struct {
 /* Starts the effect a falling rusted rod sets off where it lands: in step 1 it counts its timer down (frames, 30 a
    second), then starts surface effect number 6 (an effect drawn on the floor; what it looks like is not known yet)
    at normal size on the floor 120 game units ahead of the rod, and moves on to step 2 (done).
-   The rusted rods' fall step (RustedRods_FallAndStrike) runs it every frame.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The rusted rods' fall step (RustedRods_FallAndStrike) runs it every frame. */
 void RustedRods_SpawnLandingEffect(LandingFx *t) {
     f32 off[3];
     f32 out[3];

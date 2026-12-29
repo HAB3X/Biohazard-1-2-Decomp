@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > own3_f2_decls.h */
+/* FILE 2 ONLY | include > own3_f2_decls.h */
 #ifndef OWN3_F2_DECLS_H
 #define OWN3_F2_DECLS_H
 

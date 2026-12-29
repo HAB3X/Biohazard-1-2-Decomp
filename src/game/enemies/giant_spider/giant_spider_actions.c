@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > giant spider > giant_spider_actions.c */
-/* Giant spider (type 7), both games: playing motions, starting actions and reacting to a hit.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Giant spider (type 7), both games: playing motions, starting actions and reacting to a hit. */
 
 #include "common.h"
 #include "ver.h"
@@ -23,16 +20,13 @@ void GiantSpider_SetStepTimers(Thing *t);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/giant_spider/giant_spider_f2.c. */
 /* Starts one of the spider's motions (animations). In action 1 the old motion fades into the new over 5 x gFrameStep
-   animation frames (5 frames in play), except after its corner motions (2, 3), the let-go motion (5) and motions 0x11,
-   0x16 and 0xC. Leaving a motion that ends with the spider facing the other way (0x11, a get-up motion; 0x18; 0x1B; and
-   0xC, the bite) turns it half round, so it carries on the way it ended up. A motion that is already playing plays on.
+   animation frames (5 frames in play), except after its corner motions (2, 3), the falling motion (5), the let-go
+   motion (0x16) and motions 0x11 and 0xC. Leaving a motion that ends with the spider facing the other way (0x11, a
+   get-up motion; 0x18; 0x1B; and 0xC, the bite) turns it half round, so it carries on the way it ended up. A motion
+   that is already playing plays on.
    Called whenever a step starts an animation; you see one movement flow into the next.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in giant_spider_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in giant_spider_f2.c. */
 void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
@@ -59,10 +53,7 @@ void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start) {
 
 /* Starts the given action at the given step and sets that step's timers; online it sends where it is, what it does and
    the surface it holds (tellOthers 7).
-   Called by every step that moves on.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by every step that moves on. */
 void GiantSpider_StartAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -77,10 +68,8 @@ void GiantSpider_StartAction(Thing *t, s32 act, s32 step) {
 /* Starts what follows a hit that takes the spider down. On the floor that is action 4: step 0 (fall over) after the
    hardest hit, else step 5 (die on its back) dead or step 3 (stagger) alive. From a wall or the ceiling it is action 3:
    step 1 (jump off) or 2 (drop off).
-   Called when a hit kills or knocks the spider down (Spider_TakeHit, GiantSpider_StartHitReaction, GiantSpider_Flinch).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called when a hit kills or knocks the spider down (Spider_TakeHit, GiantSpider_StartHitReaction,
+   GiantSpider_Flinch). */
 void GiantSpider_StartDownAfterHit(Thing *t) {
     switch (t->posture) {
     case 0:
@@ -109,10 +98,7 @@ void GiantSpider_StartDownAfterHit(Thing *t) {
 
 /* Starts its walking motion when the step k is 1 or 4 (walking about or chasing), its standing motion for any other
    step.
-   Called by restore_surface_action when the spider has climbed onto another surface and carries on with its step.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by restore_surface_action when the spider has climbed onto another surface and carries on with its step. */
 void GiantSpider_PlayWalkOrStandMotion(Thing *t, s8 k) {
     switch (k) {
     case 1:
@@ -129,10 +115,7 @@ void GiantSpider_PlayWalkOrStandMotion(Thing *t, s8 k) {
 /* Starts what follows a hit the spider lives through. Without health it goes down (GiantSpider_StartDownAfterHit); the
    hardest hit (hitStrength 2) knocks it over (action 4, step 0) or off its wall or ceiling (action 3, step 1 or 2); any
    other hit makes it flinch (action 3, step 0).
-   Called by Spider_TakeHit when a hit lands.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Spider_TakeHit when a hit lands. */
 void GiantSpider_StartHitReaction(Thing *t) {
     if (t->hp <= 0) {
         GiantSpider_StartDownAfterHit(t);

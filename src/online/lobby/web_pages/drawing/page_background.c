@@ -3,9 +3,7 @@
    <BODY> background image is one of the page's objects (things the browser keeps and draws). Every frame
    DlgBackImg_Update looks for it until the image has loaded (or failed), then copies its texture slot (where the loaded
    picture is kept) and size into the background's own object, which DlgBackImg_Draw draws: the browser's plain picture
-   first, then the image repeated across the 640 by 448 screen.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   first, then the image repeated across the 640 by 448 screen. */
 #include "common.h"
 #include "capcom/browser.h"
 #include "netwk_browser.h"
@@ -20,10 +18,7 @@
    It follows the background's state (dlgBackImgState): 1 waiting for the image to load (BDLG_BACK_FIND), 2 shown
    (BDLG_BACK_SHOWN), 3 no image or it failed (BDLG_BACK_NONE), 4 closing (BDLG_BACK_CLOSE). The object then shows
    it: hidden (0) while waiting or with no image, drawn (1) once loaded, freed (99, BOBJ_STATE_FREE) when the page
-   closes. A fixed background stays put while the page scrolls (DlgBackImg_Draw).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   closes. A fixed background stays put while the page scrolls (DlgBackImg_Draw). */
 void DlgBackImg_Update(BrowserObj *back) {
     u16 i;
     u8 used;
@@ -80,10 +75,7 @@ void DlgBackImg_Update(BrowserObj *back) {
    stretched over the whole 640 by 448 screen), then the page's image repeated across the screen. The backdrop is left
    out while the page is closing, and on a page whose style carries the "no message icon" mark (PAGE_STYLE_NO_MSG_ICON,
    0x200): the mark's name speaks of the loading icon, but this code uses it to leave out the backdrop too. A fixed
-   background stays put; otherwise it moves with the page's scroll. It stops after 512 tiles.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   background stays put; otherwise it moves with the page's scroll. It stops after 512 tiles. */
 void DlgBackImg_Draw(BrowserObj *back) {
     f32 x;
     f32 y;

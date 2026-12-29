@@ -2,9 +2,7 @@
 /* Remembering how part of a body is posed. A character's 3D model is moved by a skeleton of "bones" (hip, arm,
    head...). Each bone carries a layer number, so a group of bones (say, the upper body) can play its own animation.
    These two functions keep a copy of one layer's pose, bone by bone, so the pose can be used again later. File 1
-   has no such functions. In the program they sit between anim.c's and skeleton.c's.
-   Games: File 2 only.
-   Versions: Japanese. */
+   has no such functions. In the program they sit between anim.c's and skeleton.c's. */
 #include "common.h"
 #include "model.h"
 #include "engine_not_sorted_yet_decls.h"
@@ -16,11 +14,7 @@ FlBone *flFindGroupRoot(FlBone *n, u16 id);     /* the first bone of layer id un
    In: root, the skeleton's first bone; id, the layer's number.
    Out: always 1. If no bone has that layer number, nothing is saved.
    Called only by Char_StartAimPose in File 2's game program, so what the saved pose is used for
-   is not known yet.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   is not known yet. */
 s32 save_motion_layer_pose(FlBone *root, u16 id) {
     /* Find the first bone of the layer; the saving starts there. */
     FlBone *n = flFindGroupRoot(root, id);
@@ -40,11 +34,7 @@ s32 save_motion_layer_pose(FlBone *root, u16 id) {
    bones beside n and goes down into the bones hanging from each bone of layer id; the bones under a bone of
    another layer are skipped.
    In: n, the bone to start at; id, the layer's number. Out: always 1.
-   Called by save_motion_layer_pose, and by itself for the bones further down.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by save_motion_layer_pose, and by itself for the bones further down. */
 s32 save_layer_pose(FlBone *n, u16 id) {
     /* Only bones of this layer are saved: size, place, then the two direction arrows. */
     if (n->layer == id) {

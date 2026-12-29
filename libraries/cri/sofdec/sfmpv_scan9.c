@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan9.c */
 /* CRI Sofdec video: decoding a picture header, a picture or whatever comes next in the input.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define MPV_GetPicInf MPV_copy_pic_attributes
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv.h"
@@ -50,9 +49,7 @@ int sfmpvf_IsChkFirst(SfdSlot *a, SfdSlot *b);
    sfmpv_GetActiveSize; `done`, set to 1 when the piece was dealt with and another can follow. Out: 0, or an error. (The
    pre-reader is the part fed with Sony's picture decoder's data, SFMPVP_IsPscEnough.)
    Runs over and over while a movie plays (sfmpv_DecodeSomePic).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DecodeOneUnit
 int sfmpv_DecodeOneUnit(SfdPly *player, int size, int code, int *done) {
     SfdPlyInf *decode = &player->plyInf;
@@ -141,9 +138,7 @@ int sfmpv_DecodeOneUnit(SfdPly *player, int size, int code, int *done) {
    picture): after the first half the memory waits for the second.
    Runs over and over while a movie plays, once for each picture decoded (sfmpv_DecodeOneUnit); the player sees the
    result as the movie's next picture.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DecodeFrm
 int sfmpv_DecodeFrm(SfdPly *player, SfdSj *sj) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -218,9 +213,7 @@ int sfmpv_DecodeFrm(SfdPly *player, SfdSj *sj) {
    two prepared reference places are swapped. Out: 0; -1 when no picture memory is free yet (noted, so the round tries
    again).
    Runs as each picture is decoded while a movie plays (sfmpv_DecodeFrm).
-   Name: CRI's, from Digimon World 4's decomp (also a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp (also a fan's label list). */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetFrmPara (God Hand's src/cod/00353928.c has the same body and name)
 int sfmpv_SetFrmPara(SfdPly *player, M2vPicAtr *pic, SfdFrmPara *para, SfdSlot **out) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -257,14 +250,14 @@ int sfmpv_SetFrmPara(SfdPly *player, M2vPicAtr *pic, SfdFrmPara *para, SfdSlot *
         chromaSize = (chromaBlocks * rows) << 9;
         para->ref[0].lumaStride = lumaBlocks << 6;
         para->ref[0].chromaStride = chromaBlocks << 6;
-        para->ref[0].base = mpv->first->buf;
-        para->ref[0].luma = para->ref[0].base + lumaSize;
-        para->ref[0].chroma = para->ref[0].luma + chromaSize;
+        para->ref[0].y = mpv->first->buf;
+        para->ref[0].cb = para->ref[0].y + lumaSize;
+        para->ref[0].cr = para->ref[0].cb + chromaSize;
         para->ref[1].lumaStride = lumaBlocks << 6;
         para->ref[1].chromaStride = chromaBlocks << 6;
-        para->ref[1].base = mpv->second->buf;
-        para->ref[1].luma = para->ref[1].base + lumaSize;
-        para->ref[1].chroma = para->ref[1].luma + chromaSize;
+        para->ref[1].y = mpv->second->buf;
+        para->ref[1].cb = para->ref[1].y + lumaSize;
+        para->ref[1].cr = para->ref[1].cb + chromaSize;
     } else {
         if (pic->picture_coding_type == 1 || pic->picture_coding_type == 2) {
             mpv->refidx_fwd ^= 1;
@@ -288,9 +281,7 @@ int sfmpv_SetFrmPara(SfdPly *player, M2vPicAtr *pic, SfdFrmPara *para, SfdSlot *
    checked and rebuilt if needed, the track's start is recorded, and the first-picture work is done. Out: 0, or an
    error.
    Runs as each picture's header is reached while a movie plays (sfmpv_DecodeOneUnit).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DecodePicAtr
 int sfmpv_DecodePicAtr(SfdPly *player, SfdSjChunk *chunk, SfdSj *sj, int match) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -338,9 +329,7 @@ int sfmpv_DecodePicAtr(SfdPly *player, SfdSjChunk *chunk, SfdSj *sj, int match) 
    it to drop a late picture. Out: 1 or 0.
    Runs every frame while a movie shows (SFD_IsNextFrmReady, through mwPlyIsNextFrmReady).
    Name: CRI's, from Monster Hunter's symbol list (Digimon World 4's decomp, from another build, calls the same bytes
-   sfmpvf_GetNumReadyFrm).
-   Games: Both games.
-   Versions: Japanese. */
+   sfmpvf_GetNumReadyFrm). */
 // src: DW4 src/cri/sfmpv.c sfmpvf_GetNumReadyFrm (the same bytes as this function, under the donor's name)
 int SFMPVF_IsNextFrmReady(SfdPly *player) {
     char guard[16];

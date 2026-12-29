@@ -8,8 +8,7 @@
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    LHASH: SSL-C's hash table, which grows and shrinks as entries come and go; error report a/b/c: a note kept in a list
    for a developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more
-   is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -55,9 +54,7 @@ extern void X509_OBJECT_free_contents(X509_OBJECT *a);
 /* Adds a certificate to a store. Out: 1; 0 when memory runs out or the certificate is already there (both noted as
    errors).
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_load_cert_file.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_load_cert_file. */
 // src: PES6 src/overlays/https/func_00BDD788.c func_00BDD788
 int X509_STORE_add_cert(X509_STORE *ctx, X509 *x) {
     X509_OBJECT *obj;

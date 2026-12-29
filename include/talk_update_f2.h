@@ -16,7 +16,7 @@ typedef struct {
     s8 unkDAC;
     s8 unkDAD;
     u8 unkDAE[0x1A];
-    s32 calm;           /* 0xDC8 */
+    s32 nearDeath;      /* 0xDC8: its virus is at 90 per cent or more */
     u8 unkDCC[0x18];
     s32 unkDE4;
     u8 unkDE8[0x2D4];
@@ -43,7 +43,7 @@ void Talk_UpdateChar();
 void Talk_AfterLine();
 void Talk_ScanIdleEntries();
 void Speech_UpdateAll();
-void Talk_CountSaid();
+void Talk_CountTimers();
 
 void Talk_Update(void);
 

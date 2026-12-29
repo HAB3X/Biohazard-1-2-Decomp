@@ -2,6 +2,7 @@
 /* The drops of the liquid that a File 1 enemy spits, as they fall to the floor. */
 
 #include "common.h"
+#include "effect.h"
 #include "effect_parts.h"
 #include "effect_room_motion_track.h"
 #include "effect_switches.h"
@@ -26,11 +27,8 @@ static inline void turn_part(Obj250L *e, ChildTrackPart *part) {
 /* Runs a drop of the liquid an enemy spits (Effect_SpawnThrownLiquid makes five): it moves on and falls, with its
    parts moving by their tracks, until it meets the floor; there it hides and makes its splash or sound. A drop of the
    Queen Leech's stops at the height where the spit it trails ended, once that has ended. The drop keeps its
-   enemy's type in unk32[0].
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Effect_UpdateRoomMotionTrack(Obj250L *e) {
+   enemy's type in unk32[0]. */
+void Effect_UpdateSpitDrop(Obj250L *e) {
     void *enemy = e->unk_28;
     Obj250L *spit = e->target;
     Mat44 m;
@@ -78,17 +76,17 @@ void Effect_UpdateRoomMotionTrack(Obj250L *e) {
         case ENEMY_GIANT_SPIDER:
         case ENEMY_CATERPILLAR:
             if (e->unk5 == 0) { /* only the first of the five */
-                Obj250L *splash = Effect_Spawn(NULL, &e->pos.x, 0, 0x87, 0, 0x1A193, Effect_UpdateSimple);
+                Obj250L *splash = Effect_Spawn(NULL, &e->pos.x, 0, 0x87, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
 
                 if (splash != NULL) {
                     /* @bug: the fade level and the switches go to the drop, which is hidden now, and not to the
                        splash, so the size copied below is never applied. */
                     if (e->unk32[0] == ENEMY_GIANT_SPIDER) {
                         Effect_SetTint(splash, 0.6f, 0.6f, 0.45f);
-                        e->scale = 0.8f;
+                        e->fadeLevel = 0.8f;
                     } else {
                         Effect_SetTint(splash, 0.95f, 1.0f, 0.7f);
-                        e->scale = 1.0f;
+                        e->fadeLevel = 1.0f;
                     }
                     splash->size = e->size;
                     e->placeFlags = EFFECT_PLACE_FADE | EFFECT_PLACE_SCALED;
@@ -97,7 +95,7 @@ void Effect_UpdateRoomMotionTrack(Obj250L *e) {
             break;
         case ENEMY_G_MUTANT:
             if (e->unk5 == 0) {
-                Effect_SpawnStandard(NULL, &e->pos.x, 0, 0x7C, 1, 0x1A193);
+                Effect_SpawnStandard(NULL, &e->pos.x, 0, 0x7C, 1, EFFECT_FLAGS_STANDARD);
                 Eff_SpawnJitterBurst7B(enemy, &e->pos.x, 0, 0);
             }
             break;

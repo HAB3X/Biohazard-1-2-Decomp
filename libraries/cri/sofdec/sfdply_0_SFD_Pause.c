@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_SFD_Pause.c */
 /* CRI Sofdec handles: pausing.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int SFPL2_Pause(SfdPly *h, unsigned int mode);
@@ -13,9 +12,7 @@ int SFPL2_Pause(SfdPly *h, unsigned int mode);
    decoder is marked as having work to do. Out: 0, or an error from the stages; error 0xFF000142 (part 0x00, the movie
    decoder) for a decoder record that is not real or not in use, recorded and given back. mwSfdPause calls it when the
    game pauses or carries on a movie.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdply.c SFD_Pause
 int SFD_Pause(void *sfd, int sw) {
     SfdPly *h = sfd;

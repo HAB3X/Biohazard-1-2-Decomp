@@ -71,7 +71,9 @@ u32 D_007171D0[24] = {
     0x030E2B03U, 0x862A1D02U, 0x0438CE48U, 0x03242B01U, 0x242B0102U, 0x02010303U, 0x8648862AU, 0x08030DF7U,
 };
 
-u32 mpvhook_fn_IsDecodable[16] = {
+/* The first word is RCOM's hook for reading a time (R_time_import), empty at first. The bytes 0 to 23 after it are
+   another table, whose reader is not known. */
+u32 gTimeImportFunc[16] = {
     0x00000000U, 0x00000000U, 0x03020100U, 0x07060504U, 0x0B0A0908U, 0x0F0E0D0CU, 0x13121110U, 0x17161514U,
     0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
 };

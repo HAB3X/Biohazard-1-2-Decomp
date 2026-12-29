@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > shot_update_thrown_item_f1_decls.h */
+/* FILE 1 ONLY | include > shot_update_thrown_item_f1_decls.h */
 #ifndef SHOT_UPDATE_THROWN_ITEM_F1_DECLS_H
 #define SHOT_UPDATE_THROWN_ITEM_F1_DECLS_H
 
@@ -43,7 +43,7 @@ typedef struct {
     u8 pad9[3];
     s16 timer;          /* 0x0C */
     u8 padE[4];
-    s16 done;           /* 0x12 */
+    s16 life;           /* 0x12: frames left */
     u8 pad14[0x28 - 0x14];
     void *owner;        /* 0x28 */
     u8 pad2C[0x38 - 0x2C];
@@ -69,7 +69,7 @@ extern f32 D_00239D54;
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void construct_actor_surface_tagged_orange(Thing *owner, f32 *pos);
 void route_packed_sound_byte(DrawObjFull *w, u8 snd);
-void Sound_StartFromBank(void *w, u8 a, s32 b);
+void Attack_StartFromList(void *w, u8 a, s32 b);
 void Vec3_Scale(f32 *out, const f32 *v, f32 s);
 void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);

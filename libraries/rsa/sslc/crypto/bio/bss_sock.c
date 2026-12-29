@@ -12,8 +12,7 @@
      command number.
    - console file: a file opened through the PS2's own file functions (Sony's sceOpen, sceRead, sceWrite, sceClose),
      known by its file number.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/bio/bss_sock.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -100,9 +99,7 @@ int sock_free();
    open. SSL-C put it where SSLeay's file has sock_new, so the src tag below names that place. Out: 1.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_sock.c sock_new
 int scefd_new(bi)
 
@@ -124,9 +121,7 @@ int sock_free();
    sense for a connection, such as moving to a place, just answer. Out: the command's answer.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_sock.c sock_ctrl
 long sock_ctrl(b, cmd, num, ptr)
 

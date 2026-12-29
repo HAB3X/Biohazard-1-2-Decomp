@@ -4,8 +4,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imei.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "capcom/types_4.h"
 
 #include "access/ime_types.h"
@@ -31,9 +30,7 @@ int setkbuflen();
 /* Removes a word from the user dictionary, when the game asks (api_touroku, request 31). In: `w`, the word and its
    reading. Out: 3 when removed; 0 when it is not there; -3 when no dictionary is open; -6 when it was opened
    read-only (open mode 0x8000: it can be read but not changed).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00241A80
 int dic_delete(WD *w) {
     int c;
@@ -96,9 +93,7 @@ int dic_delete(WD *w) {
    when it is not in the entry; -1 when it is the entry's only word (the caller then removes the entry).
    dic_delete runs it when a word is removed from the user dictionary.
    Code note: `p` moves along the words while `ent` keeps the entry's start, only to rebuild the game's exact bytes.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 int delwd(u8 *p, WD *w) {
     u8 buf[0x80];
     int len;

@@ -2,8 +2,7 @@
    this library talks to the keyboard driver, usbkb.irx, which runs on the console's second processor (the IOP). The
    library sends the driver numbered requests and collects the answers, and it repeats a held key by itself.
    One record, USBKB, holds the library's state; each keyboard has a 0x38-byte (56-byte) record of its own.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SDK_LIBUSBKB_H
 #define SDK_LIBUSBKB_H
 

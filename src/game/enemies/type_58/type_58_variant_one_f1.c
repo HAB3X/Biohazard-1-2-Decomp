@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > enemies > type 58 > type_58_variant_one_f1.c */
 /* Enemy type 58, File 1: setting the object up, and variant 1 being destroyed. The top of enemy58_f1.c explains the
-   actions and variants.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   actions and variants. */
 
 #include "common.h"
 #include "thing.h"
@@ -19,17 +16,13 @@
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void spawn_scaled_effect_by_table(f32 scale, f32 *pos, s32 a);
-void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
+void Attack_StartFromList(Thing *t, u8 sound, s32 a);
 
 /* Action 0: sets the object up.
 
    When the game runs it: on the object's first frame in the room.
    In: t, the object. params[3] picks its shadow and params[2] its shape for hits. Out: nothing; it starts in action 1
-   (whole) with health, or in action 3 (destroyed) without.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   (whole) with health, or in action 3 (destroyed) without. */
 void Enemy58_Init(Thing *t) {
     /* Its place and turn, as the grid of numbers (matrix) the drawing code uses. */
     flmatInit(t->mtx);
@@ -42,9 +35,8 @@ void Enemy58_Init(Thing *t) {
     t->enemyFlags |= 0x1707;
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
-    /* No bone to look with; last action and all four timers cleared. unk551 (the byte at 0x551) is set to 0; what it is
-       for is not known yet. */
-    t->unk551 = 0;
+    /* No bone to look with; last action and all four timers cleared. Others aim at bone 0 (aimBone). */
+    t->aimBone = 0;
     t->lookBone = 0;
     memset(t->prevAct, 0, 4);
     memset(&t->timer0, 0, 8);
@@ -73,11 +65,7 @@ void Enemy58_Init(Thing *t) {
 
    What the player sees: the object blows apart with a white flash, and its broken form is left.
    When the game runs it: once a frame while a variant 1 object is in action 2.
-   In: t, the object. params[1] is the sound's number (0 for none). Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: t, the object. params[1] is the sound's number (0 for none). Out: nothing. */
 void Enemy58_BreakWithLight(Thing *t) {
     Vec3 pos;
     s16 half;
@@ -96,12 +84,12 @@ void Enemy58_BreakWithLight(Thing *t) {
         spawn_scaled_effect_by_table(2.0f, (f32 *)&pos, 1);
         Light_SpawnWhiteAt((f32 *)&pos);
         /* With a sound (params[1], the sound's number): start it, and wait as long as the sound lasts: each
-           sound has a 32-byte record in the list gSoundDefsSecond, and its second byte (read here as D_006E0751)
+           sound has a 32-byte record in the list gAttackDefsSecond, and its second byte (read here as D_006E0751)
            is its length in sixtieths of a second, halved in normal play (30 frames a second). Its body counts in
            hits and collision while it waits. */
         if (t->params[1] > 0) {
             t->contactFlags &= 0xFE; /* its body counts in hits and collision */
-            Sound_StartFromBank(t, t->params[1], 1);
+            Attack_StartFromList(t, t->params[1], 1);
             t->timer1 = D_006E0751[t->params[1] << 5];
             if (gOptionsHalfRate[0] != 0) {
                 half = t->timer1;

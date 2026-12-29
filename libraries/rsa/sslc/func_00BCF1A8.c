@@ -5,8 +5,7 @@
    that sets up the link). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCF1A8.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/ssl_obj.h"
@@ -17,9 +16,7 @@ s32 BIO_pop(s32);
 
 /* Takes the holding channel away from a connection's write channel and frees it.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BCF1A8.c func_00BCF1A8
 void ssl_free_wbio_buffer(void *ssl) {
     s32 bbio;

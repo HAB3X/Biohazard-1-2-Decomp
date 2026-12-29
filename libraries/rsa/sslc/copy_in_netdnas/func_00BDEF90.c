@@ -17,8 +17,7 @@
      calls.
    - watcher function (callback): a function handed in by the caller for the library to call at certain steps.
    - list (stack): a growing list of entries.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E3848 func_006D2F80
@@ -82,9 +81,7 @@ extern char D_00779838[];                                /* "./crypto/x509/../..
    one that signed itself is reached; then it checks every link. This is the step that decides whether the game trusts
    the server. Out: 1 when the chain holds; 0 or less when not, with the reason kept in the working record.
    Likely library name: X509_verify_cert (SSLeay's x509_vfy.c function, step for step).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BDEF90.c func_00BDEF90
 int func_0070DE48(X509_STORE_CTX *ctx) {
     X509 *x;

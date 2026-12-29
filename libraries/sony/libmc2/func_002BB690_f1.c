@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BB690.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int count, max_count, init_count, wait_threads, attr, option; } P2BB690;
 typedef struct { int x0, x4, x8, xC, x10, x14, x18; } E2BB690;
 extern int D_002122A0;
@@ -14,9 +13,7 @@ extern int CreateSema(P2BB690 *);
 
 /* Starts the lowest layer of the memory card library: makes its two locks and gives both card slots the standard card
    measurements (512-byte pages, 16 pages to an erase-block, 16,384 pages). Out: 1.
-   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2Init calls it.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2Init calls it. */
 // src: SYPHON src/lib/func_002BB690.c _sceMcCoreInit
 int _sceMcCoreInit(void) {
     P2BB690 p;

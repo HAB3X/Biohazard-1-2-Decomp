@@ -3,14 +3,13 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BA220.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { unsigned char zero, sec, min, hour, day, month; unsigned short year; } MCDate;
 typedef struct {
     unsigned short mode, pad; int size; MCDate created; int cl; int index; MCDate modified;
     int f20; char pad24[0x1C]; char name[0x20]; char rest[0x1A0];
 } MCEnt;
-char * Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
+char * strcpy(char *, const char *);
 typedef struct { unsigned short mode; unsigned short pad; int f4; int f8; int fC; int f10; char pad2[0x1EC]; } MCDirInfo;
 typedef struct { MCDate created; MCDate modified; int size; unsigned short mode; short pad; char name[0x20]; } MCDirOut;
 typedef struct { int x; char pad[0x894]; } E2BA220;
@@ -37,9 +36,7 @@ extern int _sceMcFatGetNextClust(int, int, int *);
    Out: 0 when listed. 0x81010013 nothing plugged in. 0x8101006F card not readable. 0x81010016 bad path. 0x81010014 not
    a folder. 0x81019002 the folder is damaged.
    The card worker (basic_thread) runs it for the "list a folder" job; deleting a folder uses it too.
-   Name: Sony's, from Viewtiful Joe's symbol list.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. */
 // src: SYPHON src/lib/func_002BA220.c _sceMcFatGetDir
 int _sceMcFatGetDir(int dev, char *path, int start, int max, MCDirOut *out, int *count) {
     char buf[0x80];
@@ -56,9 +53,9 @@ int _sceMcFatGetDir(int dev, char *path, int start, int max, MCDirOut *out, int 
     if (D_002688D4[dev].x == 0) return 0x8101006F;
     /* Step 2. Split the path into the folder and the pattern after the last "/". */
     if (!_make_path(dev, path, buf) || !strcmp(buf, D_00223448)) return 0x81010016;
-    Libc_Strcpy__as_strcpy(dir, buf);
+    strcpy(dir, buf);
     *strrchr(dir, '/') = 0;
-    Libc_Strcpy__as_strcpy(pat, dir + strlen(dir) + 1);
+    strcpy(pat, dir + strlen(dir) + 1);
     /* Step 3. Find the folder (the top folder when the folder part is empty). It must be a folder. */
     if (strlen(dir) == 0) {
         err = _sceMcFatSearchFile(dev, D_00223448, &st, 0, 0);
@@ -108,7 +105,7 @@ int _sceMcFatGetDir(int dev, char *path, int start, int max, MCDirOut *out, int 
                     out->modified = ent.modified;
                     out->size = ent.size;
                     out->mode = ent.mode;
-                    Libc_Strcpy__as_strcpy(out->name, ent.name);
+                    strcpy(out->name, ent.name);
                     out++;
                 }
                 n++;

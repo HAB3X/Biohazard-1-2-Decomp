@@ -135,7 +135,7 @@ typedef struct {
     u8 unkE[0x28 - 0xE];
     DrawObjFull *owner; /* 0x28 */
 } HandTask;
-extern CharRequest D_00386650[32];
+extern CharRequest gPushEntries[32];
 extern NpcModelScale gNpcModelTable[];  /* per NPC model (from 1) */
 extern f32 D_00239E8C;
 extern f32 D_00239E90;
@@ -159,9 +159,9 @@ f32 Char_GetStrideFrame(DrawObjFull *o, u16 motion);
 s32 Coll_Grid0CellsOnSegment(const f32 *from, const f32 *to, s32 **out);
 s32 Coll_CellTriangleBlocksSegment(CollTri **list, const f32 *from, const f32 *to, u32 kind, u32 a, s32 *which);
 
-/* Draws each active, visible entry of the second list of actors.
+/* Draws each active, visible task of the task list.
    Both games. */
-void Actor_DrawSecondaryList(void) {
+void Task_DrawAll(void) {
     DrawObjFull *o;
 
     for (o = gTaskFirst; o != NULL; o = o->next) {
@@ -258,8 +258,8 @@ s32 Coll_NearestTriangleHitInCell(CollTri **list, const f32 *from, f32 *to, f32 
    triangles facing the segment count, unless *flag is set (then set again).
    Both games. */
 s32 Coll_SegmentCrossTriangle(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag) {
-    u8 back = 0;
     s32 res = 0;
+    u8 back = 0;
     f32 e[4];
     f32 a[4];
     f32 b[4];
@@ -381,10 +381,10 @@ s32 Coll_Grid0CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
         Vec3_Scale(p, v, s);
         cx = (u32)((s32)(x + p[0]) - gCollGrids.g[0].originX) / (u32)gCollGrids.g[0].cellWidth;
         cz = (u32)((s32)(z + p[2]) - gCollGrids.g[0].originZ) / (u32)gCollGrids.g[0].cellDepth;
-        if (cx < 0 || cz < 0 || cx >= gCollGrids.g[0].ny || cz >= gCollGrids.g[0].nx) {
+        if (cx < 0 || cz < 0 || cx >= gCollGrids.g[0].cellsX || cz >= gCollGrids.g[0].cellsZ) {
             break;
         }
-        cell = gCollGrids.g[0].cells[cz + cx * gCollGrids.g[0].nx];
+        cell = gCollGrids.g[0].cells[cz + cx * gCollGrids.g[0].cellsZ];
         if (*out != cell) {
             *out = cell;
             n++;
@@ -500,10 +500,10 @@ s32 Coll_Grid1CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
         Vec3_Scale(p, v, s);
         cx = (u32)((s32)(x + p[0]) - gCollGrids.g[1].originX) / (u32)gCollGrids.g[1].cellWidth;
         cz = (u32)((s32)(z + p[2]) - gCollGrids.g[1].originZ) / (u32)gCollGrids.g[1].cellDepth;
-        if (cx < 0 || cz < 0 || cx >= gCollGrids.g[1].ny || cz >= gCollGrids.g[1].nx) {
+        if (cx < 0 || cz < 0 || cx >= gCollGrids.g[1].cellsX || cz >= gCollGrids.g[1].cellsZ) {
             break;
         }
-        cell = gCollGrids.g[1].cells[cz + cx * gCollGrids.g[1].nx];
+        cell = gCollGrids.g[1].cells[cz + cx * gCollGrids.g[1].cellsZ];
         if (*out != cell) {
             *out = cell;
             n++;
@@ -776,7 +776,7 @@ void Task_CopyMatricesScaledByFrame(AnchorJob *job) {
     u16 state;
     f32 frame;
 
-    if (o->state != 0x15E && o->state != 0x15F) {
+    if (o->motionId != 0x15E && o->motionId != 0x15F) {
         job->step = 0xFF;
     }
     switch (job->step) {
@@ -787,7 +787,7 @@ void Task_CopyMatricesScaledByFrame(AnchorJob *job) {
         job->src = src;
     case 1:
         *o->bank->dst[job->slot + 1] = *src->bank->mtx;
-        state = o->state;
+        state = o->motionId;
         frame = o->frame;
         if (state == 0x15E && frame < 24.0f) {
             if (frame < 18.0f) {
@@ -879,9 +879,9 @@ void Zone_CheckFloorSwitches(DrawObjFull *o) {
                     Zone_RunKindCallback(z);
                 }
             }
-            z = z->next;
+            z = z->prev;
         } else {
-            z = z->next;
+            z = z->prev;
         }
     }
 }
@@ -1014,12 +1014,8 @@ void Npc_StepWay(DrawObjFull *o) {
     }
 }
 
-/* Way 0 (standing about): after two frames, a character not busy with something (actions 3-5,
-   7) goes back to standing.
-   Runs when Npc_StepWay calls it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Way 0 (standing about): a character not busy with something (actions 3-5, 7) goes at once back to standing.
+   Runs when Npc_StepWay calls it. */
 void Npc_WayStand(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -1175,8 +1171,8 @@ u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol) {
     return 0x15;
 }
 
-/* (Item zones, kind 0x81) whether o sets the zone off: anyone but a player does; a player
-   when Grid_IsAtPushSide says so for the zone's item.
+/* (Room object zones, kind 0x81) whether o sets the zone off: anyone but a player does; a player when
+   Grid_IsAtPushSide says so for the zone's object.
    Both games. */
 s32 Zone_ItemAllows(Zone *z, DrawObjFull *o) {
     if (o->type != ACTOR_TYPE_PLAYER) {
@@ -1229,7 +1225,7 @@ void Char_Breathe(DrawObjFull *o, f32 s) {
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/effects_npc_walk_and_room_cells_f2.c. */
 /* While a character's head bone is higher above its feet than a limit, sets the model root's height offset from how
-   far it is, scaled by the character's size and gravity value (never below the scaled value).
+   far it is, scaled by the character's size and height offset (never below the scaled value).
    File 1 only. */
 void Model_AdjustRootY(DrawObjFull *o) {
     ModelBones *b;
@@ -1248,11 +1244,11 @@ void Model_AdjustRootY(DrawObjFull *o) {
     switch (o->type) {
     case ACTOR_TYPE_PLAYER:
     case ACTOR_TYPE_NPC:
-        s = o->gravity * (o->scale[1] / (o->npcModel ? gNpcModelTable[o->npcModel - 1].scale
+        s = o->heightOffset * (o->scale[1] / (o->npcModel ? gNpcModelTable[o->npcModel - 1].scale
                 : gCharacterScales[o->character][0]));
         break;
     case ACTOR_TYPE_ENEMY:
-        s = o->gravity;
+        s = o->heightOffset;
         break;
     default:
         s = 0.0f;
@@ -1276,9 +1272,7 @@ extern PhaseMap *D_00719F00[4][4]; /* danger */
 
 
 /* Multiplies two numbers, for Char_GetStrideFrame. Name: first given by zm's fork.
-   Code note (match): a one-line multiply of its own gives the original's operand order.
-   Games: Both games.
-   Versions: Japanese. */
+   Code note (match): a one-line multiply of its own gives the original's operand order. */
 static inline f32 Stride_MulF(f32 a, f32 b) {
     return a * b;
 }
@@ -1457,14 +1451,14 @@ void Char_MoveCollSphere(DrawObjFull *o) {
 
 #pragma pop
 
-/* Adds a request (a, b) for a character to the queue of 32 that the game empties each frame.
+/* Puts a character on this frame's list of who an attack can hit (32 places), with its group and a tag.
    Both games. */
-void register_hit_entry(DrawObjFull *o, s32 a, s32 b) {
-    if (D_0023BD94 < 32) {
-        D_00386650[D_0023BD94].o = o;
-        D_00386650[D_0023BD94].b = b;
-        D_00386650[D_0023BD94].a = a;
-        D_0023BD94++;
+void register_hit_entry(DrawObjFull *o, s32 group, s32 tag) {
+    if (gPushEntryCount < 32) {
+        gPushEntries[gPushEntryCount].o = o;
+        gPushEntries[gPushEntryCount].b = tag;
+        gPushEntries[gPushEntryCount].a = group;
+        gPushEntryCount++;
     }
 }
 
@@ -1476,20 +1470,19 @@ void register_hit_entry(DrawObjFull *o, s32 a, s32 b) {
    In: r, how near also counts, for zones 0x80 and 0x81; pos, the position to test; o_in, who is there; kind, what kind
    of visitor this is (the zones say which kinds they are for).
    It walks the list of zones and keeps those that are on, not blocked (blocked), meant for this kind, whose outline
-   holds the position, and whose height fits (the position is between 200 game units under the zone's top and its
-   bottom). Of those, the one with the lowest order number (order) is set off through Zone_RunKindCallback.
+   holds the position, and whose height fits (the position is from 200 game units under the zone's top up to its
+   bottom: the record's top is the lower height and its bottom the upper one). Of those, the one with the lowest order
+   number (order) is set off through Zone_RunKindCallback.
    What each zone kind asks besides its outline: a door without another side (2) must be shut, unless its mode is 2; a
-   door (1) must admit the visitor (Zone_AdmitsActor); an item (0x80) also counts a near miss; a room object (0x81) does
-   too, and must allow the visitor (Zone_ItemAllows); kind 0x85 tests where the visitor stands, not pos.
+   door (1) must admit the visitor (Zone_AdmitsActor); an item (0x80) also counts a near miss; a room object (0x81)
+   does too, and must allow the visitor (Zone_ItemAllows); kind 0x85 tests where the visitor stands, not pos.
    Code note (match): the visitor is copied to a second local, and its used item and its place are reached through
    pointers (slot, ox, oz); without them the function is 1 to 7 instructions shorter. Kind 4's five accepted kinds are
    tested one by one, and every "not this zone" path steps to the next zone on its own line; as one test or a switch the
    lengths differ too.
-   Name: worked out from what it does.
+
    How the games differ: File 2 has its own copy (../rooms/zone_trigger_f2.c), which also passes over somebody lying on
-   the floor.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the floor. */
 void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o_in, s32 kind) {
     s32 xz[2];
     s32 oxz[2];
@@ -1515,15 +1508,15 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o_in, s32 kind) {
     oz = &o->pos[2];
     while (z != NULL) {
         if (!z->on) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
         if (z->blocked) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
-        /* 1. Is this zone for this kind of visitor? (forWhom: who the zone is for) */
-        switch (z->forWhom) {
+        /* 1. Is this zone for this kind of visitor? (way: who the zone is for) */
+        switch (z->way) {
         case 4: /* for kinds 0, 2, 4, 5 and 6 */
             if (k == 0) {
                 break;
@@ -1540,31 +1533,31 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o_in, s32 kind) {
             if (k == 4) {
                 break;
             }
-            z = z->next;
+            z = z->prev;
             continue;
         case 2: /* for kind 2 holding the item the zone names */
-            if (z->forWhom != k) {
-                z = z->next;
+            if (z->way != k) {
+                z = z->prev;
                 continue;
             }
             if (z->itemNeeded != gRoomItems[*slot].itemId) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             break;
         case 6: /* for kinds 2 and 6 holding one of items ITEM_LOCKPICK_I to ITEM_LOCKPICK_P (the lock picks) */
             if (k != 2 && k != 6) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             if (!(gRoomItems[*slot].itemId >= ITEM_LOCKPICK_I && gRoomItems[*slot].itemId <= ITEM_LOCKPICK_P)) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             break;
         default: /* for exactly this kind */
-            if (z->forWhom != k) {
-                z = z->next;
+            if (z->way != k) {
+                z = z->prev;
                 continue;
             }
             break;
@@ -1572,39 +1565,39 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o_in, s32 kind) {
         /* 2. Is the position inside the zone's outline? Some zone kinds ask for more. */
         switch (z->kind) {
         case 2:
-            /* (gDoorOpen: this byte of the door's record is 0 while the door is shut) */
+            /* (model 0 is the shut door; gDoorOpen is this byte) */
             if (((DoorPanel *)z)->mode != 2 && ((DoorSlotWork *)D_00470090)->entries[z->u.id].model != 0) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             if (!Polygon_ContainsPointInt(z, xz, 4)) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             break;
         case 1:
             if (!Zone_AdmitsActor(z, o)) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             if (!Polygon_ContainsPointInt(z, xz, 4)) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             break;
         case 0x80:
             if (!Polygon_IsPointInsideOrNear((void *)z, xz, r, 4)) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             break;
         case 0x81:
             if (!Zone_ItemAllows(z, o)) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             if (!Polygon_IsPointInsideOrNear((void *)z, xz, r, 4)) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             break;
@@ -1612,18 +1605,18 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o_in, s32 kind) {
             oxz[0] = *ox;
             oxz[1] = *oz;
             if (!Polygon_ContainsPointInt(z, oxz, 4)) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             break;
         default:
             if (!Polygon_ContainsPointInt(z, xz, 4)) {
-                z = z->next;
+                z = z->prev;
                 continue;
             }
             break;
         }
-        /* 3. Is the height right: from 200 units under the zone's top down to its bottom? */
+        /* 3. Is the height right: from 200 units under the zone's top (the lower height) up to its bottom? */
         y = pos[1];
         top = z->top;
         hit = 0;
@@ -1648,7 +1641,7 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o_in, s32 kind) {
                 best = z;
             }
         }
-        z = z->next;
+        z = z->prev;
     }
     /* Set the chosen zone off: note who and what kind came in, and run its kind's handler. */
     if (best != NULL) {
@@ -1659,8 +1652,8 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o_in, s32 kind) {
 }
 #endif
 
-/* Whether p stands in zone z: inside its outline (Polygon_ContainsPointInt) and between its bottom and up to
-   200 below its top.
+/* Whether p stands in zone z: inside its outline (Polygon_ContainsPointInt) and from 200 below its top up to its
+   bottom (the record's top is the lower height, its bottom the upper one).
    Both games. */
 s32 Zone_Contains(Zone *z, f32 *p) {
     s32 xz[2];
@@ -1690,7 +1683,7 @@ s32 Zone_Contains(Zone *z, f32 *p) {
     return hit;
 }
 
-/* Sets up the parts of a room item by its id (four ids have their own part numbers).
+/* Starts the effects that four kinds of item carry (0xBF, 0xC0, 0x5A and 0x5B), at places on the item.
    Both games. */
 void Item_SpawnSlotEffects(ItemObj *o) {
     switch (o->id) {
@@ -1724,7 +1717,7 @@ s32 Char_TryZoneOrIdleAction(DrawObjFull *o) {
 }
 
 
-/* Steps a keyframed RGB color fade into D_00470924 across 4-short entries in D_0023A908[bank].
+/* Steps a keyframed RGB color fade into gScreenTint across 4-short entries in D_0023A908[bank].
    Both games. */
 void Task_StepColorFade(void *task) {
     ColorFadeTask *t = (ColorFadeTask *)task;
@@ -1739,7 +1732,7 @@ void Task_StepColorFade(void *task) {
         if (t->keys == NULL) {
             t->step = 2;
         } else {
-            D_00470924[0] = (t->keys[1] << 16) | 0xFF000000 | (t->keys[2] << 8) | t->keys[3];
+            gScreenTint[0] = (t->keys[1] << 16) | 0xFF000000 | (t->keys[2] << 8) | t->keys[3];
         }
         break;
     case 1:
@@ -1752,9 +1745,9 @@ void Task_StepColorFade(void *task) {
                 t->keyIdx += 4;
                 t->frame = 0;
             }
-            D_00470924[0] = (k[5] << 16) | 0xFF000000 | (k[6] << 8) | k[7];
+            gScreenTint[0] = (k[5] << 16) | 0xFF000000 | (k[6] << 8) | k[7];
         } else {
-            D_00470924[0] = (((s16)(k[1] + ((k[5] - k[1]) * t->frame) / k[4])) << 16) | 0xFF000000 |
+            gScreenTint[0] = (((s16)(k[1] + ((k[5] - k[1]) * t->frame) / k[4])) << 16) | 0xFF000000 |
                             (((s16)(k[2] + ((k[6] - k[2]) * t->frame) / k[4])) << 8) |
                             ((s16)(k[3] + ((k[7] - k[3]) * t->frame) / k[4]));
         }
@@ -1905,10 +1898,7 @@ s32 Coll_FindNearestTriHit(CollTri **list, const f32 *from,
 
 #ifndef VERSION_F2
 /* Evaluates all four directional pose track combinations and blends primary and secondary nodes.
-   Runs when Char_StepAim, Char_StepAimMotion, Char_StepBurstFire and 1 more call it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when Char_StepAim, Char_StepAimMotion, Char_StepBurstFire and 1 more call it. */
 u8 Char_StepDirectionalPose(DrawObjFull *actor, f32 speed) {
     DirPoseActor *o = (DirPoseActor *)actor;
     u32 i;

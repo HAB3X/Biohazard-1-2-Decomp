@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BADC0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define _sceMcpWriteUserClustOnCache func_00186EB8
 typedef struct { int a; int b; int s; int c; char d[0x2000]; } R;
 typedef struct { char pad0[0x2A]; unsigned short m; unsigned short n; char pad2E[6]; int base; char pad38[0x14C]; } Info;
@@ -17,9 +16,7 @@ extern int func_00186E48(int);
    and is done a whole erase-block at a time, so up to eight neighbouring blocks are gathered and written together.
    In: `i`, the card; `src`, the 1,024 bytes; `blk`, which block. Out: 1, or 0 when writing out the store failed.
    The card code's buffered block writer calls it while a save is written.
-   Name: Sony's, from Viewtiful Joe's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. */
 // src: SYPHON src/lib/func_002BADC0.c _sceMcpWriteUserClustOnCache
 int _sceMcpWriteUserClustOnCache(int i, char *src, int blk) {
     Info *p = &D_00216018[i];

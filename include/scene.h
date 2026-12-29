@@ -20,10 +20,10 @@ typedef struct {
     Light b[3];         /* 0x138: mode 2 */
     f32 fogNear;        /* 0x270 */
     f32 fogFar;         /* 0x274 */
-    u8 ambient[4];      /* 0x278: mode 0, plus offset[] */
+    u8 fogColor[4];     /* 0x278: mode 0, plus offset0[] (FLRENDER_FOGCOLOR) */
     Angles angA[3];     /* 0x27C */
     Angles angB[3];     /* 0x2AC */
-    u8 fogColor[3];     /* 0x2DC */
+    u8 backColor[3];    /* 0x2DC: the colour behind everything (FLRENDER_BACKCOLOR) */
     u8 unk2DF;
     u16 enable[6];      /* 0x2E0: a[0..2], b[0..2] */
     u8 color1[4];       /* 0x2EC: mode 1 */
@@ -31,14 +31,11 @@ typedef struct {
     u8 color2[4];       /* 0x2F8: mode 2 */
     s16 offset2[4];     /* 0x2FC */
     /* a colour the room's colour lights add (ColorProg_TickGlobal), */
-    union { Vec3 mainLightOffset; Vec3 unk304; };   /* 0x304: to both colours of the main light b[0] */
-    union { Vec3 nearLightOffset; Vec3 unk310; };   /* 0x310: to both colours of the near lights b[1] and b[2] */
+    Vec3 mainLightOffset;   /* 0x304: to both colours of the main light b[0] */
+    Vec3 nearLightOffset;   /* 0x310: to both colours of the near lights b[1] and b[2] */
     s8 mode;            /* 0x31C: the mode handed to the renderer, -1 none */
-    union {
-        s8 unk31D;
-        s8 lightSet;    /* 0x31D: the light set in use, -1 none (RoomLight_SetCurrent) */
-    };
-    s8 unk31E;
+    s8 lightSet;        /* 0x31D: the room's lighting setup in use, -1 none (RoomLight_SetCurrent) */
+    s8 pickedSet;       /* 0x31E: the light set picked by RoomLightSet_Select, -1 none */
     u8 flags;           /* 0x31F */
     s32 unk320;
     s32 unk324;
@@ -46,10 +43,10 @@ typedef struct {
     s16 unk32C;
     u16 shadows;        /* 0x32E: 2 bits per kind (own player, other players, NPCs, enemies): 0 the
                            model's shadow (when it has character data), 2 a blob */
-    s8 offset0[4];      /* 0x330: extra light: red, green, blue, added to ambient[] */
+    s8 offset0[4];      /* 0x330: extra light: red, green, blue, added to fogColor[] */
 #ifdef VERSION_F2
-    s8 unk334[4];       /* 0x334: (File 2 only) Lights_Init sets these to -1 (none) */
-    u8 unk338[4];       /* 0x338: (File 2 only) Lights_Init clears these */
+    s8 pulseFramesLeft[4]; /* 0x334: by player: the frames left of their pulse, -1 none (OwnerTimer_Task) */
+    u8 pulseColour[4];  /* 0x338: by player: the pulse's colour */
 #endif
 } Scene;                /* 0x334 (File 1), 0x33C (File 2) */
 

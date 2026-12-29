@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > player > push and scripted > char_step_being_revived_f1.c */
-/* Characters, File 1: being helped up by a partner.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Characters, File 1: being helped up by a partner. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,17 +33,12 @@
         player helps, it also notes play-log event 6 with the helper's character. Step 0xAC goes on to step 0xA3
         once the help is far enough along: its own animation reached its event mark (bit 0x40 of the first
         animation layer's mark byte, at 0x1F1), or the helper finished step 0xA1 or left it
-        the helper is doing anything else: step 0xAC stands up; the other steps go on to step 0xAD
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+        the helper is doing anything else: step 0xAC stands up; the other steps go on to step 0xAD */
 void Char_StepBeingRevived(DrawObjFull *o) {
     DrawObjFull *link;
 
     link = Char_GetLinked(o);
-        /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its
-           animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->actionFlags &= ~1;
@@ -64,24 +56,24 @@ void Char_StepBeingRevived(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
+    /* Its health comes back, but not yet while the helper is still at it. match: a switch and a jump; one test joined
+       with "and" builds two machine instructions fewer. */
     switch (o->act[1]) {
     case 0xAC:
         if (link->act[1] == 0xA1 && link->act[2] != 0xFF) {
             goto skip;
         }
     }
-    {
-        if (o->status & 8) {
-            o->status &= ~0x18;
-            o->condition = CONDITION_DANGER;
-            o->prevCondition = CONDITION_DANGER;
-            if (o->hp == 0) {
-                Char_ChangeHealthIfOurs(o, (u16)(random_number(1) % 10 + 10), 1);
-                if (is_locally_controlled_actor(o) == 1) {
-                    D_0038968C[0]++;
-                    if (link->type == ACTOR_TYPE_PLAYER) {
-                        Log_EventRecordWithValues(0xE, link->character, 0);
-                    }
+    if (o->status & 8) {
+        o->status &= ~0x18;
+        o->condition = CONDITION_DANGER;
+        o->prevCondition = CONDITION_DANGER;
+        if (o->hp == 0) {
+            Char_ChangeHealthIfOurs(o, (u16)(random_number(1) % 10 + 10), 1);
+            if (is_locally_controlled_actor(o) == 1) {
+                D_0038968C[0]++;
+                if (link->type == ACTOR_TYPE_PLAYER) {
+                    Log_EventRecordWithValues(0xE, link->character, 0);
                 }
             }
         }
@@ -94,9 +86,9 @@ skip:
     switch (link->act[1]) {
     case 0xA2:
         o->moveFlags &= ~1;
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
         o->act[0] = 1;
         o->act[1] = 0xAD;
         o->act[2] = 0;
@@ -141,13 +133,13 @@ skip:
         switch (o->act[2]) {
         case 0:
             o->motionKind = 0x3B; /* what others see it doing: number 0x3B (not named yet) */
-            o->unkD10[0] = 1;
+            o->startingMotion = 1;
             Char_SaveStart(o); /* remember where it stands as this begins */
             o->act[2]++; /* on to the next piece */
-            o->unk31[1] = gOptions.halfRate ? 60 : 120;
-            o->unk4E4[0] = 0;
-            o->unk4E4[1] = 0;
-            o->unk4E4[2] = 0;
+            o->noHitTimer = gOptions.halfRate ? 60 : 120;
+            o->rootMove[0] = 0;
+            o->rootMove[1] = 0;
+            o->rootMove[2] = 0;
             /* This machine plays the character, and a player is helping: note event 6 with the helper's character. */
             if (is_locally_controlled_actor(o) == 1 && o->act[1] == 0xAC && link->type == ACTOR_TYPE_PLAYER) {
                 Log_EventRecordWithValues(6, link->character, 0);
@@ -159,9 +151,8 @@ skip:
             }
             switch (o->act[1]) {
             case 0xAC:
-                                /* its animation's event mark (bit 0x40 of the first layer's mark byte), or the helper
-                                   is done */
-                if ((((s8 *)o)[0x1F1] & 0x40) || (link->act[1] == 0xA1 && link->act[2] == 0xFF)
+                /* its animation's event mark (bit 0x40), or the helper is done */
+                if ((o->motionTracks[0].event & 0x40) || (link->act[1] == 0xA1 && link->act[2] == 0xFF)
                     || link->act[1] != 0xA1) {
                     o->act[0] = 1;
                     o->act[1] = 0xA3;

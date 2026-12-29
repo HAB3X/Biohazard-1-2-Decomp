@@ -8,7 +8,8 @@ RENAMES.tsv rows (tab-separated; lines starting # are left out):
     old <TAB> new <TAB> game (f1, f2 or empty) <TAB> src line (optional, without "// src: ") <TAB> program (optional)
 
 It refuses the whole file when one row is refused (--apply-rest applies the others), and writes nothing with --dry.
-Then run tools/land.py --check (it writes the generated lists again) and --build.
+Then write the generated lists again (tools/signs.py, bugs.py --write, todo.py --write, versions.py), run
+tools/checks.py and build both games.
 
 How it decides, occurrence by occurrence (docs/CHECKS.md, "Renaming"):
 - An address name (func_, D_ or jtbl_ and an address) belongs to one game and one program: the program whose address
@@ -26,7 +27,7 @@ How it decides, occurrence by occurrence (docs/CHECKS.md, "Renaming"):
 - Twins: old + "F2" / "_f2" are renamed to new + the same ending.
 - A new name already used is refused, unless it is an old name of the same file (A->B and B->A swap), or the row
   gives one game's copy the name the other game's copy of the same function or data already has (a twin, below).
-- Twins (one name for one thing in both games, lead ruling 2026-12-25): a File 2 row may take a name that File 1's
+- Twins (one name for one thing in both games, decided 2026-12-25): a File 2 row may take a name that File 1's
   own lists hold for the same program, when File 2's own lists do not have it and every place that already uses it is
   File 1's or both games' (or is the `#define NEW OLD` line that maps it, which goes). When a file of both games
   defines that function, File 2's skip list (config/<ELF>/<program>.shared_skip.txt) gets a line for it, so File 2
@@ -63,7 +64,7 @@ FILE_NAME_AFTER = re.compile(r"\.(?:c|h|s|inc|md|txt|tsv|yaml|json|o)\b")
 CONDITIONAL = re.compile(r"^[ \t]*#[ \t]*(if|ifdef|ifndef|elif|else|endif)\b(.*)$")
 ENTRY = re.compile(r"^(\w+)( = 0x[0-9A-Fa-f]+;)(.*)$")
 EDITED = re.compile(r"\.(c|h|s|inc|txt|tsv|md)$")
-# written by the tools (land.py writes them again); never edited here
+# written by the tools; never edited here
 GENERATED = re.compile(r"^(config/ratchet\.tsv|config/drafts_broken\.txt|config/[^/]+/functions\.tsv|config/progress/.*"
                        r"|config/donors(\.tsv|/.*)|docs/UNFINISHED\.md|docs/unfinished/.*|docs/ORIGINAL_BUGS\.md"
                        r"|docs/VERSIONS\.md|(src|libraries|include)/.+/README\.md)$")

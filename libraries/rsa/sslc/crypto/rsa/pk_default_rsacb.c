@@ -14,11 +14,9 @@
    - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
    - watcher function (callback): a function handed in by the caller for the library to call at certain steps.
    - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
-/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
-   library's own name. */
+/* The code uses readable names; each line below ties one to the address name the symbol lists have for it. */
 #define rsa_asn1_octet_sign_hook D_00718724
 #define rsa_asn1_octet_verify_hook D_0071872C
 #include <stdio.h>
@@ -33,9 +31,7 @@ extern void *rsa_asn1_octet_verify_hook;
    function); this only passes the call on. Out: its answer, or 0 when none is installed.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/pk_default_rsacb.c RSA_sign_ASN1_OCTET_STRING
 int RSA_sign_ASN1_OCTET_STRING(int type, unsigned char *m, unsigned int m_len, unsigned char *sigret,
                                unsigned int *siglen, RSA *rsa) {
@@ -53,9 +49,7 @@ int RSA_sign_ASN1_OCTET_STRING(int type, unsigned char *m, unsigned int m_len, u
    is installed.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/pk_default_rsacb.c RSA_verify_ASN1_OCTET_STRING
 int RSA_verify_ASN1_OCTET_STRING(int type, unsigned char *m, unsigned int m_len, unsigned char *sigbuf,
                                  unsigned int siglen, RSA *rsa) {

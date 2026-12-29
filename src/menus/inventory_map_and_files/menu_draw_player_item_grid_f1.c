@@ -31,11 +31,8 @@ extern u32 D_00723EB4[];            /* the icon texture */
 extern u8 gItemSelecting[];
 
 /* Draws a player's panel on the item screen, in panel slot `slot`: the player's name and its pockets, two to a row (a
-   cell flagged 0x80 takes a whole row), marking the cursor's cells when the panel is the one shown. The local player
-   in storage mode gets the room's storage instead (nine cells to a step for character 7).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   cell flagged 0x80 takes a whole row), marking the cursor's cells when the panel is the one shown. The local player,
+   while choosing from their own bag, gets the bag's cells instead (for Cindy's herb case the first of each nine). */
 void Menu_DrawPlayerItemGrid(s32 player, s32 slot) {
     s32 rows2;
     s32 col;
@@ -62,7 +59,7 @@ void Menu_DrawPlayerItemGrid(s32 player, s32 slot) {
         draw_text_at_cursor((u8 *)gUiScreen->names[player]);
     }
     if (gItemSelecting[0] != 1 || player != gGamePlayerNo[0]) {
-        n = gUiScreen->itemCursor[player];
+        n = gUiScreen->itemCount[player];
         rows = n / 2;
         if (n % 2 != 0) {
             rows++;

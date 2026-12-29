@@ -1,6 +1,6 @@
-/* Declarations for the compiler's helper library (libgcc): arithmetic the processor cannot do in one step.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* Record layouts (lists, trees, a mover, a texture header) that a few library files read. Carried over from Syphon
+   Filter's decomp.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef MAIN_TYPES_H
 #define MAIN_TYPES_H
 

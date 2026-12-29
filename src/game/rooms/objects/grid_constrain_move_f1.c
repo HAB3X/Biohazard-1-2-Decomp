@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > rooms > objects > grid_constrain_move_f1.c */
 /* GAME.BIN (File 1 only): Grid_ConstrainMove, which stops a player walking through the room objects (boxes,
-   cabinets) that stand on the room's grid.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   cabinets) that stand on the room's grid. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,12 +30,10 @@
       counts as 20 game units round, else 49.5.
    3. A point one body width ahead hits an object: the player stops at the nearest of the object's four sides.
    4. On the floor (not up on an object) and nothing ahead: the move goes as asked.
-   5. Up on an object: walk the move from grid line to grid line (squares of 50 game units), at most 4 times. At each
-      line, probe the squares just past it; where the way is blocked the player slides along the line instead (so it
-      does not walk off the edge or into a taller object).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   5. Up on an object: probe the squares just past the first grid line on the way (squares of 50 game units). Blocked:
+      the player slides along the line instead (so it does not walk off the edge or into a taller object). Free: go
+      straight to the end point and test the next line from there, at most 4 times.
+   Name: from a fan's label list. */
 void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
 #if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
     /* match: the disc's code needs this order of the locals */
@@ -148,7 +143,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
         /* the object's four sides, moved out by the body width: low z, high z, low x, high x */
         o = &gRoomObjects[k];
         lim[0] = gRoomGrid.z + 50.0f * o->y - (1.0f + r);
-        lim[1] = (1.0f + r) + (gRoomGrid.z + 50.0f * (o->y + o->h));
+        lim[1] = (1.0f + r) + (gRoomGrid.z + 50.0f * (o->y + o->depth));
         lim[2] = gRoomGrid.x + 50.0f * o->x - (1.0f + r);
         lim[3] = (1.0f + r) + (gRoomGrid.x + 50.0f * (o->x + o->w));
         /* the side nearest where the player stood */

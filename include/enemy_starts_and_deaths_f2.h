@@ -26,7 +26,7 @@ typedef struct {
     s16 unkD62;
     u8 unkD64[0xA];
     s16 unkD6E;
-} Enemy60Marks;
+} ScriptedThanatosMarks;
 
 /* Enemy type 44, as far as the marks of its two parts. */
 typedef struct {
@@ -43,13 +43,9 @@ typedef struct {
 
 extern DrawObjFull gPlayers[];
 extern u8 gFrameStep;
-extern u16 gOptionsScenario[];
 extern u16 gOptionsRoom[];
-extern EnemyRowByte D_0071A069[];
-extern EnemyRowByte gEnemySetsDead[];
 extern u32 gEventFlags[];
-extern EnemyRowByte D_0071A052[];
-extern ActorF2 *D_0024B298;
+extern ActorF2 *gScriptedThanatosTarget;
 extern EnemyRowByte gEnemySetsStartDelay[];
 extern u8 D_24B100[8];
 extern s32 D_249AF8[4];
@@ -63,9 +59,6 @@ extern s16 D_0024B2A4;
 extern s32 D_00707D74[4];
 extern s32 D_24A324[4];
 extern FourFloats **D_007350EC[4];
-extern s32 D_249C10[4];
-extern s32 D_249C14[4];
-extern FourFloats *D_249C18[4];
 
 void Enemy45_SetStepTimers();
 void request_spatial_actor_sound_bank12();
@@ -76,13 +69,10 @@ void Enemy45_GoOnWithMotion();
 u8 Enemy_FindFirstPlayerInPlay(Thing *t);
 void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 f32 Enemy44_HurtFirstPart();
-void func_0057A6E0();
-void RegisLicker_SetStepTimers(Thing *t);
-void RegisLicker_StartFirstMotion();
+void Enemy35_StartMotion();
 
-void RegisLicker_InitF2();
 void Enemy45_Start(ActorF2 *o);
-void Enemy60_Start(ActorF2 *o);
+void Thanatos_StartScripted(ActorF2 *o);
 void Enemy44_Start(ActorF2 *o);
 void Enemy13_StepDie(ActorF2 *o);
 void Enemy35_StepDie(ActorF2 *o);

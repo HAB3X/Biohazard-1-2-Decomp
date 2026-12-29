@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/kprintf2.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl.h"
 
@@ -13,9 +12,7 @@ void serialPutchar(int c);
 int kputchar(int c);
 
 /* Sends one character to the console's serial port, turning each "new line" into the pair "return, new line" that
-   serial screens expect. In: `c`.
-   Games: Both games.
-   Versions: Japanese. */
+   serial screens expect. In: `c`. */
 // src: DW4 src/sony/libkernl/kprintf2.c serialPutchar
 void serialPutchar(int c)  {
     if (c == '\n') {

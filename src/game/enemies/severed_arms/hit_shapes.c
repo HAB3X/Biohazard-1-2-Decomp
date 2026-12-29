@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > severed arms > hit_shapes.c */
-/* The pair of severed arms (enemy type 59): the ball shape a hit on them is tested against.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The pair of severed arms (enemy type 59): the ball shape a hit on them is tested against. */
 #include "actor_hit_sphere.h"
 
 /* One ball of radius 30 on bone 3 of the arms' skeleton; the row with radius -1 ends the list. SeveredArms_Init finds

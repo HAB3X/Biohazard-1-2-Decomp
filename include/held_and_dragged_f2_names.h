@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > held_and_dragged_f2_names.h */
+/* FILE 2 ONLY | include > held_and_dragged_f2_names.h */
 #ifndef HELD_AND_DRAGGED_F2_NAMES_H
 #define HELD_AND_DRAGGED_F2_NAMES_H
 

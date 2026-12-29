@@ -7,8 +7,8 @@
 #include "enemy_dives_and_shapes_f2.h"
 #include "partner_ai.h"
 
-/* Once its motion has ended: the crow dives at its target's chest, 20 units a frame, facing it, and cries (sound 0x10,
-   or 0x11 for the dive that grabs).
+/* Once its motion has ended: the crow dives at its target's chest, 20 units a frame, facing it, and strikes (attack
+   0x10, or 0x11 for the dive that grabs).
    File 2 only. */
 void Crow_StartDiveAtTarget(ActorF2 *o) {
     Vec3 to;
@@ -18,7 +18,7 @@ void Crow_StartDiveAtTarget(ActorF2 *o) {
     if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) == 1) {
         o->act[2]++;
         PointToPoint(&to, &((ModelToChest *)target->model)->chest->pos, o->pos);
-        Vec3_Scale(&o->unkD18, &to.x, 20.0f / Math_SafeSqrt(to.x * to.x + to.y * to.y + to.z * to.z));
+        Vec3_Scale(o->fallVel, &to.x, 20.0f / Math_SafeSqrt(to.x * to.x + to.y * to.y + to.z * to.z));
         to = ((ModelToChest *)target->model)->chest->pos;
         Geom_PitchAndHeadingTo(angle, o->pos, &to);
         o->rot[1] = angle[1];
@@ -30,17 +30,17 @@ void Crow_StartDiveAtTarget(ActorF2 *o) {
         o->contactFlags &= 0xFE;
         switch (o->act[1]) {
         case 0:
-            Sound_StartFromBank(o, 0x10, 1);
+            Attack_StartFromList(o, 0x10, 1);
             break;
         case 1:
-            o->unkB36 = 0;
-            Sound_StartFromBank(o, 0x11, 1);
+            o->grabAnswer = 0;
+            Attack_StartFromList(o, 0x11, 1);
             break;
         }
     }
 }
 
-/* Crow_StartDiveAtTarget for another flying enemy, with sounds 0xCE and 0xCF.
+/* Crow_StartDiveAtTarget for another flying enemy, with attacks 0xCE and 0xCF.
    File 2 only. */
 void Enemy_StartDiveAtTarget(ActorF2 *o) {
     Vec3 to;
@@ -50,7 +50,7 @@ void Enemy_StartDiveAtTarget(ActorF2 *o) {
     if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) == 1) {
         o->act[2]++;
         PointToPoint(&to, &((ModelToChest *)target->model)->chest->pos, o->pos);
-        Vec3_Scale(&o->unkD18, &to.x, 20.0f / Math_SafeSqrt(to.x * to.x + to.y * to.y + to.z * to.z));
+        Vec3_Scale(o->fallVel, &to.x, 20.0f / Math_SafeSqrt(to.x * to.x + to.y * to.y + to.z * to.z));
         to = ((ModelToChest *)target->model)->chest->pos;
         Geom_PitchAndHeadingTo(angle, o->pos, &to);
         o->rot[1] = angle[1];
@@ -62,11 +62,11 @@ void Enemy_StartDiveAtTarget(ActorF2 *o) {
         o->contactFlags &= 0xFE;
         switch (o->act[1]) {
         case 0:
-            Sound_StartFromBank(o, 0xCE, 1);
+            Attack_StartFromList(o, 0xCE, 1);
             break;
         case 1:
-            o->unkB36 = 0;
-            Sound_StartFromBank(o, 0xCF, 1);
+            o->grabAnswer = 0;
+            Attack_StartFromList(o, 0xCF, 1);
             break;
         }
     }
@@ -96,7 +96,7 @@ void Enemy_StayAtTargetHead(ActorF2 *o) {
     }
 }
 
-/* Changes the enemy's shape: its shadow, hit shape, sphere, rates and shown parts, in its set too. Not from shape 2,
+/* Changes the enemy's shape: its shadow, hit shape, sphere, rates and colour, in its set too. Not from shape 2,
    nor from shape 0 in form 1.
    File 2 only. */
 void Enemy_ChangeShape(ActorF2 *o, u8 shape) {
@@ -111,14 +111,14 @@ void Enemy_ChangeShape(ActorF2 *o, u8 shape) {
             D_00760633[o->set].v = shape;
             o->shadowDef = D_00720940[n];
             o->hitShape = D_007209F0[n];
-            *(BodySphere *)o->unkC8C = *D_00720A40[n];
-            *(BodySphere *)o->sphere = *(BodySphere *)o->unkC8C;
+            *(BodySphere *)o->bodySphere = *D_00720A40[n];
+            *(BodySphere *)o->sphere = *(BodySphere *)o->bodySphere;
             *(BodySphere *)o->prevSphere = *(BodySphere *)o->sphere;
             o->chaseRange = D_00720210[n].crit;
             o->unkBD8 = D_00720210[n].walk;
-            o->unkCE4 = parts.v[n * 3];
-            o->unkCE5 = parts.v[n * 3 + 1];
-            o->unkCE6 = parts.v[n * 3 + 2];
+            o->color[0] = parts.v[n * 3];
+            o->color[1] = parts.v[n * 3 + 1];
+            o->color[2] = parts.v[n * 3 + 2];
         }
     }
 }
@@ -142,10 +142,10 @@ void Enemy_StepGoBackToSpot(ActorF2 *o) {
         dx = D_00750850[0].x - o->pos[0];
         dz = D_00750850[0].z - o->pos[2];
         dist = Math_SafeSqrt(dx * dx + dz * dz);
-        if ((--o->timer1 < 0 || dist < 200.0f) && (s8)func_0070F8F0(o) != 0) {
+        if ((--o->timer1 < 0 || dist < 200.0f) && (s8)Enemy44_ArePartsFree(o) != 0) {
             Enemy44_ChooseNextStep(o);
         } else if (o->motion == 2 || o->motion == 3) {
-            o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, &D_00750850[0].x) - o->rot[1], o->unkBF6);
+            o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, &D_00750850[0].x) - o->rot[1], o->turnSpeed);
         }
         Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         break;
@@ -178,10 +178,10 @@ void Enemy16_SetStepTimer(ActorF2 *o) {
     }
 }
 
-/* Goes on with the motion of an enemy of type 45, or starts another one, blended over 10 frames; at once in the steps
-   that must not blend.
+/* Goes on with the motion of an enemy of type 45, or starts another one, on one track when oneTrack is 1 and else on
+   all layers. The change is blended, but at once in the steps that must not blend.
    File 2 only. */
-void Enemy45_GoOnWithMotion(ActorF2 *o, s32 motion, s8 whole) {
+void Enemy45_GoOnWithMotion(ActorF2 *o, s32 motion, s8 oneTrack) {
     f32 blend = 10.0f * gFrameStep;
 
     if (o->motion != motion) {
@@ -203,7 +203,7 @@ void Enemy45_GoOnWithMotion(ActorF2 *o, s32 motion, s8 whole) {
                 blend = 0.0f;
             }
         }
-        switch (whole) {
+        switch (oneTrack) {
         case 1:
             Enemy_StartMotionOnTrackF2((Thing *)o, motion, 1, 0.0f, blend);
             break;
@@ -233,10 +233,10 @@ void Enemy45_StepComeBack(ActorF2 *o) {
         break;
     case 1:
         if (gEnemySetTimer[o->set] == 0xFF) {
-            at = (RespawnPoint *)Epp_LookUpRespawnPoint(o->room, gRoomVariant[o->room], o->unkBCD);
+            at = (RespawnPoint *)Epp_LookUpRespawnPoint(o->room, gRoomVariant[o->room], o->params[9]);
             if (at != NULL) {
-                gEnemySetsDead[o->set].v = 0;
-                D_0071A073[o->set].v = at->variant;
+                gEnemySets[o->set].dead = 0;
+                gEnemySets[o->set].nextPlace = at->variant;
                 o->pos[0] = at->pos[0];
                 o->pos[1] = at->pos[1];
                 o->pos[2] = at->pos[2];
@@ -273,6 +273,8 @@ s32 Actor_IsPlayerInClearLine(ActorF2 *o, u8 n) {
     s32 which;
     Vec3 from = *(Vec3 *)o->pos;
 
+    /* match: gPlayers[n]'s room and place, read by their own addresses; through gPlayers three instructions are
+       missing. */
     if (gOptions.room != D_47BF12[n].v) {
         return 0;
     }

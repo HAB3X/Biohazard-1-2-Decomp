@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem.c). The R_EITEM items of RCOM: the list of
    type-coded extra items that replaces the BIGNUM fields of the key objects (R_EITEM_init, R_EITEM_set, R_EITEMS_dup,
    R_EITEM_free).
-   It runs when the game opens a secure connection (a scrambled link to its online servers).
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers). */
 
 #include "rcom/r_com.h"
 #include "rcom/r_eitems.h"
@@ -14,9 +13,7 @@
 /* Clears a named-value record. (A named value is a record holding some bytes under two identifying numbers; keys are
    passed around as lists of them.) DH_get uses it.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem.c R_EITEM_init
 void R_EITEM_init(R_EITEM *item) {
     memset(item, 0, 24);
@@ -26,9 +23,7 @@ void R_EITEM_init(R_EITEM *item) {
    its own copy of the bytes (freeing an older copy); otherwise it only points at them. Out: 0, or 1 when memory runs
    out.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem.c R_EITEM_set
 #line 21
 
@@ -70,16 +65,15 @@ join:
     return 0;
 }
 
-/* Adds a copy of every value in one list to another list, making the second list when none is given. DH_params_dup and
+/* Adds every value in one list to another list, making the second list when none is given; `flags` goes to
+   R_EITEMS_add_item (2 copy the bytes, 16 replace an older value). DH_params_dup and
    RSA_dup use it. Out: the list, or 0 on failure.
    @bug: when an add fails, it frees the destination list even when the caller passed it in, so the caller's list is
    gone.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem.c R_EITEMS_dup
-R_EITEMS *R_EITEMS_dup(R_EITEMS *dst, R_EITEMS *src, int type) {
+R_EITEMS *R_EITEMS_dup(R_EITEMS *dst, R_EITEMS *src, int flags) {
     int ret;
     int i;
     R_EITEMS *dstLocal;
@@ -95,7 +89,7 @@ R_EITEMS *R_EITEMS_dup(R_EITEMS *dst, R_EITEMS *src, int type) {
 
     for (i = 0; i < src->count; i++) {
         if (src->items[i] != 0) {
-            ret = R_EITEMS_add_item(dstLocal, src->items[i], type);
+            ret = R_EITEMS_add_item(dstLocal, src->items[i], flags);
             if (ret != 0) {
                 goto fail;
             }
@@ -110,9 +104,7 @@ fail:
 
 /* Frees a named value's bytes, when it owns them (flag 2), and the record itself only when it was made with fresh
    memory (flag 1).
-   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem.c R_EITEM_free
 #line 93
 

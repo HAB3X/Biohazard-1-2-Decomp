@@ -30,20 +30,20 @@ void glide_actor_to_stored_point(ActorD *a);
 
 /* Attacking. */
 void turn_to_target_then_play_motion(ActorD *a);
-void Enemy45_AttackFirst(ActorD *a);
-void Zombie_PlayHalfTurn(Thing *t);
-void Zombie_PlayShortMotion7(Thing *t);
-void Enemy45_AttackSecond(ActorD *a);
+void Enemy45_AttackMotion5(ActorD *a);
+void Enemy45_AttackHalfTurn(Thing *t);
+void Enemy45_AttackShort(Thing *t);
+void Enemy45_AttackMotion8(ActorD *a);
 void Enemy45_StepAttackFromAhead();
 
 /* After a hit. */
-void Zombie_TurnAndRecoil(ActorD *a);
+void Enemy45_TurnAndRecoil(ActorD *a);
 void Enemy45_Hurt(Thing *t);
 void Enemy45_HurtSecondSlot(Thing *t);
 
 /* Down. */
 void Enemy45_StepWalkToSpot();
-void Zombie_RunUnhittablePhase(Thing *t);
+void Enemy45_RunDownDoorWalk(Thing *t);
 void Enemy45_StepWalkUpToDoor();
 void Enemy45_StepLieAtSpot();
 void Enemy45_StepComeBack();
@@ -51,8 +51,8 @@ void Enemy45_StayDownHidden(ActorF2 *a);
 
 /* Hidden. */
 void Enemy45_StayHidden(ActorF2 *a);
-void Zombie_WaitToComeOutOfDoor(ActorD *a);
-void Zombie_WaitThenAppearB(ActorD *a);
+void Enemy45_WaitToComeOutOfDoor(ActorD *a);
+void Enemy45_WaitThenAppear(ActorD *a);
 
 /* Entering a room. */
 void dispatch_step_5E77B0(ActorD *a);
@@ -61,7 +61,7 @@ void Enemy45_ComeThroughDoor();
 void Enemy45_ComeOutOfDoor(ActorD *a);
 
 /* Returning to the room. */
-void Zombie_ReturnThroughDoor(ActorD *a);
+void Enemy45_ReturnThroughDoor(ActorD *a);
 void Enemy45_ReturnWalking(Thing *t);
 void Enemy45_ReturnByMotion(Thing *t);
 
@@ -70,11 +70,11 @@ void advance_substep_and_start_tracks(ActorD *a);
 void Enemy45_TurnToDoor(Thing *t);
 void Enemy45_StepAtDoor();
 void Enemy45_OpenDoorStart(Thing *t);
-void Zombie_DownedWait(ActorD *a);
+void Enemy45_DownedWait(ActorD *a);
 void Enemy45_DoorWaitStart(Thing *t);
-void Zombie_WaitForDoor(Thing *t);
-void Zombie_StartDoorScript(Thing *t);
-void Zombie_CountdownToPhase3(Thing *t);
+void Enemy45_WaitForDoor(Thing *t);
+void Enemy45_StartDoorOpening(Thing *t);
+void Enemy45_DoorOpenDelay(Thing *t);
 void func_005E7E20(Thing *t);
 void Enemy45_DoorRecheck(Thing *t);
 void Enemy45_WalkToDoorStart(Thing *t);
@@ -83,7 +83,7 @@ void Enemy45_WalkToDoor(ActorD *a);
 /* Door sequence on entry. */
 void Enemy45_LeaveByDoor(ActorF2 *t);
 /* What the type-45 steps call. */
-void Enemy45_GoWatchTarget(Thing *t);
+void Enemy45_GoAfterTarget(Thing *t);
 void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
 extern f32 gEnemySpeeds[][3];
 

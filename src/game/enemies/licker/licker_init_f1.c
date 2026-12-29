@@ -24,10 +24,7 @@
 #include "licker_init_f1_decls.h"
 
 
-/* Action 0 of the Licker: initializes its ceiling height, surface alignment, timers, and starting action.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Action 0 of the Licker: initializes its ceiling height, surface alignment, timers, and starting action. */
 void Licker_Init(LickerView *o) {
     u8 floor;
 
@@ -46,7 +43,7 @@ void Licker_Init(LickerView *o) {
     o->enemyFlags |= 0x201;
     o->drawFlags = 0x20FFFF;
     o->unk194 = 0;
-    o->unk551 = 3;
+    o->aimBone = 3;
     o->lookBone = 0x10;
     o->unkCE8 = 0;
     o->unkCFC = 0;
@@ -92,7 +89,7 @@ void Licker_Init(LickerView *o) {
         o->act[3] = 0;
         o->visible = 0;
     } else if (gEnemySetsDead[o->set * 0x60] & 3) {
-        D_0071A050[o->set * 0x60] = 0;
+        gEnemySets[o->set].posture = 0;
         o->posture = 0;
         o->act[0] = 4;
         o->act[1] = o->unkB9E;

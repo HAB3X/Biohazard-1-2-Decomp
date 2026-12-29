@@ -7,8 +7,7 @@
    X509_LOOKUP_new: allocates a lookup for a method and runs the method's constructor. Derived from SSLeay / OpenSSL
    (notice below).
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
-   cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_LOOKUP_new).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -74,9 +73,7 @@
 /* Makes a certificate look-up record for a given way of looking up (file or folder). Out: the record, or nothing
    with an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_STORE_add_lookup.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_STORE_add_lookup. */
 // src: PES6 src/overlays/https/func_00BDD190.c func_00BDD190
 X509_LOOKUP *X509_LOOKUP_new(X509_LOOKUP_METHOD *method) {
     X509_LOOKUP *lookup = R_malloc(sizeof(*lookup));

@@ -7,8 +7,8 @@
 #include "effect.h"
 #include "vu0.h"
 
-extern s16 D_0023BDC0;          /* how many effects are free */
-extern u8 D_00363950[];
+extern s16 gFreeEffectCount;          /* how many effects are free */
+extern u8 gEffectData[];
 
 Obj250L *Effect_AllocForId(s16 id);
 s16 Effect_FindModelIndex();

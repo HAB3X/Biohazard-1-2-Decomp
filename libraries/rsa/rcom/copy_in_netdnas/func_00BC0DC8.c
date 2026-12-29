@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BC0DC8.c */
-/* netdnas: chooses the library's random-byte maker. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+/* netdnas: chooses the library's random-byte maker. The words these comments use are explained in
+   libraries/README.md. */
 
 /* the shared donor headers' names for what this file uses; a comment gives the likely name */
 #define func_00BC0F80 func_006F0F38
@@ -14,9 +14,7 @@
    secure-connection library): its instructions are the same as the routine of that name in NETHTTP.BIN, the game's
    secure web program. It keeps its address name because the game's symbol list already gives that name to the
    NETHTTP.BIN copy.
-   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online). */
 // src: PES6 src/overlays/https/func_00BC0DC8.c func_00BC0DC8
 s32 func_006F0D80(const HttpsByteSource *source) {
     HttpsByteSource *current = func_006F1040();

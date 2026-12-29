@@ -3,8 +3,7 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/iopheap.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a
    declaration here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef unsigned int u_int;
 
@@ -42,9 +41,7 @@ extern u_int sdata[16];
    when not connected; the largest number (0xFFFFFFFF), as an error, when the request could not be sent. It sends the
    memory service its request 9 (Sony's number for "block size").
    No code in File 2 calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SOCOM2 src/lib/sdk/iopheap.c sceSifQueryBlockSize
 u_int sceSifQueryBlockSize(void *addr)  {
 	if (_bind < 0)

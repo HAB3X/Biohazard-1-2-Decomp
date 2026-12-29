@@ -10,8 +10,7 @@
    - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
      first.
    - list (stack): a growing list of entries.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_sqr.c (BN_sqr).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -85,9 +84,7 @@ extern void bn_sqr_normal(unsigned long *out, unsigned long *in, int words, unsi
    is built in a borrowed number and copied in. Out: 1, or 0 when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA5AC0.c func_00BA5AC0
 int BN_sqr(BIGNUM *result, BIGNUM *a, BN_CTX *ctx) {
     BIGNUM *temporary = &ctx->bn[ctx->tos];

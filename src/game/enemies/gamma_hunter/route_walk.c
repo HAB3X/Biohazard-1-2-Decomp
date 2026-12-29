@@ -3,10 +3,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
-   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "gamma_hunter_actions.h"
 
@@ -17,10 +14,7 @@
    On a route it heads for its next route point: a fresh route when it has just come from another step (0), carrying on
    its route when it was already walking (1). It turns at most 0xB6 a frame toward it in File 1 (about 1 degree; 0x10000
    is a full turn), at its own turn speed in File 2, and checks for the water's edge (GammaHunter_CheckWaterEdge).
-   Runs every frame it is in action 1, step 1; you see it wander about.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 1; you see it wander about. */
 void GammaHunter_WalkRoute(Thing *t) {
     switch (t->act[2]) {
     case 0:

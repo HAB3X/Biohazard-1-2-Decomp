@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > lobby_friends_and_mail_f2_decls.h */
+/* FILE 2 ONLY | include > lobby_friends_and_mail_f2_decls.h */
 #ifndef LOBBY_FRIENDS_AND_MAIL_F2_DECLS_H
 #define LOBBY_FRIENDS_AND_MAIL_F2_DECLS_H
 

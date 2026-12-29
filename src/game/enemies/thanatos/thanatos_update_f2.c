@@ -4,16 +4,13 @@
    opening explains his actions. */
 
 #include "common.h"
-#include "enums/act_thanatos.h"
+#include "thanatos_scripted_actions.h"
 #include "thanatos_update_f2.h"
 
 /* Runs one frame of a Thanatos that a room script drives (one with a variant number; Thanatos_Update calls this for
    him): it saves where he was, measures how far his target is, answers a hit, runs his action, moves him, plays his
    sound every 30 frames, turns his head and tells the other players what changed.
-   File 2 also marks toldOthers, notes whether his first countdown (unkD48) still runs, and sends tellOthers itself.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2 also marks toldOthers, notes whether his first countdown (unkD48) still runs, and sends tellOthers itself. */
 void Thanatos_UpdateScripted(Thing *t) {
     t->toldOthers = 1;
     D_0024B298 = t->target;
@@ -33,18 +30,18 @@ void Thanatos_UpdateScripted(Thing *t) {
     gThanatosUseMotionStep = 0;
     t->rootMove[0] = t->rootMove[1] = t->rootMove[2] = 0.0f;
     if ((s8)t->unkC80 == 0) {
-        *(FourFloats *)&t->postureQuat = *D_007350EC[0][1];
-        *(FourFloats *)t->sphere = *(FourFloats *)&t->postureQuat;
+        *(FourFloats *)&t->bodySphere = *D_007350EC[0][1];
+        *(FourFloats *)t->sphere = *(FourFloats *)&t->bodySphere;
         *(FourFloats *)t->prevSphere = *(FourFloats *)t->sphere;
     }
     /* match: the target is stored a second time; testing the first copy drops one instruction. */
     if ((D_0024B298 = t->target) != NULL) {
         t->targetDist = Enemy_GetPlayerDistance(t, D_0024B298->kind);
     }
-    if (t->act[0] != THANATOS_ACT_HURT && t->act[0] != THANATOS_ACT_SLIDE_TO_SAVED_SPOT) {
+    if (t->act[0] != SCRIPTED_THANATOS_HURT && t->act[0] != SCRIPTED_THANATOS_DIE) {
         Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0);
     }
-    if (t->act[0] != THANATOS_ACT_SET_UP && t->act[0] != THANATOS_ACT_SLIDE_TO_SAVED_SPOT && t->hitPending != 0) {
+    if (t->act[0] != SCRIPTED_THANATOS_SET_UP && t->act[0] != SCRIPTED_THANATOS_DIE && t->hitPending != 0) {
         Thanatos_TakeHitB(t);
     }
     Enemy_DecayKnockDown(t);
@@ -84,7 +81,7 @@ void Thanatos_UpdateScripted(Thing *t) {
     }
     Thanatos_TurnHeadToTarget(t, 1);
     Thanatos_StepRampValue(t);
-    Enemy_AddToHittableList(t);
+    Enemy_AddToPushList(t);
     Scr_StepNodeAnglePair(t);
     Actor_StepCameraSequence(t);
     /* match: read as an unsigned byte here; as the signed member the load is lb, not the original's lbu. */

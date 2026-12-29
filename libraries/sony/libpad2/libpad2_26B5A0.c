@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc_26B5A0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 
 #include "sdk/libpad2_port.h"
@@ -21,9 +20,7 @@ extern int sceDbcReceiveData(int a, int b, int *len, unsigned char *out);
    controller being pulled out. In: `dev`, the connection. Out: the state number the controller
    reports (one byte, 0 to 255); 0 when nothing can be read.
    Called by read_pad_socket, scePad2GetButtonProfile.
-   Name: from Sony's library names (Syphon Filter's decomp).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Sony's library names (Syphon Filter's decomp). */
 // src: SYPHON src/lib/libdbc/libdbc_26B5A0.c scePad2GetState
 int scePad2GetState(int dev)  {
     unsigned char data;

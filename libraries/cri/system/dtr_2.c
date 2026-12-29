@@ -1,11 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > system > dtr_2.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/dtr.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. Their names are the ones Outbreak's lists use. The donor
+   file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/dtr_2.h"
@@ -38,9 +36,7 @@ const char D_0021E538[] = "E0101701 DTR_ExecHndl: can't use DMA\n";
    console's fast memory copier (DMA: a copier that moves memory without the processor).
    In: `dtr`, the transfer.
    Name: CRI's, from Monster Hunter's symbol list.
-   DTR_ExecServer calls it for every transfer in use, each time the sound library does its regular work.
-   Games: Both games.
-   Versions: Japanese. */
+   DTR_ExecServer calls it for every transfer in use, each time the sound library does its regular work. */
 // src: SF3 src/anniversary/cri/libadxe/dtr.c DTR_ExecHndl
 void DTR_ExecHndl(DTR dtr)  {
     SJCK cks;
@@ -155,9 +151,7 @@ void DTR_ExecHndl(DTR dtr)  {
 
 /* Does one round of work for every transfer in use, then for the message links (DTX). The sound output's regular
    work (PS2RNA_ExecServer) calls it, many times a second.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/dtr.c DTR_ExecServer
 void DTR_ExecServer()  {
     Sint32 i;

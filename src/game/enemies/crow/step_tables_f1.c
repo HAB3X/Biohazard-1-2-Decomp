@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > enemies > crow > step_tables_f1.c */
-/* The first table selects an action. The following tables select a step within that action.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The File 1 crow's tables: the first picks the function of an action (act[0]), the others the function of a step
+   (act[1]) within an action. The attack steps are in a table of their own, which Crow_Attack in crow.c reads. */
 #include "crow_steps.h"
 
 /* Actions. */
@@ -15,7 +13,7 @@ EnemyStep D_006D7F90[6] = {
     Crow_Waiting,
 };
 
-/* Moving and attacking. */
+/* The steps of action 1 (moving about), by act[1]. */
 EnemyStep D_006D7FB0[14] = {
     Crow_MoveStep0,
     Crow_MoveStep1,
@@ -41,7 +39,7 @@ EnemyStep jtbl_006D8000[8] = {
     Crow_RecoilAndFlyOff,
     Crow_DiveAndLand,
     Crow_DiveAndLand,
-    (EnemyStep)tick_variant_e_stand_sequence,
+    (EnemyStep)Crow_StepLieDownSequence,
     Crow_DropToFloorAfterHit,
 };
 

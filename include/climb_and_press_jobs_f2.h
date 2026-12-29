@@ -4,6 +4,7 @@
 
 #include "room_model_and_choice_jobs_f2.h"
 #include "actor_f2.h"
+#include "enemy.h"
 
 /* A zone to climb at. */
 typedef struct {
@@ -53,7 +54,6 @@ extern char D_00755920[];
 extern u8 D_00491290[];
 extern u16 D_007510D0[][4];
 extern u32 D_00491360[];
-extern EnemyRowByte D_0071A05A[];
 extern char D_00751898[];
 extern char D_007518A0[];
 extern u8 D_004912DA[];
@@ -63,13 +63,13 @@ s32 func_0058EBD0();
 void Claim_RequestOrRelease();
 s32 classify_timed_claim_slot_against_local();
 void Vec3_Add();
-void str_play_vol();
+void Text_ShowLines();
 void ItemMenu_CloseStatus(void);
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void request_bank1_sound_no_owner();
 void Prompt_ShowMessage();
 char *get_interaction_prompt_string(s32 id);
-s32 Job_WaitIfPlayerBusy();
+s32 Job_LeaveIfPlayerBusy();
 void clear_slots_over_limit();
 void display_two_cached_confirmation_strings();
 void create_text_message_unless_suppressed();
@@ -80,7 +80,7 @@ s32 sprintf(char *, const char *, ...);
 
 void Job_RunClimb(Job *j);
 void Job_RunPressAlong(Job *j);
-void Job_AskToResetSetCounter(Job *j);
+void Job_AskToStepSetCounter(Job *j);
 extern Vec3 D_00719748;      /* where one stands, from the model of the zone */
 void Job_RunStandAtSpot(Job *j);
 

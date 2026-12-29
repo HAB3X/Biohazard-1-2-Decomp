@@ -1,7 +1,6 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* (Outbreak's layout of the ADXB handle, from dw4/cri/adxb.h: it has no def_fmttype or f158 after fmttype, so the
  * members after it are 4 bytes earlier. It uses adxb.h's include guard.) */
 /* CRI ADXB: the ADX decoder handle shared by the ADX, SPSD, WAV and AC-3 header readers. */
@@ -48,7 +47,7 @@ typedef struct AdxbObj AdxbObj;
 
 typedef short *(*AdxbGetWrFunc)(void *obj, int *wpos, int *room, int *rest);
 typedef void (*AdxbAddWrFunc)(void *obj, int nbyte, int nsmpl);
-/* CRI's _adx_intbuf, grown in this build from 176 to 260 bytes (AC-3, AINF and Pro Logic II members). */
+/* CRI's _adx_intbuf: 228 bytes, with the AC-3 and AINF members. */
 struct AdxbObj {
     short used;             /* 0x00 */
     short hdcdflag;         /* 0x02: a header has been decoded */
@@ -85,24 +84,24 @@ struct AdxbObj {
     int ndeclen;            /* 0x94 */
     short fmttype;          /* 0x98: ADXB_FORMAT_* */
     short cdctype;          /* 0x9a: the WAV/AIFF/AU readers' sample format */
-    short k0;               /* 0xa0: decryption keys */
-    short km;               /* 0xa2 */
-    short ka;               /* 0xa4 */
-    unsigned short xp_key;  /* 0xa6: the decoder's key state saved by ADXB_TakeSnapshot */
-    unsigned short xp_km;   /* 0xa8 */
-    unsigned short xp_ka;   /* 0xaa */
-    unsigned short dly1[2]; /* 0xac */
-    unsigned short dly2[2]; /* 0xb0 */
-    void *ahx;              /* 0xb4: AHX decoder handle */
-    int ahx_dec_nsmpl;      /* 0xb8 */
-    int ahx_dec_nfrm;       /* 0xbc: ahx_dec_nsmpl / 96 */
-    void *ac3;              /* 0xc0: AC-3 decoder handle */
-    int ac3_dec_nsmpl;      /* 0xc4 */
-    int ac3_dec_nfrm;       /* 0xc8: ac3_dec_nsmpl / 1536 */
-    int ainf_len;           /* 0xcc */
-    char dataid[16];        /* 0xd0 */
-    short def_outvol;       /* 0xe0 */
-    short def_pan[2];       /* 0xe2 */
+    short k0;               /* 0x9c: decryption keys */
+    short km;               /* 0x9e */
+    short ka;               /* 0xa0 */
+    unsigned short xp_key;  /* 0xa2: the decoder's key state saved by ADXB_TakeSnapshot */
+    unsigned short xp_km;   /* 0xa4 */
+    unsigned short xp_ka;   /* 0xa6 */
+    unsigned short dly1[2]; /* 0xa8 */
+    unsigned short dly2[2]; /* 0xac */
+    void *ahx;              /* 0xb0: AHX decoder handle */
+    int ahx_dec_nsmpl;      /* 0xb4 */
+    int ahx_dec_nfrm;       /* 0xb8: ahx_dec_nsmpl / 96 */
+    void *ac3;              /* 0xbc: AC-3 decoder handle */
+    int ac3_dec_nsmpl;      /* 0xc0 */
+    int ac3_dec_nfrm;       /* 0xc4: ac3_dec_nsmpl / 1536 */
+    int ainf_len;           /* 0xc8 */
+    char dataid[16];        /* 0xcc */
+    short def_outvol;       /* 0xdc */
+    short def_pan[2];       /* 0xde */
     char pad230[2];
     /* Outbreak's handle ends here (228 bytes): no Pro Logic II encoder or what follows it in DW4's */
 };

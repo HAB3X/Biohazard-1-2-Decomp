@@ -123,7 +123,7 @@ HAND_WRITTEN = {
     "_copyAddRefImage": MMI,
     # CRI Sofdec's colour converters: 2,500 instructions each of MMI saturating arithmetic (paddsh, pminh, pmaxh, ppacb)
     "cftraw_CnvMbRAW8toARGB": MMI, "cftraw_CnvMbRAW8toPlaneARGB": MMI,
-    # libkernl (lead's ruling of 2026-12-23): the two timer reads share one fixed block of registers, and
+    # libkernl (decided 2026-12-23): the two timer reads share one fixed block of registers, and
     # iGetTimerSystemTime leaves its jr $ra delay slot empty; InitTLB32MB keeps its entry counter in t9, a caller-saved
     # register, across three calls to _SetTLBEntry, which no compiler does for an unpinned variable
     "iGetTimerSystemTime": TIMER, "GetTimerSystemTime": TIMER,
@@ -131,7 +131,7 @@ HAND_WRITTEN = {
 }
 
 
-# Owner's decision (2026-12-22, relayed by the lead): the all-nop entry the split makes at the start of each program
+# Decided 2026-12-22: the all-nop entry the split makes at the start of each program
 # (func_xxxxx040 in the overlays, the first entry of main) is padding, not a function.
 PADDING = "nop padding before the program's first function: not a function"
 

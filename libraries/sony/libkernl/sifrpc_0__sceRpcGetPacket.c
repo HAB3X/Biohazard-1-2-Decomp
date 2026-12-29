@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/sifrpc.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/sif.h"
 #include "sdk/libkernl/eekernel.h"
@@ -24,9 +23,7 @@ typedef struct {
 /* Finds a free request message for a new request to the second processor and gives it a serial number. In: `state`,
    the link's record. Out: the message, or 0 when every one is in use.
    sceSifBindRpc, sceSifCallRpc and sceSifGetOtherData call it for each new request.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/sifrpc.c _sceRpcGetPacket
 void *_sceRpcGetPacket(sceSifRpcState *state)  {
     sceSifRpcPacket *packet;

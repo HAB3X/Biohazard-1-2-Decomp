@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_sess_clear_bad.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_sess.c).
-   ssl_clear_bad_session: drops from the cache a session whose connection ended in the middle of a handshake.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   ssl_clear_bad_session: drops from the cache a session whose connection ended in the middle of a handshake. */
 
 /* ssl/ssl_sess.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -73,13 +72,11 @@
 #undef SSL_CTX_get_timeout
 #undef SSL_CTX_set_timeout
 
-/* Drops a connection's session from the store when the connection is ending without a proper close, so the session
-   cannot be picked up again. Out: 1 when it was dropped, 0 when not.
+/* Drops a connection's session from the store when the connection stopped in the middle of its opening exchange, so the
+   session cannot be picked up again. Out: 1 when it was dropped, 0 when not.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_free and
-   ssl_clear_internal.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl_clear_internal. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c ssl_clear_bad_session
 int ssl_clear_bad_session(s)
 SSL *s;

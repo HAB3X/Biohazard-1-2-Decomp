@@ -53,7 +53,7 @@ typedef struct FlVramNode {
     struct FlVramNode *next;
     FlTexture *tex;     /* 0x08 */
     u32 flags;          /* 0x0C */
-    u32 owner;          /* 0x10 */
+    u32 mode;           /* 0x10: when the texture's pixels go to graphics memory (its flag) */
     s16 addr;           /* 0x14: 0 = free node */
     s16 size;           /* 0x16 */
     s16 align;          /* 0x18 */

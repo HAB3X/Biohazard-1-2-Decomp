@@ -1,12 +1,11 @@
 /* FILE 2 ONLY | game > effects > effects_f2.c */
 /* File 2's effects: an effect on a character's joint, falling effects, a drifting spark or fragment, and setting up
-   and fading their parts.
-   Games: File 2 only.
-   Versions: Japanese. */
+   and fading their parts. */
 
 #include "effect.h"
 #include "thing.h"
 #include "common.h"
+#include "effect_switches.h"
 #include "actor_f2.h"
 #include "actorm.h"
 #include "enemy.h"
@@ -28,14 +27,10 @@
 #include "game_effects_shared_types.h"
 #include "effects_f2_decls.h"
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: declared with more
-   arguments, as collision_and_npc_movement.c needs; this file keeps its own declaration. */
-
 typedef struct ChildTrackPart ChildTrackPart;
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
 
-/* The floats at 0x208 of an effect. */
-#define EFFECT_FLOATS(e) ((f32 *)(e)->unk208)
+
 s32 Grid_FirstTriangleHit(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 unused4, s32 unused5, f32 *kind);
 
@@ -44,10 +39,7 @@ s32 Grid_FirstTriangleHit(
    place (kind 3: only its place), reads every part's pose and ages the effect. Returns 1 when its time runs out, 0
    otherwise, and -1 while it is hidden. On running out it does not end: its time left is set to 59 sixtieths of a
    second and its time so far to 30, so it loops; the caller decides what to do on a 1.
-   Timers count in 60ths of a second, 2 a frame.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Timers count in 60ths of a second, 2 a frame. */
 s32 Effect_UpdateOnJoint(Obj250L *e) {
     f32 **nodes;
     f32 *node;
@@ -68,7 +60,7 @@ s32 Effect_UpdateOnJoint(Obj250L *e) {
     tab = (EffectPartTab *)e->partIds;
     for (i = 0; i < e->nparts; i++) {
         e->unkF4[i] = Eff_SampleChildTrack(e, tab->parts[i], tab->ids[i],
-            e->unk23E);
+            e->placeFlags);
     }
     e->timer2 += 2;
     e->timer1 -= 2;
@@ -80,37 +72,30 @@ s32 Effect_UpdateOnJoint(Obj250L *e) {
     return 0;
 }
 
-/* Runs one frame of a falling effect, by the step it is on, from its list of three steps: 0 func_0055FC60 (set up),
-   1 Effect_WaitThenFall, 2 Effect_UpdateFalling. What falls in the game is not known yet. No code calls it by name:
-   the code that starts the effect stores it as the effect's every-frame update.
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_0055FC40(Obj250L *e) {
-    jtbl_007179C8[e->act[0]](e);
+/* Runs one frame of a falling effect, by the step it is on, from its list of three steps: 0 Effect_InitFalling (set
+   up), 1 Effect_WaitThenFall, 2 Effect_UpdateFalling. What falls in the game is not known yet. No code calls it by
+   name: the code that starts the effect stores it as the effect's every-frame update. */
+void Effect_RunFallingStep(Obj250L *e) {
+    gFallingEffectSteps[e->act[0]](e);
 }
 
 /* Sets a falling effect up (step 0): hidden, on to step 1. The effect's starter may give a count (0 is none); each
    count makes it a fifth fainter: its own level drops from 1 by 0.2 a count (the word D_002491B0 holds 0.2), and its
    switch 0x100 is set, which makes its parts read their fade channel times that level (Effect_SamplePartChannel11).
-   It runs once, on the effect's first frame.
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_0055FC60(Obj250L *e) {
+   It runs once, on the effect's first frame. */
+void Effect_InitFalling(Obj250L *e) {
     e->act[0] = 1;
     e->act[1] = 0;
     e->act[2] = 0;
     e->visible = 0; /* not drawn */
     if (e->unk5 != 0) {
-        e->scale = 1.0f - D_002491B0 * (f32)(u32)e->unk5;
-        e->unk23E |= 0x100;
+        e->fadeLevel = 1.0f - D_002491B0 * (f32)(u32)e->unk5;
+        e->placeFlags |= EFFECT_PLACE_FADE;
     }
 }
 
 /* Runs action 1 of a falling effect: counts timer0 (frames) down; when it runs out the effect shows and starts to
-   fall (action 2, Effect_UpdateFalling).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   fall (action 2, Effect_UpdateFalling). */
 void Effect_WaitThenFall(Obj250L *e) {
     if (--e->timer0 < 0) {
         e->act[0] = 2;
@@ -120,10 +105,7 @@ void Effect_WaitThenFall(Obj250L *e) {
 }
 
 /* Gives effect e back to the effect pool (the fixed set of effect slots the game reuses), at an effect's last step.
-   No code calls it by name: effects reach it through their lists of steps.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   No code calls it by name: effects reach it through their lists of steps. */
 void Effect_ReturnToPool(Obj250L *e) {
     Effect_Free(e);
 }
@@ -154,23 +136,19 @@ typedef struct {
     f32 unkF0;          /* 0xF0 */
 } SparkFxF2;
 
-/* Runs one frame of a drifting spark, by the step it is on, from its list of three steps: 0 func_00563740 (start),
+/* Runs one frame of a drifting spark, by the step it is on, from its list of three steps: 0 Effect_InitSpark (start),
    1 Effect_UpdateDriftingFragment, 2 Effect_Release. Eff_SpawnAtItemSlotOffset, which makes sparks at a spot on a
-   room item, sets it as the spark's every-frame update, so it runs every frame.
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00563720(Obj250L *e) {
-    jtbl_00717CE8[e->act[0]](e);
+   room item, sets it as the spark's every-frame update, so it runs every frame. */
+void Effect_RunSparkStep(Obj250L *e) {
+    gSparkSteps[e->act[0]](e);
 }
 
 /* Starts a drifting spark (File 1's Effect_InitSpark): shown at its start with two random spins, for 5 frames before
    it fades. With an owner its drift (backwards and to the side 4.5 to 6 game units a frame, a little at random, and
    up 5) is turned the way the owner faces; without one it drifts sideways at random (up to 3.5 game units a frame
    either way) and up, 5 game units a frame. A pull of -0.98 game units a frame is added to its rising speed each frame
-   (the word D_00239D20), and after its 5 frames it fades by 0.05 a frame (the word D_002491C0).
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00563740(SparkFxF2 *p) {
+   (the word D_00239D20), and after its 5 frames it fades by 0.05 a frame (the word D_002491C0). */
+void Effect_InitSpark(SparkFxF2 *p) {
     f32 m[16];
     Vec3 v;
     u8 *owner;
@@ -204,10 +182,7 @@ void func_00563740(SparkFxF2 *p) {
 
 /* Moves a drifting spark or fragment one frame: it turns, moves and speeds up; after its life it fades out (its
    see-through level drops by its fade step each frame), and it ends (step 2, hidden) when it has faded or hits the
-   room's walls or floor. It is step 1 of the spark's list of steps (func_00563720 runs it every frame).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   room's walls or floor. It is step 1 of the spark's list of steps (Effect_RunSparkStep runs it every frame). */
 void Effect_UpdateDriftingFragment(ActorM *a) {
     f32 normal[4];
     f32 hit[3];
@@ -241,21 +216,19 @@ void Effect_UpdateDriftingFragment(ActorM *a) {
    blue and see-through level); two more values (the seventh and eighth numbers there, at 0x220 and 0x224, whose use
    is not known yet); and its own turn (its matrix, the grid of numbers that holds its turn, set to "not turned").
    Effect_AllocForId calls it as an effect is made.
-   Name: worked out from what it does.
-   How the games differ: File 1's Effect_ResetScaleAndColour does not touch the matrix.
-   Games: File 2 only.
-   Versions: Japanese. */
+
+   How the games differ: File 1's Effect_ResetScaleAndColour does not touch the matrix. */
 void Effect_ResetModelAndScale(Obj250L *e, s16 model) {
-    e->unk23A = model;
-    e->velocity[2] = 1.0f;
-    e->velocity[1] = 1.0f;
-    e->velocity[0] = 1.0f;
-    EFFECT_FLOATS(e)[3] = 1.0f;
-    EFFECT_FLOATS(e)[2] = 1.0f;
-    EFFECT_FLOATS(e)[1] = 1.0f;
-    EFFECT_FLOATS(e)[0] = 1.0f;
-    EFFECT_FLOATS(e)[7] = 1.0f;
-    EFFECT_FLOATS(e)[6] = 1.0f;
+    e->modelIndex = model;
+    e->size.z = 1.0f;
+    e->size.y = 1.0f;
+    e->size.x = 1.0f;
+    e->tint[3] = 1.0f;
+    e->tint[2] = 1.0f;
+    e->tint[1] = 1.0f;
+    e->tint[0] = 1.0f;
+    e->unk224 = 1.0f;
+    e->unk220 = 1.0f;
     e->mtxCopy.m[3][3] = 1.0f;
     e->mtxCopy.m[2][2] = 1.0f;
     e->mtxCopy.m[1][1] = 1.0f;
@@ -267,10 +240,7 @@ void Effect_ResetModelAndScale(Obj250L *e, s16 model) {
 #pragma push
 #pragma optimization_level 4
 /* Fades an effect's parts by adding delta to each of their colour values (a list for each part), kept between 0 and
-   1 (0 gone, 1 full). The fade-out updates call it once a frame.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   1 (0 gone, 1 full). The fade-out updates call it once a frame. */
 void Effect_AdjustPartFade(RenderWork *job, f32 delta) {
     s16 idx;
     RenderChild **list = job->list;
@@ -297,14 +267,14 @@ void Effect_AdjustPartFade(RenderWork *job, f32 delta) {
 }
 #pragma pop
 
-/* func_00563720's steps: start, move, end. */
-void (*jtbl_00717CE8[3])(Obj250L *e) = {
-    (void (*)(Obj250L *e))func_00563740, (void (*)(Obj250L *e))Effect_UpdateDriftingFragment,
+/* Effect_RunSparkStep's steps: start, move, end. */
+void (*gSparkSteps[3])(Obj250L *e) = {
+    (void (*)(Obj250L *e))Effect_InitSpark, (void (*)(Obj250L *e))Effect_UpdateDriftingFragment,
     (void (*)(Obj250L *e))Effect_Release,
 };
 
-/* func_005BD7D0's steps: place it on its owner's joint, move, end. */
-void (*jtbl_0071A330[3])(Obj250L *e) = {
+/* Effect_RunOwnerEffectStep's steps: place it on its owner's joint, move, end. */
+void (*gOwnerEffectSteps[3])(Obj250L *e) = {
     (void (*)(Obj250L *e))Effect_PlaceOnOwnerJoint, (void (*)(Obj250L *e))Effect_UpdateParts,
     (void (*)(Obj250L *e))Effect_FreePartsAndSlotDF2,
 };

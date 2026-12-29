@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > game_game_flow_game_setup_f2_decls.h */
+/* FILE 2 ONLY | include > game_game_flow_game_setup_f2_decls.h */
 #ifndef GAME_GAME_FLOW_GAME_SETUP_F2_DECLS_H
 #define GAME_GAME_FLOW_GAME_SETUP_F2_DECLS_H
 

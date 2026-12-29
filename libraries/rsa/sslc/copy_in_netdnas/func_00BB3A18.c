@@ -16,8 +16,7 @@
    - error noted: the library writes a fault number to its error list; no player ever sees it.
    - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
      game's exact code.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -100,9 +99,7 @@ typedef char *va_list;
 /* Joins several texts into one and attaches it to the newest error in the library's error list, as extra detail for
    debug tools. Empty slots in the texts given are skipped. The joined text starts with room for 64 characters and grows
    by 20 more than needed; when memory runs out it gives up quietly.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BB3A18.c func_00BB3A18
 void func_006E3EE0(int count, ...) {
     va_list args;

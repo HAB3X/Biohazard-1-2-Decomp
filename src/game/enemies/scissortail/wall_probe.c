@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > scissortail > wall_probe.c */
-/* Scissortail (type 36): finding the nearest wall to climb.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Scissortail (type 36): finding the nearest wall to climb. */
 
 #include "scissortail.h"
 
@@ -11,10 +8,7 @@
    the room's two flat directions (east-west and north-south): the ends are D_006DE730 and D_006DE760 (probes.c),
    around its place. Of the walls they meet that it may climb (the surface's marks 1 and 0x100000), it keeps the
    nearest. It returns how far it must turn (0x10000 a full turn; minus one way, plus the other) to face it, and when
-   asked writes the wall's out direction (normal) and the point met. The licker's surface probe is the same code.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   asked writes the wall's out direction (normal) and the point met. The licker's surface probe is the same code. */
 s16 Scissortail_ProbeNearestWall(Actor *t, Vec3 *outNormal, Vec3 *outHit) {
     Vec3 normal;
     Vec3 bestNormal;

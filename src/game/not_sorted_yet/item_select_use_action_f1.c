@@ -24,10 +24,7 @@
 
 
 /* Chooses the character action (reload, melee, throw, heal or weapon use) for the held item and weapon flags, starts
-   it and saves the action start.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   it and saves the action start. */
 s32 Item_SelectUseAction(DrawObjFull *o) {
     u16 wid = o->weaponKind;
     u8 slot = o->handItem;

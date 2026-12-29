@@ -1,9 +1,8 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* CRI ADX on PS2: the ADXM threads that run the CRI servers, the ADXPS2 calls around them, and the setup
- * of the cvFs devices ADX reads through (disc, host, memory); src/cri/adxps2.c, adxdvd.c, adxhst.c and
+ * of the cvFs devices ADX reads through (disc, host, memory); CRI's adxps2.c, adxdvd.c, adxhst.c and
  * adxmfs.c. */
 #ifndef DW4_CRI_ADX_PS2_H
 #define DW4_CRI_ADX_PS2_H

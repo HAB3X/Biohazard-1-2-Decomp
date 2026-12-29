@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_ai_cbc_iv8.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_cbc_iv8.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_cbc_iv8.c
 /*
@@ -13,11 +12,8 @@
 
 /* Hands back the descriptor for "the usual chaining rule with an 8-byte starting value". (An algorithm is chosen in
    this library by passing one of these descriptors, with its settings, to an algorithm record.) Out: 0.
-   Name: RCOM's own name, from its published source (bsafe_ai_cbc_iv8.c of RCOM 1.1.0), whose code has the same
-   bytes. File 2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc
-   check (DNAS), before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (bsafe_ai_cbc_iv8.c of RCOM 1.1.0). */
 int AI_CBC_IV8(void **info)
 {
     *info = &AIT_CBC_IV8;
@@ -28,9 +24,7 @@ int AI_CBC_IV8(void **info)
    not.
    Name: RCOM's own name, from its published source (bsafe_ai_cbc_iv8.c of RCOM 1.1.0), whose code has the same
    bytes. File 2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc
-   check (DNAS), before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   check (DNAS), before you can play online. */
 int AIT_CBC_IV8AddInfo(void *unused, BsafeAlgorithmObj *obj, void *iv)
 {
     if (!(obj->flags & 2))

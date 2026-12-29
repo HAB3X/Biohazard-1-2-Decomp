@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_finish.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_finish.c). op_finish: final opcode of the RCOM BER interpreter.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
@@ -12,9 +11,7 @@
    are the script runner's numbered slots for values; the present item is the packed value the script is at.) Out: that
    result.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN src/rcom/op_finish.c op_finish
 int op_finish(void *ctx, void *mode, int op1, void *op2) {
     return (op1 & 0x80) ? OP_REG((OpCtx *)ctx, op1) : op1;

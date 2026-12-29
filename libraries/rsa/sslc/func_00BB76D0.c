@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB76D0.c.
    Words: stack (sk_): SSL-C's growable list of pointers; LHASH: SSL-C's hash table, which grows and shrinks as entries
    come and go; object number (NID): SSL-C's own number for one standard name, such as an algorithm or a certificate
-   field. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   field. Other words: libraries/README.md. */
 
 #include "http/object_names.h"
 
@@ -28,9 +27,7 @@ extern STACK *D_00716FD0;
    the same.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Nothing in the game calls it; it came with
-   the library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the library. */
 // src: PES6 src/overlays/https/func_00BB76D0.c func_00BB76D0
 int OBJ_NAME_new_index(unsigned long (*hash_func)(), int (*cmp_func)(), void (*free_func)()) {
     int ret;

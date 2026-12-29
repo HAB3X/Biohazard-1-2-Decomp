@@ -3,9 +3,7 @@
    scenario's named values, the start of in-game drawing, the ending movies' sounds, the record log, and the end of a
    game: its score, what it adds to the system save (the save file's records and unlocks), and the checks that unlock
    COLLECTION entries. Scenario 1 to 5 are the five main scenarios; the system save keeps two results blocks (0: games
-   from the results screen, 1: games from the offline screens).
-   Games: File 2 only.
-   Versions: Japanese. */
+   from the results screen, 1: games from the offline screens). */
 #include "common.h"
 #include "world_state.h"
 #include "model.h"
@@ -30,18 +28,7 @@ typedef struct {
     s16 a, b, c, d;
 } Angles4;
 
-/* A name and its value; by stage, a list of them (f2_D_00359CD0, -1 ends). */
-typedef struct {
-    char *name;
-    u8 value;
-} NameValue;
-
-typedef struct {
-    s32 stage;
-    NameValue *list;
-} StageNames;
-
-extern StageNames f2_D_00359CD0[];
+extern ScenarioMsgMovies f2_D_00359CD0[];
 char D_0035F820[] = "demo\\s062600a.adx";
 char D_0035F840[] = "%ss062500%s.adx";
 extern u8 gSuspendedGame[];
@@ -60,21 +47,17 @@ void Ending_Start(s32 arg0);
 
 
 /* Looks up a message movie's file number by its name for the current scenario (the table f2_D_00359CD0 holds, per
-   scenario, a list of movie names and their file numbers in the movie archive) and returns it; -1 when the scenario
-   has no list or the name is not in it. The name says "stage", but each list is a scenario's. Runs when File 2 plays
-   a message scene's movies (Movie_PlayMessageMoviesF2).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 get_stage_list_value(char *name) {
+   scenario, a list of movie names and their file numbers in the movie archive) and returns it; -1 when the scenario has
+   no list or the name is not in it. Runs when File 2 plays a message scene's movies (Movie_PlayMessageMoviesF2). */
+s32 Movie_FindMessageMovieIdF2(char *name) {
     char buf[256];
-    StageNames *s;
-    NameValue *e;
+    ScenarioMsgMovies *s;
+    MsgMovie *e;
 
     /* Find the current scenario's list (a negative scenario ends the table). */
-    for (s = f2_D_00359CD0, e = NULL; s->stage >= 0; s++) {
-        if (s->stage == gOptionsScenario[0]) {
-            e = s->list;
+    for (s = f2_D_00359CD0, e = NULL; s->scenario >= 0; s++) {
+        if (s->scenario == gOptionsScenario[0]) {
+            e = s->movies;
             break;
         }
     }
@@ -85,7 +68,7 @@ s32 get_stage_list_value(char *name) {
     for (; e->name != NULL; e++) {
         strcpy(buf, e->name);
         if (strcmp(buf, name) == 0) {
-            return e->value;
+            return e->fid;
         }
     }
     return -1;
@@ -93,9 +76,7 @@ s32 get_stage_list_value(char *name) {
 
 /* Runs func_1D30E0, an empty function in File 2's main program (File 2's copy of Ingame_RunEmptyHook; func_1D30E0 is
    the short name of func_001D30E0 in stubs_f2.c). It does nothing. Runs every frame of play, from
-   Ingame_RenderFrameF2.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Ingame_RenderFrameF2. */
 void func_00344AE0(void) {
     func_1D30E0();
 }
@@ -103,10 +84,7 @@ void func_00344AE0(void) {
 /* Starts drawing a game in File 2: clears the frame's drawing jobs and the shadow list, takes the screen-sized block
    of graphics memory the in-game pictures (drop shadows and the like) use (Movie_SetFullScreenVram), hands each frame
    to Ingame_RenderFrameF2, and resets the message list and the camera. No code we have calls it by name yet; by its
-   steps it runs as play starts.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   steps it runs as play starts. */
 void Ingame_StartDrawingF2(void) {
     clear_frame_callbacks();
     clear_shadow_queue();
@@ -118,10 +96,7 @@ void Ingame_StartDrawingF2(void) {
 
 /* Starts drawing the message screen in File 2: clears the frame's drawing jobs and the shadow list, takes the
    in-game pictures' block of graphics memory (as Ingame_StartDrawingF2), hands each frame to draw_message_screen,
-   and resets the message list; the camera is left as it is. No code we have calls it by name yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   and resets the message list; the camera is left as it is. No code we have calls it by name yet. */
 void MsgScreen_StartDrawing(void) {
     clear_frame_callbacks();
     clear_shadow_queue();
@@ -131,10 +106,7 @@ void MsgScreen_StartDrawing(void) {
 }
 
 /* Works out the up-down and left-right angles from character a to character b (65,536, 0x10000, is one full turn)
-   and writes them to ang. Does nothing unless both are in the game. No code we have calls it by name yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   and writes them to ang. Does nothing unless both are in the game. No code we have calls it by name yet. */
 void get_angles_between_actors(DrawObjFull *a, DrawObjFull *b, s16 *ang) {
     Angles4 out;
 
@@ -156,10 +128,7 @@ extern QueuedObj D_00541470[0x10];
    moment (D_003134D0, the place of the light the shadows fall from). Returns 1 when it was added; 0 when shadows are
    off (the switch D_003137B2), during the first two steps of game state 4 (not identified yet), or when the list is
    full. Runs every frame for each character the lights code picks for a shadow (choose_actor_auxiliary_geometry);
-   you see its shadow on the floor.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   you see its shadow on the floor. */
 s32 queue_drop_shadow(void *obj) {
     /* Shadows are off. */
     if (D_003137B2[0] != 0) {
@@ -185,10 +154,7 @@ s32 queue_drop_shadow(void *obj) {
 
 /* Starts the sound of ending movie n (0 to 8) on music stream 0 and its subtitles. Movie 8 has its own file
    (demo\s062600a.adx); the others are s062500 plus a letter (a for 0, b for 1 ...), in the folder D_0035F850 names.
-   After ending 9 was chosen (D_0024B044) it always plays movie 8's sound. Runs as an ending starts (Ending_Start).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   After ending 9 was chosen (D_0024B044) it always plays movie 8's sound. Runs as an ending starts (Ending_Start). */
 void play_movie_sound(s32 n) {
     char letter[8];
     char name[256];
@@ -212,10 +178,7 @@ void play_movie_sound(s32 n) {
 
 /* Plays ending movie n (0: the default one, with no sound of its own) and starts its sound first; you see the
    scenario's ending. Keeps whether ending 9 was chosen (the switch D_0024B044) for play_movie_sound. Runs when the
-   ending scene's music starts (start_scene_music).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   ending scene's music starts (start_scene_music). */
 void Ending_Start(s32 arg0) {
     if (arg0 == 9) {
         D_0024B044 = 1;
@@ -230,10 +193,7 @@ void Ending_Start(s32 arg0) {
 
 /* Answers 1 when scenario n is one of the bonus scenarios: Showdown 1, 2 or 3 (21, 22, 23) or Elimination 3, 1 or 2
    (27, 29, 30; include/enums/scenario.h), else 0. The select screens, the loading screen's text and the players'
-   set-up ask it, because those scenarios are played differently from the story ones.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   set-up ask it, because those scenarios are played differently from the story ones. */
 s32 Scenario_IsSpecial(s32 n) {
     return n == 0x15 ? 1 : n == 0x16 ? 1 : n == 0x17 ? 1 : n == 0x1B ? 1 : n == 0x1D ? 1 : n == 0x1E;
 }
@@ -244,10 +204,7 @@ s32 does_object_match_char_id(DrawObjFull *o, u16 id);
    (D_00866EC0, up to 2 KB) and counts them in D_0024B544. File 2's changes to File 1's Records_CopyLog: a player's
    record of kind 12 (0xC) is kept only once, and of the records of kind 13 (0xD, or, when there are none, kind 38,
    0x26) that are at level 2 only the last is kept, at the end of the list. What those kinds record is not known yet.
-   Runs at the end of a game, when its results go into the system save (Results_AddToSystemSave).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs at the end of a game, when its results go into the system save (Results_AddToSystemSave). */
 void Records_CopyLogF2(void) {
     RecordNode *n;
     RecordNode *last26;
@@ -319,10 +276,7 @@ void Records_CopyLogF2(void) {
 
 /* Answers 1 when character o is the one id names, else 0. id holds two numbers: its last three hex digits are a
    person's model number (0: none), its first hex digit the player character's number, which counts only when the
-   model number is 0 and the character has no person model. Records_CopyLogF2 uses it to find whose record it is.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   model number is 0 and the character has no person model. Records_CopyLogF2 uses it to find whose record it is. */
 s32 does_object_match_char_id(DrawObjFull *o, u16 id) {
     u8 kind = (id & 0xF000) >> 12;
     s32 n = id & 0xFFF;
@@ -339,10 +293,7 @@ s32 does_object_match_char_id(DrawObjFull *o, u16 id) {
 }
 
 /* Clears the suspended game (the saved game in progress, gSuspendedGame, 30 KB, 0x7800 bytes). No code we have calls
-   it by name yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   it by name yet. */
 void SuspendedGame_Clear(void) {
     memset(gSuspendedGame, 0, 0x7800);
 }
@@ -358,9 +309,9 @@ typedef struct {
     u8 unk45;
     u8 cleared;         /* 0x46: the scenario was cleared */
     u8 unk47;
-    s32 found[2];       /* 0x48: a bit per item kind found */
+    s32 found[2];       /* 0x48: a bit per event done */
     u32 points;         /* 0x50: the points scored (D_003896A0) */
-    u8 itemKinds;       /* 0x54: kinds of item in the scenario (D_003896A4) */
+    u8 eventCount;       /* 0x54: events in the scenario (D_003896A4) */
     u8 newBestScore;    /* 0x55: set for a new best score */
     u8 newBestTime;     /* 0x56: set for a new best time */
     u8 unk57;
@@ -401,12 +352,8 @@ void unlock_collection_entry(EntryRecord *r);
    Steps: the session's players, the score, the block's totals, games by character, files and items, the scenario's
    games played, then for a clear: games cleared, the scenario's unlock, scenario 5, the best time and clears by
    character; last the best score, the record log and the unlocks.
-   Name: worked out from what it does.
 
-   match: built at optimisation level 4, as the original was, so the program comes out the same.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   match: built at optimisation level 4, as the original was, so the program comes out the same. */
 void Results_AddToSystemSave(u8 block) {
 #if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)  /* match: this order sets the registers. */
     s32 i;
@@ -442,13 +389,13 @@ void Results_AddToSystemSave(u8 block) {
     if (block == 0) {
         rec->total = Score_CalcScenarioF2(stage);
         if (get_session_mode_byte() == 1) {
-            clamp_time_value(rec->total);
+            Session_SetScore(rec->total);
         }
     } else {
         rec->total = Score_CalcTotalF2(stage);
     }
-    /* Add the time played, the first tally and the eight slot tallies. The caps: 1,080,043,256 (0x405F76F8; counted
-       in frames at 30 a second that is about 10,000 hours) and 999,999,900 (0x3B9AC99C). */
+    /* Add the time played, the first tally and the eight slot tallies. The caps: 1,079,998,200 (0x405F76F8; counted in
+       frames at 30 a second that is about 10,000 hours) and 999,999,900 (0x3B9AC99C). */
     save->player[block].time += g->unkC8;
     save->player[block].time = AT_MOST(save->player[block].time, 0x405F76F8);
     save->player[block].unk4 += rec->unk0;
@@ -493,9 +440,9 @@ void Results_AddToSystemSave(u8 block) {
         save->facts[id / 32] |= 1 << (id % 32);
     }
     /* Mark the items found and add the score to both score totals. */
-    save->itemBits[stage][0] |= rec->found[0];
-    save->itemBits[stage][1] |= rec->found[1];
-    save->itemCount[stage] = gScoreRecords.itemKinds;
+    save->eventBits[stage][0] |= rec->found[0];
+    save->eventBits[stage][1] |= rec->found[1];
+    save->eventCount[stage] = gScoreRecords.eventCount;
     save->unk4 += rec->total;
     save->unk4 = AT_MOST(save->unk4, 999999999);
     save->unk0 += rec->total;
@@ -596,9 +543,7 @@ void Results_AddToSystemSave(u8 block) {
 #pragma pop
 
 /* Answers 0 only when the game was cleared, scenario 5 is chosen and results block 1 has exactly one clear of it (this
-   first clear); else 1. No code we have calls it by name yet, so what the answer changes in the game is not known.
-   Games: File 2 only.
-   Versions: Japanese. */
+   first clear); else 1. No code we have calls it by name yet, so what the answer changes in the game is not known. */
 s32 func_0034FD70(void) {
     s32 i;
     s32 sum;
@@ -629,10 +574,7 @@ s32 func_001B0420(void);
    when func_001B0420 answers yes (the options' setting at byte 0xB). The rate is D_00249154 when switch 1 of the game's
    settings word gGame.unkC6 is on, doubled when its switch 8 is on, and 0 for scenario 0. What those switches are is
    not known yet. Rounds to the nearest whole number. Runs at the end of a game, for the offline results
-   (Results_AddToSystemSave, block 1).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (Results_AddToSystemSave, block 1). */
 s32 Score_CalcTotalF2(u8 k) {
     ScoreRecords *rec = &gScoreRecords;
     f32 bonus;
@@ -738,10 +680,7 @@ s32 Score_CalcTotalF2(u8 k) {
    scenarios 6 to 8; then times the difficulty's factor, the time factor, the clear counts' factor and the rate
    (D_002492C0 when switch 1 of the game's settings word gGame.unkC6 is on, doubled when its switch 8 is on; what they
    are is not known yet), and D_00308095 tenths when that value is set (not identified yet). Rounds to the nearest
-   whole number. Runs at the end of a game, for the results after it (Results_AddToSystemSave, block 0).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   whole number. Runs at the end of a game, for the results after it (Results_AddToSystemSave, block 0). */
 s32 Score_CalcScenarioF2(u8 k) {
     ScoreRecords *rec = &gScoreRecords;
     f32 facts;
@@ -803,10 +742,7 @@ s32 Score_CalcScenarioF2(u8 k) {
 }
 
 /* Answers how many of every 100 games the player cleared (results block player), over all 16 scenarios and 4
-   difficulties; 0 when no game was played. The records screen shows it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   difficulties; 0 when no game was played. The records screen shows it. */
 s8 Records_GetClearRate(u8 player) {
     s32 plays;
     s8 rate;
@@ -830,10 +766,7 @@ s8 Records_GetClearRate(u8 player) {
 }
 
 /* Counts the games the player (results block) played over all scenarios and difficulties. get_shot_tally_percents
-   uses it for the records screen.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   uses it for the records screen. */
 static inline u32 CountPlaysS16(u8 player) {
     u32 plays = 0;
     s16 i;
@@ -850,10 +783,7 @@ static inline u32 CountPlaysS16(u8 player) {
 /* Turns the player's eight slot tallies (the records' tallies added each game, unk908; what they count is not proven:
    the name's "shot" is a guess) into percentages for the records screen: the second to the eighth get each slot's
    share, the first gets what is left of 100. All stay 0 when no game was played. Runs when the play summary page of
-   the records screen is filled (fill_play_summary_menu).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the records screen is filled (fill_play_summary_menu). */
 void get_shot_tally_percents(u8 player, u8 *out) {
     u32 total;
     s16 rest;
@@ -878,12 +808,10 @@ void get_shot_tally_percents(u8 player, u8 *out) {
     }
 }
 
-/* Turns the player's games by character (nine counts: the eight characters, and games by a player whose unkBB4 is
-   set, not identified yet) into percentages for the records screen. What rounding leaves of 100 is added to the
-   largest. Runs when the play summary page of the records screen is filled (fill_play_summary_menu).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Turns the player's games by character (nine counts: the eight characters, and games by a player whose unkBB4 is set,
+   not identified yet) into percentages for the records screen. What rounding leaves of 100 is added to the last share
+   bigger than the one before it. Runs when the play summary page of the records screen is filled
+   (fill_play_summary_menu). */
 void Records_GetCharacterPercents(u8 player, u8 *out) {
     s32 total = 0;
     s32 i;
@@ -918,10 +846,7 @@ void Records_GetCharacterPercents(u8 player, u8 *out) {
 
 /* Turns the player's four other tallies (unk92C: four counts added each game; what they count is not known yet) into
    percentages for the records screen: the first three get their share and the fourth what is left of 100. Runs when
-   the player records page is filled (fill_player_records_menu).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the player records page is filled (fill_player_records_menu). */
 void Save_GetTallyPercents(u8 player, u8 *out) {
     u32 total = 0;
     s32 i;
@@ -946,10 +871,7 @@ void Save_GetTallyPercents(u8 player, u8 *out) {
 }
 
 /* Counts the games the player (results block) played over all scenarios and difficulties. The same count as
-   CountPlaysS16, with other loop counters; Records_GetAverageVirusPercent uses it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   CountPlaysS16, with other loop counters; Records_GetAverageVirusPercent uses it. */
 static inline u32 CountPlays(u8 player) {
     u32 plays = 0;
     s32 i;
@@ -964,10 +886,8 @@ static inline u32 CountPlays(u8 player) {
     return plays;
 }
 
-/* Answers the player's average virus percent per game (at most 100) for the records screen; 0 when no game was played.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Answers the player's average virus percent per game (at most 100) for the records screen; 0 when no game was
+   played. */
 u8 Records_GetAverageVirusPercent(u8 player) {
     u32 plays = CountPlays(player);
     u8 r = 0;
@@ -987,10 +907,8 @@ f32 f2_D_0035B720[8] = { 1.0f, 2.5f, 2.79999995f, 3.0f, 3.5f, 4.5f, 6.0f, 0.0f }
    band time the game's play time stays under; no clear: band 0. The band is kept in D_003896A7 (the time band
    reached) and picks the factor. mode 1 is the total score's table, 0 the scenario score's (a second table when files
    come from the hard disk). Some of the scenario's event switches (D_00389698: 0x800 in scenario 2, 0x80000 in 3,
-   0x400000 or 0x800000 in 5; not identified yet) pick other rows. Runs as the score is worked out at the end of a game.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   0x400000 or 0x800000 in 5; not identified yet) pick other rows. Runs as the score is worked out at the end of a
+   game. */
 f32 Score_GetTimeFactorF2(u8 mode, u8 k) {
     s32 *p;
 
@@ -1166,7 +1084,7 @@ typedef struct {
     u8 unk0[8];
     u8 flags[0x20];         /* 0x0008: bytes of flag bits (unk8 and unk10's bytes) */
     u32 facts[10];          /* 0x0028: a bit per description */
-    u32 itemBits[20][2];    /* 0x0050: per scenario, a bit per item found */
+    u32 eventBits[20][2];    /* 0x0050: per scenario, a bit per event done */
     PlayerCounts player0;   /* 0x00F0: player[0]'s scenario records from the clears on */
     StageCounts player1[16];    /* 0x0A54: player[1]'s */
     u8 unk1354[0x13A8 - 0x1354];
@@ -1195,14 +1113,10 @@ typedef struct {
    scenarios 1 to 5 each cleared at difficulty a; 14 character a cleared at least b of scenarios 1 to 5; 15 scenario a
    cleared at the first three difficulties; 16 character a cleared this game; 17 scenario a cleared this game; 18
    character a cleared scenario b this game.
-   Name: worked out from what it does.
 
    Code note: which values are locals, their order (the lists first, m between mode and list), one byte counter n for
    every count, and the player's character read through `(u32)` are all needed for the program to come out the same
-   as the original (docs/MATCHING_HABITS.md).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   as the original (docs/MATCHING_HABITS.md). */
 void Unlocks_CheckAll(SystemSave *sys) {
     UnlockSave *save = (UnlockSave *)sys;
     u32 ***lists;
@@ -1266,7 +1180,7 @@ void Unlocks_CheckAll(SystemSave *sys) {
                     }
                     break;
                 case 3:
-                    if (save->itemBits[a][b >> 5] & (1 << (b & 0x1F))) {
+                    if (save->eventBits[a][b >> 5] & (1 << (b & 0x1F))) {
                         ok = 1;
                     }
                     break;
@@ -1450,10 +1364,7 @@ extern u8 D_002493F8[];             /* per kind, its number of entries */
    entry got and, the first time, new, and turns on the switch its end number names in the record D_0038AE28. List 1
    (items) entries also turn on a save switch or open their unlock files (the table D_0035A080); list 4 entries open
    the extra settings and scenarios 6 to 11. Runs at the end of an online game that was cleared
-   (Results_AddToSystemSave).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (Results_AddToSystemSave). */
 void unlock_collection_entry(EntryRecord *r) {
     u8 arg;
     s8 kind;

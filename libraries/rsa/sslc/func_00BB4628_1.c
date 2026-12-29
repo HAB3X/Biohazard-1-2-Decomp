@@ -6,16 +6,14 @@
    File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    EVP_CIPHER_CTX_cipher: the context's cipher, its first word.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB4628.c.
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 #include "http/types_5.h"
 
 /* Gives the scrambling method a working record uses.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BB4628.c func_00BB4628
 s32 EVP_CIPHER_CTX_cipher(s32 *context) {
     return *context;

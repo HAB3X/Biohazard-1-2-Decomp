@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan6.c */
 /* CRI Sofdec stream splitter: its set-up for a handle.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mps_ob.h" /* Outbreak's layout */
 
@@ -15,9 +14,7 @@ int sfmps_DestroySub(MpsHn *mps);
    with the decoder's error function registered. Out: 0, or CRI's error 0xFF000D08 (no reader) or 0xFF000D09 (the error
    function could not be set).
    Runs when the game sets up a movie player (sfply_TrCreate).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c SFMPS_Create
 int SFMPS_Create(SfdPly *hn) {
     SfdMpsPrm *prm = &hn->mps;

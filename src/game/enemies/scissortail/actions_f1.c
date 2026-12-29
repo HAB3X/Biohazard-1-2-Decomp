@@ -1,15 +1,13 @@
 /* FILE 1 ONLY | game > enemies > scissortail > actions_f1.c */
-/* Route patrol, turn-away, probe-point approach, and ceiling drop-in actions for the File 1 scissortail (type 36).
+/* The File 1 scissortail (type 36): turning away, crawling to a probe point, dropping or leaping in on its target,
+   clinging to a wall, watching the gate of room 0x12, tilting to a slope, and choosing its attack or approach.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units.
 
    The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   pieces are numbered from 0. */
 
 #include "scissortail.h"
 #include "enums/act_scissortail.h"
@@ -19,10 +17,7 @@
    is a full turn: about 1 degree), times gFrameStep, until its time runs out or the target is more than 0x7000 (about
    158 degrees) to either side. Then it backs away: 6 times in 16 step 10 (walking away,
    retreat_with_motion8_opposite_target), else step 11 (running away).
-   Runs every frame it is in action 1 (Scissortail_RunMoveAction), step 9.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Scissortail_RunMoveAction), step 9. */
 void Scissortail_TurnAway(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -67,10 +62,7 @@ void Scissortail_TurnAway(Thing *t) {
    Scissortail_CheckRoom12Gate watches); which one comes from the step and the gate it found (probeIndex), as
    (step - 17 + 2 x probeIndex), kept to 0 to 3. Within 100 game units of the point it reacts to its target. In step
    18 walls do not stop it, nothing can hit it and players' aim and partners skip it.
-   Runs every frame it is in action 1 (Scissortail_RunMoveAction), steps 17 and 18.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Scissortail_RunMoveAction), steps 17 and 18. */
 void Scissortail_GoToProbePoint(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
     u8 idx;
@@ -78,7 +70,7 @@ void Scissortail_GoToProbePoint(Thing *t) {
     f32 dz;
 
     if (t->act[1] == 0x12) {
-        t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+        t->moveFlags |= 5; /* for this frame: walls do not stop it, nobody pushes it */
         t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
         t->noHitTimer = 0xFF; /* nothing can hit it */
     }
@@ -109,10 +101,7 @@ void Scissortail_GoToProbePoint(Thing *t) {
    the console that runs the room picks one). Then you see it drop (motion 0x2C) to 64 game units above the floor and
    land (motion 0x15); it is no longer hidden. Then it reacts to someone with at least 250 interest, or idles.
    Online, message 7 (its actions, timers, place and wall) and message 0x32 (its hidden step) tell the others.
-   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 4.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 4. */
 void Scissortail_DropInOnTarget(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
 
@@ -174,10 +163,7 @@ void Scissortail_DropInOnTarget(Thing *t) {
    (motion 0x14) at 21.875 game units a 60th of a second, times gFrameStep, with full health, then land on the floor
    (motion 0x15). When the landing ends it reacts to its target and is no longer hidden: its hidden step goes to 0 in
    its own byte (unkC2B) and its enemy set, and online message 0x32 tells the others.
-   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 7.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 7. */
 void Scissortail_LeapInAndLand(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
 
@@ -228,10 +214,7 @@ void Scissortail_LeapInAndLand(Thing *t) {
    turns its back to the wall, is put 101 game units (times its size) out from it, in posture 2, lined up with the
    wall (its tilt, made from the wall's out direction), and keeps the point and out direction it met. Returns 1 when
    it found a wall, 0 when not.
-   Called by Scissortail_WaitToPounce.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Scissortail_WaitToPounce. */
 s32 Scissortail_ClingToWall(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
     s32 kind;
@@ -273,10 +256,7 @@ s32 Scissortail_ClingToWall(Thing *t) {
 /* Answers whether yes/no mark number `bit` (0 to 31) of a number holding 32 of them (word) is set.
    Scissortail_CheckRoom12Gate uses it on the story's event flags. Code note: the helper reads the number and the mark
    in the original's order, so the rebuilt code is the same (match: inline bit helper preserves word load and bit mask
-   evaluation order).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   evaluation order). */
 static inline u32 Scissortail_BitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
@@ -288,10 +268,8 @@ static inline u32 Scissortail_BitSet(u32 word, s32 bit) {
    (probeActive) goes off. Else it keeps that zone's number (probeIndex), and the mark comes on, and stays on, once the
    zone's story event flag (its number held in the zone) is set; then Scissortail_StartIdle sends it to the probe
    point.
-   Name: worked out from what it does (first given by a fan's label list).
-   The "// src: BEHAVIOUR" line below is the tag our naming check reads.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   The "// src: BEHAVIOUR" line below is the tag our naming check reads. */
 // src: BEHAVIOUR (scenario 1 room 0x12 gate check)
 void Scissortail_CheckRoom12Gate(Thing *t) {
     ScissortailWork *sw = (ScissortailWork *)t;
@@ -338,9 +316,7 @@ void Scissortail_CheckRoom12Gate(Thing *t) {
    crawls flat on stairs and ramps. Scissortail_Update runs it every frame. Not while hidden (unkC37 1) or not put on
    the floor; off the floor (on a wall) it stays level. It looks a little ahead (D_006DE790) and finds the floor there;
    a step of more than 2 and less than 99 game units tilts it by the slope's angle, else it stays level.
-   Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads). */
 // src: BEHAVIOUR (ground slope pitch)
 void Scissortail_PitchToSlope(Thing *t) {
     Vec3 base;
@@ -408,14 +384,11 @@ void Scissortail_PitchToSlope(Thing *t) {
    - On the floor: within the chase range, slash (attack step 0); within 700 game units, a straight attack (attack
      step 1) when the target is within 0x800 (about 11 degrees) of ahead and less than 20 game units higher or lower,
      else chase walking (step 6); farther, chase running (step 7).
-   - On a wall: when a point a little ahead of it (D_006DE720) is within 0x2000 (45 degrees) of its heading, the
+   - On a wall: when it faces within 0x2000 (45 degrees) of straight down (D_006DE720), the
      target is 200 to 500 game units away and it is 200 to 500 above the floor, it leaps down at the target (attack
      step 2); else chase walking (step 6) or hold (step 4), at random.
    - Any other posture: step 4.
-   Name: worked out from what it does (first given by a fan's label list; the "// src: BEHAVIOUR" line below is the tag
-   our naming check reads).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the "// src: BEHAVIOUR" line below is the tag our naming check reads. */
 // src: BEHAVIOUR (target distance and bearing choice)
 void Scissortail_ChooseTargetAction(Thing *t) {
     ScissortailWork *sw = (ScissortailWork *)t;

@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/lookup_libmc2_allocation_word.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int buf[0x200]; int f800; int f804; char cwd[0x8C]; int f894; } MC2Cache;
 typedef struct { char pad[0x50]; int ifc[0x4D]; } MC2Super;
 extern MC2Cache D_00268048[];
@@ -14,10 +13,8 @@ extern int scale_libmc2_cluster_read_to_pages(int, void *, int, int);
 /* Finds which block of the card holds a given entry of the "which block follows which" table. The table's own blocks
    are listed in a second, smaller list, read through a one-block store in memory. In: `idx`, the card; `n`, the entry;
    `err`, where to put an error code. Out: the block's number.
-   Called by _sceMcFatReadFatData and _sceMcFatWriteFatData, when the card library follows a file from block to block.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by _sceMcFatReadFatData and _sceMcFatWriteFatData, when the card library follows a file from block to
+   block. */
 // src: SYPHON src/lib/lookup_libmc2_allocation_word.c lookup_libmc2_allocation_word
 int lookup_libmc2_allocation_word(int idx, int n, int *err) {
     MC2Super *sb = &D_00211F98[idx];

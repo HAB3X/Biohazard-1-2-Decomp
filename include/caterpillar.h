@@ -2,6 +2,7 @@
 #ifndef CATERPILLAR_H
 #define CATERPILLAR_H
 
+#include "ver.h"
 #include "enemy_angles.h"
 #include "gamedecl.h"
 #include "object.h"
@@ -15,7 +16,7 @@ typedef struct {
 } CatDeathRow;
 
 typedef struct {
-    u8 pad0[0xCD8];
+    u8 pad0[ENM(0xCD8)];
     f32 slip[3];        /* 0xCD8 */
     s16 hitAngle;       /* 0xCE4 */
     u8 unkCE6;          /* 0xCE6 */
@@ -24,15 +25,15 @@ typedef struct {
 } CatView;
 
 extern f32 kMinusPointEight;
-extern void *D_0023A840[];
-extern s16 D_0023A8D0[4];
-extern s16 D_0023A8D8[4];
+extern void *gCaterpillarHitShapes[];
+extern s16 gCaterpillarCrawlTimes[4];
+extern s16 gCaterpillarWaitTimes[4];
 extern void *D_0023BE60;
-extern s8 D_0023BE6C;
+extern s8 gCaterpillarMotionEnded;
 extern u8 gFrameStep;
-extern s16 D_006D6434[];
-extern s16 D_006D644C[];
-extern CatDeathRow D_006D7540[];
+extern s16 gCaterpillarIdleMotion[];
+extern s16 gCaterpillarCrawlMotion[];
+extern CatDeathRow gCaterpillarDeaths[];
 extern u8 D_006D7542[];
 extern void (*gHitEffects[])(Thing *, s32);
 extern EnemySet gEnemySets[];

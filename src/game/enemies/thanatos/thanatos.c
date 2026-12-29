@@ -10,10 +10,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "ver.h"
@@ -30,7 +27,7 @@
 typedef struct {
     u8 pad0[0x16C];
     u8 tracksCell;  /* 0x16C: the actor's wallFlags (actor_fields.h): 1 when it touched a wall this frame */
-    u8 pad16D[VER(0xD54, 0xD6C) - 0x16D];
+    u8 pad16D[ENM_VER(0xD54, 0xD6C) - 0x16D];
     s16 cellFrames; /* 0xD54 */
 } CellCounterView;
 
@@ -39,7 +36,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x1B4];
     f32 value;
-    u8 pad1[VER(0xC68, 0xC84) - 0x1B8];
+    u8 pad1[ENM_VER(0xC68, 0xC84) - 0x1B8];
     f32 step;
     u8 pad2[VER(0xC78, 0xC94) - VER(0xC6C, 0xC88)];
     f32 limit;
@@ -55,7 +52,7 @@ void Thanatos_ChooseNext(Thing *t);
 
 /* A wait of the actor's. */
 typedef struct {
-    u8 pad[VER(0xD52, 0xD6A)];
+    u8 pad[ENM_VER(0xD52, 0xD6A)];
     s16 timer; /* 0xD52 */
 } ThanatosTimerView;
 
@@ -64,10 +61,7 @@ typedef struct {
    it moves into another square. The answer is the count, kept below 32768 (the top bit of the 16-bit count is cut
    off).
    Runs every frame, first thing in Thanatos_Update (which does not use the answer; the count stays in the enemy, at
-   cellFrames).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   cellFrames). */
 s16 count_frames_in_same_cell(Thing *t) {
     CellCounterView *c = (CellCounterView *)t;
     s32 x, prevX, z, prevZ;
@@ -97,11 +91,7 @@ s16 count_frames_in_same_cell(Thing *t) {
    against. While active is on, each time the short count runs out (it is set back to 1, so every frame) the number
    gains step (step may be below 0); once it reaches or passes the limit it is set to the limit and active goes off.
     Thanatos's strikes (Thanatos_StrikeStep, Thanatos_StrikeStepF2) set it going, so its reach grows with the blow.
-   Called by Thanatos_UpdateScripted (still in machine code, in both games), the update of a Thanatos a room script
-   drives.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Thanatos_UpdateScripted, the update of a Thanatos a room script drives. */
 void Thanatos_StepRampValue(Thing *t) {
     RampView *r = (RampView *)t;
 
@@ -131,10 +121,7 @@ void Thanatos_StepRampValue(Thing *t) {
      motion 0x139: frames 16 to 36 (about half a second to 1.2 seconds in)
    Which swing each motion is has not been checked. Out: 1 when the blow can land, 0 when not.
    Runs every frame of an attack, from Thanatos_StrikeStep, Thanatos_StrikeStepF2 and Thanatos_TurnAndWatchTarget;
-   you see the player hit only inside these frames.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   you see the player hit only inside these frames. */
 s32 Thanatos_IsInStrikeFrames(Thing *t) {
     switch ((u16)t->layers[0].motion) {
     case 0x12C:
@@ -164,10 +151,7 @@ s32 Thanatos_IsInStrikeFrames(Thing *t) {
 /* Action 3, hurt: runs the hurt step Thanatos is in (the table jtbl_00707B20: a flinch, a bigger reaction or a
    stagger). It also marks its enemy set as hurt (the 0x10 mark of the set's unk45 number) and keeps who hit it
    (partner) in D_0023BFF0, where the hurt steps and Thanatos_TakeHit find it.
-   Runs every frame while Thanatos is in action 3, from its action table; you see it reel from a hit.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame while Thanatos is in action 3, from its action table; you see it reel from a hit. */
 void Thanatos_Hurt(Thing *t) {
     gEnemySets[t->set].unk45 |= 0x10;
     D_0023BFF0 = t->partner;
@@ -177,10 +161,7 @@ void Thanatos_Hurt(Thing *t) {
 /* Hurt steps 0 and 5: Thanatos flinches. It plays the flinch motion for the way the blow came from (hitWhere, set
    when the hit landed), from the table D_0023B2D8, then chooses what to do next.
    It differs from Thanatos_ReactToHit only in that table: Thanatos_ReactToHit takes its motions from D_0023B2E0.
-   Runs every frame while Thanatos is in hurt step 0 or 5 (from Thanatos_Hurt); you see it flinch.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame while Thanatos is in hurt step 0 or 5 (from Thanatos_Hurt); you see it flinch. */
 void Thanatos_Flinch(Thing *t) {
      switch (t->act[2]) {
     /* Piece 0: first run the shared answer to a hit (Enemy_RunHitReaction: who hit it, the hit's effect), then run
@@ -223,10 +204,7 @@ void Thanatos_Flinch(Thing *t) {
 
 /* Hurt steps 1 and 2: Thanatos reacts to a harder hit. The same as Thanatos_Flinch, piece for piece, but its
    motion for the side it was hit from (hitWhere) comes from the table D_0023B2E0, not D_0023B2D8.
-   Runs every frame while Thanatos is in hurt step 1 or 2 (from Thanatos_Hurt); you see it reel back.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame while Thanatos is in hurt step 1 or 2 (from Thanatos_Hurt); you see it reel back. */
 void Thanatos_ReactToHit(Thing *t) {
     switch (t->act[2]) {
     /* Piece 0: the shared answer to a hit, then on into piece 0xFF (as in Thanatos_Flinch). */
@@ -266,10 +244,7 @@ void Thanatos_ReactToHit(Thing *t) {
    The event flags sit in gWorldState.flags from word 0x60, 32 flags to a word, so word 0x63's 0x800000 mark is
    event flag 0x77 (3 times 32, plus 23) and its 0x1000000 mark is flag 0x78.
    Code note: the code reads them as gWorldState.flags[0x63]; written as gEventFlags[3] the rebuilt program would be
-   two instructions shorter than the original. The game plays the same.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   two instructions shorter than the original. The game plays the same. */
 void Thanatos_ShowModelParts(Thing *t) {
     ThanatosTimerView *v = (ThanatosTimerView *)t;
     s16 i;
@@ -290,12 +265,9 @@ void Thanatos_ShowModelParts(Thing *t) {
 
 /* Online: starts Thanatos's slide to the place another machine sent. Enemy_StartSlideToSavedPose runs row 43 of the
    table gEnemySlideStarts (enemy_handlers_f1.c and enemy_handlers_f2.c). A Thanatos with a def entry (the variant a
-   room script drives; def picks its variant of the enemy type) goes to action 7 (going for its target); any other to
-   action 4 in File 1 (sliding to the sent spot) or action 0xB (11) in File 2 (going back to its post).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-void Thanatos_StartAction4Or7(Thing *t) {
+   room script drives; def picks its variant of the enemy type) goes to action 7 of its own table, any other to
+   action 4 in File 1 or action 0xB (11) in File 2: the same slide each time (File 1: Thanatos_SlideToSavedSpot). */
+void Thanatos_StartSlideToSavedSpot(Thing *t) {
     if (t->def != 0) {
         t->act[0] = 7;
     } else {
@@ -309,7 +281,7 @@ void Thanatos_StartAction4Or7(Thing *t) {
 typedef struct {
     u8 pad0[0x10];
     s16 holdTimer;                      /* 0x10: hold countdown in motion 0x19 */
-    u8 pad12[VER(0xC2A, 0xC47) - 0x12];
+    u8 pad12[ENM_VER(0xC2A, 0xC47) - 0x12];
     u8 diffParam;                       /* 0xC2A: difficulty timer scale selector */
     u8 padC2B[VER(0xC36, 0xC54) - VER(0xC2B, 0xC48)];
     s8 netEvent;                        /* 0xC36: network event code */
@@ -326,10 +298,7 @@ typedef struct {
    Runs every frame while Thanatos is in hurt step 4 (from Thanatos_Hurt); you see it stagger, hold still, then
    recover.
    In: t, Thanatos. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: BEHAVIOUR (action 3, step 4: stagger and hold)
 void Thanatos_StaggerAndHold(Thing *t) {
     ThanatosStaggerView *v = (ThanatosStaggerView *)t;

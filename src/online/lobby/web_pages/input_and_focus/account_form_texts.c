@@ -1,9 +1,6 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > input and focus > account_form_texts.c */
 /* NETWK.BIN: the store for the texts of the browser's account pages (the online service's pages for the player's
-   account details). AccountForm_SetText files each text a page hands over under its kind and number.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   account details). AccountForm_SetText files each text a page hands over under its kind and number. */
 #include "common.h"
 #include "collection_f2.h"
 #include "account_form_texts_decls.h"
@@ -25,13 +22,9 @@ u32 strlen(const char *);
      11 the error's message                12 a server's users (32)        13 a server's capacity (32)
      14 to 18 the menu page's texts (14: 14 letters, 16: 2, 17: 4)    19 the menu rows' third text: not kept
    Kinds 7 to 10, 12, 13 and 16 to 18 have a row each per server or menu line.
-   Name: worked out from what it does.
 
    @bug: the length is kept in one byte, so a text of 256 letters or more counts as what is left after taking out 256s:
-   the copy stops short of the text's end mark, and the long fields' test `len > 0x100` can never be true.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the copy stops short of the text's end mark, and the long fields' test `len > 0x100` can never be true. */
 void AccountForm_SetText(s8 kind, u8 index, const char *text) {
     u8 len = strlen(text);
 

@@ -3,10 +3,9 @@
    sits in the texture cache (gTextureCache), 256 slots, each holding the texture's handle, its id number, its size and
    how many users hold it. Ids come in ranges, one per kind of picture (build_texture_file_name lists them: players,
    enemies, rooms, effects, cut scenes and more). This file also resets the drawing settings at boot and, in File 1,
-   runs the DNAS check's patch loading (DNAS: Sony's online disc check, in NETDNAS.BIN).
-   Games: Both games.
-   Versions: Japanese. */
+   runs the DNAS check's patch loading (DNAS: Sony's online disc check, in NETDNAS.BIN). */
 #include "common.h"
+#include "localized_name.h"
 #include "capcom/render_state.h"
 #include "sce.h"
 #include "options.h"
@@ -94,7 +93,6 @@ s32 D_00218E80[6] = { 0x80940, 0xa0e40, 0x121840, 0x161d40, 0x1a2240, 0x1eac40 }
 s32 D_00218EA0[6] = { 1, 2, 3, 4, 5, 6 };
 #endif
 extern u32 D_00306650[];    /* (Options) the event list */
-s32 Movie_CreateTexture(s32 a);
 extern u8 *gTextureLoadBuffer;      /* the load buffer */
 extern u8 *gTextureListBuffer;
 
@@ -310,9 +308,7 @@ char D_00238080[] = "MOVIE128.TM2";
 /* Puts the drawing settings back to the game's defaults: fog off (set to run from 500 to 10000 game units away), no
    scissor (cut-off box), fade, scrolling or shine. Runs when the menus start (reset_front_end_graphics) and when a
    game's screen is set up. keep 1 skips the long list and only resets the last few settings.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void init_cached_render_mode(s32 keep) {
     f32 fogNear;
     f32 fogFar;
@@ -343,23 +339,26 @@ void init_cached_render_mode(s32 keep) {
     D_003065D0[0] = 4;
     D_003065D1[0] = 5;
     D_003065D3[0] = 0xFF;
-    /* Normal see-through blending and smooth texture filtering, always reset. */
+    /* Normal see-through blending and no texture smoothing, always reset. */
     flSetRenderState(RS_BLEND, 0x32);
-    flSetRenderState(RS_TEX_FILTER, 0x10000);
+    flSetRenderState(RS_TEX_FILTER, RF_TEX_NEAREST);
 }
 
 /* Paints the screen's empty background with preset colour i (0 black, 1 red, 2 green, 3 blue and so on, from
    gBackgroundColourPresets) and keeps the colour in gBackgroundColour. Runs when the menus start, when a room's
-   effects load and when character select or a COLLECTION preview opens.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   effects load and when character select or a COLLECTION preview opens. */
 void set_background_colour(s32 i) {
     u8 *c = gBackgroundColourPresets[i];
 
+#ifdef VERSION_F2_PAL
+    gBackgroundColour[0] = *c++;
+    gBackgroundColour[1] = *c++;
+    gBackgroundColour[2] = *c;
+#else
     gBackgroundColour[0] = c[0];
     gBackgroundColour[1] = c[1];
     gBackgroundColour[2] = c[2];
+#endif
     flSetRenderState(RS_BG_COLOR,
                      (gBackgroundColour[0] << 16) | 0xFF000000 | (gBackgroundColour[1] << 8) | gBackgroundColour[2]);
 }
@@ -370,9 +369,7 @@ void set_background_colour(s32 i) {
    plain word to copy, or a "copy again" code (a count and a distance back into what is already unpacked). Distance 0
    writes zeros instead, and count 0 with distance 0 ends the data. src is the packed data; dst receives the result.
    Runs when the menus' picture files and some model files load.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void lz_decompress_halfwords(u16 *src, u16 *dst) {
     s32 flags = 0;
     s32 bit = 0;
@@ -426,9 +423,7 @@ void lz_decompress_halfwords(u16 *src, u16 *dst) {
    (gRoomAssetBank, 0 or 1, swapped as each room loads). Ids 0x2100 to 0x23FF (8448 to 9215) count 48 (0x30) a bank;
    in the cache they sit at 0x1800 (6144) plus 128 (0x80) a bank. Other ids come back as they are. Runs inside every
    lookup by id below.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 static s32 normalize_asset_key_range(s32 id) {
     if (id >= 0x2100 && id < 0x2400) {
         id -= gRoomAssetBank * 0x30 + 0x2100;
@@ -441,9 +436,7 @@ static s32 normalize_asset_key_range(s32 id) {
 /* Finds the loaded texture with this id (a room texture's id first turned into its cache place,
    normalize_asset_key_range) and returns its handle (the number the drawing code uses for it); 0 when it is not
    loaded. Runs whenever a menu, notice or file loader looks a picture up.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 s32 rescache_lookup_current(s32 id) {
     TexSlot *t;
     s32 i;
@@ -460,9 +453,7 @@ s32 rescache_lookup_current(s32 id) {
 
 /* Finds the loaded texture n places after the current base id (set_current_asset_registry_key) and returns its handle;
    0 when it is not loaded. Runs as a model's materials load (load_model_materials).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 find_asset_handle_at_offset(s32 n) {
     TexSlot *t;
     s32 i;
@@ -481,9 +472,7 @@ s32 find_asset_handle_at_offset(s32 n) {
 // src: PAL-SERVER 0x001CBD20 GUESS (confidence: high)
 /* Finds the texture of entry n (0 to 5) of a model's list of texture ids and returns its handle; 0 when the entry is
    past 5, is -1 (no texture) or is not loaded. Runs as a model's materials load (load_model_materials).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 s32 rescache_lookup_by_index_array(s16 *tex, s32 n) {
     TexSlot *t;
     s32 i;
@@ -508,9 +497,7 @@ s32 rescache_lookup_by_index_array(s16 *tex, s32 n) {
 // src: PAL-SERVER 0x001CB4E0 GUESS (confidence: high)
 /* Returns the first empty slot of the 256-slot texture cache, or 0 (none) when the cache is full. Runs before each
    picture is added to the cache.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 static TexSlot *rescache_find_free_slot(void) {
     TexSlot *t = gTextureCache;
     s32 i;
@@ -526,9 +513,7 @@ static TexSlot *rescache_find_free_slot(void) {
 // src: PAL-SERVER 0x001CB490 GUESS (confidence: high)
 /* Frees a texture handle. The handle carries two numbers: the low half is the picture, the high half its palette (the
    picture's colour list). Each one that is not 0 is freed. Runs whenever a cached picture is let go.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void resource_release_low_high_handles(s32 handle) {
     s32 tex = handle & 0xFFFF;
     u32 pal;
@@ -545,9 +530,7 @@ void resource_release_low_high_handles(s32 handle) {
 // src: PAL-SERVER 0x001CB530 GUESS (confidence: high)
 /* Lets go of a cached texture once. When no user holds it any more, the texture is freed and its slot emptied. Runs
    when a screen or room lets its pictures go, and when a picture could not be made.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void rescache_decref_and_free(TexSlot *t) {
     if (t->tex != 0) {
         t->refs--;
@@ -559,17 +542,12 @@ void rescache_decref_and_free(TexSlot *t) {
 }
 
 #ifndef VERSION_F2
-/* The base number for the pictures loaded next; -1 while none is set.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The base number for the pictures loaded next; -1 while none is set. */
 s32 gAssetKeyBase = -1;
 #endif
 
 /* Frees every cached texture but slot 0 (the demo screens' shared picture) and clears the base id. Run when a game or
-   menu ends and its pictures are no longer needed.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   menu ends and its pictures are no longer needed. */
 void TexCache_FreeAll(void) {
     TexSlot *t = gTextureCache;
     s32 i;
@@ -586,9 +564,7 @@ void TexCache_FreeAll(void) {
 // src: PAL-SERVER 0x001CB590 GUESS (confidence: high)
 /* Finds the loaded texture with this id and counts one more user of it; 0 (none) when it is not loaded. Runs before
    a picture file is loaded, so a picture already in the cache is shared, not loaded twice.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 static TexSlot *rescache_find_by_id_incref(s32 id) {
     TexSlot *t = gTextureCache;
     s32 i;
@@ -606,9 +582,7 @@ static TexSlot *rescache_find_by_id_incref(s32 id) {
 /* Makes a texture from a TIM2 picture (Sony's picture file format) already in memory at addr, under this id. It returns
    the cache slot, or 0 (none) when the cache is full or the picture cannot be made. When the picture's size cannot be
    read, the slot keeps the picture with no id and no user count. Runs as the menus' and rooms' picture files load.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 TexSlot *rescache_alloc_load_variantA(s32 id, u32 addr) {
     PixFormat fmt;
     s32 ok;
@@ -636,9 +610,7 @@ TexSlot *rescache_alloc_load_variantA(s32 id, u32 addr) {
 
 /* The same as rescache_alloc_load_variantA for a BMP picture (the Windows picture format) in memory: it answers the
    cache slot, or 0 (none) when the cache is full or the picture cannot be made. The online web pages use it.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 TexSlot *rescache_alloc_load_variantB(s32 id, u32 addr) {
     PixFormat fmt;
     s32 ok;
@@ -665,13 +637,9 @@ TexSlot *rescache_alloc_load_variantB(s32 id, u32 addr) {
 #ifdef VERSION_F2
 /* Loads the menus' shared picture (texture id 0, from the demo screens' picture file) unless it is loaded already. The
    front end runs it when it starts.
-   Name: worked out from what it does.
 
    How the games differ: File 1 reads demo_com.tex and takes the picture at a fixed place in it; File 2's file (also
-   data\rom\scene\pit_tex\demo_com.tex, named by D_00247810) holds a list of pictures and it takes the last one.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   data\rom\scene\pit_tex\demo_com.tex, named by D_00247810) holds a list of pictures and it takes the last one. */
 void load_demo_common_texture(void) {
     char name[256];
     u32 out;
@@ -684,8 +652,8 @@ void load_demo_common_texture(void) {
         /* Load the packed file into the shared work memory and unpack it 1 MB further on. */
         buf = (u32)gOptionsWorkMemory[0];
         out = buf + 0x100000;
-        strcpy(name, D_00247810);
-        if (gfx_decode_image_dispatch(name, (u8 *)buf, 1, 0) != 0) {
+        strcpy(name, LOCALIZED(D_00247810));
+        if (Archive_ReadFile(name, (u8 *)buf, 1, 0) != 0) {
             /* The file starts with a count and a list of (place, size) pairs: step to the last pair. */
             e = (u32 *)buf + 2;
             for (i = 0; i < ((s32 *)buf)[1] - 1; i++) {
@@ -700,13 +668,9 @@ void load_demo_common_texture(void) {
 #else
 /* Loads the menus' shared picture (texture id 0, from data\rom\scene\pit_tex\demo_com.tex) unless it is loaded already.
    The front end runs it when it starts.
-   Name: worked out from what it does.
 
    How the games differ: File 1 reads demo_com.tex and takes the picture at a fixed place in it; File 2's file (also
-   demo_com.tex, named by D_00247810) holds a list of pictures and it takes the last one.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   demo_com.tex, named by D_00247810) holds a list of pictures and it takes the last one. */
 void load_demo_common_texture(void) {
     char name[256];
     u32 out;
@@ -718,7 +682,7 @@ void load_demo_common_texture(void) {
         buf = (u32)gOptionsWorkMemory[0];
         out = buf + 0x100000;
         strcpy(name, "data\\rom\\scene\\pit_tex\\demo_com.tex");
-        if (gfx_decode_image_dispatch(name, gOptionsWorkMemory[0], 1, 0) != 0) {
+        if (Archive_ReadFile(name, gOptionsWorkMemory[0], 1, 0) != 0) {
             /* Unpack it; the picture sits 1,976,128 bytes (0x1E2740, about 1.9 MB) into the result. */
             lz_decompress_halfwords((u16 *)buf, (u16 *)out);
             rescache_alloc_load_variantA(0, out + 0x1E2740);
@@ -730,10 +694,7 @@ void load_demo_common_texture(void) {
 /* Gets the screen ready for the menus: clears the drawing lists, paints the background black, resets the drawing
    settings, starts the letterbox and fade tasks (tasks: jobs the game runs every frame), marks the game as out of play
    (gOptions.inGame = 0), loads the menu sounds and the shared picture, and picks font 6 (the menus' lettering) with an
-   empty text area. Runs at start-up and each time a game ends and the menus come back (return_to_front_end).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   empty text area. Runs at start-up and each time a game ends and the menus come back (return_to_front_end). */
 void reset_front_end_graphics(void) {
     DrawCb_Init();
     DrawCb_Reset();
@@ -748,10 +709,7 @@ void reset_front_end_graphics(void) {
 }
 
 /* Loads the three boot pictures from demo_com.tex as textures 1, 2 and 3 (their ids are in the table D_00218E70; their
-   places in the unpacked file, 0, 263,232 and 922,432 bytes, in D_00218E60). The boot task runs it before the logos.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   places in the unpacked file, 0, 263,232 and 922,432 bytes, in D_00218E60). The boot task runs it before the logos. */
 void load_demo_shared_textures(void) {
     char name[256];
     u32 out;
@@ -761,7 +719,7 @@ void load_demo_shared_textures(void) {
     buf = (u32)gOptionsWorkMemory[0];
     out = buf + 0x100000;
     strcpy(name, "data\\rom\\scene\\pit_tex\\demo_com.tex");
-    if (gfx_decode_image_dispatch(name, gOptionsWorkMemory[0], 1, 0) != 0) {
+    if (Archive_ReadFile(name, gOptionsWorkMemory[0], 1, 0) != 0) {
         /* Unpack the file, then make each picture a texture. */
         lz_decompress_halfwords((u16 *)buf, (u16 *)out);
         for (i = 0; i < 3; i++) {
@@ -773,9 +731,7 @@ void load_demo_shared_textures(void) {
 // src: MH1 0x0028CAC0
 /* Gets the update patch loading ready to start: sets its step (DR_NO_0), its two decoding counters (DP_r_no, DP_cnt)
    and its answer (DP_end) to 0. Runs once NETDNAS.BIN (the DNAS code) has loaded at start-up.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void PatchLoadinDNAS_Init(void) {
     DR_NO_0 = 0;
     DP_r_no = 0;
@@ -789,11 +745,7 @@ void PatchLoadinDNAS_Init(void) {
    still running, 1 when there is no patch, 2 when the patch was decoded and applied, -1 when decoding failed.
 
    Steps (DR_NO_0): 0 starts (or answers 1 when the patch is empty) and runs on into 1, which moves on to 2; next
-   frame 2 runs on into 3, and 3 decodes a piece each frame until it answers.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   frame 2 runs on into 3, and 3 decodes a piece each frame until it answers. */
 s32 UpdatePatch_LoadStep(void) {
     s32 r;
     DnasData *f = &gUpdatePatchInfo;
@@ -847,9 +799,7 @@ s32 UpdatePatch_LoadStep(void) {
 
 /* Lets go of the textures with ids first to first + n - 1, once each. Runs when a screen, the title or a message
    lets its pictures go.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void release_assets_by_key_range(s32 first, s32 n) {
     TexSlot *t;
     s32 i, j;
@@ -869,9 +819,7 @@ void release_assets_by_key_range(s32 first, s32 n) {
 /* Frees the cached texture with this handle at once, whatever its user count, and empties its slot (slot 0 is never
    touched). The online web pages use it (release_page_textures). The "2" in the name marks it as the second way of
    freeing from the cache (the first, rescache_decref_and_free, goes by user count).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void rescache2_release_by_handle(s32 handle) {
     TexSlot *t = gTextureCache;
     s32 i;
@@ -888,27 +836,20 @@ void rescache2_release_by_handle(s32 handle) {
 /* Lets go of every texture in id range n. The game's ids are split into ranges, each a first id and a count (the
    table D_00218DA0, the counts read through D_00218DA4): range 16 (0x10) is ids 0x3000 to 0x30FF, the cut scenes'
    pictures. Runs when a message scene ends (Msg_ReleaseForNext, range 16).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void release_asset_key_range_from_pair_table(s32 n) {
     release_assets_by_key_range(D_00218DA0[n].v, D_00218DA4[n].v);
 }
 
 /* Lets go of the three boot pictures (textures 1 to 3) and packs the free memory together (flCompact). Runs when the
    boot task ends (BootTask_End).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void release_common_ui_keys(void) {
     release_assets_by_key_range(1, UI_TEXTURES);
     flCompact();
 }
 
-/* Ends the boot task: lets go of its three boot pictures.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Ends the boot task: lets go of its three boot pictures. */
 void BootTask_End(void) {
     release_common_ui_keys();
 }
@@ -916,9 +857,7 @@ void BootTask_End(void) {
 /* Loads the title screen's six pictures from demo_com.tex as textures 1 to 6 (their places in the unpacked file in
    the table D_00218E80, their ids in D_00218EA0) and writes each one's handle to tex. Runs when the title screen and
    character select start.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_demo_common_textures(s32 *tex) {
     char name[256];
     u32 out;
@@ -928,7 +867,7 @@ void load_demo_common_textures(s32 *tex) {
     buf = (u32)gOptionsWorkMemory[0];
     out = buf + 0x100000;
     strcpy(name, "data\\rom\\scene\\pit_tex\\demo_com.tex");
-    if (gfx_decode_image_dispatch(name, (void *)buf, 1, 0) != 0) {
+    if (Archive_ReadFile(name, (void *)buf, 1, 0) != 0) {
         /* Unpack the file, then make each picture a texture and keep its handle. */
         lz_decompress_halfwords((u16 *)buf, (u16 *)out);
         for (i = 0; i < 6; i++) {
@@ -938,12 +877,10 @@ void load_demo_common_textures(s32 *tex) {
     }
 }
 
-/* Lets go of the title screen's pictures (textures 1 to 6 in File 1, 1 to 15 in File 2: the name has File 1's count)
-   and packs the free memory together. Runs when the title screen is left for a game.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
-void release_common_ui_keys_1_to_6(void) {
+/* Lets go of the title screen's pictures (textures 1 to 6 in File 1, 1 to 15 in File 2) and packs the free memory
+   together. Runs when the title screen is left for a game.
+   Name: from a fan's label list. */
+void Title_ReleasePictures(void) {
 #ifdef VERSION_F2
     release_assets_by_key_range(1, 0xF);
 #else
@@ -954,19 +891,14 @@ void release_common_ui_keys_1_to_6(void) {
 
 // src: PAL-SERVER 0x001D1610 GUESS (confidence: medium)
 /* Lets go of the n character select pictures (textures from 0x4200) and packs the free memory together. Runs when
-   character select closes.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   character select closes. */
 void release_selection_textures(s32 n) {
     release_assets_by_key_range(0x4200, n);
     flCompact();
 }
 
 /* Sets the base id: the id that the next loads given id -1 use. Runs before a model's or a screen's pictures load.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void set_current_asset_registry_key(s32 base) {
     gAssetKeyBase = base;
 }
@@ -974,9 +906,7 @@ void set_current_asset_registry_key(s32 base) {
 /* Loads the character select screen's pictures (data\rom\scene\pit_tex\select.tex, named by D_00238560, packed) as
    textures 0x4200 onward: n pictures, at the places in offsets. Each texture's handle goes to tex. Runs when
    character select opens.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_selection_textures_key_4200(s32 *offsets, s32 *tex, s32 n) {
     u32 out;
     u32 buf;
@@ -985,7 +915,7 @@ void load_selection_textures_key_4200(s32 *offsets, s32 *tex, s32 n) {
     set_current_asset_registry_key(0x4200);
     buf = (u32)gOptionsWorkMemory[0];
     out = buf + 0x100000;
-    if (gfx_decode_image_dispatch(D_00238560, (void *)buf, 1, 0) != 0) {
+    if (Archive_ReadFile(D_00238560, (void *)buf, 1, 0) != 0) {
         /* Unpack the file, then make each picture a texture and keep its handle. */
         lz_decompress_halfwords((u16 *)buf, (u16 *)out);
         for (i = 0; i < n; i++) {
@@ -1000,49 +930,40 @@ void load_selection_textures_key_4200(s32 *offsets, s32 *tex, s32 n) {
 /* Loads the event list (data\rom\scene\item_msg\evelist.dat) to addr, keeps its address in D_00306650 (the event
    list's place) and returns its size in bytes. Runs when a game's item messages and map load, and on the title's
    menus.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 load_item_message_event_list(u32 addr) {
     D_00306650[0] = addr;
-    return gfx_decode_image_dispatch(D_00238190, (void *)addr, 1, 0);
+    return Archive_ReadFile(D_00238190, (void *)addr, 1, 0);
 }
 
 /* Loads the special items' file (data\rom\scene\item_msg\spitem.dat) into buf and keeps its address in gMessageTable.
    Runs on the title's menus.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_special_item_message_table(void *buf) {
     gMessageTable[0] = buf;
-    gfx_decode_image_dispatch(D_002381C0, buf, 1, 0);
+    Archive_ReadFile(D_002381C0, buf, 1, 0);
 }
 
 /* Loads the item messages' file (data\rom\scene\item_msg\itmsg.dat) into buf and keeps its address in gLabelFile.
    Runs when a game's item messages and map load.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_item_message_text_table(void *buf) {
     gLabelFile[0] = buf;
-    gfx_decode_image_dispatch(D_002381F0, buf, 1, 0);
+    Archive_ReadFile(D_002381F0, buf, 1, 0);
 }
 
 // src: PAL-SERVER 0x001CB750 GUESS (confidence: high)
-/* Makes a movie picture (a texture a movie plays into, Movie_CreateTexture(0)) under this id. w and h are only noted
-   in the slot; the texture is made the same whatever they are. bpp 4 notes 4 bytes a pixel. Returns the cache slot,
-   or 0 (none) when the cache is full or the texture cannot be made. Runs when a texture list names a movie picture
-   (load_texture_list_file).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+/* Makes a movie picture (a texture a movie plays into, w by h) under this id. bpp 4 notes 4 bytes a pixel. Returns the
+   cache slot, or 0 (none) when the cache is full or the texture cannot be made. Runs when a texture list names a movie
+   picture (load_texture_list_file).
+   Name: from the PAL server project's labels. */
 TexSlot *rescache_alloc_load_type4(s32 id, s32 w, s32 h) {
     TexSlot *t = rescache_find_free_slot();
 
     if (t == NULL) {
         return NULL;
     }
-    t->tex = Movie_CreateTexture(0);
+    t->tex = Movie_CreateTexture(0, w, h);
     if (t->tex != 0) {
         t->id = id;
         t->w = w;
@@ -1060,10 +981,7 @@ TexSlot *rescache_alloc_load_type4(s32 id, s32 w, s32 h) {
    carries its own id in its third word, reused when that id is loaded already. Only when the whole of mode is 0 to 2
    (so not a packed load, whose mode is above 0xFFFF) does id -1 take the base id and an id already loaded only count
    one more user; then the handle is the answer. For every other mode (3, 4 and packed loads) the answer is the id,
-   not the handle. Returns 0 when it fails. Runs when a texture list loads and when the status screen opens.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   not the handle. Returns 0 when it fails. Runs when a texture list loads and when the status screen opens. */
 s32 load_texture_file_by_id(const char *name, s32 id, s32 mode) {
     TexSlot *t;
     s32 *hdr;
@@ -1083,18 +1001,18 @@ s32 load_texture_file_by_id(const char *name, s32 id, s32 mode) {
     switch (mode & 0xFFFF) {
     case 0:
         /* A TIM2 file: load it and make the texture. */
-        if (gfx_decode_image_dispatch(name, gTextureLoadBuffer, mode, 0) > 0) {
+        if (Archive_ReadFile(name, gTextureLoadBuffer, mode, 0) > 0) {
             t = rescache_alloc_load_variantA(id, (u32)gTextureLoadBuffer);
         }
         break;
     case 1:
         /* Packed: load it 1 MB on, then unpack it to the start of the load area. */
         if (mode & 0x10000) {
-            if (gfx_decode_image_dispatch(name, gTextureLoadBuffer + 0x100000, mode, 0) <= 0) {
+            if (Archive_ReadFile(name, gTextureLoadBuffer + 0x100000, mode, 0) <= 0) {
                 break;
             }
             lz_decompress_halfwords((u16 *)(gTextureLoadBuffer + 0x100000), (u16 *)gTextureLoadBuffer);
-        } else if (gfx_decode_image_dispatch(name, gTextureLoadBuffer, mode, 0) <= 0) {
+        } else if (Archive_ReadFile(name, gTextureLoadBuffer, mode, 0) <= 0) {
             break;
         }
         t = rescache_alloc_load_variantA(id, (u32)gTextureLoadBuffer);
@@ -1106,7 +1024,7 @@ s32 load_texture_file_by_id(const char *name, s32 id, s32 mode) {
     case 3:
         /* The file's own id: reuse that texture if loaded, else make it. */
         t = NULL;
-        if (gfx_decode_image_dispatch(name, gTextureLoadBuffer, mode, 0) > 0) {
+        if (Archive_ReadFile(name, gTextureLoadBuffer, mode, 0) > 0) {
             hdr = (s32 *)gTextureLoadBuffer + 2;
             if ((t = rescache_find_by_id_incref(*hdr)) == NULL) {
                 t = rescache_alloc_load_variantA(*hdr, (u32)gTextureLoadBuffer);
@@ -1115,7 +1033,7 @@ s32 load_texture_file_by_id(const char *name, s32 id, s32 mode) {
         break;
     case 4:
         /* The same as mode 3. */
-        if (gfx_decode_image_dispatch(name, gTextureLoadBuffer, mode, 0) > 0) {
+        if (Archive_ReadFile(name, gTextureLoadBuffer, mode, 0) > 0) {
             hdr = (s32 *)gTextureLoadBuffer + 2;
             if ((t = rescache_find_by_id_incref(*hdr)) == NULL) {
                 t = rescache_alloc_load_variantA(*hdr, (u32)gTextureLoadBuffer);
@@ -1135,10 +1053,7 @@ s32 load_texture_file_by_id(const char *name, s32 id, s32 mode) {
 
 /* Builds a numbered picture or model file name, such as DATA\ROM\TEX\PL\HIGH\HP05.TEX: kind 0 a texture, 1 a model;
    prefix is the folder and letters, n the number (two digits, three from 100: the patterns "%s%s%02d" and "%s%s%03d",
-   D_00237F50 and D_00237F60). Returns the shared name buffer. Runs from build_texture_file_name.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   D_00237F50 and D_00237F60). Returns the shared name buffer. Runs from build_texture_file_name. */
 char *build_numbered_asset_name(s32 kind, s32 n, const char *prefix) {
     if (n < 100) {
         sprintf(gAssetFileName, D_00237F50, gAssetNamePrefixes[kind], prefix, n);
@@ -1153,10 +1068,7 @@ char *build_numbered_asset_name(s32 kind, s32 n, const char *prefix) {
 
 /* Builds a numbered picture or model file name with a second number, such as PL\LOW\P05_02 (the character and its
    version). When n has its top bit (0x8000) set, the second number is left out. Returns the shared name buffer. Runs
-   from build_texture_file_name.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   from build_texture_file_name. */
 char *build_numbered_asset_name_sub(s32 kind, s32 n, s32 sub, const char *prefix) {
     if (n & 0x8000) {
         if ((n & ~0x8000) < 100) {
@@ -1176,10 +1088,7 @@ char *build_numbered_asset_name_sub(s32 kind, s32 n, s32 sub, const char *prefix
 }
 
 /* Builds the file name of the current room's texture list: ST\R<scenario>\R<scenario><room><room variant> (.TEX for
-   kind 0). Returns the shared name buffer. Runs from build_texture_file_name as a room's pictures or models load.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   kind 0). Returns the shared name buffer. Runs from build_texture_file_name as a room's pictures or models load. */
 char *build_room_texture_file_name(s32 kind) {
     sprintf(gAssetFileName, D_00237FA0, gAssetNamePrefixes[kind], gOptions.scenario, gOptions.scenario,
             gOptions.room,
@@ -1191,10 +1100,7 @@ char *build_room_texture_file_name(s32 kind) {
 }
 
 /* Builds the file name ST\R<room>\E<room><a><b> (.TEX for kind 0), where n holds two numbers: a = n / 256 and b = n's
-   remainder after dividing by 256. Returns the shared name buffer. Runs from build_texture_file_name.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   remainder after dividing by 256. Returns the shared name buffer. Runs from build_texture_file_name. */
 char *build_room_asset_name(s32 room, u32 n, s32 kind) {
     sprintf(gAssetFileName, D_00237FC0, gAssetNamePrefixes[kind], room, room, (n >> 8) & 0xFF, n & 0xFF);
     if (kind == 0) {
@@ -1204,10 +1110,7 @@ char *build_room_asset_name(s32 room, u32 n, s32 kind) {
 }
 
 /* Builds the file name of effect n: EFFECT\ef<n> (.TEX for kind 0). Returns the shared name buffer. Runs from
-   build_texture_file_name as a scenario's effect pictures load.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   build_texture_file_name as a scenario's effect pictures load. */
 char *Effect_MakeFileName(s32 n, s32 kind) {
     sprintf(gAssetFileName, D_00237FE0, gAssetNamePrefixes[kind], n);
     if (kind == 0) {
@@ -1217,10 +1120,7 @@ char *Effect_MakeFileName(s32 n, s32 kind) {
 }
 
 /* Builds the file name of effect list n: EFFECT\def<n> (.TEX for kind 0). Returns the shared name buffer. What a
-   "def" file holds is not known yet. Runs from build_texture_file_name.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   "def" file holds is not known yet. Runs from build_texture_file_name. */
 char *Effect_MakeDefFileName(s32 n, s32 kind) {
     sprintf(gAssetFileName, D_00237FF0, gAssetNamePrefixes[kind], n);
     if (kind == 0) {
@@ -1261,12 +1161,8 @@ char *Effect_MakeDefFileName(s32 n, s32 kind) {
    0x1800 (6144) the room; 0x2000 (8192) effects; 0x2100 (8448) room files by room and number; 0x2400 (9216) effect
    lists; 0x2A00 (10752) per-scenario lists (by the second number); 0x3000 (12288) cut scene lists; 0x2500 (9472) one
    more named list.
-   Name: worked out from what it does.
 
-   How the games differ: in the 0x2A00 range File 2 has lists for more scenarios (by the second number).
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: in the 0x2A00 range File 2 has lists for more scenarios (by the second number). */
 char *build_texture_file_name(s32 id, u32 arg, s32 kind, s32 alt) {
     u32 sub = (arg & 0xFFFF0000) >> 16;
 
@@ -1497,10 +1393,7 @@ char *build_texture_file_name(s32 id, u32 arg, s32 kind, s32 alt) {
 // src: PAL-SERVER 0x001CCB10 GUESS (confidence: high)
 /* Answers whether a file is one of the two movie pictures: 0x40 (64 pixels) for MOVIE64.TM2, 0x80 (128) for
    MOVIE128.TM2, -1 for any other file. Only the name after the last \ counts, in capitals. Runs for each picture of
-   a texture list (load_texture_list_file).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   a texture list (load_texture_list_file). */
 s32 Movie_GetTextureSize(const char *path) {
     char name[256];
 
@@ -1518,10 +1411,7 @@ s32 Movie_GetTextureSize(const char *path) {
 /* Loads every picture a texture list file names, as textures id, id + 1 and on (-1: start at the base id). The list
    comes from build_texture_file_name(id, arg); it has one picture name per line, and each is loaded from the list's own
    folder as a .TM2 file. A movie picture gets an empty movie texture instead, always under id 0xFF0 (the movie
-   pictures' range). Runs when a character's, a room's, the effects' or a cut scene's pictures load.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   pictures' range). Runs when a character's, a room's, the effects' or a cut scene's pictures load. */
 void load_texture_list_file(u32 arg, s32 id) {
     char dir[256];
     char path[256];
@@ -1547,7 +1437,7 @@ void load_texture_list_file(u32 arg, s32 id) {
         strcpy(dir, list);
         strrchr(dir, '\\')[1] = 0;
         s = (char *)gTextureListBuffer;
-        size = gfx_decode_image_dispatch(list, s, 1, 0);
+        size = Archive_ReadFile(list, s, 1, 0);
         pos = 0;
         if (size != 0) {
             /* Each line: copy it out, stopping at the end of the file. */
@@ -1603,10 +1493,7 @@ void load_texture_list_file(u32 arg, s32 id) {
 
 /* Loads the scenario's effect pictures (texture list 0x2000) when the game reads loose files rather than its archives
    (the release always uses archives, so it does nothing there). Runs when a game's effects load
-   (Effects_LoadTextureLists).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (Effects_LoadTextureLists). */
 void load_effect_texture_list(void) {
     if (gOptions.useArchives == 0) {
         load_texture_list_file(gOptions.scenario, 0x2000);
@@ -1614,10 +1501,7 @@ void load_effect_texture_list(void) {
 }
 
 /* Loads the scenario's effect list pictures (texture list 0x2400) when the game reads loose files rather than its
-   archives (the release always uses archives). Runs when a message scene's resources load (Msg_LoadResources).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   archives (the release always uses archives). Runs when a message scene's resources load (Msg_LoadResources). */
 void load_effect_texture_list_2(void) {
     if (gOptionsUseArchives[0] == 0) {
         load_texture_list_file(gOptionsScenario[0], 0x2400);
@@ -1626,18 +1510,14 @@ void load_effect_texture_list_2(void) {
 
 /* Loads the one list of the 0x2500 range (list 0; its file name is the single entry of D_0023A0A0). Which pictures
    it holds is not known yet. Runs when a game's effects load (Effects_LoadTextureLists).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_default_texture_list_at_key_2500(void) {
     load_texture_list_file(0, 0x2500);
 }
 
 /* Loads cut scene n's pictures (texture list 0x3000 + n x 8) when the game reads loose files rather than its archives
    (the release always uses archives). Runs when a message scene's resources load (Msg_LoadResources).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_cutscene_texture_list_key_3000(u8 n) {
     if (gOptionsUseArchives[0] == 0) {
         load_texture_list_file(n, n * 8 + 0x3000);
@@ -1648,9 +1528,7 @@ void load_cutscene_texture_list_key_3000(u8 n) {
    loaded already it only counts one more user. Runs as a character's or a bundle's pictures load (the NBD loaders).
    @bug: when the cache is full, rescache_alloc_load_variantA answers none (0) and the last line reads its picture
    anyway.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 register_texture_bytes(u32 tim, s32 id) {
     TexSlot *t;
 
@@ -1668,9 +1546,7 @@ s32 register_texture_bytes(u32 tim, s32 id) {
 }
 
 /* Returns the base id: the id that loads given id -1 use. Runs as a character's or a bundle's pictures load.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 get_current_asset_registry_key(void) {
     return gAssetKeyBase;
 }

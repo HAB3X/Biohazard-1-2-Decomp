@@ -5,8 +5,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imeo.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "capcom/types_4.h"
 
 typedef unsigned long long u64;
@@ -45,14 +44,12 @@ void kh_append(int pos, KH **head, KH **tail, KH *k);
 KH *kh_merge_getone();
 int exist_kouho(u8 *s, int n);
 
-/* Says whether a character cannot begin a clause (one unit of a sentence): the long vowel mark, the small kana and
-   "n", which only ever follow another kana. These are the 13 codes listed below in the engine's one-byte kana code.
+/* Says whether a character cannot begin a clause (one unit of a sentence): the long vowel mark, the small kana,
+   "n" and "wo", which follow another kana. These are the 13 codes listed below in the engine's one-byte kana code.
    Not applied when the player has set the clause's length (the conversions HENKAN_FIRST_LEN and HENKAN_FIRST_SET,
    after the player makes the first clause longer or shorter). It runs each time the player converts. In: `c`, the
    character. Out: 1 when it cannot begin a clause, 0 when it can.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00245B50
 int not_bhead(int c) {
     if (henkan_mode == HENKAN_FIRST_LEN || henkan_mode == HENKAN_FIRST_SET) {
@@ -80,9 +77,7 @@ int not_bhead(int c) {
 /* Collects every candidate (word choice) for the clause the player is working on, for the candidate list. Each clause
    record of that length brings its own dictionary words; all are merged into one list in order of rank (words used
    recently first).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00245FC0
 void all_kouho(void) {
     KH *kh;
@@ -128,9 +123,7 @@ void all_kouho(void) {
 
 /* Fetches every word for one possible reading of a clause and makes a candidate from each. In: `b`, the reading. Out:
    the candidates; the kana as typed when there is no word; 0 when memory ran out.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002460E0
 KH *get_kouholist(BS *b) {
     int cnt;
@@ -188,9 +181,7 @@ none:
 /* Replaces the candidates of the clause the player is working on with the typed characters themselves, written in a
    chosen form (written by trans_roman). The typing screen uses it for the "make this katakana" style of keys. In:
    `mode`, the form (trans_roman's modes 1 to 6).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00246590
 void khmem_raw(int mode) {
     HCHAR *h;
@@ -204,9 +195,7 @@ void khmem_raw(int mode) {
    then the kana as typed. A candidate that would show the same text as one already listed is dropped. (MH1's name
    says merge sort; it takes the best waiting candidate again and again, kh_merge_getone.) In: `pos`, where the clause
    starts; `list`, the lists of waiting candidates.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002465F0
 void kh_mergesort(int pos, KL *list) {
     KH *head;
@@ -230,9 +219,7 @@ void kh_mergesort(int pos, KL *list) {
 /* Starts the record of texts a clause's candidates already show, used to drop repeats (kept in wdsbuf): for each
    candidate, one byte giving the text's length, then the text. In: `pos`, where the clause starts; `k`, its first
    candidate.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00246790
 void kh_append_init(int pos, KH *k) {
     int n;
@@ -250,9 +237,7 @@ void kh_append_init(int pos, KH *k) {
 /* Adds a candidate to the end of a clause's list, unless the list already shows the same text; then the candidate's
    memory is given back. In: `pos`, where the clause starts; `head`, `tail`, the list's first and last records; `k`,
    the candidate.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00246840
 void kh_append(int pos, KH **head, KH **tail, KH *k) {
     int n;
@@ -283,9 +268,7 @@ void kh_append(int pos, KH **head, KH **tail, KH *k) {
 
 /* Says whether a text is already among those a clause's candidates show (the record kh_append_init starts). In: `s`,
    `n`, the text and its length in bytes. Out: 1 when it is, 0 when not.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00246960
 int exist_kouho(u8 *s, int n) {
     u8 *p;
@@ -305,9 +288,7 @@ int exist_kouho(u8 *s, int n) {
 /* Works out how wide a candidate is in the candidate window, in half-width columns (a half-width letter takes one, a
    kanji or full-width kana two): its word, plus two columns for each typed kana it leaves as typed. A candidate shown
    as typed (flag 0x80, see null_kouho) is two columns for each kana. In: `k`, the candidate. Out: the width.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00246B20
 int kh_length(KH *k) {
     int n;

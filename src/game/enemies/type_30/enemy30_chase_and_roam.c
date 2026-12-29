@@ -5,10 +5,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "ver.h"
@@ -31,11 +28,7 @@ void Enemy30_SwingTurn(Thing *t, s16 yaw, s32 limit);
 /* Action 1, step 6: the enemy runs at its target (animation 4), weaving from side to side as it goes, until its wait
    runs out or it is within 150 game units. Then it chooses again.
 
-   When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing. */
 void Enemy30_ChaseTurn(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -72,11 +65,7 @@ void Enemy30_ChaseTurn(Thing *t) {
 /* Action 1, step 4: the enemy stands (animation 0) until its wait runs out, then chooses again. Coming from getting up
    (action 4, step 1), it is first moved 17 game units to its side so it stands where the getting-up animation left it.
 
-   When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing. */
 void Enemy30_StandAndWait(Thing *t) {
     Vec3 offset;
 
@@ -86,10 +75,10 @@ void Enemy30_StandAndWait(Thing *t) {
         switch_motion_with_action_blend(t, 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->prevAct[0] == 4 && t->prevAct[1] == 1) {
-            /* The offset (gEnemy30ChaseOffset: 17 game units to its side) turned to its heading; angles run 0 to
+            /* The offset (gEnemy30GetUpOffset: 17 game units to its side) turned to its heading; angles run 0 to
                65535 for a full turn, and kTwoPi turns that into the turn tool's units (two pi, about 6.28, to a full
                turn). Last frame's position moves too, so it does not look like a step. */
-            offset = gEnemy30ChaseOffset;
+            offset = gEnemy30GetUpOffset;
             flvecRotY((f32 *)&offset, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
             Vec3_Add(t->pos, t->pos, (f32 *)&offset);
             *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
@@ -108,10 +97,7 @@ void Enemy30_StandAndWait(Thing *t) {
    does something else at random. If it finds a target first, it chooses what to do about it.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Enemy30_Roam(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -124,8 +110,8 @@ void Enemy30_Roam(Thing *t) {
             t->timer2 = 60 / gFrameStep;
             t->unkC37 = random_number(1) & 1;
         }
-        /* the direction it roams: a random -15 to 16 angle units off its heading; with 0x10000 to a full turn that
-           is almost straight ahead */
+        /* the direction it roams, off its heading: act[3] is an unsigned byte, so -15 to 16 becomes 0 to 16 or 241 to
+           255; with 0x10000 to a full turn, all almost straight ahead */
         t->act[3] = (random_number(1) & 0x1F) - 0xF;
         break;
     case 1:

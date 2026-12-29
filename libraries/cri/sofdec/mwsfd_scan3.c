@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfd_scan3.c */
 /* CRI Sofdec player library: starting it, and the Sofdec library's error function.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfd.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/stdio_2.h"
 #include "cri/string_2.h"
@@ -13,9 +12,7 @@
    TV pictures a second, a new movie picture every TV picture, shown one TV picture later). It also switches off the
    library's "decoding job running" mark and its lock word. Extra-data reading and the "pause border" setting start
    switched on (1). mwPlyInitSfdFx calls it once, when the movie library starts up at the start of the game.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfd.c mwsflib_InitLibWork
 void mwsflib_InitLibWork(MwsfdInitPrm *iprm) {
     MwsfdWork *work = MWSFLIB_GetLibWorkPtr();
@@ -37,7 +34,7 @@ void mwsflib_InitLibWork(MwsfdInitPrm *iprm) {
         prm->decSvr = 0;
     }
     work->picUsrEnable = 1;
-    work->waitSvrOnStart = 1;
+    work->pauseBdr = 1;
 }
 
 extern char D_00220AE8[]; /* "E1122611 mwPlyInitSfdFx: iprm is NULL." */
@@ -57,9 +54,7 @@ int mwPlySfdInit(int arg);
    converter) and gives the library's regular jobs to CRI's job system; later calls are only counted. In: `iprm`, the
    settings (TV pictures a second and display rhythm); none is an error ("iprm is NULL"). A file reader that will not
    start stores error code -101 and is reported.
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/mwsfd.c mwPlyInitSfdFx
 void mwPlyInitSfdFx(MwsfdInitPrm *iprm) {
     if (iprm == 0) {
@@ -116,9 +111,7 @@ char *SFD_GetSceErrMessage(void *sfd);
    places, builds a readable message for that code, and hands the message to the library's error path. The count
    stops at 15: the first 15 codes stay, and every later code overwrites the 16th place. It is given to each decoder
    when the movie library starts and when a movie player is made; the decoder calls it on every error.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfd.c MWSFLIB_SfdErrFunc
 void MWSFLIB_SfdErrFunc(void *obj, int code) {
     MwsfdPly *ply;
@@ -145,7 +138,8 @@ void MWSFLIB_SfdErrFunc(void *obj, int code) {
     }
     /* Build the message for the code: -2 and -3 are bad movie data ("DATA ERROR"); 0xFF000F40 is a decoder fault,
        with the console's own fault text added (up to 105 letters); 0xFF000F17 and 0xFF000F18 are a picture size set
-       too small; 0xFF000F1C is a picture too big for the data rate set; any other code gets "SFD ERROR" and the code. */
+       too small; 0xFF000F1C is a picture too big for the data rate set; any other code gets "SFD ERROR" and the
+       code. */
     switch ((unsigned int)code) {
     case -3:
     case -2:

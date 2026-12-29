@@ -85,8 +85,15 @@ void CngSessionStart_online(CNGP2P *p);
 s32 CngSessionStatGet(CNGP2P *p);
 f32 CngSessionTimeGet(CNGP2P *s);
 void CpInetDelayThread(int ms);
-s16 CpInetDnsGetTicket(char *name);
-s16 CpInetDnsReleaseTicket(s16 id);
+/* What the two ticket functions return: the US and PAL builds keep the wrapper's result in a full word. */
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
+typedef s32 DnsTicketResult;
+#else
+typedef s16 DnsTicketResult;
+#endif
+
+DnsTicketResult CpInetDnsGetTicket(char *name);
+DnsTicketResult CpInetDnsReleaseTicket(s16 id);
 s32 CpInetGetStatus(void);
 void CpInetHttpInitialize(void);
 void CpInetHttpSignalThread(void);
@@ -109,7 +116,7 @@ void InetSramInitialize(void);
 extern int Inet_rpc_sema[4];
 void LobbyToMcsInit(s8 num, s8 me, char *name);
 void LobbyToMcsInitSocket(s32 sock);
-extern struct NetAuthCfg Ppp_dial_param; /* the dial type (flag) and the dial prefix; capcom/net_tcp.h */
+extern struct NetDialParam Ppp_dial_param; /* the dial type and the outside line text; capcom/net_tcp.h */
 extern s32 UsbDeviceNum;
 extern CNGLIB cng_net_lib_w;
 s32 common_error(s32 result);

@@ -37,7 +37,7 @@ stateDiagram-v2
     any --> a3 : a hit, Zombie_ReactToHit, Zombie_EnterHitReaction
     a2 --> a1 : Zombie_GrabC, step 0x1C
     a2 --> a4 : Zombie_StepBackAndDie, step 8
-    a3 --> a4 : Zombie_RecoverFromHit, step 2 or 0xB
+    a3 --> a4 : Zombie_FallFromHit, step 2 or 0xB
     a3 --> a1 : Zombie_ChooseAfterGetUp
     a4 --> a1 : Zombie_GetUpBlend, step 0
     a4 --> a10 : Zombie_RespawnAtRoomPoint
@@ -70,9 +70,9 @@ Each row is one moment of its life, in the order a player meets them, with where
 | It chases you | 1, step 4 | `Zombie_Chase` | The zombie walks after its target. |
 | It attacks | 2, step 3, 6, 9 or 12 | `Zombie_ChooseActionByTargetHeight` | It turns and grabs or swipes at you; File 1's grab holds are steps 0, 1 and 2 (`Zombie_GrabA`, `Zombie_GrabB`, `Zombie_GrabC`). |
 | It is hurt | 3, step 2, 3, 6 or 8 | `Zombie_EnterHitReaction` | It flinches or staggers; the step depends on its kind and how hard the hit was (`hitStrength`). |
-| It falls | 3, step 2 | `Zombie_RecoverFromHit` | It plays its recovery motion, then goes down (action 4): step 0xB when it is dead and will come back, else step 2. |
+| It falls | 3, step 2 | `Zombie_FallFromHit` | It plays its recovery motion, then goes down (action 4): step 0xB when it is dead and will come back, else step 2. |
 | It gets up | 4, step 0xC | `Zombie_GetUpBlend` | It gets up and goes back to idling (action 1, step 0). |
-| It dies | 3, step 2 or 3, then 4, step 0xB | `Zombie_RecoverFromHit, Zombie_ReactByHitSide` | When `Zombie_IsDeadToRespawn` says it is dead and will come back, it goes down at action 4, step 0xB (`Zombie_RelocateOtherPose`). |
+| It dies | 3, step 2 or 3, then 4, step 0xB | `Zombie_FallFromHit, Zombie_ReactByHitSide` | When `Zombie_IsDeadToRespawn` says it is dead and will come back, it goes down at action 4, step 0xB (`Zombie_RelocateOtherPose`). |
 | It comes back | 4, step 10 or 11 | `Zombie_Relocate, Zombie_RelocateOtherPose` | A dead zombie whose enemy set has respawn byte 1 fades out of play and later comes back elsewhere, through action 10. |
 
 ## Every action and step
@@ -171,9 +171,9 @@ Source: File 1: `gZombieHurtSteps` in `src/game/enemies/zombie/substeps_f1.c`; F
 |---|---|---|---|
 | 0 (0x0) | `Zombie_Flinch` | same | Action 3 (hit reaction), step 0: binds the zombie's cached target and plays the motion its action argument names, then picks what to do next when the motion ends. |
 | 1 (0x1) | `Zombie_PlayFallBySide` | same | Action 3 (hit reaction): binds the zombie's cached target and plays the fall motion for the side it was hit on, then picks what to do next. |
-| 2 (0x2) | `Zombie_RecoverFromHit` | `Zombie_FallAction` | File 1: Action 3 (hit reaction): plays its recovery motion, then sends it to action 4 (down) by its health when the motion ends. File 2: Action handler of a fall: clears flag 8 of the enemy's set. |
+| 2 (0x2) | `Zombie_FallFromHit` | `Zombie_FallAction` | File 1: Action 3 (hit reaction): plays its recovery motion, then sends it to action 4 (down) by its health when the motion ends. File 2: Action handler of a fall: clears flag 8 of the enemy's set. |
 | 3 (0x3) | `Zombie_ReactByHitSide` | `Zombie_FallActionFromStart` | File 1: Action 3 (hit reaction): plays the stagger motion for the side it was hit on, then the recovery motion, and sends it to action 4 (down) by its health. File 2: The same steps as Zombie_FallAction, with motion 0x11 from its first frame. |
-| 4 (0x4) | `Zombie_StandUp` | `func_0067C850` | Plays recovery motion 0x25 (unkBA3 == 2) or 0x26, adjusts slope posture past frame 100, and routes to the matching step of action 4 by health and enemy-set status. (File 2: no C yet) |
+| 4 (0x4) | `Zombie_FallDownAfterHit` | `func_0067C850` | Plays recovery motion 0x25 (unkBA3 == 2) or 0x26, adjusts slope posture past frame 100, and routes to the matching step of action 4 by health and enemy-set status. (File 2: no C yet) |
 | 5 (0x5) | `Zombie_PlayHitMotion` | `Zombie_ThrownOff` | File 1: Action 3 (hit reaction), step 5: plays its hit motion, then picks what to do next. File 2: Action handler for a hit reaction: step 0 starts motion 0x2C (when the timer at 0xE is set) or 0x21; step 1 runs the animation and, when it ends, enters action 4 step 1 (health left), 0xA (Zombie_IsDeadToRespawnB true) or 0; when the motion reaches the frame in 0x10 the actor loses 500 health, down to 1, and the effect starts. |
 | 6 (0x6) | `Zombie_StartDownMotion` | `Zombie_PlayMotion3FThenEnd` | File 1: Action 3: sets its recovery flags, plays its first falling motion, then goes down (action 4, step 8). File 2: Starts motion 0x3F, then routes the actor to its authority handler when the animation ends. |
 | 7 (0x7) | `Zombie_LieForTenUpdates` | `Zombie_StartDownMotion` | File 1: Plays its lying motion for ten updates, then picks what to do next. File 2: Action 3: sets its recovery flags, plays its first falling motion, then goes down (action 4, step 8). |
@@ -211,15 +211,15 @@ Source: File 1: `gZombieHiddenSteps` in `src/game/enemies/zombie/step_tables_f1.
 | 2 (0x2) | `Zombie_WaitThenEnterByDoor` | same | Action 5, hidden wait: copies the values of its enemy set, stays hidden until the set is ready, waits the set's seconds, then saves its state and starts action 7, step 6 (the door). |
 | 3 (0x3) | `Zombie_WaitForRelease` | same | The zombie waits hidden at its set's place until the set releases it, then plays the motion of the door it stands at, or starts its first action. |
 | 4 (0x4) | `Zombie_WaitForSetThenGetUp` | same | Waits in its lying motion until its enemy set may start, then, after the set's seconds, gets up (action 4, step 0xC). |
-| 5 (0x5) | `Zombie_WaitForSetThenDown` | same | Waits in its other lying motion until its enemy set may start, then, after the set's seconds, starts action 4, step 1. |
+| 5 (0x5) | `Zombie_WaitForSetThenGetUpPoseA` | same | Waits in its other lying motion until its enemy set may start, then, after the set's seconds, starts action 4, step 1. |
 | 6 (0x6) | `Zombie_WaitForSetThenStand` | same | Action 5, step 6: stays still in its waiting motion until its enemy set may start, then, after that set's delay in seconds, starts action 4, step 5. |
-| 7 (0x7) | `Zombie_WaitForSetThenDownVariant` | same | Waits in one of two lying motions (its parameter picks) until its enemy set may start, then, after the set's seconds, starts action 4, step 6. |
+| 7 (0x7) | `Zombie_WaitForSetThenGetUpPoseD` | same | Waits in one of two lying motions (its parameter picks) until its enemy set may start, then, after the set's seconds, starts action 4, step 6. |
 | 8 (0x8) | `Zombie_HoldUntilReleased` | `Zombie_WaitThenTurnAround` | File 1: The zombie holds the first frame of its motion until its enemy set is released, then plays it out and turns round. File 2: Action handler: step 0 starts motion 0x18, step 1 waits for the flag of the actor's enemy set and takes its delay from the set, step 2 counts the delay down, and step 3 waits for the animation, turns the actor half a circle, starts motion 0 and saves its prior state. |
 | 9 (0x9) | `Zombie_WaitLyingThenRise` | `Zombie_AppearWithEffect` | File 1: Action 5, step 9: hidden until its enemy set may start; then it lies in its lying motion, from a random frame, for that set's delay and gets up (action 4, step 4). File 2: Action handler: step 0 hides the actor and starts motion 0x2F at a random frame below 70; step 1 waits for the flag of the actor's enemy set, then shows the actor, starts the attached effect and takes its delay from the set; step 2 counts the delay down and enters action 4 step 4. |
 | 10 (0xA) | `Zombie_WaitThenFallIn` | `Zombie_WaitAtFixedSpot` | File 1: Action 5, hidden wait: waits for its enemy set and the set's seconds, then plays two motions in view of the players and goes to action 4, step 0xC. File 2: Action handler: step 0 starts motion 0x42 and puts the actor at z 9410; step 1 waits for the flag of the actor's enemy set and takes its delay from the set; step 2 counts the delay down; step 3 clears flag 8, runs the animation and saves the actor's prior state when it ends. |
-| 11 (0xB) | `Zombie_SetFlagAndLeave` | same | The zombie plays its two leaving motions, waits for its set to release it, sets the event flag its parameters name and goes on to its next action. |
-| 12 (0xC) | `Zombie_WaitForSetThenWalk` | same | Waits in its other lying motion until its enemy set may start, then, after the set's seconds, goes to action 1, step 9; it also tells the other players. |
-| 13 (0xD) | `Zombie_WaitForSetThenReach` | same | Starts its lying motion and goes straight to lying in wait (action 1, step 0x1E); its later sub-steps wait for its enemy set and the set's seconds, then start the reaching grab (action 2, step 5). |
+| 11 (0xB) | `Zombie_SetFlagThenGetUp` | same | The zombie plays its two leaving motions, waits for its set to release it, sets the event flag its parameters name and goes on to its next action. |
+| 12 (0xC) | `Zombie_WaitForSetThenReach` | same | Waits in its other lying motion until its enemy set may start, then, after the set's seconds, goes to action 1, step 9; it also tells the other players. |
+| 13 (0xD) | `Zombie_StartLyingInWait` | same | Starts its lying motion and goes straight to lying in wait (action 1, step 0x1E); its later sub-steps wait for its enemy set and the set's seconds, then start the reaching grab (action 2, step 5). |
 | 14 (0xE) | `Zombie_AppearAfterDelay` | `Zombie_WaitThenWalkIn` | File 1: Action 5, hidden wait: stays hidden until its enemy set is released, shows itself and waits the set's seconds, then plays motion 8 for params[5] x 10 frames and ends the action (Enemy_EndAction picks what its kind does next). File 2: Action handler: step 0 hides the actor and starts motion 1; step 1 waits for the flag of the actor's enemy set, then shows the actor, starts the attached effect and takes its delay in seconds from the set; step 2 counts the delay down and starts motion 3 for a time set by the byte at 0xBC9; step 3 runs the animation and counts down before handing over to the category control handler. |
 | 15 (0xF) | `Zombie_ComeOutOfDoor` | `func_0067FE80` | File 1: A zombie comes into the room through its door. File 2: Action 5, step 0xF: does nothing in File 2. |
 | 16 (0x10) | `Zombie_HideThenReturnToStandSpot` | `func_0067FE90` | File 1: A zombie leaves, and comes back at its standing place. File 2: Action 5, step 0x10: does nothing in File 2. |

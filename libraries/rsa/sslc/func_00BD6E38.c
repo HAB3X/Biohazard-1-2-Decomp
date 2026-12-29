@@ -14,8 +14,7 @@
    public and a secret key, DH lets two sides agree a shared key over an open line; object number (NID): SSL-C's own
    number for one standard name, such as an algorithm or a certificate field; error report a/b/c: a note kept in a list
    for a developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more
-   is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -83,9 +82,7 @@ extern int i2d_X509_SIG(X509_SIG *a, unsigned char **pp);
    its method, then signs that. Out: 1, or 0 with an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in func_00BC65C0.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BC65C0.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BD6E38.c func_00BD6E38
 int rsa_sign_cb(int type, unsigned char *m, unsigned int m_len, unsigned char *sigret, unsigned int *siglen, RSA *rsa) {
     X509_SIG sig;

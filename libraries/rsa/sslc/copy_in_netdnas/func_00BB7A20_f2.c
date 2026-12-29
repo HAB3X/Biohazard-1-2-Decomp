@@ -13,8 +13,7 @@
    - look-up table (hash table): a table that finds an entry fast through a number worked out from the entry (its
      look-up number).
    - @bug: a mistake in the original code, kept because the game has it.
-   Longer explanations: libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   Longer explanations: libraries/README.md. */
 #include "http/object_names.h"
 
 extern LHASH *D_00742490;                           /* the name table */
@@ -30,9 +29,7 @@ extern void func_006E0178(void *memory);            /* likely Free */
    release function the library keeps for that kind (if any) is called on the old entry's data, then the old entry is
    freed. Out: 1, or 0 on failure.
    Likely library name: OBJ_NAME_add (the same code as File 1's copy, SSLeay's o_names.c function).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BB7A20.c func_00BB7A20
 int func_006D7148(char *name, int type, char *data) {
     void (*f)();

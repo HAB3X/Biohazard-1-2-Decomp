@@ -66,7 +66,7 @@ void Char_StepFallToDeath(struct ActorF2 *o) {
             o->rootMove[0] = 0.0f;
             o->rootMove[1] = 0.0f;
             o->rootMove[2] = 0.0f;
-            func_00590380(o);
+            InteractionJob_FinishForPlayerF2(o);
             o->unkBB8 |= 0x140;
             o->hp = 0;
             Char_DropHeldItems((DrawObjFull *)o, 0);

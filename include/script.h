@@ -22,7 +22,7 @@ typedef struct {
     s32 unkD0;
     s32 unkD4;
     u8 unkD8[VER(8, 0x18)]; /* 0xD8: File 2 has 16 more bytes before cur */
-    u8 unkE0;
+    u8 weMove;          /* 0xE0 (File 2: 0xF0): 1 once a script sends our own player on (op 0x69) */
     s8 cur;             /* 0xE1 (File 2: 0xF1): the thread running */
     u8 unkE2[0xE];
 } ScriptVM;             /* 0xF0 (File 2: 0x100) */

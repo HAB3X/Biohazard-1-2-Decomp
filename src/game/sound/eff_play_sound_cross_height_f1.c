@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > sound > eff_play_sound_cross_height_f1.c */
-/* Room sound tasks that follow a room model and play a sound by its height, File 1.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Room sound tasks that follow a room model and play a sound by its height, File 1. */
 
 #include "common.h"
 #include "object.h"
@@ -27,11 +24,7 @@ extern Obj250L *gRoomModelList;
    0x17 or 0x1D: the task's own byte picks one of the list). With no such model in the room the task ends.
 
    When the game runs it: once a frame while the task lives. In: e, the task. Out: nothing.
-   Pieces (act[0]): 0 find the model, running on into 1; 1 follow and play; 2 end.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Pieces (act[0]): 0 find the model, running on into 1; 1 follow and play; 2 end. */
 void emit_random_sound_below_height(Obj250L *e) {
     Obj250L *target;
     f32 at[3];
@@ -87,11 +80,7 @@ u16 *D_00708208[3] = { D_0023B340, D_0023B348, D_0023B350 };
    units). You hear it as the model goes down past that point. With no such model in the room the task ends.
 
    When the game runs it: once a frame while the task lives. In: fxIn, the task. Out: nothing.
-   Pieces (step): 0 find the model, running on into 1; 1 follow and play; 2 end.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Pieces (step): 0 find the model, running on into 1; 1 follow and play; 2 end. */
 void Eff_PlaySoundCrossHeight(Obj250L *fxIn) {
     HeightCrossFx *e = (HeightCrossFx *)fxIn;
     Obj250L *target;

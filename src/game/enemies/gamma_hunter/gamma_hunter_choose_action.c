@@ -4,10 +4,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
-   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -29,8 +26,8 @@ s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended 
 /* Picks the gamma hunter's next action toward its target.
    With interest in the target under 250 (interest is a score from 0 to 8191 of how much it wants that player) it moves
    about instead (GammaHunter_StartMoving). Next GammaHunter_TryLeapByWater may switch it to a leap across the water's
-   edge. Then the game's shared reaction test (Enemy_ChooseAnswerToTarget, with its
-   view 0x3FFC wide, about a quarter turn, rule set 0x11 and a near range of 120 game units) answers:
+   edge. Then the game's shared reaction test (Enemy_ChooseAnswerToTarget, with its view 0x3FFC wide, about a quarter
+   turn, seen from bone 0x11 of its skeleton, and a near range of 120 game units) answers:
      1 walk on (chase, step 4);
      2 (File 1 only) stand (step 3);
      3 stand if the target is within 120 game units, else chase;
@@ -39,14 +36,11 @@ s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended 
        less and stands within 20 game units of its height, else the swipe (step 7) when the target is within 120 game
        units and within 110 of its height (or crouching, motion kind 0x31), else stand;
      anything else: stand.
-   A move toward a target within 200 game units that is more than about a sixth of a turn to the side (0x3000) turns
-   first (step 5, keeping the chosen step in act[3]).
-   File 1 also never grabs a target with status bit 0x800000 (not known yet); both need both of them on ordinary floor
-   (Enemy_BothOnUnmarkedFloor).
-   Runs whenever a step ends or it spots a target; you see it decide to chase, grab or swipe.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   A move toward a target within 200 game units that is more than about 67 degrees to the side (0x3000) turns first
+   (step 5, keeping the chosen step in act[3]).
+   File 1 also never grabs a target with status bit 0x800000 (not known yet). A grab also needs both of them on
+   ordinary floor (Enemy_BothOnUnmarkedFloor); File 1 checks that only for the grab on land.
+   Runs whenever a step ends or it spots a target; you see it decide to chase, grab or swipe. */
 void GammaHunter_ChooseAction(Thing *t) {
     DrawObjFull *p = t->target;
     f32 dy;
@@ -151,10 +145,7 @@ void GammaHunter_ChooseAction(Thing *t) {
 
 /* Starts the given action at the given step, from its first piece, and sets that step's timers; online, it tells the
    other players' machines.
-   Called whenever a step ends or a hit lands, from nearly every gamma hunter step.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called whenever a step ends or a hit lands, from nearly every gamma hunter step. */
 void GammaHunter_StartAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -171,10 +162,7 @@ void GammaHunter_StartAction(Thing *t, s32 act, s32 step) {
    yet). The blend depends on the action and on which motion it leaves. A motion that is already playing just plays on
    by one frame.
    In: motion, the motion number; start, the animation frame to start on.
-   Called by every step that changes its motion; you see one movement flow into the next.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by every step that changes its motion; you see one movement flow into the next. */
 void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
@@ -233,12 +221,8 @@ void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start) {
    with a chance of 7 in 10 in water (3 in 10 it pauses again) and 9 in 10 on land.
    Called when it loses interest in its target or a wait runs out (GammaHunter_ChooseAction, the turn and idle steps,
    GammaHunter_WalkRoute); you see it wander off.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in gamma_hunter_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in gamma_hunter_f2.c. */
 void GammaHunter_StartMoving(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];

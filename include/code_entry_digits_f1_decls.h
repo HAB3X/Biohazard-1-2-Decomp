@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > code_entry_digits_f1_decls.h */
+/* FILE 1 ONLY | include > code_entry_digits_f1_decls.h */
 #ifndef CODE_ENTRY_DIGITS_F1_DECLS_H
 #define CODE_ENTRY_DIGITS_F1_DECLS_H
 

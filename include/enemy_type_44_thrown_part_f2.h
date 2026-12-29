@@ -21,7 +21,7 @@ extern const SixPartSizes D_007503E0;
 extern const SixPartSizes D_00750400;
 extern const SixPartSizes D_00750420;
 
-void Sound_StartFromBank();
+void Attack_StartFromList();
 void flvecApplyMat33(void *out, void *v, void *m);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
@@ -34,7 +34,7 @@ void Actor_SetTrackRestartMarks();
 void Effect_SpawnSpill(ActorF2 *o, Vec3 *at, s32 kind);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 
-s16 Enemy44_AimThrow(ActorF2 *o, f32 *out, f32 dist);
+s16 Enemy44_AimThrow(ActorF2 *o, f32 *out, f32 height);
 void Enemy44_StepThrownPart(ActorF2 *o);
 
 #endif

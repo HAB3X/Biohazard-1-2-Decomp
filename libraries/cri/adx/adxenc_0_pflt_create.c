@@ -4,33 +4,8 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
    Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
    measurement of the sound wave (tens of thousands make a second).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-
-typedef struct IirFilt IirFilt;
-
-typedef struct PredictFilt {
-    char used;                  /* 0x00 */
-    char rsv1;                  /* 0x01 */
-    short rsv2;                 /* 0x02 */
-    short k0;                   /* 0x04 */
-    short k1;                   /* 0x06 */
-    short d0;                   /* 0x08 */
-    short d1;                   /* 0x0a */
-    short d0_0;                 /* 0x0c */
-    short d1_0;                 /* 0x0e */
-    short d0_1;                 /* 0x10 */
-    short d1_1;                 /* 0x12 */
-    int nsmpl;                  /* 0x14 */
-    short rsig[32];             /* 0x18 */
-    signed char rsig_q[32];     /* 0x58 */
-    int max;                    /* 0x78 */
-    short gain;                 /* 0x7c */
-    char pad126[2];
-    double dgain;               /* 0x80 */
-    IirFilt *iflt;              /* 0x88 */
-    char pad140[4];
-} PredictFilt;
+   The words these comments use are explained in libraries/README.md. */
+#include "cri/adxenc.h"
 
 PredictFilt adxsje_prdflt_obj[16] = {0};
 
@@ -40,9 +15,7 @@ IirFilt *iirflt_create(void);
    works out, for each sound value, how far it is from the guess; those differences are what ADX stores.) Out: the
    worker, or 0 when none is free.
    ADXSJE_Create and ADXSJE_SetBlkSmpl call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxenc.c pflt_create
 PredictFilt *pflt_create(int nsmpl) {
     IirFilt *pred = iirflt_create();

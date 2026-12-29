@@ -23,10 +23,7 @@
      or stands on the floor when there is none.
    - One with no health, a running set timer (0xFF: not running) or a set marked dead lies on the floor with no health,
      in the down step it had: 2 if it was 2, else 5. The others start moving (move step 0).
-   Then it starts its resting motion, and the other players are told (message 7).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Then it starts its resting motion, and the other players are told (message 7). */
 void GiantSpider_Init(Thing *t) {
     SurfaceWalker *w = (SurfaceWalker *)t;
     u8 kind;
@@ -39,14 +36,14 @@ void GiantSpider_Init(Thing *t) {
     t->motion = -1;
     t->shadowDef = D_0023B0E8[0];
     t->hitShape = D_0023B0E8[1];
-    *(Vec4f *)&t->postureQuat = *(Vec4f *)D_0023B0E8[2];
-    *(Vec4f *)t->sphere = *(Vec4f *)&t->postureQuat;
+    *(Vec4f *)&t->bodySphere = *(Vec4f *)D_0023B0E8[2];
+    *(Vec4f *)t->sphere = *(Vec4f *)&t->bodySphere;
     *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
     t->enemyFlags |= 0xC4;
     t->enemyFlags |= 0x201;
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
-    t->unk551 = 3;
+    t->aimBone = 3;
     t->lookBone = 3;
     ENEMY_KNOCKS(t)[0].state = 0;
     ENEMY_KNOCKS(t)[1].state = 0;

@@ -4,18 +4,14 @@
    and writes it to an output). The DNAS check (Sony's disc and network check, run before File 2 goes online) packs
    its data in this layout; the player sees only the check's progress. File 2's copy of netdnas's code; the matching
    C came from Pro Evolution Soccer 6's decomp (the // src: tag). Words such as packed item and pool are explained in
-   libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   libraries/README.md. */
 
 #include "rcom/netdnas_bsafe.h"
 
 /* Sets up a packing job that writes to a given output: clears its 24 (0x18) bytes of counts and lists, makes its
    memory pool, and notes the output. Out: 0, or the pool's error when it cannot be made. Runs during the DNAS check,
    before it packs data. Probably RSA's ASN_EncodeCtxConstructor: netdnas's copy has that name, and the same C builds
-   these bytes.
-   Games: File 2 only.
-   Versions: Japanese. */
+   these bytes. */
 // src: PES6 src/overlays/https/func_00BEBBD8.c func_00BEBBD8
 s32 func_006BB698(AsnEncodeCtx *ctx, AsnOutStream *stream) {
     s32 status;

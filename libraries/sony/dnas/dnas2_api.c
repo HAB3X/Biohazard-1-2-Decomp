@@ -3,8 +3,7 @@
 /* netdnas: the DNAS library's public calls: the requests, shut down, abort, status and proxy (File 2: netdnas too).
    The original compiled them apart from dnas2.c: with the state getters defined in the same file the branches after
    their calls come out differently.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "dnas2.h"
 
@@ -70,9 +69,7 @@ u16 func_006C7B48(s32 arg0);
 /* Asks the disc check's worker to start an "install" check and returns at once. sceDNAS2GetStatus reports how it goes.
    Out: 0 when the request was taken. -8 when the library is not started. -3 when the worker is busy. A network check
    may refuse it with another negative number.
-   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it. */
 s32 sceDNAS2AuthInstall(void) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->status;
@@ -103,9 +100,7 @@ s32 sceDNAS2AuthInstall(void) {
 /* Asks the disc check's worker to start a check that also downloads a small piece of data from Sony's server, and
    returns at once. In: `arg0`, a record whose first number is the data's size, at most 65,535. Out: 0 when taken. -8
    library not started. -3 worker busy. -4 size too big.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 s32 sceDNAS2AuthDataDownload(u32 *arg0) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->status;
@@ -142,9 +137,7 @@ s32 sceDNAS2AuthDataDownload(u32 *arg0) {
 /* As sceDNAS2AuthDataDownload, but it can also be called while the worker is paused in the middle of a check, to hand
    it the next piece. In: `arg0`, the data record; `arg1`, whether this is the last piece. Out: 0 when taken. -8
    library not started. -3 worker neither idle nor paused. -4 size too big.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->status;
@@ -195,9 +188,7 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
    what the check is for is not known yet. In: `arg0`, the value. Out: 0 when taken. -8 library not started. -3
    worker busy.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No call to it was found in the C or
-   the disassembly yet; the game's DNAS step uses the other sceDNAS2 requests.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the disassembly yet; the game's DNAS step uses the other sceDNAS2 requests. */
 s32 func_006C1F38(s32 arg0) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->status;
@@ -232,9 +223,7 @@ s32 func_006C1F38(s32 arg0) {
    behind.
    Out: 0 when shut down, not started, or already shutting down. -3 when the worker is not idle (busy or paused).
    Another number when a lock would not delete.
-   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it. */
 s32 sceDNAS2Shutdown(void) {
     u8 *p;
     u32 i;
@@ -317,9 +306,7 @@ s32 sceDNAS2Shutdown(void) {
 
 /* Cancels the disc check in progress. The game calls it when the player backs out of the "checking" screen. Out: 0
    when the cancel was noted. -8 library not started. -6 when the worker could not be reached.
-   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it. So does dnas2_AbortThread.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it. So does dnas2_AbortThread. */
 s32 sceDNAS2Abort(void) {
     DnasThreadParam info;
     s32 ret;
@@ -357,9 +344,7 @@ s32 sceDNAS2Abort(void) {
 /* Gives the game the disc check's status: what it is doing, how far it has got, and any error. The game reads it every
    frame while the "checking" screen shows. In: `status`, where to put it. Out: 0, or -8 when the library is not
    started.
-   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it. */
 s32 sceDNAS2GetStatus(DnasStatus *status) {
     /* match: read in the declaration, and the source through a pointer set after the test */
     s32 unkC = status->unkC;
@@ -380,11 +365,9 @@ s32 sceDNAS2GetStatus(DnasStatus *status) {
 
 /* Sets the proxy the disc check should go through to reach Sony's server, or clears it. (A proxy is a go-between
    computer some networks require.) In: `mode`, 1 to set, anything else to clear; `host`, its name; `port`. Out: 0. -8
-   library not started. -5 name of 512 characters or more (the name and port are still stored, but the proxy stays
-   off).
-   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   library not started. -5 name of 512 characters or more (the name and port are still stored, and the on/off mode is
+   left as it was).
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it. */
 s32 sceDNAS2SetProxy(s32 mode, const char *host, u16 port) {
     if (D_0074412C == 0) {
         return -8;
@@ -405,9 +388,7 @@ s32 sceDNAS2SetProxy(s32 mode, const char *host, u16 port) {
 
 /* Reports the proxy the disc check is set to use. In: where to put the on/off mode, the name (up to `size` characters)
    and the port. Out: 0, or -8 when the library is not started.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 s32 sceDNAS2GetProxy(s32 *mode, char *host, u32 size, u16 *port) {
     if (D_0074412C == 0) {
         return -8;
@@ -424,9 +405,7 @@ s32 sceDNAS2GetProxy(s32 *mode, char *host, u32 size, u16 *port) {
 
 /* Asks the disc check's worker to start a check of recorded data, and returns at once. In: `arg0`, the data. Out: 0
    when taken. -8 library not started. -3 worker busy.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 s32 sceDNAS2AuthRecordData(s32 arg0) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->status;
@@ -458,9 +437,7 @@ s32 sceDNAS2AuthRecordData(s32 arg0) {
 
 /* Asks the disc check's worker to start the check made before going online, and returns at once. This is the one the
    player waits on before the online lobby opens. Out: 0 when taken. -8 library not started. -3 worker busy.
-   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it. */
 s32 sceDNAS2AuthNetStart(void) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->status;
@@ -493,9 +470,7 @@ s32 sceDNAS2AuthNetStart(void) {
    not known yet. In: `out`, where to write. Out: 4, the bytes written.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine); the message builder in
    dnasmsg_parse.c (still named by its address, func_006C53E8) calls it while it builds a message for Sony's
-   server.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   server. */
 s32 func_006C29C8(u16 *out) {
     out[0] = func_006C7B48(2);
     out[1] = func_006C7B48(5);

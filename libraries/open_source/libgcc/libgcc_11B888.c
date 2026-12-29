@@ -1,11 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > libgcc > libgcc_11B888.c */
-/* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/libgcc/libgcc_11B888.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* libgcc: turning an 8-byte whole number into a float, and a double into an 8-byte whole number.
+   From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's
+   permission): src/lib/libgcc/libgcc_11B888.c. The words these comments use are explained in libraries/README.md. */
 
 __asm__(".set nomove");
 
@@ -29,16 +26,12 @@ typedef double DFtype;
 #define DF_SIZE 53
 #define SF_SIZE 24
 
-// src: SYPHON src/lib/libgcc/libgcc_11B888.c SoftFloat_S64ToFloat
-SFtype SoftFloat_S64ToFloat(DItype u) __asm__("__floatdisf");
-
 /* Turns an 8-byte whole number into a float (a decimal number stored in 4 bytes, about 7 digits), taking care that
    rounding happens only once. The compiler puts a call to it wherever C code does that; the game never calls it by
    name.
-   Name: from Syphon Filter's decomp; libgcc's own name for it is __floatdisf.
-   Games: Both games.
-   Versions: Japanese. */
-SFtype SoftFloat_S64ToFloat(DItype u)  {
+   Name: libgcc's own; Syphon Filter's decomp calls it SoftFloat_S64ToFloat. */
+// src: SYPHON src/lib/libgcc/libgcc_11B888.c SoftFloat_S64ToFloat
+SFtype __floatdisf(DItype u)  {
   DFtype f;
 
   /* A number too big for a double to hold exactly would be rounded twice, once on the way to double and once to
@@ -67,9 +60,7 @@ __asm__(".set nomove");
 
 /* Turns a double (a decimal number stored in 8 bytes) into an 8-byte whole number with no sign (never below zero),
    dropping the fraction. A negative number gives 0. __fixdfdi calls it; the game never calls it by name.
-   Name: libgcc's own name, as Digimon World 4's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Digimon World 4's decomp has it. */
 // src: DW4 src/libgcc/libgcc2.c __fixunsdfdi
 UDItype __fixunsdfdi(DFtype a) {
     DFtype b;

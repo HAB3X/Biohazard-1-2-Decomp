@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > game flow > room change > game_phases.c */
 /* The game phases that wait or change room: 3 (through a door to the next room), 5 and 7 (the start of an online
-   game), 6 (waiting for a request to leave), and the room reload after a message. game_task.c lists every phase.
-   Games: Both games.
-   Versions: Japanese. */
+   game), 6 (waiting for a request to leave), and the room reload after a message. game_task.c lists every phase. */
 
 #include "common.h"
 #include "world_state.h"
@@ -29,10 +27,7 @@
 
 /* Loads the current room again after a message (cutscene) has played in it (GamePhase_PlayMessage): it clears the
    room's working data, then loads its models and pictures, its characters and its camera, with the "loading" mark of
-   the options record (gOptions.unk10[2]) set while it runs. The player sees the room come back as it was.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the options record (gOptions.unk10[2]) set while it runs. The player sees the room come back as it was. */
 void Room_Reload(void) {
     gOptions.unk10[2] = 1;
     Room_ClearWork();
@@ -47,10 +42,7 @@ void Room_Reload(void) {
 /* Phase 5, before an online game starts: clears the "end the scenario" request (gGame.endScenario), opens the message
    screen, starts the in-game drawing
    and goes straight on to phase 7 (the wait for the other players). Its steps 0 to 2 run on into each other in one
-   frame. GameTask_RunPhase runs it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   frame. GameTask_RunPhase runs it. */
 void GamePhase_BeforeOnlineWait(void) {
     GameState *g = &gGame;
 
@@ -72,10 +64,7 @@ void GamePhase_BeforeOnlineWait(void) {
 
 /* Tells the other players who we are as an online game starts: message 1 (8 bytes) with our player number and our
    character, costume and model. GamePhase_WaitForOnlinePlayers sends it, and again about once a second (every 32
-   frames) until every player is known.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   frames) until every player is known. */
 void OnlineStart_SendPlayerInfo(void) {
     u8 msg[8];
 
@@ -91,10 +80,7 @@ void OnlineStart_SendPlayerInfo(void) {
 }
 
 /* Sends the other players the game's random seed (message 0, its two low bytes), so every console has the same seed.
-   Only when the session is up; GamePhase_WaitForOnlinePlayers calls it once.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Only when the session is up; GamePhase_WaitForOnlinePlayers calls it once. */
 void OnlineStart_SendRandomSeed(void) {
     u8 msg[8];
 
@@ -117,7 +103,7 @@ void OnlineStart_SendRandomSeed(void) {
    0 start finding the other consoles (func_822300, an online-library function not named yet);
    1 wait until func_822330 (another, not named yet) says it is ready, then clear the list of the players'
      characters (three bytes for each player, set to 0xFF, none) and the timer;
-   2 wait until refresh_joined_player_flags names who has joined;
+   2 wait until refresh_joined_player_flags answers how many players have joined (kept in humanPlayers);
    3 send our player info;
    4 wait until every player's info has come, sending ours again every 32 frames (about a second);
    5 send the random seed;
@@ -126,10 +112,7 @@ void OnlineStart_SendRandomSeed(void) {
    7 keep the players for the game, run 3 frames and go on to phase 14 (the scenario's opening).
    From step 2 to 6 a timer runs: after 3600 frames (2 minutes at 30 a second), or on a session error (the byte
    D_0048C029 below 0), the game ends the session and goes to phase 12 (the scenario's end). You
-   see the waiting screen until everyone is in, or the game gives up.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   see the waiting screen until everyone is in, or the game gives up. */
 void GamePhase_WaitForOnlinePlayers(void) {
     GameState *g;
     s8 *p;
@@ -152,7 +135,7 @@ void GamePhase_WaitForOnlinePlayers(void) {
             D_0023BE9C = 0;
             D_0023BEA0->step++;
             D_0023BEA0->unkB6 = 0;
-            *(u8 *)&D_0023BEA0->unk62 = 0xFF;
+            *(u8 *)&D_0023BEA0->humanPlayers = 0xFF;
             for (i = 0; i < 4; i++) {
                 for (j = 2; j >= 0; j--) {
                     gPeerCharacters[i * 3 + j] = 0xFF;
@@ -161,8 +144,8 @@ void GamePhase_WaitForOnlinePlayers(void) {
         }
         break;
     case 2:
-        *(u8 *)&D_0023BEA0->unk62 = refresh_joined_player_flags();
-        if (*(u8 *)&D_0023BEA0->unk62 != 0) {
+        *(u8 *)&D_0023BEA0->humanPlayers = refresh_joined_player_flags();
+        if (*(u8 *)&D_0023BEA0->humanPlayers != 0) {
             D_0023BEA0->step++;
         }
         break;
@@ -174,7 +157,7 @@ void GamePhase_WaitForOnlinePlayers(void) {
     case 4:
         r = count_nonempty_peer_roster_slots();
         q = D_0023BEA0;
-        if (r == *(u8 *)&q->unk62) {
+        if (r == *(u8 *)&q->humanPlayers) {
             q->step++;
         } else {
             q->unkA++;
@@ -193,7 +176,7 @@ void GamePhase_WaitForOnlinePlayers(void) {
         }
         break;
     case 7:
-        save_players_to_boot_info(*(u8 *)&g->unk62);
+        save_players_to_boot_info(*(u8 *)&g->humanPlayers);
         Frame_RunSystemFrames(3);
         GamePhase_Enter(GAME_PHASE_SCENARIO_INTRO);
         break;
@@ -209,21 +192,18 @@ void GamePhase_WaitForOnlinePlayers(void) {
     if (D_0048C029[0] < 0) {
         D_0048C029[0] = -2;
         D_0023C290 = 1;
-        route_session_op_810AC0_or_812B80();
+        Session_End();
         GamePhase_Enter(GAME_PHASE_SCENARIO_END);
     }
 }
 
 /* Phase 6: waits, once a frame, for the "our character has gone" mark (D_0048BF89, which room script command 0x60
    sets when the scenario sends our character away); then sets the mark D_0048BF8B (not known yet), ends the session
-   and goes to phase 12 (the scenario's end). GameTask_RunPhase runs it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   and goes to phase 12 (the scenario's end). GameTask_RunPhase runs it. */
 void GamePhase_WaitForExitRequest(void) {
     if ((s8)D_0048BF89[0] != 0) {
         D_0048BF8B[0] = 1;
-        route_session_op_810AC0_or_812B80();
+        Session_End();
         GamePhase_Enter(GAME_PHASE_SCENARIO_END);
     }
 }
@@ -234,10 +214,10 @@ void LoadingText_Show(u8 room, u8 b, s32 c, s32 d);
 /* File 2 has its own fade check and its own versions of the two sound helpers this phase calls. */
 s32 func_1BB080(void);
 void RoomSounds_EndAndClearF2(void);
-void request_bank0_event_sound(s32 on);
+void Sound_PlayHealthStateF2(s32 on);
 #define LevelFade_IsDone func_1BB080
 #define RoomSounds_EndAndClear RoomSounds_EndAndClearF2
-#define play_health_state_sound request_bank0_event_sound
+#define play_health_state_sound Sound_PlayHealthStateF2
 #endif
 
 /* Phase 3, going through a door to the next room: the screen fades to black and the sound stops, the next room
@@ -250,11 +230,9 @@ void request_bank0_event_sound(s32 on);
    4 finish loading it and set the camera; clear the loading flag;
    5-6 two empty steps (5 runs on into 6);
    7 fade in from black and go back to phase 2 (play).
-   Name: worked out from what it does.
+
    How the games differ: File 2 has its own fade check and sound helpers (the defines above), and turns channel 0
-   down twice where File 1 also does channel 1.
-   Games: Both games.
-   Versions: Japanese. */
+   down twice where File 1 also does channel 1. */
 void GamePhase_ChangeRoom(void) {
     GameState *game = &gGame;
 
@@ -284,7 +262,7 @@ void GamePhase_ChangeRoom(void) {
         RoomSounds_EndAndClear();
         play_health_state_sound(0);
         Room_ClearForLeaving();
-        gOptions.scenario = gOptions.unk20;
+        gOptions.scenario = gOptions.nextScenario;
         gOptions.room = gOptions.nextRoom;
         gOptions.roomVariant = gWorldState.roomVariant[gOptions.nextRoom];
         game->step++;

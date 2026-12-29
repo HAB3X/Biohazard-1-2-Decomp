@@ -6,45 +6,33 @@
    faces), its action numbers (act[0] to act[3]: its current action and steps), timers, health, its target, its interest
    (how much it cares about each player), or what hit it. The enemy's set (EnemySet) is the record every console keeps
    for the enemy; the writer copies the same values into it, so an enemy made later starts right. Numbers are packed
-   (squeezed into fewer bits) to keep the message short.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (squeezed into fewer bits) to keep the message short. */
 
 #include "enemy_net_message_f1.h"
 #include "enums/actor_type.h"
 #include "enums/enemy_type.h"
 
-/* The enemy's place goes to its set.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The enemy's place goes to its set. */
 #define KEEP_POINT()            \
     set->pos[0] = o->pos[0];    \
     set->pos[1] = o->pos[1];    \
     set->pos[2] = o->pos[2]
 
-/* The enemy's place and heading go to its set.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The enemy's place and heading go to its set. */
 #define KEEP_PLACE()            \
     KEEP_POINT();               \
     set->rot[1] = o->rot[1]
 
-/* The enemy's place goes to the message, in whole numbers.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The enemy's place goes to the message, in whole numbers. */
 #define PUT_PLACE()                 \
     gNetMsg.h[2] = (s32)o->pos[0];  \
     gNetMsg.h[3] = (s32)o->pos[1];  \
     gNetMsg.h[4] = (s32)o->pos[2]
 
-/* Adds a number to the packed end of the message, in the given number of bits.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Adds a number to the packed end of the message, in the given number of bits. */
 #define PACK(v, bits) at = append_low_order_integer_bits(v, at, end, bits, &end)
 
-/* Starts the packed part of the message at byte n with the enemy's place, 18 bits for each number.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Starts the packed part of the message at byte n with the enemy's place, 18 bits for each number. */
 #define PACK_PLACE(n)           \
     end = 0;                    \
     at = &gNetMsg.b[n];         \
@@ -56,10 +44,7 @@
    and keeps in the enemy's set what the message says of its place, health and target. Each kind's case below says what
    it carries (kind numbers in hex, base 16: 0x42 is 66). An enemy a script moves writes none, nor does one whose
    "always" mark is set while it is in another room than its set's; done counts the ones written. Runs on the console
-   that runs the enemy, each time the enemy changes in a way the others must know (Enemy_SendChangedMessage).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   that runs the enemy, each time the enemy changes in a way the others must know (Enemy_SendChangedMessage). */
 void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
     EnemySet *set;
     u8 *at;
@@ -134,8 +119,8 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         EnemySet_ClearFollowFlag(set);
         break;
     case 2:
-        /* 2: hurt: health, actions, timers, heading, place and what hit it (who, how hard, where), knocked down or not.
-           */
+        /* 2: hurt: health, actions, timers, heading, place and what hit it (who, how hard, where) and how far
+           it is knocked down. */
         KEEP_PLACE();
         set->hp = o->hp;
         for (i = 0; i < 4; i++) {
@@ -163,7 +148,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         EnemySet_ClearFollowFlag(set);
         break;
     case 6:
-        /* 6: as 0, with the part of the wall it is on. */
+        /* 6: as 0, with which way the wall it is on faces. */
         KEEP_PLACE();
         set->posture = o->posture;
         for (i = 0; i < 4; i++) {
@@ -191,7 +176,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         EnemySet_ClearFollowFlag(set);
         break;
     case 7:
-        /* 7: as 1, with the part of the wall it is on. */
+        /* 7: as 1, with which way the wall it is on faces. */
         KEEP_PLACE();
         set->posture = o->posture;
         for (i = 0; i < 4; i++) {
@@ -370,7 +355,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         /* 0x1F: health, actions, timers, heading, place and posture. */
         KEEP_PLACE();
         set->hp = o->hp;
-        set->unk39 = o->unkD7B;
+        set->unk39 = o->scriptStep;
         for (i = 0; i < 4; i++) {
             gNetMsg.b[4 + i] = o->act[i];
         }
@@ -390,7 +375,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         /* 0x20: as 0x1F. */
         KEEP_PLACE();
         set->hp = o->hp;
-        set->unk39 = o->unkD7B;
+        set->unk39 = o->scriptStep;
         for (i = 0; i < 4; i++) {
             gNetMsg.b[4 + i] = o->act[i];
         }
@@ -601,7 +586,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0x11] = o->act[1];
         break;
     case 0x3E:
-        /* 0x3E: hurt: health, place, heading, action, what hit it, knocked down or not. */
+        /* 0x3E: hurt: health, place, heading, action, what hit it and how far it is knocked down. */
         KEEP_PLACE();
         set->hp = o->hp;
         PUT_PLACE();
@@ -658,7 +643,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         }
         break;
     case 0x42:
-        /* 0x42: health and whether it is dead. */
+        /* 0x42: dying: one byte (unkCE8). The set also keeps its health and that it is dead. */
         KEEP_PLACE();
         set->hp = o->hp;
         set->dead |= 1;
@@ -666,7 +651,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[4] = *(u8 *)&o->unkCE8;
         break;
     case 0x43:
-        /* 0x43: health, place, heading and action. */
+        /* 0x43: place, heading and action. The set also keeps its health. */
         KEEP_PLACE();
         set->hp = o->hp;
         PUT_PLACE();
@@ -708,7 +693,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0xC] = o->hitMotion;
         break;
     case 0x47:
-        /* 0x47: health, action, place, heading and the door it goes through. */
+        /* 0x47: action, place, heading and the door it goes through. The set also keeps its health. */
         KEEP_PLACE();
         set->hp = o->hp;
         gNetMsg.b[0xE] = o->act[0];

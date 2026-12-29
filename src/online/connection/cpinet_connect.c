@@ -14,9 +14,7 @@
       the state's step from _jump_tbl), its messages (session_message*.c, message_buffer_*.c), and the packet
       queue on top (packet_queue_*.c, the "AQ" functions) that carries the players' data.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet24.c.
-   Games: Both games.
-   Versions: Japanese. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet24.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_tcp.h"
 #include "capcom/net_connection.h"
@@ -28,10 +26,7 @@
    Connecting takes many frames (dialling, logging in, getting an address), so the lobby calls this every frame until
    it gives an answer. Out: 0 while still busy; otherwise how it ended: 2 connected, 4 stopped, 5 "dial again". The work
    is done by InetConnectAllCore (net_connection.c), given the connection's notes.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00237EF0
 s32 InetConnectAll(void) {
     return InetConnectAllCore(&InetSys.handler, &InetSys.step, &InetSys.discStep, &InetSys.timer, &InetSys.cancelHold,

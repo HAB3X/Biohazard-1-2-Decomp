@@ -1,9 +1,7 @@
 /* BOTH GAMES | online > connection > netdev_load_driver.c */
 /* Network devices: loads the driver module for the device in use.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev13.c.
-   Games: Both games.
-   Versions: Japanese. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev13.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
 #include "kernel.h"
@@ -19,10 +17,7 @@
    Sony's own adaptor, SMAP), then the Ethernet part of the network program (AVE, Capcom's network program on the
    console's second processor), and starts the main chip's line to it (rpc_initialize). The settings screens' hardware
    check (yn_hard_type_check) calls it; the player sees nothing. Out: always 1.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00233420
 int DeviceLoadDriver2(void) {
     int r;

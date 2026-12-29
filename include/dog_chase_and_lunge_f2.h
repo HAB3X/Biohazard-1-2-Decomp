@@ -26,7 +26,7 @@ s16 Geom_HeadingTo();
 s16 S16_ClampAbs(s16 v, s16 lim);
 void Enemy_UpdateChaseGoal();
 u8 Enemy_IsPlayerHidden(Thing *t, s8 player);
-void Sound_StartFromBank();
+void Attack_StartFromList();
 s32 Enemy_TakeCachedTarget();
 void Dog_PickIdleStepF2();
 void Dog_ChooseAction();
@@ -39,7 +39,6 @@ void Dog_ChooseNextAction(ActorF2 *o);
 void Dog_MoveByMotionStep(ActorF2 *o);
 
 extern Vec3 gDogBiteOffset;
-extern EnemyRowByte D_0071A074[];
 extern f32 D_0024928C;
 extern f32 D_00249298;
 

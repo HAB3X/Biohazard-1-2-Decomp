@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/libgcc/fp_bit.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libgcc/fp_bit.h"
 #include "libgcc/softfloat.h"
@@ -15,9 +14,7 @@
    Words: EXPBIAS (127) is the amount added to a stored exponent; NORMAL_EXPMIN (-126) is the smallest exponent an
    ordinary float may have; NGARDS (7) is how many spare low digits are kept for rounding; IMPLICIT_2 is the digit a
    sum that carries reaches, one place above the leading 1.
-   Name: libgcc's own name, as Digimon World 4's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: libgcc's own name, as Digimon World 4's decomp has it. */
 // src: DW4 src/libgcc/fp_bit.c __pack_f
 FLO_type __pack_f(fp_number_type *src)  {
     FLO_union_type dst;

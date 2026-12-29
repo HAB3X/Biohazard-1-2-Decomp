@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | online > game session > keeping players in step > online_f2.c */
 /* Online, File 2 only: the licker's saved-pose check (Licker_CheckSavedPose, slot 0 of the per-type table), the
-   reaction 0x2B step 0xB9 (Reaction2B_EnterStepB9) and the script command 0xE5, end if (Scr_EndIfF2).
-   Games: File 2 only.
-   Versions: Japanese. */
+   reaction 0x2B step 0xB9 (Reaction2B_EnterStepB9) and the script command 0xE5, end if (Scr_EndIfF2). */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -27,9 +25,7 @@ s32 random_number(s32 n);
    clear (the Licker's bytes at 0xBBB and 0xCE3, not named yet; the same marks as File 1's), and it is more than 10 and
    less than 500 game units from that position. Otherwise 0. In File 2 the fields still have only their places as names
    (unkCDA, unkCC8 and so on); the comments give File 1's names for the same fields (online.c).
-   Name: worked out from what it does.
 
-   Games: File 2 only.
    Versions: Japanese. File 1's test also allows movements 11 to 13 and 18 to 20. */
 s32 Licker_CheckSavedPose(ActorF2 *o) {
     f32 d;
@@ -37,7 +33,7 @@ s32 Licker_CheckSavedPose(ActorF2 *o) {
 
     if (FIELD(o, u8, 0xBBB) == 0) {
         if (FIELD(o, u8, 0xCE3) == 0) {
-            /* A position has arrived for it (File 1: hasSaved), for one of the allowed movements (savedKind). */
+            /* A position has arrived for it (File 1: savedAct), for one of the allowed movements (savedStep). */
             if (o->unkCDA[0] == 1) {
                 switch (o->unkCDA[1]) {
                 case 0:
@@ -78,10 +74,7 @@ s32 Licker_CheckSavedPose(ActorF2 *o) {
 /* Reaction2B_EnterStepB9: starts one of a character's movements, number 0xB9 (185) of action 1, and tells the other
    consoles. Which movement that is is not known yet, and so neither is the 2B (another number) in its name; the
    in-game tables of File 2 list it among the movement starters (game_extra_tables_f2.c).
-   In: t, the character.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: t, the character. */
 void Reaction2B_EnterStepB9(Thing *t) {
     /* Action 1, movement 0xB9, from its first step. */
     t->act[0] = 1;
@@ -100,10 +93,7 @@ void Reaction2B_EnterStepB9(Thing *t) {
    lines up to the matching "end if"; tests can sit inside tests, and each running script has a counter of how deep it
    is (gScriptIfDepth, one per script: D_00491291 holds the number of the script running now). This lowers that script's
    counter by one. Out: always 0. File 1's command raises the counter instead; File 1's skipping code still works with
-   that.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   that. */
 s32 Scr_EndIfF2(void) {
     gScriptIfDepth[D_00491291[0]] -= 1;
     return 0;

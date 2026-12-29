@@ -5,8 +5,7 @@
    SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9EC90.c.
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define D_00754A50 f2_D_00740850
@@ -24,9 +23,7 @@ extern int D_00754A50[8];
    then "Z" or a time-zone offset), as certificates carry. Out: 1 when it does, 0 when not. SSL-C's ASN1_UTCTIME_check:
    the disc check's list of names it shares with the secure web program (netdnas.lib.txt) gives ASN1_UTCTIME_check this
    address. That list already holds the name, so the C keeps the address name.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00B9EC90.c func_00B9EC90
 int func_006CF628(ASN1_STRING *d) {
     /* min is initialized to {0, 1, 1, 0, 0, 0, 0, 0}. */

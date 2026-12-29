@@ -10,8 +10,7 @@
    cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); session: the keys agreed with one server,
    kept so the next link can reuse them; reference count: how many parts of the program still use a record; it is freed
    when that reaches 0; stack (sk_): SSL-C's growable list of pointers; LHASH: SSL-C's hash table, which grows and
-   shrinks as entries come and go. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   shrinks as entries come and go. Other words: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssl_lifetime.h"
@@ -41,9 +40,7 @@ extern void SSLCERT_STORE_free(void *);
 /* Lets go of a secure-connection settings record: counts one user out and, when nobody is left, frees its saved
    sessions, certificate store, lists and keys.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by SSL_free and sceHTTPSClose.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by SSL_free and sceHTTPSClose. */
 // src: PES6 src/overlays/https/func_00BCE720.c func_00BCE720
 void SSL_CTX_free(SSL_CTX *ctx) {
     STACK *methods = get_sslc_global()->contextMethods;

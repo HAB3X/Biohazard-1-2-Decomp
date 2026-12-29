@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > t1_enc.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
    The TLS 1 pseudo-random function (P_MD5 xor P_SHA-1) and the handshake digest for a certificate signature.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -70,9 +69,7 @@
 /* TLS: stretches a secret into any number of bytes with one fingerprint method: a chain of keyed fingerprints over
    the seed, each round giving one fingerprint's worth of output. Out: 1, or 0 on failure.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by tls1_PRF.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by tls1_PRF. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_P_hash
 int tls1_P_hash(md, sec, sec_len, seed, seed_len, out, olen)
 EVP_MD *md;
@@ -159,9 +156,7 @@ err:
    failure.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
-   tls1_change_cipher_state, tls1_final_finish_mac, tls1_generate_key_block and tls1_generate_master_secret.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   tls1_change_cipher_state, tls1_final_finish_mac, tls1_generate_key_block and tls1_generate_master_secret. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_PRF
 int tls1_PRF(md5, sha1, label, label_len, sec, slen, out1, out2, olen)
 EVP_MD *md5;
@@ -201,9 +196,7 @@ int olen;
    fingerprint's length, or 0 on failure.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
-   table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   table of functions. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_cert_verify_mac
 int tls1_cert_verify_mac(s, in_ctx, out)
 SSL *s;

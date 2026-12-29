@@ -2,10 +2,7 @@
 /* SINGLE.BIN, File 2: which characters count as in danger. Every frame Players_UpdateDanger looks at the eight players
    and sets two yes-or-no marks in each (f2_unk1094[0] and [1], 1 yes): whether the lead player is in danger as this
    character sees it, and whether this character itself is. Partner_RollObeyAdLib (talking_f2.c) and the partner's
-   look step read them. File 1's twin is in danger_f1.c.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   look step read them. File 1's twin is in danger_f1.c. */
 #include "partner_ai_file2.h"
 #include "partner_ai_talking.h"
 
@@ -15,11 +12,9 @@
    character itself is. A character is in danger by its health
    level, by its virus level, or by being poisoned or bleeding. Runs every frame of play (30 a second); you see its
    result when a partner obeys or ignores your ad-lib.
-   Name: worked out from what it does.
+
    How the games differ: File 1 keeps one flag per player (inDanger) with rules by character and by computer control;
-   File 2 has a table per pair of characters (gPlayerDangerRules) and one of each character's own (gOwnDangerRules).
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2 has a table per pair of characters (gPlayerDangerRules) and one of each character's own (gOwnDangerRules). */
 void Players_UpdateDanger(void) {
     s32 i;
     DrawObjFull *p;

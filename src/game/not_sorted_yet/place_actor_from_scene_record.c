@@ -30,9 +30,7 @@
 
 extern u16 D_0048AFB4[][6];
 /* Says whether any bit of `mask` is on in the flag word `set` (the result is not 0 then).
-   Name: zm2283145's, a guess from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: zm2283145's, a guess from what it does. */
 static inline s32 IsFlagged(u16 set, s32 mask) {
     return set & mask;
 }
@@ -76,8 +74,8 @@ typedef struct {
     s8 unkABB;              /* 0xABB */
     Vec3 target;            /* 0xABC */
     s32 unkAC8;             /* 0xAC8 */
-    f32 unkACC;             /* 0xACC */
-    u8 padAD0[VER(0xB99, 0xBB1) - 0xAD0];
+    f32 walkOn;             /* 0xACC: how far it walks on once placed */
+    u8 padAD0[ENM_VER(0xB99, 0xBB1) - 0xAD0];
     u8 unkB99;              /* 0xB99 / 0xBB1 */
 } PlacedActor;
 
@@ -379,11 +377,8 @@ void GiantSpider_StartAction1Step8(Thing *t) {
 #define POSE_MATRIX(i) ((f32 *)(D_00470090 + ((i) << 6) + 0xB20))
 #ifdef VERSION_F1
 /* Places a character on the last kind-0 zone of a category: on its room model's pose, moved by the zone's spot
-   offset, facing the zone's way. The zone's own kind picks the action (and a wait of 168 for kinds 1 and 3, or for
-   kind 0 once the room's switch for the category is done or in mode 5).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   offset, facing the zone's way. The zone's own kind picks the action (and a walk-on distance of 168 for kinds 1 and 3,
+   or for kind 0 once the room's switch for the category is done or in mode 5). */
 void Char_PlaceAtDoor(PlacedActor *o, s32 category, s32 mode) {
     ModelZone *rec;
     ModelZone *last;
@@ -414,10 +409,10 @@ void Char_PlaceAtDoor(PlacedActor *o, s32 category, s32 mode) {
     switch (last->kind) {
     case 0:
         if (IsFlagged(D_0048AFB4[gOptions.room][0], 1 << last->category)) {
-            o->unkACC = 168.0f;
+            o->walkOn = 168.0f;
             o->action = D_0023A8F0[last->spot] + 0x1F;
         } else if ((u8)mode == 5) {
-            o->unkACC = 168.0f;
+            o->walkOn = 168.0f;
             o->action = D_0023A8F0[last->spot] + 0x1F;
         } else {
             o->action = D_0023A8F0[last->spot] + 1;
@@ -425,10 +420,10 @@ void Char_PlaceAtDoor(PlacedActor *o, s32 category, s32 mode) {
         break;
     case 1:
         if ((u8)mode == 5) {
-            o->unkACC = 168.0f;
+            o->walkOn = 168.0f;
             o->action = 0x2F;
         } else {
-            o->unkACC = 168.0f;
+            o->walkOn = 168.0f;
             o->action = 0x1A;
         }
         break;
@@ -436,10 +431,10 @@ void Char_PlaceAtDoor(PlacedActor *o, s32 category, s32 mode) {
         break;
     case 3:
         if ((u8)mode == 5) {
-            o->unkACC = 168.0f;
+            o->walkOn = 168.0f;
             o->action = 0x30;
         } else {
-            o->unkACC = 168.0f;
+            o->walkOn = 168.0f;
             o->action = 0x29;
         }
         break;
@@ -461,8 +456,8 @@ void Char_PlaceAtDoor(PlacedActor *o, s32 category, s32 mode) {
 #define SHARED_MOTIONS(o) ((o)->unkB99)
 #endif
 
-/* Places a character where the last kind-1 zone of a category says (position, facing, action and timer by the
-   zone's own kind) and sets the zone's event flag; zone kind 6 also queues reaction 11.
+/* Places a character where the last kind-1 zone of a category says (position, facing, action and walk-on distance
+   by the zone's own kind) and sets the zone's event flag; zone kind 6 also queues reaction 11.
    Both games. */
 void Actor_PlaceFromScenarioRecord(PlacedActor *o, s32 category) {
     SceneRec *rec;
@@ -501,7 +496,7 @@ void Actor_PlaceFromScenarioRecord(PlacedActor *o, s32 category) {
         o->yaw = o->unkAC8 = last->yaw;
         o->target = last->pos;
         o->pos = o->target;
-        o->unkACC = last->timer;
+        o->walkOn = last->walkOn;
         break;
     case 1:
         o->yaw = o->unkAC8 = last->yaw - 0x8000;
@@ -509,7 +504,7 @@ void Actor_PlaceFromScenarioRecord(PlacedActor *o, s32 category) {
         flvecApplyMat33(dir, &D_006D7720[SHARED_MOTIONS(o)].x, mat);
         Vec3_Add(&o->pos.x, &last->pos.x, dir);
         o->target = o->pos;
-        o->unkACC = 0.0f;
+        o->walkOn = 0.0f;
         o->unkABB = last->pose;
         break;
     case 2:
@@ -519,7 +514,7 @@ void Actor_PlaceFromScenarioRecord(PlacedActor *o, s32 category) {
         flvecApplyMat33(dir, &D_006D7780[SHARED_MOTIONS(o)].x, mat);
         Vec3_Add(&o->pos.x, &last->pos.x, dir);
         o->target = o->pos;
-        o->unkACC = last->timer;
+        o->walkOn = last->walkOn;
         break;
     case 3:
     case 5:
@@ -528,7 +523,7 @@ void Actor_PlaceFromScenarioRecord(PlacedActor *o, s32 category) {
         flvecApplyMat33(dir, &D_006D7780[SHARED_MOTIONS(o)].x, mat);
         Vec3_Add(&o->pos.x, &last->pos.x, dir);
         o->target = o->pos;
-        o->unkACC = last->timer;
+        o->walkOn = last->walkOn;
         break;
     case 6:
         o->yaw = o->unkAC8 = last->yaw;
@@ -542,10 +537,7 @@ void Actor_PlaceFromScenarioRecord(PlacedActor *o, s32 category) {
 
 /* As Actor_PlaceFromScenarioRecord, for a switch: a player takes its stand and motion by the kind of the zone; NPCs and
    enemies are put on the spot of a zone of kind 0 or 7.
-   Runs when Char_StartDoorOrPose and Switch_PlaceById call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when Char_StartDoorOrPose and Switch_PlaceById call it. */
 void Actor_PlaceAtSwitch(s32 category, PlacedActor *o) {
     SceneRec *rec;
     SceneRec *last;
@@ -581,7 +573,7 @@ void Actor_PlaceAtSwitch(s32 category, PlacedActor *o) {
             o->yaw = o->unkAC8 = last->yaw;
             o->target = last->pos;
             o->pos = o->target;
-            o->unkACC = last->timer;
+            o->walkOn = last->walkOn;
             break;
         case 1:
             o->yaw = o->unkAC8 = last->yaw - 0x8000;
@@ -589,7 +581,7 @@ void Actor_PlaceAtSwitch(s32 category, PlacedActor *o) {
             flvecApplyMat33(dir, &D_006D7720[o->unkB99].x, mat);
             Vec3_Add(&o->pos.x, &last->pos.x, dir);
             o->target = o->pos;
-            o->unkACC = 0.0f;
+            o->walkOn = 0.0f;
             o->unkABB = last->pose;
             break;
         case 2:
@@ -599,7 +591,7 @@ void Actor_PlaceAtSwitch(s32 category, PlacedActor *o) {
             flvecApplyMat33(dir, &D_006D7780[o->unkB99].x, mat);
             Vec3_Add(&o->pos.x, &last->pos.x, dir);
             o->target = o->pos;
-            o->unkACC = last->timer;
+            o->walkOn = last->walkOn;
             break;
         case 3:
         case 5:
@@ -608,7 +600,7 @@ void Actor_PlaceAtSwitch(s32 category, PlacedActor *o) {
             flvecApplyMat33(dir, &D_006D7780[o->unkB99].x, mat);
             Vec3_Add(&o->pos.x, &last->pos.x, dir);
             o->target = o->pos;
-            o->unkACC = last->timer;
+            o->walkOn = last->walkOn;
             break;
         case 6:
             o->yaw = o->unkAC8 = last->yaw;
@@ -649,9 +641,7 @@ void Actor_PlaceAtSwitch(s32 category, PlacedActor *o) {
    File 1 only. */
 #ifdef VERSION_F1
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
-   limit again on every pass, so loop-invariant motion is off.
-   Games: File 1 only.
-   Versions: Japanese. */
+   limit again on every pass, so loop-invariant motion is off. */
 void Task_SlideRoomModelAlongX(CurveTask *task) {
     PoseTab *poses = &D_470090;
     CurveKey *k;
@@ -709,9 +699,7 @@ extern CurveKey *D_0023B33C;
    File 1 only. */
 #ifdef VERSION_F1
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: as in
-   Task_SlideRoomModelAlongX, the step limit is read again on every pass.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Task_SlideRoomModelAlongX, the step limit is read again on every pass. */
 void Task_SlideRoomModelAlongY(CurveTask *task) {
     PoseTab *poses = &D_470090;
     CurveKey *k;
@@ -766,9 +754,7 @@ void Task_SlideRoomModelAlongY(CurveTask *task) {
 /* match: only level 4 gives the original's registers in the loop over the lift's groups */
 #pragma optimization_level 4
 /* Runs the lift of a puzzle room while a player is in room 62: it raises or lowers the room's models, and when its
-   time is up sets its event flag and ends.
-   Games: File 1 only.
-   Versions: Japanese. */
+   time is up sets its event flag and ends. */
 void Job_MoveRoomLift(LiftJob *job) {
     s32 *args = job->args;
     u8 *scene = D_00470090;
@@ -844,21 +830,23 @@ void Job_MoveRoomLift(LiftJob *job) {
 #endif
 
 #ifdef VERSION_F1
-/* Starts the link between this actor and the player: closes the status menu, plays sound 184, stores the actor and
-   the player in the zone of kind 1 with id 0, sets a player flag and runs the zone's function.
+/* A job that sends our player through the room's doorway zone (kind 1, id 0): closes the status menu, plays sound 184,
+   stores the room to go to (args[0]), the zone there (the player's number plus one) and the player in the zone, sets
+   player flag args[1] and runs the zone's function.
    File 1 only. */
-void Zone_StartKind1ForPlayer(Thing *t) {
+void Zone_StartKind1ForPlayer(Job *j) {
     u8 *proxy;
-    CategorySixWork *w = (CategorySixWork *)((u8 *)t + 0x60);
+    s32 *args = j->args;
 
     close_status_menu();
     request_bank2_sound_remapped(NULL, 0xB8);
     proxy = Zone_FindKind1ById(0);
-    *(s32 *)(proxy + 0x44) = w->id;
-    *(s32 *)(proxy + 0x48) = *(u8 *)0x48BF7D + 1;
-    *(DrawObjFull **)(proxy + 0x34) = &gPlayers[*(u8 *)0x48BF7D];
+    *(s32 *)(proxy + 0x44) = args[0];
+    /* match: read through a cast, or the compiler keeps the first read for the second */
+    *(s32 *)(proxy + 0x48) = *(u8 *)gGamePlayerNo + 1;
+    *(DrawObjFull **)(proxy + 0x34) = &gPlayers[*(u8 *)gGamePlayerNo];
     proxy[0x3E] = proxy[0x31];
-    PlayerFlag_Put(w->flag, 1, t->parts[12]);
+    PlayerFlag_Put(args[1], 1, j->player);
     Zone_RunKindCallback(proxy);
 }
 
@@ -892,7 +880,7 @@ s32 CodeEntry_DigitsMatch(u8 *task, u8 *code) {
 /* Fills the four entries of the code menu's table: a mark that shows which digit is selected and the glyph of each
    digit.
    File 1 only. */
-void CodeEntry_WriteGlyphs(Thing *t) {
+void CodeEntry_WriteGlyphs(CodeLockTask *task) {
     s32 i;
     u8 *tbl;
     u8 *e;
@@ -903,13 +891,13 @@ void CodeEntry_WriteGlyphs(Thing *t) {
     tbl = D_0070E2A4[0];
     for (i = 0; i < 4; i++) {
         mark = 0x37;
-        if (i == t->timer3) {
+        if (i == task->cursor) {
             mark = 0x31;
         }
         e = tbl + i * 6;
         e[8] = mark;
         base = (u16)(D_0023B370[0] << 8) | D_0023B370[1];
-        g = base + ((u8 *)t + i * 2)[0x14];
+        g = base + *(u8 *)&task->digits[i];
         e[0xA] = g >> 8;
         e[0xB] = g;
     }
@@ -935,10 +923,7 @@ void Job_PlaySoundWhenFlagSet(Job *j) {
 #ifdef VERSION_F1
 /* One frame of entering the code: a click on any arrow key; up and down turn the selected digit (0 to max, wrapping
    round), left and right move the selection (0 to 3, stopping at the ends), the confirm button goes on to the next step
-   and the cancel button goes to cancelStep. Then it writes the digits and shows message msg.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   and the cancel button goes to cancelStep. Then it writes the digits and shows message msg. */
 void CodeEntry_EditDigitsAndWriteGlyphs(struct CodeLockTask *task, s32 max, s32 cancelStep, s32 msg) {
     if (gMenuPadRepeat[0] & 0xF) {
         play_bank_sound_default(0xB, 0);
@@ -958,7 +943,7 @@ void CodeEntry_EditDigitsAndWriteGlyphs(struct CodeLockTask *task, s32 max, s32 
     } else if (D_0048C020[0] & 0x10) {
         task->step = cancelStep;
     }
-    CodeEntry_WriteGlyphs((Thing *)task);
+    CodeEntry_WriteGlyphs(task);
     Prompt_ShowMessage(msg, 1);
     Prompt_DrawLines(D_0070E2A4, 1, 1, 0x50, 0x198);
 }
@@ -982,14 +967,13 @@ void TimedText_ShowMode0(u16 id, s32 frames);
 void Job_ReleaseCameraAndPlayerFlag(void *task);
 void CodeEntry_EditDigitsAndWriteGlyphs(struct CodeLockTask *task, s32 max, s32 cancelStep, s32 msg);
 s32 CodeEntry_DigitsMatch(u8 *task, u8 *code);
-void CodeEntry_WriteGlyphs(Thing *t);
-/* Runs the four-digit code lock of camera 9: asks first, lets the player enter the digits (with a hint when event
-   flag 7 is set), then compares them with one of four codes chosen by room flags. The right code sets its event flag
-   and flag 0x97; a wrong one, a refusal or the player being busy ends the task.
-   Name: a guess from what it does, not checked.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Task_RunCodeEntryWithHint(CodeLockTask *task) {
+void CodeEntry_WriteGlyphs(CodeLockTask *task);
+/* Runs the four-digit code lock of camera 9: asks first; a yes lets the player enter the digits only once event flag 7
+   is set (before that message 0xDF shows and the job ends), then compares them with one of four codes chosen by room
+   flags. The right code sets its event flag and flag 0x97; a wrong one, a refusal or the player being busy ends the
+   task.
+   Name: a guess from what it does, not checked. */
+void Task_RunCodeEntryAfterFlag7(CodeLockTask *task) {
     s32 sel;
 
     if ((gPlayers[gGamePlayerNo[0]].status & 0x20000) ||
@@ -1007,7 +991,7 @@ void Task_RunCodeEntryWithHint(CodeLockTask *task) {
         Camera_ForceRoomCamera(task->camera, 0xFFFF);
         Prompt_StartChoice(task, 1);
         task->cursor = task->digits[0] = task->digits[1] = task->digits[2] = task->digits[3] = 0;
-        CodeEntry_WriteGlyphs((Thing *)task);
+        CodeEntry_WriteGlyphs(task);
         Prompt_ShowMessageAndConfirm(task->text, 1);
         break;
     case 1:

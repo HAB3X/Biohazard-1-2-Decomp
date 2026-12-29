@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_0_mwSfdGetStat.c */
 /* CRI Sofdec player: its state.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
@@ -14,9 +13,7 @@ extern char D_00221198[];
    state is "playing", the decoder underneath decides: its states 4 (decoding) and 6 (decoded to the end) count as
    playing, a state below 0 as failed, any other as getting ready. An invalid player gives 0, stores error code -12
    (the player is not valid) and is reported.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c mwSfdGetStat
 int mwSfdGetStat(MwsfdPly *ply) {
     int stat;

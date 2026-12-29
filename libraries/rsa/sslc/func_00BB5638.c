@@ -9,8 +9,7 @@
    fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways); cipher: one way of scrambling
    data with a key (DES, RC2 and RC4 are three); error report a/b/c: a note kept in a list for a developer (no player
    sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more is one passed up from
-   another part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   another part (2048 plus that part's number). Other words: libraries/README.md. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -81,9 +80,7 @@
    error is noted only when a working part could not be made).
    @bug: when a working part cannot be made, the record itself is never freed.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called by crypto_sslc_digest_ctx_init.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by crypto_sslc_digest_ctx_init. */
 // src: PES6 src/overlays/https/func_00BB5638.c func_00BB5638
 HmacContext *HMAC_new(void) {
     HmacContext *ctx = R_malloc(sizeof(*ctx));

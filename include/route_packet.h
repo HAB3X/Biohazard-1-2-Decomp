@@ -25,8 +25,8 @@ typedef struct {
     u8 doorModel;
     u8 prog;
     u8 step;
-    u8 flags9;
-    u8 motion;
+    u8 curve;           /* which curve (D_006ED8D0) the current move follows */
+    u8 mode;            /* 0 turn, 1 slide sideways, 2 lift, 3 slide forward */
     u8 unkB[21];
     Mat44 pose;
 } DoorSlotEntry;

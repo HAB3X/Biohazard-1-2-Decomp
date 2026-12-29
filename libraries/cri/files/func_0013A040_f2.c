@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > func_0013A040_f2.c */
 /* CRI DVCI disc files: comparing two file names.
    From a matched decomp.me scratch (decomp.me/scratch/qYgNt).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef char s8;
 typedef signed int Sint32;
 typedef char Char8;
@@ -12,9 +11,7 @@ Sint32 dvci_charicmp(s8, s8);
 
 /* Says whether two file names count as the same (capitals and slash direction aside). Out: 0 when the same, -1 when
    not. get_fp_from_fname calls it to find a file in the table of disc files.
-   Name: from Digimon World 4's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: DECOMPME qYgNt.c dvci_stricmp
 Sint32 dvci_stricmp(const Char8* a, const Char8* b) {
     Sint32 len_a = strlen(a);

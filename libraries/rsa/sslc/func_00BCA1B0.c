@@ -7,8 +7,7 @@
    ssl2_clear: resets an SSL 2 connection's state, keeping its two buffers.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCA1B0.c.
    Words: SSL, TLS, handshake: the agreed way two computers set up a scrambled link; the opening exchange of keys and
-   certificates is the handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   certificates is the handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md. */
 
 #include "http/ssl_lifetime.h"
 
@@ -16,9 +15,7 @@ extern void *memset(void *, int, u32);
 
 /* Resets a connection's SSL 2 state for a new connection, keeping its read and write areas.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BCA1B0.c func_00BCA1B0
 void ssl2_clear(SSL *ssl) {
     SSL2_CTX *state = ssl->s2;

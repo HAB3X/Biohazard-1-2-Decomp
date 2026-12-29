@@ -14,8 +14,7 @@
    - control function, command: the one function of a channel or look-up that takes every other request, picked by a
      command number.
    - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
-     must stay.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     must stay. */
 /* 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of stdin/stdout with binary data (e.g. asn1parse -inform DER <
    xxx) under Windows */
 
@@ -79,8 +78,7 @@
 #ifndef HEADER_BSS_FILE_C
 #define HEADER_BSS_FILE_C
 
-/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
-   library's own name. */
+/* The game's own copies of these two standard routines. */
 #define fseek Libc_Fseek
 #define ftell Libc_Ftell
 #include <stdio.h>
@@ -111,17 +109,16 @@ extern struct bio_file_open {
 };
 
 /* The file channel's control function: it takes every request to a file channel, picked by its command number. The
-   commands: move to a place in the file (BIO_C_FILE_SEEK, and BIO_CTRL_RESET to go back to the start), ask whether
-   the end is reached (BIO_CTRL_EOF), say where it is (BIO_C_FILE_TELL, BIO_CTRL_INFO), use a file already open
-   (BIO_C_SET_FILE_PTR), open a file by name with mode marks (BIO_C_SET_FILENAME) or by name and mode text (SSL-C's
-   own BIO_C_RCOM_SET_FILENAME_MODE), give the open file (BIO_C_GET_FILE_PTR), say or set whether freeing the channel
-   closes the file (BIO_CTRL_GET_CLOSE, BIO_CTRL_SET_CLOSE), and write out anything waiting (BIO_CTRL_FLUSH). Out: the
-   command's answer: 1 for done, 0 or -1 on failure.
+   commands: move to a place in the file (BIO_C_FILE_SEEK, and BIO_CTRL_RESET, which goes to the place given too, so to
+   the start only for 0), ask whether the end is reached (BIO_CTRL_EOF), say where it is (BIO_C_FILE_TELL,
+   BIO_CTRL_INFO), use a file already open (BIO_C_SET_FILE_PTR), open a file by name with mode marks
+   (BIO_C_SET_FILENAME) or by name and mode text (SSL-C's own BIO_C_RCOM_SET_FILENAME_MODE), give the open file
+   (BIO_C_GET_FILE_PTR), say or set whether freeing the channel closes the file (BIO_CTRL_GET_CLOSE,
+   BIO_CTRL_SET_CLOSE), and write out anything waiting (BIO_CTRL_FLUSH). Out: the command's answer: 1 for done, 0 or -1
+   on failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_ctrl
 #line 229
 

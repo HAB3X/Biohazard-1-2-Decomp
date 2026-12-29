@@ -7,16 +7,13 @@
 #include "enemy_door_and_target_steps_f2.h"
 
 /* Reaches for the door ahead: goes on when it can be opened, else pounds or waits by the state of its lock.
-   Runs as entry 2 of the table that Zombie_GoThroughDoor reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Zombie_GoThroughDoor reads. */
 void Zombie_SubstepTryDoor(ActorF2 *o) {
     Vec3 at;
     Vec3 out;
     s32 lock;
 
-    o->unkC9E = 1;
+    o->skipRootMotion = 1;
     o->moveFlags = 4;
     at.z = 70.0f;
     at.x = 0.0f;
@@ -72,10 +69,7 @@ void Zombie_SubstepTryDoor(ActorF2 *o) {
 
 /* Chooses the next step of a zombie: standing while no target interests it, turning along a wall between it and a
    target in motion, turning from a wall ahead, else walking, slower within 150 units of the target.
-   Runs as entries 0 to 10 of the table that Zombie_StartWander reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 0 to 10 of the table that Zombie_StartWander reads. */
 /* match: Geom_HeadingTo is not declared here, so that the call gives an int, which the original cuts to 16 bits. */
 void Zombie_ChooseWanderStep(ActorF2 *o) {
     Vec3 hit;
@@ -88,15 +82,15 @@ void Zombie_ChooseWanderStep(ActorF2 *o) {
     if (who == NULL) {
         return;
     }
-    o->unkBFC = o->act[0];
-    o->unkBFD = o->act[1];
+    o->prevAct[0] = o->act[0];
+    o->prevAct[1] = o->act[1];
     o->act[2] = 0;
     o->act[3] = 0;
-    if (((s16 (*)[10])o->unkC00)[o->unkC42][o->targetIndex] < 4000) {
+    if (o->interest[o->targetIsNpc][o->targetIndex] < 4000) {
         Enemy_EnterAction(o, 1, 0);
         return;
     }
-    if ((who->unkBB8 & 0x800) && o->targetDist <= 150.0f) {
+    if ((who->status & 0x800) && o->targetDist <= 150.0f) {
         off.y = 110.0f;
         off.x = 0.0f;
         off.z = 120.0f;
@@ -127,10 +121,7 @@ void Zombie_ChooseWanderStep(ActorF2 *o) {
 }
 
 /* Comes out below its spot with two effects and tells the others; then it chooses again.
-   Runs as entry 10 of the table that func_0062A270 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 10 of the table that func_0062A270 reads. */
 void Scissortail_StepComeOut(ActorF2 *o) {
     Vec3 at;
 
@@ -140,7 +131,7 @@ void Scissortail_StepComeOut(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        D_0071A069[o->set].v = 0;
+        gEnemySets[o->set].ownState = 0;
         Enemy_SendChangedMessage(o, 0x34);
         o->visible = 1;
         o->pos[1] = o->unkD40 - 150.0f;
@@ -169,31 +160,28 @@ void Scissortail_StepComeOut(ActorF2 *o) {
 }
 
 /* Breaks into a room: sets the room's flag and shakes the screen, stands for 2 seconds and goes on.
-   Runs as entry 1 of the table that Thanatos_RunUntouchableAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that Thanatos_RunUntouchableAction reads. */
 void Thanatos_StepBreakIn(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         Actor_AdvanceMotionTracks(o, 1.0f);
-        if (o->motionTracks >= 26.0f) {
+        if (o->motionFrame >= 26.0f) {
             o->act[2]++;
             switch (o->room) {
             case 0x53:
                 EvFlag_PutAsOurs(0x3E, 1);
-                func_00595390(0, 0, 2.0f, 30 / gFrameStep, 0);
+                Camera_ShakeByKeys(0, 0, 2.0f, 30 / gFrameStep, 0);
                 break;
             case 0x5B:
                 EvFlag_PutAsOurs(0x6C, 1);
-                func_00595390(0, 0, 2.0f, 30 / gFrameStep, 0);
+                Camera_ShakeByKeys(0, 0, 2.0f, 30 / gFrameStep, 0);
                 break;
             }
         }
         break;
     case 1:
         Actor_AdvanceMotionTracks(o, 1.0f);
-        if (o->unk1F1 & 0x40) {
+        if (o->motionEvent & 0x40) {
             o->act[2]++;
             o->timer0 = 120 / gFrameStep;
             Thanatos_SetMotion((Thing *)o, 3, 0, 0.0f, 10.0f);
@@ -211,10 +199,7 @@ void Thanatos_StepBreakIn(ActorF2 *o) {
 
 /* Attacks who comes near: a player in reach from the side they are on, one behind it when nothing is in the way; else
    it goes on with its step.
-   Runs as entry 5 of the table that Caterpillar_UpdateF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 5 of the table that Caterpillar_UpdateF2 reads. */
 void Caterpillar_StepWatchForPrey(ActorF2 *o) {
     u16 who;
 
@@ -266,18 +251,15 @@ void Caterpillar_StepWatchForPrey(ActorF2 *o) {
         o->rot[1] ^= 0x8000;
     }
     o->contactFlags |= 1;
-    D_249FB4[o->act[1]](o);
+    gCaterpillarMoveSteps[o->act[1]](o);
 }
 
 /* Puts the enemy on a bone of its target, along that bone in its second step, facing the target. Returns 0 when it is
    not on one.
-   Runs when Enemy18_StepClingToTarget calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy18_StepClingToTarget calls it. */
 s32 Enemy18_PlaceOnTarget(ActorF2 *o) {
     ActorF2 *who = o->target;
-    ThreePoints offs = D_00720280;
+    HangOffsets offs = D_00720280;
     Vec3 at;
     Vec3 dir;
 
@@ -307,13 +289,10 @@ s32 Enemy18_PlaceOnTarget(ActorF2 *o) {
     return 1;
 }
 
-/* Glides in 40 frames to the point of a door while it turns to the door's heading; its place in the end is exactly
-   that.
-   Runs when Enemy_LeaveByDoor and Enemy_StepGoThroughDoor call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Enemy41_GlideToDoor(ActorF2 *o, Vec3 *to) {
+/* Glides in two thirds of a second to the point of a door while it turns to the door's heading; its place in the end is
+   exactly that.
+   Runs when Enemy_LeaveByDoor and Enemy_StepGoThroughDoor call it. */
+void Enemy41_GlideToDoor(ActorF2 *o, Vec3 *to, s16 heading) {
     Vec3 at = *to;
     s16 ang[4];
     u32 want;
@@ -355,7 +334,7 @@ void Enemy41_GlideToDoor(ActorF2 *o, Vec3 *to) {
         D_0024B2B0 = 1;
         if (--o->timer0 <= 0) {
             o->act[3]++;
-            *(Vec3 *)o->pos = *(Vec3 *)o->unkD20;
+            *(Vec3 *)o->pos = *(Vec3 *)o->savedPoint;
             o->rot[1] = o->standHeading;
         } else {
             o->rootMove[2] = o->velocity[2];
@@ -366,11 +345,8 @@ void Enemy41_GlideToDoor(ActorF2 *o, Vec3 *to) {
 }
 
 /* Enemy41_GlideToDoor for the other enemy that leaves by a door.
-   Runs when Enemy41_StepOpenDoorB and Enemy_LeaveByDoorB call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Enemy41_GlideToDoorB(ActorF2 *o, Vec3 *to) {
+   Runs when Enemy41_StepOpenDoorB and Enemy_LeaveByDoorB call it. */
+void Enemy41_GlideToDoorB(ActorF2 *o, Vec3 *to, s16 heading) {
     Vec3 at = *to;
     s16 ang[4];
     u32 want;
@@ -412,7 +388,7 @@ void Enemy41_GlideToDoorB(ActorF2 *o, Vec3 *to) {
         D_0024B2D8 = 1;
         if (--o->timer0 <= 0) {
             o->act[3]++;
-            *(Vec3 *)o->pos = *(Vec3 *)o->unkD20;
+            *(Vec3 *)o->pos = *(Vec3 *)o->savedPoint;
             o->rot[1] = o->standHeading;
         } else {
             o->rootMove[2] = o->velocity[2];

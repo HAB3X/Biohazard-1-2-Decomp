@@ -16,10 +16,7 @@
 /* Picks its next step by how far it is from home (its home circle, D_006E5380, by its variant: a centre and a
    radius): idling (action 1, step 0) when it is within its circle, going back home (step 20, 0x14, Zombie_ReturnHome)
    when it is outside it. The step is kept in unkBA0 (nextStep, the step its wait leads to).
-   Runs when a kind 7 zombie's move ends (row 7 of gZombieChoosersAfterMove, which Enemy_SaveOldActionAndEnd runs).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when a kind 7 zombie's move ends (row 7 of gZombieChoosersAfterMove, which Enemy_SaveOldActionAndEnd runs). */
 void Zombie_ChooseStepByHomeDistance(Thing *t) {
     ZombieHomeStepView *v = (ZombieHomeStepView *)t;
     u8 k = t->unkBA7;

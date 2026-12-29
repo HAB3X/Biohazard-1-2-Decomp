@@ -1,7 +1,5 @@
 /* FILE 1 ONLY | game > game flow > room change > game_phases_f1.c */
-/* File 1's game phases for coming back to the room (8) and leaving the game (15).
-   Games: File 1 only.
-   Versions: Japanese. */
+/* File 1's game phases for coming back to the room (8) and leaving the game (15). */
 
 #include "common.h"
 #include "ver.h"
@@ -35,11 +33,8 @@ extern BootInfo gBootInfoRecord;    /* gBootInfo, which gamedecl.h declares as b
 s32 load_item_message_text_table(u8 *buf);
 
 /* Phase 8, back in the room (after a movie or a load): it reloads the room, puts the saved state back, finishes
-   loading, sets the camera up, fades in from black over 16 sixtieths of a second (about a quarter of a second) and
-   goes on to the playing phase (2). GameTask_RunPhase runs it, once, when the game is in phase 8.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   loading, sets the camera up, fades in from black over 16 frames (about half a second) and goes on to the playing
+   phase (2). GameTask_RunPhase runs it, once, when the game is in phase 8. */
 void GamePhase_ReturnToRoom(void) {
 #ifdef VERSION_F1_PAL
     DrawObjFull *o;
@@ -83,17 +78,14 @@ void GamePhase_ReturnToRoom(void) {
         gBootInfoRecord.partnerModel[i] = o->npcModel;
     }
     gBootInfoRecord.partnerCount = (u8)gGame.unkBF - 1;
-    gBootInfoRecord.file = func_0034B080(scenario);
+    gBootInfoRecord.file = func_0034B080((u16)scenario);
     gOptions.unkB = 1;
 #endif
 }
 
 /* Loads the item message lists and then the map file into the game's main memory area for loaded files, one after the
    other; each starts at the next place in memory whose number divides by 64 (the loader needs that).
-   GamePhase_LeaveGame calls it before the network screens.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   GamePhase_LeaveGame calls it before the network screens. */
 void Game_LoadItemMessagesAndMap(void) {
     u8 *buf = gMainLoadBuffer[0];
 
@@ -105,10 +97,7 @@ void Game_LoadItemMessagesAndMap(void) {
 
 /* Phase 15, leaving the game after a scenario: it stops the fades, clears the screen and the game's tasks; online it
    loads the item messages and the map and goes to the network screens, offline it frees the front end's work and
-   goes to the front end. GameTask_RunPhase runs it, and go_to_network_screens starts it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   goes to the front end. GameTask_RunPhase runs it, and go_to_network_screens starts it. */
 void GamePhase_LeaveGame(void) {
 #ifdef VERSION_F1_PAL
     /* SLES_515.89 first counts the phase's timer down (from 2 when it is over 3). */

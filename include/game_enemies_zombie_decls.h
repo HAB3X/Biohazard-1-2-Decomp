@@ -2,6 +2,7 @@
 #ifndef GAME_ENEMIES_ZOMBIE_DECLS_H
 #define GAME_ENEMIES_ZOMBIE_DECLS_H
 
+#include "ver.h"
 #include "common.h"
 #include "game_enemies_zombie_file_types.h"
 #include "game_enemies_zombie_types.h"
@@ -18,12 +19,16 @@ extern Vec3 D_006E5568;
 extern s16 D_006E56E0[];
 extern s16 D_00726CF0[];
 extern f32 D_249310;
-void Enemy45_GoIdle(ActorD *a);
+void Enemy45_ChooseWanderStep(ActorD *a);
 void Enemy45_MoveThroughDoor(ActorD *a, s8 node, s32 x);
 void Enemy45_SetStepTimers(ActorD *a);
 void Enemy_SetScenarioEventFlag(s32 idx, s32 on);
 void Zombie_MoveThroughDoor(ActorF2 *a, s8 node, void *rec);
-void reset_four_target_bytes_to_ff(ActorF2 *a);
+#ifdef VERSION_F2
+void Enemy_ResetColour(ActorF2 *a);
+#else
+void Enemy_ResetColour(Thing *t);
+#endif
 
 void func_00688410(Thing *t);
 void Zombie_PickHeadTurn();
@@ -84,7 +89,7 @@ extern void (*gZombieThirdGrabPieces[])(Thing *);
 extern void (*jtbl_249DE8[2])(Thing *t);
 extern void (*gZombieComeInByDoorPieces[])(Thing *t);
 extern void (*jtbl_00726B58[])(Thing *t);
-void Enemy45_GoWatchTarget();
+void Enemy45_GoAfterTarget();
 s32 Enemy45_TryAttack();
 void Zombie_EaseHeadLook();
 extern u8 D_0023AD28;
@@ -93,7 +98,7 @@ void Zombie_ChooseAfterGetUp(Thing *t);
 extern Vec3 D_00726A90;
 extern Vec3 D_00726AE0;
 void Zombie_DecayPushes(Thing *t);
-s32 Zombie_PickRandomMotion(Thing *t);
+s32 Zombie_WalkVariantOffset(Thing *t);
 #ifdef VERSION_F2
 extern void (*gZombiePlacedGrabPieces[])(ActorF2 *);
 #endif
@@ -103,7 +108,7 @@ extern u16 D_006E5280[];
 extern Rec8 D_006E5382[];
 extern Rec8 D_006E5384[];
 extern void (*gZombieGoThroughDoorPieces[])(Thing *t);
-void Zombie_SetSideSpeedFromFacing(Thing *t);
+void Zombie_SetStepAlongDoorHeading(Thing *t);
 extern void (*gZombieHurtSteps[])(Thing *);
 extern IdList2 D_0023AE40;
 extern List3 D_0023AE48;
@@ -122,7 +127,7 @@ extern void (*jtbl_00726BE0[])(Thing *t); /* File 2: f2_func_0067C1A0's steps */
 
 /* Where a zombie is heading (0xD48 on), as Zombie_ChooseNextAction reads it. */
 typedef struct {
-    u8 pad[0xD48];
+    u8 pad[ENM(0xD48)];
     f32 x;
     f32 y;
     f32 z;

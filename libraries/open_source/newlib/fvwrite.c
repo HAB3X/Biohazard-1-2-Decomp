@@ -3,13 +3,8 @@
 /* newlib 1.10.0, libc/stdio/fvwrite.c. Outbreak's C library was built from this file: with Sony's ee-gcc 2.96 and newlib's
    own flags (line 1) it gives the game's bytes for __sfvwrite.
    The file's other functions are not built here (declarations only), and its data stays in the game's data.
-   newlib's licence notice for the file follows the defines, unchanged.
-   Outbreak calls memchr Libc_Memchr.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-
-/* Outbreak's names */
-#define memchr Libc_Memchr
+   newlib's licence notice for the file follows, unchanged.
+   The words these comments use are explained in libraries/README.md. */
 
 /* No user fns here.  Pesch 15apr92. */
 

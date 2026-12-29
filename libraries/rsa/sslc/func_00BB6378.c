@@ -6,8 +6,8 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    lh_retrieve: the stored item equal to data, or null.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB6378.c.
-   Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go. Other words:
+   libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -16,9 +16,7 @@ extern LHASH_NODE **getrn(LHASH *lh, char *data, unsigned long *rhash);
 /* Finds an entry in a look-up table. Out: the entry, or nothing.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by ERR_get_state, OBJ_NAME_get and 7
-   more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   more. */
 // src: PES6 src/overlays/https/func_00BB6378.c func_00BB6378
 char *lh_retrieve(LHASH *lh, char *data) {
     unsigned long hash;

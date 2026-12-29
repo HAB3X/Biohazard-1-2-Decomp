@@ -1,14 +1,11 @@
 /* BOTH GAMES | game > enemies > g mutant > knockbacks.c */
-/* The G mutant (enemy type 29): how a hit pushes it, one row for each kind of hit (34 kinds).
+/* The G mutant (enemy type 29): how a hit tilts its body parts, one row for each of its 34 parts.
 
-   Each row is a push forward, a push sideways and how many frames the push lasts. Rows 12 and 16 push it the other way
-   and harder. The enemy's knock-back code (GMutant_SwayHitParts) picks the row by the kind of hit.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Each row is the most the part tilts each of two ways, and the frames it takes to come upright. Rows 12 and 16 tilt
+   the other way, one of the two ways harder. GMutant_SwayHitParts picks the row by the part that was hit. */
 #include "enemy_knock.h"
 
-KnockDef D_006E0580[34] = {
+KnockDef gGMutantPartSways[34] = {
     /* 0 to 11 */
     { 1500, 937, 6 }, { 1500, 937, 6 }, { 1500, 937, 6 }, { 1500, 937, 6 },
     { 1500, 937, 6 }, { 1500, 937, 6 }, { 1500, 937, 6 }, { 1500, 937, 6 },

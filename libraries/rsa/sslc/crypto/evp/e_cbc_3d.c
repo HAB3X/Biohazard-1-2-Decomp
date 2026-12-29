@@ -15,8 +15,7 @@
      for another.
    - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
      calls.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/evp/e_cbc_3d.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -76,8 +75,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
-   library's own name. */
+/* The library's name for this address. */
 #define d_cbc_ede_cipher2 D_00716788
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -114,9 +112,7 @@ extern EVP_CIPHER d_cbc_ede_cipher2;
    third. Out: the record.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c EVP_des_ede_cbc
 EVP_CIPHER *EVP_des_ede_cbc() {
     return (&d_cbc_ede_cipher2);
@@ -126,9 +122,7 @@ EVP_CIPHER *EVP_des_ede_cbc() {
    then prepares the first two 8-byte keys from the 16-byte key and copies the first as the third.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c des_cbc_ede_init_key
 void des_cbc_ede_init_key(ctx, key, iv, enc) EVP_CIPHER_CTX *ctx;
 unsigned char *key;
@@ -153,9 +147,7 @@ int enc;
    then prepares the three 8-byte keys from the 24-byte key.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c des_cbc_ede3_init_key
 void des_cbc_ede3_init_key(ctx, key, iv, enc) EVP_CIPHER_CTX *ctx;
 unsigned char *key;
@@ -180,9 +172,7 @@ int enc;
    chained to the one before. The working record says which way.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c des_cbc_ede_cipher
 void des_cbc_ede_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;

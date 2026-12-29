@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_scan2.c */
 /* CRI ADXF: the size of a file.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/cri_adxf.h"
 #include "cri/adxerrs.h"
@@ -40,9 +39,7 @@ extern char D_0021BE00[];
    believable.
    The game asks it each file's size before it reads the file (read_whole_file, read_partition_file, select_room_archive
    and others).
-   Name: from the game's own text ("'adxf' is NULL.(ADXF_GetFsizeSct)").
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the game's own text ("'adxf' is NULL.(ADXF_GetFsizeSct)"). */
 // src: DW4 src/cri/adxf.c ADXF_GetFsizeSct
 int ADXF_GetFsizeSct(AdxfHandle *adxf) {
     int sct;
@@ -67,9 +64,7 @@ int ADXF_GetFsizeSct(AdxfHandle *adxf) {
 
 /* Gives an open file's size in bytes, as whole blocks times 2,048.
    No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxf.c ADXF_GetFsizeByte
 int ADXF_GetFsizeByte(AdxfHandle *adxf) {
     /* @bug: an error code (-3 or -5) comes back multiplied by 2048. */

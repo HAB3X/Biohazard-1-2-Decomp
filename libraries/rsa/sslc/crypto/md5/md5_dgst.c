@@ -14,8 +14,7 @@
      game's exact code.
    - starting value (IV): extra bytes mixed into the first block, so the same message scrambles differently each time.
    - exclusive-or: joins two numbers bit by bit: each result bit is 1 where the two bits differ.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/md5/md5_dgst.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -94,9 +93,7 @@ void md5_block_small(Md5Ctx *c, unsigned int *block);
    the count of bits fed in to 0, and the held part-block to empty (64 zero bytes).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/md5/md5_dgst.c MD5_Init
 void MD5_Init(Md5Ctx *c) {
     c->state[0] = 0x67452301;
@@ -115,9 +112,7 @@ void MD5_Init(Md5Ctx *c) {
    and keeps what is left for next time.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 void MD5_Update(Md5Ctx *c, const unsigned char *data, unsigned long len) {
     unsigned long bits;
     unsigned char *held;
@@ -165,9 +160,7 @@ void MD5_Update(Md5Ctx *c, const unsigned char *data, unsigned long len) {
    function is not in the library's published source; our C was written from the game's own code.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: BEHAVIOUR body: SSL-C's small MD5 block function is not in the reference sources; written from the game's code
 void md5_block_small(Md5Ctx *ctx, unsigned int *block) {
     unsigned int a;
@@ -295,9 +288,7 @@ void md5_block_small(Md5Ctx *ctx, unsigned int *block) {
    the record.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 void MD5_Final(unsigned char *md, Md5Ctx *c) {
     unsigned char *p;
     unsigned int word;
@@ -350,9 +341,7 @@ void MD5_Final(unsigned char *md, Md5Ctx *c) {
    are not known.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/md5/md5_dgst.c MD5_Transform
 void MD5_Transform(Md5Ctx *c, const unsigned char *b) {
     unsigned int p[16];

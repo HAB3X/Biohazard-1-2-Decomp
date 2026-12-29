@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > licker_move_and_heading_f2_decls.h */
+/* FILE 2 ONLY | include > licker_move_and_heading_f2_decls.h */
 #ifndef LICKER_MOVE_AND_HEADING_F2_DECLS_H
 #define LICKER_MOVE_AND_HEADING_F2_DECLS_H
 

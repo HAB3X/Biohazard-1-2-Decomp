@@ -21,11 +21,11 @@ static void SnapGame_ToHost(SnapGame *game) {
 
 static void SnapGameEntry_ToHost(SnapGameEntry *game) {
     game->unk14 = SWAP32(game->unk14);
-    game->id = SWAP32(game->id);
+    game->unk10 = SWAP32(game->unk10);
     game->unk18 = SWAP32(game->unk18);
     game->unk1C = SWAP32(game->unk1C);
     game->unk20 = SWAP32(game->unk20);
-    game->value = SWAP32(game->value);
+    game->id = SWAP32(game->id);
 }
 
 static void SnapReply_ToHost(SnapReply *reply) {
@@ -190,7 +190,7 @@ static void SnapGames_ToHost(SnapList *list) {
     }
 }
 
-/* A count, a word that stays as it is, and that many ids. */
+/* A count and that many ids. Nothing more is done when the count is 0xE0 or more. */
 static void SnapIds_ToHost(u32 *words) {
     s32 i;
     s32 count;
@@ -212,28 +212,29 @@ static void SnapNewId_ToHost(SnapNewId *made) {
     made->id = SWAP32(made->id);
 }
 
-static void SnapReport_ToHost(SnapReport *report) {
+/* One record of message 0x25, which has nothing to do with Snap_SendReport (message 0x14). */
+static void SnapRecord25_ToHost(SnapRecord25 *report) {
     report->unk10 = SWAP32(report->unk10);
     report->unk14 = SWAP32(report->unk14);
     report->unk18 = SWAP32(report->unk18);
     report->dataSize = SWAP32(report->dataSize);
 }
 
-static void SnapReports_ToHost(SnapList *list) {
+static void SnapRecords25_ToHost(SnapList *list) {
     s32 i;
-    SnapReport *report;
+    SnapRecord25 *report;
     u8 *position;
 
     SnapList_ToHost(list);
-    report = (SnapReport *)list->entries;
+    report = (SnapRecord25 *)list->entries;
     if (list->count > SNAP_LIST_MOST) {
         return;
     }
     position = (u8 *)report;
     for (i = 0; i < list->count; i++) {
-        SnapReport_ToHost(report);
-        position += (report->dataSize + sizeof(SnapReport) + 3) / 4 * 4;
-        report = (SnapReport *)position;
+        SnapRecord25_ToHost(report);
+        position += (report->dataSize + sizeof(SnapRecord25) + 3) / 4 * 4;
+        report = (SnapRecord25 *)position;
     }
 }
 
@@ -580,7 +581,7 @@ void Snap_Handle(Snap *snap, NetBuffer *message) {
             }
             break;
         case 0x25:
-            SnapReports_ToHost((void *)BODY);
+            SnapRecords25_ToHost((void *)BODY);
             if (snap->callbacks[SNAP_ON_MESSAGE_25] != 0) {
                 snap->callbacks[SNAP_ON_MESSAGE_25](&result, BODY);
             }

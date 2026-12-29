@@ -3,9 +3,7 @@
    of each mipmap level (smaller copies, half the size each, for drawing far away) and a palette (clut, its list of
    colours), each part padded to the file's alignment (16 or 128 bytes). This file finds those parts and describes their
    pixel formats for the texture code (packet_tim2.c, which loads the game's TIM2 pictures). Only files with one picture
-   are taken.
-   Games: Both games.
-   Versions: Japanese. */
+   are taken. */
 #include "tim2.h"
 
 /* The pixel formats of image types 1-5 (images) and clut types 1-3 (palettes): for red, green, blue and alpha (how
@@ -47,9 +45,7 @@ typedef struct {
 /* Answers how many mipmap levels the file's picture has after the first (0 for a file that is not a one-picture TIM2).
    The second number is not used. Runs when a texture is made from a TIM2 file (packet_tim2.c's Tex_CreateFromTim2),
    as the game loads its pictures.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x001935C0
 s32 plTIM2GetMipmapTextureNum(Tim2File *tim, s32 unused) {
     if (validate_single_picture_tim2_header(tim) == 0) {
@@ -61,9 +57,7 @@ s32 plTIM2GetMipmapTextureNum(Tim2File *tim, s32 unused) {
 /* Describes each mipmap level's pixels in fmt[0] to fmt[levels - 1]: width and height (halved each level), bytes a
    pixel, bytes a row, and where red, green, blue and alpha (see-through) sit. Answers 1, or 0 for a file it does not
    take or one with more than 7 levels. Runs when a texture is made from a TIM2 file (Tex_CreateFromTim2).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00193610
 s32 plTIM2SetContextFromImage(PixFormat *fmt, Tim2File *tim) {
     Tim2Picture *ph;
@@ -126,9 +120,7 @@ s32 plTIM2SetContextFromImage(PixFormat *fmt, Tim2File *tim) {
    or 256 for an 8-bit one, as one row. Answers 1, or 0 when the file is not a one-picture TIM2, has more than 7
    levels, or its colour type or count is not one of those. The third number is not used. Runs when a texture with a
    palette is made from a TIM2 file (Tex_CreateFromTim2).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x001938D0
 s32 plTIM2SetPaletteContextFromImage(PixFormat *fmt, Tim2File *tim, s32 unused) {
     Tim2Picture *ph;
@@ -183,9 +175,7 @@ s32 plTIM2SetPaletteContextFromImage(PixFormat *fmt, Tim2File *tim, s32 unused) 
 
 /* Answers where mipmap level mip's pixels start in the file. Runs as each level of a TIM2 picture is copied
    (Tex_CreateFromTim2).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00193B00
 u8 *plTIM2GetPixelAddressFromImage(Tim2File *tim, s32 mip) {
     return locate_tim2_mip_pixels(tim, 0, mip);
@@ -193,9 +183,7 @@ u8 *plTIM2GetPixelAddressFromImage(Tim2File *tim, s32 mip) {
 
 /* Answers where the picture's palette starts in the file, or 0 (none) when it has no palette. Runs when a TIM2
    picture's colours are copied (Tex_CreateFromTim2).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1-SYM 0x00193B10
 u8 *plTIM2GetPaletteAddressFromImage(Tim2File *tim) {
     return locate_tim2_palette(tim, 0);
@@ -203,9 +191,7 @@ u8 *plTIM2GetPaletteAddressFromImage(Tim2File *tim) {
 
 /* Answers 1 when the file starts "TIM2", is version 3 (or version 4 whose format byte, the alignment choice, is 0 or
    1) and holds one picture; else 0. Every lookup of a TIM2 file's parts checks it first.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 validate_single_picture_tim2_header(Tim2File *tim) {
     u32 fmt;
 
@@ -231,9 +217,7 @@ s32 validate_single_picture_tim2_header(Tim2File *tim) {
 
 /* Answers n rounded up to the file's alignment: 16 bytes when the whole format value is 0, else 128 (the version
    check reads only its low byte). The lookups use it to step over padded parts.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00193BF0
 static u32 InputTim2AlignRegulation(Tim2File *tim, u32 n) {
     u32 align = tim->format == 0 ? 0x10 : 0x80;
@@ -249,10 +233,7 @@ static u32 InputTim2AlignRegulation(Tim2File *tim, u32 n) {
 #pragma opt_lifetimes off
 /* Answers picture index's header: it steps over the file header (16 bytes, padded) and, for each earlier picture, its
    48-byte header (padded) and its total size. The lookups here always ask for picture 0, the first, so the walk never
-   runs.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   runs. */
 static Tim2Picture *get_tim2_picture_header(Tim2File *tim, s32 index) {
     s32 i;
     Tim2File *f = tim;
@@ -277,11 +258,9 @@ static Tim2Picture *get_tim2_picture_header(Tim2File *tim, s32 index) {
 /* Answers where mipmap level mip's pixels start: after the picture header (and its mipmap header when it has more than
    one level), plus the padded sizes of the earlier levels. index is not used (picture 0 always). Runs from
    plTIM2GetPixelAddressFromImage.
-   Name: worked out from what it does.
+
    match: built at setting 4 and written as the same library is in Street Fighter III 3rd Strike
-   (GetTim2PictureData), as the original was.
-   Games: Both games.
-   Versions: Japanese. */
+   (GetTim2PictureData), as the original was. */
 u8 *locate_tim2_mip_pixels(Tim2File *tim, s32 index, s32 mip) {
     s32 headerSize;
     s32 mipHeaderSize;
@@ -339,10 +318,7 @@ u8 *locate_tim2_mip_pixels(Tim2File *tim, s32 index, s32 mip) {
 /* Answers where the picture's palette starts (after its padded headers and its pixels), or 0 (none) when it has none.
    The headers are the 48-byte (0x30) picture header plus, with more than one level, the mipmap header (32 bytes,
    0x20, for up to 4 levels, else 48). index is not used (picture 0 always). Runs from
-   plTIM2GetPaletteAddressFromImage.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   plTIM2GetPaletteAddressFromImage. */
 u8 *locate_tim2_palette(Tim2File *tim, s32 index) {
     u8 *p = (u8 *)get_tim2_picture_header(tim, 0);
     Tim2Picture *ph = (Tim2Picture *)p;

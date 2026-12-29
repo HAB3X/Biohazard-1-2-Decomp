@@ -26,10 +26,8 @@
 
 /* Leans two parts of it with the floor under them, some way each frame, or at once with `snap`; `from` tells which way
    it lies.
-   Runs when AlphaHunter_KnockBackStepF2, AlphaHunter_KnockedDownF2, AlphaHunter_LieDownPosture1F2 and 3 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when AlphaHunter_KnockBackStepF2, AlphaHunter_KnockedDownF2, AlphaHunter_LieDownPosture1F2 and 3 more call
+   it. */
 void AlphaHunter_LeanWithFloor(Thing *o, s8 from, s32 snap) {
     Vec3 a;
     Vec3 b;

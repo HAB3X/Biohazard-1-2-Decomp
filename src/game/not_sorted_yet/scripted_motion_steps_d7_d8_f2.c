@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | game > not sorted yet > scripted_motion_steps_d7_d8_f2.c */
 /* File 2's character steps 0xD7 and 0xD8 of action 1: each plays one scripted motion (others see state 0x25). Step
-   0xD9 is in effect_starters_and_model_slot_raise_f2.c.
-   Games: File 2 only.
-   Versions: Japanese. */
+   0xD9 is in effect_starters_and_model_slot_raise_f2.c. */
 
 #include "common.h"
 #include "object.h"
@@ -29,12 +27,9 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    not known yet), blended in over 10 frames (a third of a second), frozen in place with no shadow, and keeps it
    playing; other machines see it doing motion kind 0x25. It is step 0xD7 of action 1 (row 215 of the character step
    table jtbl_006DED10), run every frame while the character is in that step. wait_for_player_action_d7_d8_then_link
-   waits for a player in this step.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   waits for a player in this step. */
 void Char_StepScriptedMotionD7(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->castsShadow = 0;
@@ -66,12 +61,10 @@ void Char_StepScriptedMotionD7(DrawObjFull *o) {
 }
 
 /* File 2: as step 0xD7 (Char_StepScriptedMotionD7), but plays the next set motion of the scene (the motion D_00717398
-   names). It is step 0xD8 of action 1 (row 216 of jtbl_006DED10), run every frame while the character is in that step.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   names). It is step 0xD8 of action 1 (row 216 of jtbl_006DED10), run every frame while the character is in that
+   step. */
 void Char_StepScriptedMotionD8(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->castsShadow = 0;

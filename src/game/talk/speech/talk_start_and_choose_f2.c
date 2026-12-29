@@ -23,9 +23,9 @@ static inline void Talk_ApplyFlags(u8 *base, s32 kind) {
             s32 n = *ids & 0x7FFF;
 
             if (*ids & 0x8000) {
-                set_or_clear_auxiliary_spk_bit(n, 1);
+                TimerRunningBit_Switch(n, 1);
             } else {
-                set_or_clear_auxiliary_spk_bit(n, 0);
+                TimerRunningBit_Switch(n, 0);
             }
         }
     }
@@ -83,10 +83,7 @@ static TalkRef *Talk_GetEntryF2(s32 kind, s32 index, s32 second) {
 
 /* Starts the speech that the character has picked, when it is near enough to ours to be heard. Returns 1 when it has a
    voice to play.
-   Runs when Talk_AfterLine calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Talk_AfterLine calls it. */
 s32 Talk_StartSpeech(DrawObjFull *p) {
     TalkEntry *e;
     Speech *s;
@@ -200,12 +197,10 @@ s32 Talk_StartSpeech(DrawObjFull *p) {
     return r;
 }
 
-/* Reads the right stick: which of four ways to talk our character is to use. Returns 1 when there is one.
+/* Reads which of five ways to talk our character is to use: four by a push of the stick, the fifth by a button. Returns
+   1 when there is one.
    match: a goto here, as the original jumps the same way.
-   Runs when Talk_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Talk_Update calls it. */
 s32 Talk_CheckInput(DrawObjFull *p) {
     u32 dir;
     s32 r;
@@ -217,7 +212,7 @@ s32 Talk_CheckInput(DrawObjFull *p) {
     if (gMenuPad.pressed & 0x2000) {
         dir = 4;
     } else if (gMenuPad.pressed & 0xF00000) {
-        dir = (u32)(u16)(gMenuPad.langle + 0x2000) >> 14;
+        dir = (u32)(u16)(gMenuPad.rangle + 0x2000) >> 14;
     } else {
         goto out;
     }
@@ -237,10 +232,7 @@ out:
 }
 
 /* Runs the talk of one character: its timers, whom it talks to, and an answer, or a line of its own that fits.
-   Runs when Talk_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Talk_Update calls it. */
 void Talk_UpdateChar(DrawObjFull *p) {
     s32 i;
     s32 k;
@@ -350,17 +342,14 @@ void Talk_UpdateChar(DrawObjFull *p) {
 }
 
 /* Chooses a line of the kinds that were found, the first kind first, and marks it as said. Returns 1 when there is one.
-   Runs when Talk_Answer and Talk_UpdateChar call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Talk_Answer and Talk_UpdateChar call it. */
 s32 Talk_ChooseSpeechF2(DrawObjFull *p) {
     TalkLine *e;
     s32 k;
     s32 r;
     s32 *c;
     TalkLine *f;
-    s8 once;
+    s8 use;
 
     for (k = 0, r = 0; k < 5; k++) {
         c = &gTalkWork.pickedByKind[k];
@@ -384,10 +373,10 @@ s32 Talk_ChooseSpeechF2(DrawObjFull *p) {
             continue;
         }
         if (e->kind != 4) {
-            once = e->use;
-            if (!once) {
+            use = e->use;
+            if (!use) {
                 e->id = -1;
-            } else if (once == 1) {
+            } else if (use == 1) {
                 e->count++;
                 if (e->count > 99) {
                     e->count = 99;

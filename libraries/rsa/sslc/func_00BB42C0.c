@@ -5,8 +5,8 @@
    certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB42C0.c.
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/m2c.h"
@@ -22,9 +22,7 @@ extern void EVP_CIPHER_CTX_cleanup(s32 *);
 /* Empties and frees a scrambling working record.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Called by crypto_sslc_cipher_ctx_init,
-   crypto_sslc_cipher_ctx_final and 1 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   crypto_sslc_cipher_ctx_final and 1 more. */
 // src: PES6 src/overlays/https/func_00BB42C0.c func_00BB42C0
 void EVP_CIPHER_CTX_free(void *ctx) {
     void *cipherData;

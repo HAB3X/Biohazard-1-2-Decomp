@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | online > lobby > menus > screen_widgets_f2.c */
 /* NETWK.BIN, File 2: the small on-screen pieces (widgets) of the lobby screens: message boxes, the yes/no cursor, the
    clock, text lines and the tables a screen's widgets are built from. A widget is one record in a pool of on-screen
-   helpers; each has a callback, a function the screen runs every frame (30 a second) while the widget is up.
-   Games: File 2 only.
-   Versions: Japanese. */
+   helpers; each has a callback, a function the screen runs every frame (30 a second) while the widget is up. */
 #include "common.h"
 #include "netwk_f2.h"
 #include "netwk_widget.h"
@@ -31,10 +29,7 @@ void func_005511B0();
 /* Widget callback that draws one text line: the plaza list's title, "AREA select" (in Japanese), 28 dots high at 48
    across and 20 down, in the plain colour. The plaza list (PlazaList_Build) starts it; it runs every frame while the
    list is up. It also gives the widget its own colour, solid black (0xFF000000), and marks it to be drawn in that
-   colour (mark 0x80) rather than its picture's own.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   colour (mark 0x80) rather than its picture's own. */
 void TextLine_Draw(NetWidget *widget) {
     ui_draw_set_color(0);
     ui_draw_set_size(0x1C);
@@ -43,13 +38,10 @@ void TextLine_Draw(NetWidget *widget) {
     widget->colour = 0xFF000000;
 }
 
-/* Shows the server's message in a box until the player closes it. The server's own text is used first (the newer
-   copy the front end keeps, then the older one); with neither, a fixed message (number -112). The pop-up menu's
-   "notice" item starts it (run_chosen_popup_item); it runs every frame while the box is up and ends the task when
-   the box has closed. Times are frames at 30 a second; a count run until it drops below 0 lasts one frame more.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Shows the server's message in a box until the player closes it. Its login warning is used first, then its top
+   information; with neither, a fixed message (number -112). The pop-up menu's "notice" item starts it
+   (run_chosen_popup_item); it runs every frame while the box is up and ends the task when the box has closed. Times are
+   frames at 30 a second; a count run until it drops below 0 lasts one frame more. */
 void ServerMessageBox_Run(u8 *w) {
     TwinMsgBox *m = (TwinMsgBox *)w;
 
@@ -75,7 +67,7 @@ void ServerMessageBox_Run(u8 *w) {
         break;
     case 2:
         /* Step 2: wait for the menu's close button or cancel; draw the button help line. */
-        if (input_pressed(0x8010) != 0) {
+        if (input_pressed(F2_WEST(0x8010, 0x8200)) != 0) {
             m->step++;
             m->timer = 8;
             request_modal_close_by_id_or_all_marker(0x4C);
@@ -97,10 +89,7 @@ void ServerMessageBox_Run(u8 *w) {
 
 /* Takes the server's answer to the plaza settings request: when the plaza table changed, it clears three marks of
    the lobby and sets the first (what reads them is not traced yet) and asks the server for its message again. The
-   login steps (LobbyLogin_RunStep) give it as the answer's handler, so it runs when the answer comes in.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   login steps (LobbyLogin_RunStep) give it as the answer's handler, so it runs when the answer comes in. */
 void PlazaSettings_TakeChanged(NetResult res) {
 #if defined(NETFRONT_REGIONAL)
     /* the US and PAL discs do not compare the tables first */
@@ -117,15 +106,12 @@ void PlazaSettings_TakeChanged(NetResult res) {
 }
 
 /* Widget callback for one of the two cursor pictures of a yes/no box: it sits beside the answer chosen (the box's
-   answer picks the place from two tables, by box kind). The second picture (the one marked to blink) glows green
-   over it, fading in and out. create_two_modal_choice_cursor_callbacks starts both; they run every frame while the
-   box is up, and remove themselves when their screen changes or a mark of the lobby's front end says the box is
-   closing.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   answer picks the place from two tables, by box kind). The second picture (the one marked to blink) lays a green
+   pattern over it that slides 64 dots and starts again. create_two_modal_choice_cursor_callbacks starts both; they run
+   every frame while the box is up, and remove themselves when their screen changes or a mark of the lobby's front end
+   says the box is closing. */
 void draw_yes_no_cursor(NetWidget *w) {
-    s8 *page = w->unk10;
+    s8 *answer = w->unk10;
 
     /* Gone when its screen is no longer up. */
     if (Widget_ChannelMatches(w) != 0) {
@@ -134,29 +120,29 @@ void draw_yes_no_cursor(NetWidget *w) {
     }
     switch (w->step) {
     case 0:
-        /* Step 0: the blinking picture gets its own image area (mark 0x400), solid green and its fade speed; runs
-           on into step 1. */
+        /* Step 0: the blinking picture gets its own image area (mark 0x400), solid green and its slide of a dot a
+           frame; runs on into step 1. */
         w->step++;
         if ((u8)w->unk38 != 0) {
             w->flags |= 0x400;
             w->colour = 0xFF00FF00;
-            w->fadeSpeed = 1;
+            w->slideSpeed = 1;
         }
     case 1:
         /* Step 1: show it; runs on into step 2. */
         w->step++;
         w->drawn = 1;
     case 2:
-        /* Step 2, every frame: move beside the chosen answer; the blinking one shows the 64-by-64-dot part of its image
-           from the top left, and fades by its speed (64 steps a cycle, about 2 seconds at one step a frame). */
-        w->x = D_005DE070[w->index][page[0]];
-        w->y = D_005DE090[w->index][page[0]];
+        /* Step 2, every frame: move beside the chosen answer; the blinking one shows a 64-by-64-dot part of its image,
+           whose left edge slides (64 dots a cycle, about 2 seconds at one dot a frame). */
+        w->x = D_005DE070[w->index][answer[0]];
+        w->y = D_005DE090[w->index][answer[0]];
         if ((u8)w->unk38 != 0) {
             w->unk42 = 0;
             w->unk44 = 0x40;
             w->unk46 = 0x40;
-            w->fade = w->fade - w->fadeSpeed;
-            w->fade &= 0x3F;
+            w->picX = w->picX - w->slideSpeed;
+            w->picX &= 0x3F;
         }
         if (f2_D_0062E230[0] != 0) {
             release_overlay_callback_record(w);
@@ -167,9 +153,7 @@ void draw_yes_no_cursor(NetWidget *w) {
 
 /* Starts the clock widget (clock_widget_cb) in a free widget record. The plaza list and the plaza menu start it as
    they open (PlazaList_Build, PlazaMenu_Build).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void spawn_clock_widget(void) {
     NetWidget *widget;
 
@@ -183,9 +167,7 @@ void spawn_clock_widget(void) {
 /* Widget callback that draws the clock at the bottom left of the screen (48 across, 404 down, 16 dots high) as
    hours:minutes:seconds, two digits each, from a frame count the lobby keeps (the friend list stamps entries with it
    too). Runs every frame while the clock is up.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void clock_widget_cb(void) {
     s32 h, m, s;
     char text[128];
@@ -198,15 +180,11 @@ void clock_widget_cb(void) {
 }
 
 /* Sets a list widget up for its kind of list (w->page): how many rows it has and how many show at once, from two
-   tables, with the view at the top. Despite its name, lineHeight is the scrolling speed: 6 hundredths of a row a
-   frame, as PagedList_Scroll uses the same notes. The lobby's menu screens call it as they open
-   (FrontMenu_FirstStep) and when the cursor moves to another list (FrontMenu_MoveCursor).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   tables, with the view at the top. It scrolls 6 hundredths of a row a frame. The lobby's menu screens call it as they
+   open (FrontMenu_FirstStep) and when the cursor moves to another list (FrontMenu_MoveCursor). */
 void ListWidget_Setup(s32 unused, ListScroll *w) {
     w->top = 0;
-    w->lineHeight = 6;
+    w->scrollSpeed = 6;
     /* Code note: the two tables are declared as single numbers so the build reaches them the way the original does. */
     w->rows = *(&D_24AA30 + w->page);
     w->shown = *(&D_24AA2C + w->page);
@@ -217,10 +195,7 @@ void ListWidget_Setup(s32 unused, ListScroll *w) {
 /* Makes a screen's widgets from the screens' widget lists (one list per screen kind), then its heading (heading
    kind + 22) and the dark backing. A widget's place is a number into the place table; a number with its top mark
    (128) added is instead kept in the widget itself (its own note, for it to use). The lobby's menu screens call it
-   as they open (FrontMenu_FirstStep) and when the cursor moves to another list (FrontMenu_MoveCursor).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   as they open (FrontMenu_FirstStep) and when the cursor moves to another list (FrontMenu_MoveCursor). */
 void Screen_BuildWidgets(void *unused, s32 kind) {
     WidgetDef *entry;
     NetWidget *w;
@@ -248,31 +223,23 @@ void Screen_BuildWidgets(void *unused, s32 kind) {
 }
 
 /* Draws the "NO RECORD" line 24 dots above the widget, 24 dots high. The ranking list's line (func_005B8390) calls it
-   for a row with no record; it does not use the row, its slot or the view. Despite its name, it draws no title.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Widget_DrawTitle(void *row, NetWidget *w, s32 slot, s8 view) {
+   for a row with no record; it does not use the row, its slot or the view. */
+void Lobby_DrawNoRecord(void *row, NetWidget *w, s32 slot, s8 view) {
     ui_draw_set_color(0);
     ui_draw_set_size(0x18);
     draw_lobby_text(w->x, (s16)(w->y - 0x18), 0, f2_D_005F94A8);
 }
 
-/* Moves the widget's drawing 26 dots up from its place. The lobby's widget tables give it as a widget's task.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Widget_SetOffset(NetWidget *widget) {
-    widget->unk30 = 0;
-    widget->unk34 = -0x1A;
+/* Puts the widget in drawing layer 0 at depth -26. Its place on screen stays. The lobby's widget tables give it as a
+   widget's task. */
+void Widget_SetLayerAndDepth(NetWidget *widget) {
+    widget->layer = 0;
+    widget->depth = -0x1A;
 }
 
 /* Widget callback that draws a list of text items (draw_text_items: each item is a text with its size, colour and
    place) chosen by the widget's number. The lobby's widget tables give it as a widget's task; it runs every frame
-   while the widget is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   while the widget is up. */
 void Widget_DrawDisplayList(NetWidget *w) {
     draw_text_items(D_005DC3AC[w->index]);
 }
@@ -280,9 +247,7 @@ void Widget_DrawDisplayList(NetWidget *w) {
 /* Starts a widget that draws the mail screens' texts for target (func_005CDE80 draws them: the received list, the
    mail being read or written, its targets). channel is kept as the widget's number, which picks which texts. The
    mail screens call it as they build their lists.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void ui_alloc_render_record(s32 target, s8 channel) {
     NetWidget *widget;
 
@@ -296,26 +261,22 @@ void ui_alloc_render_record(s32 target, s8 channel) {
     }
 }
 
-/* Resets a widget's look: no fade, its own colour solid white (every colour at full, written -1), and the mark that
-   it is drawn in its own colour (0x80) on; unk9 is cleared. The room slots' widgets (RoomSlots_DrawCount,
+/* Resets a widget's look: no pulse, its own colour solid white (every colour at full, written -1), and the mark that it
+   is drawn in its own colour (0x80) on; unk9 is cleared. The room slots' widgets (RoomSlots_DrawCount,
    RoomSlots_DrawSlot) call it.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void ui_task_anim_reset(NetWidget *widget) {
-    widget->fadeSpeed = 0;
+    widget->pulseAngle = 0;
     widget->colour = -1;
     widget->flags |= 0x80;
     widget->unk9 = 0;
 }
 
-/* Makes the two cursor widgets of a yes/no box (draw_yes_no_cursor): the plain picture and the blinking one, both 26
-   dots up from their place. Owner 2 uses the other pair of pictures (127 and 128 instead of 123 and 124). The game's
-   yes/no boxes call it as they open (create_modal_with_choice_cursor, create_modal_with_payload,
+/* Makes the two cursor widgets of a yes/no box (draw_yes_no_cursor): the plain picture and the blinking one, both on
+   layer 0 at depth -26. Owner 2 uses the other pair of pictures (127 and 128 instead of 123 and 124). The game's yes/no
+   boxes call it as they open (create_modal_with_choice_cursor, create_modal_with_payload,
    spawn_message_widget_with_data). It first clears the box's answer mark.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
     NetWidget *w;
     u32 ownerSide; /* Code note: its own local, to rebuild the original's instructions. */
@@ -326,8 +287,8 @@ void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
     w = (NetWidget *)allocate_first_free_overlay_callback();
     if (w != NULL) {
         w->inUse = 1;
-        w->unk30 = 0;
-        w->unk34 = -0x1A;
+        w->layer = 0;
+        w->depth = -0x1A;
         ownerSide = (s8)owner;
         if ((s8)owner == 2) {
             w->pic = 0x7F;
@@ -343,8 +304,8 @@ void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
         w = (NetWidget *)allocate_first_free_overlay_callback();
         if (w != NULL) {
             w->inUse = 1;
-            w->unk30 = 0;
-            w->unk34 = -0x1A;
+            w->layer = 0;
+            w->depth = -0x1A;
             if (ownerSide == 2) {
                 w->pic = 0x80;
             } else {
@@ -363,9 +324,7 @@ void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
    ends when the box is closed). Boxes 134 and 136 (0x86, 0x88) use the box picture 142 and cursor set 1, box 175
    (0xAF) cursor set 2; the others box picture 141 and set 0. The friend page's "delete?" question
    (FriendPage_StepDelete) calls it.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void spawn_message_widget_with_data(s32 id, s32 arg, void *data) {
     NetWidget *w;
     u8 k;
@@ -377,8 +336,8 @@ void spawn_message_widget_with_data(s32 id, s32 arg, void *data) {
     w = (NetWidget *)allocate_first_free_overlay_callback();
     if (w != NULL) {
         w->inUse = 1;
-        w->unk30 = 0;
-        w->unk34 = -0x1A;
+        w->layer = 0;
+        w->depth = -0x1A;
         w->channel = id;
         w->task = func_005511B0;
         k = (s8)id;
@@ -400,10 +359,7 @@ void spawn_message_widget_with_data(s32 id, s32 arg, void *data) {
 
 /* Splits a time in frames, at 30 a second, into hours (99 at most), minutes and seconds: 108,000 frames an hour, 1,800
    a minute. From 10,799,970 frames on (99 hours, 59 minutes and 59 seconds, 30 frames short of 100 hours) it answers
-   99:59:59. The clock widget uses it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   99:59:59. The clock widget uses it. */
 void frames_to_clock_time(u32 frames, u32 *hours, u32 *minutes, u32 *seconds) {
     u32 h;
     u32 m;

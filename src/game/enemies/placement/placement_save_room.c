@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > enemies > placement > placement_save_room.c */
 /* The room's enemies: writing them back into the room's record when the player leaves, and making an enemy for a
-   scripted scene.
-
-   Games: Both games.
-   Versions: Japanese. */
+   scripted scene. */
 
 #include "common.h"
 #include "thing.h"
@@ -20,12 +17,9 @@
    when it is entered again.
 
    When the game runs it: when the player leaves a room (Room_ClearForLeaving). Not when online.
-   Name: worked out from what it does.
-   Enemies with unkBA6 set are left out (what that byte marks is not known yet). Each enemy's row is found through
-   unk27[0] of its set's row: the row number the list file gave it (Placement_LoadEnemyList).
 
-   Games: Both games.
-   Versions: Japanese. */
+   Enemies with unkBA6 set are left out (what that byte marks is not known yet). Each enemy's row is found through
+   unk27[0] of its set's row: the row number the list file gave it (Placement_LoadEnemyList). */
 void Enemy_SaveRoomToSets(void) {
     Thing *t;
     EnemySet *e;
@@ -59,14 +53,10 @@ void Enemy_SaveRoomToSets(void) {
    In: slot, which model slot to load into; kind, the enemy type; def and form, which variant. Out: the enemy, run by
    ScriptedEnemy_Update; NULL when the pool is empty. For the Leech Man in File 1 it also starts the task that makes its
    body pulse. What unk_CA0, unk1464 and unk1460 hold is not known; they start at none.
-   When the game runs it: as a message places its cast (Msg_PlaceCast).
-   Name: worked out from what it does.
+   When the game runs it: as a message places its cast (Msg_SetUpCast).
 
-   How the games differ: File 2 takes the size from the variant (def), File 1 from the form.
-
-   Games: Both games.
-   Versions: Japanese. */
-Thing *Enemy_AllocModelNode(u8 slot, u8 kind, u8 def, u8 form) {
+   How the games differ: File 2 takes the size from the variant (def), File 1 from the form. */
+Thing *Enemy_CreateForMessage(u8 slot, u8 kind, u8 def, u8 form) {
     Thing *t;
     s32 i;
 

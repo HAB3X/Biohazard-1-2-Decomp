@@ -1,5 +1,6 @@
 #ifndef LOBBY_STATE_H
 #define LOBBY_STATE_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 
 #include "capcom/common_9.h"
 #include "capcom/menu_task.h"
@@ -39,9 +40,10 @@ typedef struct HunterCard {
     /* 0xCB */ u8 houseAccess;      /* gHouseAccess: HOUSE_ACCESS_* */
     /* 0xCC */ u8 housePass[9];     /* gHousePassword: the house's password */
     /* 0xD5 */ u8 boxLevel;         /* Village_FacilityLevel(5): the box's pages - 1 (at most 4) */
-    /* 0xD6 */ u8 arenaRole;        /* in an arena quest (at most 4): 1 posted it (arena_cup.c), 2-4 QuestCounterMenu.kind;
-                                       Quest_DrawArenaTeams groups the members by it, 1 and 3 open ArenaMenu */
-    /* 0xD7 */ u8 chatToLobby;      /* gChatToLobby: 1 while the hunter's chat goes to the lobby's chat (gChatWindowSel CHAT_SEND_LOBBY) in a town entry; the members' names window blinks a sprite for it */
+    /* 0xD6 */ u8 arenaRole;        /* in an arena quest (at most 4): 1 posted it (arena_cup.c), 2-4
+       QuestCounterMenu.arenaRole; Quest_DrawArenaTeams groups the members by it, 1 and 3 open ArenaMenu */
+    /* 0xD7 */ u8 chatToLobby;      /* gChatToLobby: 1 while the hunter's chat goes to the lobby's chat (gChatWindowSel
+       CHAT_SEND_LOBBY) in a town entry; the members' names window blinks a sprite for it */
 } HunterCard;
 /* The parts of the card Town_UpdateTextParts sends alone when they change
  * (HunterCard_SendPart): their offsets in the card. */
@@ -119,7 +121,6 @@ typedef struct NetUser {
  * the players, the error text of the last failed request. gLobby always
  * points to it (Town_Reset, Lobby_ResetState and NetSetup_ResetLobby set it), and
  * the code reaches it through that pointer; the village's code reads it too.
- * Most fields are still named by offset.
  */
 /* The town data (6884) fills the four slots of gTownQuestLists's buffer:
  * slot 0 starts with the town event, slot 1 holds the monster rate values
@@ -148,9 +149,11 @@ typedef struct ElderRaidEvent {
         s32 day;
         u32 tick;
     } when[2];                      /* [0] calls ElderRaid_SetState, [1] ElderRaid_CheckChanged */
-    /* 0x20 */ s16 id;              /* the raid: its town movies play once per id (SaveData.raidStartMovieId, raidEndMovieId) */
+    /* 0x20 */ s16 id;              /* the raid: its town movies play once per id (SaveData.raidStartMovieId,
+       raidEndMovieId) */
     /* 0x22 */ s16 quests[3];       /* the official desk's raid quests */
-    /* 0x28 */ s8 noMovie;          /* 1: ElderRaid_SetState sets elderRaidState 2, and LobbyTown_WantsMovie plays nothing */
+    /* 0x28 */ s8 noMovie;          /* 1: ElderRaid_SetState sets elderRaidState 2, and LobbyTown_WantsMovie plays
+       nothing */
     /* 0x29 */ s8 talkArg2;         /* the two values the forecast's raid line fills in (ElderForecast_SayRaid) */
     /* 0x2A */ s8 talkArg1;
 } ElderRaidEvent;
@@ -222,12 +225,15 @@ enum LobbyScreenMode {
  * LobbyState.groupJoin.
  */
 enum LobbyEnterMode {
-    LOBBY_ENTER_VILLAGE_OFFLINE = 0, /* offline (LobbyScreen_Start): the player alone, at AREA_HUB_0x89, or AREA_HUB_0x57 while away from the village */
+    LOBBY_ENTER_VILLAGE_OFFLINE = 0, /* offline (LobbyScreen_Start): the player alone, at AREA_HUB_0x89, or
+    AREA_HUB_0x57 while away from the village */
     LOBBY_ENTER_VILLAGE = 1,        /* the village from the network's lists: the player alone, at AREA_ONLINE_VILLAGE */
     LOBBY_ENTER_VILLAGE_STAY = 2,   /* nothing reloaded: the player placed again in its area */
-    LOBBY_ENTER_VILLAGE_RETURN = 3, /* back from the town: at a set spot of AREA_ONLINE_VILLAGE; the fade out clears the other players */
+    LOBBY_ENTER_VILLAGE_RETURN = 3, /* back from the town: at a set spot of AREA_ONLINE_VILLAGE; the fade out clears the
+    other players */
     LOBBY_ENTER_TOWN = 4,           /* the town, the screen kept: AREA_HUB_0x84 */
-    LOBBY_ENTER_TOWN_MEMBERS = 5,   /* the town with its members (after a quest, the town's movie, a group's join): AREA_HUB_0x84 for a group, else the area left for the quest (gQuestReturnArea) */
+    LOBBY_ENTER_TOWN_MEMBERS = 5,   /* the town with its members (after a quest, the town's movie, a group's join):
+    AREA_HUB_0x84 for a group, else the area left for the quest (gQuestReturnArea) */
     LOBBY_ENTER_MEMBERS = 6         /* the members spawned, no area set (no caller seen) */
 };
 
@@ -434,7 +440,8 @@ enum LobbyAwait {
 enum LoginConnectState {
     LOGIN_START = 0,            /* moves on to the network screen */
     LOGIN_NET_SCREEN = 1,       /* the network screen (NetScreen_Run) */
-    LOGIN_CONNECT = 2,          /* the lobby server's connection (NetScreen_ConnectStep); the network screen's first step sets it */
+    LOGIN_CONNECT = 2,          /* the lobby server's connection (NetScreen_ConnectStep); the network screen's first
+    step sets it */
     LOGIN_CONNECTED = 3,        /* set by the connection once connected; the stage ends in the same frame */
     LOGIN_CONN_FAILED = 10,     /* the failed connection's message, then the portal */
     LOGIN_PORTAL = 20           /* the portal's pages (LobbyKddi_PortalStep); no code seen sets it */
@@ -458,15 +465,19 @@ enum LoginLeaveExit {
 };
 
 typedef struct LobbyState {
-    /* 0x0000 */ s8 groupJoin;      /* set on joining a group (Group_Join, the group board): the level lists go on by themselves */
+    /* 0x0000 */ s8 groupJoin;      /* set on joining a group (Group_Join, the group board): the level lists go on by
+       themselves */
     /* 0x0001 */ char groupId[0x10]; /* the group joined: its id (memcpy 16 bytes from the group, LobbySrv_Index) */
     /* 0x0011 */ u8 unk11[3];
     /* 0x0014 */ s32 area;          /* the group's area (Group_Join; LobbyLogin_EnterEntry) */
     /* 0x0018 */ s32 land;          /* the group's land (Group_Join; LobbyLogin_EnterEntry) */
     /* 0x001C */ u8 idCursor;       /* the id menu's cursor kept (LobbyEntry_IdSelect) */
-    /* 0x001D */ u8 idMenuPrompt;   /* the id menu's opening prompt (LobbyMenu.promptStep): 0, or 1 and 2 after the login's errors 7 and 8 */
-    /* 0x001E */ s8 hostId[8];          /* the user id of the town host: it answers the TownMsg requests when it equals myId */
-    /* 0x0026 */ char charaIds[4][8];   /* the four character ids (LobbyNet_GetCharaId; IdMenu_Redraw, LobbyEntry_IdSelect) */
+    /* 0x001D */ u8 idMenuPrompt;   /* the id menu's opening prompt (LobbyMenu.promptStep): 0, or 1 and 2 after the
+       login's errors 7 and 8 */
+    /* 0x001E */ s8 hostId[8];          /* the user id of the town host: it answers the TownMsg requests when it equals
+       myId */
+    /* 0x0026 */ char charaIds[4][8];   /* the four character ids (LobbyNet_GetCharaId; IdMenu_Redraw,
+       LobbyEntry_IdSelect) */
     /* 0x0046 */ u8 charaNames[0x44]; /* four names of 17 bytes (LobbyNet_GetCharaName; IdMenu_DrawText) */
     /* 0x008A */ u8 charaTexts[0x400]; /* four texts of 256 bytes (LobbyNet_GetCharaText; HunterCard_Sanitize) */
     /* 0x048A */ u8 myId[8];            /* this player's user id (login; gMyUserId keeps a copy) */
@@ -474,31 +485,43 @@ typedef struct LobbyState {
     /* 0x04A2 */ u8 unk4A2[4];
     /* 0x04A6 */ u8 myText[0x100];  /* this player's text, 256 bytes (gPlayerText; Lobby_UpdatePlayerText) */
     /* 0x05A6 */ NetUser players[LOBBY_ROOM_PLAYERS];
-    /* 0x0A16 */ NetUser members[LOBBY_MEMBER_COUNT];   /* the town's members (the village: LobbyMember_GetCard, LobbyMember_InMyParty) */
-    /* 0x152E */ u8 pcLoaded[0xA];        /* per player: 1 once its model is loaded (TownPc_LoadModel); 0: the town updates skip it; cleared when it leaves */
+    /* 0x0A16 */ NetUser members[LOBBY_MEMBER_COUNT];   /* the town's members (the village: LobbyMember_GetCard,
+       LobbyMember_InMyParty) */
+    /* 0x152E */ u8 pcLoaded[0xA];        /* per player: 1 once its model is loaded (TownPc_LoadModel); 0: the town
+       updates skip it; cleared when it leaves */
     /* 0x1538 */ char memberSlot[0xA];     /* per member: '0' + the player slot it is in; read as u8 */
     /* 0x1542 */ u8 unk1542[0x20];
-    /* 0x1562 */ u16 houseSeatBits;     /* the player's house's seats taken, one bit per seat (TownMsg_OnHouseSeatTaken, TOWN_MSG_HOUSE_SEAT_*) */
-    /* 0x1564 */ u8 houseSeatIds[0x80];   /* the user id (LOBBY_USER_ID_LEN bytes) of whoever sits in each of the 16 house seats; cleared when the seat is freed */
-    /* 0x15E4 */ u8 loginNotice;        /* the 6105 text (LobbyNet_GetLoginNotice fills 4100 bytes from here: NetLoginNotice.unk0) */
+    /* 0x1562 */ u16 houseSeatBits;     /* the player's house's seats taken, one bit per seat (TownMsg_OnHouseSeatTaken,
+       TOWN_MSG_HOUSE_SEAT_*) */
+    /* 0x1564 */ u8 houseSeatIds[0x80];   /* the user id (LOBBY_USER_ID_LEN bytes) of whoever sits in each of the 16
+       house seats; cleared when the seat is freed */
+    /* 0x15E4 */ u8 loginNotice;        /* the 6105 text (LobbyNet_GetLoginNotice fills 4100 bytes from here:
+       NetLoginNotice.unk0) */
     /* 0x15E5 */ u8 pad15E5;
-    /* 0x15E6 */ s16 loginNoticeSecs;   /* NetLoginNotice.unk2: the countdown shown with the text, in seconds (read as u16 and s16) */
+    /* 0x15E6 */ s16 loginNoticeSecs;   /* NetLoginNotice.unk2: the countdown shown with the text, in seconds (read as
+       u16 and s16) */
     /* 0x15E8 */ u8 loginNoticeText[0x1000]; /* NetLoginNotice.text (LobbyDialog_OpenCountdown; copied to errText) */
-    /* 0x25E8 */ u8 loginInfo[4];     /* 614C's reply (LobbyNet_GetLoginInfo fills 4100 bytes from here: NetLoginInfo.unk0) */
+    /* 0x25E8 */ u8 loginInfo[4];     /* 614C's reply (LobbyNet_GetLoginInfo fills 4100 bytes from here:
+       NetLoginInfo.unk0) */
     /* 0x25EC */ u8 loginInfoText[0x1000]; /* NetLoginInfo.text (LobbyDialog_OpenWait) */
     /* 0x35EC */ NetPatchInfo patchInfo; /* the patch the server announced at login (LobbyEntry_Patch) */
     /* 0x3608 */ char errText[0x300];   /* the server's error text (LobbyNet_GetErrText) */
-    /* 0x3908 */ s32 timer;             /* frames left of a menu's wait (LOBBY_MENU_TIMEOUT); below 0, LOBBY_QUIT_FAILED */
-    /* 0x390C */ s32 recvTimer;         /* frames left without a message (from LOBBY_RECV_TIMEOUT) before LOBBY_QUIT_LINK_LOST */
+    /* 0x3908 */ s32 timer;             /* frames left of a menu's wait (LOBBY_MENU_TIMEOUT); below 0, LOBBY_QUIT_FAILED
+       */
+    /* 0x390C */ s32 recvTimer;         /* frames left without a message (from LOBBY_RECV_TIMEOUT) before
+       LOBBY_QUIT_LINK_LOST */
     /* 0x3910 */ s32 idleTimer;         /* frames left without input (from LOBBY_IDLE_TIMEOUT) before LOBBY_QUIT_IDLE */
     /* 0x3914 */ s32 countdown;          /* frames, shown in seconds (/30) */
     /* 0x3918 */ s32 waitTimer;     /* frames left on an entry screen (8, 0x708: LobbyEntry_Info) */
     /* 0x391C */ s32 questList;     /* the town quest list (256 bytes of gTownQuestLists) filled (LobbyStep_TownData) */
     /* 0x3920 */ s32 unk3920;
-    /* 0x3924 */ s32 townEvent;     /* the town event from 6884 (slot 0 first byte, Lobby_ApplyTownData): 1 to 3 change the shop stock (Shop_BuildStock), 4 halves CombShop prices; tested by the Talk_Check functions */
+    /* 0x3924 */ s32 townEvent;     /* the town event from 6884 (slot 0 first byte, Lobby_ApplyTownData): 1 to 3 change
+       the shop stock (Shop_BuildStock), 4 halves CombShop prices; tested by the Talk_Check functions */
     /* 0x3928 */ s32 place;         /* the level the player is in, enum LobbyPlace (Lobby_SetPlace, Lobby_GetPlace) */
-    /* 0x392C */ s32 enterSeq;      /* the village entry, LOBBY_ENTER_VILLAGE, _STAY or _RETURN (LobbyVillage_Begin*; LobbyScreen_EnterSeq) */
-    /* 0x3930 */ u16 roomMembers;       /* the other members of the room: +1 is compared with the room size, below gQuestMinMembers the quest is disbanded */
+    /* 0x392C */ s32 enterSeq;      /* the village entry, LOBBY_ENTER_VILLAGE, _STAY or _RETURN (LobbyVillage_Begin*;
+       LobbyScreen_EnterSeq) */
+    /* 0x3930 */ u16 roomMembers;       /* the other members of the room: +1 is compared with the room size, below
+       gQuestMinMembers the quest is disbanded */
     /* 0x3932 */ u16 buttons;           /* the menu buttons of this frame (LobbyPad_Read, LobbyPad_Get) */
     /* 0x3934 */ s16 seqStep;            /* a sequence's step (LOBBY_SEQ_FAILED: failed) */
     /* 0x3936 */ u8 phase;             /* the lobby phase (5: leaving, Lobby_Disconnect) */
@@ -509,39 +532,56 @@ typedef struct LobbyState {
     /* 0x393B */ u8 subStep2;           /* the level below subStep (also a reply loop part counter) */
     /* 0x393C */ u8 spareStep0;         /* cleared with the steps above whenever a phase starts; nothing reads it */
     /* 0x393D */ u8 spareStep1;         /* the same */
-    /* 0x393E */ s8 taskStep;       /* the step of the LobbyStep_* sequences that run a network task (LOBBY_SEQ_FAILED: failed) */
+    /* 0x393E */ s8 taskStep;       /* the step of the LobbyStep_* sequences that run a network task (LOBBY_SEQ_FAILED:
+       failed) */
     /* 0x393F */ s8 unk393F;
-    /* 0x3940 */ u8 unk3940;            /* cleared when a room's records are fetched (LobbyLevel2_FetchRecords); nothing reads it */
+    /* 0x3940 */ u8 unk3940;            /* cleared when a room's records are fetched (LobbyLevel2_FetchRecords); nothing
+       reads it */
     /* 0x3941 */ u8 unk3941;
     /* 0x3942 */ u8 pageDataChanged;   /* LobbyKddi_WaitPage: the web page changed its data (no reader seen) */
     /* 0x3943 */ u8 webStep;              /* the step of LobbyWeb_Run (switch on it, counted up) */
-    /* 0x3944 */ u8 linkState;      /* 0 at reset, LINK_STATE_*: LobbyEntry_Terms tests LINK_STATE_WEB_BACK, Lobby_Tick LINK_STATE_DOWN */
+    /* 0x3944 */ u8 linkState;      /* 0 at reset, LINK_STATE_*: LobbyEntry_Terms tests LINK_STATE_WEB_BACK, Lobby_Tick
+       LINK_STATE_DOWN */
     /* 0x3945 */ u8 awaitReply;            /* the tag of the request whose reply is awaited (enum LobbyAwait) */
     /* 0x3946 */ u8 quitReason;        /* the reason given to Lobby_Disconnect */
     /* 0x3947 */ u8 partyCount;     /* the room's party list count (LobbyRoom_FetchParty) */
     /* 0x3948 */ u8 questPaid;            /* 1: a quest was accepted with its fee paid */
-    /* 0x3949 */ s8 areaLoaded;     /* 1 once the area's models are loaded (Town_EnterArea, TownPc_LoadAllModels; Town_FreeArea clears it) */
+    /* 0x3949 */ s8 areaLoaded;     /* 1 once the area's models are loaded (Town_EnterArea, TownPc_LoadAllModels;
+       Town_FreeArea clears it) */
     /* 0x394A */ u8 modelLoaded[0xA]; /* per player: 1 once TownPc_LoadModel or Player_ApplyLook set the models up */
-    /* 0x3954 */ u8 modelLoading[0xA]; /* per player: 1 while TownPc_LoadModel loads the models (TownPc_IsLoaded waits) */
+    /* 0x3954 */ u8 modelLoading[0xA]; /* per player: 1 while TownPc_LoadModel loads the models (TownPc_IsLoaded waits)
+       */
     /* 0x395E */ s8 connected;           /* 1: on the lobby server (Lobby_Tick checks its timeouts) */
-    /* 0x395F */ s8 level0Kicked;      /* a leave request, LEAVE_*: LEAVE_SENT_OUT by the server's 6307 (LobbyRoute_Level0Kick), LEAVE_BEGUN by LobbyVillage_BeginLeave */
-    /* 0x3960 */ s8 level1Kicked;      /* the same for 640C (LobbyRoute_Level1Kick; LEAVE_BEGUN: LobbyTown_BeginLeave) */
-    /* 0x3961 */ s8 level2Kicked;      /* the same for 6505 (LobbyRoute_Level2Kick; LEAVE_BEGUN: LobbyTown_BeginLeave) */
-    /* 0x3962 */ s8 playersListed;  /* 1 once the quest's party is complete (LobbyRoute_PartyReady); Lobby_SendHeld returns it */
+    /* 0x395F */ s8 level0Kicked;      /* a leave request, LEAVE_*: LEAVE_SENT_OUT by the server's 6307
+       (LobbyRoute_Level0Kick), LEAVE_BEGUN by LobbyVillage_BeginLeave */
+    /* 0x3960 */ s8 level1Kicked;      /* the same for 640C (LobbyRoute_Level1Kick; LEAVE_BEGUN: LobbyTown_BeginLeave)
+       */
+    /* 0x3961 */ s8 level2Kicked;      /* the same for 6505 (LobbyRoute_Level2Kick; LEAVE_BEGUN: LobbyTown_BeginLeave)
+       */
+    /* 0x3962 */ s8 playersListed;  /* 1 once the quest's party is complete (LobbyRoute_PartyReady); Lobby_SendHeld
+       returns it */
     /* 0x3963 */ s8 roomCloseKind;   /* the room has closed: ROOM_CLOSE_* (0: open) */
     /* 0x3964 */ s8 serverClose;    /* the server ended the session, SERVER_CLOSE_* (set out of LOBBY_PHASE_EXIT) */
-    /* 0x3965 */ s8 dlQuestsReady;      /* 1: the downloaded quests can be used (Quest_IsDownloadId checks skip them while 0) */
+    /* 0x3965 */ s8 dlQuestsReady;      /* 1: the downloaded quests can be used (Quest_IsDownloadId checks skip them
+       while 0) */
     /* 0x3966 */ u8 dlQuestCount;       /* the downloaded quests (count) */
-    /* 0x3967 */ u8 chatToTargets;      /* 1: chat lines are told to gChatTargets alone; 0: said to everyone (Chat_SendToTargets, Chat_SendText) */
-    /* 0x3968 */ u8 unk3968;            /* seen: 1 once the lobby screen's area or models are loaded (LobbyScreen_LoadArea, LobbyScreen_LoadModels), 0 on entering it online; no reader seen */
-    /* 0x3969 */ u8 returnToArea;       /* 1: entering the town goes back to the area left for a quest (LobbyEnter_Begin's message names it, gQuestReturnArea) */
+    /* 0x3967 */ u8 chatToTargets;      /* 1: chat lines are told to gChatTargets alone; 0: said to everyone
+       (Chat_SendToTargets, Chat_SendText) */
+    /* 0x3968 */ u8 unk3968;            /* seen: 1 once the lobby screen's area or models are loaded
+       (LobbyScreen_LoadArea, LobbyScreen_LoadModels), 0 on entering it online; no reader seen */
+    /* 0x3969 */ u8 returnToArea;       /* 1: entering the town goes back to the area left for a quest
+       (LobbyEnter_Begin's message names it, gQuestReturnArea) */
     /* 0x396A */ u8 questTaken;            /* 1 while a quest is taken */
-    /* 0x396B */ u8 setOutOn;    /* 1 after 6504 (LobbyStep_SetOutDone), 0 after its leave (LobbyStep_SetOutLeaveDone) */
+    /* 0x396B */ u8 setOutOn;    /* 1 after 6504 (LobbyStep_SetOutDone), 0 after its leave (LobbyStep_SetOutLeaveDone)
+       */
     /* 0x396C */ u8 mealEaten;      /* 1 after a meal (Kitchen_EatDish, Meal_ApplyEffects; ShipMenu_Update clears it) */
     /* 0x396D */ u8 unk396D;            /* seen: cleared on entering the lobby screen online; no other use */
-    /* 0x396E */ u8 inLevel;            /* 1 while place is a level (LOBBY_PLACE_LEVEL0-2), 0 at LOBBY_PLACE_NONE (Lobby_SetPlace); no reader seen */
-    /* 0x396F */ u8 elderRaidState; /* ELDER_RAID_*: ElderRaid_SetState turns the raid on, with or without its movie (ElderRaidEvent.noMovie); ELDER_RAID_OFF once over */
-    /* 0x3970 */ u8 movieState;     /* RAID_MOVIE_*: the raid's town movie waiting to play (LobbyTown_WantsMovie, LobbyTown_StartMovie) */
+    /* 0x396E */ u8 inLevel;            /* 1 while place is a level (LOBBY_PLACE_LEVEL0-2), 0 at LOBBY_PLACE_NONE
+       (Lobby_SetPlace); no reader seen */
+    /* 0x396F */ u8 elderRaidState; /* ELDER_RAID_*: ElderRaid_SetState turns the raid on, with or without its movie
+       (ElderRaidEvent.noMovie); ELDER_RAID_OFF once over */
+    /* 0x3970 */ u8 movieState;     /* RAID_MOVIE_*: the raid's town movie waiting to play (LobbyTown_WantsMovie,
+       LobbyTown_StartMovie) */
     /* 0x3971 */ u8 pad3971;
     /* 0x3972 */ s16 petPoints[2];     /* the pets' points for the day, by enum PetArea: the Poogie's
                                          * feeding (PoogieMenu_Feed) and the care pet's (PoogieMenu_UpdateCare) */
@@ -549,8 +589,9 @@ typedef struct LobbyState {
     /* 0x397A */ u8 roomName[0xF];      /* the room's name (6915; LobbyRoom_FetchParty), 15 bytes: the
                                          * game copies 16 bytes in (LobbyRoom_FetchParty), so the name's terminator
                                          * lands on player 0's byte below, and 15 out */
-    /* 0x3989 */ u8 lookPending[0x17];  /* per player: nonzero while its look is to be applied: 2 changed (TownPc_RefreshChanged), 0 after Player_ApplyLook; a byte per player (10 used), read as s8 (TownPc_UpdateAll);
-                                         * LobbyTown_Enter clears the 10 */
+    /* 0x3989 */ u8 lookPending[0x17];  /* per player: nonzero while its look is to be applied: 2 changed
+       (TownPc_RefreshChanged), 0 after Player_ApplyLook; a byte per player (10 used), read as s8 (TownPc_UpdateAll); *
+       LobbyTown_Enter clears the 10 */
 } LobbyState;
 typedef char LobbyState_size_check[(sizeof(LobbyState) == 0x39A0) ? 1 : -1];
 
@@ -560,8 +601,8 @@ typedef char LobbyState_size_check[(sizeof(LobbyState) == 0x39A0) ? 1 : -1];
  * `extern LobbyMenu *gLobbyMenu;` itself (some still declare it u8 *).
  */
 typedef struct LobbyMenu {
-    /* 0x00 */ MenuTask *layer[8];            /* sub_main draw tasks gLobbyMenuLayer0..gLobbyMenuLayer7 (32 bytes apart): +0x14 the
-                                         * draw callback, +0x18 the text size (LobbyMenu_Init, LobbyMenu_SetDraw) */
+    /* 0x00 */ MenuTask *layer[8];            /* sub_main draw tasks gLobbyMenuLayer0..gLobbyMenuLayer7 (32 bytes
+       apart): +0x14 the * draw callback, +0x18 the text size (LobbyMenu_Init, LobbyMenu_SetDraw) */
     /* 0x20 */ u8 unk20[4];
     /* 0x24 */ s16 timer;               /* frames left (screen changes, fades) */
     /* 0x26 */ u8 unk26[2];
@@ -573,7 +614,9 @@ typedef struct LobbyMenu {
     /* 0x30 */ s8 unk30;
     /* 0x31 */ u8 subStep;             /* a step within the screen step (switch, then ++) */
     /* 0x32 */ u8 unk32;
-    /* 0x33 */ u8 promptStep;       /* a third step byte: PROMPT_*: the closing prompt runs a countdown, waits for a button, then the screen goes on (LobbyLevel0_LeaveCountdown, LobbyTown_Leave); for the server choice menu, NetScreen_Step1 sets 1 to show its introductory message first (SrvMenu_SlideIn) */
+    /* 0x33 */ u8 promptStep;       /* a third step byte: PROMPT_*: the closing prompt runs a countdown, waits for a
+       button, then the screen goes on (LobbyLevel0_LeaveCountdown, LobbyTown_Leave); for the server choice menu,
+       NetScreen_Step1 sets 1 to show its introductory message first (SrvMenu_SlideIn) */
     /* 0x34 */ u8 unk34;
     /* 0x35 */ u8 cursor;
     /* 0x36 */ u8 unk36[2];
@@ -581,8 +624,10 @@ typedef struct LobbyMenu {
     /* 0x39 */ u8 redraw;               /* 1: redraw the texts (IdMenu_Redraw clears it) */
     /* 0x3A */ u8 unk3A[2];
     /* 0x3C */ u8 yesNo;               /* the yes/no cursor: 0 yes, 1 no (Menu_SetYesNo) */
-    /* 0x3D */ u8 hideLayers;       /* nonzero: the frame queues no menu layers (the screens skip LobbyMenu_QueueLayers) */
-    /* 0x3E */ s16 slideTimer;      /* frames left of a slide or wait (SrvMenu_Start's slide-in: 6, KitchenGuest_Update) */
+    /* 0x3D */ u8 hideLayers;       /* nonzero: the frame queues no menu layers (the screens skip LobbyMenu_QueueLayers)
+       */
+    /* 0x3E */ s16 slideTimer;      /* frames left of a slide or wait (SrvMenu_Start's slide-in: 6, KitchenGuest_Update)
+       */
     /* 0x40 */ u8 unk40[4];             /* LobbyMenu_Init clears 68 bytes */
 } LobbyMenu;
 
@@ -680,7 +725,8 @@ enum TownPcState {
     TOWN_PC_TAKE_ITEM_WAIT = 0x0B,  /* waits for the other member's answer */
     TOWN_PC_OFFER_ITEM_END = 0x0C,
     TOWN_PC_TAKE_ITEM = 0x0D,
-    TOWN_PC_BED_LIE_DOWN = 0x0E,    /* walks to the bed's spot (TownPc_WalkToBed) and lies down; then TOWN_PC_BED_SLEEP */
+    TOWN_PC_BED_LIE_DOWN = 0x0E,    /* walks to the bed's spot (TownPc_WalkToBed) and lies down; then TOWN_PC_BED_SLEEP
+    */
     TOWN_PC_BED_SLEEP = 0x0F,       /* lies in bed, breathing, while the bed's menu runs */
     TOWN_PC_BED_GET_UP = 0x10,      /* turns round and gets up; the local player's town mode goes back to free */
     TOWN_PC_TURN_AROUND = 0x11,     /* turns round, then runs */

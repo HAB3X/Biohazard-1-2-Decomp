@@ -1,14 +1,11 @@
 /* FILE 2 ONLY | game > enemies > caterpillar > action_data_f2.c */
-/* The giant caterpillar's data tables, File 2.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The giant caterpillar's data tables, File 2. */
 
 /* Knock-back by hit: the push across and along (x and z) and how many frames it lasts. Rows 12 and 16 push the other
    way. */
 #include "enemy_knock.h"
 
-KnockDef D_0073C680[34] = {
+KnockDef gCaterpillarKnockBacks[34] = {
     /* 0 to 11 */
     { 1500, 937, 6 }, { 1500, 937, 6 }, { 1500, 937, 6 }, { 1500, 937, 6 },
     { 1500, 937, 6 }, { 2000, 2000, 5 }, { 1500, 937, 6 }, { 1500, 937, 6 },
@@ -25,7 +22,7 @@ KnockDef D_0073C680[34] = {
 
 /* Two route points for each room, copied into params[0] and params[1] when it comes in; the first is also its next
    route point. 0xFF is none; rooms 28 and above have none. */
-u8 D_0073C750[28][2] = {
+u8 gCaterpillarRoomNodes[28][2] = {
     /* Rooms 0 to 7 */
     { 0xFF, 0xFF }, { 0xFF, 0xFF }, { 0xFF, 0xFF }, { 0xFF, 0xFF },
     { 0xFF, 0xFF }, { 0xFF, 0xFF }, { 0xFF, 0xFF }, { 0xFF, 0xFF },

@@ -8,8 +8,7 @@
    at a fixed address. include/sdk/libdev/libdev_internal.h names each address and switch.
    From Bokura no Kazoku's decomp (conor-sometimes/bokura-no-kazoku-decomp, used with the author's permission):
    src/Dk271AF8.cpp.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/common_2.h"
 #include "sdk/libdev/libdev_internal.h"
@@ -30,9 +29,7 @@ void sceVu0MemReadQ(void *dst, unsigned int addr);
    processors (vector units), beside the main processor. A vector unit's program can carry stop marks on its steps: a
    "D" (debug) mark and a "T" (trace) mark. With this switch on, VU0 stops when it reaches a D mark, so a developer can
    look at it. In: 1 for on, anything else for off. A debugging aid from Sony's library: no code in the game calls it.
-   Name: worked out from what it does: Sony's sceDevVu1PutDBit sets the same switch for VU1; this one sets VU0's.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does: Sony's sceDevVu1PutDBit sets the same switch for VU1; this one sets VU0's. */
 // src: BOKURA src/Dk271AF8.cpp func_00271D48
 void sceDevVu0PutDBit(s32 on) {
     u32 r;
@@ -47,9 +44,7 @@ void sceDevVu0PutDBit(s32 on) {
    processors (vector units), beside the main processor. A vector unit's program can carry stop marks on its steps: a
    "D" (debug) mark and a "T" (trace) mark. With this switch on, VU0 stops when it reaches a T mark, so a developer can
    look at it. In: 1 for on, anything else for off. A debugging aid from Sony's library: no code in the game calls it.
-   Name: worked out from what it does: Sony's sceDevVu1PutTBit sets the same switch for VU1; this one sets VU0's.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does: Sony's sceDevVu1PutTBit sets the same switch for VU1; this one sets VU0's. */
 // src: BOKURA src/Dk271AF8.cpp func_00271D78
 void sceDevVu0PutTBit(s32 on) {
     u32 r;
@@ -63,10 +58,8 @@ void sceDevVu0PutTBit(s32 on) {
 /* Says what VU0 is doing, from its status setting. VU0 is the first of the console's two small maths processors (vector
    units), beside the main processor. sceDevVu0Pause and resume_VU0_on_status_1_to_3 ask it; no code in the game calls
    those. Out: 0 idle; 1 stopped at a "D" mark; 2 stopped at a "T" mark; 3 stopped by force; 4 running.
-   Name: worked out from what it does (first given by a fan's label list). The code reads VU0's status and gives one
-   number for each state.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. The code reads VU0's status and gives one
+   number for each state. */
 // src: BOKURA src/Dk271AF8.cpp func_00271DC8
 int classify_VU0_status(void) {
     u32 r;
@@ -81,9 +74,7 @@ int classify_VU0_status(void) {
 /* Says whether either vector unit (VU0 or VU1, the console's two small maths processors) is running a program, not held
    at a stop. sceDevVu1GetCnd and sceDevVu1PutCnd ask it first; no code in the game calls those. Out: 1 when one is, 0
    when neither is.
-   Name: Sony's, from Pro Evolution Soccer 6's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Pro Evolution Soccer 6's decomp. */
 // src: BOKURA src/Dk271AF8.cpp func_00272100
 int sceVuCheckBusy(void) {
     u32 r;
@@ -98,9 +89,7 @@ int sceVuCheckBusy(void) {
    processors (vector units); it works out what is drawn. sceDevVu1Pause and resume_VU1_on_status_1_to_3 ask it; no code
    in the game calls those. Out: 0 idle; 1 stopped at a "D" (debug) mark; 2 stopped at a "T" (trace) mark; 3 stopped by
    force; 4 running.
-   Name: Sony's, from Shadow of Rome's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Shadow of Rome's symbol list. */
 // src: BOKURA src/Dk271AF8.cpp func_00272300
 int sceDevVu1Sync(void) {
     u32 r;
@@ -117,9 +106,7 @@ int sceDevVu1Sync(void) {
 /* Halts VIF0. VIF0 is the unit in front of VU0 that unpacks the data sent to it. In: 0 to halt at once, 1 to halt when
    it finishes the block of data it is on. Out: 1 when asked to halt, 0 when it was idle or stopped already. A debugging
    aid from Sony's library: no code in the game calls it.
-   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
-   Games: Both games; File 2 also has its own copy in sceDevVif0Pause_f2.c.
-   Versions: Japanese. */
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name). */
 // src: BOKURA src/Dk271AF8.cpp func_00272680
 int sceDevVif0Pause(int mode) {
     int s = classify_VIF0_status();
@@ -133,9 +120,7 @@ int sceDevVif0Pause(int mode) {
 /* Lets VIF0 carry on after sceDevVif0Pause halted it. VIF0 is the unit in front of VU0 that unpacks the data sent to
    it. Out: 1 when it was halted and now carries on, 0 otherwise. A debugging aid from Sony's library: no code in the
    game calls it.
-   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
-   Games: Both games; File 1 also has its own copy in sceDevVif0Continue_f1.c.
-   Versions: Japanese. */
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name). */
 // src: BOKURA src/Dk271AF8.cpp func_002726E8
 int sceDevVif0Continue(void) {
     if (classify_VIF0_status() != 1) return 0;
@@ -146,10 +131,8 @@ int sceDevVif0Continue(void) {
 /* Says what VIF0 is doing, from its status setting. VIF0 is the unit in front of VU0 that unpacks the data sent to it.
    sceDevVif0Pause, sceDevVif0Continue and snapshot_VIF0_registers ask it. Out: 0 idle; 1 stopped; 2 waiting for VU0; 3
    stopped on a problem in its data; 4 at work.
-   Name: worked out from what it does (first given by a fan's label list). The code reads VIF0's status and gives one
-   number for each state.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. The code reads VIF0's status and gives one
+   number for each state. */
 // src: BOKURA src/Dk271AF8.cpp func_00272758
 int classify_VIF0_status(void) {
     u32 s = LIBDEV_REG32(VIF0_STAT);
@@ -164,10 +147,8 @@ int classify_VIF0_status(void) {
    that unpacks the data sent to it. A setting (register) is one value the unit keeps, read at a fixed address. Only
    while VIF0 is idle or stopped. A debugging aid from Sony's library: no code in the game calls it. In: the record.
    Out: 1 when copied, 0 when VIF0 is busy.
-   Name: worked out from what it does (first given by a fan's label list). It copies VIF0's settings, as
-   sceDevVif1GetCnd does VIF1's.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. It copies VIF0's settings, as
+   sceDevVif1GetCnd does VIF1's. */
 // src: BOKURA src/Dk271AF8.cpp func_002727A8
 int snapshot_VIF0_registers(LibdevVif0Registers *regs) {
     u32 cycle = VIF0_REG(VIF_CYCLE);
@@ -197,9 +178,7 @@ int snapshot_VIF0_registers(LibdevVif0Registers *regs) {
 /* Pushes data into VIF0's line of waiting data, 16 bytes at a time. VIF0 is the unit in front of VU0 that unpacks the
    data sent to it. In: the data, and how many 16-byte pieces. Out: how many it pushed. A mistake in Sony's code (the
    @bug note inside) makes that always all of them. A debugging aid from Sony's library: no code in the game calls it.
-   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
-   Games: Both games; File 1 also has its own copy in sceDevVif0PutFifo_f1.c.
-   Versions: Japanese. */
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name). */
 // src: BOKURA src/Dk271AF8.cpp func_00272928
 int sceDevVif0PutFifo(LibdevUint128 *p, int n) {
     int i = 0;
@@ -215,9 +194,7 @@ int sceDevVif0PutFifo(LibdevUint128 *p, int n) {
 /* Halts VIF1. VIF1 is the unit in front of VU1 that unpacks drawing data on its way there. In: 0 to halt at once, 1 to
    halt when it finishes the block of data it is on. Out: 1 when asked to halt, 0 when it was idle or stopped already. A
    debugging aid from Sony's library: no code in the game calls it.
-   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
-   Games: Both games; File 1 also has its own copy in sceDevVif1Pause_f1.c.
-   Versions: Japanese. */
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name). */
 // src: BOKURA src/Dk271AF8.cpp func_002729B0
 int sceDevVif1Pause(int mode) {
     int s = classify_VIF1_status();
@@ -231,9 +208,7 @@ int sceDevVif1Pause(int mode) {
 /* Lets VIF1 carry on after sceDevVif1Pause halted it. VIF1 is the unit in front of VU1 that unpacks drawing data on its
    way there. Out: 1 when it was halted and now carries on, 0 otherwise. A debugging aid from Sony's library: no code in
    the game calls it.
-   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
-   Games: Both games; File 1 also has its own copy in sceDevVif1Continue_f1.c.
-   Versions: Japanese. */
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name). */
 // src: BOKURA src/Dk271AF8.cpp func_00272A18
 int sceDevVif1Continue(void) {
     if (classify_VIF1_status() != 1) return 0;
@@ -244,10 +219,8 @@ int sceDevVif1Continue(void) {
 /* Says what VIF1 is doing, from its status setting. VIF1 is the unit in front of VU1 that unpacks drawing data on its
    way there. sceDevVif1Pause, sceDevVif1Continue and sceDevVif1GetCnd ask it. Out: 0 idle; 1 stopped; 2 waiting for VU1
    or the graphics chip; 3 stopped on a problem in its data; 4 at work.
-   Name: worked out from what it does (first given by a fan's label list). The code reads VIF1's status and gives one
-   number for each state.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. The code reads VIF1's status and gives one
+   number for each state. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A88
 int classify_VIF1_status(void) {
     u32 s = LIBDEV_REG32(VIF1_STAT);
@@ -262,9 +235,7 @@ int classify_VIF1_status(void) {
    unit in front of VU1 that unpacks drawing data on its way there. A setting (register) is one value the unit keeps,
    read at a fixed address. Only while VIF1 is idle or stopped. A debugging aid from Sony's library: no code in the game
    calls it. In: the record. Out: 1 when copied, 0 when VIF1 is busy.
-   Name: Sony's, from Shadow of Rome's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Shadow of Rome's symbol list. */
 // src: BOKURA src/Dk271AF8.cpp func_00272AD8
 int sceDevVif1GetCnd(LibdevVif1Registers *regs) {
     u32 cycle = VIF1_REG(VIF_CYCLE);
@@ -298,9 +269,7 @@ int sceDevVif1GetCnd(LibdevVif1Registers *regs) {
 /* Pushes data into VIF1's line of waiting data, 16 bytes at a time, until the line is full. VIF1 is the unit in front
    of VU1 that unpacks drawing data on its way there. In: the data, and how many 16-byte pieces. Out: how many it
    pushed. A debugging aid from Sony's library: no code in the game calls it.
-   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
-   Games: Both games; File 1 also has its own copy in sceDevVif1PutFifo_f1.c.
-   Versions: Japanese. */
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name). */
 // src: BOKURA src/Dk271AF8.cpp func_00272CB0
 int sceDevVif1PutFifo(LibdevUint128 *p, int n) {
     int i = 0;
@@ -316,9 +285,7 @@ int sceDevVif1PutFifo(LibdevUint128 *p, int n) {
    small maths processors (vector units); it works out what is drawn. VU1's settings can be read through VU0's memory:
    this one is at place 0x43A (1,082), counted in 16-byte pieces. resume_VU1_on_status_1_to_3 asks it; no code in the
    game calls that. Out: the place in VU1's program.
-   Name: worked out from what it does (first given by a fan's label list). It reads the place VU1 would carry on from.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. It reads the place VU1 would carry on from. */
 unsigned short read_VU_resume_address(void) {
     unsigned short q[8];
 
@@ -329,9 +296,7 @@ unsigned short read_VU_resume_address(void) {
 /* Resets VIF0 and sets it to skip two kinds of problem in its data instead of stopping: a data-transfer label in the
    wrong place, and an unknown command. VIF0 is the unit in front of VU0 that unpacks the data sent to it. The game's
    start-up (init_boot_graphics_and_image) calls it once.
-   Name: Sony's, from the symbol list's part for Sony's libdev.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from the symbol list's part for Sony's libdev. */
 void sceDevVif0Reset(void) {
     LIBDEV_REG32(VIF0_FBRST) = VIF_FBRST_RESET;
     LIBDEV_REG32(VIF0_ERR) = VIF_ERR_SKIP_TAG_MISMATCH | VIF_ERR_SKIP_BAD_CODE;
@@ -340,9 +305,7 @@ void sceDevVif0Reset(void) {
 /* Resets VIF1 and sets it to skip two kinds of problem in its data instead of stopping: a data-transfer label in the
    wrong place, and an unknown command. VIF1 is the unit in front of VU1 that unpacks drawing data on its way there. The
    game's start-up (init_boot_graphics_and_image) calls it once.
-   Name: Sony's, from the symbol list's part for Sony's libdev.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from the symbol list's part for Sony's libdev. */
 void sceDevVif1Reset(void) {
     LIBDEV_REG32(VIF1_FBRST) = VIF_FBRST_RESET;
     LIBDEV_REG32(VIF1_ERR) = VIF_ERR_SKIP_TAG_MISMATCH | VIF_ERR_SKIP_BAD_CODE;

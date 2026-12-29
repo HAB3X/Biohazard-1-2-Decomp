@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > licker_update_f1_decls.h */
+/* FILE 1 ONLY | include > licker_update_f1_decls.h */
 #ifndef LICKER_UPDATE_F1_DECLS_H
 #define LICKER_UPDATE_F1_DECLS_H
 
@@ -25,7 +25,7 @@ void Enemy_SendChangedMessage(Thing *t, s32 se);
 void Licker_ApplyMotionMovement(DrawObjFull *o);
 void *memset(void *p, s32 c, u32 n);
 void Licker_PitchToSlope(Thing *t);
-void Enemy_AddToHittableList(Thing *t);
+void Enemy_AddToPushList(Thing *t);
 void Licker_StepOntoWallAhead(void *t);
 void Licker_FollowSurfaceEdge(Thing *t);
 void Licker_BuildMatrixAndMove(Thing *t);

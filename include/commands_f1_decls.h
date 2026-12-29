@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > commands_f1_decls.h */
+/* FILE 1 ONLY | include > commands_f1_decls.h */
 #ifndef COMMANDS_F1_DECLS_H
 #define COMMANDS_F1_DECLS_H
 

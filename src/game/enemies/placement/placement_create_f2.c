@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > placement > placement_create_f2.c */
-/* Putting enemies into a room, File 2: creating the enemies of the room the players have just come into.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Putting enemies into a room, File 2: creating the enemies of the room the players have just come into. */
 
 #include "common.h"
 #include "ver.h"
@@ -29,10 +26,7 @@
 
 /* Returns not 0 when set flag n is set (gWorldState.setFlags: one yes/no mark per enemy set, kept by the story): the
    row with that flag takes part. Placement_CreateRoomEnemies asks it for each row.
-   Name: worked out from what it does (an early name, still in lower case).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (an early name, still in lower case). */
 static inline u32 is_set_wanted(u32 n) {
     /* Code note: the number holding the flag is read first, as the original does, so the rebuilt code is the same
        (match: the word is read into a local first). */
@@ -45,7 +39,7 @@ static inline u32 is_set_wanted(u32 n) {
 
    When the game runs it: when a room has loaded (Placement_SetUpRoomEnemies; not while a scripted scene is playing).
    Out: nothing; the enemies are in the list, set up and loaded.
-   Name: worked out from what it does (first given by a fan's label list for File 1's copy).
+   Name: a fan's label list for File 1's copy.
 
    The steps are those of File 1's copy in placement.c:
         1  the rows of the room's record that belong to this room: each row whose flag is set gets an enemy
@@ -58,10 +52,7 @@ static inline u32 is_set_wanted(u32 n) {
 
    How the games differ: File 2 keeps up to 8 different dog variants apart when it picks the sound sets (each gets its
    own), makes types 0xB, 0xC and 0xE (11, 12 and 14; not named yet) share one variant, and can leave the alpha hunter
-   out (when disabled_feature_query_zero(0x23) answers not 0).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   out (when disabled_feature_query_zero(0x23) answers not 0). */
 void Placement_CreateRoomEnemies(void) {
     Thing *t;
     u8 types[8];

@@ -47,7 +47,7 @@ typedef struct {
     u8 unk38[0xC];
 } WeaponInfo;
 extern WeaponInfo gWeapons[];
-extern u16 D_006DD9B0[][2];     /* per zone action: its step (alone, and from 0x61D9A0's b) */
+extern u16 gZoneActionSteps[][2];     /* per zone action: its step (alone, and from 0x61D9A0's b) */
 
 /* Defined in other parts of the game. */
 

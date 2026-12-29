@@ -7,17 +7,14 @@
    SSL_SESSION_hash: hashes a session by the first four bytes of its identifier.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCE3E0.c.
    Words: session: the keys agreed with one server, kept so the next link can reuse them. Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "http/ssl_records.h"
 
 /* Works out the look-up number of a session from the first four bytes of its identity.
    Name: from Monster Hunter 1's symbols (the same library).
    Used while the game's HTTPS link is set up and used. Nothing calls it by name; it sits in a table of functions (in
-   ssl_lib_ctx_ctx_new.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl_lib_ctx_ctx_new.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BCE3E0.c func_00BCE3E0
 unsigned long SSL_SESSION_hash(SSL_SESSION *a) {
     unsigned long l;

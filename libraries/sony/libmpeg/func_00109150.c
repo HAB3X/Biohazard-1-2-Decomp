@@ -1,27 +1,19 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libmpeg > func_00109150.c */
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/libmpeg/func_00109150.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libmpeg.h"
 extern long __muldi3(long, long);
-
-// src: SYPHON src/lib/libmpeg/func_00109150.c _getPtsDtsFlags
-void _getPtsDtsFlags(_sceMpegDecoder *m, _sceMpegPicture *pic, long *pts, long *dts, long *flags)
-    __asm__("_pictureTimeStamp");
 
 /* Works out a decoded picture's time stamps, used to keep a movie's picture and sound together: its show time ("PTS",
    presentation time stamp) and its decode time ("DTS", decode time stamp, passed on as the picture has it). The
    movie player runs it for each picture it hands out. In: `m`, the decoder; `pic`, the picture; `pts`, `dts`,
    `flags`, where to put the two stamps and the picture's details.
-   Name: Sony's, from Syphon Filter's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list; Syphon Filter's decomp calls it _getPtsDtsFlags. */
 // src: SYPHON src/lib/libmpeg/func_00109150.c _getPtsDtsFlags
-void _getPtsDtsFlags(_sceMpegDecoder *m, _sceMpegPicture *pic, long *pts, long *dts, long *flags) {
+void _pictureTimeStamp(_sceMpegDecoder *m, _sceMpegPicture *pic, long *pts, long *dts, long *flags) {
     int base, n, f, odd;
 
     /* Step 1. The show time. Normally it is the picture's own stamp. But when the decoder keeps count of the TV fields

@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > enemies > zombie > step_offsets_f1.c */
-/* The positions relative to the victim while reaching, holding and following.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The zombie's small tables in File 1: which scenarios hold back a scripted zombie's event, its first motions, where it
+   stands to its victim in each grab, how long it waits, and its patrol motions. */
 #include "common.h"
 
 /* MAIN's D_0023AD30 points here. A negative entry suppresses the

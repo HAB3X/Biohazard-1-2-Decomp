@@ -12,9 +12,9 @@ s32 func_007E3A20(DrawObjFull *o);
 void mark_policy_target_changed(DrawObjFull *obj);
 #endif
 #ifdef VERSION_F2
-/* File 2: the odds are 30% when D_007F1EB9[unk1077] is set or player 0's unk1075 is 5 while unk1084 runs, else
+/* File 2: the odds are 30% when gHelpWhenHeld[unk1077] is set or player 0's unk1075 is 5 while unk1084 runs, else
 none. */
-extern s8 D_007F1EB9[];
+extern s8 gHelpWhenHeld[];
 #endif
 
 #endif

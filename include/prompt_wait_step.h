@@ -30,7 +30,7 @@ void Prompt_StartChoice(SideJob *j, s8 side);
 void Prompt_ShowMessageAndConfirm(s32 msg, u16 color);
 void Prompt_ShowMessage();
 s8 Prompt_StepChoice(SideJob *j, s8 yes, s8 no);
-s32 Job_WaitIfPlayerBusy(u8 *j, u8 v, s32 mode);
+s32 Job_LeaveIfPlayerBusy(u8 *j, u8 v, s32 mode);
 void TimedText_ShowMode0(s32 msg, s32 duration);
 void Job_Clear(Job *j);
 void Job_StepPromptWait(Job *j);

@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define data_001DBF88 D_0023EF08
 #include "sdk/stdarg_4.h"
@@ -125,9 +124,7 @@ extern int ee_retbuf_sel;
    reader uses it (SRD_SceIoctl).
    In: `fd`, the open file's number; `request`, the command; `arg`, its data. Out: the device's answer. -9 for a file
    that is not open, -11 when the request could not be sent.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SOCOM2 src/lib/sdk/fileio.c sceIoctl
 int sceIoctl(int fd, int request, void *arg)  {
 	struct _sceFsIoctl *p = (struct _sceFsIoctl *)&_send_data;

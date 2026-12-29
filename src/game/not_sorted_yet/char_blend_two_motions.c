@@ -1,7 +1,5 @@
 /* BOTH GAMES | game > not sorted yet > char_blend_two_motions.c */
-/* Two motions blended on a character, and the blood an enemy drips (each game its own copy).
-   Games: Both games.
-   Versions: Japanese. */
+/* Two motions blended on a character, and the blood an enemy drips (each game its own copy). */
 
 #include "common.h"
 #include "ver.h"
@@ -36,11 +34,9 @@ void Char_ApplyMotionRefToLayers(DrawObjFull *o, MotRef *ref, f32 b, f32 c, s32 
    weight w (a share from 0 to 1: w of one and 1 - w of the other). Char_HeldAtBone calls it every frame while a
    character is held by an enemy, so the player sees a pose between the two; so do Char_StepPairedGrab18 (File 1) and
    a File 2 routine not yet turned into C (Char_HeldAtBoneThenThrown).
-   Name: worked out from what it does.
+
    How the games differ: File 2 starts ref1 with its own copy of Char_ApplyMotionRef (Char_ApplyMotionRefToLayers),
-   which takes one more value (0xFF here).
-   Games: Both games.
-   Versions: Japanese. */
+   which takes one more value (0xFF here). */
 void Char_BlendTwoMotions(DrawObjFull *o, void *ref1, void *ref2, f32 w) {
     MotInfoCopy info;
     void *set;
@@ -57,8 +53,8 @@ void Char_BlendTwoMotions(DrawObjFull *o, void *ref1, void *ref2, f32 w) {
     Char_UnpackMotionRef(o, &info, ref2);
     set = Char_GetMotionSet(o, info.set);
     if (set != NULL) {
-        Actor_StartTrackOfBank(0.0f, o, set, info.frame1, 1, 1);
-        Actor_StartTrackOfBank(0.0f, o, set, info.frame0, 0, 1);
+        Actor_StartTrackOfBank(0.0f, o, set, info.motion1, 1, 1);
+        Actor_StartTrackOfBank(0.0f, o, set, info.motion0, 0, 1);
         o->unk1F8 = w;
         inv = 1.0f - w;
         o->unk218 = w;
@@ -74,10 +70,8 @@ void Char_BlendTwoMotions(DrawObjFull *o, void *ref1, void *ref2, f32 w) {
    second); then a new wait of 5 to 89 frames (about a sixth of a second to 3 seconds at 30 a second). The alpha
    hunter's steps call it every frame (AlphaHunter_Idle, AlphaHunter_ChaseTarget and others); the player sees blood
    drip from it now and then.
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2's copy is below.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2's copy is below. */
 void Enemy_DripBlood(Thing *o, u8 *counter) {
     s8 *cnt = (s8 *)counter;
     s32 bone;
@@ -106,7 +100,7 @@ void Enemy_DripBlood(Thing *o, u8 *counter) {
             return;
         }
         e = Effect_Spawn(
-            NULL, &D_006D7C60[idx].x, 0xFFFE, 0x69, 0, 0x1A593, Effect_RunStepByType);
+            NULL, &D_006D7C60[idx].x, 0xFFFE, 0x69, 0, 0x1A593, Effect_StepBloodDrop);
         if (e != NULL) {
             u32 bones = (u32)((Slot1468 *)o->model)->blockTable;
             e->visible = 0; /* not drawn */
@@ -126,9 +120,7 @@ void Enemy_DripBlood(Thing *o, u8 *counter) {
 /* File 2's copy of Enemy_DripBlood (File 1's is above): the same drip, but each enemy type's bone, drip points, life
    and wait come from a table in the program's data (D_00719C80), and the lion (type 33, 0x21) drips too. The alpha
    hunter's steps call it every frame.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Enemy_DripBlood(Thing *o, u8 *counter) {
     s8 *cnt = (s8 *)counter;
     s32 kind;
@@ -155,7 +147,7 @@ void Enemy_DripBlood(Thing *o, u8 *counter) {
         }
         bone = D_00719C80[kind].bone;
         idx = D_00719C80[kind].first + (random_number(1) & 3);
-        e = Effect_Spawn(NULL, &D_00719BA0[idx].x, 0xFFFE, 0x69, 0, 0x1A593, Effect_RunStepByType);
+        e = Effect_Spawn(NULL, &D_00719BA0[idx].x, 0xFFFE, 0x69, 0, 0x1A593, Effect_StepBloodDrop);
         if (e != NULL) {
             u32 bones = (u32)((Slot1468 *)o->model)->blockTable;
             e->visible = 0; /* not drawn */

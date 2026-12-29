@@ -5,10 +5,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
-   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -31,10 +28,7 @@ void Enemy_ForgetTargets(Thing *t);
    in its first lying motion (0x2C). If it had no health it is refilled. Its set's restart timer is turned off (0xFF),
    its knock-down count reset and its set no longer marked down or dead. After animation frame 80 it tilts back to level
    as it stands; when the motion ends it chooses its next action.
-   Runs every frame it is in action 4, step 1; you see it rise.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4, step 1; you see it rise. */
 void GammaHunter_GetUpTurnedStep(Thing *t) {
     s32 r = 0;
 
@@ -65,13 +59,10 @@ void GammaHunter_GetUpTurnedStep(Thing *t) {
 
 /* Action 4, step 2: the gamma hunter collapses dead (motion 0x2D, health 0), first turned half round when it fell in
    motion 0x25 or 0x2A so it lies the way it fell, then lies there (action 4, step 0).
-   Runs every frame it is in action 4, step 2, after a killing blow on land; you see it slump.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4, step 2, after a killing blow on land; you see it slump. */
 void GammaHunter_CollapseStep(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -93,20 +84,17 @@ void GammaHunter_CollapseStep(Thing *t) {
 
 /* Action 4, step 3: the gamma hunter lies in its second lying motion (0x2F) until its wait ends, then gets up (action
    4, step 4).
-   A negative wait marks it dead: its health goes to 0, its set's reaction timer starts (Enemy_StartReactionTimer) and
+   A negative wait marks it dead: its health goes to 0, its set's reaction timer starts (Enemy_StartSetTimer) and
    it waits instead until the set's timer is off (0xFF, when the set's restart delay has run out); then it gets up
    again.
    Piece 5 starts its lying motion again: GammaHunter_Init starts it there when the hunter enters the room already down
    or dead.
-   Runs every frame it is in action 4, step 3; you see it lie still.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4, step 3; you see it lie still. */
 void GammaHunter_LieDownAgainStep(Thing *t) {
     s16 n;
 
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     if (t->hp <= 0) {
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
@@ -117,7 +105,7 @@ void GammaHunter_LieDownAgainStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Enemy_ForgetTargets(t);
         if (t->timer1 < 0) {
-            Enemy_StartReactionTimer(t);
+            Enemy_StartSetTimer(t);
             t->act[2] = 2;
             t->hp = 0; /* no health left */
         }
@@ -148,10 +136,7 @@ void GammaHunter_LieDownAgainStep(Thing *t) {
 /* Action 4, step 4: the gamma hunter gets up with its second get-up motion (0x31). If it had no health it is refilled.
    Its set's restart timer is turned off (0xFF), its knock-down count reset and its set no longer marked down or dead.
    After animation frame 80 it tilts back to level; when the motion ends it chooses its next action.
-   Runs every frame it is in action 4, step 4; you see it rise.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4, step 4; you see it rise. */
 void GammaHunter_GetUpStep(Thing *t) {
     s32 r = 0;
 
@@ -183,15 +168,12 @@ void GammaHunter_GetUpStep(Thing *t) {
    timer is off (0xFF); then it gets up again.
    Piece 5 starts its lying motion again: GammaHunter_Init starts it there when the hunter enters the room already down
    or dead.
-   Runs every frame it is in action 4, step 6; you see it lie still.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4, step 6; you see it lie still. */
 void GammaHunter_LieDownLastStep(Thing *t) {
     s16 n;
 
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     if (t->hp <= 0) {
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
@@ -205,7 +187,7 @@ void GammaHunter_LieDownLastStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Enemy_ForgetTargets(t);
         if (t->timer1 < 0) {
-            Enemy_StartReactionTimer(t);
+            Enemy_StartSetTimer(t);
             t->act[2] = 2;
             t->hp = 0; /* no health left */
         }
@@ -235,10 +217,7 @@ void GammaHunter_LieDownLastStep(Thing *t) {
 /* Action 4, step 7: the gamma hunter gets up with the last of its three get-up motions (0x34). If it had no health it
    is refilled. Its set's restart timer is turned off (0xFF), its knock-down count reset and its set no longer marked
    down or dead. When the motion ends it chooses its next action.
-   Runs every frame it is in action 4, step 7; you see it rise.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4, step 7; you see it rise. */
 void GammaHunter_GetUpLastStep(Thing *t) {
     switch (t->act[2]) {
     case 0:

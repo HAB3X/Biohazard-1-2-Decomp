@@ -15,10 +15,7 @@ static inline s32 EvFlag_IsSet(s32 n) {
 }
 
 /* Sets it up: its motions, health and first action, by its set and the scenario.
-   Runs as entry 0 of the table that Enemy18_Update reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Enemy18_Update reads. */
 void Enemy18_Init(ActorF2 *o) {
     Mtx_SetAngles(o->rot[0], o->rot[1], o->rot[2], (Mat44 *)o->mtx);
     o->visible = 1;
@@ -38,7 +35,7 @@ void Enemy18_Init(ActorF2 *o) {
         o->unk5 = o->def;
     }
     if (o->unk5 != 2 && o->unk4 == 0) {
-        if (o->unkBBB >= o->unkBC4 + 1) {
+        if (o->unkBBB >= o->params[0] + 1) {
             Enemy_ChangeShape(o, 1);
         } else {
             Enemy_ChangeShape(o, 0);
@@ -50,22 +47,22 @@ void Enemy18_Init(ActorF2 *o) {
         o->unkD28 = 180 / gFrameStep;
         o->unkBBB = Boss_NearestMarkerLine(o, o->unkD54);
         o->weight = 100;
-        o->unkCE4 = o->unkCE5 = o->unkCE6 = 0xFF;
+        o->color[0] = o->color[1] = o->color[2] = 0xFF;
         break;
     case 1:
-        o->unkCE4 = 0xFF;
-        o->unkCE5 = o->unkCE6 = 0xC0;
+        o->color[0] = 0xFF;
+        o->color[1] = o->color[2] = 0xC0;
         break;
     case 0:
-        o->unkCE4 = o->unkCE5 = o->unkCE6 = 0xFF;
+        o->color[0] = o->color[1] = o->color[2] = 0xFF;
         break;
     default:
         return;
     }
     o->shadowDef = D_00720940[o->unk5];
     o->hitShape = D_007209F0[o->unk5];
-    *(BodySphere *)o->unkC8C = *D_00720A40[o->unk5];
-    *(BodySphere *)o->sphere = *(BodySphere *)o->unkC8C;
+    *(BodySphere *)o->bodySphere = *D_00720A40[o->unk5];
+    *(BodySphere *)o->sphere = *(BodySphere *)o->bodySphere;
     *(BodySphere *)o->prevSphere = *(BodySphere *)o->sphere;
     o->chaseRange = D_00720210[o->unk5].crit;
     o->unkBD8 = D_00720210[o->unk5].walk;
@@ -76,16 +73,16 @@ void Enemy18_Init(ActorF2 *o) {
     o->lookBone = 16;
     o->unkD00 = 0;
     o->unkD14 = 0;
-    memset(&o->unkBFC, 0, 4);
+    memset(&o->prevAct[0], 0, 4);
     memset(&o->timer0, 0, 8);
-    o->unkBC5 = 0;
-    o->unkBF6 = o->unkBF8 = 0x16C;
+    o->params[1] = 0;
+    o->turnSpeed = o->turnSpeed2 = 0x16C;
     ((f32 *)&o->unkD2C)[0] = 0;
     ((f32 *)&o->unkD2C)[1] = 1.0f;
     ((f32 *)&o->unkD2C)[2] = 0;
-    if (o->unkC48 != 0) {
+    if (o->hiddenStep != 0) {
         o->act[0] = 5;
-        o->act[1] = o->unkC48 - 1;
+        o->act[1] = o->hiddenStep - 1;
         o->act[2] = 0;
         o->act[3] = 0;
         if (o->act[1] > 4) {
@@ -93,7 +90,7 @@ void Enemy18_Init(ActorF2 *o) {
         }
         o->visible = 0;
         Enemy18_SetStepTimer(o);
-    } else if (gEnemySetsDead[o->set].v & 1) {
+    } else if (gEnemySets[o->set].dead & 1) {
         if (o->unk5 == 2) {
             o->act[0] = 4;
             o->act[1] = 4;
@@ -122,23 +119,20 @@ void Enemy18_Init(ActorF2 *o) {
         }
         Enemy18_SetStepTimer(o);
     }
-    o->unkC54 = 1;
+    o->tellOthers = 1;
     Actor_RestartMotion(o);
 }
 
 /* Runs it for a frame: its target, a hit, its action, how it moves and lies on the floor, and what it tells the others.
-   Runs as entries 14 and 45 of the table that Placement_CreateRoomEnemies reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 14 and 45 of the table that Placement_CreateRoomEnemies reads. */
 void Enemy18_Update(ActorF2 *o) {
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
     *(ShortVec4 *)o->prevRot = *(ShortVec4 *)o->rot;
     o->moveFlags = 0x10;
     o->noFloor = 0;
-    o->unkC9E = 0;
+    o->skipRootMotion = 0;
     o->noHitTimer = 0;
-    o->unkC54 = 0;
+    o->tellOthers = 0;
     o->enemyFlags &= ~0x104;
     Enemy_UpdateTargetRelation(o, o->target);
     if ((u8)o->hitPending != 0) {
@@ -167,10 +161,10 @@ void Enemy18_Update(ActorF2 *o) {
     }
     if (o->unk5 == 0 && o->unk4 == 1) {
         o->unkBBB = 0;
-        o->unkCE4 = o->unkCE5 = o->unkCE6 = 0xFF;
+        o->color[0] = o->color[1] = o->color[2] = 0xFF;
     }
-    D_00720110[o->act[0]](o);
-    if (o->unkC9E == 0) {
+    gEnemy18Actions[o->act[0]](o);
+    if (o->skipRootMotion == 0) {
         Enemy18_MoveByMotion(o);
     } else {
         memset(o->velocity, 0, 12);
@@ -178,20 +172,20 @@ void Enemy18_Update(ActorF2 *o) {
     if (o->unk5 == 1) {
         if (gOptions.scenario == SCENARIO_UNDERBELLY) {
             if (o->noFloor) {
-                *(BodySphere *)o->unkC8C = *D_00720A4C[0];
+                *(BodySphere *)o->bodySphere = *D_00720A4C[0];
             } else {
-                *(BodySphere *)o->unkC8C = *D_00720A44[0];
+                *(BodySphere *)o->bodySphere = *D_00720A44[0];
             }
             if (gOptions.room == 0x1D && o->noFloor) {
-                o->unkC8C[3] = 50.0f;
+                o->bodySphere[3] = 50.0f;
             }
         }
-        *(BodySphere *)o->sphere = *(BodySphere *)o->unkC8C;
+        *(BodySphere *)o->sphere = *(BodySphere *)o->bodySphere;
         *(BodySphere *)o->prevSphere = *(BodySphere *)o->sphere;
     }
     Enemy18_TiltToFloor(o);
     Enemy_HideIfRoomDone(o);
-    Enemy_AddToHittableList(o);
-    Enemy_RunKnockbacks(o, D_007201E8, &o->unkCF0);
-    Enemy_SendChangedMessage(o, (s8)o->unkC54);
+    Enemy_AddToPushList(o);
+    Enemy_RunKnockbacks(o, gEnemy18KnockDefs, &o->knockSlots);
+    Enemy_SendChangedMessage(o, (s8)o->tellOthers);
 }

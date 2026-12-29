@@ -4,8 +4,7 @@
    or a temporary 240-byte one on the stack, applies the options, runs the operation (func_006E9F40) and then takes the
    result into the buffer (func_006E9170). Part of the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA190.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese; the USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "ssl/netdnas_sslc.h"
 
 extern s32 D_006E8B78(void *, void *, u64 *, s32, void *, s32); /* the callback a temporary context is given */
@@ -26,9 +25,7 @@ extern s32 func_006E9F40(void *context, void *operation);
    own name and its helpers' names are still their places in memory: the library's names are not known.
    In: `supplied`, a working record to use (0 for a temporary one); `options`, settings to apply (0 for none);
    `operation`, the operation; `buffer`, where the result goes; `length`, its length, given back; `mode`, passed on to
-   the collecting step (what it switches is not known yet). Out: 0, or the first step's error.
-   Games: File 1 only.
-   Versions: Japanese; the USA release also has it. */
+   the collecting step (what it switches is not known yet). Out: 0, or the first step's error. */
 // src: PES6 src/overlays/https/func_00BBA190.c func_00BBA190
 s32 func_006EA180(u8 *supplied, void *options, void *operation, void *buffer, s32 *length, s32 mode) {
     s32 result;

@@ -3,8 +3,7 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/libgcc/libgcc.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. Its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 
 __asm__(".set nomove");
@@ -20,9 +19,7 @@ extern UDItype __fixunsdfdi(DFtype a);
 /* Turns a double (a decimal number stored in 8 bytes) into an 8-byte whole number that may be below zero, by
    converting its size without the sign and putting the sign back. The compiler (the program that turns our C into
    machine code) puts a call to it wherever C code does that; the game never calls it by name.
-   Name: from Syphon Filter's decomp, which matches libgcc's own name.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp, which matches libgcc's own name. */
 // src: SYPHON src/lib/libgcc/libgcc.c __fixdfdi
 DItype __fixdfdi(DFtype a)  {
   if (a < 0)

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC0EA0.c */
 /* NETHTTP.BIN: part of RSA's library under SSL-C (RSA's secure-connection library). A random-byte maker is a record of
    routines and their state that make random bytes, for keys and secure connections.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BC1088 R_rand_get_default
@@ -20,9 +19,7 @@ extern void *memset(void *dest, int value, u32 size);
    copy's state. Out: the new maker, or 0 when memory runs out or the control routine fails.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by NETHTTP.BIN, the program the online lobby's web browser fetches pages with, for its secure (https)
-   connections.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   connections. */
 // src: PES6 src/overlays/https/func_00BC0EA0.c func_00BC0EA0
 HttpsByteSource *R_rand_new(HttpsByteSource *source) {
     HttpsByteSource *copy;

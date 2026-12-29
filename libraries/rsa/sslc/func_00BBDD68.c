@@ -7,8 +7,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    PK_CTX_free: runs the methods' destructor, frees the parameter list and the context if it was allocated.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBDD68.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BBFDA0 R_EITEMS_free
@@ -19,9 +18,7 @@
 /* Frees a public-key working record, letting its set of methods tidy up first.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Called by DH_new_meth,
-   crypto_sslc_dh_ctx_final and 4 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   crypto_sslc_dh_ctx_final and 4 more. */
 // src: PES6 src/overlays/https/func_00BBDD68.c func_00BBDD68
 void PK_CTX_free(KeyObject *key) {
     const KeyMethods *methods = key->methods;

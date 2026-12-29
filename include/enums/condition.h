@@ -5,7 +5,7 @@
 #define ENUMS_CONDITION_H
 
 /* A person's condition, as the status screen shows it: the condition member (0xB9B / 0xBB2). Player_SetHealthClass
-   sets it from health: the two thresholds of D_006E6EE0 give 0 and 1, below both gives 2. */
+   sets it from health: the two thresholds of gConditionLimits give 0 and 1, below both gives 2. */
 enum Condition {
     /* Player_SetHealthClass: health at or above the first threshold; the screens' texts run FINE, CAUTION, DANGER
        in this order (collection_f1.c kRecFineFormat...) */

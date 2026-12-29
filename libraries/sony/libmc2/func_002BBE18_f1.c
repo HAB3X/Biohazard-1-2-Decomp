@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BBE18.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int x8; int xC; int x10; int x14; } Sub;
 typedef struct { int used; int sock; Sub s; int x18; } SBBBB0;
 typedef struct { int x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24; } PBBBB0;
@@ -26,9 +25,7 @@ extern char D_002234A8[];
 /* Tells the card driver the card's measurements (card command 6), so it lays the card out the same way the library
    does. In: `i`, the card connection. Out: the driver's answer, or 0 when no card answers or the measurements are not
    known.
-   Name: Sony's, from Viewtiful Joe's symbol list. Reading a card's details calls it.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. Reading a card's details calls it. */
 // src: SYPHON src/lib/func_002BBE18.c _sceMcCoreWriteBack
 int _sceMcCoreWriteBack(int i) {
     LBBBB0 l;

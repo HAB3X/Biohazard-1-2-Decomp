@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > player > char_load_face_motion.c */
-/* Talking scenes: loading a character's face animation (the mouth moving with the speech).
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Talking scenes: loading a character's face animation (the mouth moving with the speech). */
 
 #include "common.h"
 #include "ver.h"
@@ -45,11 +42,7 @@
    The game's data used here: D_0023BF1C counts the face files loaded and D_0070F770 lists them (whose, which
    kind); D_0023BF18 counts the lip files and D_0070F670 lists them (room, cut, where it lies); D_0070F570 holds the
    file name being made; D_0070B910, D_0070B930 and D_0070B970 are the three file name patterns above; D_00306604[0]
-   is where the face area starts; D_0070B950 is the warning "FACE MOT NUM OVER".
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   is where the face area starts; D_0070B950 is the warning "FACE MOT NUM OVER". */
 void Char_LoadFaceMotion(DrawObjFull *o, u16 room, u16 cut, u16 kind) {
     s32 face;
     u8 add = 0;
@@ -89,7 +82,7 @@ void Char_LoadFaceMotion(DrawObjFull *o, u16 room, u16 cut, u16 kind) {
         return;
     }
     if (add) {
-        gfx_decode_image_dispatch(D_0070F570, (u8 *)(D_0023BF1C * 0xC00 + (s32)D_00306604[0]), 0x20001, 0);
+        Archive_ReadFile(D_0070F570, (u8 *)(D_0023BF1C * 0xC00 + (s32)D_00306604[0]), 0x20001, 0);
         D_0070F770[D_0023BF1C].owner = o;
         D_0070F770[D_0023BF1C].kind = kind;
         D_0023BF1C++;
@@ -99,7 +92,7 @@ void Char_LoadFaceMotion(DrawObjFull *o, u16 room, u16 cut, u16 kind) {
         cScriptBase_sm_printf(D_0070B950);
     }
     sprintf(D_0070F570, D_0070B970, gOptionsScenario[0], room, cut, face);
-    size = gfx_decode_image_dispatch(D_0070F570, D_0070F670[D_0023BF18].offsets, 0x20001, 0);
+    size = Archive_ReadFile(D_0070F570, D_0070F670[D_0023BF18].offsets, 0x20001, 0);
     D_0070F670[D_0023BF18].group = room;
     D_0070F670[D_0023BF18].id = cut;
     p = (s32)D_0070F670[D_0023BF18].offsets + size;

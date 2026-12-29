@@ -1,5 +1,5 @@
 /* FILE 1 JP/US ONLY | online > lobby > menus > error_html_tables_f1.c */
-/* File 1 built-in browser fallback error HTML template lines. */
+/* File 1: the error pages the built-in browser shows when it cannot show a page, one whole HTML page an entry. */
 
 #include "common.h"
 

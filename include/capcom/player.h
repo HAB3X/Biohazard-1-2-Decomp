@@ -1,5 +1,6 @@
 #ifndef PLAYER_H
 #define PLAYER_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 
 #include "capcom/common_9.h"
 #include "capcom/item_2.h"
@@ -1290,7 +1291,9 @@ typedef struct Player {
     u16 lean;                   /* 0x69C: the body lean while turning, a 16-bit turn kept within 2560 of upright either way (Player_UpdateAutoTurn, Actor_TurnToTarget); Player_TwistBoneToLook rolls a bone by it */
     u8 unk69E[0x6A0 - 0x69E];
     f32 mapPos[3];              /* 0x6A0: the position with the area record offsets, y at the middle of its range, for the map (Player_UpdateAreaPos; Map_DrawArea) */
-    s16 dashDelay;              /* 0x6AC: frames before R1 with the stick dashes again (states PL_ACT_RUN_AFTER_DASH, PL_REACT_MASH_RUN, PL_CARRY_WALK): the states set 30, counted down (Player_UpdateStatus, TownPc_TickTimers) */
+    /* 0x6AC: frames before R2 with the stick dashes again (states PL_ACT_RUN_AFTER_DASH, PL_REACT_MASH_RUN,
+       PL_CARRY_WALK): the states set 30, counted down (Player_UpdateStatus, TownPc_TickTimers) */
+    s16 dashDelay;
     u8 unk6AE[0x6AF - 0x6AE];
     u8 aimLockTimer;            /* 0x6AF: bowgun and bow: 5 or 10 frames after an aim change (Bow_UpdateAim); no shot while nonzero */
     u8 aimMode;                 /* 0x6B0: bowgun and bow: the aim mode (toggled; gScene.aimReverse applies in it) */

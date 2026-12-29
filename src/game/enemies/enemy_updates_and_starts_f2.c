@@ -8,17 +8,14 @@
 #include "enemy_updates_and_starts_f2.h"
 
 /* Updates a crow for one frame: hits, the step of its action, movement, knockbacks and the message of the frame.
-   Runs as entry 5 of the table that Placement_CreateRoomEnemies reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 5 of the table that Placement_CreateRoomEnemies reads. */
 void Crow_UpdateF2(ActorF2 *o) {
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
     *(ShortVec4 *)o->prevRot = *(ShortVec4 *)o->rot;
     o->moveFlags = 0;
-    o->unkC9E = 0;
+    o->skipRootMotion = 0;
     o->noHitTimer = 0;
-    o->unkC54 = 0;
+    o->tellOthers = 0;
     o->visible = 1;
     if (o->unk5 != 0) {
         o->moveFlags |= 0x21;
@@ -39,29 +36,26 @@ void Crow_UpdateF2(ActorF2 *o) {
     }
     o->enemyFlags &= ~8;
     o->enemyFlags |= 0x40;
-    D_0071A160[o->act[0]](o);
+    gCrowActions[o->act[0]](o);
     Crow_ShowModelPartsF2(o);
-    if (o->unkC9E == 0) {
+    if (o->skipRootMotion == 0) {
         Char_RotatedDisplacement(o);
     }
-    Enemy_AddToHittableList(o);
-    Enemy_RunKnockbacks(o, D_0071A148, &o->unkCF0);
+    Enemy_AddToPushList(o);
+    Enemy_RunKnockbacks(o, gCrowKnockDefs, &o->knockSlots);
     Crow_ApplyVelocityAndPush(o);
-    Enemy_SendChangedMessage(o, (s8)o->unkC54);
+    Enemy_SendChangedMessage(o, (s8)o->tellOthers);
 }
 
 /* Updates an enemy of type 49 for one frame, as Crow_UpdateF2 does a crow.
-   Runs as entry 33 of the table that Placement_CreateRoomEnemies reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 33 of the table that Placement_CreateRoomEnemies reads. */
 void Enemy49_Update(ActorF2 *o) {
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
     *(ShortVec4 *)o->prevRot = *(ShortVec4 *)o->rot;
     o->moveFlags = 0;
-    o->unkC9E = 0;
+    o->skipRootMotion = 0;
     o->noHitTimer = 0;
-    o->unkC54 = 0;
+    o->tellOthers = 0;
     o->visible = 1;
     if (o->unk5 != 0) {
         o->moveFlags |= 0x21;
@@ -82,38 +76,35 @@ void Enemy49_Update(ActorF2 *o) {
     }
     o->enemyFlags &= ~8;
     o->enemyFlags |= 0x40;
-    D_0074EC20[o->act[0]](o);
+    gEnemy49Actions[o->act[0]](o);
     Char_SetPartVisibility(o);
-    if (o->unkC9E == 0) {
+    if (o->skipRootMotion == 0) {
         Char_RotatedDisplacement(o);
     }
-    Enemy_AddToHittableList(o);
-    Enemy_RunKnockbacks(o, D_0074EC10, &o->unkCF0);
+    Enemy_AddToPushList(o);
+    Enemy_RunKnockbacks(o, D_0074EC10, &o->knockSlots);
     Actor_ApplyPush(o);
-    Enemy_SendChangedMessage(o, (s8)o->unkC54);
+    Enemy_SendChangedMessage(o, (s8)o->tellOthers);
 }
 
 /* Takes the hit of an enemy of type 48: it lets go, loses health and starts action 3; the set is marked dead when it
    died of it. Always 1.
-   Runs when Enemy48_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy48_Update calls it. */
 s32 Enemy48_TakeHit(ActorF2 *o) {
     ActorF2 *who = Enemy_FindAttacker(o);
     u8 r;
 
-    o->unk11C = (s32)who;
-    if (o->unkB36 == 1) {
-        o->unkB36 = 0;
+    o->partner = who;
+    if (o->grabAnswer == 1) {
+        o->grabAnswer = 0;
         if (who != NULL && (who->type == ACTOR_TYPE_PLAYER || who->type == ACTOR_TYPE_NPC)) {
-            who->unkB36 = 6;
+            who->grabAnswer = 6;
         }
     }
     if (who != NULL) {
-        o->unkB37 = (u32)(u16)((u16)(Geom_HeadingTo(o->pos, who->pos) - o->rot[1]) + 0x4000) >> 15;
+        o->hitWhere = (u32)(u16)((u16)(Geom_HeadingTo(o->pos, who->pos) - o->rot[1]) + 0x4000) >> 15;
     } else {
-        o->unkB37 = 0;
+        o->hitWhere = 0;
     }
     if (o->damage > 0) {
         Player_ClearFrameCounterD2C(who);
@@ -122,8 +113,8 @@ s32 Enemy48_TakeHit(ActorF2 *o) {
     if (r == 2) {
         r = 0;
     }
-    o->unkBFC = o->act[0];
-    o->unkBFD = o->act[1];
+    o->prevAct[0] = o->act[0];
+    o->prevAct[1] = o->act[1];
     if (o->act[0] != 3 && o->act[0] != 4) {
         o->act[0] = 3;
         o->act[1] = 0;
@@ -131,8 +122,8 @@ s32 Enemy48_TakeHit(ActorF2 *o) {
         o->act[3] = 0;
     }
     if (r == 1) {
-        Enemy_StartReactionTimerAtStep(o, 0);
-        gEnemySetsDead[o->set].v = 1;
+        Enemy_StartSetTimerAtStep(o, 0);
+        gEnemySets[o->set].dead = 1;
         request_spatial_actor_sound_bank12(o, 7, 0);
     } else {
         request_spatial_actor_sound_bank12(o, 6, 0);
@@ -141,10 +132,7 @@ s32 Enemy48_TakeHit(ActorF2 *o) {
 }
 
 /* Starts an enemy that stays hidden until its step shows it; one of a dead set has no health, and tells the script so.
-   Runs as entry 0 of the table that Enemy_RunActionTableAndTell reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Enemy_RunActionTableAndTell reads. */
 void Enemy_StartHidden(ActorF2 *o) {
     o->noHitTimer = 0xFF;
     o->visible = 0;
@@ -159,27 +147,24 @@ void Enemy_StartHidden(ActorF2 *o) {
     o->enemyFlags |= 0x1002;
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
     *(ShortVec4 *)o->prevRot = *(ShortVec4 *)o->rot;
-    ((DrawObjFull *)o)->unk551 = 0;
+    ((DrawObjFull *)o)->aimBone = 0;
     ((DrawObjFull *)o)->lookBone = 0;
-    memset(&o->unkBFC, 0, 4);
+    memset(&o->prevAct[0], 0, 4);
     memset(&o->timer0, 0, 8);
-    if (gEnemySetsDead[o->set].v & 1) {
+    if (gEnemySets[o->set].dead & 1) {
         o->hp = 0;
-        D_0071A04C[o->set].v = 0;
+        gEnemySets[o->set].hp = 0;
         if (!(gEventFlags[1] & 0x1000)) {
             EvFlag_PutAsOurs(0x2C, 1);
         }
     }
     o->act[0] = (o->unk4 & 1) + 1;
     o->act[1] = 0;
-    o->unkC54 = 1;
+    o->tellOthers = 1;
 }
 
 /* Starts an enemy of type 35: standing, or dead or dying as its set says.
-   Runs as entry 0 of the table that Enemy35_Update reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Enemy35_Update reads. */
 void Enemy35_Start(ActorF2 *o) {
     u8 dead;
 
@@ -193,17 +178,17 @@ void Enemy35_Start(ActorF2 *o) {
     o->enemyFlags |= 0x201;
     ((DrawObjFull *)o)->collMask = 0x20FFFF;
     ((DrawObjFull *)o)->collMask2 = 0;
-    ((DrawObjFull *)o)->unk551 = 4;
+    ((DrawObjFull *)o)->aimBone = 4;
     ((DrawObjFull *)o)->lookBone = 4;
     o->unkD00 = 0;
     o->unkD14 = 0;
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
     *(ShortVec4 *)o->prevRot = *(ShortVec4 *)o->rot;
     ((DrawObjFull *)o)->partShown[1] = 0;
-    memset(&o->unkBFC, 0, 4);
+    memset(&o->prevAct[0], 0, 4);
     memset(&o->timer0, 0, 8);
-    o->unkC57 = 10;
-    dead = gEnemySetsDead[o->set].v;
+    o->hasGoal = 10;
+    dead = gEnemySets[o->set].dead;
     if (dead & 1) {
         o->act[0] = 4;
         o->act[1] = 2;
@@ -222,16 +207,13 @@ void Enemy35_Start(ActorF2 *o) {
         o->act[3] = 0;
     }
     Enemy_InitDifficultyTimer(o);
-    o->unkC54 = 0x18;
-    func_0057A730(o);
+    o->tellOthers = 0x18;
+    Enemy35_StartFirstMotion(o);
 }
 
 /* The damage of a hit: a chance row by weapon and difficulty, twice as much under rule 8, times the attacker's power.
    Also adds to the target's stagger and gives the hit's kind.
-   Runs when Hit_AddDamage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Hit_AddDamage calls it. */
 s32 Hit_RollDamage(HitTaker *o, HitterPower *by, HitRow *row, u8 *kind) {
     s32 n;
     f32 hit;
@@ -248,12 +230,9 @@ s32 Hit_RollDamage(HitTaker *o, HitterPower *by, HitRow *row, u8 *kind) {
 }
 
 /* Starts an enemy of type 15 or 42: looks for the enemy of type 44 it belongs to, and goes dead when there is none.
-   Runs as entry 0 of the table that Enemy_RunFrameUnhittable reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Enemy_RunFrameUnhittable reads. */
 void Enemy_StartOnType44(ActorF2 *o) {
-    ActorF2 *e = D_0024AFAC;
+    ActorF2 *e = gEnemyList;
     ActorF2 *host = NULL;
 
     o->act[0]++;
@@ -291,27 +270,24 @@ void Enemy_StartOnType44(ActorF2 *o) {
     } else if (o->kind == 0x2A) {
         o->unk4 = 1;
     }
-    if (gEnemySetsDead[host->set].v & 1) {
+    if (gEnemySets[host->set].dead & 1) {
         o->act[0] = 4;
         o->act[1] = 1;
         o->act[3] = 0;
         o->act[2] = 0;
-        func_00709C60((Thing *)o, 4, 136.0f);
+        Enemy44Part_StartMotion((Thing *)o, 4, 136.0f);
     } else {
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[3] = 0;
         o->act[2] = 0;
-        func_00709C60((Thing *)o, 0, 0.0f);
+        Enemy44Part_StartMotion((Thing *)o, 0, 0.0f);
     }
 }
 
-/* Stays at one of three places at the head of its type 44, growing to its full size; hides once that enemy does
-   something else.
-   Runs as entry 3 of the table that Enemy_RunFrameSavingPlace reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Stays at one of three places at the head of its type 44, growing to its full size; hides once that enemy
+   leaves its throwing step.
+   Runs as entry 3 of the table that Enemy_RunFrameSavingPlace reads. */
 void Enemy_StepGrowOnType44(ActorF2 *o) {
     ActorF2 *who = o->target;
     Vec3 at;
@@ -327,7 +303,7 @@ void Enemy_StepGrowOnType44(ActorF2 *o) {
         o->act[1]++;
         o->visible = 1;
         o->castsShadow = 0;
-        o->unkCE7 = 0xFF;
+        o->color[3] = 0xFF;
         ((DrawObjFull *)o)->scale[0] = ((DrawObjFull *)o)->scale[1] = ((DrawObjFull *)o)->scale[2] = D_00249294;
         o->timer0 = o->timer1;
         start_motion_on_all_tracks_set_two((DrawObjFull *)o, 0x66, 0.0f, 0.0f);
@@ -356,10 +332,7 @@ void Enemy_StepGrowOnType44(ActorF2 *o) {
 
 /* Goes on with every motion track; a track that ended starts motion 2 (or 0 after motion 3), blended over 8 frames.
    Returns whether track 1 ended.
-   Runs when Actor_PlayThenHide, Enemy44_StepShrinkAndGrow and func_00709C00 call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Actor_PlayThenHide, Enemy44_StepShrinkAndGrow and func_00709C00 call it. */
 s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *o, f32 speed) {
     s8 r;
     s8 done;
@@ -371,11 +344,11 @@ s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *o, f32 speed) {
         if (done == 1 && o->unk_4 <= 1) {
             blend = 8.0f * gFrameStep;
             if (o->motion == 1 || o->motion == 2) {
-                Actor_StartTrackMotionSet2(o, func_00709D40(o, 2, i), i, 0.0f, blend);
+                Actor_StartTrackMotionSet2(o, Enemy44Part_GetMotionId(o, 2, i), i, 0.0f, blend);
                 o->motionTracks[i].restart = 1;
                 o->motionTracks2[i].restart = 1;
             } else if (o->motion == 3) {
-                Actor_StartTrackMotionSet2(o, func_00709D40(o, 0, i), i, 0.0f, blend);
+                Actor_StartTrackMotionSet2(o, Enemy44Part_GetMotionId(o, 0, i), i, 0.0f, blend);
                 o->motionTracks[i].restart = 1;
                 o->motionTracks2[i].restart = 1;
             }
@@ -388,17 +361,14 @@ s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *o, f32 speed) {
 }
 
 /* What type 49 does, by action. */
-void (*D_0074EC20[11])() = {
+void (*gEnemy49Actions[11])() = {
     Crow_StartCopyF2, func_006F3020, func_006F4D00, func_006F5A10, func_006F6510, func_006F6830,
     Enemy_PlayLoopingMotion, Enemy_PlayLoopingMotion, Enemy_PlayLoopingMotion, Enemy_PlayLoopingMotion, func_006F6BE0,
 };
 
 /* Keeps an enemy of type 15 or 42 on a bone of the enemy of type 44 it belongs to (Enemy_StartOnType44 finds it), at
    the bone's place and turned with it: type 15 (unk4 is 0) on bone 11, type 42 (unk4 is 1) on bone 12. Runs every
-   frame before the enemy's skeleton is posed (Enemies_PoseSkeletons).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   frame before the enemy's skeleton is posed (Enemies_PoseSkeletons). */
 void Enemy_FollowTargetBone(ActorF2 *o) {
     void *model;    /* match: as a HeadModel * 11 instructions differ. */
 
@@ -406,8 +376,8 @@ void Enemy_FollowTargetBone(ActorF2 *o) {
         /* match: the bone list for the place, the model for the matrix; the same form twice loads in another order. */
         FlBone **bones = ((HeadModel *)((ActorF2 *)o->target)->model)->bones;
 
-        *(Vec3 *)o->pos = *(Vec3 *)bones[D_24A5E0[o->unk4]]->world[3];
+        *(Vec3 *)o->pos = *(Vec3 *)bones[gEnemy44PartBones[o->unk4]]->world[3];
         model = ((ActorF2 *)o->target)->model;
-        *(Mat44 *)o->mtx = *(Mat44 *)((HeadModel *)model)->bones[D_24A5E0[o->unk4]]->world;
+        *(Mat44 *)o->mtx = *(Mat44 *)((HeadModel *)model)->bones[gEnemy44PartBones[o->unk4]]->world;
     }
 }

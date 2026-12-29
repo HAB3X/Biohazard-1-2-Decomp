@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > giant spider > giant_spider_update_f1.c */
-/* The giant spider, File 1: its frame.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The giant spider, File 1: its frame. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,12 +21,7 @@
    What the player sees: the spider walks on the floor, the walls or the ceiling, attacks, is knocked about or dies, by
    its action.
    When the game runs it: once a frame for each giant spider in the room.
-   In: t, the spider. Its "posture" says where it clings: 0 floor, 1 wall, 2 ceiling. Out: nothing.
-   Name: worked out from what it does.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: t, the spider. Its "posture" says where it clings: 0 floor, 1 wall, 2 ceiling. Out: nothing. */
 void GiantSpider_Update(Thing *t) {
     SpiderWork *sp = (SpiderWork *)t;
     Thing *target;
@@ -87,9 +79,9 @@ void GiantSpider_Update(Thing *t) {
     } else {
         memset(sp->vel, 0, sizeof(sp->vel));
     }
-    /* On a wall nothing can hit it this frame. Its body sphere depends on whether it is on the floor. */
+    /* On a wall nobody pushes it this frame. Its body sphere depends on whether it is on the floor. */
     if (t->posture == 1) {
-        t->moveFlags |= 4; /* for this frame: nothing can hit it */
+        t->moveFlags |= 4; /* for this frame: nobody pushes it */
     }
     if (t->posture == 0) {
         *(Vec4f *)t->sphere = *(Vec4f *)D_0023B0F0[0]; /* its body size on the floor */
@@ -97,7 +89,7 @@ void GiantSpider_Update(Thing *t) {
         *(Vec4f *)t->sphere = *(Vec4f *)D_0023B0F4[0]; /* its body size on a wall or ceiling */
     }
     Spider_TiltToFloor(t); /* tilt its body to the floor's slope */
-    Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
+    Enemy_AddToPushList(t); /* put it on this frame's list of things that can be hit */
     Enemy_RunKnockbacks(t, D_006FD148, sp->slots); /* shake from blows (D_006FD148: its knockback shapes) */
     if (t->posture != 0) {
         t->noFloor = 1; /* it is not put on the floor */

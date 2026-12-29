@@ -3,8 +3,7 @@
 /* netdnas: packing rows of on-off bits, from RSA's scrambling library (the code is the library's own, as open-bn has
    it). Packing (DER, the strict standard way) writes each value as a kind number, its length, then its bytes. A row of
    bits is packed as one byte that counts the unused bits at the end of the last byte (0 to 7), then the bytes of bits.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define DEREncodeNamedBitString func_007178E0
 #define DEREncodeBitString func_00717AB0
@@ -19,9 +18,7 @@
    unused bits of the last byte are written as 0. A row with no switch on is packed as the single byte 0. Out: 0; 2052,
    the bad-value error, for an unused count of 8 or more or a count above 0 with no bytes; or the packer's error number.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeNamedBitString
 int DEREncodeNamedBitString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerBitStringIn *in)
 {
@@ -80,9 +77,7 @@ plain_full:
    0; 2052, the bad-value error, for an unused count of 8 or more or a count above 0 with no bytes; or the packer's
    error number when a write fails.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeBitString
 int DEREncodeBitString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerBitStringIn *in)
 {

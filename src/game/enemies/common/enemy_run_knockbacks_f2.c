@@ -13,10 +13,7 @@
    when the hit's direction is seen from the enemy's own facing, and the bigger of its two flat parts decides which way
    the part tips; KNOCK_EASE_BACK, back a little each frame until both angles are 0, which ends it. The frame that ends
    one returns at once, so the other knockback, if it comes after, waits a frame, and the part keeps its last turn until
-   something else sets it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   something else sets it. */
 void Enemy_RunKnockbacks(Thing *t, KnockDef *defs, Knock *ks) {
     f32 v[3];
     s16 *vz;

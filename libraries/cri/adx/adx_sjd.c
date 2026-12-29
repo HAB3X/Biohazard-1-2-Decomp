@@ -6,8 +6,7 @@
    loop points and so on); a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free
    room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound
    values; the error numbers and texts are CRI's (listed in libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define fn_8004559C ADXB_GetFormat
 #define fn_800455B8 ADXB_DecodeHeader
 #define fn_80047464 ADXERR_CallErrFunc2
@@ -198,9 +197,7 @@ extern char D_0021C9F0[];
    Format numbers: 2 SPSD, 4 AU, 10 and 11 AHX speech, 15 AC-3, 20 a format not named in this code.
    Decoder states: 2 decoding, 4 failed. ADXSJD_ExecHndl runs it on each round of the sound library's work while a
    sound starts.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: FZERO src/dol/adx/adx_sjd.c fn_80041EF8 (the same bytes as this function, under the donor's name)
 void adxsjd_decode_prep(AdxSjdHandle *adxt) {
     void *adxb;

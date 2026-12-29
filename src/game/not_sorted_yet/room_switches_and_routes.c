@@ -59,8 +59,8 @@ typedef struct {
     u8 unkA;            /* 0x0A */
     u8 unkB;            /* 0x0B */
     s16 frame;          /* 0x0C */
-    s16 key;            /* 0x0E: in D_006ED8D0[unk9] */
-    s16 ev;             /* 0x10: in D_006EDD70[unk9] (-1 done) */
+    s16 key;            /* 0x0E: in D_006ED8D0[curve] */
+    s16 ev;             /* 0x10: in D_006EDD70[curve] (-1 done) */
     u8 unk12[3];
     u8 unk15;           /* 0x15: (File 2) cleared when unk16 runs out */
     s16 unk16;          /* 0x16: (File 2) a countdown */
@@ -228,13 +228,13 @@ s32 Route_StepKind0RecordOther(void *a, void *b, u8 x, u8 y) {
     return r;
 }
 
-/* Clears byte 2 of the room's 16 texture animations (0x60 each at 0x4730).
+/* Clears byte 2 (not known yet) of each of the room's 16 switches.
    Both games. */
-void Room_ClearTextureAnimations(void) {
+void Room_ClearSwitchMarks(void) {
     s32 i;
 
     for (i = 15; i >= 0; i--) {
-        (D_00470090 + VER(0x4730, 0x4F40) + i * 0x60)[2] = 0;
+        ROOMSW->sw[i].unk2 = 0;
     }
 }
 

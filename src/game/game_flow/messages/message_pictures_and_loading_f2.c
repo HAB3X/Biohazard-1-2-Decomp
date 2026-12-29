@@ -1,6 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > game flow > messages > message_pictures_and_loading_f2.c */
-/* File 2's pictures for the characters of a message, and the text on the loading screen. */
+/* File 2's text on the loading screen. */
 
 #include "common.h"
 #include "enums/actor_type.h"
@@ -8,10 +8,7 @@
 
 /* Shows a text on the loading screen: by its two numbers in one kind of pack, by one number in the other. Then it runs
    a frame.
-   Runs when GamePhase_ChangeRoom and Msg_ShowNext call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when GamePhase_ChangeRoom and Msg_ShowNext call it. */
 void LoadingText_Show(u8 id, u8 sub, s32 unused, s32 how) {
     s32 i;
     u8 *a;

@@ -20,8 +20,7 @@
    - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
      calls.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 typedef struct {
     int type;                   /* 0x0 */
@@ -54,19 +53,17 @@ typedef struct {
 
 extern CommonGlobalData D_00715528;
 
-/* the common globals */
+/* DH's PK method */
 extern char D_00718528[];
 
-/* DH's PK method */
+/* the function that reads the clock */
 extern void *time_func;
 
 /* Gives where the library's shared settings block is (one area of settings every part of the library reads; its
    members are not yet named). Out: its address.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 void *get_common_global(void) {
     return &D_00715528;
 }
@@ -75,9 +72,7 @@ void *get_common_global(void) {
    curve kind) that this build leaves out: does nothing. Out: 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_ecdh_key_exch_init(void) {
     return 0;
 }
@@ -86,9 +81,7 @@ int crypto_sslc_ecdh_key_exch_init(void) {
    0, or 0x2722 (10018), the library's "not supported" error number.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_dh_set_info(void *ctx, int id) {
     return id == 1 ? 0 : 0x2722;
 }
@@ -97,9 +90,7 @@ int crypto_sslc_dh_set_info(void *ctx, int id) {
    Out: 0, or 0x2722 (10018), the library's "not supported" error number.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_null_key_exch_set_info(void *ctx, int id) {
     return id == 1 ? 0 : 0x2722;
 }
@@ -107,9 +98,7 @@ int crypto_sslc_null_key_exch_set_info(void *ctx, int id) {
 /* A placeholder for asking the user for a password: does nothing. Out: 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int passwd_read_pw(void) {
     return 0;
 }
@@ -117,9 +106,7 @@ int passwd_read_pw(void) {
 /* Sets the key length in bytes a scrambling working record will use (for methods whose key length can vary).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 void EVP_CIPHER_CTX_set_key_length(EVP_CTX *ctx, int len) {
     ctx->key_len = len;
 }
@@ -128,9 +115,7 @@ void EVP_CIPHER_CTX_set_key_length(EVP_CTX *ctx, int len) {
    RC2 keeps its key strength in bits there).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 long EVP_CIPHER_CTX_ex_long(EVP_CTX *ctx) {
     return ctx->ex_long;
 }
@@ -138,9 +123,7 @@ long EVP_CIPHER_CTX_ex_long(EVP_CTX *ctx) {
 /* Sets the spare number a scrambling working record keeps for its method (see EVP_CIPHER_CTX_ex_long).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 void EVP_CIPHER_CTX_set_ex_long(EVP_CTX *ctx, long v) {
     ctx->ex_long = v;
 }
@@ -149,9 +132,7 @@ void EVP_CIPHER_CTX_set_ex_long(EVP_CTX *ctx, long v) {
    running small built-in scripts, lists of numbered instructions; a script-running record runs one.) Out: 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int OP_CTX_set_function(OP_CTX *ctx, int (*f)()) {
     ctx->function = f;
     return 0;
@@ -160,9 +141,7 @@ int OP_CTX_set_function(OP_CTX *ctx, int (*f)()) {
 /* The step for an unknown script instruction (see OP_CTX_set_function). Out: 2, the "bad instruction" answer.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int op_undef(void) {
     return 2;
 }
@@ -170,9 +149,7 @@ int op_undef(void) {
 /* Gives the function table for Diffie-Hellman keys (the functions that do the key sums). Out: the table.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 void *PK_METH_dh(void) {
     return D_00718528;
 }
@@ -180,9 +157,7 @@ void *PK_METH_dh(void) {
 /* Gives the function the library reads the clock with.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 void *R_time_get_func(void) {
     return time_func;
 }

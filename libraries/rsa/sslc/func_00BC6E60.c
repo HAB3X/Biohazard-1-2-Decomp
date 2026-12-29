@@ -7,8 +7,7 @@
    d2i_RSAPrivateKey: decodes a PKCS#1 private key into an RSA object, making one when the caller has none.
    Words: DER: the plain binary layout of a certificate or key; d2i_ functions read it, i2d_ functions write it; RSA,
    DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two sides agree a
-   shared key over an open line. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   shared key over an open line. Other words: libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BBF9F0 PK_decode_rsa_private_key
@@ -20,9 +19,7 @@
 /* Reads a packed RSA private key into an RSA record, making it if none is given. Out: the record, or 0.
    @bug: *input is not advanced past the key, unlike SSLeay's d2i functions.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by d2i_PrivateKey.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by d2i_PrivateKey. */
 // src: PES6 src/overlays/https/func_00BC6E60.c func_00BC6E60
 struct rsa_st *d2i_RSAPrivateKey(struct rsa_st **owner, u8 **input, long length) {
     u64 consumed;

@@ -65,7 +65,7 @@ typedef struct Character {
     s8 unkDC4;                       /* 0xDC4 / 0xDD4 */
     s8 keepListener;                 /* 0xDC5 / 0xDD5: while within 300 */
     s8 unkDC6;                       /* 0xDC6 / 0xDD6 */
-    s8 listenerPlayer;               /* 0xDC7 / 0xDD7: the player number it talks to, else -1 (an NPC) */
+    s8 listenerIsNpc;               /* 0xDC7 / 0xDD7: 0 or more: listener is an NPC; -1: it is a player, or no one */
     s32 hasTalked;                   /* 0xDC8 / 0xDD8 */
     s32 talkGap;                     /* 0xDCC / 0xDDC: frames between its last two talks */
     s32 sinceTalk;                   /* 0xDD0 / 0xDE0: frames since it last talked */
@@ -102,7 +102,7 @@ typedef struct Character {
 #else
     u8 f2_unk1008[0x5];
 #endif
-    u8 unkFF1;                       /* 0xFF1 / 0x100D */
+    u8 brainStopped;                 /* 0xFF1 / 0x100D: 1 while a room script stops the partner's brain */
     u8 unkFF2[2];                    /* 0xFF2 / 0x100E */
     u16 goal;                        /* 0xFF4 / 0x1010: (partners) what it is about */
     u16 prevGoal;                    /* 0xFF6 / 0x1012 */
@@ -114,10 +114,10 @@ typedef struct Character {
     s8 waitPlace;                    /* 0x100C / 0x1028: (partners) the place they wait at */
     s8 goalPlace;                    /* 0x100D / 0x1029: the place it heads for */
     s8 nextPlace;                    /* 0x100E / 0x102A: the place it goes to next */
-    s8 prevNextPlace;                /* 0x100F / 0x102B */
+    s8 secondPlace;                /* 0x100F / 0x102B */
     f32 goalPos[3];                  /* 0x1010 / 0x102C: where it heads */
     f32 nextPos[3];                  /* 0x101C / 0x1038: nextPlace's point */
-    f32 prevNextPos[3];              /* 0x1028 / 0x1044 */
+    f32 secondPos[3];              /* 0x1028 / 0x1044 */
     s32 unk1034;                     /* 0x1034 / 0x1050 */
     u16 wantHeading;                 /* 0x1038 / 0x1054 */
     u8 wayBusy;                      /* 0x103A / 0x1056: (partners) 1 while a way's move runs (set as it starts, cleared
@@ -159,7 +159,10 @@ typedef struct Character {
     s8 unk1074;                      /* 0x1074 / 0x1090 */
     u8 unk1075;                      /* 0x1075 / 0x1091 */
     u8 unk1076;                      /* 0x1076 / 0x1092: unk1075 last frame */
-    u8 inDanger;                     /* 0x1077 / 0x1093: (by gDangerRules) */
+    union {
+        u8 inDanger;                 /* 0x1077 / 0x1093: File 1: 1 in danger (by gDangerRules) */
+        u8 f2_pairLevel;             /* File 2: 0 to 2, how readily it obeys and helps (from D_007F1E70) */
+    };
 #ifdef VERSION_F2
     u8 f2_unk1094[0x4];
 #endif
@@ -215,7 +218,7 @@ typedef struct Character {
     void *modeInfo;                  /* 0x10AC / 0x10D8: &D_00838860[mode] */
     u8 weightsMode[8];               /* 0x10B0 / 0x10DC: how much each goal counts: from modeInfo, */
     u8 weightsNow[8];                /* 0x10B8 / 0x10E4: for the moment */
-    u8 weightsItem[8];               /* 0x10C0 / 0x10EC: and a third set; (the name is a guess) */
+    u8 weightsDanger[8];             /* 0x10C0 / 0x10EC: added by whether the partner and the player are in danger */
     u8 weights[8];                   /* 0x10C8 / 0x10F4: their sum */
 #ifdef VERSION_F2
     u8 unk10D0[4];
@@ -237,7 +240,7 @@ typedef struct Character {
 
 #ifdef VERSION_F1_PAL
 /* SLES_515.89 indexes gPlayers by 0x10F0 in Scr_IfPlayerCountInRoom. The room
-   stays at 0x1E2. Scr_IfOurKind reads the character at 0xBB0 and func_00682750
+   stays at 0x1E2. Scr_IfOurCharacter reads the character at 0xBB0 and func_00682750
    reads the item in hand at 0xC8C. The NPC array is separate. */
 SIZE_CHECK(Character, 0x10F0);
 OFFSET_CHECK(Character, room, 0x1E2);

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > walk_to_fixed_script_position_f1_decls.h */
+/* FILE 1 ONLY | include > walk_to_fixed_script_position_f1_decls.h */
 #ifndef WALK_TO_FIXED_SCRIPT_POSITION_F1_DECLS_H
 #define WALK_TO_FIXED_SCRIPT_POSITION_F1_DECLS_H
 

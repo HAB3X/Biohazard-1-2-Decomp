@@ -2,10 +2,9 @@
 /* FILE 1 JP/US ONLY | online > lobby > menus > front_subscreen_f1.c */
 /* NETWK.BIN, File 1: the lobby's mailbox, the list of messages other players sent you. Open one to reply to it, block
    its sender or add the sender to your friends. func_005A9930 runs it as one of the front end's screens;
-   func_005A9A20 holds its steps. Waits are counted in frames.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release (it has no online play). */
+   func_005A9A20 holds its steps. Waits are counted in frames. */
 #include "common.h"
+#include "menu_ver.h"
 #include "netwk_front.h"
 #include "collection_f2.h"
 #include "member_list_decls.h"
@@ -18,10 +17,7 @@
    room's screen) it goes on at the room's sub-step 6.
 
    Code note: this file is built with a later version of the compiler (named on the file's first line), as the
-   original was.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   original was. */
 void func_005A9930(NetFrontWork *w) {
     switch (w->step) {
     case 0:
@@ -81,10 +77,7 @@ void func_005A9930(NetFrontWork *w) {
    0x73 once it is sent, 0x5E "added" and 0x63 "the list is full"; 0x4C is the number every such box closes by.
 
    Code note: MatchEntry_Cancel and MatchEntry_Enter are given the front end's work and this screen's notes, as
-   member_list.c gives them.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   member_list.c gives them. */
 s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
     MailSubStep *m = (MailSubStep *)sub;
     NetMailView *v = (NetMailView *)w;
@@ -232,7 +225,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             break;
         case 3:
             /* Sub-step 3: after 8 frames act on the entry: 0 send (sub-step 9), 1 write (open the soft keyboard for up
-               to 0x60 letters), 2 back to the list. */
+               to 0x60 bytes, 48 Japanese letters), 2 back to the list. */
             m->timer--;
             if (m->timer < 0) {
                 m->unkB = 0;
@@ -437,7 +430,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
         switch (m->sub1) {
         case 0:
             m->sub1++;
-            if (find_first_name_row((NetListName *)D_8B5440, 0x1E, v->open.id) != -1) {
+            if (find_first_name_row((NetListName *)gBlockList, 0x1E, v->open.id) != -1) {
                 m->sub1 = 7;
                 m->timer = 0x13C;
                 create_predefined_modal_text_callback(5);
@@ -476,7 +469,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
                     m->sub1 = 5;
                     m->timer = 6;
                     request_modal_close_by_id_or_all_marker(0x5D);
-                    if (add_name_to_first_free_slot((char (*)[NET_FRIEND_SIZE])D_8B5440, v->open.id) != 0) {
+                    if (add_name_to_first_free_slot((char (*)[NET_FRIEND_SIZE])gBlockList, v->open.id) != 0) {
                         m->sub1 = 6;
                     }
                 } else {
@@ -506,7 +499,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             /* Sub-step 7: the message stays 316 frames; after the first 136 frames confirm or cancel (0x30) closes
                it. */
             m->timer--;
-            if ((m->timer < 0) || ((m->timer < 0xB4) && (input_pressed(0x30) != 0))) {
+            if ((m->timer < 0) || ((m->timer < 0xB4) && (input_pressed(PAD_OK | PAD_BACK) != 0))) {
                 m->step = 3;
                 m->sub1 = 0;
                 request_modal_close_by_id_or_all_marker(0x4C);

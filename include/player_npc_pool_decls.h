@@ -26,10 +26,10 @@ void Character_TurnSphereCentre();
 #ifdef VERSION_F2
 /* File 2 keeps a room number per object, takes a second kind of floor trigger and a third floor argument */
 extern s16 D_0023BF0C;
-void func_0068AF40(s8 enter, s8 leave, s32 who);
+void Grid_MoveCharF2(s8 enter, s8 leave, s32 who);
 /* File 2's twins of these keep their address names */
 s32 Grid_FindOccupantUnder(s8 *area, f32 *pos);
-f32 func_0068B270(u8 floor);
+f32 Grid_GetTopHeight(u8 floor);
 #endif
 typedef struct {
     u8 unk0[2];
@@ -63,7 +63,7 @@ typedef struct {
     u8 pad[0x74];
 } NpcPlaceS32;
 extern NpcModelInfo gNpcModelTable[];
-extern NpcPlaceS8 D_003614F1[0x40]; /* .scenario */
+extern NpcPlaceS8 D_003614F1[0x40]; /* .room */
 extern NpcPlaceVec D_003614F8[0x40]; /* .pos */
 extern NpcPlaceU16 D_00361504[0x40]; /* .heading */
 extern NpcPlaceU8 D_0036150E[0x40]; /* .state */

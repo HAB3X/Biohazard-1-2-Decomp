@@ -1,6 +1,5 @@
 /* The shared body of the netgui requests that send a settings file, a kind and a setting's name
-   (sceNetcnfifDeleteEntry and sceNetcnfifSetLatestEntry).
-   Games: Both games. Versions: Japanese. */
+   (sceNetcnfifDeleteEntry and sceNetcnfifSetLatestEntry). */
 #ifndef PES6_NETCNF_STRING_REQUEST_H
 #define PES6_NETCNF_STRING_REQUEST_H
 

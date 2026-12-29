@@ -1,17 +1,10 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libmpeg > mpc.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libmpeg/mpc.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md. */
 
-#define _copyRefImage func_00143C68
-#ifdef VERSION_F2   /* File 2's names for these */
-#define func_00143C68 _copyRefImage
-#endif
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl.h"
 /* Words used below. The movie chip (IPU) unpacks the packed movie data. A picture is cut into blocks of 16 by 16 dots
@@ -94,7 +87,7 @@ void _motionVector(_sceMpegDecoder *dec, int *PMV, int *dmvector, int h_r_size, 
 
 void _dualPrimeVector(_sceMpegDecoder *dec, int DMV[][2], int *dmvector, int mvx, int mvy);
 
-void _copyAddRefImage(unsigned char *dst, short *src, short *pred);
+void _copyAddRefImage(unsigned char *dst, short *ref, short *diff);
 
 void _copyRefImage(unsigned char *dst, short *src);
 
@@ -167,9 +160,7 @@ const char D_0021F9A8[] = "Invalid modion type -- ignored(%d)";
    motion vectors. Out: 1, or 0 on a bad motion type.
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each block of each picture while the game plays one of its movies. _slice0 calls it for every block it
-   reads.
-   Games: Both games.
-   Versions: Japanese. */
+   reads. */
 // src: DW4 src/sony/libmpeg/mpc.c _motionCompensation
 int _motionCompensation(_sceMpegDecoder *dec, int MBA, int MBAinc, int macroblock_type, int motion_type,
                         int PMV[2][2][2], int mv_field_sel[2][2], int dmvector[2])  {
@@ -242,14 +233,14 @@ const char D_0021FA10[] = "(c) invalid motion_type(%d)-2";
    _dualPrimeVector.
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each block of each picture while the game plays one of its movies. _motionCompensation calls it for each
-   block built from other pictures.
-   Games: Both games.
-   Versions: Japanese. */
+   block built from other pictures. */
 // src: DW4 src/sony/libmpeg/mpc.c _getAllRefs
 void _getAllRefs(_sceMpegDecoder *dec, int x, int y, int macroblock_type, int motion_type, int PMV[2][2][2],
                       int mv_field_sel[2][2], int dmvector[2])  {
     int bottom;
-    int dstParity = 1;
+    /* match: this 1 is never read, but without it one instruction is missing. */
+    int useThisFrame = 1;
+    int fieldMode;
     int average = 0;
     int DMV[2][2];
     _sceMpegPicture *refs[2][2];
@@ -282,39 +273,39 @@ void _getAllRefs(_sceMpegDecoder *dec, int x, int y, int macroblock_type, int mo
         } else {
             refs[0][0] = dec->slots[1].ref_image;
             refs[0][1] = dec->slots[2].ref_image;
-            refs[1][0] = dec->slots[1].prev_image;
-            refs[1][1] = dec->slots[2].prev_image;
+            refs[1][0] = dec->slots[1].newest_image;
+            refs[1][1] = dec->slots[2].newest_image;
             /* Read from this frame's own first half only when this is a P picture's second half and the vector
                points at the other half's lines; otherwise read the earlier frame. The choice is kept as 1 (this
                frame) or 0 (the earlier frame). */
             bottom = dec->picture_structure == MPEG_BOTTOM_FIELD;
             if (dec->picture_coding_type == P_TYPE && dec->second_field && bottom != mv_field_sel[0][0]) {
-                dstParity = 1;
+                useThisFrame = 1;
             } else {
-                dstParity = 0;
+                useThisFrame = 0;
             }
             if (motion_type == MC_FIELD || !(macroblock_type & MB_MOTION_FORWARD)) {
-                _getRef0(dec, refs[dstParity][mv_field_sel[0][0]], 0, 0, 0, 16, x, y, PMV[0][0][0], PMV[0][0][1], 0,
+                _getRef0(dec, refs[useThisFrame][mv_field_sel[0][0]], 0, 0, 0, 16, x, y, PMV[0][0][0], PMV[0][0][1], 0,
              0);
             } else if (motion_type == MC_16X8) {
-                _getRef0(dec, refs[dstParity][mv_field_sel[0][0]], 0, 0, 0, 8, x, y, PMV[0][0][0], PMV[0][0][1], 0,
+                _getRef0(dec, refs[useThisFrame][mv_field_sel[0][0]], 0, 0, 0, 8, x, y, PMV[0][0][0], PMV[0][0][1], 0,
              0);
                 if (dec->picture_coding_type == P_TYPE && dec->second_field && bottom != mv_field_sel[1][0]) {
-                    dstParity = 1;
+                    useThisFrame = 1;
                 } else {
-                    dstParity = 0;
+                    useThisFrame = 0;
                 }
-                _getRef0(dec, refs[dstParity][mv_field_sel[1][0]], 0, 0, 8, 8, x, y, PMV[1][0][0], PMV[1][0][1], 0,
+                _getRef0(dec, refs[useThisFrame][mv_field_sel[1][0]], 0, 0, 8, 8, x, y, PMV[1][0][0], PMV[1][0][1], 0,
              0);
             } else if (motion_type == MC_DMV) {
                 if (dec->second_field) {
-                    dstParity = 1;
+                    useThisFrame = 1;
                 } else {
-                    dstParity = 0;
+                    useThisFrame = 0;
                 }
                 _dualPrimeVector(dec, DMV, dmvector, PMV[0][0][0], PMV[0][0][1]);
                 _getRef0(dec, refs[0][bottom], 0, 0, 0, 16, x, y, PMV[0][0][0], PMV[0][0][1], 0, 0);
-                _getRef0(dec, refs[dstParity][!bottom], 0, 0, 0, 16, x, y, DMV[0][0], DMV[0][1], 0, 1);
+                _getRef0(dec, refs[useThisFrame][!bottom], 0, 0, 0, 16, x, y, DMV[0][0], DMV[0][1], 0, 1);
             } else {
                 _sceMpegError1(dec, D_0021F9F0 /* "(b) invalid motion_type(%d)-1" */, motion_type);
             }
@@ -325,24 +316,23 @@ void _getAllRefs(_sceMpegDecoder *dec, int x, int y, int macroblock_type, int mo
     /* From the later picture ("backward"), in the same forms. */
     if (macroblock_type & MB_MOTION_BACKWARD) {
         if (dec->picture_structure == MPEG_FRAME_PICTURE) {
-            /* In a frame, the same choice number is reused as the read mode: 1 reads every other line. */
-            dstParity = 1;
+            fieldMode = 1; /* read every other line */
             if (motion_type == MC_FRAME) {
-                _getRef0(dec, dec->slots[0].prev_image, 0, 0, 0, 16, x, y, PMV[0][1][0], PMV[0][1][1], 0, average);
+                _getRef0(dec, dec->slots[0].newest_image, 0, 0, 0, 16, x, y, PMV[0][1][0], PMV[0][1][1], 0, average);
             } else {
-                _getRef0(dec, dec->slots[0].prev_image, mv_field_sel[0][1], 0, 0, 8, x, y, PMV[0][1][0],
-             PMV[0][1][1] >> 1, dstParity, average);
-                _getRef0(dec, dec->slots[0].prev_image, mv_field_sel[1][1], 1, 0, 8, x, y, PMV[1][1][0],
-             PMV[1][1][1] >> 1, dstParity, average);
+                _getRef0(dec, dec->slots[0].newest_image, mv_field_sel[0][1], 0, 0, 8, x, y, PMV[0][1][0],
+             PMV[0][1][1] >> 1, fieldMode, average);
+                _getRef0(dec, dec->slots[0].newest_image, mv_field_sel[1][1], 1, 0, 8, x, y, PMV[1][1][0],
+             PMV[1][1][1] >> 1, fieldMode, average);
             }
         } else if (motion_type == MC_FIELD) {
-            _getRef0(dec, mv_field_sel[0][1] ? dec->slots[2].prev_image : dec->slots[1].prev_image, 0, 0, 0, 16, x, y,
-                     PMV[0][1][0], PMV[0][1][1], 0, average);
+            _getRef0(dec, mv_field_sel[0][1] ? dec->slots[2].newest_image : dec->slots[1].newest_image, 0, 0, 0, 16, x,
+                     y, PMV[0][1][0], PMV[0][1][1], 0, average);
         } else if (motion_type == MC_16X8) {
-            _getRef0(dec, mv_field_sel[0][1] ? dec->slots[2].prev_image : dec->slots[1].prev_image, 0, 0, 0, 8, x, y,
-                     PMV[0][1][0], PMV[0][1][1], 0, average);
-            _getRef0(dec, mv_field_sel[1][1] ? dec->slots[2].prev_image : dec->slots[1].prev_image, 0, 0, 8, 8, x, y,
-                     PMV[1][1][0], PMV[1][1][1], 0, average);
+            _getRef0(dec, mv_field_sel[0][1] ? dec->slots[2].newest_image : dec->slots[1].newest_image, 0, 0, 0, 8, x,
+                     y, PMV[0][1][0], PMV[0][1][1], 0, average);
+            _getRef0(dec, mv_field_sel[1][1] ? dec->slots[2].newest_image : dec->slots[1].newest_image, 0, 0, 8, 8, x,
+                     y, PMV[1][1][0], PMV[1][1][1], 0, average);
         } else {
             _sceMpegError1(dec, D_0021FA10 /* "(c) invalid motion_type(%d)-2" */, motion_type);
         }
@@ -359,9 +349,7 @@ void _getAllRefs(_sceMpegDecoder *dec, int x, int y, int macroblock_type, int mo
    block. In the work area the brightness rows are 32 bytes apart and colour starts 512 bytes in.
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each block of each picture while the game plays one of its movies. _getAllRefs calls it once for each
-   area to fetch.
-   Games: Both games.
-   Versions: Japanese. */
+   area to fetch. */
 // src: DW4 src/sony/libmpeg/mpc.c _getRef0
 void _getRef0(_sceMpegDecoder *dec, _sceMpegPicture *ref, int refParity, int dstParity, int dstRow, int rows,
               int x, int y, int mvx, int mvy, int fieldMode, int average)  {
@@ -497,9 +485,7 @@ const char D_0021FA30[] = "intra && skip MB";
    while the next arrives in the other).
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each block of each picture while the game plays one of its movies. _slice0 and _pictureData call it one
-   block behind the reading, so each block shows in the finished picture.
-   Games: Both games.
-   Versions: Japanese. */
+   block behind the reading, so each block shows in the finished picture. */
 // src: DW4 src/sony/libmpeg/mpc.c _doMC
 void _doMC(_sceMpegDecoder *dec, int buffer)  {
     int n;
@@ -528,18 +514,12 @@ void _doMC(_sceMpegDecoder *dec, int buffer)  {
     }
 }
 
-void _copyAddRefImage(unsigned char *dst, short *src, short *pred);
-
-void _copyRefImage(unsigned char *dst, short *src);
-
 /* Tells the movie chip whether the movie is in the older MPEG-1 format or in MPEG-2 (two versions of the standard
    movie format; MPEG-2 adds interlaced halves and more settings). The setting is one on/off switch in the chip's
    control word.
    In: `mpeg1`, 1 for MPEG-1.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs when a movie starts and when its header says which format it is (_initSpr, _setMpeg1, _sequenceExtension).
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when a movie starts and when its header says which format it is (_initSpr, _setMpeg1, _sequenceExtension). */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuSetMpeg1
 void _ipuSetMpeg1(int mpeg1)  {
     IPU_CTRL = (IPU_CTRL & ~(1 << IPU_CTRL_MP1_SHIFT)) | (mpeg1 << IPU_CTRL_MP1_SHIFT);
@@ -553,9 +533,7 @@ const char D_0021FA48[] = "Error code detected(BDEC)";
    stopped the movie or the data was bad.
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each block of each picture while the game plays one of its movies. _slice0 and _pictureData call it
-   before each new block.
-   Games: Both games.
-   Versions: Japanese. */
+   before each new block. */
 // src: DW4 src/sony/libmpeg/mpc.c _waitBdec
 int _waitBdec(_sceMpegDecoder *dec)  {
     int ok = 1;
@@ -617,9 +595,7 @@ int _waitBdec(_sceMpegDecoder *dec)  {
    both). The movie chip reads the code from the data. Out: the correction (-1, 0 or 1).
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each block of each picture while the game plays one of its movies. _motionVector calls it for blocks
-   coded as dual prime.
-   Games: Both games.
-   Versions: Japanese. */
+   coded as dual prime. */
 // src: DW4 src/sony/libmpeg/mpc.c _getDmvector
 int _getDmvector(_sceMpegDecoder *dec)  {
     int dmvector = _ipuVdec(dec, VDEC_DMVECTOR);
@@ -633,9 +609,7 @@ int _getDmvector(_sceMpegDecoder *dec)  {
    sent.
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each block of each picture while the game plays one of its movies. _getAllRefs calls it for blocks coded
-   as dual prime.
-   Games: Both games.
-   Versions: Japanese. */
+   as dual prime. */
 // src: DW4 src/sony/libmpeg/mpc.c _dualPrimeVector
 void _dualPrimeVector(_sceMpegDecoder *dec, int DMV[][2], int *dmvector, int mvx, int mvy)  {
     /* A whole-frame picture needs two extra vectors: a half and one and a half times the sent one, in an order set
@@ -672,9 +646,7 @@ const char D_0021FA68[] = "Invalid macroblock_address_increment code(0x%08x)";
    the earlier picture. In: `dec`, the decoder. Out: the number of blocks; for a bad code, 1, with an error marked in
    the decoder.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs for each block of each picture while the game plays one of its movies. _sliceA0 and _slice0 call it.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs for each block of each picture while the game plays one of its movies. _sliceA0 and _slice0 call it. */
 // src: DW4 src/sony/libmpeg/mpc.c _getMacroblockAddressIncrement
 int _getMacroblockAddressIncrement(_sceMpegDecoder *dec)  {
     int increment = 0;
@@ -729,9 +701,7 @@ const char D_0021FAA0[] = "= Skip to the next picture =";
    skipped) and also when the game stopped the movie inside a strip; 4 when the game stopped the movie during the
    last wait for the chip.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs once for each picture of a movie the game plays (_decPicture calls it).
-   Games: Both games; File 2 also has its own copy in _pictureData_f2.c.
-   Versions: Japanese. */
+   Runs once for each picture of a movie the game plays (_decPicture calls it). */
 // src: DW4 src/sony/libmpeg/mpc.c _pictureData
 int _pictureData(_sceMpegDecoder *dec)  {
     int MBAmax;
@@ -783,9 +753,7 @@ const char D_0021FAE8[] = "_sliceA0(): error happens";
    number and the step; `PMV`, the motion predictions, reset here. Out: 0 to go on; 1 on an error the next strip can
    recover from; 2 when the marker is not a strip's.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs at the start of each strip of each picture while the game plays a movie (_slice0 calls it).
-   Games: Both games.
-   Versions: Japanese. */
+   Runs at the start of each strip of each picture while the game plays a movie (_slice0 calls it). */
 // src: DW4 src/sony/libmpeg/mpc.c _sliceA0
 int _sliceA0(_sceMpegDecoder *dec, int MBAmax, int *MBA, int *MBAinc, int PMV[2][2][2])  {
     int slice_vertical_position_extension;
@@ -840,9 +808,7 @@ const char D_0021FB08[] = "Too many macroblocks in picture";
    after an error: go on from the next strip's marker. 3 when the strip ended normally. 2 when the picture is spoiled.
    4 when the game stopped the movie.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs for each strip of each picture while the game plays a movie (_pictureData calls it).
-   Games: Both games; File 2 also has its own copy in _slice0_f2.c.
-   Versions: Japanese. */
+   Runs for each strip of each picture while the game plays a movie (_pictureData calls it). */
 // src: DW4 src/sony/libmpeg/mpc.c _slice0
 int _slice0(_sceMpegDecoder *dec, int MBAmax)  {
     int PMV[2][2][2];
@@ -928,9 +894,7 @@ const char D_0021FB28[] = "skiped macroblock in I picure is not allowed";
    stored whole (an I picture), where passing over is not allowed.
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each block of each picture while the game plays one of its movies. _slice0 calls it for each passed-over
-   block.
-   Games: Both games.
-   Versions: Japanese. */
+   block. */
 // src: DW4 src/sony/libmpeg/mpc.c _skipMB0
 int _skipMB0(_sceMpegDecoder *dec, int PMV[2][2][2], int *motion_type, int mv_field_sel[2][2], int *macroblock_type)  {
     int ok = 1;
@@ -973,9 +937,7 @@ const char D_0021FB58[] = "Invalid macroblock_type code: 0";
    vectors, updated; the field choices and the dual-prime corrections. Out: 1 when read, 0 on bad data.
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each block of each picture while the game plays one of its movies. _slice0 calls it for each stored
-   block.
-   Games: Both games.
-   Versions: Japanese. */
+   block. */
 // src: DW4 src/sony/libmpeg/mpc.c _decMB0
 int _decMB0(_sceMpegDecoder *dec, int *pmacroblock_type, int *pmotion_type, int *pdct_type, int PMV[2][2][2],
             int motion_vertical_field_select[2][2], int *dmvector)  {
@@ -1097,9 +1059,7 @@ int _decMB0(_sceMpegDecoder *dec, int *pmacroblock_type, int *pmotion_type, int 
    the stored difference in two parts; `full_pel_vector`, set when vectors count whole dots.
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each block of each picture while the game plays one of its movies. _motionVector calls it twice per
-   vector (its call is in the asm).
-   Games: Both games.
-   Versions: Japanese. */
+   vector. */
 // src: DW4 src/sony/libmpeg/mpc.c _decodeMotionVector
 void _decodeMotionVector(int *pred, int r_size, int motion_code, int motion_residual, int full_pel_vector)  {
     int lim, vec;
@@ -1131,9 +1091,7 @@ void _decodeMotionVector(int *pred, int r_size, int motion_code, int motion_resi
    the vector covers the whole frame (1) or interlaced halves (0); how wide the sideways and up-down ranges are;
    whether dual-prime corrections follow; whether the up-down part counts in half lines.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs for each block of each picture while the game plays one of its movies. _decMB0 calls it for MPEG-2 movies.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs for each block of each picture while the game plays one of its movies. _decMB0 calls it for MPEG-2 movies. */
 // src: DW4 src/sony/libmpeg/mpc.c _motionVectors
 void _motionVectors(_sceMpegDecoder *dec, int PMV[2][2][2], int *dmvector, int mv_field_sel[2][2], int s,
                     int motion_vector_count, int mv_format, int h_r_size, int v_r_size, int dmv, int mvscale)  {
@@ -1162,9 +1120,7 @@ void _motionVectors(_sceMpegDecoder *dec, int PMV[2][2][2], int *dmvector, int m
    (true for interlaced halves inside a frame, which have half the rows); 1 when the movie counts whole dots.
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each block of each picture while the game plays one of its movies. _decMB0 (MPEG-1 movies) and
-   _motionVectors (MPEG-2) call it.
-   Games: Both games.
-   Versions: Japanese. */
+   _motionVectors (MPEG-2) call it. */
 // src: DW4 src/sony/libmpeg/mpc.c _motionVector
 void _motionVector(_sceMpegDecoder *dec, int *PMV, int *dmvector, int h_r_size, int v_r_size, int dmv, int mvscale,
                    int full_pel_vector)  {
@@ -1201,9 +1157,7 @@ void _motionVector(_sceMpegDecoder *dec, int *PMV, int *dmvector, int h_r_size, 
    date. The command's kind sits at the front of the command; a ten-entry table has a 1 for each kind that moves on
    in the data. In: `dec`, the decoder; `cmd`, the command.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs while the game plays a movie, each time the decoder gives the chip a command.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs while the game plays a movie, each time the decoder gives the chip a command. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuCommand
 void _ipuCommand(_sceMpegDecoder *dec, unsigned int cmd)  {
     IPU_CMD = cmd;
@@ -1214,9 +1168,7 @@ void _ipuCommand(_sceMpegDecoder *dec, unsigned int cmd)  {
    5,000 asks it tells the game the decoder is short of data, so the game can supply more. If the game
    stops the movie, the chip is stopped and the wait ends. In: `dec`, the decoder.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs while the game plays a movie, before each new command to the chip.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs while the game plays a movie, before each new command to the chip. */
 // src: DW4 src/sony/libmpeg/mpc.c _sceMpegWaitIpuIdle
 void _sceMpegWaitIpuIdle(_sceMpegDecoder *dec)  {
     int polls = 0;
@@ -1238,9 +1190,7 @@ void _sceMpegWaitIpuIdle(_sceMpegDecoder *dec)  {
    movie (the chip is then stopped). Every 5,000 asks it tells the game the decoder is short of data.
    In: `dec`, the decoder. Out: the answer, or whatever was read last when the wait ended early.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs while the game plays a movie, each time a few bits are read (_ipuShowBits, _ipuFlushBits, _ipuGetBits).
-   Games: Both games.
-   Versions: Japanese. */
+   Runs while the game plays a movie, each time a few bits are read (_ipuShowBits, _ipuFlushBits, _ipuGetBits). */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuWaitResult
 long long _ipuWaitResult(_sceMpegDecoder *dec)  {
     long long result;
@@ -1263,9 +1213,7 @@ long long _ipuWaitResult(_sceMpegDecoder *dec)  {
    rare ones in many; the chip holds the tables.) In: `dec`, the decoder; `table`, which table: block kind, motion code
    and so on. Out: the decoded value; an error is marked in the decoder when the code is not in the table.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs for each block of each picture while the game plays one of its movies. Called to read each block's codes.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs for each block of each picture while the game plays one of its movies. Called to read each block's codes. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuVdec
 int _ipuVdec(_sceMpegDecoder *dec, int table)  {
     long long result;
@@ -1310,9 +1258,7 @@ int _ipuVdec(_sceMpegDecoder *dec, int table)  {
 
 /* Looks at the next `n` bits of the movie data without using them up. In: `dec`, the decoder; `n`. Out: the bits.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs while the game plays a movie, each time the decoder peeks at the next codes.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs while the game plays a movie, each time the decoder peeks at the next codes. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuShowBits
 unsigned int _ipuShowBits(_sceMpegDecoder *dec, int n)  {
     /* Ask the chip for a fresh look-ahead (a "move on" command for 0 bits) only when the stored one is out of date or
@@ -1330,9 +1276,7 @@ unsigned int _ipuShowBits(_sceMpegDecoder *dec, int n)  {
 
 /* Skips the next `n` bits of the movie data. In: `dec`, the decoder; `n`.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs while the game plays a movie, each time the decoder skips codes it has read.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs while the game plays a movie, each time the decoder skips codes it has read. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuFlushBits
 void _ipuFlushBits(_sceMpegDecoder *dec, int n)  {
     unsigned int cmd;
@@ -1350,9 +1294,7 @@ void _ipuFlushBits(_sceMpegDecoder *dec, int n)  {
 /* Reads the next `n` bits of the movie data and moves past them. Nearly every header value is read through this. In:
    `dec`, the decoder; `n`. Out: the bits.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs while the game plays a movie, for nearly every header value it reads.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs while the game plays a movie, for nearly every header value it reads. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuGetBits
 unsigned int _ipuGetBits(_sceMpegDecoder *dec, int n)  {
     unsigned int cmd;

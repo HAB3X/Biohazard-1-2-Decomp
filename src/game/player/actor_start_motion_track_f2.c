@@ -13,10 +13,7 @@
    motion, from layer first on; sets of kind 1 have a list of places (at), one for each motion. Layer 2 of a kind 1 set
    without a motion is taken off the skeleton instead.
    @bug: the loop mark (restart) is rounded down to an even number like the length, which always clears it.
-   Runs when Char_BlendTwoMotions, Char_StartMotionOnTrack, Char_StartAimPose and one more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_BlendTwoMotions, Char_StartMotionOnTrack, Char_StartAimPose and one more call it. */
 void Actor_StartTrackOfBank(f32 start, DrawObjFull *o, void *motions, s32 motion, s32 layer, s32 bank) {
     MotionIdSet *set = motions;
     void ***skeletons = (void ***)o->model;

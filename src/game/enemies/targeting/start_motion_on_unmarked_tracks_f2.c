@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > enemies > targeting > start_motion_on_unmarked_tracks_f2.c */
-/* Enemy animations, File 2: starting an animation on an enemy's layers.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Enemy animations, File 2: starting an animation on an enemy's layers. */
 
 #include "common.h"
 #include "enemy_motion.h"
@@ -29,10 +26,7 @@ void Actor_StartMotionTrack(Thing *t, MotionSet *ms, s32 frame, u16 layer, f32 s
    example legs and upper body); a layer's mark (byte 0xB of the layer's data, unk10[0xB]) tells this function to leave
    that layer alone. File 2's enemy motion starters call it whenever one of their steps changes animation; the
    animation's number is looked up in the enemy type's row of gEnemyMotionTables (each type's list of animations).
-   Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: a fan's label list; an early name, still in lower case. */
 void start_motion_on_unmarked_tracks(Thing *t, s16 motion, s32 blend, f32 start) {
     s16 i;
     s16 *frame;

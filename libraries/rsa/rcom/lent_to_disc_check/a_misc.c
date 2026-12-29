@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > a_misc.c */
 /* NETDNAS.BIN and NETHTTP.BIN: counting the bits of a number, from RSA's scrambling library (BSAFE). A bit is one
    on-off digit; a byte has 8.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/a_misc.c
 
@@ -14,9 +13,7 @@
    for a number that is all zeros.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 unsigned int A_IntegerBits(unsigned char *value, unsigned int len)
 {
     unsigned int i;

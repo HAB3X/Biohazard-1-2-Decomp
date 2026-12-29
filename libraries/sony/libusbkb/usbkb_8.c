@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/usbkb/usbkb_8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. The keyboard record is in include/sdk/libusbkb.h.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libusbkb.h"
 
@@ -17,9 +16,7 @@ extern K223F10 Keypad_table[2][21];
 /* Works out what a number-pad key stands for: a digit when Num Lock is on, an arrow or editing key when it is off.
    sceUsbKbCnvRawCode calls it for keys its table marks 0x4000 (number pad). In: `set`, the lock lights (1 is Num
    Lock); `k`, the raw key. Out: the key's value with 0x4000 added (the mark for a number-pad key), or the raw key when
-   it is not one of the 21. Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   it is not one of the 21. Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/usbkb/usbkb_8.c cnv_keypad
 unsigned int cnv_keypad(int set, unsigned char k)  {
     unsigned int c = k;
@@ -36,9 +33,7 @@ unsigned int cnv_keypad(int set, unsigned char k)  {
 
 /* Chooses how keys are read from one keyboard: 0 with the library's key repeat, 1 raw as the driver reports them. The
    game's keyboard set-up at start-up chooses 0. In: `i`, which keyboard; `mode`. Out: 0, -11 for no such keyboard,
-   -12 for a bad mode. Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   -12 for a bad mode. Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/usbkb/usbkb_8.c sceUsbKbSetReadMode
 int sceUsbKbSetReadMode(int i, unsigned int mode)  {
     UsbKbDev* e; int off;

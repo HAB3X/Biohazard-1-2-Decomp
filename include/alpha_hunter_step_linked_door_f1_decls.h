@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > alpha_hunter_step_linked_door_f1_decls.h */
+/* FILE 1 ONLY | include > alpha_hunter_step_linked_door_f1_decls.h */
 #ifndef ALPHA_HUNTER_STEP_LINKED_DOOR_F1_DECLS_H
 #define ALPHA_HUNTER_STEP_LINKED_DOOR_F1_DECLS_H
 

@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_turn_head.c */
-/* Thanatos Tyrant (enemy type 43, 0x2B): turning its head toward its target (Thanatos_TurnHeadToTarget).
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Thanatos Tyrant (enemy type 43, 0x2B): turning its head toward its target (Thanatos_TurnHeadToTarget). */
 
 #include "common.h"
 #include "ver.h"
@@ -30,7 +27,7 @@ typedef struct {
 
 /* Its head's turn (0xCD8 / 0xCF0: pitch, yaw, roll). */
 typedef struct {
-    u8 pad0[VER(0xCD8, 0xCF0)];
+    u8 pad0[ENM_VER(0xCD8, 0xCF0)];
     s16 head[3];
 } ThanatosHeadView;
 
@@ -46,10 +43,7 @@ void Model_SetBoneAngles(Actor *t, s32 bone, s16 *ang);
    (a quarter turn) off; up at most 0x1800 (about 34 degrees) and down 0x1400 (about 28 degrees).
    Before the angles are taken, the heights of the two bones' places are swapped, so the up-and-down angle comes out
    the other way round; why is not known yet.
-   Runs every frame, from Thanatos_Update.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame, from Thanatos_Update. */
 void Thanatos_TurnHeadToTarget(Thing *t, u8 mode) {
     s16 ang[3];
     ThanatosHeadView *h = (ThanatosHeadView *)t;
@@ -151,10 +145,7 @@ turn:
 /* Enemy type 41: turns its head to its target, no more than 0x380 a frame and not when the target is hidden or behind
    a wall, hardly wanted, or while its motion turns the head by itself.
    match: a goto here, as the original jumps the same way.
-   Runs when Enemy41_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy41_Update calls it. */
 void Enemy41_TurnHeadToTarget(Thing *t, u8 mode) {
     s16 ang[3];
     ThanatosHeadView *h = (ThanatosHeadView *)t;
@@ -165,15 +156,15 @@ void Enemy41_TurnHeadToTarget(Thing *t, u8 mode) {
     f32 y;
     s32 hit;
 
-    D_24B2C4 = t->target;
-    if (D_24B2C4 == NULL) {
+    gEnemy41Target = t->target;
+    if (gEnemy41Target == NULL) {
         ang[2] = 0;
         ang[1] = 0;
         ang[0] = 0;
     } else {
-        switch (((Thing *)D_24B2C4)->type) {
+        switch (((Thing *)gEnemy41Target)->type) {
         case ACTOR_TYPE_PLAYER:
-            if (Enemy_IsHiddenFromPlayer(t, (s8)((Thing *)D_24B2C4)->kind)) {
+            if (Enemy_IsHiddenFromPlayer(t, (s8)((Thing *)gEnemy41Target)->kind)) {
                 ang[2] = 0;
                 ang[1] = 0;
                 ang[0] = 0;
@@ -181,7 +172,7 @@ void Enemy41_TurnHeadToTarget(Thing *t, u8 mode) {
             }
             break;
         default:
-            if (Coll_IsBlockedOnGrid0(t->pos, ((Thing *)D_24B2C4)->pos, 0x4FFFF, 0, &hit) == 1) {
+            if (Coll_IsBlockedOnGrid0(t->pos, ((Thing *)gEnemy41Target)->pos, 0x4FFFF, 0, &hit) == 1) {
                 ang[2] = 0;
                 ang[1] = 0;
                 ang[0] = 0;
@@ -198,9 +189,9 @@ void Enemy41_TurnHeadToTarget(Thing *t, u8 mode) {
             ang[1] = 0;
             ang[0] = 0;
         } else {
-            for (D_24B2D0 = 0;; D_24B2D0++) {
+            for (gEnemy41Loop = 0;; gEnemy41Loop++) {
                 if (mode == 0) {
-                    if ((id = D_007502C0[D_24B2D0]) == 0xFFFF) {
+                    if ((id = D_007502C0[gEnemy41Loop]) == 0xFFFF) {
                         break;
                     }
                     m = D_0071A0A0[id].motion;
@@ -213,7 +204,7 @@ void Enemy41_TurnHeadToTarget(Thing *t, u8 mode) {
                 }
             }
             ours = ((ThanatosModelView *)t->model)->block[20];
-            theirs = ((ThanatosModelView *)((Thing *)D_24B2C4)->model)->block[11];
+            theirs = ((ThanatosModelView *)((Thing *)gEnemy41Target)->model)->block[11];
             y = ours[13];
             ours[13] = theirs[13];
             theirs[13] = y;
@@ -274,10 +265,7 @@ turn:
 #ifdef VERSION_F2
 /* The second kind of enemy type 41: as Enemy41_TurnHeadToTarget.
    match: a goto here, as the original jumps the same way.
-   Runs when Enemy41_UpdateB calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy41_UpdateB calls it. */
 void Enemy41_TurnHeadToTargetB(Thing *t, u8 mode) {
     s16 ang[3];
     ThanatosHeadView *h = (ThanatosHeadView *)t;
@@ -288,15 +276,15 @@ void Enemy41_TurnHeadToTargetB(Thing *t, u8 mode) {
     f32 y;
     s32 hit;
 
-    D_24B2EC = t->target;
-    if (D_24B2EC == NULL) {
+    gEnemy41TargetB = t->target;
+    if (gEnemy41TargetB == NULL) {
         ang[2] = 0;
         ang[1] = 0;
         ang[0] = 0;
     } else {
-        switch (((Thing *)D_24B2EC)->type) {
+        switch (((Thing *)gEnemy41TargetB)->type) {
         case ACTOR_TYPE_PLAYER:
-            if (Enemy_IsHiddenFromPlayer(t, (s8)((Thing *)D_24B2EC)->kind)) {
+            if (Enemy_IsHiddenFromPlayer(t, (s8)((Thing *)gEnemy41TargetB)->kind)) {
                 ang[2] = 0;
                 ang[1] = 0;
                 ang[0] = 0;
@@ -304,7 +292,7 @@ void Enemy41_TurnHeadToTargetB(Thing *t, u8 mode) {
             }
             break;
         default:
-            if (Coll_IsBlockedOnGrid0(t->pos, ((Thing *)D_24B2EC)->pos, 0x4FFFF, 0, &hit) == 1) {
+            if (Coll_IsBlockedOnGrid0(t->pos, ((Thing *)gEnemy41TargetB)->pos, 0x4FFFF, 0, &hit) == 1) {
                 ang[2] = 0;
                 ang[1] = 0;
                 ang[0] = 0;
@@ -336,7 +324,7 @@ void Enemy41_TurnHeadToTargetB(Thing *t, u8 mode) {
                 }
             }
             ours = ((ThanatosModelView *)t->model)->block[20];
-            theirs = ((ThanatosModelView *)((Thing *)D_24B2EC)->model)->block[11];
+            theirs = ((ThanatosModelView *)((Thing *)gEnemy41TargetB)->model)->block[11];
             y = ours[13];
             ours[13] = theirs[13];
             theirs[13] = y;

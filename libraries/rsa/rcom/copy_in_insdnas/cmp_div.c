@@ -15,10 +15,7 @@
    (CMP_Divide, CMP_DivideTwoWordsByWord, CMP_DivOneAndHalfWordsByWord, CMP_CMPWordModularReduce,
    CMP_FullCMPWordModReduce, CMP_ComputeExtendedGCD) have no function tied to their names in the game yet. Those
    division steps are open-bn's copy, written for 32-bit pieces (top bit 31, half pieces of 16 bits); the game's
-   pieces are 64 bits, so its own versions differ. Each function's opening says which case it is.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   pieces are 64 bits, so its own versions differ. Each function's opening says which case it is. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_div.c
 
@@ -28,9 +25,7 @@
 /* Multiplies two big numbers the schoolbook way: for each piece of the first number, one pass over the second
    number, adding the products into the answer one place further along; then zero pieces are trimmed off the top.
    Out: 0, or 0x100 when memory runs out. Runs during the DNAS check, inside the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_Multiply(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
     int blen = b->length;
@@ -72,10 +67,7 @@ int CMP_Multiply(CMPInt *a, CMPInt *b, CMPInt *dst)
    Step map: 1 a number smaller than the divisor is its own remainder; 2 shift both up until the divisor's top bit is
    set (long division guesses better that way); 3 start the remainder with the top pieces; 4 for each piece below,
    bring it down and guess the next quotient piece, correcting the guess down while it is too large; 5 shift the
-   remainder back down and make a last correction.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   remainder back down and make a last correction. */
 int CMP_Divide(CMPInt *x, CMPInt *modulus, CMPInt *quot, CMPInt *rem)
 {
     CMPInt A;
@@ -194,10 +186,7 @@ int CMP_Divide(CMPInt *x, CMPInt *modulus, CMPInt *quot, CMPInt *rem)
    it back); this is open-bn's 32-bit copy (see the top of the file).
    Name: RSA's, from the RCOM source in open-bn.
 
-   Its steps are those of CMP_Divide (above) without the quotient.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Its steps are those of CMP_Divide (above) without the quotient. */
 int CMP_ModularReduce(CMPInt *x, CMPInt *modulus, CMPInt *out)
 {
     CMPInt q;
@@ -289,9 +278,7 @@ int CMP_ModularReduce(CMPInt *x, CMPInt *modulus, CMPInt *out)
    the power 64, one piece's worth) and the new piece is added. When the top piece is 0 (the number is 0), the number
    becomes the new piece alone. Out: 0, or 0x100 when memory runs out. Runs during the DNAS check, inside long
    division.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_AppendWord(unsigned long word, CMPInt *x)
 {
     int len = x->length;
@@ -319,9 +306,7 @@ int CMP_AppendWord(unsigned long word, CMPInt *x)
    divisor, and gives the guess times the divisor for the caller to check and subtract. The guess may be too large by
    a little; never too small. Out: 0, or 0x100 when memory runs out.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_nsa_f2.c; this is open-bn's 32-bit copy.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *prod)
 {
     CMPInt topRem;
@@ -394,9 +379,7 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
    ones in a 32-bit piece) and remainder 0.
    Not built into the game: INSDNAS has no function tied to this name yet; this is open-bn's 32-bit copy (see the top
    of the file).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void CMP_DivideTwoWordsByWord(unsigned long divisor, unsigned long hi,
                               unsigned long lo, unsigned long *quot,
                               unsigned long *rem)
@@ -421,9 +404,7 @@ void CMP_DivideTwoWordsByWord(unsigned long divisor, unsigned long hi,
    (through the last two values): the quotient and the remainder.
    Not built into the game: INSDNAS has no function tied to this name yet; this is open-bn's 32-bit copy (see the top
    of the file).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void CMP_DivOneAndHalfWordsByWord(unsigned long divisor, unsigned long hi,
                                   unsigned long lo, unsigned long *quot,
                                   unsigned long *rem)
@@ -478,9 +459,7 @@ void CMP_DivOneAndHalfWordsByWord(unsigned long divisor, unsigned long hi,
    a divisor of 0. The "16 bits or less" test looks only at bits 16 to 31, right for 32-bit pieces.
    Not built into the game: INSDNAS has no function tied to this name yet; this is open-bn's 32-bit copy (see the top
    of the file).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_CMPWordModularReduce(CMPInt *x, unsigned long word, unsigned long *out)
 {
     unsigned long R;
@@ -524,9 +503,7 @@ int CMP_CMPWordModularReduce(CMPInt *x, unsigned long word, unsigned long *out)
    or 0x100 when memory runs out.
    Not built into the game: INSDNAS has no function tied to this name yet; this is open-bn's 32-bit copy (see the top
    of the file).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_FullCMPWordModReduce(CMPInt *x, unsigned long word, unsigned long *out)
 {
     CMPInt A;
@@ -592,10 +569,7 @@ int CMP_FullCMPWordModReduce(CMPInt *x, unsigned long word, unsigned long *out)
 
    The three working numbers (A, B and the answer) take turns; state says which holds the last remainder that was not
    0 when the loop stops: 0 the answer already; 1 A; 2 B; 3 the loop never ran (the smaller number was 0: the answer
-   is the larger one, unless it is 0 too).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   is the larger one, unless it is 0 too). */
 int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
 {
     CMPInt A;
@@ -670,10 +644,7 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
    divisor is the first, v = 1; 3 one division; a remainder of 0: the divisor is the smaller number; 4 Euclid's
    rounds, three a round, updating the coefficients after each division (the signs are kept apart, as big numbers
    have none); state says which working number holds the divisor; 5 work out the other coefficient from the first and
-   make both positive; 6 swap u and v back when the inputs were swapped.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   make both positive; 6 swap u and v back when the inputs were swapped. */
 int CMP_ComputeExtendedGCD(CMPInt *a, CMPInt *b, CMPInt *u, CMPInt *v,
                            CMPInt *gcd)
 {
@@ -833,9 +804,7 @@ int CMP_ComputeExtendedGCD(CMPInt *a, CMPInt *b, CMPInt *u, CMPInt *v,
    spare working numbers; q, the latest quotient; signA and signB, the signs of the two coefficients; C and T, the
    coefficient before last and the last one. Out: 0, or 0x100 when memory runs out. Runs during the DNAS check,
    inside the extended Euclid method.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
                            int *signB, CMPInt *C, CMPInt *T)
 {
@@ -872,9 +841,7 @@ int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
 
 /* Subtracts the smaller of two big numbers from the larger; sign says which was larger (1 the first, -1 the second).
    Out: 0, or 0x100 when memory runs out. Runs during the DNAS check, inside the extended Euclid method.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_AbsDifference(CMPInt *a, CMPInt *b, int *sign, CMPInt *dst)
 {
     int cmp = CMP_Compare(a, b);

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_headers.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c).
    Request preparation: adds the standard headers a request lacks (recording which in a mask), drops a stale
-   Keep-Alive header, and reads the response's Content-Length.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Keep-Alive header, and reads the response's Content-Length. */
 
 #include <ctype.h>
 #include <pthread.h>
@@ -63,9 +62,7 @@ extern char D_0071A180[];
    name header "Host" in place of "HOST". The bits noted in `mask`: 0x01 Host, 0x02 Accept, 0x04 Accept-Charset,
    0x08 Pragma and Cache-Control, 0x10 User-Agent, 0x20 Content-Type, 0x40 Content-Length, 0x80 Accept-Encoding.
    Every web request the library sends passes through here.
-   Name: Sony's, from Monster Hunter's symbol list (open-bn's source calls it http_save_std_headers).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list (open-bn's source calls it http_save_std_headers). */
 // src: OPENBN src/http/scehttp.c http_save_std_headers
 #line 252
 
@@ -252,9 +249,7 @@ extern char D_0071A158[];
    follows. In: `conn`. Out: the size in bytes, or -1 when there is no such header or it is not a plain number. A header
    (one "name: value" line at the top of a reply) counts when its name only starts with "Content-Length", as Sony's
    Strcasesub test does. The library reads it before it takes in a reply's body.
-   Name: Sony's, from Monster Hunter's symbol list (open-bn's source calls it http_find_content_length).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list (open-bn's source calls it http_find_content_length). */
 // src: OPENBN src/http/scehttp.c http_find_content_length
 long long get_content_length(struct sceHTTPClient *conn) {
     struct sceHTTPHeaderList *node;

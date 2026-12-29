@@ -12,10 +12,7 @@
    word 0 locked (a key or a lock-pick clears it); word 2 locked from this side (a door of mode 2 the player locks and
    unlocks by hand, door actions 0x1D and 0x1E; Door_SetLockedTold), and a player's touch then does nothing; word 3 in
    use by someone; word 1 set by the machine whose player is using the door; word 5 not known yet (a set mark stops
-   a lock-pick from wearing the lock down, and stops the in-use mark for a door opened together).
-
-   Games: Both games.
-   Versions: Japanese. */
+   a lock-pick from wearing the lock down, and stops the in-use mark for a door opened together). */
 
 #include "common.h"
 #include "ver.h"
@@ -34,10 +31,7 @@
 #define WALK_ON VER(168.0f, 140.0f)
 
 /* Answers not 0 when one of the room's door flag lists (w) has door number bit's mark on. Zone_OnDoorTouched and
-   Zone_StepDoor use it for every door flag test.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Zone_StepDoor use it for every door flag test. */
 static inline s32 has_bit(u16 w, s32 bit) {
     return w & (1 << bit);
 }
@@ -70,9 +64,7 @@ static inline s32 has_bit(u16 w, s32 bit) {
    How the games differ: File 2 also notes which door part was touched (doorSide) in several places, and has one more
    enemy type in the list.
 
-   Name: worked out from what it does. Row 2 of the zone kinds' table (D_006D6D00) holds it.
-   Games: Both games.
-   Versions: Japanese. */
+    Row 2 of the zone kinds' table (D_006D6D00) holds it. */
 void Zone_OnDoorTouched(DoorPanel *p) {
     f32 pos[3];
     f32 dir[3];
@@ -391,9 +383,7 @@ void Zone_OnDoorTouched(DoorPanel *p) {
    How the games differ: File 2 has no doors of state 2 (the hand-worked lock) here, and a door that has been broken
    down gets a door action of its own (0x33).
 
-   Name: worked out from what it does. Row 0 of the zone kinds' table (D_006D6D00) holds it.
-   Games: Both games.
-   Versions: Japanese. */
+    Row 0 of the zone kinds' table (D_006D6D00) holds it. */
 void Zone_StepDoor(DoorZone *z) {
     DrawObjFull *o = z->who;
     f32 v[4];
@@ -600,9 +590,9 @@ void Zone_StepDoor(DoorZone *z) {
             o->doorPending = 1;
             o->doorSide = 0xFF;
             if (o->atDoor != 0 && is_locally_controlled_actor(o) != 0) {
-                gGame.unk35 = z->id2;
-                gGame.unk37 = 1;
-                gOptions.unk20 = gOptions.scenario;
+                gGame.entryDoor = z->id2;
+                gGame.entryKind = 1;
+                gOptions.nextScenario = gOptions.scenario;
                 gOptions.nextRoom = z->room2;
             }
         }

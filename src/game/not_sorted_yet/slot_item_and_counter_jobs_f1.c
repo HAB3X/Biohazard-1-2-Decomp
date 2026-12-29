@@ -1,10 +1,8 @@
 /* FILE 1 ONLY | game > not sorted yet > slot_item_and_counter_jobs_f1.c */
 /* File 1's Decisions, Decisions room jobs (scenario 41; its list of jobs is D_00708230): two room models slid in moves,
-   flags set by how much daylight our player carries and who is still here, a room counter watched for set marks, and a
-   list of effects started with a sound. A job is a small program a room's script starts; it runs every frame (30 a
-   second) until it ends, and the script hands it a few numbers (args[0], args[1] ...).
-   Games: File 1 only.
-   Versions: Japanese. */
+   flags set by how much daylight our player carries and who is still here, and a room counter watched for set marks.
+   A job is a small program a room's script starts; it runs every frame (30 a
+   second) until it ends, and the script hands it a few numbers (args[0], args[1] ...). */
 
 #include "common.h"
 #include "world_state.h"
@@ -75,7 +73,7 @@ typedef struct {
 extern s16 gRoomCounters[0x80][0x18];
 extern u32 gCharacterCount;
 #define PLAYERS ((DrawObjFull *)gPlayers)
-extern s8 D_00477968[][0x10E0]; /* gPlayers[0].character */
+extern s8 D_00477968[][CHARACTER_SIZE]; /* gPlayers[0].character */
 
 /* Decisions, Decisions (job 0 of its lists D_00708230 and D_00708290): slides two room models the script names (the
    first is model args[2]; the second the one after it), each in moves by a list of positions over time
@@ -85,10 +83,7 @@ extern s8 D_00477968[][0x10E0]; /* gPlayers[0].character */
    yet) and after the second clears it; after the third it waits, then clears the player flag and ends. The script's
    event flag args[4] stops the models where they are and ends the job early.
    @bug: the wait is 600 or 1200 frames, but it is kept in one byte, so it is really 88 frames (about 3 seconds) in
-   normal play and 176 at 60 a second.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   normal play and 176 at 60 a second. */
 void Job_SlideModelSlotPair(Job *j) {
     s16 i;
     s16 delay;
@@ -181,12 +176,9 @@ void Job_SlideModelSlotPair(Job *j) {
    0x40 for one, 0x41 for two or more; with none, it looks at our character's pair (Kevin and Jim, Mark and David,
    Alyssa and Yoko, George and Cindy) and sets 0x45, 0x44, 0x46 or 0x43 when both of the pair are in the game and up
    (not dying, dead or down: status bits 0x5E0), or 0x42 when not.
-   Name: worked out from what it does.
-   match: (kept this way to rebuild the original exactly) the original reads our character through its own name for
-   gPlayers[0].character.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   match: (kept this way to rebuild the original exactly) the original reads our character through its own name for
+   gPlayers[0].character. */
 void Job_PutFlagsByItemCountAndPair(Job *j) {
     s32 here[8];
     s8 n;
@@ -269,10 +261,7 @@ void Job_PutFlagsByItemCountAndPair(Job *j) {
    and column args[4]; what it counts is set by the room's script). Each time it changes, sound 0xCB plays. The first
    time it drops to 160 (0xA0) or below it sets event flag 0xA0, to 80 (0x50) or below 0xA1, and at 0 0xA2, each with
    sound 0xCC; at 0 the job ends. Both sounds are in sound table 2. It also keeps the counter's first value (seen) but
-   never uses it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   never uses it. */
 void Job_WatchRoomCounterAlarm(CounterJob *j) {
     CounterArgs *a = (CounterArgs *)((u8 *)j + 0x60);
     s16 v;

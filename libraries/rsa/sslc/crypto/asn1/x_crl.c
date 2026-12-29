@@ -9,8 +9,7 @@
    - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
      vouches for it.
    - signature: a fingerprint scrambled with a private key; anyone with the public key can check it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/asn1/x_crl.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -88,9 +87,7 @@ int X509_REVOKED_seq_cmp();
    exactly as they went in. Out: below 0, 0 or above 0, as for any sort.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/x_crl.c X509_REVOKED_seq_cmp
 int X509_REVOKED_seq_cmp(a, b)
 X509_REVOKED **a, **b;

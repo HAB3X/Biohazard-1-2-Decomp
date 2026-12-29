@@ -38,14 +38,19 @@ typedef struct NetWidget {
     s16 y;                  /* 0x28 */
     u8 unk2A[2];
     u32 colour;                  /* 0x2C: a colour */
-    s32 unk30;                  /* 0x30: the drawing pass it is drawn in (MenuTask.layer) */
-    s32 unk34;                  /* 0x34: the depth it is drawn at (NetOverlayTask.z) */
+    s32 layer;                  /* 0x30: the drawing pass it is drawn in (MenuTask.layer) */
+    s32 depth;                  /* 0x34: the depth it is drawn at (NetOverlayTask.z) */
     s8 unk38;                   /* 0x38 */
     u8 unk39;
-    s16 fadeSpeed;                  /* 0x3A: how far unk40 moves back each frame */
+    union {
+        s16 slideSpeed;             /* 0x3A: how far picX moves each frame */
+        s16 pulseAngle;             /* 0x3A: a pulse's angle (ChoiceArrow_Step) */
+        s16 fadeStep;               /* 0x3A: how much more solid the plaza cursor grows each frame */
+    };
     s16 unk3C;                  /* 0x3C: a size */
     s16 unk3E;                  /* 0x3E */
-    s16 fade;                  /* 0x40: 0-0x3F */
+    s16 picX;                   /* 0x40: the left edge of the part of the picture shown (NetOverlayTask.xo), 0 to
+    0x3F */
     s16 unk42;                  /* 0x42 */
     s16 unk44;                  /* 0x44 */
     s16 unk46;                  /* 0x46 */
@@ -57,7 +62,7 @@ typedef struct {
     s16 kind;
     s16 pos;
     u8 unk4;
-    s8 chan;
+    s8 index;                   /* 0x05: the widget's index (NetWidget.index), its row on the page */
     u8 pad6[2];
     void *fn;
 } WidgetDef;
@@ -72,7 +77,7 @@ typedef struct {
     u8 unk0;
     s8 size;                        /* 0x1 */
     u8 unk2;
-    s8 align;                       /* 0x3 */
+    s8 layer;                       /* 0x3: the drawing layer (draw_lobby_text) */
     s16 x;                          /* 0x4 */
     s16 y;                          /* 0x6 */
     char *text;                     /* 0x8 */

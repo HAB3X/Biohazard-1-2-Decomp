@@ -9,7 +9,7 @@ void Partner_EnterOrLeaveRoom(DrawObjFull *p, s32 a);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 s32 Char_DropHeldItems(DrawObjFull *p, s32 a);
 void Char_StartMotion(DrawObjFull *p, s16 id, f32 a, f32 b);
-void Effect_NewPoisonEffect(DrawObjFull *p);
+void Effect_NewBleedingEffect(DrawObjFull *p);
 void Partner_StepFrame(DrawObjFull *p);
 void Char_LinkFace(Person *o);
 void Char_StepCollSphere(DrawObjFull *o);
@@ -28,13 +28,13 @@ void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item);
 void func_0063E070(DrawObjFull *p, s32 a);
 #endif
 typedef struct {
-    f32 dist;
+    s32 dist;
     u8 unk4[0x18 - 4];
     s32 fine;
     s32 caution;
     s32 danger;
-    s32 status1;
-    s32 status2;
+    s32 poisoned;       /* frames */
+    s32 bleeding;       /* frames */
 } PlayRecord;
 typedef struct {
     s32 x;
@@ -45,9 +45,9 @@ typedef struct {
     s32 unk18[2];
 } StartPoint;
 extern PlayRecord gScoreRecords;
-extern StartPoint D_00489C10[];
+extern StartPoint gStartPoints[];
 
-void kill_player_actor(s32 a);
+void Player_ForceDeadF2(s32 a);
 
 void Grid_ClearPushes(void);
 

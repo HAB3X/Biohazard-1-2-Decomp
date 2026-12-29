@@ -10,25 +10,23 @@
 #include "enemy_knock.h"
 #include "vu0.h"
 
+#define DOG_FLIGHT_FRAMES 18.0f /* the length of the animation of a dog knocked through the air */
+#define DOG_LANDING_FRAMES 14   /* the length of its landing, and the shortest a fall may take */
+
 typedef struct {
     u8 pad0[0x828];
     Mat44 *jointMtx;
 } DogModelBones;
 
 typedef struct {
-    u8 pad0[0xBA0];
-    u32 targetFlags;
-} DogTargetFlags;
-
-typedef struct {
-    u8 pad0[0xCD8];
+    u8 pad0[ENM(0xCD8)];
     u8 knockBuf[0x34];
     f32 recoilVel[3];   /* 0xD0C */
 } DogRecoilView;
 
 extern f32 D_00239E14;
 extern f32 kTwoPi;
-extern u8 D_0023AB10[8];
+extern u8 gDogKnockbackPairs[8];
 extern u8 gFrameStep;
 extern u8 gEnemySetTimer[];
 extern Vec3 gDogBiteOffset;
@@ -44,9 +42,9 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Vec3_Scale(f32 *out, const f32 *v, f32 s);
 void Enemy_ForgetTargets(Thing *t);
 void Knockback_StartRandomPair(u8 *pairs, Knock *slots);
-void Net_ReportHit(DrawObjFull *o);
+void Log_NoteHelpfulHit(DrawObjFull *o);
 u16 random_number(s32 n);
-void Enemy_StartReactionTimer(Thing *t);
+void Enemy_StartSetTimer(Thing *t);
 /* match: empty parameter list passes the third zero argument ignored by sebank.c while agreeing with its definition. */
 void request_spatial_actor_sound_bank12();
 void Dog_StartAction(Thing *t, s32 act, s32 step);
@@ -54,7 +52,7 @@ void Dog_StartDown(Thing *t);
 void Dog_StartJumpTimer(Thing *t, f32 height, f32 speed);
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 blend);
 s8 Enemy_BothOnUnmarkedFloor(Thing *t);
-s32 Npc_MayInteractWith(
+s32 Enemy_NoticesCharacter(
     Thing *t, DrawObjFull *target, u32 cone, s32 mode, f32 dist);
 void *Enemy_FindAttacker(Thing *t);
 u16 Enemy_GetBearingToPlayer(Thing *t, s8 player);

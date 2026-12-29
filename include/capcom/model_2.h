@@ -1,5 +1,6 @@
 #ifndef CAPCOM_MODEL_2_H
 #define CAPCOM_MODEL_2_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 
 #include "capcom/common_9.h"
 
@@ -326,10 +327,10 @@ typedef struct ModelWeight {
 
 /* A material record (MODEL_CHUNK_MATERIALS; ModelFile_ReadMat copies it to a ModelMat). */
 typedef struct ModelFileMat {
-    f32 unk00[4];               /* 0x000: to ModelMat.unk24 */
+    f32 ambient[4];             /* 0x000: to ModelMat.ambient */
     f32 rgb[3];                 /* 0x010 */
     f32 alpha;                  /* 0x01C */
-    f32 unk20[4];               /* 0x020: to ModelMat.unk14 */
+    f32 specular[4];            /* 0x020: to ModelMat.specular */
     f32 size;                   /* 0x030: to ModelMat.size, as an integer */
     s32 hasTexture;             /* 0x034: nonzero: texIdx is read */
     u8 pad038[0x100 - 0x038];
@@ -371,7 +372,7 @@ typedef struct SkelFileNode {
     f32 scale[4];               /* 0x10 */
     f32 rot[4];                 /* 0x20 */
     f32 trans[4];               /* 0x30 */
-    s32 unkA;                   /* 0x40 */
+    s32 modelDataId;            /* 0x40 */
     s32 id;                     /* 0x44 */
 } SkelFileNode;
 
@@ -381,7 +382,7 @@ typedef struct SkelFileNode {
  * bytes in all. It is built in a buffer (gLoadBuf), and the header is
  * copied to the caller's, whose `block` then points at the buffer;
  * Skeleton_CopyData copies the block into a memory handle,
- * from which Nav_NearestNodeFiltered sets up a model's bones.
+ * from which Bone_InitTreeRoot sets up a model's bones.
  */
 typedef struct SkelHeader {
     s16 unk0;                   /* 0x0: not set by SkelFile_BuildPart */
@@ -400,7 +401,7 @@ typedef struct BoneDef {
     u8 pad04[2];
     s16 child;                  /* 0x06 */
     s16 sibling;                /* 0x08 */
-    s16 unkA;                   /* 0x0A: the node's unkA; Bone_ReadDef keeps it in EmBone.unk174 */
+    s16 modelDataId;            /* 0x0A: the node's; Bone_ReadDef keeps it in EmBone.modelDataId */
     u8 pad0C[4];
     f32 scale[4];               /* 0x10 */
     f32 rot[4];                 /* 0x20 */
@@ -485,7 +486,8 @@ typedef char ModelEntry_size_check[(sizeof(ModelEntry) == 0x180) ? 1 : -1];
 
 /* ModelEntry.flag, Model_Create's flags (gMatSetModelKinds gives
  * them per kind of model). */
-#define MODEL_PREBUILT 0x2          /* the part packets are built into data (pktOfs) once, not each frame */
+/* the part packets are built into model_handle at send_data_offset once, not each frame */
+#define MODEL_PREBUILT 0x2
 #define MODEL_NO_COPY 0x4           /* no copy of the file is kept, so the data is never rebuilt */
 #define MODEL_SCALE_UV 0x20         /* texture coordinates scaled by gDispTexScaleU and gDispTexScaleV */
 

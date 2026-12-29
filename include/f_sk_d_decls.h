@@ -5,7 +5,7 @@
 #include "common.h"
 #include "keyboard_functions.h"
 
-extern u8 palette_set_tbl[]; /* each palette's key: its column, then its row */
+extern u8 palette_set_tbl[]; /* each palette's key: its column, then its row; the cursor starts there on some */
 extern u8 moji_size[][4];    /* each glyph font's size: the glyph's width, its scale (in 16ths), its height */
 int palette_ng_sub2();
 void SetFilterMode(int mode);

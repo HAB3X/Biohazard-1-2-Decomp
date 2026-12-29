@@ -19,10 +19,8 @@
      Thanatos_ShouldLeaveForTarget says so;
    - 2, 3: turn half round, then walk.
    It heads straight for the target. While something blocks the way it goes by the room's route points instead, and
-   takes the next one when it is within 100 units of the last, has not got on for 30 frames, or 10 seconds have passed.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   takes the next one when it is within 100 units of the last, has not got on for 30 frames, or 10 seconds have
+   passed. */
 void Thanatos_ChaseWalkStep(Thing *t) {
     ThanatosRecord *r = (ThanatosRecord *)t;
     f32 runFrame;

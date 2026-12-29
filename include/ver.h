@@ -3,7 +3,7 @@
 #define VER_H
 
 /* A value that differs between the two games in code both build: the first for File 1, the second for File 2 (a struct
-   offset past 0xB98 in the actors, a motion id, ...). */
+   offset in the actors, a motion id, ...). */
 #ifdef VERSION_F2
 #define VER(f1, f2) (f2)
 #elif defined(VERSION_F1_PAL) && defined(PAL_ENEMY_VER)
@@ -66,12 +66,14 @@
 #define WORK(o) (o)
 #endif
 
-/* The size of a character (Character, one of gPlayers' eight): SLES_515.89's lies between the two games'. */
+/* The size of an NPC (Npc, one of gNpcPool's): SLES_515.89's is File 2's. */
 #if defined(VERSION_F2) || defined(VERSION_F1_PAL)
 #define NPC_SIZE 0x1180
 #else
 #define NPC_SIZE 0x1170
 #endif
+
+/* The size of a character (Character, one of gPlayers' eight): SLES_515.89's lies between the two games'. */
 #ifdef VERSION_F2
 #define CHARACTER_SIZE 0x1100
 #elif defined(VERSION_F1_PAL)

@@ -6,8 +6,8 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    EVP_DecryptInit: selects the cipher if one is given and sets it up for decryption.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB3E80.c.
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3B50 EVP_CIPHER_CTX_set_cipher
@@ -18,15 +18,13 @@
    failure.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Called by crypto_sslc_decrypt_init and
-   EVP_CipherInit.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   EVP_CipherInit. */
 // src: PES6 src/overlays/https/func_00BB3E80.c func_00BB3E80
 s32 EVP_DecryptInit(CipherState *ctx, const PalCipher *cipher, const u8 *key, const u8 *iv) {
     if (cipher && !EVP_CIPHER_CTX_set_cipher(ctx, cipher)) {
         return 0;
     }
     ctx->cipher->init(ctx, key, iv, 0);
-    ctx->used = ctx->encrypt = 0;
+    ctx->buf_len = ctx->encrypt = 0;
     return 1;
 }

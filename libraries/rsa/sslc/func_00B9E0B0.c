@@ -12,8 +12,7 @@
    - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
      game's exact code.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -31,9 +30,7 @@ extern size_t strlen_call(const char *);
    1 or 2, a missing second number, a bad character or separator, a second number too big, or too little room).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9E0B0.c func_00B9E0B0
 int a2d_ASN1_OBJECT(unsigned char *out, int olen, char *buf, int num) {
     int i;

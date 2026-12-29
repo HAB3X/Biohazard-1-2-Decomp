@@ -5,7 +5,9 @@
 #include "common.h"
 #include "door_spawn_splinters_f2.h"
 
-/* Lets ten splinters fly from a door that is hit, spread over its face, and a puff of dust with them.
+/* Starts the effects of a door that is hit. With on 0, one to three small effects at fixed spots; with on 1, one large
+   effect and splinters spread over its face: seven for kinds 0, 4 and 6, ten for kinds 1 and 3, none for kind 2.
+   Kind 5 has an effect of its own.
    File 2 only. */
 void Door_SpawnSplinters(f32 *pos, f32 scale, s32 turn, s32 kind, s32 on) {
     SplinterSpots spots = D_00719E50;

@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > enemies > common update > enemy_take_noticed_target.c */
-/* What every enemy shares: taking the one it notices as its target.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* What every enemy shares: taking the one it notices as its target. */
 
 #include "common.h"
 #include "ver.h"
@@ -22,16 +19,12 @@
 
 /* Makes an enemy that is already holding on to a target turn on whoever last did something to it (its "partner"; when
    it has just been hit, the one who hit it), when it notices them within its sight range.
-   Runs when a zombie is hurt or gets up again (Zombie_TurnAndRecoil, Zombie_ChooseAfterGetUp, Enemy45_Hurt); you see
+   Runs when a zombie is hurt or gets up again (Enemy45_TurnAndRecoil, Zombie_ChooseAfterGetUp, Enemy45_Hurt); you see
    it turn on that character.
    In: t, the enemy; flag, passed to Enemy_Notices. Out: 1 when it took them, else 0 (another machine runs it, it is
    not holding on to a target yet, a script moves it, or it does not notice them).
    It forgets its other targets, its interest in them is set to the highest value (8191), and it holds on for one of 8
-   numbers of seconds picked at random from a table, and for 5 seconds on a second timer.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   numbers of seconds picked at random from a table, and for 5 seconds on a second timer. */
 s32 Enemy_TakeNoticedTarget(Thing *t, s32 flag) {
     Thing *src;
     s16 mult;
@@ -61,7 +54,7 @@ s32 Enemy_TakeNoticedTarget(Thing *t, s32 flag) {
         gEnemySets[t->set].dead |= 0x20;
         mult = D_0023AFC8[random_number(0) & 7];
         t->targetHoldFrames = mult * (s16)(60 / gFrameStep);
-        ((TargetHoldView *)t)->holdTimer = 300 / gFrameStep;
+        t->nearSwitchWait = 300 / gFrameStep;
         return 1;
     }
     return 0;

@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > enemies > rusted rods > rusted_rods_hold_motion.c */
 /* The rusted steel rods (enemy type 56): action 4, where the rods hold one animation while the Queen Leech is in its
-   own action 4.
-
-   Games: Both games.
-   Versions: Japanese. */
+   own action 4. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,8 +21,7 @@ typedef struct {
     u8 unk4[8];
 } ActorSpeed;
 extern ActorSpeed gEnemySpeeds[];
-extern s8 *gRustedRodsOwner; /* the Queen Leech; gRustedRodsOwner[1] is its
-                                    "drawn" switch (Actor.visible, read as its second byte) */
+extern DrawObjFull *gRustedRodsOwner; /* the Queen Leech */
 
 void start_motion_on_unmarked_tracks(void *t, s16 motion, u32 blend,
                                                                                          f32 start);
@@ -35,13 +31,9 @@ void start_motion_on_unmarked_tracks(void *t, s16 motion, u32 blend,
    What the player sees: the rods play one animation over and over; when the Queen Leech is no longer drawn, they
    vanish.
    When the game runs it: once a frame while the rods are in action 4.
-   In: t, the rods. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the rods. Out: nothing. */
 void RustedRods_HoldMotion(Thing *t) {
-    if (gRustedRodsOwner[1] == 0) {
+    if (gRustedRodsOwner->visible == 0) {
         t->act[0] = RUSTED_RODS_ACT_HIDE;
         t->visible = 0; /* not drawn */
     } else {

@@ -7,7 +7,7 @@
 #include "enums/character.h"
 
 /* When its flag is set, lets a lamp of the room come on, go dim and come on again, with a sound and a word from the
-   character. Only for character 5, and once for each of four players' marks.
+   character. Only for Alyssa, and once for each of four places (the job's number: 4, 5, 0x12 or 0x15).
    File 2 only. */
 void Job_BlinkLampForCharacter(void *who) {
     DrawObjFull *p;
@@ -35,28 +35,28 @@ void Job_BlinkLampForCharacter(void *who) {
             p = &gPlayers[i];
             if (p->active != 0 && p->kind == gGame.playerNo) {
                 if (p->character == CHARACTER_ALYSSA) {
-                    if (w->who == 4) {
+                    if (w->place == 4) {
                         if (gWorldState.flagBanks[0][2] & 0x400) {
                             j->step = 7;
                         } else {
                             j->step = 1;
                         }
                     }
-                    if (w->who == 5) {
+                    if (w->place == 5) {
                         if (gWorldState.flagBanks[0][2] & 0x800) {
                             j->step = 7;
                         } else {
                             j->step = 1;
                         }
                     }
-                    if (w->who == 0x12) {
+                    if (w->place == 0x12) {
                         if (gWorldState.flagBanks[0][2] & 0x1000) {
                             j->step = 7;
                         } else {
                             j->step = 1;
                         }
                     }
-                    if (w->who == 0x15) {
+                    if (w->place == 0x15) {
                         if (gWorldState.flagBanks[0][2] & 0x2000) {
                             j->step = 7;
                         } else {
@@ -92,16 +92,16 @@ void Job_BlinkLampForCharacter(void *who) {
             for (i = 0; i < 8; i++) {
                 p = &gPlayers[i];
                 if (p->active != 0 && p->kind == gGame.playerNo && p->character == CHARACTER_ALYSSA) {
-                    if (w->who == 4) {
+                    if (w->place == 4) {
                         PlayerFlag_Put(74, 1, j->player);
                     }
-                    if (w->who == 5) {
+                    if (w->place == 5) {
                         PlayerFlag_Put(75, 1, j->player);
                     }
-                    if (w->who == 0x12) {
+                    if (w->place == 0x12) {
                         PlayerFlag_Put(76, 1, j->player);
                     }
-                    if (w->who == 0x15) {
+                    if (w->place == 0x15) {
                         PlayerFlag_Put(77, 1, j->player);
                     }
                 }

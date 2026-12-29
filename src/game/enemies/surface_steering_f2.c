@@ -13,12 +13,10 @@ static inline f32 F32_Times(f32 a, f32 b) {
     return a * b;
 }
 
-/* Turns the scissortail square to the edge it is about to cross, by at most its turn speed. The same as File 1's
+/* Turns the scissortail, by at most its turn speed, for the edge it is about to cross: square to it when it comes
+   nearly straight at it (within 22.5 degrees), else to 45 degrees from square. The same as File 1's
    Scissortail_SteerOffSurface, which lists the cases; it does nothing while switch 2 of its own (unkC56) is on or while
-   its enemy set's byte 0x39 is not 0.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   its enemy set's byte 0x39 is not 0. */
 void Scissortail_SteerOffSurface(ActorF2 *o) {
     f32 len;
     f32 reach;
@@ -34,7 +32,7 @@ void Scissortail_SteerOffSurface(ActorF2 *o) {
     if (o->unkC56 & 2) {
         return;
     }
-    if (D_0071A069[o->set].v != 0) {
+    if (gEnemySets[o->set].ownState != 0) {
         return;
     }
     len = flvecCalcLength(o->velocity);
@@ -77,10 +75,7 @@ void Scissortail_SteerOffSurface(ActorF2 *o) {
 
 /* Turns the licker square to the edge it is about to cross, by at most its turn speed, so that it steps straight onto
    the next surface. The same as File 1's Licker_SteerOffSurface, which lists the cases, except that it does nothing
-   while switch 1 of its own (ownFlags) is on. Returns 1 when it had to turn, else 0.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   while switch 1 of its own (ownFlags) is on. Returns 1 when it had to turn, else 0. */
 s8 Licker_SteerOffSurface(Thing *t) {
     SurfaceWalker *w = (SurfaceWalker *)t;
     f32 to[3];

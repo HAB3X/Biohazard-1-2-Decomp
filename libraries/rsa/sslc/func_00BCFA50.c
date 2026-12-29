@@ -9,8 +9,7 @@
    stand-in for a file or a network line, so code reads and writes without caring which; callback: a function handed
    over to be run later, when something happens; error report a/b/c: a note kept in a list for a developer (no player
    sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more is one passed up from
-   another part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   another part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -44,12 +43,10 @@ extern struct ssl_ctx_st {
 
 extern int SSL_CTX_use_PrivateKey(SSL_CTX *ctx, EVP_PKEY *pkey);
 
-/* Loads a settings record's private key from a file, text-armoured or plain packed. Out: 1, or 0 with an error
+/* Loads a settings record's private key from a text-armoured file. Out: 1, or 0 with an error
    noted.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by sceHTTPSOpen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by sceHTTPSOpen. */
 // src: PES6 src/overlays/https/func_00BCFA50.c func_00BCFA50
 int SSL_CTX_use_PrivateKey_file(SSL_CTX *ctx, const char *file, int type) {
     int j;

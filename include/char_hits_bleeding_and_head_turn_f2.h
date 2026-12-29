@@ -17,10 +17,10 @@ typedef struct {
     u32 status;         /* 0xBB8 */
     u32 flags;          /* 0xBBC */
     u8 unkBC0[0xA8];
-    u16 poisonTick;     /* 0xC68 */
-    u16 poisonTime;     /* 0xC6A */
+    u16 bleedHurtWait;  /* 0xC68 */
+    u16 bleedTimeLeft;  /* 0xC6A */
     u8 unkC6C[4];
-    u16 bleedTick;      /* 0xC70 */
+    u16 poisonHurtWait; /* 0xC70 */
 } BleedingChar;
 
 /* A bone: its matrices, its place and its angles. */
@@ -120,9 +120,9 @@ void Char_Heal();
 s32 is_locally_controlled_actor();
 s32 Player_SetHealthClass();
 void *Char_Get(u8 type, u8 n);
-s32 func_00633B30();
+s32 Char_ShouldDripBlood();
 void Player_StartVibration();
-void set_status_bit_or_start_poison();
+void Char_SetStatusOrStartBleeding();
 void flCalcTransSISub(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz);
 void show_virus_meter();
 s32 test_first_room_owner_by_session_mode();

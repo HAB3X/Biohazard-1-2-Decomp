@@ -6,8 +6,7 @@
    Words used here: a header is the short description in front of each part of a movie (the whole movie, a group of
    pictures, one picture); the MPEG-2 decoder (M2V) is the picture decoder's part for MPEG-2, the newer movie format;
    error numbers starting 0xFF are CRI's (listed in libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/m2v.h"
 
 /* The MPEG-2 decoder (M2V) is the part of CRI's movie library that unpacks MPEG-2 movies. Each decoder has a record
@@ -25,9 +24,7 @@ extern M2vErrInf m2verrinf;
 
 /* Clears the shared error record, the one used for an error that belongs to no decoder. m2v_Init runs it when the
    MPEG-2 decoder starts.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2verr.c M2VERR_Init
 void M2VERR_Init(void) {
     M2VERR_InitErrInf(&m2verrinf);
@@ -35,9 +32,7 @@ void M2VERR_Init(void) {
 
 
 /* Empties an error record: no error function, no error number. M2VERR_Init calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2verr.c M2VERR_InitErrInf
 void M2VERR_InitErrInf(M2vErrInf *inf) {
     inf->func = 0;
@@ -52,9 +47,7 @@ void M2VERR_InitErrInf(M2vErrInf *inf) {
 /* Sets the game's function an MPEG-2 decoder calls when it meets an error, and `obj`, a value of the game's own that is
    handed to that function. A record that is not a decoder in use is itself reported, as error 0xFF030203. The picture
    decoder reaches it through its hook table (filled by mpv_InstallHooks).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2verr.c M2V_SetErrFunc (the same bytes as this function, under the donor's name)
 void m2v_SetErrFunc(M2vObj *hn, int (*func)(void *obj), void *obj) {
     M2vErrInf *inf;
@@ -73,9 +66,7 @@ void m2v_SetErrFunc(M2vObj *hn, int (*func)(void *obj), void *obj) {
 /* Copies out an MPEG-2 decoder's error record (its last error number and error function). A record that is not a
    decoder in use is itself reported, as error 0xFF030204. The picture decoder reaches it through its hook table (filled
    by mpv_InstallHooks).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2verr.c M2V_GetErrInf (the same bytes as this function, under the donor's name)
 void m2v_GetErrInf(M2vObj *hn, M2vErrInf *inf) {
     if (M2VLIB_CheckHn(hn) != 0) {
@@ -88,9 +79,7 @@ void m2v_GetErrInf(M2vObj *hn, M2vErrInf *inf) {
 
 /* Records an error number in an MPEG-2 decoder's error record, or in the shared record when no decoder is given, and
    calls that record's error function. Out: the number. Every MPEG-2 decoder function calls it on an error.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2verr.c M2VERR_SetCode
 int M2VERR_SetCode(M2vObj *hn, int code) {
     if (hn == 0) {
@@ -104,9 +93,7 @@ int M2VERR_SetCode(M2vObj *hn, int code) {
 
 /* Stores an error number in an error record and, when it is not 0, calls the record's error function if one is set.
    Out: what the error function gives back; 0 when there is no error or no function. M2VERR_SetCode calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2verr.c m2verr_SetCodeSub
 int m2verr_SetCodeSub(M2vErrInf *inf, int code) {
     inf->code = code;

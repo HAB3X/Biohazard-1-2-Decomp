@@ -6,7 +6,7 @@
 #include "object.h"
 
 /* The character's motions when it was caught from the front and from behind, five for each motion group: caught, the
-   two ways of being hurt, let go. */
+   two ways of being hurt, let go, and a fifth that no code asks for. */
 extern MotRef gBittenFromFrontMotions[10];
 extern MotRef gBittenFromBehindMotions[10];
 

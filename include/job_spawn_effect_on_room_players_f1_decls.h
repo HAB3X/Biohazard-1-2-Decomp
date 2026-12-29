@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > job_spawn_effect_on_room_players_f1_decls.h */
+/* FILE 1 ONLY | include > job_spawn_effect_on_room_players_f1_decls.h */
 #ifndef JOB_SPAWN_EFFECT_ON_ROOM_PLAYERS_F1_DECLS_H
 #define JOB_SPAWN_EFFECT_ON_ROOM_PLAYERS_F1_DECLS_H
 

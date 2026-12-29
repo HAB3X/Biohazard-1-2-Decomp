@@ -1,12 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > not identified > func_002BB3B0_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_00186F70.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int a; int b; int c; } G; /* a: bytes in a page; b: pages in an erase block; c: pages on the card */
 extern int D_0026D5C0[]; /* the memory the pages are read into */
 extern int _sceMcCoreReadPage2(int, int *, int, int, int);
@@ -17,9 +14,7 @@ extern int _sceMcCoreReadPage2(int, int *, int, int, int);
    memory (Sony's name is not known). Formatting uses the list as the card's bad blocks. In: `idx`, the card; `g`, its
    measurements; `out`, where the list goes. Out: 1, or 0 when a read failed.
    No C file in the tree calls it.
-   Name: from Syphon Filter's decomp.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_00186F70.c func_00186F70
 int func_00186F70(int idx, G *g, int *out) {
     int *buf = D_0026D5C0;

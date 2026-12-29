@@ -6,9 +6,8 @@
 /* Uses the item in slot `slot` on the one who holds it, or gives it to the character nearest to that one, who turns to
    it first. Returns 1 when that is over.
    Runs when the player picks "use" on the item screen (ItemMenu_UseSelected).
-   Name: File 2's name for the same function.
-   Games: File 1 only.
-   Versions: Japanese. */
+   match: ItemScreen_UseOnCharacter gets a fourth value, 1, that it does not take; the original passes it.
+   Name: File 2's name for the same function. */
 s32 Item_UsePickedSlot(DrawObjFull *o, u8 *slot) {
     s16 ang[4];
     DrawObjFull *target = o;

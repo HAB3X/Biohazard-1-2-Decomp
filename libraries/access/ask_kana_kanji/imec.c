@@ -4,8 +4,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imec.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "capcom/types_4.h"
 
 typedef unsigned long long u64;
@@ -29,9 +28,7 @@ KH *take_kouho();
    lately), with the grammar class (part of speech) and form of the last clause's word, or the engine's kind
    CLS_KANJI (the kind for a word no dictionary entry fits) when it has none. Nothing is stored when nothing has been
    collected. In: `kh`, the last clause's candidate. wd_learn runs it when the player confirms the line.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x0023EB50
 void prev_learn(KH *kh) {
     WD wd;
@@ -55,9 +52,7 @@ void prev_learn(KH *kh) {
 
 /* Teaches the dictionary every clause the player has just confirmed, so the same choices come first next time
    (api_allfix runs it when the player confirms the whole line). In: `pos`, `end`, the stretch of typed text.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 void wd_learn(int pos, int end) {
     HCHAR *h;
     KH *kh;

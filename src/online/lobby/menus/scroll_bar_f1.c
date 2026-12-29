@@ -2,9 +2,7 @@
 /* NETWK.BIN, File 1: the scroll bar at the right edge of the lobby's lists. Lobby_RunScrollBar is a widget task: every
    frame it sizes the bar by the share of the list's rows that are shown at once and puts it where the list's top row
    is, easing by the part of a row the list has scrolled (in hundredths). File 2's twin is Lobby_RunScrollBar in
-   option_screen_f2.c; it reads the same values from gLobbySelection under other member names.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   option_screen_f2.c; it reads the same values from gLobbySelection under other member names. */
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
 #include "online_lobby_menus_f1_decls.h"
@@ -26,9 +24,7 @@
    carries straight on into step 1. Step 1, every frame: the bar's length is the track's height (304 dots) times rows
    shown over rows in all (the whole track when everything fits). Its top is the track's top (72) plus one step for
    each row scrolled past, less the part of a row the list is still sliding through (in hundredths of a row).
-   Name: worked out from what it does.
 
-   Games: File 1 only.
    Versions: Japanese. File 2's twin is Lobby_RunScrollBar in option_screen_f2.c.
    Not in the PAL release. */
 void Lobby_RunScrollBar(NetWidget *w) {

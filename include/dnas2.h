@@ -1,5 +1,5 @@
 /* BOTH GAMES | include > dnas2.h */
-/* netdnas: the DNAS library's context and the EE kernel calls it makes. Members keep offset names. */
+/* netdnas: the DNAS library's context and the EE kernel calls it makes. Members not known yet keep offset names. */
 #ifndef DNAS2_H
 #define DNAS2_H
 

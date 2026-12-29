@@ -6,8 +6,7 @@
    i2a_ASN1_INTEGER: prints an integer's bytes as hex, with a backslash line break every 35 bytes.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB5160.c.
    Words: BIO: SSL-C's stand-in for a file or a network line, so code reads and writes without caring which. Other
-   words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   words: libraries/README.md. */
 
 extern const char *D_00716A00;
 
@@ -29,9 +28,8 @@ const char D_0071C200[] = "\\\n";
 /* Writes a whole number to a data channel as hexadecimal text, 35 bytes to a line with a backslash at each line
    break. Out: the number of characters, or -1 on a failed write.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into
+   C. */
 // src: PES6 src/overlays/https/func_00BB5160.c func_00BB5160
 int i2a_ASN1_INTEGER(BIO *bp, ASN1_STRING *a) {
     unsigned int i;

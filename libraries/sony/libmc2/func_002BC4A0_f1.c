@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BC4A0.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct { int x8; int xC; int x10; int x14; } Sub;
 
@@ -35,9 +34,7 @@ extern E2BB520 *SyncDma(int);
 /* Writes the data of the last write again, to other pages of the card (card command 11). Used when the same contents
    go to many pages, as in formatting. In: `i`, the card connection; `sec`, the first page; `n`, how many. Out: `n`
    when written, 0 on failure.
-   Name: from Syphon Filter's decomp. No code in the game calls it directly; it comes with the library.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. No code in the game calls it directly; it comes with the library. */
 // src: SYPHON src/lib/func_002BC4A0.c _sceMcCoreWriteSameData
 int _sceMcCoreWriteSameData(int i, int sec, int n)  {
     int l;

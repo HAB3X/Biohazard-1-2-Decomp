@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > asn.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/asn.c
 /* This overlay's C already defines these under their address names. */
@@ -23,11 +22,8 @@
 
 /* Adds one item to a packing job, copying its contents into the job's own memory (or just keeping the address when
    no size is given). Out: 0, or an error when memory runs out.
-   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0). */
 int ASN_AddElement(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, void *data, unsigned int size)
 {
     void *buf;
@@ -47,9 +43,7 @@ int ASN_AddElement(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, void *da
    error when a large kind number comes without its extra bytes, or memory runs out.
    Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0), whose code has the same bytes. File 2's
    disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 int ASN_AddElementPointer(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, void *data, unsigned int size)
 {
     unsigned int newCap;
@@ -94,21 +88,17 @@ int ASN_AddElementPointer(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, v
 }
 
 /* Finds the first entry of a template whose value place (`valueIndex`, where its value goes in the caller's list)
-   is the given number, looking at every entry of the template, nested ones included; gives the entry, or 0. (The
-   input is named `tag`, but the code compares it with the value place.)
-   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
-void ASN_GetSubTemplate(AsnTemplateEntry *tmpl, int tag, AsnTemplateEntry **out)
+   is the given number, looking at every entry of the template, nested ones included; gives the entry, or 0.
+   Not built into the game: the disc check installer uses its own copy, func_006B7118, in rcom_extra_plain_f2.c.
+   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0). */
+void ASN_GetSubTemplate(AsnTemplateEntry *tmpl, int valueIndex, AsnTemplateEntry **out)
 {
     int count;
     unsigned int i;
 
     _A_GetElementEntryCount(&count, tmpl);
     for (i = 0; i < (unsigned int)count; i++) {
-        if (tmpl[i].valueIndex == tag) {
+        if (tmpl[i].valueIndex == valueIndex) {
             *out = &tmpl[i];
             return;
         }
@@ -118,11 +108,8 @@ void ASN_GetSubTemplate(AsnTemplateEntry *tmpl, int tag, AsnTemplateEntry **out)
 
 /* Says whether text uses only the characters the "printable string" kind allows: letters, digits, space and a few
    punctuation marks. Out: 1 when it does.
-   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0). */
 int ASN_IsPrintableString(char *data, unsigned int len)
 {
     unsigned int i;
@@ -164,11 +151,8 @@ valid:
 }
 
 /* Counts how many template entries make up one top-level item, following containers down to their ends.
-   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: the skip list holds this copy back (its bytes differ from the game's).
+   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0). */
 void _A_GetElementEntryCount(int *outCount, AsnTemplateEntry *entries)
 {
     unsigned int flags;
@@ -201,9 +185,7 @@ void _A_GetElementEntryCount(int *outCount, AsnTemplateEntry *entries)
    0, or an error when the sum is too large.
    Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0), whose code has the same bytes. File 2's
    disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 int _A_GetElementLen(unsigned int *lenOut, unsigned int *idxOut,
                      AsnElement **elems)
 {
@@ -252,11 +234,8 @@ int _A_GetElementLen(unsigned int *lenOut, unsigned int *idxOut,
 /* Writes one item and everything inside it into memory backwards, from the end, so that each header, whose length is
    only known after its contents, lands in front of them. Inside a "set", each new member is moved to its sorted
    place, as the strict packing rules require.
-   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: the skip list holds this copy back (its bytes differ from the game's).
+   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0). */
 void _A_ConstructElement(char *base, unsigned int *lenOut, unsigned int size,
                          unsigned int *idxOut, AsnElement **elems, unsigned int i)
 {
@@ -313,9 +292,7 @@ encode:
    place, or an error from reading a member.
    Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0), whose code has the same bytes. File 2's
    disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 int _A_FindPositionInSet(unsigned int *outPos, void *target, unsigned int targetLen,
                           unsigned char *data, unsigned int totalLen)
 {
@@ -353,9 +330,7 @@ int _A_FindPositionInSet(unsigned int *outPos, void *target, unsigned int target
    to the two zero bytes that end it. Out: 0, or an error.
    Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0), whose code has the same bytes. File 2's
    disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 int _A_GetIndefiniteElementLen(unsigned int *outLen, unsigned char *data, unsigned int maxlen)
 {
     unsigned int tag;
@@ -389,9 +364,7 @@ int _A_GetIndefiniteElementLen(unsigned int *outLen, unsigned char *data, unsign
 /* Keeps the name of the item whose packing failed, freeing any earlier one; the job now owns the text.
    Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0), whose code has the same bytes. File 2's
    disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 void ASN_SetEncodeFieldName(AsnEncodeCtx *ctx, char *name)
 {
     if (ctx->encodeFieldName != 0)
@@ -402,9 +375,7 @@ void ASN_SetEncodeFieldName(AsnEncodeCtx *ctx, char *name)
 /* Keeps the name of the item whose unpacking failed, freeing any earlier one.
    Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0), whose code has the same bytes. File 2's
    disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 void ASN_SetDecodeFieldName(BER_ELEMENT *item, char *name)
 {
     if (item->decodeFieldName != 0)
@@ -415,11 +386,8 @@ void ASN_SetDecodeFieldName(BER_ELEMENT *item, char *name)
 /* Builds the full name of a failing item for an error report, such as "certificate[2].serial", by putting the
    present level's name (and place number, if any) in front of what the levels below gave. Out: the status it was
    given, passed through.
-   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: the skip list holds this copy back (its bytes differ from the game's).
+   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0). */
 int _A_ConstructFieldName(int status, AsnTemplateEntry *ctx, char *name,
                           unsigned int index, char **out)
 {
@@ -477,11 +445,8 @@ int _A_ConstructFieldName(int status, AsnTemplateEntry *ctx, char *name,
 }
 
 /* Removes the first part of a dotted name in place ("a.b.c" becomes "b.c"); a name with no dot is freed.
-   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0), whose code has the same bytes. File 2's
-   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: the skip list holds this copy back (its bytes differ from the game's).
+   Name: RCOM's own name, from its published source (asn.c of RCOM 1.1.0). */
 void _A_StripFirstField(char **p)
 {
     unsigned int i;

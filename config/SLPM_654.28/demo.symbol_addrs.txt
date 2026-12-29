@@ -357,11 +357,11 @@ HddInstall_DrawFrame = 0x0054CDD0; // type:func guess
 HddInstall_DrawProgress = 0x0054CEC0; // type:func guess
 Records_FormatNetworkPlay = 0x0054F660; // type:func guess
 Records_RunScreen = 0x00551F80; // type:func guess
-Stats_GetItemsFoundPercent = 0x0034D610; // type:func guess
+Stats_GetEventsFoundPercent = 0x0034D610; // type:func guess
 // src: BEHAVIOUR starts demo cut scene n: its room, movie, voices and music
 DemoCut_Start = 0x00549210; // type:func
-// src: BEHAVIOUR highlights the chosen entry by blinking it
-Title_BlinkChoice = 0x005403E0; // type:func
+// src: BEHAVIOUR body: step 5, the blink's end, with the entry white; was Title_BlinkChoice
+Title_SettleHighlight = 0x005403E0; // type:func
 // src: BEHAVIOUR the menu's labels, centred, the chosen one in another colour
 Title_DrawMenuLabels = 0x00540940; // type:func
 // src: BEHAVIOUR runs the hard disk install page: questions, the job with its percentage and time left, the result

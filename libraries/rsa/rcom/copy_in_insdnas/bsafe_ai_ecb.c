@@ -4,9 +4,7 @@
    chaining" rule (ECB: each block of data is scrambled on its own). The DNAS check (Sony's disc and network check,
    run before File 2 goes online) uses this library to scramble, unscramble and check its data; the player sees only
    the check's progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB
-   Navigator). Words such as descriptor, block and chaining rule are explained in libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Navigator). Words such as descriptor, block and chaining rule are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_ecb.c
 /* This overlay's C already defines these under their address names. */
@@ -18,9 +16,7 @@
 /* Hands back the descriptor for the "no chaining" rule (each block on its own). A caller hands a descriptor and its
    settings to an algorithm record to pick an algorithm. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int AI_ECB(void **info)
 {
     *info = &AIT_ECB;
@@ -30,9 +26,7 @@ int AI_ECB(void **info)
 /* Stores a setting of 4 bytes (for the "no chaining" rule, its block size) in an algorithm record's list of
    settings, under its descriptor. Out: 0, or an error when memory runs out. Runs during the DNAS check, when a
    scrambler is set up.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 static int AIT4ByteAddInfo(void *key, void *cache, const void *src)
 {
     void *entry;

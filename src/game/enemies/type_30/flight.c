@@ -5,12 +5,9 @@
    A jump is timed so that it lands on its landing height: its speed across the floor is fixed, gravity pulls it down
    each frame, and the animation plays at the speed that makes it last as long as the jump.
 
-   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
-   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
-
-   Games: Both games.
-   Versions: Japanese. */
+   The "Runs every frame it is in" lines give each function's place in the enemy's tables: act[0] is the action, act[1]
+   the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and pieces are numbered
+   from 0. */
 
 #include "common.h"
 #include "ver.h"
@@ -29,7 +26,7 @@
 
 /* The members of Enemy that type 30 uses its own way. */
 typedef struct {
-    u8 pad0[VER(0xC2B, 0xC48)];
+    u8 pad0[ENM_VER(0xC2B, 0xC48)];
     u8 entered;            /* 0xC2B / 0xC48: it has come into the room (Enemy.unkC2B) */
     u8 padC2C[VER(0xC40 - 0xC2C, 0xC5C - 0xC49)];
     f32 rate;              /* 0xC40 / 0xC5C: a jump's height, then its animation speed (set_flight_rate) */
@@ -40,14 +37,10 @@ typedef struct {
 } Type30Flight;
 
 
-extern Row60 D_0071A05A[]; /* per room record of an enemy: 1 once a type 30 enemy has come in */
 
 
 /* Gives the enemy the size its type's table sets (Enemy_GetScale), the same across, up and along.
-   Called by Enemy30_Init and reset_flight_record, as it is set up or comes back into play.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Enemy30_Init and reset_flight_record, as it is set up or comes back into play. */
 static inline void set_category_scale(Enemy *t) {
     f32 scale = Enemy_GetScale(t);
 
@@ -62,10 +55,7 @@ static inline void set_category_scale(Enemy *t) {
    (standing idle); any other starts hidden, in action 5 (hidden), waiting to come in.
 
    Runs once, on the enemy's first frame (action 0 of its action table); you see it appear or not. In: t, the enemy.
-   Out: nothing.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Out: nothing. */
 void Enemy30_Init(Enemy *t) {
     Type30Flight *v = (Type30Flight *)t;
 
@@ -77,18 +67,18 @@ void Enemy30_Init(Enemy *t) {
     t->unk520 = -1; /* motion (0x520): no motion yet */
     t->unk1A8 = D_0023AC38[0]; /* its shadow (shadowDef, 0x1A8) */
     t->unk1D8 = D_0023AC3C[0]; /* where it can be hit (hitShape, 0x1D8) */
-    /* its collision sphere (centre and size: four numbers), kept first in postureQuat, then copied to this and last
-       frame's sphere (quat and prevQuat here) */
-    t->postureQuat = *D_0023AC40[0];
-    t->quat = t->postureQuat;
-    t->prevQuat = t->quat;
+    /* its collision sphere (centre and size: four numbers), kept first in bodySphere, then copied to this and last
+       frame's sphere (quat and prevSphere here) */
+    t->bodySphere = *D_0023AC40[0];
+    t->sphereVec = t->bodySphere;
+    t->prevSphereVec = t->sphereVec;
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->unk190 = 0x20FFFF; /* collMask (0x190): what it collides with */
     t->unk194 = 0; /* collMask2 (0x194): its attack hurts nothing yet */
-    t->unk551 = 3; /* what 3 is for is not known yet */
+    t->aimBone = 3; /* others aim at bone 3 */
     t->unk552 = 0xB; /* lookBone (0x552): bone 11 is the one others look at */
-    FIELD(t, u8, VER(0xCE8, 0xD00)) = 0; /* two bytes cleared (what they are for is not known yet) */
-    FIELD(t, u8, VER(0xCFC, 0xD14)) = 0;
+    FIELD(t, u8, ENM_VER(0xCE8, 0xD00)) = 0; /* two bytes cleared (what they are for is not known yet) */
+    FIELD(t, u8, ENM_VER(0xCFC, 0xD14)) = 0;
     memset(t->prevAct, 0, 4); /* no old action */
     memset(&t->unkC, 0, 8); /* its four timers cleared */
     v->targetKindPlusOne = 0;
@@ -119,10 +109,7 @@ void Enemy30_Init(Enemy *t) {
    animation then plays at a speed that makes it last exactly as long: the animation's length (its last frame, the
    number at 0x1E8, motionTracks[0].endFrame) over the jump's frames. "rate" holds the height first, then the
    animation speed.
-   Called by Enemy30_JumpIn and the other jump steps as a jump starts.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Enemy30_JumpIn and the other jump steps as a jump starts. */
 static inline void set_flight_rate(Enemy *t, Type30Flight *v) {
     f32 height;
 
@@ -141,10 +128,7 @@ static inline void set_flight_rate(Enemy *t, Type30Flight *v) {
 
 /* Starts a jump: turns "step" (a move forward, measured from the enemy) the way the enemy faces and keeps its
    sideways and forward parts as the jump's speed a frame. The up-down speed comes from set_flight_rate.
-   Called by Enemy30_JumpIn and the other jump steps as a jump starts.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Enemy30_JumpIn and the other jump steps as a jump starts. */
 static inline void start_flight(Enemy *t, Type30Flight *v, Vec3 *step) {
     flvecRotY(&step->x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
     v->velocity.x = step->x;
@@ -152,12 +136,9 @@ static inline void start_flight(Enemy *t, Type30Flight *v, Vec3 *step) {
 }
 
 /* The enemy comes (back) into play: drawn, at full health, at its type's size, no longer counted dead in its room
-    record, marked as having come in (in its own record and in its enemy set's entry of D_0071A05A, so it does not
+    record, marked as having come in (in its own record and in its enemy set's hiddenStep, so it does not
    come in again), and the other players are told (message 0x32: an enemy's hidden step changed).
-   Called by Enemy30_JumpIn and Enemy30_ComeBack as it comes into play.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Enemy30_JumpIn and Enemy30_JumpAndLatch as it comes into play. */
 static inline void reset_flight_record(Enemy *t, Type30Flight *v) {
     t->visible = 1; /* drawn */
     set_category_scale(t);
@@ -165,16 +146,13 @@ static inline void reset_flight_record(Enemy *t, Type30Flight *v) {
     t->knockDown = 0;
     gEnemySets[t->set].dead = 0;
     v->entered = 1;
-    D_0071A05A[t->set].v = 1;
+    gEnemySets[t->set].hiddenStep = 1;
     Enemy_SendChangedMessage(t, 0x32);
 }
 
 /* Moves the enemy one frame along its jump: gravity (unkD0, which is accel[1]: game units a frame, taken off each
    frame) pulls its up-down speed down first.
-   Called every frame of a jump by the jump steps.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame of a jump by the jump steps. */
 static inline void move_in_flight(Enemy *t, Type30Flight *v) {
     v->velocity.y -= t->unkD0;
     Vec3_Add(t->pos, t->pos, &v->velocity.x);
@@ -191,9 +169,7 @@ static inline void move_in_flight(Enemy *t, Type30Flight *v) {
 
    Runs every frame it is in action 1 (Enemy30_RunMoveAction), step 0; the jump goes 10 game units a frame forward
    (gEnemy30JumpInStep).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Enemy30_JumpIn(Enemy *t) {
     Type30Flight *v = (Type30Flight *)t;
     Vec3 step = gEnemy30JumpInStep;
@@ -228,7 +204,7 @@ void Enemy30_JumpIn(Enemy *t) {
 
 s32 Enemy30_PickFreeSlot(Enemy *t);
 
-/* Action 2, step 2: the enemy jumps at its target with sound 0x15 and latches on if it touches a character on the way
+/* Action 2, step 2: the enemy jumps at its target with attack 0x15 and latches on if it touches a character on the way
    and a free place on that character's body is found (Enemy30_PickFreeSlot); else it lands and goes to action 1, step
    4.
 
@@ -240,9 +216,7 @@ s32 Enemy30_PickFreeSlot(Enemy *t);
         2  when the landing animation ends, go to action 1, step 4
 
    Runs every frame it is in action 2 (Enemy30_Attack), step 2.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Enemy30_JumpAndLatch(Enemy *t) {
     Type30Flight *v = (Type30Flight *)t;
     Vec3 step = gEnemy30JumpStep;
@@ -256,7 +230,7 @@ void Enemy30_JumpAndLatch(Enemy *t) {
         t->act[2]++; /* on to the next piece */
         t->contactFlags &= 0xFE;
         switch_motion_with_action_blend(t, 6);
-        Sound_StartFromBank(t, 0x15, 1);
+        Attack_StartFromList(t, 0x15, 1);
         start_flight(t, v, &step);
         set_flight_rate(t, v);
         reset_flight_record(t, v);
@@ -295,11 +269,8 @@ void Enemy30_PlaceSlotsOnBones(Enemy *t);
    the enemy dies: it falls off (its action 3, step 2, Enemy30_FallOffTarget, started at its piece 10, which takes its
    last health).
    timer1 counts how many more times the holding animation may go round; when the count left is 5 or 0 its bite is on
-   again (the lowest mark of contactFlags, the 1, off), with sound 0x14.
-   Called every frame by Enemy30_HoldOn while it clings.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   again (the lowest mark of contactFlags, the 1, off), with attack 0x14.
+   Called every frame by Enemy30_HoldOn while it clings. */
 static inline void update_attachment(Enemy *t, Enemy *target) {
     if ((u8)Char_CannotBeDisturbed(target)) {
         t->act[2]++; /* on to the next piece */
@@ -318,7 +289,7 @@ static inline void update_attachment(Enemy *t, Enemy *target) {
             t->act[2]++; /* on to the next piece */
         } else if (t->timer1 % 5 == 0) {
             t->contactFlags &= 0xFE;
-            Sound_StartFromBank(t, 0x14, 1);
+            Attack_StartFromList(t, 0x14, 1);
         }
     }
     t->timer0 -= Player_MashReductionThisFrame(target);
@@ -328,7 +299,7 @@ static inline void update_attachment(Enemy *t, Enemy *target) {
 /* Action 2, step 1: the enemy holds on to a character and bites, then jumps off.
 
    What the player sees: the creature clings to the character's body and bites until it is shaken off or lets go; then
-   it turns round, jumps off backwards and lands.
+   it turns round, jumps away and lands.
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
     act[3] holds where it clings, two numbers from 0 to 15 packed in one: the character's kind plus one, times 16,
    plus the place (gType30AttachSlots).
@@ -341,9 +312,7 @@ static inline void update_attachment(Enemy *t, Enemy *target) {
         4  when the landing ends: alive, go to action 1, step 4; dead, action 4, step 6 (fall the other way)
 
    Runs every frame it is in action 2 (Enemy30_Attack), step 1.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Enemy30_HoldOn(Enemy *t) {
     Type30Flight *v = (Type30Flight *)t;
     Vec3 step = gEnemy30LetGoStep;
@@ -452,10 +421,7 @@ Attachment gType30AttachSlots[10] = {
    Called by Enemy30_JumpAndLatch and Enemy30_LeapAtTarget.
    How the games differ: File 2 also needs the target to be a player, both on a floor without marks
    (Enemy_BothOnUnmarkedFloor), and the target not busy (Char_CannotBeDisturbed).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Enemy30_PickFreeSlot(Enemy *t) {
     Enemy *other;
     s32 i;
@@ -533,9 +499,7 @@ typedef union {
     s32 bone[4];
 } PartnerBones;
 
-/* The second of the two bones each place sits between.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The second of the two bones each place sits between. */
 #ifdef VERSION_F2
 extern PartnerBones D_006DAE00;
 #else
@@ -546,10 +510,7 @@ PartnerBones D_006DAE00 = { .bone = { 8, 5, 9, 6 } };
    the line is first seen from the target's front (turned back by its heading), then its slope (flArcTan2, in radians,
    two pi to a full turn) is turned into game angle units (0x10000 to a turn); a quarter turn less that slope stands
    the enemy along the line.
-   Called by Enemy30_PlaceSlotsOnBones.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Enemy30_PlaceSlotsOnBones. */
 static inline void set_attachment_pitch(Enemy *t, Enemy *target, Vec3 *axis) {
     flvecRotY(&axis->x, kTwoPi * (f32)(s32)(u16)-target->rot[1] / 65536.0f);
     if (axis->y != 0.0f && axis->z != 0.0f) {
@@ -569,11 +530,7 @@ static inline void set_attachment_pitch(Enemy *t, Enemy *target, Vec3 *axis) {
 
    Called by Enemy30_HoldOn.
    How the games differ: File 2 turns the offset with the bone's own turn (File 1 only with the target's heading) and
-   tilts places 3 and 4 too.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   tilts places 3 and 4 too. */
 void Enemy30_PlaceSlotsOnBones(Enemy *t) {
     Type30Flight *v = (Type30Flight *)t;
     Attachment *slot;
@@ -640,10 +597,7 @@ extern u8 D_0023AB30[8];
         anything else a light hit (hit strength 0) hurts it (action 3, step 0) or kills it (action 4, step 6); a
                       heavier one sends it to action 3, step 1 (recoil)
 
-   Called by Enemy30_Update and Enemy30_UpdateF2.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by Enemy30_Update and Enemy30_UpdateF2. */
 s32 Enemy30_OnHit(Enemy *t) {
     void *held = Enemy_FindAttacker(t);
     s8 result;
@@ -673,13 +627,13 @@ s32 Enemy30_OnHit(Enemy *t) {
     } else if (t->act[0] == TYPE_30_ACT_RUN_HURT_ACTION) {
         /* a knock-back pair, from the table D_0023AB30, kept in its two knock-back bytes (0xCD8 in File 1, 0xCF0 in
            File 2) */
-        Knockback_StartRandomPair(D_0023AB30, (u8 *)t + VER(0xCD8, 0xCF0));
+        Knockback_StartRandomPair(D_0023AB30, (u8 *)t + ENM_VER(0xCD8, 0xCF0));
         return 2;
-    } else if (t->act[0] == TYPE_30_ACT_DIE) {
+    } else if (t->act[0] == TYPE_30_ACT_RUN_DOWN_ACTION) {
         return 0;
     } else if (t->hitStrength == 0) {
         if (t->hp <= 0) {
-            t->act[0] = TYPE_30_ACT_DIE;
+            t->act[0] = TYPE_30_ACT_RUN_DOWN_ACTION;
             t->act[1] = 6;
         } else {
             t->act[0] = TYPE_30_ACT_RUN_HURT_ACTION;
@@ -703,15 +657,12 @@ s32 Enemy30_OnHit(Enemy *t) {
         0  start the crouch (animation 5)
         1  when the crouch ends, on to piece 2
         2  work out the jump's speed and timing, start the leap (animation 6) and move it to its start place
-        3  fly; from frame 14 of the animation its attack is on, with sound 21; on touching a character with a free
+        3  fly; from frame 14 of the animation its attack is on, with attack 21; on touching a character with a free
            place, go to action 2, step 1 (hold on). Land when within 25 game units of the floor
         4  land (animation 7), attack off
         5  when the landing ends, go to action 1, step 4
 
-   Runs every frame it is in action 2 (Enemy30_Attack), step 0.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 2 (Enemy30_Attack), step 0. */
 void Enemy30_LeapAtTarget(Enemy *t) {
     Type30Flight *v = (Type30Flight *)t;
     Vec3 dists = gEnemy30LeapDistances;
@@ -762,7 +713,7 @@ void Enemy30_LeapAtTarget(Enemy *t) {
             if (t->timer3 == 0) {
                 t->timer3 = 1;
                 t->contactFlags &= ~1;
-                Sound_StartFromBank(t, 21, 1);
+                Attack_StartFromList(t, 21, 1);
             } else {
                 if ((s8)Enemy_HasTouchedCharacter(t) != 0 &&
                     (s8)Enemy30_PickFreeSlot(t) != 0) {
@@ -802,10 +753,7 @@ void Enemy30_LeapAtTarget(Enemy *t) {
         1   fall; when the fall's time runs out, put it on the floor
         2   when the animation ends, lie down or die
 
-   Runs every frame it is in action 3 (Enemy30_RunHurtAction), step 2.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 3 (Enemy30_RunHurtAction), step 2. */
 void Enemy30_FallOffTarget(Enemy *t) {
     Type30Flight *v = (Type30Flight *)t;
     Enemy *partner = t->partner;

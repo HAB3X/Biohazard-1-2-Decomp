@@ -5,8 +5,7 @@
    Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
    (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound values;
    AHX and AC-3 are two other ways of packing sound (AHX mostly for speech, AC-3 for surround sound).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef int s32;
 typedef s32 ptrdiff_t;
@@ -103,9 +102,7 @@ extern void (*ac3setsjifunc)(Sint32, SJ);
 /* Tells an unpacker's AC-3 part (the part for Dolby surround sound) which pipe (CRI's queue that passes data from one
    part to the next) its packed data comes from, when the unpacker has such a part. `unkBC` is the unpacker's AC-3 part,
    0 when it has none. ADXSJD_SetInSj calls it when a sound player's decoder gets its input.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME vJ0yf.c ADXB_SetAc3InSj
 void ADXB_SetAc3InSj(ADXB adxb, SJ sj) {
     Sint32 unkBC = adxb->unkBC;

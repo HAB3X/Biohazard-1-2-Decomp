@@ -7,8 +7,7 @@
    X509_LOOKUP_free: runs the method's destructor and frees the lookup.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD210.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssl_records.h"
@@ -16,9 +15,7 @@
 /* Frees a certificate look-up record, through its way's own "free" function.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_STORE_free and
-   X509_STORE_add_lookup.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   X509_STORE_add_lookup. */
 // src: PES6 src/overlays/https/func_00BDD210.c func_00BDD210
 void X509_LOOKUP_free(X509_LOOKUP *ctx) {
     if (ctx == 0) {

@@ -7,12 +7,12 @@
 #include "options.h"
 #include "actor_f2.h"
 
-/* A character, as far as its size and what its hands do. */
+/* A character, as far as its motion group (its build) and its NPC model. */
 typedef struct {
     u8 unk0[0xBB1];
-    u8 bodyKind;        /* 0xBB1 */
+    u8 motionGroup;     /* 0xBB1 */
     u8 unkBB2[0x16];
-    u16 layerBusy;      /* 0xBC8 */
+    u16 npcModel;       /* 0xBC8: an NPC's model + 1 */
 } PairView;
 
 

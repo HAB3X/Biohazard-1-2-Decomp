@@ -6,10 +6,7 @@
    differences.
 
    Page step 4 (BrowserState.step while BrowserState.mode is BMODE_RUN): lay_out_arrived_page. Portal_ShowErrorPage and
-   request_page_images are called by it.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   request_page_images are called by it. */
 #include "common.h"
 #include "browser_calls.h"
 #include "netwk_browser.h"
@@ -24,9 +21,7 @@
 /* Keeps a scroll position (pos) at most the furthest the page can scroll (max); a position within that is pulled
    back by a few pixels (back: 20 across, 40 down), so the place the address points to shows a little in from the
    edge. Used by lay_out_arrived_page when a page opens at a place inside it.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 static inline void Page_ClampScroll(s32 *pos, s32 max, s32 back) {
     if (max < *pos) {
         *pos = max;
@@ -39,10 +34,7 @@ static inline void Page_ClampScroll(s32 *pos, s32 max, s32 back) {
    result handled (Portal_HandleData: 0 and 1 not ready yet, 2 fine, -1 and -2 an error, which shows the error page,
    -9 leave data mode). Then it finds whether the page has a background picture, closes the
    loading box, asks for the page's pictures, scrolls to the address's anchor (the page view is 584 by 380 pixels),
-   draws, goes on to the next step and fades the page in over 16 frames (about half a second at 30 a second).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   draws, goes on to the next step and fades the page in over 16 frames (about half a second at 30 a second). */
 void lay_out_arrived_page(void) {
     u16 i;
     u8 used;

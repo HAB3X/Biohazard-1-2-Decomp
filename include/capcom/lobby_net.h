@@ -1,5 +1,6 @@
 #ifndef LOBBY_NET_H
 #define LOBBY_NET_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 
 #include "online/cnet_west.h"
 #include "capcom/common_9.h"
@@ -866,7 +867,7 @@ typedef struct NetUserStatus {
     /* 0x008 */ u8 unk8[0x202];
 } NetUserStatus;
 
-/* a chat message: the notifications 6708 and 670E (blob id 8, blob text 768) */
+/* a town message (TOWN_MSG_*): the notifications 6708 and 670E (blob id 8, blob text 768) */
 typedef struct NetTownMsg {
     /* 0x000 */ char id[8];
     /* 0x008 */ u8 text[0x300];
@@ -979,7 +980,7 @@ typedef struct LobbyNet {
     /* 0x38112 */ u8 pad38112[2];
     /* 0x38114 */ NetUserProfile userProfile;
     /* 0x384E0 */ NetChatMessage chatMessage;    /* the last chat message (6702, 670C) */
-    /* 0x38604 */ NetTownMsg townMsg;    /* a chat message (6708, 670E) */
+    /* 0x38604 */ NetTownMsg townMsg;    /* a town message (6708, 670E) */
     /* 0x3890C */ u8 errText[0x300];  /* the error text a reply carries (LobbyMsg_ReadErrText) */
     /* 0x38C0C */ u8 rxStore[0x2000]; /* rxBuf points here */
     /* 0x3AC0C */ u8 dlCount;       /* files offered (6881's reply) */
@@ -1792,7 +1793,7 @@ s32 LobbyReq_Level2Locked(u16 id, void (*onReply)(NetMsg, NetMsg *));
 s32 NetList2_GetLocked(u16 id, u8 *out);
 s32 LobbyPkt_Level2Locked(u16 id);
 void LobbyReply_Level2Locked(void);
-s32 LobbyReq_Level2Users(u16 id, void (*onReply)(NetMsg, NetMsg *)); /* called with an int: no prototype here */
+s32 LobbyReq_Level2Users(u16 id, void (*onReply)(NetMsg, NetMsg *));
 s32 NetList2_GetUser(u16 i, char *id, char *name, u8 *text);
 s32 LobbyPkt_Level2Users(u16 id);
 void LobbyReply_Level2Users(void);

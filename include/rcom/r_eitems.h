@@ -1,7 +1,6 @@
 /* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
    that the code in libraries/rsa shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * The functions of the R_EITEM lists (r_eitem*.c, r_eitems*.c).
  */
@@ -17,7 +16,7 @@ int R_EITEMS_add(void *eitems, int key1, int key2, int type, int data, int lengt
 int R_EITEMS_add_item(R_EITEMS *eitems, R_EITEM *item, int flags);
 
 /* r_eitem_copy.c */
-int R_EITEMS_check_list(void *eitems, int cap, int *typeList);
+int R_EITEMS_check_list(void *eitems, int key1, int *typeList);
 int R_EITEM_copy(R_EITEM *dst, R_EITEM *src, int otherFlags);
 
 /* r_eitems_find.c */
@@ -28,7 +27,7 @@ int R_EITEMS_find_item(R_EITEMS *eitems, int key1, int key2, int *pIndex, R_EITE
 int R_EITEMS_delete(R_EITEMS *eitems, int key1, int key2, int unused4);
 
 /* r_eitem.c */
-R_EITEMS *R_EITEMS_dup(R_EITEMS *dst, R_EITEMS *src, int type);
+R_EITEMS *R_EITEMS_dup(R_EITEMS *dst, R_EITEMS *src, int flags);
 void R_EITEM_free(R_EITEM *item);
 void R_EITEM_init(R_EITEM *item);
 int R_EITEM_set(R_EITEM *item, int key1, int key2, unsigned char *data, unsigned int length,

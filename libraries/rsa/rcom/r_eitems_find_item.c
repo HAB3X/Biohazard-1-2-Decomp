@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitems_find.c).
    R_EITEMS_find_item: finds an item by its two keys, from a given position.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "rcom/r_com.h"
 #include "rcom/r_eitems.h"
@@ -17,9 +16,7 @@
    @bug: a number of 0 is meant to match any value, but with only one of the two numbers 0 nothing is found, and with
    both 0 it gives the value at the starting place even when that place is past the list's end.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/r_eitems_find.c R_EITEMS_find_item
 int R_EITEMS_find_item(R_EITEMS *eitems, int key1, int key2, int *pIndex, R_EITEM **out, int flag) {
     int match1;

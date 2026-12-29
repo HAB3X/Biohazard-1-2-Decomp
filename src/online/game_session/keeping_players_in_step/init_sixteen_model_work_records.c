@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | online > game session > keeping players in step > init_sixteen_model_work_records.c */
 /* Gets the extra people of a cutscene ready. One function, called when a cutscene is loaded (message_load.c). It
-   sits with the online code, but the cutscene loader is what calls it.
-   Games: Both games.
-   Versions: Japanese. */
+   sits with the online code, but the cutscene loader is what calls it. */
 
 #include "common.h"
 #include "ver.h"
@@ -21,9 +19,7 @@
    place as gMsgWork.things), wipes each one, and sets each one's type byte to 10 (what kind of actor type 10 is has not
    been read yet). When no cutscene is playing it does nothing. Nothing comes out. Runs when a cutscene's actors are
    cleared, before it loads (Msg_ClearActors).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void init_sixteen_model_work_records(DrawObjFull *o) {
     u8 *p;
     s32 i;

@@ -240,7 +240,7 @@ typedef struct ActorSaved {
     u8 padFE2[0xFE8 - 0xFE2];
     u8 unkFE8; /* 0xFE8 */
     u8 padFE9[0xFEB - 0xFE9];
-    u8 unkFEB; /* 0xFEB */
+    u8 state; /* 0xFEB: Npc.state */
     u8 step; /* 0xFEC */
     u8 unkFED; /* 0xFED */
     u8 unkFEE; /* 0xFEE */
@@ -266,19 +266,19 @@ typedef struct ActorAlign {
     u8 pad00C[0x12 - 0xC];
     s16 timer; /* 0x012 */
     u8 pad014[0x32 - 0x14];
-    u8 unk32; /* 0x032 */
+    u8 noHitTimer; /* 0x032 */
     u8 pad033[0x34 - 0x33];
-    void * model; /* 0x034 */
+    void *model; /* 0x034 */
     f32 pos[3]; /* 0x038 */
     u8 pad044[0x92 - 0x44];
     s16 yaw; /* 0x092 */
     u8 pad094[0x4E4 - 0x94];
-    f32 unk4E4[3]; /* 0x4E4 */
+    f32 rootMove[3]; /* 0x4E4 */
     u8 pad4F0[0x544 - 0x4F0];
-    s16 unk544; /* 0x544 */
-    u16 unk546; /* 0x546 */
+    s16 actionFlags; /* 0x544 */
+    u16 moveFlags; /* 0x546 */
     u8 pad548[0x54B - 0x548];
-    s8 unk54B; /* 0x54B */
+    s8 motionKind; /* 0x54B */
     u8 pad54C[0xABC - 0x54C];
     f32 savedPos[3]; /* 0xABC */
     s32 savedYaw; /* 0xAC8 */
@@ -288,7 +288,7 @@ typedef struct ActorAlign {
     u16 goalYaw; /* 0xC5C */
     s16 startYaw; /* 0xC5E */
     u8 padC60[0xD14 - 0xC60];
-    s8 unkD14; /* 0xD14 */
+    s8 startingMotion; /* 0xD14 */
 } ActorAlign;
 
 /* An actor being configured for a scene slot (File 2 layout), named by offset. */

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > alpha_hunter_f2_decls.h */
+/* FILE 2 ONLY | include > alpha_hunter_f2_decls.h */
 #ifndef ALPHA_HUNTER_F2_DECLS_H
 #define ALPHA_HUNTER_F2_DECLS_H
 
@@ -21,8 +21,8 @@ u8 *Epp_LookUpRespawnPoint(u16 room, u16 variant, u16 slot);
 /* What AlphaHunter_InitF2 uses. */
 #include "game_enemies_alpha_hunter_types.h"
 extern HunterWork *gHunterWork;
-extern u8 D_249B38[8];                   /* the down motion by side (File 1's D_23BEB0) */
-extern u8 D_249B40[8];                   /* the hidden motion by entrance (File 1's D_23BEB8) */
+extern u8 gHunterDownMotions[8];                   /* the down motion by side (File 1's gHunterDownMotions) */
+extern u8 gHunterHiddenMotions[8];                   /* the hidden motion by entrance (File 1's gHunterHiddenMotions) */
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void *memset(void *p, s32 c, u32 n);
 

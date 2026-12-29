@@ -81,7 +81,7 @@ void Avatar_WalkToPlace();
 void Avatar_RunMotionEvents(u8 *);
 s32 resolve_current_selection_entry(s8 i);
 void SubMenu_BuildWidgets(u8 *w);
-u8 read_session_selection_count(s32 i);
+u8 ClearRun_GetCostume(s32 i);
 void latch_anim_target_frame_cross(u8 *o, f32 a);
 void play_random_sound_at_frame(s32 n, u8 *o);
 void Mtx_RotAngles();
@@ -103,7 +103,7 @@ s32 Sprite2D_DrawTexRectGame();
 s32 flExecuteClay(u32 n, s32 unused);
 void replace_lobby_room_texture_key(s32, s32, s32);
 void AvatarScene_LoadLights();
-void AvatarScene_LoadFog();
+void AvatarScene_LoadMainLight();
 void initialize_model_part_record_arena(s32);
 void reset_packet_groups_in_use(void);
 void reset_memory_handles_in_use(void);
@@ -140,7 +140,7 @@ extern f32 D_005DE510[][2];
 extern f32 D_005DE514[][2];
 extern u8 D_0062E66F[];
 extern char D_005F2AF0[];
-extern u8 gNetAreaCount[];
+extern u8 gRoomRuleCount[];
 extern u8 D_00639AC7[];
 extern u16 D_005DF1B0[];
 extern s16 D_0023B58C[2];
@@ -185,7 +185,7 @@ s32 flReloadTexture(s32 n, s32 *handles);
 extern u8 gAvatarMotions[][0x1F44];
 s32 cnetGet_Room_LastRecvNumber(u16 *);
 s32 cnLBS_Get_RoomPasswordInfo(s32, u8*);
-void enter_screen_mode(s32);
+void ConnEnded_Open(s32);
 void create_predefined_modal_text_callback();
 extern s8 gNetFront[];
 void Loading_DrawPictureThrice(void);
@@ -228,14 +228,14 @@ void request_bank12_sound_by_event(s32);
 extern s32 gNetPadPressed[];
 void request_bank12_sound_by_event(s32);
 void request_bank12_sound_by_event(s32);
-void enter_screen_mode(s32);
+void ConnEnded_Open(s32);
 void DispSoftkeyboard(s32 mode);
 extern u8 gMaterials[][0x4C];
 extern int gOptionsWorkMemory[];
 extern u8 gLobbyEntryKind[];
 void request_bank12_sound_by_event(s32);
 void request_bank12_sound_by_event(s32);
-void enter_screen_mode(s32 mode);
+void ConnEnded_Open(s32 mode);
 extern u8 gAccountList[];
 extern u8 D_0062E680[];
 extern s32 *D_005DE180[];
@@ -246,7 +246,7 @@ extern s8 gNetMenuPartsClose[];
 extern s8 gNetMenuPartsClose[];
 extern u8 D_008B90AC[];
 extern u8 D_00306645[];
-s32 get_selected_room_field(s32 field);
+s32 Lobby_GetGameStartValue(s32 field);
 extern s8 gNetMenuPartsClose[];
 extern s8 gLobbyCount[];
 extern void *D_005DDFF0[];
@@ -263,7 +263,7 @@ extern s32 gNetPadPressed[], gNetPadRepeat[];
 extern s8 gNetFront[], gServerMessageBlocked[], gServerNoticeFlag[];
 extern u8 D_006397AC[], D_006397AD[], D_006397BE[];
 extern s8 gNetFront[], gServerNoticeFlag[], D_0062E688[];
-extern u8 gPlazaList[], gLobbyList[], PlazaInfo[];
+extern u8 gPlazaList[], gLobbyList[], gRoomRecords[];
 extern s8 gNetFront[], gServerMessageBlocked[], D_0062E689[], gNetFrontStep2[], D_0062EBA9[];
 extern u8 D_0062E682[], D_0062E684[];
 extern s32 D_0062EB70[], D_0062EB74[];
@@ -319,7 +319,7 @@ s16 unk18;
 s16 unk1A;
 s16 unk1C;
 s16 unk1E;
-f32 unk20;
+f32 fov;    /* 0x20: the angle of view, in degrees */
 } NetCamSpot;
 typedef struct { s16 unk0; u8 unk2[2]; f32 unk4[3]; f32 unk10; } NetArea;
 typedef struct { f32 x, y, z; } NetScale;
@@ -374,7 +374,7 @@ void Loading_DrawPicture(void);
 #endif
 #ifdef VERSION_F2
 extern s8 D_0062E762[];
-void ServerNotice_GetFirst(s32 *out);
+void TimeLimits_GetFirst(s32 *out);
 #endif
 #ifndef VERSION_F2
 extern s8 D_0062EB7A[];
@@ -393,16 +393,16 @@ void Mailbox_Open();
 #endif
 extern NetCamVec gCameraPos[], gCameraTarget[];
 
-/* the lobby server's result record, passed by value to its callbacks (as lobby_b.h and lbnet.h have it) */
+/* the lobby server's result record, passed by value to its callbacks (as lbnet.h has it) */
 typedef struct CNET_RES { s8 val; s8 id; u8 _pad02[6]; } CNET_RES;
 
 extern u8 *lpSKey;          /* the soft keyboard (keyboard.h's SoftKeyboard; this file cannot include it) */
 int cnLBS_Read_TopInformation();
-void FrontEnd_OnAnswerSubStepOr7(CNET_RES_T res);   /* the answer to cnLBS_Read_TopInformation */
+void FrontEnd_OnAnswerSubStepOr7(NET_RES_T res);   /* the answer to cnLBS_Read_TopInformation */
 extern char gVersionStamp[];    /* the game's build date string */
 extern char gAccountTexts[], D_008B5BC1[];
 #ifdef VERSION_F2
-extern u8 D_00672AB0[];
+extern u8 gLoginUpdatePatch[];
 #endif
 
 
@@ -410,16 +410,16 @@ extern u8 D_00672AB0[];
 void CallBack_Event_Login(CNET_RES res);
 void CallBack_Event_RoomCapacity(void);
 void CallBack_Event_RoomProperty(void);
-void flag_server_notice_1(CNET_RES res);
-void flag_server_notice_2(CNET_RES res);
-void capture_session_text_notice(CNET_RES res);
+void flag_server_notice_1(CNET_RES_IN(res));
+void flag_server_notice_2(CNET_RES_IN(res));
+void capture_session_text_notice(CNET_RES_IN(res));
 void mark_mode_five_session_notice_state_one(void);
-void mark_mode5_notice_state2(CNET_RES res);
-void latch_mode3_event(CNET_RES res);
-void latch_mode_3_4_13_event(CNET_RES res);
+void mark_mode5_notice_state2(CNET_RES_IN(res));
+void latch_mode3_event(CNET_RES_IN(res));
+void latch_mode_3_4_13_event(CNET_RES_IN(res));
 void Annex_AddArrivingMember(NET_RES_T r);
 void RoomMember_Leave(NET_RES_T res);
-void ChatBinary_OnReceive(CNET_RES res);
+void ChatBinary_OnReceive(CNET_RES_IN(res));
 void FrontEnd_OnAnswerSubStepOn(NET_RES_T res);
 void PersonalRecord_OnAnswer(NET_RES_T res);
 s32 dispatch_config_selection_modes(u8 *w);
@@ -430,7 +430,7 @@ int cnetGet_Login_UserMiniData(u8 i, char *d);
 void DeviceGetOptionalStatus(s16 *outVendor, s16 *outProduct, s16 *outKbReady, s16 *outSpeed);
 s32 dispatch_contact_reconcile(void);
 void init_handoff_frontend_14(void);
-char *resolve_profile_record_name(s8 n);
+char *LobbyScenario_GetName(s8 n);
 s32 cnLBS_Read_PersonalRecord(u8 n, u8 *numbers, void (*cb)());
 s32 async_request_begin(s32 base, void (*cb)());
 void build_play_statistics();
@@ -471,7 +471,7 @@ void store_lobby_joined_users(void);
 void store_room_name(void);
 void CallBack_Event_RoomStatus(void);
 void store_room_joined_users(void);
-void store_lobby_status(void);
+void Room_StorePasswordInfo(void);
 void empty_registered_session_callback(void);
 void Room_TakeJoiner();
 void Room_RemoveLeaver(void);
@@ -481,7 +481,7 @@ void Download_TakeList(NET_RES_T res);
 void record_battle_result();
 extern u8 D_0062FC28[];
 #endif
-extern s8 D_0062EB7E[];
+extern s8 gMadeRoom[];
 int LobbyReq_ChatData(void *to, void *data, int n, void (*done)());
 int cnLBS_Set_RoomProperty(int property, int cb);
 

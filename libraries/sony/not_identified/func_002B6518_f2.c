@@ -3,11 +3,10 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B6518.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define isWildFit func_00182388 /* File 2's lists still call it by its place in memory */
 extern int func_001821A8(char *s, char c); /* File 2's find_char_offset_or_minus_one */
-extern int Libc_Strncmp(char *a, char *b, int n) __asm__("strncmp");
+extern int strncmp(char *a, char *b, int n);
 extern int strcmp(const char *a, const char *b);
 
 /* Says whether a name fits a pattern ("is wild fit": "?" and "*" are "wildcards"), where "?" stands for any one
@@ -15,9 +14,7 @@ extern int strcmp(const char *a, const char *b);
    save screens use patterns to list only this game's saves. In: `s`, the name; `p`, the pattern. Out: 1 when it fits,
    0 when not.
    Called by _sceMcFatGetDir.
-   Name: from Syphon Filter's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002B6518.c isWildFit
 int isWildFit(char *s, char *p) {
     int q, a, n;
@@ -31,7 +28,7 @@ int isWildFit(char *s, char *p) {
         else
             n = q < a ? q : a;
         /* Step 2. The plain characters before it must match the name. */
-        if (Libc_Strncmp(p, s, n) != 0)
+        if (strncmp(p, s, n) != 0)
             return 0;
         p += n;
         s += n;

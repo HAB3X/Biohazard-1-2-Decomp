@@ -3,16 +3,13 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/func_002BB660.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. Its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 extern void iSignalSema(int a);
 extern int D_0026DDC4;
 
 /* Runs when the second processor has finished sending or fetching memory card data. Wakes the card library's worker,
    which was waiting for that.
-   Name: Sony's, from Viewtiful Joe's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. */
 // src: SYPHON src/lib/func_002BB660.c sceMc2SifCallback
 void sceMc2SifCallback(void) {
     iSignalSema(D_0026DDC4);

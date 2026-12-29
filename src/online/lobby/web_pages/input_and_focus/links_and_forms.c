@@ -11,10 +11,7 @@
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/page_input.c, with Outbreak's differences.
 
-   The names are that project's; a #define gives the one the game's symbol lists use.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   The names are that project's; a #define gives the one the game's symbol lists use. */
 #define Browser_Move move_page_by_pad
 
 #include "capcom/common_9.h"
@@ -44,10 +41,7 @@
 
    How the games differ: File 2's copy is this one. It shows the scroll bar only when the list has more options than
    fit, places the thumb again after a page move, counts the edges of each part as inside it, and brings the pointer
-   back to the field after a choice.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   back to the field after a choice. */
 // src: MH2 Select_ListClick (mh2-decomp, CC0): src/lobby/page_input.c
 s32 Select_ListClick(s32 i) {
     BrowserObj *select;
@@ -257,10 +251,7 @@ s32 Select_ListClick(s32 i) {
    Name: from Monster Hunter 2's decomp.
 
    How the games differ: File 1's copy always has the scroll bar, leaves the thumb where it was after a page move, does
-   not count the edges of a part as inside it, and leaves the pointer where it is after a choice.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   not count the edges of a part as inside it, and leaves the pointer where it is after a choice. */
 // src: MH2 Select_ListClick (mh2-decomp, CC0): src/lobby/page_input.c, with File 1's differences
 s32 Select_ListClick(s32 i) {
     BrowserObj *select;
@@ -460,11 +451,8 @@ s32 Select_ListClick(s32 i) {
    11 leave for the game's menu, 12 leave cancelled). Runs when the player clicks a link (Page_Click).
    Name: from Monster Hunter 2's decomp.
 
-   How the games differ: on BACK_TO_MENU File 2 clears the browser's mode (File 1 keeps the account), and File 2 notes
-   that it waits for an answer.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   How the games differ: on BACK_TO_MENU File 2 clears the browser's mode (File 1 marks the account texts as not
+   kept), and File 2 notes that it waits for an answer. */
 // src: MH2 Link_Follow (mh2-decomp, CC0): src/lobby/page_input.c, with Outbreak's differences
 void Link_Follow(s32 i) {
     s32 tens;
@@ -682,10 +670,7 @@ next:
    The log-in boxes (fields 1 to 3) are also kept in gBrowserState.
    Name: from Monster Hunter 2's decomp.
 
-   How the games differ: File 2 notes that it waits for an answer after a POST.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   How the games differ: File 2 notes that it waits for an answer after a POST. */
 // src: MH2 Form_Submit (mh2-decomp, CC0): src/lobby/page_input.c, with Outbreak's differences
 void Form_Submit(s32 button) {
     char query[BROWSER_URL_LEN];
@@ -883,6 +868,8 @@ void Form_Submit(s32 button) {
         Browser_ResetToModeOne();
     } else {
         /* POST: add each box's name=value to the form's text (each name once). */
+        /* match: found counts the objects here and method holds BrowserForm_Add's answer; with locals of their own the
+           compiler gives them other registers (11 or more instructions differ). */
         clear_form_query();
         memset(last, 0, sizeof(last));
         method = 0;
@@ -985,10 +972,7 @@ void Form_Submit(s32 button) {
    data page has been read (lay_out_arrived_page), and again when a failed one is tried once more (retry_page_load).
    Name: from Monster Hunter 2's decomp.
 
-   How the games differ: File 2 notes that it waits for an answer after sending.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   How the games differ: File 2 notes that it waits for an answer after sending. */
 // src: MH2 Portal_HandleData (mh2-decomp, CC0): src/lobby/page_input.c, with Outbreak's second session kind
 s8 Portal_HandleData(void) {
     s8 i;

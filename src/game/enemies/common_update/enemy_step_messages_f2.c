@@ -1,15 +1,15 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > common update > enemy_step_messages_f2.c */
-/* File 2's online messages 16, 17, 32, 43, 44 and 71 about an enemy's step: the actions, timers, place, who it goes
+/* File 2's online messages 10, 17, 32, 43, 44 and 71 about an enemy's step: the actions, timers, place, who it goes
    for and the hit that made it. */
 
 #include "common.h"
 #include "enemy_step_messages_f2.h"
 
-/* Message 16, apply: gives the set and its enemy the place, heading, health, actions and timers of the message. Returns
+/* Message 10, apply: gives the set and its enemy the place, heading, health, actions and timers of the message. Returns
    the enemy or NULL.
    File 2 only. */
-ActorF2 *Enemy_ApplyPlaceStepMsg16(NetRecord *rec, PlaceStepMsg *msg) {
+ActorF2 *Enemy_ApplyPlaceStepMsg10(NetRecord *rec, PlaceStepMsg *msg) {
     s8 left = 0;
     s32 pos[3];
     s32 bits[16];
@@ -44,7 +44,7 @@ ActorF2 *Enemy_ApplyPlaceStepMsg16(NetRecord *rec, PlaceStepMsg *msg) {
     return e;
 }
 
-/* Message 32, apply: message 16 with one more byte for the set.
+/* Message 32, apply: message 10 with one more byte for the set. The posture goes to the set but not to the enemy.
    File 2 only. */
 ActorF2 *Enemy_ApplyPlaceStepMsg32(NetRecord *rec, PlaceStepMsg *msg) {
     s8 left = 0;
@@ -219,8 +219,9 @@ ActorF2 *Enemy_ApplyInterestStepMsg44(NetRecord *rec, InterestStepMsg *msg) {
     return e;
 }
 
-/* Message 71, apply: keeps what the enemy was doing and moves it to the place of the message, sliding there when it
-   can. Nothing when it is in action 7 already. Returns the enemy or NULL.
+/* Message 71, apply: starts the action of the message at its first step and moves the enemy to the place of the
+   message, sliding there when it can. An enemy in action 7 already keeps its action and place; its set and door still
+   change. Returns the enemy or NULL.
    File 2 only. */
 ActorF2 *Enemy_ApplySlideMsg71(NetRecord *rec, SlideMsg *m) {
     ActorF2 *e;
@@ -260,10 +261,7 @@ ActorF2 *Enemy_ApplySlideMsg71(NetRecord *rec, SlideMsg *m) {
 
 /* Applies a message that gives an enemy its action, its step and a wait: it slides to the place in the message when it
    can, else it is put there.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *Enemy_ApplySlideStepMsg(NetRecord *rec, SlideStepMsg *m) {
     ActorF2 *e;
     u16 i;

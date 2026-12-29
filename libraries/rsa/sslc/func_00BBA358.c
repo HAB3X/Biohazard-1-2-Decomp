@@ -9,8 +9,7 @@
    Words: RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two
    sides agree a shared key over an open line; error report a/b/c: a note kept in a list for a developer (no player sees
    it); a is the library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another
-   part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -45,9 +44,7 @@ extern int EVP_PKEY_missing_parameters(EVP_PKEY *pkey);
 /* Copies the shared numbers of one DSA key into another of the same kind. Out: 1, or 0 with an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Called by SSL_EVP_PKEY_copy_parameters and
-   X509_get_pubkey_parameters.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   X509_get_pubkey_parameters. */
 // src: PES6 src/overlays/https/func_00BBA358.c func_00BBA358
 int EVP_PKEY_copy_parameters(EVP_PKEY *to, EVP_PKEY *from) {
     /* Both keys must be the same kind, and the source must have its shared numbers. */

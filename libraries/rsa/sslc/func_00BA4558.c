@@ -11,21 +11,19 @@
      calls.
    - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
      first.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssleay_091b_types.h"
 
 extern void BN_clear_free(BIGNUM *a);
 
-/* Wipes and frees the 12 scratch big numbers of a pool; the pool's own record is freed only when mark 1 says BN_CTX_new
+/* Wipes and frees the scratch big numbers of a pool; the pool's own record is freed only when mark 1 says BN_CTX_new
    made it.
+   @bug: the pool has 13 numbers and only the first 12 are wiped and freed.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA4558.c func_00BA4558
 void BN_CTX_free(BN_CTX *c) {
     int i;

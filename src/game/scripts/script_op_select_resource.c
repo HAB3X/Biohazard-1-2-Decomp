@@ -1,7 +1,5 @@
 /* BOTH GAMES | game > scripts > script_op_select_resource.c */
-/* GAME.BIN: two room script ops that put an item the player carries in their hand.
-   Games: Both games.
-   Versions: Japanese. */
+/* GAME.BIN: two room script ops that put an item the player carries in their hand. */
 
 #include "common.h"
 #include "thing.h"
@@ -17,10 +15,8 @@ extern s8 gCharacterCount;
    when they carry it. Item ids 400 to 420 (from item 400, the Kevin .45, on) are looked up in the player's list of 32
    more items, the others in the four item places. Returns 0 (the script goes on).
    Runs from a room's script: you see the player holding the item.
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2's extra ids end at 417.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2's extra ids end at 417. */
 s32 Scr_SelectItemById(s8 *args) {
     s8 who = args[0];
     s16 id = *(s16 *)(args + 4);
@@ -59,14 +55,11 @@ s32 Scr_SelectItemById(s8 *args) {
 
 /* Room script instruction 0x3C (60): every player playing the character the script names (0 to 7) takes in hand the
    item the script names when they carry it, looked up as Scr_SelectItemById does. Returns 0 (the script goes on).
-   Runs from a room's script: you see the character holding the item. The name says "by type", but it picks players
-   by character.
-   Name: worked out from what it does (first given by a fan's label list).
+   Runs from a room's script: you see the character holding the item.
+   Name: from a fan's label list.
    How the games differ: File 2's extra ids end at 417; File 1 stops at the first player with an extra item, File 2
-   goes on to the next player.
-   Games: Both games.
-   Versions: Japanese. */
-s32 Scr_SelectItemByType(s8 *args) {
+   goes on to the next player. */
+s32 Scr_SelectItemByCharacter(s8 *args) {
     s8 who = args[0];
     s16 id = *(s16 *)(args + 4);
     s32 n;

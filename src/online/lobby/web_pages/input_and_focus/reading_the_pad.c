@@ -4,7 +4,7 @@
    One function, Browser_ReadPad: it copies the buttons from the game's controller and turns each stick into a tilt
    of 0 to 3 and a direction in 16 steps. Monster Hunter 2's browser has the same step (src/lobby/browser_util.c in
    its decomp), written as a loop over the two sticks with other tilt limits.
-   Games: File 1 JP/US + File 2 only.
+
    Versions: Japanese. File 1's European disc has no online play. */
 #include "common.h"
 #include "pad.h"
@@ -24,12 +24,8 @@
      A tilt is how far the stick is pushed: 0 not at all (under 40 of 127), 1 a little (40 to 89), 2 more (90 to
      125), 3 all the way (126 or 127). A direction is one of 16 round the circle, clockwise: 0 up, 4 right, 8 down,
      12 left (the stick's own angle runs the other way round and starts a quarter turn away, so the code turns it).
-   The left stick is read from the controller record's entry named `right` (Input.right in pad.h): that entry holds
-   the stick the player walks with in the game (the partner AI walks by writing it, partner_ai/walking.c), so despite
-   its name it is the left stick, and `left` is the right one.
    Nothing goes in and nothing comes out.
-   Name: worked out from what it does.
-   Games: Both games.
+
    Versions: Japanese. File 1's European disc has no online play. */
 void Browser_ReadPad(void) {
     s16 tilt;
@@ -43,9 +39,8 @@ void Browser_ReadPad(void) {
     /* Both sticks start as "pushed all the way"; the tests below bring the number down. */
     gBrowserWork->stickTilt = 3;
     gBrowserWork->stick2Tilt = 3;
-    /* The left stick (the record's `right` entry): how far it is pushed, without its sign, sorted into the four
-       steps. */
-    tilt = gPadInputPorts->right.mag;
+    /* The left stick: how far it is pushed, without its sign, sorted into the four steps. */
+    tilt = gPadInputPorts->left.mag;
     if (tilt < 0) {
         tilt = -tilt;
     }
@@ -61,10 +56,10 @@ void Browser_ReadPad(void) {
     /* Its direction. The stick's angle is in radians (a full turn is about 6.28 of them); make it a number from 0
        to 65,535 for a full turn, rounded, and divide by 4,096 to get one of 16 directions (that is what ">> 12"
        does), then count back from 4 so the directions run clockwise from straight up. */
-    angle = 0.5f + 65536.0f * gPadInputPorts->right.rad / kTwoPi;
+    angle = 0.5f + 65536.0f * gPadInputPorts->left.rad / kTwoPi;
     gBrowserWork->stickDir = (u8)(4 - ((u32)(u16)angle >> 12)) & 0xF;
-    /* The right stick (the record's `left` entry), the same way. */
-    tilt = gPadInputPorts->left.mag;
+    /* The right stick, the same way. */
+    tilt = gPadInputPorts->right.mag;
     if (tilt < 0) {
         tilt = -tilt;
     }
@@ -77,6 +72,6 @@ void Browser_ReadPad(void) {
             }
         }
     }
-    angle = 0.5f + 65536.0f * gPadInputPorts->left.rad / kTwoPi;
+    angle = 0.5f + 65536.0f * gPadInputPorts->right.rad / kTwoPi;
     gBrowserWork->stick2Dir = (u8)(4 - ((u32)(u16)angle >> 12)) & 0xF;
 }

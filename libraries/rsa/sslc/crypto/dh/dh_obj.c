@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > dh > dh_obj.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dh_obj.c). DH_set, DH_get, DH_generate_key, DH_compute_key and
-   DH_params_dup of SSL-C: the DH object keeps its key in an R_EITEMS list and works through a PK_CTX.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dh_obj.c). DH_set, DH_get, DH_compute_key and DH_params_dup
+   of SSL-C: the DH object keeps its key in an R_EITEMS list and works through a PK_CTX.
    Words used here:
    - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
      change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
@@ -10,8 +10,7 @@
      calls.
    - Diffie-Hellman (DH): a way for two sides to agree a shared secret number over an open line.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -19,14 +18,12 @@
 #include "rcom/pk_int.h"
 #include "ssl/crypto/dh/dh.h"
 
-/* Stores one part of a Diffie-Hellman key (`component`: 1 the prime, 2 the base, 3 the private number, 4 the public
+/* Stores one part of a Diffie-Hellman key (`component`: 1 the prime, 2 the base, 3 the public number, 4 the private
    number) in the record's list of named values (values kept under a kind and a part number). Out: the list's answer:
    0 when stored, else an error number.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_obj.c DH_set
 int DH_set(DH *dh, int component, unsigned char *data, int len) {
     int ret;
@@ -40,12 +37,10 @@ int DH_set(DH *dh, int component, unsigned char *data, int len) {
    when found (with `data` and `len` set to the part), 1 when not (with both set to nothing).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_obj.c DH_get
 int DH_get(DH *dh, int component, unsigned char **data, int *len) {
-    int result = 1;
+    int mayAsk = 1;
     R_EITEM *item = 0;
     int found;
     R_EITEM local;
@@ -61,9 +56,9 @@ retry:
         }
         return 0;
     } else {
-        if (dh->pk_ctx != 0 && result != 0) {
+        if (dh->pk_ctx != 0 && mayAsk != 0) {
             R_EITEM_init(&local);
-            result = 0;
+            mayAsk = 0;
             if (PK_get_eitem(dh->pk_ctx, &local, (void *)component, 0) != 0) {
                 goto tail;
             }
@@ -97,9 +92,7 @@ retry:
    sets mark 0x100 so that is not done again. Out: the secret's length in bytes, or 0 on failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_obj.c DH_compute_key
 int DH_compute_key(unsigned char *key, int *out_len, unsigned int max_len, unsigned char *pub, unsigned int pub_len,
                    DH *dh) {
@@ -119,12 +112,10 @@ int DH_compute_key(unsigned char *key, int *out_len, unsigned int max_len, unsig
 }
 
 /* Makes a copy of a Diffie-Hellman record with only the numbers both sides share (the prime and the base): it copies
-   every value, then drops parts 3 and 4 (the private and the public number). Out: the copy, or 0 on failure.
+   every value, then drops parts 3 and 4 (the public and the private number). Out: the copy, or 0 on failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_obj.c DH_params_dup
 DH *DH_params_dup(DH *dh) {
     DH *ret = 0;

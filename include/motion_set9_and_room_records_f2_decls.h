@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > motion_set9_and_room_records_f2_decls.h */
+/* FILE 2 ONLY | include > motion_set9_and_room_records_f2_decls.h */
 #ifndef MOTION_SET9_AND_ROOM_RECORDS_F2_DECLS_H
 #define MOTION_SET9_AND_ROOM_RECORDS_F2_DECLS_H
 

@@ -2,9 +2,7 @@
 /* Effects an actor or a point makes: effects on the water (a floor of kind 0x81), a scaled effect from a table, an
    effect that fades with an event flag, three effects when a caterpillar dies, a mark on the floor; and three
    helpers (how strongly to show something by its distance from the camera, the height of two bones by mode, the
-   middle of two bone points).
-   Games: Both games.
-   Versions: Japanese. */
+   middle of two bone points). */
 
 #include "common.h"
 #include "ver.h"
@@ -50,10 +48,8 @@ f32 flConvertStoR(u16 a);
    units above the point for a floor of kind 0x81 (water) and, only if it finds water, starts the effect 2 game units
    above it with the default tint and mark 0x80 (its byte at 0x23E; what that mark does is not known yet).
    Enemy_SpawnFloorEffectAtFrame (an animation event) and RustedRods_StartDropAhead call it.
-   Name: worked out from what it does.
-   How the games differ: File 2's copy is in effect_drops_and_sound_tasks_f2.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: File 2's copy is in effect_drops_and_sound_tasks_f2.c. */
 void spawn_surface_effect89(const f32 *at) {
     f32 p[3];
     u8 kind;
@@ -78,11 +74,9 @@ void spawn_surface_effect89(const f32 *at) {
    its size set to the number D_00239D80 and mark 0x100 added (what that mark does is not known yet), keeps it 300
    frames (10 seconds at 30 a second) and then fades it. The first value is not used. Effect_HitOnRandomBodyPart calls
    it.
-   Name: worked out from what it does.
+
    How the games differ: File 2's copy (Effect_SpawnTintedAtSurface) also needs the character to stand no higher than
-   the water.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the water. */
 void spawn_surface_effect1e(void *unused, const f32 *at) {
     f32 p[3];
     u8 kind;
@@ -110,10 +104,7 @@ void spawn_surface_effect1e(void *unused, const f32 *at) {
    sound number; `index` picks the row) at a point, made bigger or smaller by `scale` unless it is 1, and plays the
    row's bank-2 sound there (-1: none). Breaking and blast steps call it: in File 1 Enemy58_DestroyStep and
    Enemy58_BreakWithLight, in File 2 TimeBomb_GoOff and five other pieces of code; the player sees the blast and hears
-   it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   it. */
 void spawn_scaled_effect_by_table(f32 *pos, s32 index, f32 scale) {
     s16 effectId = D_006D7D08[index][0];
     s16 soundId = D_006D7D0A[index][0];
@@ -123,9 +114,9 @@ void spawn_scaled_effect_by_table(f32 *pos, s32 index, f32 scale) {
                                                                       0x1A193, Effect_UpdateSimple);
     if (e != NULL) {
         if (scale != 1.0f) {
-            e->velocity[2] = scale;
-            e->velocity[1] = scale;
-            e->velocity[0] = scale;
+            e->size.z = scale;
+            e->size.y = scale;
+            e->size.x = scale;
             e->unk23E = 4;
         }
     }
@@ -138,11 +129,9 @@ void spawn_scaled_effect_by_table(f32 *pos, s32 index, f32 scale) {
    plays bank-2 sound 0xC3 there. The effect fades away once event flag `flag` is set
    (Effect_UpdateThenFadeOnEventFlag). `id` is the model's place in the room's list of parts (Room_ModelOfTableEntry).
    Job_FadeRoomModelsByEvent calls it; what effect 0x51 looks like is not known yet.
-   Name: worked out from what it does.
+
    Code note: match: (kept this way to rebuild the original exactly) the model's number is kept in `id` again; the game
-   plays the same.
-   Games: File 1 only.
-   Versions: Japanese. */
+   plays the same. */
 void spawn_fade_effect51(s32 id, s16 flag) {
     Vec3 at = D_006D7DF0;
     Mat44 *pose;
@@ -166,10 +155,8 @@ void spawn_fade_effect51(s32 id, s16 flag) {
 /* Answers how strongly to show something at a point, 0 to 1, by its distance from the camera: 0 when the point is
    behind the camera (in the half of the room the camera faces away from: the "half-space" of the name) or nearer
    than `near`, 1 beyond `far`, and a straight ramp from 0 to 1 in between (distances in game units).
-   RoomLight_UpdateEffect calls it every frame for a room light's glow, so the glow fades in as the camera moves away.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   RoomLight_UpdateEffect calls it every frame for a room light's glow, so the glow fades in as the camera moves
+   away. */
 f32 camera_halfspace_ramp(f32 *point, f32 far, f32 near) {
     f32 forward[4];
     f32 toPoint[4];
@@ -193,10 +180,7 @@ f32 camera_halfspace_ramp(f32 *point, f32 far, f32 near) {
 
 /* When a caterpillar dies (Caterpillar_DieAndShrink): starts three effects 2 game units above it, turned to its
    heading: 0x72, 0x73, and 0x74, which lies flat on the floor (tipped a quarter turn forward, 0x4000 of 0x10000), stays
-   300 frames (10 seconds at 30 a second) and then fades. What the three look like is not known yet.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   300 frames (10 seconds at 30 a second) and then fades. What the three look like is not known yet. */
 void spawn_yaw_effects_72_73_74(DrawObjFull *o) {
     f32 at[3];
     Mat44 m;
@@ -220,11 +204,9 @@ void spawn_yaw_effects_72_73_74(DrawObjFull *o) {
 /* Lays a mark on the floor (effect 6; which mark is not known yet) where a character stands, turned by a random
    number of quarter turns so the marks do not all look alike, unless the character is below a water surface
    (test_actor_below_surface_type81_query). Character animation events call it (MotEvent_Effect).
-   Name: worked out from what it does.
+
    Code note: match: (kept this way to rebuild the original exactly) the random number is cut to its low 16 bits at
-   the call; the game plays the same.
-   Games: Both games.
-   Versions: Japanese. */
+   the call; the game plays the same. */
 void create_random_surface_mark(DrawObjFull *o) {
     Obj250L *e;
 
@@ -241,7 +223,7 @@ void create_random_surface_mark(DrawObjFull *o) {
             e->id = 6;
             e->unk23A = Effect_FindModelIndex(e->id);
             e->unk30 = 0;
-            e->unk1F4 = D_00363950;
+            e->unk1F4 = gEffectData;
             /* its place and turn: a random quarter turn (0, 0x4000, 0x8000 or 0xC000 of 0x10000) where the character
                stands */
             flmatInit(e->mtxCopy.m[0]);
@@ -253,16 +235,13 @@ void create_random_surface_mark(DrawObjFull *o) {
     }
 }
 
-/* Sets the height of bones 24 and 26 of a character's model (which bones those are is not known yet; the name guesses
-   the head) by mode, from its height table (Kevin's D_006D75A0, everyone else's D_006D75D0): modes 0 and 3 the first
-   height, 2 the third, 1 halfway between. Mode 3 also sets the character's byte unkF4[1] to 1 (the other modes set
-   it to 0; what it does is not known yet). It works only on the normal form (form 0, not a zombie form). Player_Step,
+/* Sets the height of a character's chest bones (24 and 26, the two Char_Breathe moves)
+   by mode, from its height table (Kevin's D_006D75A0, everyone else's D_006D75D0): modes 0 and 3 the first height, 2
+   the third, 1 halfway between. Mode 3 also sets the character's byte unkF4[1] to 1 (the other modes set it to 0; what
+   it does is not known yet). It works only on the normal form (form 0, not a zombie form). Player_Step,
    Char_HeldAtBone, Char_StepDeathFall and other grab and fall steps call it, so the character's body sits right in
-   those poses.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-void set_head_node_height_by_mode(DrawObjFull *o, u8 mode) {
+   those poses. */
+void Char_SetChestHeightByMode(DrawObjFull *o, u8 mode) {
     f32 *heights;
     FlBone **bones;
 
@@ -301,10 +280,7 @@ void set_head_node_height_by_mode(DrawObjFull *o, u8 mode) {
    faces and moved to the bone; a bone number below 0 is skipped. Answers how many bones it used, with the point (or
    the middle of the two) in `out`; `out` is 0 when none. The sliding model's push
    (SlidingModel_PushActorsOut) calls it to find where a character's body is,
-   so it can push the character out of the moving part.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   so it can push the character out of the moving part. */
 s32 average_joint_points(DrawObjFull *o, s8 *joints, f32 (*offsets)[3], f32 *out) {
     f32 point[3];
     s32 used = 0;

@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsflsc_scan2.c */
 /* CRI Sofdec player: looping a movie file.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/lsc.h"
 
@@ -15,9 +14,7 @@ extern char D_00221EB0[];
 
 /* Plays one movie file, by name, over and over. An invalid player or a missing name is reported. No code in either
    game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsflsc.c mwPlyStartFnameLp
 void mwPlyStartFnameLp(MwsfdPly *ply, const char *fname) {
     if (MWSFD_IsEnableHndl(ply) == 0) {

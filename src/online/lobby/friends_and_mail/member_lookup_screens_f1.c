@@ -1,5 +1,5 @@
 /* FILE 1 JP/US ONLY | online > lobby > friends and mail > member_lookup_screens_f1.c */
-/* NETWK.BIN, File 1: the member page and the user search: finding a member by name or from the saved list, then
+/* NETWK.BIN, File 1: the member page and the user search: finding a member by their ID or from the saved list, then
    joining their room. */
 #include "common.h"
 #include "menu_ver.h"
@@ -18,25 +18,20 @@
 /* Gives the answer to the last member request (search, enter or send): 0 still waiting, 1 failed, 2 done. The
    request's answer comes later than the request ("async" in the fan label), so the waiting steps ask this every frame
    (MemberSearch_WaitAnswer, MessageEntry_AskSend, poll_member_room_join_async_result).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   Code note: it is "static" (only this file can call it), as in the original, so the rebuilt callers match.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Code note: it is "static" (only this file can call it), as in the original, so the rebuilt callers match. */
 static s8 get_member_lookup_async_result_byte() {
     return gMemberRequestResult[0];
 }
 
-void RoomHeader_MakeWidgets(u8 *, s32);
+void UserSearch_MakeWidgets(u8 *, s32);
 
 /* Opens the user search, the lobby screen for finding another player by their member ID. It clears the last search's
    answer, copies the saved friend list to a working copy, and puts up the four-entry menu. In: w, the front end's
    work (gNetFront); m, the search's own state (m->screen its phase). Out: -1, still running.
    Runs for one frame when the player picks the user search (phase 0 of dispatch_member_lookup_phases).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 init_member_lookup_modal(u8 *w, NetFriendMenu *m) {
     /* Go on to phase 1, the menu. */
     m->screen++;
@@ -46,7 +41,7 @@ s32 init_member_lookup_modal(u8 *w, NetFriendMenu *m) {
     FriendData_CopyToTemp();
     /* Remove the last screen's parts, then add the header and the menu. */
     clear_overlay_callback_pool();
-    RoomHeader_MakeWidgets(w, 0);
+    UserSearch_MakeWidgets(w, 0);
     spawn_menu_widgets_from_table(0x10, 0, (u8 *)&m->cursor, 4);
     return -1;
 }
@@ -56,10 +51,7 @@ s32 UserSearch_IsIdLengthValid(NetFrontWork *);
 /* The user search's menu. Its four entries: pick a saved member, type a member ID, send that member a message, find the
    member. The last two need a 6-character ID first. When the game runs it: every frame of phase 1. In: w, the front
    end's work; m, the search's state. Out: -2 when the player backs out, else -1. Step 0: the cursor moves; confirm
-   picks the entry (or buzzes), cancel leaves. Step 1: after 8 frames the chosen entry opens (phases 2 to 5).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   picks the entry (or buzzes), cancel leaves. Step 1: after 8 frames the chosen entry opens (phases 2 to 5). */
 s32 UserSearch_RunMenu(u8 *w, NetFriendMenu *m) {
     switch (m->step) {
     case 0:
@@ -137,9 +129,7 @@ void apply_saved_member_selection(u8 *, NetFriendMenu *);
    moves through it, 2 takes the member picked, 3 deletes one. In: w, the front end's work; m, the search's state
    (m->step the list's step). Out: -1, still running.
    Runs every frame while the saved member list is up (phase 2).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 dispatch_saved_member_list(u8 *w, NetFriendMenu *m) {
     switch (m->step) {
     case 0:
@@ -161,9 +151,7 @@ s32 dispatch_saved_member_list(u8 *w, NetFriendMenu *m) {
 /* Sets up the saved member list: counts the saved names (up to 50), puts the cursor on the first, and builds the list
    (none when no names are saved). In: w, the front end's work; m, the search's state.
    Runs when the player opens the saved member list from the user search's menu.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void init_saved_member_list(u8 *w, NetFriendMenu *m) {
     /* Go on to step 1, moving through the list. */
     m->step++;
@@ -175,7 +163,7 @@ void init_saved_member_list(u8 *w, NetFriendMenu *m) {
     m->choice = 0;
     /* Swap the screen's parts for the list's header and rows. */
     clear_overlay_callback_pool();
-    RoomHeader_MakeWidgets(w, 1);
+    UserSearch_MakeWidgets(w, 1);
     if (m->rowCount != 0) {
         spawn_menu_widgets_from_table(0x11, 0, (u8 *)&m->choice, m->rowCount);
     }
@@ -186,10 +174,7 @@ void MemberId_ReadKeyboard(NetFrontWork *, NetFriendMenu *);
 
 /* Phase 3 of the user search: typing a member ID on the on-screen keyboard. Step 0 opens the keyboard, step 1 reads it.
    In: w, the front end's work; m, the search's state (m->step the step). Out: -1, still running.
-   Runs every frame while the player types a member ID (phase 3).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame while the player types a member ID (phase 3). */
 s32 dispatch_member_id_keyboard(void *w, NetFriendMenu *m) {
     switch (m->step) {
     case 0:
@@ -203,10 +188,7 @@ s32 dispatch_member_id_keyboard(void *w, NetFriendMenu *m) {
 }
 
 /* Opens the on-screen keyboard for a member ID of exactly 6 characters, typed into w->memberId.
-   Runs when the player chooses to type a member ID.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the player chooses to type a member ID. */
 void init_member_id_keyboard(NetFrontWork *w, NetFriendMenu *m) {
     m->step++;
     m->sub = 0;
@@ -216,10 +198,7 @@ void init_member_id_keyboard(NetFrontWork *w, NetFriendMenu *m) {
 
 /* Reads the member ID keyboard each frame. When the player confirms, it looks the ID up in the saved friends and copies
    that friend's comment beside it. Confirm or cancel then closes the keyboard and goes back to the menu. In: w, the
-   front end's work; m, the search's state.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   front end's work; m, the search's state. */
 void MemberId_ReadKeyboard(NetFrontWork *w, NetFriendMenu *m) {
     s32 i;
     NetPadState *pad = &gNetPad;
@@ -255,10 +234,7 @@ void MemberMenu_Return();
 /* Phase 4 of the user search: writing a message to the member. It runs the current step: 0 builds the menu, 1 the
    three-way choice (send, type the text, back), 2 types the text, 3 asks and sends, 4 goes back to the search menu. In:
    w, the front end's work; m, the search's state (m->step the step). Out: -1, still running.
-   Runs every frame while the message screen is up (phase 4).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame while the message screen is up (phase 4). */
 s32 MessageEntry_Run(void *w, NetFriendMenu *m) {
     switch (m->step) {
     case 0:
@@ -282,10 +258,7 @@ s32 MessageEntry_Run(void *w, NetFriendMenu *m) {
 
 /* Builds the message screen's three-entry menu (send, type the text, back), with the cursor on the middle entry. In:
    the first value is not used (the original passes the front end's work); o, the search's state.
-   Runs when the message screen opens or its keyboard closes.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the message screen opens or its keyboard closes. */
 void MessageEntry_BuildMenu(s32 a0, u8 *o) {
     ((s8 *)o)[1]++;
     o[2] = 0;
@@ -301,11 +274,8 @@ void UserSearch_SendMessage(NetFrontWork *);
    w[0x43C] (1 no, 0 yes). Steps: 0 open the question (message -0x7A, the byte 0x86: "Send this message?"); 1 wait 16
    frames (about half a second); 2 the player picks yes or no; 3 wait, close the question; 4 yes: show "Sending"
    (message 0x5C); no: back to the three-way choice; 5 send it; 6 wait for the server; 7 failed: show the server's
-   message; 8 done: show "Sent" (message 0x73); 9 close the box after 76 frames (about 2.5 seconds; a failure's
-   message stays 136 frames, about 4.5 seconds); 10 back to the three-way choice.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   message; 8 done: show "Sent" (message 0x73); 9 close the box after 76 frames (about 2.5 seconds), sent
+   or failed; 10 back to the three-way choice. */
 void MessageEntry_AskSend(s8 *w, NetFriendMenu *m) {
     switch (m->sub) {
     case 0:
@@ -442,10 +412,7 @@ void MessageEntry_AskSend(s8 *w, NetFriendMenu *m) {
 /* Goes back from the message screen to the user search's menu, with the cursor on its third entry (send a message). It
    first closes the message screen's parts, then on the next frame builds the menu. In: w, the front end's work; m,
    the search's state.
-   Runs over two frames when the player leaves the message screen.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs over two frames when the player leaves the message screen. */
 void MemberMenu_Return(u8 *w, NetFriendMenu *m) {
     switch (m->sub) {
     case 0:
@@ -474,10 +441,7 @@ void MemberSearch_ShowError(u8 *, NetFriendMenu *);
 /* Phase 5 of the user search: finding the member on the server. It runs the current step: 0 shows "Searching" and asks,
    1 waits for the answer, 2 found: goes on to the join, 3 not found: shows the error. In: w, the front end's work;
    m, the search's state. Out: -1, still running.
-   Runs every frame while the search for the member runs (phase 5).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame while the search for the member runs (phase 5). */
 s32 MemberSearch_Run(u8 *w, NetFriendMenu *m) {
     switch (m->step) {
     case 0:
@@ -500,10 +464,7 @@ void UserSearch_RequestMember(NetFrontWork *);
 
 /* Shows "Searching" (message 0x64) for 46 frames (about 1.5 seconds), then asks the server where the member is
    (UserSearch_RequestMember). In: w, the front end's work; m, the search's state.
-   Runs every frame of that wait, after the player asks to find a member.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame of that wait, after the player asks to find a member. */
 void MemberSearch_Start(u8 *w, NetFriendMenu *m) {
         switch (m->sub) {
     case 0:
@@ -529,10 +490,7 @@ void MemberSearch_Start(u8 *w, NetFriendMenu *m) {
 
 /* Waits for the search's answer. Not found: close the box, buzz (sound 5) and go to the error step. Found: close the
    box, play sound 4 and go on to the join. In: w, the front end's work; m, the search's state.
-   Runs every frame until the server answers.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame until the server answers. */
 void MemberSearch_WaitAnswer(u8 *w, NetFriendMenu *m) {
     switch ((s8)get_member_lookup_async_result_byte(0)) {
     case 0:
@@ -558,10 +516,7 @@ void MemberSearch_WaitAnswer(u8 *w, NetFriendMenu *m) {
 
 /* The member was found: move on to phase 6, the join question, and close the search's parts. In: the first value is
    not used (the original passes the front end's work); o, the search's state.
-   Runs for one frame, once the member is found.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs for one frame, once the member is found. */
 void MemberSearch_StartJoin(s32 a0, u8 *o) {
     o[0] = 6;
     o[1] = 0;
@@ -571,10 +526,7 @@ void MemberSearch_StartJoin(s32 a0, u8 *o) {
 
 /* The member was not found: after the wait, shows the server's message for 76 frames (about 2.5 seconds), then goes
    back to the search menu. In: w, the front end's work; m, the search's state.
-   Runs every frame while the error shows.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame while the error shows. */
 void MemberSearch_ShowError(u8 *w, NetFriendMenu *m) {
         switch (m->sub) {
     case 0:
@@ -621,10 +573,7 @@ void validate_found_member_room(NetFrontWork *, RoomEnterStep *);
 /* Phase 6 of the user search: going to the member found. It runs the current step: 0 and 1 ask whether to follow the
    member, 2 shows "Entering", 3 sends the request, 4 waits for the answer, 5 shows a failure and 6 checks the room
    before going in. In: w, the front end's work; m, the search's state (m->step the step). Out: -1, still running.
-   Runs every frame while the player goes to the member found (phase 6).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame while the player goes to the member found (phase 6). */
 s32 MemberJoin_Run(void *w, NetFriendMenu *m) {
     switch (m->step) {
     case 0:
@@ -657,12 +606,8 @@ s32 MemberJoin_Run(void *w, NetFriendMenu *m) {
    them in is 3 (foundPlaceKind; 3 is the only kind that lets a player follow), and the member is in an area (or on a
    floor) other than ours. Else 0. What level 2 and place kind 3 are called on screen is not yet worked out. In: w, the
    front end's work; m, passed but not used. Called when the join question is built and when the player confirms it.
-   Name: worked out from what it does.
 
-   Code note: it is "static" (only this file can call it), as in the original, so the rebuilt callers match.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Code note: it is "static" (only this file can call it), as in the original, so the rebuilt callers match. */
 static s32 MemberSearch_CanFollow(NetFrontWork *w, NetFriendMenu *m) {
     s32 r = 0;
     u16 level = w->foundLevel;
@@ -684,10 +629,7 @@ s32 MemberSearch_CanFollow(NetFrontWork *w, NetFriendMenu *m);
 /* Starts the join question ("Go to this member?"): two entries, cursor on the first. The menu's look comes from the
    lobby's menu tables: table 0x13 when the player can follow the member, table 0x15 when they cannot (its entries are
    not yet checked on screen). In: w, the front end's work; m, the search's state.
-   Runs for one frame before the question comes up.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs for one frame before the question comes up. */
 void MemberSearch_AskJoin(NetFrontWork *w, NetFriendMenu *m) {
     m->step++;
     m->sub = 0;
@@ -703,10 +645,7 @@ void MemberSearch_AskJoin(NetFrontWork *w, NetFriendMenu *m) {
 /* The join question's two entries: follow the member, or not. Left and right move the cursor. Confirm on the first
    entry follows the member (or buzzes when we cannot); confirm on the second goes back through the failure step. Cancel
    puts the cursor on the second entry. In: w, the front end's work; m, the search's state.
-   Runs every frame while the question is up.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame while the question is up. */
 void MemberJoin_MoveCursor(NetFrontWork *w, NetFriendMenu *m) {
     /* Left and right move between the two entries (button 0x80008 is right, CTRL_RIGHT 0x8 plus 0x80000; 0x40004 is
        left). */
@@ -754,9 +693,7 @@ typedef struct { u8 unk0; s8 unk1; u8 unk2; u8 pad3[0x15]; s32 unk18; } ObStepTi
 /* After the wait, shows "Entering" (message 0x34) for 46 frames (about 1.5 seconds) and goes on to the request step.
    In: w, not read; m, the search's state.
    Runs every frame of that wait, after the player chooses to follow.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void show_member_join_progress(void *w, ObStepTimer *p) {
     p->unk18--;
     if (p->unk18 <= 0) {
@@ -772,10 +709,7 @@ void UserSearch_RequestEnter(s32, u8 *);
 
 /* After the wait, asks the server to take us to the member's level, area and floor (UserSearch_RequestEnter), and goes
    on to the next step. In: the front end's work (passed on to the request); o, the search's state.
-   Runs for one frame after "Entering" shows.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs for one frame after "Entering" shows. */
 void request_found_member_join(s32 a0, u8 *o) {
     F(s32, o, 0x18)--;
     if (F(s32, o, 0x18) <= 0) {
@@ -788,9 +722,7 @@ void request_found_member_join(s32 a0, u8 *o) {
 /* Waits for the server's answer to the enter request. Failed: close the box and go to the failure step. Done: go on to
    the room check. In: w, not read; m, the search's state.
    Runs every frame until the server answers.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void poll_member_room_join_async_result(u8 *w, NetFriendMenu *m) {
     switch ((s8)get_member_lookup_async_result_byte(0)) {
     case 0:
@@ -818,10 +750,7 @@ void UserSearch_OpenMemberFloor(NetFrontWork *);
    front end's work; s, the search's state. Steps: 0 ask for the room's details; 1 wait; 2 check the room; 3 wait up to
    1,800 frames to get in; 4 to 8 show the refusal and leave the area; 9 open the floor list. Refusal messages: 0xAA not
    on a room screen or the member on no floor, 0xA5 another disc number, 0xA8 the room bars games run from the hard
-   disk, 0xA6 the room wants them, 0xA9 no way in.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   disk, 0xA6 the room wants them, 0xA9 no way in. */
 void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
     s32 attr;
     u32 disc;
@@ -875,12 +804,12 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
         w->unk974 = 0x708;
         break;
     case 3:
-        /* Step 3: the room's answer to our entry (the lobby work's byte unk979, set when the server answers): 0 we
+        /* Step 3: the room's answer to our entry (the lobby work's byte enterAnswer, set when the server answers): 0 we
            are in, 1 refused; or the time ran out. */
         w->unk974--;
-        if (w->unk979 == 0) {
+        if (w->enterAnswer == 0) {
             UserSearch_OpenMemberFloor(w);
-        } else if ((s8)(s32)w->unk979 == 1) {
+        } else if ((s8)(s32)w->enterAnswer == 1) {
             s->step = 4;
             s->msg = 0xA9;
         } else if (w->unk974 <= 0) {
@@ -936,10 +865,7 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
 /* The server's answer to the room details request (8). Done: the room check goes on. Failed: the join goes to its
    failure step and keeps the server's message. A late answer (the front end left, screen 6, or waits for another
    request) is ignored. In: res, the answer (0 done, 2 not finished yet, else failed).
-   Runs when the server answers.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the server answers. */
 void RoomDetails_TakeAnswer(NET_RES(res)) {
     NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)(u8)gNetFrontAwaitedRequest[0] == 8) {
@@ -966,10 +892,7 @@ void RoomDetails_TakeAnswer(NET_RES(res)) {
    0), moves the lobby's selection byte D_0062EB02 on one, and takes as ours the member's level and area that the
    search kept earlier (gMemberFoundLevel, gMemberFoundArea; this answer brings none). Failed: the error screen
    (mode 4). A late answer is ignored. In: res, the answer (0 done).
-   Runs when the server answers.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the server answers. */
 void MemberEnter_TakeAreaAnswer(NET_RES(res)) {
     NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x13) {
@@ -980,17 +903,14 @@ void MemberEnter_TakeAreaAnswer(NET_RES(res)) {
             ClassInfo_by39[0] = gMemberFoundLevel[0];
             gLobbyArea[0] = gMemberFoundArea[0];
         } else {
-            enter_screen_mode(4);
+            ConnEnded_Open(4);
         }
     }
 }
 
 /* Says whether the typed member ID is exactly 6 characters long: 1 yes, 0 no.
    Called from the user search's menu (UserSearch_RunMenu) when the player confirms "send a message" or "find"
-   (entries 2 and 3), which need an ID; a wrong length buzzes.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   (entries 2 and 3), which need an ID; a wrong length buzzes. */
 s32 UserSearch_IsIdLengthValid(NetFrontWork *w) {
     if (w->memberId[0] != 0 && strlen(w->memberId) == 6) {
         return 1;
@@ -1003,10 +923,7 @@ void Mail_RequestSend(char *, char *, void (*)(NET_RES_T));
 
 /* Sends the typed message to the typed member ID (request 0x1C). The answer comes to MessageSend_TakeAnswer. In: w, the
    front end's work.
-   Runs when the player confirms "send" on the message screen.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the player confirms "send" on the message screen. */
 void UserSearch_SendMessage(NetFrontWork *w) {
     w->step = 2;
     w->step2 = 0;
@@ -1019,10 +936,7 @@ void UserSearch_SendMessage(NetFrontWork *w) {
 
 /* The server's answer to the send message request (0x1C): notes 2 (sent) or 1 (failed, and keeps the server's message).
    A late answer is ignored. In: res, the answer (0 done).
-   Runs when the server answers.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the server answers. */
 void MessageSend_TakeAnswer(NET_RES(res)) {
     NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x1C) {
@@ -1042,10 +956,7 @@ void MemberSearch_TakeAnswer(NET_RES_T);
 
 /* Asks the server where the member with the typed ID is (request 0x1D). The answer comes to MemberSearch_TakeAnswer.
    In: w, the front end's work.
-   Runs once the "Searching" wait ends.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs once the "Searching" wait ends. */
 void UserSearch_RequestMember(NetFrontWork *w) {
     w->step = 2;
     w->step2 = 0;
@@ -1060,10 +971,7 @@ void cnLBS_Get_SerchUserPlaceMessage(u8 *);
 /* The server's answer to the member search (0x1D). Found: notes 2 and keeps the member's level, area, floor, place kind
    and message. Not found: notes 1 and keeps the server's message. A late answer is ignored. In: res, the answer (0
    found).
-   Runs when the server answers.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the server answers. */
 void MemberSearch_TakeAnswer(NET_RES(res)) {
     NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x1D) {
@@ -1086,10 +994,7 @@ void MemberEnter_TakeAnswer(NET_RES_T);
 
 /* Asks the server to take us to the member's level, area and floor (request 0x1E). The answer comes to
    MemberEnter_TakeAnswer. In: obj, the front end's work; o, not read.
-   Runs once the "Entering" wait ends.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs once the "Entering" wait ends. */
 void UserSearch_RequestEnter(s32 obj, u8 *o) {
     NetFrontWork *w = (NetFrontWork *)obj;
 
@@ -1097,7 +1002,7 @@ void UserSearch_RequestEnter(s32 obj, u8 *o) {
     w->step2 = 0;
     w->requestResult = 0;
     /* The room entry's answer: -1 not yet (validate_found_member_room waits on it). */
-    w->unk979 = -1;
+    w->enterAnswer = -1;
     start_request_timeout();
     w->awaitedRequest = 0x1E;
     LobbyReq_EnterLevels(w->foundLevel, w->foundArea, w->foundFloor, MemberEnter_TakeAnswer);
@@ -1105,10 +1010,7 @@ void UserSearch_RequestEnter(s32 obj, u8 *o) {
 
 /* The server's answer to the enter request (0x1E). Done: notes 2 and makes the member's level, area and floor ours.
    Failed: notes 1 and keeps the server's message. A late answer is ignored. In: res, the answer (0 done).
-   Runs when the server answers.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the server answers. */
 void MemberEnter_TakeAnswer(NET_RES(res)) {
     NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x1E) {
@@ -1129,10 +1031,7 @@ void MemberEnter_TakeAnswer(NET_RES(res)) {
 
 /* We are in: makes the member's level, area and floor ours, then opens the floor list (when the member is on no floor)
    or the room screen. In: w, the front end's work.
-   Runs once the room check has passed; the player sees the member's floor or room.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs once the room check has passed; the player sees the member's floor or room. */
 void UserSearch_OpenMemberFloor(NetFrontWork *w) {
     ClassInfo_by39[0] = w->foundLevel;
     gLobbyArea[0] = w->foundArea;
@@ -1145,10 +1044,7 @@ void UserSearch_OpenMemberFloor(NetFrontWork *w) {
 }
 
 /* Clears the match entry request's step and answer, ready for the next one.
-   Called before each match entry request, and when a saved member is deleted.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Called before each match entry request, and when a saved member is deleted. */
 void MatchEntry_Reset(void) {
     gMatchEntryStep = 0;
     gMatchEntryResult = 0;
@@ -1159,10 +1055,7 @@ void MatchEntry_TakeCancelAnswer();
 /* Takes the player out of the match they had entered (request 0x17). When the game runs it: every frame until it
    answers. In: w, the front end's work. Out: 0 while waiting, 1 done, -1 failed, 2 not on the room screen (screen 4).
    It clears the lobby work's byte 0x456 while the request runs and sets it to 1 when it ends (what reads it is not
-   yet worked out).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   yet worked out). */
 s32 MatchEntry_Cancel(s8 *w) {
     switch (gMatchEntryStep) {
     case 0:
@@ -1193,10 +1086,7 @@ void MatchEntry_TakeEnterAnswer();
 
 /* Puts the player into the room's match (request 0x16). When the game runs it: every frame until it answers. In: w, the
    front end's work. Out: 0 while waiting, 1 done, -1 failed, 2 not on the room screen (screen 4). It sets the lobby
-   work's byte 0x456 to 1 when it ends (what reads it is not yet worked out).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   work's byte 0x456 to 1 when it ends (what reads it is not yet worked out). */
 s32 MatchEntry_Enter(s8 *w) {
     switch (gMatchEntryStep) {
     case 0:
@@ -1225,10 +1115,7 @@ s32 MatchEntry_Enter(s8 *w) {
 
 /* The server's answer to the match entry request (0x16): moves MatchEntry_Enter on with 1 (done) or -1 (failed). A late
    answer is ignored. In: res, the answer (0 done).
-   Runs when the server answers.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the server answers. */
 void MatchEntry_TakeEnterAnswer(NET_RES(res)) {
     NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x16) {
@@ -1245,10 +1132,7 @@ void MatchEntry_TakeEnterAnswer(NET_RES(res)) {
 
 /* The server's answer to the match cancel request (0x17): moves MatchEntry_Cancel on with 1 (done) or -1 (failed). A
    late answer is ignored. In: res, the answer (0 done).
-   Runs when the server answers.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the server answers. */
 void MatchEntry_TakeCancelAnswer(NET_RES(res)) {
     NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x17) {
@@ -1264,12 +1148,9 @@ void MatchEntry_TakeCancelAnswer(NET_RES(res)) {
 }
 
 /* The member page: adds players from the chat to the friend list. When the game runs it: every frame while the page is
-   open. When the page ends it goes back to the screen it came from: the room list (screen 14), the room (screen 4), or
-   else the lobby list (step 4) when it was open, otherwise that screen's first step. In: w, the front end's work
-   (w[0xE] the step).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   open. When the page ends it goes back to the screen it came from: the room's member screen before a match (screen
+   14), the room (screen 4), or else the lobby list (step 4) when it was open, otherwise that screen's first step. In:
+   w, the front end's work (w[0xE] the step). */
 void run_member_page(u8 *w) {
     switch (*(s8 *)(w + 0xE)) {
     case 0:
@@ -1281,8 +1162,8 @@ void run_member_page(u8 *w) {
         /* Step 1: run the page until it ends (MemberPage_AddFriends gives 0). */
         if (MemberPage_AddFriends(w) == 0) {
             w[1] = 0;
-            /* Back to the room list (screen 14) at the room picked: its cursor (byte 0x8D6) and choice (0x8D8) at 0,
-               its first row shown (0x8D7) at the room picked (byte 0x448). */
+            /* Back to the room's member screen (screen 14) at the member picked: its cursor (byte 0x8D6) and choice
+               (0x8D8) at 0, its first row shown (0x8D7) at the member picked (byte 0x448). */
             if (*(s8 *)w == 0xE) {
                 w[0xE] = 3;
                 w[0xF] = 0;
@@ -1317,9 +1198,7 @@ void run_member_page(u8 *w) {
    search menu with the cursor on its fourth entry, "find" (entry 3, counting from 0). In: screen, the front end's
    work; m, the search's state.
    Runs every frame while the reason shows.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void show_join_failure(NetFrontWork *screen, NetFriendMenu *m) {
     switch (m->sub) {
     case 0:
@@ -1360,10 +1239,7 @@ void show_join_failure(NetFrontWork *screen, NetFriendMenu *m) {
 
 /* The message screen's typing step: the on-screen keyboard for the message (up to 96 characters). Confirm or cancel
    closes it and goes back to the three-way choice. In: screen, the front end's work; m, the search's state.
-   Runs every frame while the keyboard is up.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame while the keyboard is up. */
 void MessageEntry_TypeText(NetFrontWork *screen, NetFriendMenu *m) {
     switch (m->sub) {
     case 0:
@@ -1391,14 +1267,10 @@ void MessageEntry_TypeText(NetFrontWork *screen, NetFriendMenu *m) {
 }
 
 /* Puts up the user search's header: the parts in list kind (0 the menu, 1 the saved member list), each at its
-   place on screen; the list ends with a negative entry. Then the header's title part and the dark backdrop. (Our
-   name says "room header"; it builds this screen's header the way the room screens build theirs.)
+   place on screen; the list ends with a negative entry. Then the header's title part and the dark backdrop.
    In: the first value is not used; kind, which list.
-   Runs when the user search's menu or saved member list opens.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-void RoomHeader_MakeWidgets(u8 *unused, int kind) {
+   Runs when the user search's menu or saved member list opens. */
+void UserSearch_MakeWidgets(u8 *unused, int kind) {
     u8 *entry = kUserSearchHeaderParts[kind];
     u8 *w;
 
@@ -1435,9 +1307,7 @@ void RoomHeader_MakeWidgets(u8 *unused, int kind) {
    search menu. In:
    screen, the front end's work; m, the search's state.
    Runs every frame while the list is up.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void navigate_saved_members(u8 *screen, NetFriendMenu *m) {
     /* With names saved: move the row cursor, and the choice in the row's menu. */
     if (m->rowCount != 0) {
@@ -1459,7 +1329,7 @@ void navigate_saved_members(u8 *screen, NetFriendMenu *m) {
         m->sub = 0;
         m->cursor = 0;
         clear_overlay_callback_pool();
-        RoomHeader_MakeWidgets(screen, 0);
+        UserSearch_MakeWidgets(screen, 0);
         spawn_menu_widgets_from_table(0x10, 0, &m->cursor, 4);
     }
 }
@@ -1467,10 +1337,7 @@ void navigate_saved_members(u8 *screen, NetFriendMenu *m) {
 /* The message screen's three-way choice: send (entry 0), type the text (entry 1), or go back (entry 2). Confirm opens
    the entry after a wait; cancel moves the cursor to "back". In: screen, the front end's work; m, the search's
    state.
-   Runs every frame while the choice is up.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame while the choice is up. */
 void MessageEntry_Choose(u8 *screen, NetFriendMenu *m) {
     switch (m->sub) {
     case 0:
@@ -1519,9 +1386,7 @@ void MessageEntry_Choose(u8 *screen, NetFriendMenu *m) {
    comment as the member to look up and goes back to the search menu. Choice 1 goes on to step 3 (delete the friend).
    In: screen, the front end's work; m, the search's state.
    Runs every frame of the wait after a pick.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void apply_saved_member_selection(u8 *screen, NetFriendMenu *m) {
     m->wait--;
     if (m->wait < 0) {
@@ -1539,7 +1404,7 @@ void apply_saved_member_selection(u8 *screen, NetFriendMenu *m) {
             m->sub = 0;
             m->cursor = 0;
             clear_overlay_callback_pool();
-            RoomHeader_MakeWidgets(screen, 0);
+            UserSearch_MakeWidgets(screen, 0);
             spawn_menu_widgets_from_table(0x10, 0, &m->cursor, 4);
             break;
         case 1:
@@ -1555,12 +1420,10 @@ void apply_saved_member_selection(u8 *screen, NetFriendMenu *m) {
 s32 dispatch_member_lookup_phases(s8 *, NetFriendMenu *);
 
 /* Runs the user search each frame while it is open. The first frame clears its state; then its phases run until one
-   answers -2 (the player backed out). It then goes back to the screen it was opened from: the room (screen 4), the room
-   list (screen 14), or else the lobby list (step 4) when it was open, otherwise that screen's first step. In: o, the
-   front end's work (o[0xE] the step; the search's state at 0x8D0).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   answers -2 (the player backed out). It then goes back to the screen it was opened from: the room (screen 4), the
+   room's member screen before a match (screen 14), or else the lobby list (step 4) when it was open, otherwise that
+   screen's first step. In: o, the front end's work (o[0xE] the step; the search's state at 0x8D0).
+   Name: from a fan's label list. */
 void service_member_lookup_modal(u8 *o) {
     s8 *w = (s8 *)o;
 
@@ -1584,8 +1447,8 @@ void service_member_lookup_modal(u8 *o) {
                 w[0x10] = 0;
                 w[0x11] = 0;
             } else if (w[0] == 0xE) {
-                /* Back to the room list (screen 14) at the room picked: its cursor (byte 0x8D6) and choice (0x8D8)
-                   at 0, its first row shown (0x8D7) at the room picked (byte 0x448). */
+                /* Back to the room's member screen (screen 14) at the member picked: its cursor (byte 0x8D6) and choice
+                   (0x8D8) at 0, its first row shown (0x8D7) at the member picked (byte 0x448). */
                 w[0xE] = 3;
                 w[0xF] = 0;
                 w[0x10] = 0;
@@ -1623,9 +1486,7 @@ s32 UserSearch_RunMenu();
 /* Runs the user search's current phase (m->screen): 0 set up, 1 the menu, 2 the saved member list, 3 the ID keyboard, 4
    the message, 5 the search, 6 the join. In: screen, the front end's work; m, the search's state. Out: the phase's
    answer: -2 when the player backed out, else -1.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 dispatch_member_lookup_phases(s8 *screen, NetFriendMenu *m) {
     switch (m->screen) {
     case 0:
@@ -1646,10 +1507,10 @@ s32 dispatch_member_lookup_phases(s8 *screen, NetFriendMenu *m) {
     return -1;
 }
 
-/* The parts of the user search's header (RoomHeader_MakeWidgets): for its menu, then for the saved member list. Each
+/* The parts of the user search's header (UserSearch_MakeWidgets): for its menu, then for the saved member list. Each
    has its picture, place, a byte not known yet, its own number, and its task. Picture -1 ends a list. */
 NetRowDef D_005E9B10[5] = {
-    { 0x71, 0, 0, 0, { 0, 0 }, (s32)MailView_Draw },
+    { 0x71, 0, 0, 0, { 0, 0 }, (s32)UserSearch_DrawTexts },
     { 0x7E, 0, 0, 0, { 0, 0 }, (s32)FriendWidget_Light },
     { 0x7F, 0, 0, 1, { 0, 0 }, (s32)FriendWidget_Light },
     { 0x80, 0, 0, 2, { 0, 0 }, (s32)FriendWidget_Light },

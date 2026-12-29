@@ -4,10 +4,7 @@
    '?' or '#' parts. A relative address (a link with only a path) is read against the page's own address or its base
    address. The online lobby shows pages from Capcom's server in its own small browser.
 
-   Mostly from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_urls.c.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Mostly from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_urls.c. */
 
 /* BsUrlSet (Capcom's name) keeps Monster Hunter 2's name here: its callers in browser_steps declare it with other
    argument types (they pass the browser work's urlWork block, not a BrowserWork). */
@@ -15,8 +12,6 @@
 
 #include "capcom/common_9.h"
 #include "capcom/browser.h"
-#include "capcom/lobby_globals.h"
-#include "capcom/nethttp.h"
 #include "netwk_browser.h"
 #include "collection_f2.h"
 #include "open_source_newlib_decls.h"
@@ -34,9 +29,7 @@ static char *bs_url_extension(char *start, char *end);
 
 /* Compares two web addresses (URLs), as strncmp does over an address's longest length (BROWSER_URL_LEN): 0 when they
    are the same. The browser uses it to find a page or picture it already has. Name: from Monster Hunter 1's decomp
-   (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (mh1-xbox). */
 // src: MH2 0x00730A90
 // src: MH1 0x005E8890
 s32 BsUrlCompare_SS(const char *url, const char *other) {
@@ -45,9 +38,7 @@ s32 BsUrlCompare_SS(const char *url, const char *other) {
 
 /* Copies a web address, cut to BROWSER_URL_LEN - 1 letters and always ended with a 0 byte. Name: from Monster Hunter
    1's decomp (mh1-xbox).
-   Called whenever the lobby's web browser keeps an address: a page asked for, a base address, a cached picture.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called whenever the lobby's web browser keeps an address: a page asked for, a base address, a cached picture. */
 // src: MH2 0x00730AA0
 // src: MH1 0x005E88A0
 void BsUrlCopy_SS(char *dst, const char *src) {
@@ -55,11 +46,9 @@ void BsUrlCopy_SS(char *dst, const char *src) {
     dst[BROWSER_URL_LEN - 1] = 0;
 }
 
-/* Points the browser work's address at url (its callers pass gBrowserWork), so the browser loads that page next. Name:
-   from Monster Hunter 2's decomp.
-   Called when the browser asks for a page's pictures.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Points the browser work's address at url (its callers pass gBrowserWork->urlWork), so the browser loads that page
+   next. Name: from Monster Hunter 2's decomp.
+   Called when the browser asks for a page's pictures. */
 // src: MH2 0x00730AD0
 void Browser_SetUrl(BrowserWork *w, char *url) {
     w->url = url;
@@ -68,28 +57,21 @@ void Browser_SetUrl(BrowserWork *w, char *url) {
 /* BsUrlBaseSet: Bs stands for lobby web browser.
    Sets the base address that a page's relative links (ones without the server's name) are read against.  The page
    builder sets it from the page's own base address (adding_page_items.c). Name: from Monster Hunter 1's symbols.
-   Called when a page sets its base address.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called when a page sets its base address. */
 void BsUrlBaseSet(char *url) {
     Url_ClearBase();
     BsUrlCopy_SS((char *)gBrowserWork->baseUrl, url);
 }
 
-/* Clears the base address (256 bytes), so relative links go against the page's own address again. Name: worked out from
-   what it does.
-   Called when the browser starts and when it reads a new page.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Clears the base address (256 bytes), so relative links go against the page's own address again.
+   Called when the browser starts and when it reads a new page. */
 void Url_ClearBase(void) {
     memset(gBrowserWork->baseUrl, 0, 0x100);
 }
 
 /* Answers the end of an address's path: its '?' (the start of the page's questions to the server), its '#' (a place on
    the page) or its end. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called while the browser reads an address.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called while the browser reads an address. */
 // src: MH2 0x00730B40
 // src: MH1 0x005E8940
 static char *bs_url_end(char *pos) {
@@ -100,10 +82,8 @@ static char *bs_url_end(char *pos) {
 }
 
 /* Answers the last '/' before end, or NULL when there is none from start on: the end of an address's folder. Name:
-   worked out from what it does (first given by the PAL server project's labels).
-   Called while the browser reads an address.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   from the PAL server project's labels.
+   Called while the browser reads an address. */
 static char *Url_FindLastSlash(char *start, char *end) {
     while (*--end != '/') {
         if (end <= start) {
@@ -114,9 +94,7 @@ static char *Url_FindLastSlash(char *start, char *end) {
 }
 
 /* Answers the first '/' from pos up to end, or NULL. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called while the browser reads an address.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called while the browser reads an address. */
 // src: MH2 0x00730D60
 // src: MH1 0x005E8B50
 static char *bs_url_slash(char *pos, char *end) {
@@ -129,9 +107,7 @@ static char *bs_url_slash(char *pos, char *end) {
 }
 
 /* Answers the first "//" from pos up to end, or NULL. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called while the browser reads an address.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called while the browser reads an address. */
 // src: MH2 0x00730DB0
 // src: MH1 0x005E8BA0
 static char *bs_url_slash_slash(char *pos, char *end) {
@@ -144,9 +120,7 @@ static char *bs_url_slash_slash(char *pos, char *end) {
 }
 
 /* Answers the first "/./" ("this folder") from pos up to end, or NULL. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called while the browser reads an address.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called while the browser reads an address. */
 // src: MH2 0x00730E10
 // src: MH1 0x005E8C00
 static char *bs_url_dot_slash(char *pos, char *end) {
@@ -164,9 +138,7 @@ static char *bs_url_dot_slash(char *pos, char *end) {
    looking and `end` is where the address stops. Gives the place of the first "/../", or NULL ("nowhere") when there
    is none.
    Called while the browser reads an address.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00730E80
 // src: MH1 0x005E8C70
 static char *bs_url_dot_dot_slash(char *pos, char *end) {
@@ -184,9 +156,7 @@ static char *bs_url_dot_dot_slash(char *pos, char *end) {
    against that; then takes out doubled '/' and every "/../" ("up one folder") and "/./" ("this folder"). For other
    kinds of address than http, a "../" at the start of the path is kept. Answers the address, or NULL for a
    "javascript:" link or an address it cannot use. The browser runs it on every page and picture it asks for.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 char *BsUrlParse(char *base, char *url)
 {
     char *pos;
@@ -264,9 +234,7 @@ char *BsUrlParse(char *base, char *url)
 
 /* Answers the last '.' of the address's last part (the file name's extension, as in ".png"), looking back from p, or
    NULL when the last part has none. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called while the browser reads an address, to tell what kind of file it names.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called while the browser reads an address, to tell what kind of file it names. */
 // src: MH1 0x005E89E0
 static char *bs_url_extension(char *base, char *p) {
     while (*--p != '/') {
@@ -280,11 +248,9 @@ static char *bs_url_extension(char *base, char *p) {
     return 0;
 }
 
-/* Answers where the path of address p starts: after "file://" for a file address, else at the first '/' after the "//"
-   (past the server's name); NULL when there is none. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called while the browser reads an address.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Answers where the path of address p starts: at the last '/' of "file://" for a file address, else at the first '/'
+   after the "//" (past the server's name); NULL when there is none. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Called while the browser reads an address. */
 // src: MH1 0x005E8A50
 static char *bs_url_path(char *p, char *end) {
     int st = 0;
@@ -324,9 +290,7 @@ static char *bs_url_path(char *p, char *end) {
 
 /* Answers what kind of file url names, by its extension, upper or lower case: URL_TYPE_HTML (".htm", ".html", a page),
    _PNG, _BMP (pictures), _MMBBIN, or URL_TYPE_NONE. The browser uses it to pick how to load what it asks for. Name:
-   worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   from the PAL server project's labels. */
 s32 Url_ExtToContentType(char *url)
 {
     char *end = bs_url_end(url);
@@ -363,10 +327,7 @@ s32 Url_ExtToContentType(char *url)
 
 /* Makes url whole in place: a relative url gets base's folder (or base's server, for a url starting with '/') in front;
    a folder (isBase, no file name) and a bare server name get a closing '/'. Answers url, or NULL when base cannot be
-   used or the address would pass 255 letters. BsUrlParse uses it. Name: worked out from what it does (first given by
-   the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   used or the address would pass 255 letters. BsUrlParse uses it. Name: from the PAL server project's labels. */
 char *Url_ResolveRelative(char *base, char *url, s32 isBase)
 {
     s32 scheme = BsUrlSchemeGet(url);

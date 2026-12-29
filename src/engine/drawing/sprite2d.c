@@ -11,9 +11,7 @@
        is), then the projection (nearer things bigger).
      - the GS takes colours 0 to 128 (128 full), not 0 to 255.
    Most come in pairs: the "Game" ones take the game's pixel coordinates (through flPS2ConvScreenX and Y), the "Screen"
-   ones a fixed 640 by 448 screen (scaled to the display's width here).
-   Games: Both games.
-   Versions: Japanese. */
+   ones a fixed 640 by 448 screen (scaled to the display's width here). */
 #include "system.h"
 #include "ps2mem.h"
 #include "sprite2d.h"
@@ -127,7 +125,7 @@ void flPS2CheckUV(s16 *t, u16 *u, u16 *v);
 #define PRIM_RGBAQ(c, q)                                                                                               \
     ((u64)(((c) >> 16) & 0xFF) | ((u64)(((c) >> 8) & 0xFF) << 8) | ((u64)((c) & 0xFF) << 16) |                         \
      ((u64)(((c) >> 24) & 0xFF) << 24) | ((u64)(q) << 32))
-/* XYZ2 from screen coordinates, at the far end of the depth range. */
+/* XYZ2 from screen coordinates, at the near end of the depth range. */
 #define PRIM_XYZ(x, y)                                                                                                 \
     (((u64)(u32)flPs2State.zMax << 32) |                                                                               \
      (((flPs2State.offsetX + (s16)(x)) << 4) | ((u64)((flPs2State.offsetY + (s16)(y)) << 4) << 16)))
@@ -151,9 +149,7 @@ void flPS2CheckUV(s16 *t, u16 *u, u16 *v);
    the frame's temporary memory and queues it for the copier that feeds the chip (DMA). Returns 1. Every flat rectangle,
    triangle, sprite and line of the menus, map and effects goes out through it (Prim_Sprite, Browser_EmitSolidRect and
    the drawing functions below), many times a frame.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00175120
 s32 flPS2psAddQueue(u32 *pkt) {
     s32 n = (pkt[0] & 0x7FFF) + 1;
@@ -170,9 +166,7 @@ s32 flPS2psAddQueue(u32 *pkt) {
 /* Answers 1 when a point (x, y, z), after the screen's offset, is inside the graphics chip's 4096 by 4096 drawing area
    and its depth range (0 to gSysZMax, the depth record's top), else 0 (the point would wrap round and draw in the wrong
    place). Asked by Sprite2D_DrawRectGame and project_and_emit_gouraud_line for each corner.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 static s32 test_offset_xy_in_gs_range(f32 x, f32 y, f32 z) {
     s32 lim = 0xFFF;
 
@@ -198,10 +192,8 @@ static s32 test_offset_xy_in_gs_range(f32 x, f32 y, f32 z) {
 
 /* Draws a flat rectangle of one colour between two corners (x0, y0) and (x1, y1) in game pixels (the dots of the game's
    own screen, before flPS2ConvScreenX and Y turn them into the chip's). Returns 0 when a corner is outside the chip's
-   drawing area, else 1 (also when drawing is off). Used for the map screen, the item lists and the title's colour grid.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   drawing area, else 1 (also when drawing is off). Used for the map screen, the item lists and the title's colour
+   grid. */
 // src: mh1-xbox flps0.c flps0002
 s32 Sprite2D_DrawRectGame(Rect2D *r) {
     u32 c;
@@ -241,10 +233,7 @@ s32 Sprite2D_DrawRectGame(Rect2D *r) {
 
 /* Draws a rectangle filled with part of the current picture, in game pixels, from a sprite record: the picture's
    corners (u0, v0) top left and (u1, v1) bottom right, laid over the box at x, y of size w by h. The picture's corners
-   are not kept inside the picture. Used for the online screens' overlay boxes (draw_overlay_rectangles).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   are not kept inside the picture. Used for the online screens' overlay boxes (draw_overlay_rectangles). */
 // src: mh1-xbox flps0.c flps0008
 s32 Sprite2D_DrawTexRectGame(Sprite2D *s) {
     u32 c;
@@ -281,9 +270,7 @@ s32 Sprite2D_DrawTexRectGame(Sprite2D *s) {
 
 /* Draws a single-colour triangle from three points in game pixels. Used for the doors on the map screen
    (Map_DrawDoors).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: mh1-xbox flps0.c flps0009
 s32 emit_flat_screen_triangle(FlatTri2D *t) {
     u32 c;
@@ -319,10 +306,7 @@ s32 emit_flat_screen_triangle(FlatTri2D *t) {
 }
 
 /* Draws a triangle filled with the current picture from three points in game pixels, each with its place in the picture
-   (u across, v down) kept inside the picture (flPS2CheckUV). Used by the map screen (Map_DrawScreen).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (u across, v down) kept inside the picture (flPS2CheckUV). Used by the map screen (Map_DrawScreen). */
 // src: mh1-xbox flps0.c flps000C
 s32 Sprite2D_DrawTexTriGame(TexTri2D *t) {
     FlTexture *tex;
@@ -365,10 +349,8 @@ s32 Sprite2D_DrawTexTriGame(TexTri2D *t) {
 
 /* Draws a flat sprite (a rectangle of one colour that faces the screen) between two corners given as numbers with a
    decimal point (floats) in game pixels, with a depth each. q0, the colour's Q value (1 over the distance), goes in
-   with the colour. Used for effects' flat pictures (draw_picture_with_texture, Points_RotateAboutCenter).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   with the colour. Used for effects' flat pictures (draw_picture_with_texture).
+   Name: from a fan's label list. */
 // src: mh1-xbox flps0.c flps0D00
 s32 emit_float_screen_sprite(Sprite3D *l) {
     u32 c;
@@ -405,10 +387,8 @@ s32 emit_float_screen_sprite(Sprite3D *l) {
 
 /* Draws a sprite filled with a picture between two corners given as numbers with a decimal point (floats) in game
    pixels, with a depth each. They are moved into the chip's screen places here, not by flPS2ConvScreenFX/FY. Used for
-   effects' flat pictures (draw_picture_with_texture, Points_RotateAboutCenter).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   effects' flat pictures (draw_picture_with_texture).
+   Name: from a fan's label list. */
 // src: mh1-xbox flps0.c flps0F00
 s32 emit_float_textured_sprite(TexSprite3D *s) {
     u32 c;
@@ -465,10 +445,8 @@ s32 emit_float_textured_sprite(TexSprite3D *s) {
 /* Draws a line between two points of the 3D world, its colour blending from one end's to the other's. Returns 0 when an
    end is off the drawing area (nothing is drawn), else 1 (also when drawing is off). Used by the debug drawing of a
    model's axes (draw_unit_axes); players do not see it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
-// src: mh1-xbox flps0.c flps1300
+   Name: from a fan's label list. */
+// src: mh1-xbox flps0.c, after flps1300 (it has no line shaded from end to end)
 s32 project_and_emit_gouraud_line(WorldLine *l) {
     u32 c;
     f32 x;
@@ -523,10 +501,8 @@ s32 project_and_emit_gouraud_line(WorldLine *l) {
 }
 
 /* Draws a sprite of one colour in the 3D world, between two corner points (v0 and v1), put on the screen through the
-   matrices. Used for effects' flat pictures in the world (draw_picture_with_texture, Points_RotateAboutCenter).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   matrices. Used for effects' flat pictures in the world (draw_picture_with_texture).
+   Name: from a fan's label list. */
 // src: mh1-xbox flps0.c flps1300
 s32 project_and_emit_flat_sprite(WorldSprite *l) {
     u32 c;
@@ -574,10 +550,8 @@ s32 project_and_emit_flat_sprite(WorldSprite *l) {
 }
 
 /* Draws a sprite filled with a picture in the 3D world, between two corner points (v0 and v1), put on the screen
-   through the matrices. Used for effects' pictures in the world (draw_picture_with_texture, Points_RotateAboutCenter).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   through the matrices. Used for effects' pictures in the world (draw_picture_with_texture).
+   Name: from a fan's label list. */
 // src: mh1-xbox flps0.c flps1400
 s32 project_and_emit_textured_sprite(TexWorldSprite *s) {
     u32 c;
@@ -633,10 +607,8 @@ s32 project_and_emit_textured_sprite(TexWorldSprite *s) {
 }
 
 /* Draws a triangle filled with a picture in the 3D world, its colours blending between its corners (Gouraud shading).
-   Returns 1. Used for effects' pictures in the world (draw_picture_with_texture, Points_RotateAboutCenter).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Returns 1. Used for effects' pictures in the world (draw_picture_with_texture).
+   Name: from a fan's label list. */
 // src: mh1-xbox flps0.c flps1600
 s32 project_textured_triangle_packet(WorldTri *t) {
     u32 c;
@@ -707,9 +679,7 @@ s32 project_textured_triangle_packet(WorldTri *t) {
    strength, and above 128 brightens): 255 becomes 128, others are halved and a part that is not 0 stays at least 1.
    Only the alpha (how see-through) when alphaOnly is not 0, every part when 0. Used by every flat drawing that takes a
    colour (Prim_Sprite, Browser_EmitSolidRect, the drawings in this file and others).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 u32 convert_color_to_half_intensity(u32 c, s32 alphaOnly) {
     u8 b[4];
     s32 i;
@@ -750,10 +720,7 @@ u32 convert_color_to_half_intensity(u32 c, s32 alphaOnly) {
 #endif
 
 /* Draws a flat rectangle of one colour given in 640 by 448 screen units, its x scaled to the display's width. The
-   fades, the brightness tint, the backdrop and many menu boxes use it (28 callers), every frame they show.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   fades, the brightness tint, the backdrop and many menu boxes use it (28 callers), every frame they show. */
 s32 Sprite2D_DrawRectScreen(Rect2D *r) {
     PACKET_POINTER
     s32 ox;
@@ -795,11 +762,11 @@ s32 Sprite2D_DrawRectScreen(Rect2D *r) {
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
     PACKET_START();
     c = convert_color_to_half_intensity(r->color, 1);
-    /* Packed as the chip wants it: red, green, blue, the see-through level, then 1.0 (its Q value) in the top half. */
+    /* Packed as the chip wants it: red, green, blue, the see-through level, then the whole number 1 as its Q bits. */
     PACKET_WORD(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16) |
                                    ((u64)((c >> 24) & 0xFF) << 24)) |
                                   ((u64)1 << 32);
-    /* The two corners, at the far end of the depth range (ZMAX_ABS). */
+    /* The two corners, at the near end of the depth range (ZMAX_ABS). */
     PACKET_WORD(0x70000030) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x0 | ((s64)y0 << 16));
     PACKET_WORD(0x70000038) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x1 | ((s64)y1 << 16));
     /* Send the finished packet to the chip's queue. */
@@ -812,10 +779,7 @@ s32 Sprite2D_DrawRectScreen(Rect2D *r) {
    and a dot that fails still writes its depth, so this clears only the depth (how far away each dot is). Mode 1 (test
    setting 0x30003) lets every dot through, so it clears the colour too. Used when the screen is cleared before the
    fades and menus draw (FullFade_ClearAndDraw and others). Any other mode does nothing. Returns 0 (its siblings return
-   1).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   1). */
 s32 Sprite2D_FillScreenRect(u8 mode, u32 c) {
     switch (mode) {
     case 0:
@@ -841,10 +805,7 @@ s32 Sprite2D_FillScreenRect(u8 mode, u32 c) {
 
 /* Draws a rectangle filled with the current picture in 640 by 448 screen units; the picture's corners (u, v) are not
    kept inside the picture. Most of the menus' pictures are drawn with it (34 callers: the start-up notices, the
-   COLLECTION, the lobby).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   COLLECTION, the lobby). */
 s32 Sprite2D_DrawTexRectScreen(Sprite2D *s) {
     PACKET_POINTER
     s32 ox;
@@ -884,7 +845,7 @@ s32 Sprite2D_DrawTexRectScreen(Sprite2D *s) {
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
     PACKET_START();
     c = convert_color_to_half_intensity(s->color, 0);
-    /* Packed as the chip wants it: red, green, blue, the see-through level, then 1.0 (its Q value) in the top half. */
+    /* Packed as the chip wants it: red, green, blue, the see-through level, then the whole number 1 as its Q bits. */
     PACKET_WORD(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
                                    ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) |
                                   ((u64)1 << 32);
@@ -900,10 +861,7 @@ s32 Sprite2D_DrawTexRectScreen(Sprite2D *s) {
 
 /* Draws a triangle filled with the current picture in 640 by 448 screen units; the picture's corners (u, v) are not
    kept inside the picture. Used for the pictures of the network and title choice screens (NetSelect_DrawPictures,
-   draw_select_pictures).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   draw_select_pictures). */
 s32 Sprite2D_DrawTexTriScreen(Tri2D *t) {
     PACKET_POINTER
     s32 ox;
@@ -952,7 +910,7 @@ s32 Sprite2D_DrawTexTriScreen(Tri2D *t) {
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
     PACKET_START();
     c = convert_color_to_half_intensity(t->color, 0);
-    /* Packed as the chip wants it: red, green, blue, the see-through level, then 1.0 (its Q value) in the top half. */
+    /* Packed as the chip wants it: red, green, blue, the see-through level, then the whole number 1 as its Q bits. */
     PACKET_WORD(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16) |
                                    ((u64)((c >> 24) & 0xFF) << 24)) |
                                   ((u64)1 << 32);
@@ -975,14 +933,11 @@ typedef struct {
     u32 color[4];       /* 0x08: top left, top right, bottom left, bottom right */
 } GradientRect2D;
 
-/* XYZ2 from coordinates already in the GS's 1/16 pixels, at the far end of the depth range. */
+/* XYZ2 from coordinates already in the GS's 1/16 pixels, at the near end of the depth range. */
 #define PRIM_XYZ_FIXED(x, y) (((u64)(u32)ZMAX_ABS << 32) | ((s64)(x) | ((s64)(y) << 16)))
 
 /* Draws a screen rectangle (640 by 448 screen units) shaded between four corner colours. Used for the menus' shaded
-   boxes (MenuText_DrawGradientBoxes, draw_shaded_boxes).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   boxes (MenuText_DrawGradientBoxes, draw_shaded_boxes). */
 s32 Sprite2D_DrawGradientRect(GradientRect2D *r) {
     PACKET_POINTER
     s32 ox;
@@ -1004,8 +959,8 @@ s32 Sprite2D_DrawGradientRect(GradientRect2D *r) {
     flPS2_Mem_move16_16A((u128 *)gScreenGradientRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
     /* The chip's drawing space is 4096 (0x1000) dots each way and the picture sits in its middle: ox and oy are the
        picture's top-left corner there, in sixteenths of a dot (the chip's unit). Screen units are 640 by 448: x is
-       scaled to the display's real width (sx), and with one field (every other line) at a time the heights are halved.
-       */
+       scaled to the display's real width (scale), and with one field (every other line) at a time the heights are
+       halved. */
     ox = (0x1000 - DRAWN_WIDTH) / 2 << 4;
     oy = (0x1000 - DRAWN_HEIGHT) / 2 << 4;
     scale = (f32)DRAWN_WIDTH / 640.0f;

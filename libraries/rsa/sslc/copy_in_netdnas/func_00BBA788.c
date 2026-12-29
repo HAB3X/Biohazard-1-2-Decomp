@@ -12,8 +12,7 @@
    - public key, private key: the two halves of a key pair: anyone can scramble or check with the public one; only the
      private one's holder can unscramble or sign.
    - lock: a mark that stops two jobs changing the same record at once.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006F0A40 func_006E0178
@@ -31,9 +30,7 @@ extern char D_007770E0[];                  /* "./evp/../evp/p_lib.c" */
    key records' lock so no other job changes the count at the same time, and frees the key's parts and the record when
    no user is left.
    Likely library name: EVP_PKEY_free (SSLeay's p_lib.c function, with the user count in the same place).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BBA788.c func_00BBA788
 void func_006EA778(EVP_PKEY *pkey) {
     if (pkey != 0) {

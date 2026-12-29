@@ -3,15 +3,12 @@
    themselves), and the opening and closing of cells when a page leaves tags out. A cell's pen is the place where its
    next word goes. A ROWSPAN cell reaches down over several rows, a COLSPAN cell across several columns; the cells it
    covers are kept as a chain (spanPrev, spanNext) that carries it on. Words used: the measuring pass finds each cell's
-   least width (minW, its longest word) and widest (maxW, all on one line); the layout and drawing passes then place and
-   draw (parser.c). Sizes are in dots on the screen.
+   least width (minW, its widest letter, picture or box) and widest (maxW, all on one line); the layout and drawing
+   passes then place and draw (parser.c). Sizes are in dots on the screen.
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/layout_cells.c.
 
-   The names are those projects'; a #define gives the one the game's symbol lists use.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   Most names are those projects'; a #define gives the one the game's symbol lists use. */
 #define Layout_RowSpanCell check_rowspan_sub
 #define Layout_OpenCell SetTableData
 #define Layout_BeforeOpen chack_TableTagClose
@@ -46,9 +43,7 @@ s32 Layout_RowSpanCells(HtmlCell *prev, HtmlCell *row);
 
 /* Answers the number of the first (top) cell of a ROWSPAN chain, found by following each cell's link to the one
    above. Runs while a row of a page's table is laid out (Layout_RowSpanCell calls it). The "End" in the name is the
-   chain's top end. Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   chain's top end. Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x0074D4F0
 u8 Layout_CellChainEnd(HtmlCell *cell) {
     u16 i;
@@ -62,16 +57,14 @@ u8 Layout_CellChainEnd(HtmlCell *cell) {
 /* Fills a cell of a row that a cell above reaches down into (ROWSPAN): it takes that cell's place, width and span, and
    is closed at once. Returns 0, or -1 when no table is open. Runs on every pass as the browser lays out a table row
    that sits under a ROWSPAN cell (open_cells_spanned_from_above and continue_rowspan_cells call it).
-   Name: from Monster Hunter 2's decomp; the game's symbol lists call it check_rowspan_sub (the #define at the top).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp; the game's symbol lists call it check_rowspan_sub (the #define at the top). */
 // src: MH2 0x0074D540
 s32 Layout_RowSpanCell(HtmlCell *cell, HtmlCell *row, HtmlCell *prev) {
     u8 end;
     HtmlCell *first;
 
     /* Measuring: join the chain, one row less to go. */
-    if (gHtml->measure == HTML_PASS_MEASURE) {
+    if (gHtml->pass == HTML_PASS_MEASURE) {
         cell->rowSpan = prev->rowSpan - 1;
         cell->colSpan = prev->colSpan;
         cell->spanFirst = prev->spanFirst;
@@ -82,13 +75,13 @@ s32 Layout_RowSpanCell(HtmlCell *cell, HtmlCell *row, HtmlCell *prev) {
     cell->spanH = prev->spanH;
     end = Layout_CellChainEnd(cell);
     cell->w = prev->w;
-    if (gHtml->measure == HTML_PASS_MEASURE) {
+    if (gHtml->pass == HTML_PASS_MEASURE) {
         cell->h = 0;
         cell->innerH = 0;
         cell->cellCount = 0;
         cell->minW = prev->minW;
         cell->sizeFlags = prev->sizeFlags;
-    } else if (gHtml->measure == HTML_PASS_LAYOUT) {
+    } else if (gHtml->pass == HTML_PASS_LAYOUT) {
         /* Laying out: the last row of the span grows to reach the span's bottom; the row is as tall as the cell. */
         if (cell->rowSpan == 1) {
             s32 cellBottom = cell->h + (cell->padding + (row->y + row->penY));
@@ -102,7 +95,7 @@ s32 Layout_RowSpanCell(HtmlCell *cell, HtmlCell *row, HtmlCell *prev) {
         } else {
             cell->h = row->h - cell->padding * 2;
         }
-    } else if (gHtml->measure == HTML_PASS_DRAW) {
+    } else if (gHtml->pass == HTML_PASS_DRAW) {
         if (row->h < cell->h + cell->padding * 2) {
             row->h = cell->h + cell->padding * 2;
         } else {
@@ -116,7 +109,7 @@ s32 Layout_RowSpanCell(HtmlCell *cell, HtmlCell *row, HtmlCell *prev) {
     cell->penY = 0;
     if (cell->colSpan == 0) {
         row->penX += (u16)(cell->spacing + (cell->w + cell->padding * 2));
-        if (gHtml->measure == HTML_PASS_MEASURE) {
+        if (gHtml->pass == HTML_PASS_MEASURE) {
             row->minW += (u16)(cell->spacing + (cell->w + cell->padding * 2));
             row->cellCount++;
         }
@@ -124,7 +117,7 @@ s32 Layout_RowSpanCell(HtmlCell *cell, HtmlCell *row, HtmlCell *prev) {
         gHtml->spanCell = cell->spanFirst;
         first = &gHtml->cells[gHtml->spanCell];
         row->penX += (u16)(first->spacing + (first->w + first->padding * 2));
-        if (gHtml->measure == HTML_PASS_MEASURE) {
+        if (gHtml->pass == HTML_PASS_MEASURE) {
             row->minW += (u16)(first->spacing + (first->w + first->padding * 2));
             row->cellCount++;
         }
@@ -142,9 +135,7 @@ s32 Layout_RowSpanCell(HtmlCell *cell, HtmlCell *row, HtmlCell *prev) {
 /* After a cell with COLSPAN: fills the cells it covers in its row (each carries it on). Returns 0, or -1 on an error.
    Runs on every pass when a cell's </TD> is read (Html_TagEndTd calls it), so a cell spread over several columns
    leaves no gap on the page.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x0074DC40
 s32 Layout_CellColSpan(HtmlCell *cell) {
     HtmlCell *first;
@@ -165,7 +156,7 @@ s32 Layout_CellColSpan(HtmlCell *cell) {
                 return -1;
             }
             /* Measuring: the stand-in copies the spanning cell's span, spacing and height, with no width of its own. */
-            if (gHtml->measure == HTML_PASS_MEASURE) {
+            if (gHtml->pass == HTML_PASS_MEASURE) {
                 cell->colNo = row->colNo;
                 cell->rowNo = row->rowNo;
                 cell->spanFirst = gHtml->spanCell;
@@ -200,11 +191,11 @@ s32 Layout_CellColSpan(HtmlCell *cell) {
             }
         }
         /* The last stand-in ends the span; the row's pen moves on by the spanning cell's whole width. */
-        if (gHtml->measure == HTML_PASS_MEASURE) {
+        if (gHtml->pass == HTML_PASS_MEASURE) {
             cell->spanLast = 1;
         }
         row->penX += (u16)(first->spacing + (first->w + first->padding * 2));
-        if (gHtml->measure == HTML_PASS_MEASURE) {
+        if (gHtml->pass == HTML_PASS_MEASURE) {
             row->minW += (u16)(first->spacing + (first->w + first->padding * 2));
             row->cellCount++;
         }
@@ -218,9 +209,8 @@ s32 Layout_CellColSpan(HtmlCell *cell) {
    shows its tables.
    i below is the number of the newest open cell: 0 when no table is open, 1 for the page's first table (the first
    cell a page opens is always a table). In both cases nothing is closed.
-   Name: from Monster Hunter 2's decomp; the game's symbol lists call it chack_TableTagClose (the #define at the top).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp; the game's symbol lists call it chack_TableTagClose (the #define at the
+   top). */
 // src: MH2 0x0074DF60
 s32 Layout_BeforeOpen(u8 **cur, u8 *text, u8 kind) {
     HtmlCell *cell;
@@ -299,9 +289,7 @@ s32 Layout_BeforeOpen(u8 **cur, u8 *text, u8 kind) {
    <TD>, so an empty table or row still has a cell. Returns 0, or -1 on an error. Runs on every pass when one of those
    end tags is read (Html_TagEndTable, Html_TagEndTr, Html_TagEndTd call it), so the player sees whole tables even when
    a page's maker left tags out.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x0074E230
 s32 Layout_BeforeClose(u8 **cur, u8 *text, u8 kind) {
     HtmlCell *cell;
@@ -402,9 +390,7 @@ s32 Layout_BeforeClose(u8 **cur, u8 *text, u8 kind) {
 
 /* Closes every table, row and cell still open (at the page's end or on an error). Returns 0, or -1 on an error.
    Runs on every pass when the page's text ends (Html_ReadQuotedText calls it).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x0074E760
 s32 Html_CloseTables(u8 **cur, u8 *text) {
     u8 depth;
@@ -435,13 +421,11 @@ s32 Html_CloseTables(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* Draws a cell's box and its background: the picture or colour on top of the list of backgrounds (bgStack, one for
-   each open table and cell, the newest on top). It draws only on the drawing pass and not in a frame (a page shown
-   inside another). A cell with no width or height draws nothing but still takes its background off the list. Runs
-   when a cell's </TD> is read (Html_TagEndTd calls it); the player sees the cell's box and colour.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Draws a cell's box and its background: its colour (else its row's) and the picture on top of the list of
+   background pictures (bgStack, one for each open table and cell, the newest on top). It draws only on the drawing pass
+   and not in a frame (a page shown inside another). A cell with no width or height draws nothing but still takes its
+   background off the list. Runs when a cell's </TD> is read (Html_TagEndTd calls it); the player sees the cell's box
+   and colour. */
 // src: MH2 0x0074F6C0
 void Layout_DrawCellBox(HtmlCell *cell) {
     HtmlCell *parent;
@@ -450,7 +434,7 @@ void Layout_DrawCellBox(HtmlCell *cell) {
     u8 border;
     char *background;
 
-    if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+    if (gHtml->pass == HTML_PASS_DRAW && gHtml->inFrame == 0) {
         if (cell->w != 0 && cell->h != 0) {
             parent = cell->parent;
             if (parent != NULL && parent->parent != NULL) {
@@ -478,9 +462,7 @@ void Layout_DrawCellBox(HtmlCell *cell) {
 /* Skips the spaces at text while the cell's line is still empty and the cell is not <PRE> (text kept as typed). Returns
    where the words start. Runs as a cell's words are laid out (Layout_CellText calls it), so a line never starts with
    a space.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x0074F800
 u8 *Layout_CellSkipSpaces(u8 *text) {
     u8 byte;
@@ -495,9 +477,7 @@ u8 *Layout_CellSkipSpaces(u8 *text) {
 
 /* Lays out an <HR> (a line across) in a cell; on the measuring pass it widens the cell. Runs when an <HR> inside a
    table is read (Layout_Rule calls it); the player sees a line across the cell, with 10 dots of room above and below.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x0074F890
 void Layout_CellRule(s32 center) {
     HtmlCell *cell;
@@ -509,13 +489,13 @@ void Layout_CellRule(s32 center) {
 
     line = &gHtml->lines[gHtml->lineNo];
     cell = &gHtml->cells[gHtml->curCell];
-    if (gHtml->measure != HTML_PASS_MEASURE) {
+    if (gHtml->pass != HTML_PASS_MEASURE) {
         /* The line's width: none given is the whole view on the layout pass and the cell's room on the drawing pass;
            at least 2 dots. */
         x = gHtml->cellPen.runX + (cell->indent + gHtml->cellPen.left);
         w = &gHtml->hrWidth;
         if (*w == 0) {
-            if (gHtml->measure != HTML_PASS_DRAW) {
+            if (gHtml->pass != HTML_PASS_DRAW) {
                 *w = PAGE_VIEW_W;
             } else {
                 *w = gHtml->cellPen.wrapW - cell->indent;
@@ -525,7 +505,7 @@ void Layout_CellRule(s32 center) {
         }
         /* 10 dots of room above, the line (drawn only on the drawing pass, not in a frame), 10 dots below. */
         gHtml->cellPen.runY += 10;
-        if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+        if (gHtml->pass == HTML_PASS_DRAW && gHtml->inFrame == 0) {
             if (center != 0) {
                 x += cell->alignX;
             }
@@ -536,7 +516,7 @@ void Layout_CellRule(s32 center) {
         gHtml->cellPen.y = gHtml->cellPen.runY;
         Html_NoteBottom(&gHtml->cellPen);
         /* Laying out: the line's entry is as wide as the rule and as tall as it plus the 20 dots of room. */
-        if (gHtml->measure == HTML_PASS_LAYOUT) {
+        if (gHtml->pass == HTML_PASS_LAYOUT) {
             line->w = x + gHtml->hrWidth;
             line->h = gHtml->hrSize + 20;
             cell->textH = gHtml->cellPen.y;
@@ -557,9 +537,7 @@ void Layout_CellRule(s32 center) {
 /* Before something w dots wide in a cell (a picture, a box): starts a new line unless it fits (or the cell is NOWRAP),
    and moves the place it is given (xPtr and yPtr, across and down) to where it goes. On the measuring pass it widens
    the cell. Runs when a form box is laid out in a table cell (wrap_before_item calls it for Layout_Input).
-   Name: from Monster Hunter 2's decomp; the game's symbol lists call it tag_button_x_over_check_t (the #define).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp; the game's symbol lists call it tag_button_x_over_check_t (the #define). */
 // src: MH2 0x0074FB70
 void Layout_CellWrapBefore(u16 *xPtr, u16 *yPtr, u16 w, HtmlLine **linePtr) {
     s32 width = w;
@@ -571,8 +549,8 @@ void Layout_CellWrapBefore(u16 *xPtr, u16 *yPtr, u16 w, HtmlLine **linePtr) {
     x = *xPtr;
     end = x + width;
     cell = &gHtml->cells[gHtml->curCell];
-    if (gHtml->measure != HTML_PASS_MEASURE) {
-        if (gHtml->measure == HTML_PASS_DRAW) {
+    if (gHtml->pass != HTML_PASS_MEASURE) {
+        if (gHtml->pass == HTML_PASS_DRAW) {
             *xPtr = x + cell->alignX;
             x = *xPtr;
             end = x + width;
@@ -580,7 +558,7 @@ void Layout_CellWrapBefore(u16 *xPtr, u16 *yPtr, u16 w, HtmlLine **linePtr) {
         if (!(cell->flags & HTML_FLAG_NOWRAP)) {
             if (gHtml->cellPen.x != 0 && gHtml->cellPen.wrapW < end) {
                 *xPtr = Layout_CellWrap(cell, linePtr, x);
-                if (gHtml->measure == HTML_PASS_DRAW) {
+                if (gHtml->pass == HTML_PASS_DRAW) {
                     base = cell->valignY;
                 }
                 *yPtr = gHtml->cellPen.runY + (base + gHtml->cellPen.h);
@@ -592,7 +570,7 @@ void Layout_CellWrapBefore(u16 *xPtr, u16 *yPtr, u16 w, HtmlLine **linePtr) {
             *xPtr += gHtml->cellPen.left;
             *yPtr += gHtml->cellPen.h + cell->valignY;
         }
-        if (gHtml->measure == HTML_PASS_LAYOUT) {
+        if (gHtml->pass == HTML_PASS_LAYOUT) {
             cell->textH = gHtml->cellPen.y;
         }
     } else if (!(cell->flags & HTML_FLAG_NOWRAP) && cell->minW < end) {
@@ -603,9 +581,7 @@ void Layout_CellWrapBefore(u16 *xPtr, u16 *yPtr, u16 w, HtmlLine **linePtr) {
 /* Lays out the box of a drop-down list (</SELECT>) in a cell; on the measuring pass it widens the cell. Runs when a
    </SELECT> inside a table is read (Layout_SelectEnd calls it); the player sees the list's box. The box is 8 dots for
    each letter of its widest choice (selectWidth) plus 24 dots for its edges and arrow, and 20 dots tall.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x0074FFA0
 void Layout_CellSelectEnd(void) {
     HtmlLine *line;
@@ -619,7 +595,7 @@ void Layout_CellSelectEnd(void) {
 
     line = &gHtml->lines[gHtml->lineNo];
     cell = &gHtml->cells[gHtml->curCell];
-    if (gHtml->measure != HTML_PASS_MEASURE) {
+    if (gHtml->pass != HTML_PASS_MEASURE) {
         /* A new line first when the box would not fit (unless the cell is NOWRAP). */
         runStart = gHtml->cellPen.runX;
         x = cell->indent + runStart;
@@ -635,7 +611,7 @@ void Layout_CellSelectEnd(void) {
         /* The pen moves past the box; the drawing pass draws it (not in a frame). */
         gHtml->cellPen.x += gHtml->selectWidth * 8 + 24;
         gHtml->cellPenX += gHtml->selectWidth * 8 + 24;
-        if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+        if (gHtml->pass == HTML_PASS_DRAW && gHtml->inFrame == 0) {
             off = cell->alignX;
             x += off;
             y = gHtml->cellPen.h + (cell->valignY + gHtml->cellPen.runY);
@@ -645,7 +621,7 @@ void Layout_CellSelectEnd(void) {
         /* Laying out: the line is at least the box's 20 dots tall. */
         gHtml->cellPen.runX = gHtml->cellPen.x;
         gHtml->cellPen.lineUsed = 1;
-        if (gHtml->measure == HTML_PASS_LAYOUT) {
+        if (gHtml->pass == HTML_PASS_LAYOUT) {
             if (line->h < 20) {
                 line->h = 20;
             }
@@ -672,9 +648,7 @@ void Layout_CellSelectEnd(void) {
 
 /* Lays out an <IMG> picture in a cell and draws it; on the measuring pass it widens the cell. Runs when an <IMG> inside
    a table is read (Layout_Image calls it); the player sees the picture in the cell.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x007502F0
 void Layout_CellImage(void) {
     HtmlLine *line;
@@ -686,7 +660,7 @@ void Layout_CellImage(void) {
 
     line = &gHtml->lines[gHtml->lineNo];
     cell = &gHtml->cells[gHtml->curCell];
-    if (gHtml->measure != HTML_PASS_MEASURE) {
+    if (gHtml->pass != HTML_PASS_MEASURE) {
         /* A new line first when the picture would not fit (unless the cell is NOWRAP). */
         runStart = gHtml->cellPen.runX;
         x = cell->indent + runStart;
@@ -701,7 +675,7 @@ void Layout_CellImage(void) {
         }
         /* Drawing: move it for the cell's alignment. Then place (and on the drawing pass draw) it, and move the pen
            past it. */
-        if (gHtml->measure == HTML_PASS_DRAW) {
+        if (gHtml->pass == HTML_PASS_DRAW) {
             x += cell->alignX;
             base = cell->valignY;
         }
@@ -710,7 +684,7 @@ void Layout_CellImage(void) {
         gHtml->cellPenX += gHtml->imgWidth;
         gHtml->cellPen.lineUsed += gHtml->imgWidth;
         /* Laying out: the line is at least as wide as the pen went and as tall as the picture. */
-        if (gHtml->measure == HTML_PASS_LAYOUT) {
+        if (gHtml->pass == HTML_PASS_LAYOUT) {
             Html_MaxU16(&line->w, gHtml->cellPen.x);
             if (line->h < gHtml->imgHeight) {
                 line->h = gHtml->imgHeight;
@@ -739,15 +713,13 @@ void Layout_CellImage(void) {
 /* Draws the run of words just laid out (the words of one line waiting in gHtml->line) at the cell's pen, moved for
    the cell's alignment. It does something only on the drawing pass. Runs each time a line in a table cell ends
    (Layout_CellBreakLine calls it); the player sees the line's words.
-   Name: from Monster Hunter 2's decomp; the game's symbol lists call it Disp_Text_t (the #define at the top).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp; the game's symbol lists call it Disp_Text_t (the #define at the top). */
 // src: MH2 0x00750610
 void Layout_CellPlaceRun(HtmlLine *line) {
     HtmlCell *cell;
     u16 x;
 
-    if (gHtml->measure == HTML_PASS_DRAW) {
+    if (gHtml->pass == HTML_PASS_DRAW) {
         cell = &gHtml->cells[gHtml->curCell];
         x = gHtml->cellPen.runX + (cell->indent + gHtml->cellPen.left);
         Layout_CellAlign(cell);
@@ -757,16 +729,13 @@ void Layout_CellPlaceRun(HtmlLine *line) {
 }
 
 /* Starts a new line in a cell: first draws the words waiting for the line (Layout_CellPlaceRun), then moves the pen to
-   the next line. Runs when a cell's words reach its width (Layout_CellText calls it).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the next line. Runs when a cell's words reach its width (Layout_CellText calls it). */
 // src: MH2 0x007507D0
 void Layout_CellBreakLine(HtmlLine **linePtr) {
     HtmlCell *cell;
 
     cell = &gHtml->cells[gHtml->curCell];
-    if (gHtml->measure == HTML_PASS_LAYOUT) {
+    if (gHtml->pass == HTML_PASS_LAYOUT) {
         (*linePtr)->w = gHtml->cellPen.x;
     }
     gHtml->pen.runW = gHtml->cellPen.x - gHtml->cellPen.runX;
@@ -784,9 +753,7 @@ void Layout_CellBreakLine(HtmlLine **linePtr) {
    as its lines never break. Returns -1 on the layout and drawing passes when there is nothing to lay out, else 0
    (measuring always returns 0). Two spaces in a row count as one outside <PRE>. Runs for the text of each table cell
    (tagoutprintf3, tagoutprintf4_t and the other text writers call it); the player sees the cell's words.
-   Name: from Monster Hunter 2's decomp; the game's symbol lists call it tagprintf_t (the #define at the top).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp; the game's symbol lists call it tagprintf_t (the #define at the top). */
 // src: MH2 0x007508E0
 s32 Layout_CellText(u8 *text, HtmlLine **linePtr) {
     HtmlCell *cell;
@@ -799,7 +766,7 @@ s32 Layout_CellText(u8 *text, HtmlLine **linePtr) {
     space = 0;
     indent = cell->indent;
     /* Laying out and drawing: each letter in turn, a new line when it would not fit. */
-    if (gHtml->measure != HTML_PASS_MEASURE) {
+    if (gHtml->pass != HTML_PASS_MEASURE) {
         if (*pos == 0) {
             return -1;
         }
@@ -841,7 +808,7 @@ s32 Layout_CellText(u8 *text, HtmlLine **linePtr) {
                 Layout_AddChar(&pos, &gHtml->cellPen);
                 gHtml->cellPen.lineUsed += gHtml->halfW;
             }
-            if (gHtml->measure == HTML_PASS_LAYOUT) {
+            if (gHtml->pass == HTML_PASS_LAYOUT) {
                 Html_MaxU16(&(*linePtr)->h, gHtml->charW);
             }
         }

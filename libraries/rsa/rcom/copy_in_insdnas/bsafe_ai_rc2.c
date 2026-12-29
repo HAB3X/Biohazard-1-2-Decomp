@@ -4,9 +4,7 @@
    block scrambler RSA made (8-byte blocks, a key of any length). The DNAS check (Sony's disc and network check, run
    before File 2 goes online) uses this library to scramble, unscramble and check its data; the player sees only the
    check's progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB
-   Navigator). Words such as descriptor and block scrambler are explained in libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Navigator). Words such as descriptor and block scrambler are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_rc2.c
 /* This overlay's C already defines these under their address names. */
@@ -18,9 +16,7 @@
 /* Hands back the descriptor for the RC2 block scrambler. A caller hands a descriptor and its settings to an
    algorithm record to pick an algorithm. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int AI_RC2(void **info)
 {
     *info = &AIT_RC2;
@@ -30,9 +26,7 @@ int AI_RC2(void **info)
 /* Stores RC2's one setting, its effective key size in bits (how much of the key counts), after checking it is at
    most 1,024 bits. Out: 0, BE_ALGORITHM_INFO (a bad setting) when it is larger, or an error when memory runs out.
    Runs during the DNAS check, when an RC2 scrambler is set up.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int AIT_RC2AddInfo(void *key, BsafeInfoCache *cache, unsigned int *header)
 {
     unsigned int *entry;

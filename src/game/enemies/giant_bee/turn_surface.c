@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > giant bee > turn_surface.c */
-/* The giant bee (enemy type 6): its step for moving onto another surface (action 1, step 7).
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The giant bee (enemy type 6): its step for moving onto another surface (action 1, step 7). */
 
 #include "giant_bee.h"
 
@@ -15,11 +12,7 @@
      0 a corner on the same kind of surface (motion 9), then 4;  1 an outside corner (motion 0xA), then 4;
      2 from the floor onto a wall or back (motion 9), then 5;    3 from a wall onto the ceiling or back (motion 9), then
        6.
-     Pieces 4, 5 and 6 wait for the motion's end; 5 and 6 also change where it holds on (posture).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+     Pieces 4, 5 and 6 wait for the motion's end; 5 and 6 also change where it holds on (posture). */
 void GiantBee_ChangeSurfaceStep(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
 

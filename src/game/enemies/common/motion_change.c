@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > common > motion_change.c */
-/* What enemies share: small jobs around animations.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* What enemies share: small jobs around animations. */
 
 #include "common.h"
 #include "ver.h"
@@ -31,13 +28,13 @@ void Enemy_StartMotionOnAllTracks(Thing *t, s32 motion, f32 start, f32 blend);
 
    What the player sees: an enemy walks a set distance and then stops (or does what comes next).
    When the game runs it: once a frame from steps that walk a set distance (a character's side roll,
-   Char_StepSideRoll, for one). The distance is in game units.
+   Char_StepSideMove, for one). The distance is in game units.
    In: t, the enemy; step, the piece of the step (act[2], how far through the step it is) to go to when the distance
    is used up. Out: nothing; at 0, act[2] becomes "step" and the animation does not move the enemy this frame.
 
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+
+   Versions: Japanese; File 1's PAL release keeps the distance at another place in the record. */
 void Actor_CountDownMoveDistance(Thing *t, s32 step) {
 #ifdef VERSION_F1_PAL
     /* SLES_515.89 keeps the distance at 0xC50, where File 2 does. */
@@ -71,9 +68,7 @@ void Actor_CountDownMoveDistance(Thing *t, s32 step) {
    playing is noted as its last motion. The rat's idle and wander steps call it every frame (Rat_IdleStep,
    Rat_Wander).
 
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Actor_KeepMotion(Thing *t, s32 motion) {
     if (motion != (u16)t->layers[0].motion) {
         t->motion = (u16)t->layers[0].motion;
@@ -93,11 +88,7 @@ void Actor_KeepMotion(Thing *t, s32 motion) {
    known yet.
 
    When the game runs it: once a frame from the rusted rods (RustedRods_SyncMotion). In: nothing (gRustedRodsOwner is
-   the Queen Leech). Out: the code.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the Queen Leech). Out: the code. */
 s32 RustedRods_GetOwnerMotionCode(void) {
     s32 r;
 

@@ -11,10 +11,7 @@
    act[2] how far through the step it is. Walking as a pair has its own steps of action 1; their numbers have names just
    below.
 
-   How the games differ: File 2 checks more before going on, and lets Cindy start her own action with the aim button.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 checks more before going on, and lets Cindy start her own action with the aim button. */
 
 #include "grabbed.h"
 #include "shoulder_partner.h"
@@ -104,14 +101,11 @@
 
    It is the control check of action 1, steps 0x98 to 0xA2, 0xB5 and 0xDD, in both games' control-check tables
    (D_006DDB30 in File 1, D_0071ED30 in File 2).
-   Name: worked out from what it does.
+
    Code note (match): the "switch" blocks with one case stand for plain "if" tests; written as plain tests the code
    does not rebuild the original.
 
-   How the games differ: where the games differ is marked below.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: where the games differ is marked below. */
 s32 Char_SteerPair(DrawObjFull *o) {
     DrawObjFull *link = Char_GetLinked(o); /* the one on its shoulder, or NULL (nobody) */
 

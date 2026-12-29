@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > held_by_leechman.c */
 /* A character held by a Leechman (action 5, step 11 in both games), from the front or from behind. The Leechman's own
-   side is in leechman_grabs_f1.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   side is in leechman_grabs_f1.c. */
 
 #include "grabbed.h"
 #include "held_by_leechman.h"
@@ -17,7 +14,6 @@
    Runs every frame while the character is in action 5, step 11 (entry 11 of the paired-motion tables D_006DD850 and
    D_0071EA20, the tables the games run for a character held by an enemy); you see the Leechman wrap round it. In:
    o, the character. Out: nothing. The holder is kept in unkB24.
-   Name: worked out from what it does.
 
    Pieces (act[2]; act[3] is 1 when the Leechman is behind, 0 in front):
      0       takes the Leechman that hit it as its holder and tells it "caught"
@@ -32,10 +28,7 @@
 
    Animations: gLeechmanFrontMotions or gLeechmanBehindMotions, four per motion set (motionGroup): 0 caught, 1
    squeezed, 2 breaking free, 3 falling dead. Blends are in frames. Positions are in game units; 0x8000 is half a
-   turn.
-
-   Games: Both games.
-   Versions: Japanese. */
+   turn. */
 void Char_HeldByLeechman(DrawObjFull *o) {
     s16 heading;
     Vec3 at;
@@ -44,7 +37,7 @@ void Char_HeldByLeechman(DrawObjFull *o) {
     u8 step = o->act[2];
 
     /* This frame: walls do not stop it, it keeps its floor, its animation moves it its own distance and (File 1)
-       nothing can hit it (the frame's movement marks, moveFlags). */
+       nobody pushes it (the frame's movement marks, moveFlags). */
     o->moveFlags |= VER(0xF, 0xB);
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* Something outside the step asked for a new animation: stand up at once, blending over 10 frames. */

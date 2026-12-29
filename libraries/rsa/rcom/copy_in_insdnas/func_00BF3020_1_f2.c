@@ -4,18 +4,14 @@
    library's). The DNAS check (Sony's disc and network check, run before File 2 goes online) uses the library to
    scramble, unscramble and check its data; the player sees only the check's progress. The matching C came from Pro
    Evolution Soccer 6's decomp (the // src: tag). Words such as algorithm record are explained in
-   libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   libraries/README.md. */
 
 #include "rcom/netdnas_bsafe.h"
 
 /* Unscrambles more data: checks the algorithm record and the optional random-number maker (none is allowed; one that
    is given must be a real record), then passes the data on to the record's unscrambler. Out: 0, or an error. Runs
    during the DNAS check, whenever it unscrambles data (the DES one-call unscramblers reach it through
-   func_006D47C0). Probably RSA's B_DecryptUpdate: netdnas's copy has that name, and the same C builds these bytes.
-   Games: File 2 only.
-   Versions: Japanese. */
+   func_006D47C0). Probably RSA's B_DecryptUpdate: netdnas's copy has that name, and the same C builds these bytes. */
 // src: PES6 src/overlays/https/func_00BF3020.c func_00BF3020
 s32 func_006C2D08(BsafeAlgorithmObj *obj, u8 *output, u32 *outLen, u32 maxOutLen, const u8 *input, u32 inputLen,
                   BsafeAlgorithmObj *randomAlg, void *surrender) {

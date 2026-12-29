@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > licker > licker_hit_and_wall_step_f1.c */
-/* The licker, File 1: what a hit does to it, and stepping from one surface onto a wall ahead.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The licker, File 1: what a hit does to it, and stepping from one surface onto a wall ahead. */
 
 #include "common.h"
 #include "ver.h"
@@ -23,16 +20,14 @@
    What the player sees: the hit's effect and the licker's cry; it lets go of a character it holds; it flinches, is
    knocked off the wall or ceiling, or just shakes from the blow.
    When the game runs it: from the licker's update, on a frame in which it was hit.
-   Name: worked out from what it does.
+
    In: t, the licker. posture is where it clings: 0 floor, 1 wall, 2 ceiling. Out: 0 when it let go of someone; 2 when
    it only shakes; 1 when it starts a hurt step.
 
    Which hurt step (action 3): 0 (flinch) or 1 (recoil) for a light or middling hit on the floor; "posture + 2" (2
-   recoil and fall on the floor, 3 knocked off a wall, 4 falling off the ceiling) for a hard hit, or for any hit that
-   hurts while it is on a wall or ceiling; 5 (recoil and fall) from steps that are already a fall.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   recoil and fall on the floor, 3 knocked off a wall, 4 falling off the ceiling) for a hard hit, or for a hit that
+   kills it or fills its knock-down count while it is on a wall or ceiling; 5 (recoil and fall) from steps that are
+   already a fall. */
 s32 Licker_TakeHit(Thing *t) {
     Thing *hit;
     s8 res;
@@ -71,7 +66,7 @@ s32 Licker_TakeHit(Thing *t) {
                 if (t->found != NULL) {
                     ((Thing *)t->found)->grabAnswer = 6;
                 }
-                Net_ReportHit((DrawObjFull *)t);
+                Log_NoteHelpfulHit((DrawObjFull *)t);
                 return 0;
             }
             /* It only shakes: two short pushes that fade out, picked at random from the licker's four pairs
@@ -153,12 +148,9 @@ s32 Licker_TakeHit(Thing *t) {
    What the player sees: a licker crawling on the floor, a wall or the ceiling meets another wall and crawls onto it
    without stopping.
    When the game runs it: each frame the licker moves.
-   Name: worked out from what it does.
-   In: t, the licker. Out: nothing; when there is a wall it can climb within reach, the licker is put against it, turned
-   to it, and sent to step 15 (changing surface); the step it came from is kept in act[3].
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: t, the licker. Out: nothing; when there is a wall it can climb within reach, the licker is put against it, turned
+   to it, and sent to step 15 (changing surface); the step it came from is kept in act[3]. */
 void Licker_StepOntoWallAhead(LickerLeapView *t) {
     s32 kind;
     Vec3 hit;

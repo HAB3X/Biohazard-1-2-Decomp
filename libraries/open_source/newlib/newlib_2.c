@@ -1,24 +1,18 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > newlib_2.c */
-/* C library (newlib): memchr (Libc_Memchr) and memmove. Both bodies are the game's own assembly pasted into C, not C
+/* C library (newlib): memchr and memmove. Both bodies are the game's own assembly pasted into C, not C
    the compiler turned into it: memchr was written in assembly with the EE's 128-bit instructions, and memmove was built
    by a compiler we do not have (its match note). The arguments are read from the registers they arrive in ($4 to $6).
    How the wide loops test 8 or 16 bytes at once: (x - 0x0101...) & ~x & 0x8080... is 0 only when no byte of x is 0.
    memcpy, before it in the game, is in memcpy.c.
-   From Dark Ages of the Rose's decomp (kira-502/dotr-decomp, CC0): src/sdk/newlib_2.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   From The Duelists of the Roses' decomp (kira-502/dotr-decomp, CC0): src/sdk/newlib_2.c.
+   The words these comments use are explained in libraries/README.md. */
 
 typedef int s32;
 typedef unsigned int u32;
 
-void *memchr(const void *s, s32 c, u32 n) __asm__("Libc_Memchr");
-
 /* Finds the first byte `c` among the `n` bytes at `s` (the C library's memchr). Out: where it is; 0 when there is none.
-   Name: the C library's memchr; Outbreak's symbol lists call it Libc_Memchr, and the declaration near the top of this
-   file gives it that name.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: the C library's own. */
 /* match: pasted assembly. The makers wrote this function in assembly with the EE's 128-bit instructions (pcpyld, psubb,
    pnor and others), and the compiler has no C form for those. */
 // src: DOTR src/sdk/newlib_2.c memchr
@@ -100,11 +94,9 @@ void *memchr(const void *s, s32 c, u32 n) {
    `src`, `n`. Out: `dst`.
    It copies from the last byte backwards when `dst` starts inside the source area, so no byte is overwritten before it
    is copied. Otherwise it copies forwards: 32 bytes at a time when both are 16-byte aligned, then 8, then single bytes.
-   Name: the C library's own name, as Dark Ages of the Rose's decomp has it. The online code calls it: the web
+   Name: the C library's own name, as The Duelists of the Roses' decomp has it. The online code calls it: the web
    address code (addresses.c), the message queues (packet_queue_send_receive.c) and the memory block resizer
-   (resizing_a_memory_block.c).
-   Games: Both games.
-   Versions: Japanese. */
+   (resizing_a_memory_block.c). */
 // src: DOTR src/sdk/newlib_2.c memmove
 void *memmove(void *dst, const void *src, u32 n) {
     /* match: pasted assembly. Newlib's own C for this (the same three forward loops and the backward one) comes out as

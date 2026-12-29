@@ -1,10 +1,8 @@
 /* FILE 1 ONLY | game > enemies > crowd > crowd_figures_f1.c */
 /* The crowds of far-off zombies (enemy type 17), File 1: the flat "figures". A figure is a picture of a zombie that
-   sways from side to side. This file sways them and hands out free ones; crowd_update_f1.c places them.
+   sways from side to side. This file sways them and hands out free ones; crowd_update_f1.c places them. */
 
-   Games: File 1 only.
-   Versions: Japanese. */
-
+#include "ver.h"
 #include "common.h"
 #include "enemy_ai.h"
 #include "collection_f2.h"
@@ -13,7 +11,7 @@
 
 /* The crowd enemy's own two facts: which of the 32 figures are its own. */
 typedef struct {
-    u8 pad0[0xCD8];
+    u8 pad0[ENM(0xCD8)];
     s8 firstPart;           /* 0xCD8 */ /* its first figure's number */
     s8 partCount;           /* 0xCD9 */ /* how many figures it has */
 } CrowdOwner;
@@ -31,11 +29,7 @@ f32 Angle_Sin16(s16 a);
    How it works: each place in the crowd has a swing size (in game units) and a length of one swing in frames (30 a
    second), from the crowd table, which has one row for each kind of crowd. The shift is the size times the sine of how
    far through the swing the figure is (the sine rises and falls smoothly between -1 and 1). A length of 0 is a figure
-   that stands still.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   that stands still. */
 void Crowd_SwayFigures(u8 *t) {
     CrowdOwner *owner = (CrowdOwner *)t; /* the same enemy, seen as its two crowd facts */
     s8 first = owner->firstPart; /* its first figure */
@@ -63,11 +57,7 @@ void Crowd_SwayFigures(u8 *t) {
 
    When the game runs it: when a crowd enemy places its figures (Crowd_Update).
    In: type, which row of the crowd table the figure belongs to.
-   Out: the figure, emptied and with its type set; or nothing when all 32 are in use.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Out: the figure, emptied and with its type set; or nothing when all 32 are in use. */
 CrowdPart *Crowd_TakeFigure(s8 type) {
     CrowdPart *part; /* the figure handed out */
 

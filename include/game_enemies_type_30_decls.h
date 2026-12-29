@@ -17,7 +17,7 @@ extern void (*gEnemy30HurtSteps[])(Thing *t);
 void choose_approach_or_contact_step(Thing *t);
 extern void (*gEnemy30MoveSteps[])(Thing *t);
 extern void (*gEnemy30AttackSteps[])(Thing *t);
-extern Vec3 gEnemy30ChaseOffset;
+extern Vec3 gEnemy30GetUpOffset;
 extern Bytes4 D_0023AB38;
 extern void (*gEnemy30Actions[])(Thing *t);
 

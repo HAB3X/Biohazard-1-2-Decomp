@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > func_001367D0_f2.c */
 /* CRI CVFS files: a device's second extra function.
    From a matched decomp.me scratch (decomp.me/scratch/TiPov).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define NULL	((void *)0)
 
 typedef int Sint32;
@@ -79,9 +78,7 @@ void cvFsError(const char *msg);
 /* Calls a device's second "anything else" function for an open file (as cvFsOptFn1 does with the first). In: `cvfs`,
    the open file; `p0`, `p1`, `p2`, the request's three values, passed on as they are. Out: the device's answer, or 0 on
    an error (reported). No code in File 2 calls it.
-   Name: from Digimon World 4's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: DECOMPME TiPov.c cvFsOptFn2
 Sint32 cvFsOptFn2(CVFS cvfs, Sint32 p0, Sint32 p1, Sint32 p2) {
     Sint32 val;

@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > face_update_eyes.c */
-/* The eyes of a character's face.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The eyes of a character's face. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,12 +16,9 @@
    When the game runs it: once a frame for each character with a face (Char_UpdateFace).
    In: o, the character; n, its face's eye list (a number into the game's table of eye lists). Out: nothing.
    What the player sees: the character's eyes follow where it looks.
-   Name: worked out from what it does.
-   match: the bones and the eyes' records are looked up again at each use, and the drift's place is worked out in two
-   steps, as the compiler keeps the values so.
 
-   Games: Both games.
-   Versions: Japanese. */
+   match: the bones and the eyes' records are looked up again at each use, and the drift's place is worked out in two
+   steps, as the compiler keeps the values so. */
 void Face_UpdateEyes(DrawObjFull *o, u8 n) {
     Vec3 dir;       /* from the eye to what it looks at */
     Vec3 pos;

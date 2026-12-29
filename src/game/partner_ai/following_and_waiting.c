@@ -19,10 +19,7 @@
    flag 0x1000000, step 0xC5's struggle); or in the held pose of action 1 step 215 (motion kind 0x25, not named yet).
    Motion kind 0x3B is a character held up by a helper (the pair walk of being helped up); 0x16 is the helper.
    Times: plain counters count at 30 frames a second (90 frames are 3 seconds). Distances are in game units; angles
-   0x10000 to a full turn. The player is gPlayers[0].
-
-   Games: Both games.
-   Versions: Japanese. */
+   0x10000 to a full turn. The player is gPlayers[0]. */
 #include "partner_ai.h"
 #include "actor_step.h"
 #include "game_partner_ai_decls.h"
@@ -34,9 +31,7 @@
 
 /* A random wait for the wander goals: 1 to hi seconds (whole seconds, never under lo), answered in frames (30 a
    second).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 roll_random_counter_times_30(s32 lo, s32 hi) {
     s32 n = random_number(1) & 0xFFFF;
 
@@ -63,10 +58,8 @@ s32 roll_random_counter_times_30(s32 lo, s32 hi) {
      part 3: nothing more: the partner stays with moving step 7 until the reason goes or an event stops the goal
              (it never goes back to part 0 from here).
    It also ends on an event in mask 0x9BE (file top).
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 uses run_partner_beside_lead_step (following_and_waiting_f2.c) for goal 10.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2 uses run_partner_beside_lead_step (following_and_waiting_f2.c) for goal 10. */
 s32 Partner_StepFollowFirstPlayer(DrawObjFull *obj) {
     f32 dist = gCharRelations[obj->kind][gPlayers[0].kind].dist;
     f32 limit;
@@ -162,12 +155,10 @@ s32 Partner_StepFollowFirstPlayer(DrawObjFull *obj) {
    It turns into goal 14 when a helper holds the partner up (motion kind 0x3B) and ends when it is no longer dying.
      part 0: look over its items (request 2: cures and heals itself); answers 1 when that started something;
      part 1: in the player's room, walk (moving step 2) to the place nearest the player, unless that place has a way
-             of kind 12 (a kind of way the room data marks; not named yet), is a door to another room, or is where
+             of kind 12 (a zone way: it goes through a trigger area of the room), is a door to another room, or is where
              it stands already;
      part 2: follow the route; on arrival start part 1 again.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 run_flag8_reference_nav_goal(DrawObjFull *obj) {
     DrawObjFull *p = &gPlayers[0];
     F3 pos;
@@ -248,9 +239,7 @@ s32 run_flag8_reference_nav_goal(DrawObjFull *obj) {
      part 2: wait, then end the goal.
    It also ends on any event in mask 0xFFF (every stop event, file top).
    How the games differ: in File 2, while it holds the player up (motion kind 0x16), it walks while its helping wait
-   (the number at 0x10D6, which maintain_reference_interaction sets) runs, and runs once that has run out.
-   Games: Both games.
-   Versions: Japanese. */
+   (the number at 0x10D6, which maintain_reference_interaction sets) runs, and runs once that has run out. */
 s32 func_00823FF0(DrawObjFull *obj) {
     s32 done = 0;
     s8 place;
@@ -343,9 +332,7 @@ s32 func_00823FF0(DrawObjFull *obj) {
    It also ends when the 10-second limit runs out, and on the events in mask 0xFF9 (from afar) or 0xFFF (near).
    @bug: the stop mask is not set when thinkTimer[0] has just run out, so test_single_actor_goal_interruption_mask
    gets whatever number was left over from earlier code.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 run_reference_offset_follow_goal(DrawObjFull *obj) {
     s32 mask;
     DrawObjFull *p = &gPlayers[0];
@@ -487,9 +474,7 @@ s32 run_reference_offset_follow_goal(DrawObjFull *obj) {
              stand and wait 1 to 4 seconds (part 2);
      part 2: wait, then end the goal.
    It also ends on any event in mask 0xFFF (every stop event, file top).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 run_room_wander_follow_goal(DrawObjFull *obj) {
     DrawObjFull *p = &gPlayers[0];
     F3 pos;
@@ -589,12 +574,10 @@ s32 run_room_wander_follow_goal(DrawObjFull *obj) {
    (100 for reason 2). Facing the player (within a quarter turn): reason 0 starts its action with the player
    (Char_StartRequestWithNearbyActor: the helping-up), the others press the action button (through unkFF2[1], the
    partner's "press action" mark), which frees a caught player.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: in File 2, after pressing the button (reasons 1 and 2) it stands once its helping wait
    (the number at 0x10D6) has run out; for reasons 0 and 3, while it already holds the player up (motion kind 0x16),
-   it sets that wait to 10 to 20 seconds instead of acting, then stands when it runs out.
-   Games: Both games.
-   Versions: Japanese. */
+   it sets that wait to 10 to 20 seconds instead of acting, then stands when it runs out. */
 void maintain_reference_interaction(DrawObjFull *obj) {
     f32 dist = gCharRelations[obj->kind][gPlayers[0].kind].dist;
     f32 limit;
@@ -622,7 +605,7 @@ void maintain_reference_interaction(DrawObjFull *obj) {
         }
         limit = 100.0f;
         break;
-#ifdef VERSION_F2   /* File 2: unk1008[3] 3, while the player isn't in danger */
+#ifdef VERSION_F2   /* File 2: reason 3, while the player is in danger */
     case 3:
         if (p->condition != CONDITION_DANGER) {
             stop = 1;
@@ -704,9 +687,7 @@ void maintain_reference_interaction(DrawObjFull *obj) {
      part 3: follow the route; on arrival stand 1 to 4 seconds and start part 1 again, or end the goal when its time
              is up; a route that ended short also stands 1 to 4 seconds.
    It walks, not runs (unless the walk mark is on), and ends on any event in mask 0xFFF (every stop event, file top).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 run_single_actor_timed_local_wander_goal(DrawObjFull *obj) {
     F3 pos;
     s8 place;
@@ -786,17 +767,15 @@ s32 run_single_actor_timed_local_wander_goal(DrawObjFull *obj) {
 /* Moving step 1: the partner turns to face the player. You see it turn on the spot toward you. Runs every frame
    while the step is on, only in the player's room and not while a helper holds it up (motion kind 0x3B). Facing more
    than a quarter turn away, it turns until within about 4 degrees (0x300); else it stands at once (moving step 0).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void turn_actor_toward_reference_actor(DrawObjFull *obj) {
-    DrawObjFull *me = &gPlayers[0];
+    DrawObjFull *player = &gPlayers[0];
     u16 a;
 
     if (obj->room == gPlayers[0].room && obj->motionKind != 0x3B) {
         switch (obj->moveSubStep[0]) {
         case 0:
-            a = get_yaw_between_points(obj->pos, me->pos);
+            a = get_yaw_between_points(obj->pos, player->pos);
             if ((u16)((u16)((u16)obj->rot[1] - a) + 0x4000) > 0x8000) {
                 obj->moveSubStep[0]++;
                 obj->wantHeading = a;
@@ -818,11 +797,9 @@ void turn_actor_toward_reference_actor(DrawObjFull *obj) {
 /* Goal 14's thinking step: the partner is down and a helper holds it up (motion kind 0x3B). You hear it call out:
    situation 2 after a third of a second (10 frames), then situation 3 every 6 seconds (180 frames). The goal ends
    when the helper lets it go.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: File 2 holds the run button (CTRL_RUN) every frame while its File 2 mark 0x400 (in the
-   marks at 0x10BA) is on; what puts that mark on is not known yet.
-   Games: Both games.
-   Versions: Japanese. */
+   marks at 0x10BA) is on; what puts that mark on is not known yet. */
 s32 Partner_StepWhileDown(DrawObjFull *obj) {
     if (obj->motionKind != 0x3B) {
         Partner_SetGoal(obj, 0);

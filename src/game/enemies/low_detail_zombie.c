@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* BOTH GAMES | game > enemies > low_detail_zombie.c */
-/* Far-off crowds: drawing the swaying flat figures (enemy type 17) and the simple walking zombies (enemy type 37).
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Far-off crowds: drawing the swaying flat figures (enemy type 17) and the simple walking zombies (enemy type 37). */
 
 #include "low_detail_zombie.h"
 
@@ -13,14 +10,11 @@
    When the game runs it: each frame the crowd enemy (type 17) is drawn (Actor_DrawByKind, File 2's
    Actor_DrawByKindF2).
    In: t, the crowd enemy; unused; anim is not read. Out: nothing.
-   Name: worked out from what it does.
+
    The drawing settings below are Capcom's render states (flSetRenderState numbers): 0x67 FLRENDER_FADECOLOR (the
    colour the model fades to), 0x5A FLRENDER_LIGHT0 (the first light), 0x3A and on FLRENDER_MATERIAL0 and on (the
    model's materials: its surface colours and textures), 0x19 FLRENDER_UVSCRMATRIX (how its texture slides), 0x1A
-   FLRENDER_WORLD0 (where it is drawn) and 0x5E FLRENDER_ALPHABLENDMODE (how see-through parts mix).
-
-   Games: Both games.
-   Versions: Japanese. */
+   FLRENDER_WORLD0 (where it is drawn) and 0x5E FLRENDER_ALPHABLENDMODE (how see-through parts mix). */
 void CrowdProp_DrawSwayGroup(struct Enemy *t, u16 unused, void *anim) {
     Vec3 dir;
     Mat44 m;
@@ -66,11 +60,7 @@ void CrowdProp_DrawSwayGroup(struct Enemy *t, u16 unused, void *anim) {
    What the player sees: far-off zombies that shuffle about, drawn with a six-bone skeleton to save time.
    When the game runs it: each frame the crowd enemy (type 37) is drawn (Actor_DrawByKind, File 2's
    Actor_DrawByKindF2).
-   In: t, the crowd enemy; unused; anim is not read. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the crowd enemy; unused; anim is not read. Out: nothing. */
 void LowZombie_DrawCrowd(struct Enemy *t, u16 unused, void *anim) {
     Slot1468 *model;
     LowZombieRec *e;

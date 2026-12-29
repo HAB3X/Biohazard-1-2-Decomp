@@ -218,15 +218,15 @@ typedef struct {
 /* A character, as far as its motion layers. */
 typedef struct {
     u8 unk0[0x1E4];
-    MotionTrackF2 track[8];     /* 0x200 */
+    MotionTrackF2 track[8];     /* 0x1E4 */
     u8 unk2E4[0x4E4 - 0x2E4];
-    Vec3 rootMove;      /* 0x500 */
+    Vec3 rootMove;      /* 0x4E4 */
     u8 unk4F0[0xC];
-    Vec3 keptMove;      /* 0x518 */
+    Vec3 keptMove;      /* 0x4FC */
     u8 unk508[0x522 - 0x508];
-    u8 layers;          /* 0x53E */
+    u8 layers;          /* 0x522 */
     u8 unk523[0xBE0 - 0x523];
-    s16 pitch;          /* 0xBFC */
+    s16 pitch;          /* 0xBE0 */
 } TrackedCharF2;
 
 /* A character, as far as how far its second motion is. */

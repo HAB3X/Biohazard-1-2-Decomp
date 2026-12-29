@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > rusted rods > step_tables_f1.c */
-/* The rusted steel rods (enemy type 56), File 1: the table of their actions.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The rusted steel rods (enemy type 56), File 1: the table of their actions. */
 #include "rusted_rods_steps.h"
 
 /* The rods' actions, by the number in act[0]. RustedRods_Update runs the current one each frame. */

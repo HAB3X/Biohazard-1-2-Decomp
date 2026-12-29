@@ -1,10 +1,8 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | game > player > player_22_f2.c */
 /* File 2: the room script op that tests a player, two monster motion starters, a monster's reset, and two monster
-   tests (head for the next door; notice a target behind). Distances are in game units, angles 0x10000 to a full turn.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   tests (head for the next door; notice a target behind). Distances are in game units, angles 0x10000 to a full
+   turn. */
 
 #include "common.h"
 #include "world_state.h"
@@ -27,7 +25,7 @@
 #include "game_player_f2_decls.h"
 #include "player_22_f2_decls.h"
 
-#define CUR (*(u8 *)0x491291) /* the script running now (gScript.cur in scripts.c) */
+#define CUR ((u8)gScript.cur) /* the script running now (gScript.cur in scripts.c) */
 
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 
@@ -43,11 +41,7 @@ s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
    partner (offline), 8 (below).
    How the games differ: File 2 adds question 8 (in the game and a room number kept in game memory equals the value;
    when that fails it asks question 4 instead: in the game and in that room); question 6 reads status bit 0x40 offline
-   where File 1 reads 0x20.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   where File 1 reads 0x20. */
 s32 Scr_IfPlayerTestF2(u32 *args) {
     u32 by = args[0];
     u32 key = args[1];
@@ -152,15 +146,12 @@ s32 Scr_IfPlayerTestF2(u32 *args) {
    animation on one frame. Before starting it sets how each animation layer plays, from row `set` of a table of layer
    settings. In: motion (a row of D_0071A0A4, which gives the animation's number), set, start (the first frame), blend
    (animation frames to blend over). The player sees the enemy change to that animation. The steps of the first kind of
-   type 41 use it (Enemy41_Update). The same as GMutant_SetMotion with other tables.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   type 41 use it (Enemy41_Update). The same as GMutant_SetMotion with other tables. */
 void Enemy41_StartMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     if (t->motionTracks[0].motion != D_0071A0A4[motion][0]) {
-        /* The original counts in the global D_24B2D0. */
-        for (D_24B2D0 = 0; D_24B2D0 < t->anims->per; D_24B2D0++) {
-            t->motionTracks[D_24B2D0].unk1B = D_00750000[set][D_24B2D0];
+        /* The original counts in the global gEnemy41Loop. */
+        for (gEnemy41Loop = 0; gEnemy41Loop < t->anims->per; gEnemy41Loop++) {
+            t->motionTracks[gEnemy41Loop].unk1B = D_00750000[set][gEnemy41Loop];
         }
         start_motion_on_unmarked_tracks(t, motion, blend, start);
         Actor_SetTrackRestartMarks(t);
@@ -173,11 +164,8 @@ void Enemy41_StartMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
    and its knock-down build-up, turns its contact off (bit 0 of contactFlags set: an attack of its own under way is
    dropped), runs Enemy_ChaseOrPickStepA, and gives it its kind's shadow, hit shape and body size from three tables of
    the monster kinds, the size copied to both hit spheres. Runs when the monster's wait (Enemy41_StepWaitUntouchable)
-   ends and from the animation steps of player_9_f2.c and player_28_f2.c. The player sees nothing change.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00701FE0(ActorF2 *a) {
+   ends and from the animation steps of player_9_f2.c and player_28_f2.c. The player sees nothing change. */
+void Enemy41_ChooseNext(ActorF2 *a) {
     a->unkD6B = 0;
     ((ActorAltF2 *)a)->unkD6E = 0;
     a->unkC4C = 0;
@@ -191,10 +179,7 @@ void func_00701FE0(ActorF2 *a) {
 }
 
 /* The same as Enemy41_StartMotion with another table of layer settings, for the steps of the second kind of type 41
-   (Enemy41_UpdateB and the functions that end in B).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   (Enemy41_UpdateB and the functions that end in B). */
 void Enemy41_StartMotionB(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     if (t->motionTracks[0].motion != D_0071A0A4[motion][0]) {
         /* The original counts in the global D_24B2F8. */
@@ -212,11 +197,8 @@ void Enemy41_StartMotionB(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
    (Player_OwnsActorRoom), not while its target choice is 3 or 5, not while its interest in any player is over 250, and
    only when the route has a next door (Enemy_FindNextRouteDoorPose, which also sets the door, heading and spot it goes
    to). Out: 1 yes, 0 no. When it runs: its callers are not in C yet (they are still the original machine code), so
-   when the game asks it is not known; the player would see the monster set off for a door.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 func_00708890(Thing *t) {
+   when the game asks it is not known; the player would see the monster set off for a door. */
+s32 Enemy41_MayHeadForNextDoorB(Thing *t) {
     s16 i;
 
     if ((u8)Player_OwnsActorRoom(t) == 0) {
@@ -234,18 +216,15 @@ s32 func_00708890(Thing *t) {
                                            (Vec3 *)t->standPos) != 0;
 }
 
-/* Does a monster notice the target behind it? With its back to you it can still notice you within 500 game units. Its
-   callers are not in C yet; which monster uses it is not worked out (the file sits in player/ by mistake).
-   In: t, the monster; the target is the one Npc_UpdateBrainB (player_36_f2.c) keeps in memory for this frame. Out: 1
-   when it notices the target; -1 when not or there is no target. Its route goal is set to where the target stands
-   either way. The notice test looks ahead, so the monster is turned half round (0x8000 of a full 0x10000) for the
-   test and turned back after.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 func_00708950(Thing *t) {
+/* Does a monster notice the target behind it? With its back to you it can still notice you within 500 game units.
+   The second enemy type 41 brain asks it (enemy_brain_steps_f2.c).
+   In: t, the monster; the target is the one Enemy41_RunAction6 (player_36_f2.c) keeps in memory for this frame. Out: 1
+   when it notices the target; -1 when not or there is no target. With a target that near, its route goal is
+   set to where the target stands, noticed or not. The notice test looks ahead, so the monster is turned half round
+   (0x8000 of a full 0x10000) for the test and turned back after. */
+s32 Enemy41_NoticeTargetBehindB(Thing *t) {
     /* No target noted: no. */
-    if (D_24B2EC == NULL) {
+    if (gEnemy41TargetB == NULL) {
         return -1;
     }
     /* The target is 500 game units away or more: no. */
@@ -253,11 +232,11 @@ s32 func_00708950(Thing *t) {
         return -1;
     }
     t->rot[1] ^= 0x8000; /* turn it half round (the heading changed by 0x8000, half of a full turn) */
-    *(Vec3 *)t->goalPos = *(Vec3 *)((Thing *)D_24B2EC)->pos; /* the route goal becomes where the target stands */
+    *(Vec3 *)t->goalPos = *(Vec3 *)((Thing *)gEnemy41TargetB)->pos; /* the route goal becomes where the target stands */
     /* The notice test, with a view 0x1554 wide (30 degrees in all, 15 to each side) and out to 500 game units; its
        fourth number, 0xE (14), is a limit the test takes whose use is not known yet (File 1's look behind,
        find_player_behind_actor_f1.c, passes 0x14). Whatever the answer, the monster is turned back. */
-    if (Enemy_NoticesIfRunHere(t, D_24B2EC, 0x1554, 0xE, 500.0f) != 0) {
+    if (Enemy_NoticesIfRunHere(t, gEnemy41TargetB, 0x1554, 0xE, 500.0f) != 0) {
         t->rot[1] ^= 0x8000;
         return 1;
     }

@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    sk_find: the index of an item: by identity without a comparison, else by binary search of the sorted stack.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9CF8.c.
-   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -18,9 +17,7 @@ extern void qsort(void *__base, size_t __nmemb, size_t __size, int (*_compar)(co
 /* Finds an entry in a list: by plain search when the list has no comparing function, otherwise by sorting the list
    and halving the range, then stepping back to the first of equal entries. Out: its place, or -1.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used inside the secure-connection library the game's HTTPS link runs on. Called by find_by_nid.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used inside the secure-connection library the game's HTTPS link runs on. Called by find_by_nid. */
 // src: PES6 src/overlays/https/func_00BD9CF8.c func_00BD9CF8
 int sk_find(STACK *st, char *data) {
     char **r;

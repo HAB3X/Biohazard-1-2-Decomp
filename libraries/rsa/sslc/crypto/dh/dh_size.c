@@ -9,8 +9,7 @@
    - Diffie-Hellman (DH): a way for two sides to agree a shared secret number over an open line.
    - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include <stdio.h>
 #include "rcom/r_eitems.h"
@@ -21,9 +20,7 @@
    negative, is not counted. Out: the length; 0 when the record has no prime.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_size.c DH_size
 int DH_size(DH *dh) {
     R_EITEM *item;

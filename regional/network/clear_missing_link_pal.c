@@ -1,5 +1,5 @@
 // cc: mwcps2-3.0b52-030722 -O3,p -sdatathreshold 0 -str readonly
-/* PAL FILE 2 | online > connection > clear_missing_link_pal.c */
+/* PAL FILE 2 | regional > network > clear_missing_link_pal.c */
 /* Forgetting that the network cable or line was missing. */
 #include "common.h"
 

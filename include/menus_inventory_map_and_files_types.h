@@ -22,16 +22,6 @@ typedef struct {
 } Choice;
 
 typedef struct {
-    u8 *buf;            /* 0x00 */
-    u8 *unk4;           /* 0x04 */
-    u8 *body;           /* 0x08: the file's body (after a 0x10 header) */
-    s32 unkC;           /* 0x0C */
-    s32 unk10;
-    s32 size;           /* 0x14 */
-    u8 *end;            /* 0x18: 0x80 bytes cleared after the file */
-} DoorData;
-
-typedef struct {
     u8 unk0[0x78];
     s32 scroll;     /* 0x78 */
 } ItemMsgBg;
@@ -59,7 +49,7 @@ typedef struct {
 /* One player's record (stride 0x10E0), seen at its flags word. */
 typedef struct {
     u32 flags;
-    u8 pad4[0x10E0 - 4];
+    u8 pad4[CHARACTER_SIZE - 4];
 } FlagsView;
 
 /* A position on the screen. */
@@ -88,7 +78,8 @@ typedef struct {
 
 /* One marker entry (8 bytes); the map screen shows it once marked. */
 typedef struct {
-    u8 pad0[6];
+    s16 id;    /* 0x00: -1 for a group with no marks */
+    u8 pad2[4];
     u8 marked; /* 0x06 */
     u8 pad7;
 } MarkerEntry;
@@ -99,14 +90,18 @@ typedef struct {
     MarkerEntry entries[1];
 } MarkerGroup;
 
-/* The loaded marker records: where the groups start and end. */
+/* The scenario's door file in memory (gMapData): the groups of door marks the map draws, and which rooms were seen. */
 typedef struct {
-    s32 loaded;
-    MarkerGroup *end;    /* 0x04 */
-    MarkerGroup *groups; /* 0x08 */
-    u8 padC[0x0C];
-    u8 *admitted;        /* 0x18 */
-} MarkerTable;
+    u8 *buf;            /* 0x00: the file; NULL when none is loaded */
+    MarkerGroup *end;   /* 0x04: where the groups end */
+    MarkerGroup *groups;    /* 0x08: the file's body (after a 0x10 header) */
+    s32 unkC;           /* 0x0C */
+    s32 unk10;
+    s32 size;           /* 0x14 */
+    u8 *seen;           /* 0x18: per room, 1 once seen: 0x80 bytes cleared after the file */
+} MapData;
+
+extern MapData gMapData;
 
 /* The subtitle window: how long it is still shown, the glyph buffers of its two lines and their texts. */
 typedef struct {
@@ -146,14 +141,8 @@ typedef struct {
 
 typedef struct {
     u8 v;
-    u8 pad[0x10DF];
+    u8 pad[CHARACTER_SIZE - 1];
 } Byte10E0;
-
-typedef struct {
-    s32 loaded;
-    u8 unk4[0x14];
-    u8 *seen;
-} MapSeen;
 
 /* The header of the scene sound table: its entries start at the offset stored at 8. */
 typedef struct {
@@ -239,22 +228,6 @@ typedef struct {
     u8 padBA4[CHARACTER_SIZE - CHR_VER(0xBA4, 0xBBC)];
 } PlayerRecord;
 
-
-/* The item message window's state (gMapScreen). */
-typedef struct {
-    u8 pad0[0x10];
-    s32 stride;         /* 0x10 */
-    u8 pad14[0x18 - 0x14];
-    u8 *pixels;         /* 0x18 */
-    u8 pad1C[0x34 - 0x1C];
-    u32 *cursor;        /* 0x34 */
-    u8 pad38[0x48 - 0x38];
-    s32 count;          /* 0x48 */
-    u8 pad4C[0x50 - 0x4C];
-    s32 yStep;          /* 0x50 */
-    u8 pad54[0x58 - 0x54];
-    s32 y;              /* 0x58 */
-} ItemMsg;
 
 /* A saved snapshot to copy back into gMapData's table, the 0x80-byte table at D_007209A8 and the position records. */
 typedef struct {

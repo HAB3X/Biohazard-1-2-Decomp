@@ -16,8 +16,7 @@
      vouches for it.
    - @bug: a mistake in the original code, kept because the game has it.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E3848 func_006D2F80
@@ -42,9 +41,7 @@ extern int D_00710B90(X509_REVOKED **a, X509_REVOKED **b);  /* orders revoked en
    their place in the original list) and the extra fields. Out: the record, or nothing when memory runs out; only a
    failure for the record itself notes an error (part 13, packed items; function 205).
    Likely library name: X509_CRL_INFO_new (SSLeay's x_crl.c function makes the same parts).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BE1A28.c func_00BE1A28
 X509_CRL_INFO *func_007108E0() {
     X509_CRL_INFO *ret = NULL;

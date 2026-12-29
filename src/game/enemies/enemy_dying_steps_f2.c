@@ -7,10 +7,7 @@
 
 /* Falls and lies: turned round first when it was on its other side; where the room is run it gets up again once its
    set's timer is off.
-   Runs as entry 2 of the table that GammaHunter_Down reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that GammaHunter_Down reads. */
 void GammaHunter_StepFallAndLie(ActorF2 *o) {
     o->enemyFlags |= 0x201;
     o->moveFlags |= 4;
@@ -33,7 +30,7 @@ void GammaHunter_StepFallAndLie(ActorF2 *o) {
         }
         break;
     case 2:
-        if (D_0071A074[o->set].v != 2) {
+        if (gEnemySets[o->set].respawn != 2) {
             if (gGame.playerNo == get_first_room_owner(o->room) && gEnemySetTimer[o->set] == 0xFF) {
                 GammaHunter_StartAction(o, 4, 1);
             }
@@ -49,11 +46,9 @@ void GammaHunter_StepFallAndLie(ActorF2 *o) {
     GammaHunter_AlignToFloor(o, 0);
 }
 
-/* Falls and lies: a dead one fades out, another gets up again once its set's timer is off.
-   Runs as entry 2 of the table that Licker_RunDownAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Falls dead and lies there. Its set's respawn value decides what comes next: 1 it fades out, 2 it stays, else it gets
+   up again once its set's timer is off.
+   Runs as entry 2 of the table that Licker_RunDownAction reads. */
 void Licker_StepFallAndLie(ActorF2 *o) {
     o->noHitTimer = 0xFF;
     o->enemyFlags |= 0x201;
@@ -67,7 +62,7 @@ void Licker_StepFallAndLie(ActorF2 *o) {
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            if (D_0071A074[o->set].v == 1) {
+            if (gEnemySets[o->set].respawn == 1) {
                 Licker_StartActionSavingOld((Thing *)o, 4, 8);
                 return;
             }
@@ -77,7 +72,7 @@ void Licker_StepFallAndLie(ActorF2 *o) {
         }
         break;
     case 2:
-        if (D_0071A074[o->set].v != 2) {
+        if (gEnemySets[o->set].respawn != 2) {
             if (gGame.playerNo == get_first_room_owner(o->room) && gEnemySetTimer[o->set] == 0xFF) {
                 Licker_StartActionSavingOld((Thing *)o, 4, 1);
             }
@@ -93,10 +88,7 @@ void Licker_StepFallAndLie(ActorF2 *o) {
 }
 
 /* Licker_StepFallAndLie on its other side.
-   Runs as entry 6 of the table that Licker_RunDownAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 6 of the table that Licker_RunDownAction reads. */
 void Licker_StepFallAndLieOtherSide(ActorF2 *o) {
     o->noHitTimer = 0xFF;
     o->enemyFlags |= 0x201;
@@ -110,7 +102,7 @@ void Licker_StepFallAndLieOtherSide(ActorF2 *o) {
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            if (D_0071A074[o->set].v == 1) {
+            if (gEnemySets[o->set].respawn == 1) {
                 Licker_StartActionSavingOld((Thing *)o, 4, 8);
                 return;
             }
@@ -120,7 +112,7 @@ void Licker_StepFallAndLieOtherSide(ActorF2 *o) {
         }
         break;
     case 2:
-        if (D_0071A074[o->set].v != 2) {
+        if (gEnemySets[o->set].respawn != 2) {
             if (gGame.playerNo == get_first_room_owner(o->room) && gEnemySetTimer[o->set] == 0xFF) {
                 Licker_StartActionSavingOld((Thing *)o, 4, 5);
             }
@@ -136,16 +128,13 @@ void Licker_StepFallAndLieOtherSide(ActorF2 *o) {
 }
 
 /* Falls forward or back, by the side it was hit from, and lies: dead, or until it gets up from that side.
-   Runs as entry 6 of the table that AlphaHunter_RunHurtActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 6 of the table that AlphaHunter_RunHurtActionF2 reads. */
 void AlphaHunter_StepFallAndLie(ActorF2 *o) {
     o->enemyFlags |= 0x201;
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        if (o->unkB37 == 0) {
+        if (o->hitWhere == 0) {
             AlphaHunter_ChangeMotionF2(o, 0x1E);
             o->unkBBB = 2;
             o->timer2 = 0;
@@ -163,14 +152,14 @@ void AlphaHunter_StepFallAndLie(ActorF2 *o) {
             } else {
                 AlphaHunter_ChangeMotionF2(o, 0x21);
             }
-        } else if (o->floorKind == 1 && o->motionTracks > 100.0f) {
+        } else if (o->floorKind == 1 && o->motionFrame > 100.0f) {
             AlphaHunter_LeanWithFloor(o, (s8)(o->timer2 & 1), 0);
         }
         break;
     case 2:
         o->moveFlags = 4;
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
-            if (D_0071A074[o->set].v == 1) {
+            if (gEnemySets[o->set].respawn == 1) {
                 AlphaHunter_ChangeAction(o, 4, 4);
             } else if (o->unkBBB == 1) {
                 AlphaHunter_ChangeAction(o, 4, 2);
@@ -183,45 +172,42 @@ void AlphaHunter_StepFallAndLie(ActorF2 *o) {
 }
 
 /* Darkens and shrinks for a second, then hides; whether for good is told to the others.
-   Runs as entry 3 of the table that TentacleTip_RunDyingAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 3 of the table that TentacleTip_RunDyingAction reads. */
 void TentacleTip_StepShrinkAway(ActorF2 *o) {
     s32 n;
 
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        o->unkCE6 = 0xFF;
-        o->unkCE5 = 0xFF;
-        o->unkCE4 = 0xFF;
+        o->color[2] = 0xFF;
+        o->color[1] = 0xFF;
+        o->color[0] = 0xFF;
         o->scaleX = o->scaleY = o->scaleZ = Enemy_GetScale(o);
         o->timer1 = o->timer3 = 60 / gFrameStep;
         o->hp = 0;
-        if (o->unkBFC == 2) {
+        if (o->prevAct[0] == 2) {
             spawn_linked_effects_72_73_74(o);
             request_spatial_actor_sound_bank12(o, 0xC, 0);
         }
         break;
     case 1:
         if (--o->timer1 <= 0) {
-            if (D_0071A074[o->set].v == 1) {
-                o->unkC48 = 1;
-                D_0071A05A[o->set].v = 1;
+            if (gEnemySets[o->set].respawn == 1) {
+                o->hiddenStep = 1;
+                gEnemySets[o->set].hiddenStep = 1;
                 Enemy_SendChangedMessage(o, 0x32);
                 TentacleTip_StartActionSavingOld(o, 5, 0);
             } else {
-                o->unkC48 = 3;
-                D_0071A05A[o->set].v = 3;
+                o->hiddenStep = 3;
+                gEnemySets[o->set].hiddenStep = 3;
                 Enemy_SendChangedMessage(o, 0x32);
                 TentacleTip_StartActionSavingOld(o, 5, 2);
             }
         } else {
             n = o->timer1 * 255 / o->timer3;
-            o->unkCE6 = n;
-            o->unkCE5 = n;
-            o->unkCE4 = n;
+            o->color[2] = n;
+            o->color[1] = n;
+            o->color[0] = n;
             o->scaleY = (f32)o->timer1 / (f32)o->timer3;
         }
         break;

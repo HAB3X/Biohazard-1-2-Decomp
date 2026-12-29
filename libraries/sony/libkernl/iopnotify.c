@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > iopnotify.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/iopnotify.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/libkernl.h"
@@ -32,9 +30,7 @@ extern NotifyEntry rebootNotifySysTable[SYSTEM_NOTIFY_SLOTS];
 
 
 /* Empties the list of functions to call when the second processor is restarted. Runs once at start-up.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifInitRebootNotify
 void sceSifInitRebootNotify(void) {
     rebootNotifyTable = 0;
@@ -46,9 +42,7 @@ void sceSifInitRebootNotify(void) {
 /* Gives the library a table to hold the game's own "the second processor restarted" functions. In: `table`; `count`,
    how many it holds. Out: the table used before.
    Name: Sony's, from Monster Hunter's symbol list.
-   No code in either game calls it.
-   Games: Both games.
-   Versions: Japanese. */
+   No code in either game calls it. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifSetRebootNotifyBuffer
 NotifyEntry *sceSifSetRebootNotifyBuffer(NotifyEntry *table, int count) {
     int intr;
@@ -68,9 +62,7 @@ NotifyEntry *sceSifSetRebootNotifyBuffer(NotifyEntry *table, int count) {
    afterwards. In: `index`, which slot (Sony's own slots have 0x80000000 added to the number); `func`; `data`, a
    value handed to it. Out: 0, or an error number for a slot out of range.
    Name: Sony's, from Monster Hunter's symbol list.
-   No code in either game calls it.
-   Games: Both games.
-   Versions: Japanese. */
+   No code in either game calls it. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifAddRebootNotifyHandler
 int sceSifAddRebootNotifyHandler(unsigned int index, NotifyHandler func, void *data) {
     NotifyEntry *table;
@@ -103,9 +95,7 @@ int sceSifAddRebootNotifyHandler(unsigned int index, NotifyHandler func, void *d
 /* Removes a function registered with sceSifAddRebootNotifyHandler. In: `index`, the slot. Out: 0, or an error number
    for a slot out of range.
    Name: Sony's, from Monster Hunter's symbol list.
-   No code in either game calls it.
-   Games: Both games.
-   Versions: Japanese. */
+   No code in either game calls it. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifRemoveRebootNotifyHandler
 int sceSifRemoveRebootNotifyHandler(unsigned int index) {
     NotifyEntry *table;
@@ -131,9 +121,7 @@ int sceSifRemoveRebootNotifyHandler(unsigned int index) {
    the game's; `arg`, a value handed to each function (0 before the restart, 1 after).
    Name: Sony's, from Monster Hunter's symbol list.
    sceSifResetIop calls it just before the second processor restarts, and sceSifSyncIop just after (the game restarts it
-   once at start-up).
-   Games: Both games.
-   Versions: Japanese. */
+   once at start-up). */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifExecNotifyHandler
 void sceSifExecNotifyHandler(int system, void *arg) {
     NotifyEntry *entry;

@@ -3,8 +3,7 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/cd_clock.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libcdvd_3.h"
 
@@ -15,9 +14,7 @@ extern char D_002192F8[];
    to date its saves.
    In: `rtc`, where to put the date and time. Out: 1 when read, 0 when the drive was busy or did not answer.
    Name: Sony's library name, from SOCOM II's decomp. Part of Sony's disc library; called by MemcardInit,
-   pack_card_timestamp, poll_cd_clock and others.
-   Games: Both games.
-   Versions: Japanese. */
+   pack_card_timestamp, poll_cd_clock and others. */
 // src: SOCOM2 src/lib/sdk/cd_clock.c sceCdReadClock
 int sceCdReadClock(sceCdCLOCK *rtc) {
 	int ret;

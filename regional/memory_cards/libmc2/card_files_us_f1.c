@@ -1116,7 +1116,7 @@ int _sceMcFatFormat(int port) {
         goto fail;
     }
     if (!_sceMcpWriteSysInfo(port)) {
-    fail: /* match: one shared erroror return, placed where the last check falls into it */
+    fail: /* match: one shared error return, placed where the last check falls into it */
         return CARD_ERROR;
     }
     gMc2Ports[port].isFormatted = 1;
@@ -1136,7 +1136,8 @@ int is_bad_cluster(int port, int cluster) {
     return 0;
 }
 
-/* Lists up to 32 blocks whose first pages hold something other than all ones; returns 0 when a read fails. */
+/* Lists the bad blocks (32 at most): those whose first pages hold something other than all ones. Returns 0 when a read
+   fails. @bug: it reads page 0 every time and never the block's own pages, so every block answers as the first does. */
 int list_bad_blocks(int port, Spec *spec, int *out) {
     int *buf = gMc2BlockBuffer;
     int found = 0;

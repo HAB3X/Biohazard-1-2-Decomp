@@ -9,16 +9,13 @@
      page steps (BMODE_RUN)                          9 Browser_AddressAction (File 1: end_wait_and_request_url)
      end steps (BMODE_END)                           0 Browser_OpenAccount (File 1: Browser_CloseAllDialogs)
                                                      3 Browser_LeaveRetry (File 1: release_page_for_quit)
-                                                     4 Browser_SetupDialog (File 1 has no fifth end step)
+                                                     4 Browser_WaitAndCloseWindow (File 1 has no fifth end step)
      poster mode's end (BMODE_END)                   Browser_Leave (File 1: BsPosterQuit)
      dialog run steps (BrowserSub.dlgStep) and dialog modes (BrowserSub.dlgMode): File 2 uses
                                                      the shared Dialog_EmptyStep (run step 2), Dialog_SaveLogin (mode 4)
                                                      and Dialog_NoStep (mode 8), from dialogs/dialog_steps.c and
                                                      browser_steps/changing_step.c
-   Browser_IsDialogIdle and Browser_ClearMode are called from other code, not from a table.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Browser_HasNoPage and Browser_ClearMode are called from other code, not from a table. */
 #include "capcom/lbnet_proto.h"
 #include "browser_calls.h"
 #include "netwk_front.h"
@@ -45,10 +42,7 @@ s32 BsRequestCheck();
 
 
 /* Moves the web browser on to its next step. File 2 puts it where File 1 has skip_post_step_two, as step 2 of posting a
-   form to the server.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   form to the server. */
 void BsPoster_NextStep(void) {
     gBrowserState->step++;
 }
@@ -56,10 +50,7 @@ void BsPoster_NextStep(void) {
 /* What the browser's address window does once the player has typed an address: while the page's pictures load it checks
    them; when the page is ready it asks the server for the typed address and notes that an answer is awaited
    (gBrowserAwaitingAnswer). Runs every frame as page step 9. File 1's end_wait_and_request_url does the same without
-   the note.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the note. */
 void Browser_AddressAction(void) {
     MoveAndTransSet();
     switch (gBrowserState->page) {
@@ -80,10 +71,7 @@ void Browser_AddressAction(void) {
 /* When the browser is closing to try again (the try-again mark, D_0024B324, is set) and the account page has an
    address, it opens that page and sends the player's user ID and connection ID with it. Otherwise it closes every part
    of the browser's window (page, scroll bars, menu, text entry, pointer) and goes back to loading. Runs as end step 0,
-   the first step when the browser closes.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the first step when the browser closes. */
 void Browser_OpenAccount(void) {
     char *url;
     char *id;
@@ -132,10 +120,7 @@ void Browser_OpenAccount(void) {
    portal), the end steps start again from their first step (both go the same way; for 0 a mark of the browser's work,
    unk6901C, also becomes 3, which says it was left on its first step). The answer to the code that opened the browser
    is 1, or -0x64 (-100, "try again") when the try-again mark (D_0024B324) is set or a login was posted. Runs once, as
-   end step 3. File 1's release_page_for_quit does the same without the try-again answer.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   end step 3. File 1's release_page_for_quit does the same without the try-again answer. */
 void Browser_LeaveRetry(void) {
     release_page_textures();
     if (gBrowserLeaving != 0) {
@@ -166,12 +151,9 @@ void Browser_LeaveRetry(void) {
 
 /* File 2's end step 4 of the web browser. Each frame it runs the objects of drawing layer 6 and queues the dialog's
    drawing (BsDialogTrans), and waits until the page's address request is ready; then it forgets the next address,
-   closes every part of the browser's window and goes back to loading a page. The name comes from the dialog drawing it
-   keeps running; what the step does is close the window. Runs every frame as end step 4 (File 1 has no fifth end step).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Browser_SetupDialog(void) {
+   closes every part of the browser's window and goes back to loading a page.  Runs every frame as end step 4 (File 1
+   has no fifth end step). */
+void Browser_WaitAndCloseWindow(void) {
     BsWorkMove(6);
     TransSet(BsDialogTrans);
     if (BsRequestCheck(gBrowserWork->urlWork) != 0) {
@@ -195,19 +177,13 @@ void Browser_SetupDialog(void) {
 }
 
 /* Answers 1 while the browser has no page to load (its page step is 0), else 0. File 2's lobby reload asks it before it
-   starts the browser again.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s8 Browser_IsDialogIdle(void) {
+   starts the browser again. */
+s8 Browser_HasNoPage(void) {
     return !gBrowserState->page;
 }
 
 /* Leaves the web browser with answer 1, or -0x64 (-100, try again) when the browser's mode (D_0024AEF8) is 3. Runs at
-   the end of poster mode, where File 1 has BsPosterQuit.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the end of poster mode, where File 1 has BsPosterQuit. */
 void Browser_Leave(void) {
     Browser_LeaveWithResult(1);
     if (D_0024AEF8 == 3) {
@@ -216,10 +192,7 @@ void Browser_Leave(void) {
 }
 
 /* Clears the browser's mode (D_0024AEF8: the lobby reload sets 1 while the browser still has work). Other code calls
-   it, not a step table.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   it, not a step table. */
 void Browser_ClearMode(void) {
     D_0024AEF8 = 0;
 }

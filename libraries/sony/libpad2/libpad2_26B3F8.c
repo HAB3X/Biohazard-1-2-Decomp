@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc_26B3F8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libpad2_port.h"
 extern void* memcpy(void* d, const void* s, unsigned int n);
 extern int scePad2LinkDriver(int port);
@@ -14,9 +13,7 @@ extern int scePad2LinkDriver(int port);
    In: `port`, the connection; `dst`, where to put the readings. Out: how many bytes were copied, or -1 when no
    controller is answering.
    Called by read_pad_socket (its call is in the asm).
-   Name: from Sony's library names (Syphon Filter's decomp).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Sony's library names (Syphon Filter's decomp). */
 // src: SYPHON src/lib/libdbc/libdbc_26B3F8.c scePad2Read
 int scePad2Read(int port, unsigned char* dst) {
     Pad2Reading* r;

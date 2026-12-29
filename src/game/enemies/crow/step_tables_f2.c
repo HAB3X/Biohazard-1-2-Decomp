@@ -1,12 +1,9 @@
 /* FILE 2 ONLY | game > enemies > crow > step_tables_f2.c */
-/* The first table selects an action. The following tables select a step within that action.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The first table selects an action. The following tables select a step within that action. */
 #include "crow_steps.h"
 
 /* Actions. */
-EnemyStep D_0071A160[11] = {
+EnemyStep gCrowActions[11] = {
     Crow_StartF2,
     Enemy_StepWithInterest10,
     Crow_AttackF2,
@@ -17,10 +14,10 @@ EnemyStep D_0071A160[11] = {
     (EnemyStep)Enemy_PlayLoopingMotion,
     (EnemyStep)Enemy_PlayLoopingMotion,
     (EnemyStep)Enemy_PlayLoopingMotion,
-    func_005B96A0,
+    Crow_RunAppearAction,
 };
 
-/* Moving and attacking. */
+/* The steps of action 1 (moving about), by act[1]. */
 EnemyStep D_0071A190[14] = {
     Crow_MoveStep0F2,
     Crow_MoveStep1F2,

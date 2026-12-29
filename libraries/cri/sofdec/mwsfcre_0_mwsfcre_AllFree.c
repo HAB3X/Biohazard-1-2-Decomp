@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_0_mwsfcre_AllFree.c */
 /* CRI Sofdec player, creation: giving all memory back.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/mwply_ob.h" /* Outbreak's layout of the player handle */
 
 #define MWSFD_MALLOC_MAX 32
@@ -12,9 +11,7 @@ void MWSFD_Free(MwsfdPly *ply, void *ptr);
 
 /* Gives back every block of memory a movie player has taken, the last one first. mwSfdDestroy calls it when the game
    removes a movie player; the set-up steps call it when making a player fails partway.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_AllFree
 void mwsfcre_AllFree(MwsfdPly *ply) {
     void **blk = &ply->mallocBlk[MWSFD_MALLOC_MAX - 1];

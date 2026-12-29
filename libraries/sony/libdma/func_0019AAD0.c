@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libusbkb/func_0019AAD0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct {
     volatile int chcr;
@@ -22,9 +21,7 @@ extern unsigned int CheckAddress(void *);
 /* Starts a fast memory copy of one plain block, after waiting for the channel's last copy to end. The body is Sony's
    sceDmaRecvN. In: `d`, the channel; `addr`, the block; `qwc`, its size in 16-byte units.
    CRI's movie player (MWSPR_SaveSprMem) and the screen-picture saver (IntGsStoreImageHandler) use it.
-   Name: Sony's, from Pro Evolution Soccer 6's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Pro Evolution Soccer 6's decomp. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/sceDmaRecvN.c sceDmaRecvN
 void sceDmaRecvN(DmaChan *d, void *addr, int qwc) {
     /* Step 1. Turn the address into the form the hardware wants. */

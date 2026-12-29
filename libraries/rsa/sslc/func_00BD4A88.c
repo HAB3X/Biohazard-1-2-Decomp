@@ -8,8 +8,7 @@
    Derived from SSLeay / OpenSSL (notice below).
    Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); SSL, TLS, handshake: the agreed
    way two computers set up a scrambled link; the opening exchange of keys and certificates is the handshake. SSL 2, SSL
-   3 and TLS 1 are its versions. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   3 and TLS 1 are its versions. Other words: libraries/README.md. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -86,9 +85,7 @@ extern s32 ssl3_write_bytes(HttpsHandshake *state, s32 type, const void *buffer,
    left.
    Name: from Monster Hunter 1's symbols (the same library).
    Used while the game's HTTPS link is set up and used. Called by ssl3_send_finished, ssl3_send_change_cipher_spec and 1
-   more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   more. */
 // src: PES6 src/overlays/https/func_00BD4A88.c func_00BD4A88
 s32 ssl3_do_write(HttpsHandshake *state, s32 type) {
     s32 written = ssl3_write_bytes(state, type, state->initBuffer->data + state->offset, state->remaining);

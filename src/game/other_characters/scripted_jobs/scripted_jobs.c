@@ -1,9 +1,7 @@
 /* BOTH GAMES | game > other characters > scripted jobs > scripted_jobs.c */
 /* GAME.BIN: the scripted non-player characters (survivors and such: 0x1170-byte objects from the pool gNpcPool,
    placed from the 64 records gNpcRecords): their per-frame update by state, their scripted job, and how they
-   follow a player, walk to a point and follow through doors.
-   Games: Both games.
-   Versions: Japanese. */
+   follow a player, walk to a point and follow through doors. */
 
 #define D_0023AE88_IS_ARRAY
 #define ROOM_ACTOR_ID_IS_INT
@@ -103,13 +101,13 @@ void ScriptedNpc_Update(Npc *n);
 void Npc_SendActionToOthers(Npc *o, u8 kind);
 void Job_AdvanceNpcStep(Npc *n);
 f32 Char_GetDistance(Npc *n, f32 *pos);
-s32 test_near_position_or_event_flag8(Npc *n);
+s32 Npc_NearPlaceOrEventFlag3(Npc *n);
 void Npc_WalkToScriptPosition(Npc *n, s32 a);
-void start_scripted_motion(Npc *n, s32 a);
+void Npc_TurnToScriptHeading(Npc *n, s32 a);
 s32 test_near_script_position(Npc *n);
 s32 Npc_IsAtScriptGoal(Npc *n, s32 a);
 s32 test_actor_signed_fcc_equals_zero(Npc *n);
-s32 Npc_AtGoalOrFlag20000(void *n);
+s32 Npc_NearPlaceOrEventFlag11(void *n);
 void Npc_StepFollowPlayer(Npc *n);
 s32 finish_near_point_or_send_to_others(Npc *n);
 s32 test_character_one_present_in_room(Actor *n);
@@ -118,9 +116,9 @@ s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *
 /* The next point on the way from b to a through the room's route nodes (defined in game/rooms/rooms.c). */
 s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
 
-void Player_StepReduced(Npc *n);
+void Npc_StepReduced(Npc *n);
 void reset_command_steps_and_mark_record(Npc *n);
-void reset_command_steps_to_two_and_send(Npc *n);
+void ScriptedNpc_Start(Npc *n);
 void set_no_hit_timer_and_restore_saved_pose(Npc *n);
 void Npc_StepRoomTransfer(Npc *n);
 void step_wait_for_life_to_settle(Npc *n);
@@ -133,9 +131,7 @@ void queue_actor_message_with_zero_payload(u8 slot);
 
 /* Moves a scripted non-player character on to the next phase of its scripted job (Npc_StepScriptedJob) and clears
    the phase's own step counters.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Job_AdvanceNpcStep(Npc *n) {
     n->scriptStep[0] = 0;
     n->phase++;
@@ -147,10 +143,7 @@ s32 Npc_GetLifeStatus(Npc *n);
 
 /* Answers 1 when the computer-run character is within 170 game units of spot i of its job (three set places, given as
    across, height, along: (9470, 500, 13160), (7960, 900, 13120), (8730, 1500, 12530); D_006FB650), else 0.
-   Npc_StepScriptedJob uses it every frame to see when the character has arrived.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Npc_StepScriptedJob uses it every frame to see when the character has arrived. */
 s32 Npc_IsNearSpot(Npc *n, s32 i) {
     NpcSpots t = D_006FB650;
 
@@ -158,15 +151,13 @@ s32 Npc_IsNearSpot(Npc *n, s32 i) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/other_characters/scripted_jobs/scripted_jobs_walk_f2.c. */
-/* Answers 1 when the computer-run character has a player to follow, else 0. On the machine that runs it
-   (Room_ActorIsOurs) it looks for one (Npc_FindWantedTarget, its setting 4); when the player found changes, it notes
-   the new one, tells the others, and waits 8 frames (about a quarter of a second) before it looks again. While nothing
-   changes it looks again every frame. When it finds no one, it also makes the character stand (way 0). On the other
-   machines it keeps the player it was told, and stands when that is no one. File 2's copy is in
-   scripted_jobs_walk_f2.c.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Answers 1 when the computer-run character has a player to follow, else 0 (also 0 while it waits to look again). On
+   the machine that runs it (Room_ActorIsOurs) it looks for one (Npc_FindWantedTarget, its setting 4); when the player
+   found changes, it notes the new one, tells the others, and waits 8 frames (about a quarter of a second) before it
+   looks again. While nothing changes it looks again every frame. When it finds no one, it also makes the character
+   stand (way 0). On the other machines it keeps the player it was told, and stands when that is no one. File 2's copy
+   is in scripted_jobs_walk_f2.c.
+   Name: from a fan's label list. */
 s32 refresh_script_target_cooldown_8(Npc *n) {
     s32 p;
 
@@ -211,13 +202,9 @@ s32 refresh_script_target_cooldown_8(Npc *n) {
    File 1) it is the player holding it (byte 0xC66, plus 1). Otherwise, when it follows no one, or the one it follows is
    dying, dead or down (that player's status bits 0x1E0), it looks again (refresh_script_target_cooldown_8); finding no
    one, it stands (way 0) and follows no one. Npc_FollowPlayer asks it every frame.
-   Name: worked out from what it does.
 
    How the games differ: File 2 keeps the player it follows at byte 0x1022 (File 1 0x1020) and tests status bit
-   0x08000000 (File 1 0x80000).
-
-   Games: Both games.
-   Versions: Japanese. */
+   0x08000000 (File 1 0x80000). */
 u8 Npc_GetFollowedPlayer(Npc *n) {
     u8 i;
 
@@ -248,9 +235,7 @@ u8 Npc_GetFollowedPlayer(Npc *n) {
 
 /* Lets go of the followed player once the two are in different rooms: the character stands (way 0) and follows no one.
    It always answers 1, so Npc_FollowPlayer goes on.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Npc_LetGoOfPlayer(Npc *n) {
     DrawObjFull *p = &gPlayers[n->unk1020 - 1];
 
@@ -264,9 +249,7 @@ s32 Npc_LetGoOfPlayer(Npc *n) {
 /* Answers whether bit 0x20000000 of the followed player's motion kind is clear. The motion kind is kept in one byte, so
    that bit is never set and it always answers 1: the test does nothing in the game. Npc_FollowPlayer asks it every
    frame.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 motion_kind_bit_29_clear(Npc *n, DrawObjFull *p) {
     return !(p->motionKind & 0x20000000);
 }
@@ -274,13 +257,9 @@ s32 motion_kind_bit_29_clear(Npc *n, DrawObjFull *p) {
 /* Stops the computer-run character following its player (telling the other players when it runs on this machine): it
    follows no one and its "held" status bit is cleared. Npc_FollowPlayer calls it when the player gets more than 300
    game units away; RoomMark_ReadMessage when another machine says so.
-   Name: worked out from what it does.
 
    How the games differ: File 2 clears the player it follows at byte 0x103E and status bit 0x08000000; File 1 the player
-   at byte 0x1020 and bit 0x80000.
-
-   Games: Both games.
-   Versions: Japanese. */
+   at byte 0x1020 and bit 0x80000. */
 void Npc_StopFollowing(Npc *n) {
     if (Room_ActorIsOurs(1, n->slot)) {
         Npc_SendActionToOthers(n, 3);
@@ -297,10 +276,7 @@ void Npc_StopFollowing(Npc *n) {
 /* One frame of a computer-run character walking up to player p. It heads for where p stands; when a wall is in the way
    (Coll_IsBlockedOnGrid0, the 0x4FFFF mark picking which kinds of surface count) or its body part mark 1 (byte 0x16C)
    is set, it heads instead for the next point of the room's walking routes toward p (Nav_NextPoint). Within 100 game
-   units of that point, or blocked again, it looks at p afresh next frame. Npc_FollowPlayer calls it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   units of that point, or blocked again, it looks at p afresh next frame. Npc_FollowPlayer calls it. */
 void Npc_WalkToPlayer(Npc *n, DrawObjFull *p) {
     s32 hit;
 
@@ -327,10 +303,7 @@ void Npc_WalkToPlayer(Npc *n, DrawObjFull *p) {
    (the 0x4FFFF mark picks which kinds of surface count) or its body part mark 1 (byte 0x16C) is set, it heads instead
    for the next point of the room's walking routes (Nav_NextPoint). Within 50 game units of that point, or blocked
    again, it looks at the place afresh next frame. The scene steps (walks, patrols, walking in to a waiting place) call
-   it every frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   it every frame. */
 void Npc_WalkTo(Npc *n, f32 *to) {
     s32 hit;
 
@@ -359,10 +332,7 @@ void Npc_WalkTo(Npc *n, f32 *to) {
    room: it works out the near side of the doorway and a point 160 game units on along the door's facing
    (func_00347240); when the near side is nearer it walks there (way 1), and when the far point is nearer it starts its
    room change (state 6) instead. Answers 1 when it set off, else 0. Npc_FollowPlayer calls it while the player is at a
-   door (status bit 0x10000).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   door (status bit 0x10000). */
 s32 Npc_FollowThroughDoor(Npc *n) {
     u8 kind;
     u8 room;
@@ -433,9 +403,7 @@ s32 Npc_FollowThroughDoor(Npc *n) {
    (Npc_LetGoOfPlayer); more than 300 game units away it stops following and stands; when the player is at a door
    (status bit 0x10000) it follows through (Npc_FollowThroughDoor); more than 100 away it walks up (Npc_WalkToPlayer);
    nearer it stands still. The scripted job's follow phases call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_FollowPlayer(Npc *n) {
     DrawObjFull *p;
     f32 d;
@@ -470,9 +438,7 @@ void Npc_FollowPlayer(Npc *n) {
    follow until near a point; 6 and 7 walk to place 1 and turn (then event flag 0x3E), both ended early when room 5's
    mark 8 clears; 8 wait for that mark to clear; 9 follow to spot 1; 10 to 12 walk to place 2 and turn, ended by event
    flag 0xD; 13 follow to spot 2; 14 wait for Mark; 15 done.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_StepScriptedJob(Npc *n) {
     switch (n->phase) {
     case 0:
@@ -484,7 +450,7 @@ void Npc_StepScriptedJob(Npc *n) {
         break;
     case 1:
         Npc_FollowPlayer(n);
-        if (test_near_position_or_event_flag8(n)) {
+        if (Npc_NearPlaceOrEventFlag3(n)) {
             Job_AdvanceNpcStep(n);
         }
         break;
@@ -497,7 +463,7 @@ void Npc_StepScriptedJob(Npc *n) {
         }
         break;
     case 3:
-        start_scripted_motion(n, 0);
+        Npc_TurnToScriptHeading(n, 0);
         if (test_near_script_position(n)) {
             Job_AdvanceNpcStep(n);
         } else if (test_actor_signed_fcc_equals_zero(n)) {
@@ -506,7 +472,7 @@ void Npc_StepScriptedJob(Npc *n) {
         break;
     case 4:
         NPC_WAKE(n);
-        if (Npc_AtGoalOrFlag20000(n)) {
+        if (Npc_NearPlaceOrEventFlag11(n)) {
             Job_AdvanceNpcStep(n);
         }
         break;
@@ -526,7 +492,7 @@ void Npc_StepScriptedJob(Npc *n) {
         }
         break;
     case 7:
-        start_scripted_motion(n, 1);
+        Npc_TurnToScriptHeading(n, 1);
         if (!(gWorldState.rooms[5][0] & 8)) {
             Npc_SendActionToOthers(n, 1);
             Job_AdvanceNpcStep(n);
@@ -556,7 +522,7 @@ void Npc_StepScriptedJob(Npc *n) {
         }
         break;
     case 11:
-        start_scripted_motion(n, 2);
+        Npc_TurnToScriptHeading(n, 2);
         if (gWorldState.flagBanks[6][0] & 0x2000) {
             Job_AdvanceNpcStep(n);
         } else if (test_actor_signed_fcc_equals_zero(n)) {
@@ -594,19 +560,17 @@ void send_periodic_actions_to_others(Npc *n);
 
 /* Every frame of a scripted computer-run character (Npc_PlaceFromScenario gives it this update when the scenario places
    it; which people get it is in the scenario's data): runs the step for its state (0 reset, 1 start, 2 alive, 3 hurt, 4
-   dead, 5 back to its saved pose, 6 room change, 7 a turn in a conversation), then moves its body (Player_StepReduced,
+   dead, 5 back to its saved pose, 6 room change, 7 a turn in a conversation), then moves its body (Npc_StepReduced,
    the same step a player's character takes, cut down), plays any message waiting for it, sends its actions to the other
    players online, and runs an empty step the original keeps.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void ScriptedNpc_Update(Npc *n) {
     switch (n->state) {
     case 0:
         reset_command_steps_and_mark_record(n);
         break;
     case 1:
-        reset_command_steps_to_two_and_send(n);
+        ScriptedNpc_Start(n);
         break;
     case 2:
         step_command_by_life_status(n);
@@ -627,7 +591,7 @@ void ScriptedNpc_Update(Npc *n) {
         Npc_StepDead(n);
         break;
     }
-    Player_StepReduced(n);
+    Npc_StepReduced(n);
     Npc_PlayQueuedTransitionMessage(n);
     send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);
@@ -636,9 +600,7 @@ void ScriptedNpc_Update(Npc *n) {
 /* State 0 of a scripted computer-run character, once, when it is placed: sets mark 1 on its saved record (record byte
    flags2; what it stands for is not known yet), resets its scene steps, actions and way (standing), shows it (unless it
    is held), starts phase 0 and moves it on to state 1. ScriptedNpc_Update runs it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void reset_command_steps_and_mark_record(Npc *n) {
     NpcRecord *r = &gNpcRecords[n->slot];
 
@@ -668,15 +630,11 @@ void reset_command_steps_and_mark_record(Npc *n) {
     n->phase = 0;
 }
 
-/* Answers whether the character's saved record lets reset_command_steps_to_two_and_send use the owner's check in the
+/* Answers whether the character's saved record lets ScriptedNpc_Start use the owner's check in the
    online modes where it counts (is_session_submode_1_or_2). When it answers 0 the caller does not wait: it starts the
    character at once on every machine, with no owner check.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 answers 1 only while the record's byte 3 is clear; File 1 always answers 1.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 answers 1 only while the record's byte 3 is clear; File 1 always answers 1. */
 static inline s32 Npc_RecordAllowsStep(NpcRecord *r) {
 #ifdef VERSION_F2
     return r->unk2[1] == 0;
@@ -690,13 +648,10 @@ static inline s32 Npc_RecordAllowsStep(NpcRecord *r) {
    (Room_ActorIsOurs) does this, and tells the others; otherwise (other modes, or File 2's record byte 3 set) every
    machine starts it at once, with no owner check. Then its turn in a conversation runs. ScriptedNpc_Update runs it
    every frame while the character is in this state.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   How the games differ: File 2 reads the conversation record at byte 0x10C0 (File 1 0x10A4).
-
-   Games: Both games.
-   Versions: Japanese. */
-void reset_command_steps_to_two_and_send(Npc *n) {
+   How the games differ: File 2 reads the conversation record at byte 0x10C0 (File 1 0x10A4). */
+void ScriptedNpc_Start(Npc *n) {
     NpcRecord *r = &gNpcRecords[n->slot];
 
     if (is_session_submode_1_or_2() == 1 && Npc_RecordAllowsStep(r)) {
@@ -725,14 +680,12 @@ void reset_command_steps_to_two_and_send(Npc *n) {
         n->state = 2;
         n->visible = 1; /* drawn */
     }
-    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + VER(0x10A4, 0x10C0)));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + CHR_VER(0x10A4, 0x10C0)));
 }
 
 /* State 5: makes the character impossible to hit (no-hit timer 0xFF) and restores its saved pose step by step.
    ScriptedNpc_Update runs it every frame while the non-player character is in this state.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void set_no_hit_timer_and_restore_saved_pose(Npc *n) {
     n->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     Npc_StepRestoreSavedPose(n);
@@ -740,18 +693,14 @@ void set_no_hit_timer_and_restore_saved_pose(Npc *n) {
 
 /* State 6: walks the character along its route into the next room (Npc_WalkRouteToNextRoom). ScriptedNpc_Update runs
    it every frame while the non-player character is in this state.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_StepRoomTransfer(Npc *n) {
     Npc_WalkRouteToNextRoom(n);
 }
 
 /* State 3: waits for the character's life to settle (Npc_WaitForLifeToSettle). ScriptedNpc_Update runs it every
    frame while the non-player character is in this state.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void step_wait_for_life_to_settle(Npc *n) {
     Npc_WaitForLifeToSettle(n);
 }
@@ -759,27 +708,21 @@ void step_wait_for_life_to_settle(Npc *n) {
 /* State 7 of a scripted computer-run character: runs its turn in a conversation (Npc_StepConversationTurn, with the
    character's conversation record, kept from byte 0x10A4). ScriptedNpc_Update runs it every frame while the character
    is in this state.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void step_conversation_turn_with_cycle(Npc *n) {
     Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + CHR(0x10A4)));
 }
 
 /* State 4, a dead character: does nothing. ScriptedNpc_Update runs it every frame while the non-player character is
    in this state.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_StepDead(Npc *n) {
 }
 
 /* State 2 of a scripted computer-run character, every frame: while it is well (Npc_GetLifeStatus answers 0) it runs its
    scripted job and its turn in a conversation. When it is hurt (1) it goes to state 3; when it is dying or dead (any
    other answer), to state 4 with no health left, and the others are told.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void step_command_by_life_status(Npc *n) {
     s32 r = Npc_GetLifeStatus(n);
 

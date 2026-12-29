@@ -11,8 +11,7 @@
      look-up number).
    - keyed fingerprint (HMAC): a fingerprint mixed with a secret key, so only key holders can make it.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/lhash/lhash.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -102,9 +101,7 @@ char *str;
    character; the top and bottom 16 bits are mixed at the end. Out: the number; 0 for no text or empty text.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c lh_strhash
 unsigned long lh_strhash(c)
 char *c;

@@ -3,9 +3,7 @@
    rule has a caption, a list of choices and the choice set now). It runs as burst job 5: a "burst job" is one of the
    lobby client's background jobs, run one step each frame, which sends many requests to the server and collects their
    answers (CnetSys_w.burst). From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and
-   the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbsd.c.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbsd.c. */
 #include "capcom/lbnet_proto.h"
 #pragma readonly_strings on
 
@@ -13,9 +11,7 @@
    The server's answer to one of burst job 5's single requests (the rule count, the name and password permissions):
    marks the job's answer 1 when it worked (res.val 0), else 2. The job's next step reads it. Runs when the server
    answers that request.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005A7B20
 void _cnet_CallBack_Result_Rule_NumOfRule(CNET_RES res) {
     if (res.val == 0) {
@@ -27,9 +23,7 @@ void _cnet_CallBack_Result_Rule_NumOfRule(CNET_RES res) {
 
 /* The server's answer to one of burst job 5's rule requests: tells the job's caller (its callback) that one more answer
    came (val 2, id 0xB), so the room screen can update. Runs when the server answers that request.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x005A7B60
 void _cnet_CallBack_Result_RoomRuleCaption(void) {
     CNET_RES r;
@@ -57,9 +51,7 @@ int RoomRule_RequestChoiceName(int, int, u8, void (*)());
    permission; 8 wait (no rules: done); 9-10 ask each rule's caption, choice and whether it can be changed; 11 wait for
    them all; 12-13 ask each choice's name and values, rule by rule; 14 wait, then the next rule (back to 12) or done; 15
    done; 16 failed. Steps 2 and 9 run on into steps 3 and 10 (no break).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void __cnet_bgProg_ReadRoomRule(void) {
     CNET_BURST *b = &CnetSys_w.burst[5];
     CNET_RES res;

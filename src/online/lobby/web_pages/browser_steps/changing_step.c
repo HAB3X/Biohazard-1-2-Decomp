@@ -3,9 +3,7 @@
    within each mode (BrowserState.mode and .step): mode 0 starts, 1 fetches and shows pages, 2 ends, 3 does nothing
    more. Each To_ function here picks one: fetch a page, show it, or end the browser. They are called by the steps
    themselves (page_steps.c has the step tables). BsRetValOnly is mode 3 of the normal browser (BMODE_DONE);
-   Dialog_EmptyStep is step 2 of the dialog steps (dialogs/opening_and_running.c).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Dialog_EmptyStep is step 2 of the dialog steps (dialogs/opening_and_running.c). */
 
 #include "common.h"
 #include "capcom/types_4.h"
@@ -20,24 +18,16 @@
 
 
 /* The browser's "nothing more" mode (BMODE_DONE): an empty step that runs every frame once the browser has finished.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void BsRetValOnly(void) {
 }
 
-/* The dialogs' "stopped" step (DLG_STEP_STOPPED): an empty step that runs every frame after the portal fails.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* The dialogs' "stopped" step (DLG_STEP_STOPPED): an empty step that runs every frame after the portal fails. */
 void Dialog_EmptyStep(void) {
 }
 
 /* Sends the browser back to the start of its page steps (mode 1, step 0: ask for the page), with no page object in use
-   and the page's timed reload stopped. The page steps call it to start a page again.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   and the page's timed reload stopped. The page steps call it to start a page again. */
 void Browser_ResetToModeOne(void) {
     gBrowserSub->activeObj = 0;
     gBrowserWork->refreshTimer = 0;
@@ -50,9 +40,7 @@ void Browser_ResetToModeOne(void) {
    goes back or reloads. The screen fades out (by a step of 16 each frame) unless the page is the account start page;
    on the first page (no page objects yet) there is no fade, and a browser started in its black-start mode (initMode
    set by Browser_Start) gets a black background.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void To_BodyMain_RcvSrc(void) {
     /* No history move; the load is "asked for" (PAGE_LOAD_REQUESTED, 1); no object in use and no timed reload. */
     gBrowserState->histDir = 0;
@@ -77,9 +65,7 @@ void To_BodyMain_RcvSrc(void) {
 
 /* Sends the browser to the step that shows the page and takes the player's input (mode 1, step 5), once the page and
    its images are in (PAGE_LOAD_DONE), with no box over the page (BDLG_KIND_NONE).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void To_BodyMain_ActDsp(void) {
     gBrowserState->page = PAGE_LOAD_DONE;
     gBrowserWork->dlgBoxKind = 1;
@@ -90,9 +76,7 @@ void To_BodyMain_ActDsp(void) {
 /* Sends the browser to its end steps (mode 2, step 0) when the player leaves it or a page fails. mode says why and is
    kept as the page state (0 for most callers). The background turns black (render state 0x14 is the background colour,
    0xFF000000 black) and the dialogs stop (DLG_STEP_STOPPED).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void To_QuitMain_Init(u8 mode) {
     gBrowserState->page = mode;
     gBrowserState->mode = 2;
@@ -101,10 +85,7 @@ void To_QuitMain_Init(u8 mode) {
     BsSetRenderState(0x14, 0xFF000000);
 }
 
-/* An empty step in the network settings screens' step lists; it runs every frame while that screen waits.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* An empty step in the network settings screens' step lists; it runs every frame while that screen waits. */
 void empty_network_screen_step(void) {
 }
 #ifdef VERSION_F1_US
@@ -115,10 +96,7 @@ void load_online_overlay(s32 which);
    screens): mode 0 the web browser (overlay 5, NETHTTP), mode 1 the disc check (overlay 4, NETDNAS), mode 2 neither.
    The player sees the network screens close before the browser or the disc check appears. Called by the browser's
    start and the network set-up steps. It first makes a check (func_0058E1D0) that always gives back 0, so it acts at
-   once. Gives back 1 once done (always, for that reason).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   once. Gives back 1 once done (always, for that reason). */
 s32 Net_LoadOverlay(s32 mode) {
     s32 done = 0;
 

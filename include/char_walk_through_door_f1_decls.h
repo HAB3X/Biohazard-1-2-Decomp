@@ -1,11 +1,11 @@
-/* BOTH GAMES | include > char_walk_through_door_f1_decls.h */
+/* FILE 1 ONLY | include > char_walk_through_door_f1_decls.h */
 #ifndef CHAR_WALK_THROUGH_DOOR_F1_DECLS_H
 #define CHAR_WALK_THROUGH_DOOR_F1_DECLS_H
 
 #include "common.h"
 #include "thing.h"
 
-extern f32 D_006E78FC[];
+extern f32 gDoorTimings[];
 s32 Char_TakeMotionChange();
 void Char_SaveStart();
 s32 Char_StepToDoorSpot();

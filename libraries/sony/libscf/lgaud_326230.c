@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/lgaud/lgaud_326230.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 extern void GetOsdConfigParam(void *);
 extern int IsT10K(void);
@@ -13,9 +12,7 @@ extern short gConfig; /* the test console's settings (lgaud_326190.c); its first
 /* Gives the time zone chosen in the console's settings, in minutes ahead of Greenwich. Out: the minutes; 540 (Japan,
    nine hours) on an older console with no zone setting. A test console gives the value sceScfSetT10kConfig set.
    Called by sceScfGetLocalTimefromRTC.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/lgaud/lgaud_326230.c sceScfGetTimeZone
 int sceScfGetTimeZone(void) {
     int c;
@@ -41,9 +38,7 @@ extern unsigned char gConfigDateNotation;
 /* Gives the date order chosen in the console's settings: year-month-day (0), month-day-year (1) or day-month-year (2).
    Out: the choice's number; 0 on older consoles without the setting.
    No C file in the tree calls it.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/lgaud/lgaud_326230.c sceScfGetDateNotation
 int sceScfGetDateNotation(void) {
     struct { unsigned int c; unsigned char b[4]; } s;
@@ -68,9 +63,7 @@ extern unsigned char gConfigSummerTime;
 /* Says whether summer time (daylight saving) is switched on in the console's settings. Out: 1 when on; 0 when off or
    on older consoles without the setting.
    Called by sceScfGetLocalTimefromRTC.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/lgaud/lgaud_326230.c sceScfGetSummerTime
 int sceScfGetSummerTime(void) {
     struct { unsigned int c; unsigned char b[4]; } s;
@@ -95,9 +88,7 @@ extern unsigned char gConfigTimeNotation;
 /* Gives the choice of 24-hour (0) or 12-hour (1) clock from the console's settings. Out: the choice's number; 0 on
    older consoles without the setting.
    No C file in the tree calls it.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/lgaud/lgaud_326230.c sceScfGetTimeNotation
 int sceScfGetTimeNotation(void) {
     struct { unsigned int c; unsigned char b[4]; } s;

@@ -24,10 +24,8 @@ static inline void LookPointOf(Thing *t, Vec3 *out) {
    the one kept in the relation tables (for each character and enemy, the distance and direction between them), or with
    mode 1 the line from the character's bone 11 to the bone others look at on the enemy.
    Char_UpdateHeadLook and Player_SetStickButtons call it, so a character turns its head toward an enemy it sees.
-   Name: worked out from what it does.
-   How the games differ: File 1 does not test for a missing model again before it reads the bone.
-   Games: File 2 only.
-   Versions: Japanese. */
+
+   How the games differ: File 1 does not test for a missing model again before it reads the bone. */
 Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range) {
     s16 heading;
     u8 *list;

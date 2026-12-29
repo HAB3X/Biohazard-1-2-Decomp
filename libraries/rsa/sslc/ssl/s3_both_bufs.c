@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_both_bufs.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_bufs.c).
-   ssl3_setup_buffers: the SSL 3 read and write record buffers.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   ssl3_setup_buffers: the SSL 3 read and write record buffers. */
 
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -73,9 +72,7 @@
 /* SSL 3: gets a connection its read area and write area when it has none. Out: 1, or 0 with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_connect,
-   ssl3_connect and ssl3_read_bytes.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl3_connect and ssl3_read_bytes. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_bufs.c ssl3_setup_buffers
 #line 74
 

@@ -25,10 +25,10 @@ void MsgSet_LoadMoves(s32 slot);
 Npc *Npc_NewWithOptionalAttachment(u16 model, u8 form);
 s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index);
 void Char_DataLoadHook();
-Thing *Enemy_AllocModelNode(u8 slot, u8 kind, u8 def, u8 form);
+Thing *Enemy_CreateForMessage(u8 slot, u8 kind, u8 def, u8 form);
 void *Msg_ClaimActorSlot(void);
 int sprintf(char *, const char *, ...);
 
-void Msg_PlaceCast(void);
+void Msg_SetUpCast(void);
 
 #endif

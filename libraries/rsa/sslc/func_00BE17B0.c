@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_X509_CRL: decodes a certificate revocation list.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE17B0.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -54,13 +53,11 @@ extern void X509_CRL_free(X509_CRL *a);
    position past it. Out: the record, or nothing with an error noted.
    It reads (d2i; see libraries/README.md) packed bytes, as they travel inside a certificate, from the read position
    `*pp`; fills the caller's record (`*a`) or makes a new one; and moves `*pp` past what it read. `length` is the
-   bytes there are (0: no limit). The c.line numbers are the original source lines of each check, kept for the error
-   note.
+   bytes there are (0: no limit). The c.line numbers are the original source lines of each check, stored but
+   never read.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); PEM_read_bio_X509_CRL and
-   d2i_X509_CRL_bio pass it on to be called.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   d2i_X509_CRL_bio pass it on to be called. */
 // src: PES6 src/overlays/https/func_00BE17B0.c func_00BE17B0
 X509_CRL *d2i_X509_CRL(X509_CRL **a, unsigned char **pp, long length) {
     ASN1_CTX c;

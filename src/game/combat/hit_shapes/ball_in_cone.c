@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > combat > hit shapes > ball_in_cone.c */
-/* Whether a ball is touched by a cone: an attack that spreads from a point, such as a spray or a swing.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Whether a ball is touched by a cone: an attack that spreads from a point, such as a spray or a swing. */
 
 #include "common.h"
 #include "ball_in_cone.h"
@@ -14,10 +11,7 @@
    The point is the side of the ball that faces the tip, when the tip is inside the ball or the ball's centre inside the
    cone; else it is where the cone's edge meets the ball.
    @bug: a point on the cone's edge is given as the way from the tip (from is never added), not as a place in the room
-   like the other points. The sweeps in hit_sweeps_f1.c and hit_sweeps_f2.c use it as a place all the same.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   like the other points. The sweeps in hit_sweeps_f1.c and hit_sweeps_f2.c use it as a place all the same. */
 s32 Hit_FindBallInCone(f32 radius, const f32 *center, const f32 *from, f32 *aim, f32 range, f32 width, f32 *out) {
     f32 sine;
     f32 cosine;

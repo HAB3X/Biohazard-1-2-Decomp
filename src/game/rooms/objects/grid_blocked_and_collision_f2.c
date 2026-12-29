@@ -5,25 +5,24 @@
 
 #include "common.h"
 #include "grid_blocked_and_collision_f2.h"
+#include "room_objects.h"
 
-/* Once a frame: updates who stands on the objects when that is due, and notes which object is at each of eight cells.
-   Runs when Game_UpdateFrame and Grid_LoadGrid call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Once a frame: updates who stands on the objects when that is due, and notes which object is at each of the grid's
+   eight marked squares. The name is File 1's, whose copy also builds the floors' grids.
+   Runs when Game_UpdateFrame and Grid_LoadGrid call it. */
 void Grid_BuildBlockedGrid(void) {
     s32 i;
-    s8 (*e)[4];
+    MarkedSquare *e;
 
-    if (D_0024B19C != 0) {
+    if (gRoomStandersDue != 0) {
         RoomObjects_UpdateStanders();
         RoomObjects_ResetUnwatched();
-        D_0024B19C = 0;
+        gRoomStandersDue = 0;
     }
-    if (D_0024B1A8 != 0) {
-        for (i = 0, e = D_397B20; i < 8; i++, e++) {
-            if ((*e)[0] != 0) {
-                (*e)[3] = Grid_FindOccupant((*e)[1], (*e)[2]);
+    if (gRoomObjectsActive != 0) {
+        for (i = 0, e = gRoomGrid.e; i < 8; i++, e++) {
+            if (e->on != 0) {
+                e->object = Grid_FindOccupant(e->x, e->y);
             }
         }
     }
@@ -31,11 +30,8 @@ void Grid_BuildBlockedGrid(void) {
 
 /* Makes the collision of an object: a box as big as the object, wider by 90 units at a side that has a wall next to it
    and by one unit less at each. The box goes on above it up to 300 units when there is room for that.
-   Runs when Grid_AddAllCollision and func_00688AE0 call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Grid_AddCollision(GridBox *s) {
+   Runs when Grid_AddAllCollision and func_00688AE0 call it. */
+void Grid_AddCollision(RoomExtraSlot *s) {
     f32 c[3];
     f32 to[3];
     f32 dir[3];
@@ -57,9 +53,9 @@ void Grid_AddCollision(GridBox *s) {
     x0 = D_397210[0] + 50.0f * s->x;
     x1 = D_397210[0] + 50.0f * (s->x + s->w);
     y0 = D_397210[1] - 50.0f;
-    y1 = D_397210[1] + 50.0f * s->h;
-    z0 = D_397210[2] + 50.0f * s->z;
-    z1 = D_397210[2] + 50.0f * (s->z + s->d);
+    y1 = D_397210[1] + 50.0f * s->height;
+    z0 = D_397210[2] + 50.0f * s->y;
+    z1 = D_397210[2] + 50.0f * (s->y + s->depth);
     box[0][0] = box[1][0] = box[2][0] = box[3][0] = x0;
     box[4][0] = box[5][0] = box[6][0] = box[7][0] = x1;
     box[1][1] = box[3][1] = box[5][1] = box[7][1] = y0;
@@ -67,7 +63,7 @@ void Grid_AddCollision(GridBox *s) {
     box[0][2] = box[1][2] = box[6][2] = box[7][2] = z0;
     box[4][2] = box[5][2] = box[2][2] = box[3][2] = z1;
     memset(offs, 0, sizeof(offs));
-    s->open = 0;
+    s->blockedSides = 0;
     for (i = 0; i < 8; i += 2) {
         s32 j = (i + 2) & 7;
         s32 k = (i + 3) & 7;
@@ -82,7 +78,7 @@ void Grid_AddCollision(GridBox *s) {
             Vec3_Add(offs[i + 1], offs[i + 1], dir);
             Vec3_Add(offs[j], offs[j], dir);
             Vec3_Add(offs[k], offs[k], dir);
-            s->open |= bits.v[i / 2];
+            s->blockedSides |= bits.v[i / 2];
         }
         Vec3_Scale(dir, dirs.v[i / 2], -1.0f);
         Vec3_Add(offs[i], offs[i], dir);
@@ -109,10 +105,7 @@ void Grid_AddCollision(GridBox *s) {
 
 /* Copies place `from` to `out`, moved so that it is no nearer than 20 units to the edge of the object under `to`; as it
    is when there is no object.
-   Runs when Pos_AdjustForFloorBand calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Pos_AdjustForFloorBand calls it. */
 void Grid_ClampToOccupant(Vec3 *from, Vec3 *to, Vec3 *out) {
     Vec3 at;
     u8 n;
@@ -120,7 +113,7 @@ void Grid_ClampToOccupant(Vec3 *from, Vec3 *to, Vec3 *out) {
     f32 minX;
     f32 maxZ;
     f32 minZ;
-    RoomObjRec *r;
+    RoomExtraSlot *r;
 
     if (flvecCalcDistance(from, to) == 0.0f) {
         *out = *from;
@@ -129,10 +122,10 @@ void Grid_ClampToOccupant(Vec3 *from, Vec3 *to, Vec3 *out) {
     } else {
         at = *from;
         r = &gRoomObjects[n];
-        maxX = D_397210[0] + 50.0f * (r->unk16 + r->unk1D) - 20.0f;
-        minX = 20.0f + (D_397210[0] + 50.0f * r->unk16);
-        maxZ = D_397210[2] + 50.0f * (r->unk17 + r->unk1F) - 20.0f;
-        minZ = 20.0f + (D_397210[2] + 50.0f * r->unk17);
+        maxX = D_397210[0] + 50.0f * (r->x + r->w) - 20.0f;
+        minX = 20.0f + (D_397210[0] + 50.0f * r->x);
+        maxZ = D_397210[2] + 50.0f * (r->y + r->depth) - 20.0f;
+        minZ = 20.0f + (D_397210[2] + 50.0f * r->y);
         if (at.x < minX) {
             at.x = minX;
         } else if (at.x > maxX) {

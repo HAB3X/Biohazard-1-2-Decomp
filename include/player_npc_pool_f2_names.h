@@ -6,13 +6,13 @@
 
 #include "common.h"
 
-void func_00703560(Npc *n);
-void func_00712D10(Npc *n);
-void func_006A07D0(Npc *n);
-void func_006A54C0(Npc *n);
-void func_00713AC0(Npc *n);
-void func_006A44C0(Npc *n);
+void Npc11_Update(Npc *n);
+void Npc2F_Update(Npc *n);
+void Npc12_Update(Npc *n);
+void Npc79_Update(Npc *n);
+void Npc81_Update(Npc *n);
+void NpcCC_Update(Npc *n);
 void load_scenario_sound_bank();
-void func_006A4A10(Npc *n);
-void func_006F80B0(Npc *n);
+void NpcCD_Update(Npc *n);
+void Npc37_Update(Npc *n);
 #endif

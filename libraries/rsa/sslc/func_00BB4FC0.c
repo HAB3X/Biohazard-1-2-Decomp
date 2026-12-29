@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    CRYPTO_free_ex_data: runs the registered free functions and releases the slots.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB4FC0.c.
-   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -17,9 +16,7 @@ extern char *CRYPTO_get_ex_data(CRYPTO_EX_DATA *ad, int idx);
 
 /* Frees a record's extra-data values, calling each slot's own freeing function.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used inside the secure-connection library the game's HTTPS link runs on. Called by BIO_free, SSL_free and 4 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used inside the secure-connection library the game's HTTPS link runs on. Called by BIO_free, SSL_free and 4 more. */
 // src: PES6 src/overlays/https/func_00BB4FC0.c func_00BB4FC0
 void CRYPTO_free_ex_data(STACK *meth, char *obj, CRYPTO_EX_DATA *ad) {
     CRYPTO_EX_DATA_FUNCS *m;

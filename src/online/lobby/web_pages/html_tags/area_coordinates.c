@@ -1,8 +1,6 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > html tags > area_coordinates.c */
 /* NETWK.BIN: reads a tag's setting (an attribute, written NAME=value inside the tag) whose value is four numbers
-   separated by commas: the corners of an area on the page.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   separated by commas: the corners of an area on the page. */
 
 #include "common.h"
 #include "capcom/html.h"
@@ -22,10 +20,7 @@
    their old values. Out: always 0. Capcom's table lists this function for the tag HREF, but the code reads corner
    numbers. Runs when the page reader meets that setting, through Capcom's table of tag handlers
    (lobby_ptr_tables_f1.c and _f2.c).
-   Name: from Monster Hunter 1's symbols.
-
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 s32 read_area_coords_attribute(char *tag) {
     u8 value[272];      /* the attribute's text (256 bytes are filled; 272 bytes, as the original's working memory) */
     s32 i;

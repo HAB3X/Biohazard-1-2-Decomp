@@ -11,6 +11,6 @@ extern u8 *gMsgPack[]; /* a message pack: {u32, then {offset, count} entries} */
 extern s32 gItemUseRejectionTexts[2];   /* two message pointers */
 void draw_text_no_shadow(char *s);
 void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 c, s32 d, u8 *s);
-extern char gTagSaveSize[], gTagColour2[], gNumberFmt[], gTagColour7[], gTagRetry[];
+extern char gTagInstallSize[], gTagColour2[], gNumberFmt[], gTagColour7[], gTagRetry[];
 
 #endif

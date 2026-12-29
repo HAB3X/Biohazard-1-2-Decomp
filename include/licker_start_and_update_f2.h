@@ -77,7 +77,7 @@ void Enemy_SendChangedMessage();
 void Licker_HideInFlaggedRooms();
 void Licker_ApplyMotionMovement();
 void Licker_PitchToSlopeF2();
-void Enemy_AddToHittableList();
+void Enemy_AddToPushList();
 void Enemy_RunKnockbacks();
 void Licker_TurnOntoSurface();
 void Licker_FollowSurfaceEdge();

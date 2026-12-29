@@ -2,9 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsst_scan.c */
 /* CRI Sofdec player: making and resetting the input stream of its own (SST).
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsst.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define SFD_SetStmObject SFD_SetElementOutSj
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 typedef struct MwsfdInputCbTbl {
@@ -26,7 +24,7 @@ const char E303111_MWSST_Create_worksize_is_short[] = "E303111: MWSST_Create: wo
 const char E303112_MWSST_Create_cant_create_SJ[] = "E303112: MWSST_Create: can't create SJ.";
 const char E303112_MWSST_Create_cant_create_corehn[] = "E303112: MWSST_Create: can't create corehn.";
 
-void SFD_SetStmObject(void *sfd, int stmId, SfdSj *sj, int a3, int t0);
+void SFD_SetElementOutSj(void *sfd, int stmId, SfdSj *sj, int a3, int t0);
 MwsfdInputCbTbl *mwsst_GetCbTbl(void);
 int MWSST_IsEnable(MwsfdSst *sst);
 void MWSST_Init(void);
@@ -37,17 +35,15 @@ int MWSST_CreateCoreHn(char *work, int size);
    tracks: the old track's pipe (CRI's holder for data passing from one part to the next) is unplugged and the new track
    is plugged in. A movie file numbers its sound tracks from 0xC0 (192), so track `stmNo` is element 0xC0 + `stmNo`.
    MWSST_SetStmNo calls it when the game picks a track.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsst.c MWSFD_SetSstCh
 void MWSFD_SetSstCh(MwsfdPly *ply, int stmNo) {
     MwsfdSst *sst = &ply->sst;
     void *sfd = ply->sfd;
     SfdSj *sj = sst->sj;
 
-    SFD_SetStmObject(sfd, sst->stmNo + 0xC0, 0, 0, 0);
-    SFD_SetStmObject(sfd, stmNo + 0xC0, sj, 0, 0);
+    SFD_SetElementOutSj(sfd, sst->stmNo + 0xC0, 0, 0, 0);
+    SFD_SetElementOutSj(sfd, stmNo + 0xC0, sj, 0, 0);
     sst->stmNo = stmNo;
 }
 
@@ -57,9 +53,7 @@ void MWSFD_SetSstCh(MwsfdPly *ply, int stmNo) {
    decoder. Out: the working part's number (CRI's "handle", the key the player is known by); 0 when no table of
    sound-track functions is installed, or, after an error report, when the memory is too small or either part cannot be
    made. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsst.c MWSST_Create
 int MWSST_Create(MwsfdPly *ply, char *work, int size, int stmNo) {
     MwsfdSst *sst = &ply->sst;
@@ -95,15 +89,13 @@ int MWSST_Create(MwsfdPly *ply, char *work, int size, int stmNo) {
     }
     sst->extHn = hn;
     sst->created = 1;
-    SFD_SetStmObject(sfd, stmNo + 0xC0, sj, 0, 0);
+    SFD_SetElementOutSj(sfd, stmNo + 0xC0, sj, 0, 0);
     return hn;
 }
 
 /* Puts a movie player's add-on sound-track player back to its start: stops it, empties its pipe and plugs the pipe back
-   into the decoder. Code still in the game's machine code (not yet turned into C) calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   into the decoder. mw_sfd_start_ex calls it each time a movie starts.
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsst.c MWSST_Restart (the same bytes as this function, under the donor's name)
 void MWSST_Reset(MwsfdPly *ply) {
     MwsfdSst *sst = &ply->sst;
@@ -124,22 +116,18 @@ void MWSST_Reset(MwsfdPly *ply) {
         MWSST_Stop((MwsfdSst *)hn);
     }
     sj->vtbl->reset(sj);
-    SFD_SetStmObject(sfd, stmNo + 0xC0, sj, 0, 0);
+    SFD_SetElementOutSj(sfd, stmNo + 0xC0, sj, 0, 0);
 }
 
 /* Gives the pipe that feeds a movie player's add-on sound-track player. No code in either game calls it.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 SfdSj *mwPlyGetSstInputSj(MwsfdPly *ply) {
     return ply->sst.sj;
 }
 
 /* Gives the number (CRI's "handle") of a movie player's add-on sound-track player, 0 when it has none. No code in
    either game calls it.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 int mwPlyGetSstCoreHn(MwsfdPly *ply) {
     return ply->sst.extHn;
 }

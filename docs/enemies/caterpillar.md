@@ -62,7 +62,7 @@ These tables are made from the enemy's step tables in the code; each row number 
 
 ### The actions
 
-Source: File 1: `D_006D7470` in `src/game/enemies/caterpillar/step_tables_f1.c`; File 2: `D_0073C5D0` in `src/game/enemies/caterpillar/step_tables_f2.c`.
+Source: File 1: `gCaterpillarActions` in `src/game/enemies/caterpillar/step_tables_f1.c`; File 2: `D_0073C5D0` in `src/game/enemies/caterpillar/step_tables_f2.c`.
 
 | Action (act[0]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -72,13 +72,13 @@ Source: File 1: `D_006D7470` in `src/game/enemies/caterpillar/step_tables_f1.c`;
 | 3 (0x3) | `Caterpillar_FlinchBack` | `Caterpillar_RunHurtAction` | File 1: Action 3: the caterpillar flinches from a hit (motion 6) and slides back from the blow, then picks what to do next. File 2: Action 3 (hurt): marks its room record (0x10: the set's timer runs), keeps who hit it, and runs the current step (step_tables_f2.c, jtbl_0073C660). |
 | 4 (0x4) | `Caterpillar_DieAndShrink` | `Caterpillar_Die` | File 1: Action 4: the caterpillar dies. File 2: Action 4: the caterpillar dies. |
 | 5 (0x5) | `Caterpillar_RunCrawlAction` | `func_0069C690` | Action 5 (crawl at its target): runs the current step. (File 2: no C yet) |
-| 6 (0x6) | `Caterpillar_WaitAndDropIn` | `Caterpillar_RunAction6` | File 1: Action 6: the caterpillar hangs hidden until its set is let loose, waits out its delay, then drops to the floor, lands (motion 15) and starts moving about. File 2: Action 6 (hang hidden, then appear): runs the current step. |
+| 6 (0x6) | `Caterpillar_WaitAndDropIn` | `Caterpillar_RunAppearAction` | File 1: Action 6: the caterpillar hangs hidden until its set is let loose, waits out its delay, then drops to the floor, lands (motion 15) and starts moving about. File 2: Action 6 (hang hidden, then appear): runs the current step. |
 | 7 (0x7) | `Caterpillar_GlideToSentPose` | same | Action 7: online, the caterpillar glides to the pose another player's machine sent, over 20 frames, playing its crawl motion. |
 | 8 (0x8) | nil (no row) | `Caterpillar_Hide` | Action 8: the caterpillar is hidden and out of play: not drawn, not moved, nothing can hit it. |
 
 ### The steps of action 1
 
-Source: File 1: `D_006D7490` in `src/game/enemies/caterpillar/step_tables_f1.c`; File 2: `jtbl_0073C600` in `src/game/enemies/caterpillar/step_tables_f2.c`.
+Source: File 1: `gCaterpillarMoveSteps` in `src/game/enemies/caterpillar/step_tables_f1.c`; File 2: `jtbl_0073C600` in `src/game/enemies/caterpillar/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|

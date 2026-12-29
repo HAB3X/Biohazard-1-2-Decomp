@@ -13,8 +13,7 @@
    - keyed fingerprint (HMAC): a fingerprint mixed with a secret key, so only key holders can make it.
    - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
      calls.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* Address names (func_...) of the functions this file calls, as the shared headers spell them; each line ties one
    to this copy's address, and its comment gives the library's likely name. */
@@ -28,9 +27,7 @@
    as its name, because that name is already taken. */
 /* Frees a keyed-fingerprint (HMAC) record: frees its three fingerprint working records (the running one, the inner and
    the outer), wipes the record to zeros so no key is left in memory, then frees it.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BB5708.c func_00BB5708
 void func_006E56F8(HmacContext *ctx) {
     if (ctx->working) {

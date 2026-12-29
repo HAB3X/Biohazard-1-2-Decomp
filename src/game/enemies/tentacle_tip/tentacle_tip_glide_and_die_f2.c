@@ -3,10 +3,7 @@
    File 1's copies are in tentacle_tip_hide_and_glide_f1.c and tentacle_tip_motions.c.
 
     When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece. The
-   game runs at 30 frames a second, so 20 frames last two thirds of a second. Distances are game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   game runs at 30 frames a second, so 20 frames last two thirds of a second. Distances are game units. */
 
 #include "common.h"
 #include "room_model_keys.h"
@@ -40,13 +37,10 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 
    Runs every frame it is in action 1, step 7, online; you see it slide smoothly into place. In: t, the tentacle tip.
    Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void TentacleTip_GlideToSentPose(Thing *t) {
 
-    t->moveFlags = 5; /* for this frame: walls do not stop it (1) and nothing can hit it (4) */
+    t->moveFlags = 5; /* for this frame: walls do not stop it (1) and nobody pushes it (4) */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
@@ -58,10 +52,10 @@ void TentacleTip_GlideToSentPose(Thing *t) {
         t->slideStep[2] /= t->slideTime;
         t->slideTurn /= t->slideTime;
         if (t->slideRun != 0) {
-            Variant_KeepOrPickMotion(t, 2, 0.0f);
+            TentacleTip_PlayOrContinueMotion(t, 2, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else {
-            Variant_KeepOrPickMotion(t, 1, 0.0f);
+            TentacleTip_PlayOrContinueMotion(t, 1, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
@@ -88,16 +82,12 @@ void TentacleTip_GlideToSentPose(Thing *t) {
 /* Action 4, step 0 (File 2): the tentacle tip dies from a strong hit. It plays animation 0xA with its death effects and
    sound 0xC, then fades out (step 3).
 
-   When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing. */
 void TentacleTip_DieMotionA(Thing *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        Variant_KeepOrPickMotion(o, 0xA, 0.0f);
+        TentacleTip_PlayOrContinueMotion(o, 0xA, 0.0f);
         Enemy_ForgetTargets(o);
         spawn_linked_effects_72_73_74((DrawObjFull *)o);
         request_spatial_actor_sound_bank12(o, 0xC, 0);
@@ -113,16 +103,12 @@ void TentacleTip_DieMotionA(Thing *o) {
 
 /* Action 4, step 1 (File 2): the tentacle tip dies from a weaker hit. As TentacleTip_DieMotionA, with animation 0xB.
 
-   When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing. */
 void TentacleTip_DieMotionB(Thing *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        Variant_KeepOrPickMotion(o, 0xB, 0.0f);
+        TentacleTip_PlayOrContinueMotion(o, 0xB, 0.0f);
         Enemy_ForgetTargets(o);
         spawn_linked_effects_72_73_74((DrawObjFull *)o);
         request_spatial_actor_sound_bank12(o, 0xC, 0);

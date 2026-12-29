@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc_26B7C0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libpad2_port.h"
 extern void* memset(void* d, int c, unsigned int n);
 
@@ -12,9 +11,7 @@ extern void* memset(void* d, int c, unsigned int n);
    "nothing pressed". The second processor copies new readings straight into this memory ("DMA", direct memory
    access, in the name). In: `i`, the connection.
    Called by scePad2GetState, scePad2CreateSocket.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/libdbc/libdbc_26B7C0.c scePad2InitDmaDBuff
 void scePad2InitDmaDBuff(int i) {
     Pad2Reading* r = pad2_info[i].readings;

@@ -1,7 +1,6 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef DW4_CRI_M2V_H
 #define DW4_CRI_M2V_H
 
@@ -9,7 +8,8 @@ struct SfdSj;
 
 /* CRI Sofdec's MPEG-2 video decoder (libmwsfde m2v_*.o): the decoder handle with its sequence, GOP and
  * picture header state (M2vObj), the picture attributes handed to callers (M2vPicAtr), the library
- * work (M2vLibWork) and the per-handle error record. */
+ * work (M2vLibWork) and the per-handle error record.
+   The layout here is a later version's; Outbreak's is in m2v_ob.h. */
 
 typedef struct M2vErrInf {
     int (*func)(void *obj);

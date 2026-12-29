@@ -2,9 +2,8 @@
 /* NETWK.BIN, File 2: the network settings screens' drawing that differs from the shared settings_drawing.c: the list of
    saved connection settings (Sony's network configuration file on the memory card, netcnf) with the adapter chosen, the
    summary of one setting, the line printer that puts the card slot's number in a line, and the copy that shortens long
-   names for display. yn_ is Capcom's prefix for these screens. Places are screen dots; lines are 25 or 26 dots apart.
-   Games: File 2 only.
-   Versions: Japanese. */
+   names for display. yn_ is Capcom's prefix for these screens. Places are screen dots; lines are 25 or 26 dots
+   apart. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_yn.h"
@@ -31,12 +30,10 @@ s32 yn_mc_get_current(u8 *);
    red with "cannot be used" in place of its name. (The code first sets dark grey, 0x80404040, for state 2, but the
    red always replaces it before anything is drawn, so the grey is never seen.)
    Last, once the list is set up (its detail level is 2 from the list's first step), the line for the entry under the
-   cursor: its adapter's name and maker, or "connection device: cannot be used".
+   cursor: its adapter's maker and product, or "connection device: cannot be used".
    Names are shortened to fit (Yn_CopyShortened) and turned from UTF-8, the way Sony's settings file stores text, into
    Shift-JIS, the way this game's font reads Japanese text.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 void yn_connect_font_sub(void) {
     char name[256];
     char text[256];
@@ -84,7 +81,7 @@ void yn_connect_font_sub(void) {
                         IFC_TYPE(dev) == 2 && PPPOE(dev) == 0xFF)) {
             strcpy(name, f2_D_005FC610);
         } else {
-            sprintf(name, D_005FC628, gNetSettingsWork->entries[n].name, gNetSettingsWork->entries[n].vendor);
+            sprintf(name, D_005FC628, gNetSettingsWork->entries[n].vendor, gNetSettingsWork->entries[n].product);
         }
         yn_printf(0x2C, 0x109, name);
     }
@@ -92,7 +89,7 @@ void yn_connect_font_sub(void) {
 
 /* Draws the summary of the chosen connection setting, one line under another 25 dots apart from 130 down. The player
    sees it when they look at one setting; yn_dialog_font_sub draws it every frame while that summary is up. The lines:
-   - the adapter (name and maker), or "cannot be used" in red;
+   - the adapter (maker and product), or "cannot be used";
    - the kind of connection;
    - for a PPPoE setting (the kind where the provider asks for a login): the login name; for a DHCP setting (the
      kind where the provider hands the console its address): the console's host name; else the fixed addresses:
@@ -100,9 +97,7 @@ void yn_connect_font_sub(void) {
    - the two name servers (the computers that turn site names into addresses). An empty first one shows a stand-in
      text; an empty second one shows the same stand-in when the first is empty too, else the "not set" text.
    An empty host name shows the stand-in too.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 void yn_dialog_font_setting(void) {
     char raw[512];
     char text[512];
@@ -116,11 +111,11 @@ void yn_dialog_font_setting(void) {
     y = 0x82;
     e = &gNetSettingsWork->entries[gNetSettingsWork->cursor];
     config = (NetcnfData *)e->config;
-    /* The adapter line, or "cannot be used" in red. Then back to white. */
+    /* The adapter line, or "cannot be used": red is set for that, but white replaces it before the line is drawn. */
     if (e->state == 1 &&
         ((off = gNetSettingsWork->cursor * 0x1340, dev = (u8 *)(off + (s32)gNetSettingsWork), HAS_PHONE(dev) == 0) ||
          IFC_TYPE(dev) != 2 || PPPOE(dev) != 0xFF)) {
-        sprintf(raw, D_005FC870, e->name, e->vendor);
+        sprintf(raw, D_005FC870, e->vendor, e->product);
         Yn_CopyForPrint(text, (u8 *)raw, 0x2E);
     } else {
         yn_set_pal(0x80000080);
@@ -210,10 +205,7 @@ void yn_dialog_font_setting(void) {
 /* Draws a message line at (x, y), in dots; a gap mark in it is replaced by the memory card slot's number (in
    full-width digits, the wide form Japanese text uses, when the language is Japanese), between two colour tags that
    colour the number. The settings screens' drawing calls it for their memory card messages (shared code names it
-   Yn_PrintLine and yn_print_line), so the player reads "the memory card in slot 1" with the slot they use.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Yn_PrintLine and yn_print_line), so the player reads "the memory card in slot 1" with the slot they use. */
 void Yn_PrintSlotLine(s16 x, s16 y, char *msg) {
     char name[16];
     char mark[16];
@@ -246,10 +238,7 @@ void Yn_PrintSlotLine(s16 x, s16 y, char *msg) {
 /* Copies a name from src to dst for display, doubling each % (so the printer shows it), and ends it with ".." once it
    passes max - 3 letters. In UTF-8 (the way Sony's settings file stores text) a Japanese letter takes three bytes of
    memory; it counts as 2 here, since it is drawn twice as wide. yn_connect_font_sub uses it for the settings' names,
-   so a long name fits its row.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   so a long name fits its row. */
 void Yn_CopyShortened(u8 *dst, u8 *src, s32 max) {
     s32 i;
     s32 n;

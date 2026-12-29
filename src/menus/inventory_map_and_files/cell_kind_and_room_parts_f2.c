@@ -7,19 +7,16 @@
 
 /* Which list of choices a cell of the menu opens: 0 when it is empty, or when its item cannot be used while the
    character is held.
-   Runs when ItemMenu_Run calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when ItemMenu_Run calls it. */
 s32 ItemMenu_GetCellListKind(s32 idx, s32 storage) {
     DrawObjFull *me = &gPlayers[gGamePlayerNo[0]];
-    MenuCell *c;
+    InvCell *c;
     s32 v;
 
     if (storage == 0) {
-        c = &((MenuScreenCells *)D_0024B22C)->cell[D_0024B22C[5]][idx];
+        c = &gUiScreen->items[gUiScreen->sel][idx];
     } else {
-        c = &((MenuScreenStorage *)D_0024B22C)->storage[idx];
+        c = &gUiScreen->storage[idx];
     }
     if (c->present == 0) {
         v = 0;
@@ -34,15 +31,12 @@ s32 ItemMenu_GetCellListKind(s32 idx, s32 storage) {
 }
 
 /* Lists the parts of the map that belong to the room we are in.
-   Runs when mark_room_seen calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when mark_room_seen calls it. */
 void list_room_map_parts(s32 room, s32 *parts) {
-    MapScreenRooms *st = &gMapScreen;
-    MapFloorParts *f;
+    MapState *st = &gMapScreen;
+    MapFloor *f;
     DrawObjFull *p;
-    u8 *q;
+    MapPart *q;
     s32 n;
     s32 k;
     s32 cnt;
@@ -51,7 +45,7 @@ void list_room_map_parts(s32 room, s32 *parts) {
     if (gImagePacketBase[0] == 0) {
         return;
     }
-    if (scenario_silences_map_close() == 0) {
+    if (Scenario_HasNoMap() == 0) {
         if (get_session_mode_byte() == 1) {
             p = &gPlayers[gGamePlayerNo[0]];
         } else {
@@ -64,12 +58,12 @@ void list_room_map_parts(s32 room, s32 *parts) {
             return;
         }
         f += n;
-        q = (u8 *)(f->parts + gMapFile[0]);
+        q = (MapPart *)(f->parts + gMapFile[0]);
         cnt = f->nparts;
-        for (k = 0; k < cnt; k++, q += 6) {
-            id = st->rooms[q[0]].id;
+        for (k = 0; k < cnt; k++, q++) {
+            id = st->rooms[q->room].id;
             if (id != 0 && gOptions.room == id) {
-                *parts++ = q[1];
+                *parts++ = q->roomKey;
             }
         }
     }

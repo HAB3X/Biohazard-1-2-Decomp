@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > alpha_hunter_door_f2_names.h */
+/* FILE 2 ONLY | include > alpha_hunter_door_f2_names.h */
 #ifndef ALPHA_HUNTER_DOOR_F2_NAMES_H
 #define ALPHA_HUNTER_DOOR_F2_NAMES_H
 
@@ -9,6 +9,6 @@
 
 #include "actor_f2.h"
 
-extern void (*D_0071CFC0[])();
+extern void (*gAlphaHunterEntranceStepsF2[])();
 
 #endif

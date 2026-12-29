@@ -22,8 +22,8 @@ void Room_ClearForLeaving(void);
 void Room_ReleaseModels(void);
 void Room_ReleaseSpecialModels(void);
 void Npcs_ReleaseModels(s32 keepOne);
-void Players_RunTransition(void);
-void Players_FinishFaces(void);
+void Msg_PoseCharacters(void);
+void Msg_FinishFaces(void);
 
 /* Functions and data of other parts that several of these files use. */
 extern DrawObjFull gPlayers[];
@@ -42,7 +42,7 @@ s32 is_session_submode_1_or_2(void);
 void NpcPool_Clear(void);
 void set_background_colour(s32 i);
 void Shot_ResetPool(void);
-void SoundSlot_ResetPool(void);
+void Attack_ResetPool(void);
 void Zone_ResetPool(void);
 void Room_ClearWork(void);
 void init_in_game_menu(void);

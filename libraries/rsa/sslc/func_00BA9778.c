@@ -10,8 +10,7 @@
      look the same through it. Channels can be chained, each passing data on to the next.
    - console file: a file opened through the PS2's own file functions (Sony's sceOpen, sceRead, sceWrite, sceClose),
      known by its file number.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* The shared headers below still use the address names (func_...) of the decomp the code came from; these lines
    turn them into the library's own names. */
@@ -26,9 +25,7 @@
    channel, and marks "try again" when the read failed for a reason that passes. Out: the number read.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA9778.c func_00BA9778
 int scefd_read(BIO *bio, char *buffer, int length) {
     int result = 0;

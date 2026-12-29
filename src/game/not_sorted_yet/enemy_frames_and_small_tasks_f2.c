@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | game > not sorted yet > enemy_frames_and_small_tasks_f2.c */
 /* File 2 code with no folder of its own yet: enemy updates and actions (by action, the room owner's wait, starting
    hidden, type 41's motion events, a change of action), the special item's text job, small tasks, and the handler of
-   collision stand-in type 10, which does nothing.
-   Games: File 2 only.
-   Versions: Japanese. */
+   collision stand-in type 10, which does nothing. */
 
 #include "common.h"
 #include "object.h"
@@ -72,7 +70,7 @@ typedef struct {
     ItemTextTarget *target;
 } ItemTextData;
 
-s32 Job_WaitIfPlayerBusy(u8 *j, u8 v, s32 mode);
+s32 Job_LeaveIfPlayerBusy(u8 *j, u8 v, s32 mode);
 void Prompt_StartChoice(Job *task, s32 a);
 void Prompt_StepChoice(Job *task, s32 a, s32 b);
 void display_two_cached_confirmation_strings(u16 color);
@@ -82,17 +80,11 @@ void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 d, s32 e, ch
 void start_motion_on_all_tracks_set_two(ActorF2 *a, s32 motion, f32 start,
     f32 blend);
 
-/* File 2 near misses and unmatched drafts that behave like the original (build with -DNON_MATCHING to compile them),
-   after those that match. */
-
 /* The every-frame update of enemy type 34 (not named yet; File 2's enemy update table gives this function to that
    type). It measures the distance and angle to its target, runs the function of its current action (D_00715C60: 0
    start, 1 wait looking for a target, 2 a second action), marks it as one that players and computer partners no
    longer aim at once its health is gone, and, online, sends what changed to the other players' machines. Nothing can
-   hit it and it is not put on the floor.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   hit it and it is not put on the floor. */
 void Enemy_RunFrameByAction(Thing *t) {
     void *target;
 
@@ -119,10 +111,8 @@ void Enemy_RunFrameByAction(Thing *t) {
    variant, and sets a wait of 60 to 119 sixtieths of a second (one to two seconds; dividing by gFrameStep turns it
    into frames). Online it then sends event 0x18 (a new action) to the other players' machines. Its actions 0 and 2
    (Enemy_StartLurking, Enemy_StepLungeOut), its waiting action (Enemy_WaitLookingForTarget) and
-   Enemy_StepOrDieByHealth call it.
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00548D70(Thing *t, u8 state) {
+   Enemy_StepOrDieByHealth call it. */
+void Enemy34_SetAction(Thing *t, u8 state) {
     t->prevAct[0] = t->act[0];
     t->act[0] = state;
     t->act[1] = 0;
@@ -143,10 +133,7 @@ void func_00548D70(Thing *t, u8 state) {
    yet). Only the machine whose player owns the enemy's room counts its wait down, and only in step 0; when the wait
    runs out it makes the enemy's next move (Enemy_PickShotSpots; which move the player sees is not known yet), sets a
    new wait of 180 to 299 sixtieths of a second (three to five seconds; dividing by gFrameStep turns it into frames)
-   and tells the other players' machines.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   and tells the other players' machines. */
 void Enemy_TickWaitAsRoomOwner(Thing *t) {
     u8 me;
 
@@ -168,17 +155,14 @@ void Enemy_TickWaitAsRoomOwner(Thing *t) {
    item's name and the prompt lines. On yes it adds the item to the list of filed facts (D_00491166), takes the item's
    marker away and shows text line 0x1F for 60 frames (2 seconds at 30 a second). At the end the player gets reaction
    0 (moving about again).
-   Steps: 0 start the choice; 1 ask; 2 file the fact; 3 end.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Steps: 0 start the choice; 1 ask; 2 file the fact; 3 end. */
 void Item_RunTextTask(Job *task) {
     ItemTextData *d = (ItemTextData *)task->args;
     char text[256];
     DrawObjFull *player;
     char *name;
 
-    Job_WaitIfPlayerBusy((u8 *)task, 3, 1);
+    Job_LeaveIfPlayerBusy((u8 *)task, 3, 1);
     /* the game's hold-everything mark is on (set_control_gate_4bae8d): end the job now */
     if (D_0048C01D[0] != 0) {
         task->step = 3;
@@ -225,10 +209,8 @@ void Item_RunTextTask(Job *task) {
    D_00718828), marks it (its byte 7 set to 1, which that job reads; what it does there is not known yet) and runs one
    more step of it (func_00590010). Offline every character has its own job list; online the local player's list
    (row 0) is used. Several player steps call it when they finish a move: Char_AlignAction30ToGoal,
-   delay_action3d_motion and four more that have no name yet.
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00590380(Thing *t) {
+   delay_action3d_motion and four more that have no name yet. */
+void InteractionJob_FinishForPlayerF2(Thing *t) {
     Job *j;
     s32 i;
     u32 fn;
@@ -245,29 +227,21 @@ void func_00590380(Thing *t) {
 }
 
 /* Does nothing: what zone kind 10 does when a character touches it (row 10 of the zones' touch table D_006D6D00; a
-   zone is an invisible area of the room that does something when touched).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   zone is an invisible area of the room that does something when touched). */
 void CollisionProxy_DoNothingForType10(void) {
 }
 
 /* Each frame of the flash light that Light_SpawnFollowFlash makes at a character (an orange glow): runs its flicker
-   and fade (Task_FlickerThenFadeLight). Nothing in the C code calls Light_SpawnFollowFlash yet.
-   Games: File 2 only.
-   Versions: Japanese. */
+   and fade (Task_FlickerThenFadeLight). A thrown item that bursts makes one (Shot_UpdateThrownItem). */
 void func_005A90B0(void *task) {
     Task_FlickerThenFadeLight(task);
 }
 
-/* A short per-player timer: when a character uses a healing item or takes a hit, func_0068FCB0 starts this task and
-   sets that player's count (D_3134E4, one count per player) to 15. Each frame the task takes one off (15 frames, half
-   a second at 30 a second) and ends the frame after it runs out. It also ends at once when its character is gone or
-   has no health left, or when the room camera has a special view (D_003AEF75). While it runs, func_0068FCB0 starts no
-   second one for that character.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* A short per-player timer: when a character uses a healing item or takes a hit, Char_StartLightPulse starts this task
+   and sets that player's count (gPulseFramesLeft, one count per player) to 15. Each frame the task takes one off (15
+   frames, half a second at 30 a second) and ends the frame after it runs out. It also ends at once when its character
+   is gone or has no health left, or when the room camera has a special view (D_003AEF75). While it runs,
+   Char_StartLightPulse starts no second one for that character. */
 void OwnerTimer_Task(OwnerTask *t) {
     Thing *owner = t->owner;
     s8 *counter;
@@ -277,7 +251,7 @@ void OwnerTimer_Task(OwnerTask *t) {
     }
     switch (t->state) {
     case 0:
-        counter = &D_3134E4[owner->kind];
+        counter = &gPulseFramesLeft[owner->kind];
         if (--*counter < 0) {
             t->state++;
         }
@@ -297,12 +271,9 @@ void OwnerTimer_Task(OwnerTask *t) {
    - Enemy_PlaySoundAtFrame(frame, t, sound, ...) plays a sound at that frame;
    - Enemy_SetAttackAtFrame(frame, t, 0, sound) switches its attack on at that frame (it can hurt what it touches)
      with that sound; (frame, t, 2, 0) switches it off.
-   Every form but form 1 plays the first list; in animation 0x82 the attack's sound depends on its action (7 and 8
-   have their own). Form 1 plays the second list: the same frames, its own sounds, no footsteps. It is row 41 of the
-   animation-event table D_00718320, run every frame the enemy moves.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Every form but form 1 plays the first list; in animation 0x82 the attack's sound depends on its action (7 and 8 have
+   their own). Form 1 plays the second list: frames and sounds of its own, no footsteps. It is row 41 of the
+   animation-event table D_00718320, run every frame the enemy moves. */
 void Enemy41_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     /* every form but form 1 */
     if (t->def != 1) {
@@ -660,10 +631,7 @@ void Enemy41_PlayMotionEventsF2(MotionActor *t, f32 speed) {
 
 /* Answers 1 when this console runs the enemy: always in a game played alone, and online only when this console's
    player owns the enemy's room (Enemy_IsRunByThisMachine) - which is why the name speaks of the room. Else 0.
-   Enemy_WaitForTarget asks it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Enemy_WaitForTarget asks it. */
 s32 Enemy_IsRoomOwnedHere(Thing *t) {
     return Enemy_IsRunByThisMachine(t);
 }
@@ -671,10 +639,7 @@ s32 Enemy_IsRoomOwnedHere(Thing *t) {
 /* Action 1 of enemy type 62 (not named yet; row 1 of its action table D_00750340, which Enemy_RunFrameSavingPlace
    runs every frame): on its first frame it hides the enemy, turns off its shadow, sets its byte 0xCE7 to 0xFF (what
    that does is not known yet) and starts animation 0x66 on every animation layer; later frames do nothing. The
-   player does not see it until another action shows it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   player does not see it until another action shows it. */
 void Enemy_HideAtStart(ActorF2 *a) {
     switch (a->act[1]) {
     case 0:

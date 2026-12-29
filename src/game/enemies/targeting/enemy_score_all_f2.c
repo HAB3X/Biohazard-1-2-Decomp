@@ -7,18 +7,15 @@
 
 /* Weighs players, NPCs and other enemies as targets, as its kind asks for, from where part `part` of it is; while its
    mind is made up it wants one player only.
-   Runs when Enemy_UpdatePlayerInterest calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Enemy_ScoreAll(Thing *t, f32 near, s32 on, f32 far, s32 part) {
+   Runs when Enemy_UpdatePlayerInterest calls it. */
+void Enemy_ScoreAll(Thing *t, f32 sightRange, s32 viewWidth, f32 senseRange, s32 part) {
     EnemyWants *w = (EnemyWants *)t;
     Mat44 m;
     Vec3 at;
     s8 i;
     s8 k;
 
-    if (((ActorF2 *)t)->unkBB4 == 1 || on == 0) {
+    if (((ActorF2 *)t)->unkBB4 == 1 || viewWidth == 0) {
         return;
     }
     if (w->flags & 0x20) {
@@ -33,15 +30,15 @@ void Enemy_ScoreAll(Thing *t, f32 near, s32 on, f32 far, s32 part) {
                 w->rivals[i] = 0;
             }
             w->players[w->who & 3] = 0x1FFF;
-            if (--w->unkC50 < 0) {
-                w->unkC50 = 0;
+            if (--w->nearSwitchWait < 0) {
+                w->nearSwitchWait = 0;
             }
             return;
         }
         w->flags &= ~0x20;
         w->hold = 0;
     }
-    w->unkC50 = 0;
+    w->nearSwitchWait = 0;
     m = *((Mat44 **)&((PartsModel *)((ActorF2 *)t)->model)->part)[(u8)part];
     at.x = m.m[3][0];
     at.y = m.m[3][1];
@@ -55,20 +52,20 @@ void Enemy_ScoreAll(Thing *t, f32 near, s32 on, f32 far, s32 part) {
     }
     switch (w->how) {
     case 4:
-        Enemy_ScoreNpcTargets((ActorF2 *)t, near, on, far, (f32 *)&at);
-        Enemy_ScorePlayers((ActorF2 *)t, on, near, (f32 *)&at, far);
-        Enemy_LookForRival((ActorF2 *)t, near, on, far, (f32 *)&at);
+        Enemy_ScoreNpcTargets((ActorF2 *)t, sightRange, viewWidth, senseRange, (f32 *)&at);
+        Enemy_ScorePlayers((ActorF2 *)t, viewWidth, sightRange, (f32 *)&at, senseRange);
+        Enemy_LookForRival((ActorF2 *)t, sightRange, viewWidth, senseRange, (f32 *)&at);
         break;
     case 1:
     case 2:
-        Enemy_ScoreNpcTargets((ActorF2 *)t, near, on, far, (f32 *)&at);
+        Enemy_ScoreNpcTargets((ActorF2 *)t, sightRange, viewWidth, senseRange, (f32 *)&at);
     case 0:
-        Enemy_ScorePlayers((ActorF2 *)t, on, near, (f32 *)&at, far);
+        Enemy_ScorePlayers((ActorF2 *)t, viewWidth, sightRange, (f32 *)&at, senseRange);
         break;
     case 5:
-        Enemy_ScoreNpcTargets((ActorF2 *)t, near, on, far, (f32 *)&at);
+        Enemy_ScoreNpcTargets((ActorF2 *)t, sightRange, viewWidth, senseRange, (f32 *)&at);
     case 3:
-        Enemy_LookForRival((ActorF2 *)t, near, on, far, (f32 *)&at);
+        Enemy_LookForRival((ActorF2 *)t, sightRange, viewWidth, senseRange, (f32 *)&at);
         break;
     }
 }
@@ -80,11 +77,7 @@ void Enemy_ScoreAll(Thing *t, f32 near, s32 on, f32 far, s32 part) {
    interest drops by 2500 (0x9C4) divided by the speed number, plus 1, and is put back to 0 when it goes below 0 or
    reaches 8192 (0x2000).
 
-   When the game runs it: as an enemy updates its interest, for each one it does not sense.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: as an enemy updates its interest, for each one it does not sense. */
 void Enemy_DecayInterest(Thing *t, u32 dist, u8 kind, u8 row, u8 col) {
     ScoreTable *s = (ScoreTable *)t;
 

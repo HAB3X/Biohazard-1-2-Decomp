@@ -2,10 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_scan.c */
 /* CRI Sofdec handles: waiting for the start, pausing for want of data.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define sfd_Lock SFLIB_LockCs
-#define sfd_Unlock SFLIB_UnlockCs
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int SFPL2_Pause(SfdPly *h, unsigned int mode);
@@ -18,9 +15,7 @@ int sfply_IsEtrg(SfdPly *h);
    waits until the pictures have caught the TV's beat (the TV shows a new picture 60 times a second), or until setting
    45, a number of TV pictures, have gone by, or until the movie has already ended.
    Runs while a movie gets ready or waits on standby (sfply_StatPrep, sfply_StatStby).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdply.c sfply_IsStartSync
 int sfply_IsStartSync(SfdPly *h) {
     int *c = h->cond;
@@ -46,16 +41,14 @@ int sfply_IsStartSync(SfdPly *h) {
    player sees the movie hold still for a moment. Each such stall is counted. Out: 0, or an error from pausing. ("Bpa"
    is CRI's short name for this automatic pause.)
    Runs over and over while a movie plays (from sfply_StatPlay).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdply.c sfply_ChkBpa
 int sfply_ChkBpa(SfdPly *h) {
     char lock[16];
     SfdPlyInf *t = &h->plyInf;
     int result;
     /* Hold the library's lock (see libraries/README.md) so the movie's other job cannot change the pause meanwhile. */
-    sfd_Lock(lock);
+    SFLIB_LockCs(lock);
     result = 0;
     if (t->bpaActive == 0) {
         if (sfply_IsBpaOn(h) != 0) {
@@ -67,6 +60,6 @@ int sfply_ChkBpa(SfdPly *h) {
         t->bpaActive = 0;
         result = SFPL2_Pause(h, 0);
     }
-    sfd_Unlock(lock);
+    SFLIB_UnlockCs(lock);
     return result;
 }

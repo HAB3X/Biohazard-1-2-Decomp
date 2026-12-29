@@ -3,9 +3,7 @@
 /* The game's main task: GameTask_RunPhase runs the phase in gGame.state once a frame. Phase 0 (start) and phase 1
    (enter the room) are here; the other phases are in the files beside it. Phases: 0 start, 1 enter room, 2 play, 3
    door to the next room, 4 a message plays, 5 before the online wait, 6 wait for the exit request, 7 online wait for
-   the players, 8 back in the room, 12 scenario end, 13 results, 14 scenario intro, 15 leave the game.
-   Games: Both games.
-   Versions: Japanese. */
+   the players, 8 back in the room, 12 scenario end, 13 results, 14 scenario intro, 15 leave the game. */
 
 #include "common.h"
 #include "ver.h"
@@ -47,20 +45,18 @@ void GamePhase_ScenarioIntro(void);
 /* Runs the current game phase (gGame.state) once a frame for as long as a game is on: the phase decides what the
    player sees (playing, a door, a message, results ...). Before and after it come the online session's start- and
    end-of-frame work; phase 15 (leaving the game) returns before the end-of-frame work. GameTask_Run calls it.
-   Name: worked out from what it does.
+
    How the games differ: File 2 skips the phase on a frame where func_1AC0A0() is not 0, calls func_1AC0F0 after it,
    and has some phases of its own (GamePhase_ResumeSuspendedGame back in the
    room, GamePhase_RunEnding the scenario's end, GamePhase_ShowResults the results, GamePhase_ScenarioIntro the
-   scenario's opening).
-   Games: Both games.
-   Versions: Japanese. */
+   scenario's opening). */
 void GameTask_RunPhase(void) {
 #ifdef VERSION_F1_PAL
     /* SLES_515.89 runs the phase a second time in the same frame when it is due (see the end). */
     gPhaseRanTwice = 0;
 again:
 #endif
-    route_session_op_810200_or_811DE0();
+    Session_RunFrameStart();
 #ifdef VERSION_F2
     if (func_1AC0A0() == 0) {
 #endif
@@ -138,7 +134,7 @@ again:
     }
     func_1AC0F0();
 #endif
-    route_session_op_810840_or_812920();
+    Session_RunFrameEnd();
 #ifdef VERSION_F1_PAL
     if (gOptions.unkCE == 1 && gOptions.unkCF == 4 && gPhaseRanTwice == 0) {
         GameTask_ReadPadsAgain();
@@ -151,10 +147,7 @@ again:
 
 /* The game task, run once a frame from the start of a game to its end: on its first frame it sets the game up
    (GameTask_Init), then it runs the game phase every frame (GameTask_RunPhase). The game starts it as a task (a job
-   the game runs every frame), handing over the function's place rather than calling it, so no C code names it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the game runs every frame), handing over the function's place rather than calling it, so no C code names it. */
 void GameTask_Run(Task *t) {
     switch (t->step) {
     case 0:
@@ -168,10 +161,7 @@ void GameTask_Run(Task *t) {
 }
 
 /* Switches the game to phase state (see the list at the top of game_task.c) and starts it from step 0 with its
-   counters and timer cleared. Every phase calls it to go on to the next.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   counters and timer cleared. Every phase calls it to go on to the next. */
 void GamePhase_Enter(s8 state) {
     gGame.state = state;
     gGame.step3 = 0;
@@ -190,10 +180,7 @@ void GamePhase_Enter(s8 state) {
    scenario's opening). Online it waits two frames, marks the session and goes to phase 5 (before the online wait).
    First it clears the options record's mark unk19 and runs func_001B69A0 (not named yet). When that sets unk19 again,
    a resumed game clears the "end the scenario" request (gGame.endScenario) and a new or online game sets it, so that
-   game ends at once.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   game ends at once. */
 void GamePhase_Start(void) {
     switch (gGame.step) {
     case 0:
@@ -248,10 +235,7 @@ void GamePhase_Start(void) {
 }
 
 /* Phase 1, in one frame: loads the current room with the loading flag set, sets the camera, fades in from black and
-   goes on to phase 2 (play). GameTask_RunPhase runs it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   goes on to phase 2 (play). GameTask_RunPhase runs it. */
 void GamePhase_EnterRoom(void) {
     gOptions.unk10[2] = 1;
     gGame.unk64 = 1;
@@ -269,10 +253,7 @@ void GamePhase_EnterRoom(void) {
 /* Gets the rooms ready to go back into after a message or as a scenario opens (GamePhase_PlayMessage,
    GamePhase_ScenarioIntro): clears the room's working data and the effects, loads the scenario's resources and,
    unless the debug setting D_0023BB98 ("debug checks") is set, puts our player and the four player slots in the rooms
-   saved for them (or all in the current room when ours has none saved).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   saved for them (or all in the current room when ours has none saved). */
 void Players_RestoreRooms(void) {
     s32 i;
     u8 id;

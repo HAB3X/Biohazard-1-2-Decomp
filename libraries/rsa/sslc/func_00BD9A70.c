@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    sk_new: an empty stack with room for 40 pointers and an optional comparison.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9A70.c.
-   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 #include "nethttp/sslc/stack.h"
@@ -18,9 +17,7 @@ typedef unsigned int size_t;
    list, or nothing.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by X509_NAME_new, OBJ_NAME_new_index
-   and 9 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   and 9 more. */
 // src: PES6 src/overlays/https/func_00BD9A70.c func_00BD9A70
 STACK *sk_new(int (*c)()) {
     STACK *ret;

@@ -5,27 +5,24 @@
 #include "common.h"
 #include "npc_run_room_steps_f2.h"
 
-/* Shows an NPC, and has it begin its action afresh when `n` is a new step.
+/* Sets an NPC's way (how it moves) and shows it, unless it is held; a new way starts its action and way steps afresh.
    File 2 only. */
-static inline void Npc_ShowInStep(ActorF2 *o, s32 n) {
+static inline void set_way(ActorF2 *o, s32 way) {
     if (!(o->unkBB8 & 0x8000000)) {
-        if (o->unkFD3 != n) {
+        if (o->unkFD3 != way) {
             o->act[0] = 0;
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
             o->unkFD4 = 0;
         }
-        o->unkFD3 = n;
+        o->unkFD3 = way;
         o->visible = 1;
     }
 }
 
 /* Runs the step an NPC is in: following, waiting, being shown when an event flag is set, or leaving.
-   Runs when func_006F8380 calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when func_006F8380 calls it. */
 void Npc_RunRoomStep(ActorF2 *o) {
     NpcRecord *r = &gNpcRecords[o->unkFD1];
 
@@ -41,7 +38,7 @@ void Npc_RunRoomStep(ActorF2 *o) {
             break;
         case 2:
             if (o->room == 0x3F) {
-                Npc_ShowInStep(o, 0);
+                set_way(o, 0);
                 if (gEventFlags[1] & 0x400) {
                     func_006F8730(o);
                     o->scriptPhase = 10;
@@ -72,7 +69,7 @@ void Npc_RunRoomStep(ActorF2 *o) {
             Npc_WalkFixedRoute(o);
             break;
         case 11:
-            Npc37_WaitForFlag84(o);
+            Npc37_WaitForRouteTurn(o);
             break;
         case 12:
             func_006F92F0(o);
@@ -81,13 +78,13 @@ void Npc_RunRoomStep(ActorF2 *o) {
     } else if (r->unk3 == 4) {
         switch (o->scriptPhase) {
         case 0:
-            Npc_ShowInStep(o, 0);
+            set_way(o, 0);
             if (gEventFlags[1] & 0x800) {
                 o->scriptPhase++;
             }
             break;
         case 1:
-            Npc_ShowInStep(o, 3);
+            set_way(o, 3);
             o->unkFE8 = 1;
             o->scriptPhase++;
         case 2:

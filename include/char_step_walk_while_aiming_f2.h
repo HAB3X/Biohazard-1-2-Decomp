@@ -22,7 +22,7 @@ typedef struct {
     u8 unk44[0x4C];
     s16 rot[4];         /* 0x90 */
     u8 unk98[0x520 - 0x98];
-    s16 upperMotion;    /* 0x520 */
+    s16 legMotion;      /* 0x520: the walking motion on layer 0 */
     u8 unk522[0xBB2 - 0x522];
     u8 condition;       /* 0xBB2 */
     u8 unkBB3[0xBE6 - 0xBB3];

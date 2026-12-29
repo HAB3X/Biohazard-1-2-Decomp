@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_both.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both.c).
    ssl3_get_message: receives one handshake message of the expected type into the handshake buffer, used by both
-   sides in SSL 3 and TLS.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   sides in SSL 3 and TLS. */
 
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -79,9 +78,7 @@
    allowed. Out: the body's length with `ok` set to 1; on an error or while more data is needed `ok` is 0.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
-   ssl3_get_certificate_request, ssl3_get_finished, ssl3_get_key_exchange and others.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl3_get_certificate_request, ssl3_get_finished, ssl3_get_key_exchange and others. */
 #line 80 /* the line number is part of the binary */
 #line 163 /* the line number is part of the binary */
 #line 289 /* the line number is part of the binary */

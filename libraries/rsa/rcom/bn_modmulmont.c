@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_modmulmont.c). BN_mod_mul_montgomery of RCOM: calls
    the word kernels directly (bn_sqr_normal to square, bn_mul_normal to multiply; Outbreak's copy has no comba
    kernels), zeroes the product up to 2 * nl words and reduces it with bn_from_montgomery_words.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -16,9 +15,7 @@ void bn_fix_top(BIGNUM *a);
 
 /* Multiplies two big numbers held in Montgomery form and reduces the result, in one go. Out: 1, or 0 on failure.
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The power sums call it at each
-   step, while the game sets up a secure connection to the online servers.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   step, while the game sets up a secure connection to the online servers. */
 // src: OPENBN ref/rcom-1.1.0/bn_modmulmont.c BN_mod_mul_montgomery
 int BN_mod_mul_montgomery(r, a, b, mont, ctx)
 BIGNUM *r, *a, *b;

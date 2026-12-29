@@ -1,7 +1,6 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* libcdvd's EE side (MAIN 0x18DB90-0x18FB50): Sony's SDK -- the types, calls and the demo's globals
  * (data.txt) its objects share. The callback numbers, semaphore ids, the busy flag and the callback
  * thread's cleared word are volatile (the target never reorders them nor puts them in delay slots). */
@@ -45,7 +44,8 @@ extern int DIntr(void);
 extern int EIntr(void);
 extern int sceCdSync(int mode);
 extern void scePrintf(const char *fmt, ...);    /* void (eekernel.h): GCC r35a -- sceCdLayerSearchFile reloads
-                                                   SCE_CD_debug into v0 after each print, which an int call value keeps out */
+                                                   SCE_CD_debug into v0 after each print, which an int call value keeps
+                                                   out */
 extern void ExitDeleteThread(void);
 extern int GetThreadId(void);
 extern int ReferThreadStatus(int thread_id, struct ThreadParam *info);
@@ -72,13 +72,13 @@ extern int data_001D5F84;                       /* the caller's $gp, for the cal
 extern int SCE_CD_debug;
 extern int my_thid;
 extern volatile int data_001D5F94;
-extern struct ThreadParam data_001D5FA0;        /* the caller's status */
+extern struct ThreadParam my_th_info;        /* the caller's status */
 extern struct ThreadParam data_001D5FD0;        /* the callback thread's parameters */
 extern int _icmd_bind;
 extern volatile int Init_seq;
-extern void (*data_001D5F88)(void *);           /* the power-off callback, its $gp and argument */
-extern int data_001D5F8C;
-extern void *data_001D5F90;
+extern void (*sceCdPoffCbfunc)(void *);           /* the power-off callback, its $gp and argument */
+extern int sceCdCbPoff_Gp;
+extern void *sceCdPoffCbdata;
 typedef struct {
 	int rpcd[4];
 	u_int command;

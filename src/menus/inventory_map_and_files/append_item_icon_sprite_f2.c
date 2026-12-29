@@ -20,6 +20,7 @@ u32 *append_item_icon_sprite(ItemIconPicture *icon, u32 *p, u32 src, s32 shift) 
     s32 x1;
     s32 y1;
     u32 cbp;
+    u32 texW;
     u32 texSw;
     u64 xy0;
     u64 uv;
@@ -44,12 +45,12 @@ u32 *append_item_icon_sprite(ItemIconPicture *icon, u32 *p, u32 src, s32 shift) 
     x1 = x0 + width;
     y1 = y0 + height;
     cbp = icon->cbp;
-    height = icon->texW << 4;
-    texSw = height >> shift;
+    texW = icon->texW << 4;
+    texSw = texW >> shift;
     for (i = 0; i < icon->clutIndex; i++, cbp += 4) {
     }
     xy0 = (u64)x0 | ((u64)y0 << 16);
-    uv = (u64)(u32)(texSw - 8) | ((u64)(u32)(height - 8) << 16);
+    uv = (u64)(u32)(texSw - 8) | ((u64)(u32)(texW - 8) << 16);
     xy1 = (u64)x1 | ((u64)y1 << 16);
     p[0] = 0x10000008;
     p[1] = 0;

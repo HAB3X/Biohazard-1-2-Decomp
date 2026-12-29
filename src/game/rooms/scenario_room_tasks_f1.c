@@ -7,10 +7,9 @@
      16, two low parameters), a random ambient sound at a fixed spot, two sounds that depend on event flags, a sound
      at a fixed spot, and one that waits for an event flag;
    - The Hive (table at 0x6FD7C0): a sound that follows a model's height, and the same ambient sound as Below Freezing
-     Point at the same spot.
-   advance_enemy_set_route, which sets an enemy set up for its next walk along its route, sits at the start of the file
-   because the original compiled it here; the bytes show it (it calls the door lookup with another declaration than the
-   route functions in enemy_set_routes_f1.c). */
+   Point at a spot of its own. advance_enemy_set_route, which moves an enemy set into the next room of its route, sits
+   at the start of the file because the original compiled it here; the bytes show it (it calls the door lookup with
+   another declaration than the route functions in enemy_set_routes_f1.c). */
 
 #include "common.h"
 #include "world_state.h"
@@ -25,9 +24,7 @@ Vec3 gBelowFreezingAmbientPos = { 5527.0f, -2308.0f, 4024.0f };
 
 /* Returns v unchanged.
    Written this way so it rebuilds the original exactly; the game plays the same. match: reads the first parameter
-   before the small number, as the original does. File 1 only.
-   Games: File 1 only.
-   Versions: Japanese. */
+   before the small number, as the original does. File 1 only. */
 static inline f32 Identity_F32(f32 v) { return v; }
 
 /* Where the model's sound comes from: its anchor matrix's position moved by the model's own position. */
@@ -39,9 +36,9 @@ static inline f32 Identity_F32(f32 v) { return v; }
         (pos)[2] += (m)->pos[2]; \
     } while (0)
 
-/* Sets an enemy set up for its next walk along its route, toward room `to`: steps the route cursor, picks the route
-   points to walk to (the first, then a jittered end point), restarts its wait and tells the other players what it is
-   about to do. The set does not change room here. Answers 0 when the route has no door to `to`.
+/* Moves an enemy set into room `to`, the next on its route: steps the route cursor, picks the route points to walk to
+   (the first, then a jittered end point), restarts its wait and tells the other players. Answers 0 when the route has
+   no door to `to`.
    File 1 only. */
 s32 advance_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place, ROUTE_TARGET_TYPE to, s8 *seq) {
     u8 edge;

@@ -12,8 +12,7 @@
    computers set up a scrambled link; the opening exchange of keys and certificates is the handshake. SSL 2, SSL 3 and
    TLS 1 are its versions; error report a/b/c: a note kept in a list for a developer (no player sees it); a is the
    library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus
-   that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -75,9 +74,7 @@ extern unsigned long ssl3_output_cert_chain(SSL *, X509 *);
 /* SSL 3: answers the server's request for a certificate. It asks the program's own function for one when none is
    set, and sends it; with none to give it sends a warning (SSL 3) or an empty list (TLS).
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by ssl3_connect. */
 // src: PES6 src/overlays/https/func_00BD3050.c func_00BD3050
 int ssl3_send_client_certificate(SSL *s) {
     X509 *x509 = (void *)0;
@@ -113,7 +110,7 @@ int ssl3_send_client_certificate(SSL *s) {
             }
         } else if (i == 1) {
             i = 0;
-            /* Error report 20/152/106 (SSL): the password callback gave bad data. */
+            /* Error report 20/152/106 (SSL): the certificate callback gave bad data. */
             ERR_put_error(20, 152, 106, (void *)0, 0);
         }
         /* Let go of our hold on what the callback gave. */

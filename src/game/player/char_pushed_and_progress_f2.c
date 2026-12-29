@@ -8,10 +8,7 @@
 
 /* Moves a player that another machine runs along to where that machine says it is. Returns 2 while it moves, 1 on its
    last frame, 0 when there is nothing to do.
-   Runs when Players_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Players_Update calls it. */
 s32 Player_StepBeingMoved(DrawObjFull *o) {
     f32 *vy;
     f32 *vz;
@@ -83,10 +80,7 @@ s32 Player_StepBeingMoved(DrawObjFull *o) {
 
 /* Starts a player's chances and virus over: the virus by character and difficulty when online, and what the scenario
    adds.
-   Runs when Players_ResetAllProgress calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Players_ResetAllProgress calls it. */
 void Player_ResetProgressF2(DrawObjFull *o) {
     if (o->active == 0) {
         return;

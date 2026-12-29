@@ -7,8 +7,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    crypto_sslc_ecdh_key_exch_phase_2: ECDH is a stub here; fills 256 bytes of output with zeros.
    Words: RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two
-   sides agree a shared key over an open line. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   sides agree a shared key over an open line. Other words: libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -17,9 +16,7 @@ extern void *memset(void *dst, s32 value, u32 length);
 /* Stand-in second half for a key-agreement method this build leaves out: writes 256 zero bytes. Out: 0.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Nothing calls it by name; it sits in a table of
-   functions (in sslc_lib_tables_f1.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   functions (in sslc_lib_tables_f1.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BAD648.c func_00BAD648
 s32 crypto_sslc_ecdh_key_exch_phase_2(void *context, const void *input, u32 length, void *out, u32 *outSize) {
     if (!memset(out, 0, 256)) {

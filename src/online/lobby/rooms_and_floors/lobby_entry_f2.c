@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > lobby_entry_f2.c */
 /* NETWK.BIN, File 2: the steps of the first lobby screens: entering the lobby's floor, the server's notices and the
    file download. Each step function runs every frame while its screen is up, moving through numbered parts; timers
-   count frames.
-   Games: File 2 only.
-   Versions: Japanese. */
+   count frames. */
 #include "common.h"
 #include "menu_ver.h"
 #include "capcom/types_4.h"
@@ -20,23 +18,20 @@ void Lbs_RefreshLobbyList(s32, s32, void *);
 void cnLBS_Get_FileDownloadInfo(u8 *, F2DownloadFile **);
 void Download_KeepFiles(NetF2Work *);
 
-/* The lobby entry screen's step: asks the server for the plaza list, enters the lobby (the first floor the server's
+/* The lobby entry screen's step: asks the server for the lobby list, enters the lobby (the first floor the server's
    floor order gives), shows the server's message, and after 16 frames (about half a second) waits for the confirm or
    cancel button. Runs every frame while the player enters the lobby, from the plaza list's step (PlazaList_Step).
-   The request numbers name the answer being waited for (wait_request_or_leave reads them): 7 the plaza list, 5 the
-   lobby entry.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The request numbers name the answer being waited for (wait_request_or_leave reads them): 7 the lobby list, 5 the
+   lobby entry. */
 void Lobby_StepEnter(NetF2Work *w) {
     switch (w->step2) {
     case 0:
-        /* Part 0: ask for the plaza list (request 7); part 1 waits for the answer. */
+        /* Part 0: ask for the lobby list (request 7); part 1 waits for the answer. */
         start_request_timeout();
         w->request = 7;
         Lbs_RefreshLobbyList(0, 0xB, LobbyList_TakeAnswerTexts);
         w->step2++;
-        w->unk98A = 0;      /* cleared as the list is asked for; what it marks is not known yet */
+        w->popupAllowed = 0;
         break;
     case 1:
         wait_request_or_leave();
@@ -62,7 +57,7 @@ void Lobby_StepEnter(NetF2Work *w) {
         /* Part 5: a button closes it and goes on to the next screen step. */
         if (w->countdown != 0) {
             w->countdown--;
-        } else if (input_pressed(0x30) != 0) {
+        } else if (input_pressed(PAD_OK | PAD_BACK) != 0) {
             request_bank12_sound_by_event(1);
             w->step = 1;
             w->step2 = 2;
@@ -76,10 +71,7 @@ void Lobby_StepEnter(NetF2Work *w) {
    top right. The count drops before it is drawn, so the player first sees 9, then down to 0; then the notice moves on
    to its confirm step. NoticeDialog_Run runs it every frame while a notice from the server is waiting, over whatever
    lobby screen is up.
-   Its notes: w->unk79CF is this step's own part (0 to 3), w->unk79D4 the countdown, w->unk79CE the notice's step.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Its notes: w->unk79CF is this step's own part (0 to 3), w->unk79D4 the countdown, w->unk79CE the notice's step. */
 void Notice_StepCountdown(NetF2Work *w) {
     char buf[32];
 
@@ -123,10 +115,7 @@ void Notice_StepCountdown(NetF2Work *w) {
 
 /* Notice step 1: waits for the confirm button under a "press the button" line, then after 7 frames (the count runs
    from 6 to below 0, about a quarter of a second) tells the server the notice was read (cnLBS_AnswerAdminMessage 1)
-   and goes on. NoticeDialog_Run runs it every frame while the notice is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   and goes on. NoticeDialog_Run runs it every frame while the notice is up. */
 void Notice_StepConfirm(NetF2Work *w) {
     switch (w->unk79CF) {
     case 0:
@@ -159,10 +148,7 @@ void Notice_StepConfirm(NetF2Work *w) {
    on to the download's message step; else the download ends. DownloadDialog_Run runs it every frame while a download
    is waiting; the player sees the download box.
    Its notes: w->unk76B2 is this step's own part (0 to 3), w->unk76B1 the download's step, w->unk76B0 the mark that a
-   download is waiting (cleared when it ends), w->unk76B4 the next step's countdown.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   download is waiting (cleared when it ends), w->unk76B4 the next step's countdown. */
 void Download_StepFiles(NetF2Work *w) {
     s32 n;
 
@@ -212,11 +198,7 @@ void Download_StepFiles(NetF2Work *w) {
    When the game runs it: once a frame while the notice step of the lobby's entry is up.
    DownloadDialog_Run runs it as the download's step 1, after a download changed the plaza's entry.
    In: w, the lobby entry's notes: this step's own part (0, 1, 2), a countdown, and the download's step, moved on
-   when the notice is done. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   when the notice is done. Out: nothing. */
 void Notice_StepMessage(NetF2Work *w) {
     switch (w->unk76B2) {
     case 0:
@@ -251,18 +233,14 @@ void Notice_StepMessage(NetF2Work *w) {
     }
 }
 
-/* Puts the files the lobby server sent somewhere they will last.
+/* Moves the files the lobby server sent to where they will stay.
 
    What the player sees: nothing. On the way into the lobby the server can send small files (the game's online
-   settings and events). They arrive in the network code's own memory, which is reused, so they are copied out.
-   Where to: the block of memory that holds a level's script while a level is played (gOptions.script). No level
-   is loaded in the lobby, so that block is free to borrow.
+   settings and events). They arrive some way into the block of memory that holds a level's script while a
+   level is played (gOptions.script; Download_StepFiles) and are moved to its start. No level is loaded in the lobby,
+   so that block is free to borrow.
    When the game runs it: once, when the downloads have finished.
-   In: w, not used. Out: nothing. Afterwards the front end's file list holds where each file now starts.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: w, not used. Out: nothing. Afterwards the front end's file list holds where each file now starts. */
 void Download_KeepFiles(NetF2Work *w) {
     u8 n;                   /* how many files came */
     F2DownloadFile *list;   /* the network code's list of them: where each is and its size */

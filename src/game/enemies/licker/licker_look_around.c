@@ -2,10 +2,7 @@
 /* Licker (type 0): action 1, the idle step in which it looks around (Licker_LookAroundStep).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,7 +16,7 @@
 
 /* The member of an actor that object.h does not name yet: the alignment mode at 0xBA3. */
 typedef struct {
-    u8 pad0[VER(0xBA3, 0xBBB)];
+    u8 pad0[ENM_VER(0xBA3, 0xBBB)];
     u8 posture;
 } ModeView;
 
@@ -29,9 +26,6 @@ void Licker_SetMotion(DrawObjFull *t, s32 motion,
 void Licker_PickIdleStep(DrawObjFull *o, s32 a);
 s32 Enemy_PickTarget(DrawObjFull *t, s32 range);
 void Licker_LeaveRestingPoseStep(DrawObjFull *t);
-/* Code note: declared here with no parameter list so this file may pass it a DrawObjFull while reactions.c defines it
-   with a Person; the original code is rebuilt the same. */
-void Licker_StepRandomHeadTrack();
 
 void Licker_ClearLookHistory(Actor *o);
 void Licker_ReactToTarget(DrawObjFull *o);
@@ -41,10 +35,7 @@ void Licker_StepRandomHeadTrack(Person *o, s32 mode);
    the step; you see it idle and glance about. It plays its idle motion (2; 3 on the ceiling) a number of times
    (timer1, set when the step starts). Its first look comes after half a second to a second, then a new look every
    one to two seconds. When someone interests it enough (250 interest) it goes for them; when the plays are used up it
-   picks another idle step. Pieces 10 and 11 first stand it up from its resting crouch (Licker_LeaveRestingPoseStep).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   picks another idle step. Pieces 10 and 11 first stand it up from its resting crouch (Licker_LeaveRestingPoseStep). */
 void Licker_LookAroundStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:

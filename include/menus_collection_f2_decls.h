@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > menus_collection_f2_decls.h */
+/* FILE 2 ONLY | include > menus_collection_f2_decls.h */
 #ifndef MENUS_COLLECTION_F2_DECLS_H
 #define MENUS_COLLECTION_F2_DECLS_H
 
@@ -22,11 +22,11 @@ void func_001DAC60(void);
 void Shop_DrawTitle();
 void Viewer_UpdateCamera(void);
 void start_timed_text(s32 a);
-void func_001C2920(void);
+void TimedText_Start(void);
 void TimedText_Update(void);
 void advance_queued_text_lifetimes(void);
 extern u32 D_003130BC[];
-extern u32 D_003130D8[][5]; /* 0xA0 flags per row */
+extern u32 gShopOnSale[][5]; /* per shop list, a bit per entry on sale */
 extern s32 gCollectionFonts[];
 s32 Movie_IsRunning(void);
 void Stream_StopChannel(s32 n);
@@ -42,7 +42,7 @@ void reset_update_patch_pointers(void);
 char **get_sound_settings_text(void);
 s32 sceGsSyncPath(s32 mode, u16 timeout);
 void flPADDestroy(void);
-void DisableDmac(s32 ch);
+s32 DisableDmac(s32 ch);
 s32 DisableIntc(s32 ch);
 void end_movie_playback(void);
 s32 sceCdInit(s32 mode);
@@ -79,7 +79,7 @@ void CollectionPreview_Enter(s32 sel);
 s8 CollectionFlagsA_IsSetByte(s32 kind, s32 id);
 s8 CollectionFlagsB_IsSetByte(s32 kind, s32 id);
 void Shop_DrawList(ShopWork *w);
-void Shop_DrawPoints();
+void Shop_DrawPoints(ShopWork *w);
 void func_0054DC70(u8 *w, u32 i);
 extern u16 D_0056493C[]; /* gShopMovies's count */
 extern ShopShow D_00249698; /* shown after entry 0x89 */
@@ -157,5 +157,11 @@ extern u8 D_00311E14[];             /* per player: the distance */
 extern u16 D_00564938[];        /* per shop list, how many entries it has */
 extern u8 D_00565FE0[];         /* the unlocked items' pictures (record_tables_f2.c) */
 extern MenuText2 D_00567240;    /* the unlocked item's picture as it starts */
+
+#ifdef VERSION_F2_PAL
+extern char **gShopTextByLanguage[];
+extern char **gPictureGroupNamesByLanguage[];
+char *localize_file_name(char *name);
+#endif
 
 #endif

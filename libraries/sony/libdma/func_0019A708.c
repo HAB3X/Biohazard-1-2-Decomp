@@ -3,13 +3,12 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libusbkb/func_0019A708.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct {
-    unsigned char mfd;
-    unsigned char sts;
-    unsigned char std;
+    unsigned char sts; /* stall source */
+    unsigned char std; /* stall drain */
+    unsigned char mfd; /* MFIFO drain */
     unsigned char rcyc;
     unsigned short cde;
     unsigned short cpc;
@@ -29,9 +28,7 @@ extern DmaEnv sceDmaCurrentEnv;
    while the processor gets on with other work. It has ten channels, one copying line for each chip it serves.
    sceDmaReset calls it at start-up with a blank set. In: `env`, the settings. Out: 0 when applied; -1 to -4 naming the
    first setting that was out of range.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/sceDmaPutEnv.c sceDmaPutEnv
 int sceDmaPutEnv(DmaEnv *env) {
     /* Step 1. Read the hardware's current values. */
@@ -41,13 +38,13 @@ int sceDmaPutEnv(DmaEnv *env) {
     int rbor = *((volatile int *)0x1000E050);
     int rbsr = *((volatile int *)0x1000E040);
     /* Step 2. Check the four numbered choices are in range. */
-    if (env->mfd >= 10) {
+    if (env->sts >= 10) {
         return -1;
     }
-    if (env->sts >= 10) {
+    if (env->std >= 10) {
         return -2;
     }
-    if (env->std >= 10) {
+    if (env->mfd >= 10) {
         return -3;
     }
     if (env->rcyc >= 7) {
@@ -56,9 +53,9 @@ int sceDmaPutEnv(DmaEnv *env) {
     /* Step 3. Each choice is a small number. Three small tables in the library (ststbl, stdtbl, mfdtbl) turn it into
        the number the hardware wants; each result goes into its place in the copiers' control value, the one number
        that holds their main switches. */
-    ctrl = (ctrl & 0xFFFFFFCF) | (ststbl[env->mfd] << 4);
-    ctrl = (ctrl & 0xFFFFFF3F) | (stdtbl[env->sts] << 6);
-    ctrl = (ctrl & 0xFFFFFFF3) | (mfdtbl[env->std] << 2);
+    ctrl = (ctrl & 0xFFFFFFCF) | (ststbl[env->sts] << 4);
+    ctrl = (ctrl & 0xFFFFFF3F) | (stdtbl[env->std] << 6);
+    ctrl = (ctrl & 0xFFFFFFF3) | (mfdtbl[env->mfd] << 2);
     if (env->rcyc != 0) {
         ctrl |= 2;
         ctrl = (ctrl & 0xFFFFFCFF) | ((env->rcyc - 1) << 8);

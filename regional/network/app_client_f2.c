@@ -50,7 +50,7 @@ enum {
     STEP_EXTRA, STEP_EXTRA_SENT, STEP_EXTRA_PART, STEP_EXTRA_PART_SENT,
 #endif
     STEP_TEXTS, STEP_TEXTS_SENT, STEP_TEXT, STEP_TEXT_SENT, STEP_RECORD, STEP_RECORD_SENT, STEP_AGAIN,
-    STEP_AGAIN_SENT, STEP_GOODBYE, STEP_46, STEP_GOODBYE_SENT, STEP_TICKET, STEP_TICKET_SENT, STEP_HELLO_SENT,
+    STEP_AGAIN_SENT, STEP_GOODBYE, STEP_GOODBYE_WAIT, STEP_GOODBYE_SENT, STEP_TICKET, STEP_TICKET_SENT, STEP_HELLO_SENT,
     STEP_NOTHING, STEP_NOTHING_SENT, STEP_NOTHING2, STEP_NOTHING2_SENT, STEP_TERMS, STEP_TERMS_SENT, STEP_TERMS_PART,
     STEP_TERMS_PART_SENT, STEP_LINKS, STEP_LINKS_SENT, STEP_LINK, STEP_LINK_SENT
 };
@@ -291,7 +291,7 @@ extern char gAppNewsText[2][NEWS_SIZE];
 extern u8 gAppReceived[0x310];
 extern u8 gAppSent[0x90];
 extern AppStatus gAppStatus;
-extern int gWebPort;
+extern int gNetBytesPerMs;
 extern char gWebAddress[0x100];
 extern char gSnapAddress[0x100];
 extern u8 gAppLanguage;
@@ -328,7 +328,7 @@ extern char *gAppKey;
 extern int (*gAppStates[8])(AppClient *client);
 extern char gAppDigits[];
 
-/* Clears everything after an error. */
+/* Notes the error, moves the client to its failed state and clears its step and timers. */
 static inline void App_Fail(AppClient *client, int error) {
     client->error = error;
     client->state = APP_FAILED;
@@ -430,7 +430,7 @@ int App_InitEverything(void) {
     gAppTerms.texts[0] = gAppTermsIn[0];
     gAppTerms.sizes[0] = strlen(gAppTerms.texts[0]);
     strncpy(gWebAddress, "http://stage6.sega.com/mhweb/index.jsp?DNAS=", 0x100);
-    gWebPort = 100;
+    gNetBytesPerMs = 100;
     strncpy(gSnapAddress, "snap01.capcom.client.sf.yav4.com", 0x100);
     return 0;
 }
@@ -1777,7 +1777,7 @@ int App_OnAddresses(AppClient *client) {
     if (client->mode == APP_EVERYTHING || client->mode == APP_FIRST) {
         port = App_Read16(client);
         if (port != 0) {
-            gWebPort = port;
+            gNetBytesPerMs = port;
         }
         length = App_ReadText(client, text, 0xFF);
         if (length < 0) {
@@ -3001,7 +3001,7 @@ int App_Exchange(AppClient *client) {
             result = App_SendGoodbye(client);
             client->step = STEP_GOODBYE_SENT;
             break;
-        case STEP_46:
+        case STEP_GOODBYE_WAIT:
             App_StepProgress(client, 91, 1);
             break;
         case STEP_GOODBYE_SENT:

@@ -1,6 +1,5 @@
 /* Declarations for the compiler's helper library (libgcc): arithmetic the processor cannot do in one step.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * sce/libgcc/libgcc2.h
  *
@@ -20,7 +19,8 @@ long long __fixunsdfdi(double a); /* definition in sce/libgcc/_fixunsdfdi.c */
    double-precision unpacker and __make_dp, which fp-bit.o's conversions call,
    and fp-bit.o's __make_fp, which dp-bit.o's conversions call. */
 void __unpack_d(void *in, void *out);                        /* definition in sce/libgcc/dp-bit.c */
-int __make_dp(int class, int sign, int exp, long long frac); /* definition in sce/libgcc/dp-bit.c */
-void __make_fp(int class, int sign, int exp, int frac);      /* definition in sce/libgcc/fp-bit.c */
+double __make_dp(int class, unsigned int sign, int exp, unsigned long long frac);
+                                                             /* definition in sce/libgcc/dp-bit.c */
+float __make_fp(int class, unsigned int sign, int exp, unsigned int frac); /* definition in sce/libgcc/fp-bit.c */
 
 #endif /* SCE_LIBGCC_LIBGCC2_H */

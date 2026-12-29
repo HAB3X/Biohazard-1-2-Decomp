@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BB188.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 /* The blocks waiting to be written (flush_libmc2_cluster_cache writes them): `a`, the first one's place on the card;
    `c`, how many; `d`, their bytes, 1,024 each. */
 typedef struct { int a; int b; int s; int c; char d[0x2000]; } R;
@@ -20,9 +19,7 @@ extern int scale_libmc2_cluster_read_to_pages(int, char *, int, int);
    `base`, where the file area starts. In: `i`, the card slot; `dst`, where to put it; `blk`, the block. Out: 1, or the
    card read's result.
    Called by delegate_libmc2_single_cluster_read_through_bulk_cache, for each block the card library reads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: SYPHON src/lib/read_libmc2_cluster_from_bulk_cache_or_scaled_backend.c read_libmc2_cluster_from_bulk_cache_or_scaled_backend
 int read_libmc2_cluster_from_bulk_cache_or_scaled_backend(int i, char *dst, int blk) {
     int sec = blk + D_00211F98[i].base;

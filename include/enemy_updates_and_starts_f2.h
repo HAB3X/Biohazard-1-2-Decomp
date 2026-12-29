@@ -47,18 +47,16 @@ typedef struct {
 
 extern u8 gFrameStep;
 extern u32 gEventFlags[];
-extern void (*D_0074EC20[])();    /* by action */
+extern void (*gEnemy49Actions[])();    /* by action */
 extern u8 D_0074EC10[];
 extern Vec3 D_00750360[];    /* by variant: from the head */
 extern f32 D_00249294;    /* the size it starts with */
-extern EnemyRowByte gEnemySetsDead[];
 extern u8 gRuleBits[];
-extern void (*D_0071A160[])();    /* by action */
-extern u8 D_0071A148[];
-extern ActorF2 *D_0024AFAC;
-extern s32 D_24A5E0[2];    /* the bones of type 44 that types 15 and 42 stay on */
+extern void (*gCrowActions[])();    /* by action */
+extern u8 gCrowKnockDefs[];
+extern ActorF2 *gEnemyList;
+extern s32 gEnemy44PartBones[2];    /* the bones of type 44 that types 15 and 42 stay on */
 extern u8 D_00717400[];
-extern EnemyRowShort D_0071A04C[];
 extern u8 D_00717E90[];
 extern u8 gGameDifficulty[];
 extern u16 D_00737AD0[][4][8];    /* by row, difficulty and chance: the damage */
@@ -72,12 +70,12 @@ void Enemy_InitStepTimer();
 void Enemy_SendChangedMessage();
 void Char_SetPartVisibility();
 void Char_RotatedDisplacement();
-void Enemy_AddToHittableList();
+void Enemy_AddToPushList();
 void Enemy_RunKnockbacks();
 void Actor_ApplyPush();
 s32 advance_track_and_extract_motion(DrawObjFull *o, u16 layer, f32 speed);
 void Actor_StartTrackMotionSet2(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend);
-s32 func_00709D40();
+s32 Enemy44Part_GetMotionId();
 void Vec3_Add();
 void start_motion_on_all_tracks_set_two(DrawObjFull *, s32, f32, f32);
 f32 Enemy_GetScale();
@@ -85,18 +83,18 @@ void EvFlag_PutAsOurs();
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 void request_spatial_actor_sound_bank12();
 void Mtx_SetAngles();
-void func_00709C60(Thing *, s32, f32);
+void Enemy44Part_StartMotion(Thing *, s32, f32);
 s32 Crow_TakeHitF2();
 void Crow_StartStepTimersF2();
 void Crow_ShowModelPartsF2();
 void Crow_ApplyVelocityAndPush();
 void *memset();
 void Enemy_InitDifficultyTimer();
-void func_0057A730();
+void Enemy35_StartFirstMotion();
 void *Enemy_FindAttacker();
 void Player_ClearFrameCounterD2C();
 s32 Enemy_ApplyHitDamage();
-void Enemy_StartReactionTimerAtStep();
+void Enemy_StartSetTimerAtStep();
 
 void Crow_UpdateF2(ActorF2 *o);
 void Enemy49_Update(ActorF2 *o);

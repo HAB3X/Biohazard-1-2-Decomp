@@ -2,10 +2,7 @@
 /* Scissortail (type 36).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -41,9 +38,7 @@ void Scissortail_SetAction(Thing *t, s32 act, s32 step);
    runs out or the target is nearer than its chase range (chaseRange) it reacts to the target again. Each frame it
    also runs Scissortail_SteerOffSurface (it turns it square to an edge it is about to
    cross). Pieces 10 and 11 first play its getting-ready motion (6).
-   Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; an early name, still in lower case. */
 void chase_target_using_motion8_route_goal(Thing *o) {
     s16 t;
 
@@ -89,9 +84,7 @@ void chase_target_using_motion8_route_goal(Thing *o) {
 /* Action 1 (moving about), step 7: the scissortail runs after its target. As the walking chase (step 6,
    chase_target_using_motion8_route_goal): it heads along its chase route until its time runs out or the target is
    within its chase range, but in its running motion (9), with its running turn speed (turnSpeed2) and running speed.
-   Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; an early name, still in lower case. */
 void chase_target_using_motion9_route_goal(Thing *o) {
     s16 t;
 
@@ -139,9 +132,7 @@ void chase_target_using_motion9_route_goal(Thing *o) {
    (timer1) runs out; then it reacts to the target again. Each frame it also runs
    Scissortail_SteerOffSurface (it turns it square to an edge it is about to cross). Piece 10 starts the step again at
    piece 0.
-   Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; an early name, still in lower case. */
 void retreat_with_motion8_opposite_target(Thing *o) {
     s16 t;
 
@@ -171,9 +162,7 @@ void retreat_with_motion8_opposite_target(Thing *o) {
 
 /* Action 1 (moving about), step 11: the scissortail runs away from its target: as step 10
    (retreat_with_motion8_opposite_target), in its running motion (9), with its running turn speed and running speed.
-   Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; an early name, still in lower case. */
 void retreat_with_motion9_opposite_target(Thing *o) {
     s16 t;
 
@@ -206,9 +195,7 @@ void retreat_with_motion9_opposite_target(Thing *o) {
    the console that runs the room, each time its 10-second timer (timer3: 600 60ths, halved by gFrameStep) runs out,
    one time in two it comes out of hiding (step 14), but only when nothing waits to be sent online (tellOthers 0);
    otherwise the timer starts again.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Scissortail_KeepHidden(Thing *t) {
     s16 n;
 
@@ -235,9 +222,7 @@ void Scissortail_KeepHidden(Thing *t) {
    the room's script has released its enemy set (the group of enemies it was placed with). Someone holding at least
    250 interest (a score that builds while it senses them; 4000 is strong) becomes its target. Returns 1 when it has
    one, else 0.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Scissortail_FindTarget(Thing *t) {
     u8 mine = gGamePlayerNo[0];
     s32 r = 0;

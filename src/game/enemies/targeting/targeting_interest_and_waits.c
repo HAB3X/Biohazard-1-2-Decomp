@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > targeting > targeting_interest_and_waits.c */
-/* Enemies choosing a target: keeping the interest numbers up to date, random waits, and starting an animation.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Enemies choosing a target: keeping the interest numbers up to date, random waits, and starting an animation. */
 
 #include "common.h"
 #include "enemy_motion.h"
@@ -31,16 +28,12 @@ s32 Session_IsOfflineGame(Thing *t);
 
    When the game runs it: once a frame from most enemies' moving-about code (Licker_RunMovingAction and others).
    In: t, the enemy; c, how far it sees; a, how wide its view is; d, how near someone must be to be sensed outside the
-   view; b, passed on (what it is not known yet). Out: nothing.
+   view; b, the bone of its skeleton it looks from. Out: nothing.
 
    Offline, a cap for zombies: each frame at most three zombies may keep a strong interest in one player. The count
    per player (D_0023BF84) starts at 0 each frame (Enemy_UpdateAll) and goes up once for each zombie whose interest in
    its target reaches 4000; once three have, any further zombie's interest in that player is put to 0 that frame, so
-   only three go for one player at a time.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   only three go for one player at a time. */
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b) {
     if (Session_IsOfflineGame(t) != 0) {
         switch (t->kind) {
@@ -71,10 +64,7 @@ void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b) {
    difficulty and kind, one of eight at random), turned into 60ths of a second (times 60), scaled by the percentage the
    weapon table D_006F79E0 holds for the weapon that hit the enemy, and halved by gFrameStep.
 
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s16 Enemy_RollWaitByDifficulty(Thing *t, u8 kind) {
     u16 r = random_number(1) & 7;
     f32 scale;
@@ -94,13 +84,10 @@ s16 Enemy_RollWaitByDifficulty(Thing *t, u8 kind) {
     return n;
 }
 
-/* Returns a random short count from one row of the table D_006F7840 (1 to 4 in its rows), divided by gFrameStep (at
-   least 1). Enemies' steps use it for how long or how many times an idle lasts (the alpha hunter's and the crow's,
-   among others); some count it down once a frame, some once an animation plays.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Returns a random short count from one row of the table D_006F7840 (1 to 4 in its first seven rows, 8 to 20 in the
+   last), divided by gFrameStep (at least 1). Enemies' steps use it for how long or how many times an idle lasts (the
+   alpha hunter's and the crow's, among others); some count it down once a frame, some once an animation plays.
+   Name: from a fan's label list. */
 s16 Enemy_RollWaitFrames(u8 kind) {
     u16 r = random_number(1);
     s16 n = D_006F7840[kind][r & 7];
@@ -114,11 +101,7 @@ s16 Enemy_RollWaitFrames(u8 kind) {
 
 /* Returns a random short count from the table D_006F78D0 (2 to 6), divided by gFrameStep (at least 1). Enemies' idle
    steps use it (the alpha hunter's, the crow's and the scissortail's, among others); some count it down once a frame,
-   some once an animation plays (Scissortail_PlayMotionLoops counts plays).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   some once an animation plays (Scissortail_PlayMotionLoops counts plays). */
 s16 Enemy_RandomWaitFrames(void) {
     s16 n = D_006F78D0[random_number(1) & 7];
 
@@ -138,12 +121,9 @@ s16 Enemy_RandomWaitFrames(void) {
 
    In: t, the enemy; motion, the animation's row in the table for this enemy type; blend, over how many frames to blend
    into it; start, the frame to start at. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
+   Name: a fan's label list; an early name, still in lower case.
 
-   How the games differ: File 2's copy is in start_motion_on_unmarked_tracks_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is in start_motion_on_unmarked_tracks_f2.c. */
 void start_motion_on_unmarked_tracks(Thing *t, s16 motion,
                                                                                          u32 blend, f32 start) {
     s16 i;

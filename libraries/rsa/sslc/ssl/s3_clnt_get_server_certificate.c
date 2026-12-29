@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_clnt_get_server_certificate.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_clnt.c).
    The client's handling of the server's flight: its certificate chain, the key exchange parameters and their
-   signature, the certificate request, and the check that what arrived suits the chosen cipher.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   signature, the certificate request, and the check that what arrived suits the chosen cipher. */
 
 /* ssl/s3_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -105,9 +104,7 @@ int ssl3_check_cert_and_algorithm();
    @bug: when the server's public key cannot be read, the alert sent gives the number for "fatal" (the alert's
    level, SSL3_AL_FATAL) where the reason should go. SSLeay, the older library SSL-C grew from, does the same.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_server_certificate
 int ssl3_get_server_certificate(s)
 SSL *s;
@@ -287,9 +284,7 @@ err:
    @bug: the temporary RSA key made for the server's parameters is leaked (never freed) when its modulus or exponent
    is rejected.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_key_exchange
 int ssl3_get_key_exchange(s)
 SSL *s;
@@ -616,9 +611,7 @@ err:
    it trusts. Out: 1 when done; 0 or less while more data is needed or on an error (an alert goes to the server
    first).
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_certificate_request
 #line 1165
 
@@ -778,9 +771,7 @@ int ca_dn_cmp();
    @bug: the export checks compare RSA_size and DH_size, which are bytes, with a limit in bits, so keys up to eight
    times the export length pass.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_check_cert_and_algorithm
 int ssl3_check_cert_and_algorithm(s)
 SSL *s;

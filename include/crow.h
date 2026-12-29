@@ -35,7 +35,7 @@ typedef struct {
             u8 prevAct0;        /* 0xBE8 */
             u8 prevAct1;        /* 0xBE9 */
             u8 padBEA[0xC82 - 0xBEA];
-            u8 pushActive;      /* 0xC82 */
+            u8 skipRootMotion;  /* 0xC82 */
             u8 padC83[0xD10 - 0xC83];
             f32 groundY;        /* 0xD10 */
             f32 padD14;
@@ -60,7 +60,7 @@ typedef struct {
             u8 padD8[0x115 - 0xD8];
             u8 hitOff;          /* 0x115 */
             u8 pad116[ENM(0xC82) - 0x116];
-            u8 pushActive;      /* 0xC82 */
+            u8 skipRootMotion;  /* 0xC82 */
             u8 padC83[0xD00 - 0xC83];
             f32 speed[3];       /* 0xD00 */
         };

@@ -1,7 +1,5 @@
 /* FILE 2 ONLY | game > game flow > game setup > event_message_scene_f2.c */
-/* File 2's setting up of a message's (cutscene's) characters, and the online table of who has answered.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2's setting up of a message's (cutscene's) characters, and the online table of who has answered. */
 
 #include "common.h"
 #include "ver.h"
@@ -31,18 +29,15 @@ s32 Msg_FindDemoStreamIndex(s32 unused, char *key);
    2's table of answers by message slot (D_00755BA0): the slot is found by a name of two numbers made from rec (the
    "AA_BB" text pattern), and the player's mark is set in it: value 1 (the first mark) for our own player, any other
    player the first free mark after it. Offline it only sets our "answered" byte in the game record (gGame.unk3D[1];
-   the code writes its File 2 address, 0x4912DE), which Msg_TestLocalAck reads. Item_SendAck and Item_ApplyReceivedAck
-   call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the code writes its File 2 address, 0x4912DE), which Msg_TestLocalAck reads. Msg_SendSkip and Msg_ApplySkipRequest
+   call it. */
 void Msg_MarkPlayerAcknowledged(s32 player, u16 *rec) {
     char name[128];
     s32 slot;
     s32 bit;
 
     if (is_session_offline() == 1) {
-        *(s8 *)0x4912DE = 1;
+        gMsgPlayerAcks[0] = 1;
         return;
     }
     sprintf(name, D_00751F90, rec[1], rec[2]);

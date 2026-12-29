@@ -2,10 +2,8 @@
 /* The tentacle tip (enemy type 55): choosing its next action and step, starting animations, and starting a fall.
 
     When the game runs them: as the tentacle tip's steps begin or end. The game runs at 30 frames a second. Where the
-   code divides a number by gFrameStep (2 in play), that number is in sixtieths of a second. Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   code divides a number by gFrameStep (2 in play), that number is in sixtieths of a second. Distances are game
+   units. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,7 +18,7 @@
 /* Data and functions from other files. */
 extern u8 gFrameStep;           /* sixtieths of a second in one game frame: 2 in play (30 a second), 1 at 60 */
 
-s32 Npc_MayInteractWith(Thing *t, void *p, u32 range, s32 a, f32 far);
+s32 Enemy_NoticesCharacter(Thing *t, void *p, u32 range, s32 a, f32 far);
 void Enemy_StartRandomAction1Step(Thing *t);
 void TentacleTip_SetStepTimers(Thing *t);
 s32 Enemy_PickTarget(Thing *t, s32 a);
@@ -32,13 +30,10 @@ s32 Enemy_PickTarget(Thing *t, s32 a);
 
    Runs as most of its steps begin. In: t, the tentacle tip; motion, the animation's number; start, the first frame.
    Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   How the games differ: File 2 has its own, in fall_stand_and_motion_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start) {
+   How the games differ: File 2 has its own, in fall_stand_and_motion_steps_f2.c. */
+void TentacleTip_PlayOrContinueMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
 
@@ -65,10 +60,7 @@ void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start) {
 
    Runs when a wait runs out, from many of its steps; you see it pick what to do next. In: t, the tentacle tip. Out:
    nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void TentacleTip_ChooseAction(Thing *t) {
     s8 next = 0;
     Thing *p = t->target;
@@ -84,9 +76,9 @@ void TentacleTip_ChooseAction(Thing *t) {
         Enemy_StartRandomAction1Step(t);
         return;
     }
-    /* Does it notice the target? Npc_MayInteractWith asks Enemy_Notices: the target must be within 100 game units and
-       inside a view 0x3FFC wide (about a quarter of the way round; 0x10000 is all round). The 4 is not read. */
-    if (Npc_MayInteractWith(t, p, 0x3FFC, 4, 100.0f)) {
+    /* Does it notice the target? Enemy_NoticesCharacter asks Enemy_Notices: the target must be within 100 game units
+       and inside a view 0x3FFC wide (about a quarter of the way round; 0x10000 is all round). The 4 is not read. */
+    if (Enemy_NoticesCharacter(t, p, 0x3FFC, 4, 100.0f)) {
         if (flAbs(p->pos[1] - t->pos[1]) < 200.0f) {
             next = 4;
         }
@@ -130,10 +122,7 @@ void TentacleTip_ChooseAction(Thing *t) {
    players' machines.
 
     Runs from the tentacle tip's steps, when one ends. In: t, the tentacle tip; act and step. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void TentacleTip_StartActionSavingOld(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -150,12 +139,9 @@ void TentacleTip_StartActionSavingOld(Thing *t, s32 act, s32 step) {
 
     Runs when the tentacle tip has nothing better to do (TentacleTip_ChooseAction, the end of a drop or climb); you
    see it idle. In: t, the enemy. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   How the games differ: File 2 has its own, in not_sorted_yet_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in not_sorted_yet_f2.c. */
 void Enemy_StartRandomAction1Step(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -173,14 +159,11 @@ void Enemy_StartRandomAction1Step(Thing *t) {
    how many frames it takes, goes in timer1.
 
    Runs as a fall or a leap starts, from the throw, drop and leap steps. In: t, the tentacle tip; h; v. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void TentacleTip_StartJumpOrFall(Thing *t, f32 h, f32 v) {
     f32 step = gFrameStep;
 
-    FIELD(t, f32, VER(0xD04, 0xD1C)) = v; /* the upward speed: fallVel[1], at 0xD04 in File 1, 0xD1C in File 2 */
+    FIELD(t, f32, ENM_VER(0xD04, 0xD1C)) = v; /* the upward speed: fallVel[1], at 0xD04 in File 1, 0xD1C in File 2 */
     t->unkD0 = step; /* the pull of gravity each frame (unkD0 is accel[1], which the fall steps read) */
     /* How many frames until it is h below where it started: it rises while its speed lasts and comes back down,
        faster each frame. The school formula for that (v plus the square root of v squared plus twice gravity times
@@ -194,12 +177,9 @@ void TentacleTip_StartJumpOrFall(Thing *t, f32 h, f32 v) {
 
    Runs every frame in the steps where it has a target, from TentacleTip_RunMoveAction. In: t, the tentacle tip. Out:
    1 when it has a target, 0 when not.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   How the games differ: File 2 has its own, in enter_steps_and_enemy_frames_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in enter_steps_and_enemy_frames_f2.c. */
 u8 TentacleTip_PickTarget(Thing *t) {
     u8 a = Enemy_PickTarget(t, 0xFA);
     u8 b = TentacleTip_PickNearestPlayer(t);
@@ -212,12 +192,9 @@ u8 TentacleTip_PickTarget(Thing *t) {
    it is dying, else the standing one (animation 0) from its start.
 
    Runs as it is set up (TentacleTip_Init). In: t, the tentacle tip. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   How the games differ: File 2 has its own, in enter_steps_and_enemy_frames_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in enter_steps_and_enemy_frames_f2.c. */
 void TentacleTip_StartBaseMotion(Thing *t) {
     if (t->act[0] == 4) {
         Enemy_StartMotion(t, 0xB, 50.0f, 0.0f);

@@ -2,10 +2,7 @@
 /* The giant bee (enemy type 6), File 2's own: falling from a wall or the ceiling when hit, appearing on a wall at
    once, and picking its hurt step. File 1's are in giant_bee_f1.c.
 
-   How the games differ: File 2's falls also play a splash when the bee drops into water.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 2's falls also play a splash when the bee drops into water. */
 
 #include "common.h"
 #include "thing.h"
@@ -20,11 +17,7 @@
    (respawn) when its enemy set's respawn setting is 1 (it comes back), else step 0 (fade away). A splash plays if it
    falls into water.
 
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the step. In: t, the bee. Out: nothing. */
 void GiantBee_FallFromWallStep(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
     f32 floor;
@@ -82,11 +75,7 @@ void GiantBee_FallFromWallStep(Thing *t) {
    (Char_BounceHeadingOffWall, as a ball bounces off a wall), it falls (its fall motion, 0x10, from animation frame 18)
    to the floor and lands (motion 0x13), then goes to action 4 as after step 7. A splash plays if it falls into water.
 
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the step. In: t, the bee. Out: nothing. */
 void GiantBee_FallFromCeilingStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -94,7 +83,8 @@ void GiantBee_FallFromCeilingStep(Thing *t) {
         GiantBee_PlayMotion(t, 4, 0.0f);
         break;
     case 1:
-        /* Let-go done: in the air, sinking 5 a frame (accel[1]), and falling. */
+        /* Let-go done: in the air and falling, as its fall motion moves it. accel[1] is set to -5 but nothing in this
+           step uses it. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             t->noFloor = 1; /* it is not put on the floor */
@@ -136,16 +126,12 @@ void GiantBee_FallFromCeilingStep(Thing *t) {
    clings to the nearest one and stands still (action 1, step 10) for the set's start delay; with none, it idles on
    the floor (action 1, step 0). The other players' machines are told it has appeared (message 0x32).
 
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the step. In: t, the bee. Out: nothing. */
 void GiantBee_AppearOnWallNowStep(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
     s16 delay;
 
-    t->moveFlags = MOVE_NO_WALLS | MOVE_NO_HITS;
+    t->moveFlags = MOVE_NO_WALLS | MOVE_NOT_PUSHED;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 1; /* it is not put on the floor */
@@ -184,11 +170,7 @@ void GiantBee_AppearOnWallNowStep(Thing *t) {
    light, 1 medium, 2 hardest) (0, 1 or 2: the fall-and-land steps); on a wall step 7, on the ceiling step 8; in the air
    3, 4 or 5 by strength (flinch, or drop).
 
-   When the game runs it: when a hit lands and the bee is still alive. In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: when a hit lands and the bee is still alive. In: t, the bee. Out: nothing. */
 void GiantBee_StartHitReaction(Thing *t) {
     t->act[0] = GIANT_BEE_ACT_HURT;
     t->act[2] = 0;

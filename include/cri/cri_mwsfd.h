@@ -1,7 +1,6 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* CRI MWSFD: the Sofdec player (MWPLY) on top of SFD; the work area with the library's settings, the
  * server hooks and the 8 player handles, and the player functions. */
 #ifndef DW4_CRI_CRI_MWSFD_H
@@ -18,7 +17,9 @@ typedef struct MwsfdInitPrm {
     float vhz;          /* 0 */
     int dispCycle;      /* 4 */
     int dispLatency;    /* 8 */
-    void *decSvr;       /* 12: the decode server; 1 runs it in a thread (typed apart from the ints: mwsflib_InitLibWork matches only so) */
+    /* 12: where movies are decoded: 1 the main thread, 0 the idle thread (typed apart from the ints:
+       mwsflib_InitLibWork matches only so) */
+    void *decSvr;
     int reserved16[4];  /* 16 */
 } MwsfdInitPrm;
 
@@ -31,7 +32,7 @@ typedef struct MwsfdWork {
     void *mallocObj;                         /* 48 */
     int workFlag;                  /* 52 */
     int picUsrEnable;              /* 56: picture user data is handled */
-    int waitSvrOnStart;            /* 60 */
+    int pauseBdr;                  /* 60: MWSFD_SetPauseBdr */
     void (*preSvrFn)(void *obj);   /* 64: called before the server's player loop */
     void *preSvrObj;               /* 68 */
     void (*postSvrFn)(void *obj);  /* 72: called after it */
@@ -130,7 +131,7 @@ int mwPlyIsPause(MwsfdPly *ply);
 void mwSfdStartSj(MwsfdPly *ply, SfdSj *sj);
 void mwSfdStopDec(MwsfdPly *ply);
 void mwSfdPause(MwsfdPly *ply, int sw);
-void mwPlyStartAfs(MwsfdPly *ply, int dir, int ofst);
+void mwPlyStartAfs(MwsfdPly *ply, int patid, int fid);
 void MWSFPLY_SetFlowLimit(MwsfdPly *ply);
 void mwPlyChkSupply(MwsfdPly *ply);
 void MWSFPLY_RecordFname(MwsfdPly *ply, const char *fname);
@@ -155,7 +156,7 @@ int MWSFTAG_IsUseAinfSj(MwsfdCreInf *cre);
 SfdSj *MWSFTAG_CreateAinfSj(MwsfdPly *ply);
 void MWSFTAG_DestroyAinfSj(MwsfdPly *ply);
 int MWSFTAG_SetAinfSj(MwsfdPly *ply);
-void mwsfsfx_ResetAddInf(MwsfdPly *ply);
+void MWSFTAG_InitTagInf(MwsfdPly *ply);
 void MWSFTAG_ResetAinfSj(MwsfdPly *ply);
 void mwsfsfx_UpdateAddInf(MwsfdPly *ply);
 void MWSFSFX_SetPicUsrDat(MwsfdPly *ply, char *ud, int size);
@@ -177,7 +178,7 @@ void mwsst_Start(MwsfdSst *sst);
 void MWSST_Stop(MwsfdSst *sst);
 int mwsst_GetStat(MwsfdSst *sst);
 void mwsst_Pause(MwsfdSst *sst, int sw);
-void MWSST_Restart(MwsfdPly *ply);
+void MWSST_Reset(MwsfdPly *ply);
 void MWSST_Destroy(MwsfdSst *sst);
 
 /* the servers */

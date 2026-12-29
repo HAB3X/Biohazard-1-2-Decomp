@@ -1,7 +1,5 @@
 /* FILE 2 ONLY | online > lobby > friends and mail > add_friend_f2.c */
-/* NETWK.BIN, File 2: adding the sender of a message to the friend list, from the message screen (the mailbox).
-   Games: File 2 only.
-   Versions: Japanese. */
+/* NETWK.BIN, File 2: adding the sender of a message to the friend list, from the message screen (the mailbox). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -38,12 +36,8 @@ s32 FriendList_PutName(void *, char *, char *);
      8     message 0x15 (the box shown when the save failed).
      9     after the message's 136 frames (about 4.5 seconds), close it.
      10    after 16 more frames, end.
-   Each end sets d->state 2 (done); the ends after step 6 also set the work's byte unk45A to 1 (what reads it is not
-   yet worked out).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Each end sets d->state 2 (back to the picked mail's menu, Mailbox_Run); the ends after step 6 also set the work's
+   byte unk45A to 1 (what reads it is not yet worked out). */
 s32 Mailbox_StepAddSenderToFriends(NetF2Work *w, NetF2Dialog *d) {
     s32 i;
     s32 r;

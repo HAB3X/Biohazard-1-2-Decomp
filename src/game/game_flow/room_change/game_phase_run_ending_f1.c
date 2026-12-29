@@ -7,9 +7,7 @@
 #include "enums/scenario.h"
 
 /* Phase 12, how a scenario ends: online it hands over to GamePhase_RunEndingOnline; offline plays the game-over,
-   continue or ending movies (skippable with a button press), stops sound and streams, and enters phase 13 (results).
-   Games: File 1 only.
-   Versions: Japanese. */
+   continue or ending movies (skippable with a button press), stops sound and streams, and enters phase 13 (results). */
 void GamePhase_RunEnding(void) {
     GameState *g;
 
@@ -32,7 +30,7 @@ void GamePhase_RunEnding(void) {
         gBootInfo.file = func_0034B080(gOptions.scenario);
 #elif defined(VERSION_F1_US)
         /* The US discs make the session call here, and not where this phase is entered. */
-        route_session_op_810AC0_or_812B80();
+        Session_End();
 #else
         gOptions.scenario = gBootInfo.scenario;
 #endif
@@ -131,7 +129,7 @@ void GamePhase_RunEnding(void) {
             flSndAllStop();
             stop_three_stream_channels();
             Effect_ReleaseMovie();
-            route_session_op_810AC0_or_812B80();
+            Session_End();
             GamePhase_Enter(13);
         }
         break;
@@ -236,9 +234,7 @@ void GamePhase_RunEnding(void) {
 
 
 /* Online scenario-end phase: handles disconnection error screens (Error.tm2) as well as the game-over, continue and
-   ending movies before advancing to results (phase 13) or leaving the game (phase 15).
-   Games: File 1 only.
-   Versions: Japanese. */
+   ending movies before advancing to results (phase 13) or leaving the game (phase 15). */
 void GamePhase_RunEndingOnline(void) {
     GameState *g = &gGame;
 
@@ -250,7 +246,7 @@ void GamePhase_RunEndingOnline(void) {
         if (D_0048C029[0] >= 0 && count_pending_send_bytes() != 0) {
             break;
         }
-        route_session_op_810AC0_or_812B80();
+        Session_End();
 #endif
         gOptions.scenario = gBootInfo.scenario;
         if (D_0048C029[0] < 0) {

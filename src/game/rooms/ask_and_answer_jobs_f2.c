@@ -14,10 +14,7 @@ static inline s32 EvFlag_IsSet(u32 n) {
 }
 
 /* Asks once event flag 35 and one of two more are set; before that it only says that nothing happens.
-   Runs as entry 14 of the table that dispatch_guest_callback_category reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 14 of the table that dispatch_guest_callback_category reads. */
 void Job_AskWhenTwoFlagsAreUp(Job *j) {
     TimedJobWork *w = (TimedJobWork *)j->args;
     s32 cam;
@@ -132,10 +129,7 @@ void Job_AskWhenTwoFlagsAreUp(Job *j) {
 }
 
 /* Asks once event flag 35 is set; before that it shows line 37.
-   Runs as entry 20 of the table that dispatch_guest_callback_category reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 20 of the table that dispatch_guest_callback_category reads. */
 void Job_AskWhenFlag35IsUp(Job *j) {
     TimedJobWork *w = (TimedJobWork *)j->args;
     s32 cam;
@@ -234,10 +228,7 @@ void Job_AskWhenFlag35IsUp(Job *j) {
 }
 
 /* Asks once event flag 35 is set; before that it shows line 27.
-   Runs as entry 7 of the table that dispatch_guest_callback_category reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 7 of the table that dispatch_guest_callback_category reads. */
 void Job_AskWhenFlag35IsUpB(Job *j) {
     TimedJobWork *w = (TimedJobWork *)j->args;
     s32 cam;
@@ -336,10 +327,7 @@ void Job_AskWhenFlag35IsUpB(Job *j) {
 }
 
 /* Asks once event flag 35 is set; before that it shows line 12. Flag 37 answers yes by itself.
-   Runs as entry 4 of the table that dispatch_guest_callback_category reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that dispatch_guest_callback_category reads. */
 void Job_AskWhenFlag35IsUpC(Job *j) {
     TimedJobWork *w = (TimedJobWork *)j->args;
     s32 cam;
@@ -440,10 +428,7 @@ void Job_AskWhenFlag35IsUpC(Job *j) {
 }
 
 /* Asks, then waits a second and sets its flag, or only says no while flag 4 of the player is not set.
-   Runs as entry 0 of the table that dispatch_guest_callback_category reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that dispatch_guest_callback_category reads. */
 void Job_AskThenTryToOpen(Job *j) {
     TimedJobWork *w = (TimedJobWork *)j->args;
     s32 cam;
@@ -554,10 +539,7 @@ void Job_AskThenTryToOpen(Job *j) {
 }
 
 /* Asks, and for yes sets its flag with a sound.
-   Runs as entry 7 of the table that Job_RunHandler reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 7 of the table that Job_RunHandler reads. */
 void Job_AskThenSetFlagWithSound(Job *j) {
     AskArgs *w = (AskArgs *)j->args;
     s32 cam;
@@ -639,10 +621,7 @@ void Job_AskThenSetFlagWithSound(Job *j) {
 
 /* Asks whether to use the first of four items that the character has and that was not used yet, uses it up and sets its
    flag.
-   Runs as entry 6 of the table that ScenarioTask_RunTypeHandlerA reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 6 of the table that ScenarioTask_RunTypeHandlerA reads. */
 void Job_OfferOneOfFourItems(Job *j) {
     DrawObjFull *me = &gPlayers[gGame.playerNo];
     FourItems items = D_0074EF00;
@@ -724,12 +703,9 @@ void Job_OfferOneOfFourItems(Job *j) {
     }
 }
 
-/* Asks whether to use an item that our character left at a spot, uses it up and sets a flag.
-   Runs as entry 2 of the table that Job_DispatchB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Job_OfferItemLeftAtSpot(Job *j) {
+/* When our player carries the right item with the right count, asks whether to use it, uses it up and sets a flag.
+   Runs as entry 2 of the table that Job_DispatchB reads. */
+void Job_OfferCarriedItem(Job *j) {
     WaitingJob *w = (WaitingJob *)j;
     ItemSlot *it;
     s32 cam;

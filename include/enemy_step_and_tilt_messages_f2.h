@@ -62,7 +62,7 @@ void EnemySet_ClearFollowFlag();
 void Enemy_ApplyTiltAndMoveByType();
 
 ActorF2 *EnemyMsg_ApplyStepAndTimers(NetRecord *r, StepMsg2 *m);
-ActorF2 *EnemyMsg_ApplyStepAndPart(NetRecord *r, PoseMsg2 *m);
+ActorF2 *Enemy_ApplyStepInterestMsg41(NetRecord *r, PoseMsg2 *m);
 ActorF2 *EnemyMsg_ApplyStepAndTilt(NetRecord *r, TiltMsg *m);
 void EnemyMsg_WriteHurtStep(ActorF2 *o, NetRecord *r);
 void EnemyMsg_WriteHurtStepB(ActorF2 *o, NetRecord *r);

@@ -76,10 +76,10 @@ typedef struct {
     u16 pressed;            /* 0x0034: pad buttons */
     u16 held;               /* 0x0036: held buttons (Viewer_UpdateCamera) */
     u16 unk38;              /* 0x0038: more buttons (the task's 0x5A) */
-    u16 stick;              /* 0x003A: the left stick as d-pad bits */
+    u16 stick;              /* 0x003A: the right stick as d-pad bits */
     u8 unk3C;               /* 0x003C */
     u8 unk3D;               /* 0x003D */
-    u8 unk3E;               /* 0x003E: entries in unkAC..., and the models shown */
+    u8 unk3E;               /* 0x003E: entries in itemCharacter..., and the models shown */
     u8 unk3F;               /* 0x003F */
     void *memory;           /* 0x0040: its memory */
     CollectionPic *pics;    /* 0x0044 */
@@ -94,7 +94,7 @@ typedef struct {
     u16 h[8];               /* 0x0078 */
     f32 x;                  /* 0x0088: the picture's place */
     f32 y;                  /* 0x008C */
-    f32 zoom;               /* 0x0090: the zoom asked for */
+    f32 shownBefore;        /* 0x0090: shown, before this frame's change */
     f32 shown;              /* 0x0094: the zoom it is shown at */
     f32 unk98;              /* 0x0098 */
     s32 unk9C;              /* 0x009C */
@@ -102,10 +102,10 @@ typedef struct {
     u32 tint;               /* 0x00A4: the picture's colour while it fades */
     u8 unkA8;               /* 0x00A8 */
     u8 unkA9[3];
-    u8 unkAC[8];            /* 0x00AC: the entry's four bytes per item */
-    u8 unkB4[8];
-    u8 unkBC[8];
-    u8 unkC4[8];
+    u8 itemCharacter[8];    /* 0x00AC: the entry's four bytes per item: whose model it is (0xFF none) */
+    u8 itemCostume[8];      /* 0x00B4 */
+    u8 itemModel[8];        /* 0x00BC: an extra character's NPC model, 0xFF for the character's own */
+    u8 unkC4[8];            /* 0x00C4 */
     u8 unkCC;               /* 0x00CC */
     u8 unkCD;
     u8 unkCE;
@@ -113,7 +113,7 @@ typedef struct {
     u8 unkD0;               /* 0x00D0: another, for kinds 1 and 4 of unkD2 */
     u8 unkD1;
     u8 unkD2;               /* 0x00D2: (0-4) */
-    u8 unkD3;               /* 0x00D3: with unkD2, picks modelFile */
+    u8 unkD3;               /* 0x00D3: with unkD2, picks motionFileKind */
     u8 unkD4;
     u8 unkD5;               /* 0x00D5 */
     u8 unkD6;
@@ -121,7 +121,7 @@ typedef struct {
     u8 unkD8;
     u8 unkD9;
     u8 unkDA;
-    u8 modelFile;           /* 0x00DB: which model file (format_motion_file_name) */
+    u8 motionFileKind;      /* 0x00DB: which kind of motion file (format_motion_file_name) */
     u16 unkDC;              /* 0x00DC */
     u16 unkDE;              /* 0x00DE */
     s16 motion;             /* 0x00E0: the models' motion (Viewer_StepMotion) */

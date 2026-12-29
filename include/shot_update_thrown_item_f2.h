@@ -37,9 +37,9 @@ typedef struct {
     u8 unkA0[0xC0 - 0xA0];
     Vec3 vel;           /* 0xC0 */
     u8 unkCC[0x114 - 0xCC];
-    ShotTouch touch;    /* 0x118 */
+    ShotTouch touch;    /* 0x114 */
     u8 unk11B[0x160 - 0x11B];
-    Vec3 side;          /* 0x164 */
+    Vec3 normal;        /* 0x160 */
 } ItemShot;
 
 typedef struct {
@@ -75,7 +75,7 @@ Shot *create_shot();
 void Light_SpawnFollowFlash();
 f32 Coll_GetFloorHeight();
 void route_packed_sound_byte();
-void Sound_StartFromBank();
+void Attack_StartFromList();
 
 void Shot_UpdateThrownItem(Shot *shot);
 

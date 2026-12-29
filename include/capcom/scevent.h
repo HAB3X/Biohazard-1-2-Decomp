@@ -1,5 +1,6 @@
 #ifndef SCEVENT_H
 #define SCEVENT_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 
 #include "capcom/common_9.h"
 

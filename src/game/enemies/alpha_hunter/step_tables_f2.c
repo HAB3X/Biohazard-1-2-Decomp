@@ -1,11 +1,8 @@
 /* FILE 2 ONLY | game > enemies > alpha hunter > step_tables_f2.c */
 /* The alpha hunter's step tables, File 2. Each frame it runs one function: gAlphaHunterActions picks its action by
-   act[0], and that action's table picks the step by act[1]. func_ names are steps not turned into C yet.
+   act[0], and that action's table picks the step by act[1].
 
-   The table names are worked out from what each holds.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   The table names are worked out from what each holds. */
 #include "alpha_hunter_steps.h"
 
 /* The actions: 0 set-up, 1 moving, 2 attacking, 3 hurt, 4 down, 5 hidden, 7 coming in, 10 reset; 6, 8 and 9

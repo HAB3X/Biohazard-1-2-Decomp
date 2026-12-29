@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > enemy_frames_and_small_tasks_f2_decls.h */
+/* FILE 2 ONLY | include > enemy_frames_and_small_tasks_f2_decls.h */
 #ifndef ENEMY_FRAMES_AND_SMALL_TASKS_F2_DECLS_H
 #define ENEMY_FRAMES_AND_SMALL_TASKS_F2_DECLS_H
 

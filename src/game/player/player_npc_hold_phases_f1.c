@@ -4,10 +4,7 @@
 
    Words used here: an NPC's "way" is a number for how it is moving at the moment. Way 0xC (12) is a move towards a
    remembered place, and comes in numbered variants; way 9 is used here for waiting. What each looks like on screen is
-   not known yet. The NPC's script is the list of jobs the room gives it; a job runs once a frame.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   not known yet. The NPC's script is the list of jobs the room gives it; a job runs once a frame. */
 
 #include "common.h"
 #include "ver.h"
@@ -48,10 +45,7 @@ void Npc_NextPhase(Thing *t);
         0  find the target, remember where it is, pick the variant, start the move
         1  start the move again without a new search (runs straight on into piece 2)
         2  wait for the move to end, then tell the other players and move the script on
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void start_random_motion_c_variant(Thing *t) {
     RandomView *v = (RandomView *)t; /* the same person, seen through the list of fields above */
     u8 phase = v->scriptPiece;
@@ -116,10 +110,7 @@ f32 Char_GetDistance(Thing *o, f32 *pos);
         0  wait (way 9); when the target is within 300 units, start the move
         1  start the move again (runs straight on into piece 2)
         2  wait for the move to end, tell the other players, back to piece 0
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_WaitForCharacterWithin300(Thing *t) {
     RandomView *v = (RandomView *)t; /* the same person, seen through the list of fields above */
     Thing *other; /* who it found */

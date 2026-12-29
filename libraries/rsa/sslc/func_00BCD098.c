@@ -7,8 +7,7 @@
    ssl3_renegotiate: asks for a new handshake unless renegotiation is disabled.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD098.c.
    Words: SSL, TLS, handshake: the agreed way two computers set up a scrambled link; the opening exchange of keys and
-   certificates is the handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   certificates is the handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md. */
 
 typedef struct ssl_st {
     unsigned char reserved_00[32];
@@ -27,9 +26,7 @@ typedef struct ssl3_ctx_st {
 
 /* Asks for the keys of a running connection to be agreed afresh. Out: 1; 0 when the connection may not do so.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BCD098.c func_00BCD098
 int ssl3_renegotiate(SSL *s) {
     if (s->handshake_func == ((void *)0)) {

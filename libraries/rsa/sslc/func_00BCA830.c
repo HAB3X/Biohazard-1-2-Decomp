@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCA830.c.
    Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); SSL, TLS, handshake: the agreed
    way two computers set up a scrambled link; the opening exchange of keys and certificates is the handshake. SSL 2, SSL
-   3 and TLS 1 are its versions. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   3 and TLS 1 are its versions. Other words: libraries/README.md. */
 
 typedef struct buf_mem_st {
     unsigned char reserved_00[4];
@@ -31,9 +30,7 @@ extern int ssl3_do_write(SSL *s, int type);
 
 /* SSL 3: sends the one-byte message that says "from here on I use the keys we agreed".
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BCA830.c func_00BCA830
 int ssl3_send_change_cipher_spec(SSL *s, int a, int b) {
     unsigned char *p;

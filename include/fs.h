@@ -19,7 +19,7 @@ typedef struct {
     s32 ptid;           /* 0x20 */
 } RoomPart;             /* 0x24 */
 
-extern RoomPart *gRoomPartition;    /* ROMDATA.AFS */
+extern RoomPart *gDefaultArchive;    /* ROMDATA.AFS */
 extern RoomPart *gRoomArchive;    /* the room */
 
 #endif

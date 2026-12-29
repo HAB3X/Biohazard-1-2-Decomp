@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > g mutant > motion_data_f1.c */
-/* The G mutant (enemy type 29), File 1: its tables of animations.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The G mutant (enemy type 29), File 1: its tables of animations. */
 #include "g_mutant_actions.h"
 
 /* Its heavy-hit sequence (GMutant_HeavyHitSequence), by the side the hit came from: three animations in a row, each
@@ -17,8 +14,9 @@ u16 D_006E0650[14] = {
 u16 D_006E0680[4] = { 15, 7, 19, 7 };
 u16 D_006E0688[4] = { 16, 7, 20, 7 };
 
-/* For each of its three variations, which set of animations each of its five animation layers uses. */
-u8 D_006E0690[3][5] = {
+/* Which of its five animation layers keep their own animation when a new one starts (GMutant_SetMotion): 1 keeps it.
+   Row 0 changes all of them, row 1 all but the first, row 2 only the first. */
+u8 gGMutantKeptLayers[3][5] = {
     { 0, 0, 0, 0, 0 },
     { 1, 0, 0, 0, 0 },
     { 0, 1, 1, 1, 1 },

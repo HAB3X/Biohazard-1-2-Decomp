@@ -6,8 +6,7 @@
    EVP_DecodeUpdate: base64 decoding by lines; returns 1 to continue, 0 at the end of the data and -1 on bad input or
    a line of 80 characters or more.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2E68.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -26,11 +25,9 @@ extern int EVP_DecodeBlock(unsigned char *t, unsigned char *f, int n);
 
 /* Feeds base-64 text into the line-by-line reader, skipping spaces and line ends and stopping at the "=" that ends
    the data. Out: 1 while more may follow; 0 at the end, or when a block will not turn back into bytes; -1 for a
-   character that cannot be in base-64 or a line over 80 characters.
+   character that cannot be in base-64 or a line of 80 characters or more.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by PEM_read_bio. */
 // src: PES6 src/overlays/https/func_00BB2E68.c func_00BB2E68
 int EVP_DecodeUpdate(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned char *in, int inl) {
     int seof = -1;
@@ -60,7 +57,7 @@ int EVP_DecodeUpdate(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigne
     }
     /* Take the text one character at a time. */
     for (i = 0; i < inl; i++) {
-        /* A line longer than 80 characters is bad text: answer -1. */
+        /* A line of 80 characters or more is bad text: answer -1. */
         if (ln >= 80) {
             rv = -1;
             goto end;

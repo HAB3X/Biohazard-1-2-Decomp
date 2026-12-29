@@ -6,8 +6,7 @@
    used with the author's permission): src/cri/lsc.c.
    Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
    (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sj.h"
 
 typedef struct LscCrs {
@@ -20,9 +19,7 @@ typedef struct LscCrs {
    other optimisation switches) jumps straight on; a dead store after the call also matches but is a trick. */
 /* Takes the pipes' lock (SJCRS_Lock). While one job holds it, the library's other jobs that run side by side wait, so
    no other job changes a queue while it is set up. The value passed in is not used. LSC_Create and LSC_Init call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_LockCrs
 void LSC_LockCrs(LscCrs *crs) {
     SJCRS_Lock();

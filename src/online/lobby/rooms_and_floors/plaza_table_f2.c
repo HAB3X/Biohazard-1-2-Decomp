@@ -5,9 +5,7 @@
    1 its play limit, byte 2 the tries that limit allows, byte 3 the characters allowed, bytes 4-0x13 the NPCs allowed,
    two 4-byte numbers of scenarios allowed (bytes 0x14 and 0x18), and its name (byte 0x1C on, 32 bytes).
    Words used below: a mask is a set of on/off switches packed into a number, one switch (one bit) for each thing; a
-   switch that is on allows that thing. In the scenario mask, bit 0 is scenario 1, bit 1 scenario 2, and so on.
-   Games: File 2 only.
-   Versions: Japanese. */
+   switch that is on allows that thing. In the scenario mask, bit 0 is scenario 1, bit 1 scenario 2, and so on. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -36,55 +34,37 @@ typedef struct {
 
 /* Answers where one of the plaza settings tables is: 0 the live one, 2 the saved copy (the game keeps both in a small
    list). Runs whenever a plaza setting is read (the functions below) and when a match's details are taken
-   (TakeMatchInfo).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (TakeMatchInfo). */
 u8 *PlazaTable_Get(s32 table) {
     return D_0062E6D8[table];
 }
 
 /* Answers plaza i's kind (byte 0): 2 its game files are on the hard disk, 1 on the disc, so entering it may ask to
-   switch (PlazaList_CheckEntry). Runs when the player picks a plaza.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   switch (PlazaList_CheckEntry). Runs when the player picks a plaza. */
 u8 PlazaTable_GetKind(u16 i) {
     return PlazaTable_Get(0)[i * F2_WEST(0x3C, 0x1E4)];
 }
 
 /* Answers the first mask of plaza i's allowed scenarios (a 4-byte number, one switch per scenario). Runs when the
-   scenario list is filled (ScenarioPick_Fill) and when the player enters a plaza (PlazaMenu_StepEnter).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   scenario list is filled (ScenarioPick_Fill) and when the player enters a plaza (PlazaMenu_StepEnter). */
 s32 PlazaTable_GetScenarioMask(u16 i) {
     return *(s32 *)(PlazaTable_Get(0) + i * F2_WEST(0x3C, 0x1E4) + 0x14);
 }
 
 /* Answers the second mask of plaza i's allowed scenarios (a second 4-byte number, one switch per scenario). Runs when
-   the scenario list is filled (ScenarioPick_Fill).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the scenario list is filled (ScenarioPick_Fill). */
 s32 PlazaTable_GetScenarioMask2(u16 i) {
     return *(s32 *)(PlazaTable_Get(0) + i * F2_WEST(0x3C, 0x1E4) + 0x18);
 }
 
 /* Answers plaza i's allowed characters as a mask (one byte: eight switches, one per character). Runs when the
-   character choice is built (CharChoice_Build).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   character choice is built (CharChoice_Build). */
 u8 PlazaTable_GetCharacterMask(u16 i) {
     return PlazaTable_Get(0)[i * F2_WEST(0x3C, 0x1E4) + 3];
 }
 
 /* Answers where plaza i's allowed NPCs (characters the game plays) are: a mask of 16 bytes, room for 128 switches,
-   one per NPC. Runs when the character choice is built (CharChoice_Build).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   one per NPC. Runs when the character choice is built (CharChoice_Build). */
 u8 *PlazaTable_GetNpcMask(u16 i) {
     return PlazaTable_Get(0) + i * F2_WEST(0x3C, 0x1E4) + 4;
 }
@@ -92,47 +72,33 @@ u8 *PlazaTable_GetNpcMask(u16 i) {
 /* Answers plaza i's play limit (byte 1; 0 is none): a number naming a limit on how many games a player may start
    there. When it is the limit the player last met (the game remembers one limit and its tries left), those tries
    left decide entry; else the tries start from byte 2. Runs when the player picks a plaza (PlazaList_CheckEntry),
-   when a lobby checks who may enter (Lobby_FindBlocker) and when the room header draws its label.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   when a lobby checks who may enter (Lobby_FindBlocker) and when the room header draws its label. */
 s8 PlazaTable_GetEntryBar(u16 i) {
     return *(s8 *)(PlazaTable_Get(0) + i * F2_WEST(0x3C, 0x1E4) + 1);
 }
 
 /* Answers byte 2 of plaza i's entry: the tries its play limit allows, which become the player's tries left when the
    limit is new to the player. Runs when the player picks a plaza (PlazaList_CheckEntry) and when a lobby checks who
-   may enter (Lobby_FindBlocker).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   may enter (Lobby_FindBlocker). */
 s8 PlazaTable_GetByte2(u16 i) {
     return *(s8 *)(PlazaTable_Get(0) + i * F2_WEST(0x3C, 0x1E4) + 2);
 }
 
-/* Answers plaza i's name. Runs when the plaza list and the room header draw it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Answers plaza i's name in the plaza table (the server sends another with the plaza list). Runs when the plaza list
+   and the room header draw it. */
 u8 *PlazaTable_GetName(u16 i) {
     return PlazaTable_Get(0) + i * F2_WEST(0x3C, 0x1E4) + F2_WEST(0x1C, 0x34);
 }
 
 /* Answers the fourth byte after the ten entries (603 bytes into the table). When it is not 0 the front end's menu has
    three pages, else two (FrontMenu_MoveCursor); the option screen picks by it which of two forms the plaza's number is
-   written in (Widget_DrawAreaNumber). What else it sets is not known yet. Runs when those two read it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   written in (Widget_DrawAreaNumber). What else it sets is not known yet. Runs when those two read it. */
 s32 PlazaTable_GetTrailingByte(void) {
     return *(s8 *)((u8 *)(PlazaTable_Get(0)) + F2_WEST(0x25B, 0x12EB));
 }
 
 /* Answers 1 when the live plaza settings differ from the saved copy in any entry or in the first three bytes after the
-   entries, else 0. Runs when the plaza settings screen checks for changes (PlazaSettings_TakeChanged).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   entries, else 0. Runs when the plaza settings screen checks for changes (PlazaSettings_TakeChanged). */
 s32 PlazaTable_IsChanged(void) {
     s32 i;
     u8 *a, *b;
@@ -153,10 +119,7 @@ s32 PlazaTable_IsChanged(void) {
 }
 
 /* Answers 1 when plaza i's live entry differs from the saved one in any field, else 0. Runs while the lobby downloads
-   its files (Download_StepFiles) and for PlazaTable_IsChanged.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   its files (Download_StepFiles) and for PlazaTable_IsChanged. */
 s32 PlazaTable_IsEntryChanged(s32 i) {
     F2Record *a;
     F2Record *b;

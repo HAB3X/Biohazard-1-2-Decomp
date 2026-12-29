@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_lib_buf.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib_buf.c).
    ssl2_setup_buffers and ssl2_alloc_read_buf: the SSL 2 read and write buffers, sized by the connection's settings,
-   which SSL-C allocates on demand.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   which SSL-C allocates on demand. */
 
 /* ssl/s2_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -70,9 +69,7 @@
 /* SSL 2: gets a connection its read area and write area when it has none. Out: 1, or 0 with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_get_server_hello,
-   ssl2_connect and ssl2_read.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl2_connect and ssl2_read. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_buf.c ssl2_setup_buffers
 #line 69
 
@@ -109,9 +106,7 @@ err:
 /* SSL 2: makes the read area at least `len` bytes, moving what it holds. Out: 1, or 0 with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_get_server_hello,
-   ssl2_read and ssl2_setup_buffers.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl2_read and ssl2_setup_buffers. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_buf.c ssl2_alloc_read_buf
 #line 99
 

@@ -2,10 +2,7 @@
 /* The scissortail, File 2: choosing its next move from where its target is.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "actord.h"
 #include "scissortail.h"
@@ -19,17 +16,15 @@
         on the floor (posture 0): within reach, attack (action 2, step 0); within 700 game units, the lunge (action 2,
         step 1) if the target is within 60 degrees of straight ahead and at the same height, else step 6 of
         action 1; further away, action 1, step 7
-        on a wall (posture 1): the drop attack (action 2, step 2) when the target is 200 to 500 game units away, roughly
-        ahead, and the scissortail is 200 to 500 above the floor; otherwise action 1, step 6 or 4 at random
+        on a wall (posture 1): the drop attack (action 2, step 2) when the target is 200 to 500 game units away, and
+        the scissortail faces within 45 degrees of straight down and is 200 to 500 above the floor; otherwise action
+        1, step 6 or 4 at random
         any other posture: action 1, step 4
    "Reach" is 180 game units past bone 25 of its skeleton.
    When the game runs it: as it picks its response to its target (choose_response_action).
    Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads).
 
-   How the games differ: File 1 tests another flag (0x02000000) and lunges only within 11 degrees of straight ahead.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1 tests another flag (0x02000000) and lunges only within 11 degrees of straight ahead. */
 // src: BEHAVIOUR (target distance and bearing choice)
 void Scissortail_ChooseTargetActionF2(ActorD *actor) {
     Thing *t = (Thing *)actor;

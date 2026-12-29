@@ -7,9 +7,7 @@
    Words used below. A "frame" is one picture the game draws; most functions here run once a frame. The "work"
    (gNetFront, often called w) is the block of memory where the front end keeps its notes. A "step" is a number in
    the work that says how far a screen has got, so the next frame carries on from there. An "overlay callback" is a
-   small job (a cursor, a window) that is run and drawn every frame until it ends itself.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   small job (a cursor, a window) that is run and drawn every frame until it ends itself. */
 #include "common.h"
 #include "menu_ver.h"
 #include "capcom/render_state.h"
@@ -39,7 +37,6 @@
 #include "lobby_web_pages_browser_steps_decls.h"
 #include "shared_decls.h"
 #include "shared_types.h"
-#include "capcom/lobby_f.h"
 #include "cri/string_2.h"
 #include "src/engine/memory_cards/save_work.h"
 #include "lobby_lights_and_grid_f1_decls.h"
@@ -65,7 +62,7 @@ int reset_to_frontend_mode_11();
 
 void *memset(void *, s32, u32);
 void PlazaList_RunTask(NetFrontWork *w);
-s32 read_profile_blob_signed_mode_byte(void);
+s32 LobbyScenario_ReadSetting(void);
 void dispatch_eight_lobby_avatar_action_modes(u8 *);
 void set_avatar_action(s8 *, s32);
 void run_chosen_popup_item(s8 *);
@@ -83,12 +80,10 @@ s32 load_lobby_dictionary_into_workspace(void);
 typedef struct { f32 x, y, z; } VEC3;
 s32 find_nearby_interaction_trigger(u8 *);
 void Avatar_SetMotion(u8 *, u16, f32, f32);
-void set_animation_layer_flags(u8 *);
+void Avatar_LoopAllLayers(u8 *);
 s32 animation_event_crosses_frame(u8 *, s32, f32, f32);
 
 #ifndef VERSION_F2
-/* Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
 u8 D_005D6200[15][0xF] = {
     { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
     { 6, 3, 4, 12, 11, 6, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
@@ -124,7 +119,7 @@ typedef struct MenuTask {
 } MenuTask;
 extern MenuTask gOverlayCallbacks[];
 char D_005ED800[] = "data/rom/netwk/biodic.dic";
-s32 gfx_decode_image_dispatch(char *, s32, s32, s32);
+s32 Archive_ReadFile(char *, s32, s32, s32);
 void release_char_motion_record(void *);
 typedef struct { char from[F1_US(8, 0x10)]; char x[0x14]; char msg[0x100]; u8 a, b, c, d; } ChatMsg;
 void cnLBS_Get_ChatMessage(ChatMsg *);
@@ -159,10 +154,7 @@ void draw_lobby_text(s32, s32, s8, void *);
 typedef struct { u8 pad0; s8 unk1; s8 unk2; char name[0x41]; s32 key; } LbEntry;
 
 /* Wipes the lobby's small record of the player and sets its counter back to 0. Run when the online screens start
-   over.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   over. */
 void LobbyRecord_Clear(void) {
 #ifdef VERSION_F1_US
     extern s8 D_us_008A6550;
@@ -189,10 +181,7 @@ typedef struct {
 /* Switches the lobby's outer state (gLobbyScreen, the part of the online program Lobby_RunFrame runs) to state 4, at
    its first step. State 4 leaves the lobby for the game: File 1 frees the lobby's models and jobs and goes on to state
    5 (FrontEnd_LeaveToScreen5), File 2 does the same in FrontEnd_OpenGameStart. Runs when the room's game is about to
-   start (game_start.c).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   start (game_start.c). */
 void enter_lobby_screen_mode_4(void) {
     gLobbyScreenStep[0] = 0;
     gLobbyScreen[0] = 4;
@@ -205,11 +194,7 @@ void invoke_overlay_callbacks(void);
    When the game runs it: every frame while the "connecting" screen is up. Step 0 starts the connection afresh. Step
    1 asks each frame how it is going: a failure clears the small jobs on screen and goes to the error screen; success
    clears them and sets the lobby screen back to its first mode and step. Step 2 does nothing. Every frame it also
-   runs the small jobs (overlay callbacks) so their animations keep moving. In and out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   runs the small jobs (overlay callbacks) so their animations keep moving. In and out: nothing. */
 void LobbyServer_ConnectStep(void) {
     s8 *w = gNetFront;
     s32 r;
@@ -249,17 +234,14 @@ void FrontEnd_ClearFade(void);
 void init_lobby_avatar_workspace(void);
 void draw_overlay_pool_and_avatars(void);
 void Lobby_InitKeyboard(void);
-void FriendBuffer_Clear(void);
+void BlockList_Clear(void);
 
-/* Puts the whole online front end back to its starting state. Run once when the player enters network play.
+/* Puts the whole online front end back to its starting state. Run each time the lobby starts: when the player goes in
+   (go_to_lobby) and on the way back from a game (init_net_frontend_reentry).
 
    It clears the front end's work, the fade, the background colour, the lobby characters, the small jobs on screen
    and the session, shows the loading picture, loads the lobby's font and dictionary, gets the on-screen keyboard
-   ready, and starts the account screens from the beginning.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   ready, and starts the account screens from the beginning. */
 void FrontEnd_Reset(void) {
     *(u8 *)&gOptions = 0;
     memset(gNetFront, 0, US_F1(0x6130, 0xB8B4));
@@ -274,7 +256,7 @@ void FrontEnd_Reset(void) {
     register_unique_render_callback_up(draw_overlay_pool_and_avatars);
     Lobby_InitKeyboard();
     reset_typing_engine();
-    FriendBuffer_Clear();
+    BlockList_Clear();
     cpn_GetCNData();
     AccountScreens_Restart();
 #ifdef VERSION_F1_US
@@ -284,10 +266,7 @@ void FrontEnd_Reset(void) {
 }
 
 /* Runs the online front end for one frame (it only calls FrontEnd_RunFrame). The game's task list calls it every
-   frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   frame. */
 void FrontEnd_RunFrameTask(void) {
     FrontEnd_RunFrame();
 }
@@ -322,9 +301,7 @@ void run_popup_item_if_chosen();
      5 otherwise runs the screen the player is on (the work's first byte is its number), or, while a pop-up menu is
        open, the pop-up;
      6 counts down the timer of the short message on screen, and counts the frame.
-   Name: worked out from what it does.
 
-   Games: Both games.
    Versions: Japanese. File 2 has two more timers, its own notice windows, and numbers some screens differently (12
    is the room screen in File 2 and the top menu in File 1); the #ifdef lines mark each difference.
    Not in File 1's PAL release. */
@@ -365,7 +342,7 @@ void FrontEnd_RunFrame(void) {
         {
             /* 5. No notice. Clear a per-frame note of the four-line menu (byte 0x962). With no pop-up menu open, run
                the screen the player is on. Each screen number has its own function. */
-            w->unk962 = 0;
+            w->popupAllowed = 0;
             if (w->unk42C == 0) {
                 switch (w->unk0) {
                 case 0:
@@ -480,12 +457,9 @@ void FrontEnd_RunFrame(void) {
     }
 }
 
-/* Starts the front end's screen over: sets the work's second byte (the sub-screen) to 1, clears its first two step
-   counters and closes the on-screen keyboard. In: o, the front end's work.
-   Runs when a screen starts over, for example at the end of the login (LoginFinish_RunStep).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Puts the front end on screen 1 (the work's first byte), clears its first two step counters and closes the on-screen
+   keyboard. In: o, the front end's work.
+   Runs when a screen starts over, for example at the end of the login (LoginFinish_RunStep). */
 void reset_screen_object_and_close_keyboard(u8 *o) {
     o[0] = 1;
     o[0xE] = 0;
@@ -494,27 +468,20 @@ void reset_screen_object_and_close_keyboard(u8 *o) {
 }
 
 /* Runs the front end's first screen for one frame (it only calls FrontEnd_RunFirstStep). In: o, the front end's
-   work.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   work. */
 void FrontEnd_RunFirstStepTask(u8 *o) {
     FrontEnd_RunFirstStep(o);
 }
 
 /* Runs File 1's top menu (front end screen 12) for one frame (it only calls TopMenu_RunStep). FrontEnd_RunFrame
-   calls it every frame while that screen is up.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   calls it every frame while that screen is up. */
 void TopMenu_RunStepTask(void) {
     TopMenu_RunStep();
 }
 
 /* Runs the front end's first screen for one frame. Only its step 0 does anything: File 2 enters the lobby's levels,
    File 1 runs the list of plazas (the lobby's meeting places). In: o, the front end's work.
-   Name: worked out from what it does.
-   Games: Both games.
+
    Versions: Japanese. The step is kept at byte 0xE of the work in File 1 and 0xF in File 2.
    Not in File 1's PAL release. */
 void FrontEnd_RunFirstStep(u8 *o) {
@@ -549,11 +516,7 @@ void start_music_if_idle(s32);
    When the game runs it: every frame while the front end is on its first screen (File 1). In: w, the front end's
    work; w->step2 is the step. Steps: 0 clear what was known about the plazas and start the film and music; 1 ask the
    server for the list; 2 wait for the answer (PlazaList_OnAnswer moves on to 3); 3 ask to enter the plaza the
-   server's floor order gives; 4 wait for that answer (FrontEnd_TakeStartAnswer).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   server's floor order gives; 4 wait for that answer (FrontEnd_TakeStartAnswer). */
 void PlazaList_RunTask(NetFrontWork *w) {
     s32 i;
 
@@ -614,11 +577,7 @@ void PlazaList_RunTask(NetFrontWork *w) {
    In: res, the answer (res.val 0 is success). It is ignored when the connection has ended (front end screen 6), when
    the front end is no longer waiting for this answer, or when the answer is 2. On success it notes each plaza's
    number, its status and who is in it. Either way the plaza list moves on to its step 3; after a failure the
-   server's message is fetched to show.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   server's message is fetched to show. */
 void PlazaList_OnAnswer(NET_RES(res)) {
     NET_RES_TAKE(res)
     s32 i;
@@ -654,11 +613,7 @@ void PlazaList_OnAnswer(NET_RES(res)) {
    In: res, the answer (res.val 0 is success). On success the next screen starts and the picture fades in over 10
    frames: File 1's top menu (screen 12, init_auto_frontend_mode12) when the way into the lobby chosen (D_008B90A3) is
    0, or the plaza menu (screen 2, FrontEnd_RestartSecondScreen) when it is 1. On a failure the front end's four step
-   numbers go back to 0, so the plaza list starts again. Runs when the server answers step 3 of PlazaList_RunTask.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   numbers go back to 0, so the plaza list starts again. Runs when the server answers step 3 of PlazaList_RunTask. */
 void FrontEnd_TakeStartAnswer(NET_RES(res)) {
     NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 1) {
@@ -671,8 +626,8 @@ void FrontEnd_TakeStartAnswer(NET_RES(res)) {
             }
             fade_screen_in(0, 0xA);
         } else {
-#ifdef VERSION_F1_US    /* US File 1 goes to screen 4 */
-            enter_screen_mode(4);
+#ifdef VERSION_F1_US    /* US File 1 ends the session (screen 6, reason 4) */
+            ConnEnded_Open(4);
 #else
             gNetFrontStep2[0] = 0;
             gNetFrontStep3[0] = 0;
@@ -685,9 +640,7 @@ void FrontEnd_TakeStartAnswer(NET_RES(res)) {
 
 /* Sets a screen's note block to screen number 7 (the personal data screen) at its first step. In: o, the note block.
    Runs when the player picks the personal data screen from the top menu or the plaza menu.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from the PAL server project's labels. */
 void Screen_ObjInitKind7(u8 *o) {
     o[0] = 7;
     o[1] = 0;
@@ -699,10 +652,7 @@ void Screen_ObjInitKind7(u8 *o) {
 
 /* Sends the player back into the lobby: front end screen 11, which asks the server to put the player back on the
    lobby's levels (it only calls reset_to_frontend_mode_11). Runs when File 1's personal data screen closes
-   (PersonalData_Run, step 8).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   (PersonalData_Run, step 8). */
 void return_to_front_end_mode_11(void) {
     reset_to_frontend_mode_11();
 }
@@ -730,9 +680,7 @@ s32 wait_request_or_leave();
    copy, send them; 4 wait for the server; 5 and 6 show a message (number 0x14) for up to 300 frames (10 seconds), or
    until a button is pressed after the first 30; 7 fade out; 8 leave for the plaza screen (File 2) or screen 11
    (File 1).
-   Name: worked out from what it does.
 
-   Games: Both games.
    Versions: Japanese. File 2 also turns its moving backdrop off in step 1 (byte 0x447 of the work), and leaves to
    the plaza screen.
    Not in File 1's PAL release. */
@@ -798,7 +746,7 @@ void PersonalData_Run(NetFrontWork *w) {
     case 6:
         /* Step 6: keep the message up for 0x12C (300) frames (10 seconds), or until a button (mask 0x30: confirm or
            cancel) is pressed after the first 0x1E (30) frames (1 second). Then fade out. */
-        if (w->countdown++ >= 0x12C || (w->countdown >= 0x1E && input_pressed(CTRL_CONFIRM | CTRL_MENU_CANCEL) != 0)) {
+        if (w->countdown++ >= 0x12C || (w->countdown >= 0x1E && input_pressed(PAD_OK | PAD_BACK) != 0)) {
             w->step++;
             fade_screen_out(0, 0xA);
         }
@@ -823,12 +771,9 @@ void PersonalData_Run(NetFrontWork *w) {
 
 /* The server's answer to "save my personal data". The network code calls it. In: res (res.val 0 is success). Success
    jumps the screen to its step 8 (leave); a failure goes one step on (to the message) and fetches the server's
-   message. Ignored when the connection has ended.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void FrontEnd_OnAnswerStep8(CNET_RES_ARG(res)) {
-    CNET_RES_TAKE(res)
+   message. Ignored when the connection has ended. */
+void FrontEnd_OnAnswerStep8(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
         if (res.val == 0) {
             gNetFrontStep[0] = 8;
@@ -851,11 +796,7 @@ int func_00541210();
 
    In: o, the front end's work. Out: 0 while the page is still going, 1 when it has closed and the lobby's dictionary
    is loaded again. Steps: 0 begin; 1 stop the film and music; 2 start the browser; 3 wait for the fade; 4 run the
-   browser each frame; 5 a spare step that only moves on; 6 finish.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   browser each frame; 5 a spare step that only moves on; 6 finish. */
 int LobbyPage_RunBrowserStep(u8 *o) {
     switch (*(s8 *)(o + BY_GAME(NFU(0x963), NF2(0x98B)))) {
     case 0:
@@ -880,10 +821,7 @@ int LobbyPage_RunBrowserStep(u8 *o) {
    (byte 0x456), no web page is closing (gBrowserLeaving), and a web page is open (byte 0x449, which tells
    FrontEnd_WaitTimers to close the page before it ends the session). In: w, the front end's work. Out: always 0.
    Runs on the first frame of a lobby web page (LobbyPage_RunBrowserStep runs the steps); the player sees nothing
-   yet.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   yet. */
 s32 LobbyPage_BrowserBegin(u8 *w) {
     ((s8 *)w)[BY_GAME(NFU(0x963), NF2(0x98B))]++;
     w[BY_GAME(0x456, 0x45A)] = 0;
@@ -895,8 +833,7 @@ s32 LobbyPage_BrowserBegin(u8 *w) {
 /* Step 1 of a lobby web page: takes the small jobs off the screen, ends the film, stops the music and moves on. In:
    w, the front end's work. Out: always 0.
    Runs on the second frame of a lobby web page; the screen goes quiet and empty.
-   Name: worked out from what it does.
-   Games: Both games.
+
    Versions: Japanese. File 2 also turns its moving backdrop off (byte 0x447 of the work).
    Not in File 1's PAL release. */
 s32 LobbyPage_BrowserPrepare(u8 *w) {
@@ -912,10 +849,7 @@ s32 LobbyPage_BrowserPrepare(u8 *w) {
 
 /* Step 2 of a lobby web page: gives the web browser its memory, starts it and fades the picture in. In: w, the front
    end's work. Out: always 0.
-   Runs once the screen is clear; the player sees the page fade in.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs once the screen is clear; the player sees the page fade in. */
 s32 start_browser_from_front_end(u8 *w) {
     ((s8 *)w)[BY_GAME(NFU(0x963), NF2(0x98B))]++;
     gBrowserTopMode = 0;
@@ -928,10 +862,7 @@ s32 start_browser_from_front_end(u8 *w) {
 
 /* Step 3 of a lobby web page: waits until the fade has finished, then moves on. In: w, the front end's work. Out:
    always 0.
-   Runs every frame until the page has faded in.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs every frame until the page has faded in. */
 s32 wait_for_fade_then_advance(u8 *w) {
     if (is_fade_idle() == 0) {
         return 0;
@@ -945,8 +876,7 @@ s32 wait_for_fade_then_advance(u8 *w) {
    or -1 when the player left it, and then the browser closes, the lobby's font comes back and the page moves on. In:
    w, the front end's work. Out: always 0.
    Runs every frame while the player is on the page (LobbyPage_RunBrowserStep, step 4).
-   Name: worked out from what it does.
-   Games: File 2 only.
+
    Versions: Japanese. File 2 treats any other answer as "the page must be loaded again" and asks for that first;
    File 1 ignores other answers and puts the lobby font back itself. */
 s32 LobbyPage_RunBrowserFrame(NetFrontWork *w) {
@@ -972,8 +902,7 @@ s32 LobbyPage_RunBrowserFrame(NetFrontWork *w) {
    or -1 when the player left it, and then the browser closes, the lobby's font comes back and the page moves on. In:
    w, the front end's work. Out: always 0.
    Runs every frame while the player is on the page (LobbyPage_RunBrowserStep, step 4).
-   Name: worked out from what it does.
-   Games: File 1 only.
+
    Versions: Japanese. File 2 treats any other answer as "the page must be loaded again" and asks for that first;
    File 1 ignores other answers and puts the lobby font back itself.
    Not in the PAL release. */
@@ -994,11 +923,8 @@ s32 LobbyPage_RunBrowserFrame(NetFrontWork *w) {
 }
 #endif
 
-/* Step 5 of a lobby web page: only moves on to the next step. In: w, the front end's work. Out: always 0.
-   Runs for one frame while a lobby web page opens.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Step 5 of a lobby web page: only moves on to the next step. In: w, the front end's work. Out: always 0. Runs for one
+   frame after the player has left the page. */
 s32 advance_screen_step(u8 *w) {
     ((s8 *)w)[BY_GAME(NFU(0x963), NF2(0x98B))]++;
     return 0;
@@ -1007,9 +933,7 @@ s32 advance_screen_step(u8 *w) {
 /* Step 6, the last, of a lobby web page: sets the page's step back to 0, turns the idle-time and connection checks
    back on, clears the "a web page is open" note, and loads the
    lobby's dictionary (the word list the chat's text entry uses) again, because the browser used that memory. In: w,
-   the front end's work. Out: always 1, "the page is closed".
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the front end's work. Out: always 1, "the page is closed". */
 s32 func_00541210(u8 *w) {
     s32 r;
 
@@ -1036,11 +960,7 @@ void load_lobby_scene_files();
    In: o, the front end's work. Out: no answer (the int return is never set, and nothing reads it). Runs every frame
    while the top menu is the screen (TopMenu_RunStepTask). Stages: 0 begin; 1 the menu itself; 2 fade to the
    character choice; 3 the character choice; 4 load the lobby's scenery; 5 start the automatic room flow; 6 the
-   character list; 7 ask whether to return to the room's settings.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   character list; 7 ask whether to return to the room's settings. */
 int TopMenu_RunStep(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
@@ -1074,10 +994,7 @@ int TopMenu_RunStep(u8 *o) {
 /* Step 0 of the top menu: goes to step 1 (the menu), or, when the player is back from a finished game (byte 0x439,
    which record_battle_result sets), straight to step 7, which asks whether to go back to the room's settings. Puts
    the two inner steps to 0. In: o, the front end's work.
-   Runs on the first frame of the top menu (TopMenu_RunStep runs the steps).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs on the first frame of the top menu (TopMenu_RunStep runs the steps). */
 void TopMenu_Begin(u8 *o) {
     if (((s8 *)o)[0x439] == 0) {
         ((s8 *)o)[0xE]++;
@@ -1108,11 +1025,7 @@ void clear_overlay_callback_pool(void);
    work; byte 0xF is this menu's step. Step 0 builds the menu (its four lines, a caption, a dark layer behind) and
    fades it in. Step 1 runs it until a line is chosen: line 0 goes to the top menu's step 2 (the character choice),
    line 1 to step 6 (the character list), line 2 to front end screen 10 (the lobby's main menu), line 3 to the
-   personal data screen.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   personal data screen. */
 void TopMenu_Run(u8 *w) {
     switch ((s8)w[0xF]) {
     case 0:
@@ -1167,10 +1080,7 @@ void TopMenu_Run(u8 *w) {
    then stops the music and the film, clears the small jobs on screen and goes to step 3, the character choice. In: w,
    the front end's work.
    Runs every frame after the player leaves the top menu for the character choice; the player sees the screen go
-   dark.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   dark. */
 void TopMenu_FadeToCharSelect(NetFrontWork *w) {
     switch (w->step2) {
     case 0:
@@ -1197,7 +1107,7 @@ void TopMenu_FadeToCharSelect(NetFrontWork *w) {
 void stop_music(void);
 u8 LobbyDialog_GetGrow(void);
 s8 func_0034B0C0(u8);
-s32 resolve_session_profile_blob_workspace(void);
+s32 LobbyScenario_GetRecords(void);
 void Session_PickVariant(s32);
 void select_lobby_song(u8 *, s32);
 void start_music_if_idle(s32);
@@ -1208,11 +1118,7 @@ void start_music_if_idle(s32);
    until the player accepts (go on) or backs out (step 5); 2 and 3 show the opening pictures of the chosen game; 4
    load the lobby's pictures and its song, then go to the top menu's step 4; 5 after 8 frames, go back to the top
    menu with the film and music on again.
-   Runs every frame while the character choice is the top menu's stage (TopMenu_RunStep, stage 3).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame while the character choice is the top menu's stage (TopMenu_RunStep, stage 3). */
 void CharSelect_RunTask(NetFrontWork *w) {
     s32 r;
 
@@ -1250,7 +1156,7 @@ void CharSelect_RunTask(NetFrontWork *w) {
                 w->unkC = D_002F88B8[0];
                 w->unk8 = D_002F88BC[0];
                 w->unk9 = 0;
-                Session_PickVariant(resolve_session_profile_blob_workspace());
+                Session_PickVariant(LobbyScenario_GetRecords());
                 w->unk6 = D_002F88B6[0];
                 D_002F88B6[0] = LobbyDialog_GetGrow();
                 D_002F88B3[0] = func_0034B0C0(LobbyDialog_GetGrow());
@@ -1295,7 +1201,7 @@ void create_modal_with_choice_cursor(s32, void *);
 void stop_music(void);
 u8 LobbyDialog_GetGrow(void);
 s8 func_0034B0C0(u8);
-s32 resolve_session_profile_blob_workspace(void);
+s32 LobbyScenario_GetRecords(void);
 void Session_PickVariant(s32);
 void select_lobby_song(u8 *, s32);
 void fade_screen_out(s32, s32);
@@ -1314,14 +1220,11 @@ s32 input_pressed(s32);
    and song and go to the top menu's step 4.
 
    Runs every frame while that list is on screen.
-   Name: worked out from what it does.
-   Games: File 1 only.
+
    Versions: Japanese. File 2 has no such list (its work keeps the picks elsewhere).
    Not in the PAL release. */
 void CharList_RunTask(NetFrontWork *w) {
     s32 i;
-#ifdef VERSION_F1_US
-#endif
 
     switch (w->step2) {
     case 0:
@@ -1363,7 +1266,7 @@ void CharList_RunTask(NetFrontWork *w) {
                pictures and fade in. */
             if (w->picks == 0) {
                 w->step2 = 4;
-                w->unk962 = 0;
+                w->popupAllowed = 0;
             } else {
                 ((NetListedView *)w)->cur = 0;
                 SubMenu_BuildWidgets((u8 *)w);
@@ -1383,26 +1286,26 @@ void CharList_RunTask(NetFrontWork *w) {
     case 2:
         /* Step 2: the list is in use. Confirm (0x20): the "confirm" sound, fade out, go to step 3. Cancel (0x10):
            the "back" sound, fade out, leave by step 4. Otherwise the cursor moves. */
-        w->unk962 = 1;
+        w->popupAllowed = 1;
         if (input_pressed(PAD_OK) != 0) {
             w->step2 = 3;
             request_bank12_sound_by_event(1);
-            w->unk962 = 0;
+            w->popupAllowed = 0;
             fade_screen_out(0, 10);
             w->countdown = 10;
             configure_stream_channel_level_ramp(0, 0, 8);
         } else if (input_pressed(PAD_BACK) != 0) {
             w->step2 = 4;
             request_bank12_sound_by_event(2);
-            w->unk962 = 0;
+            w->popupAllowed = 0;
             fade_screen_out(0, 10);
         } else {
             cursor_nav_byte(&((NetListedView *)w)->cur, (u8)(w->picks - 1), 2);
         }
         break;
     case 3:
-        /* Step 3: after the fade, keep the picked character, the number of its saved entries and a scenario entry
-           picked at random, as the character choice does. */
+        /* Step 3: after the fade, keep the picked character, the costume its run of scenarios began in and a scenario
+           entry picked at random, as the character choice does. */
         if (--w->countdown < 0) {
 #ifndef VERSION_F1_US
             w->step2 = 5;
@@ -1412,13 +1315,13 @@ void CharList_RunTask(NetFrontWork *w) {
             Movie_EndAndLoadFont();
 #endif
             w->unkC = D_002F88B8[0] = w->pick[((NetListedView *)w)->cur];
-            w->unk8 = D_002F88BC[0] = read_session_selection_count(w->unkC);
+            w->unk8 = D_002F88BC[0] = ClearRun_GetCostume(w->unkC);
             w->unk9 = 0;
-            Session_PickVariant(resolve_session_profile_blob_workspace());
+            Session_PickVariant(LobbyScenario_GetRecords());
             w->unk6 = D_002F88B6[0];
             D_002F88B6[0] = LobbyDialog_GetGrow();
             D_002F88B3[0] = func_0034B0C0(LobbyDialog_GetGrow());
-#ifdef VERSION_F1_US    /* US File 1 keeps the movie going and waits eight more frames in step 5 */
+#ifdef VERSION_F1_US    /* US File 1 keeps the movie going, and step 5 leaves its fade in out */
             w->step2 = 5;
             w->countdown = 8;
 #endif
@@ -1430,21 +1333,19 @@ void CharList_RunTask(NetFrontWork *w) {
             w->step = 0;
             w->step2 = 0;
             clear_overlay_callback_pool();
-#ifdef VERSION_F1_US
             Movie_PlaySmallLoop();
-#else
-            Movie_PlaySmallLoop();
-#endif
         }
         break;
     case 5:
 #ifdef VERSION_F1_US
         if (--w->countdown < 0)
 #endif
-        /* Steps 5 and 6: show the opening pictures until they finish. */
-        fade_screen_in(0, 1);
-        DemoWork_Setup(1);
-        w->step2++;
+        {
+            /* Steps 5 and 6: show the opening pictures until they finish. */
+            fade_screen_in(0, 1);
+            DemoWork_Setup(1);
+            w->step2++;
+        }
         break;
     case 6:
         if (func_005D4A70() != 0) {
@@ -1473,10 +1374,7 @@ void CharList_RunTask(NetFrontWork *w) {
    room's settings and song; 3 (no) start the top menu again; 4 and 5 show the opening pictures; 6 load the lobby's
    pictures and song and go to the top menu's step 4.
 
-   Runs every frame while the question is up (TopMenu_RunStep, stage 7).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame while the question is up (TopMenu_RunStep, stage 7). */
 void RoomSettings_AskReturn(NetFrontWork *w) {
     switch (w->step2) {
     case 0:
@@ -1515,7 +1413,7 @@ void RoomSettings_AskReturn(NetFrontWork *w) {
         D_002F88B8[0] = w->unkC;
         D_002F88BC[0] = w->unk8;
         w->unk9 = 0;
-        Session_PickVariant(resolve_session_profile_blob_workspace());
+        Session_PickVariant(LobbyScenario_GetRecords());
         w->unk6 = D_002F88B6[0];
         D_002F88B6[0] = LobbyDialog_GetGrow();
         D_002F88B3[0] = func_0034B0C0(LobbyDialog_GetGrow());
@@ -1557,10 +1455,7 @@ void RoomSettings_AskReturn(NetFrontWork *w) {
 }
 
 /* Runs the top menu's four lines for one frame. In: w, the front end's work (the menu's notes are at 0x8D0). Out: 1
-   when a line was chosen, 0 while the menu is still up, -1 when the menu is switched off (its first byte is set).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   when a line was chosen, 0 while the menu is still up, -1 when the menu is switched off (its first byte is set). */
 s32 FrontEnd_RunSubMenu(u8 *w) {
     if (((s8 *)w)[NFU(0x8D0)] != 0) {
         return -1;
@@ -1590,10 +1485,7 @@ typedef struct { u8 unk_0x0; s8 step; u8 unk_0x2[4]; s8 cursor; u8 unk_0x7[0x11]
    accepted, else 0. Line 1 (the second) is accepted only when at least one of the eight saved entries exists;
    otherwise the "refused" sound plays.
 
-   Runs every frame while the online sub-menu is up (FrontEnd_RunSubMenu); the player sees the cursor move.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame while the online sub-menu is up (FrontEnd_RunSubMenu); the player sees the cursor move. */
 s32 Menu_RunFourLines(u8 *w, NetTopList *m) {
     switch (m->step) {
     case 0:
@@ -1646,10 +1538,7 @@ void BlinkMark_Update();
    set) and two moving marks (pictures 0x10 and 0x19), then the frame around them (picture 5) and the job that writes
    the lines' words. Each picture is a small job (overlay callback) that draws itself every frame. In: w, the front
    end's work. If the pool of small jobs runs out, it stops early.
-   Runs when the top menu opens (TopMenu_Run, step 0).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the top menu opens (TopMenu_Run, step 0). */
 void FourLine_BuildWidgets(u8 *w) {
     NetWidget *o;
     s32 i;
@@ -1721,10 +1610,7 @@ void FourLine_BuildWidgets(u8 *w) {
 /* Draws the words of the top menu's four lines (the character choice, the character list, the main menu and the
    personal data screen, as TopMenu_Run takes them), each centred, with the line under the cursor in the highlight
    colour (0xF) and the others in the plain colour (0). Runs every frame as one of the menu's small jobs
-   (FourLine_BuildWidgets makes it).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   (FourLine_BuildWidgets makes it). */
 void TopMenu_DrawEntries(void) {
     s32 i;
     s8 *w = gNetFront;
@@ -1767,11 +1653,7 @@ typedef struct {
    In: m, the mark's small job. On its first frame it sets its colour and drawing flags. After that it slides its
    pattern along a little each frame, which is what makes it look alive. The mark is shown only while the menu's
    cursor (kept in the menu's notes the mark points to) is on the mark's own line. FourLine_BuildWidgets makes eight
-   of them, two a line.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   of them, two a line. */
 void BlinkMark_Update(NetBlinkMark *m) {
     /* While the mark is not being closed: step 0 sets its drawing flag, colour and slide speed once;
        step 1 slides the pattern each frame, wrapping every 0x40 (64) dots. */
@@ -1803,10 +1685,7 @@ void BlinkMark_Update(NetBlinkMark *m) {
 /* Builds the pictures of the character list from its table of pieces (one row piece, which func_00542270 draws), each
    tied to the menu's notes in the front end's work, then the lobby's ready-made piece set 0x21, and puts the dark
    layer behind. In: w, the front end's work. If the pool of small jobs runs out, it stops early.
-   Runs when the character list opens (CharList_RunTask, step 1).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the character list opens (CharList_RunTask, step 1). */
 void SubMenu_BuildWidgets(u8 *w) {
     WidgetDef *d;
 
@@ -1828,17 +1707,15 @@ void OverlayDialog_Countdown(u8 *w);
 void AdminMessage_Show(u8 *w);
 void LobbyWork_ClearFlags(u8 *w);
 
-char *resolve_profile_record_name(s8 n);
-s8 read_first_selection_entry_signed_byte(s8 id);
+char *LobbyScenario_GetName(s8 n);
+s8 ClearRun_GetFinished(s8 id);
 u32 strlen(const char *s);
 
-/* Draws the text of one character's row in the character list: the name of its saved entry from the downloaded
-   records (or a blank when it has none), a count of at most 99 when it is not 0, and a fixed caption. In: w, the
-   small job that draws the row; its owner's cursor picks the character. The count is a byte of the character's first
-   saved entry (read_first_selection_entry_signed_byte); what it counts is not known yet.
-   The character list's table of pieces names it by its address, so it runs every frame while the list is up.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* Draws the text of one character's row in the character list: the name of its saved entry from the downloaded records
+   (or a blank when it has none), a count of at most 99 when it is not 0, and a fixed caption. In: w, the small job that
+   draws the row; its owner's cursor picks the character. The count is the runs of scenarios the character has finished
+   (ClearRun_GetFinished). The character list's table of pieces names it by its address, so it runs every frame while
+   the list is up. */
 void func_00542270(u8 *w) {
     char buf[128];
     s8 id = D_0062E6CE[((s8 *)*(u8 **)(w + 0x10))[7]][0];
@@ -1852,13 +1729,13 @@ void func_00542270(u8 *w) {
     /* The name, centred: the saved profile's name when the entry exists, else the blank text. */
     slot = resolve_current_selection_entry(id);
     if (slot >= 0) {
-        sprintf(buf, D_005ED620, resolve_profile_record_name(slot));
+        sprintf(buf, D_005ED620, LobbyScenario_GetName(slot));
     } else {
         sprintf(buf, D_005ED630);
     }
     draw_lobby_text(0xF8 - (s32)strlen(buf) * 9 / 2, 0x11F, 0, buf);
     /* The count, when it is not 0, shown as at most 99. */
-    count = (s8)read_first_selection_entry_signed_byte(id);
+    count = (s8)ClearRun_GetFinished(id);
     if (count != 0) {
         if ((s8)count > 99) {
             count = 99;
@@ -1881,11 +1758,7 @@ void func_00542270(u8 *w) {
    message ran this frame (the screen underneath then does not run), 0 when there is none or it may not show now. It
    does not show on screens 0, 5, 6 and 7, before the lobby is entered, or while a game is starting. An open pop-up
    menu is closed first. The message has three stages, noted in the work: the countdown, the "press confirm" prompt,
-   and the clean-up.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   and the clean-up. */
 s32 AdminMessage_Check(u8 *w) {
     /* No message is waiting. */
     if (w[0xB57C] == 0) {
@@ -1942,10 +1815,7 @@ void ui_draw_set_size(s32 size);
 /* Stage 0 of the staff message: puts the message box up, waits until it is fully open, then keeps it up for 0x12C (300)
    frames (10 seconds at 30 a second) with the seconds left drawn on screen, and moves on to stage 1. In: w, the front
    end's work, which also keeps the step inside the stage.
-   Runs every frame while the staff's message is up (AdminMessage_Check runs the stages).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame while the staff's message is up (AdminMessage_Check runs the stages). */
 void OverlayDialog_Countdown(u8 *w) {
     char buf[32];
 
@@ -1986,10 +1856,7 @@ void OverlayDialog_Countdown(u8 *w) {
 /* Stage 1 of the staff message: draws a "press the button" prompt until the player confirms, then closes the box and, 6
    frames (a fifth of a second) later, tells the server the message was read and moves on to stage 2. In: w, the front
    end's work.
-   Runs every frame until the player confirms.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame until the player confirms. */
 void AdminMessage_Show(u8 *w) {
     switch (w[0xB88F]) {
     case 0:
@@ -2019,10 +1886,7 @@ void AdminMessage_Show(u8 *w) {
 
 /* Stage 2 of the staff message: clears its five notes in the work, so no message is waiting any more. In: w, the
    front end's work.
-   Runs once, after the player has read the message.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs once, after the player has read the message. */
 void LobbyWork_ClearFlags(u8 *w) {
     w[0xB57C] = 0;
     w[0xB88E] = 0;
@@ -2037,8 +1901,7 @@ void LobbyWork_ClearFlags(u8 *w) {
    end's work.
    Runs whenever the front end changes screen or starts one over (for example FrontEnd_ResetToSecondScreen, the
    automatic room choice's set-ups and Room_RequestLists).
-   Name: worked out from what it does.
-   Games: Both games.
+
    Versions: Japanese. The notes are 4 bytes further on in File 2's work (0x45B against 0x457, and so on).
    Not in File 1's PAL release. */
 void NetFront_ResetBackground(u8 *w) {
@@ -2068,9 +1931,7 @@ void RoomEntry_Restart(u8 *w, s32 kind);
    plaza, lobby or room, by the screen they are on.
    Runs every frame from the screens a server request can interrupt (FrontEnd_RunFrame while a pop-up is open, the
    automatic room choice, the room and game start screens).
-   Name: worked out from what it does.
 
-   Games: File 2 only.
    Versions: Japanese. File 2 keeps the notes 4 bytes further on in its work, also handles screen 2 (the plaza menu),
    and restarts the room entry on screen 14 (its automatic room choice); File 1 leaves the room on screen 13 (its
    automatic room choice). */
@@ -2130,9 +1991,7 @@ s32 FrontEnd_HandleRequests(u8 *w) {
    plaza, lobby or room, by the screen they are on.
    Runs every frame from the screens a server request can interrupt (FrontEnd_RunFrame while a pop-up is open, the
    automatic room choice, the room and game start screens).
-   Name: worked out from what it does.
 
-   Games: File 1 only.
    Versions: Japanese. File 2 keeps the notes 4 bytes further on in its work, also handles screen 2 (the plaza menu),
    and restarts the room entry on screen 14 (its automatic room choice); File 1 leaves the room on screen 13 (its
    automatic room choice).
@@ -2194,9 +2053,7 @@ extern s8 gUsWrongVersionTries; /* 0x8A54C0 */
    lost connection or a silent server, 5 and 7 for the server's two orders to leave (its order note, 1 or 2). While a
    web page is open instead (byte 0x449), the same causes only set gBrowserLeaving, which makes the browser close
    first.
-   Name: worked out from what it does.
 
-   Games: Both games.
    Versions: Japanese. File 2 counts the time limit only when one is set (its own time-limit switch); File 1 always
    counts it.
    Not in File 1's PAL release. */
@@ -2209,35 +2066,35 @@ s32 FrontEnd_WaitTimers(NetFrontWork *w) {
                 Lobby_GetTimeLimit(&w->unk540);
             }
             if (BY_GAME(1, w->unk544 != 0) && --w->unk540 < 0) {
-                enter_screen_mode(3);
+                ConnEnded_Open(3);
                 return 1;
             }
             if (CpInetGetStatus() != 0 || *(u8 *)&gBrowserLeaving != 0) {
-                enter_screen_mode(6);
+                ConnEnded_Open(6);
                 return 1;
             }
             if (w->unk53C < 0) {
-                enter_screen_mode(6);
+                ConnEnded_Open(6);
                 return 1;
             }
             if (w->unk546 == 1) {
-#ifdef VERSION_F1_US    /* a wrong game version goes to screen 8 the first two times */
+#ifdef VERSION_F1_US    /* a wrong game version ends the session with reason 8 the first two times */
                 if (gUsWrongVersion != 0) {
                     if (++gUsWrongVersionTries < 3) {
-                        enter_screen_mode(8);
+                        ConnEnded_Open(8);
                     } else {
-                        enter_screen_mode(5);
+                        ConnEnded_Open(5);
                     }
                 } else {
-                    enter_screen_mode(5);
+                    ConnEnded_Open(5);
                 }
 #else
-                enter_screen_mode(5);
+                ConnEnded_Open(5);
 #endif
                 return 1;
             }
             if (w->unk546 == 2) {
-                enter_screen_mode(7);
+                ConnEnded_Open(7);
                 return 1;
             }
         } else if (w->unk449 == 1) {
@@ -2272,10 +2129,7 @@ s32 FrontEnd_WaitTimers(NetFrontWork *w) {
    the second goes down by one, and when it passes 0 it starts again at 0x14 (20 seconds) and raises the "members
    changed" mark, which makes the room's member screen ask for the room's time left again. In: w, the front end's
    work.
-   Runs every frame from FrontEnd_RunFrame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs every frame from FrontEnd_RunFrame. */
 void LobbyTimers_CountDown(NetFrontTimer *w) {
     w->unk954--;
     if (w->unk954 < 0) {
@@ -2296,14 +2150,13 @@ void LobbyTimers_CountDown(NetFrontTimer *w) {
 }
 
 #ifdef VERSION_F2
-/* Draws a line of lobby text at a place on screen. In: x, y, the place; align, which layer the text goes on (0 the
+/* Draws a line of lobby text at a place on screen. In: x, y, the place; layer, which layer the text goes on (0 the
    furthest back, then 1, then 2 in front; File 2 has a fourth, 3); s, the text.
    The lobby's screens call it every frame for each line of text they show.
-   Name: worked out from what it does.
-   Games: File 2 only.
+
    Versions: Japanese. File 2 has one more layer (3) than File 1. */
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s) {
-    switch ((u8)align) {
+void draw_lobby_text(s32 x, s32 y, s8 layer, void *s) {
+    switch ((u8)layer) {
     case 0:
         set_active_font_draw_order_second_entry(-0x22);
         set_active_font_render_flag(1);
@@ -2325,15 +2178,14 @@ void draw_lobby_text(s32 x, s32 y, s8 align, void *s) {
     draw_text_no_shadow((char *)s);
 }
 #else
-/* Draws a line of lobby text at a place on screen. In: x, y, the place; align, which layer the text goes on (0 the
+/* Draws a line of lobby text at a place on screen. In: x, y, the place; layer, which layer the text goes on (0 the
    furthest back, then 1, then 2 in front; File 2 has a fourth, 3); s, the text.
    The lobby's screens call it every frame for each line of text they show.
-   Name: worked out from what it does.
-   Games: File 1 only.
+
    Versions: Japanese. File 2 has one more layer (3) than File 1.
    Not in the PAL release. */
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s) {
-    switch ((u8)align) {
+void draw_lobby_text(s32 x, s32 y, s8 layer, void *s) {
+    switch ((u8)layer) {
     case 0:
         set_active_font_draw_order_second_entry(-0x22);
         set_active_font_render_flag(1);
@@ -2352,14 +2204,11 @@ void draw_lobby_text(s32 x, s32 y, s8 align, void *s) {
 }
 #endif
 
-/* Draws a line of lobby text at x, y on one of three layers (align 0 the furthest back, 1, 2 in front). The same as
+/* Draws a line of lobby text at x, y on one of three layers (0 the furthest back, 1, 2 in front). The same as
    draw_lobby_text, except that it leaves the font's drawing switch as it is. In: s, the text.
-   Called by the message box drawing (draw_message_box_text) each frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-void Lobby_DrawTextAlignedPlain(s32 x, s32 y, u8 align, char *s) {
-    switch (align) {
+   Called by the message box drawing (draw_message_box_text) each frame. */
+void Lobby_DrawTextOnLayer(s32 x, s32 y, u8 layer, char *s) {
+    switch (layer) {
     case 0:
         set_active_font_draw_order_second_entry(-0x22);
         break;
@@ -2377,103 +2226,72 @@ void Lobby_DrawTextAlignedPlain(s32 x, s32 y, u8 align, char *s) {
 /* Chooses the colour of the lobby text drawn next. In: i, a place in the lobby's table of colours (0 is the plain
    colour).
    Called before each lobby text is drawn.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 void ui_draw_set_color(s16 i) {
     set_second_font_color(D_005D6080[i]);
 }
 
 /* Chooses the size of the lobby text drawn next. In: a, the width and height of a letter in dots.
    Called before each lobby text is drawn.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 void ui_draw_set_size(s32 a) {
     set_font_glyph_sizes(a, a);
 }
 
 /* Starts fading the picture in. In: id, which fade; a1, how many frames it takes.
-   Called by many lobby screens as they open.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called by many lobby screens as they open. */
 void fade_screen_in(s32 id, s32 a1) {
     Net_fade_execute(id, a1, 0);
 }
 
 /* Starts fading the picture out. In: id, which fade; a1, how many frames it takes.
-   Called by many lobby screens as they close.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called by many lobby screens as they close. */
 void fade_screen_out(s32 id, s32 a1) {
     Net_fade_execute(id, a1, 1);
 }
 
 /* Says whether the fades have finished. Out: 1 when no fade is running, 0 while one is. Screens that fade in or out
    ask it every frame before they go on (the account screens, the "connection ended" screens, the notices and
-   more).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   more). */
 s32 is_fade_idle(void) {
     return !Net_fade_check();
 }
 
 /* Clears the fade's notes, so no fade is running or left on screen. Runs when a screen starts afresh (FrontEnd_Reset,
-   FrontEnd_Setup, the account screens, the "connection ended" screens, the top menu).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   FrontEnd_Setup, the account screens, the "connection ended" screens, the top menu). */
 void FrontEnd_ClearFade(void) {
     clear_fade_work();
 }
 
 /* Copies the spare copy of the friend list (0x960 bytes) into the block that is saved to the memory card.
-   Runs when the player keeps changes to the friend list, before it is saved (FriendList_SaveStep).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the player keeps changes to the friend list, before it is saved (FriendList_SaveStep). */
 void copy_temp_friends_to_cnfile(void) {
     memcpy(CNFile, tmp_friend_data, NET_FRIENDS_SIZE);
 }
 
 /* Makes the spare copy of the friend list, which holds the player's changes, the friend list in use.
    Runs after the changed list was saved to the memory card (FriendList_SaveStep, the mailbox, the member page and
-   the friend page).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the friend page). */
 void restore_friends_from_temp(void) {
     memcpy(Friend_data, tmp_friend_data, NET_FRIENDS_SIZE);
 }
 
 /* Copies the friend list in use over its spare copy. Before changes, this gives the changes a fresh copy to work on
    (FriendList_ScanPlayers, the mailbox, the member page); after a failed save it throws the changes away
-   (FriendList_SaveStep).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (FriendList_SaveStep). */
 void FriendData_CopyToTemp(void) {
     memcpy(tmp_friend_data, Friend_data, NET_FRIENDS_SIZE);
 }
 
 /* Wipes the block list: the 30 names (0x30 bytes each, 0x5A0 bytes in all) of players whose mail is not kept.
-   Runs when the online front end starts (FrontEnd_Reset, File 2's FrontEnd_Setup).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void FriendBuffer_Clear(void) {
-    memset(D_008B5440, 0, F2_WEST(0x5A0, 0x690));
+   Runs when the online front end starts (FrontEnd_Reset, File 2's FrontEnd_Setup). */
+void BlockList_Clear(void) {
+    memset(gBlockList, 0, F2_WEST(0x5A0, 0x690));
 }
 
 /* Writes a name into the first empty place of a table of 30 names (0x30 bytes each). In: tbl, the table; name, the
    name. Out: 0 when it was added, 1 when the table is full.
-   Called when a name is added to a list, for example blocking a mail sender (File 2's Mailbox_StepBlockSender).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called when a name is added to a list, for example blocking a mail sender (File 2's Mailbox_StepBlockSender). */
 s32 add_name_to_first_free_slot(char (*tbl)[NET_FRIEND_SIZE], const char *name) {
     s32 i;
 
@@ -2487,10 +2305,7 @@ s32 add_name_to_first_free_slot(char (*tbl)[NET_FRIEND_SIZE], const char *name) 
 }
 
 /* Chooses the picture of the two-way choice on screen 15, every frame: picture 0x1E while the choice's cursor is on
-   the first answer, 0x1F on the second. In: o, the choice's small job.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the first answer, 0x1F on the second. In: o, the choice's small job. */
 void TwoStateWidget_PickPicture(u8 *o) {
     if ((*(s8 **)(o + 0x10))[BY_GAME(6, 7)] == 0) {
         *(s16 *)(o + 0x22) = 0x1E;
@@ -2518,9 +2333,7 @@ void draw_lobby_text(s32, s32, s8, void *);
    the pictures (two arrows, the choice, a box (picture 0x1D of the lobby's picture set), the frame). Step 1 runs the
    choice; when the player confirms, the answer (0 or 1) is kept as the way into the lobby (D_008B90A3) and the front
    end goes to screen 1. Every frame the page's lines of text are drawn.
-   Name: worked out from what it does.
 
-   Games: Both games.
    Versions: Japanese. File 2 also clears the lobby's area and floor, and reads the answer one byte further on. Not in
    File 1's PAL release. */
 void TwoStateScreen_Run(NetFrontWork *w) {
@@ -2609,8 +2422,7 @@ void TwoStateScreen_Run(NetFrontWork *w) {
 
 /* Runs the two-way choice for one frame: left and right move its cursor between the two answers, confirm takes the
    answer. In: w, the front end's work. Out: 1 from the frame after confirm was pressed, else 0.
-   Name: worked out from what it does.
-   Games: Both games.
+
    Versions: Japanese. The choice's notes are at 0x8D0 of the work in File 1 and 0x8F8 in File 2.
    Not in File 1's PAL release. */
 s32 SubMenu_RunTwoState(u8 *w) {
@@ -2639,7 +2451,7 @@ s32 SubMenu_RunTwoState(u8 *w) {
 /* SoftkeyTextureSet: soft key texture set. Makes the on-screen keyboard's picture (resource 0x4100) the one that is
    drawn with next. The keyboard's drawing (DispSoftkeyboard) calls it before it draws the keyboard.
    Name: from Monster Hunter G's symbols (mh1-xbox's MHG symbol list).
-   Games: File 1 only.
+
    Versions: Japanese. File 2 has its own copy in front_end_setup_f2.c.
    Not in the PAL release. */
 void SoftkeyTextureSet(void) {
@@ -2652,7 +2464,7 @@ void SoftkeyTextureSet(void) {
 /* SetBlendingMode: set blending mode. Does nothing in Outbreak; the keyboard's drawing (DispSoftkeyboard) still calls
    it, as Monster Hunter's does.
    Name: from Monster Hunter G's symbols (mh1-xbox's MHG symbol list).
-   Games: File 1 only.
+
    Versions: Japanese. File 2 has its own copy in front_end_setup_f2.c.
    Not in the PAL release. */
 void SetBlendingMode(s32 mode) {
@@ -2662,21 +2474,16 @@ void SetBlendingMode(s32 mode) {
 /* Lb_eat_to_eat: Lb_ stands for lobby code from Monster Hunter.
    Lb_eat_to_eat: keeps the lobby's system menu shut for 4 frames, so the button press that closed the on-screen
    keyboard does not open the menu too (it "eats" the press). Runs each time the keyboard closes (SoftKeyboard_exit).
-   Name: from Monster Hunter 1's decomp (mh1-xbox), whose lobby code has the same name.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox), whose lobby code has the same name. */
 void Lb_eat_to_eat(void) {
     ((NetFrontWork *)gNetFront)->eatFrames = 4;
 }
 
-/* Returns the setting byte of the downloaded scenario records (it only calls read_profile_blob_signed_mode_byte; File
+/* Returns the setting byte of the downloaded scenario records (it only calls LobbyScenario_ReadSetting; File
    2 always gets 0). What the setting does is not known yet. Runs when the chat rows, the play record page, the user
-   list and the scenario pictures of the room screens are drawn.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-s8 read_profile_signed_mode_byte(void) {
-    return read_profile_blob_signed_mode_byte();
+   list and the scenario pictures of the room screens are drawn. */
+s8 LobbyScenario_GetSetting(void) {
+    return LobbyScenario_ReadSetting();
 }
 
 /* Moves a menu's cursor one place when the player presses a direction, with the cursor sound.
@@ -2686,10 +2493,7 @@ s8 read_profile_signed_mode_byte(void) {
    The arrow keys of a USB keyboard work too. Out: 1 when the cursor moved, else 0.
    Runs every frame a lobby menu waits for the player (the account menus, the main menu, the mailbox, the room and
    member screens and many more).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 s32 cursor_nav_byte(u8 *cursor, s32 max, s32 which) {
     u8 axis = which;
     s32 back;
@@ -2751,9 +2555,7 @@ s32 cursor_nav_byte(u8 *cursor, s32 max, s32 which) {
 
 /* The same as cursor_nav_byte for a cursor kept in a bigger number (16 bits), for lists longer than 127 lines.
    Called every frame by the member screen after a game (Handoff_RunMemberScreen); the player sees the cursor move.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 s32 cursor_nav_short(s16 *cursor, s32 max, s32 which) {
     u8 axis = which;
     s32 forward;
@@ -2818,11 +2620,7 @@ s32 input_pressed(s32);
    In: cursor, max, which: as cursor_nav_byte. Out: 1 when the cursor moved, else 0. The waits are counted in two
    small counters, one for up and down and one for left and right.
    Runs every frame a lobby question with a held cursor waits (the mailbox, the friend and block lists, the saved
-   members).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   members). */
 s32 Cursor_NavRepeat(s8 *cursor, s8 max, s32 which) {
     u8 axis = which;
     u16 *rep;
@@ -2907,11 +2705,7 @@ stepBack:
 
    In: cursor, max, which: as cursor_nav_byte. Out: 1 when the cursor moved, else 0. It has two wait counters of its
    own, one for up and down and one for left and right. Key code 0x2B is Tab; the mask 0x22 is either Shift key.
-   Runs every frame the mailbox's message menu is up (File 1's mailbox, File 2's Mailbox_StepMessageMenu).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs every frame the mailbox's message menu is up (File 1's mailbox, File 2's Mailbox_StepMessageMenu). */
 s32 Cursor_NavRepeatKeyboard(s8 *cursor, s8 max, s32 which) {
     u8 axis = which;
     u16 *rep;
@@ -3001,9 +2795,7 @@ s32 input_pressed(s32);
    A fresh press moves at once and waits 0x14 (20) frames; a held direction then moves every 5 frames
    (gListCursorDelay counts the wait).
    Runs every frame a long list is on screen (the friend and player lists, the member page, the room lists).
-   Name: worked out from what it does.
 
-   Games: File 2 only.
    Versions: Japanese. File 1's copy, below, has no mode: its cursor always stops at the ends. */
 s32 Menu_MoveListCursor(s8 *top, u8 *row, u8 count, s32 lines, s32 mode) {
     s32 last;
@@ -3103,11 +2895,7 @@ down:
 
    In: top, the first line shown; row, the cursor's line among the shown ones; count, how many entries the list has;
    lines, how many fit on screen. Out: 1 when a direction was acted on, 0 when nothing happened.
-   Runs every frame a long list is on screen (the member page, the saved members, the room lists).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame a long list is on screen (the member page, the saved members, the room lists). */
 s32 Menu_MoveListCursor(s8 *top, u8 *row, s32 count, s32 lines) {
     s32 last;
 
@@ -3174,10 +2962,7 @@ down:
 
 /* Says whether the player confirmed this frame. Out: 1 when the confirm button (button number 0x20) was pressed or is
    repeating, or the Enter key (USB code 0x28) was pressed; else 0.
-   Called every frame by the online screens that wait for a yes.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called every frame by the online screens that wait for a yes. */
 s32 input_confirm_pressed(void) {
     if ((gNetPadRepeat[0] | gNetPadPressed[0]) & US_F1(0x10, PAD_OK) || gNetUsbKey[0] == 0x28) {
         return 1;
@@ -3188,10 +2973,7 @@ s32 input_confirm_pressed(void) {
 /* Says whether the player cancelled this frame. Out: 1 when the cancel button (button number 0x10) was pressed, or the
    Escape
    key (USB code 0x29); else 0.
-   Called every frame by the online screens that can be left with cancel.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called every frame by the online screens that can be left with cancel. */
 s32 input_cancel_pressed(void) {
     if (((gNetPadRepeat[0] & 0xF000F) | gNetPadPressed[0]) & PAD_BACK || gNetUsbKey[0] == 0x29) {
         return 1;
@@ -3209,10 +2991,7 @@ s32 input_cancel_pressed(void) {
    the first button group of mask in the else-if chain below, but callers pass two groups (0x30 at sixteen places in the
    C alone, also 0x210, 0x8010 and 0xC000C), so for 0x30 the Escape key never counts, only Return.
    Runs every frame on almost every lobby screen that waits for a button.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 s32 input_pressed(s32 mask) {
     if (((gNetPadRepeat[0] & 0xF000F) | gNetPadPressed[0]) & mask) {
         return 1;
@@ -3273,8 +3052,8 @@ s32 input_pressed(s32 mask) {
 /* Says whether any of the asked-for buttons is held down right now. In: arg0, the buttons, one bit each. Out: 1 or
    0.
    Called every frame by the menu cursors (Cursor_NavRepeat) to repeat a held direction.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
+   Name: from a fan's label list.
+
    Versions: Japanese. File 2's own copy is in online/lobby/menus/menu_input_f2.c (it reads the keyboard too).
    Not in the PAL release. */
 s32 test_requested_held_menu_input_mask(s32 arg0) {
@@ -3285,10 +3064,7 @@ s32 test_requested_held_menu_input_mask(s32 arg0) {
    (which button that is depends on the button map), or a
    keyboard key that makes a character. Keys that do not count: the control codes, Enter, Escape, Backspace, Tab, the
    arrows, the function and editing keys. Out: 1 or 0.
-   Called every frame on screens with a text box (the chat line, File 2's on-screen keyboard) to open it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called every frame on screens with a text box (the chat line, File 2's on-screen keyboard) to open it. */
 s32 is_typing_key_pressed(void) {
     u8 key;
 
@@ -3329,9 +3105,7 @@ s32 is_typing_key_pressed(void) {
 /* Empties the lobby's eight character places (the "avatars": the little figures that stand for players) and numbers
    each place 0 to 7. Each record is 0x10E0 bytes.
    Runs when the 3D lobby starts or the connection ends (ConnEnded_RunSteps, ConnError_RunSteps).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void clear_lobby_avatar_slots(void) {
     s32 i;
     u8 *p = (u8 *)gScreenWorkMem[0];
@@ -3349,14 +3123,14 @@ void init_lobby_avatar(u8 *, u8, s32);
 
 /* Puts a player's character into the lobby.
 
-   In: slot, the place to use, or below 0 for "the first free place from 1 to 7"; id, the player's number; state, the
-   state the character starts in. With slot below 0 it does nothing when that player already has a character.
+   In: slot, the place to use, or below 0 for "the first free place from 1 to 7"; id, the character's number; state, the
+   state the character starts in.
+   @bug: with slot below 0 it should do nothing when that player already has a figure, but it stops at the first free
+   place, so a figure further on is not seen and the player gets a second one.
 
    Runs when a player joins the room (Room_TakeJoiner) or a game starts (MatchStart_Run); the player sees the figure
    appear.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void activate_lobby_avatar_slot(s32 slot, s32 id, u8 state) {
     u8 *p;
     s32 i;
@@ -3382,21 +3156,19 @@ void activate_lobby_avatar_slot(s32 slot, s32 id, u8 state) {
 
 void set_object_pad(u8 *, s8);
 
-/* Sets a lobby character's record up from nothing: its place and player number, full size (scale 1), its starting
+/* Sets a lobby character's record up from nothing: its place and character number, full size (scale 1), its starting
    spot on the lobby floor, a fresh position matrix (the numbers that say where the figure stands and which way it
    faces), and where its model data is. The player's own character is also given the controller. In: o, the record;
-   slot, its place; kind, the player's number.
+   slot, its place; character, the character's number.
    Runs when a character's place is filled, as a player comes into the room (activate_lobby_avatar_slot).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-void init_lobby_avatar(u8 *o, u8 slot, s32 kind) {
+   Name: from a fan's label list. */
+void init_lobby_avatar(u8 *o, u8 slot, s32 character) {
     f32 *p;
 
     memset(o, 0, 0x10E0);
     o[0] = 1;
     o[3] = slot;
-    o[0xB98] = kind;
+    o[0xB98] = character;
     *(f32 *)(o + 0xBC) = 1.0f;
     *(f32 *)(o + 0xB8) = 1.0f;
     *(f32 *)(o + 0xB4) = 1.0f;
@@ -3406,23 +3178,20 @@ void init_lobby_avatar(u8 *o, u8 slot, s32 kind) {
     *(f32 *)(o + 0x3C) = p[1];
     *(f32 *)(o + 0x40) = p[2];
     flmatInit((f32 *)(o + 0x50));
-    *(s32 *)(o + 0x34) = gScreenWorkMem[0] + 0x8700 + kind * 0x1468;
-    o[0x30] = kind;
+    *(s32 *)(o + 0x34) = gScreenWorkMem[0] + 0x8700 + character * 0x1468;
+    o[0x30] = character;
     if (o[0xB98] == D_0062E23C[0]) {
         set_object_pad(o, slot);
     }
 }
 
-/* Takes a lobby character (an "avatar": the little figure that stands for a player) off the floor: wipes the record
-   of the avatar whose player number is kind, keeping only its slot number.
-   In: which, below 0 for the normal way; kind, the player number.
+/* Takes a lobby character (an "avatar": the little figure that stands for a player) off the floor: wipes the record of
+   the avatar whose character number is kind, keeping only its slot number.
+   In: which, below 0 for the normal way; kind, the character number.
    @bug: when which is 0 or more and no avatar has that number, the function goes on to wipe the 0x10E0 bytes just
    past the eighth avatar. Its one caller (Room_RemoveLeaver) passes -1, so the shipped game never takes that path.
    Runs when a player leaves the room (Room_RemoveLeaver).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void clear_lobby_avatar(s32 which, s32 kind) {
     if (which < 0) {
         u8 *o = Avatar_Get(0);
@@ -3469,10 +3238,7 @@ void publish_avatar_scale_and_root();
    its controls, run its action, stop it walking through walls (the lobby's floor grid pushes it back; not while it
    is being walked to a place by the game), and pass its size and position on to its model. A debug switch that is
    off in the shipped game would print each position.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void update_lobby_avatars(void) {
     s32 i;
     DrawObjFull *o;
@@ -3508,9 +3274,7 @@ void update_lobby_avatars(void) {
 /* Gives a lobby character's size and position to its 3D model, so it is drawn at the right place and scale. In: o,
    the character. Does nothing for an unused place.
    Runs every frame for each lobby character (update_lobby_avatars).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void publish_avatar_scale_and_root(LbPlayerView *o) {
     if (o->unk0 != 0) {
         flmatMakeScale(F(u8 *, o->unk34, 0x820) + 0x40, o->unkB4[0], o->unkB4[1], o->unkB4[2]);
@@ -3526,9 +3290,7 @@ void update_avatar_anim_and_motion(u8 *);
 /* Runs one lobby character for a frame by its mode (kept in the character's record): mode 0 sets it up standing
    still; mode 1 remembers where it was and runs its action (stand, walk, turn...); then its animation moves on. In:
    w, the character. Runs every frame for each lobby character (update_lobby_avatars).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void dispatch_avatar_init_or_action(u8 *w) {
     switch (w[8]) {
     case 0:
@@ -3552,9 +3314,7 @@ void change_avatar_anim_default(u8 *, s32);
    character), and start the standing animation (motion 0x64, the figure standing). Second frame: switch it to mode 1
    with action 7 (walking to its place). In: w, the character.
    Runs the first two frames after a lobby character appears.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void init_avatar_idle(u8 *w) {
     s32 i;
 
@@ -3584,9 +3344,7 @@ void init_avatar_idle(u8 *w) {
 
 /* Runs a lobby character's action for a frame (only one kind exists, kind 0). In: o, the character. Runs every frame
    for each lobby character in mode 1 (dispatch_avatar_init_or_action).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void dispatch_avatar_action(u8 *o) {
     switch (o[9]) {
     case 0:
@@ -3603,9 +3361,7 @@ void run_avatar_direction_action();
 /* Runs the action a lobby character is doing (kept in its record): 0 standing; 1 and 2 walking forward and back; 3
    turning; 4 a quick half turn; 5 moving after a turn; 6 looking at something (its text comes up); 7 being walked to
    a place by the game. In: o, the character. Runs every frame for each lobby character (dispatch_avatar_action).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void dispatch_eight_lobby_avatar_action_modes(u8 *o) {
     switch (*(u8 *)(o + 0x54f)) {
     case 0:
@@ -3637,9 +3393,7 @@ void dispatch_eight_lobby_avatar_action_modes(u8 *o) {
    quick half turn, a walk, or a turn. If none starts, the character turns on the spot with left and right. In: o,
    the character.
    Runs every frame while the character stands still.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void run_avatar_idle_action(u8 *o) {
     if (select_avatar_interaction(o) == 0 && select_avatar_half_turn(o) == 0 && select_avatar_walk_action(o, 0) == 0
             && select_avatar_turn_action(o) == 0) {
@@ -3651,9 +3405,7 @@ void run_avatar_idle_action(u8 *o) {
    are both let go (forward and back, on the pad or the stick), it goes into a turn if left or right is held, else
    stands still. It steers with left and right while walking. In: w, the character.
    Runs every frame of actions 1 and 2, walking forward or back (dispatch_eight_lobby_avatar_action_modes).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void run_avatar_walk_action(u8 *w) {
     if (select_avatar_interaction(w) == 0 && select_avatar_half_turn(w) == 0 && select_avatar_walk_action(w, 1) == 0) {
         if (!(*(s32 *)(w + 0xF80) & 0x30003)) {
@@ -3669,9 +3421,7 @@ void run_avatar_walk_action(u8 *w) {
 /* A lobby character turning on the spot: looking at something, a half turn or a walk can start; when left and right
    (mask 0xC) are let go it stands still. In: o, the character.
    Runs every frame while the character turns.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void run_avatar_turn_action(u8 *o) {
     if (select_avatar_interaction(o) == 0 && select_avatar_half_turn(o) == 0 && select_avatar_walk_action(o, 0) == 0) {
         if (!(F(s32, o, 0xF80) & 0xC)) {
@@ -3686,9 +3436,7 @@ void change_avatar_anim(u8 *, s32, f32, f32);
 /* A lobby character's quick half turn: when the animation it was playing ends, face the other way (0x8000 is half a
    circle) and play the turn animation (0x86); when that ends, stand still. In: w, the character.
    Runs every frame of the half turn.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void run_avatar_half_turn(u8 *w) {
     switch (w[0xA]) {
     case 0:
@@ -3710,9 +3458,7 @@ void run_avatar_half_turn(u8 *w) {
 /* A lobby character's action 5, moving after a turn: a walk can start from it; when every direction is let go (on the
    pad and the stick) it stands still; left and right steer. In: o, the character.
    Runs every frame of action 5 (dispatch_eight_lobby_avatar_action_modes).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void run_avatar_direction_action(u8 *o) {
     if (select_avatar_walk_action(o, 0) == 0) {
         if (!(F(s32, o, 0xF80) & 0xF000F)) {
@@ -3726,9 +3472,7 @@ void run_avatar_direction_action(u8 *o) {
    character; held, 1 to read the buttons held down, 0 to read this frame's direction bits. Out: 1 when a walk
    started, else 0.
    Called every frame by the standing, walking and turning actions and by action 5 (moving after a turn).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 select_avatar_walk_action(u8 *o, s32 held) {
     s32 b;
 
@@ -3751,9 +3495,7 @@ s32 select_avatar_walk_action(u8 *o, s32 held) {
 /* Starts a lobby character turning on the spot (action 3) when left or right (mask 0xC) is held. In: o, the
    character. Out: 1 when it started, else 0.
    Called every frame by the standing and walking actions.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 select_avatar_turn_action(u8 *o) {
     if (*(s32 *)(o + 0xF80) & 0xC) {
         set_avatar_action((s8 *)o, 3);
@@ -3765,9 +3507,7 @@ s32 select_avatar_turn_action(u8 *o) {
 /* Starts a lobby character's quick half turn (action 4) when back (bit 2) is pressed while the run button (bit 0x10)
    is held. In: o, the character. Out: 1 when it started, else 0.
    Called every frame by the standing, walking and turning actions.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 select_avatar_half_turn(u8 *o) {
     if (F(s32, o, 0xF80) & 2 && F(s32, o, 0xF78) & 0x10) {
         set_avatar_action((s8 *)o, 4);
@@ -3779,9 +3519,7 @@ s32 select_avatar_half_turn(u8 *o) {
 /* Starts a lobby character looking at something (action 6) when the confirm button (bit 0x20) is held and one of the
    lobby's points of interest is near. In: o, the character. Out: 1 when it started, else 0.
    Called every frame by the standing, walking and turning actions.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 select_avatar_interaction(u8 *o) {
     if ((F(s32, o, 0xF78) & 0x20) && find_nearby_interaction_trigger(o) != 0) {
         set_avatar_action((s8 *)o, 6);
@@ -3794,9 +3532,7 @@ s32 select_avatar_interaction(u8 *o) {
    below 0) and takes the first whose centre is nearer than its radius (both in game units), measured flat along the
    floor. In: w, the character. Out: 1 when one was found (its number is kept in the character at 0xBB4), else 0.
    Called by select_avatar_interaction while the confirm button is held.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 find_nearby_interaction_trigger(u8 *w) {
     NetArea *a;
 
@@ -3817,9 +3553,7 @@ s32 find_nearby_interaction_trigger(u8 *w) {
 /* Measures how far apart two points are along the floor, leaving height out. In: a, b, the points (x, y, z). Out:
    the distance, in game units.
    Called while a lobby character looks for something near or walks to a place.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 f32 distance_between_points_ignoring_y(f32 *a, f32 *b) {
     VEC3 v;
 
@@ -3834,9 +3568,7 @@ f32 distance_between_points_ignoring_y(f32 *a, f32 *b) {
 /* Turns a lobby character a little this frame: right (bit 8) takes 0x222 off its heading and left (bit 4) adds it
    (0x10000 is a full circle, so about 3 degrees). In: o, the character.
    Runs every frame while a lobby character turns.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void rotate_avatar_heading(u8 *o) {
     s32 b = F(s32, o, 0xF80);
 
@@ -3850,30 +3582,26 @@ void rotate_avatar_heading(u8 *o) {
 /* Changes a lobby character's animation to mot, eased in over 15 frames (half a second), unless it is already playing
    it. In: o, the character; mot, the animation's number.
    Called when a lobby character's action changes; the player sees the figure start a new move.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void change_avatar_anim_default(u8 *o, s32 mot) {
     if (F(u16, o, 0x1F2) != mot) {
         o[0xB9B] = 0;
         o[0xB9D] = 0;
         Avatar_SetMotion(o, mot, 0.0f, 15.0f);
-        set_animation_layer_flags(o);
+        Avatar_LoopAllLayers(o);
     }
 }
 
 /* Changes a lobby character's animation to mot unless it is already playing it. In: o, the character; mot, the
    animation's number; a, the frame to start from; b, how many frames to ease in over.
    Called when a lobby character turns or walks to a place.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void change_avatar_anim(u8 *o, s32 mot, f32 a, f32 b) {
     if (F(u16, o, 0x1F2) != mot) {
         o[0xB9B] = 0;
         o[0xB9D] = 0;
         Avatar_SetMotion(o, mot, a, b);
-        set_animation_layer_flags(o);
+        Avatar_LoopAllLayers(o);
     }
 }
 
@@ -3885,9 +3613,7 @@ void commit_avatar_displacement(DrawObjFull *o);
    advances the animation, then shifts the character by the distance the animation's walk covered. In: w, the
    character.
    Runs every frame for each lobby character (dispatch_avatar_init_or_action).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void update_avatar_anim_and_motion(u8 *w) {
     /* When the key-moment note is set, a second note is set too; while both are set the animation does not move
        on. */
@@ -3910,16 +3636,14 @@ void update_avatar_anim_and_motion(u8 *w) {
     commit_avatar_displacement((DrawObjFull *)w);
 }
 
-/* Plays a lobby character's footstep sounds at the right moments of its walking animations. Each player character
-   has its own stride, so the frames differ by animation (motions 0x65 and 0x66 walking, 0x85 and 0x86 the other two
-   walks, by their numbers in the lobby's motion list) and by character (0 to 7, kept in the character's record). At
-   frame 30 of motions 0xC1, 0xC4 and 0xC7 (three of the lobby's actions; which ones is not known yet) it also sets a
-   note that the animation's key moment has passed.
+/* Plays a lobby character's footstep sounds at the right moments of its walking animations. Each player character has
+   its own stride, so the frames differ by animation (motions 0x65 and 0x66 walking, 0x85 and 0x86 the two halves of the
+   quick half turn, by their numbers in the lobby's motion list) and by character (0 to 7, kept in the character's
+   record). At frame 30 of motions 0xC1, 0xC4 and 0xC7 (three of the lobby's actions; which ones is not known yet) it
+   also sets a note that the animation's key moment has passed.
    In: o, the character.
    Runs every frame for each lobby character; the player hears its footsteps.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void Avatar_RunMotionEvents(u8 *o) {
     switch (F(u16, o, 0x1F2)) {
     case 0x64:
@@ -4010,9 +3734,7 @@ void Avatar_RunMotionEvents(u8 *o) {
 /* Sets the key-moment note in a lobby character's record on the frame its animation passes frame a: the animation's
    key moment has come. In: o, the character; a, the frame.
    Called every frame by the footstep check and by Avatar_ShowTextLines.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void latch_anim_target_frame_cross(u8 *o, f32 a) {
     if (animation_event_crosses_frame(o, 0, a, F(f32, o, 0xBA8)) != 0) {
         o[0xB9B] = 1;
@@ -4033,10 +3755,7 @@ typedef struct {
    point (the "root") in the body's own directions; this turns that travel to face the way the character faces, sizes
    it by the character's scale and speed, and adds it to the character's position. In: o, the character. The same
    code as GAME.BIN's Char_RotatedDisplacement.
-   Runs every frame for each lobby character; the player sees it walk forward.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs every frame for each lobby character; the player sees it walk forward. */
 void apply_root_motion_to_position(DrawObjFull *o) {
     f32 v[4];
     f32 m[16];
@@ -4063,9 +3782,7 @@ void apply_root_motion_to_position(DrawObjFull *o) {
    into the matrix its model is drawn from (the block of numbers that places and turns the model). In: o, the
    character.
    Runs every frame for each lobby character (update_avatar_anim_and_motion).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void commit_avatar_displacement(DrawObjFull *o) {
     f32 d[4];
     f32 v[4];
@@ -4095,15 +3812,12 @@ void commit_avatar_displacement(DrawObjFull *o) {
    animation can run on parts of the body separately; each part is a layer).
 
    In: o, the character; layer, which layer. Out: how many frames of the blend are left; 0 when none is running. Each
-   frame the mix moves a little further from the old pose to the new along a smooth curve. On layer 0 the body's
-   travel is mixed the same way. When the count reaches 0 the blend's flags are cleared. The same code as GAME.BIN's
-   blend_actor_motion_track (game/player/player_3.c).
+   frame the mix moves a little further from the old pose to the new along a smooth curve. On layer 0 the body's travel
+   is mixed too, in a straight line, not along the curve. When the count reaches 0 the blend's flags are cleared. The
+   same code as GAME.BIN's blend_actor_motion_track (game/player/player_3.c).
    Runs every frame for each animation layer of a lobby character (advance_avatar_anim_track).
    Code note: the steps are in the original's order.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 u8 blend_actor_motion_track(DrawObjFull *o, u16 layer) {
     void **m;
     ActorMotionTrack *l;
@@ -4152,9 +3866,7 @@ u8 blend_actor_motion_track(DrawObjFull *o, u16 layer) {
    animation.
    The same code as GAME.BIN's function of the same name.
    Runs every frame for each lobby character (and for game characters in GAME.BIN).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void consume_model_root_translation_delta(DrawObjFull *o, ModelMotion *a) {
     R(o)[0] = a->root->delta.x - R(o)[9];
     R(o)[1] = a->root->delta.y - R(o)[10];
@@ -4173,9 +3885,7 @@ void consume_model_root_translation_delta(DrawObjFull *o, ModelMotion *a) {
    GAME.BIN's Char_CopyMotionTrackBones (game/not_sorted_yet/motions_shots_and_room_part_tasks.c, built with the same
    compiler settings).
    Runs when a lobby character starts a new animation (Avatar_StartMotionTrack).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void copy_track_node_transforms(DrawObjFull *o, u16 layer) {
     u8 i;
     Slot1468 *m;
@@ -4221,10 +3931,7 @@ typedef struct {
    0x4000 switch on), and the frame counts are left as they are when the game's debug setting (D_0023BB98) is 1.
    Runs when a lobby character's animation changes (Avatar_SetMotion).
    Code note: the index-table read and the kind test are written as in the original.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 Avatar_StartMotionTrack(DrawObjFull *o, LayerMotionSet *ms, s32 motion, u16 layer, f32 start,
         f32 blend) {
     ActorMotionTrack *l = &((ObjLayers *)o)->l[layer];
@@ -4330,9 +4037,7 @@ s32 Avatar_StartMotionTrack(DrawObjFull *o, LayerMotionSet *ms, s32 motion, u16 
    GAME.BIN's Actor_AdvanceTrackFrame.
 
    Runs every frame for each animation layer of a lobby character.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s8 advance_anim_track_frame(ActorMotionTrack *l, f32 speed) {
     f32 over;
 
@@ -4340,26 +4045,26 @@ s8 advance_anim_track_frame(ActorMotionTrack *l, f32 speed) {
     if (l->flags & 0x10) {
         return 0;
     }
-    if (l->unk4 == 0.0f) {
+    if (l->length == 0.0f) {
         l->flags |= 0x40;
-        if (l->unkC) {
+        if (l->loops) {
             l->flags |= 0x20;
         }
         return 3;
     }
     if (!(speed < 0.0f)) {
-        l->start += speed;
-        over = l->start - l->unk4;
+        l->frame += speed;
+        over = l->frame - l->length;
         if (!(over <= 0.0f)) {
-            if (l->unkC) {
-                l->start = l->unk8 + over;
-                if (!(l->start <= l->unk4)) {
-                    l->start = l->unk4;
+            if (l->loops) {
+                l->frame = l->loopFrame + over;
+                if (!(l->frame <= l->length)) {
+                    l->frame = l->length;
                 }
                 l->flags |= 0x20;
                 return 2;
             }
-            l->start = l->unk4;
+            l->frame = l->length;
             l->flags |= 0x40;
             return 1;
         }
@@ -4367,25 +4072,25 @@ s8 advance_anim_track_frame(ActorMotionTrack *l, f32 speed) {
             l->flags |= 0x40;
             return 1;
         }
-        if (l->start + speed > l->unk4) {
+        if (l->frame + speed > l->length) {
             l->flags |= 0x40;
             return 1;
         }
     } else {
-        l->start += speed;
-        if (l->start == 0.0f) {
-            l->start = l->unk4;
+        l->frame += speed;
+        if (l->frame == 0.0f) {
+            l->frame = l->length;
             l->flags |= 0x40;
-            if (l->unkC) {
+            if (l->loops) {
                 l->flags |= 0x20;
             }
             return 1;
         }
-        if (l->start < 0.0f) {
-            over = l->start;
-            l->start = l->unk4 + over;
+        if (l->frame < 0.0f) {
+            over = l->frame;
+            l->frame = l->length + over;
             l->flags |= 0x40;
-            if (l->unkC) {
+            if (l->loops) {
                 l->flags |= 0x20;
             }
             return 2;
@@ -4396,10 +4101,7 @@ s8 advance_anim_track_frame(ActorMotionTrack *l, f32 speed) {
 
 /* Returns x unchanged. The game gains nothing from it: the original's code passes the value through a function call
    here, so the rebuilt code must too.
-   Called by advance_avatar_anim_track each frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Called by advance_avatar_anim_track each frame. */
 static inline f32 Value(f32 x) {
     return x;
 }
@@ -4409,9 +4111,7 @@ static inline f32 Value(f32 x) {
    frames to move (doubled when the game runs at half the frame rate). Out: what advance_anim_track_frame answered.
    The same code as GAME.BIN's advance_track_and_extract_motion.
    Runs every frame for each animation layer of a lobby character (advance_avatar_tracks).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 advance_avatar_anim_track(DrawObjFull *o, u16 layer, f32 speed) {
     ModelMotion **m;
     ActorMotionTrack *l;
@@ -4425,13 +4125,13 @@ s32 advance_avatar_anim_track(DrawObjFull *o, u16 layer, f32 speed) {
     if (gOptions.halfRate) {
         speed *= 2.0f;
     }
-    prev = l->start;
+    prev = l->frame;
     r = advance_anim_track_frame(l, speed);
     if (r >= 2 && layer == 0) {
-        if (l->start != 0.0f) {
-            Anim_PoseLayer((*m)->anim, l->start, layer);
-            flCalcTransVelocity(prev, l->unk4, &tmp.x, (*m)->root);
-            flCalcTransVelocity(l->unk8, l->start, R(o), (*m)->root);
+        if (l->frame != 0.0f) {
+            Anim_PoseLayer((*m)->anim, l->frame, layer);
+            flCalcTransVelocity(prev, l->length, &tmp.x, (*m)->root);
+            flCalcTransVelocity(l->loopFrame, l->frame, R(o), (*m)->root);
             R(o)[0] += tmp.x;
             R(o)[1] += Value(tmp.y);
             R(o)[2] += Value(tmp.z);
@@ -4446,7 +4146,7 @@ s32 advance_avatar_anim_track(DrawObjFull *o, u16 layer, f32 speed) {
         R(o)[10] = 0.0f;
         R(o)[11] = 0.0f;
     }
-    Anim_PoseLayer((*m)->anim, l->start, layer);
+    Anim_PoseLayer((*m)->anim, l->frame, layer);
     if (layer == 0) {
         consume_model_root_translation_delta(o, *m);
     }
@@ -4458,9 +4158,7 @@ s32 advance_avatar_anim_track(DrawObjFull *o, u16 layer, f32 speed) {
    0, which also moves the body) last. In: w, the character; speed, frames to move. Out: what the main layer answered
    (0 still playing, 1 ended, 2 looped, 3 no length).
    Runs every frame for each lobby character.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 advance_avatar_tracks(u8 *w, f32 speed) {
     s8 i;
 
@@ -4470,14 +4168,10 @@ s32 advance_avatar_tracks(u8 *w, f32 speed) {
     return (s8)advance_avatar_anim_track((DrawObjFull *)w, 0, speed);
 }
 
-/* Marks every animation layer of a lobby character as "just changed", so the drawing code poses them afresh: for
-   each layer it sets one byte in the layer's 0x20-byte record and one in a second table of 0x20-byte records that
-   starts 0x180 bytes further on. In: o, the character.
-   Called when a lobby character's animation changes (change_avatar_anim, change_avatar_anim_default).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-void set_animation_layer_flags(u8 *o) {
+/* Makes every animation layer of a lobby character loop: sets the loop mark in each layer's 0x20-byte record, and in
+   its twin in a second table 0x180 bytes further on. In: o, the character.
+   Called when a lobby character's animation changes (change_avatar_anim, change_avatar_anim_default). */
+void Avatar_LoopAllLayers(u8 *o) {
     u32 i;
 
     for (i = 0; i < o[0x524]; i++) {
@@ -4503,10 +4197,7 @@ typedef struct {
    The same code as GAME.BIN's Motion_PassesFrame.
    Asked every frame by the footstep and key-moment checks (play_random_sound_at_frame,
    latch_anim_target_frame_cross).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 animation_event_crosses_frame(u8 *o, s32 layer, f32 frame, f32 speed) {
     NetMotLayer *l = (NetMotLayer *)(o + (u8)layer * 0x20 + 0x1E4);
 
@@ -4539,24 +4230,17 @@ s32 animation_event_crosses_frame(u8 *o, s32 layer, f32 frame, f32 speed) {
 
 /* Plays one of a lobby character's footstep sounds, picked at random, on the frame its walking animation (layer 1)
    passes frame n. In: n, the frame; o, the character.
-   Called every frame by the footstep check.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Called every frame by the footstep check. */
 void play_random_sound_at_frame(s32 n, u8 *o) {
     if (animation_event_crosses_frame(o, 1, n, F(f32, o, 0xBA8)) != 0) {
         request_bank12_random_actor_sound(o);
     }
 }
 
-/* Plays sound a0 at a lobby character's place, except while the lobby's message window is opening or closing
-   (gLobbyDialogGrow 1 or 3). In: a0, the sound; a1, the character. Runs during a lobby character's "hold" action
-   (Avatar_HoldAction).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-void play_actor_sound_unless_dialog(s32 a0, u8 *a1) {
-    if (gLobbyDialogGrow[0] != 1 && gLobbyDialogGrow[0] != 3) {
+/* Plays sound a0 at a lobby character's place, except when the room's scenario file (gPickedRoomScenario) is 1 or 3.
+   In: a0, the sound; a1, the character. Runs during a lobby character's "hold" action (Avatar_HoldAction). */
+void Avatar_PlayRoomSound(s32 a0, u8 *a1) {
+    if (gPickedRoomScenario[0] != 1 && gPickedRoomScenario[0] != 3) {
         request_bank12_actor_sound(a0, a1 + 8);
     }
 }
@@ -4564,9 +4248,7 @@ void play_actor_sound_unless_dialog(s32 a0, u8 *a1) {
 /* Works out the direction from point a to point b along the floor, as a heading angle (0x10000 is a full circle).
    In: a, b, the points. Out: the angle. A zero distance in z is swapped for a tiny number so the division inside
    cannot fail. The same code as GAME.BIN's get_yaw_between_points.
-   Called while a lobby character walks to a place (Avatar_WalkToPlace), to steer it.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Called while a lobby character walks to a place (Avatar_WalkToPlace), to steer it. */
 u16 func_005469A0(const f32 *a, const f32 *b) {
     f32 x = b[0] - a[0];
     f32 z = b[2] - a[2];
@@ -4579,10 +4261,7 @@ u16 func_005469A0(const f32 *a, const f32 *b) {
 
 /* Asks the "hold" job (the small job create_avatar_hold_task made) to act: it sets the job's "go" mark and hands it a,
    the number the walk passes in (which hold to do). Does nothing when that job does not exist.
-   Called while a lobby character walks to a place (Avatar_WalkToPlace).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Called while a lobby character walks to a place (Avatar_WalkToPlace). */
 void request_avatar_hold(s32 a) {
     u8 *p = D_0062EAFC[0];
     if (p != NULL) {
@@ -4593,10 +4272,7 @@ void request_avatar_hold(s32 a) {
 
 /* Makes the small job that runs the lobby characters' "hold" action every frame (Avatar_HoldAction), once: nothing
    happens when it already exists. Runs as the other players' figures come into the joined room (MatchStart_Run,
-   step 4).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   step 4). */
 void create_avatar_hold_task(void) {
     u8 *t;
 
@@ -4612,10 +4288,7 @@ void create_avatar_hold_task(void) {
 
 /* Runs the item the player chose in the lobby's pop-up menu, once the menu's cursor has noted that a choice was made
    (a mark in the front end's work). In: o, the front end's work. Runs every frame from FrontEnd_RunFrame while the
-   pop-up is open.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   pop-up is open. */
 void run_popup_item_if_chosen(u8 *o) {
     if (((s8 *)o)[0x438]) {
         run_chosen_popup_item((s8 *)o);
@@ -4635,11 +4308,7 @@ void release_overlay_callback_record(void *);
    (in piece group 0), and the highlight bar (in the other group), which only follows the cursor. In: w, the job,
    which holds where the front end's work is. The cursor moves over the menu's items; confirm chooses the item under
    it; cancel or the menu button (button number 0x8000) closes the menu (choice 7). The choice is left in the work for
-   run_popup_item_if_chosen. open_popup_menu_on_button makes both jobs.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   run_popup_item_if_chosen. open_popup_menu_on_button makes both jobs. */
 void run_popup_menu_cursor(NetWidget *w) {
     NetFrontWork *f = (NetFrontWork *)w->unk10;
 
@@ -4714,16 +4383,12 @@ void run_popup_menu_cursor(NetWidget *w) {
 /* Notes that the pop-up menu and its message boxes are closed (byte 0x42C of the work back to 0). In: o, the front
    end's work.
    Runs when a pop-up menu, staff message or File 2 notice window closes.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 void clear_task_busy_flag(u8 *o) {
     o[0x42C] = 0;
 }
 
 #ifdef VERSION_F2
-/* Games: File 2 only.
-   Versions: Japanese. */
 u8 D_005D4220[15][16] = {
     { 3, 11, 6, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
     { 4, 12, 11, 6, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
@@ -4741,8 +4406,6 @@ u8 D_005D4220[15][16] = {
     { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
     { 3, 11, 6, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
 };
-/* Games: File 2 only.
-   Versions: Japanese. */
 u8 D_005D4310[16][15] = {
     { 2, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
     { 3, 12, 6, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
@@ -4764,8 +4427,7 @@ u8 D_005D4310[16][15] = {
 /* Gives the pop-up menu's list of items for the lobby screen the player is on. Out: a list whose first byte is how
    many items there are, followed by each item's number.
    Runs when the player opens the pop-up menu, and every frame it is drawn.
-   Name: worked out from what it does.
-   Games: File 2 only.
+
    Versions: Japanese. File 2 picks between two tables by whether more than one account exists; File 1 has one table,
    with a special list for step 5 of screen 2. */
 u8 *select_popup_menu_items(void) {
@@ -4778,8 +4440,7 @@ u8 *select_popup_menu_items(void) {
 /* Gives the pop-up menu's list of items for the lobby screen the player is on. Out: a list whose first byte is how
    many items there are, followed by each item's number.
    Runs when the player opens the pop-up menu, and every frame it is drawn.
-   Name: worked out from what it does.
-   Games: File 1 only.
+
    Versions: Japanese. File 2 picks between two tables by whether more than one account exists; File 1 has one table,
    with a special list for step 5 of screen 2.
    Not in the PAL release. */
@@ -4803,13 +4464,9 @@ typedef struct { u8 unk_0x0[0x430]; s8 step; s8 timer; } NetMsgBox;
 
 /* A message box opened from the pop-up menu: shows a message, waits 0x10 (16) frames (about half a second), then waits
    for the cancel button or button 0x8000 with a "press the button" prompt, and closes 8 frames (about a quarter of a
-   second) later. In: w, the front end's work. The message is the first of two texts the work keeps when it is not
-   empty, else the second, else the lobby's ready-made message -0x70 (which messages the two texts hold is not known
-   yet).
-   Runs every frame while that box is up (run_chosen_popup_item starts it, for item 12).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   second) later. In: w, the front end's work. The message is the server's login warning, else its top information
+   (NetSessionTextWork's warnText and message), else the lobby's ready-made message -0x70.
+   Runs every frame while that box is up (run_chosen_popup_item starts it, for item 12). */
 void MessageBox_Run(u8 *w) {
     NetMsgBox *m = (NetMsgBox *)w;
 
@@ -4835,7 +4492,7 @@ void MessageBox_Run(u8 *w) {
     case 2:
         /* Step 2: draw the prompt. On cancel or the menu button (0x10 plus 0x8000): close the box with the back sound
            and wait 8 frames. */
-        if (input_pressed(0x8010) != 0) {
+        if (input_pressed(F2_WEST(0x8010, 0x8200)) != 0) {
             m->step++;
             m->timer = 8;
             request_modal_close_by_id_or_all_marker(0x4C);
@@ -4861,14 +4518,12 @@ void request_modal_close_by_id_or_all_marker(s32);
 void clear_task_busy_flag(u8 *);
 s32 cursor_nav_byte(u8 *, s32, s32);
 
-/* A yes/no question opened from the pop-up menu (message 0x21): "leave?". The cursor starts on the second answer,
-   No. Confirm takes the answer under the cursor; cancel closes the question. After Yes (answer 0) the front end
-   leaves for its screen 1. In: w, the front end's work, which keeps the question's step, its cursor and a short wait
-   counted in frames.
+/* A yes/no question opened from the pop-up menu (message 0x21): "leave?". The cursor starts on the second answer, No.
+   Confirm takes the answer under the cursor; cancel closes the question. After Yes (answer 0) the session ends (screen
+   6, reason 1). In: w, the front end's work, which keeps the question's step, its cursor and a short wait counted in
+   frames.
    Runs every frame while the question is up (run_chosen_popup_item starts it, for item 6).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 void msgbox_task_yesno(NetFrontWork *w) {
     switch (w->unk430) {
     case 0:
@@ -4908,10 +4563,10 @@ void msgbox_task_yesno(NetFrontWork *w) {
         }
         break;
     case 4:
-        /* Step 4: after 4 more frames, act: on Yes (answer 0) leave for screen 1. Either way the pop-up is closed. */
+        /* Step 4: after 4 more frames, act: Yes (answer 0) ends the session. Either way the pop-up is closed. */
         if (--w->unk436 < 0) {
             if ((s8)w->unk435 == 0) {
-                enter_screen_mode(1);
+                ConnEnded_Open(1);
             }
             clear_task_busy_flag((u8 *)w);
         }
@@ -4922,8 +4577,8 @@ void msgbox_task_yesno(NetFrontWork *w) {
 /* Takes every small job (overlay callback: a cursor, a window, a picture that runs and draws itself each frame) off
    the screen at once, and resets the notes that go with them: the dark layer is off and no message box is being
    closed.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
+   Name: from a fan's label list.
+
    Versions: Japanese. File 2 also turns its moving backdrop on (byte 0x447 of the work), and its pool is bigger
    (0x1500 bytes against 0x1300).
    Not in File 1's PAL release. */
@@ -4940,9 +4595,7 @@ void clear_overlay_callback_pool(void) {
 /* Finds a free place in the pool of 64 small jobs and marks it used. Out: the job's record for the caller to fill
    in, or 0 when all 64 are in use. Runs whenever a lobby screen puts up a picture, cursor or box (almost every
    screen builds its pieces with it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 u8 *allocate_first_free_overlay_callback(void) {
     s32 i;
 
@@ -4959,18 +4612,14 @@ u8 *allocate_first_free_overlay_callback(void) {
 
 /* Ends one small job: wipes its record, so its place in the pool is free again. In: p, the record.
    Called when a small job finishes, for example an arrow or a member list.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void release_overlay_callback_record(void *p) {
     memset(p, 0, BY_GAME(0x4C, 0x54));
 }
 
 /* Runs every small job in the pool for this frame: each job in use that has a function gets its function called. The
    screens call this once a frame.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void invoke_overlay_callbacks(void) {
     s32 i;
     MenuTask *t = gOverlayCallbacks;
@@ -5019,9 +4668,8 @@ extern s8 D_0062E237[], f2_D_0062E23E[];
 
    When the game runs it: once a frame, as the lobby's drawing step (File 2's FrontEnd_Setup and FrontEnd_Restart
    register it).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   Games: File 2 only.
    Versions: Japanese. File 1 draws the jobs of the back layers, then the lobby characters, a full-screen rectangle,
    the front jobs, the dark layer and the keyboard. File 2 has no lobby characters: it draws layer 1, layer 0, the
    dark layer, layer 2, the keyboard and, when asked, the loading picture. File 2 also draws its two moving backdrop
@@ -5077,9 +4725,8 @@ void draw_overlay_pool_and_avatars(void) {
    the on-screen keyboard on top.
 
    When the game runs it: once a frame, as the lobby's drawing step (FrontEnd_Reset registers it).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   Games: File 1 only.
    Versions: Japanese. File 1 draws the jobs of the back layers, then the lobby characters, a full-screen rectangle,
    the front jobs, the dark layer and the keyboard. File 2 has no lobby characters: it draws layer 1, layer 0, the
    dark layer, layer 2, the keyboard and, when asked, the loading picture.
@@ -5159,11 +4806,7 @@ void emit_scaled_sprite_with_depth(NetSpriteDesc *d, s32 z);
    picture, colour it, flip it, or swap in its own size and texture area for the parts'.
 
    When the game runs it: once a frame, for each task of this kind, from draw_overlay_pool_and_avatars. In: task, the
-   small job. Out: nothing; the parts are drawn.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   small job. Out: nothing; the parts are drawn. */
 void draw_overlay_rectangles(MenuTask *task) {
     NetOverlayTask *t = (NetOverlayTask *)task;
     NetOverlayEntry *e = D_005D9FC0[t->list];
@@ -5275,9 +4918,7 @@ void draw_overlay_rectangles(MenuTask *task) {
 /* Draws the lobby's black masks (the boxes of the dark layer, from their table) every frame they are up. Each box is
    solid black and sits just in front of the background (drawing depth -0x1E, -30: the lower, the farther back).
    Runs from draw_overlay_pool_and_avatars while the dark layer is switched on.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void draw_black_overlay_chain(void) {
     NetBoxEntry *e = D_005DA054[0];
 
@@ -5307,9 +4948,7 @@ void draw_black_overlay_chain(void) {
    the two lobby lights that shine strongest on it (LobbyLights_PickTwo). Nothing is drawn while the "hide the
    characters" mark is set (Lobby_RunFrame clears it every frame). Runs once a frame from
    draw_overlay_pool_and_avatars.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void submit_visible_lobby_avatars(void) {
     s32 i;
 
@@ -5342,9 +4981,7 @@ void flSetMatrixList(u8 *list, s32 h);
    In: obj, the character; shown, one byte per part (0: hidden).
 
    Runs every frame for each lobby character on screen.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void Lobby_DrawAvatarModel(void *obj, u8 *shown) {
     DrawObjFull *o = obj;
     Mat44 m;
@@ -5387,9 +5024,7 @@ void Lobby_DrawAvatarModel(void *obj, u8 *shown) {
    +0x32100). From its name a guess: the word list the on-screen keyboard uses to turn typed kana into kanji. Out:
    what the loader answers (not 0 when the file was read).
    Runs when the lobby starts and each time a web page has closed (the browser borrowed that memory).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 s32 load_lobby_dictionary_into_workspace(void) {
     char path[128];
     char *dead;
@@ -5404,15 +5039,12 @@ s32 load_lobby_dictionary_into_workspace(void) {
 #endif
     /* Code note: the extra local that nothing reads keeps the steps in the original's order. */
     dead = file = path;
-    return gfx_decode_image_dispatch(file, dst, 0x10001, 0);
+    return Archive_ReadFile(file, dst, 0x10001, 0);
 }
 
 /* Picks the lobby song of scenario entry i: notes its entry of the song table (five songs, one a scenario) in the
    front end's work and loads that song's sound bank. In: o, the front end's work; i, the scenario entry.
-   Runs when the top menu, character list or room question loads the lobby's pictures and song.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the top menu, character list or room question loads the lobby's pictures and song. */
 void select_lobby_song(u8 *o, s32 i) {
     *(s32 *)(o + NFU(0x8C8)) = 0;
     *(u8 **)(o + NFU(0x8C8)) = D_005DB040[i];
@@ -5424,29 +5056,27 @@ void load_scene_grid_header_and_fixed_bitmap(u8 *, char *);
 /* Loads the files of File 1's 3D lobby room, each named by the room's number: its textures, then its .grd (the floor
    grid the characters walk on), .lig (the lights) and .fog (the fog).
    Runs when the top menu loads the 3D lobby.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void load_lobby_scene_files(void) {
     char text[128];
     s32 n;
 
-    replace_lobby_room_texture_key(0, 0, gLobbyDialogGrow[0]);
+    replace_lobby_room_texture_key(0, 0, gPickedRoomScenario[0]);
     n = *(s32 *)((u8 *)D_0062EAF8[0] + 0x14);
     sprintf(text, D_005ED820, n);
     load_scene_grid_header_and_fixed_bitmap((u8 *)(gScreenWorkMem[0] + 0x14A40), text);
     sprintf(text, D_005ED828, n);
     AvatarScene_LoadLights((u8 *)(gScreenWorkMem[0] + 0x15370), text);
     sprintf(text, D_005ED830, n);
-    AvatarScene_LoadFog(text);
+    AvatarScene_LoadMainLight(text);
 }
 
 /* Clears everything the lobby's 3D characters use before they are loaded: the memory for model parts, shapes,
    motions (animations) and materials, and puts the camera back to its default. File 1 also wipes the eight
    characters' records (0x10E0 bytes each, numbering each one) and the floor grid.
    Runs when the online front end starts (FrontEnd_Reset, File 2's FrontEnd_Setup and FrontEnd_Restart).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
+   Name: from a fan's label list.
+
    Versions: Japanese. File 2 has no lobby characters, so it skips the last part.
    Not in File 1's PAL release. */
 void init_lobby_avatar_workspace(void) {
@@ -5474,10 +5104,7 @@ void init_lobby_avatar_workspace(void) {
 }
 
 /* Frees the motions (animations) of File 1's eight lobby characters and packs the freed memory together. Runs when
-   the lobby closes.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   the lobby closes. */
 void LobbyAvatars_ReleaseMotions(void) {
     s8 i;
 
@@ -5487,7 +5114,7 @@ void LobbyAvatars_ReleaseMotions(void) {
     flCompact();
 }
 
-int gfx_decode_image_dispatch(char *, int, int, int);
+int Archive_ReadFile(char *, int, int, int);
 void decode_motion_groups_20(s32 *, u8 *, s32 *, s32, s32);
 
 /* Starts loading one lobby character's 3D model: its texture list, then the model file into the character's model
@@ -5496,10 +5123,7 @@ void decode_motion_groups_20(s32 *, u8 *, s32 *, s32, s32);
 
    In: w, the character's record (it holds the figure's place number, 0 to 7, and which character it is).
    Runs while the lobby loads its characters (Avatar_LoadAll).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void load_avatar_model_resources(u8 *w) {
     Slot1468 *m;
 
@@ -5538,9 +5162,7 @@ void load_avatar_model_resources(u8 *w) {
    the character, and, when the file was read, puts it in place of the character's old motions. In: w, the
    character's record.
    Runs when the lobby characters are loaded (Avatar_LoadAll).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void load_mp80_motion_table(u8 *w) {
     char name[128];
     s32 *s;
@@ -5548,7 +5170,7 @@ void load_mp80_motion_table(u8 *w) {
 
     s = (s32 *)gOptionsWorkMemory[0];
     sprintf(name, D_005ED8C0, w[0xB98]);
-    r = gfx_decode_image_dispatch(name, (s32)s, 1, 0);
+    r = Archive_ReadFile(name, (s32)s, 1, 0);
     if (r != 0) {
         release_char_motion_record(gAvatarMotions[w[3]]);
         flCompact();
@@ -5558,12 +5180,9 @@ void load_mp80_motion_table(u8 *w) {
     }
 }
 
-/* Moves File 1's lobby camera to the room's camera spot: its position, the point it looks at, its three turn angles
-   and its distance.
-   Runs when a game starts from the lobby (MatchStart_Run).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* Moves File 1's lobby camera to the room's camera spot: its position, the point it looks at, its three turn angles and
+   its angle of view (in degrees).
+   Runs when a game starts from the lobby (MatchStart_Run). */
 void LobbyCamera_LoadSpot(void) {
     NetCamSpot *s = D_0062EAF8[0]->unk4;
 
@@ -5572,7 +5191,7 @@ void LobbyCamera_LoadSpot(void) {
     D_00306384[0] = s->unk18;
     D_00306388[0] = s->unk1A;
     D_0030638C[0] = s->unk1C;
-    D_00306380[0] = s->unk20;
+    D_00306380[0] = s->fov;
 }
 
 s32 disabled_feature_query_zero(s32);
@@ -5580,10 +5199,7 @@ void disabled_positioned_debug_text_sink(s32 a, s32 line, const char *fmt, ...);
 
 /* Each frame, sends the lobby camera to the drawing code. With debug switch 0x2B on (never in the shipped game), it
    instead lets a developer fly the camera and prints its values ("VIEW POSTION", "TARGET POSTION", "VIEW ROTATE",
-   "VIEW R", Capcom's spelling) on text lines 0x30 to 0x33.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   "VIEW R", Capcom's spelling) on text lines 0x30 to 0x33. */
 void update_camera(void) {
     if (disabled_feature_query_zero(0x2B) != 0) {
         AvatarScene_MoveDebugCamera();
@@ -5600,19 +5216,14 @@ void update_camera(void) {
 
 /* Reads which keys of a USB keyboard are down into the lobby's own copy of the keyboard, once a frame (first thing in
    Lobby_RunFrame).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void populate_lobby_keyboard_snapshot_adapter(void) {
     hk_get_key_state(D_0062DCE8);
 }
 
 /* Starts a piece of music (a0, its number in the sound archive) on music channel 0, but only when that channel is
    free (stopped or finished, status 0 or 5), so a song already playing is not cut off.
-   Called when a lobby screen opens, so its song starts if none is playing.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called when a lobby screen opens, so its song starts if none is playing. */
 void start_music_if_idle(s32 a0) {
     s32 r = query_stream_channel(0, 0);
 
@@ -5622,10 +5233,7 @@ void start_music_if_idle(s32 a0) {
 }
 
 /* Stops the music on channel 0.
-   Called when a lobby screen closes or a web page opens.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called when a lobby screen closes or a web page opens. */
 void stop_music(void) {
     stop_stream_channel(0);
 }
@@ -5633,9 +5241,7 @@ void stop_music(void) {
 /* Puts up a small job (an overlay callback: something drawn each frame until it ends) that shows picture 0x26 of the
    lobby's picture set, and switches it on. Does nothing when all 64 places are in use. What the picture shows is
    not known yet. Runs as the player's room comes up (MatchStart_Run, step 4).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void create_overlay_draw_item_26(void) {
     u8 *t = allocate_first_free_overlay_callback();
 
@@ -5648,10 +5254,7 @@ void create_overlay_draw_item_26(void) {
 }
 
 /* Takes the first free place of an eight-place pool of lobby lights and marks it used. Out: the place, or 0 when all
-   eight are in use. Runs for each light the lobby's scenery adds (NodePool_AddRecord).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   eight are in use. Runs for each light the lobby's scenery adds (NodePool_AddRecord). */
 LobbyLight *NodePool_Take(LobbyLight *pool) {
     LobbyLight *n = NULL;
     s32 i;
@@ -5674,10 +5277,7 @@ LobbyLight *NodePool_Take(LobbyLight *);
 
 /* Adds a lobby light: takes a free place in the pool and copies in the light's 0x34-byte description and its two
    settings bytes a and b. Out: the place, or 0 when the pool is full.
-   Runs when the lobby's lights are loaded (AvatarScene_LoadLights).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the lobby's lights are loaded (AvatarScene_LoadLights). */
 LobbyLight *NodePool_AddRecord(void *src, u8 a, u8 b, LobbyLight *pool) {
     LobbyLight *n;
 
@@ -5699,9 +5299,7 @@ void choose_connection_mode(u8 *obj);
    (its x and z; height is not used); g, the grid. Out: the square's column and row in cell, and 1 when the point is
    on the grid, 0 when it is off it (or pos is 0). Asked whenever a lobby figure's step is checked against the grid
    (AvatarGrid_SlideStep, AvatarGrid_CheckPosition).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 xz_to_grid_coords(s32 *cell, f32 *pos, NetGridMap *g) {
     f32 x;
     f32 z;
@@ -5733,15 +5331,13 @@ s32 xz_to_grid_coords(s32 *cell, f32 *pos, NetGridMap *g) {
 /* Reads a lobby floor grid file (data/rom/netwk/name) and copies out its corner position, its width and height in
    squares, and its 0x480 bytes of square data (where characters may walk). In: dst, where to put it; name, the file.
    Runs when the 3D lobby's files are loaded.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void load_scene_grid_header_and_fixed_bitmap(u8 *dst, char *name) {
     char path[64];
     u8 *buf = (u8 *)gOptionsWorkMemory[0];
 
     sprintf(path, D_005F2818, D_005F2820, name);
-    if (gfx_decode_image_dispatch(path, (s32)buf, 0x10001, 0) != 0) {
+    if (Archive_ReadFile(path, (s32)buf, 0x10001, 0) != 0) {
         *(NetShopVec *)dst = *(NetShopVec *)buf;
         *(s16 *)(dst + 0xC) = *(s32 *)(buf + 0xC);
         *(s16 *)(dst + 0xE) = *(s32 *)(buf + 0x10);
@@ -5754,11 +5350,7 @@ void load_scene_grid_header_and_fixed_bitmap(u8 *dst, char *name) {
    top information (news), 7 finishing the login, 8 the patch (update), 9 saving the player's details and loading the
    dictionary.
 
-   When the game runs it: once a frame while the start-up screens are up. In: o, the front end's work.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   When the game runs it: once a frame while the start-up screens are up. In: o, the front end's work. */
 void run_startup_step(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
@@ -5796,6 +5388,9 @@ void run_startup_step(u8 *o) {
 
 /* The start-up screens' work as the login steps use it: the screen (0xE) and its step (0xF), a frame timer, the text
    the message screen shows, and the top information and login warning the server sent. */
+/* An offset in File 1, in File 2, and on File 2's US and PAL discs, where the texts are shorter. */
+#define NSW(f1, f2, west) BY_GAME(f1, F2_WEST(f2, west))
+
 typedef struct {
     u8 unk_0x0[0xE];
     s8 unk_0xE;
@@ -5805,14 +5400,14 @@ typedef struct {
     s16 unk_0x18;                   /* 0x18 */
     u8 unk_0x1A[BY_GAME(0x456, 0x45A) - 0x1A];
     s8 unk_0x456;                   /* 0x456 / 0x45A */
-    u8 unk_0x457[BY_GAME(0x534, 0x548) - BY_GAME(0x457, 0x45B)];
+    u8 unk_0x457[NSW(0x534, 0x548, 0x550) - BY_GAME(0x457, 0x45B)];
     s32 unk_0x534;                  /* 0x534 / 0x548 */
     s32 unk_0x538;                  /* 0x538 / 0x54C */
-    u8 unk_0x53C[BY_GAME(0x5C8, 0x5E4) - BY_GAME(0x53C, 0x550)];
-    char screenText[BY_GAME(0x4BF0 - 0x5C8, 0x4E38 - 0x5E4)]; /* 0x5C8 / 0x5E4: the message screen's text */
+    u8 unk_0x53C[NSW(0x5C8, 0x5E4, 0x5EC) - NSW(0x53C, 0x550, 0x558)];
+    char screenText[NSW(0x4BF0 - 0x5C8, 0x4E38 - 0x5E4, 0x4092 - 0x5EC)]; /* 0x5C8 / 0x5E4: the message screen's text */
     u8 level;                       /* 0x4BF0 / 0x4E38: the top information's level */
     u8 unk_0x4BF1[3];
-    char message[BY_GAME(0xA578 - 0x4BF4, 0x66AC - 0x4E3C)]; /* 0x4BF4 / 0x4E3C: the top information */
+    char message[NSW(0xA578 - 0x4BF4, 0x66AC - 0x4E3C, 0x5190 - 0x4096)]; /* 0x4BF4 / 0x4E3C: the top information */
     u8 warnLevel;                   /* 0xA578 / 0x66AC: the login warning's level (test_notice_priority) */
     u8 unk_0xA579;
     u16 warnWait;                   /* 0xA57A / 0x66AE: seconds before the warning can be closed */
@@ -5836,9 +5431,7 @@ typedef struct {
 
    The first data: the game's version text (gVersionStamp) and the USB keyboard and network details
    DeviceGetOptionalStatus gives (maker, model, keyboard ready, speed).
-   Name: worked out from what it does.
 
-   Games: Both games.
    Versions: Japanese. File 2 calls other functions for some messages, also listens for the server's message 0x2B
    (plaza settings changed), sends 5 where File 1 sends 2, and switches on the value 4 in the keyboard details when
    the game uses the hard disk (gHardDiskState). Only File 1 plays the small movie and the lobby's song 0x3D (its
@@ -5873,7 +5466,7 @@ void LobbyLogin_RunStep(NetSessionTextWork *w) {
         cnLBS_Set_CallBackNoticeEvent(0x1A, BY_GAME(CallBack_Event_RoomStatus, RoomRecord_ReadStatus));
         cnLBS_Set_CallBackNoticeEvent(0x19, BY_GAME(store_room_joined_users, RoomRecord_ReadPlayerCount));
         cnLBS_Set_CallBackNoticeEvent(0x1D, CallBack_Event_RoomCapacity);
-        cnLBS_Set_CallBackNoticeEvent(0x1E, BY_GAME(store_lobby_status, RoomRecord_ReadPasswordInfo));
+        cnLBS_Set_CallBackNoticeEvent(0x1E, BY_GAME(Room_StorePasswordInfo, RoomRecord_ReadPasswordInfo));
         cnLBS_Set_CallBackNoticeEvent(0x29, CallBack_Event_RoomProperty);
         cnLBS_Set_CallBackNoticeEvent(9, BY_GAME(empty_registered_session_callback, PlazaScreen_TakeNotice));
         cnLBS_Set_CallBackNoticeEvent(0xA, latch_mode3_event);
@@ -5942,7 +5535,7 @@ void LobbyLogin_RunStep(NetSessionTextWork *w) {
             w->step++;
             start_request_timeout();
             login.x00[0] = 1;
-            login.patch_buf = (s32)BY_GAME(gUpdatePatch, D_00672AB0);
+            login.patch_buf = (s32)BY_GAME(gUpdatePatch, gLoginUpdatePatch);
             login.x00[1] = 0;
             strncpy(login.key, D_008B5BC1, 0xA);
             strncpy(login.pass, gAccountTexts, 0x10);
@@ -5971,10 +5564,7 @@ typedef struct { u8 unk_0x0[0xE]; s8 unk_0xE; s8 step; } NoticeWidget;
 /* Start-up screen 1: shows three lines of text until the player presses confirm, then goes to screen 2 (the login
    warning). The text is a developer's placeholder, in Japanese: "Meant to be the latest terms of use / but there is
    no DOD, so none / Please press the circle button".
-   Runs every frame while that text is up (run_startup_step runs the start-up screens).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs every frame while that text is up (run_startup_step runs the start-up screens). */
 void show_three_line_notice(u8 *obj) {
     NoticeWidget *w = (NoticeWidget *)obj;
 
@@ -6008,9 +5598,7 @@ void show_three_line_notice(u8 *obj) {
    always shown; level 1 only on the first arrival; level 2 also when back from a game; level 3 also when logged in;
    level 4 every time. Out: 1 show it, 0 skip it.
    Called when a login warning or top information arrives.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 s32 test_notice_priority(u8 level) {
     switch (level) {
     case 0:
@@ -6058,13 +5646,10 @@ s32 test_notice_priority(u8 level) {
 }
 
 /* Start-up screen 2: the login warning the server sends (for example, maintenance coming). When the warning's level
-   says to show it, it fades in a box with the text, waits the seconds the server asks for, then shows "Please press
-   the circle button" until the player does. A warning of level 0 goes to the front end's message screen (screen 5)
-   instead. Last, the game tells the server the warning was seen (1) or skipped (0) and waits for its answer.
-   Runs every frame of that screen.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   says to show it, it fades in a box with the text, waits the seconds the server asks for, then shows "Please press the
+   circle button" until the player does. A warning of level 0 ends the session, with the warning as its message (screen
+   6, reason 5). Last, the game tells the server the warning was seen (1) or skipped (0) and waits for its answer.
+   Runs every frame of that screen. */
 void LoginWarning_RunStep(NetSessionTextWork *w) {
     switch (w->step) {
     case 0:
@@ -6096,14 +5681,14 @@ void LoginWarning_RunStep(NetSessionTextWork *w) {
         }
         break;
     case 3:
-        /* Step 3: show the warning in a box, or send a level 0 warning to the message screen. */
+        /* Step 3: show the warning in a box, or end the session on a level 0 warning. */
         w->step++;
         if (w->warnLevel != 0) {
             w->unk_0x18 = 0x10;
             create_modal_for_tagged_text(0x14, w->warnText);
         } else {
             memcpy(w->screenText, w->warnText, 0x300);
-            enter_screen_mode(5);
+            ConnEnded_Open(5);
         }
         break;
     case 4:
@@ -6154,10 +5739,7 @@ void LoginWarning_RunStep(NetSessionTextWork *w) {
    out, hands the screen to the network screens that do the update (ms_net_patch_set), and when they finish (or fail)
    brings the lobby's drawing back. After a good update it tells the server and waits; after a failed one it ends the
    session ("connection ended" screen 6, reason 1).
-   Runs every frame of that screen.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs every frame of that screen. */
 void LobbyPatch_RunStep(s8 *w) {
     s32 r;
 
@@ -6236,7 +5818,7 @@ void LobbyPatch_RunStep(s8 *w) {
     case 7:
         /* Step 7: the patch failed: end the session ("connection ended" screen 6, reason 1). */
         w[BY_GAME(0x456, 0x45A)] = 1;
-        enter_screen_mode(1);
+        ConnEnded_Open(1);
         break;
     }
 }
@@ -6245,10 +5827,7 @@ void LobbyPatch_RunStep(s8 *w) {
    small block of play details each) and lets the player pick one. With no account it goes straight to screen 9. Then
    it logs in to the chosen account, sending this save's play statistics. Step 7 instead logs in to the account
    already chosen (the copy of its login ID the lobby keeps).
-   Runs every frame of that screen.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs every frame of that screen. */
 void AccountChoice_RunStep(NetFrontWork *w) {
     NetMiniData mini;
     s32 i;
@@ -6355,9 +5934,7 @@ void create_modal_for_tagged_text(u8, void *);
 /* Start-up screen 4: shows a message (the text the server sent) for up to 300 frames, about 10 seconds. The player
    can close it with confirm once the first 60 frames (2 seconds) have passed. Then it fades out and goes to screen 3
    (choosing an account).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void show_timed_message(s8 *w) {
     switch (w[0xF]) {
     case 0:
@@ -6399,11 +5976,11 @@ s32 AccountList_GetKinds(void);
 
 #ifdef VERSION_F2
 /* Start-up screen 5: notes how this visit to the lobby began. The first time (gLobbyEntryKind 0) it marks the visit
-   started (1) and, unless the player has only one account, calls enter_screen_mode(0), which moves the front end to
+   started (1) and, unless the player has only one account, calls ConnEnded_Open(0), which moves the front end to
    its screen 6 (the "connection ended" screens) with reason 0. Later visits go on to start-up screen 6, the top
    information. Runs every frame of start-up screen 5 (run_startup_step).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
+   Name: from a fan's label list.
+
    Versions: Japanese. File 1 also notes from the account list (AccountList_GetKinds) which way into the lobby goes
    with the account (D_008B90A3), and does not test the number of accounts. */
 void choose_connection_mode(u8 *obj) {
@@ -6417,7 +5994,7 @@ void choose_connection_mode(u8 *obj) {
         if (gLobbyEntryKind[0] == 0) {
             gLobbyEntryKind[0] = 1;
             if (gAccountCount != 1) {
-                enter_screen_mode(0);
+                ConnEnded_Open(0);
             }
         } else {
             obj[0xE] = 6;
@@ -6431,11 +6008,11 @@ void choose_connection_mode(u8 *obj) {
    (AccountList_GetKinds answers 1 or 2, not 3), it notes the way into the lobby that goes with that kind (D_008B90A3:
    0 for kind 1, 1 for kind 2) and marks the visit started (gLobbyEntryKind 1), so it goes on to start-up screen 6,
    the top information. Only on a first visit with both kinds of account (3) does it mark the visit started and call
-   enter_screen_mode(0), which moves the front end to its screen 6 (the "connection ended" screens) with reason 0.
+   ConnEnded_Open(0), which moves the front end to its screen 6 (the "connection ended" screens) with reason 0.
    Later visits go on to start-up screen 6. Runs every frame of start-up screen 5 (run_startup_step).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. File 2 has no account kinds here, and skips enter_screen_mode(0) when the player has only one
+   Name: from a fan's label list.
+
+   Versions: Japanese. File 2 has no account kinds here, and skips ConnEnded_Open(0) when the player has only one
    account.
    Not in the PAL release. */
 void choose_connection_mode(u8 *obj) {
@@ -6459,7 +6036,7 @@ void choose_connection_mode(u8 *obj) {
         }
         if (gLobbyEntryKind[0] == 0) {
             gLobbyEntryKind[0] = 1;
-            enter_screen_mode(0);
+            ConnEnded_Open(0);
         } else {
             obj[0xE] = 6;
             obj[0xF] = 0;
@@ -6472,10 +6049,7 @@ void choose_connection_mode(u8 *obj) {
 /* Start-up screen 6: the top information, the news the server shows at login. It asks the server for it, and when
    its level says to show it (check_top_information_level), fades in a box with the text, waits about 2.5 seconds,
    then shows "Please press the circle button" until the player does. Then it goes to screen 7.
-   Runs every frame of that screen.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs every frame of that screen. */
 void TopInfo_StepNotice(NetSessionTextWork *w) {
     switch (w->step) {
     case 0:
@@ -6548,19 +6122,17 @@ void TopInfo_StepNotice(NetSessionTextWork *w) {
     }
 }
 
-/* Start-up screen 7, the last of the login. It sends this save's play details, downloads the list of files the
-   server offers, and asks for the personal records (scores) of the scenarios that have them. When the player is back
-   from a game (gLobbyEntryKind 3), it also starts the 3D lobby, checks the friend list and starts the lobby music.
-   Then it tells the server the login is done and hands over to the lobby screens.
+/* Start-up screen 7, the last of the login. It sends this save's play details, downloads the list of files the server
+   offers, and asks for the personal records (scores) of the scenarios that have them. File 1 starts the 3D lobby. When
+   the player is back from a game (gLobbyEntryKind 3), it also checks the friend list and starts the lobby music. Then
+   it tells the server the login is done and hands over to the lobby screens.
 
    The steps (step2): 0 send the play details, 1 and 2 download the file list, 3 and 4 ask for the records, 5 choose
    6 (back from a game) or 7, 6 and 7 finish.
    Runs every frame of start-up screen 7 (run_startup_step).
-   Name: worked out from what it does.
 
-   Games: Both games.
-   Versions: Japanese. File 2 has no 3D lobby or small movie, asks for records 1 to 11 (File 1: 0 to 4), and always
-   opens the screens through init_handoff_frontend_14.
+   Versions: Japanese. File 2 has no 3D lobby or small movie, asks for records 1 to 11 (File 1: 0 to 4), and after a
+   game always opens the screens through init_handoff_frontend_14.
    Not in File 1's PAL release. */
 void LoginFinish_RunStep(NetFrontWork *w) {
     NetMiniData mini;
@@ -6630,7 +6202,7 @@ void LoginFinish_RunStep(NetFrontWork *w) {
         start_request_timeout();
         memset(w->recordNumbers, 0, sizeof(w->recordNumbers));
         for (i = BY_GAME(0, 1), n = 0; i <= BY_GAME(4, 0xB); i++) {
-            if (resolve_profile_record_name(i) != 0) {
+            if (LobbyScenario_GetName(i) != 0) {
                 w->recordNumbers[n] = i;
                 n++;
             }
@@ -6715,9 +6287,7 @@ void LoginFinish_RunStep(NetFrontWork *w) {
    user names (handles, the names other players see); the player picks one or makes a new one. The chooser has four
    steps: 0 set up, 1 pick from the list, 2 confirm a name that already has an id, 3 make a new name. Out: what the
    step answers (1 once a name is chosen), or -1 for an unknown step.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 s32 dispatch_config_selection_modes(u8 *w) {
     s8 *step = (s8 *)(w + BY_GAME(NFU(0x8D0), NF2(0x8F8)));
 
@@ -6742,9 +6312,7 @@ void Caption_Spawn(s32, s32, void *);
    making a new name (step 3). Otherwise it puts up the list window, its heading, its three rows and its caption, and
    goes to step 1. Out: always 0 (not finished).
    Runs on the first frame of the chooser (dispatch_config_selection_modes runs its steps).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 s32 init_config_chooser(u8 *w, s8 *step) {
     if (step[4] != 0) {
         step[0] = 3;
@@ -6778,9 +6346,7 @@ void request_modal_close_by_id_or_all_marker(s32);
    it already has a name), an empty row to step 3.
    Out: always 0.
    Runs every frame while the list is up.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 s32 choose_config_and_route(void *w, s8 *s) {
     switch (s[1]) {
     case 0:
@@ -6825,10 +6391,7 @@ s32 choose_config_and_route(void *w, s8 *s) {
 
 /* Shows an error notice: puts up screen layout 6 (the notice window, from the lobby's list of layouts) with its
    heading, waits 60 frames (2 seconds), closes the box (number 0x4C), waits 60 more. Out: 1 once done, else 0.
-   Runs every frame while a user name screen shows an error (ConfigName_ConfirmOrRename, ConfigName_NameNew).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs every frame while a user name screen shows an error (ConfigName_ConfirmOrRename, ConfigName_NameNew). */
 s32 show_notice_then_finish(NetNotice *n) {
     switch (n->step) {
     case 0:
@@ -6866,11 +6429,7 @@ s32 cursor_nav_byte(u8 *, s32, s32);
    answer (usually No), 2 nothing.
 
    Out: 1 once the box has closed, else 0. Runs every frame while the user name screen's question is up
-   (ConfigName_NameNew).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (ConfigName_NameNew). */
 s32 run_confirm_choice_box(NetFrontWork *w, NetConfirm *c, u8 count, u8 kind) {
     switch (c->step) {
     case 0:
@@ -6935,11 +6494,11 @@ s32 run_confirm_choice_box(NetFrontWork *w, NetConfirm *c, u8 count, u8 kind) {
 }
 
 /* Puts up the windows and pictures of one screen layout (id): every part in the layout's two lists of parts, each at
-   its place from the table of places. It also clears the answer of any open box (gModalCloseId to -1).
-   Stops early when no free place is left for a part.
+   its place from the table of places. It also clears any request to close a box (gModalCloseId to -1). Stops early when
+   no free place is left for a part.
    Called when a screen of user names opens (ConfigName_ConfirmOrRename, ConfigName_NameNew).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
+   Name: from a fan's label list.
+
    Versions: Japanese. File 1 also sets each part's drawing depth to -0x1A (-26).
    Not in File 1's PAL release. */
 void create_overlay_layout_lists(s8 id) {
@@ -6955,9 +6514,9 @@ void create_overlay_layout_lists(s8 id) {
         o->x = D_005DE4F0[d->pos].x;
         o->y = D_005DE4F0[d->pos].y;
         o->channel = id;
-        o->unk30 = 0;
+        o->layer = 0;
 #ifndef VERSION_F2
-        o->unk34 = -0x1A;
+        o->depth = -0x1A;
 #endif
     }
     for (d = D_005DE4C0[id]; d->kind >= 0; d++) {
@@ -6968,19 +6527,16 @@ void create_overlay_layout_lists(s8 id) {
         o->x = D_005DE4F0[d->pos].x;
         o->y = D_005DE4F0[d->pos].y;
         o->channel = id;
-        o->unk30 = 0;
+        o->layer = 0;
 #ifndef VERSION_F2
-        o->unk34 = -0x1A;
+        o->depth = -0x1A;
 #endif
     }
 }
 
 /* The server's answer to the play details sent at login (request 0xC in File 1, 0xD in File 2). When it is the
    awaited one and is a success (0) or a failure (-1), the login goes on to its next step. Ignored once the
-   connection has ended (screen 6).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   connection has ended (screen 6). */
 void FrontEnd_OnAnswerSubStepOn(NET_RES(res)) {
     NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xC, 0xD)) {
@@ -6995,10 +6551,7 @@ void FrontEnd_OnAnswerSubStepOn(NET_RES(res)) {
 /* Handles server message 1 in File 1: marks server messages as held back (gServerMessageBlocked) while the player is
    on a screen where one would get in the way (screen 11, entering the lobby's levels; screen 13, the automatic room
    choice; or screen 4, the room, when byte 3 of the server's record is set).
-   Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it). */
 void ServerMessage_BlockOnScreens(void) {
     if (((s8 *)gLobbyRecord)[3] == 0) {
         if (gNetFront[0] == 0xB || gNetFront[0] == 0xD) {
@@ -7011,11 +6564,8 @@ void ServerMessage_BlockOnScreens(void) {
 
 /* Handles server message 2: notes a notice of kind 1 (gServerNoticeFlag) and reads its text, for the front end to
    show. Ignored once the connection has ended (screen 6).
-   Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void flag_server_notice_1(CNET_RES res) {
+   Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it). */
+void flag_server_notice_1(CNET_RES_IN(res)) {
     if (gNetFront[0] != 6) {
         gServerNoticeFlag[0] = 1;
         cnLBS_Get_ServerMessage(gNetFrontServerMessage);
@@ -7025,10 +6575,7 @@ void flag_server_notice_1(CNET_RES res) {
 /* Handles server message 5 in File 1: a chat line arrived. It reads the line (who sent it and the text) and adds it
    to the chat log on screen.
    Runs when that message arrives, any time after the login (LobbyLogin_RunStep set it up); the player sees the new
-   line.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   line. */
 void Chat_FetchMessage(CNET_RES res) {
     ChatMsg m;
 
@@ -7036,13 +6583,11 @@ void Chat_FetchMessage(CNET_RES res) {
     ChatLog_AddMessage(m.from, m.x, m.msg, m.a, m.b, m.c, m.d);
 }
 
-/* Handles server message 4: a private message from another player. It reads the message (sender and text) into the
-   lobby's store for it and marks it waiting (the store's first byte set to 1).
+/* Handles server message 4: a message from the server's staff. It reads the message (sender and text) into the lobby's
+   store for it and marks it waiting (the store's first byte set to 1).
    Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void capture_session_text_notice(CNET_RES res) {
+   Name: from a fan's label list. */
+void capture_session_text_notice(CNET_RES_IN(res)) {
     u8 buf[32];
 
     memset(D_006397AC, 0, 0x31C);
@@ -7053,10 +6598,8 @@ void capture_session_text_notice(CNET_RES res) {
 /* Handles server message 7: when the player is on the game start screen (screen 5), it reads the server's message
    and marks the start failed (failState 2).
    Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void mark_mode5_notice_state2(CNET_RES res) {
+   Name: from a fan's label list. */
+void mark_mode5_notice_state2(CNET_RES_IN(res)) {
     if (gNetFront[0] != 6 && gNetFront[0] == 5) {
         cnLBS_Get_ServerMessage(gNetFrontServerMessage);
         gNetFrontVars.failState = 2;
@@ -7065,11 +6608,8 @@ void mark_mode5_notice_state2(CNET_RES res) {
 
 /* Handles server message 8: notes a notice of kind 2 (gServerNoticeFlag) and reads its text. Ignored once the
    connection has ended (screen 6).
-   Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void flag_server_notice_2(CNET_RES res) {
+   Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it). */
+void flag_server_notice_2(CNET_RES_IN(res)) {
     if (gNetFront[0] != 6) {
         gServerNoticeFlag[0] = 2;
         cnLBS_Get_ServerMessage(gNetFrontServerMessage);
@@ -7078,10 +6618,7 @@ void flag_server_notice_2(CNET_RES res) {
 
 /* Handles server message 0xF in File 1: a plaza's player count changed. It reads the plaza's number and stores the
    new count in its entry of the plaza list (0x15C bytes each).
-   Runs when that message arrives, any time after the login; the player sees the new count in the list.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when that message arrives, any time after the login; the player sees the new count in the list. */
 void store_plaza_joined_users(void) {
     u16 n;
 
@@ -7091,10 +6628,7 @@ void store_plaza_joined_users(void) {
 
 /* Handles server messages 0x14 and 0x15 in File 1: a lobby's player count changed. It stores the new count in that
    lobby's entry of the lobby list.
-   Runs when that message arrives, any time after the login.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when that message arrives, any time after the login. */
 void store_lobby_joined_users(void) {
     u16 n;
 
@@ -7103,58 +6637,45 @@ void store_lobby_joined_users(void) {
 }
 
 /* Handles server message 0x18 in File 1: a room was renamed. It stores the new name in that room's entry of the room
-   list (PlazaInfo).
-   Runs when that message arrives, any time after the login.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   list (gRoomRecords).
+   Runs when that message arrives, any time after the login. */
 void store_room_name(void) {
     u16 n;
 
     cnetGet_Room_LastRecvNumber(&n);
-    Lobby_ReadRoomName(n, PlazaInfo + (n - 1) * 0x15C + 0x18);
+    Lobby_ReadRoomName(n, gRoomRecords + (n - 1) * 0x15C + 0x18);
 }
 
 /* Handles server message 0x19 in File 1: a room's player count changed. It stores the new count in that room's
    entry.
-   Runs when that message arrives, any time after the login.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when that message arrives, any time after the login. */
 void store_room_joined_users(void) {
     u16 n;
 
     cnetGet_Room_LastRecvNumber(&n);
-    Lobby_ReadRoomJoinedUsers(n, PlazaInfo + (n - 1) * 0x15C + 2);
+    Lobby_ReadRoomJoinedUsers(n, gRoomRecords + (n - 1) * 0x15C + 2);
 }
 
 /* Handles server message 0x1E in File 1: a room's password setting changed. It stores it in that room's entry.
-   Runs when that message arrives, any time after the login.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-void store_lobby_status(void) {
+   Runs when that message arrives, any time after the login. */
+void Room_StorePasswordInfo(void) {
     u16 n;
 
     cnetGet_Room_LastRecvNumber(&n);
-    cnLBS_Get_RoomPasswordInfo(n, PlazaInfo + (n - 1) * 0x15C + 0xF);
+    cnLBS_Get_RoomPasswordInfo(n, gRoomRecords + (n - 1) * 0x15C + 0xF);
 }
 
 /* Handles server message 9 in File 1 by doing nothing (File 2 handles it with PlazaScreen_TakeNotice).
    Runs when that message arrives, any time after the login.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void empty_registered_session_callback(void) {
 }
 
 /* Handles server message 0xA: on the lobby screen (screen 3), the first time only (it notes that it has), it reads
    the server's message.
    Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void latch_mode3_event(CNET_RES res) {
+   Name: from a fan's label list. */
+void latch_mode3_event(CNET_RES_IN(res)) {
     if (gNetFront[0] != 6 && gNetFront[0] == 3 && D_0062E688[0] == 0) {
         D_0062E688[0] = 1;
         cnLBS_Get_ServerMessage(gNetFrontServerMessage);
@@ -7165,10 +6686,8 @@ void latch_mode3_event(CNET_RES res) {
    in File 2), the first time only (it notes that it has) and when messages are not held back, it reads the server's
    message.
    Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void latch_mode_3_4_13_event(CNET_RES res) {
+   Name: from a fan's label list. */
+void latch_mode_3_4_13_event(CNET_RES_IN(res)) {
     if (gNetFront[0] != 6) {
         if ((u32)(gNetFront[0] - 3) <= 1 || gNetFront[0] == BY_GAME(0xD, 0xE)) {
             if (gServerMessageBlocked[0] == 0 && D_0062E689[0] == 0) {
@@ -7181,10 +6700,7 @@ void latch_mode_3_4_13_event(CNET_RES res) {
 
 /* Handles server message 0x21 in File 1: in a room (screen 4), reads the room's two counts of players waiting to
    start a game (the work's unk452 and unk454).
-   Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it). */
 void MatchEntry_ReadJoin(CNET_RES res) {
     u16 n;
 
@@ -7195,14 +6711,11 @@ void MatchEntry_ReadJoin(CNET_RES res) {
 }
 
 /* Handles server message 0xC: data sent through the chat. Kind 0 carries one value, kept as the room entry's outcome
-   (the work's unk979: 0 the player got in, 1 refused; QuickEntry_Enter and the room entry steps wait for it). Kind 1
-   is part of a longer message and is added to it, but only on screen 14 in File 1 (the hand-over screen) or screen 12
-   in File 2 (the room screen).
-   Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void ChatBinary_OnReceive(CNET_RES res) {
+   (the work's enterAnswer: 0 the player got in, 1 refused; QuickEntry_Enter and the room entry steps wait for it). Kind
+   1 is part of a longer message and is added to it, but only on screen 14 in File 1 (the hand-over screen) or screen 12
+   in File 2 (the room screen). Runs when the server sends that message, any time after the login (LobbyLogin_RunStep
+   registers it). */
+void ChatBinary_OnReceive(CNET_RES_IN(res)) {
     ChatBin b;
     ChatBinHead *h;
 
@@ -7220,7 +6733,7 @@ void ChatBinary_OnReceive(CNET_RES res) {
 #ifdef VERSION_F2
 extern u8 D_0063449C[], D_0062FC0C[], D_0062FA1C[], D_0062FA30[], D_008B9120[], D_008B9128[];
 extern s32 D_0062E344[], D_0062E348[], D_0062E34C[];
-void ServerNotice_GetSecond(s32 *out);
+void TimeLimits_GetSecond(s32 *out);
 #define LOGIN_WARNING D_0063449C
 #define LOGIN_HANDLE D_0062FA1C
 #define LOGIN_MINI D_0062FA30
@@ -7247,9 +6760,7 @@ extern u8 D_006387A8[], D_0062FC0C[], D_0062FC14[], D_0062FC28[], D_008B9120[], 
    session ("connection ended" screen 6, reason 4).
 
    When the game runs it: when the server answers, through the login sent by LobbyLogin_RunStep.
-   Name: worked out from what it does.
 
-   Games: Both games.
    Versions: Japanese. File 2 also takes answer 12: two time limits from the server, in seconds, turned into frames
    (x 30, not below 0), and the lobby's time limit between them. Code note: because of that extra answer, File 2's
    code tests the numbers one by one where File 1's jumps straight to the right step.
@@ -7298,13 +6809,13 @@ void CallBack_Event_Login(CNET_RES res) {
             break;
 #ifdef VERSION_F2
         case 12:
-            ServerNotice_GetFirst(&t);
+            TimeLimits_GetFirst(&t);
             D_0062E348[0] = t * 30;
             if (D_0062E348[0] < 0) {
                 D_0062E348[0] = 0;
             }
             Lobby_GetTimeLimit(D_0062E344);
-            ServerNotice_GetSecond(&t);
+            TimeLimits_GetSecond(&t);
             D_0062E34C[0] = t * 30;
             if (D_0062E34C[0] < 0) {
                 D_0062E34C[0] = 0;
@@ -7327,7 +6838,7 @@ void CallBack_Event_Login(CNET_RES res) {
             cnLBS_Get_ServerMessage(gNetFrontServerMessage);
             break;
         case 9:
-            enter_screen_mode(4);
+            ConnEnded_Open(4);
             break;
         }
     }
@@ -7335,12 +6846,9 @@ void CallBack_Event_Login(CNET_RES res) {
 
 /* The server's answer to the top information request (TopInfo_StepNotice): on success the screen goes to its next
    step (show it); on failure to step 7 (skip it).
-   Runs when the server answers.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void FrontEnd_OnAnswerSubStepOr7(CNET_RES_ARG(res)) {
-    CNET_RES_TAKE(res)
+   Runs when the server answers. */
+void FrontEnd_OnAnswerSubStepOr7(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
         if (res.val == 0) {
             gNetFrontStep2[0]++;
@@ -7351,10 +6859,7 @@ void FrontEnd_OnAnswerSubStepOr7(CNET_RES_ARG(res)) {
 }
 
 /* Handles server message 0x23 in File 1: reads the annex's player count into gAnnexPlayerCount.
-   Runs when that message arrives, any time after the login.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs when that message arrives, any time after the login. */
 void Annex_ReadPlayerCount(void) {
     Cnet_GetAnnexPlayerCount(gAnnexPlayerCount);
 }
@@ -7370,10 +6875,7 @@ void cnLBS_Get_RoomLeaveUser(NetLeaver *);
    bytes of play details) and puts them in the first free one of the four member places, and in the first free one
    of the four voice and chat places.
    Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it); the player
-   sees the new member's name.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   sees the new member's name. */
 void Annex_AddArrivingMember(NET_RES(r)) {
     NET_RES_TAKE(r)
     NetLeaver u;
@@ -7421,10 +6923,7 @@ void Annex_AddArrivingMember(NET_RES(r)) {
    Same character: the same kind and number, or character number 0x5B of one kind against character number 6 of the
    other (the same person under two numbers; which character it is is not known yet).
 
-   Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when the server sends that message, any time after the login (LobbyLogin_RunStep registers it). */
 void RoomMembers_TakeJoiner(void) {
     s32 msg[2];
     NetLeaver u;
@@ -7441,7 +6940,7 @@ void RoomMembers_TakeJoiner(void) {
 
     if (gNetFront[0] == 5) {
         cnLBS_Get_RoomLeaveUser(&u);
-        if (D_0062EB7E[0] != 0) {
+        if (gMadeRoom[0] != 0) {
             msg[1] = 2;
             msg[0] = 0;
             LobbyReq_ChatData(&u, msg, 8, 0);
@@ -7456,7 +6955,7 @@ void RoomMembers_TakeJoiner(void) {
         msg[0] = 0;
         /* Look for a member who plays the same character. */
         for (i = 0; i < 4; i++) {
-            if (ROOM_AT(i)->rec[0].name[0] == 0) {
+            if (ROOM_AT(i)->rec[0].id[0] == 0) {
                 continue;
             }
             p = (NetMiniData *)ROOM_AT(i)->rec[0].info;
@@ -7481,29 +6980,29 @@ void RoomMembers_TakeJoiner(void) {
         /* Code note: the four tests lead to one shared answer, as in the original. */
         clash:
             /* Somebody does: refuse the player (answer 1). */
-            if (D_0062EB7E[0] != 0) {
+            if (gMadeRoom[0] != 0) {
                 msg[1] = 1;
                 LobbyReq_ChatData(&u, msg, 8, 0);
             }
             return;
         }
         /* Nobody does: welcome the player (answer 0) and give them the first free place. */
-        if (D_0062EB7E[0] != 0) {
+        if (gMadeRoom[0] != 0) {
             msg[1] = 0;
             LobbyReq_ChatData(&u, msg, 8, 0);
         }
         for (i = 0; i < 4; i++) {
             at = ROOM_AT(i);
-            if (at->rec[0].name[0] == 0) {
-                strcpy(at->rec[0].name, u.id);
-                strcpy(at->rec[0].unk288, u.handle);
+            if (at->rec[0].id[0] == 0) {
+                strcpy(at->rec[0].id, u.id);
+                strcpy(at->rec[0].handle, u.handle);
                 memcpy(at->rec[0].info, u.prop, 0xF0);
                 break;
             }
         }
         attr = 0;
         if (gNetFront[0] == 0xE) {
-            if (D_0062EB7E[0] != 0) {
+            if (gMadeRoom[0] != 0) {
                 attr |= gHardDiskState[0] == 2 ? 0x20000 : 0x10000;
                 cnLBS_Set_RoomProperty(attr, 0);
             }
@@ -7515,10 +7014,7 @@ void RoomMembers_TakeJoiner(void) {
 /* The server's answer to the personal records request (LoginFinish_RunStep): on success the records are copied into
    the lobby's record (LobbyRecord_CopyPersonal); on failure the server's message is read. Either way the login goes
    on to its next step.
-   Runs when the server answers.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the server answers. */
 void PersonalRecord_OnAnswer(NET_RES(res)) {
     NET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
@@ -7537,12 +7033,9 @@ void PersonalRecord_OnAnswer(NET_RES(res)) {
 /* The server's answer to a request whose success jumps to step 8 of the screen; on failure the screen goes on one
    step and reads the server's message.
    Runs when the server answers, for example after the personal data is saved
-   (save_personal_data_and_load_dictionary).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void FrontEnd_OnAnswerSubStep8(CNET_RES_ARG(res)) {
-    CNET_RES_TAKE(res)
+   (save_personal_data_and_load_dictionary). */
+void FrontEnd_OnAnswerSubStep8(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
         if (res.val == 0) {
             gNetFrontStep2[0] = 8;
@@ -7554,25 +7047,19 @@ void FrontEnd_OnAnswerSubStep8(CNET_RES_ARG(res)) {
 }
 
 /* Starts the wait for a server answer: 0xE10 frames (2 minutes at 30 frames a second), with the time-out note
-   (D_0062EB74) cleared. Every request to the server calls this first.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (D_0062EB74) cleared. Every request to the server calls this first. */
 void start_request_timeout(void) {
     D_0062EB74[0] = 0;
     D_0062EB70[0] = 0xE10;
 }
 
 /* Waits one more frame for a server answer. When the 2 minutes run out it notes the time-out and ends the connection
-   (front end screen 4). Out: 1 when it timed out, else 0.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (screen 6, reason 4). Out: 1 when it timed out, else 0. */
 s32 wait_request_or_leave(void) {
     D_0062EB70[0]--;
     if (D_0062EB70[0] < 0) {
         D_0062EB74[0] = 1;
-        enter_screen_mode(4);
+        ConnEnded_Open(4);
         return 1;
     }
     return 0;
@@ -7625,9 +7112,9 @@ extern u8 gMatchEntrySub[];
 extern s16 gMatchEntryId[];
 void cnLBS_Set_BattleResult(void *src);
 #ifndef VERSION_F2
-/* GAME.BIN's get_stored_times, MatchPlayer_GetState and get_network_auxiliary_flag_byte, which NETWK.BIN's link
+/* GAME.BIN's Session_GetTimeAndScore, MatchPlayer_GetState and get_network_auxiliary_flag_byte, which NETWK.BIN's link
    knows only by address. */
-#define get_stored_times func_822DA0
+#define Session_GetTimeAndScore func_822DA0
 #define MatchPlayer_GetState func_8242F0
 #define get_network_auxiliary_flag_byte func_824370
 s8 MatchPlayer_GetState(s8 id);
@@ -7646,11 +7133,7 @@ extern char gOwnMatchIdentity[];
    It also copies the scenario's numbers to the screen's work (w), and sets the work's "back from a finished game"
    mark (byte 0x439, which the top menu reads) when the player is back from a game (gLobbyEntryKind 3) with a time
    stored and the network flag at 0.
-   Runs at the login after an online game (LobbyLogin_RunStep).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Runs at the login after an online game (LobbyLogin_RunStep). */
 void record_battle_result(ResultScreen *w) {
     BattleResult r;
 #ifdef VERSION_F1_US
@@ -7670,7 +7153,7 @@ void record_battle_result(ResultScreen *w) {
     memset(&r, 0, sizeof(r));
     r.unk6D = D_008B910C[0];
     memcpy(r.name, D_008B9110, 16);
-    get_stored_times(&r.time0, &r.time1);
+    Session_GetTimeAndScore(&r.time0, &r.time1);
     r.played = r.time0 != 0;
     r.unk1 = D_008B90A3[0];
     w->unkC = r.unk3 = gMatchEntryId[0];
@@ -7762,15 +7245,12 @@ typedef struct BattleResultF2 {
    way (boot flags 1, 2 or 8, or the online option at 0x25 set) reports no times and no game played; the report also
    holds two bytes from the game's match information and four counts of how full the send queue got
    (gMcsPeakQueueSize, gMcsSendPeaks).
-   Name: worked out from what it does.
 
    Code note: the start-up details are read as plain bytes and the player's state as a signed byte, as the original
    reads them.
 
    Runs at the login after an online game (LobbyLogin_RunStep), and when a player's state code is set
-   (MatchPlayer_SetStateByCode).
-   Games: File 2 only.
-   Versions: Japanese. */
+   (MatchPlayer_SetStateByCode). */
 void BattleResult_RecordF2(void *arg) {
     BattleResultF2 r;
     char handle[17];
@@ -7788,7 +7268,7 @@ void BattleResult_RecordF2(void *arg) {
     memset(&r, 0, sizeof(r));
     r.unk6D = D_008B910C[0];
     memcpy(r.name, D_008B9110, 16);
-    get_stored_times(&r.time0, &r.time1);
+    Session_GetTimeAndScore(&r.time0, &r.time1);
     r.played = r.time0 != 0;
     r.unk1 = D_008B90A3[0];
     /* A game started with one of these boot flags or the online option set reports no times. */
@@ -7869,17 +7349,14 @@ void BattleResult_RecordF2(void *arg) {
     }
 }
 #endif
-#undef get_stored_times
+#undef Session_GetTimeAndScore
 #undef MatchPlayer_GetState
 #undef get_network_auxiliary_flag_byte
 
 /* Says which kinds of account the player has (gAccountList, gAccountCount of them, 0x104 bytes each, the state at
    +0x100). Out: a number made of two parts added together: 1 when one has state 1 or 3, 2 when one has state 2 or 3
    (so 3 when both kinds are there, 0 when neither). What the states are is not known yet.
-   Called when the game chooses how to connect (choose_connection_mode).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Called when the game chooses how to connect (choose_connection_mode). */
 s32 AccountList_GetKinds(void) {
     u8 n = gAccountCount;
     s32 r = 0;
@@ -7903,10 +7380,7 @@ s32 AccountList_GetKinds(void) {
 
 /* Puts up a caption (a line of help text) as a small job that draws it each frame. In: a, the caption table; b, its
    place on screen; c, the cursor whose row picks the line (0 for line 0). Runs when a lobby screen with a help line
-   opens (the room details, the match details, the user name screens and others).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   opens (the room details, the match details, the user name screens and others). */
 void Caption_Spawn(s32 a, s32 b, void *c) {
     u8 *t = allocate_first_free_overlay_callback();
 
@@ -7923,10 +7397,7 @@ void draw_tagged_text_sized(f32 x, f32 y, f32 unk8, f32 a, f32 b, u8 *text);
 
 void draw_caption_text(u8, u8, u8);
 
-/* Each frame, draws a caption put up by Caption_Spawn: the line of its table that the cursor's row picks.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Each frame, draws a caption put up by Caption_Spawn: the line of its table that the cursor's row picks. */
 void Caption_DrawFromTable(u8 *w) {
     u8 *row = *(u8 **)(w + 0x10);
     u8 table = w[3];
@@ -7940,12 +7411,9 @@ void Caption_DrawFromTable(u8 *w) {
     draw_caption_text(table, w[0x38], idx);
 }
 
-/* Draws caption line index of table at place (its spot across and down from two small tables of places), in letters
-   22 pixels high. Nothing is drawn while captions are switched off (the lobby's caption switch is 0; Room_RequestLists
-   switches it on). Runs every frame for each caption on screen (Caption_DrawFromTable, RoomScreen_DrawCaption).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Draws caption line index of table at place (its spot across and down from two small tables of places), its lines 22
+   pixels apart. Nothing is drawn while captions are switched off (the lobby's caption switch is 0; Room_RequestLists
+   switches it on). Runs every frame for each caption on screen (Caption_DrawFromTable, RoomScreen_DrawCaption). */
 void draw_caption_text(u8 table, u8 place, u8 index) {
     if ((s8)D_0062E680[0] != 0) {
         draw_tagged_text_sized(D_005DE510[place][0], D_005DE514[place][0], 0.0f, 0.0f, 22.0f,
@@ -7954,8 +7422,6 @@ void draw_caption_text(u8 table, u8 place, u8 index) {
 }
 
 #ifdef VERSION_F2
-/* Games: File 2 only.
-   Versions: Japanese. */
 NetMenuPos D_005DF090[76] = {
     { 0, 0 }, { 440, 176 }, { 440, 216 }, { 40, 152 }, { 560, 152 }, { 424, 328 },
     { 208, 72 }, { 208, 112 }, { 208, 152 }, { 208, 192 }, { 208, 232 }, { 208, 272 },
@@ -7972,8 +7438,6 @@ NetMenuPos D_005DF090[76] = {
     { 432, 360 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 };
 #else
-/* Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
 NetMenuPos D_005DF090[62] = {
     { 0, 0 }, { 440, 176 }, { 440, 216 }, { 40, 152 }, { 560, 152 }, { 424, 328 },
     { 208, 72 }, { 208, 112 }, { 208, 152 }, { 208, 192 }, { 208, 232 }, { 208, 272 },
@@ -7995,22 +7459,17 @@ void draw_text_segments(s32, f32, f32);
 
 /* IsSjisLead: says whether byte c is the first of the two bytes of a Japanese character in Shift-JIS (the way the
    game stores Japanese text): 0x80 to 0x9F or 0xE0 to 0xFF. Out: 1 if it is. The text drawing and the keyboard ask
-   it for each letter, so a two-byte character is never cut in half.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   it for each letter, so a two-byte character is never cut in half. */
 static inline int IsSjisLead(s32 c) {
     u8 b = c;
 
     return (b >= 0x80 && b < 0xA0) || (b >= 0xE0 && b < 0x100);
 }
-/* Draws a text that may carry tags (codes inside the text that change colour or size) at x, y in the default size.
-   It draws up to 26 pieces, one run of same-style text each, and stops at the text's end. A text starting with a
-   Japanese character is not drawn (the tagged texts start with a tag). Runs every frame for each such text a lobby
-   screen shows (the account page, the mail view, the message boxes and others).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Draws a text that may carry tags (codes inside the text that change colour or size) at x, y in the default size. It
+   draws up to 26 lines and stops at the text's end. A text starting with a Japanese character is not drawn (the tagged
+   texts start with a tag). Runs every frame for each such text a lobby screen shows (the account page, the mail view,
+   the message boxes and others).
+   Name: from a fan's label list. */
 void draw_tagged_text_default_font(u8 *text, f32 x, f32 y, f32 unk8) {
     s32 i;
 
@@ -8038,10 +7497,7 @@ void draw_tagged_text_default_font(u8 *text, f32 x, f32 y, f32 unk8) {
 }
 
 /* The same as draw_tagged_text_default_font, with the letter size (a) and line height (b) given.
-   Called every frame by captions and room summaries.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called every frame by captions and room summaries. */
 void draw_tagged_text_sized(f32 x, f32 y, f32 unk8, f32 a, f32 b, u8 *text) {
     s32 i;
 
@@ -8068,15 +7524,12 @@ void draw_tagged_text_sized(f32 x, f32 y, f32 unk8, f32 a, f32 b, u8 *text) {
     }
 }
 
-/* Puts up the parts of one list page (id): the rows, cursors and labels in the page's two tables of parts, each at
-   its place from the table of places. Each part watches obj (the page's cursor) and gets the
-   two values given (its list number and the screen's piece group). Stops early when no free place is left for a
-   part.
+/* Puts up the parts of one list page (id): the rows, cursors and labels in the page's two tables of parts, each at its
+   place from the table of places. Each part watches obj (the page's cursor) and gets the two values given (its list
+   number, unk38, and the page's number of rows). Stops early when no free place is left for a part.
    Called when a list page opens (the account menu, the user name screens, the friend lists and others).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-void spawn_menu_widgets_from_table(s32 id, s32 unk38, void *obj, s32 unkB) {
+   Name: from the PAL server project's labels. */
+void spawn_menu_widgets_from_table(s32 id, s32 unk38, void *obj, s32 rowCount) {
     WidgetDef *d;
     NetWidget *o;
 
@@ -8091,8 +7544,8 @@ void spawn_menu_widgets_from_table(s32 id, s32 unk38, void *obj, s32 unkB) {
         o->x = D_005DF090[d->pos].x;
         o->y = D_005DF090[d->pos].y;
         o->unk10 = obj;
-        o->unkB = unkB;
-        o->unk30 = 1;
+        o->unkB = rowCount;
+        o->layer = 1;
     }
     for (d = D_005DF000[(u8)id]; d->kind >= 0; d++) {
         o = (NetWidget *)alloc_menu_widget_obj(d);
@@ -8104,18 +7557,16 @@ void spawn_menu_widgets_from_table(s32 id, s32 unk38, void *obj, s32 unkB) {
         o->x = D_005DF090[d->pos].x;
         o->y = D_005DF090[d->pos].y;
         o->unk10 = obj;
-        o->unkB = unkB;
-        o->unk30 = 1;
+        o->unkB = rowCount;
+        o->layer = 1;
     }
 }
 
-/* Takes a free place for a small job and fills it in from a part's description d: its kind, the function that runs
-   it each frame, and its page. Out: the job, or 0 when all places are in use. Runs for each piece a lobby screen
-   builds from a table (spawn_menu_widgets_from_table, Screen_MakeKindWidgets, create_overlay_layout_lists and
-   others).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Takes a free place for a small job and fills it in from a part's description d: its kind, the function that runs it
+   each frame, and its index (its row on the page). Out: the job, or 0 when all places are in use. Runs for each piece a
+   lobby screen builds from a table (spawn_menu_widgets_from_table, Screen_MakeKindWidgets, create_overlay_layout_lists
+   and others).
+   Name: from the PAL server project's labels. */
 u8 *alloc_menu_widget_obj(WidgetDef *d) {
     u8 *t = allocate_first_free_overlay_callback();
 
@@ -8126,7 +7577,7 @@ u8 *alloc_menu_widget_obj(WidgetDef *d) {
     t[1] = 1;
     F(s16, t, 0x22) = d->kind;
     F(void *, t, 0xC) = d->fn;
-    t[3] = d->chan;
+    t[3] = d->index;
     return t;
 }
 
@@ -8137,9 +7588,7 @@ void func_005511B0(NetWidget *);
    are told to close (gNetMenuPartsClose: 1 at once, 2 on the next frame). On page 8 only as many rows show as there
    are lobbies (gLobbyCount). In: w, the job (it holds its page and its row). The lobby's tables of screen pieces
    list it, so it runs every frame for each such row on screen.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void draw_choice_row(NetWidget *w) {
     s8 *page = w->unk10;
     NetListLine *line;
@@ -8152,12 +7601,12 @@ void draw_choice_row(NetWidget *w) {
         w->drawn = 0;
         switch (w->channel) {
         case 0x19:
-            w->unk30 = 0;
+            w->layer = 0;
         case 0:
         case 0xB:
         case 0x17:
         case 0x16:
-            w->unk34 = -0x1A;
+            w->depth = -0x1A;
             break;
         }
     case 1:
@@ -8182,7 +7631,7 @@ void draw_choice_row(NetWidget *w) {
                     ui_draw_set_color(0);
                     w->drawn = 0;
                 }
-                draw_lobby_text(line->x, line->y, line->align, line->text);
+                draw_lobby_text(line->x, line->y, line->layer, line->text);
             } else {
                 if (page[0] == w->index) {
                     w->drawn = 1;
@@ -8203,9 +7652,7 @@ void draw_choice_row(NetWidget *w) {
    scrolling list's cursor row and only rows up to the number of lobbies are drawn. On page 6 each row's text gets
    its number in the whole list (its row plus the list's first shown row, counted from 1).
    The lobby's tables of screen pieces list it, so it runs every frame for each such row on screen.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void draw_scrolled_choice_row(s8 *w) {
     char buf[80];
     s8 chosen;
@@ -8237,9 +7684,9 @@ void draw_scrolled_choice_row(s8 *w) {
             }
             if ((u8)w[2] == 6) {
                 sprintf(buf, D_005F2AF0, line->text, D_0062E676[0] + w[3] + 1);
-                draw_lobby_text(line->x, line->y, line->align, buf);
+                draw_lobby_text(line->x, line->y, line->layer, buf);
             } else {
-                draw_lobby_text(line->x, line->y, line->align, line->text);
+                draw_lobby_text(line->x, line->y, line->layer, line->text);
             }
         }
         break;
@@ -8249,38 +7696,35 @@ void draw_scrolled_choice_row(s8 *w) {
     }
 }
 
-/* the found players' rows at gNetAreaList */
-
-/* Widget_CbIconAnim: the moving picture beside a list page's rows (an orange marker; "Cb" is short for callback, a
-   job the lobby runs by itself every frame): shown only beside the row the cursor is on, its
-   picture stepping back one frame each frame (by fadeSpeed, in a loop of 64). It ends itself when the list parts are
-   told to close. The lobby's tables of screen pieces list it, so it runs every frame while such a page is up.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Widget_CbIconAnim: the moving picture beside a list page's rows (an orange marker; "Cb" is short for callback, a job
+   the lobby runs by itself every frame): shown only beside the row the cursor is on, its pattern sliding one dot a
+   frame, in a loop of 64: fade is the left edge of the part of the picture shown, and slideSpeed the slide. It ends
+   itself when the list parts are told to close. The lobby's tables of screen pieces list it, so it runs every frame
+   while such a page is up.
+   Name: from the PAL server project's labels. */
 void Widget_CbIconAnim(NetWidget *w) {
     s8 *page = w->unk10;
 
     switch (w->step) {
     case 0:
-        /* Step 0 (first frame): set the picture's colour and speed; runs on into step 1. */
+        /* Step 0 (first frame): set the picture's colour and slide; runs on into step 1. */
         w->step++;
         w->drawn = 0;
         w->flags |= 0x400;
         switch (w->channel) {
         case 0x19:
-            w->unk30 = 0;
+            w->layer = 0;
         case 0:
         case 0xB:
         case 0x17:
         case 0x16:
-            w->unk34 = -0x1A;
+            w->depth = -0x1A;
             break;
         }
         w->colour = 0xFF804000;
-        w->fadeSpeed = 1;
+        w->slideSpeed = 1;
     case 1:
-        /* Step 1, every frame: close when told to, else show the marker only beside the chosen row and step its
+        /* Step 1, every frame: close when told to, else show the marker only beside the chosen row and slide its
            picture. */
         if (gNetMenuPartsClose[0] == 2) {
             w->step = 2;
@@ -8292,13 +7736,13 @@ void Widget_CbIconAnim(NetWidget *w) {
                 w->drawn = 1;
             } else {
                 w->drawn = 0;
-                w->fade = 0;
+                w->picX = 0;
             }
             w->unk42 = 0;
             w->unk44 = 0x40;
             w->unk46 = 0x40;
-            w->fade = w->fade - w->fadeSpeed;
-            w->fade &= 0x3F;
+            w->picX = w->picX - w->slideSpeed;
+            w->picX &= 0x3F;
         }
         break;
     case 2:
@@ -8308,12 +7752,10 @@ void Widget_CbIconAnim(NetWidget *w) {
 }
 
 /* A label of a list page (w[3] picks which). Labels 0, 1, 9 and 10 are the page's fixed texts; labels 2 to 8 are the
-   names of the areas found (gNetAreaList), drawn only for as many as were found (gNetAreaCount). It also marks the
+   names of the areas found (gRoomRules), drawn only for as many as were found (gRoomRuleCount). It also marks the
    label shown when the page's cursor is on it.
    Runs every frame for each label of a list page.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void draw_choice_labels(s8 *w) {
     s8 *page = *(s8 **)(w + 0x10);
     NetListLine *line;
@@ -8341,13 +7783,13 @@ void draw_choice_labels(s8 *w) {
             case 9:
             case 0xA:
                 ui_draw_set_color((s8)line->unk2);
-                draw_lobby_text(line->x, line->y, line->align, line->text);
+                draw_lobby_text(line->x, line->y, line->layer, line->text);
                 break;
             default:
                 n = w[3] - 2;
-                if (n < gNetAreaCount[0]) {
+                if (n < gRoomRuleCount[0]) {
                     ui_draw_set_color((s8)line->unk2);
-                    draw_lobby_text(line->x, line->y, line->align, gNetAreaList[n].name);
+                    draw_lobby_text(line->x, line->y, line->layer, gRoomRules[n].name);
                 }
                 break;
             }
@@ -8367,8 +7809,8 @@ void draw_choice_labels(s8 *w) {
 /* Puts up a yes/no box for the lobby's ready-made message a, with its two answer cursors; b, the place of the
    answer the cursors follow, is handed to them. Runs when a lobby screen asks the player a yes/no question (the
    account menu, the mailbox, the save questions and others).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
+   Name: from a fan's label list.
+
    Versions: Japanese. File 2 uses other cursors for messages 0x86 and 0x88 (kind 1) and 0xAF (kind 2).
    Not in File 1's PAL release. */
 void create_modal_with_choice_cursor(s32 a, void *b) {
@@ -8389,11 +7831,9 @@ void create_modal_with_choice_cursor(s32 a, void *b) {
 void draw_tagged_text_modal(NetWidget *w);
 
 /* Puts up a box of the given kind with two answers: the box (drawn by the message box's own drawing job, for obj) and
-   its two answer cursors. Clears the box's answer (gModalCloseId to -1) first.
+   its two answer cursors. Clears the last box's answer (D_0062E66F) and any request to close (gModalCloseId) first.
    Called when the player deletes a saved member (SavedMembers_StepDelete).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void create_modal_with_payload(s32 kind, void *arg, void *obj) {
     u8 *t;
 
@@ -8419,9 +7859,7 @@ void update_modal_choice_cursor(s8 *);
 /* Puts up the two answer cursors of a box (pictures 0x77 and 0x78, the second marked as answer 1). Both run
    update_modal_choice_cursor. File 2 has its own copy in screen_widgets_f2.c. Runs when a yes/no box opens
    (create_modal_with_choice_cursor, create_modal_with_payload).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
     u8 *t;
     u8 k;
@@ -8456,9 +7894,7 @@ void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
 /* Puts up a box that shows a text with tags (codes in the text for colour and size), for example the server's news
    or a warning. Clears the box's answer first. In: kind, which box; arg, the text.
    Called when the server's news, a warning or the staff's message is shown.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void create_modal_for_tagged_text(u8 kind, void *arg) {
     u8 *t;
 
@@ -8479,9 +7915,7 @@ void create_modal_for_tagged_text(u8 kind, void *arg) {
 /* Says whether a box should close: when the close request (gModalCloseId) names this box's kind, or is 0x4C (close
    every box). Out: 1 to close.
    Called every frame by each box.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 s32 Widget_ChannelMatches(u8 *o) {
     s8 v = gModalCloseId[0];
     if (v == o[2]) {
@@ -8493,16 +7927,15 @@ s32 Widget_ChannelMatches(u8 *o) {
 void draw_tagged_text_default_font(u8 *, f32, f32, f32);
 s32 Widget_ChannelMatches(u8 *o);
 
-/* Each frame, draws the text of a box put up by create_modal_for_tagged_text, until it is asked to close. Kind 1 is
-   a private message: the sender's name is centred above the text. It ends itself when asked to close or when it has
-   no text. The text is kept in the box's own store of tagged text.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Each frame, draws the text of a box put up by create_modal_for_tagged_text, until it is asked to close. Kind 1 is the
+   staff's message: the sender's name is centred above the text. It ends itself when asked to close or when it has no
+   text. The text is kept in the box's own store of tagged text.
+   Name: from a fan's label list. */
 void draw_tagged_text_modal(NetWidget *w) {
     switch (w->step) {
     case 0:
-        /* Step 0 (first frame): show it; a private message notes it was seen (D_00639AC7). Close at once if asked. */
+        /* Step 0 (first frame): show it; the staff's message tells its countdown that the box is up
+           (D_00639AC7, which OverlayDialog_Countdown waits for). Close at once if asked. */
         w->step++;
         w->drawn = 1;
         if (w->channel == 1) {
@@ -8549,8 +7982,7 @@ void draw_tagged_text_modal(NetWidget *w) {
      its own colour
    It ends itself when every box is told to close (0x4C). File 2's tables of screen pieces list it, so it runs every
    frame while such a window is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
+
    Versions: Japanese. File 1's copy keeps the chosen row in another byte of the selection and places windows 3, 5
    and 8 differently. */
 void draw_id_and_handle_windowsF2(NetWidget *w) {
@@ -8574,11 +8006,11 @@ void draw_id_and_handle_windowsF2(NetWidget *w) {
         case 5:
         case 8:
         case 3:
-            w->unk34 = -0x1A;
-            w->unk30 = 0;
+            w->depth = -0x1A;
+            w->layer = 0;
             break;
         default:
-            w->unk30 = 1;
+            w->layer = 1;
             break;
         }
     case 1:
@@ -8672,10 +8104,7 @@ void draw_id_and_handle_windowsF2(NetWidget *w) {
 #endif
 
 /* Draws a list of texts, each with its own colour, size and place, up to the one marked last.
-   Called every frame by the friend lists and the mail list.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called every frame by the friend lists and the mail list. */
 void draw_text_items(DrawItem *e) {
     for (;;) {
         ui_draw_set_color(e->color);
@@ -8689,10 +8118,7 @@ void draw_text_items(DrawItem *e) {
 }
 
 /* Draws one text of a list at its colour, size and place, but with the words p in place of its own.
-   Called every frame by the friend lists.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Called every frame by the friend lists. */
 void draw_text_item(DrawItem *e, void *p) {
     ui_draw_set_color(e->color);
     ui_draw_set_size(e->size);
@@ -8701,9 +8127,7 @@ void draw_text_item(DrawItem *e, void *p) {
 
 /* Puts up a window's heading (draw_header_label) as a small job for page chan.
    Called when a screen of user names opens.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 void spawn_room_header_widget(s32 chan) {
     u8 *t = allocate_first_free_overlay_callback();
 
@@ -8721,9 +8145,7 @@ void release_overlay_callback_record(void *);
    marked as text (their heading number has the 0x8000 mark), a text the lobby keeps (not named yet) in letters
    30 pixels high at the top left. Runs as the small job spawn_room_header_widget makes. A page with no heading ends the
    job at once. File 2 has its own in room_header_f2.c.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void draw_header_label(u8 *obj) {
     NetWidget *w = (NetWidget *)obj;
     u16 id;
@@ -8743,7 +8165,7 @@ void draw_header_label(u8 *obj) {
         if ((u16)w->pic & 0x8000) {
             w->drawn = 0;
         }
-        w->unk34 = -0x1A;
+        w->depth = -0x1A;
     case 1:
         /* Step 1, every frame: draw the text heading. */
         if ((u16)w->pic & 0x8000) {
@@ -8760,9 +8182,7 @@ void draw_header_label(u8 *obj) {
 
 /* Turns on the dark layer behind the lobby's windows (gNetBlackOverlay), drawn by draw_overlay_pool_and_avatars.
    Called when the account choice or a user name screen opens; the picture behind the windows darkens.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void enable_special_black_overlay_pass(void) {
     gNetBlackOverlay[0] = 1;
 }
@@ -8772,9 +8192,7 @@ void ProgressBar_Draw(NetWidget *w);
 /* Puts up the progress bar shown while files download: two small jobs, the frame (0) and the bar (1). The bar starts
    at 0, and each finished part adds 100 / total (total, the number of parts). Runs when the room list starts
    downloading (consume_room_browse_results).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void create_progress_overlay(s32 total) {
     s32 i;
 
@@ -8797,9 +8215,7 @@ void create_progress_overlay(s32 total) {
 
 /* Takes the progress bar away: a value of 255 (over 200) makes both of its jobs end themselves.
    Called when the room list has been read (consume_room_browse_results).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 void progress_gauge_dismiss(void) {
     gNetFrontVars.progress = 255.0f;
 }
@@ -8807,12 +8223,8 @@ void progress_gauge_dismiss(void) {
 /* Each frame, draws one half of the progress bar: the frame (job 0), or the bar (job 1) as wide as the progress and
    the percentage under it in wide digits ("NN%"). Both end once the progress is 200 or more. Runs every frame while
    the progress bar is up (create_progress_overlay makes it).
-   Name: worked out from what it does.
 
-   Code note: the progress is read again after each change to the job, as the original does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Code note: the progress is read again after each change to the job, as the original does. */
 void ProgressBar_Draw(NetWidget *w) {
     char text[32];
     char zen[32];
@@ -8824,7 +8236,7 @@ void ProgressBar_Draw(NetWidget *w) {
     }
     switch (w->step) {
     case 0:
-        /* Step 0 (first frame): place the job from its table. It runs on into step 1. */
+        /* Step 0, every frame (nothing moves the step on): place the job from its table. It runs on into step 1. */
         w->drawn = 1;
         w->flags = 0x200;
         w->x = D_0023B590[w->channel].x;
@@ -8856,14 +8268,11 @@ void ProgressBar_Draw(NetWidget *w) {
 }
 
 /* Out: the place in File 1's work memory (gScreenWorkMem + 0x15540) where the lobby keeps the first file the login
-   downloads (Download_TakeList copies it there): 0x48-byte records with names, one a scenario entry (the login asks
-   for a personal record for each named one, 0 to 4), used by the functions below. "Profile" in the names is a guess
-   from before this was known. Runs whenever one of the record readers below, the character choice or the match
-   information needs the records.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-s32 resolve_session_profile_blob_workspace(void) {
+   downloads (Download_TakeList copies it there): 0x48-byte records with names, one a scenario entry (the login asks for
+   a personal record for each named one, 0 to 4), used by the functions below. Runs whenever one of the record readers
+   below, the character choice or the match information needs the records.
+   Name: from a fan's label list. */
+s32 LobbyScenario_GetRecords(void) {
     return gScreenWorkMem[0] + 0x15540;
 }
 
@@ -8874,11 +8283,11 @@ s32 func_001C1EC0(s32);
 /* Out: the name of record i, or 0 when there is none. The login asks for the personal records (scores) of every
    record that has a name.
    Called by the room screens and ranking lines when they show a record's name.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
+   Name: from a fan's label list.
+
    Versions: Japanese. File 2 makes the text itself, from two values the main program gives for i (two functions
    there, not named yet), into a text store of its own, for i up to 0xB. */
-char *resolve_profile_record_name(s8 i) {
+char *LobbyScenario_GetName(s8 i) {
     s32 name;
 
     if (i > 0xB) {
@@ -8892,13 +8301,13 @@ char *resolve_profile_record_name(s8 i) {
 /* Out: the name of record i, or 0 when there is none. The login asks for the personal records (scores) of every
    record that has a name.
    Called by the room screens and ranking lines when they show a record's name.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
+   Name: from a fan's label list.
+
    Versions: Japanese. File 2 makes the text itself, from two values the main program gives for i (two functions
    there, not named yet), into a text store of its own, for i up to 0xB.
    Not in the PAL release. */
-char *resolve_profile_record_name(s8 i) {
-    ObRec48 *r = (ObRec48 *)resolve_session_profile_blob_workspace();
+char *LobbyScenario_GetName(s8 i) {
+    ObRec48 *r = (ObRec48 *)LobbyScenario_GetRecords();
 
     if (r[i].unk44 >= 0) {
         return r[i].unk3;
@@ -8912,11 +8321,9 @@ typedef struct { u8 unk0[0x44]; s32 unk44; } ObRec48b;
 /* Out: the longer text of scenario record i (the record holds where it starts, in the text part of the file after
    0xE08 bytes of records), or 0 when it has none. The room summary draws it.
    Called by the room summary each frame (RoomSummary_DrawTexts).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-char *resolve_profile_record_resource(s8 i) {
-    ObRec48b *t = (ObRec48b *)resolve_session_profile_blob_workspace();
+   Name: from a fan's label list. */
+char *LobbyScenario_GetLongText(s8 i) {
+    ObRec48b *t = (ObRec48b *)LobbyScenario_GetRecords();
     char *text = (char *)t + 0xE08;
 
     return t[i].unk44 >= 0 ? text + t[i].unk44 : 0;
@@ -8925,11 +8332,9 @@ char *resolve_profile_record_resource(s8 i) {
 /* Out: the lobby area of scenario record i (its third byte) when the record is in use, else 0. The automatic room
    choice notes it as the lobby area before it enters a lobby.
    Called by the lobby list (LobbyList_Step).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-s8 read_profile_record_byte_two_when_valid(s8 i) {
-    LbEntry *e = (LbEntry *)(i * (s32)sizeof(LbEntry) + resolve_session_profile_blob_workspace());
+   Name: from a fan's label list. */
+s8 LobbyScenario_GetArea(s8 i) {
+    LbEntry *e = (LbEntry *)(i * (s32)sizeof(LbEntry) + LobbyScenario_GetRecords());
 
     if (e->key >= 0) {
         return e->unk2;
@@ -8940,21 +8345,21 @@ s8 read_profile_record_byte_two_when_valid(s8 i) {
 #ifdef VERSION_F2
 /* Out: the picture number of scenario record i (its second byte) when the record is in use, else 0.
    Called when a room's scenario picture is placed (place_scenario_icon_in_config, place_scenario_icon_in_summary).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
+   Name: from a fan's label list.
+
    Versions: Japanese. File 2 has no such byte and always answers 0. */
-s8 read_profile_record_byte_one_when_valid(s8 i) {
+s8 LobbyScenario_GetPicture(s8 i) {
     return 0;
 }
 #else
 /* Out: the picture number of scenario record i (its second byte) when the record is in use, else 0.
    Called when a room's scenario picture is placed (place_scenario_icon_in_config, place_scenario_icon_in_summary).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
+   Name: from a fan's label list.
+
    Versions: Japanese. File 2 has no such byte and always answers 0.
    Not in the PAL release. */
-s8 read_profile_record_byte_one_when_valid(s8 i) {
-    LbEntry *e = (LbEntry *)(i * (s32)sizeof(LbEntry) + resolve_session_profile_blob_workspace());
+s8 LobbyScenario_GetPicture(s8 i) {
+    LbEntry *e = (LbEntry *)(i * (s32)sizeof(LbEntry) + LobbyScenario_GetRecords());
 
     if (e->key >= 0) {
         return e->unk1;
@@ -8966,34 +8371,30 @@ s8 read_profile_record_byte_one_when_valid(s8 i) {
 /* Out: label i of the downloaded scenario file (32-byte texts from byte 0xDA8 on; what each label names is not known
    yet).
    Called by the play record page (PlayRecord_FillPage) and the message box drawing (func_005511B0).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-u8 *resolve_profile_label_record(s8 i) {
-    return (u8 *)resolve_session_profile_blob_workspace() + i * 32 + 0xDA8;
+   Name: from a fan's label list. */
+u8 *LobbyScenario_GetLabel(s8 i) {
+    return (u8 *)LobbyScenario_GetRecords() + i * 32 + 0xDA8;
 }
 
 /* Out: the downloaded scenario file's setting byte at 0xD83 (a signed value; what it sets is not known yet).
-   Called only by read_profile_signed_mode_byte.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
+   Called only by LobbyScenario_GetSetting.
+   Name: from a fan's label list.
+
    Versions: Japanese. File 2 has none and answers 0.
    Not in File 1's PAL release. */
-s32 read_profile_blob_signed_mode_byte(void) {
+s32 LobbyScenario_ReadSetting(void) {
 #ifdef VERSION_F2
     return 0;
 #else
-    return ((s8 *)resolve_session_profile_blob_workspace())[0xD83];
+    return ((s8 *)LobbyScenario_GetRecords())[0xD83];
 #endif
 }
 
-/* Out: the first byte of character i's list of picked scenario entries (12 bytes a character, in the save from byte
-   0x4154): the number of entries in the list.
+/* Out: the costume in which character i's run of scenarios began (the first byte of its 12-byte ClearRun, syssave.h, in
+   the save from byte 0x4154).
    Called when the character list keeps the picked character (CharList_RunTask).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-u8 read_session_selection_count(s32 i) {
+   Name: from a fan's label list. */
+u8 ClearRun_GetCostume(s32 i) {
     u8 *p = gSystemSave + i * 12;
     return p[0x4154];
 }
@@ -9012,9 +8413,7 @@ typedef struct {
    has an entry, -1 when it is empty.
    Called by the character list, the top menu's four lines and the character list's rows (CharList_RunTask,
    Menu_RunFourLines, func_00542270).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 s32 resolve_current_selection_entry(s8 i) {
     SlotList *e = &((SlotWork *)gSystemSave)->slots[i];
     u8 sel = ((SlotWork *)gSystemSave)->slots[i].sel;
@@ -9041,19 +8440,15 @@ typedef struct {
 
 /* Picks, at random, the next scenario entry for the chosen character's list, into the shared "picked scenario entry"
    byte (D_002F88B6, which the character choice reads back):
-     nothing chosen yet: the scenario number times 16 (the scenario's first entry)
-     the list's last step: one of the record's "last" entries
-     otherwise: one of the record's entries not chosen before (any of them when all were)
-   In: blob, the records (0x48 bytes each).
+     nothing chosen yet: the scenario number times 16 (the scenario's first entry) the list's last step: one of the
+     record's "last" entries otherwise: one of the record's entries not chosen before, or any of them when all were
+     @bug: that last pick leaves out the - 1 the others take off, so it gives the entry after the one listed. In: blob,
+     the records (0x48 bytes each).
    Runs when the player keeps a pick in the character choice, the character list or the room question
    (CharSelect_RunTask, CharList_RunTask, RoomSettings_AskReturn).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 /* Code note: the chosen entry's place is read from the list at each use, with no local copy, as the original
-   does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   does. */
 void Session_PickVariant(s32 blob) {
     s32 k;
     SlotList *e;
@@ -9066,7 +8461,7 @@ void Session_PickVariant(s32 blob) {
     s8 left[16];
 
     /* The slot list for the room's choice. */
-    k = get_selected_room_field(0);
+    k = Lobby_GetGameStartValue(0);
     e = &((SlotWork *)gSystemSave)->slots[k];
     if (e->sel == 0) {
         r = D_00306645[0] << 4;
@@ -9099,23 +8494,17 @@ void Session_PickVariant(s32 blob) {
     D_002F88B6[0] = r;
 }
 
-/* Out: the first entry of character i's list of picked scenario entries (the fourth of its 12 bytes), as a signed
-   value.
-   Called every frame by the character list's rows (func_00542270), which show it as a count.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-s8 read_first_selection_entry_signed_byte(s8 i) {
+/* Out: how many runs of scenarios character i has finished (the fourth byte of its ClearRun, syssave.h).
+   Called every frame by the character list's rows (func_00542270), which show it.
+   Name: from a fan's label list. */
+s8 ClearRun_GetFinished(s8 i) {
     return ((s8 *)(gSystemSave + i * 12))[0x4157];
 }
 
 void ui_draw_set_color(s16);
 
 /* Sets the colour of the lobby's next texts to colour number kind. (The switch hands every number on unchanged.)
-   Called by the message box drawing each frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Called by the message box drawing each frame. */
 void set_lobby_text_colour(s32 kind) {
     s32 colour;
 
@@ -9135,18 +8524,14 @@ void set_lobby_text_colour(s32 kind) {
 
 /* Sets the lobby's letter size to 20 by 20 dots.
    Called by the message box drawing each frame.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void set_text_cell_20(void) {
     set_font_glyph_sizes(0x14, 0x14);
 }
 
 /* Does nothing and answers 0: an empty hook of the on-screen keyboard.
    The on-screen keyboard calls it.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 Softkey_free_0(void) {
     return 0;
 }
@@ -9154,9 +8539,7 @@ s32 Softkey_free_0(void) {
 #ifndef VERSION_F2   /* File 2's Softkey_free_1 is its own copy, in soft_keyboard_steps_f2.c */
 /* Does nothing and answers 0: an empty hook of the on-screen keyboard. File 2's copy is in soft_keyboard_steps_f2.c.
    The on-screen keyboard calls it every frame.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 Softkey_free_1(void) {
     return 0;
 }
@@ -9165,8 +8548,7 @@ s32 Softkey_free_1(void) {
 /* Gets the on-screen keyboard ready: notes where the keyboard's work is (lpSKey, the keyboard code's pointer to it)
    and clears one of its marks. Runs when the online screens start (FrontEnd_Reset, FrontEnd_Setup and the network
    settings screens).
-   Name: worked out from what it does.
-   Games: Both games.
+
    Versions: Japanese. File 2 also sets the USB keyboard's key repeat (after 20 frames, then every 4 frames) and
    empties what it has typed so far.
    Not in File 1's PAL release. */
@@ -9193,9 +8575,7 @@ typedef struct { u8 unk0[0x1C]; u32 repeatKeys; s8 repeatWait; } NetPadRepeat;
    and the keyboard's buttons count (the button numbers in 0xF0CFF: the four directions on the pad and the stick,
    confirm, cancel and the buttons numbered 0x40, 0x80, 0x400 and 0x800). Runs every frame the on-screen keyboard reads
    the buttons (SoftKeyboard_move, sk_moji_input and others).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 u32 sk_key_repeat(u32 held, u32 trig) {
     u32 r = trig & F2_WEST(0xF0CFF, 0xF0EDF);
 
@@ -9224,9 +8604,7 @@ u32 sk_key_repeat(u32 held, u32 trig) {
    while the cursor is on the letters). While a USB keyboard is used, its key is typed instead (hk_kbd_input_sub).
    In: key, the key. Runs when a key of the on-screen keyboard is pressed or a USB key is typed (SoftKeyboard_move,
    hk_kbd_input and the keys that add dakuten marks).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00209B80 (the code of sk_cmd_input; calls sk_key_repeat, sk_moji_input, hk_kbd_input_sub,
 // sk_yn_kigou_func)
 // Games: Both games.
@@ -9262,7 +8640,7 @@ typedef struct { u8 unk0[0xC]; NetReibunText *unkC; } NetReibunRef;
    cursor after it, with the confirm sound. First it accepts any kana still being converted.
    Runs when the player picks a phrase on the on-screen keyboard.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: File 2 only.
+
    Versions: Japanese. File 2 plays sound 5 and types nothing when the phrase is empty. */
 void sk_reibun_input(void) {
     char text[256];
@@ -9289,9 +8667,7 @@ void sk_reibun_input(void) {
    cursor after it, with the confirm sound. First it accepts any kana still being converted.
    @bug: it copies the phrase without checking that there is one; File 2 checks and plays sound 5 instead.
    Runs when the player picks a phrase on the on-screen keyboard.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void sk_reibun_input(void) {
     char text[256];
     s32 n;
@@ -9309,10 +8685,7 @@ void sk_reibun_input(void) {
 
 /* A mark beside a list row, as a small job: shown beside every row except the one the cursor is on. On page 6 (the
    lobby list) it is also hidden for rows past the last lobby. It ends itself when the list parts are told to close.
-   Runs every frame for each row of a list page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs every frame for each row of a list page. */
 void show_unchosen_entry_marker(s8 *w) {
     s8 *page = *(s8 **)(w + 0x10);
 
@@ -9367,8 +8740,8 @@ void show_unchosen_entry_marker(s8 *w) {
      0x20 always shown; others by the page's cursor against the list's length
    (The lists' places in the front end's work are named in the code below by their addresses.)
    It ends itself when the list parts are told to close.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
+   Name: from a fan's label list.
+
    Versions: Japanese. File 2 adds lists 0x22 and 0x23, which take their place and length from a list window
    (NetF2Dialog).
    Not in File 1's PAL release. */
@@ -9388,7 +8761,7 @@ void ChoiceArrow_Step(NetWidget *w) {
         w->unk8 = 0x14;
         w->unk9 = 0;
         *(s8 *)&w->unkA = -1;
-        w->fadeSpeed = 0;
+        w->pulseAngle = 0;
         w->flags |= 0x80;
         /* fallthrough */
     case 1:
@@ -9479,7 +8852,7 @@ void ChoiceArrow_Step(NetWidget *w) {
         case 0x20:
             break;
         case 0x21:
-            w->unk30 = 0;
+            w->layer = 0;
             /* fallthrough */
         default:
             cur = page[0];
@@ -9493,15 +8866,15 @@ void ChoiceArrow_Step(NetWidget *w) {
             }
             break;
         }
-        /* The pulse: an angle that turns a little each frame. unk9 set restarts it at full brightness. Two pi turns
-           the angle into radians for flSin. */
-        *(u16 *)&w->fadeSpeed += 0x400;
-        *(u16 *)&w->fadeSpeed &= 0x7FFF;
+        /* The pulse: slideSpeed is used as an angle that turns a little each frame. unk9 set restarts it at full
+           brightness. Two pi turns the angle into radians for flSin. */
+        *(u16 *)&w->pulseAngle += 0x400;
+        *(u16 *)&w->pulseAngle &= 0x7FFF;
         if (w->unk9 != 0) {
-            w->fadeSpeed = 0x4000;
+            w->pulseAngle = 0x4000;
             w->unk9 = 0;
         }
-        s = flSin(kTwoPi * (s32)*(u16 *)&w->fadeSpeed / 65536.0f);
+        s = flSin(kTwoPi * (s32)*(u16 *)&w->pulseAngle / 65536.0f);
         w->colour &= 0xFFFFFF;
         w->colour |= (u32)(255.0f * s) << 24;
         break;
@@ -9517,10 +8890,7 @@ void run_popup_menu_cursor();
    connection checks are on, the screen allows it (it notes that this frame), no pop-up is open, the on-screen
    keyboard is closed, the frames in which presses are ignored are over (eatFrames is 0), and the menu has items for
    this screen. It puts up the menu's two parts (both run by run_popup_menu_cursor) and marks the pop-up open (byte
-   0x42C of the work). Runs every frame from FrontEnd_RunFrame, after the screen.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   0x42C of the work). Runs every frame from FrontEnd_RunFrame, after the screen. */
 void open_popup_menu_on_button(s8 *w) {
     u8 *list = select_popup_menu_items();
     u8 *arrow;
@@ -9562,9 +8932,7 @@ void open_popup_menu_on_button(s8 *w) {
    10); 6 and 7 start no motion. In: w, the character; kind, the action (the numbers
    dispatch_eight_lobby_avatar_action_modes runs).
    Called when the player's lobby character walks, shows text or stands.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void set_avatar_action(s8 *w, s32 kind) {
     w[0x54F] = kind;
     w[9] = 0;
@@ -9604,12 +8972,11 @@ void MessageBox_Run();
 void clear_overlay_callback_pool(void);
 void ServerMessageBox_Run(s8 *w);
 /* Carries out the pop-up menu item the player chose (byte 0x42D) and closes the menu:
-     1 back to the lobby (screen 11)  2 member page  3 user search  4 mailbox  5, 10 a notice  6 a yes/no question
-     8, 9 pages 6 and 7  11 front end screen 2  12 a message box
-   A notice, question or message box keeps the pop-up marked open (byte 0x42C) until it ends.
+     1 back to the lobby (screen 11)  2 member page  3 user search  4 mailbox  5, 10 a notice  6 a yes/no question 8, 9
+     pages 6 and 7  11 end the session (screen 6, reason 2)  12 a message box A notice, question or message box keeps
+     the pop-up marked open (byte 0x42C) until it ends.
    Runs once, when the player confirms an item (run_popup_item_if_chosen).
-   Name: worked out from what it does.
-   Games: File 2 only.
+
    Versions: Japanese. File 1 opens the member page, search and mailbox through set_screen_page_1,
    reset_frontend_phases_and_set_mode_two and FrontEnd_SetMode3; File 2 through MemberPage_Open,
    UserSearch_OpenFromMenu and Mailbox_Open, and its message box is ServerMessageBox_Run. */
@@ -9647,7 +9014,7 @@ void run_chosen_popup_item(s8 *w) {
         set_screen_page_7(w);
         break;
     case 11:
-        enter_screen_mode(2);
+        ConnEnded_Open(2);
         break;
     case 12:
         w[0x42C] = 1;
@@ -9660,12 +9027,11 @@ void run_chosen_popup_item(s8 *w) {
 }
 #else
 /* Carries out the pop-up menu item the player chose (byte 0x42D) and closes the menu:
-     1 back to the lobby (screen 11)  2 member page  3 user search  4 mailbox  5, 10 a notice  6 a yes/no question
-     8, 9 pages 6 and 7  11 front end screen 2  12 a message box
-   A notice, question or message box keeps the pop-up marked open (byte 0x42C) until it ends.
+     1 back to the lobby (screen 11)  2 member page  3 user search  4 mailbox  5, 10 a notice  6 a yes/no question 8, 9
+     pages 6 and 7  11 end the session (screen 6, reason 2)  12 a message box A notice, question or message box keeps
+     the pop-up marked open (byte 0x42C) until it ends.
    Runs once, when the player confirms an item (run_popup_item_if_chosen).
-   Name: worked out from what it does.
-   Games: File 1 only.
+
    Versions: Japanese. File 1 opens the member page, search and mailbox through set_screen_page_1,
    reset_frontend_phases_and_set_mode_two and FrontEnd_SetMode3; File 2 through MemberPage_Open,
    UserSearch_OpenFromMenu and Mailbox_Open, and its message box is ServerMessageBox_Run.
@@ -9703,7 +9069,7 @@ void run_chosen_popup_item(s8 *w) {
         set_screen_page_7(w);
         break;
     case 11:
-        enter_screen_mode(2);
+        ConnEnded_Open(2);
         break;
     case 12:
         w[0x42C] = 1;
@@ -9721,9 +9087,7 @@ void run_chosen_popup_item(s8 *w) {
    them works on a USB keyboard, see input_pressed) closes it with the back sound, and 8 frames later the pop-up is
    done.
    Runs every frame while the notice is up (run_chosen_popup_item starts it).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 void msgbox_task_notice(s8 *w) {
     switch (w[0x430]) {
     case 0:
@@ -9745,7 +9109,7 @@ void msgbox_task_notice(s8 *w) {
         break;
     case 2:
         /* Step 2: a button closes it. */
-        if (input_pressed(0x8010) != 0) {
+        if (input_pressed(F2_WEST(0x8010, 0x8200)) != 0) {
             w[0x430]++;
             w[0x431] = 8;
             request_modal_close_by_id_or_all_marker(0x4C);
@@ -9766,9 +9130,7 @@ void msgbox_task_notice(s8 *w) {
    it moves to the answer the box's cursor is on (each answer's place from a small table). The second cursor (its
    "second" mark set) is a green shine that slides along. It ends itself when its box closes. Runs every frame while
    a yes/no box is up.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from a fan's label list. */
 void update_modal_choice_cursor(s8 *w) {
     s8 *page = *(s8 **)(w + 0x10);
 
@@ -9812,29 +9174,27 @@ void update_modal_choice_cursor(s8 *w) {
    The levels sort the members by a value of their play records against the game's three limits (what the values
    and limits stand for is not known yet).
    Called when the game reads the match information before a game (TakeMatchInfo, reread_match_info).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 s8 classify_member_field(u8 *w, u8 *limits, s8 n, s8 mode) {
     u8 slot[US_F1(0xD4, 0xD0)];
     s8 least = 3;
     s32 i = 0;
-    u16 *limit;
-    s8 count;
+    u16 *value;
+    s8 level;
     s32 j;
 
-    limit = (u16 *)(slot + 0x3C) + mode % 16;
+    value = (u16 *)(slot + 0x3C) + mode % 16;
     for (; i < n; w += US_F1(0x3B0, 0x3A8), i++) {
         memset(slot, 0, US_F1(0xD4, 0xD0));
         memcpy(slot, w + US_F1(0x2A4, 0x29C), US_F1(0xD4, 0xD0));
-        count = 0;
+        level = 0;
         for (j = 0; j < 3; j++) {
-            if (((s8 *)limits)[j + BY_GAME(0xD80, F2_WEST(0x258, 0x12E8))] <= *limit) {
-                count = j + 1;
+            if (((s8 *)limits)[j + BY_GAME(0xD80, F2_WEST(0x258, 0x12E8))] <= *value) {
+                level = j + 1;
             }
         }
-        if (least > count) {
-            least = count;
+        if (least > level) {
+            least = level;
         }
     }
     return least;
@@ -9842,10 +9202,7 @@ s8 classify_member_field(u8 *w, u8 *limits, s8 n, s8 mode) {
 
 /* Draws the pop-up menu: its items, the one under the menu's cursor highlighted, and two lines of help for item n at
    the bottom.
-   Runs every frame while the pop-up menu is open (run_popup_menu_cursor).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs every frame while the pop-up menu is open (run_popup_menu_cursor). */
 void draw_popup_menu_and_help(u8 n) {
     s32 i;
     u8 *list;
@@ -9886,10 +9243,7 @@ void read_markup_tags(NetTextSeg *);
    text (tag 4 BR, 8 END or 9 LF, by their numbers in the tag list), and notes the end of the text
    (gNetTextDraw.end). Out: the place after the last piece.
    Runs every frame for each line of a tagged text the lobby draws (draw_tagged_text_default_font,
-   draw_tagged_text_sized).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   draw_tagged_text_sized). */
 s32 split_text_into_segments(void) {
     NetTextSeg *seg;
     NetTextSeg *last;
@@ -9930,7 +9284,7 @@ s32 split_text_into_segments(void) {
                     seg->len = 1;
                     seg++;
                 } else {
-                    /* A two-byte Japanese character joins the current piece. */
+                    /* Any other one-byte letter joins the current piece. */
                     gNetTextDraw.text += 1;
                     last->len += 1;
                 }
@@ -9975,10 +9329,7 @@ s32 split_text_into_segments(void) {
    the line's alignment (5 centred, 6 left, 7 right, in a box 396 dots wide). Nothing is drawn once the text has
    ended (end 2). In: n, unused; sizeArg, a letter size (0: the tags' size); lineArg, a line height (0: the size's
    own).
-   Runs every frame for each line of a tagged text, right after split_text_into_segments.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs every frame for each line of a tagged text, right after split_text_into_segments. */
 void draw_text_segments(s32 n, f32 sizeArg, f32 lineArg) {
     NetTextSeg *seg;
     s32 i;
@@ -10080,20 +9431,14 @@ void draw_text_segments(s32 n, f32 sizeArg, f32 lineArg) {
 }
 
 #ifndef VERSION_F2
-/* The items of the plaza's menu while it is in step 5.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* The items of the plaza's menu while it is in step 5. */
 u8 D_005D62E8[11] = { 7, 3, 5, 10, 12, 11, 6, 7, 7, 7, 7 };
 
-/* The numbers 1, 1 and 2 as text. No code uses this list.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* The numbers 1, 1 and 2 as text. No code uses this list. */
 char *D_005DF188[3] = { D_005F2AF8, D_005F2AF8, D_005F2B00 };
 #endif
 
-/* A text this file uses.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* A text this file uses. */
 #ifdef VERSION_F2
 char f2_D_005F1268[] = "%s %s";
 #endif

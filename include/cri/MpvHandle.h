@@ -1,7 +1,6 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* include/cri/MpvHandle.h - the MPEG video decoder handle of CRI libmpv (MPV) and the calls that take it.
  *
  * MPV handles are 0x440-byte records in a pool (mpvlib_InitObjTbl). The

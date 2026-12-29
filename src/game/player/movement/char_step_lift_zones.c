@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > player > movement > char_step_lift_zones.c */
-/* Player movement: going up and down on a "lift floor" (steps 0xF, 0x10 and 0x34 of the normal action).
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Player movement: going up and down on a "lift floor" (steps 0xF, 0x10 and 0x34 of the normal action). */
 
 #include "common.h"
 #include "ver.h"
@@ -36,11 +33,7 @@
    Zone_CheckLiftFloor says what lies ahead that way: 0 nothing (stop: step 0x34, standing on the lift floor), 1 more of
    the lift floor (keep going: step 0xF moving forward along it, 0x10 moving back), 2 the end (forward: step 0x35,
    stepping off at the far end; back: act on the zone touched), 3 (forward only) step 0x63 (another way off; what the
-   player sees there is not known yet). Steps 0xF and 0x10 look only when their piece 3 is reached.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   player sees there is not known yet). Steps 0xF and 0x10 look only when their piece 3 is reached. */
 s32 Char_StepLiftZones(DrawObjFull *o) {
     u32 f;
 

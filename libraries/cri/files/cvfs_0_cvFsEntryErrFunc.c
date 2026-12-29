@@ -2,15 +2,12 @@
 /* BOTH GAMES | libraries > cri > files > cvfs_0_cvFsEntryErrFunc.c */
 /* CRI file system (CVFS): registering the user's error function.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_cvfs.h"
 
 /* Registers the game's function for file-layer errors and a value handed to it; 0 takes it out. The sound library's
    disc and developer's-computer set-ups (ADXPS2_SetupDvdFs, ADXPS2_SetupHostFs) call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cvfs.c cvFsEntryErrFunc
 void cvFsEntryErrFunc(CvFsErrFn func, void *obj) {
     if (func == 0) {

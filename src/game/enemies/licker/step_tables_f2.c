@@ -1,11 +1,8 @@
 /* FILE 2 ONLY | game > enemies > licker > step_tables_f2.c */
 /* The licker's step tables, File 2. Each frame it runs one function: gLickerActions picks its action by act[0], and
-   that action's table picks the step by act[1]. func_ names are steps not turned into C yet.
+   that action's table picks the step by act[1].
 
-   The table names are worked out from what each holds.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   The table names are worked out from what each holds. */
 #include "licker_steps.h"
 
 /* The actions: 0 set-up, 1 moving, 2 attacking, 3 hurt, 4 down, 5 hidden. */

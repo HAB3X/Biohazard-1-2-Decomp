@@ -6,14 +6,16 @@
 
 extern u32 D_00239F78[2]; /* DMA addresses of the two packet buffers */
 extern u8 D_002C0FC0[0x24170];
+#if defined(VERSION_F1_PAL) || defined(VERSION_F2_PAL)
+extern u8 D_0029CE40[0x48170];
+#else
 extern u8 D_0029CE40[0x24170];
+#endif
 extern char *D_00216C20[]; /* font file names */
 extern s32 gFrameCallbackCount;
 extern u8 D_48C024[]; /* (SUBMAIN.BIN) */
 extern char D_00231CB8[]; /* "<p >" */
 extern char D_00231CC0[]; /* "<c >" */
-/* utf82unicode: the library copy at lib/sf3/.../knjsub_scan.c (flfntGetUTF8 in Auto Modellista): the character at
-*str, moving str on; -1 for a bad sequence. */
 extern u32 D_00216980[]; /* colours for <c n> */
 extern u32 D_0021699C[]; /* default colour */
 u32 sjis2jis_nec(u32 sj);
@@ -27,7 +29,7 @@ typedef struct {
 s32 encoding;
 s32 glyphSize;
 s32 packed;
-s32 unk14;
+s32 unkC;
 s32 uploadBytes;
 u8 *clutData;
 s32 cluts;
@@ -70,7 +72,7 @@ extern FontInfo D_00216A80[];
 extern TextLines gTextLines;
 extern DebugFont gDebugFont;
 #ifdef VERSION_F2
-extern s32 D_0024AD48; /* the second font's memory handle */
+extern s32 gSecondFontMemory; /* the second font's memory handle */
 extern char *D_0021C4E0[]; /* font file names */
 #endif
 

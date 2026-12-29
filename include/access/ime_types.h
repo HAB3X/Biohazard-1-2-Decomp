@@ -4,9 +4,7 @@
    dictionary and offers the player a list of words to pick from. The struct and member names are Monster Hunter's
    (MH1, which has the same library); members MH1 left as raw offsets are named here where the code shows their use.
    A member still called xNN is one no function in the tree reads.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #ifndef ACCESS_IME_TYPES_H
 #define ACCESS_IME_TYPES_H
 

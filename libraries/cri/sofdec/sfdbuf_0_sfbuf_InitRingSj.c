@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdbuf_0_sfbuf_InitRingSj.c */
 /* CRI Sofdec buffers (SFBUF): setting up a ring buffer.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdbuf.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 
 int sfbuf_CreateSj(SfdBufInf *inf, char *data, int size, int extra);
@@ -13,9 +12,7 @@ void sfbuf_SetSupSj(SfdBufRing *body, void *src, SfdBufEnt *ent, int flag);
 /* Sets up one ring area with its pipe. An area of size 0 gets no pipe and is marked kind 4 (waiting for the game to
    supply one, through SFBUF_SetSupplySj); otherwise a pipe is made over its memory and it is marked kind 5 (its own
    memory). Out: 0, or -1 when the pipe cannot be made. SFBUF_InitHn calls it for areas 0 to 2.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c sfbuf_InitRingSj
 int sfbuf_InitRingSj(SfdBufEnt *ents, char **areas, int *sizes, int index, int extra) {
     SfdBufInf inf;

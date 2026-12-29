@@ -2,9 +2,7 @@
 /* A simple way of handing out memory, used for things that are all thrown away together (a level's data, a menu's
    pictures). One block is used up from its bottom and from its top. Nothing is given back piece by piece: a "frame"
    notes how far the block was used at some moment, and going back to the frame frees everything taken since. ("fms"
-   is Capcom's prefix for it.)
-   Games: Both games.
-   Versions: Japanese. */
+   is Capcom's prefix for it.) */
 #include "system.h"
 
 #define ALIGN_UP(x, a) (~((a) - 1) & ((x) + (a) - 1))
@@ -14,9 +12,7 @@
    Out: always 1.
    Runs at start-up, when the engine sets up its working memory (system_work_init), and when a motion set is built
    from a file (plCreateMotionSetFromAAN).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x001831C0
 // src: MH1-SYM 0x0016ABB0
 s32 fmsInitialize(LinearHeap *heap, u32 mem, u32 size, s32 align) {
@@ -35,9 +31,7 @@ s32 fmsInitialize(LinearHeap *heap, u32 mem, u32 size, s32 align) {
    when the block has no room.
    The game uses it when it builds a character's motions from a file (the plCreateFcurveDataAAN loaders) and through
    flAllocMemory for the front menus' memory.
-   Name: from Auto Modellista's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Auto Modellista's symbols. */
 u32 fmsAllocMemory(LinearHeap *heap, u32 size, s32 fromTop) {
     u32 p;
 
@@ -58,9 +52,7 @@ u32 fmsAllocMemory(LinearHeap *heap, u32 size, s32 fromTop) {
    heap, the block's notes; slot, 0 for the bottom end or 1 for the top; mark, where to keep the note. Out: always 1.
    Runs through flGetFrame, before the game loads a model's parts or opens a front menu, so it can throw them away
    later in one go.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0016AC90
 s32 fmsGetFrame(LinearHeap *heap, s32 slot, u32 *mark) {
     /* Note the end in use (the bottom one for slot 0, the top for 1) and which end it is.
@@ -74,9 +66,7 @@ s32 fmsGetFrame(LinearHeap *heap, s32 slot, u32 *mark) {
 /* fmsReleaseFrame: goes back to a note made by fmsGetFrame, freeing everything taken from that end since (fms: frame
    memory allocator). In: heap, the block's notes; mark, the note.
    Runs through flReleaseFrame, when a model's parts or a front menu's memory is thrown away.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0016ACB0
 void fmsReleaseFrame(LinearHeap *heap, u32 *mark) {
     (&heap->lo)[mark[1]] = mark[0];     /* Code note: read as a pair by number, as in fmsGetFrame */

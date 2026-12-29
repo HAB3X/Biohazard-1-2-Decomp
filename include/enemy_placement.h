@@ -32,7 +32,7 @@ typedef struct {
     s16 yaw;
     u8 pad94[VER(0x54A, 0x546) - 0x94];
     u16 moveFlags;
-    u8 pad54C[VER(0xB38, 0xB50) - (VER(0x54A, 0x546) + 2)];
+    u8 pad54C[ENM_VER(0xB38, 0xB50) - (VER(0x54A, 0x546) + 2)];
     s8 scriptStep;
     u8 padB39[3];
     u32 scriptFlags;
@@ -64,7 +64,7 @@ void Char_DataLoadHook();
 void Leechman_UpdatePulses(DrawObjFull *t);
 
 void ScriptedEnemy_Update(CutsceneActor *a);
-Thing *Enemy_AllocModelNode(u8 slot, u8 kind, u8 def,
+Thing *Enemy_CreateForMessage(u8 slot, u8 kind, u8 def,
         u8 form);
 
 #endif

@@ -10,7 +10,7 @@
 #include "object.h"
 
 extern char *D_0023B1A8[2];
-extern u8 *D_0023BFC0;
+extern u8 *gItemTextFile;
 extern s32 D_0023BFC8;
 extern s32 D_0023BFCC;
 extern u8 *D_0023BFD0;
@@ -53,8 +53,8 @@ void clear_position_records(void);
 void clear_position_records_f2(void);
 void clear_text_window(void);
 s32 close_menu_if_not_usable(void);
-char * copy_file_description_text(s32 id);
-char * copy_file_title_text(s32 id);
+char * SpecialItem_CopyDescriptionF2(s32 id);
+char * SpecialItem_CopyNameF2(s32 id);
 void copy_map_room_name(void *dest);
 u8 * copy_special_item_description(s32 n);
 s32 count_found_files(void);
@@ -73,7 +73,7 @@ u8 * SpecialItem_CopyName(s32 n);
 void Menu_DrawItemPageText(void);
 void Menu_DrawPlayerItems(s32 player, s32 slot);
 s32 func_006BBCB0(void);
-u8 * get_first_screen_pack(void);
+u8 * SpecialItem_GetMessages(void);
 u8 * get_item_cell_text(s32 a);
 void init_files_background(s32 a, u8 *img, s32 count, s32 tbp, s32 size);
 void list_room_map_parts(s32 room, s32 *parts);
@@ -91,7 +91,7 @@ void register_menu_draw(void);
 void remove_first_position_record_id(s32 id);
 void reset_files_background_tint(void);
 void reset_ui_state_for_previous_subpage(void);
-s32 scenario_silences_map_close(void);
+s32 Scenario_HasNoMap(void);
 void send_item_icon_packets(void);
 void set_item_message(void *src, s32 v);
 void show_item_use_message(u8 *o, u8 mode);
@@ -239,16 +239,16 @@ char **get_button_hint_text(void); /* the button names */
 char **get_in_game_options_text(void); /* the row labels and setting names */
 char *get_plain_yes_no_label_unchecked(s32 n);
 #else
-extern UiSprite D_006FF1F0[]; /* the screen's frame sprites */
-extern UiSprite D_006FF350[]; /* the same frame in the layout used when the session mode is 1 */
-extern s16 D_006FF4B0[][2]; /* where each of the seven row labels is drawn */
+extern UiSprite gOptionsPageFrame[]; /* the screen's frame sprites */
+extern UiSprite gOptionsPageFrameOnline[]; /* the same frame in the layout used when the session mode is 1 */
+extern s16 gOptionsLabelSpots[][2]; /* where each of the seven row labels is drawn */
 extern char *D_006FF4D0[]; /* the row labels */
-extern s16 D_006FF4F0[]; /* positions of the controller layout lines and the vibration value */
-extern s16 D_006FF4F2[]; /* its second entry */
-extern s16 D_006FF510[]; /* positions of the values of the other rows */
-extern s16 D_006FF512[]; /* its second entry */
+extern s16 gOptionsLayoutSpots[]; /* positions of the controller layout lines and the vibration value */
+extern s16 gOptionsLayoutSpotsY[]; /* its second entry */
+extern s16 gOptionsValueSpots[]; /* positions of the values of the other rows */
+extern s16 gOptionsValueSpotsY[]; /* its second entry */
 extern char *D_006FF530[]; /* the button names */
-extern u8 D_006FF540[][3]; /* the three button names of each controller layout */
+extern u8 gOptionsLayoutButtons[][3]; /* the three button names of each controller layout */
 extern char *D_006FFE90[]; /* the five lines of the quit question */
 extern char D_0070DEA0[]; /* the layout line, its letter filled in at index 5 */
 extern char D_0070DEA8[]; /* the vibration label */
@@ -257,16 +257,16 @@ extern char D_0070DEC0[]; /* vibration off */
 extern char D_0070DEC8[]; /* sound: stereo */
 extern char D_0070DED0[]; /* sound: mono */
 extern char D_0070DEE0[]; /* the music volume label */
-extern char D_0070DEF0[]; /* a plain number */
+extern char kFmtOptionNumber[]; /* a plain number */
 extern char D_0070DEF8[]; /* the sound effects volume label */
-extern char D_0070DF08[]; /* brightness at its default */
-extern char D_0070DF10[]; /* brightness above the default */
-extern char D_0070DF18[]; /* screen X offset at zero */
-extern char D_0070DF20[]; /* screen X offset to the right */
-extern char D_0070DF28[]; /* screen X offset to the left */
-extern char D_0070DF30[]; /* screen Y offset at zero */
-extern char D_0070DF38[]; /* screen Y offset down */
-extern char D_0070DF40[]; /* screen Y offset up */
+extern char kFmtBrightnessDefault[]; /* brightness at its default */
+extern char kFmtBrightnessAbove[]; /* brightness above the default */
+extern char kFmtScreenXDefault[]; /* screen X offset at zero */
+extern char kFmtScreenXRight[]; /* screen X offset to the right */
+extern char kFmtScreenXLeft[]; /* screen X offset to the left */
+extern char kFmtScreenYDefault[]; /* screen Y offset at zero */
+extern char kFmtScreenYDown[]; /* screen Y offset down */
+extern char kFmtScreenYUp[]; /* screen Y offset up */
 #endif
 extern s8 D_00720BA4[];
 f32 Player_GetVirusPercent(void);
@@ -282,6 +282,15 @@ s32 Sprite2D_DrawTexRectScreen();
 #ifdef VERSION_F2
 void Player_BecomeZombie();
 s32 func_1B3820(s32 a);
+#endif
+
+#ifdef VERSION_F1_PAL       /* PAL File 1 has these in File 2's form */
+char **QuitConfirm_GetText(void);           /* the quit question's lines */
+char **get_button_hint_text(void);          /* the button names */
+char **get_in_game_options_text(void);      /* the row names and the names of the settings */
+char *get_plain_yes_no_label_unchecked(s32 n);
+s32 start_screen_data_load(s32 mode);
+extern s32 gMapFile[];                      /* where the opened map file is */
 #endif
 
 #endif

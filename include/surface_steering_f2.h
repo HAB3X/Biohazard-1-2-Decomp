@@ -8,7 +8,6 @@
 #include "thing.h"
 #include "surface_walker.h"
 
-extern EnemyRowByte D_0071A069[];
 
 f32 flvecCalcLength(const void *v);
 void Vec3_Scale(f32 *out, const f32 *v, f32 s);

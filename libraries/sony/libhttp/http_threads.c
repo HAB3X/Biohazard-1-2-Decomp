@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_threads.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp), its I/O threads on the PS2: one receives and one sends while the
    caller waits on a semaphore, with a kernel alarm for the timeout. Written from the original code.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/scehttp_2.h"
 #include "nethttp/libhttp_kernel.h"
 
@@ -39,9 +38,7 @@ void run_http_send_worker(struct sceHTTPClient *conn);
    where to put them and how many; `once`, set to make a single receive and return whatever came. Out: the bytes
    received; a negative number on failure (the connection's error numbers are then set).
    The connection's receive helper job (run_http_receive_worker) calls it each time it is woken.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int recv_stream(struct sceHTTPClient *conn, char *buf, int len, int once) {
     int left = len;
     int n;
@@ -79,9 +76,7 @@ int recv_stream(struct sceHTTPClient *conn, char *buf, int len, int once) {
    bytes; `once`, set to make a single send and return however many went. Out: the bytes sent; 0 or a negative number
    on failure.
    The connection's send helper job (run_http_send_worker) calls it each time it is woken.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int send_stream(struct sceHTTPClient *conn, const char *buf, int len, int once) {
     int left = len;
     int n;
@@ -118,9 +113,7 @@ int send_stream(struct sceHTTPClient *conn, const char *buf, int len, int once) 
    The marks in the connection's sock_flags, one on-off value (bit) each: 1 make a single receive or send; 2 the
    helper has finished; 4 the time limit passed; 8 the game broke the transfer off; 0x10 the connection could not be
    opened; 0x40 the helper could not use the network.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from a fan's label list. */
 void run_http_receive_worker(struct sceHTTPClient *conn) {
     struct SemaParam status;
     int failed;
@@ -153,9 +146,7 @@ void run_http_receive_worker(struct sceHTTPClient *conn) {
    made, and sceHTTPLibSend wakes it for each send. Each time it is woken it sends the data asked for, stores the
    result, and wakes the asker. It never returns. In: `conn`, the connection. The sock_flags marks it sets (2 finished,
    0x40 no network) are listed above run_http_receive_worker.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from a fan's label list. */
 void run_http_send_worker(struct sceHTTPClient *conn) {
     struct SemaParam status;
     int failed;
@@ -187,17 +178,15 @@ void run_http_send_worker(struct sceHTTPClient *conn) {
 /* Runs when the time limit on a receive passes: sceHTTPLibRecv sets the alarm that calls it. Adds the seconds waited
    to the connection's timer, marks the receive as timed out (the value 4 in its sock_flags; the marks are listed above
    run_http_receive_worker), and wakes the asker. Out: 0, so the alarm does not ring again.
-   Name: worked out from what it does (first given by a fan's label list). Sony's own name is likely ralarm_handler, as
-   its send twin is salarm_handler.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from a fan's label list. Sony's own name is likely ralarm_handler, as
+   its send twin is salarm_handler. */
 int http_receive_timeout_callback(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
     struct SemaParam status;
     unsigned int sec;
     unsigned int usec;
 
     TimerBusClock2USec(actual, &sec, &usec);
-    conn->start_time += sec;
+    conn->elapsed_secs += sec;
     conn->io_alarm = -1;
     conn->sock_flags |= 4;
     iReferSemaStatus(conn->io_rdone, &status);
@@ -210,16 +199,14 @@ int http_receive_timeout_callback(int id, unsigned long long scheduled, unsigned
 /* Runs when the time limit on a send passes: sceHTTPLibSend sets the alarm that calls it. Adds the seconds waited to
    the connection's timer, marks the send as timed out (the value 4 in its sock_flags, the same mark as a receive's),
    and wakes the asker. Out: 0, so the alarm does not ring again.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int salarm_handler(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
     struct SemaParam status;
     unsigned int sec;
     unsigned int usec;
 
     TimerBusClock2USec(actual, &sec, &usec);
-    conn->start_time += sec;
+    conn->elapsed_secs += sec;
     conn->io_alarm = -1;
     conn->sock_flags |= 4;
     iReferSemaStatus(conn->io_sdone, &status);
@@ -234,9 +221,7 @@ int salarm_handler(int id, unsigned long long scheduled, unsigned long long actu
    connection, and sceHTTPLibRestartThreads when the jobs' settings change. In:
    `conn`; `size`, the memory for each job; `priority`. Out: 0, or -1 when anything could not be made (what was made is
    removed again).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int size, int priority) {
     struct SemaParam sema;
     struct ThreadParam thread;
@@ -301,9 +286,7 @@ fail:
    request, in its "open the connection" state (http_test_04, cp_http.c).
    It either waits until the connection is open, or does the opening on a job of its own and returns at once.
    In: `conn`. Out: 0 when open (or started), -1 on failure.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int sceHTTPOpen(struct sceHTTPClient *conn) {
     struct ThreadParam thread;
     /* The value -1 ("no job"), kept in one place. match: (for programmers) written as a plain -1, the code comes out

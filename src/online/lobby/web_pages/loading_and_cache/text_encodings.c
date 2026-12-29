@@ -7,25 +7,17 @@
    Mostly from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_urls.c.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_url.c.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_url.c. */
 
 #include "capcom/common_9.h"
 #include "capcom/browser.h"
-#include "capcom/lobby_globals.h"
-#include "capcom/nethttp.h"
 #include "netwk_browser.h"
 #include "netwk_lobby_screens.h"
 #include "text_encodings_decls.h"
 
 /* Writes every byte of text s into d in percent form (%XX; "A" becomes "%41"), ending it with a 0 byte. Answers the
    number of letters written, three for each byte. Runs when the browser sends a form the player filled in
-   (BrowserForm_Add).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (BrowserForm_Add). */
 s32 percent_encode_text(char *d, u8 *s) {
     s32 n = 0;
 
@@ -44,7 +36,7 @@ s32 percent_encode_text(char *d, u8 *s) {
 /* Turns one two-byte Shift-JIS character into its EUC-JP code: it works out the character's row and cell in the
    Japanese character table (94 rows of 94 cells) and adds 0x80 to each, as EUC-JP writes them (cells 0xA1 to 0xFE).
    Runs for each Japanese letter of a form the player sends (sjis_string_to_euc_in_place calls it).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    @bug (File 1): a Japanese letter whose second byte is 0x9E is sent as a code that is no letter.
 
@@ -52,10 +44,7 @@ s32 percent_encode_text(char *d, u8 *s) {
 
    How the games differ: a second byte of 0x9E comes out as cell 0xA0, one before a row's first cell (0xA1), on the
    row after the right one. File 2 moves it to cell 0xFE, the last cell, of the row before: the right letter. File 1
-   leaves it.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   leaves it. */
 static s32 sjis_pair_to_euc_row_cell(u32 sjis) {
     u32 hi = (sjis >> 8) & 0xFF;
     u32 lo = sjis & 0xFF;
@@ -88,9 +77,7 @@ static s32 sjis_pair_to_euc_row_cell(u32 sjis) {
 
 /* Turns one two-byte EUC-JP character into its Shift-JIS code (the reverse of sjis_pair_to_euc_row_cell). Runs for
    each Japanese letter of text that comes in over the web connection (euc_string_to_sjis_in_place calls it).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00731940
 // src: MH1 0x005E9760
 static u32 euc2sjis_sub(u32 code) {
@@ -119,9 +106,7 @@ static u32 euc2sjis_sub(u32 code) {
 /* Rewrites text s from Shift-JIS to EUC-JP where it lies. Plain letters stay; half-width katakana (bytes 0xA0 to 0xDF)
    become '_', as EUC-JP needs two bytes for them; two-byte characters are turned with sjis_pair_to_euc_row_cell. Runs
    when the browser sends a form (BrowserForm_Add), before the percent form.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void sjis_string_to_euc_in_place(u8 *s) {
     s32 len = strlen((char *)s);
     s32 i;
@@ -152,12 +137,9 @@ void sjis_string_to_euc_in_place(u8 *s) {
 /* Rewrites text s from EUC-JP to Shift-JIS where it lies. Plain letters stay; half-width katakana (0x8E then 0xA1 to
    0xFE) keep only their second byte, which is their Shift-JIS code; other two-byte characters are turned with
    euc2sjis_sub. Runs on text that comes in over the web connection (cp_http.c), so the game can show it.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   Code note: euc2sjis_sub is kept private to this file, as in the original, so the program comes out the same.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Code note: euc2sjis_sub is kept private to this file, as in the original, so the program comes out the same. */
 void euc_string_to_sjis_in_place(u8 *s) {
     s32 len = strlen((char *)s);
     s32 i;

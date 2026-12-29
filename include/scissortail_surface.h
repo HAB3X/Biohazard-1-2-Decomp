@@ -16,15 +16,9 @@ typedef struct {
             f32 scaleX;             /* 0xB4 */
             f32 scaleY;             /* 0xB8 */
             f32 scaleZ;             /* 0xBC */
-            u8 padC0[0xF0 - 0xC0];
-            f32 drawAlpha;          /* 0xF0 */
-            u8 padF4[0x194 - 0xF4];
-            s32 floorFlags;         /* 0x194 */
-            u8 pad198[0x551 - 0x198];
-            u8 shadowKind;          /* 0x551 */
-            u8 shadowAlpha;         /* 0x552 */
-            u8 shadowReady;         /* 0x553 */
-            u8 pad554[ENM_VER(0xBC0, 0xBD8) - 0x554];
+            u8 padC0[0x551 - 0xC0];
+            u8 aimBone;             /* 0x551: the bone aimed at */
+            u8 pad552[ENM_VER(0xBC0, 0xBD8) - 0x552];
             f32 farRange;           /* 0xBC0 */
             u8 padBC4[ENM_VER(0xC2B, 0xC48) - ENM_VER(0xBC4, 0xBDC)];
             u8 startHidden;         /* 0xC2B */
@@ -53,10 +47,8 @@ extern void *D_006DE8A8[];
 extern void *D_006DE960[];
 extern ThingVec4 *D_006DE9A0[];
 extern u8 gEnemySetsDead[];
-extern u8 D_0071A050[];
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
-/* match: empty parameter list preserves C89 integer promotion while agreeing with definition. */
 void Quat_AlignToAxis(f32 *q, f32 *v, s8 alignKind);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void Scissortail_StartMotionForAction(Thing *t);

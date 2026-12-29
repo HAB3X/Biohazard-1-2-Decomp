@@ -5,8 +5,7 @@
    From Kingdom Hearts II's decomp (sh1ftmaker/kh2, MIT; its licence is in the LICENSE of this library's folder):
    src/sdk/libkernl_00310048.c (named by its address in that game). The functions below compile to the same bytes as
    Outbreak's, under Sony's names.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl/timer_counter.h"
 
@@ -19,9 +18,7 @@ extern unsigned long __udivdi3(unsigned long a, unsigned long b);
    `handler`, the function to call (0 clears the alarm); `arg`, a value handed to it.
    Out: KE_OK (0); KE_ILLEGAL_ID for a ticket that is not current; KE_BUSY when that stopwatch's alarm is running
    right now.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: KH2 src/sdk/libkernl_00310048.c iSetTimerHandler
 int iSetTimerHandler(int id, u_long schedule, TimerHandler handler, void *arg)  {
     /* Find the stopwatch's record from the ticket (see COUNTER_OF). */
@@ -57,9 +54,7 @@ int iSetTimerHandler(int id, u_long schedule, TimerHandler handler, void *arg)  
 /* Turns a time in ticks into seconds and millionths of a second (147,456,000 ticks are one second). In: `clock`, the
    ticks; `sec`, `usec`, where to put the two parts (either may be left out). The web library's time-limit alarms
    (http_threads.c) call it to report how long they waited.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: KH2 src/sdk/libkernl_00310048.c TimerBusClock2USec
 void TimerBusClock2USec(unsigned long clock, int *sec, int *usec)  {
     /* The whole seconds, then the ticks left over times a million over the ticks in a second. __udivdi3 is the
@@ -74,9 +69,7 @@ void TimerBusClock2USec(unsigned long clock, int *sec, int *usec)  {
 /* Turns seconds and millionths of a second into ticks (147,456,000 ticks are one second). In: `s`, seconds; `u`,
    millionths. Out: the ticks. The web library calls it to turn its time limits into ticks when it connects, sends and
    receives (http_connect.c, http_transfer.c, http_gettime.c).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: KH2 src/sdk/libkernl_00310048.c TimerUSec2BusClock
 unsigned long TimerUSec2BusClock(unsigned int s, unsigned int u)  {
     unsigned long x = (unsigned long)s * BUS_CLOCK;
@@ -87,9 +80,7 @@ extern float __floatdisf(long);
 
 /* Turns a length of time in ticks into a rate: how many times a second something that long would happen. In: `x`, the
    ticks. Out: times a second. Nothing in the game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: KH2 src/sdk/libkernl_00310048.c TimerBusClock2Freq
 float TimerBusClock2Freq(unsigned long x)  {
     float d;

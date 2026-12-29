@@ -2,10 +2,7 @@
 /* The dog's fixed places and sizes: where it is put against a character it bounces off or bites, how far its drop-in
    carries it, and how far ahead it measures the slope.
 
-   The names are worked out from what each holds.
-
-   Games: Both games.
-   Versions: Japanese. */
+   The names are worked out from what each holds. */
 #include "common.h"
 
 /* Where a leaping dog that hits a character is put: 130 game units short of them (Dog_LeapAttackStep). */
@@ -17,8 +14,6 @@ Vec3 gDogBiteOffset __attribute__((aligned(8))) = { 0.0f, 0.0f, -170.0f };
 f32 gDogDropInReach[4] = { 150.0f, 100.0f, 200.0f, 300.0f };
 
 #ifdef VERSION_F1
-/* How far ahead the dog measures the slope of the floor: 60 game units (Dog_PitchToSlope). File 1 only.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* How far ahead the dog measures the slope of the floor: 60 game units (Dog_PitchToSlope). File 1 only. */
 Vec3 gDogSlopeProbe = { 0.0f, 0.0f, 60.0f };
 #endif

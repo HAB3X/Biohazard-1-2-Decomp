@@ -7,17 +7,14 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB24E0.c.
    Words: callback: a function handed over to be run later, when something happens; RSA, DSA, DH: key-pair methods; RSA
    and DSA sign and lock data with a public and a secret key, DH lets two sides agree a shared key over an open line.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/common_global.h"
 
 /* Installs the function that makes DSA signatures.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by SSL_enable_DSA.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by SSL_enable_DSA. */
 // src: PES6 src/overlays/https/func_00BB24E0.c func_00BB24E0
 void DSA_set_default_method_sign_cb(s32 callback) {
     get_common_global()->dsa_sign = (int (*)())callback;

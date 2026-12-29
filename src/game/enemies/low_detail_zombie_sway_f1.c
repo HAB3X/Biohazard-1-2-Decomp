@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* FILE 1 ONLY | game > enemies > low_detail_zombie_sway_f1.c */
 /* The far-off zombie figures: swaying and wandering them each frame. On its own because it is built with other
-   compiler settings (3.0b38, -O4,s) than low_detail_zombie_f1.c, and without one prototype (see the note below).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   compiler settings (3.0b38, -O4,s) than low_detail_zombie_f1.c, and without one prototype (see the note below). */
 
 #include "low_detail_zombie.h"
 #include "low_detail_zombie_sway_f1_decls.h"
@@ -31,10 +28,7 @@
         units.
      4. Its place and heading are copied to the lists the drawing code reads.
    Code note (match): `turned` first holds the heading to the goal and is then cleared for use as a yes/no, and both
-   angles are cut to 16 bits through two casts; that gives the original's code.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   angles are cut to 16 bits through two casts; that gives the original's code. */
 void LowZombie_SwayAndWander(Enemy *t) {
     s8 j;
     s32 turned;

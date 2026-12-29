@@ -1,7 +1,5 @@
 /* FILE 2 ONLY | menus > title screen > scene_f2.c */
-/* File 2's demo copy of a lighting mode of GAME.BIN's (Lights_ApplySecondSet).
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2's demo copy of a lighting mode of GAME.BIN's (Lights_ApplySecondSet). */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "scene.h"
@@ -10,10 +8,7 @@
 
 /* clamp_color: adds an amount to one part of a colour (red, green, blue or see-through) and keeps the answer between
    0 and 255, the range a colour part can hold. In: c, the colour part; add, the amount (it may be negative). In this
-   file only publish_secondary_scene_color uses it, every frame the COLLECTION's 3D viewer draws.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   file only publish_secondary_scene_color uses it, every frame the COLLECTION's 3D viewer draws. */
 static inline s16 clamp_color(s16 c, s16 add) {
     s16 v;
 
@@ -27,10 +22,7 @@ static inline s16 clamp_color(s16 c, s16 add) {
    It takes the second light colour (gSceneLights.color2), adds the scene's colour shift (offset2) to each part, packs
    the four parts into one number and sets it as the colour every model is tinted with. Then it gives the drawing code
    the scene's three lights as they are. The game proper has the same function (Lights_ApplySecondSet, mode 2),
-   which can also move the lights.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   which can also move the lights. */
 void publish_secondary_scene_color(void) {
     s16 r;
     s16 g;

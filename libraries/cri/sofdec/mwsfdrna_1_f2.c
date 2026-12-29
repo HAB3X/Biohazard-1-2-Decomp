@@ -3,9 +3,7 @@
 /* CRI Sofdec player: what the movie holds.
    From Resident Evil 4's GameCube decomp (adonis-singh/re4, used at the owner's word, PERMISSIONS.md round 4):
    its CRI C, recompiled for the PS2: src/lib/mwsfdrna.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
-#define MWSFD_GetMvInf query_movie_decoder_stream_info_unchecked_adapter
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_xpt.h"
 
 typedef struct {
@@ -17,9 +15,7 @@ Sint32 SFD_GetMvInf(void *sfd, void *inf);
 
 /* Reads what a movie is: its tracks, picture size and rates. mwPlyGetNumAudioCh and mwPlyGetNumVideoCh call it.
    Name: from Monster Hunter's symbol table (CRI's own name); Resident Evil 4's decomp has the same bytes under
-   another name.
-   Games: File 2 only.
-   Versions: Japanese. */
+   another name. */
 // src: RE4CRI src/lib/mwsfdrna.c MWSFRNA_GetOutPan
 Sint32 MWSFD_GetMvInf(MWPLY_OBJ *mwply, void *inf) {
     return SFD_GetMvInf(mwply->sfd, inf);

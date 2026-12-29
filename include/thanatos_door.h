@@ -4,13 +4,7 @@
 
 #include "thanatos.h"
 
-typedef struct {
-    u8 v;
-    u8 pad[0x5F];
-} ThanatosSetPlaceRow;
-
 extern u8 gFrameStep;
-extern ThanatosSetPlaceRow D_0071A054[];
 
 /* match: empty parameter list passes s32 mode/door without u8 narrowing while agreeing with other callers. */
 void Char_StartDoorOrPose();

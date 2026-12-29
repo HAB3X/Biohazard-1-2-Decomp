@@ -10,7 +10,6 @@
 extern DrawObjFull gPlayers[];
 extern u16 gOptionsScenario[];
 extern u8 gOptionsHalfRate[];
-extern MotRef D_006D57D0[];
 extern MotRef D_006DC270[];
 extern MotRef D_24A380[1];
 extern u8 D_4912BE[];
@@ -28,7 +27,7 @@ s32 Char_CheckNothingAfterStickFlick();
 s8 Player_ReduceMashCount();
 void Camera_ToggleOverride();
 void func_00631CE0();
-void choose_actor_gauge_flag();
+void Struggle_RollItemUse();
 s32 func_00567830();
 s32 func_00568080();
 s32 Struggle_StepGrab1And2();

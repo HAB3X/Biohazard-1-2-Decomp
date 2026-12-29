@@ -1,9 +1,7 @@
 /* BOTH GAMES | engine > starting up > boottask.c */
 /* The boot task, the first task the frame loop starts (a task is a job the game runs once a frame): it loads
    SUBMAIN.BIN, checks the controllers, the hard disk and the memory card, shows the three logos and starts the title
-   (the front end). Its first frame runs init_boot_task; every frame after that runs the boot sequence.
-   Games: Both games.
-   Versions: Japanese. */
+   (the front end). Its first frame runs init_boot_task; every frame after that runs the boot sequence. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define run_boot_sequence Boot_RunStep
 #define load_demo_shared_textures load_init_tex_pictures
@@ -39,13 +37,9 @@ void reset_front_end_graphics(void);
 
 void init_boot_task(Task *t);
 void run_boot_step(Task *t);
-#define NETDNAS_ARG
 
 /* The boot task's function, run once a frame by the frame loop (run_system_frame_step): the set-up on the first frame,
-   then the boot sequence.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   then the boot sequence. */
 void run_boot_task(Task *t) {
     switch (t->step) {
     case 0:
@@ -60,12 +54,8 @@ void run_boot_task(Task *t) {
 /* The boot task's first frame: loads SUBMAIN.BIN (overlay 0, a part of the program loaded when needed), starts the
    memory card code, the text and the common sounds, and sets one player. It also names the clean-up job that runs
    when the task ends (BootTask_End in File 1, release_list_screen_assets in File 2).
-   Name: worked out from what it does.
 
-   How the games differ: File 1 also starts the vibration task (controller rumble); File 2 sets a black background.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 1 also starts the vibration task (controller rumble); File 2 sets a black background. */
 void init_boot_task(Task *t) {
     t->step++;
     t->sub = 0;
@@ -76,6 +66,9 @@ void init_boot_task(Task *t) {
 #ifdef VERSION_F2
     set_callback_slot_cleanup(0, release_list_screen_assets);
     MemcardInit();
+#ifdef VERSION_F2_US
+    Tsk_Execute(run_vibration_task, 14);
+#endif
 #else
     set_callback_slot_cleanup(0, BootTask_End);
     MemcardInit();
@@ -98,31 +91,28 @@ void init_boot_task(Task *t) {
 
 /* Runs one step of loading the update patch until it gives an answer, and keeps the answer (gUpdatePatchResult). The
    update patch is up to 32 KB of fixes to the game's code, downloaded online and kept in the save; the DNAS code
-   decodes it (UpdatePatch_LoadStep). The boot sequence runs it each frame while the logos show.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   decodes it (UpdatePatch_LoadStep). The boot sequence runs it each frame while the logos show. */
 void UpdatePatch_Poll(void) {
     if (gUpdatePatchResult == 0) {
         gUpdatePatchResult = UpdatePatch_LoadStep();
     }
 }
 
-/* Loads NETDNAS.BIN (overlay 4, the DNAS disc check's program) and starts the update patch loading from the beginning.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Loads NETDNAS.BIN (overlay 4, the DNAS disc check's program) and starts the update patch loading from the
+   beginning. */
 void load_dnas_overlay_and_reset_patch(void) {
-    load_netdnas_overlay(NETDNAS_ARG);
+#ifdef VERSION_F1_US
+    load_online_overlay(1);
+#else
+    load_netdnas_overlay();
+#endif
     PatchLoadinDNAS_Init();
 }
 
 /* Sets the front end's pictures up again and loads the demo's shared pictures, ready for the title. File 1's boot
    sequence runs it after the memory card check (step 5); File 2's runs it first, once a controller is found (step 0
    or 11), before the hard disk and memory card checks.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void init_transition_frontend(void) {
     reset_front_end_graphics();
     load_demo_shared_textures();
@@ -135,11 +125,7 @@ void init_transition_frontend(void) {
 
    Step map (t->sub): 0 find the controllers; 1 the hard disk check screen; 2 set the memory card screen up (step 3 is
    skipped); 4 the memory card screen; 5 ready the front end and the patch; 6 the USB keyboard; 7, 8 and 9 the three
-   logos; 10 wait for the patch, then start the title.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   logos; 10 wait for the patch, then start the title. */
 void run_boot_sequence(Task *t) {
     switch (t->sub) {
     case 0:
@@ -318,10 +304,7 @@ void run_boot_sequence(Task *t) {
     }
 }
 
-/* Each frame after the boot task's first: runs the boot sequence.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Each frame after the boot task's first: runs the boot sequence. */
 void run_boot_step(Task *t) {
     run_boot_sequence(t);
 }

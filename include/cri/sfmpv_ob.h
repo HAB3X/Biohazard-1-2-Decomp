@@ -1,23 +1,22 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SFMPV_H
 #define SFMPV_H
 /* Outbreak's layout of the video driver's types (from dw4/cri/sfmpv.h, offsets from Outbreak's code:
  * sfmpv_InitFrmObj, sfmpv_SetFrmInf, SFMPVF_HoldFrm, SFMPVP_Create, SFMPV_Create). Its frames carry no time
- * record and no PTS (128 bytes, the 84-byte picture attributes of m2v_ob.h at 44), no first, second or
- * pending frame, and 88-byte frame information. It uses sfmpv.h's include guard: a file includes it
- * first, and sfmpv.h then adds nothing. */
+ * record and no PTS (128 bytes, the 84-byte picture attributes of m2v_ob.h at 44),
+ * and 88-byte frame information. It uses sfmpv.h's include guard: a file includes it first, and sfmpv.h
+ * then adds nothing. */
 
 #include "cri/m2v_ob.h"
 #include "cri/sfd_ob.h"
 #include "sdk/libmpeg.h"
 
 typedef struct SfdPlanes {
-    char *luma;
-    char *chroma;
-    char *base;
+    char *cb;                /* 0: the first colour part */
+    char *cr;                /* 4: the second */
+    char *y;                 /* 8: the brightness */
     short chromaStride;
     short lumaStride;
 } SfdPlanes;
@@ -49,7 +48,7 @@ typedef struct SfdRecVideo {
 
 /* A decoded frame of the video driver (RE4's SFMPV_FRM): its state, its locks, its buffer, its display
  * time and the counts handed out with it (MwsfdFrmObj's errcnt, rcvcnt, concat_cnt, time_per_file and
- * time), its picture user data and attributes, and its PTS. */
+ * time), its picture user data and attributes. */
 typedef struct SfdSlot {
     int state;               /* 0 */
     int refs;                /* 4 */
@@ -170,7 +169,7 @@ typedef struct SfdPtsComp {  /* 24 bytes in Outbreak: no pad before the 12-byte 
     SfdItem ptsent;          /* 12 */
 } SfdPtsComp;
 
-/* The video driver's work (trn[2].hn, handle +9120; RE4's SFMPV_WORK). */
+/* The video driver's work (trn[2].hn, handle +7936; RE4's SFMPV_WORK). */
 typedef struct SfdMpv {
     void *handle;
     SfdMpvCond cond;
@@ -215,37 +214,8 @@ typedef enum SfdChromaPos {
     SFD_CHROMAPOS_CENTRE = 1
 } SfdChromaPos;
 
-typedef struct SfdFrameDetail {
-    int strmType;                       /* 72: 1 MPEG-1, 2 MPEG-2 (from the chroma siting) */
-    char pad76[4];
-    long long pts;                      /* 80 */
-    int picture_structure;              /* 88 */
-    int chroma_format;                  /* 92 */
-    int bit_rate;                       /* 96 */
-    int vbv_buffer_size;                /* 100 */
-    unsigned short display_horizontal_size; /* 104 */
-    unsigned short display_vertical_size;   /* 106 */
-    signed char progressive_frame;      /* 108 */
-    signed char top_field_first;        /* 109 */
-    signed char repeat_first_field;     /* 110 */
-    unsigned char aspect_ratio_information; /* 111 */
-    unsigned char constrained_parameters_flag; /* 112 */
-    unsigned char frame_rate_extension_n; /* 113 */
-    unsigned char frame_rate_extension_d; /* 114 */
-    unsigned char profile_and_level_indication; /* 115 */
-    unsigned char progressive_sequence; /* 116 */
-    unsigned char low_delay;            /* 117 */
-    unsigned char video_format;         /* 118 */
-    unsigned char colour_description;   /* 119 */
-    unsigned char colour_primaries;     /* 120 */
-    unsigned char transfer_characteristics; /* 121 */
-    unsigned char matrix_coefficients;  /* 122 */
-    char pad123[5];
-} SfdFrameDetail;
-
-/* The frame information handed to the application. Its fields are enums, pointers and a union as
- * in CRI's header: the details from 72 on are also the seven words MWSFD hands on unchanged, and
- * a store through the union conflicts with every load. The counts at 36..52 become MwsfdFrmObj's
+/* The frame information handed to the application. Its fields are enums and pointers as in
+ * CRI's header. The counts at 36..52 become MwsfdFrmObj's
  * errcnt, rcvcnt, concat_cnt, time_per_file and time. */
 typedef struct SfdFrameInfo {
     int width;               /* 0 */

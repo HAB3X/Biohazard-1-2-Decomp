@@ -27,7 +27,7 @@ typedef struct {
    slot then plays a short program (a list of moves) that turns the door or slides it. */
 typedef struct {
     u8 pad0;
-    u8 unk1;        /* 0x01: D_006ED780 row of the program's current move */
+    u8 part;        /* 0x01: the model part the current move works on (D_006ED780) */
     u8 pad2;
     u8 unk3;        /* 0x03: set to 1 when a program starts */
     u8 busy;        /* 0x04: 1 while a program has the slot */
@@ -137,13 +137,14 @@ void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 extern DoorCurveKey *D_0023B198[2];     /* per move: the curve of the sliding task */
 extern DoorCurveKey *D_0023AF80[2];     /* per motion group and set: the curve that slides along z */
 extern DoorSoundCue **D_006EF060[];     /* per model: the sound cues of those curves, by motion group and set */
-extern DoorCurveKey *D_006EED60[];      /* per motion group and set: the swing curve (radians) */
+extern DoorCurveKey *gDoorSwingCurves[];      /* per motion group and set: the swing curve (radians) */
 extern DoorSoundCue **D_006EEE98[];     /* per model: the sound cues of the swing curves */
 extern void *D_00472D10[];              /* per model slot: the external pose it is bound to */
-extern u8 D_00472F10[];                 /* per model slot: its model */
+extern u8 gDoorModelKinds[];                 /* per door model: its kind (0 or 1) */
 extern DoorCurveKey *D_006ED8D0[];      /* per curve: its keys */
 extern u8 *D_006ED840[];                /* per program: its list of moves */
-extern u8 D_006ED780[];                 /* per move: a value the slot keeps (DoorSlot.unk1) */
+/* two bytes per move; the first is the model part it works on (DoorSlot.part) */
+extern u8 D_006ED780[];
 
 /* The door slot functions. */
 void start_door_slide_along_z_task(Character *o, u8 model, u8 set);

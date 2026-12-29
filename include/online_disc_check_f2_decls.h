@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > online_disc_check_f2_decls.h */
+/* FILE 2 ONLY | include > online_disc_check_f2_decls.h */
 #ifndef ONLINE_DISC_CHECK_F2_DECLS_H
 #define ONLINE_DISC_CHECK_F2_DECLS_H
 

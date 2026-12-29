@@ -10,8 +10,7 @@
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
    - string record: a record holding a run of bytes, its length and its kind.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 #define V_ASN1_INTEGER 2
@@ -21,9 +20,7 @@
    record of another kind; 0xFFFFFFFF (every bit of 32 set) when it has more bytes than an ordinary number holds.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9DF70.c func_00B9DF70
 long ASN1_INTEGER_get(const ASN1_STRING *value) {
     int negative = 0;

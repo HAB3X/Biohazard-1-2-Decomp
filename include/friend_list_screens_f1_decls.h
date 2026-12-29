@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > friend_list_screens_f1_decls.h */
+/* FILE 1 ONLY | include > friend_list_screens_f1_decls.h */
 #ifndef FRIEND_LIST_SCREENS_F1_DECLS_H
 #define FRIEND_LIST_SCREENS_F1_DECLS_H
 

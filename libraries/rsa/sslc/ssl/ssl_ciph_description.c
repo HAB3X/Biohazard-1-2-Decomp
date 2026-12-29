@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_ciph_description.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_ciph.c).
    SSL_CIPHER_description: one printable line for a cipher suite: protocol, key exchange, authentication, cipher with
-   its key bits, MAC and the export mark.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   its key bits, MAC and the export mark. */
 
 /* ssl/ssl_ciph.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -121,9 +120,7 @@ extern char D_0071F4F0[];
    @bug: an export ephemeral Diffie-Hellman suite is described as "DSA(bits)".
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_description
 char *SSL_CIPHER_description(cipher, buf, len)
 SSL_CIPHER *cipher;

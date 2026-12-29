@@ -7,8 +7,7 @@
    and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound values; a loop is a
    stretch of a sound that plays again and again, as music does; the sound player (ADXT) plays one sound from its start
    to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxt.h"
 
 extern int adxt_vsync_cnt;
@@ -18,9 +17,7 @@ extern int adxt_vsync_cnt;
    speakers), sets the decoder to read the header first, clears the loop count, the block counters and the clock, and
    starts the loudness meter when the player has one. The players' start functions (ADXT_StartSj, ADXT_StartMemIdx and
    the file reader's start) call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxt.c adxt_start_sj
 void adxt_start_sj(AdxtObj *adxt, SfdSj *sji) {
     int i;

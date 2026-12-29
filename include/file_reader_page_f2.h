@@ -30,7 +30,7 @@
 #include "menus_collection_decls.h"
 #include "menus_collection_f2_decls.h"
 
-extern u8 *D_0024B224;              /* the bank of the files' texts */
+extern u8 *gFileTexts;              /* the bank of the files' texts */
 extern char D_00755248[];           /* how the title is written */
 extern char D_00755250[];           /* and the page's number */
 extern u32 D_00740AF0[];            /* the colours of <c0>, <c1>, ... */

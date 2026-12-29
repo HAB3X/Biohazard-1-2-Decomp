@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > enemies > placement > sight_and_turning.c */
 /* Putting enemies into a room: the tables from which an enemy gets how wide and far it sees and how fast it turns. The
-   room's record of the enemy picks the row.
-
-   Games: Both games.
-   Versions: Japanese. */
+   room's record of the enemy picks the row. */
 #include "common.h"
 
 /* How wide an enemy sees (16-bit angles: 16380 is a quarter turn, 32768 half a turn), and a second, narrower set. */
@@ -26,7 +23,7 @@ s16 gEnemyTurnSpeeds[8][8] = {
     TURN_ROW(364), TURN_ROW(273), TURN_ROW(182), TURN_ROW(91),
 };
 
-s16 gEnemyRouteTurnSpeeds[8][8] = { /* the same speeds, used while it follows its route */
+s16 gEnemyRouteTurnSpeeds[8][8] = { /* the same speeds, for its second turn speed (turnSpeed2) */
     TURN_ROW(728), TURN_ROW(637), TURN_ROW(546), TURN_ROW(455),
     TURN_ROW(364), TURN_ROW(273), TURN_ROW(182), TURN_ROW(91),
 };

@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libdma/func_001938B0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 extern int scePrintf(const char *fmt, ...);
 
@@ -16,9 +15,7 @@ extern char D_0021A560[];
    and when it clears the chip's memory (flPS2VramFullClear).
    In: `pkt`, the header made by sceGsSetDefLoadImage; `img`, the picture. Out: 0 when both were sent on their way, -1
    when the chip's data channel never came free.
-   Name: Sony's, from Pro Evolution Soccer 6's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Pro Evolution Soccer 6's decomp. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libdma/sceGsExecLoadImage.c sceGsExecLoadImage
 int sceGsExecLoadImage(void *pkt, void *img) {
     unsigned int i = 0;

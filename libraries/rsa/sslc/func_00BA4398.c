@@ -11,8 +11,7 @@
      first.
    - @bug: a mistake in the original code, kept because the game has it.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* The shared headers below still use the address names (func_...) of the decomp the code came from; these lines
    turn them into the library's own names. */
@@ -25,9 +24,7 @@
    end of the old memory.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA4398.c func_00BA4398
 void bn_zexpand(BIGNUM *number, int words) {
     int i;

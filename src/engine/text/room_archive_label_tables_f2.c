@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | engine > text > room_archive_label_tables_f2.c */
-/* File 2 room archive category label string table. */
+/* File 2's list of the online lobby's picture files. */
 
 #include "common.h"
 

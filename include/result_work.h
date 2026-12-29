@@ -6,7 +6,7 @@
 
 /* The work of the results screen, the save notice and the error picture (0x540 bytes, in the script buffer;
    game flow > room change > results.c and results_f2.c). Its layout differs between the two games:
-   File 1 has ResultWork, File 2 ResultSceneWork. Each file that uses it declares the variable gResultWork itself. */
+   ResultWork is File 1's and that of File 2's online game, ResultSceneWork that of File 2's offline results. */
 
 /* File 2 plays its results as a scene: a mode, a step and the pictures' texture slots. */
 typedef struct {

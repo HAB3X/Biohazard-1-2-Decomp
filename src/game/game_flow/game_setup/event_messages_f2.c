@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | game > game flow > game setup > event_messages_f2.c */
 /* File 2's own copies of the message queue clear and two sound stream channel 0 helpers, two empty functions and
-   File 2's item-use busy check.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 2's item-use busy check. */
 
 #include "common.h"
 #include "effect.h"
@@ -21,29 +19,21 @@
 extern u8 D_00755BA0[0x80];
 
 /* Turns the first streamed sound (channel 0: sound played straight from the disc, such as music or speech) back to
-   its level and lets it play on. Only parts of the game still kept as the original machine code call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   its level and lets it play on. Only parts of the game still kept as the original machine code call it. */
 void StreamChannel0_Resume(void) {
     restore_channel_level_and_unpause(0);
 }
 
 /* Stops the first streamed sound (channel 0: sound played straight from the disc, such as music or speech). Only parts
-   of the game still kept as the original machine code call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   of the game still kept as the original machine code call it. */
 void StreamChannel0_Stop(void) {
     Stream_StopChannel(0);
 }
 
 /* Empties the event message queue, clears the message's working record (gMsgWork) and File 2's 128-byte table of
    message answers (D_00755BA0, which Msg_LoadAckFlags reads) when a game is set up (Game_ClearAllSubsystems).
-   Name: worked out from what it does.
-   How the games differ: File 1's copy (event_messages.c) has no D_00755BA0 to clear.
-   Games: File 2 only.
-   Versions: Japanese. */
+
+   How the games differ: File 1's copy (event_messages.c) has no D_00755BA0 to clear. */
 void Msg_ClearQueue(void) {
     gMsgQueueWritePos = 0;
     gMsgQueueReadPos = 0;
@@ -53,15 +43,11 @@ void Msg_ClearQueue(void) {
 }
 
 /* Does nothing; it fills slots 10 to 14 of File 2's list of jobs Msg_Play runs each frame of a cutscene (File 1's
-   copy is Msg_RunEmptySlot).
-   Games: File 2 only.
-   Versions: Japanese. */
+   copy is Msg_RunEmptySlot). */
 void func_005C25E0(void) {
 }
 
-/* Does nothing. Only parts of the game still kept as the original machine code use it.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Does nothing. Only parts of the game still kept as the original machine code use it. */
 void func_005C5670(void) {
 }
 
@@ -69,10 +55,7 @@ void func_005C5670(void) {
    about normally) or is in one of eleven steps of it (0x1A, 0x34, 0x4A, 0x6D, 0x74, 0x81, 0x98, 0xA3, 0xC5, 0xCD and
    0xBA; which character moves these are is not named yet). A partner run by the computer in an offline game is free
    only in steps 0 to 11. Char_ItemActionBlocked calls it when an item is used.
-   The second argument (what is used) is not read.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The second argument (what is used) is not read. */
 s32 Char_IsBusyForItem(DrawObjFull *o, u8 unused) {
     if (o->act[0] != 1) {
         return 1;

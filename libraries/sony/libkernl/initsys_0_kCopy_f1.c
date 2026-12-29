@@ -3,17 +3,14 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/initsys.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* Copies a block of memory four bytes at a time (the byte count is divided by four; any last one to three bytes are
    not copied). It is made to run inside the console's built-in program, where the ordinary copy functions cannot be
    called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
    No code calls it by name: Sony's start-up repair code installs it in the console's built-in program as a numbered
    request (see setup) and the built-in program runs it there.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/initsys.c kCopy
 int kCopy(int *dst, int *src, unsigned int size)  {
     unsigned int i;

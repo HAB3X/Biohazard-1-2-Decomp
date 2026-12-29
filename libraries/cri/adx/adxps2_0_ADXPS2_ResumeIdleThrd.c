@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_ADXPS2_ResumeIdleThrd.c */
 /* CRI ADX on the PS2: letting the idle threads go on.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define adxm_mwidle_thid adxm_id_mwidle
 #define adxm_usridle_thid adxm_id_usridle
 #include "cri/adx_ps2.h"
@@ -18,9 +17,7 @@ int adxm_IsSetupThrdEx(void);
 /* Lets the library's idle job carry on after the screen-refresh job put it on hold, and the game's idle job too
    when there is one.
    The movie library's ADXM_WaitVsync (sfdlib.c) calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxps2.c ADXPS2_ResumeIdleThrd
 void ADXPS2_ResumeIdleThrd(void) {
     if (adxm_ResumeThread(adxm_mwidle_thid) == adxm_mwidle_thid) {

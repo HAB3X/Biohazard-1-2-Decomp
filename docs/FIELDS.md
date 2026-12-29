@@ -40,7 +40,7 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `active` | 0x0 | 0x0 | 1 | in use | `place_viewer_characters`, `configure_scene_actor`, `initialize_or_restore_actor_slot_models` and 3 more |
 | `visible` | 0x1 | 0x1 | 1 | 1 while it is drawn, 0 while it is hidden | `Players_Update`, `RustedRods_FallAndStrike`, `Effect_UpdateScatteredFragment` and 133 more |
 | `type` | 0x2 | 0x2 | 1 | 0 player character, 1 NPC, 2 enemy, 6 and 7 effects, 9 the thing of an item | `initialize_or_restore_actor_slot_models` |
-| `kind` | 0x3 | 0x3 | 1 | a player's number, an NPC's model type, an enemy's type (gThingKinds) | `Scenario_LoadAllResources`, `configure_scene_actor`, `Players_FindFreeSlot` and 3 more |
+| `kind` | 0x3 | 0x3 | 1 | a player's number, an NPC's model type, an enemy's type (gThingKinds) | `Scenario_LoadAllResources`, `configure_scene_actor`, `Msg_FindFreeCharacter` and 3 more |
 | `unk_4` | 0x4 | 0x4 | 1 | Not named yet. (enemies) from its set's unk46; per type it picks a table of handlers | none found |
 | `unk5` | 0x5 | 0x5 | 1 | Not named yet. (enemies) from its set's unk47; as unk4 | none found |
 | `index` | 0x6 | 0x6 | 1 | its place in its pool | `initialize_or_restore_actor_slot_models` |
@@ -67,7 +67,7 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `mtx` | 0x50 | 0x50 | 64 | world matrix: rotation from rot; row 3 (0x80) is its position | `Enemy_Revive` |
 | `rot` | 0x90 | 0x90 | 6 | angles, 0x10000 a turn; rot[1] is the heading | `Char_ShoulderPartner`, `Char_HeldByZombie`, `Char_StepShoved` and 168 more |
 | (1 field not named yet) | 0x96 to 0x97 | 0x96 to 0x97 | 2 | not known yet | n/a |
-| `spin` | 0x98 | 0x98 | 6 | turn per frame | `func_005B7DE0`, `Actor_BeginSlide` |
+| `spin` | 0x98 | 0x98 | 6 | turn per frame | `Crow_BeginPullOut`, `Actor_BeginSlide` |
 | (1 field not named yet) | 0x9E to 0x9F | 0x9E to 0x9F | 2 | not known yet | n/a |
 | `prevRot` | 0xA0 | 0xA0 | 8 | rot and unk96 when the frame began | `Player_Step`, `Char_ReceiveUpdate`, `Enemy30_UpdateF2` and 2 more |
 | `forward` | 0xA8 | 0xA8 | 12 | characters: unit vector ahead of it; enemies that jump keep their fall here ([1] the launch speed) | `initialize_or_restore_actor_slot_models` |
@@ -75,12 +75,12 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `vel` | 0xC0 | 0xC0 | 12 | speed per frame | `Char_StepStruck`, `Char_StepBlownAway`, `Char_StepStruckF2` and 9 more |
 | `accel` | 0xCC | 0xCC | 12 | what vel gains a frame (some enemies keep a speed here) | `Char_StepStruck`, `Char_StepBlownAway`, `Char_StepSinkToDeath` and 6 more |
 | `pushLocal` | 0xD8 | 0xD8 | 12 | a move for this frame in its own directions, then cleared | `Char_StepStruck`, `Char_StepBlownAway`, `Char_UpdateMatrix` and 12 more |
-| `pushWorld` | 0xE4 | 0xE4 | 12 | the same in the room's directions | `Char_UpdateMatrix`, `apply_variant_e_deltas`, `initialize_or_restore_actor_slot_models` and 3 more |
-| `moveScale` | 0xF0 | 0xF0 | 4 | times its motion's own movement | `initialize_sliding_wait_phase`, `begin_positive_x_return_after_pause`, `Slider_StartBackAlongX` and 4 more |
+| `pushWorld` | 0xE4 | 0xE4 | 12 | the same in the room's directions | `Char_UpdateMatrix`, `Actor_MoveByPushes`, `initialize_or_restore_actor_slot_models` and 3 more |
+| `moveScale` | 0xF0 | 0xF0 | 4 | times its motion's own movement | `initialize_sliding_wait_phase`, `begin_positive_x_return_after_pause`, `Slider_StartOut` and 4 more |
 | `partShown` | 0xF4 | 0xF4 | 32 | per model part: drawn | `Char_SetPartVisibility`, `Task_CopyTargetAnchor`, `initialize_or_restore_actor_slot_models` and 1 more |
 | (1 field not named yet) | 0x114 | 0x114 | 1 | not known yet | n/a |
 | `contactFlags` | 0x115 | 0x115 | 1 | 1: leave it out of hits and collision | `RustedRods_FallAndStrike`, `Shot_FreeWhenHit`, `Weapon_StepShowAndHit` and 48 more |
-| `touched` | 0x116 | 0x116 | 1 | something touched it this frame (two pairs below) | `Char_PlayBlowAndFollowUp`, `Player_DuckOrCrouchReact` |
+| `touched` | 0x116 | 0x116 | 1 | something touched it this frame (two pairs below) | `Char_PlayBlowAndFollowUp`, `Player_Action2Steps0FAnd10F2` |
 | `touch1Type` | 0x117 | 0x117 | 1 | the first one's type and number, 0xFF none | none found |
 | `touch1Index` | 0x118 | 0x118 | 1 | not described in the code yet | none found |
 | `touch2Type` | 0x119 | 0x119 | 1 | not described in the code yet | none found |
@@ -88,21 +88,21 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `unk11B` | 0x11B | 0x11B | 1 | Not named yet. cleared each frame with touched | none found |
 | `partner` | 0x11C | 0x11C | 4 | who it holds, or who did the last thing to it | `Char_StepDoorHit`, `Char_ReceiveUpdate`, `Enemy_OnHit` |
 | `hitPos` | 0x120 | 0x120 | 12 | where the hit effect appears in File 2 | none found |
-| `hitDir` | 0x12C | 0x12C | 12 | the direction of the hit | `Char_StepDoorHit`, `Player_DieAsIfHitFromBehind`, `Char_ReceiveUpdate` |
+| `hitDir` | 0x12C | 0x12C | 12 | the direction of the hit | `Char_StepDoorHit`, `Player_DieAsIfHitFromFront`, `Char_ReceiveUpdate` |
 | `damage` | 0x138 | 0x138 | 4 | this frame's damage | `Char_StepDoorHit`, `Char_GuardBlockFrontHit`, `func_0063E180` |
 | `hitStop` | 0x13C | 0x13C | 1 | frames both stand still after the hit (the name is a guess) | none found |
 | `hurtStep` | 0x13D | 0x13D | 1 | which step of the hurt action (action 3) the hit starts: Char_TakePendingHit copies it to act[1]. 0x80 and up: a strong hit, which starts action 5 instead | `Char_StepDoorHit`, `Char_ReceiveUpdate` |
-| `hitMotion` | 0x13E | 0x13E | 1 | which reaction (the name is a guess) | `Char_StepDoorHit`, `Player_DieAsIfHitFromBehind`, `Char_ReceiveUpdate` and 5 more |
+| `hitMotion` | 0x13E | 0x13E | 1 | which reaction (the name is a guess) | `Char_StepDoorHit`, `Player_DieAsIfHitFromFront`, `Char_ReceiveUpdate` and 5 more |
 | `hitPending` | 0x13F | 0x13F | 1 | it has a hit to answer | `Char_ResetForRoomChange` |
-| `hitStrength` | 0x140 | 0x140 | 1 | 0 to 2: row of the reaction motions | `Char_StepDoorHit`, `Player_DieAsIfHitFromBehind`, `Char_StepBlownAway` and 3 more |
+| `hitStrength` | 0x140 | 0x140 | 1 | 0 to 2: row of the reaction motions | `Char_StepDoorHit`, `Player_DieAsIfHitFromFront`, `Char_StepBlownAway` and 3 more |
 | `hitKind` | 0x141 | 0x141 | 1 | row of gHitEffects | `Char_ReceiveUpdate`, `Enemy_ApplyHurtStartMsg29`, `Enemy_ApplyHitBytesMsg63` and 4 more |
 | `hitWeapon` | 0x142 | 0x142 | 1 | the kind of weapon that hit it | `Char_ReceiveUpdate` |
 | `hitFlags` | 0x143 | 0x143 | 1 | 8: no damage; 1, 0x40 other | `Char_GuardBlockFrontHit`, `Char_ReceiveUpdate` |
 | (1 field not named yet) | 0x144 to 0x147 | 0x144 to 0x147 | 4 | not known yet | n/a |
-| `hitterType` | 0x148 | 0x148 | 1 | who hit it, as type and number (0xFF none) | `Char_StepDoorHit`, `Player_DieAsIfHitFromBehind`, `Char_ReceiveUpdate` and 6 more |
-| `hitterIndex` | 0x149 | 0x149 | 1 | not described in the code yet | `Char_StepDoorHit`, `Player_DieAsIfHitFromBehind`, `Char_ReceiveUpdate` and 6 more |
-| `hitterOwnerType` | 0x14A | 0x14A | 1 | and on whose behalf | `Char_StepDoorHit`, `Player_DieAsIfHitFromBehind`, `Char_ReceiveUpdate` and 6 more |
-| `hitterOwnerIndex` | 0x14B | 0x14B | 1 | not described in the code yet | `Char_StepDoorHit`, `Player_DieAsIfHitFromBehind`, `Char_ReceiveUpdate` and 6 more |
+| `hitterType` | 0x148 | 0x148 | 1 | who hit it, as type and number (0xFF none) | `Char_StepDoorHit`, `Player_DieAsIfHitFromFront`, `Char_ReceiveUpdate` and 6 more |
+| `hitterIndex` | 0x149 | 0x149 | 1 | not described in the code yet | `Char_StepDoorHit`, `Player_DieAsIfHitFromFront`, `Char_ReceiveUpdate` and 6 more |
+| `hitterOwnerType` | 0x14A | 0x14A | 1 | and on whose behalf | `Char_StepDoorHit`, `Player_DieAsIfHitFromFront`, `Char_ReceiveUpdate` and 6 more |
+| `hitterOwnerIndex` | 0x14B | 0x14B | 1 | not described in the code yet | `Char_StepDoorHit`, `Player_DieAsIfHitFromFront`, `Char_ReceiveUpdate` and 6 more |
 | `unk14C` | 0x14C | 0x14C | 1 | Not named yet. | `Char_ReceiveUpdate` |
 | (1 field not named yet) | 0x14D | 0x14D | 1 | not known yet | n/a |
 | `staggerDamage` | 0x14E | 0x14E | 2 | (the name is a guess) | `func_0063E180` |
@@ -129,10 +129,10 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `shadowLength` | 0x1A4 | 0x1A4 | 2 | (two-point shadows) | `set_shadow_from_shadow_def`, `set_shadow_from_hit_shape` |
 | `shadowHeading` | 0x1A6 | 0x1A6 | 2 | not described in the code yet | `set_shadow_from_shadow_def`, `set_shadow_from_hit_shape` |
 | `shadowDef` | 0x1A8 | 0x1A8 | 4 | the shadow's definition (its points or size) | `Enemy_EatNearestItem`, `Enemy_RunAction`, `Dog_RunHurtActionF2` and 10 more |
-| `sphere` | 0x1AC | 0x1AC | 16 | collision sphere: offset and radius | `func_00701FE0`, `Thanatos_ChooseNext` |
-| `prevSphere` | 0x1BC | 0x1BC | 16 | sphere last frame | `func_00701FE0`, `Thanatos_ChooseNext` |
+| `sphere` | 0x1AC | 0x1AC | 16 | collision sphere: offset and radius | `Enemy41_ChooseNext`, `Thanatos_ChooseNext` |
+| `prevSphere` | 0x1BC | 0x1BC | 16 | sphere last frame | `Enemy41_ChooseNext`, `Thanatos_ChooseNext` |
 | `sphereTurned` | 0x1CC | 0x1CC | 12 | sphere's offset through the matrix | `Char_MoveCollSphere` |
-| `hitShape` | 0x1D8 | 0x1D8 | 4 | where it can be hit (spheres, ended by radius -1) | `Enemy_ApplyDeathMsg54`, `Enemy_StartHiddenWithOneHealth`, `func_00701FE0` and 2 more |
+| `hitShape` | 0x1D8 | 0x1D8 | 4 | where it can be hit (spheres, ended by radius -1) | `Enemy_ApplyDeathMsg54`, `Enemy_StartHiddenWithOneHealth`, `Enemy41_ChooseNext` and 2 more |
 | `unk1DC` | 0x1DC | 0x1DC | 4 | Not named yet. -> unkAEC | `initialize_or_restore_actor_slot_models` |
 | `unk1E0` | 0x1E0 | 0x1E0 | 2 | Not named yet. | `push_actor_pair_apart`, `resolve_body_overlap` |
 | `room` | 0x1E2 | 0x1E2 | 2 | the room it is in (Options.unk1C is the one we see) | `Player_LeaveRoomTemporarily`, `Players_RestoreRooms`, `Char_ReceiveUpdate` and 10 more |
@@ -157,7 +157,7 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | (1 field not named yet) | 0x54C | 0x548 | 1 | not known yet | n/a |
 | `form` | 0x54D | 0x549 | 1 | enemies: variant in ThingKind.defs; characters: which of its models | `configure_scene_actor`, `Char_SetFormAndCostume`, `script_op_set_all_actor_byte54d` and 2 more |
 | (1 field not named yet) | 0x54E | 0x54A | 1 | not known yet | n/a |
-| `motionKind` | 0x54F | 0x54B | 1 | (characters) what its action is, for others to see | `Partner_SetActionForMoveStep2`, `Char_StepDoorMotion`, `Char_WalkOutThroughDoor` and 300 more |
+| `motionKind` | 0x54F | 0x54B | 1 | (characters) what its action is, for others to see | `Partner_SetOffScreenMotionKind`, `Char_StepDoorMotion`, `Char_WalkOutThroughDoor` and 300 more |
 | (2 fields not named yet) | 0x550 to 0x551 | 0x54C to 0x54D | 2 | not known yet | n/a |
 | `lookBone` | 0x552 | 0x54E | 1 | the bone others look at | `initialize_or_restore_actor_slot_models` |
 | `castsShadow` | 0x553 | 0x54F | 1 | not described in the code yet | `Char_StepMove`, `Players_Update`, `Char_WalkToSpotPlayLongMotionNoShadow` and 52 more |
@@ -180,17 +180,17 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `doorId` | 0xAD0 | 0xAD0 | 1 | not described in the code yet | `Zone_OnDoorTouched`, `Zone_StepDoor`, `DoorZone_TouchPrompt` |
 | `doorSide` | 0xAD1 | 0xAD1 | 1 | door or pose side id | `Zone_OnDoorTouched`, `Zone_StepDoor`, `DoorZone_TouchPrompt` |
 | (1 field not named yet) | 0xAD2 to 0xAD3 | 0xAD2 to 0xAD3 | 2 | not known yet | n/a |
-| `reactionPending` | 0xAD4 | 0xAD4 | 1 | not described in the code yet | `Char_TakePendingHit`, `Actor_QueueReaction`, `tick_selected_player_request8_message` and 10 more |
+| `reactionPending` | 0xAD4 | 0xAD4 | 1 | not described in the code yet | `Char_TakePendingHit`, `Actor_QueueReaction`, `Job_AskThenFlagAndSound` and 10 more |
 | `reaction` | 0xAD5 | 0xAD5 | 1 | which (D_006DDA80) | `Actor_QueueReaction`, `script_op_set_partner_action`, `Scr_MakeCharacterReact` and 1 more |
 | (1 field not named yet) | 0xAD6 to 0xAE9 | 0xAD6 to 0xAE9 | 20 | not known yet | n/a |
-| `unkAEA` | 0xAEA | 0xAEA | 2 | Not named yet. | `Job_WalkPlayerOutOfRoom`, `Job_PlacePlayerAtProxy` |
+| `unkAEA` | 0xAEA | 0xAEA | 2 | Not named yet. | `Job_WalkPlayerOutOfRoom`, `Job_StartWalkOnReaction` |
 | (1 field not named yet) | 0xAEC to 0xB1B | 0xAEC to 0xB1B | 48 | not known yet | n/a |
 | `grabHeld` | 0xB1C | 0xB34 | 1 | 1 while an enemy holds it | `Char_HeldAtBone`, `Char_HeldByDog`, `Char_HeldInJaws` and 2 more |
 | (1 field not named yet) | n/a | 0xB1C | 1 | not known yet | n/a |
 | `grabPartner` | 0xB1D | 0xB35 | 1 | the enemy's row of gEnemySets | `Char_HeldAtBone`, `Char_HeldByDog`, `Char_HeldInJaws` and 7 more |
 | (1 field not named yet) | n/a | 0xB1D to 0xB33 | 23 | not known yet | n/a |
 | `grabSignal` | 0xB1E | 0xB36 | 1 | what the enemy last said: a GRAB_ value | `Char_HeldByDog`, `Char_HeldByLeechman`, `Char_HeldByZombie` and 18 more |
-| `unkB1F` | 0xB1F | 0xB37 | 1 | Not named yet. | `Enemy_ApplyHitBytesMsg63`, `Enemy_ApplyHitBytesSameAsMsg63`, `Enemy_ApplyDeadStartToSet` and 3 more |
+| `unkB1F` | 0xB1F | 0xB37 | 1 | Not named yet. | `Enemy_ApplyHitBytesMsg63`, `Enemy_ApplyHitBytesMsg69`, `Enemy_ApplyDeadStartMsg70` and 3 more |
 | `grabKind` | 0xB20 | 0xB38 | 1 | which hold it is | `Char_HeldAtBone`, `Char_HeldByDog`, `Char_HeldInJaws` and 2 more |
 | (1 field not named yet) | 0xB21 | 0xB39 | 1 | not known yet | n/a |
 | `grabTimer` | 0xB22 | 0xB3A | 2 | frames of a part of the hold | `Char_HeldAtBone`, `Char_HeldByDog`, `Char_HeldInJaws` and 7 more |
@@ -215,11 +215,11 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `condition` | 0xB9B | 0xBB2 | 1 | 0 fine, 1 caution, 2 danger, 3 zero | `Player_SetHealthClass`, `hold_visual1e_secondary_descriptor`, `Char_StartMotion` and 8 more |
 | `prevCondition` | 0xB9C | 0xBB3 | 1 | not described in the code yet | `Char_StartMotion`, `start_motion_with_second_motion`, `initialize_actor_zero_health_flags` and 3 more |
 | `unkB9D` | 0xB9D | 0xBB5 | 3 | Not named yet. | `Char_HeldAtBone`, `Char_HeldByDog`, `Char_HeldInJaws` and 9 more |
-| `status` | 0xBA0 | 0xBB8 | 4 | 1 bleeding, 2 poisoned, 8 and 0x10 dying, 0x20 dead, 0x120 down, 0x800 cannot be hurt | `Players_Update`, `Player_UpdateVirus`, `Char_Recover` and 167 more |
+| `status` | 0xBA0 | 0xBB8 | 4 | 1 poisoned, 2 bleeding, 8 and 0x10 dying, 0x20 dead, 0x120 down, 0x800 cannot be hurt | `Players_Update`, `Player_UpdateVirus`, `Char_Recover` and 167 more |
 | `flags` | 0xBA4 | 0xBBC | 4 | infected for good | `Player_RoomStartOther`, `Players_Update`, `Player_UpdateVirus` and 120 more |
 | `motionSpeed` | 0xBA8 | 0xBC0 | 4 | frames its motion moves on a frame | `Char_StepFire`, `actor_action_one_states_09_0a_0b`, `Char_StartWalkMotion` and 92 more |
 | `virus` | 0xBAC | 0xBC4 | 4 | the virus gauge | `adjust_virus_gauge_with_gates`, `Player_UpdateVirus`, `Char_ReceiveUpdate` and 5 more |
-| `critChance` | 0xBB0 | 0xBD4 | 4 | added to a weapon's chance of a critical hit | `roll_gauge_boost_or_reset`, `Player_RollCritChance`, `Player_ResetProgress` and 1 more |
+| `critChance` | 0xBB0 | 0xBD4 | 4 | added to a weapon's chance of a critical hit | `Player_RollCritChance`, `Player_ResetProgress` and 1 more |
 | `npcModel` | 0xBB4 | 0xBC8 | 2 | (NPCs) their model + 1, 0 a player's character | `Players_SetUpFromBootInfo`, `configure_scene_actor`, `restore_saved_players` and 1 more |
 | `virusHold1` | 0xBB6 | 0xBCA | 2 | (players) frames three medicines hold the virus back | `Player_UpdateVirus`, `Player_ResetProgress`, `SuspendedGame_Restore` |
 | `virusHold2` | 0xBB8 | 0xBCC | 2 | not described in the code yet | `Player_UpdateVirus`, `Player_ResetProgress`, `SuspendedGame_Restore` |
@@ -253,11 +253,11 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `breathKey` | 0xC52 | 0xC62 | 1 | not described in the code yet | `Char_Breathe` |
 | `hasTarget` | 0xC53 | 0xC63 | 1 | (partners) | `Players_Update`, `resolve_body_overlap`, `Actors_UpdatePushing` and 1 more |
 | `targetId` | 0xC54 | 0xC64 | 4 | (partners) the watched character | `resolve_body_overlap` |
-| `poisonTick` | 0xC58 | 0xC68 | 2 | (poison) frames to its next hurt | `Char_UpdateBleedPoison`, `set_status_bit_or_start_poison` |
-| `poisonTime` | 0xC5A | 0xC6A | 2 | (poison) frames left | `Char_UpdateBleedPoison`, `set_status_bit_or_start_poison`, `SuspendedGame_Restore` |
+| `bleedHurtWait` | 0xC58 | 0xC68 | 2 | (bleeding) frames to its next hurt | `Char_UpdateBleedPoison`, `Char_SetStatusOrStartBleeding` |
+| `bleedTimeLeft` | 0xC5A | 0xC6A | 2 | (bleeding) frames left | `Char_UpdateBleedPoison`, `Char_SetStatusOrStartBleeding`, `SuspendedGame_Restore` |
 | (1 field not named yet) | 0xC5C to 0xC5D | 0xC6C to 0xC6D | 2 | not known yet | n/a |
 | `deathWait` | 0xC5E | 0xC6E | 2 | frames before a dying player falls | `Char_CheckDeath` |
-| `bleedTick` | 0xC60 | 0xC70 | 2 | (bleeding) frames to its next hurt | `Char_UpdateBleedPoison` |
+| `poisonHurtWait` | 0xC60 | 0xC70 | 2 | (poison) frames to its next hurt | `Char_UpdateBleedPoison` |
 | `turnTime` | 0xC62 | 0xC72 | 2 | (infected for good) frames before it turns | `Player_UpdateDyingInfection`, `SuspendedGame_Restore`, `func_0063E070` |
 | `unkC64` | 0xC64 | 0xC74 | 1 | Not named yet. a joint action asked for (2 pending) | `Char_StartJointAction`, `Char_HandleJointRequest`, `Char_ClearJointRequest` and 7 more |
 | `unkC65` | 0xC65 | 0xC75 | 1 | Not named yet. which (1 to 4) | `Char_StartJointAction`, `Char_HandleJointRequest`, `Char_ClearJointRequest` and 1 more |
@@ -266,7 +266,7 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | (7 fields not named yet) | 0xC69 to 0xC73 | 0xC79 to 0xC83 | 11 | not known yet | n/a |
 | `actionAsked` | 0xC74 | 0xC84 | 1 | the action button asks for something | `Char_CheckActionButton`, `Char_StartRequestWithNearbyActor`, `Zone_MarkTouchingCharacter` and 1 more |
 | `actionAskedKind` | 0xC75 | 0xC85 | 1 | what (1 a thing to open, 2 ...) | `Zone_MarkTouchingCharacter`, `Char_TurnToGridExitSide` |
-| `actionAskedArg` | 0xC76 | 0xC86 | 1 | not described in the code yet | `Player_LiftBoardOnline`, `Zone_MarkTouchingCharacter` |
+| `actionAskedArg` | 0xC76 | 0xC86 | 1 | not described in the code yet | `Char_ClimbOntoPushBox`, `Zone_MarkTouchingCharacter` |
 | (1 field not named yet) | 0xC77 | 0xC87 | 1 | not known yet | n/a |
 | `pickUpAsked` | 0xC78 | 0xC88 | 1 | a pick-up is waiting (1; 3) | `Char_CheckActionButton`, `Char_ReceiveUpdate`, `Char_SendUpdate` and 2 more |
 | `pickUpHeight` | 0xC79 | 0xC89 | 1 | how it picks up (the height, 2 from someone) | `Char_ReceiveUpdate`, `Char_SendUpdate`, `Char_StartPickUp` and 2 more |
@@ -301,7 +301,7 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `unkCD8` | 0xCD8 | nil | 2 | Not named yet. | `Char_FindAimTarget` |
 | (1 field not named yet) | 0xCDA to 0xCDB | n/a | 2 | not known yet | n/a |
 | `unkCDC` | 0xCDC | 0xCE4 | 1 | Not named yet. when an aim starts or ends | `Char_FindAimTarget`, `Char_PickAimTarget`, `Enemy_ReappearAction` and 24 more |
-| `struggle` | 0xCDD | 0xCE5 | 1 | (held) button presses still needed to get free | `Struggle_StepGrab1And2`, `seed_actor_cdd_and_edge_timer`, `ready_held_item_use` and 57 more |
+| `struggle` | 0xCDD | 0xCE5 | 1 | (held) button presses still needed to get free | `Struggle_StepGrab1And2`, `Char_StartMashCount`, `ready_held_item_use` and 57 more |
 | `wallPush` | 0xCDE | 0xCE6 | 2 | frames pushed against a wall | `Char_CheckObstacle`, `AlphaHunter_ResetStep`, `Enemy_ReappearAction` and 18 more |
 | `motionSource` | 0xCE0 | 0xCE8 | 1 | whose motion set it plays (0xFF another character's) | `actor_action_one_states48_49_direct`, `Char_NoteMotionSource`, `Char_PlayScriptedMotion` |
 | `motionSourceArg` | 0xCE1 | 0xCE9 | 1 | which set (or that character) | `actor_action_one_states48_49_direct`, `Char_NoteMotionSource`, `Char_PlayScriptedMotion` |
@@ -383,7 +383,7 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `walkGoal` | 0xFDC | 0xFFC | 12 | (way 1) where it walks to | none found |
 | (1 field not named yet) | 0xFE8 to 0xFEF | n/a | 8 | not known yet | n/a |
 | `isNpc` | 0xFF0 | 0xBB4 | 1 | (players) a computer-controlled partner | `Players_SetUpFromBootInfo`, `restore_saved_players` |
-| `unkFF1` | 0xFF1 | 0x100D | 1 | Not named yet. | `script_op_1a4_set_active_single_actor`, `Partner_ResetBrain`, `SuspendedGame_Restore` and 1 more |
+| `unkFF1` | 0xFF1 | 0x100D | 1 | Not named yet. | `Scr_SetPartnerStopped`, `Partner_ResetBrain`, `SuspendedGame_Restore` and 1 more |
 | `unkFF2` | 0xFF2 | 0x100E | 2 | Not named yet. | `Partner_PickHeading`, `func_00823FF0`, `Partner_StepFrame` and 15 more |
 | `goal` | 0xFF4 | 0x1010 | 2 | (partners) what it is about | `Partner_SetGoal` |
 | `prevGoal` | 0xFF6 | 0x1012 | 2 | not described in the code yet | `Partner_SetGoal` |
@@ -392,7 +392,7 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `prevAiStep` | 0xFFA | 0x1016 | 2 | not described in the code yet | `Partner_SetAction` |
 | `thinkStep` | 0xFFC | 0x1018 | 4 | (partners) the thinking step's state | `Partner_RunFightThink`, `run_policy_cat5_bucket2`, `run_policy_cat1_random` and 72 more |
 | `thinkTimer` | 0x1000 | 0x101C | 8 | not described in the code yet | `run_single_actor_timed_local_wander_goal`, `Partner_StepWhileDown`, `Partner_TakeOfferedItem` and 9 more |
-| `moveSubStep` | 0x1008 | 0x1024 | 4 | (partners) the moving step's state | `Partner_RunMoveReason`, `Partner_StepWalkFirstThenWait`, `Partner_StepAimAndUse` and 34 more |
+| `moveSubStep` | 0x1008 | 0x1024 | 4 | (partners) the moving step's state | `Partner_RunMoveReason`, `Partner_StepWalkUpAndFire`, `Partner_StepAimAndUse` and 34 more |
 | (1 field not named yet) | n/a | 0x1008 to 0x100C | 5 | not known yet | n/a |
 | `waitPlace` | 0x100C | 0x1028 | 1 | (partners) the place they wait at | `func_00822520`, `advance_off_room_waypoint_timer`, `Partner_TakeWayToRoom` and 4 more |
 | `goalPlace` | 0x100D | 0x1029 | 1 | the place it heads for | `set_single_actor_navigation_destination`, `script_op_warp_partner_to_room` |
@@ -491,10 +491,10 @@ Size: 0xD90 bytes (3472) in File 1, 0xDB0 bytes (3504) in File 2.
 
 | Field | File 1 offset | File 2 offset | Size (bytes) | What it holds | Main functions that write it |
 |---|---|---|---|---|---|
-| `active` | 0x0 | 0x0 | 1 | in use | `Placement_CreateRoomEnemies`, `Enemy_AllocModelNode` |
+| `active` | 0x0 | 0x0 | 1 | in use | `Placement_CreateRoomEnemies`, `Enemy_CreateForMessage` |
 | `visible` | 0x1 | 0x1 | 1 | 1 while it is drawn, 0 while it is hidden | `Licker_HiddenSignalStep`, `Crow_WaitReleaseTakeOff`, `SeveredArms_Init` and 211 more |
-| `type` | 0x2 | 0x2 | 1 | 0 player character, 1 NPC, 2 enemy, 6 and 7 effects, 9 the thing of an item | `Placement_CreateRoomEnemies`, `Enemy_AllocModelNode` |
-| `kind` | 0x3 | 0x3 | 1 | a player's number, an NPC's model type, an enemy's type (gThingKinds) | `Placement_CreateRoomEnemies`, `func_006511E0`, `Enemy_AllocModelNode` and 2 more |
+| `type` | 0x2 | 0x2 | 1 | 0 player character, 1 NPC, 2 enemy, 6 and 7 effects, 9 the thing of an item | `Placement_CreateRoomEnemies`, `Enemy_CreateForMessage` |
+| `kind` | 0x3 | 0x3 | 1 | a player's number, an NPC's model type, an enemy's type (gThingKinds) | `Placement_CreateRoomEnemies`, `Npc_Free`, `Enemy_CreateForMessage` and 2 more |
 | `unk_4` | 0x4 | 0x4 | 1 | Not named yet. (enemies) from its set's unk46; per type it picks a table of handlers | `Enemy_SetUpFromSet`, `Zombie_Init`, `Enemy58_Init` and 3 more |
 | `unk5` | 0x5 | 0x5 | 1 | Not named yet. (enemies) from its set's unk47; as unk4 | `Enemy_SetUpFromSet`, `Job_ResetAndAskOtherToWait`, `func_006FC0C0` |
 | `index` | 0x6 | 0x6 | 1 | its place in its pool | `Enemy_Alloc`, `Job_ResetAndAskOtherToWait`, `func_006FC0C0` |
@@ -504,18 +504,18 @@ Size: 0xD90 bytes (3472) in File 1, 0xDB0 bytes (3504) in File 2.
 | `timer1` | 0xE | 0xE | 2 | another counter for the current action | `TentacleTip_SetStepTimers`, `GiantBee_SetStepTimers`, `Licker_SetStepTimers` and 422 more |
 | `timer2` | 0x10 | 0x10 | 2 | another counter for the current action | `Caterpillar_DieAndShrink`, `GiantBee_SwoopAndBob`, `AlphaHunter_StaggerFromHit` and 72 more |
 | `timer3` | 0x12 | 0x12 | 2 | another counter for the current action | `Enemy_TurnTowardPos`, `QueenLeech_PlayDeath`, `Dog_LieDownAndTwitch` and 29 more |
-| `update` | 0x14 | 0x14 | 4 | the function that runs it each frame (per kind) | `Placement_CreateRoomEnemies`, `Enemy_AllocModelNode` |
-| `draw` | 0x18 | 0x18 | 4 | the function that draws it each frame | `Placement_CreateRoomEnemies`, `Enemy_AllocModelNode` |
+| `update` | 0x14 | 0x14 | 4 | the function that runs it each frame (per kind) | `Placement_CreateRoomEnemies`, `Enemy_CreateForMessage` |
+| `draw` | 0x18 | 0x18 | 4 | the function that draws it each frame | `Placement_CreateRoomEnemies`, `Enemy_CreateForMessage` |
 | `next` | 0x1C | 0x1C | 4 | next in its pool's list | `Enemy_Alloc`, `Npc_Alloc` |
 | `prev` | 0x20 | 0x20 | 4 | the one before it in its pool's list | `Enemy_Alloc` |
 | `target` | 0x24 | 0x24 | 4 | who it goes for or aims at | `Enemy_PickTarget`, `Enemy_SwitchTargetToAttacker`, `Enemy_SetUpFromSet` and 21 more |
 | `unk_28` | 0x28 | 0x28 | 4 | Not named yet. (the thing of an item) who carries it | none found |
 | (1 field not named yet) | 0x2C to 0x2F | 0x2C to 0x2F | 4 | not known yet | n/a |
 | `unk30` | 0x30 | 0x30 | 1 | Not named yet. a character sets its character number here | none found |
-| `modelSlot` | 0x31 | 0x31 | 1 | (enemies) its model's slot (D_0042A2C0) | `Placement_CreateRoomEnemies`, `Enemy_AllocModelNode` |
+| `modelSlot` | 0x31 | 0x31 | 1 | (enemies) its model's slot (D_0042A2C0) | `Placement_CreateRoomEnemies`, `Enemy_CreateForMessage` |
 | `noHitTimer` | 0x32 | 0x32 | 1 | frames before it can be hit again; 0xFF: it cannot be hit | `Zombie_HoldAtPlace`, `Caterpillar_DieAndShrink`, `Thanatos_TakeHit` and 268 more |
 | `variant` | 0x33 | 0x33 | 1 | (enemies) its variant | `Placement_CreateRoomEnemies` |
-| `model` | 0x34 | 0x34 | 4 | its loaded model (a Slot1468; characters still read it as ObjModel) | `Placement_CreateRoomEnemies`, `Enemy_AllocModelNode` |
+| `model` | 0x34 | 0x34 | 4 | its loaded model (a Slot1468; characters still read it as ObjModel) | `Placement_CreateRoomEnemies`, `Enemy_CreateForMessage` |
 | `pos` | 0x38 | 0x38 | 12 | where it is in the room: three numbers, left-right, up-down and front-back | `Enemy_ApplyMessage`, `Thanatos_PlaceAtRoomEntry`, `Scissortail_FollowSurfaceEdge` and 216 more |
 | `prevPos` | 0x44 | 0x44 | 12 | pos when the frame began (characters: before the last move) | `AlphaHunter_Update`, `GammaHunter_Update`, `Dog_Update` and 25 more |
 | `mtx` | 0x50 | 0x50 | 64 | world matrix: rotation from rot; row 3 (0x80) is its position | `build_matrix_from_rotation_and_position`, `GiantBee_ApplyTiltAndMove`, `GiantBee_ChangeSurfaceStep` and 10 more |
@@ -525,7 +525,7 @@ Size: 0xD90 bytes (3472) in File 1, 0xDB0 bytes (3504) in File 2.
 | (1 field not named yet) | 0x9E to 0x9F | 0x9E to 0x9F | 2 | not known yet | n/a |
 | `prevRot` | 0xA0 | 0xA0 | 8 | rot and unk96 when the frame began | `AlphaHunter_Update`, `GammaHunter_Update`, `Dog_Update` and 19 more |
 | `forward` | 0xA8 | 0xA8 | 12 | characters: unit vector ahead of it; enemies that jump keep their fall here ([1] the launch speed) | `Scissortail_LaunchOffWall`, `Scissortail_StepBackAndFall`, `GiantSpider_JumpOffSurfaceStep` and 8 more |
-| `scale` | 0xB4 | 0xB4 | 12 | how big it is drawn, one number per direction | `Enemy_SetUpFromSet`, `Enemy_AllocModelNode`, `TentacleTip_Init` and 17 more |
+| `scale` | 0xB4 | 0xB4 | 12 | how big it is drawn, one number per direction | `Enemy_SetUpFromSet`, `Enemy_CreateForMessage`, `TentacleTip_Init` and 17 more |
 | `vel` | 0xC0 | 0xC0 | 12 | speed per frame | `GammaHunter_ApplyRootMotion`, `apply_root_motion`, `GiantSpider_MoveByMotion` and 5 more |
 | `accel` | 0xCC | 0xCC | 12 | what vel gains a frame (some enemies keep a speed here) | `GiantBee_SwoopAndBob`, `GiantBee_StingDive`, `Caterpillar_FlinchBack` and 33 more |
 | `pushLocal` | 0xD8 | 0xD8 | 12 | a move for this frame in its own directions, then cleared | `GiantBee_CommitMovement`, `Scissortail_BuildMatrixAndMove`, `GiantSpider_ApplyMovement` and 1 more |
@@ -609,7 +609,7 @@ Size: 0xD90 bytes (3472) in File 1, 0xDB0 bytes (3504) in File 2.
 | `actionFlags` | 0x548 | 0x544 | 2 | set during an action, and each action clears bit 0 as it starts. 1: tilting to the ground (Char_TiltToGround runs tilt on by tiltStep); 2 (File 2): the hold style 0xC weapon is up | none found |
 | `moveFlags` | 0x54A | 0x546 | 2 | for this frame: 1 no wall collision, 2 keep the floor, 4 cannot be hit, 8 its motion's move unscaled, 0x20 carried by carryMove | `QueenLeech_PlayDeath`, `GammaHunter_StepSwallowPull`, `Thanatos_LeapIntoRoom` and 347 more |
 | (1 field not named yet) | 0x54C | 0x548 | 1 | not known yet | n/a |
-| `form` | 0x54D | 0x549 | 1 | enemies: variant in ThingKind.defs; characters: which of its models | `Enemy_SetUpFromSet`, `Enemy_AllocModelNode` |
+| `form` | 0x54D | 0x549 | 1 | enemies: variant in ThingKind.defs; characters: which of its models | `Enemy_SetUpFromSet`, `Enemy_CreateForMessage` |
 | `unk54E` | 0x54E | 0x54A | 1 | Not named yet. | `Placement_CreateRoomEnemies` |
 | `motionKind` | 0x54F | 0x54B | 1 | (characters) what its action is, for others to see | none found |
 | (1 field not named yet) | 0x550 | 0x54C | 1 | not known yet | n/a |
@@ -627,14 +627,14 @@ Size: 0xD90 bytes (3472) in File 1, 0xDB0 bytes (3504) in File 2.
 | `doorAction` | 0xAB9 | 0xAB9 | 1 | which action | `Zombie_WaitForRelease`, `AlphaHunter_ComeThroughDoor`, `Leechman_UseSpecialDoorStep` and 4 more |
 | `atDoor` | 0xABA | 0xABA | 1 | not described in the code yet | none found |
 | `doorModel` | 0xABB | 0xABB | 1 | not described in the code yet | none found |
-| `standPos` | 0xABC | 0xABC | 12 | where to stand for it | `func_006FC0F0`, `script_op_queue_actor_control`, `script_op_queue_actor_control_with_mode` |
-| `standHeading` | 0xAC8 | 0xAC8 | 4 | not described in the code yet | `func_006FC0F0`, `script_op_queue_actor_control`, `script_op_queue_actor_control_with_mode` |
+| `standPos` | 0xABC | 0xABC | 12 | where to stand for it | `func_006FC0F0`, `Scr_SendPlayer`, `Scr_SendPlayerAndReact` |
+| `standHeading` | 0xAC8 | 0xAC8 | 4 | not described in the code yet | `func_006FC0F0`, `Scr_SendPlayer`, `Scr_SendPlayerAndReact` |
 | `walkOn` | 0xACC | 0xACC | 4 | how far to walk on from there | `func_006FC0F0` |
 | `doorId` | 0xAD0 | 0xAD0 | 1 | not described in the code yet | `Enemy_ApplyMessage` |
 | `doorSide` | 0xAD1 | 0xAD1 | 1 | door or pose side id | none found |
 | (1 field not named yet) | 0xAD2 to 0xAD3 | 0xAD2 to 0xAD3 | 2 | not known yet | n/a |
-| `reactionPending` | 0xAD4 | 0xAD4 | 1 | not described in the code yet | `script_op_queue_actor_control_with_mode` |
-| `reaction` | 0xAD5 | 0xAD5 | 1 | which (D_006DDA80) | `script_op_queue_actor_control_with_mode` |
+| `reactionPending` | 0xAD4 | 0xAD4 | 1 | not described in the code yet | `Scr_SendPlayerAndReact` |
+| `reaction` | 0xAD5 | 0xAD5 | 1 | which (D_006DDA80) | `Scr_SendPlayerAndReact` |
 | (3 fields not named yet) | 0xAD6 to 0xB1B | 0xAD6 to 0xB1B | 70 | not known yet | n/a |
 | `grabHeld` | 0xB1C | 0xB34 | 1 | 1 while it holds a character | `Char_HeldByLeechman`, `Char_HeldByZombie`, `Char_BittenByPattern` and 2 more |
 | (1 field not named yet) | n/a | 0xB1C to 0xB1D | 2 | not known yet | n/a |
@@ -654,7 +654,7 @@ Size: 0xD90 bytes (3472) in File 1, 0xDB0 bytes (3504) in File 2.
 | `unkB9B` | 0xB9B | 0xBB3 | 1 | Not named yet. | `Zombie_Init` |
 | `scripted` | 0xB9C | 0xBB4 | 1 | 1: it picks no target and tells nobody online | `Enemy_SetUpFromSet` |
 | `routeGroup` | 0xB9D | 0xBB5 | 1 | which routes it walks | none found |
-| `unkB9E` | 0xB9E | 0xBB6 | 1 | Not named yet. | `Enemy_SetUpFromSet`, `Enemy_StartReactionTimer`, `Enemy_StartReactionTimerAtStep` and 1 more |
+| `unkB9E` | 0xB9E | 0xBB6 | 1 | Not named yet. | `Enemy_SetUpFromSet`, `Enemy_StartSetTimer`, `Enemy_StartSetTimerAtStep` and 1 more |
 | `unkB9F` | 0xB9F | 0xBB7 | 1 | Not named yet. | `Enemy_SetUpFromSet` |
 | `nextStep` | 0xBA0 | 0xBB8 | 1 | the step its wait leads to | `GammaHunter_StartMoving`, `Licker_PickIdleStep`, `Scissortail_StartIdle` and 23 more |
 | `speedRow` | 0xBA1 | 0xBB9 | 1 | row of its speeds (gEnemySpeeds) | `Enemy_SetUpFromSet` |
@@ -670,7 +670,7 @@ Size: 0xD90 bytes (3472) in File 1, 0xDB0 bytes (3504) in File 2.
 | (1 field not named yet) | 0xBAB | 0xBC3 | 1 | not known yet | n/a |
 | `params` | 0xBAC | 0xBC4 | 10 | from its set (unk2F): each type uses them its own way | `Enemy_HideAndZeroHealth`, `script_op_arm_type35_records`, `Enemy58_InitRespawning` and 11 more |
 | `unkBB6` | 0xBB6 | 0xBCE | 4 | Not named yet. | `Enemy_LoadTargetPriorities`, `RegisLicker_TryCloseSnare` |
-| `def` | 0xBBA | 0xBD2 | 2 | its gThingKinds[kind].defs entry | `Enemy_SetUpFromSet`, `Enemy_AllocModelNode` |
+| `def` | 0xBBA | 0xBD2 | 2 | its gThingKinds[kind].defs entry | `Enemy_SetUpFromSet`, `Enemy_CreateForMessage` |
 | `chaseRange` | 0xBBC | 0xBD4 | 4 | the distance at which it stops chasing | `GiantSpider_ChooseAction`, `Scissortail_ChooseTargetAction`, `Scissortail_ChooseTargetActionF2` |
 | (3 fields not named yet) | 0xBC0 to 0xBCB | 0xBD8 to 0xBE3 | 12 | not known yet | n/a |
 | `sightRange` | 0xBCC | 0xBE4 | 4 | from its set's unk4A (gEnemySightRanges) | `Enemy_SetUpFromSet`, `Leechman_Init` |
@@ -731,7 +731,7 @@ Size: 0xD90 bytes (3472) in File 1, 0xDB0 bytes (3504) in File 2.
 | `unkC8B` | 0xC8B | 0xCA7 | 1 | Not named yet. | `Enemy_UpdateAll` |
 | `sightAngle` | 0xC8C | 0xCA8 | 4 | half the angle it sees (its set's unk4C, gEnemySightAngles) | `Enemy_SetUpFromSet`, `Leechman_Init` |
 | `unkC90` | 0xC90 | 0xCAC | 4 | Not named yet. a second angle (its set's unk4D) | `Enemy_SetUpFromSet`, `Leechman_Init` |
-| `enemyFlags` | 0xC94 | 0xCB0 | 4 | 1 players' aim skips it, 0x800 it has a target, 0x400 it makes no sound, 0x200 partners ignore it, 0x40 measures distance directly, 0x20 it has turned on someone who hit it (Enemy_SwitchTargetToAttacker) | `Zombie_Update`, `Zombie_SetFlagAndLeave`, `GammaHunter_Update` and 275 more |
+| `enemyFlags` | 0xC94 | 0xCB0 | 4 | 1 players' aim skips it, 0x800 it has a target, 0x400 it makes no sound, 0x200 partners ignore it, 0x40 measures distance directly, 0x20 it has turned on someone who hit it (Enemy_SwitchTargetToAttacker) | `Zombie_Update`, `Zombie_SetFlagThenGetUp`, `GammaHunter_Update` and 275 more |
 | `unkC98` | 0xC98 | 0xCB4 | 1 | Not named yet. | `Enemy_UpdateAll`, `Enemy_FindActiveOfSet` |
 | (1 field not named yet) | 0xC99 | 0xCB5 | 1 | not known yet | n/a |
 | `node` | 0xC9A | 0xCB6 | 1 | the route node it is at | `Enemy_UpdateRouteGoal`, `Crow_RoamFlyStep`, `Thanatos_WalkToDoorStep` and 19 more |
@@ -739,8 +739,8 @@ Size: 0xD90 bytes (3472) in File 1, 0xDB0 bytes (3504) in File 2.
 | `touchingPushObject` | 0xC9C | 0xCB8 | 1 | not described in the code yet | `Enemy_UpdateChaseGoal`, `Count_PushContact` |
 | `lookTimer` | 0xC9D | 0xCB9 | 1 | frames to the next look at its target | `Enemy_UpdateChaseGoal`, `Zombie_ChaseStart` |
 | (1 field not named yet) | 0xC9E to 0xC9F | n/a | 2 | not known yet | n/a |
-| `unk_CA0` | 0xCA0 | 0xCBA | 1 | Not named yet. | `AlphaHunter_Init`, `AlphaHunter_InitF2`, `Enemy_AllocModelNode` and 1 more |
-| `unk_CA1` | 0xCA1 | 0xCBB | 1 | Not named yet. an opacity that some types fade | `AlphaHunter_Init`, `AlphaHunter_InitF2`, `Enemy_AllocModelNode` and 1 more |
+| `unk_CA0` | 0xCA0 | 0xCBA | 1 | Not named yet. | `AlphaHunter_Init`, `AlphaHunter_InitF2`, `Enemy_CreateForMessage` and 1 more |
+| `unk_CA1` | 0xCA1 | 0xCBB | 1 | Not named yet. an opacity that some types fade | `AlphaHunter_Init`, `AlphaHunter_InitF2`, `Enemy_CreateForMessage` and 1 more |
 | (2 fields not named yet) | 0xCA2 to 0xCA3 | n/a | 2 | not known yet | n/a |
 | `slideEnd` | 0xCA4 | 0xCBC | 12 | pos to restore when the slide ends | `Enemy_ApplyMessage` |
 | `slideStep` | 0xCB0 | 0xCC8 | 12 | per frame | `Crow_GlideToSentPose`, `Dog_GlideToSentPose`, `GammaHunter_GlideToSavedSpot` and 13 more |
@@ -773,7 +773,7 @@ Size: 0xD90 bytes (3472) in File 1, 0xDB0 bytes (3504) in File 2.
 | `unkD23` | 0xD23 | 0xD3B | 1 | Not named yet. | `Enemy_ApplyMessage` |
 | `unkD24` | 0xD24 | 0xD3C | 1 | Not named yet. | `Enemy_ApplyMessage` |
 | (1 field not named yet) | 0xD25 to 0xD26 | 0xD3D to 0xD3E | 2 | not known yet | n/a |
-| `unkD27` | 0xD27 | 0xD3F | 1 | Not named yet. | `func_005B96C0` |
+| `unkD27` | 0xD27 | 0xD3F | 1 | Not named yet. | `Crow_AppearFlyingStep` |
 | (1 field not named yet) | 0xD28 to 0xD2B | 0xD40 to 0xD43 | 4 | not known yet | n/a |
 | `unkD2C` | 0xD2C | 0xD44 | 1 | Not named yet. | `GMutant_NextStaggerMotion`, `SeveredArms_Init`, `Zombie_Init` and 1 more |
 | (2 fields not named yet) | 0xD2D to 0xD2F | 0xD45 to 0xD47 | 3 | not known yet | n/a |
@@ -806,7 +806,7 @@ Size: 0xD90 bytes (3472) in File 1, 0xDB0 bytes (3504) in File 2.
 | `unkD78` | 0xD78 | 0xD94 | 1 | Not named yet. | `Zombie_RunScriptCommand` |
 | (1 field not named yet) | 0xD79 | 0xD85 to 0xD86 | 1 / 2 | not known yet | n/a |
 | `unkD7A` | 0xD7A | nil | 1 | Not named yet. | `Zombie_ChooseDoorStep` |
-| `unkD7B` | 0xD7B | 0xD93 | 1 | Not named yet. (Zombie_RunScriptCommand) tries | `Zombie_RunScriptCommand`, `Zombie_StartScript`, `Zombie_RespawnAtRoomPoint` and 1 more |
+| `scriptStep` | 0xD7B | 0xD93 | 1 | (zombies) how many script commands it has run | `Zombie_RunScriptCommand`, `Zombie_StartScript`, `Zombie_RespawnAtRoomPoint` and 1 more |
 | (2 fields not named yet) | n/a | n/a | 1 | not known yet | n/a |
 | `standsInWater` | 0xD7D | 0xD95 | 1 | the floor under it is kind 0x81, water (zombie.c) | `Zombie_Update` |
 | (7 fields not named yet) | n/a | 0xD7D to 0xD91 | 18 / 41 | not known yet | n/a |
@@ -846,13 +846,15 @@ Size: 0x60 bytes (96) in both games.
 | `groupNumber` | 0x2D | 0x2D | 1 | its number among the rows that share flag | none found |
 | `released` | 0x2E | 0x2E | 1 | a waiting enemy may start | `Thanatos_LeapIntoRoom`, `set_first_matching_record2e_and_emit`, `restore_saved_world` and 2 more |
 | `params` | 0x2F | 0x2F | 10 | goes with the enemy record's `params` field | `script_op_arm_type35_records`, `Scr_ArmType33Enemies`, `script_op_set_armed_type33_toggle` and 1 more |
-| `scriptStep` | 0x39 | 0x39 | 1 | (zombies) how many script commands it has run; it runs them again to pick up where it left off (Enemy.unkD7B) | `Enemy_ApplyMessage`, `Enemy_WriteMessage`, `Zombie_RunScriptCommand` and 18 more |
+| `scriptStep` | 0x39 | 0x39 | 1 | (zombies) how many script commands it has run; it runs them again to pick up where it left off (Enemy.scriptStep) | `Enemy_ApplyMessage`, `Enemy_WriteMessage`, `Zombie_RunScriptCommand` and 18 more |
 | `routeGroup` | 0x3A | 0x3A | 1 | goes with the enemy record's `routeGroup` field | none found |
-| `unk3Ba` | 0x3B | 0x3B | 5 | Not named yet. (0x3C and 0x3E: two s16 a message carries) | `EnemySet_MoveThroughLinkAndTell`, `EnemySet_SetPoseResetAndTell`, `write_record_pose` and 7 more |
+| `unk3B` | 0x3B | 0x3B | 1 | Not named yet. |  |
+| `roomWait` | 0x3C | 0x3C | 2 | Seconds it waits in a room before its route moves it on | `EnemySet_MoveThroughLinkAndTell`, `EnemySet_SetPoseResetAndTell`, `write_record_pose` and 7 more |
+| `walkTimeRow` | 0x3E | 0x3E | 2 | Which of eight times it takes to walk in or waits (startDelay % 8) | `EnemySet_MoveThroughLinkAndTell`, `EnemySet_SetPoseResetAndTell`, `write_record_pose` and 7 more |
 | `routeNode` | 0x40 | 0x40 | 1 | the route node it was at (0xFF: off its route) | `Enemy_ApplyMessage`, `EnemySet_AdvanceRouteCursor`, `restore_saved_world` |
 | `startDelay` | 0x41 | 0x41 | 1 | seconds it waits once released | `RegisLicker_Init` |
 | `unk42` | 0x42 | 0x42 | 1 | Not named yet. D_006FB4E0 row | none found |
-| `unk43a` | 0x43 | 0x43 | 1 | Not named yet. | `Enemy_ApplyMessage`, `AlphaHunter_FadeOutAndRelocate`, `GiantBee_Respawn` and 1 more |
+| `nextPlace` | 0x43 | 0x43 | 1 | The place it comes in at the next time (goes into place) | `Enemy_ApplyMessage`, `AlphaHunter_FadeOutAndRelocate`, `GiantBee_Respawn` and 1 more |
 | `respawn` | 0x44 | 0x44 | 1 | after it dies: 1 it fades out and later comes back at one of the room's respawn points; 2 (two of File 2's respawn steps) it never comes back; 0 the body stays where it fell and gets up again when its set's timer allows | none found |
 | `dead` | 0x45 | 0x45 | 1 | 1 dead, so not placed again (& 0x10 while its timer runs) | `Enemy_ApplyMessage`, `Zombie_ReactToHit`, `GammaHunter_TakeHit` and 124 more |
 | `unk46` | 0x46 | 0x46 | 1 | Not named yet. goes with the enemy record's `unk4` field | none found |
@@ -1006,10 +1008,10 @@ Size: 0x4234 bytes (16948) in File 1.
 | `extraCharacters` | 0xC | 16 | a bit per extra character unlocked (128 bits) | `apply_purchased_collection_unlocks` |
 | `unlockBytes` | 0x1C | 8 | unlock bytes. A new game sets [0] to 1, [7] /= 3 and [4] to how many names it filled (init_new_game_state). The COLLECTION's extras set bits 1 and 4 of [3] and bits 4 and 8 of [7]. The title screen reads bit 0 of [3] (the game start sub-menu's second choice), bit 2 of [3] (the partner question) and bits 4 and 8 of [7] (HARD and VERY HARD); gSaveUnlockFlags is [3] by its own name. | `apply_purchased_collection_unlocks`, `init_new_game_state` |
 | `unk24` | 0x24 | 120 | Not named yet. per D_00306645, a bit per description (decode_description_name); 3 is not proven | none found |
-| `names` | 0x9C | 1152 | a new game prints gScenarioNamesJapanese[n] into names[D_00239F58[n]] (init_new_game_state); 24 bytes each (its stride); 48 is the room up to itemBits, not proven | none found |
-| `itemBits` | 0x51C | 40 | per scenario, a bit per item found (Stats_GetItemsFoundPercent); 0x10 unproven | `Results_AddToSystemSave` |
+| `names` | 0x9C | 1152 | a new game prints gScenarioNamesJapanese[n] into names[D_00239F58[n]] (init_new_game_state); 24 bytes each (its stride); 48 is the room up to eventBits, not proven | none found |
+| `eventBits` | 0x51C | 40 | per scenario, a bit per event done (Stats_GetEventsFoundPercent); 0x10 unproven | `Results_AddToSystemSave` |
 | (1 field not named yet) | 0x544 to 0x69B | 344 | not known yet | n/a |
-| `itemCount` | 0x69C | 5 | per scenario, how many items it has | `Results_AddToSystemSave` |
+| `eventCount` | 0x69C | 5 | per scenario, how many events it has | `Results_AddToSystemSave` |
 | (1 field not named yet) | 0x6A1 to 0x6CB | 43 | not known yet | n/a |
 | `file` | 0x6CC | 14792 | not described in the code yet | `Results_AddToSystemSave` |
 | `unk4094` | 0x4094 | 32 | Not named yet. a bit per document found (add_found_documents_to_save) | `init_new_game_state`, `add_found_documents_to_save` |
@@ -1031,8 +1033,8 @@ Size: 0x1470 bytes (5232) in File 2.
 | `unk4` | 0x4 | 4 | Not named yet. the same | `Results_AddToSystemSave` |
 | (1 field not named yet) | 0x8 to 0xF | 8 | not known yet | n/a |
 | `unk10` | 0x10 | 24 | Not named yet. a bit per D_0035A080 entry; 6 is the room up to facts, not proven | `unlock_collection_entry` |
-| `facts` | 0x28 | 40 | a bit per fact collected; 10 is the room up to itemBits, not proven | `Results_AddToSystemSave` |
-| `itemBits` | 0x50 | 128 | per scenario, a bit per item found (Stats_GetItemsFoundPercent); 0x10 unproven | `Results_AddToSystemSave` |
+| `facts` | 0x28 | 40 | a bit per fact collected; 10 is the room up to eventBits, not proven | `Results_AddToSystemSave` |
+| `eventBits` | 0x50 | 128 | per scenario, a bit per event done (Stats_GetEventsFoundPercent); 0x10 unproven | `Results_AddToSystemSave` |
 | `itemCount` | 0xD0 | 16 | per scenario, how many items it has | `Results_AddToSystemSave` |
 | `player` | 0xE0 | 4808 | not described in the code yet | `Results_AddToSystemSave` |
 | `fresh` | 0x13A8 | 100 | by kind, a bit per collection entry got and not yet shown | `Results_AddToSystemSave` |

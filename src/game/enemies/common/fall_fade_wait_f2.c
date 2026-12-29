@@ -2,10 +2,7 @@
 /* Three enemy actions, File 2: a fall, a fade-out, and idling with a random animation. Which enemies use them is not
    known yet; the fade-out sits in the action table D_007201B0 of the family in enemy_action_steps_f2.c.
 
-   An action is what the enemy is doing; it runs in numbered pieces (act[2]), one piece after another.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   An action is what the enemy is doing; it runs in numbered pieces (act[2]), one piece after another. */
 #include "common.h"
 #include "ver.h"
 #include "actor_f2.h"
@@ -38,11 +35,7 @@ void Enemy_PickNextIdleStep(ActorF2 *a);
    The pieces, by the number in act[2]:
         0  start the drop animation (0x1A) and set the push of 0.8 a frame
         1  move by the speed; when the animation ends, start animation 7
-        2  move on; once the up-down speed has grown to 1 or more (it is rising), go to action 1, step 8
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+        2  move on; once the up-down speed has grown to 1 or more (it is rising), go to action 1, step 8 */
 void Enemy_RunFallAction(ActorF2 *a) {
     f32 lim;
 
@@ -96,11 +89,7 @@ void Enemy_RunFallAction(ActorF2 *a) {
    (gEnemySets), and the other players are told (message 0x32: an enemy's hidden step changed). Variant 1 with a switch
    of its record on (unkC55; what turns it on is not known yet) goes to hidden step 4 and action 5, step 3
    (Enemy_StepHidden). Every other enemy goes to hidden step 1 and action 5, step 0 (Enemy_HiddenWaitForRespawn: it
-   waits to come back). No C code calls it by name (a table of enemy functions, game_ptr_tables_f2.c, holds it).
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   waits to come back). It runs from a table of enemy functions (game_ptr_tables_f2.c). */
 void Enemy_RunFadeOutAction(ActorF2 *a) {
     s16 left;
     s32 time;
@@ -109,7 +98,7 @@ void Enemy_RunFadeOutAction(ActorF2 *a) {
     /* Every frame: nothing can hit it, and players' aim (flag 1) and partners (0x200) skip it; what flag 0x100 does is
        not known yet. */
     a->noHitTimer = NO_HIT_FOREVER;
-    a->moveFlags |= 4; /* move switch 4 (MOVE_NO_HITS), for this frame: nothing can hit it */
+    a->moveFlags |= 4; /* move switch 4 (MOVE_NOT_PUSHED), for this frame: nobody pushes it */
     a->enemyFlags |= 0x301;
     switch (a->act[2]) {
     case 0:
@@ -160,11 +149,7 @@ void Enemy_RunFadeOutAction(ActorF2 *a) {
            notices a target, wait a short random time (piece 2)
         2  after the wait: go after the target if it still notices one; else back to piece 1
 
-   Crow_IdleLookout (player_9_f2.c) has the same pieces.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Crow_IdleLookout (player_9_f2.c) has the same pieces. */
 void Enemy_IdleRandomMotion(ActorF2 *a) {
     s16 left;
 

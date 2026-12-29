@@ -1,9 +1,7 @@
 /* FILE 1 ONLY | game > enemies > rusted rods > rusted_rods_f1.c */
-/* The rusted steel rods (enemy type 56), File 1: the effect where a falling cluster lands.
+/* The rusted steel rods (enemy type 56), File 1: the effect where a falling cluster lands. */
 
-   Games: File 1 only.
-   Versions: Japanese. */
-
+#include "ver.h"
 #include "common.h"
 #include "enemy_ai.h"
 
@@ -11,7 +9,7 @@
 typedef struct LandingFx {
     u8 pad0[0x38];
     f32 pos[3];         /* 0x38 */
-    u8 pad44[0xCE4 - 0x44];
+    u8 pad44[ENM(0xCE4) - 0x44];
     s16 timer;          /* 0xCE4 */ /* frames left before the effect */
     u8 padCE6[2];
     u8 step;            /* 0xCE8 */ /* 0: nothing to do; 1: waiting; 2: done */
@@ -20,15 +18,10 @@ typedef struct LandingFx {
 
 /* Starts the effect on the floor where falling rods land.
 
-   What the player sees: 10 frames (a third of a second at 30 a second) after the rods appear, an effect shows on the
-   floor just ahead of them (floor effect
-   6, probably a splash, since the rods fall into the Queen Leech's water).
+   What the player sees: 10 60ths of a second (5 frames) after the rods appear, an effect shows on the floor just ahead
+   of them (floor effect 6, probably a splash, since the rods fall into the Queen Leech's water).
    When the game runs it: once a frame from RustedRods_FallAndStrike.
-   In: t, the rods. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: t, the rods. Out: nothing. */
 void RustedRods_SpawnLandingEffect(LandingFx *t) {
     f32 off[3];
     f32 out[3];

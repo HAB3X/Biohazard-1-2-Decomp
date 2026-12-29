@@ -11,8 +11,7 @@
      look the same through it. Channels can be chained, each passing data on to the next.
    - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
      one.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -21,9 +20,7 @@ extern BUF_MEM *BUF_MEM_new(void);
 /* Sets a new memory channel up with an empty growing memory area, freed with the channel, and -1 as the answer an
    empty read gives (so a reader is told "try again", not "the end"). Out: 1, or 0 when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BA9CC8.c func_00BA9CC8
 int mem_new(BIO *bi) {
     BUF_MEM *b;

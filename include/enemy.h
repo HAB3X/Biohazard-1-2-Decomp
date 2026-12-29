@@ -2,6 +2,7 @@
 #ifndef ENEMY_H
 #define ENEMY_H
 
+#include "ver.h"
 #include "actor.h"
 #include "world_state.h"
 
@@ -65,7 +66,7 @@ typedef struct {
     u8 unk6;            /* 0x6 */
     s8 variant;         /* 0x7 */
     f32 scale;          /* 0x8 */
-    s8 unkC;            /* 0xC: passed to Zone_IsNearCamera */
+    s8 unkC;            /* 0xC: passed to Camera_IsPointInRange */
     s8 hasData;         /* 0xD: has its own character data block */
     s16 data;           /* 0xE: which (D_00358310[0][data], block data + 5) */
 } ThingDef;             /* 0x10 */
@@ -81,9 +82,9 @@ extern ThingKind gThingKinds[];      /* (SUBMAIN.BIN) by enemy type */
    motion file of each); prev* are the lists before. */
 typedef struct {
     s32 kinds[VER(2, 3)][32];       /* 0x000 */
-    s32 models[VER(2, 3)][32];      /* 0x100 (File 2: 0x180) */
+    s32 motionKinds[VER(2, 3)][32]; /* 0x100 (File 2: 0x180) */
     s32 prevKinds[VER(2, 3)][32];   /* 0x200 (File 2: 0x300) */
-    s32 prevModels[VER(2, 3)][32];  /* 0x300 (File 2: 0x480) */
+    s32 prevMotionKinds[VER(2, 3)][32]; /* 0x300 (File 2: 0x480) */
 } RoomEnemyKinds;
 
 /* A place an enemy can appear at, and what is remembered about that enemy while it is not in the room. The scenario's
@@ -107,7 +108,7 @@ typedef struct {
     union {
         struct {
             u8 unk23a;
-            s8 place;   /* 0x24: which of the room's places it comes in at */
+            u8 place;   /* 0x24: which of the room's places it comes in at */
             u8 unk25;
         };
         u8 unk23[3];
@@ -124,22 +125,22 @@ typedef struct {
     union { u8 groupNumber; u8 unk2D; };  /* 0x2D: its number among the rows that share flag */
     union { u8 released; u8 unk2E; };  /* 0x2E: a waiting enemy may start */
     union { u8 params[10]; u8 unk2F[10]; };  /* 0x2F: Enemy.params */
-    union { u8 scriptStep; u8 unk39; };  /* 0x39: (zombies) how many script commands it has run; it runs them
-                                           again to pick up where it left off (Enemy.unkD7B) */
-    union { s8 routeGroup; u8 unk3A; };  /* 0x3A: Enemy.routeGroup */
     union {
-        struct {
-            u8 unk3Ba[5];    /* (0x3C and 0x3E: two s16 a message carries; 0x3C is the seconds a set waits in a
-                                room before its route moves it on) */
-            u8 routeNode; /* 0x40: the route node it was at (0xFF: off its route) */
-        };
-        u8 unk3B[0x41 - 0x3B];
+        u8 scriptStep;  /* 0x39: (zombies) how many script commands it has run; it runs them again to pick up where it
+                           left off (Enemy.scriptStep) */
+        u8 ownState;    /* 0x39: (other types) a state of the type's own; not 0 keeps a scissortail off the walls */
+        u8 unk39;
     };
+    union { s8 routeGroup; u8 unk3A; };  /* 0x3A: Enemy.routeGroup */
+    u8 unk3B;
+    s16 roomWait;       /* 0x3C: seconds it waits in a room before its route moves it on */
+    s16 walkTimeRow;    /* 0x3E: which of eight times it takes to walk in or waits (startDelay % 8) */
+    u8 routeNode;       /* 0x40: the route node it was at (0xFF: off its route) */
     union { u8 startDelay; u8 unk41; };  /* 0x41: seconds it waits once released */
     u8 unk42;           /* 0x42: D_006FB4E0 row */
     union {
         struct {
-            u8 unk43a;
+            u8 nextPlace; /* 0x43: the place it comes in at the next time (goes into place) */
             u8 respawn;   /* 0x44: after it dies: 1 it fades out and later comes back at one of the room's respawn
                              points; 2 (two of File 2's respawn steps) it never comes back; 0 the body stays
                              where it fell and gets up again when its set's timer allows (the dog:
@@ -173,13 +174,13 @@ typedef struct {
 /* The scenario's enemy sets, one row per place an enemy can appear at. */
 extern EnemySet gEnemySets[0x100];
 
-/* The NPC models a scenario loads (0xFFFF: none). */
+/* An NPC place of a room (0xFFFF: empty). */
 typedef struct {
     u16 model;
     u16 unk2;
 } NpcModel;
 
-extern NpcModel D_0048A010[][4];    /* per scenario */
+extern NpcModel D_0048A010[][4];    /* per room: its four NPC places */
 
 extern RoomEnemyKinds gRoomEnemyKinds;
 
@@ -280,7 +281,11 @@ typedef struct Enemy {
     s16 unkBC2;                      /* 0xBC2 / 0xBDA */
     u8 unkBC4[8];
     f32 sightRange;                  /* 0xBCC / 0xBE4: from its set's unk4A (gEnemySightRanges) */
-    f32 unkBD0;                      /* 0xBD0 / 0xBE8: a second range (its set's unk4B), passed beside it */
+    union {
+        f32 unkBD0;                  /* 0xBD0 / 0xBE8: from its set's unk4B */
+        f32 senseRange;              /* how near someone must be to be sensed outside its view
+                                        (Enemy_UpdatePlayerInterest) */
+    };
     f32 targetDist;                  /* 0xBD4 / 0xBEC */
 #ifdef VERSION_F2
     f32 f2_unkBF0;                   /* 0xBF0 (File 2 only): Enemy_SetUpFromSet starts it at 1.0 */
@@ -310,8 +315,8 @@ typedef struct Enemy {
     u8 unkC2A;                       /* 0xC2A / 0xC47 */
     union {
         u8 unkC2B;                   /* 0xC2B / 0xC48: as byte 0x2A of its set (EnemySet.hiddenStep) */
-        u8 hiddenStep;               /* 0 not hidden, else which step of action 5 it waits in; for types 0x33 and 0x35
-                                        its owner's id */
+        u8 hiddenStep;               /* 0 not hidden, else which step of action 5 it waits in */
+        u8 owner;                    /* (types 0x33 and 0x35) its owner's id, as EnemySet.owner */
     };
 #ifdef VERSION_F2
     /* 0xC49 (File 2 only): Enemy_SendScenarioMessageOnce has told the others */
@@ -324,9 +329,12 @@ typedef struct Enemy {
        Enemy_HoldTargetForRandomFrames rolls it) */
     s16 targetHoldFrames;
 #ifdef VERSION_F1
-    s16 unkC32;                      /* 0xC32 (File 1 only) */
+    s16 nearSwitchWait;              /* 0xC32 / 0xC50: frames before it may switch to a player right beside it */
 #else
-    f32 wayLeft;                     /* 0xC50 (File 2 only): the distance left, where File 1 counts down unkC40 */
+    union {
+        s16 nearSwitchWait;          /* 0xC32 / 0xC50: frames before it may switch to a player right beside it */
+        f32 wayLeft;                 /* 0xC50 (File 2 only): the distance left, where File 1 counts down unkC40 */
+    };
 #endif
 #ifdef VERSION_F1
     u8 unkC34[0x2];
@@ -369,7 +377,7 @@ typedef struct Enemy {
     u8 unkC67[1];
     f32 unkC68;                      /* 0xC68 / 0xC84 */
     u8 unkC6C[4];
-    ThingVec4 postureQuat;           /* 0xC70 / 0xC8C: a quaternion: how posture turns it */
+    ThingVec4 bodySphere;           /* 0xC70 / 0xC8C: its normal collision sphere, copied to sphere */
     u8 unkC80;                       /* 0xC80 / 0xC9C */
     u8 unkC81;
     u8 skipRootMotion;               /* 0xC82 / 0xC9E: 1: no root-motion move this frame (the update clears it; steps
@@ -563,7 +571,7 @@ typedef struct Enemy {
         u8 cameThrough;              /* (zombies) set to 1 when it starts through a door; its script waits for that */
     };
 #endif
-    u8 unkD7B;                       /* 0xD7B / 0xD93: (Zombie_RunScriptCommand) tries */
+    u8 scriptStep;                   /* 0xD7B / 0xD93: (zombies) how many script commands it has run */
 #ifdef VERSION_F2
     u8 unkD78;                       /* 0xD94 (File 2 only) */
 #else
@@ -595,11 +603,6 @@ OFFSET_CHECK(Enemy, group, 0xBC1);
 #else
 SIZE_CHECK(Enemy, VER(0xD90, 0xDB0));
 #endif
-
-typedef struct {
-    u8 pad0[VER(0xC32, 0xC50)];
-    s16 holdTimer;
-} TargetHoldView;
 
 /* match: empty parameter list preserves u8 caller promotion in zombie files while matching s32 flag in definition. */
 s32 Enemy_TakeNoticedTarget();

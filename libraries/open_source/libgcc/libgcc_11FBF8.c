@@ -1,10 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > libgcc > libgcc_11FBF8.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgcc/libgcc_11FBF8.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
-   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They have newlib's own names. The donor file's other
+   parts are only declared here (named, without their code). The words these comments use are explained in
+   libraries/README.md. */
 
 #include "libgcc/types_7.h"
 
@@ -13,16 +12,12 @@ typedef union { float value; unsigned int word; } ieee_float_shape_type;
 #define GET_FLOAT_WORD(i,d) do { ieee_float_shape_type gf_u; gf_u.value = (d); (i) = gf_u.word; } while (0)
 #define SET_FLOAT_WORD(d,i) do { ieee_float_shape_type sf_u; sf_u.word = (i); (d) = sf_u.value; } while (0)
 
-// src: SYPHON src/lib/libgcc/libgcc_11FBF8.c Math_CosKernel
-float Math_CosKernel(float x, float y) __asm__("__kernel_cosf");
-
 /* Works out the cosine of a small angle (within an eighth of a turn) from a short sum: fixed numbers times the angle
    squared, to the fourth, and so on (the series). In: `x`, the angle in radians; `y`, its small correction. Out: the
-   cosine. The C library's cosf and sinf call it after Math_RemPio2 has made the angle small.
-   Name: from Syphon Filter's decomp; newlib's own name for it is __kernel_cosf.
-   Games: Both games.
-   Versions: Japanese. */
-float Math_CosKernel(float x, float y)  {
+   cosine. The C library's cosf and sinf call it after __ieee754_rem_pio2f has made the angle small.
+   Name: newlib's own; Syphon Filter's decomp calls it Math_CosKernel. */
+// src: SYPHON src/lib/libgcc/libgcc_11FBF8.c Math_CosKernel
+float __kernel_cosf(float x, float y)  {
 	const float
 	one =  1.0000000000e+00,
 	C1  =  4.1666667908e-02,
@@ -58,17 +53,13 @@ float Math_CosKernel(float x, float y)  {
 	}
 }
 
-// src: SYPHON src/lib/libgcc/libgcc_11FBF8.c Math_SinKernel
-float Math_SinKernel(float x, float y, int iy) __asm__("__kernel_sinf");
-
 /* Works out the sine of a small angle (within an eighth of a turn) from a short sum: fixed numbers times the angle,
    its cube, its fifth power and so on (the series). In: `x`, the angle in radians; `y`, its small correction; `iy`, 0
-   when there is no correction. Out: the sine. The C library's cosf and sinf call it after Math_RemPio2.
-   Name: from Syphon Filter's decomp; newlib's own name for it is __kernel_sinf.
-   Games: Both games.
-   Versions: Japanese. */
+   when there is no correction. Out: the sine. The C library's cosf and sinf call it after
+   __ieee754_rem_pio2f.
+   Name: newlib's own; Syphon Filter's decomp calls it Math_SinKernel. */
 // src: SYPHON src/lib/libgcc/libgcc_11FBF8.c Math_SinKernel
-float Math_SinKernel(float x, float y, int iy)  {
+float __kernel_sinf(float x, float y, int iy)  {
 	const float
 half =  5.0000000000e-01,
 S1  = -1.6666667163e-01,

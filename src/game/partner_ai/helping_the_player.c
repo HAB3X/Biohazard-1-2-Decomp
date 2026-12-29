@@ -4,17 +4,13 @@
    take an item you hold out to it, hold an item out to you, and Cindy heal you with a herb.
 
    Goals (thinking steps, choosing_a_goal.c's list): 11 Partner_TakeOfferedItem, 12 (File 1)
-   run_owned_item_reference_goal, 15 run_char_reference_item_goal. Moving steps: 8 request_reference_facing_669340
-   (take the item), 9 request_reference_facing_669270 (hold an item out), 10 run_single_reference_request_6694c0
+   run_owned_item_reference_goal, 15 run_char_reference_item_goal. Moving steps: 8 Partner_StepTakeItem
+   (take the item), 9 Partner_StepOfferItem (hold an item out), 10 Partner_StepUseItemOnPlayer
    (use an item on the player). The player is gPlayers[0]; within reach is 80 game units. Times at 30 frames a second.
    The goal masks are test_single_actor_goal_interruption_mask's (choosing_a_goal.c): numbers whose yes-or-no bits
    each stand for one event that stops the goal.
-   The numbers in three moving steps' names (669340, 669270, 6694c0) are left over from an earlier label list; no
-   function in either game sits at those addresses. Motion kinds named here: 0x15 holding an item out to someone, 9
-   taking an item, 0x12 using an item on someone.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Motion kinds named here: 0x15 holding an item out to someone, 9
+   taking an item, 0x12 using an item on someone. */
 #include "partner_ai.h"
 #include "game_partner_ai_decls.h"
 #include "enums/condition.h"
@@ -33,10 +29,7 @@ void Char_UseItemOnCharacter(DrawObjFull *obj, DrawObjFull *other, u8 item);
      part 3: when it has ended: look over its items (requests 1, 2, 4, 8; answers 1 when that started something),
              then end the goal.
    It ends when the player stops holding the item out, on the 10-second limit, on stop mask 0x99E (the urgent stops
-   and changes in health, virus, enemies seen or danger band), or when the player leaves the room.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   and changes in health, virus, enemies seen or danger band), or when the player leaves the room. */
 s32 Partner_TakeOfferedItem(DrawObjFull *obj) {
     s32 quit = 0;
     DrawObjFull *p = &gPlayers[0];
@@ -136,10 +129,8 @@ s32 Partner_TakeOfferedItem(DrawObjFull *obj) {
              something), then end the goal.
    It stops (putting the item away first when it holds it out) on stop mask 0x986 (the urgent stops and changes in
    health or virus), when the player is busy, in another room, or when the item is no longer the partner's.
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 uses run_partner_bring_item_step (helping_the_player_f2.c) for goal 12.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2 uses run_partner_bring_item_step (helping_the_player_f2.c) for goal 12. */
 s32 run_owned_item_reference_goal(DrawObjFull *obj) {
     s32 stop = 0;
     DrawObjFull *p = gPlayers;
@@ -238,10 +229,8 @@ s32 run_owned_item_reference_goal(DrawObjFull *obj) {
              10000);
      part 2: stand (moving step 0) when the taking motion (kind 9) ends.
    It walks, not runs, all the while.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
-void request_reference_facing_669340(DrawObjFull *obj) {
+   Name: from a fan's label list. */
+void Partner_StepTakeItem(DrawObjFull *obj) {
     DrawObjFull *p = gPlayers;
     s32 r = -1;
     ItemSlot *e;
@@ -281,12 +270,10 @@ void request_reference_facing_669340(DrawObjFull *obj) {
    D_006E6EE4, in per cent of the maximum health); else, when the player is poisoned (status bit 1), the first Blue
    Herb (item 0x12D) in places 10 to 18 of her case. Answers 1 and writes the herb into `item`, or answers 0 (also for
    every other character). Asked by Partner_ChooseGoal (goal 15) and every frame of goal 15's walk.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: File 2 answers 0 while Cindy has dropped her items (flag 0x2000000, which Char_DropHeldItems
    puts on) or has her File 2 mark 0x100 (in the marks at 0x10BA, "no healing"; what puts that on is not known
-   yet).
-   Games: Both games.
-   Versions: Japanese. */
+   yet). */
 s8 Partner_PickHealingItem(DrawObjFull *obj, DrawObjFull *player, u8 *item) {
     u8 *slots;
     f32 lim;
@@ -337,11 +324,9 @@ s8 Partner_PickHealingItem(DrawObjFull *obj, DrawObjFull *player, u8 *item) {
    the item action that puts the hand item away and holds this one out) until its motion kind is 0x15; part 1 holds
    it (the goal moves it on); part 2 presses the run button and stands (moving step 0) once the holding-out motion
    ends. Runs every frame while the step is on.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
-void request_reference_facing_669270(DrawObjFull *obj) {
-    DrawObjFull *me = &gPlayers[0];
+   Name: from a fan's label list. */
+void Partner_StepOfferItem(DrawObjFull *obj) {
+    DrawObjFull *player = &gPlayers[0];
 
     obj->unkFF2[0] = 0;
     switch (obj->moveSubStep[0]) {
@@ -350,7 +335,7 @@ void request_reference_facing_669270(DrawObjFull *obj) {
         if (obj->motionKind == 0x15) {
             obj->moveSubStep[0]++;
         }
-        obj->wantHeading = get_yaw_between_points(obj->pos, me->pos);
+        obj->wantHeading = get_yaw_between_points(obj->pos, player->pos);
         /* no break: part 1 does nothing */
     case 1:
         break;
@@ -367,21 +352,19 @@ void request_reference_facing_669270(DrawObjFull *obj) {
 /* Moving step 10: the partner uses its item (wantItem) on the player. You see Cindy turn to you and use a herb on
    you, and call situation 12. Part 0 starts the use (Char_UseItemOnCharacter) until its motion kind is 0x12; part 1
    waits for goal 15 to move on. Runs every frame while the step is on.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
-void run_single_reference_request_6694c0(DrawObjFull *obj) {
-    DrawObjFull *me = &gPlayers[0];
+   Name: from a fan's label list. */
+void Partner_StepUseItemOnPlayer(DrawObjFull *obj) {
+    DrawObjFull *player = &gPlayers[0];
 
     obj->unkFF2[0] = 0;
     switch (obj->moveSubStep[0]) {
     case 0:
-        Char_UseItemOnCharacter(obj, me, obj->wantItem);
+        Char_UseItemOnCharacter(obj, player, obj->wantItem);
         if (obj->motionKind == 0x12) {
             obj->moveSubStep[0]++;
             Partner_QueueAdLib(obj, 0xC);
         }
-        obj->wantHeading = get_yaw_between_points(obj->pos, me->pos);
+        obj->wantHeading = get_yaw_between_points(obj->pos, player->pos);
         /* no break: part 1 does nothing */
     case 1:
         break;
@@ -399,9 +382,7 @@ void run_single_reference_request_6694c0(DrawObjFull *obj) {
              started something), then end the goal.
    It ends at once on stop mask 0xF86 (the urgent stops and changes in health, virus or enemies seen), when the
    player is busy or in another room.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 run_char_reference_item_goal(DrawObjFull *obj) {
     s32 quit = 0;
     DrawObjFull *p = &gPlayers[0];

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > zone_and_code_entry_jobs_f1_decls.h */
+/* FILE 1 ONLY | include > zone_and_code_entry_jobs_f1_decls.h */
 #ifndef ZONE_AND_CODE_ENTRY_JOBS_F1_DECLS_H
 #define ZONE_AND_CODE_ENTRY_JOBS_F1_DECLS_H
 

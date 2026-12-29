@@ -2,8 +2,7 @@
    game sends it. libdbc sits under the controller library (libpad2), the rumble library (libvib) and the memory card
    library (libmc2). Its driver, dbcman.irx, runs on the second processor (the IOP, which works the controller ports);
    each request goes there and the answer comes back in the same memory.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SDK_LIBDBC_RPC_H
 #define SDK_LIBDBC_RPC_H
 

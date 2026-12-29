@@ -1,9 +1,7 @@
 /* BOTH GAMES | game > not sorted yet > character_steps_and_update_lists.c */
 /* Small character steps and update lists that have no part of their own yet: running the task, shot and large-actor
    lists each frame, the motions of action 0x25, the item-action break-off checks, motion set 4's events, handing
-   over an item, and two render mask bits.
-   Games: Both games.
-   Versions: Japanese. */
+   over an item, and two render mask bits. */
 
 #include "common.h"
 #include "ver.h"
@@ -106,9 +104,7 @@ void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed);
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
 
 /* Runs every task for this frame: calls the update of each one on the task list (gTaskFirst). The play loop calls it
-   every frame (Game_UpdateFrame), and so does a message (cutscene) while it plays (GamePhase_PlayMessage).
-   Games: Both games.
-   Versions: Japanese. */
+   every frame (Game_UpdateFrame), and so does a message (cutscene) while it plays (GamePhase_PlayMessage). */
 void func_005437C0(void) {
     Updatable *o;
 
@@ -120,9 +116,7 @@ void func_005437C0(void) {
 /* Runs the update of each of the job system's four large records that is in use (D_003939E0: four records of 496
    bytes each, cleared when a room is left; which things in the game use them is not worked out yet). The play loop
    calls it every frame (Game_UpdateFrame), and so does a message (cutscene) while it plays.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void run_four_active_large_callbacks(void) {
     Actor1F0 *o;
     s32 i;
@@ -138,11 +132,9 @@ void run_four_active_large_callbacks(void) {
    program's data, D_006D54B0) and stays in it, with its motion kind set to 37 (0x25, not named yet; the partners'
    code checks it). File 2 uses this step the same way (Char_StepScriptedMotionD7). It runs every frame while a
    character is in that step; the player sees the character hold the scripted pose.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void actor_phase_sequence_motion02fc(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->castsShadow = 0;
@@ -174,11 +166,9 @@ void actor_phase_sequence_motion02fc(DrawObjFull *o) {
 
 /* Step 216 (0xD8) of action 1: the same with the second scripted motion (D_006D54B8). File 2's copy is
    Char_StepScriptedMotionD8. It runs every frame while a character is in that step.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void actor_phase_sequence_motion02fd(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->castsShadow = 0;
@@ -209,9 +199,7 @@ void actor_phase_sequence_motion02fd(DrawObjFull *o) {
 }
 
 /* Runs every shot for this frame: calls the update of each one on the shot list (gShotFirst). The play loop calls it
-   every frame (Game_UpdateFrame).
-   Games: Both games.
-   Versions: Japanese. */
+   every frame (Game_UpdateFrame). */
 void func_00551FF0(void) {
     Updatable *o;
 
@@ -225,10 +213,7 @@ void func_00551FF0(void) {
    Char_StepReadyWeapon); when the run button is pressed and its own special step starts (CTRL_RUN); and, by going to
    step 9 of action 2 (not turned into C yet, so what the player sees there is not named), once both aim buttons
    (CTRL_AIM_ANY) are let go or button bit 8 is let go (CTRL_RIGHT in the button list, which marks that name as
-   unsure). Returns 1 when it broke off. The item-action step (Char_RunItemActionStep) asks it every frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   unsure). Returns 1 when it broke off. The item-action step (Char_RunItemActionStep) asks it every frame. */
 s32 Char_StepAimCheck(DrawObjFull *o) {
     u32 f;
 
@@ -267,12 +252,9 @@ s32 Char_StepAimCheck(DrawObjFull *o) {
 
 /* The same as Char_StepAimCheck, but the button that must stay held is button bit 4 (CTRL_LEFT in the button list,
    marked unsure) in place of bit 8. Players and computer-run people both use it (it tests for a player only for the
-   zone check), so the "Npc" and "Action4" in its name do not fit (a rename is proposed: Char_StepAimCheckButton4).
-   The item-action step (Char_RunItemActionStep) asks it every frame.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 Npc_BreakOffAction4(DrawObjFull *o) {
+   zone check). The item-action step (Char_RunItemActionStep) asks it every frame.
+   Name: from a fan's label list. */
+s32 Char_StepAimCheckButton4(DrawObjFull *o) {
     u32 f;
 
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
@@ -310,10 +292,7 @@ s32 Npc_BreakOffAction4(DrawObjFull *o) {
 
 /* The heading (0x10000 a turn) a turned thing points along, seen from above: m (a matrix, the 16 numbers that hold a
    thing's position and turn) is applied to "straight up", and the direction that comes out is read as a compass
-   heading. Effect_StartLocalFlight uses it to aim an effect the way its matrix faces.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   heading. Effect_StartLocalFlight uses it to aim an effect the way its matrix faces. */
 s32 Mat_GetHeading(f32 *m) {
     f32 v[3];
     f32 out[3];
@@ -328,9 +307,7 @@ s32 Mat_GetHeading(f32 *m) {
 /* The first step of a sliding model (a room model that slides back and forth, SlidingModel_Update): it moves on to
    step 1 with its speeds and its timer cleared. It is the first of the six step functions in the sliding model's
    step list (D_006D5FF0).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void initialize_sliding_wait_phase(DrawObjFull *o) {
     o->act[1] = 1;
     o->vel[0] = 0.0f;
@@ -341,10 +318,7 @@ void initialize_sliding_wait_phase(DrawObjFull *o) {
 }
 
 /* Whether o holds item id (Char_FindItemSlot finds a slot). Answers 1 or 0. Job_OfferItem135Use asks it before it
-   offers the item.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   offers the item. */
 s32 Actor_HasItem(void *o, s32 id) {
     return Char_FindItemSlot(o, id) != 0;
 }
@@ -354,12 +328,10 @@ s32 Actor_HasItem(void *o, s32 id) {
 /* Plays the footsteps, sounds and effects of some of a character's motions on its second animation layer as their
    listed frames pass (motions 0x65 to 0x68, 0x125, 0x12C and 0x12D; which moves they are is not named yet). For Jim,
    motion 0x125 also starts, on its first frame, the task that moves an item along a set path
-   (create_class_two_actor_callback, Task_MoveItemAlongKeyCurves). The motion-event runners call it every frame for a
+   (MotEvent_StartJimItemMove, Task_MoveItemAlongKeyCurves). The motion-event runners call it every frame for a
    character's second animation layer (Char_RunMotionEvents, MotionEvents_Dispatch); the player hears the steps and
    sees the small effects.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void MotionEvents_Set4(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
@@ -390,7 +362,7 @@ void MotionEvents_Set4(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0x18, o, 0, speed);
         break;
     case 0x125:
-        create_class_two_actor_callback(0, o, speed);
+        MotEvent_StartJimItemMove(0, o, speed);
         MotEvent_Sound(0x5E, o, 0, 0x10, speed);
         MotEvent_Sound(0xB6, o, 0, 0x11, speed);
         break;
@@ -414,11 +386,8 @@ void MotionEvents_Set4(DrawObjFull *o, f32 speed) {
 /* Task of a character using or handing over an item in the "use item" pose (step 36, 0x24, of action 1): puts the
    item above its holder (ItemSlot_PlaceAboveHolder), says the character's line (and shows the short text) when it is
    not our player, and removes the item's model when the pose ends. Runs every frame while the pose lasts.
-   Name: worked out from what it does (first given by a fan's label list; the "nine" in it is not explained by the
-   code).
-   Games: File 1 only.
-   Versions: Japanese. */
-void tick_item_action_nine_task(
+   Name: from a fan's label list. */
+void Task_ShowItemAndSpeakLine(
     ItemVoiceTask *task) {
     DrawObjFull *p = task->who;
     Tbl8 voices = D_006D79D0;
@@ -455,9 +424,7 @@ void tick_item_action_nine_task(
 /* Clears bit 28 + n of the room grid's mask word (D_003938E8; one bit for each moving room part n). Jobs that slide
    two door models use it (Job_SlideTwoDoorSlots, Job_SlideModelSlotPair), and so do room script
    commands; what the grid does with the bit is not traced yet.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Render_ClearUpperMaskBit(s32 n) {
     D_003938E8[0] &= ~(0x1000 << (n + 0x10));
 }
@@ -465,9 +432,7 @@ void Render_ClearUpperMaskBit(s32 n) {
 /* Sets bit 28 + n of the room grid's mask word (D_003938E8; one bit for each moving room part n). Jobs that slide
    two door models use it (Job_SlideTwoDoorSlots, Job_SlideModelSlotPair), and so do room script
    commands; what the grid does with the bit is not traced yet.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Render_SetUpperMaskBit(s32 n) {
     D_003938E8[0] |= 0x1000 << (n + 0x10);
 }

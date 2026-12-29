@@ -1,9 +1,8 @@
 /* FILE 2 ONLY | game > effects > effect_sampled_update_f2.c */
-/* Effects (File 2): the standard update, which waits out a delay and then places the effect's parts every frame.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Effects (File 2): the standard update, which waits out a delay and then places the effect's parts every frame. */
 
 #include "common.h"
+#include "effect_switches.h"
 #include "rwork.h"
 
 s32 Effect_Free();
@@ -20,10 +19,7 @@ typedef struct EffectEffectPartTab {
    places its parts from their tracks. When its time (60ths of a second, 2 off each frame) runs out, its end mode
    decides: 2 holds the last pose, 1 ends the effect, anything else starts it over. The end mode is set when the
    effect is made: Effect_Spawn gives 1, and some effect starters change it. File 2's standard effects use this copy:
-   the ones Effect_SpawnStandard starts (for items, characters and floors) and Effect_StartPairAtPoint's.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the ones Effect_SpawnStandard starts (for items, characters and floors) and Effect_StartPairAtPoint's. */
 void Effect_UpdateStandard(RenderWork *e) {
     EffectEffectPartTab *tab;
     s16 delay;
@@ -35,8 +31,8 @@ void Effect_UpdateStandard(RenderWork *e) {
             e->visible = 0; /* not drawn */
             e->unk1F8 = (s32)e->unk1F4->data;
         }
-        delay = e->unkC - 1;
-        e->unkC = delay;
+        delay = e->timer0 - 1;
+        e->timer0 = delay;
         if (delay >= 0) {
             return;
         }
@@ -49,18 +45,18 @@ void Effect_UpdateStandard(RenderWork *e) {
     case 1:
         return;
     }
-    e->unkE -= 2;
-    if (e->unkE < 0) {
-        if (e->unk1FF == 2) {
+    e->timer1 -= 2;
+    if (e->timer1 < 0) {
+        if (e->endMode == EFFECT_END_HOLD) {
             e->unkA = 1;
-        } else if (e->unk1FF == 1) {
+        } else if (e->endMode == EFFECT_END_FREE) {
             Effect_ReleaseParts(e);
             Effect_Free(e);
         } else {
             e->state = 0;
             e->unk9 = 0;
-            e->unkE = e->unk240;
-            e->unk10 = 0;
+            e->timer1 = e->duration;
+            e->timer2 = 0;
         }
         return;
     }
@@ -68,5 +64,5 @@ void Effect_UpdateStandard(RenderWork *e) {
     for (i = 0; i < e->count; i++) {
         e->unkF4[i] = Effect_SamplePartPose(e, tab->parts[i], tab->ids[i]);
     }
-    e->unk10 += 2;
+    e->timer2 += 2;
 }

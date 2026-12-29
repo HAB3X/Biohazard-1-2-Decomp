@@ -14,8 +14,7 @@
      vouches for it.
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -79,9 +78,7 @@
    its address as its name, because that name is already taken. */
 /* Shuts a certificate look-up down through its way's own shut-down step. Out: that step's answer; 1 when the way has
    no shut-down step; 0 when the look-up has no way (function table) at all.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BDD268.c func_00BDD268
 int func_0070C978(X509_LOOKUP *ctx) {
     if (ctx->method == 0) {

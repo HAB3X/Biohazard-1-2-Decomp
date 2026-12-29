@@ -16,7 +16,7 @@
 #include "game_enemies_alpha_hunter_decls.h"
 #include "game_enemies_alpha_hunter_file_types.h"
 
-extern f32 D_00239E3C;          /* the pull of gravity on a hop */
+extern f32 gHunterHopGravity;          /* the pull of gravity on a hop */
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
 f32 Angle_Sin16();
 f32 Angle_Cos16();

@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B8928.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { char d[0x200]; } MC2Ent;
 extern MC2Ent D_00269180[];
 extern int delegate_libmc2_single_cluster_read_through_bulk_cache(int, void *, int, int);
@@ -17,9 +16,7 @@ extern int _sceMcFatGetNextClust(int, int, int *);
    follows which.
    In: `idx`, the card; `ent`, the entry; `cl`, the folder's first block; `n`, which entry, counting from 0. Out: 0 when
    written, 0x8101006F on a card error or when the folder is shorter than that.
-   Name: from Syphon Filter's decomp.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002B8928.c _SetEntryByPos
 int _SetEntryByPos(int idx, MC2Ent *ent, int cl, int n) {
     int err = 0;

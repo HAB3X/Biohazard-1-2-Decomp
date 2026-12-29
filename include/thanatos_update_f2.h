@@ -23,7 +23,7 @@ void *memset(void *, s32, u32);
 void request_spatial_actor_sound_bank12();
 void Thanatos_TurnHeadToTarget(Thing *t, u8 mode);
 void Thanatos_StepRampValue(Thing *t);
-void Enemy_AddToHittableList(Thing *t);
+void Enemy_AddToPushList(Thing *t);
 void Scr_StepNodeAnglePair();
 void Actor_StepCameraSequence(Thing *t);
 void Enemy_SendChangedMessage(Thing *t, s32 se);

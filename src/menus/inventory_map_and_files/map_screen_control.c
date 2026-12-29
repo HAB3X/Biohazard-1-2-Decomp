@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | menus > inventory map and files > map_screen_control.c */
 /* GAME.BIN: the map screen's controls (page 2 of the in-game menu): changing the floor and the level, the three sizes,
-   and moving the map with the stick. Map_DrawScreen (map_screen_draw.c) draws what this sets up.
-   Games: Both games.
-   Versions: Japanese. */
+   and moving the map with the stick. Map_DrawScreen (map_screen_draw.c) draws what this sets up. */
 
 #include "common.h"
 #include "ver.h"
@@ -16,14 +14,12 @@
 #include "map_screen_control.h"
 #include "enums/scenario.h"
 
-/* Answers how far the right stick moves the map this frame: up to 4 map units, by how far the stick is pushed (0 to
+/* Answers how far the left stick moves the map this frame: up to 4 map units, by how far the stick is pushed (0 to
    127).
-   Name: worked out from what it does.
-   Runs each frame of the map screen (Map_RunScreen), when the player moves the map with the stick.
-   Games: Both games.
-   Versions: Japanese. */
+
+   Runs each frame of the map screen (Map_RunScreen), when the player moves the map with the stick. */
 static inline s16 stick_speed(Menu *pad) {
-    return 4.0f * (pad->rmag / 127.0f);
+    return 4.0f * (pad->lmag / 127.0f);
 }
 
 /* Where an edge of the rooms drawn is on the screen when the map is one and a half times its size.
@@ -50,15 +46,12 @@ static inline s16 stick_speed(Menu *pad) {
 #endif
 
 /* Runs the map screen, every frame while it is up. The page buttons (bits 0x400 and 0x800, CTRL_MENU_NEXT_PAGE and
-   CTRL_MENU_PREV_PAGE) change the floor, confirm (0x20) changes the level and cancel (0x10) closes it; the left stick
-   changes its size (half, normal, one and a half); the right stick moves it, not further than its rooms reach. Opened
+   CTRL_MENU_PREV_PAGE) change the floor, confirm (0x20) changes the level and cancel (0x10) closes it; the right stick
+   changes its size (half, normal, one and a half); the left stick moves it, not further than its rooms reach. Opened
    by holding the map button (0x200) alone for 10 frames (a third of a second), it shows only while the button is held
    (the quick map); a shorter press opens the full map screen. It closes when the player's character is no longer in its
    normal state (its action is not 1, the normal one). Steps (gMapDefinition->step): 0 the controls, 1 a size change, 2
-   the next level.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the next level. */
 void Map_RunScreen(void) {
     Menu *pad = &gMenu;
     DrawObjFull *player = &gPlayers[gUiScreen->sel];
@@ -136,11 +129,11 @@ void Map_RunScreen(void) {
 #ifdef VERSION_F2
         /* File 2: the floor buttons go to the next or the floor before of this level, skipping floors not shown (not
            while Jim is in the underbelly's room 4). */
-        if (is_jim_in_underbelly_room_4() == 0 && gMapDefinition->nrooms != 0) {
+        if (is_jim_in_underbelly_room_4() == 0 && gMapDefinition->floorCount != 0) {
             if ((pad->pressed & 0x400) && gMapDefinition->shownGroup != 0xFF) {
                 n = gMapDefinition->floor;
                 do {
-                    if (n == gMapDefinition->nrooms - 1) {
+                    if (n == gMapDefinition->floorCount - 1) {
                         n = 0;
                     } else {
                         n++;
@@ -157,7 +150,7 @@ void Map_RunScreen(void) {
                 n = gMapDefinition->floor;
                 do {
                     if (n == 0) {
-                        n = gMapDefinition->nrooms - 1;
+                        n = gMapDefinition->floorCount - 1;
                     } else {
                         n--;
                     }
@@ -175,12 +168,12 @@ void Map_RunScreen(void) {
         }
 #else
         /* File 1: the same, with the page sound first. */
-        if (gMapDefinition->nrooms != 0) {
+        if (gMapDefinition->floorCount != 0) {
             if (pad->pressed & 0x400) {
                 play_bank_sound_default(10, 0);
                 n = gMapDefinition->floor;
                 do {
-                    if (n == gMapDefinition->nrooms - 1) {
+                    if (n == gMapDefinition->floorCount - 1) {
                         n = 0;
                     } else {
                         n++;
@@ -195,7 +188,7 @@ void Map_RunScreen(void) {
                 n = gMapDefinition->floor;
                 do {
                     if (n == 0) {
-                        n = gMapDefinition->nrooms - 1;
+                        n = gMapDefinition->floorCount - 1;
                     } else {
                         n--;
                     }
@@ -206,36 +199,36 @@ void Map_RunScreen(void) {
             }
         }
 #endif
-        /* The left stick pushed up or down past half way: bigger or smaller (step 1), after the 8-frame wait from the
+        /* The right stick pushed up or down past half way: bigger or smaller (step 1), after the 8-frame wait from the
            last change. */
         if (gMapDefinition->sizeWait != 0) {
             gMapDefinition->sizeWait--;
-        } else if (pad->ly != 0) {
-            if (pad->ly < -64 && gMapDefinition->sizeStep != 2) {
+        } else if (pad->ry != 0) {
+            if (pad->ry < -64 && gMapDefinition->sizeStep != 2) {
                 gMapDefinition->smaller = 0;
                 gMapDefinition->step++;
                 return;
             }
-            if (pad->ly > 64 && gMapDefinition->sizeStep != 0) {
+            if (pad->ry > 64 && gMapDefinition->sizeStep != 0) {
                 gMapDefinition->smaller = 1;
                 gMapDefinition->step++;
                 return;
             }
         }
-        /* The right stick moves the map. */
+        /* The left stick moves the map. */
         oldX = gMapDefinition->panX;
         oldY = gMapDefinition->panY;
-        if (pad->ry != 0) {
-            if (pad->ry < -64) {
+        if (pad->ly != 0) {
+            if (pad->ly < -64) {
                 gMapDefinition->panY -= stick_speed(pad);
-            } else if (pad->ry > 64) {
+            } else if (pad->ly > 64) {
                 gMapDefinition->panY += stick_speed(pad);
             }
         }
-        if (pad->rx != 0) {
-            if (pad->rx < -64) {
+        if (pad->lx != 0) {
+            if (pad->lx < -64) {
                 gMapDefinition->panX -= stick_speed(pad);
-            } else if (pad->rx > 64) {
+            } else if (pad->lx > 64) {
                 gMapDefinition->panX += stick_speed(pad);
             }
         }
@@ -243,14 +236,14 @@ void Map_RunScreen(void) {
         if (oldX != gMapDefinition->panX || oldY != gMapDefinition->panY) {
             x = 320 - (s32)(1.5f * gMapDefinition->panX) - (s32)(1.5f * gMapDefinition->centreX);
             y = 224 - (s32)(1.5f * gMapDefinition->panY) - (s32)(1.5f * gMapDefinition->centreY);
-            if (pad->rx < 0) {
+            if (pad->lx < 0) {
                 if ((s16)(EDGE_AT(x, left) + 320) >= 640) {
                     gMapDefinition->panX = oldX;
                 }
             } else if ((s16)(EDGE_AT(x, right) - 320) <= 0) {
                 gMapDefinition->panX = oldX;
             }
-            if (pad->ry < 0) {
+            if (pad->ly < 0) {
                 if ((s16)(EDGE_AT(y, top) + 224) >= 448) {
                     gMapDefinition->panY = oldY;
                 }

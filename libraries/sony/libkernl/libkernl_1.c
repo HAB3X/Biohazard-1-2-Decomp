@@ -3,15 +3,12 @@
 /* From Shin Megami Tensei III's decomp (Megami-Decomps/smt3-decomp, used with the owner's permission): src/smt3/sdk/libkernl.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
-#include "sdk/common_12.h"
 #include "sdk/newlib_stat_2.h"
 #include "sdk/sdk_libgcc_3.h"
-#include "sdk/ps2asm_3.h"
+#include "sdk/ee_sync_and_status.h"
 #include "sdk/sif_rpc_3.h"
-#include "sdk/ps2asm_3.h"
 
 extern s32 DIntr(void);
 
@@ -23,9 +20,7 @@ extern void _sceSDC(void *start, void *end);
    that memory directly sees the latest values. The game does this before handing data to the graphics chip or the
    second processor. In: `start`, `end`, the stretch.
    The film, sound and card libraries call it before every hand-over (DTX_Create, SyncDma and many more).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SMT3 src/smt3/sdk/libkernl.c SyncDCache
 void SyncDCache(void *start, void *end)  {
     u32 status;

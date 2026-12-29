@@ -29,7 +29,7 @@ s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 s32 Enemy_IsInView();
 u16 random_number(s32 n);
 void or_primary_motion_track_flags_82();
-void Sound_StartFromBank();
+void Attack_StartFromList();
 void Enemy_RecoverFromHit();
 s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 b);
 s32 func_006DE5A0();

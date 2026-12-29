@@ -12,8 +12,7 @@
    - control function, command: the one function of a channel or look-up that takes every other request, picked by a
      command number.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -45,9 +44,7 @@ extern long BIO_ctrl(BIO *, int, long, void *);
    nothing went; -2 when the channel cannot write or is not set up.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA2D20.c func_00BA2D20
 int BIO_write(BIO *b, char *in, int inl) {
     int i;

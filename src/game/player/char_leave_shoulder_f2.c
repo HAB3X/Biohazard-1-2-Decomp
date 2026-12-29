@@ -21,10 +21,7 @@ static inline void Char_StandUp(ActorF2 *o) {
 }
 
 /* Comes down from the shoulder of the one who carried it, with some health when it had none, and stands.
-   Runs as entry 173 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 173 of the table that Char_RunKindStep reads. */
 void Char_StepComeOffShoulder(ActorF2 *o) {
     ActorF2 *other = (ActorF2 *)Char_GetLinked(o);
 

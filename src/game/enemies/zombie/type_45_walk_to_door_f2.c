@@ -1,15 +1,13 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > zombie > type_45_walk_to_door_f2.c */
-/* File 2's enemy type 45: walking to a door and coming in through one. */
+/* File 2's enemy type 45: walking to a door and leaving by it. */
 
 #include "common.h"
 #include "type_45_walk_to_door_f2.h"
 
-/* Turns to the door, walks up to it, and goes on to the step that opens it, or gives up.
-   Runs as entry 2 of the table that dispatch_step_5E68A0 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Turns to the door, walks up to it and out through it; then it is set to come back (dead, with a respawn) or stays
+   away hidden.
+   Runs as entry 2 of the table that dispatch_step_5E68A0 reads. */
 void Enemy45_StepWalkUpToDoor(ActorF2 *o) {
     Vec3 at;
     Vec3 out;

@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > queen leech > queen_leech_saved_place_f1.c */
-/* The Queen Leech (enemy type 19), File 1: whether it can glide back to its saved place.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The Queen Leech (enemy type 19), File 1: whether it can glide back to its saved place. */
 
 #include "common.h"
 #include "thing.h"
@@ -18,11 +15,7 @@ s32 QueenLeech_HasSavedPlace(Thing *t);
    When the game runs it: when a message from another player's machine gives it a place.
    In: t, the Queen Leech. Out: 1 when it has a saved place less than 500 units away; 0 when not. Also kept in its
    record for the glide: the line to the place (slideStep), how far it must turn (slideTurn), and whether the place is
-   over 200 units away (slideRun 1: it uses its faster animation) or not (0).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   over 200 units away (slideRun 1: it uses its faster animation) or not (0). */
 s32 QueenLeech_CanGlideToSavedPlace(Thing *t) {
     f32 d;
 

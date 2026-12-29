@@ -10,8 +10,7 @@
    - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
    - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
      one.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/types_5.h"
 #include "http/ssleay_091b_types.h"
@@ -23,9 +22,7 @@ extern void *memcpy(void *, const void *, u32);
 /* Adds `size` bytes to the end of a growing memory area. Out: the new length, or 0 when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BAA6A8.c func_00BAA6A8
 s32 BUF_MEM_append(BUF_MEM *buffer, const void *data, u32 size) {
     s32 previous = buffer->length;

@@ -8,21 +8,19 @@
    PK_decode_rsa_public_key: PKCS#1 DER decoding of an RSA public key through OP_decode.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBF920.c.
    Words: DER: the plain binary layout of a certificate or key; d2i_ functions read it, i2d_ functions write it. Other
-   words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   words: libraries/README.md. */
 
 #include "http/m2c.h"
 
-extern s32 OP_rsa_pkcs1_public_key_decode(void);
+extern void *OP_rsa_pkcs1_public_key_decode(void);
 
-s32 OP_decode(M2C_UNK, s32, s32, s32, s32, s32);
+extern s32 OP_decode(u8 *supplied, void *options, void *operation, void *buffer, s32 length, s32 mode);
 
-/* Reads a packed RSA public key, by running the unpacking script for it.
+/* Reads a packed RSA public key, by running the unpacking script for it. `consumed`: where the count of
+   bytes used goes.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by d2i_RSAPublicKey.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by d2i_RSAPublicKey. */
 // src: PES6 src/overlays/https/func_00BBF920.c func_00BBF920
-s32 PK_decode_rsa_public_key(s32 key, s32 buffer, s32 length, s32 mode) {
-    return OP_decode(0, OP_rsa_pkcs1_public_key_decode(), key, buffer, length, mode);
+s32 PK_decode_rsa_public_key(void *key, u8 *buffer, s32 length, u64 *consumed) {
+    return OP_decode(0, OP_rsa_pkcs1_public_key_decode(), key, buffer, length, (s32)consumed);
 }

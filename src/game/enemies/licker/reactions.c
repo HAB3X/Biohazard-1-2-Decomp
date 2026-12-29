@@ -6,30 +6,26 @@
    direction something faces, seen from above.
 
    How the games differ: the step that follows the turn has a different number in each game (0x11 in File 1, 0xE in File
-   2).
-
-   Games: Both games.
-   Versions: Japanese. */
+   2). */
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 
 #include "licker.h"
 
-/* The Licker turns on the spot until it is square to a wall, then goes on to climb it.
+/* The Licker turns on the spot towards a wall, then goes on to climb it.
 
-   What the player sees: before a Licker climbs a wall it swings round to face it squarely.
+   What the player sees: before a Licker climbs a wall it swings round to it.
    When the game runs it: once a frame while the Licker is in this step of action 1.
    In: t, the Licker. Out: nothing; the Licker itself is changed.
 
    The pieces, by the number in t->act[2]:
         0           work out how far to turn; start the turning animation, or go straight on if already square
         1           turn a fixed amount each frame until the count runs out, then go on to the climbing step
-        0xA, 0xB    the Licker was resting on a wall or ceiling: leave that pose first
+        0xA, 0xB    the Licker was crouching: leave the crouch first
 
    How the games differ: the climbing step is step 0x11 (17) in File 1 and 0xE (14) in File 2.
 
-   Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads for that).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads for
+   that). */
 // src: BEHAVIOUR (wall-alignment turn)
 void Licker_TurnToSurface(Thing *t) {
     /* the same Licker, seen through a list of the fields these reactions use */
@@ -63,8 +59,9 @@ void Licker_TurnToSurface(Thing *t) {
                 t->turnStep = gFrameStep * 585;
             }
             Actor_SetTrackRestartMarks((DrawObjFull *)t);
-            /* How many frames the turn takes: the size of the turn divided by 512. (The field is named fallTimer after
-               its other use, in the fall below.) */
+            /* How many frames it turns for: the size of the turn divided by 512. (The field is named fallTimer after
+               its other use, in the fall below.) @bug: each frame turns it more than 512 (1,170 in play), so it turns
+               past the wall. */
             if (yawDiff < 0) {
                 yawDiff *= -1;
             }
@@ -86,7 +83,7 @@ void Licker_TurnToSurface(Thing *t) {
         break;
     case 0xA:
     case 0xB:
-        /* Pieces 0xA and 0xB: handled by the step that takes it out of its resting pose. */
+        /* Pieces 0xA and 0xB: handled by the step that takes it out of its crouch. */
         Licker_LeaveRestingPoseStep(t);
         break;
     }
@@ -106,9 +103,8 @@ void Licker_TurnToSurface(Thing *t) {
 
    Where it sits: action 3 (hurt), step 5; Licker_TakeHit sends it here when a licker falling off the ceiling or
    jumping down is hit.
-   Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads for that).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads for
+   that). */
 // src: BEHAVIOUR (action 3 recoil and fall)
 void Licker_RecoilAndFall(Thing *t) {
     /* the same Licker, seen through a list of the fields these reactions use */
@@ -183,9 +179,8 @@ void Licker_RecoilAndFall(Thing *t) {
    Out: nothing; the head bone (bone 15 of its model) is turned, and bone 21 (a bone that hangs from the head) is
    worked out again from it, so it follows the head.
 
-   Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads for that).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads for
+   that). */
 // src: BEHAVIOUR (head-track bone step)
 void Licker_StepHeadTrack(Actor *t, s16 *angles) {
     LickerTrackView *v = (LickerTrackView *)t; /* the same Licker, seen through a list of the head-turning fields */
@@ -244,11 +239,7 @@ void Licker_StepHeadTrack(Actor *t, s16 *angles) {
    The pieces, by the number in trackStep:
         0  idle: start a look (cmd 1), return to the middle (cmd 2), or hold
         1  swing to the chosen angles; when there, pick a small swing back
-        2  swing back; when done, idle again
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+        2  swing back; when done, idle again */
 void Licker_StepRandomHeadTrack(Person *t, s32 cmd) {
     /* the same Licker, seen through a list of the head-look fields */
     LickerHeadCycleView *v = (LickerHeadCycleView *)t;

@@ -2,9 +2,7 @@
 /* NETWK.BIN: sets up the browser's node lists.
    One function, BrowserCache_Init, run when the browser opens: it clears the four arrays of nodes in the browser's
    work (pages, pictures, history, requests), links each array into a chain of free nodes and hands every page node one
-   of the three page buffers.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   of the three page buffers. */
 #include "common.h"
 #include "capcom/browser.h"
 #include "netwk_browser.h"
@@ -23,11 +21,7 @@ extern s8 D_us_0067C230;
    list's entries one to the next, so they can be handed out. Each of the three page entries also gets its own block
    of memory for a page. It also sets where loaded pictures go (BcImageBuf, the browser's connection memory) and puts
    the history's "current page" marker on the history list's first entry. Last, it forgets the current page, the base
-   address for links, and any form answers.
-   Name: worked out from what it does.
-
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   address for links, and any form answers. */
 void BrowserCache_Init(void) {
     s32 i;
 

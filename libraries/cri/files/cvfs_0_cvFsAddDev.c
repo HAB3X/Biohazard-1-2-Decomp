@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > files > cvfs_0_cvFsAddDev.c */
 /* CRI file system (CVFS): adding a device.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_cvfs.h"
 
 const char cvFsAddDev_1_illegal_device_name[] = "cvFsAddDev #1:illegal device name";
@@ -15,9 +14,7 @@ const char cvFsAddDev_3_failed_added_a_device[] = "cvFsAddDev #3:failed added a 
    gives the device's table of file functions; `prm`, a value passed on to the device. A missing name or function, or a
    full device list, is reported as an error. The device's errors are routed to the game's error function. The sound
    library's disc and developer's-computer set-ups (ADXPS2_SetupDvdFs, ADXPS2_SetupHostFs) call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/cvfs.c cvFsAddDev
 void cvFsAddDev(char *devname, CvFsVtbl *(*get_if)(void), void *prm) {
     extern char *volatile cvfs_build;

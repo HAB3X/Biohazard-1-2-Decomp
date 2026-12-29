@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > tentacle tip > tentacle_tip_turn_wait.c */
-/* The tentacle tip (enemy type 55): turning on the spot.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The tentacle tip (enemy type 55): turning on the spot. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,7 +17,7 @@
 s32 TentacleTip_PickTarget(DrawObjFull *o);
 void Enemy_StartRandomAction1Step(DrawObjFull *o);
 void TentacleTip_ChooseAction(DrawObjFull *o);
-void Variant_KeepOrPickMotion(DrawObjFull *o, s32 motion, f32 start);
+void TentacleTip_PlayOrContinueMotion(DrawObjFull *o, s32 motion, f32 start);
 
 /* Move, step 2: the tentacle tip turns on the spot.
 
@@ -29,11 +26,7 @@ void Variant_KeepOrPickMotion(DrawObjFull *o, s32 motion, f32 start);
    Runs every frame while it is in action 1, step 2.
    In: o, the tentacle tip. act[3] says which way (not 0: animation 4 and one way; 0: animation 3 and the other).
    Out: nothing; when the wait runs out it starts one of the move steps at random; if it finds a target first, it
-    chooses its action for that target.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+    chooses its action for that target. */
 void TentacleTip_TurnInPlace(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -42,10 +35,10 @@ void TentacleTip_TurnInPlace(DrawObjFull *o) {
             /* 0x16C (364) is about 2 degrees (0x10000 is a full turn); times gFrameStep (2) it is about 4 degrees a
                frame */
             ((Thing *)o)->turnStep = gFrameStep * 0x16C;
-            Variant_KeepOrPickMotion(o, 4, 0.0f);
+            TentacleTip_PlayOrContinueMotion(o, 4, 0.0f);
         } else {
             ((Thing *)o)->turnStep = gFrameStep * -0x16C;
-            Variant_KeepOrPickMotion(o, 3, 0.0f);
+            TentacleTip_PlayOrContinueMotion(o, 3, 0.0f);
         }
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;

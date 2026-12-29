@@ -33,10 +33,7 @@ static inline f32 Char_GetBlendByCondition(DrawObjFull *o) {
 
 /* Step 0x1D: goes to the door's spot and goes through two motions there, which turn it round; one of three pairs by
    `act[3]`.
-   Runs as entry 29 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 29 of the table that Char_RunKindStep reads. */
 void Char_StepTurnRoundAtDoor(DrawObjFull *o) {
     o->moveFlags |= 0xD;
     o->noHitTimer = 0xFF;

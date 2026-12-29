@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > iopreset.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/iopreset.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/sif.h"
 #include "sdk/sifdev.h"
@@ -18,9 +16,7 @@
 int sceSifResetIop(const char *arg, int mode);
 
 /* Says whether the second processor is up and its link to the main processor is working. Out: 1 when it is, 0 when
-   not.
-   Games: Both games.
-   Versions: Japanese. */
+   not. */
 // src: DW4 src/sony/libkernl/iopreset.c sceSifIsAliveIop
 int sceSifIsAliveIop(void)  {
     if (sceSifGetReg(SIF_REG_SMFLAG) & SIF_STAT_SIFINIT) {
@@ -30,9 +26,7 @@ int sceSifIsAliveIop(void)  {
 }
 
 /* Checks whether the second processor has finished restarting. The game calls it in a loop after sceSifRebootIop. Out:
-   1 when it has finished, 0 when it is still starting.
-   Games: Both games.
-   Versions: Japanese. */
+   1 when it has finished, 0 when it is still starting. */
 // src: DW4 src/sony/libkernl/iopreset.c sceSifSyncIop
 int sceSifSyncIop(void)  {
     /* Not finished yet. */
@@ -55,9 +49,7 @@ extern char D_0021A830[];
    the drivers on the game's disc replace the console's built-in ones. In: `arg`, the file of system programs to start
    from. Out: 1 when the restart was begun, 0 when the name is too long or the order could not be sent.
    The start-up code (reset_iop_and_init_usb) calls it, and so does the online check's code (dnas_glue.c).
-   Name: Sony's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Digimon World 4's decomp. */
 // src: DW4 src/sony/libkernl/iopreset.c sceSifRebootIop
 int sceSifRebootIop(const char *arg)  {
     char param[RESET_ARG_MAX];

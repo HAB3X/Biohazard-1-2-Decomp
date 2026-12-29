@@ -1,6 +1,6 @@
-/* Declarations for the compiler's helper library (libgcc): arithmetic the processor cannot do in one step.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* Functions of Sony's system library (libkernl) that a few library files call: threads, interrupts, files and the
+   second processor.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SDK_LIBKERNL_H
 #define SDK_LIBKERNL_H
 

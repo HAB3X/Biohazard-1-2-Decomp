@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > placement > placement_enemy_list.c */
-/* Reading the scenario's list of enemies from the disc into the room's record (gEnemySets).
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Reading the scenario's list of enemies from the disc into the room's record (gEnemySets). */
 
 #include "common.h"
 #include "options.h"
@@ -124,7 +121,7 @@ s8 Route_FindRoom(s8 room, s8 *list);
 /* Loads the scenario's list of enemies and fills the room's record from it.
 
    When the game runs it: when a scenario starts (Scenario_LoadAllResources, Scenario_LoadData).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    Out: nothing; gEnemySets holds one row for each enemy that takes part, and two tables say where each room's rows
    start (D_007200B0) and how many each room has (D_00720030).
 
@@ -134,10 +131,7 @@ s8 Route_FindRoom(s8 room, s8 *list);
    offline, one online), and one of eight target orders in turn.
 
    match: buf holds the work memory's pointer before it goes on to r, so r stays in its register, and the first loops
-   count with n, so n takes its register ahead of variant.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   count with n, so n takes its register ahead of variant. */
 void Placement_LoadEnemyList(void) {
     char name[256];
     u8 diff;
@@ -166,9 +160,9 @@ void Placement_LoadEnemyList(void) {
     } else {
         sprintf(name, D_0070BFE0, gOptions.scenario);
     }
-    /* gfx_decode_image_dispatch loads a file from the disc into memory (0x10001: how to load it; the name is old and
+    /* Archive_ReadFile loads a file from the disc into memory (0x10001: how to load it; the name is old and
        says images, but it loads any file); 0 is a failure. */
-    if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) == 0) {
+    if (Archive_ReadFile(name, buf, 0x10001, 0) == 0) {
         return;
     }
     diff = 1;
@@ -302,11 +296,7 @@ void Placement_LoadEnemyList(void) {
 
 /* Finds where an enemy's own room comes in the list of rooms of its route (the rooms an enemy that follows the
    players walks through), and keeps the answer in its row (unk40, its routeNode); -1 when it has no route or the
-   room is not on it. Placement_LoadEnemyList calls it for each enemy that follows the players.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   room is not on it. Placement_LoadEnemyList calls it for each enemy that follows the players. */
 void Enemy_FindRouteIndex(EnemySlot *s) {
     s8 *list;
     s8 r = -1;

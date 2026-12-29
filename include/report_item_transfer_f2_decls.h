@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > report_item_transfer_f2_decls.h */
+/* FILE 2 ONLY | include > report_item_transfer_f2_decls.h */
 #ifndef REPORT_ITEM_TRANSFER_F2_DECLS_H
 #define REPORT_ITEM_TRANSFER_F2_DECLS_H
 

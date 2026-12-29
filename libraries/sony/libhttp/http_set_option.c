@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): sceHTTPSetOption. A callback or write function is saved with the
    caller's global pointer. Returns 0, or -1 with the client's error set (a URI that can't be copied sets none).
    Written from the original code: open-bn's Linux build has other options.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include <stdarg.h>
 #include <string.h>
 #include "http/scehttp_2.h"
@@ -17,9 +16,7 @@ int sceHTTPLibRestartThreads(struct sceHTTPClient *conn);
    each request: the address, the method, the body and so on. Text and addresses are copied, and the old copies freed.
    In: `conn`; `option`, which setting; then its value or values. Out: 0 when set, -1 on a bad value, no memory or an
    unknown setting.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
     va_list ap;
     int ret;
@@ -180,7 +177,7 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     }
-    /* The three time limits: for connecting, for the whole request, and for each send or receive. */
+    /* The three time limits: for connecting, for the request and the reply's headers, and for moving a body. */
     case SCE_HTTP_OPT_CONNECT_TIMEOUT:
         conn->connect_timeout = va_arg(ap, int);
         ret = 0;

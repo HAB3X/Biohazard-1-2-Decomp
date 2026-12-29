@@ -2,22 +2,12 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan5.c */
 /* CRI Sofdec player, creation: making a player.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define mwply_vtbl mwsfd_if
-#define E1122612_mwPlyCreateSofdec_cprm_is_NULL D_002205D0
-#define W2000_mwPlyCreateSofdec_cant_create_handle D_00220600
-#define E2053006_mwPlyCreateSofdec_Didnt_set_malloc_free D_00220630
-#define E2012_mwPlyCreate_cant_create_SFD D_00220670
-#define E2013_mwPlyCreate_cant_create_SJ D_00220698
-#define E2020_mwPlyCreate_cant_create_SJ D_002206C0
-#define E201185_cant_create_SfxHn D_002206E8
-#define E201212_mwPlyCreate_cant_set_AddInfSJ D_00220708
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 
-extern MwsfdPlyVtbl mwply_vtbl;
+extern MwsfdPlyVtbl mwsfd_if;
 const char E1122612_mwPlyCreateSofdec_cprm_is_NULL[] = "E1122612 mwPlyCreateSofdec : cprm is NULL.";
 const char W2000_mwPlyCreateSofdec_cant_create_handle[] = "W2000 mwPlyCreateSofdec:can't create handle";
 const char E2053006_mwPlyCreateSofdec_Didnt_set_malloc_free[] =
@@ -32,13 +22,13 @@ int mwsfcre_IsOkUsrMalloc(MwsfdCreInf *cprm);
 void mwsfcre_InitMemMng(MwsfdPly *ply, MwsfdCreInf *cprm);
 void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm);
 void mwsfcre_AttachPicUsrBuf(MwsfdPly *ply);
-void mwsfcre_CalcWorkStmBuf(MwsfdCreInf *cprm, int *inBuf, int *f1, int *xBuf, int *mpv0, int *mpv1, int *mpv2);
+void mwsfcre_CalcWorkStmBuf(MwsfdCreInf *cprm, int *inBuf, int *unused, int *videoIn, int *audioIn, int *adxtIn,
+                            int *adxtWork);
 SfdSj *mwsfcre_CreateSj(MwsfdPly *ply);
 int mwsfcre_MallocCompoWork(MwsfdPly *ply);
 struct LscObj *LSC_Create(SfdSj *sj);
 void LSC_SetStmHndl(struct LscObj *lsc, void *stm);
 void MWSFCRE_SetCondSfd(MwsfdPly *ply, MwsfdCreInf *cprm, int dispCycle, int dispLatency);
-void MWSFTAG_InitTagInf(void *hn);
 
 /* match: the player's in-use mark (`used`) is declared volatile, so the code always reads it fresh from memory: the
    movie library's background decoding job reads it while this code sets it. Only so do the bytes match. */
@@ -48,9 +38,7 @@ void MWSFTAG_InitTagInf(void *hn);
    an error report. It finds a free player record, then makes the decoder, the two input pipes (queues of bytes), the
    file reader, the file queue, the picture converter and the extra-data pipe. When there is no free record it stores
    error code -11 (no free player). It does the same as Digimon World 4's copy, but sets fewer starting values.
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/mwsfcre.c mwPlyCreateSofdec
 MwsfdPly *mwPlyCreateSofdec(MwsfdCreInf *cprm) {
     MwsfdWork *work;
@@ -123,7 +111,7 @@ MwsfdPly *mwPlyCreateSofdec(MwsfdCreInf *cprm) {
     }
     /* Step 5. Set the starting state, and note the sound player the decoder made for the sound track. */
     ply->sjbSize = sjb;
-    ply->vtbl = &mwply_vtbl;
+    ply->vtbl = &mwsfd_if;
     ply->rsvMade = 1;
     ply->execFlg = 0;
     ply->stat = MWSFD_STAT_STOP;

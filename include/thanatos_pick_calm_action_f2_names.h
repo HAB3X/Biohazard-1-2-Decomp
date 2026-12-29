@@ -16,7 +16,7 @@ typedef struct {
 
 extern u8 gCaterpillarIsSliding;
 extern f32 gCaterpillarGoalDistance;
-extern f32 D_24B1E8;
-extern f32 D_24B1EC;
+extern f32 gGoalGapZ;
+extern f32 gGoalGapX;
 
 #endif

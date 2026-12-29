@@ -1,7 +1,6 @@
 /* Declarations for RSA's secure-connection library (SSL-C, which grew out of SSLeay): the names, record layouts and
    function lists that the code in libraries/rsa shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* crypto/evp/evp.h */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -648,15 +647,15 @@ int EVP_BytesToKey();
 
 EVP_CIPHER *EVP_get_cipherbyname();
 
-void    EVP_EncryptInit();
+int EVP_EncryptInit();
 void    EVP_EncryptUpdate();
 void    EVP_EncryptFinal();
 
-void    EVP_DecryptInit();
+int EVP_DecryptInit();
 void    EVP_DecryptUpdate();
 int EVP_DecryptFinal();
 
-void    EVP_CipherInit();
+int EVP_CipherInit();
 void    EVP_CipherUpdate();
 int EVP_CipherFinal();
 

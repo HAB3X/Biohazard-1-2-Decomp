@@ -28,7 +28,7 @@ typedef struct HtmlTagSet {
     s32 collectText;  /* 1: text between this mode's tags is collected (Html_ParseSome) */
 } HtmlTagSet;
 
-/* The parser's passes over a page (HtmlState.measure; Html_Reset). */
+/* The parser's passes over a page (HtmlState.pass; Html_Reset). */
 #define HTML_PASS_DRAW 0            /* lays out and draws */
 #define HTML_PASS_LAYOUT 1          /* the second pass: measures with the tables' sizes known */
 #define HTML_PASS_MEASURE (-10)     /* the first pass: measures the tables */
@@ -83,8 +83,8 @@ typedef struct HtmlTagSet {
 
 /* A VALIGN keyword's value (gHtmlValignKeywords). Seen: the layout
  * centres a cell's text at 2 and puts it at the bottom at 3. */
-#define HTML_VALIGN_TOP 1
-#define HTML_VALIGN_MIDDLE 2
+#define HTML_VALIGN_MIDDLE 1    /* MIDDLE and CENTER */
+#define HTML_VALIGN_TOP 2
 #define HTML_VALIGN_BOTTOM 3
 
 /* The table cells (HtmlState.cells) and the open tables and cells. */
@@ -120,7 +120,7 @@ typedef struct HtmlTagSet {
 #define HTML_LINK_NAME 3            /* inside <A NAME> */
 
 /* A keyword and its value (gInputTypeKeywords INPUT's TYPE, gHtmlAlignKeywords ALIGN,
- * gHtmlValignKeywords VALIGN): {name, value, strlen(name) + 1}. */
+ * gHtmlValignKeywords VALIGN): {name, strlen(name) + 1, value}. */
 typedef struct HtmlKeyword {
     const char *name;
     u8 size;
@@ -397,7 +397,7 @@ typedef struct HtmlState {
     u8 halfW;                   /* 0x181: a half-width character's width (gHalfCharWidths) */
     u16 pageWidth;              /* 0x182: the page width: the widest line, image, input or cell end (Html_MaxU16); 584 at the start (Html_Parse) */
     u16 bottom;                 /* 0x184: the lowest y laid out */
-    s8 measure;                 /* 0x186: the pass, HTML_PASS_*: nonzero, measuring, nothing is drawn */
+    s8 pass;                    /* 0x186: HTML_PASS_*: nonzero, measuring, nothing is drawn */
     u8 unk187[0x188 - 0x187];
     u16 lineNo;                 /* 0x188: index into lines[] */
     u8 nowrap;                  /* 0x18A: <TD NOWRAP>: HTML_FLAG_NOWRAP */

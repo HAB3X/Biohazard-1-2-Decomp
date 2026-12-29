@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_word_arith.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_word_arith.c).
    BN_div_word: divides a number by one word in place and returns the remainder.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* crypto/bn/bn_word.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,9 +67,7 @@
 
 /* Divides a big number by one 64-bit number, in place. Out: the remainder.
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The security code uses it when
-   it turns a big number into decimal text.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   it turns a big number into decimal text. */
 // src: OPENBN ref/rcom-1.1.0/bn_word_arith.c BN_div_word
 BN_ULONG BN_div_word(a, w)
 BIGNUM *a;

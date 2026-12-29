@@ -10,7 +10,7 @@ int strlen(const char *);
 int strncmp(const char *, const char *, int);
 void *strncpy(void *dst, const void *src, u32 n);
 void set_second_font_clut(s32);
-extern u8 palette_set_tbl[]; /* the cursor's start (column, row) on each palette */
+extern u8 palette_set_tbl[]; /* each palette's key: its column, then its row; the cursor starts there on some */
 void set_font_glyph_sizes(u32 size, u32 height);
 void set_active_font_draw_order_second_entry(s32);
 void draw_formatted_default_font_text(char *, ...);

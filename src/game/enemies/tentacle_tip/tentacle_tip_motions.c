@@ -5,10 +5,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "ver.h"
@@ -29,7 +26,7 @@ void Enemy_StartRandomAction1Step(Thing *t);
 void TentacleTip_ChooseAction(Thing *t);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
 s32 get_first_room_owner(s32 room);
-void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
+void TentacleTip_PlayOrContinueMotion(Thing *t, s32 motion, f32 start);
 void TentacleTip_StartActionSavingOld(Thing *t, s32 act, s32 step);
 s8 Actor_AdvanceMotionTracks(void *o, f32 speed);   /* a DrawObjFull or a Thing */
 u8 ItemActor_FindNearestToPos(f32 *pos, f32 *out);
@@ -41,18 +38,14 @@ void spawn_linked_effects_72_73_74(Thing *o);
    finds a target first, it chooses its action for it.
 
     Runs every frame it is in action 1, step 0; you see it sway in place. In: o, the tentacle tip; timer1 is how many
-   more times the animation may go round. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   more times the animation may go round. Out: nothing. */
 void TentacleTip_IdleLoops(Thing *o) {
     s16 t;
 
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        Variant_KeepOrPickMotion(o, 0, 0.0f);
+        TentacleTip_PlayOrContinueMotion(o, 0, 0.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
@@ -74,18 +67,14 @@ void TentacleTip_IdleLoops(Thing *o) {
    it finds a target first, it chooses its action for it.
 
     Runs every frame it is in action 1, step 1; you see it idle. In: o, the tentacle tip; timer1 is the wait, in frames
-   (5 to 10 seconds, set by TentacleTip_SetStepTimers). Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (5 to 10 seconds, set by TentacleTip_SetStepTimers). Out: nothing. */
 void TentacleTip_IdleTimed(Thing *o) {
     s16 t;
 
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        Variant_KeepOrPickMotion(o, 1, 0.0f);
+        TentacleTip_PlayOrContinueMotion(o, 1, 0.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
@@ -105,16 +94,12 @@ void TentacleTip_IdleTimed(Thing *o) {
 /* Action 4, step 0: the tentacle tip dies from a strong hit. It plays animation 0xA with its death effects and sound
     0xC, then fades out (step 3).
 
-   Runs every frame it is in action 4, step 0; you see it thrash and die. In: o, the tentacle tip. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4, step 0; you see it thrash and die. In: o, the tentacle tip. Out: nothing. */
 void TentacleTip_DieA(Thing *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        Variant_KeepOrPickMotion(o, 0xA, 0.0f);
+        TentacleTip_PlayOrContinueMotion(o, 0xA, 0.0f);
         Enemy_ForgetTargets(o);
         spawn_linked_effects_72_73_74(o);
         request_spatial_actor_sound_bank12(o, 0xC, 0);
@@ -130,16 +115,12 @@ void TentacleTip_DieA(Thing *o) {
 
 /* Action 4, step 1: the tentacle tip dies from a weaker hit. As TentacleTip_DieA, with animation 0xB.
 
-   Runs every frame it is in action 4, step 1; you see it die. In: o, the tentacle tip. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4, step 1; you see it die. In: o, the tentacle tip. Out: nothing. */
 void TentacleTip_DieB(Thing *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        Variant_KeepOrPickMotion(o, 0xB, 0.0f);
+        TentacleTip_PlayOrContinueMotion(o, 0xB, 0.0f);
         Enemy_ForgetTargets(o);
         spawn_linked_effects_72_73_74(o);
         request_spatial_actor_sound_bank12(o, 0xC, 0);
@@ -157,11 +138,7 @@ void TentacleTip_DieB(Thing *o) {
    enemies (the first player to enter the room). Then it climbs out (step 1) and tells the other players' machines.
 
    Runs every frame it is in action 5, step 0; you see nothing until it climbs out. In: o, the tentacle tip. Out:
-   nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   nothing. */
 void TentacleTip_HideUntilOurs(Thing *o) {
     o->moveFlags |= 1; /* for this frame: walls do not stop it */
     o->noFloor = 1; /* it is not put on the floor */
@@ -188,11 +165,7 @@ void TentacleTip_HideUntilOurs(Thing *o) {
 /* Action 5, step 2: as TentacleTip_HideUntilOurs, but it then drops from the ceiling (step 3).
 
     Runs every frame it is in action 5, step 2; you see nothing until it drops from the ceiling. In: o, the tentacle
-   tip. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   tip. Out: nothing. */
 void TentacleTip_HideThenDrop(Thing *o) {
     o->moveFlags |= 1; /* for this frame: walls do not stop it */
     o->noFloor = 1; /* it is not put on the floor */
@@ -220,11 +193,7 @@ void TentacleTip_HideThenDrop(Thing *o) {
    floor if there is one (action 1, step 7).
 
     Runs every frame, from TentacleTip_RunMoveAction; you see it break off to crawl to an item. In: o, the tentacle
-   tip. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   tip. Out: nothing. */
 void TentacleTip_LookForItem(Thing *o) {
     u8 found;
 

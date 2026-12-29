@@ -18,8 +18,6 @@ typedef struct {
 
 extern DrawObjFull gPlayers[];
 extern u32 gEventFlags[];
-extern PlayerByte D_47C804[];
-extern PlayerWord D_47C8E8[];
 extern s8 D_00491359[];
 extern CameraByte gRoomCameraUse[];
 extern u8 gRoomCamerasCurrent[];
@@ -38,7 +36,7 @@ void Prompt_ShowMessage();
 void Prompt_StartChoice();
 s8 Prompt_StepChoice();
 void Prompt_ShowMessageAndConfirm();
-void set_or_clear_auxiliary_spk_bit();
+void TimerRunningBit_Switch();
 
 void Job_AskThenShowTwoCameras(Job *j);
 void Job_HoldPlayerWithCamera(Job *j);

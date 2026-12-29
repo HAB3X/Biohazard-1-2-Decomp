@@ -45,7 +45,7 @@ typedef struct {
 
 extern ShooterAim D_0073E790[][4];
 extern s16 D_0024B220;
-extern u8 D_0024B1D0;
+extern u8 gFrameStep;
 extern DrawObjFull gPlayers[];
 
 u8 Char_IsAvailableToEnemy();

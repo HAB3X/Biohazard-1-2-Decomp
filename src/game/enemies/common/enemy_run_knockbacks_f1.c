@@ -17,13 +17,11 @@
    each knockback's strength across and along (two angles) and how many frames it lasts. Many enemies' every-frame
    updates call it (Dog_Update, AlphaHunter_Update, GammaHunter_Update and others); the player sees the enemy reel from
    the shot.
-   Each knockback's steps (state): 0 off; 1 the short wait Knockback_StartRandomPair set; 2 start: the hit's direction
-   is seen from the enemy's own facing, and the bigger of its two flat parts decides which way the part tips; 3 ease
-   back a little each frame until both angles are 0, which ends it. The frame that ends one returns at once, so the
-   other knockback, if it comes after, waits a frame, and the part keeps its last turn until something else sets it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Each knockback's steps (state): KNOCK_OFF; KNOCK_WAIT, the short wait Knockback_StartRandomPair set; KNOCK_START,
+   when the hit's direction is seen from the enemy's own facing, and the bigger of its two flat parts decides which way
+   the part tips; KNOCK_EASE_BACK, back a little each frame until both angles are 0, which ends it. The frame that ends
+   one returns at once, so the other knockback, if it comes after, waits a frame, and the part keeps its last turn
+   until something else sets it. */
 void Enemy_RunKnockbacks(Thing *t, KnockDef *defs, Knock *ks) {
     f32 m[16];
     f32 v[3];
@@ -36,12 +34,12 @@ void Enemy_RunKnockbacks(Thing *t, KnockDef *defs, Knock *ks) {
     /* match: i is copied to idx in the test; copied in the loop's body, 23 instructions differ. */
     for (i = 0; (idx = i) < 2; i++) {
         switch (ks[i].state) {
-        case 1:
+        case KNOCK_WAIT:
             if (--ks[i].timer <= 0) {
                 ks[i].state++;
             }
             break;
-        case 2:
+        case KNOCK_START:
             ks[i].state++;
             flmatInvert(m, t->mtx);
             flvecApplyMat33(v, t->hitDir, m);
@@ -62,7 +60,7 @@ void Enemy_RunKnockbacks(Thing *t, KnockDef *defs, Knock *ks) {
             ks[i].dx /= step;
             ks[i].dz /= step;
             break;
-        case 3:
+        case KNOCK_EASE_BACK:
             if (ks[i].vx != 0) {
                 ks[i].vx += ks[i].dx;
                 if (ks[i].dx > 0) {
@@ -88,14 +86,14 @@ void Enemy_RunKnockbacks(Thing *t, KnockDef *defs, Knock *ks) {
                 }
             }
             if (ks[i].vx == 0 && ks[i].vz == 0) {
-                ks[i].state = 0;
+                ks[i].state = KNOCK_OFF;
                 return;
             }
             break;
-        case 0:
+        case KNOCK_OFF:
             continue;
         }
-        Model_SetPartRotation(t, ks[i].arg, &ks[i]);
+        Model_SetPartRotation(t, ks[i].arg /* the body part */, &ks[i]);
     }
 }
 #pragma pop

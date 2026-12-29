@@ -4,8 +4,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imev.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "capcom/types_4.h"
 
 u8 rmtbl[517] = {
@@ -59,9 +58,7 @@ u8 rmspec[39] = {
 
 /* Gives the capital of a small Latin letter; any other character comes back unchanged. getrda1 and getrda2 use it to
    look typed letters up in the tables of spellings, so small and capital letters spell the same kana.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00248E90
 int ToUpper(int c) {
     int u;
@@ -77,9 +74,7 @@ int ToUpper(int c) {
    follow the table's rows). Each list entry holds its length, its letters in capitals, and the kana they give. In:
    `a`, the first letter typed; `b`, the place just after the last. Out: the entry's kana, or 0 when the letters are
    not a special spelling.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00248EC0
 u8 *getrda2(u16 *a, u16 *b) {
     u8 *p;
@@ -119,10 +114,9 @@ u8 *getrda2(u16 *a, u16 *b) {
 /* Looks one or two typed letters up in the main table for turning letters into kana (rmtbl). Each entry is 11 bytes:
    its second letter, then two bytes of kana for each of the five vowels. The entries are grouped by first letter, and
    prmtab (MH1's name) points to each group. In: `a`, the first letter typed; `b`, the place just after the last. Out:
-   the row of kana (one for each vowel) for that consonant or pair; 0 when there is none.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the row of kana (one for each vowel) for that consonant or pair; 0 when there is none. `a` must not be a vowel:
+   a vowel has no group, and the answer would be 1, which is no place.
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 u8 *getrda1(u16 *a, u16 *b) {
     int n = b - a;
     int k;

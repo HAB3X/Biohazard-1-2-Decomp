@@ -8,7 +8,7 @@
 #define RANK_SLOT_BELOW 4           /* the slot after the rows shown at once */
 #define RANK_SLOT_ABOVE 5           /* the slot above the chosen row (slots 0 to 3: the chosen row and those after) */
 #define RANK_PART_DRAWS 0           /* the part of a line that draws; the other parts only follow the line's position */
-#define RANK_VIEW_POINTS 2          /* the widget's unk2 for the points view; any other value is the time view */
+#define RANK_VIEW_POINTS 2          /* the widget's channel for the points view; any other value is the time view */
 #define RANK_NAME_ABOVE 24          /* the name sits this far above the line's y */
 #define RANK_RANK_X 16
 #define RANK_RANK_Y 30
@@ -27,12 +27,9 @@
    row above the chosen one. The line follows the list's chosen row and its zoom; a line is made of several pieces, and
    only the first draws, the others only follow. It draws the record's profile name, its rank, the character played and,
    by the screen's view, the points (view 2) or the time. A character id of 8 or more is an extra character, named from
-   the extra characters' list; below 8 it is named from the game's list of eight names (get_scenario_name, whose texts
-   are not settled yet). A row with no record shows "NO RECORD" (func_005C0490).
-   Runs every frame while the ranking list is up; you see the line scroll with the cursor.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   the extra characters' list; below 8 it is named from the game's list of eight names (Character_GetCapitalName, whose
+   texts are not settled yet). A row with no record shows "NO RECORD" (Lobby_DrawNoRecord).
+   Runs every frame while the ranking list is up; you see the line scroll with the cursor. */
 void Lobby_RunRankingLine(NetWidget *w) {
     char buf[RANK_TEXT_SIZE];
     char *nm;
@@ -88,14 +85,14 @@ void Lobby_RunRankingLine(NetWidget *w) {
         if (i >= v->total) {
             return;
         }
-        /* A record with nothing in this view goes to func_005C0490. */
+        /* A record with nothing in this view goes to Lobby_DrawNoRecord. */
         if (w->channel == RANK_VIEW_POINTS) {
             if (v->row[i].points == 0) {
-                func_005C0490(&v->row[i], w, i, (s8)t);
+                Lobby_DrawNoRecord(&v->row[i], w, i, (s8)t);
                 return;
             }
         } else if (v->row[i].flag == 0 && v->row[i].frames == 0) {
-            func_005C0490(&v->row[i], w, i, (s8)t);
+            Lobby_DrawNoRecord(&v->row[i], w, i, (s8)t);
             return;
         }
         ui_draw_set_color(0);
@@ -103,11 +100,11 @@ void Lobby_RunRankingLine(NetWidget *w) {
         x = w->x;
         y = w->y - RANK_NAME_ABOVE;
         /* The profile name, 24 pixels above the line. */
-        nm = resolve_profile_record_name(v->name[i]);
+        nm = LobbyScenario_GetName(v->name[i]);
         if (nm != NULL) {
             draw_lobby_text(x, y, 0, nm);
         } else {
-            func_005C0490(&v->row[i], w, i, w->index);
+            Lobby_DrawNoRecord(&v->row[i], w, i, w->index);
             return;
         }
         /* Points view: the rank (1st, 2nd, 3rd, then "nth", or OUT OF RANKING), the character, the flag word and the
@@ -143,7 +140,7 @@ void Lobby_RunRankingLine(NetWidget *w) {
                 }
             } else {
                 draw_lobby_text(x + RANK_CHAR_X, y + RANK_ROW_Y, 0,
-                                      get_scenario_name(v->row[i].pointsChar));
+                                      Character_GetCapitalName(v->row[i].pointsChar));
             }
             if (v->row[i].flag != 0) {
                 draw_lobby_text(x + RANK_POINTS_FLAG_X, y + RANK_ROW_Y, 0, *D_005DE2E8[0]);
@@ -185,7 +182,7 @@ void Lobby_RunRankingLine(NetWidget *w) {
             }
         } else {
             draw_lobby_text(x + RANK_CHAR_X, y + RANK_ROW_Y, 0,
-                                  get_scenario_name(v->row[i].timeChar));
+                                  Character_GetCapitalName(v->row[i].timeChar));
         }
         if (v->row[i].flag != 0) {
             draw_lobby_text(x + RANK_TIME_FLAG_X, y + RANK_ROW_Y, 0, *D_005DE2E8[0]);
@@ -208,9 +205,7 @@ void Lobby_RunRankingLine(NetWidget *w) {
    record's profile name, its rank (or OUT OF RANKING), the character, the points (view 3) or the time, and under them
    up to three other players: a word by their state, their character, "HN:" with the handle (on-screen name) and "ID:"
    with the id. A row with no record shows "NO RECORD" (func_005C0E70). Runs every frame while the full ranking list is
-   up.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   up. */
 void func_005C04F0(NetWidget *w) {
     s32 value;
     char buf[64];
@@ -282,7 +277,7 @@ void func_005C04F0(NetWidget *w) {
         ui_draw_set_size(24);
         x = w->x;
         y = w->y - 24;
-        nm = resolve_profile_record_name(v->name[i]);
+        nm = LobbyScenario_GetName(v->name[i]);
         if (nm != NULL) {
             draw_lobby_text(x, y, 0, nm);
         } else {
@@ -329,7 +324,7 @@ void func_005C04F0(NetWidget *w) {
                 draw_lobby_text(x + 144, y + 32, 0, nm);
             }
         } else {
-            draw_lobby_text(x + 144, y + 32, 0, get_scenario_name(chr));
+            draw_lobby_text(x + 144, y + 32, 0, Character_GetCapitalName(chr));
         }
         if (v->fullRow[i].flag != 0) {
             draw_lobby_text(x + 244, y + 32, 0, *D_005DE2E8[0]);
@@ -369,7 +364,7 @@ void func_005C04F0(NetWidget *w) {
                         draw_lobby_text(x, y, 0, nm);
                     }
                 } else {
-                    draw_lobby_text(x, y, 0, get_scenario_name(row->pointsMates.character[j]));
+                    draw_lobby_text(x, y, 0, Character_GetCapitalName(row->pointsMates.character[j]));
                 }
                 sprintf(buf, D_005FAB40, row->pointsMates.handle[j]);
                 draw_lobby_text(x + 150, y, 0, buf);
@@ -394,7 +389,7 @@ void func_005C04F0(NetWidget *w) {
                         draw_lobby_text(x, y, 0, nm);
                     }
                 } else {
-                    draw_lobby_text(x, y, 0, get_scenario_name(row->timeMates.character[j]));
+                    draw_lobby_text(x, y, 0, Character_GetCapitalName(row->timeMates.character[j]));
                 }
                 sprintf(buf, D_005FAB40, row->timeMates.handle[j]);
                 draw_lobby_text(x + 150, y, 0, buf);

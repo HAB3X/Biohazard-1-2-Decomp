@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | engine > text > gallery_label_tables_f2.c */
-/* File 2 collection and gallery title string table. */
+/* File 2's movie captions (D_0021EA20), stored with every byte flipped; own2_f2.c's timed text loads them. */
 
 #include "common.h"
 

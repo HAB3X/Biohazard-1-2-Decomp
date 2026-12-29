@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > items > room items > room_items_reload_slots.c */
-/* File 1's item set-up when a scenario starts, and two item object updates both games use.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* File 1's item set-up when a scenario starts, and two item object updates both games use. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,11 +21,7 @@
    (Item_LoadPlacesOffline or Item_LoadPlacesOnline), reads the scenario's item file, then gives the computer-played
    characters their items. Offline, when gGame.unkC6 bit 0 is set (File 1's start settings set it when the title
    menu's second entry was taken; BootInfo in boot_info.h), every weapon (row flag 1) whose row also has flag 0x2000
-   or 0x4000 (two kinds not named yet) and that holds nothing gets a count of 1 (but not the ampoule shooter).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   or 0x4000 (two kinds not named yet) and that holds nothing gets a count of 1 (but not the ampoule shooter). */
 void Scenario_ReloadItemSlots(void) {
     u16 room = gOptions.scenario;
     s32 i;
@@ -52,14 +45,10 @@ void Scenario_ReloadItemSlots(void) {
     Item_GiveNpcItems();
 }
 
-/* When an item object is marked to go (object flag 0x40000000; what sets it is not in C yet), takes it out of its
+/* When an item object is marked to go (object flag 0x40000000, set when a thrown item settles), takes it out of its
    slot, and frees the slot when the item has nothing left and its row has flag 0x40000 ("used up
    when empty"). Runs from ItemActor_Update, once a frame per item object that has flag 0x100000 ("removed when
-   marked").
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   marked"). */
 void release_marked_instance(ItemObj *o) {
     u8 slot;
 
@@ -78,11 +67,7 @@ void release_marked_instance(ItemObj *o) {
    once a frame; at 0, if it lies in this room and nobody holds it, it appears (ItemSlot_MakeActor makes its object).
    When the slot still has flag 0x200000 ("no pick-up area yet"), the flag is cleared and the pick-up area made here,
    since ItemSlot_MakeActor makes one only when that flag is off. An item in another room only loses flag 0x200000.
-   Set by Item_StartDelayedUpdate.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Set by Item_StartDelayedUpdate. */
 void activate_delayed_item_at_zero(void *o) {
     ItemSlot *s;
     s32 n;

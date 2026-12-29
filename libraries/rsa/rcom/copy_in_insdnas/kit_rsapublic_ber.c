@@ -6,9 +6,7 @@
    uses RSA public keys to check signatures; the player sees only the check's progress. Names are RSA's, from the
    RCOM 1.1.0 source in open-bn (the published source of Sony's BB Navigator). Words such as descriptor, packed item
    and public key are explained in libraries/README.md. Two algorithm names (OIDs, standard numbers that name an
-   algorithm) are accepted for RSA: rsaEncryption (1.2.840.113549.1.1.1) and the older 2.5.8.1.1.
-   Games: File 2 only.
-   Versions: Japanese. */
+   algorithm) are accepted for RSA: rsaEncryption (1.2.840.113549.1.1.1) and the older 2.5.8.1.1. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_rsapublic_ber.c
 /* This overlay's C already defines these under their address names. */
@@ -36,9 +34,7 @@ extern ITEM kit_rsapublic_ber_OID_rsa;
 /* Hands back the key descriptor for an RSA public key in its packed form. A key is put into a key record, or read
    back from it, by naming one of these forms. Out: 1 (key descriptor functions answer 1 when they hand one back).
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KI_RSAPublicBER(void **info)
 {
     *info = &KIT_RSAPublicBER;
@@ -49,9 +45,7 @@ int KI_RSAPublicBER(void **info)
    unpacks the modulus and power, and stores them as an ordinary public key. Out: 0, BE_WRONG_KEY_INFO for another
    algorithm, or an error for badly packed data. Runs during the DNAS check, when it reads a public key from a
    certificate.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KIT_RSAPublicBERAddInfo(void *ctx, ITEM *in)
 {
     A_RSA_KEY pub;
@@ -81,9 +75,7 @@ int KIT_RSAPublicBERAddInfo(void *ctx, ITEM *in)
 
 /* Gives a key record's RSA public key in its packed form, made from the stored public key; the key record keeps the
    memory. Out: 0, or an error. Runs during the DNAS check, when a public key is asked for in packed form.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KIT_RSAPublicBERMakeInfo(void **out, void *key)
 {
     ITEM buf;

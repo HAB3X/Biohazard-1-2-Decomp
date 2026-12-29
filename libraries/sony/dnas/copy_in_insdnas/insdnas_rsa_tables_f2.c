@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > sony > dnas > copy in insdnas > insdnas_rsa_tables_f2.c */
 /* INSDNAS.BIN: RSA RCOM ASN.1 BER templates, DES weak keys, and installer tables.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 // src: OPENBN ref/rcom-1.1.0 ASN.1 BER and cipher tables
 
 extern unsigned int AIT_CBC_IV8[];
@@ -118,9 +117,9 @@ extern unsigned int kit_rsapublic_ber_OID_rsa[];
 extern unsigned int kit_rsapublic_ber_OID_rsaAlt[];
 extern unsigned int kit_rsapublic_ber_RSAPublicBERTemplate[];
 
+int AHChooseEncryptDecryptFinal();
 int AHChooseEncryptDecryptInit();
 void AHChooseEncryptDestructor();
-int AHChooseEncryptEncryptFinal();
 int AHChooseEncryptEncryptInit();
 int AHChooseEncryptGetBlockLen();
 void AHFeedbackCipherDestructor();
@@ -184,6 +183,8 @@ int func_006B7E28();
 int func_006B7F28();
 void func_006C3F10();
 
+/* The first number counts the users of a shared lock (func_006B10B0 in dnas_glue_f2.c); a table of another part
+   follows it. */
 unsigned int D_006D8C80[18] = {
     0x00000000U, 0x00000010U, 0x006B1DC8U, 0x006B1E68U, 0x006B1F08U, 0x006B1FB8U, 0x006B2068U, 0x006B2140U,
     0x006B2200U, 0x006B2300U, 0x006B24F0U, 0x006B2590U, 0x006B2630U, 0x006B26F0U, 0x006B27B0U, 0x006B2888U,
@@ -199,7 +200,7 @@ unsigned int ah_chooseenc_ahChooseEncryptMethods[8] = {
     (unsigned int)AHChooseEncryptDestructor, (unsigned int)AHChooseEncryptGetBlockLen,
     (unsigned int)AHChooseEncryptEncryptInit, (unsigned int)AHChooseEncryptDecryptInit,
     (unsigned int)func_006B39A8, (unsigned int)func_006B39F0, (unsigned int)func_006B3A38,
-    (unsigned int)AHChooseEncryptEncryptFinal,
+    (unsigned int)AHChooseEncryptDecryptFinal,
 };
 
 unsigned int ah_rsaenc_ahRsaEncryptionMethods[16] = {
@@ -533,6 +534,8 @@ unsigned int asn_alloc_asn_alloc_stream_vtable[16] = {
     0x00000000U, 0x00000000U,
 };
 
+/* Only the first two numbers are the marker the name speaks of. The third is the function of the stream that throws its
+   bytes away (ASN_FlushStreamFlush), and from the fifth on come the DES scrambling method's fixed tables. */
 unsigned int a_encdec__A_EndOfContents[1032] = {
     0x00000000U, 0x00000000U, (unsigned int)ASN_FlushStreamFlush, 0x00000000U, 0x00820200U, 0x00020000U,
     0x80800000U, 0x80820200U, 0x00800000U, 0x80020200U, 0x80020000U, 0x80800000U, 0x80020200U, 0x00820200U,

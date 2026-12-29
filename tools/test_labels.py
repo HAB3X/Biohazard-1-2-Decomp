@@ -8,6 +8,8 @@ Each test writes the line into a small piece of C and reads it back. It needs no
 import re
 import sys
 import unittest
+from unittest.mock import patch
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
@@ -104,18 +106,11 @@ class GameLines(unittest.TestCase):
         tagged = "/* NOT USED BY FILE 2: its own is in x_f2.c.\n   File 1 JP/US only. */\nvoid a(void) {\n}\n"
         self.assertEqual(skipped.marked("src/online/lobby/test.c", tagged, [("a", note)]), tagged)
 
-    def test_description_before_own_prototype(self):
-        text = "/* Takes an item.\n   File 1 only. */\nvoid take(int n);\n"
-        self.assertEqual(signs.says(text, len(text), "take"), "Takes an item")
-        self.assertEqual(signs.says(text, len(text), "drop"), "")
-
     def test_the_line_is_not_a_description(self):
         text = "void a(void) {\n}\n\n/* Does it. */\nvoid b(void) {\n}\n"
         out = games_of(text, {"a": BOTH, "b": BOTH})
         functions = csource.parse("src/x/test.c", out).functions
         self.assertEqual([fn.description for fn in functions], ["", "Does it."])
-        self.assertEqual(signs.says(out, out.index("void a"), "a"), "")
-        self.assertEqual(signs.says(out, out.index("void b"), "b"), "Does it")
 
     def test_the_games_come_from_what_the_build_lists(self):
         listed = {("f1", "game"): {"a", "b"}, ("f2", "game"): {"a"}}
@@ -134,6 +129,28 @@ class Versions(unittest.TestCase):
         self.assertEqual(versions.line({"f1", "f1us101", "f1us200", "f2", "f2us", "f2pal"}),
                          "File 1 JP/US + File 2 only.")
         self.assertEqual(versions.sign({"f1", "f1us200"}), "FILE 1 JP/US v2.00 ONLY")
+
+    def test_a_game_inside_a_header_name_counts_only_when_its_users_agree(self):
+        """door_f1_decls.h is File 1's when only File 1's C files include it, also through another header."""
+        def owner(name, files):
+            with TemporaryDirectory() as tmp, patch.object(signs.folders, "ROOT", Path(tmp)):
+                for path, text in files.items():
+                    (Path(tmp) / path).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(tmp) / path).write_text(text)
+                signs.included_by.cache_clear()
+                try:
+                    return signs.header_owner(Path(tmp) / "include" / name)
+                finally:
+                    signs.included_by.cache_clear()
+        door = '#include "door_f1_decls.h"\n'
+        self.assertEqual(owner("door_f1_decls.h", {"src/game/door_f1.c": door}), "f1")
+        self.assertEqual(owner("door_f1_decls.h", {"src/game/door_f1.c": door, "src/game/door.c": door}), signs.folders.BOTH)
+        self.assertEqual(owner("door_f1_decls.h", {"src/game/door_f2.c": door}), signs.folders.BOTH)
+        self.assertEqual(owner("door_f1_decls.h", {"src/game/other.c": "int a;\n"}), signs.folders.BOTH)
+        through = {"include/more.h": door, "src/game/door_f1.c": '#include "more.h"\n'}
+        self.assertEqual(owner("door_f1_decls.h", through), "f1")
+        self.assertEqual(owner("door_f1_decls.h", {**through, "src/game/door_f2.c": '#include "more.h"\n'}), signs.folders.BOTH)
+        self.assertEqual(owner("door_f1.h", {"src/game/door.c": '#include "door_f1.h"\n'}), "f1")
 
     def test_every_spelling_is_one_the_grammar_reads(self):
         every = range(1, 1 << len(versions.RELEASES))

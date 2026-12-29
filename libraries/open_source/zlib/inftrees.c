@@ -3,8 +3,7 @@
  *
  * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
  * contributors; LICENSES/borrowed-mh1.txt): src/lobby/f/lb_z148.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #define fixed_bd D_0023B834
 #define fixed_bl D_0023B830
 
@@ -161,11 +160,9 @@ HuffEntry fixed_td[32] = {
 };
 
 /* Hands out the standard, ready-made look-up tables for blocks packed with zlib's fixed codes, and the width each is
-   looked up with. Out: 0.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   looked up with. `z`, the stream, is not used. Out: 0. */
 // src: MH1 0x005ED350
-s32 inflate_trees_fixed(u32 *bl, u32 *bd, HuffEntry **tl, HuffEntry **td) {
+s32 inflate_trees_fixed(u32 *bl, u32 *bd, HuffEntry **tl, HuffEntry **td, void *z) {
     *bl = fixed_bl;
     *bd = fixed_bd;
     *tl = fixed_tl;

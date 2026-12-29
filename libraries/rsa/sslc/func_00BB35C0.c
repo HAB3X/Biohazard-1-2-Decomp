@@ -6,8 +6,8 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    err_get_error_values: the oldest recorded error with its file, line and attached text; consume removes it from the
    ring. Derived from SSLeay / OpenSSL (notice below).
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (get_error_values).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -80,9 +80,7 @@ extern char D_0071C1A8[];
    Out: its packed number, or 0 when the list is empty.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by ERR_get_error and
-   ERR_peek_error.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ERR_peek_error. */
 // src: PES6 src/overlays/https/func_00BB35C0.c func_00BB35C0
 unsigned long err_get_error_values(int consume, char **file, int *line, char **data, int *flags) {
     ERR_STATE *state = ERR_get_state();

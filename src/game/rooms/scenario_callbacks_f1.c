@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > rooms > scenario_callbacks_f1.c */
-/* The sound tasks available to each scenario, in room script order.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The sound tasks available to each scenario, in room script order. */
 #include "scenario_callbacks.h"
 
 /* Outbreak */

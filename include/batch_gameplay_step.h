@@ -88,7 +88,7 @@ typedef struct {
     u8 layerCount;
     u8 pad525[CHR(0xBC8) - 0x525];
     s16 angA;
-    u8 padBCA[CHR(0xCD4) - 0xBCA];
+    u8 padBCA[CHR(0xCD4) - CHR(0xBCA)];
     s16 angB;
 } DirPoseActor;
 
@@ -129,26 +129,11 @@ typedef struct {
     u32 heldBtns;         /* 0xF80: buttons held (ctrl.cur) */
 } MoveCtrlView;
 
-typedef struct {
-    u8 pad0[8];
-    u8 act[4];
-    u8 padC[0x548 - 0xC];
-    s16 actionFlags;
-    u8 pad54A[5];
-    u8 motionKind;
-    u8 pad550[0xB9C - 0x550];
-    u8 lifeState;
-    u8 padB9D[3];
-    u32 status;
-    u8 padBA4[0xC5E - 0xBA4];
-    s16 downTimer;
-} DownActorView;
-
 extern StepVec3 D_006D79C0;
 extern ScenarioFlagQuad D_006D5E80[];
 extern ScenarioFlagQuad D_006D5EC0[];
 extern s32 gScriptCounters[];
-extern u8 D_0048BF7E[];
+extern u8 gMapOpenPlayer[];
 
 void Effect_SpawnGlint(f32 *pos, s16 *wait);
 Obj250L *Effect_Spawn(
@@ -166,7 +151,7 @@ void Char_Recover(DrawObjFull *o, s32 what);
 s32 is_locally_controlled_actor(DrawObjFull *o);
 void ItemMenu_CloseStatus(void);
 s32 Player_SetHealthClass(DrawObjFull *obj);
-void Char_DropHeldAndSetFlag400(DrawObjFull *o);
+void Char_DropHeldAsOutOfGame(DrawObjFull *o);
 
 void Eff_StepBonePeriodicD0(Obj250L *fxIn);
 void Eff_SpawnJitterBurst7B(void *owner, f32 *pos, s32 baseDelay,

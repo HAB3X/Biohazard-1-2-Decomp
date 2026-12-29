@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > char_step_door.c */
-/* A character going through a door.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* A character going through a door. */
 
 #include "common.h"
 #include "char_step_door.h"
@@ -31,28 +28,19 @@
         ROOT(model)->local[3][2] += Z(d); \
     } while (0)
 
-/* Gives back v unchanged. match: it orders the two numbers of a sum.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Gives back v unchanged. match: it orders the two numbers of a sum. */
 static inline f32 same(f32 v) {
     return v;
 }
 
-/* Clears the animation's own movement of this frame.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Clears the animation's own movement of this frame. */
 static inline void stop_root(DrawObjFull *o) {
     o->rootMove[0] = 0.0f;
     o->rootMove[1] = 0.0f;
     o->rootMove[2] = 0.0f;
 }
 
-/* Lets the character stand again, its animation blended in over so many frames.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Lets the character stand again, its animation blended in over so many frames. */
 static inline void stand_again(DrawObjFull *o, f32 blend) {
     o->motionKind = 0;
     o->actionFlags &= ~1;
@@ -69,7 +57,6 @@ static inline void stand_again(DrawObjFull *o, f32 blend) {
    fades out for the room change. Runs every frame while the character is in action 1, step 0x17 (both games' step
    tables; Zone_StepDoor sets it up). You see the character open the door and step through. In: o, the character. Out:
    nothing.
-   Name: worked out from what it does.
 
    Pieces (act[2]): 0     the spot and heading to reach (standPos, standHeading) 1-3   getting there
    (Char_StepToDoorSpot) 4     exactly there; the door's animation (from the table of door actions, by doorAction;
@@ -80,10 +67,7 @@ static inline void stand_again(DrawObjFull *o, f32 blend) {
    status; when it ends, the character is moved by the gathered move and fades over 15 frames (at 30 a second) 7
    offline, a player waits for the fade and takes its partner through (Npc_TakePartnerThroughDoor); else it stands
    (blend 20 frames) match: the model is kept in the variable that first holds the answer of Char_StepToDoorSpot, and
-   the gathered move is read back through its address, as the original's registers show.
-
-   Games: Both games.
-   Versions: Japanese. */
+   the gathered move is read back through its address, as the original's registers show. */
 void Char_StepDoor(DrawObjFull *o) {
     f32 m[4][4];
     Vec3 v;

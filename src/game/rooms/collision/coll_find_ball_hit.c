@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > rooms > collision > coll_find_ball_hit.c */
-/* A moving ball against the room's walls.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* A moving ball against the room's walls. */
 
 #include "common.h"
 #include "coll_find_ball_hit.h"
@@ -12,11 +9,7 @@
    way, then those of four squares, two by two, round cur (for a small ball the quarter of its square cur is in picks
    which four), then the room objects' own. In: want and skip, which walls count (see Coll_TriangleCounts).
    Out: the point in hit, the way the wall faces in nrm, the kind in flags; returns 1 at the first square with a hit,
-   0 when there is none.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   0 when there is none. */
 s32 Coll_FindBallHit(f32 r, f32 *prev, f32 *cur, f32 *hit, f32 *nrm, u32 want, u32 skip, s32 *flags) {
     s32 *lists[256];
     Vec3 p;

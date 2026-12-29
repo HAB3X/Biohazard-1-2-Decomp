@@ -1,7 +1,6 @@
 /* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
    that the code in libraries/rsa shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* netdnas and File 2's insdnas: types and prototypes of the DNAS overlay's RSA crypto engine (BSAFE, the part of RCOM
    that SSLeay does not have) and of the DNAS helpers beside it. Where the code is the same as in open-bn's rcom
    reconstruction (rcom-1.1.0 and src/rcom), functions, types and members take its names; each name's evidence is in the
@@ -27,9 +26,11 @@ typedef struct {
 
 /* the element the BER decoders are given */
 typedef struct {
-    u8 unk00[0xC]; /* 0x00 */
-    ITEM content;  /* 0x0C */
-} BER_ELEMENT;     /* only the members these files reach */
+    s32 tag;      /* 0x00: 0x800: one segment of a value split in several */
+    u8 *next;     /* 0x04: the byte after the identifier */
+    void *info;   /* 0x08 */
+    ITEM content; /* 0x0C: data and len in rcom/berder.h; one ITEM here, as it is copied whole */
+} BER_ELEMENT;    /* only the members these files reach */
 
 typedef struct {
     u8 *data;   /* 0x00 */
@@ -38,7 +39,7 @@ typedef struct {
 } BerBitString; /* 0x0C */
 
 typedef struct {
-    void *data;                 /* 0x00 */
+    void *dataPtr;              /* 0x00 */
     u32 size;                   /* 0x04 */
     void (*destructor)(void *); /* 0x08 */
 } BsafePoolEntry;               /* 0x0C */
@@ -112,7 +113,7 @@ typedef struct {
     u32 count;             /* 0x04 */
     u32 capacity;          /* 0x08 */
     void **elements;       /* 0x0C */
-    u32 elemSize;          /* 0x10 */
+    u32 bufferSize;        /* 0x10 */
     void *buffer;          /* 0x14 */
     char *encodeFieldName; /* 0x18 */
     AsnOutStream *stream;  /* 0x1C */
@@ -161,7 +162,7 @@ extern s32 BERDecodeUint2(const BER_ELEMENT *item, u16 *out);
 extern s32 BERDecodeUnsignedInt(const BER_ELEMENT *item, ITEM *out);
 extern s32 BERDecodeUnsignedIntPointer(const BER_ELEMENT *item, ITEM *out);
 extern s32 DEREncodeUnsignedInt(AsnEncodeCtx *ctx, u32 tag, u8 *tagBytes, const ITEM *in);
-extern s32 _A_DecodeType(u32 *recognized, u32 *decodedType, u32 *extraCount, ITEM *out, const u8 *data, u32 len);
+extern s32 _A_DecodeType(u32 *totalLen, u32 *decodedType, u32 *extraCount, ITEM *out, const u8 *data, u32 len);
 
 extern s32 U_MemPoolCreate(MemPool **out);
 extern s32 U_MemPoolMalloc(MemPool *pool, u32 size, void **out);

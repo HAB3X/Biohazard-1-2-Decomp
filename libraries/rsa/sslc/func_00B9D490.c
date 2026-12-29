@@ -10,8 +10,7 @@
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
    - string record: a record holding a run of bytes, its length and its kind.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -40,9 +39,7 @@ extern ASN1_STRING *d2i_ASN1_bytes(ASN1_STRING **a, unsigned char **pp, long len
    or 0 with the fault kept in the reading record `c`: 2061 when a piece cannot be read, 2055 when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9D490.c func_00B9D490
 int asn1_collate_primative(ASN1_STRING *a, ASN1_CTX *c) {
     ASN1_STRING *os = (void *)0;

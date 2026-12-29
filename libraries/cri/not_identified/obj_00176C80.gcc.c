@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_00176C80.gcc.c */
 /* CRI Sofdec player (MWSFD): an output stream for one element, and starting and ending SFX.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00176C80.gcc.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
@@ -14,9 +13,7 @@ void mwsfsfx_SfxErrCbFn(void *obj, char *msg);
    (a pipe is CRI's queue that one part fills and another empties). In: `ply`, the player; `id`, the stream number;
    `sj`, the pipe; `cb`, `cbObj`, a function to call and the value passed to it. Out: SFD_SetElementOutSj's answer.
    Name: from Monster Hunter's symbol list, by place (the same run of three functions, the same sizes).
-   No caller found in Outbreak.
-   Games: Both games.
-   Versions: Japanese. */
+   No caller found in Outbreak. */
 // src: DMC3 src/lib/sdk/obj_00176C80.gcc.c MWSFD_SetElementOutSjd
 int MWSFD_SetElementOutSjd(MwsfdPly *ply, int id, void *sj, void *cb, void *cbObj) {
     return SFD_SetElementOutSj(ply->sfd, id, sj, cb, cbObj);
@@ -24,9 +21,7 @@ int MWSFD_SetElementOutSjd(MwsfdPly *ply, int id, void *sj, void *cb, void *cbOb
 
 /* Starts the picture-conversion part of the movie library (SFX) and routes its errors to the movie player library.
    Name: from Monster Hunter's symbol list.
-   mwPlyInitSfdFx calls it once, when the movie library starts.
-   Games: Both games.
-   Versions: Japanese. */
+   mwPlyInitSfdFx calls it once, when the movie library starts. */
 // src: DMC3 src/lib/sdk/obj_00176C80.gcc.c func_00176D48 (the same bytes as this function, under the donor's name)
 void MWSFSFX_Init(void) {
     SFX_Init();
@@ -35,9 +30,7 @@ void MWSFSFX_Init(void) {
 
 /* Passes an error message from the picture-conversion part (SFX) on as an error of the movie player library.
    Name: from Monster Hunter's symbol list.
-   SFX calls it (MWSFSFX_Init hands it over) whenever it hits an error.
-   Games: Both games.
-   Versions: Japanese. */
+   SFX calls it (MWSFSFX_Init hands it over) whenever it hits an error. */
 // src: DMC3 src/lib/sdk/obj_00176C80.gcc.c func_00176D70 (the same bytes as this function, under the donor's name)
 void mwsfsfx_SfxErrCbFn(void *obj, char *msg) {
     MWSFSVM_Error(msg);
@@ -45,9 +38,7 @@ void mwsfsfx_SfxErrCbFn(void *obj, char *msg) {
 
 /* Shuts down the picture-conversion part of the movie library (SFX).
    Name: from Monster Hunter's symbol list.
-   mwPlyFinishSfdFx calls it when the movie library shuts down.
-   Games: Both games.
-   Versions: Japanese. */
+   mwPlyFinishSfdFx calls it when the movie library shuts down. */
 // src: DMC3 src/lib/sdk/obj_00176C80.gcc.c func_00176D88 (the same bytes as this function, under the donor's name)
 void MWSFSFX_Finish(void) {
     SFX_Finish();

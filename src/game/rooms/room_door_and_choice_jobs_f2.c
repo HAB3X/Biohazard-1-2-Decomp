@@ -14,16 +14,13 @@ static inline s32 EvFlag_IsSet(u32 n) {
 }
 
 /* Shows a door being damaged: fragments and a sound at each blow, by the room, and its flag once it is broken.
-   Runs as entry 8 of the table that RoomJob_RunByKind reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 8 of the table that RoomJob_RunByKind reads. */
 void Job_ShowDoorDamage(Job *j) {
     Vec3 crack = D_0074E458;
     Vec3 chips = D_0074E468;
     Vec3 dust = D_0074E478;
 
-    if (D_004776E0[j->args[1]][j->args[2]] <= 0) {
+    if (gRoomCountersF2[j->args[1]][j->args[2]] <= 0) {
         EvFlag_PutAsOurs(j->args[0], 1);
         if (gOptionsRoom[0] == 45) {
             Door_SpawnSplinters(&dust.x, 1.0f, 0, 3, 1);
@@ -31,10 +28,11 @@ void Job_ShowDoorDamage(Job *j) {
     } else if (gOptionsRoom[0] == 16 || gOptionsRoom[0] == 45) {
         if (j->step == 0) {
             j->step = 1;
-            j->unkC = D_004776E0[j->args[1]][j->args[2]];
+            j->unkC = gRoomCountersF2[j->args[1]][j->args[2]];
         }
-        if (j->unkC > D_004776E0[j->args[1]][j->args[2]]) {
-            j->unkC = D_004776E0[j->args[1]][j->args[2]];
+        if (j->unkC > gRoomCountersF2[j->args[1]][j->args[2]]) {
+            j->unkC = gRoomCountersF2[j->args[1]][j->args[2]];
+            /* match: gOptionsScenario[1] is gOptionsRoom[0]; by the same name as above the room is not read again. */
             switch (gOptionsScenario[1]) {
             case 16:
                 Effect_SpawnWithCounter(0x62, 0, &chips, 0);
@@ -51,11 +49,9 @@ void Job_ShowDoorDamage(Job *j) {
     }
 }
 
-/* Asks the player and sets a flag with a sound for a yes. A player who is hit counts as one.
-   Runs as entry 2 of the table that RoomJob_RunByKind reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Asks the player and sets a flag with a sound for a yes. A computer-controlled partner says yes at once; a player who
+   is hit ends it.
+   Runs as entry 2 of the table that RoomJob_RunByKind reads. */
 void Job_AskToSetFlag(Job *j) {
     Vec3 at = D_0074E448;
     DrawObjFull *who = &gPlayers[j->player];
@@ -97,10 +93,7 @@ void Job_AskToSetFlag(Job *j) {
 
 /* Asks the player, and for a yes claims the thing: its flag is set, or a line says that someone else has it. A player
    who is hit ends it.
-   Runs as entry 12 of the table that RoomJob_RunByKind reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 12 of the table that RoomJob_RunByKind reads. */
 void Job_AskAndClaim(Job *j) {
     DrawObjFull *me = &gPlayers[gGame.playerNo];
 
@@ -150,10 +143,7 @@ void Job_AskAndClaim(Job *j) {
 }
 
 /* Asks the player with a camera of the room on, and sets a flag with a sound for a yes. A player who is hit ends it.
-   Runs as entry 13 of the table that ScenarioTask_RunTypeHandlerA reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 13 of the table that ScenarioTask_RunTypeHandlerA reads. */
 void Job_AskWithCamera(Job *j) {
     s32 cam;
 
@@ -169,7 +159,7 @@ void Job_AskWithCamera(Job *j) {
     case 0:
         j->step++;
         Actor_QueueReaction(&gPlayers[gGame.playerNo], 5);
-        D_47C804[gGame.playerNo].v = 2;
+        gPlayers[gGame.playerNo].reactionPending = 2;
         if (j->args[3] != 0xFFFF) {
             Camera_ForceRoomCamera(j->args[3], 0xFFFF);
         }
@@ -202,15 +192,12 @@ void Job_AskWithCamera(Job *j) {
 }
 
 /* Shows a camera and a prompt for a second, the player still. A player who is out, or a flag, ends it.
-   Runs as entry 2 of the table that ScenarioTask_RunTypeHandlerA reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that ScenarioTask_RunTypeHandlerA reads. */
 void Job_ShowCameraUntilFlag(Job *j) {
     CameraWaitWork *w = (CameraWaitWork *)j->args;
     u8 cam;
 
-    if (D_47C8E8[gGame.playerNo].v & 0x4000000) {
+    if (gPlayers[gGame.playerNo].status & 0x4000000) {
         j->step = 2;
     }
     if (j->args[1] != 0xFF && EvFlag_IsSet(j->args[1])) {
@@ -223,7 +210,7 @@ void Job_ShowCameraUntilFlag(Job *j) {
             Camera_ForceRoomCamera(j->args[2], 0xFFFF);
         }
         Actor_QueueReaction(&gPlayers[gGame.playerNo], 5);
-        D_47C804[gGame.playerNo].v = 2;
+        gPlayers[gGame.playerNo].reactionPending = 2;
         if (w->args[4] != 0xFF) {
             Prompt_ShowMessage(w->args[4], 0x3C);
         }
@@ -249,46 +236,44 @@ void Job_ShowCameraUntilFlag(Job *j) {
     }
 }
 
-/* Turns a model of the room one way while a flag is set and back when it is not, over 10 frames, with a sound.
-   Runs as entry 1 of the table that resolve_scenario_callback_pointer reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Room_TurnModelByFlag(TurningModel *t) {
-    switch (t->act[0]) {
+/* Turns a model of the room one way while a flag is set and back when it is not, over 10 frames. Mark 0x80 of its flags
+   turns it the other way and plays a sound.
+   Runs as entry 1 of the table that resolve_scenario_callback_pointer reads. */
+void Room_TurnModelByFlag(TurningPart *t) {
+    switch (t->step) {
     case 0:
-        t->act[0] = 1;
-        t->model = gScreenWorkMem[0]->models[t->unk4 & 0x7F];
-        bind_model_slot_to_pose(t->model, &t->mtx);
-        t->mtx = D_00470BB0[t->model];
+        t->step = 1;
+        t->part = gScreenWorkMem[0]->models[t->flags & 0x7F];
+        bind_model_slot_to_pose(t->part, &t->mtx);
+        t->mtx = D_00470BB0[t->part];
     case 1:
         if (!(gWorldState.flagBanks[0][t->flag >> 5] & (1 << (t->flag & 0x1F)))) {
             break;
         }
-        t->act[0] = 2;
-        t->timer0 = 0;
-        if (t->unk4 & 0x80) {
+        t->step = 2;
+        t->timer = 0;
+        if (t->flags & 0x80) {
             request_bank2_sound_remapped(&t->mtx.m[3][0], 0x9F);
         }
     case 2:
-        if (t->timer0 < 10) {
-            t->timer0++;
+        if (t->timer < 10) {
+            t->timer++;
             RoomPart_TurnByTimer(t);
         }
         if (!(gWorldState.flagBanks[0][t->flag >> 5] & (1 << (t->flag & 0x1F)))) {
-            t->act[0] = 3;
-            if ((t->unk4 & 0x80) && t->timer0 >= 10) {
+            t->step = 3;
+            if ((t->flags & 0x80) && t->timer >= 10) {
                 request_bank2_sound_remapped(&t->mtx.m[3][0], 0x9F);
             }
         }
         break;
     case 3:
         if (gWorldState.flagBanks[0][t->flag >> 5] & (1 << (t->flag & 0x1F))) {
-            t->act[0] = 2;
-        } else if (t->timer0 <= 0) {
-            t->act[0] = 1;
+            t->step = 2;
+        } else if (t->timer <= 0) {
+            t->step = 1;
         } else {
-            t->timer0--;
+            t->timer--;
             RoomPart_TurnByTimer(t);
         }
         break;

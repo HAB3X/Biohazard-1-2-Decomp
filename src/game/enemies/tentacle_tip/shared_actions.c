@@ -10,10 +10,7 @@ When the game runs them: each step and piece function here runs every frame the 
 
    Each enemy keeps four small numbers, written act[0] to act[3]: act[0] is the action it is doing, act[1] the step of
    that action, act[2] the piece of that step, and act[3] a spare number a step may use (docs/GLOSSARY.md, "action").
-   Steps and pieces are numbered from 0.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Steps and pieces are numbered from 0. */
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 
 #include "tentacle_tip.h"
@@ -30,13 +27,10 @@ When the game runs them: each step and piece function here runs every frame the 
 
    Runs every frame it is in action 2 (attack), step 0; you see it spring at a player. In: t, the tentacle tip. Out:
    nothing.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    How the games differ: only the hit mask differs: 0x848 in File 1, 0x48 in File 2. A hit mask is a set of on/off
-   marks, one for each kind of thing the bite may hurt; which mark is which kind is not known yet.
-
-   Games: Both games.
-   Versions: Japanese. */
+   marks, one for each kind of thing the bite may hurt; which mark is which kind is not known yet. */
 // src: BEHAVIOUR (action 2, step 0 leap attack)
 void TentacleTip_LeapAtTarget(Thing *t) {
     TentacleTipActor *tt = (TentacleTipActor *)t;
@@ -76,11 +70,11 @@ void TentacleTip_LeapAtTarget(Thing *t) {
             t->collMask2 = 0;
         } else {
             /* At frame 20, once: its bite may land again (the lowest on/off mark of contactFlags, the 1, is turned
-               off; while it is on, a touch does no harm) and it makes its jump sound (0x40). */
+               off; while it is on, a touch does no harm) and it starts its jump attack (0x40). */
             if (t->timer3 == 0 && t->motionTracks[0].frame >= 20.0f) {
                 t->timer3 = 1;
                 t->contactFlags &= ~1;
-                Sound_StartFromBank((SndOwner *)t, 0x40, 1);
+                Attack_StartFromList((SndOwner *)t, 0x40, 1);
             /* After frame 20: if it touched a player and finds a free point on them, cling on. */
             } else if (t->motionTracks[0].frame >= 20.0f &&
                        (s8)Enemy_HasTouchedCharacter(t) != 0) {
@@ -111,14 +105,14 @@ void TentacleTip_LeapAtTarget(Thing *t) {
 /* Action 2, step 1: the tentacle tip clings to a player and bites.
 
     What the player sees: the tip sticks to one point on the player's body (animation 7). Its bite animation repeats;
-   it holds on for at most eleven times round and bites (sound 0x41) on the fifth and tenth, so two bites at most. The
+   it holds on for at most eleven times round and bites (attack 0x41) on the fifth and tenth, so two bites at most. The
    player can shake it off by pressing buttons fast; it also lets go when the player cannot be touched, goes down, or
    plays animation kind 0xA0 or 0xB0 (which moves those are is not known yet). It then drops off (animation 8), turns
    round (animation 9) and waits (action 1, step 3); if it has no health left it fades out.
    Runs every frame it is in action 2 (attack), step 1. In: t, the tentacle tip; its spare number (act[3]) holds the
    player and the point, packed as two numbers from 0 to 15 in one (TentacleTip_PickStepVariant packs them). Out:
    nothing.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    The pieces, by the number in act[2]:
      0  start: unpack the player and the point; let go at once if it cannot follow them
@@ -126,10 +120,7 @@ void TentacleTip_LeapAtTarget(Thing *t) {
      2  let go and start the fall
      3  fall; at the end, fade out if dead
      4  turn round
-     5  turn, then wait
-
-   Games: Both games.
-   Versions: Japanese. */
+     5  turn, then wait */
 // src: BEHAVIOUR (action 2, step 1 cling and bite)
 void TentacleTip_ClingAndBite(Thing *t) {
     TentacleTipActor *tt = (TentacleTipActor *)t;
@@ -179,7 +170,7 @@ void TentacleTip_ClingAndBite(Thing *t) {
                 t->act[2]++; /* on to the next piece */
             } else if (t->timer1 % 5 == 0) {
                 t->contactFlags &= ~1;
-                Sound_StartFromBank((SndOwner *)t, 0x41, 1);
+                Attack_StartFromList((SndOwner *)t, 0x41, 1);
             }
         }
         t->timer0 -= /* the player's button presses this frame shake it loose */
@@ -247,11 +238,7 @@ void TentacleTip_ClingAndBite(Thing *t) {
    0xC) and fades out (step 3).
 
     Runs every frame it is in action 4 (dying), step 2; you see it thrown off and splash down. In: t, the tentacle
-   tip. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   tip. Out: nothing. */
 // src: BEHAVIOUR (action 4, step 2 recoil and death)
 void TentacleTip_RecoilAndDie(Thing *t) {
     TentacleTipActor *tt = (TentacleTipActor *)t;
@@ -328,11 +315,7 @@ extern s8 gCharacterCount;                   /* how many players */
    (8191), the most.
 
    Runs when the tentacle tip looks for a target, from TentacleTip_PickTarget. In: t, the tentacle tip.
-   Out: 1 when it found a player, 0 when not.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Out: 1 when it found a player, 0 when not. */
 u8 TentacleTip_PickNearestPlayer(Thing *t) {
     u8 found = 0;
     s8 i;
@@ -367,13 +350,9 @@ u8 TentacleTip_PickNearestPlayer(Thing *t) {
 
  Runs every frame it is in action 5 (TentacleTip_RunHiddenAction), steps 7 and 9 in File 1, and step 1 in File 2;
    you see it drop into the room. In: t, the tentacle tip. Out: nothing.
-   Name: worked out from what it does.
 
    How the games differ: File 2 also tells the other machines (message 8) and clears its knock-down count (knockDown,
-   the hits it has taken towards being knocked down).
-
-   Games: Both games.
-   Versions: Japanese. */
+   the hits it has taken towards being knocked down). */
 void TentacleTip_DropAndEnterRoom(Thing *t) {
     TentacleTipActor *tt = (TentacleTipActor *)t;
     f32 h;
@@ -434,20 +413,16 @@ void TentacleTip_DropAndEnterRoom(Thing *t) {
     }
 }
 
-/* Choose the point on its target's body that the tentacle tip will cling to: the nearest free one of the ten in
-   gTentacleAttachNodes. Points another tip holds on the same player are not free.
+/* Choose the point on its target's body that the tentacle tip will cling to: the nearest of the ten in
+   gTentacleAttachNodes. Points another tip holds on the same player were to be left out, but the bug noted below marks
+   none of them as taken.
 
    Which points it may take: when the player faces within a quarter turn of the way the tip faces, points 3 to 9 (3 to 5
    when the player is in water); else points 0 to 2.
 
    Runs when the leap touches a player, from TentacleTip_LeapAtTarget. In: t, the tentacle tip. Out: 1 when it found a
    point (attachPlayer and attachNode are set), 0 when not.
-   Name: worked out from what it does (first given by a fan's label list).
-
-
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: BEHAVIOUR (attachment node selection)
 s8 TentacleTip_PickAttachNode(Thing *t) {
     s8 found = 0;

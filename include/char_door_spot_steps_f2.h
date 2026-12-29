@@ -7,7 +7,6 @@
 #include "motion_ref.h"
 #include "effect.h"
 
-extern MotRef D_006D57D0[];
 extern MotRef D_0071DC90[];
 
 s32 Char_TakeMotionChange();

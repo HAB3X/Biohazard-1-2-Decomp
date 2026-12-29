@@ -204,7 +204,7 @@ game,0x6F89C0,gFilesSparkTurn,
 main,0x189860,flSin,
 main,0x189870,flCos,
 game,0x6AA0F0,start_files_background,regional/menus/screen_data_pal.c
-game,0x6AF580,get_first_screen_pack,regional/menus/screen_data_pal.c
+game,0x6AF580,SpecialItem_GetMessages,regional/menus/screen_data_pal.c
 game,0x6AF820,start_screen_data_load,regional/menus/screen_data_pal.c
 game,0x6AFA30,load_door_records_f2,regional/menus/screen_data_pal.c
 game,0x6B1410,split_text_at_tag,regional/menus/screen_data_pal.c
@@ -231,7 +231,7 @@ main,0x1B5BC0,func_1C1DA0,
 game,0x6F88B0,gYesNoSeparator,
 game,0x70BD51,gYesNoPick,
 game,0x6AA170,Item_ReservePictureBuffers,regional/menus/screen_data_pal.c
-game,0x6AB7F0,scenario_silences_map_close,regional/menus/screen_data_pal.c
+game,0x6AB7F0,Scenario_HasNoMap,regional/menus/screen_data_pal.c
 game,0x6AA210,setup_image_packet_buffers,
 game,0x6AA480,setup_file_image_packet_buffers,
 game,0x70FC50,gItemPictureMemory,
@@ -239,8 +239,8 @@ game,0x5BAD50,Map_OpenIfPadNotDualShock,regional/game_flow/play_phase_pal.c
 main,0x273D58,gPadInputPorts,
 game,0x6AF590,load_screen_data_packs,regional/menus/screen_data_packs_pal.c
 game,0x6F36E0,gLanguageFolders,
-game,0x70B5E8,D_0023BFB4,
-game,0x70B600,D_0023BFC0,
+game,0x70B5E8,gFileTexts,
+game,0x70B600,gItemTextFile,
 game,0x70B608,D_0023BFC4,
 game,0x70B620,D_0023BFD0,
 game,0x70FC48,gScreenDataEnd,

@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > severed arms > step_tables_f2.c */
-/* The pair of severed arms (enemy type 59), File 2: the table of actions, and the pieces of two steps.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The pair of severed arms (enemy type 59), File 2: the table of actions, and the pieces of two steps. */
 #include "severed_arms_steps.h"
 
 /* The actions, by the number in act[0]. */

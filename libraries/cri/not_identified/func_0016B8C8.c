@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. The code uses Outbreak's names for them.
    Everything else of the file is a
    declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 extern enum CvFsOptCode {
     CVFS_OPT_SET_CUR_VOLUME = 1,
     CVFS_OPT_ADD_VOLUME = 2,
@@ -74,19 +73,15 @@ typedef struct CvFsOptPrm {
 } CvFsOptPrm;
 extern CvFsDevice cvfs_devices[32];
 typedef unsigned int size_t;
-int func_001C83D8__as_strncmp(const char *, const char *, size_t) __asm__("strncmp");
-size_t func_001C80F0__as_strlen(const char *) __asm__("strlen");
-extern size_t func_001C80F0__as_strlen(const char *);
-extern int func_001C83D8__as_strncmp(const char *, const char *, size_t);
+extern size_t strlen(const char *);
+extern int strncmp(const char *, const char *, size_t);
 extern int isNeedDevName(const char *devname);
 
 /* Asks a device (a place files come from: the disc, or the developer's computer) how many files it holds. Nothing in
    the game calls it. In: `devname`, the device's name. Out: the count, 0 when the device is unknown or cannot say. When
    the name carries a device part (isNeedDevName says so), the device is asked through its general request function
    (request 4, "how many files"); otherwise through its own file-count function.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016B8C8.c func_0016B8C8 (the same bytes as this function, under the donor's name)
 int cvFsGetNumFiles(const char *devname) {
     CvFsOptPrm arg;
@@ -95,13 +90,11 @@ int cvFsGetNumFiles(const char *devname) {
     int nfile;
     int i;
     /* Look through the 32 devices for one whose name starts with the name given (only as many letters as the given
-       name has are compared). func_001C80F0__as_strlen and func_001C83D8__as_strncmp are the C library's strlen
-       ("how long is this text") and strncmp ("do these texts start alike"), named after Pro Evolution Soccer 6's
-       addresses for them. */
+       name has are compared). */
     nfile = 0;
-    len = func_001C80F0__as_strlen(devname);
+    len = strlen(devname);
     for (i = 0; i < 32; i++) {
-        if (func_001C83D8__as_strncmp(devname, cvfs_devices[i].name, len) != 0) {
+        if (strncmp(devname, cvfs_devices[i].name, len) != 0) {
             continue;
         }
         vtbl = cvfs_devices[i].vtbl;

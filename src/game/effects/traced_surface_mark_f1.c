@@ -20,9 +20,7 @@
    (effect 3); with none there it looks 300 units down from that point for the floor (effect 4). Water takes no mark. A
    mark on the floor faces away from the hit, up to 50 units off the spot; one on a wall is turned at random, up to 10
    units off. In: pos, where the hit landed; dir, the way the blow went (one unit long).
-   Name: a guess from what it does, not checked.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a guess from what it does, not checked. */
 void Effect_LeaveTracedMark(f32 *pos, f32 *dir) {
     u8 floorKind;
     s32 triKind;
@@ -90,9 +88,9 @@ void Effect_LeaveTracedMark(f32 *pos, f32 *dir) {
     e->update = tick_surface_mark;
     e->draw = Actor_DrawByKind;
     e->id = id;
-    e->unk23A = Effect_FindModelIndex(id);
+    e->modelIndex = Effect_FindModelIndex(id);
     e->unk30 = 0;
-    e->unk1F4 = D_00363950;
+    e->unk1F4 = gEffectData;
     s = Angle_Sin16(random_number(1));
     c = Angle_Cos16(random_number(1));
     if (surface == MARK_ON_FLOOR) {

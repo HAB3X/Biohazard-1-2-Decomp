@@ -9,7 +9,7 @@
 
 extern char gHtmlRefreshWord[];  /* "REFRESH" (7 characters): <META HTTP-EQUIV=...> asks for a refresh */
 extern char gHtmlPostWord[];     /* "POST" (4 characters): <FORM METHOD=...> posts */
-extern HtmlKeyword input_type_dat[];
+extern HtmlKeyword input_type_dat[9];
 
 /* The handlers' helpers: reading an attribute's value, and laying out the text read so far. */
 void get_tag_in_parameter(u8 **cur, char *buf, s32 size);

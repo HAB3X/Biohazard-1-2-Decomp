@@ -3,13 +3,10 @@
    memory card: each entry joins a connection, such as a cable or a modem, to a provider's details). This file reads the
    list from the card, offers last time's settings, moves from one settings screen to another and draws the parts of the
    current screen (the yn_ pictures: frames, cursor bars and buttons; offsets in screen dots). The work is
-   gNetSettingsWork.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   gNetSettingsWork. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_yn.h"
-#include "capcom/yn.h"
 #include "collection_f2.h"
 #include "online_lobby_menus_decls.h"
 #include "online_lobby_network_settings_decls.h"
@@ -29,23 +26,18 @@ s64 yn_netcnf_get_num(YnNetcnf *n);
 #define YN_U8(field) (*(u8 *)&gNetSettingsWork->field)
 #define W gNetSettingsWork
 
-/* Leaves the network settings screens: sets the font back and unloads the network configuration work. Name: worked out
-   from what it does.
-   Runs when the player leaves the network settings.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Leaves the network settings screens: puts the start mode back to 0 and unloads the network configuration work.  Runs
+   when the player leaves the network settings. */
 void end_settings_screens(void) {
-    set_yn_font(0);
+    NetSettings_SetStartMode(0);
     yn_netcnf_exit((YnNetcnf *)gNetSettingsWork->unk1180);
 }
 
 /* Goes to settings step v, remembering the step it came from (for going back), clears the answer, puts up message 1
    (the settings screens' message number 1; its words are in the game's message table and are not read yet) and
-   plays menu sound 1 (the sound menu_sounds.c calls the "back" sound; here it plays on going forward too).
-   Name: worked out from what it does.
-   Runs when the player picks an entry in the settings list (Yn_NetcnfMenuMove).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   plays menu sound 1 (the "back" sound).
+
+   Runs when the player cancels on a proxy page or the slot page, to ask about leaving (Yn_NetcnfMenuMove). */
 void go_to_settings_screen(s8 v) {
     gNetSettingsWork->backStep = gNetSettingsWork->step;
     gNetSettingsWork->step = v;
@@ -55,13 +47,10 @@ void go_to_settings_screen(s8 v) {
 }
 
 /* Answers 1 when the memory card being read has been taken out of its slot, else 0. The settings list
-   (Yn_NetcnfMenuMove) checks it every frame while it reads or writes the card; the player then sees the list read
-   again. Name: worked out from what it does.
-   How it tells: the check of both slots (yn_mc_device_check_all) leaves two sets of marks, one bit (on/off switch)
-   per slot: cards that can be used, and cards not formatted. Either set counts as "a card is there". When neither
-   has a mark for the slot in use, the card has gone.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (Yn_NetcnfMenuMove) checks it every frame on the list and on the proxy pages and their messages; the player then sees
+   the list read again.  How it tells: the check of slot 1 (yn_mc_device_check_all)
+   leaves two sets of marks, one bit (on/off switch) per slot: cards that can be used, and cards not formatted. Either
+   set counts as "a card is there". When neither has a mark for the slot in use, the card has gone. */
 s32 is_card_slot_lost(void) {
     s32 seen = 0;
     u8 *mc;
@@ -76,11 +65,8 @@ s32 is_card_slot_lost(void) {
     return 0;
 }
 
-/* Draws the picture of the current screen's button set (the buttons shown at the bottom: set 1 to 5, 0 none). Name:
-   worked out from what it does.
-   Called every frame of the network settings screens.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Draws the picture of the current screen's button set (the buttons shown at the bottom: set 1 to 5, 0 none).
+   Called every frame of the network settings screens. */
 void draw_step_part(void) {
     s8 set = gNetSettingsWork->buttonSet;
 
@@ -107,9 +93,7 @@ void draw_step_part(void) {
    none matches, -2 with no memory card, -3 when
    the matching setting's device cannot be used, -4 when the proxy settings (a go-between server some providers need)
    differ from last time, and -5 when the card's settings file has the wrong magic number (its first bytes, which mark
-   the kind of file). 0 while it works, once a frame. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the kind of file). 0 while it works, once a frame. */
 s32 offer_stored_settings(void) {
     s32 i;
     s32 r;
@@ -196,10 +180,7 @@ s32 offer_stored_settings(void) {
    checks it has a settings file and reads its three lists. Answers 0 while busy, 1 when the list is ready, -2 with no
    card, -1 when no slot has a file or a list is empty, -3 when the file's magic number is wrong (its first bytes, which
    mark the kind of file). The settings screens' start (run_settings_screens) and offer_stored_settings run it each
-   frame until it answers; the player sees the "checking the memory card" screen meanwhile. Name: worked out from what
-   it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   frame until it answers; the player sees the "checking the memory card" screen meanwhile. */
 s32 read_settings_list(void) {
     s32 found;
     u8 slot;
@@ -313,10 +294,8 @@ s32 read_settings_list(void) {
    others are not tied to a screen the player names yet. Their cursors read counters of the settings work that are
    not named yet either (the unk members).
    How far apart the cursor's rows are, in dots: 26 on screen 1; 40 on screen 2; 56 on screens 3, 5, 6, 7, 9, 10 and
-   15; 28 on screens 4, 8, 13 and 17; 24 on screen 16. Pictures 0xE and 0xF are the scroll arrows (screens 4, 13, 17).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   15; 28 on screens 4, 8, 13 and 17; 24 on screen 16. Pictures 0xE and 0xF are the scroll arrows (screens 4, 13,
+   17). */
 void draw_settings_screen(void) {
     switch (W->drawnParts) {
     case 1:
@@ -345,7 +324,7 @@ void draw_settings_screen(void) {
     case 4:
         /* Screen 4: the frame, the scroll arrows past three rows, the cursor (28 dots a row) on the row under it. */
         yn_sprite_draw_sub(0xB, 0, 0);
-#ifndef VERSION_F1_US   /* US File 1 draws no scroll marks here */
+#if !(defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL))   /* US File 1 draws no scroll marks here */
         if (W->unk27 >= 4) {
             yn_sprite_draw_sub(0xE, 0, 0);
             yn_sprite_draw_sub(0xF, 0, 0);
@@ -391,8 +370,8 @@ void draw_settings_screen(void) {
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(0xC, 0, 0);
         yn_sprite_draw_sub(0xD, 0, 0);
-        yn_sprite_draw_sub(F1_US(0x15, 0x18), 0, (s16)(W->unk4B6 * 0x38));
-        yn_sprite_draw_sub(F1_US(0x16, 0x19), 0, (s16)(W->proxyCursor * 0x38));
+        yn_sprite_draw_sub(F1_US(F2_WEST(0x15, 0x18), 0x18), 0, (s16)(W->unk4B6 * 0x38));
+        yn_sprite_draw_sub(F1_US(F2_WEST(0x16, 0x19), 0x19), 0, (s16)(W->proxyCursor * 0x38));
         break;
     case 8:
         /* Screen 8: number entry (three addresses): the "done" button once all three are set; the cursor on the row

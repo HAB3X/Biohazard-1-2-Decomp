@@ -4,10 +4,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,23 +17,19 @@
 
 /* A zombie comes into the room through its door.
 
-   What the player sees: the zombie appears at the door and walks in. Through a window or other gap it climbs in (three
-   animations) first.
+   What the player sees: the zombie appears at the door and walks in. At a shut door it first waits and pushes until
+   it gives (three animations).
    Runs every frame it is in action 5, step 15 (gZombieHiddenSteps).
-   In: t, the zombie. Its enemy set's entry in D_0071A054 says which door. Out: nothing; at the end its action ends.
+   In: t, the zombie. Its enemy set's place says which door. Out: nothing; at the end its action ends.
 
    The pieces, by the number in act[2]:
         0  show it at the door's place and heading, then by the kind of way in:
              7            walk in (piece 2) for the time the table gZombieWaitTimes gives this zombie
              0x1A, 0x29   run the door's own program for 30 frames, 1 second (piece 3), then walk 60 frames,
                           2 seconds (piece 4); these counts are not divided by gFrameStep
-             1 to 6, 0x27, 0x28   climb in: animations 0x57, 0x58, 0x59 (pieces 5 to 7), then walk (piece 2)
+             1 to 6, 0x27, 0x28   shut: animations 0x57, 0x58, 0x59 at the door (pieces 5 to 7), then walk (piece 2)
              any other   animation 5, over and over, until its wait runs out (piece 1)
-        1 to 7  as listed above
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+        1 to 7  as listed above */
 void Zombie_ComeOutOfDoor(Thing *t) {
     DoorEntryView *z = (DoorEntryView *)t;
 
@@ -46,13 +39,13 @@ void Zombie_ComeOutOfDoor(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (t->act[2]) {
     case 0:
-        t->moveFlags = 0x1F; /* for this frame: all five move marks (walls, floor, hits, unscaled, and 0x10) */
+        t->moveFlags = 0x1F; /* for this frame: all five move marks (walls, floor, pushing, unscaled, and 0x10) */
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         t->act[2]++; /* on to the next piece */
         t->visible = 1; /* drawn */
         t->doorPending = 0;
         t->doorAction = 0;
-        Char_StartDoorOrPose(1, D_0071A054[t->set].v, (DrawObjFull *)t);
+        Char_StartDoorOrPose(1, gEnemySets[t->set].place, (DrawObjFull *)t);
         t->rot[1] = t->standHeading;
         *(Vec3 *)t->pos = *(Vec3 *)t->standPos;
         if (t->doorPending == 0) {
@@ -64,7 +57,7 @@ void Zombie_ComeOutOfDoor(Thing *t) {
         case 7:
             t->act[2] = 2;
             z->cameThrough = 1;
-            t->timer1 = gZombieWaitTimes[D_0071A06E[t->set].v];
+            t->timer1 = gZombieWaitTimes[gEnemySets[t->set].walkTimeRow];
             Zombie_SetMotionBlend(t, 8, 0);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             break;
@@ -136,7 +129,7 @@ void Zombie_ComeOutOfDoor(Thing *t) {
     case 7:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2] = 2;
-            t->timer1 = gZombieWaitTimes[D_0071A06E[t->set].v];
+            t->timer1 = gZombieWaitTimes[gEnemySets[t->set].walkTimeRow];
             Zombie_SetMotionBlend(t, 8, 0);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
@@ -146,9 +139,8 @@ void Zombie_ComeOutOfDoor(Thing *t) {
 
 /* A zombie leaves, and comes back at its standing place.
 
-   What the player sees: after 300 frames (5 seconds at 60 frames a second, 10 at 30: the count is not scaled to the
-   frame rate) the zombie is gone; it then appears at its standing place and walks from there, with the walk that suits
-   the slope it is on.
+   What the player sees: after 300 frames (10 seconds: the count is not divided by gFrameStep) the zombie is gone; it
+   then appears at its standing place and walks from there, with the walk that suits the slope it is on.
    When the game runs it: once a frame while the zombie is in step 16 of its waiting-and-entering steps (the table
    gZombieHiddenSteps).
    In: t, the zombie. Out: nothing; at the end its action ends.
@@ -157,18 +149,14 @@ void Zombie_ComeOutOfDoor(Thing *t) {
    0 flat (animation 8), 1 uphill (0xC), 2 downhill (0xE).
 
    The pieces, by the number in act[2]:
-        0  count 300 frames; then hide it and put it at its standing place (Char_StartDoorOrPose, kind 2: the
-           zombie's own start, not a walk through the door)
+        0  count 300 frames; then hide it and put it at its standing place (Char_StartDoorOrPose, kind 2: a
+           fixed place of the room; its set's number for it starts at 0x10)
         1  show it and start the walk that suits the slope
-        2  walk for the time the table gZombieWaitTimes gives; change the walk when the slope changes
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+        2  walk for the time the table gZombieWaitTimes gives; change the walk when the slope changes */
 void Zombie_HideThenReturnToStandSpot(Thing *t) {
     HiddenInclineView *z = (HiddenInclineView *)t;
 
-    /* movement flags for this frame: walls do not stop it (1), it keeps its floor (2), nothing can hit it (4), and
+    /* movement flags for this frame: walls do not stop it (1), it keeps its floor (2), nobody pushes it (4), and
        its animation's move is not scaled (8) */
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -177,7 +165,7 @@ void Zombie_HideThenReturnToStandSpot(Thing *t) {
         if (++t->timer1 >= 300) {
             t->act[2]++; /* on to the next piece */
             t->visible = 0; /* not drawn */
-            Char_StartDoorOrPose(2, (u8)(D_0071A054[t->set].v - 0x10), (DrawObjFull *)t);
+            Char_StartDoorOrPose(2, (u8)(gEnemySets[t->set].place - 0x10), (DrawObjFull *)t);
             t->rot[1] = t->standHeading;
             *(Vec3 *)t->pos = *(Vec3 *)t->standPos;
         }
@@ -197,10 +185,10 @@ void Zombie_HideThenReturnToStandSpot(Thing *t) {
             Zombie_SetMotionBlend(t, 8, 0);
         }
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-        t->timer1 = gZombieWaitTimes[D_0071A06E[t->set].v]; /* its walk time, by its room record's row */
+        t->timer1 = gZombieWaitTimes[gEnemySets[t->set].walkTimeRow]; /* its walk time, by its enemy set's row */
         break;
     case 2:
-        t->moveFlags = 0xC; /* for this frame: nothing can hit it (4), its animation's move is not scaled (8) */
+        t->moveFlags = 0xC; /* for this frame: nobody pushes it (4), its animation's move is not scaled (8) */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             t->noHitTimer = 0;

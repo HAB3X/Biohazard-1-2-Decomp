@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | engine > text > card_message_tables_f2.c */
-/* Memory card, HDD status, and localized UI message line tables. */
+/* File 2's in-room prompts (hide in the locker?, which floor?) and its hard disk messages. */
 
 #include "common.h"
 

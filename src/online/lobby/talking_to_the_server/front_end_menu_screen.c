@@ -6,10 +6,7 @@
    running step.
 
    Moved here from a file that holds code from Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026
-   itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbsh.c.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbsh.c. */
 #include "common.h"
 #include "menu_ver.h"
 #include "capcom/lbnet_proto.h"
@@ -28,10 +25,7 @@ void Screen_MakeKindWidgets(void *, s32);
 
 /* Runs front end screen 10 (in File 1 the lobby's main menu) each frame while it is up (FrontEnd_RunFrame calls it):
    its first frame sets it up (FrontMenu_Setup), the rest run it (FrontMenu_RunStep), as the screen's step (w's step
-   byte: 0 set-up, 1 running) says.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   byte: 0 set-up, 1 running) says. */
 void FrontMenu_Run(NetFrontWork *w) {
     switch (w->step) {
     case 0:
@@ -44,10 +38,7 @@ void FrontMenu_Run(NetFrontWork *w) {
 }
 
 /* Sets screen 10 up on its first frame: clears the screen's leftover buttons and boxes (clear_overlay_callback_pool)
-   and its 32 bytes of step notes, then runs its first step.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   and its 32 bytes of step notes, then runs its first step. */
 void FrontMenu_Setup(NetFrontWork *w) {
     w->step++;
     clear_overlay_callback_pool();
@@ -58,10 +49,7 @@ void FrontMenu_Setup(NetFrontWork *w) {
 /* Each frame of screen 10 after the first: sets a byte of the screen's notes (unk456) to 1 (what it marks is not known
    yet), then runs the screen's current step. Results 1 (still on the screen) and -1 (no such step) do nothing; when the
    player backs out (-2), the lobby goes to front end screen 2, the plaza screen (File 1 goes to screen 12, the lobby's
-   top menu, when byte 3 of the lobby record is 0), with its steps back at 0.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   top menu, when byte 3 of the lobby record is 0), with its steps back at 0. */
 void FrontMenu_RunStep(NetFrontWork *w) {
     w->unk456 = 1;
     switch (func_005BF800(w)) {
@@ -77,9 +65,7 @@ void FrontMenu_RunStep(NetFrontWork *w) {
 
 /* Runs the step of screen 10 (in File 1 the lobby's main menu) held in the screen's step notes: 0 the first step, 1 the
    cursor (File 1 also has 2, the next screen, and 3, a scrolling list). Gives back what the step gives back: 1 going
-   on, -2 backed out; -1 for any other step. Runs every frame of screen 10.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   on, -2 backed out; -1 for any other step. Runs every frame of screen 10. */
 s32 func_005BF800(NetFrontWork *w) {
     s8 *step = (s8 *)w->unk8D0;
 
@@ -101,10 +87,7 @@ s32 func_005BF800(NetFrontWork *w) {
 /* NOT USED BY FILE 2: its own is in online/lobby/menus/menu_screens_f2.c. */
 /* Screen 10's first step in File 1 (the lobby's main menu): puts up the menu's buttons from menu table 0x1F, with the
    cursor on the choice made last time (the step notes keep it in byte 4 and the cursor in byte 6; what the 1 and 4
-   passed to the table call choose is not known yet), and moves to the next step. Gives back 1.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   passed to the table call choose is not known yet), and moves to the next step. Gives back 1. */
 s32 FrontMenu_FirstStep(void *a, s8 *p) {
     p[0]++;
     p[6] = p[4];
@@ -119,11 +102,8 @@ s32 cursor_nav_byte(s8 *, s32, s32);
 /* File 2's screen 10, each frame: two shoulder buttons (button bits 0x800 back and 0x400 on) switch between its two
    lists (three when the plaza table's last byte, PlazaTable_GetTrailingByte, is set; going round at the ends); cancel
    (0x10) gives back -2; otherwise the pad scrolls the list smoothly: up and down by a line, left and right by two
-   lines, and once it has scrolled past 100 (the list's scroll units, in which a line is lineHeight) the list moves on
-   one row. Gives back 1 while the screen stays.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   lines, and once it has scrolled past 100 (the list's scroll units, scrollSpeed a frame) the list moves on one row.
+   Gives back 1 while the screen stays. */
 s32 FrontMenu_MoveCursor(void *work, s8 *step) {
     ListScroll *list = (ListScroll *)step;
 
@@ -161,22 +141,22 @@ s32 FrontMenu_MoveCursor(void *work, s8 *step) {
         /* Held up (pad bits 0x10001) or down (0x20002): one line; left (0x40004) or right (0x80008): two lines.
            No scrolling past either end. */
         if (test_requested_held_menu_input_mask(0x10001) != 0) {
-            list->offset += list->lineHeight;
+            list->offset += list->scrollSpeed;
             if (list->top == 0 && list->offset > 0) {
                 list->offset = 0;
             }
         } else if (test_requested_held_menu_input_mask(0x20002) != 0) {
-            list->offset -= list->lineHeight;
+            list->offset -= list->scrollSpeed;
             if (list->top > list->rows - (s8)list->shown - 1 && list->offset < 0) {
                 list->offset = 0;
             }
         } else if (test_requested_held_menu_input_mask(0x40004) != 0) {
-            list->offset += (s16)(list->lineHeight * 2);
+            list->offset += (s16)(list->scrollSpeed * 2);
             if (list->top == 0 && list->offset > 0) {
                 list->offset = 0;
             }
         } else if (test_requested_held_menu_input_mask(0x80008) != 0) {
-            list->offset -= (s16)(list->lineHeight * 2);
+            list->offset -= (s16)(list->scrollSpeed * 2);
             if (list->top > list->rows - (s8)list->shown - 1 && list->offset < 0) {
                 list->offset = 0;
             }
@@ -201,10 +181,7 @@ s32 FrontMenu_MoveCursor(void *work, s8 *step) {
 #else
 /* File 1's screen 10, its second step: moves the cursor over the menu's 3-by-2 grid; confirm (button bit 0x20)
    keeps the choice and goes on to the next step the next frame; cancel (0x10) gives back -2. Gives back 1 while the
-   screen stays. Runs every frame of the main menu.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   screen stays. Runs every frame of the main menu. */
 s32 FrontMenu_MoveCursor(void *w, s8 *step) {
     switch (step[1]) {
     case 0:

@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTPS layer (libhttps) over SSL-C.
    sceHTTPSSend: sends over TLS; a failure records error -2002.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C0D088.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/client_state.h"
 
@@ -20,9 +19,7 @@ extern const char D_0071AC70[];
    calls it for every send on a secure connection. In: `client`, the connection; `buffer`, `length`, the data. Out: how
    many bytes went, or a negative number on failure. A failure prints the SSL library's error number for developers
    and sets the connection's SSL error to -2002, the library's number for a failed secure send or receive.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: PES6 src/overlays/https/func_00C0D088.c func_00C0D088
 s32 sceHTTPSSend(HttpClient *client, char *buffer, s32 length) {
     s32 result = SSL_write(client->ssl, buffer, length);

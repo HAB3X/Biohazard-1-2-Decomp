@@ -9,6 +9,6 @@
 
 #include "actor_f2.h"
 
-void func_00595390(s16 a, u8 b, f32 d, s16 c, s32 mode);
+void Camera_ShakeByKeys(s16 a, u8 b, f32 d, s16 c, s32 mode);
 
 #endif

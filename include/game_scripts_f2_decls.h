@@ -9,9 +9,8 @@
 
 struct Enemy;
 
-/* The arguments of the item script ops: each value sits in the low half of a four byte slot. */
-extern u32 D_007251E0[];
-void kill_player_actor(s32 a);
+extern u32 D_007251E0[]; /* the message Scr_MessageF2 shows once when our character is dying or dead */
+void Player_ForceDeadF2(s32 a);
 extern u16 gOptionsRoom[];
 void Char_SaveStart(DrawObjFull *o);
 void Char_StartReaction(DrawObjFull *o);

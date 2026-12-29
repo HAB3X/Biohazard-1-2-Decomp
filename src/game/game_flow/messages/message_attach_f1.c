@@ -3,7 +3,7 @@
 /* Fixing a message's thing (a prop in a cutscene) to a bone of a set's or another thing's model: the step
    Msg_RunActorMoves (message_frame.c) takes for a thing move of kind 3. It sits among the player code at 0x005417C0,
    away from the other message functions.
-   Games: File 1 only.
+
    Versions: Japanese.
    Includes enemy code matched by zm2283145. */
 
@@ -15,17 +15,12 @@
 
 /* Adds an offset to a position's coordinate, for Msg_AttachActor.
    Name: first given by zm's fork.
-   Code note (match): a one-line add of its own puts the base first in the add, as the game does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Code note (match): a one-line add of its own puts the base first in the add, as the game does. */
 static inline f32 Msg_AddFloat(f32 a, f32 b) {
     return a + b;
 }
 
-/* Turns an angle in 16-bit units (65536 a full turn) into radians (two pi a full turn) for Msg_AttachActor.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Turns an angle in 16-bit units (65536 a full turn) into radians (two pi a full turn) for Msg_AttachActor. */
 static inline f32 Msg_AngleToRadians(f32 a) {
     f32 full = 65536.0f;
     return kTwoPi * a / full;
@@ -36,10 +31,7 @@ static inline f32 Msg_AngleToRadians(f32 a) {
 /* Fixes a message's thing (a prop in a cutscene) to bone n of what it attaches to, a set's or another thing's model,
    so the prop moves with it. The thing takes the bone's matrix (its turn and place), is moved by the move's offset
    (scaled by the target's size) and turned by the move's angles (0x10000 a full turn). Model category 10 keeps its
-   bone matrices in another list. Msg_RunActorMoves calls it for a thing move of kind 3.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   bone matrices in another list. Msg_RunActorMoves calls it for a thing move of kind 3. */
 void Msg_AttachActor(MsgThing *t, s32 to, MsgThingMove *m, s32 n) {
     f32 rx, ry, rz;
     u16 *ang;

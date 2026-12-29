@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_adxf_SetCmdHstry.c */
 /* CRI ADXF: the record of the last calls.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define adxf_log adxf_cmd_hstry
 #define adxf_log_cnt adxf_cmd_ncall
 #define adxf_log_pos adxf_hstry_no
@@ -25,9 +24,7 @@ extern int adxf_log_pos;
    whether this is its start or its end, three of its values, and how often it has been called.
    Most file functions call it at their start and their end (ADXF_Open, ADXF_Close, ADXF_ReadNw32, ADXF_Seek, ADXF_Stop
    and others).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxf.c adxf_SetCmdHstry
 void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2) {
     AdxfLogEntry *e;

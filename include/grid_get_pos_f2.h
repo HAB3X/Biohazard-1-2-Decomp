@@ -3,11 +3,10 @@
 #define GRID_GET_POS_F2_H
 
 #include "common.h"
-#include "roomslot.h"
+#include "room_objects.h"
 #include "actor_f2.h"
 
 extern Vec3 gRoomGrid;      /* where the grid starts */
-extern RoomExtraSlot gRoomObjects[];
 
 void Grid_SetClimbStart(ActorF2 *o, u8 slot);
 

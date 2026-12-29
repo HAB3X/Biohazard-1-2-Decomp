@@ -16,10 +16,7 @@ static inline u16 Angle_FromRadians(f32 r) {
 
 /* Picks an attack by how far its target is, how it stands and how hurt it is, and starts it when it notices the target.
    Returns 1 when it did.
-   Runs when Enemy45_ChooseNextStep, Enemy45_HurryAfterTarget, Enemy45_StandAndWatch and 2 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy45_ChooseNextStep, Enemy45_HurryAfterTarget, Enemy45_StandAndWatch and 2 more call it. */
 s32 Enemy45_TryAttack(ActorF2 *o) {
     ActorF2 *who = o->target;
     f32 far;
@@ -82,10 +79,7 @@ s32 Enemy45_TryAttack(ActorF2 *o) {
 
 /* Is at a door: looks what the door ahead asks for and in which state its switch is, and goes to the step that fits;
    without one it moves on to its spot.
-   Runs as entry 2 of the table that Zombie_RunUnhittablePhase reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Enemy45_RunDownDoorWalk reads. */
 void Enemy45_StepAtDoor(ActorF2 *o) {
     Vec3 at;
     Vec3 turned;
@@ -164,10 +158,7 @@ void Enemy45_StepAtDoor(ActorF2 *o) {
 }
 
 /* Walks to the next door of its route, by a nav point when something is in the way, and opens it when it is there.
-   Runs as entry 5 of the table that Enemy45_Move reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 5 of the table that Enemy45_Move reads. */
 void Enemy45_StepWalkToDoor(ActorF2 *o) {
     Vec3 from;
     Vec3 to;
@@ -221,7 +212,7 @@ void Enemy45_StepWalkToDoor(ActorF2 *o) {
             return;
         }
         if (o->enemyFlags & 0x800) {
-            Enemy45_GoWatchTarget(o);
+            Enemy45_GoAfterTarget(o);
         }
         break;
     case 3:
@@ -231,10 +222,7 @@ void Enemy45_StepWalkToDoor(ActorF2 *o) {
 
 /* Eases the head round to the angles in `ang`, a quarter of the way at a time and never past 67 degrees, and turns its
    bone.
-   Runs when Zombie_UpdateHeadLook calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Zombie_UpdateHeadLook calls it. */
 void Zombie_EaseHeadLook(HeadEaser *o, s16 *ang) {
     Mat44 inv;
     Mat44(**bones)[2];

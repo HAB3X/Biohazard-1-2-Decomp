@@ -21,7 +21,7 @@ s32 Enemy_SwitchTargetToAttacker();
 void *Enemy_FindAttacker();
 void Player_ClearFrameCounterD2C();
 s32 Player_OwnsActorRoom();
-s32 func_00701F00();
+s32 Enemy41_IsRunHere();
 
 s32 Enemy41_TakeHit(ActorF2 *o);
 s32 Enemy41_TakeHitB(ActorF2 *o);

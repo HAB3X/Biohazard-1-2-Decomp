@@ -12,9 +12,7 @@
    FlagWord_Set and FlagWord_Clear change one bit; the ...Told versions also send it to the other players
    (Net_SendFlagWord).
    When a character finishes at a door, Door_EndInteraction clears the in-use bits of the door and the one it leads to
-   and queues reaction 0x12 (Actor_QueueReaction), which Char_StartReaction (player.c) later runs.
-   Games: Both games.
-   Versions: Japanese. */
+   and queues reaction 0x12 (Actor_QueueReaction), which Char_StartReaction (player.c) later runs. */
 
 #include "common.h"
 #include "world_state.h"
@@ -57,29 +55,20 @@ typedef struct {
 
 /* Clears the mark of one door or switch (bit, 0 to 15) in one of room row's six flag lists (col; the top of this file
    lists what each holds). Its Told version, the room counters, room scripts and the network flag messages call it;
-   the player sees the door or switch change state (for example a door no longer locked).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the player sees the door or switch change state (for example a door no longer locked). */
 void FlagWord_Clear(s32 row, s32 bit, s32 col) {
     gWorldState.rooms[row][(u8)col] &= ~(1 << bit);
 }
 
 /* Sets the mark of one door or switch (bit, 0 to 15) in one of room row's six flag lists (col). Its Told version,
-   room scripts and the network flag messages call it; the player sees the door or switch change state.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   room scripts and the network flag messages call it; the player sees the door or switch change state. */
 void FlagWord_Set(s32 row, s32 bit, s32 col) {
     gWorldState.rooms[row][(u8)col] |= 1 << bit;
 }
 
 /* Locks from this side (on 1) or unlocks door bit of room row and tells the other players. This is column 2, the lock
    a player works by hand on a door of mode 2 (door actions 0x1D lock and 0x1E unlock); a key lock is column 0. The
-   door zones call it when the player locks or unlocks such a door.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   door zones call it when the player locks or unlocks such a door. */
 void Door_SetLockedTold(u8 row, u8 bit, s32 on) {
     if (on != 0) {
         gWorldState.rooms[row][2] |= 1 << bit;
@@ -91,30 +80,21 @@ void Door_SetLockedTold(u8 row, u8 bit, s32 on) {
 }
 
 /* Sets the mark of one door or switch (bit) in flag list col of room row and tells the other players. The door zones,
-   the room switches and the room script command Scr_FlagWordSetTold call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the room switches and the room script command Scr_FlagWordSetTold call it. */
 void FlagWord_SetTold(s32 row, s32 bit, s32 col) {
     FlagWord_Set(row, bit, col);
     Net_SendFlagWord(row, bit, 1, col);
 }
 
 /* Clears the mark of one door or switch (bit) in flag list col of room row and tells the other players (for example
-   when a key unlocks a door). The door zones and Door_ClearInUseTold call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   when a key unlocks a door). The door zones and Door_ClearInUseTold call it. */
 void FlagWord_ClearTold(s32 row, s32 bit, s32 col) {
     FlagWord_Clear(row, bit, col);
     Net_SendFlagWord(row, bit, 0, col);
 }
 
 /* Marks door number bit of room row as no longer in use (the in-use list, column 3) and tells the other players, when
-   a character has gone through it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   a character has gone through it. */
 void Door_ClearInUseTold(u8 row, u8 bit) {
     FlagWord_ClearTold(row, bit, 3);
 }
@@ -123,10 +103,7 @@ void Door_ClearInUseTold(u8 row, u8 bit) {
    (byte 0xAD0, its door number) as no longer in use and, when the door leads to another room (zone kind 0), the door on
    the other side too (the zone's bytes 0x44 and 0x48 hold that room and its door number). It also clears our player's
    "opening a door together" mark (D_00476DC5, set by the door zones for doors of kind 5). The room switches' update
-   and the push steps call it when a character steps away from a door.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   and the push steps call it when a character steps away from a door. */
 void Door_ReleaseForPlayer(u8 *o) {
     u8 *z;
 
@@ -142,10 +119,7 @@ void Door_ReleaseForPlayer(u8 *o) {
 
 /* Queues reaction code for a character (a short reaction such as standing still for a question, or the end of a door
    walk): Char_StartReaction (player.c) runs the reaction table's function for it on the next frame. The reaction
-   numbers are slots of that table; player/reaction_steps.c lists them. Jobs, doors and item uses call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   numbers are slots of that table; player/reaction_steps.c lists them. Jobs, doors and item uses call it. */
 void Actor_QueueReaction(DrawObjFull *o, u8 code) {
     o->reactionPending = 1;
     o->reaction = code;
@@ -153,10 +127,7 @@ void Actor_QueueReaction(DrawObjFull *o, u8 code) {
 
 /* Ends a character's walk through an open door (gDoorOpen, byte 1 of its record, not 0): marks the door and the one it
    leads to as no longer in use (as Door_ReleaseForPlayer does), then queues reaction 0x12, the after-door reaction
-   (slot 0x12 of the reaction table). The reaction steps call it; the player sees the character finish going through.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (slot 0x12 of the reaction table). The reaction steps call it; the player sees the character finish going through. */
 void Door_EndInteraction(DrawObjFull *o) {
     u8 *d;
 
@@ -176,20 +147,15 @@ void Door_EndInteraction(DrawObjFull *o) {
 }
 
 /* Calls Door_EndInteraction, nothing else: a second name the door-entry and push steps call when a door walk ends
-   (the original has it as a function of its own, so the decomp keeps it).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (the original has it as a function of its own, so the decomp keeps it). */
 void Door_EndInteractionAdapter(void *o) {
     Door_EndInteraction(o);
 }
 
 /* When a character's door walk ends: queues reaction 0x12 (the after-door reaction) when its door is open (gDoorOpen
    not 0), else reaction 0x27 when that door is not locked (its column 0 mark clear). Door actions 0x2A, 0x2B and 0x2C
-   (door_zones.c lists the door actions) queue nothing. The door-entry and push steps call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (pushing a shutter, failing to pick a lock and picking it; Zone_StepShutterHit) queue nothing. The door-entry and
+   push steps call it. */
 void Actor_QueueDoorReaction(DrawObjFull *o) {
     if (o->doorAction != 0x2B && o->doorAction != 0x2C && o->doorAction != 0x2A) {
         if (D_004747C0[(u8)o->doorId][1] != 0) {
@@ -208,10 +174,7 @@ void Actor_QueueDoorReaction(DrawObjFull *o) {
 /* Shows switch chan of the current room in the state its flag says (its mark in column 4, "switch is on"): the
    switch's "on" animation (0x1D) when it is on, its "off" animation (0xC) when it is off. First it clears a byte of the
    switch's record that its animation also clears (D_004747CB). Switches of other rooms only keep their flag. The
-   network flag messages call it when another player turns a switch, so you see the switch move on your screen too.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   network flag messages call it when another player turns a switch, so you see the switch move on your screen too. */
 void Switch_PlayByFlag(u8 room, s32 chan) {
     u16 w;
 
@@ -234,11 +197,9 @@ void Switch_PlayByFlag(u8 room, s32 chan) {
    others). In the current room it also starts a small job (a task: code the game runs each frame) that holds the
    door's model in a pose, so the door shows its new state. The network flag messages and the model pose tasks call
    it when another player locks or unlocks such a door.
-   Name: worked out from what it does.
+
    @bug: for a door that is not kind 0 or 2 it never picks a model number, so it uses whatever number was left over.
-   Code note: match: the code keeps that unset model number, and writes the clearing mask the original's way.
-   Games: Both games.
-   Versions: Japanese. */
+   Code note: match: the code keeps that unset model number, and writes the clearing mask the original's way. */
 void Door_SetLockedAndBindPose(u8 room, u8 bit, s32 on) {
     Zone *z;
     DoorPoseTask *t;
@@ -264,7 +225,7 @@ void Door_SetLockedAndBindPose(u8 room, u8 bit, s32 on) {
                 bind_model_slot_to_pose(slot, t->pose);
                 t->slot = slot;
                 t->unk28 = 0;
-                t->kind = D_00472F10[(u8)slot];
+                t->kind = gDoorModelKinds[(u8)slot];
             }
         }
     }
@@ -272,12 +233,9 @@ void Door_SetLockedAndBindPose(u8 room, u8 bit, s32 on) {
 
 #ifndef VERSION_F2
 /* Answers which door sound to play: sound 0xB of the sound bank for sound slot 0, 0xD for slot 1, each 8 further on
-   when model sel (the door's model number) is of model kind 1 (D_00472F10). The door zones and Door_PlayDoorSound pass
-   it on; you hear the door (for example the click of a lock-pick try that fails). Which sounds these numbers are is
-   not known yet.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   when model sel (the door's model number) is of model kind 1 (gDoorModelKinds). The door zones and Door_PlayDoorSound
+   pass it on; you hear the door (for example the click of a lock-pick try that fails). Which sounds these numbers are
+   is not known yet. */
 s32 Door_ChooseSoundCode(u8 sel, u8 slot) {
     s32 r = 0;
 
@@ -289,7 +247,7 @@ s32 Door_ChooseSoundCode(u8 sel, u8 slot) {
         r = 0xD;
         break;
     }
-    switch (D_00472F10[sel]) {
+    switch (gDoorModelKinds[sel]) {
     case 0:
         break;
     case 1:
@@ -303,10 +261,7 @@ s32 Door_ChooseSoundCode(u8 sel, u8 slot) {
 /* How far one try of a lock-pick wears a lock down: a random number from 0 up to a limit from the table D_006E3850,
    picked by the difficulty, the lock's row (base, its power) and which of the four lock-pick items the room item is
    (ITEM_LOCKPICK_I, _S, _W or _P); 0 for any other item. The door zones subtract it from the lock's strength, set to
-   200 when the character starts picking; at 0 the lock opens. You see the character work at the lock until it gives.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   200 when the character starts picking; at 0 the lock opens. You see the character work at the lock until it gives. */
 s32 Lockpick_RollProgress(s16 base, u8 index) {
     u16 id = gRoomItemId[index][0];
     s16 *table;

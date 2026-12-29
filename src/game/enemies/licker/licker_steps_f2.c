@@ -22,10 +22,7 @@
 
    The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   pieces are numbered from 0. */
 
 #include "common.h"
 #include "object.h"
@@ -41,10 +38,7 @@
    act[3], the step's variant, is set; else motion 11, the other side) while it turns to keep facing you, until its
    time (timer1) runs out; then it picks its next move. Pieces 10 and 11 first stand it up from its resting crouch
    (Licker_LeaveRestingPoseStep).
-   Runs every frame it is in action 1 (Licker_RunMovingAction), step 7.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Licker_RunMovingAction), step 7. */
 void Licker_SideStepTurnStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -76,10 +70,7 @@ void Licker_SideStepTurnStep(Thing *t) {
 /* Action 1 (moving about), step 9 in File 2's table (File 1's copy is its step 12): the licker side-steps round its
    target again. You see it crawl sideways (motion 10 or 11, by act[3]) while turning to face you until its time runs
    out, then it picks its next move. The same code as step 7: the original has it twice.
-   Runs every frame it is in action 1 (Licker_RunMovingAction), step 9.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Licker_RunMovingAction), step 9. */
 void Licker_SideStepTurnRepeatStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -113,12 +104,9 @@ void Licker_SideStepTurnRepeatStep(Thing *t) {
    screen. Over 20 frames (two thirds of a second at 30 a second) it moves an equal part of the way each frame in its
    walking motion (6), or its running motion (7) when the message marks a long slide (slideRun: over 200 game units).
    Then it takes the sent place, heading, action and timers.
-   Runs every frame it is in action 1 (Licker_RunMovingAction), step 15.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1 (Licker_RunMovingAction), step 15. */
 void Licker_GlideToSavedPointStep(Thing *t) {
-    t->moveFlags = 5; /* for this frame: walls do not stop it (1), nothing can hit it (4) */
+    t->moveFlags = 5; /* for this frame: walls do not stop it (1), nobody pushes it (4) */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
@@ -158,10 +146,7 @@ void Licker_GlideToSavedPointStep(Thing *t) {
 
 /* Action 2 (attacking): runs every frame the licker attacks, and runs its attack step (act[1]). On a step's first
    frame it is drawn at full colour.
-   Runs every frame it is in action 2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 2. */
 void Licker_RunAttackAction(Thing *t) {
     /* A step's first frame: drawn, its colour (red, green, blue, opacity) at full (0xFF); the model part its room
        names (params[0]) hidden (0; set-up shows every part with 1). */
@@ -177,12 +162,9 @@ void Licker_RunAttackAction(Thing *t) {
 }
 
 /* Action 2 (attacking), step 0: the licker slashes at a target in reach. You see one of its two close attacks and
-   hear its cry: motion 0x18 with sound 4 when act[3] (the variant) is set, else motion 0x19 with sound 5. Its attack
+   hear its cry: motion 0x18 with attack 4 when act[3] (the variant) is set, else motion 0x19 with attack 5. Its attack
    may touch someone while the motion plays; then it picks its next move.
-   Runs every frame it is in row 0 of gLickerAttackStepsF2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in row 0 of gLickerAttackStepsF2. */
 void Licker_MeleeAttackStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -190,10 +172,10 @@ void Licker_MeleeAttackStep(Thing *t) {
         t->contactFlags &= 0xFE; /* mark 1 off: its attack may touch someone now */
         if (t->act[3] != 0) {
             Licker_SetMotionF2(t, 0x18, 0.0f);
-            Sound_StartFromBank((struct SndOwner *)t, 4, 1);
+            Attack_StartFromList((struct SndOwner *)t, 4, 1);
         } else {
             Licker_SetMotionF2(t, 0x19, 0.0f);
-            Sound_StartFromBank((struct SndOwner *)t, 5, 1);
+            Attack_StartFromList((struct SndOwner *)t, 5, 1);
         }
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
@@ -212,10 +194,7 @@ void Licker_MeleeAttackStep(Thing *t) {
 /* Action 3 (hurt): runs every frame the licker reacts to a hit, and runs its hurt step (act[1]). With no health left
    nothing can hit it. Its enemy set is marked hurt (mark 0x10 of the set's dead byte). On a step's first frame it is
    drawn at full colour.
-   Runs every frame it is in action 3.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 3. */
 void Licker_RunHurtAction(Thing *t) {
     if (t->hp <= 0) {
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -235,10 +214,7 @@ void Licker_RunHurtAction(Thing *t) {
 
 /* Action 3 (hurt), step 0: after a light hit. You see the licker flinch: one of its flinch motions, 0x1F, 0x20 or
    so on by the variant in act[3]. When it ends it goes on after the hit (Licker_AfterHitStep).
-   Runs every frame it is in row 0 of gLickerHurtStepsF2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in row 0 of gLickerHurtStepsF2. */
 void Licker_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -255,10 +231,7 @@ void Licker_Flinch(Thing *t) {
 
 /* Action 4 (down or dead): runs every frame the licker is down, and runs its down step (act[1]). With no health left
    nothing can hit it. On a step's first frame it is drawn at full colour and lined up as on the floor.
-   Runs every frame it is in action 4.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4. */
 void Licker_RunDownAction(Thing *t) {
     if (t->hp <= 0) {
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -280,10 +253,7 @@ void Licker_RunDownAction(Thing *t) {
    3) or, with no health left, collapses dead (step 2). After the recoil-and-fall (motion 0x23) it is turned half
    round first (0x8000, half of a full turn) so it lies the way it fell. It is put at the height of the floor below
    it.
-   Runs every frame it is in row 0 of gLickerDownStepsF2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in row 0 of gLickerDownStepsF2. */
 void Licker_FallDownStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -309,13 +279,10 @@ void Licker_FallDownStep(Thing *t) {
 /* Action 4 (down), step 3: the licker lies on the floor, forgetting whom it was after; nothing can hit or aim at it.
    You see it lie still (motion 0x2C) until its wait (timer1) runs out; then it gets up (step
    1). Piece 5 starts it lying without the first piece's forgetting.
-   Runs every frame it is in row 3 of gLickerDownStepsF2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in row 3 of gLickerDownStepsF2. */
 void Licker_LieStep(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -339,13 +306,10 @@ void Licker_LieStep(Thing *t) {
 
 /* Action 4 (down), step 7: as Licker_LieStep, lying on its other side (motion 0x30); it gets up by step 5. It forgets
    whom it was after, and nothing can hit or aim at it.
-   Runs every frame it is in row 7 of gLickerDownStepsF2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in row 7 of gLickerDownStepsF2. */
 void Licker_LieOtherSideStep(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -369,17 +333,14 @@ void Licker_LieOtherSideStep(Thing *t) {
 
 /* Action 4 (down), step 8: a dead licker that comes back later fades away. You see its body fade out over one second;
    then it is hidden (action 5, step 1), its enemy set records that, and online the other players are told.
-   Runs every frame it is in row 8 of gLickerDownStepsF2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in row 8 of gLickerDownStepsF2. */
 void Licker_FadeOutStep(Thing *t) {
     s16 span;
     u8 fade;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -410,10 +371,7 @@ void Licker_FadeOutStep(Thing *t) {
 /* Action 5 (hidden): runs every frame the licker is out of play (waiting to appear, or dead and waiting to come back),
    and runs its hidden step (act[1]). Nothing can hit or aim at it and the game does not put it on the floor. On a
    step's first frame its colour goes back to full.
-   Runs every frame it is in action 5.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 5. */
 void Licker_RunHiddenAction(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
@@ -430,45 +388,30 @@ void Licker_RunHiddenAction(Thing *t) {
 }
 
 /* Action 5, step 0 (File 2): does nothing. File 1 uses this step to wait for the room to release the licker.
-   Runs every frame it is in row 0 of gLickerHiddenStepsF2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in row 0 of gLickerHiddenStepsF2. */
 void Licker_HiddenStepEmpty(Thing *t) {
 }
 
 /* Action 5, step 1 (File 2): does nothing.
-   Runs every frame it is in row 1 of gLickerHiddenStepsF2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in row 1 of gLickerHiddenStepsF2. */
 void Licker_HiddenStepEmptyOne(void) {
 }
 
 /* Action 5, step 2 (File 2): does nothing.
-   Runs every frame it is in row 2 of gLickerHiddenStepsF2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in row 2 of gLickerHiddenStepsF2. */
 void Licker_HiddenStepEmptyTwo(void) {
 }
 
 /* Action 5, step 3 (File 2): does nothing.
-   Runs every frame it is in row 3 of gLickerHiddenStepsF2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in row 3 of gLickerHiddenStepsF2. */
 void Licker_HiddenStepEmptyThree(void) {
 }
 
 /* Action 5 (hidden), step 5: the licker is hidden and out of play for good: not drawn and not hit. A licker enters it
    after its showing in Licker_HiddenSignalStep.
-   Runs every frame it is in row 5 of gLickerHiddenStepsF2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in row 5 of gLickerHiddenStepsF2. */
 void Licker_HideStep(Thing *t) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation's move unscaled, and
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, its animation's move unscaled, and
        mark 0x10 (its use not known yet) */
     t->moveFlags |= 0x1F;
     t->noFloor = 1; /* it is not put on the floor */
@@ -485,10 +428,7 @@ void Licker_HideStep(Thing *t) {
    wall or ceiling. It builds its matrix (the table of 16 numbers the game draws a model with: its turn and its place)
    from its rotation and the tilt of the surface it holds, moves it by its own movement and the outside push stored
    for this frame, and clears both.
-   Called by Licker_AlignAndMove, Licker_ApplyTiltAndMove, Licker_FollowSurfaceEdge and Licker_StepOntoWallAhead.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Licker_UpdateF2, Licker_ApplyTiltAndMove, Licker_FollowSurfaceEdge and Licker_TurnOntoSurface. */
 void Licker_BuildMatrixAndMove(Thing *t) {
     f32 *m = t->mtx;
     f32 v[4];

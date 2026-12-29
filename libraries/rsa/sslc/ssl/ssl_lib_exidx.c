@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_exidx.c).
    Verify setting getters for connections and contexts, and the read ahead flag. The getter names are the SSL
    library's own, as Monster Hunter's symbols give them.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -71,27 +70,21 @@
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
-/* Gives the program's own function that may overrule each step of a connection's certificate check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+/* Gives the program's own function that may overrule each step of a connection's certificate check. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_verify_cb
 int (*SSL_get_verify_cb(s))() SSL *s;
 {
     return (s->verify_callback);
 }
 
-/* Gives the function a connection tells about each step of its opening exchange.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+/* Gives the function a connection tells about each step of its opening exchange. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_info_cb
 void (*SSL_get_info_cb(s))() SSL *s;
 {
     return (s->info_callback);
 }
 
-/* Gives the function a connection tells about each alert (a warning or error message from the other side).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+/* Gives the function a connection tells about each alert (a warning or error message from the other side). */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_alert_info_cb
 void (*SSL_get_alert_info_cb(s))() SSL *s;
 {
@@ -101,9 +94,7 @@ void (*SSL_get_alert_info_cb(s))() SSL *s;
 /* Gives a settings record's certificate-checking mode.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_CTX_get_verify_mode
 int SSL_CTX_get_verify_mode(ctx)
 SSL_CTX *ctx;
@@ -114,9 +105,7 @@ SSL_CTX *ctx;
 /* Gives how long a chain of certificates a settings record accepts.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_CTX_get_verify_depth
 int SSL_CTX_get_verify_depth(ctx)
 SSL_CTX *ctx;
@@ -134,9 +123,7 @@ int (*SSL_CTX_get_verify_cb(ctx))() SSL_CTX *ctx;
 /* Sets whether a connection reads as much as it can from the line at once, not just the record it needs.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_set_read_ahead
 void SSL_set_read_ahead(s, yes) SSL *s;
 int yes;
@@ -147,9 +134,7 @@ int yes;
 /* Says whether a connection reads ahead.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_read_ahead
 int SSL_get_read_ahead(s)
 SSL *s;

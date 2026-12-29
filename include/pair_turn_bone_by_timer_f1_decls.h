@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > pair_turn_bone_by_timer_f1_decls.h */
+/* FILE 1 ONLY | include > pair_turn_bone_by_timer_f1_decls.h */
 #ifndef PAIR_TURN_BONE_BY_TIMER_F1_DECLS_H
 #define PAIR_TURN_BONE_BY_TIMER_F1_DECLS_H
 

@@ -2,7 +2,7 @@
 /* BOTH GAMES | game > combat > hit shapes > actor_pushing.c */
 /* Characters, NPCs and enemies pushing each other apart when they overlap.
 
-   How it works. Every frame the actors that can be pushed register themselves (D_00386650, D_0023BD94 of them):
+   How it works. Every frame the actors that can be pushed register themselves (gPushEntries, gPushEntryCount of them):
    characters and NPCs as HIT_KIND_CHARACTER, enemies as HIT_KIND_ENEMY, each with a mask of the kinds it checks itself
    against. The frame's update (the first function below) then goes over them once:
      1. It clears how far each entry was pushed so far (gHitPushes).
@@ -38,25 +38,21 @@ extern u8 gEnemyWeightsOffline[];
    David 7, Alyssa 4, Yoko 3, Cindy 2). */
 extern Bytes8 gPartnerWeights;
 
-void CharRequest_ClearQueue(void);
+void PushEntries_Clear(void);
 
 /* Runs once a frame, after every actor has registered itself: gives each registered actor its hit shape and shadow,
    pushes the actors that overlap apart, keeps the players behind the Queen Leech's wall and empties the registrations.
-   Its old name hides what it does: it updates every hit shape.
-   File 2 does not build this function from this C: it keeps its own original assembly (the function is on File 2's
-   skip list, game.shared_skip.txt), which differs from File 1's.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   In File 2 it first weighs each character and NPC anew: 80 while a scripted reaction holds it (unkBD0), 60 in action
+   5, else its usual weight. */
 void Actors_UpdatePushing(void) {
     HitShape shape;
     HitEntry *entry;
     s32 i;
     DrawObjFull *o;
 
-    memset(gHitPushes, 0, D_0023BD94 * sizeof(HitPush));
-    for (i = 0; i < D_0023BD94; i++) {
-        o = D_00386650[i].obj;
+    memset(gHitPushes, 0, gPushEntryCount * sizeof(HitPush));
+    for (i = 0; i < gPushEntryCount; i++) {
+        o = gPushEntries[i].obj;
 #ifdef VERSION_F2
         switch (o->type) {
         case ACTOR_TYPE_PLAYER:
@@ -64,9 +60,9 @@ void Actors_UpdatePushing(void) {
             /* fallthrough */
         case ACTOR_TYPE_NPC:
             if (o->unkBD0 != 0) {
-                o->weight = 0x50;
+                o->weight = 80;
             } else if (o->act[0] == 5) {
-                o->weight = 0x3C;
+                o->weight = 60;
             } else {
                 o->weight = Actor_GetPushWeight(o);
             }
@@ -78,8 +74,8 @@ void Actors_UpdatePushing(void) {
         }
 #endif
     }
-    for (i = 0; i < D_0023BD94; i++) {
-        entry = &D_00386650[i];
+    for (i = 0; i < gPushEntryCount; i++) {
+        entry = &gPushEntries[i];
         o = entry->obj;
         if (o->shadowDef != 0 && ((ShadowDef *)o->shadowDef)->size > 0) {
             build_hit_shape(o, &shape, i);
@@ -90,7 +86,7 @@ void Actors_UpdatePushing(void) {
         }
     }
     run_push_wall();
-    CharRequest_ClearQueue();
+    PushEntries_Clear();
 }
 
 /* match: the shape's middle read as a struct, so the compiler keeps the addresses of two of its members on the stack */
@@ -106,13 +102,11 @@ typedef struct {
 /* Finds the registered actor of the kinds in `mask` that actor o (registered as entry i, with hit shape `shape`)
    overlaps most, and pushes the pair apart (push_actor_pair_apart) when o is a character, an NPC or an enemy. Returns 1
    when the exact test says the two overlap; when it does not, a character or an enemy has its pair counter
-   (unk1E0[1]) reset and the result is 0. A character or NPC only looks at the actors ahead of it. For any other kind
+   (pairFrames) reset and the result is 0. A character or NPC only looks at the actors ahead of it. For any other kind
    of actor an overlap puts o back where it stood before this frame's move. Both actors are told they are touching
    (hasTarget and targetId, which the partners' thinking reads).
    Each pair of shapes is tested by what they are (`how`): sphere against sphere, capsule against sphere either way
-   round, or capsule against capsule.
-   Games: File 1 only.
-   Versions: Japanese. */
+   round, or capsule against capsule. */
 #ifndef VERSION_F2 /* File 2 has its own in resolve_body_overlap_f2.c */
 u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
     f32 end1[3];
@@ -134,15 +128,15 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
     best = -1;
     bestHow = best;
     most = kEpsilon;
-    for (k = 0; k < D_0023BD94; k++) {
+    for (k = 0; k < gPushEntryCount; k++) {
         DrawObjFull *other;
         ShadowDef *def;
         s32 how;
 
-        if (!(mask & D_00386650[k].kind)) {
+        if (!(mask & gPushEntries[k].kind)) {
             continue;
         }
-        other = D_00386650[k].obj;
+        other = gPushEntries[k].obj;
         if (other == o) {
             continue;
         }
@@ -150,10 +144,9 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
         if (def == NULL || def->size <= 0) {
             continue;
         }
-        /* how: bit 0 is set when o's shape is a capsule, bit 1 when the other's is */
-        how = 1;
+        how = PAIR_CAPSULE_SPHERE;
         if (((ShadowDef *)o->shadowDef)->kind == HIT_SHAPE_SPHERE) {
-            how = 0;
+            how = PAIR_SPHERE_SPHERE;
         }
         if (def->kind == HIT_SHAPE_SPHERE) {
             get_shape_point(other, centre, def->bones1[0], def->bones1[1], def->offsets1[0], def->offsets1[1]);
@@ -167,13 +160,13 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
             centre[2] = 0.5f * (end1[2] + end2[2]);
             reach = shape->boundRadius + (def->size + flvecCalcDistance(end1, centre));
             dist = flvecCalcDistance(centre, shape->middle);
-            how |= 2;
+            how |= PAIR_SPHERE_CAPSULE;
         }
         gap = reach - dist;
         if (gap <= most) {
             continue;
         }
-        if (D_00386650[i].kind == HIT_KIND_CHARACTER) {
+        if (gPushEntries[i].kind == HIT_KIND_CHARACTER) {
             toCentre[0] = centre[0] - shape->middle[0];
             toCentre[1] = centre[1] - ((MidWrap *)shape)->mid.v[1];
             toCentre[2] = centre[2] - ((MidWrap *)shape)->mid.v[2];
@@ -188,21 +181,21 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
     if (best < 0) {
         return 0;
     }
-    hit = D_00386650[best].obj;
+    hit = gPushEntries[best].obj;
     build_hit_shape(hit, &otherShape, best);
     memset(push, 0, sizeof(push));
     switch (bestHow) {
-    case 0:
+    case PAIR_SPHERE_SPHERE:
         overlap = test_sphere_overlap(shape->radius, otherShape.radius, shape->middle, otherShape.middle, push);
         break;
-    case 1:
+    case PAIR_CAPSULE_SPHERE:
         overlap = test_capsule_sphere_overlap(shape, otherShape.middle, push, otherShape.radius);
         break;
-    case 2:
+    case PAIR_SPHERE_CAPSULE:
         overlap = test_capsule_sphere_overlap(&otherShape, shape->middle, push, shape->radius);
         Vec3_Scale(push, push, -1.0f);
         break;
-    case 3:
+    case PAIR_CAPSULE_CAPSULE:
         overlap = test_capsule_capsule_overlap(&otherShape, shape, push);
         break;
     }
@@ -216,11 +209,11 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
             hit->targetId = (s32)o;
         }
     }
-    if (D_00386650[i].kind == HIT_KIND_CHARACTER || D_00386650[i].kind == HIT_KIND_ENEMY) {
+    if (gPushEntries[i].kind == HIT_KIND_CHARACTER || gPushEntries[i].kind == HIT_KIND_ENEMY) {
         if (overlap) {
             push_actor_pair_apart(i, best, push);
         } else {
-            o->unk1E0[1] = 0;
+            o->pairFrames = 0;
         }
     } else if (overlap) {
         o->pos[0] = o->prevPos[0];
@@ -233,14 +226,10 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
 /* Pushes registered actors ki and kj apart by `push` (the move that takes ki out of kj), and adds what they moved to
    gHitPushes. The lighter actor (by the weight function below) moves all the way. When the weights are equal, the one
    that has moved this frame moves all the way, or both move half when both have or neither has. Online, each pair is
-   only pushed for a limited time (60 frames, 120 when the options halve the frame rate; both actors count it in
-   unk1E0[1]).
-   File 2 does not build this function from this C: it keeps its own original assembly (skip list
-   game.shared_skip.txt), which differs from File 1's.
+   only pushed for a limited time (two seconds: 60 frames at 30 a second, 120 at 60; both actors count it in
+   pairFrames).
    Runs when resolve_body_overlap calls it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void push_actor_pair_apart(s8 ki, s8 kj, f32 *push) {
     DrawObjFull *a;
     DrawObjFull *b;
@@ -250,13 +239,13 @@ void push_actor_pair_apart(s8 ki, s8 kj, f32 *push) {
     f32 movedB;
     f32 half[3];
 
-    a = D_00386650[i].obj;
-    b = D_00386650[j].obj;
+    a = gPushEntries[i].obj;
+    b = gPushEntries[j].obj;
 
     if (is_session_submode_1_or_2() == 1) {
-        if (a->unk1E0[1] < (s16)(gOptionsHalfRate[0] != 0 ? 60 : 120)) {
-            a->unk1E0[1]++;
-            b->unk1E0[1]++;
+        if (a->pairFrames < (s16)(gOptionsHalfRate[0] != 0 ? 60 : 120)) {
+            a->pairFrames++;
+            b->pairFrames++;
 #ifdef VERSION_F2
         } else if (is_session_offline() == 0) {
 #else
@@ -302,10 +291,9 @@ void push_actor_pair_apart(s8 ki, s8 kj, f32 *push) {
     }
 }
 
-/* Gives how heavy an actor is: of two overlapping actors the lighter is pushed away. It returns a weight, not a mask
-   as its old name says. Human players weigh 10, so they push
-   the computer's partners aside; a partner weighs what its character does (gPartnerWeights), an NPC 30 in File 1 and
-   90 in File 2, and an enemy what its type does (gEnemyWeightsOffline offline, gEnemyWeightsOnline online).
+/* Gives how heavy an actor is: of two overlapping actors the lighter is pushed away. Human players weigh 10, so they
+   push the computer's partners aside; a partner weighs what its character does (gPartnerWeights), an NPC 30 in File 1
+   and 90 in File 2, and an enemy what its type does (gEnemyWeightsOffline offline, gEnemyWeightsOnline online).
    Both games. */
 u8 Actor_GetPushWeight(void *actor) {
 #if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)

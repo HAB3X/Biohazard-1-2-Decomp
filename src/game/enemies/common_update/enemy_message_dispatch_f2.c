@@ -6,10 +6,7 @@
 #include "enemy_message_dispatch_f2.h"
 
 /* Applies the message `msg` to its enemy set, by its kind; one that we sent ourselves is left alone.
-   Runs when dispatch_received_gameplay_message and dispatch_single_gameplay_message call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when dispatch_received_gameplay_message and dispatch_single_gameplay_message call it. */
 void Enemy_ApplyMessage(s32 n, u8 *msg) {
     u8 kind = msg[0];
     EnemySet *set;
@@ -51,7 +48,7 @@ void Enemy_ApplyMessage(s32 n, u8 *msg) {
         o = Enemy_ApplySetTimerMsg9(set, body);
         break;
     case 10:
-        o = Enemy_ApplyPlaceStepMsg16(set, body);
+        o = Enemy_ApplyPlaceStepMsg10(set, body);
         break;
     case 14:
         o = Enemy_ApplyNodeStepMsg14(set, body);
@@ -102,10 +99,10 @@ void Enemy_ApplyMessage(s32 n, u8 *msg) {
         o = Enemy_ApplyPoseMsg(set, body);
         break;
     case 41:
-        o = EnemyMsg_ApplyStepAndPart(set, body);
+        o = Enemy_ApplyStepInterestMsg41(set, body);
         break;
     case 42:
-        o = Enemy_ApplySetMessage(set, body);
+        o = Enemy_ApplyHitPlaceMsg42(set, body);
         break;
     case 43:
         o = Enemy_ApplyInterestStepMsg43(set, body);
@@ -144,7 +141,7 @@ void Enemy_ApplyMessage(s32 n, u8 *msg) {
         o = Enemy_ApplyRouteBytesMsg56(set, body);
         break;
     case 57:
-        o = Enemy_ApplySetFlagsMsg57(set, body);
+        o = Enemy_ApplyLastRoutePointMsg57(set, body);
         break;
     case 58:
         o = Enemy_ApplyPlaceValueMsg58(set, body);
@@ -180,10 +177,10 @@ void Enemy_ApplyMessage(s32 n, u8 *msg) {
         o = Enemy_ApplyNodeActionMsg68(set, body);
         break;
     case 69:
-        o = Enemy_ApplyHitBytesSameAsMsg63(set, body);
+        o = Enemy_ApplyHitBytesMsg69(set, body);
         break;
     case 70:
-        o = Enemy_ApplyDeadStartToSet(set, body);
+        o = Enemy_ApplyDeadStartMsg70(set, body);
         break;
     case 71:
         o = Enemy_ApplySlideMsg71(set, body);
@@ -201,7 +198,7 @@ void Enemy_ApplyMessage(s32 n, u8 *msg) {
         o = Enemy_ApplyGoalMsg76(set, body);
         break;
     case 77:
-        o = Enemy_ApplySetHealthFlagMsg(set, body);
+        o = Enemy_ApplySetHealthFlagMsg77(set, body);
         break;
     case 78:
         o = Enemy_ApplySetHealthMsg78(set, body);
@@ -227,19 +224,16 @@ void Enemy_ApplyMessage(s32 n, u8 *msg) {
     }
 }
 
-/* Writes the message of kind `kind` about an enemy, by its kind, and counts it; not for one that is only ours, or that
-   is in another room than its set.
-   Runs when Enemy_SendChangedMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Writes the message of kind `kind` about an enemy, by its kind, and counts it; not for one that a script moves (it
+   tells nobody online), or that is in another room than its set.
+   Runs when Enemy_SendChangedMessage calls it. */
 void Enemy_WriteMessage(ActorF2 *o, s32 kind, u8 *count) {
     EnemySet *set;
 
     if (o->unkBB4 == 1) {
         return;
     }
-    if (o->unkBB2 != 0 && o->room != D_0071A052[o->set].v) {
+    if (o->unkBB2 != 0 && o->room != gEnemySets[o->set].room) {
         return;
     }
     ++*count;
@@ -276,7 +270,7 @@ void Enemy_WriteMessage(ActorF2 *o, s32 kind, u8 *count) {
         Enemy_WriteSetTimerMsg9(o, set);
         break;
     case 10:
-        Enemy_WriteAllFieldsMsg(o, set);
+        Enemy_WriteAllFieldsMsg10(o, set);
         break;
     case 14:
         Enemy_WritePlaceScoreMsg14(o, set);
@@ -309,10 +303,10 @@ void Enemy_WriteMessage(ActorF2 *o, s32 kind, u8 *count) {
         Enemy_WriteGoalMsg30(o, set);
         break;
     case 31:
-        func_006EB720(o, set);
+        Enemy_WriteAllFieldsMsg31(o, set);
         break;
     case 32:
-        func_006EB9E0(o, set);
+        Enemy_WriteAllFieldsMsg32(o, set);
         break;
     case 33:
         Enemy_WriteHealthActionMsg33(o, set);
@@ -327,7 +321,7 @@ void Enemy_WriteMessage(ActorF2 *o, s32 kind, u8 *count) {
         Enemy_WritePlaceByteFullMsg41(o, set);
         break;
     case 42:
-        Enemy_WritePlaceFullMsg42(o, set);
+        Enemy_WriteHitPlaceMsg42(o, set);
         break;
     case 43:
         Enemy_WriteInterestStepMsg43(o, set);
@@ -360,7 +354,7 @@ void Enemy_WriteMessage(ActorF2 *o, s32 kind, u8 *count) {
         Enemy_WriteRouteBytesMsg56(o, set);
         break;
     case 57:
-        Enemy_WriteSetFlagsMsg57(o, set);
+        Enemy_WriteLastRoutePointMsg57(o, set);
         break;
     case 59:
         Enemy_WriteRouteMsg59(o, set);
@@ -393,7 +387,7 @@ void Enemy_WriteMessage(ActorF2 *o, s32 kind, u8 *count) {
         Enemy_WriteActionBytesMsg68(o, set);
         break;
     case 69:
-        Enemy_WriteHitBytesSameAsMsg63(o, set);
+        Enemy_WriteHitBytesMsg69(o, set);
         break;
     case 70:
         Enemy_WriteDeadStartBytes(o, set);

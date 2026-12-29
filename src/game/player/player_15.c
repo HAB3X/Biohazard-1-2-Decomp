@@ -15,6 +15,7 @@
 #include "scene.h"
 #include "caterpillar_init_f1.h"
 #include "shared_decls.h"
+#include "shared_types.h"
 #include "game_setup.h"
 #include "game_player_decls.h"
 #include "player_15_decls.h"
@@ -22,18 +23,15 @@
 
 void Players_ResetAllProgress(void);
 
-s8 Zone_IsNearCamera(f32 *pos, s8 range);
+s8 Camera_IsPointInRange(f32 *pos, s8 range);
 
 extern u16 D_0048C074[];
-void initialize_scalar_frame_record_bind(f32 frame, s32 *model, void *track, u16 id, u32 sub);
 s8 tick_track_frame(f32 step, s32 *model, void *track);
 void add_matrix_translation_xyz(f32 x, f32 y, f32 z, f32 *m);
 void Actor_StartRequestedMotion(TimelineActor *o);
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: reading the bank's model
-   through this accessor gives the original's registers. Both games.
-   Games: Both games.
-   Versions: Japanese. */
+   through this accessor gives the original's registers. Both games. */
 static inline s32 *Model(s32 **bank) {
     return *bank;
 }
@@ -69,7 +67,8 @@ void Actor_StartRequestedMotion(TimelineActor *o) {
     if (o->flags & 1) {
         u32 m = o->motion;
 
-        initialize_scalar_frame_record_bind(0.0f, Model(*mp), o->track, D_0048C074[(m / 100) * 200 + m % 100], m % 100);
+        initialize_scalar_frame_record_bind(Model(*mp), (ActorMotionTrack *)o->track,
+                                            D_0048C074[(m / 100) * 200 + m % 100], 0.0f);
         o->phase = 0;
     }
     o->flags ^= 2;
@@ -123,7 +122,7 @@ void Npcs_Draw(void) {
     s8 *held;
 
     for (o = gNpcList; o != NULL; o = o->next) {
-        if (o->active != 0 && o->visible != 0 && Zone_IsNearCamera(o->pos, 1) == 0
+        if (o->active != 0 && o->visible != 0 && Camera_IsPointInRange(o->pos, 1) == 0
             && gWorldState.cameraSwitch[3] == 0) {
             o->draw(o);
             o->drawn = 1;

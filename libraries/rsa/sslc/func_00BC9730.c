@@ -13,8 +13,7 @@
    TLS 1 are its versions; session: the keys agreed with one server, kept so the next link can reuse them; error report
    a/b/c: a note kept in a list for a developer (no player sees it); a is the library part, b the function, c the fault,
    and a fault of 2048 or more is one passed up from another part (2048 plus that part's number). Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 typedef struct SSL SSL;
 
@@ -69,9 +68,7 @@ extern int memcmp_call(const void *, const void *, unsigned int);
    certificate (7), and after a 6 the server's 16-byte session number. Out: 1 when done, a value of 0 or less while more
    data is needed or on an error.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BC9730.c func_00BC9730
 int get_server_finished(SSL *s) {
     unsigned char *buf;

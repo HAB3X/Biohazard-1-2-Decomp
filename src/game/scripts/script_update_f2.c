@@ -6,20 +6,20 @@
 #include "game.h"
 #include "script_update_f2.h"
 
-/* Each frame: the delayed flags, thread 0, Room_ClearTextureAnimations, thread 1, then the zones of kind 11. Once the
+/* Each frame: the delayed flags, thread 0, Room_ClearSwitchMarks, thread 1, then the zones of kind 11. Once the
    time this setting allows is up, the game is over.
    File 2 only. */
 void Script_Update(s32 arg) {
     if ((arg = gGame.playFrames) >= D_007251A0[D_00308097[0]]) {
         arg = 1;
         if (gGame.ownCharOut == 0) {
-            kill_player_actor(1);
+            Player_ForceDeadF2(1);
             return;
         }
     }
     Script_UpdateDelayedFlags(arg);
     Script_RunThread(0);
-    Room_ClearTextureAnimations();
+    Room_ClearSwitchMarks();
     Script_RunThread(1);
     Zones_ClearKind11Bits();
 }

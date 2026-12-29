@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_SFD_Destroy.c */
 /* CRI Sofdec handles: freeing one.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 extern SfdPly *sfply_handles[8];
@@ -14,9 +13,7 @@ int sfply_TrDestroy(SfdPly *h);
    places. Out: 0, or an error from the stages; error 0xFF000131 (part 0x00, the movie decoder) for a decoder record
    that is not real or not in use, recorded and given back. MWSFCRE_DestroySfd calls it when the game frees its movie
    player, and SFD_Finish for any decoder left when the library shuts down.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdply.c SFD_Destroy
 int SFD_Destroy(void *sfd) {
     SfdPly *h = sfd;

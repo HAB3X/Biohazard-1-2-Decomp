@@ -7,7 +7,7 @@
 #include "demoui.h"
 
 typedef struct {
-    s32 base;               /* 0x00 */
+    s32 length;             /* 0x00: how long its part of the movie lasts */
     s32 n;                  /* 0x04 */
     s32 unk8;
     s32 unkC;
@@ -97,43 +97,16 @@ typedef struct {
     u8 sound;               /* 0x14 */
     u8 bgmVol;              /* 0x15 */
     u8 seVol;               /* 0x16 */
-    u8 unk2C;               /* 0x17 */
+    u8 buttonType;          /* 0x17 */
     u8 vibration;           /* 0x18 */
     u8 brightness;          /* 0x19 */
     s8 adjustX;             /* 0x1A */
     s8 adjustY;             /* 0x1B */
-    s8 unk3D;               /* 0x1C */
+#if SCREEN_MORE
+    u8 unkEC;               /* 0x1C on the US and PAL discs */
+#endif
+    s8 language;            /* 0x1C */
 } SavedOptions;
-
-typedef struct {
-    u8 unk0[8];
-    s8 state;               /* 0x8 */
-    u8 unk9;
-    s8 back;                /* 0xA: nonzero steps to the previous row or entry */
-    s8 wrapped;             /* 0xB: set when an entry moves around the end */
-    u8 unkC[0x14 - 0xC];
-    s32 unk14;              /* 0x14 */
-    u8 unk18[0x2D98 - 0x18];
-    UiElem elems[0x1A];     /* 0x2D98 */
-    u8 unk34E8[0x759C - 0x34E8];
-    s32 unk759C;            /* 0x759C */
-    u8 unk75A0[0x77CC - 0x75A0];
-    s32 place[10];          /* 0x77CC: each entry's place on the wheel */
-    f32 from[10];           /* 0x77F4: where its move starts */
-    f32 to[10];             /* 0x781C: and ends */
-    s32 phase[10];          /* 0x7844: each move's easing angle */
-    f32 angle[10];          /* 0x786C */
-    s32 phaseStep[10];      /* 0x7894 */
-    f32 step[10];           /* 0x78BC: per frame */
-    s32 near[10];           /* 0x78E4: the move is shorter than 100 */
-    s32 n;                  /* 0x790C: entries */
-    s32 unk7910;            /* 0x7910 */
-    u8 unk7914[0x8B40 - 0x7914];
-    s32 count[8];           /* 0x8B40: as PickWork's */
-    s32 shown;              /* 0x8B60: the row's count on show */
-    u8 unk8B64[0xACF4 - 0x8B64];
-    s32 unkACF4;            /* 0xACF4: as RowsWork's */
-} WheelListWork;
 
 /* The task as the wheel functions read it: the entry at the cursor and the costume picked. */
 typedef struct {
@@ -189,17 +162,6 @@ typedef struct {
     s8 group;
     u8 a, b, c, d;
 } ShopShow;
-
-/* The choice screen's view of the screen work (gDemoWork). */
-typedef struct {
-    u8 unk0;
-    u8 chosen;              /* 0x1: sel's box is lit */
-    u8 unk2[2];
-    u16 sel;                /* 0x4 */
-    u8 unk6[0x170 + SCREEN_MORE - 6];
-    s32 nChoices;           /* 0x170 */
-    s32 other;              /* 0x174: the second layout */
-} ChoiceWork;
 
 typedef struct {
     s32 tex;            /* 0x0: its texture (rescache id - 0x2600) */
@@ -340,7 +302,7 @@ typedef struct {
     u16 pick;               /* 0x4 */
     u16 unk6;
     u16 unk8;
-    u8 unkA[0x160 - 0xA];
+    u8 unkA[0x160 + SCREEN_MORE - 0xA];
     s32 count;              /* 0x160 */
     u8 unk164[0x178 - 0x164];
     f32 knob;               /* 0x178 */
@@ -413,10 +375,10 @@ typedef struct {
     u8 step;                /* 0x2 */
     u8 unk3[0x19 - 3];
     u8 brightness;          /* 0x19: the value being set */
-    u8 unk1A[0x1D - 0x1A];
-    u8 previous;            /* 0x1D: the value on entry */
+    u8 unk1A[0x1D - 0x1A + (SCREEN_MORE ? 7 : 0)];
+    u8 previous;            /* 0x1D: the value on entry (the US and PAL discs: 0x24) */
     u8 unk1E;
-    u8 unk1F[0x164 - 0x1F];
+    u8 unk1F[0x164 - 0x1F + (SCREEN_MORE ? 1 : 0)];
     s32 unk164;             /* 0x164 */
     s32 timer;              /* 0x168 */
 } BrightnessWork;
@@ -474,7 +436,6 @@ typedef union DemoScreenWork {
     SettingsScreenWork settings;
     OptionWork option;
     SoundWork sound;
-    ChoiceWork choice;
     SavedOptions saved;
     RecordWork record;
     SettingWork setting;

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_lib_hshake.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_hshake.c).
    SSL_get_error: why an I/O call returned i, from the error queue, the connection's wanted direction and the BIO's
-   retry flags.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   retry flags. */
 
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -72,9 +71,7 @@
    certificate look-up; 5 for a system error; 6 when the other side closed the connection; 7 when it waits for the
    network connection to be made.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by sceHTTPSOpen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by sceHTTPSOpen. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_hshake.c SSL_get_error
 #line 95
 

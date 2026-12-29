@@ -6,26 +6,24 @@ of the games it is for (docs/VERSIONS.md), what it is, and what is in it.
     python -I tools/signs.py --check    # changes nothing; lists the signs that are out of date
 
 Run it after moving, adding or renaming files. What the folders are comes from tools/folders.py and, for the parts of the
-game, config/<ELF>/game.parts.tsv. A folder's "How it works" part is kept by hand in config/how_it_works/, one file per
-folder named by its path below src/ (or libraries/...) with dots for slashes: game.enemies.zombie.md. Don't edit the
-README files by hand, except src/README.md and libraries/README.md.
+game, config/<ELF>/game.parts.tsv. Don't edit the README files by hand, except src/README.md and libraries/README.md.
 """
-import os
+import functools
 import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import csource  # noqa: E402
 import folders  # noqa: E402
 import versions  # noqa: E402
 import where  # noqa: E402
 
 TOPS = (folders.SRC, folders.LIBRARIES)
 CC = re.compile(r"\s*// cc:[^\n]*\n")                        # picks the compiler; has to stay the first line
+INCLUDE = re.compile(r'(?m)^\s*#\s*include\s+"([^"]+)"')
+GAME_INSIDE = re.compile(r"_(f[12])_\w+\.h$")               # door_f1_decls.h: the game inside the name
+ACRONYMS = ("access", "adx", "cri", "rcom", "rsa", "sslc")       # folders named after one
 SIGN = re.compile(rf"/\* {versions.SIGN} \| [^\n]* \*/\n")
-NAMED = 5                                                    # functions named in a library file's row
-HOW = where.ROOT / "config" / "how_it_works"                 # hand-kept "How it works" parts: game.enemies.zombie.md
 
 
 def part_titles():
@@ -40,104 +38,26 @@ def part_titles():
     return out
 
 
-def says(text, at, name=None):
-    """The first sentence of the comment that ends right above the function at `at`.
-    One-line `//` notes (such as `// src:` evidence) may sit between the comment and the function."""
-    above = text[:at].rstrip()
-    while above.rsplit("\n", 1)[-1].lstrip().startswith("//"):
-        above = above[:above.rfind("\n") + 1].rstrip()
-    # Some functions have their own prototype between the description and the definition.
-    if name and above.endswith(");"):
-        before, _, prototype = above.rpartition("\n")
-        if re.fullmatch(rf"[\w \t*]+\b{re.escape(name)}\s*\([^;{{}}]*\);", prototype):
-            above = before.rstrip()
-    start = above.rfind("/*")
-    if not above.endswith("*/") or start < 0 or SIGN.match(above[start:] + "\n"):
-        return ""
-    words = csource.without_labels(re.sub(r"\s*\n\s*\*?\s*", " ", above[start + 2:-2]).strip(" *"), name)
-    words = re.split(r"(?<=[a-z0-9)\]])\.\s", words + " ")[0].strip().rstrip(".")
-    if len(words) > 160:
-        words = words[:words.rfind(" ", 0, 160)] + " ..."
-    return words.replace("|", "\\|").replace("<", "&lt;").replace("*", "\\*")
-
-
-def functions(path):
-    """([(name, what it does)], [drafts that don't match the game yet]) of a C file, in its order."""
-    text = path.read_text(errors="replace")
-    seen, drafts = {}, {}
-    for out, code in ((seen, where.DRAFT.sub("", text)), (drafts, "\n".join(m[0] for m in where.DRAFT.finditer(text)))):
-        for m in where.DEFINITION.finditer(code):
-            what = says(code, m.start(), m[1])
-            if m[1] not in ("if", "while", "for", "switch") and not what.startswith("match:"):    # a helper for the compiler
-                out.setdefault(m[1], what)
-    return list(seen.items()), [n for n in drafts if n not in seen]
-
-
-def link(here, there, words):
-    """A link from the page of folder `here` to a file or folder of the project."""
-    return f"[{words}]({os.path.relpath(there, here)})"
-
-
 def below(path):
     """A path below src/, or with libraries/ in front: what folders.about() and the page titles use."""
     return path.relative_to(folders.SRC if path.is_relative_to(folders.SRC) else folders.ROOT).as_posix()
 
 
-def natural(path):
-    """Sorts zombie.c, zombie_f1.c, zombie_f2.c, zombie_2.c: by name, then by game."""
-    name = folders.without_game(path.name).rsplit(".", 1)[0]
-    return [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", name)], folders.owner(path)
+def title(folder):
+    """A folder's name as a title: Motion events, CRI."""
+    said = folders.spoken(folder.name)
+    return said.upper() if said in ACRONYMS else said[0].upper() + said[1:]
 
 
-def readme(here, titles, counts):
-    top = next(t for t in TOPS if here.is_relative_to(t))
-    name = below(here) if here != folders.LIBRARIES else ""
+def readme(here, titles):
+    """A folder's page: its name, what is in it, and the folders inside."""
     about = lambda p: titles.get(below(p)) or folders.about(below(p))
-    steps = [p for p in [*reversed(here.parents), here] if p.is_relative_to(top)][:-1]
-    crumbs = [link(here, p, folders.spoken(p.name)) for p in steps] + [f"**{folders.spoken(here.name)}**"]
-    out = [f"# {folders.spoken(here.name).capitalize()}", "",
-           "**You are in:** " + " > ".join([link(here, top / "README.md", "start"), *crumbs]), ""]
+    out = [f"# {title(here)}"]
     if about(here):
-        out += [f"**This folder:** {about(here)}.", ""]
-    if (how := HOW / f"{name.replace('/', '.') or 'libraries'}.md").exists():
-        out += ["## How it works", "", how.read_text().strip(), ""]
-    programs = sorted({folders.program_of(p) for p in here.rglob("*.c")}, key=list(folders.PROGRAMS).index)
-    if programs:
-        whose = {folders.built_for(p) for p in here.rglob("*.c")}
-        ends = f"Only {folders.SIGNS[min(whose)].split(' ONLY')[0].capitalize()} has it, so these files are for that game " \
-               "alone, with or without an ending." if all(len(folders.games_with(p)) == 1 for p in programs) else \
-               "A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games."
-        out += [f"Built into {', '.join(folders.ON_DISC[p] for p in programs)}. {ends}", ""]
-    if also := folders.SEE_ALSO.get(name):
-        out += ["See also:", "", *(f"- {link(here, folders.ROOT / path, path)}: {words}" for path, words in also), ""]
+        out += ["", f"{about(here)}."]
     inside = sorted(p for p in here.iterdir() if p.is_dir())
     if inside:
-        out += ["## Folders here", "", "| Folder | What it is | Functions in C |", "|---|---|---|"]
-        out += [f"| [{p.name}/]({p.name}) | {about(p)} | {counts[p]:,} |" for p in inside]
-        out.append("")
-    files = sorted(here.glob("*.c"), key=natural)
-    if files and top == folders.LIBRARIES:
-        out += ["## Files here", "", "| File | Game | Functions |", "|---|---|---|"]
-        for p in files:
-            names = [f"`{n}`" for n, _ in functions(p)[0]]
-            more = f" and {len(names) - NAMED} more" if len(names) > NAMED else ""
-            game = folders.SIGNS[folders.built_for(p)].capitalize()
-            out.append(f"| [{p.name}]({p.name}) | {game} | {', '.join(names[:NAMED])}{more} |")
-        out.append("")
-    elif files:
-        out += ["## Files here", ""]
-        for p in files:
-            whose = folders.built_for(p)
-            what = titles.get(f"{name}/{folders.without_game(p.name).rsplit('.', 1)[0]}", "")
-            said = ([] if whose == folders.BOTH else [f"**{folders.SIGNS[whose].capitalize()}.**"]) + \
-                   ([f"{what}."] if what else [])
-            out += [f"### [{p.name}]({p.name})", ""] + ([" ".join(said), ""] if said else [])
-            found, drafts = functions(p)
-            if found:
-                out += ["| Function | What it does |", "|---|---|", *(f"| `{n}` | {d} |" for n, d in found), ""]
-            if drafts:
-                out += ["Drafts that do not match the game yet: " + ", ".join(f"`{n}`" for n in drafts) + ".", ""]
-    out.append("Made by `tools/signs.py`.")
+        out += ["", *(f"- [{title(p)}]({p.name})" + (f": {about(p)}" if about(p) else "") for p in inside)]
     return "\n".join(out) + "\n"
 
 
@@ -149,11 +69,40 @@ def signs_it(path):
                                                                                           top == "include" and len(rest) == 1)
 
 
+@functools.cache
+def included_by():
+    """{file name: the files that include a header of that name}, from every C file and header of the project."""
+    out = {}
+    for top in ("src", "libraries", "include", "regional"):
+        for file in sorted((folders.ROOT / top).rglob("*.[ch]")):
+            for name in INCLUDE.findall(file.read_text(encoding="utf-8", errors="replace")):
+                out.setdefault(name.rsplit("/", 1)[-1], set()).add(file)
+    return out
+
+
+def header_owner(path):
+    """Which game a header of include/ is for: what the end of its name says (crow_f1.h). A game named inside the name
+    (door_f1_decls.h) counts only when every C file that includes the header, through other headers too, is that game's:
+    some of these headers serve shared files."""
+    owner, inside = folders.owner(path), GAME_INSIDE.search(path.name)
+    if owner != folders.BOTH or not inside:
+        return owner
+    seen, waiting, users = {path.name}, [path.name], set()
+    while waiting:
+        for file in included_by().get(waiting.pop(), ()):
+            if file.suffix == ".c":
+                users.add(folders.owner(file))
+            elif file.name not in seen:
+                seen.add(file.name)
+                waiting.append(file.name)
+    return inside[1] if users == {inside[1]} else folders.BOTH
+
+
 def releases(path):
     """The releases a file is for: those of the games its name and program say (folders.built_for) whose disc has its
-    program. A header in include/ has no program: the games its name says, every release."""
+    program. A header in include/ has no program: the games header_owner gives, every release."""
     if path.relative_to(folders.ROOT).parts[0] == "include":
-        owner = folders.owner(path)
+        owner = header_owner(path)
         return versions.having(["f1", "f2"] if owner == folders.BOTH else [owner])
     whose = folders.built_for(path)
     return versions.having(["f1", "f2"] if whose == folders.BOTH else [whose], folders.program_of(path))
@@ -175,23 +124,15 @@ def main():
     titles, old = part_titles(), []
     files = [p for top in TOPS for p in sorted(top.rglob("*.c"))]
     headers = sorted({*folders.SRC.rglob("*.h"), *(where.ROOT / "include").glob("*.h")})
-    counts = dict.fromkeys((p for top in TOPS for p in top.rglob("*")), 0)
     for path in [*files, *headers]:
         new, text = signed(path)
         if new != text:
             old.append(path)
             if not check:
                 path.write_text(new, encoding="utf-8", errors="surrogateescape")
-        if path.suffix != ".c":
-            continue
-        n = len(functions(path)[0])
-        for up in path.parents:
-            if up in TOPS:
-                break
-            counts[up] += n
-    places = [p for p in [*TOPS, *counts] if p.is_dir() and p != folders.SRC and p != folders.LIBRARIES]
+    places = [p for top in TOPS for p in sorted(top.rglob("*")) if p.is_dir()]
     for here in places:
-        new, path = readme(here, titles, counts), here / "README.md"
+        new, path = readme(here, titles), here / "README.md"
         if not path.exists() or path.read_text() != new:
             old.append(path)
             if not check:

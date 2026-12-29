@@ -35,9 +35,9 @@ void set_room_offset_from_camera(void) {
     }
 }
 
-/* Sets an enemy set up for its next walk along its route, toward room `to`: steps the route cursor, picks the route
-   points to walk to (the first, then a jittered end point), restarts its wait and tells the other players what it is
-   about to do. The set does not change room here. Answers 0 when the route has no door to `to`.
+/* Moves an enemy set into room `to`, the next on its route: steps the route cursor, picks the route points to walk to
+   (the first, then a jittered end point), restarts its wait and tells the other players. Answers 0 when the route has
+   no door to `to`.
    File 2 only. */
 s32 advance_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place, ROUTE_TARGET_TYPE to, s8 *seq) {
     u8 edge;

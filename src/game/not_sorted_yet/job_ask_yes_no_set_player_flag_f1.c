@@ -12,9 +12,7 @@
    of sound table 2 at a set place in the room (D_006D6680) and sets player flag args[0]; no clears the flag. 20 frames
    (two thirds of a second) after a yes, or at once after a no, our player may move again and the job ends.
    A player who is busy or marked by a script counts as a no.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Job_AskYesNoSetPlayerFlag(Job *j) {
     Vec3 at = D_006D6680;
     u8 on = 0;

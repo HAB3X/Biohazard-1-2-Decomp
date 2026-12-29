@@ -50,6 +50,7 @@ extern SkKeySize key_size_tbl[];
 
 /* The input modes (sk_init_mode's mode) whose use the code shows. */
 #define SK_INPUT_DIGITS 4       /* the digit board; digits only (KBD_ACCEPT_DIGITS) */
+#define SK_INPUT_PASSWORD 5     /* the ASCII small letters; drawn as stars, as mode 10 is (kbd_disp_input) */
 #define SK_INPUT_CAPITALS 6     /* the ASCII capitals; digits and capitals (KBD_ACCEPT_DIGITS_UPPER) */
 #define SK_INPUT_DIAL 7         /* the digit board; digits, '-', '*' and '#' (KBD_ACCEPT_DIAL) */
 #define SK_INPUT_NAME_FIRST 8   /* 8 to 10: names; each character is checked (yn_mask_char_check) */

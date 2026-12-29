@@ -1,11 +1,7 @@
 /* FILE 2 ONLY | game > player > player_20_f2.c */
-/* Three File 2 monster steps of the hidden action (action 5: the monster is out of sight until its moment comes) and
-   a draft that restarts a monster's normal moves. Which monster the first belongs to is not known yet; the second is
-   the scissortail's. Times: counts divided by gFrameStep (2 in normal play) are written in sixtieths of a second, so
-   they count down once a frame at the game's 30 frames a second.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Two File 2 monster steps of the hidden action (action 5: the monster is out of sight until its moment comes): the
+   entrance of enemy type 32 and the scissortail's return. Times: counts divided by gFrameStep (2 in normal play) are
+   written in sixtieths of a second, so they count down once a frame at the game's 30 frames a second. */
 
 #include "common.h"
 #include "ver.h"
@@ -22,37 +18,16 @@ s8 Actor_AdvanceMotionTracks(ActorD *a, f32 speed);
 void Actor_SetTrackRestartMarks(ActorD *a);
 void Scissortail_StartMotion(ActorD *a, s32 motion);
 s32 Enemy_LookForTarget(ActorD *a);
+void Enemy_SetSpawnSpot(ActorD *a, s32 i);
 void Scissortail_ReactToTarget(ActorD *a);
-void Enemy_SetSpawnSpot(ActorD *a, s32 x, s32 y);
 void request_spatial_actor_sound_bank12(ActorD *a, s32 bank, s32 id);
-void Sound_StartFromBank(ActorD *a, s32 bank, s32 x);
-#ifdef NON_MATCHING
-/* Picks step 1 for seven rolls in eight and step 0 for the eighth (the roll's low three bits all 0). Only the draft
-   below (Enemy44_ChooseNextStep) uses it, to pick which normal move a monster starts over in; the game itself still
-   runs the original machine code of that draft, so this copy is not in the built game.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-static inline u8 Pick_Step(u16 roll) {
-    u8 step = 0;
-
-    if (roll & 7) {
-        step = 1;
-    }
-    return step;
-}
-#endif
-
-/* A monster's entrance: step 1 of its hidden action (picked from the hidden action's list of steps, after
+void Attack_StartFromList(ActorD *a, s32 bank, s32 x);
+/* Enemy type 32's entrance: step 1 of its hidden action (picked from the hidden action's list of steps, after
    hold_actor_hidden_until_scene_ready). Runs once a frame; the player sees it appear at its spawn spot and play its
    entrance animation (motion 0x19).
-   Pieces: 0 shows it, sets event flag 0x43 (unless set), plays sounds 0x34 and 0x4A and starts the animation; 1 waits
+   Pieces: 0 shows it, sets event flag 0x43 (unless set), starts attacks 0x34 and 0x4A and starts the animation; 1 waits
    for the animation to end, notes 3 as its hidden step in its enemy set (and sends 3 to the other players' machines),
-   goes on to action 5 step 2 and sets event flag 0x7A (unless set). Walls do not stop it while it runs.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   goes on to action 5 step 2 and sets event flag 0x7A (unless set). Walls do not stop it while it runs. */
 void func_005D7F70(ActorD *a) {
     s32 slot;
 
@@ -63,14 +38,14 @@ void func_005D7F70(ActorD *a) {
         a->act[2]++; /* on to the next piece */
         a->motion = -1;
         a->visible = 1; /* drawn */
-        Enemy_SetSpawnSpot(a, 2, 1);
+        Enemy_SetSpawnSpot(a, 2);
         if (!(D_0048FFF8[0] & 8)) {
             EvFlag_PutAsOurs(0x43, 1);
         }
         request_spatial_actor_sound_bank12(a, 0x34, 0);
         Actor_ChangeMotionSlow(a, 0x19, 0.0f);
         a->contactFlags &= 0xFE;
-        Sound_StartFromBank(a, 0x4A, 1);
+        Attack_StartFromList(a, 0x4A, 1);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
@@ -93,10 +68,7 @@ void func_005D7F70(ActorD *a) {
    3 seconds. Pieces: 0 shows it in full colour, restores its health, marks its enemy set as alive, forgets its
    targets and sets a 3-second wait (180 sixtieths of a second, divided by gFrameStep so it counts down once a frame);
    1 counts the wait down, then goes for a target if it sees one (Scissortail_ReactToTarget) or picks its next step,
-   and notes in its enemy set that it is no longer hidden (told to the other players' machines).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   and notes in its enemy set that it is no longer hidden (told to the other players' machines). */
 void func_0062D980(ActorD *a) {
     s16 left;
     s32 slot;
@@ -107,11 +79,11 @@ void func_0062D980(ActorD *a) {
         a->visible = 1; /* drawn */
         Scissortail_StartMotion(a, 8);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
-        /* four of its one-byte records set to 0xFF, the game's "none" (what each holds is not known yet) */
-        a->unkCE6 = 0xFF;
-        a->unkCE5 = 0xFF;
-        a->unkCE4 = 0xFF;
-        a->unkCE7 = 0xFF;
+        /* full colour and fully solid */
+        a->color[2] = 0xFF;
+        a->color[1] = 0xFF;
+        a->color[0] = 0xFF;
+        a->color[3] = 0xFF;
         a->timer1 = 0xB4 / gFrameStep;
         a->hp = a->maxHp;
         Enemy_SendChangedMessage(a, 8);

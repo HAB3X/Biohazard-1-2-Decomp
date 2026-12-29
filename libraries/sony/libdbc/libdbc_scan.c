@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libdbc/ee_kernel_types.h"
 #include "sdk/libdbc/sif_rpc_types.h"
@@ -49,9 +48,7 @@ const char D_00223560[] = "libdbc: SifDmaAddr %08x\n";
 /* Starts libdbc, the layer under the controller, rumble and memory card libraries. The game's controller code calls it
    once at start-up (PADDeviceInit).
    Out: 1 when started (or already started), 0 on failure.
-   Name: Sony's, from Syphon Filter's decomp.
-   Games: Both games; File 2 also has its own copy in libdbc_2_f2.c.
-   Versions: Japanese. */
+   Name: Sony's, from Syphon Filter's decomp. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInit
 int sceDbcInit(void)  {
     SemaParam sp;

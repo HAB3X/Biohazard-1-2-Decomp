@@ -2,14 +2,11 @@
 /* BOTH GAMES | game > player > held_at_bone.c */
 /* A character caught and held up by an enemy.
 
-   How to read it: act[0] is the character's action (5 is "hurt by a strong hit"), act[1] the step of that action (4
+   How to read it: act[0] is the character's action (5 is being held by an enemy), act[1] the step of that action (4
    here) and act[2] how far through the step it is. The game calls the step's function once a frame. A "bone" is one
    joint of a model's skeleton; the held character is kept at one bone of the enemy, HOLD_BONE.
 
-   How the games differ: File 2 fixes the bone as number 20 and adds a sound.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 fixes the bone as number 20 and adds a sound. */
 
 #include "grabbed.h"
 #include "held_at_bone.h"
@@ -35,22 +32,17 @@
         7        get up, then finished (0xFF)
         8, 9     lie down for good, then die
         0xFF     finished: stand again
-   Name: worked out from what it does.
 
-   How the games differ: File 2 plays the character's sound 24 at each hurt, and sets one movement flag fewer.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 plays the character's sound 24 at each hurt, and sets one movement flag fewer. */
 void Char_HeldAtBone(DrawObjFull *o) {
     Vec3 to; /* where the enemy's grip is */
     Vec3 dir; /* the way from the character to the enemy */
     Enemy *by = NULL; /* the enemy that holds it */
     DrawObjFull *who; /* the enemy, as first looked up */
-    f32 near; /* how far from the enemy it is, as a share of 150 units (0 to 1) */
+    f32 far; /* how far from the enemy it is, as a share of 150 units (0 to 1) */
     u8 step = o->act[2]; /* the piece this frame began at, to see whether it changes */
 
-    /* For this frame: it moves as far as its animation does (flag 8); File 1 also makes it impossible to hit (flag
-       4). */
+    /* For this frame: it moves as far as its animation does (flag 8). In File 1 nobody pushes it either (flag 4). */
     o->moveFlags |= VER(0xC, 8);
     o->noHitTimer = NO_HIT_FOREVER;
     /* If it was just told to change its animation, the hold is over: stand again. */
@@ -131,12 +123,12 @@ void Char_HeldAtBone(DrawObjFull *o) {
         /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: the height is
            cleared through the list form, which keeps the three numbers where the original keeps them. */
         ((f32 *)&dir)[1] = 0.0f;
-        near = flAbs(flvecCalcLength((f32 *)&dir)) / 150.0f;
-        near = near > 1.0f ? 1.0f : near;
+        far = flAbs(flvecCalcLength((f32 *)&dir)) / 150.0f;
+        far = far > 1.0f ? 1.0f : far;
         flvecNormalize((f32 *)&dir);
         /* Blend two animations, "held from near" and "held from afar", by that distance. */
         Char_BlendTwoMotions(o, &gHeldAtBoneMotions[(u8)o->motionGroup * 4],
-                             &gHeldAtBoneMotions[(u8)o->motionGroup * 4 + 1], 1.0f - near);
+                             &gHeldAtBoneMotions[(u8)o->motionGroup * 4 + 1], 1.0f - far);
         /* Move towards the enemy's grip (the bone's place), keeping the character's own height. Each call moves it
            part of the way. */
         to.x = ACTOR_BONES(by)[HOLD_BONE]->world[3][0];
@@ -205,7 +197,7 @@ void Char_HeldAtBone(DrawObjFull *o) {
     case 8:
         /* Piece 8: lower the head to the ground and start the lying animation (0x1043). */
         o->act[2]++;
-        set_head_node_height_by_mode(o, 0);
+        Char_SetChestHeightByMode(o, 0);
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x1043, 0.0f, 10.0f);
         break;

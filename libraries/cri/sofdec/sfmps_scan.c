@@ -2,16 +2,10 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan.c */
 /* CRI Sofdec stream splitter: its buffers' flags, the system headers it has seen and the user data output.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mps_ob.h" /* Outbreak's layout */
 #include "cri/mcp.h"
-
-/* Outbreak's symbols for DW4's two system-header getters: its MPS_GetSysHd is DW4's MPS_GetSysHdOfKind, and its
-   MPS_GetLastSysHd is DW4's MPS_GetSysHd */
-int MPS_GetSysHdOfKind(MpsHn *mps, MpsSysHd *out, int kind) __asm__("MPS_GetSysHd");
-int MPS_GetSysHd(MpsHn *mps, MpsSysHd *out) __asm__("MPS_GetLastSysHd");
 
 enum {
     SFMPS_OUT_VIDEO = 0,
@@ -32,9 +26,7 @@ SfdRecSys *sfmps_GetHd(SfdPly *hn);
    end is reached), so the data can be in two pieces: it gives the first piece's address and length, and the total of
    both pieces. `limit` is taken in but not used.
    Runs while a movie plays (sfmps_DecodeSomeUnit).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_RingGetRead
 int sfmps_RingGetRead(SfdPly *hn, unsigned char **addr, int *len, int limit, int *total) {
     SfdBufStat stat;
@@ -54,9 +46,7 @@ int sfmps_RingGetRead(SfdPly *hn, unsigned char **addr, int *len, int limit, int
    nothing is listening), 0 when there was no room.
    Runs while a movie plays, as the splitter meets "other data" (sfmps_CopyPrvate).
    Name: CRI's, from Digimon World 4's decomp (Monster Hunter's symbol list, from another build of the library, names
-   the function at the same place sfmps_CopyUsrSj).
-   Games: Both games.
-   Versions: Japanese. */
+   the function at the same place sfmps_CopyUsrSj). */
 // src: DW4 src/cri/sfmps.c sfmps_PutUoch
 int sfmps_PutUoch(SfdPly *hn, int id, unsigned char *data, int len) {
     SfdUoch uoch;
@@ -90,9 +80,7 @@ int sfmps_PutUoch(SfdPly *hn, int id, unsigned char *data, int len) {
 /* Says whether all three of the splitter's output areas (sound, pictures, extra data) are marked as having their last
    data (1) or not (0).
    Runs while a movie plays (sfmps_ExecServerSub).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_GetTermDst
 int sfmps_GetTermDst(SfdPly *hn) {
     SfdTrnSlot *mps = &hn->trn[1];
@@ -108,9 +96,7 @@ int sfmps_GetTermDst(SfdPly *hn) {
 
 /* Marks the splitter's output areas as ready once its input area is marked ready and enough of the file has come in.
    Runs while a movie gets ready (sfmps_ProcPrep).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_ChkPrepFlg
 void sfmps_ChkPrepFlg(SfdPly *hn) {
     int in;
@@ -125,9 +111,7 @@ void sfmps_ChkPrepFlg(SfdPly *hn) {
 
 /* Says whether any of the splitter's three output areas is marked as ready (1) or not (0).
    Runs while a movie gets ready (sfmps_ChkPrepFlg).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_GetPrepDst
 int sfmps_GetPrepDst(SfdPly *hn) {
     SfdTrnSlot *mps = &hn->trn[1];
@@ -143,9 +127,7 @@ int sfmps_GetPrepDst(SfdPly *hn) {
 
 /* Sets the "ready" mark of the splitter's three output areas.
    Runs while a movie gets ready (sfmps_ChkPrepFlg).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_SetPrepDst
 void sfmps_SetPrepDst(SfdPly *hn, int value) {
     SfdTrnSlot *mps = &hn->trn[1];
@@ -158,9 +140,7 @@ void sfmps_SetPrepDst(SfdPly *hn, int value) {
 /* Gives the largest numbers of sound tracks and picture tracks that the file's own headers have announced so far,
    looking through the 3 kinds of header the format library keeps.
    Runs while a movie gets ready, and as the splitter meets picture data (sfmps_ProcPrep, sfmps_AutoVchPlay).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_GetStmNum
 void sfmps_GetStmNum(SfdPly *hn, int *audio, int *video) {
     MpsSysHd hd;
@@ -171,7 +151,7 @@ void sfmps_GetStmNum(SfdPly *hn, int *audio, int *video) {
     MpsHn *mps = prm->mps;
 
     do {
-        MPS_GetSysHdOfKind(mps, &hd, i++);
+        MPS_GetSysHd(mps, &hd, i++);
         if (hd.audioBound >= maxAudio) {
             maxAudio = hd.audioBound;
         }
@@ -190,9 +170,7 @@ void sfmps_GetStmNum(SfdPly *hn, int *audio, int *video) {
    record's part is marked finished (valid), or with no jump record, it does nothing.
    Runs while a movie plays, as the splitter meets a header (sfmps_DecodeOneUnit); it does nothing in either game, which
    give no jump record.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_SetMpsRaw
 void sfmps_SetMpsRaw(SfdPly *hn, MpsHn *mps, unsigned char *data, int len) {
     SfdRecSys *rec;
@@ -205,7 +183,7 @@ void sfmps_SetMpsRaw(SfdPly *hn, MpsHn *mps, unsigned char *data, int len) {
     if (rec == 0 || rec->valid != 0) {
         return;
     }
-    MPS_GetSysHd(mps, &sys);
+    MPS_GetLastSysHd(mps, &sys);
     n = len > 176 ? 176 : len;
     raw = &rec->syshd;
     if (sys.videoBound > 0) {
@@ -223,9 +201,7 @@ void sfmps_SetMpsRaw(SfdPly *hn, MpsHn *mps, unsigned char *data, int len) {
 /* Frees the splitter's file-format reader; a failure is reported as CRI's error 0xFF000D0A. Step 4 ("Destroy") of stage
    1's table.
    Runs when a movie player is freed (sfply_TrDestroy).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c SFMPS_Destroy
 void SFMPS_Destroy(SfdPly *hn) {
     if (sfmps_DestroySub(hn->trn[1].hn.mps->mps) != 0) {
@@ -236,9 +212,7 @@ void SFMPS_Destroy(SfdPly *hn) {
 /* Reads again, after a jump, the two file headers kept in the jump record. Out: 0, or CRI's error 0xFF000D0D when
    either cannot be read.
    Runs from SFMPS_Seek, which nothing in either game reaches.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_ReprocessHdr
 int sfmps_ReprocessHdr(SfdPly *hn, SfdMpsPrm *prm, SfdRecSys *rec) {
     int consumed;
@@ -258,9 +232,7 @@ int sfmps_ReprocessHdr(SfdPly *hn, SfdMpsPrm *prm, SfdRecSys *rec) {
    given when the player was made; if none, the input pipe's own size; if none, setting 22 (bytes to read first). The
    smaller of that and setting 22 is the amount needed. Out: 1 when enough, else 0.
    Runs while a movie gets ready (sfmps_ChkPrepFlg).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c sfmps_IsPrepEnd
 int sfmps_IsPrepEnd(SfdPly *hn, int ch) {
     int *cond = hn->cond;
@@ -284,9 +256,7 @@ int sfmps_IsPrepEnd(SfdPly *hn, int ch) {
 
 /* Counts one more file joined on in end-to-end play (the count SFMPS_GetConcatCnt reads).
    Runs while a movie plays, as the splitter steps over an end mark to the next joined file (sfmps_DecodeOneUnit).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 void sfmps_Concat(void *sfd) {
     SfdPly *hn = sfd;
 

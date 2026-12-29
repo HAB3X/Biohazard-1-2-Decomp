@@ -7,6 +7,7 @@
 #include "enemy_f2_steps.h"
 #include "row_views_f2.h"
 #include "effect.h"
+#include "room_objects.h"
 
 /* The model of a thing of the room. */
 typedef struct {
@@ -16,20 +17,22 @@ typedef struct {
     u8 dir;             /* 0x05 */
     u8 unk6[2];
     u8 step;            /* 0x08 */
-    u8 unk9[0x1E7];
+    u8 unk9[3];
+    s16 left;           /* 0x0C: frames left of the push */
+    u8 unkE[0x1E2];
     Vec3 drawnAt;       /* 0x1F0 */
     u8 unk1FC[4];
     Vec3 at;            /* 0x200 */
-    u8 unk20C[0x30];
+    u8 unk20C[0xC];
+    f32 moved;          /* 0x218: how far this push has moved it */
+    u8 unk21C[0x20];
     s32 flags;          /* 0x23C */
     u8 slot;            /* 0x240 */
 } PushedModel;
 
 extern DrawObjFull gPlayers[];
-extern PlayerWord D_47C8E8[];
 extern u8 gOptionsHalfRate[];
 extern RoomModelMats D_00470090;
-extern RoomObjRec gRoomObjects[];
 extern u32 D_0024AFCC;    /* how many players there are */
 extern f32 D_00729410[];    /* by character */
 extern PlayerByte D_47BD33[];
@@ -51,7 +54,7 @@ void Grid_BuildFootprintQuad();
 void Model_ClearSlotFlag();
 
 void RoomModel_UpdatePushed(PushedModel *t);
-void RoomModel_StepPushed(ActorF2 *t, RoomObjRec *s);
+void RoomModel_StepPushed(PushedModel *t, RoomExtraSlot *s);
 void ModelTask_MoveByKeys(SwayTask *t);
 
 #endif

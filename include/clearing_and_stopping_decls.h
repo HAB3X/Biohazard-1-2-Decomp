@@ -4,7 +4,6 @@
 
 #include "common.h"
 
-extern u8 ParseCk_ret[4];
 extern s8 ParseReq;
 extern s8 ParseReq;
 

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > room_light_fade_task_f1_decls.h */
+/* FILE 1 ONLY | include > room_light_fade_task_f1_decls.h */
 #ifndef ROOM_LIGHT_FADE_TASK_F1_DECLS_H
 #define ROOM_LIGHT_FADE_TASK_F1_DECLS_H
 
@@ -11,7 +11,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x30];
-    f32 range;          /* 0x30 */
+    f32 falloff;        /* 0x30: 0 is off */
 } FadeLight;
 
 typedef struct LightFadeTask {

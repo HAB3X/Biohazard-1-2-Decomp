@@ -3,10 +3,7 @@
    6 of action 1 (motions 6 and 7).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -31,12 +28,9 @@ void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 /* Action 4 (down), step 1: the licker gets back up after lying on the floor (step 3). It runs every frame of the
    step; you see it rise (its getting-up motion, 0x2A), then go on to its next move. Nothing can hit it meanwhile. As
    it starts it is made whole again: full health if it had none, its knock-down count back to 0, the get-up timer of
-   its enemy set stopped, and its set no longer marked dead.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   its enemy set stopped, and its set no longer marked dead. */
 void Licker_ReviveA(Thing *o) {
-    o->moveFlags |= 4; /* for this frame: nothing can hit it */
+    o->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
@@ -57,12 +51,9 @@ void Licker_ReviveA(Thing *o) {
 }
 
 /* Action 4 (down), step 5: as Licker_ReviveA, for a licker lying on its other side (step 7): its getting-up motion
-   is 0x2E.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   is 0x2E. */
 void Licker_ReviveB(Thing *o) {
-    o->moveFlags |= 4; /* for this frame: nothing can hit it */
+    o->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
@@ -84,14 +75,11 @@ void Licker_ReviveB(Thing *o) {
 
 /* Action 4 (down), step 2: the licker collapses dead (it fell with no health left). It runs every frame of the
    step; you see it slump (its dying motion, 0x2B) and nothing can hit or aim at it. When the motion ends: a licker
-   whose enemy set comes back elsewhere later (respawn 1) fades away (step 8); any other lies there (step 3).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   whose enemy set comes back elsewhere later (respawn 1) fades away (step 8); any other lies there (step 3). */
 void Licker_CollapseA(Thing *o) {
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     o->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    o->moveFlags |= 4; /* for this frame: nothing can hit it */
+    o->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
@@ -110,14 +98,11 @@ void Licker_CollapseA(Thing *o) {
 }
 
 /* Action 4 (down), step 6: as Licker_CollapseA, for a licker falling on its other side: its dying motion is 0x2F,
-   and a licker that does not come back lies on its other side (step 7).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   and a licker that does not come back lies on its other side (step 7). */
 void Licker_CollapseB(Thing *o) {
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     o->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    o->moveFlags |= 4; /* for this frame: nothing can hit it */
+    o->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
@@ -139,10 +124,7 @@ void Licker_CollapseB(Thing *o) {
    crawl toward you in its walking motion (6). It heads for the next point of its chase route (points the game lays
    between it and the target), steering clear of edges and walls, until its time (timer1) runs out or the target is
    nearer than 130 game units. Then it picks its next move. Pieces 10 and 11 first stand it up from its resting crouch
-   (Licker_LeaveRestingPoseStep).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (Licker_LeaveRestingPoseStep). */
 void Licker_ChaseWithMotion6(Thing *o) {
     s16 t;
 
@@ -184,10 +166,7 @@ void Licker_ChaseWithMotion6(Thing *o) {
 }
 
 /* Action 1 (moving about), step 6: the licker runs after its target. As the walking chase (step 5), with its running
-   motion (7), its running turn speed (turnSpeed2) and its running speed.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   motion (7), its running turn speed (turnSpeed2) and its running speed. */
 void Licker_ChaseWithMotion7(Thing *o) {
     s16 t;
 

@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > dog > dog_leap_attack_step_f1.c */
-/* The dog, File 1: its leaping attack.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The dog, File 1: its leaping attack. */
 
 #include "common.h"
 #include "ver.h"
@@ -25,16 +22,12 @@
    In: enemy, the dog. Out: nothing. Without a target, nothing happens.
 
    The pieces, in the order the step runs them:
-        0       its bite can hurt; start the leap animation (0x14) with sound 8 of its sound set
+        0       its bite can hurt; start the leap animation (0x14) with attack 8 of its list
         1       the leap. Once it is over 122 game units off the floor: touching a character, bounce off them (piece 2);
                 a wall within 120 game units, bounce off it (piece 3). If the animation ends first: a miss (piece 10)
-        2, 3    the bounce (animation 0xC), sinking back to the floor; in piece 2 nothing can hit it
+        2, 3    the bounce (animation 0xC), sinking back to the floor; in piece 2 nobody pushes it
         4, 5    land (animation 0x15); then rush at the target again (action 1, step 5)
-        10, 11  the landing after a miss; then rush at the target again
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+        10, 11  the landing after a miss; then rush at the target again */
 void Dog_LeapAttackStep(Thing *enemy) {
     DogLeapView *t = (DogLeapView *)enemy;
     Vec3 push;
@@ -51,45 +44,45 @@ void Dog_LeapAttackStep(Thing *enemy) {
     switch (t->e.act[2]) {
     case 0:
         t->e.act[2]++;
-        t->hitOff &= ~1;
+        t->e.contactFlags &= ~1;
         Dog_ChangeMotion((Thing *)t, 0x14, 0.0f);
-        Sound_StartFromBank((SndOwner *)t, 8, 1);
+        Attack_StartFromList((SndOwner *)t, 8, 1);
         break;
     case 1:
         floorY = t->e.floorY;
         boneY = ((FlBone **)((Slot1468 *)t->e.model)->blockTable)[2]->world[3][1];
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->e.act[2] = 10;
-        } else if (boneY - floorY > 122.0f) {
+        } else if (boneY - floorY > DOG_LEAP_HEIGHT) {
             if (Enemy_HasTouchedCharacter((Thing *)t)) {
                 /* The bounce off a character: its bite stops hurting; it is put just short of the target, turned half
                    round, and set to sink to the floor over 36 / frame step frames (18 frames, about two thirds of a
                    second, at the normal 30 a second). */
                 push = gDogBounceOffset;
                 t->e.act[2] = 2;
-                t->hitOff |= 1;
+                t->e.contactFlags |= 1;
                 flvecRotY(&push.x, kTwoPi * (f32)(s32)(u16)t->e.rot[1] / 65536.0f);
                 t->e.pos[0] = target->pos[0] + push.x;
                 t->e.pos[1] = boneY;
                 t->e.pos[2] = target->pos[2] + push.z;
                 t->e.rot[1] += -0x8000;
-                t->dropStepY = (f32)gFrameStep * ((122.0f - (t->e.pos[1] - floorY)) / 36.0f);
+                t->dropStepY = (f32)gFrameStep * ((DOG_LEAP_HEIGHT - (t->e.pos[1] - floorY)) / DOG_SINK_FRAMES);
                 if (t->dropStepY > 0.0f) {
                     t->dropStepY = 0.0f;
                 }
-                t->pushActive = 1;
+                t->e.skipRootMotion = 1;
                 t->e.moveFlags |= 4;
                 Dog_ChangeMotion((Thing *)t, 0xC, 0.0f);
             } else if (Dog_IsPathBlocked((Thing *)t, 120.0f)) {
                 t->e.act[2] = 3;
-                t->hitOff |= 1;
+                t->e.contactFlags |= 1;
                 t->e.rot[1] += -0x8000;
                 t->e.pos[1] = boneY;
-                t->dropStepY = (f32)gFrameStep * ((122.0f - (t->e.pos[1] - floorY)) / 36.0f);
+                t->dropStepY = (f32)gFrameStep * ((DOG_LEAP_HEIGHT - (t->e.pos[1] - floorY)) / DOG_SINK_FRAMES);
                 if (t->dropStepY > 0.0f) {
                     t->dropStepY = 0.0f;
                 }
-                t->pushActive = 1;
+                t->e.skipRootMotion = 1;
                 Dog_ChangeMotion((Thing *)t, 0xC, 0.0f);
             }
         }
@@ -129,7 +122,7 @@ void Dog_LeapAttackStep(Thing *enemy) {
         groundY = t->e.floorY;
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->e.pos[1] = groundY;
-            t->hitOff |= 1;
+            t->e.contactFlags |= 1;
             Dog_StartAction((Thing *)t, 1, 5);
         }
         if (t->e.pos[1] < groundY) {

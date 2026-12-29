@@ -50,13 +50,13 @@ typedef struct {
     s32 dir;            /* 0x234 */
 } ForwardPiece;
 
-extern ForwardBurst D_006D7D20[];
-extern u8 D_00363950[];
+extern ForwardBurst gForwardBursts[];
+extern u8 gEffectData[];
 
 u16 random_number(s32 n);
 Obj250L *Effect_AllocForId();
 void Effect_SelectVariant();
-void func_0055F560();
+void Effect_RunFragmentStep();
 void Actor_DrawByKind();
 void Mtx_RotAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 Obj250L *Effect_SpawnStandard();

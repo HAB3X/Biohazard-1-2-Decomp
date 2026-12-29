@@ -6,10 +6,7 @@
 #include "sound_with_effect_tasks_f2.h"
 
 /* Starts a task for each row of a table: a sound at a stage of an effect, or when it drops. A row of kind 0xFF ends it.
-   Runs when Task_StartRoomSoundA, Task_StartRoomSoundB, Task_StartRoomSounds and 1 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Task_StartRoomSoundA, Task_StartRoomSoundB, Task_StartRoomSounds and 1 more call it. */
 void Sound_StartEffectTasks(SoundRow *row) {
     SoundTask *t;
 

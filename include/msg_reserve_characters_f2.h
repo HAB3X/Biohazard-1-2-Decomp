@@ -57,7 +57,7 @@ extern s8 gMsgTakenCount;
 
 void configure_scene_actor();
 void Msg_SetCharacterLists(void *src, s8 n);
-DrawObjFull *Players_FindFreeSlot();
+DrawObjFull *Msg_FindFreeCharacter();
 
 void Msg_ReserveCharacters(void);
 

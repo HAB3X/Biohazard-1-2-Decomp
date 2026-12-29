@@ -25,11 +25,7 @@
 /* Works out the step a frame that brings a character to a place over a number of frames. A place more than 500 game
    units away is jumped to at once (the step is then 0).
    When the game runs it: when a push starts (Char_SetUpPush).
-   In: o; to, the place; step, filled with the step; frames. Out: the step.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o; to, the place; step, filled with the step; frames. Out: the step. */
 void Char_GetStepTo(DrawObjFull *o, f32 *to, f32 *step, u32 frames) {
     f32 d[3];
 

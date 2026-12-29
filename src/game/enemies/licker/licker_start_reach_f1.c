@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > enemies > licker > licker_start_reach_f1.c */
 /* How File 1's licker (enemy type 0) starts the leap that reaches for its goal. File 2 has its own copy in
-   licker_start_reach_f2.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+   licker_start_reach_f2.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -13,15 +11,13 @@
 #include "licker_start_reach_f1_decls.h"
 
 
-/* Starts the licker's leap toward `goal`: the farther the goal, the faster (up to 600 game units). A level way starts
-   motion 0x1A, straight up or down motion 0x1B, and a slope between them mixes the two by how steep it is.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Starts the licker's reach toward `goal`: the farther the goal, the more it stretches (leapScale, up to 600 game
+   units). A level way starts motion 0x1A, straight up or down motion 0x1B, and a slope between them mixes the two by
+   how steep it is. */
 void Licker_StartReach(LickerLeapView *t, f32 *goal) {
     s16 pitch = 0;
     s16 ang[4];
-    Vec3 targetPos;
+    Vec3 from;
     Vec3 dir;
     Vec3 up = D_006DBD60;
     Vec3 off = D_006DBD70;
@@ -34,19 +30,19 @@ void Licker_StartReach(LickerLeapView *t, f32 *goal) {
 
     switch (t->e.posture) {
     case 0:
-        Vec3_Add(&targetPos.x, t->e.pos, &off.x);
+        Vec3_Add(&from.x, t->e.pos, &off.x);
         break;
     case 1:
         Vec3_Scale(&off.x, t->normal, 50.0f);
-        Vec3_Add(&targetPos.x, t->e.pos, &off.x);
+        Vec3_Add(&from.x, t->e.pos, &off.x);
         break;
     case 2:
-        Vec3_Sub(&targetPos.x, t->e.pos, &off.x);
+        Vec3_Sub(&from.x, t->e.pos, &off.x);
         break;
     }
-    Geom_PitchAndHeadingTo(ang, goal, &targetPos.x);
-    dist = flvecCalcDistance(goal, &targetPos.x);
-    PointToPoint(&dir.x, goal, &targetPos.x);
+    Geom_PitchAndHeadingTo(ang, goal, &from.x);
+    dist = flvecCalcDistance(goal, &from.x);
+    PointToPoint(&dir.x, goal, &from.x);
     dist += 100.0f;
     if (dist > 600.0f) {
         t->leapScale = D_00239E84;

@@ -1,11 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > stream joint > sj_mem_0_SJMEM_Finish.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/sj_mem.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. Their names are the ones Outbreak's lists use. The donor
+   file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/sj_err.h"
@@ -33,9 +31,7 @@ extern SJMEM_OBJ sjmem_obj[SJMEM_MAX_OBJ];
 
 /* Counts one user of the fixed-memory pipes out; the last one clears all the records.
    Name: CRI's, from Monster Hunter's symbol list. Runs when the sound library (ADXT_Finish) or the movie library
-   (mwPlyFinishSfdFx) shuts down.
-   Games: Both games.
-   Versions: Japanese. */
+   (mwPlyFinishSfdFx) shuts down. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Finish
 void SJMEM_Finish()  {
     if (--sjmem_init_cnt == 0) {

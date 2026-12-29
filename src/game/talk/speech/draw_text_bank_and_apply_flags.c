@@ -1,7 +1,5 @@
 /* BOTH GAMES | game > talk > speech > draw_text_bank_and_apply_flags.c */
-/* GAME.BIN: showing a text bank entry and applying its room script flags.
-   Games: Both games.
-   Versions: Japanese. */
+/* GAME.BIN: showing a text bank entry and applying its room script flags. */
 
 #include "common.h"
 #include "ver.h"
@@ -21,10 +19,7 @@ s32 *draw_text_bank_entries(TextBankParams *p, s32 f);
    the screen. The bank mode a is where the text comes from: 0 the message pack (gMsgPack), 1 the main load buffer,
    2 one interaction prompt. The lines go 22 (0x16) pixels apart at size setting 24 (0x18); e goes in the draw's
    colour place (the timed-text tasks pass their line's time there), and layer f is passed on to each line. The
-   timed-text tasks call it when their line comes up.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   timed-text tasks call it when their line comes up. */
 void Text_DrawBankAndApplyFlags(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) {
     TextBankParams p;
 

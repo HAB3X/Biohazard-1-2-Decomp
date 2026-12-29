@@ -4,9 +4,4 @@
 
 #include "common.h"
 
-typedef struct {
-    s16 hp;
-    u8 pad2[0x60 - 2];
-} CatSetHealth;
-
 #endif

@@ -1,12 +1,8 @@
 /* FILE 1 ONLY | game > enemies > scissortail > scissortail_sent_pose_f1.c */
-/* GAME.BIN: what interrupts and dispatches the players' actions, enemies that hide or take over a pose from another
-   player, enemy routes between rooms, two waiting screens, effects and loading.
+/* The File 1 scissortail (type 36), online: gliding to the place another player's machine sent.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -30,21 +26,18 @@ void Scissortail_StartMotion(Thing *t, s32 id);
 /* Online: whether the scissortail can glide to the place and heading another player's console sent for it, so it
    looks the same on every screen. The shared slide code asks it through its table of enemy handlers
    (enemy_handlers_f1.c) when such a message comes. It can when it is on the floor (posture, the byte at 0xBA3, 0),
-   slides are not blocked (slideBlock, 0xCCB, 0), a place was sent (hasSaved 1) for one of its moving-about steps 0 to
+   slides are not blocked (slideBlock, 0xCCB, 0), a place was sent (savedAct 1) for one of its moving-about steps 0 to
    11 (the walking, turning and chasing steps; the later steps change surface, hide or glide already), and the place
    is less than 500 game units away. It keeps the way there (toTarget), the turn (turnError) and whether it is more
-   than 200 game units away (farBand: then it runs). Returns 1 when it can, else 0.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   than 200 game units away (farBand: then it runs). Returns 1 when it can, else 0. */
 s32 Scissortail_CanGlideToSentPose(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
 
-    if (FIELD(t, u8, VER(0xBA3, 0xBBB)) == 0) {
-        if (FIELD(t, u8, VER(0xCCB, 0xCE3)) == 0) {
-            if (t->hasSaved == 1) {
-                switch (t->savedKind) {
+    if (FIELD(t, u8, ENM_VER(0xBA3, 0xBBB)) == 0) {
+        if (FIELD(t, u8, ENM_VER(0xCCB, 0xCE3)) == 0) {
+            if (t->savedAct == 1) {
+                switch (t->savedStep) {
                 case 0:
                 case 1:
                 case 2:
@@ -82,12 +75,10 @@ s32 Scissortail_CanGlideToSentPose(SavedTargetThing *t) {
    equal part of the way each frame in its walking motion (8), or its running motion (9) when the slide is long
    (slideRun, set from Scissortail_CanGlideToSentPose's farBand: over 200 game units). Then it takes the sent place,
    heading, action and timers.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Scissortail_GlideToSentPose(Thing *t) {
 
-    t->moveFlags = 5; /* for this frame: walls do not stop it (1), nothing can hit it (4) */
+    t->moveFlags = 5; /* for this frame: walls do not stop it (1), nobody pushes it (4) */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:

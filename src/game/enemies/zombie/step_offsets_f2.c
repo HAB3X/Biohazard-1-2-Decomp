@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | game > enemies > zombie > step_offsets_f2.c */
-/* Position offsets of the three grabs and the step back.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The zombie's small tables in File 2: its first lying motions, where it stands to its victim in the three grabs, the
+   step back, the frames that count in a motion, how long it waits, its walking speeds and its patrol motions. */
 #include "common.h"
 
 /* The local offset used while the zombie moves toward a route point. */

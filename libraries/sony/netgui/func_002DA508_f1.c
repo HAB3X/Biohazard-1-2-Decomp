@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DA508.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese; the USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/types_5.h"
 
 extern char *strcpy(char *, const char *);
@@ -20,9 +19,7 @@ extern NetcnfifRequest buf;
 /* Asks the network settings driver to save a new connection setting. The settings screens call it when the player
    saves a new connection. In: `fname`, the settings file; `type`, the kind; `name`, the setting's name. Out: the
    request's result.
-   Name: from Monster Hunter's symbol table.
-   Games: File 1 only.
-   Versions: Japanese; the USA release also has it. */
+   Name: from Monster Hunter's symbol table. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifAddEntry.c sceNetcnfifAddEntry
 s32 sceNetcnfifAddEntry(char *fname, s32 type, char *name) {
     NetcnfifRequest *entry;

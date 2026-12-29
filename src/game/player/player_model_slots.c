@@ -1,10 +1,7 @@
 /* BOTH GAMES | game > player > player_model_slots.c */
 /* Setting up a player character when its model is loaded into a room: its model slot, health, size, speeds and
    animations; resetting its progress at a new game; and working out its condition (FINE, CAUTION or DANGER, as the
-   status screen shows it) from its health. D_0070E4D0's slots say which character (and detail) each model slot has.
-
-   Games: Both games.
-   Versions: Japanese. */
+   status screen shows it) from its health. D_0070E4D0's slots say which character (and detail) each model slot has. */
 
 #define D_0023AE88_IS_ARRAY
 #include "common.h"
@@ -40,11 +37,7 @@ s32 Player_SetHealthClass(DrawObjFull *obj);
 /* Resets one player character for a new game: its chance of a critical hit from its character's table
    (D_00712280), its virus gauge and two of its three virus holds (things that stop the gauge for a while) to 0, its
    two frame counters at 0xD28 and 0xD2C to -1 (stopped; what they time is not known yet), and, offline, its computer
-   partner's thinking (Partner_ResetBrain). Players_ResetAllProgress (player_15.c) calls it for every player slot.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   partner's thinking (Partner_ResetBrain). Players_ResetAllProgress (player_15.c) calls it for every player slot. */
 void Player_ResetProgress(DrawObjFull *obj) {
     if (obj->active != 0) {
         obj->unkD2C = -1;
@@ -68,15 +61,12 @@ void Player_ResetProgress(DrawObjFull *obj) {
    item carried over from the saved player records (D_002FC4D0) when the carry-over byte D_002F88D0[0] is set (where it
    comes from is not shown here); 5 the condition, animations and pushes; 6 the leg placing
    and weight.
-   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
+
    Code note: match: (kept this way to rebuild the original exactly) the part loop counts with an unsigned number, and
    groups of three and four numbers are copied whole.
 
    How the games differ: File 2 scales the health by the difficulty in one mode (get_session_mode_byte() 1), has no
-   unkB9A, and sets two bone numbers (0xB and the look bone 0x15) and its push slide.
-
-   Games: Both games.
-   Versions: Japanese. */
+   unkB9A, and sets two bone numbers (0xB and the look bone 0x15) and its push slide. */
 void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
     u8 slot = obj->kind;
     f32 *p;
@@ -95,14 +85,14 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
         obj->unk30 = obj->character;
         /* 2: every part shows; an NPC model hides the parts its table names */
         for (i = 0; i < ((Slot1468 *)obj->model)->nparts; i++) {
-            obj->unkF4[i] = 1;
+            obj->partShown[i] = 1;
         }
         if (obj->form != 1) {
             obj->partShown[1] = 0;
             if (obj->npcModel != 0) {
                 for (k = 0; k < 32; k++) {
                     if ((1 << k) & gNpcModelTable[obj->npcModel - 1].hidden) {
-                        obj->unkF4[k] = 0;
+                        obj->partShown[k] = 0;
                     }
                 }
             }
@@ -113,26 +103,26 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
         } else {
             obj->motionGroup = D_0023AE78[obj->character];
 #ifdef VERSION_F2 /* File 2 has no unkB9A, and its difficulty scales the health */
-            obj->maxHp = D_006E6ED0[obj->character];
+            obj->maxHp = gCharacterMaxHealth[obj->character];
             if (get_session_mode_byte() == 1) {
-                obj->maxHp = obj->maxHp * D_00728450[D_002F88D0[1] & 3];
+                obj->maxHp = obj->maxHp * gDifficultyHealthScale[D_002F88D0[1] & 3];
             }
             obj->hp = obj->maxHp;
 #else
             obj->unkB9A = D_0023AE80[obj->character];
-            obj->hp = D_006E6ED0[obj->character];
-            obj->maxHp = D_006E6ED0[obj->character];
+            obj->hp = gCharacterMaxHealth[obj->character];
+            obj->maxHp = gCharacterMaxHealth[obj->character];
 #endif
             *(Vec3w *)obj->scale = *(Vec3w *)gCharacterScales[obj->character];
-            obj->gravity = D_006E6D10[obj->character];
+            obj->heightOffset = gCharacterHeightOffset[obj->character];
             obj->damageScale = 1.0f;
             obj->walkScale = 1.0f;
         }
         /* 4: carry over health, condition and the item in hand (from D_002FC4D0) */
         if (D_002F88D0[0] != 0) {
-            obj->hp = D_002FC4D0[obj->kind].unkA;
-            obj->condition = D_002FC4D0[obj->kind].unkD;
-            obj->handItem = D_002FC4D0[obj->kind].unk2E;
+            obj->hp = D_002FC4D0[obj->kind].hp;
+            obj->condition = D_002FC4D0[obj->kind].condition;
+            obj->handItem = D_002FC4D0[obj->kind].handItem;
             obj->weaponKind = Char_GetHeldWeaponKind(obj);
         }
 #ifdef VERSION_F2
@@ -146,10 +136,10 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
         obj->forward[1] = 0;
         obj->forward[2] = 0;
         obj->motions[0] = D_004BBA40;
-        obj->motions[1] = (u8)obj->motionGroup != 0 ? D_004B7BA0 : D_004B9AF0;
+        obj->motions[1] = (u8)obj->motionGroup != 0 ? gSharedMotionSet : gPlayerMotionSet;
         obj->motions[2] = gCharacterMotionSets[obj->character];
         obj->motions2[0] = D_004BBA40;
-        obj->motions2[1] = (u8)obj->motionGroup != 0 ? D_004B7BA0 : D_004B9AF0;
+        obj->motions2[1] = (u8)obj->motionGroup != 0 ? gSharedMotionSet : gPlayerMotionSet;
         obj->motions2[2] = gCharacterMotionSets[obj->character];
         obj->layerCount = 5;
         obj->pushLocal[2] = 0;
@@ -159,15 +149,15 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
         obj->pushWorld[1] = 0;
         obj->pushWorld[0] = 0;
         obj->moveScale = 1.0f;
-        /* its drawing set-up by character: its shadow (D_006E7C30), its look (D_006E7C50), its lighting (D_0023AE88)
-           and its animation table (D_006E7C70) */
-        obj->unk1A8 = (s32)D_006E7C30[obj->character];
+        /* its drawing set-up by character: its shadow (D_006E7C30), its sphere (D_006E7C50), its lighting
+           (D_0023AE88) and its hit shapes (D_006E7C70) */
+        obj->shadowDef = (void *)D_006E7C30[obj->character];
         p = *D_006E7C50[obj->character];
-        *(Vec4f *)obj->unk1AC = *(Vec4f *)p;
-        *(Vec4f *)obj->unk1BC = *(Vec4f *)obj->unk1AC;
-        obj->unkCB8 = (s32)*D_006E7C50[obj->character];
+        *(Vec4f *)obj->sphere = *(Vec4f *)p;
+        *(Vec4f *)obj->prevSphere = *(Vec4f *)obj->sphere;
+        obj->sphereGoal = (f32 *)*D_006E7C50[obj->character];
         obj->unkAB0 = D_0023AE88[0];
-        obj->unk1D8 = *D_006E7C70[obj->character];
+        obj->hitShape = (void *)*D_006E7C70[obj->character];
         obj->unk1DC = obj->unkAEC;
         obj->pushTime = 0;
 #ifdef VERSION_F2
@@ -203,15 +193,10 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
 }
 
 /* Works out a person's condition, the word the status screen shows: status bit 8 (dying) gives 3, the dying condition
-   (it has no name in the code yet); status bit 2 (poisoned) gives DANGER; else the health in percent gives FINE at 50%
-   or more, CAUTION at 25% or more, and DANGER below (the two thresholds are D_006E6EE0's first two numbers, 50 and 25
-   in File 1). Monsters (types above NPC) are left alone. Runs whenever health changes (hurt.c, a healing item,
-   set-up).
-   Always returns 0.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (it has no name in the code yet); status bit 2 (bleeding) gives DANGER; else the health in percent gives FINE at 50%
+   or more, CAUTION at 25% or more, and DANGER below (the two thresholds are gConditionLimits's first two numbers, 50
+   and 25 in File 1). Monsters (types above NPC) are left alone. Runs whenever health changes (hurt.c, a healing item,
+   set-up). Always returns 0. */
 s32 Player_SetHealthClass(DrawObjFull *obj) {
     u8 i;
     f32 r;
@@ -229,7 +214,7 @@ s32 Player_SetHealthClass(DrawObjFull *obj) {
     }
     r = 100.0f * obj->hp / obj->maxHp;
     for (i = 0; i < 2; i++) {
-        if (!(r < D_006E6EE0[i])) {
+        if (!(r < gConditionLimits[i])) {
             obj->condition = i;
             return 0;
         }

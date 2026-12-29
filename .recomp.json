@@ -6,13 +6,22 @@
   "system": "PS2",
   "type": "decomp",
   "status": "in-progress",
-  "approach": "Matching decompilation of Biohazard Outbreak File 1 and File 2: C that the original compiler turns back into the original bytes, checked by a full build of both games.",
+  "approach": "Matching decompilation of Biohazard Outbreak File 1 and File 2: C that the original compiler turns back into the original bytes. A full build checks both Japanese games; the same C is linked and compared function by function against the US and PAL discs.",
   "original": [
     {"region": "Japan", "serial": "SLPM-65428"},
-    {"region": "Japan", "serial": "SLPM-65692"}
+    {"region": "Japan", "serial": "SLPM-65692"},
+    {"region": "USA", "revision": "2.00", "serial": "SLUS-20765"},
+    {"region": "USA", "serial": "SLUS-20984"},
+    {"region": "Europe", "serial": "SLES-51589"},
+    {"region": "Europe", "serial": "SLES-53319"},
+    {"region": "USA", "revision": "1.01", "serial": "SLUS-20765"}
   ],
   "maintainers": [
     {"name": "HAB3X", "link": "https://github.com/HAB3X"}
   ],
-  "help": ["Matching the functions that are still open"]
+  "help": [
+    "Naming and explaining functions and records",
+    "Tidying matched code: struct members and plain control flow instead of casts and gotos",
+    "Matching the US and PAL functions that have no C yet"
+  ]
 }

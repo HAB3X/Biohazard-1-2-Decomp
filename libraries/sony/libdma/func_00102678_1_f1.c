@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/libdma/func_00102678.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 int sceDevVu1Sync(void);
 void sceDevVu1Exec(unsigned short addr);
@@ -15,9 +14,7 @@ unsigned short read_VU_resume_address(void);
    from Sony's library: no code in the game calls it. Out: 1 when it was stopped and has been started again, 0 when it
    was not stopped.
    Name: worked out from what it does (first given by a fan's label list): it starts the unit again when its status is
-   1, 2 or 3.
-   Games: File 1 only.
-   Versions: Japanese. */
+   1, 2 or 3. */
 // src: PES6 src/sdk/libdma/func_00102678.c func_00102678
 int resume_VU1_on_status_1_to_3(void) {
     int resumed = 0;

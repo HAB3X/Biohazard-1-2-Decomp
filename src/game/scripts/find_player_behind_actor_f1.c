@@ -1,7 +1,5 @@
 /* FILE 1 ONLY | game > scripts > find_player_behind_actor_f1.c */
-/* GAME.BIN, File 1: finding a player behind an actor, within 500 game units.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* GAME.BIN, File 1: finding a player behind an actor, within 500 game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,9 +15,7 @@ extern u8 gPlayers[];
    and back. Returns that player's number, or -1 when none is behind. (The 0x14 handed to the notice test is not read
    by it.)
    File 1's scripted actor that picks its next action by dice (func_006D3A80, scripts_f1.c) asks it: you see that
-   actor turn on a player who is behind it. Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   actor turn on a player who is behind it. */
 s8 Actor_FindPlayerBehind(Thing *t) {
     u8 *p = gPlayers;
 

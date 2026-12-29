@@ -33,7 +33,7 @@ void Crow_RoamFlyStep(Thing *t);
 /* After a hit. */
 void Crow_TakeOffAfterHitStep(Thing *t);
 void Crow_HurtAndTakeOffStep(Thing *t);
-void tick_variant_e_stand_sequence(DrawObjFull *o);
+void Crow_StepLieDownSequence(DrawObjFull *o);
 void Crow_DropToFloorAfterHit(Thing *t);
 
 /* Waiting. */
@@ -48,7 +48,7 @@ void Crow_AttackF2(Thing *t);
 void Crow_RunHurtAction(Thing *t);
 void Crow_Down(Thing *t);
 void Crow_Waiting(Thing *t);
-void func_005B96A0(Thing *t);
+void Crow_RunAppearAction(Thing *t);
 
 /* Moving and attacking. */
 void Crow_MoveStep0F2(Thing *t);

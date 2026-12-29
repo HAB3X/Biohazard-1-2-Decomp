@@ -1,16 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > system > svm_2.c */
-/* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/svm.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* CRI SVM, the server manager: clearing its records and setting the game's own functions.
+   From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
+   src/anniversary/cri/libadxe/svm.c. The words these comments use are explained in libraries/README.md. */
 
-#define svm_error_callback svm_err_func
-#define svm_lock_callback svm_lock_func
-#define svm_test_and_set_callback svm_tas_fptr
-#define svm_unlock_callback svm_unlock_func
 #include "cri/common_11.h"
 #include "cri/cri_mw.h"
 #include "cri/svm_2.h"
@@ -40,23 +33,23 @@ extern Sint32 svm_svr_exec_flag[8];
 
 #if defined(TARGET_PS2)
 
-extern Sint32 (*svm_test_and_set_callback)();
+extern Sint32 (*svm_tas_fptr)();
 
-extern SVMErrorCallback svm_error_callback;
+extern SVMErrorCallback svm_err_func;
 
-extern SVMLockCallback svm_unlock_callback;
+extern SVMLockCallback svm_unlock_func;
 
-extern SVMLockCallback svm_lock_callback;
+extern SVMLockCallback svm_lock_func;
 
 #else
 
-extern Sint32 (*svm_test_and_set_callback)();
+extern Sint32 (*svm_tas_fptr)();
 
-extern SVMErrorCallback svm_error_callback;
+extern SVMErrorCallback svm_err_func;
 
-extern SVMLockCallback svm_unlock_callback;
+extern SVMLockCallback svm_unlock_func;
 
-extern SVMLockCallback svm_lock_callback;
+extern SVMLockCallback svm_lock_func;
 
 #endif
 
@@ -76,17 +69,15 @@ void SVM_SetCbUnlock(void (*func)(void*), void* object);
    Only the first 6 of the 8 round counts are cleared (loop below); the counts of kinds 6 and 7 keep their values.
    The original code does this; why is not known.
    Name: from Street Fighter III 3rd Strike's decomp (CRI's own name). SVM_Init calls it when CRI's libraries start,
-   and SVM_Finish when the last user shuts them down.
-   Games: Both games.
-   Versions: Japanese. */
+   and SVM_Finish when the last user shuts them down. */
 // src: SF3 src/anniversary/cri/libadxe/svm.c svm_reset_variable
 void svm_reset_variable()  {
     Sint32 i;
     Sint32* exec_cnt_ptr;
 
     memset(svm_svr_exec_flag, 0, sizeof(svm_svr_exec_flag));
-    memset(&svm_lock_callback, 0, sizeof(SVMLockCallback));
-    memset(&svm_unlock_callback, 0, sizeof(SVMLockCallback));
+    memset(&svm_lock_func, 0, sizeof(SVMLockCallback));
+    memset(&svm_unlock_func, 0, sizeof(SVMLockCallback));
 
     exec_cnt_ptr = svm_exec_cnt;
 
@@ -95,33 +86,29 @@ void svm_reset_variable()  {
         *exec_cnt_ptr++ = 0;
     }
 
-    svm_test_and_set_callback = NULL;
+    svm_tas_fptr = NULL;
 }
 
 /* Counts one user of the round-and-lock part out. When the last one leaves, its records are cleared, the error
-   function included.
-   Games: Both games.
-   Versions: Japanese. */
+   function included. */
 // src: SF3 src/anniversary/cri/libadxe/svm.c SVM_Finish
 void SVM_Finish()  {
     svm_init_level -= 1;
 
     if (svm_init_level == 0) {
         svm_reset_variable();
-        memset(&svm_error_callback, 0, sizeof(SVMErrorCallback));
+        memset(&svm_err_func, 0, sizeof(SVMErrorCallback));
     }
 }
 
 /* Registers the game's own function for claiming a flag in one unbreakable step. Out: 1 when registered; 0 when one is
-   already set, which is left as it is.
-   Games: Both games.
-   Versions: Japanese. */
+   already set, which is left as it is. */
 // src: SF3 src/anniversary/cri/libadxe/svm.c SVM_SetCbTestAndSet
 Sint32 SVM_SetCbTestAndSet(Sint32 (*callback)())  {
-    if (svm_test_and_set_callback != NULL) {
+    if (svm_tas_fptr != NULL) {
         return 0;
     }
 
-    svm_test_and_set_callback = callback;
+    svm_tas_fptr = callback;
     return 1;
 }

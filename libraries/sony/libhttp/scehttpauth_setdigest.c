@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111a -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpauth_setdigest.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
-   sceHTTPSetDigestAuth: builds the Digest Authorization or Proxy-Authorization header and adds it to the request.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   sceHTTPSetDigestAuth: builds the Digest Authorization or Proxy-Authorization header and adds it to the request. */
 
 /* the donor headers' and sources' names for these */
 #define digestAlg D_00715198
@@ -62,9 +61,7 @@ extern char D_0071A938[];
    In: `conn`; `au`, the login details; `proxy`, non-zero when the login is for a proxy. Out: 0, or -1 when a detail is
    missing or memory ran out. A proxy is a go-between server that may ask for its own login. Only a test routine
    (cp_http.c's http_test_08) calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPSetDigestAuth
 #line 765
 

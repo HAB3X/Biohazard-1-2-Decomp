@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_load_load.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_load.c).
    The coder's register load and its push and pop on the operand stack.
-   It runs when the game opens a secure connection (a scrambled link to its online servers).
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers). */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
@@ -15,9 +14,7 @@
    Registers are the script runner's numbered slots for values; the present item is the packed value the script is at.)
    Out: 0, or 2 for a bad step.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_load
 int op_load(OpCtx *ctx, int mode, unsigned int reg, unsigned int lowByte, unsigned int highByte) {
     long *slot;
@@ -52,9 +49,7 @@ int op_load(OpCtx *ctx, int mode, unsigned int reg, unsigned int lowByte, unsign
    @bug: the stack's room grows by 6 places (48 bytes), but the memory block is made only 6 bytes bigger, so later
    pushes write past its end.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_push_args
 int op_push(OpCtx *ctx, unsigned int *operands, int n) {
     unsigned long *buf;
@@ -80,9 +75,7 @@ int op_push(OpCtx *ctx, unsigned int *operands, int n) {
 
 /* Takes values back off the script's stack into the named registers. Out: 0, or 4 when the stack is empty.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_pop_args
 int op_pop(OpCtx *ctx, unsigned int *operands, int n) {
     int i;

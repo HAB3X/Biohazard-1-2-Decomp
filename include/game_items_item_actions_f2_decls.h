@@ -10,7 +10,7 @@ s32 Item_UsePickedSlot();
 #ifdef VERSION_F2
 extern u16 gRoomItemId[][30];   /* per room item: its item id first */
 char *func_005C5A20(u32 slot);   /* File 1: Item_CopyRejectionText */
-void func_00563720(Obj250L *e);  /* the spark effect's step (File 1: func_0055F870) */
+void Effect_RunSparkStep(Obj250L *e);
 #endif
 
 #endif

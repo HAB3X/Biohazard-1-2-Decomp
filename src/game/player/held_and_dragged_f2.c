@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > player > held_and_dragged_f2.c */
-/* A character pulled in front of the enemy that caught it (action 5, step 13 of File 2).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* A character pulled in front of the enemy that caught it (action 5, step 13 of File 2). */
 
 #include "grabbed.h"
 #include "held_and_dragged_f2.h"
@@ -17,7 +14,6 @@
    attacked. It starts when an enemy grabs with grab kind 17; which enemy that is, is not traced yet. In: o, the
    character. Out: nothing. The holder is kept in unkB24; unkB9D[2] is a byte of the grab's own (not named yet)
    that starts at 0.
-   Name: worked out from what it does.
 
    Pieces (act[2]):
      0      takes the enemy that hit it as its holder and tells it "caught"
@@ -36,10 +32,7 @@
    frames at 30 a second (the turn's count is in sixtieths
    of a second, halved under gOptions.halfRate).
 
-   How the games differ: File 1's table has Char_StepPairedGrab17 at step 13.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's table has Char_StepPairedGrab17 at step 13. */
 void Char_HeldAndDragged(DrawObjFull *o) {
     Vec3 spot;
     Vec3 to;
@@ -220,10 +213,7 @@ void Char_HeldAndDragged(DrawObjFull *o) {
 /* Action 5, step 5: the character is drawn to a spot at the side of the enemy that caught it, hurt there again and
    again, and stands up when the enemy lets go.
    match: the last case leaves with a return.
-   Runs as entry 5 of the table that Actor_RunActionFiveF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 5 of the table that Actor_RunActionFiveF2 reads. */
 void Char_HeldAtSideOfEnemy(DrawObjFull *o) {
     Vec3 spot;
     Enemy *by = NULL;

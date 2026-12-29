@@ -5,8 +5,7 @@
    whose byte 3 is the size of the window table, then (idx, nsq) byte pairs: nsq squarings, then a multiplication by
    val[idx >> 1]; (0, 0) ends it and (1, 0) multiplies by the base into the result. BN_CTX.surrender, when set, is
    polled with code 0xFF and a counter after each multiplication, and with -1 at the end.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -30,9 +29,7 @@ typedef struct bn_op_st {
    @bug: when the final poll returns non-zero the code jumps back to the poll, looping while the callback keeps
    refusing; and the return for a missing exponent program leaves ctx->tos advanced.
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BN_ME_CTX_mod_exp calls it
-   through the method table, while the game sets up a secure connection to the online servers.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   through the method table, while the game sets up a secure connection to the online servers. */
 // src: OPENBN ref/rcom-1.1.0/bn_modexp_word.c bn_mod_exp_word
 int bn_mod_exp_word(mectx, r, a, p, ctx)
 BN_ME_WORD *mectx;

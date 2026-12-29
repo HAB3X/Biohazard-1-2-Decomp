@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > msg_lines_f2.c */
 /* NETWK.BIN, File 2: the message lines of the web pages' message box (network save, kept login), each centred; a
-   gap mark in a line is filled with the number 1 in a highlight colour.
-   Games: File 2 only.
-   Versions: Japanese. */
+   gap mark in a line is filled with the number 1 in a highlight colour. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "options.h"
@@ -18,10 +16,7 @@ s32 measure_text_width(char *);
    letters "%s"), the gap is filled with the number 1 in colour 3, then the colour goes back to colour 7. In the
    Japanese text (language 0) the 1 is first widened to a full-width letter (the wide form Japanese text uses, as
    wide as a kana). MsgText_DrawCentred calls it for each line of the web pages' message box (the network save and
-   the kept login); messages that name a number fill it this way. In: x and y, the place in dots; msg, the line.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the kept login); messages that name a number fill it this way. In: x and y, the place in dots; msg, the line. */
 void MsgText_DrawLine(s16 x, s16 y, char *msg) {
     char name[16];
     char word[16];
@@ -56,10 +51,7 @@ void MsgText_DrawLine(s16 x, s16 y, char *msg) {
    message box (BrowserDlg_DrawMsgBox) calls it every frame for the network save and kept-login messages. In: lines,
    the list of lines (the list ends at an empty entry); y, how far down the first goes, in dots. A line with no text
    in it is not drawn but keeps its space. The letters are 20 dots, in plain grey-white (half-strength red, green and
-   blue, fully solid), each line centred on the 640-dot screen at 10 dots a letter.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   blue, fully solid), each line centred on the 640-dot screen at 10 dots a letter. */
 void MsgText_DrawCentred(char **lines, s32 y) {
     s32 w;
     s32 x;

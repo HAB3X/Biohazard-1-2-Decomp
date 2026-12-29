@@ -17,10 +17,7 @@
 
    Only the types with a function here are listed; each comment gives the type's place in the table.
 
-   How the games differ: Which types are here differs between the games.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: Which types are here differs between the games. */
 
 #include "common.h"
 #include "ver.h"
@@ -43,18 +40,14 @@
 
    In: o, the crow. Out: 1 when it has a saved pose less than 500 units away and the saved step is 8, 9, 12 or 13 of
    action 1 (what each crow step does: src/game/enemies/crow); 0 when not. It also keeps the line to the place and how
-   far it must turn, for the slide.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   far it must turn, for the slide. */
 s32 Crow_CheckSavedPose(DrawObjFull *o) {
     SavedTargetThing *v = (SavedTargetThing *)o;
     s32 result = 0;
     f32 dist;
 
-    if (v->hasSaved == 1) {
-        u8 kind = v->savedKind;
+    if (v->savedAct == 1) {
+        u8 kind = v->savedStep;
 
         if (kind != 13 && kind != 12 && kind != 9 && kind != 8) {
             return 0; /* only these steps can be caught up with */
@@ -78,17 +71,13 @@ s32 Crow_CheckSavedPose(DrawObjFull *o) {
    when not (closer than 10 needs no slide). It also keeps the line to the place, how far it must turn, and whether
    the place is over 200 game units away (a "far" mark the slide reads).
 
-   How the games differ: File 1's copy is further down: steps 0 to 7, and no lower limit of 10.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy is further down: steps 0 to 7, and no lower limit of 10. */
 s32 GammaHunter_CheckSavedPose(SavedTargetThing *t) {
     s32 r = 0;
     f32 d;
 
-    if (t->hasSaved == 1) {
-        switch (t->savedKind) {
+    if (t->savedAct == 1) {
+        switch (t->savedStep) {
         case 0:
         case 1:
         case 2:
@@ -116,17 +105,13 @@ s32 GammaHunter_CheckSavedPose(SavedTargetThing *t) {
 }
 
 /* The saved-pose check of enemy type 16 (a fan's notes call type 16 the Gnew; not checked): whether it can slide to its
-   saved pose. It works the same as GammaHunter_CheckSavedPose (steps 0 to 6 of action 1, 10 to 500 units away).
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   saved pose. It works the same as GammaHunter_CheckSavedPose (steps 0 to 6 of action 1, 10 to 500 units away). */
 s32 Enemy16_CheckSavedPose(SavedTargetThing *t) {
     s32 r = 0;
     f32 d;
 
-    if (t->hasSaved == 1) {
-        switch (t->savedKind) {
+    if (t->savedAct == 1) {
+        switch (t->savedStep) {
         case 0:
         case 1:
         case 2:
@@ -155,17 +140,13 @@ s32 Enemy16_CheckSavedPose(SavedTargetThing *t) {
 
 /* The saved-pose check of enemy type 32 (a fan's notes call type 32 the elephant; not checked): whether it can slide to
    its saved pose. It works as GammaHunter_CheckSavedPose (10 to 500 units away), but for steps 0 to 7, 9, 11 to 14 and
-   17 of action 1, and the place always counts as near (its "far" mark is always 0).
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   17 of action 1, and the place always counts as near (its "far" mark is always 0). */
 s32 Enemy32_CheckSavedPose(SavedTargetThing *t) {
     s32 r = 0;
     f32 d;
 
-    if (t->hasSaved == 1) {
-        switch (t->savedKind) {
+    if (t->savedAct == 1) {
+        switch (t->savedStep) {
         case 0:
         case 1:
         case 2:
@@ -196,17 +177,14 @@ s32 Enemy32_CheckSavedPose(SavedTargetThing *t) {
 }
 
 /* The dog's saved-pose check (type 2; type 65, an enemy type not identified yet, uses it too): whether the dog can
-   slide to its saved pose. It works as GammaHunter_CheckSavedPose (10 to 500 units away), for steps 0 to 7 of action 1.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   slide to its saved pose. It works as GammaHunter_CheckSavedPose (10 to 500 units away), for steps 0 to 7 of action
+   1. */
 s32 Dog_CheckSavedPose(SavedTargetThing *t) {
     s32 r = 0;
     f32 d;
 
-    if (t->hasSaved == 1) {
-        switch (t->savedKind) {
+    if (t->savedAct == 1) {
+        switch (t->savedStep) {
         case 0:
         case 1:
         case 2:
@@ -236,17 +214,13 @@ s32 Dog_CheckSavedPose(SavedTargetThing *t) {
 
 /* The saved-pose check of enemy type 30 (which enemy that is is not known yet; its code is in
    src/game/enemies/type_30): whether it can slide to its saved pose. It works as Dog_CheckSavedPose does, except that
-   it never takes a pose of step 0 (steps 1 to 7 of action 1, 10 to 500 units away).
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   it never takes a pose of step 0 (steps 1 to 7 of action 1, 10 to 500 units away). */
 s32 Enemy30_CheckSavedPose(SavedTargetThing *t) {
     s32 r = 0;
     f32 d;
 
-    if (t->hasSaved == 1) {
-        switch (t->savedKind) {
+    if (t->savedAct == 1) {
+        switch (t->savedStep) {
         case 0:
             break;
         case 1:
@@ -282,16 +256,13 @@ s32 Enemy30_CheckSavedPose(SavedTargetThing *t) {
    It also keeps the line to the place, how far it must turn, and whether the place is over 200 game units away (a "far"
    mark the slide reads).
 
-   How the games differ: File 2's copy is further up.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is further up. */
 s32 GammaHunter_CheckSavedPose(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
 
-    if (t->hasSaved == 1) {
-        switch (t->savedKind) {
+    if (t->savedAct == 1) {
+        switch (t->savedStep) {
         case 0:
         case 1:
         case 2:
@@ -320,39 +291,27 @@ s32 GammaHunter_CheckSavedPose(SavedTargetThing *t) {
 
 /* The gamma hunter starts sliding to its saved pose: it goes to step 8 of action 1, its slide step. The enemy code
    runs it through gEnemySlideStarts (type 23) once GammaHunter_CheckSavedPose says yes. The player sees it glide into
-   the place the other player's machine has it.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the place the other player's machine has it. */
 void GammaHunter_StartSlideToSavedPose(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 8);
 }
 
 /* The crow starts sliding to its saved pose: it goes to step 13 of action 1, its slide step. The enemy code runs it
    through gEnemySlideStarts (type 5) once Crow_CheckSavedPose says yes. The player sees it glide into the place the
-   other player's machine has it.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   other player's machine has it. */
 void Crow_StartSlideToSavedPose(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xD);
 }
 
 /* The saved-pose check of the severed tentacle tip (type 55: the tip of a cut-off tentacle, which moves as an enemy of
    its own): whether it can slide to its saved pose. It works as File 1's GammaHunter_CheckSavedPose (under 500 units
-   away), for steps 0 to 8 of action 1.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   away), for steps 0 to 8 of action 1. */
 s32 TentacleTip_CheckSavedPose(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
 
-    if (t->hasSaved == 1) {
-        switch (t->savedKind) {
+    if (t->savedAct == 1) {
+        switch (t->savedStep) {
         case 0:
         case 1:
         case 2:
@@ -382,11 +341,7 @@ s32 TentacleTip_CheckSavedPose(SavedTargetThing *t) {
 
 /* The tentacle tip starts sliding to its saved pose: it goes to step 9 of action 1, its slide step. The enemy code
    runs it through gEnemySlideStarts (type 55) once TentacleTip_CheckSavedPose says yes. The player sees it glide into
-   the place the other player's machine has it.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the place the other player's machine has it. */
 void TentacleTip_StartSlideToSavedPose(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 9);
 }

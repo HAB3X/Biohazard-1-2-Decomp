@@ -3,10 +3,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
-   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "gamma_hunter.h"
 #include "gamma_hunter_actions.h"
@@ -16,10 +13,7 @@
    motion loops it uses up one of its loops (1 or 2, set by GammaHunter_SetStepTimers) and plays one extra idle from
    D_006D62F0 (motion 1 or 2 on land, by the variant in act[3]; 3 in water), then moves about once the loops are used
    up. A target with an interest of at least 250 (0xFA, out of 8191) makes it choose an action.
-   Runs every frame it is in action 1, step 0; you see it stand and look about.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 0; you see it stand and look about. */
 void GammaHunter_IdleCycle(Thing *t) {
     GammaMotionPair pair;
 
@@ -66,10 +60,7 @@ void GammaHunter_IdleCycle(Thing *t) {
    step, 0; carrying on, 1) and checks for the water's edge; otherwise it turns straight at the target. It turns at most
    turnSpeed2 a frame (its turn speed on a route, in the game's angle units: 0x10000 a full turn). timer2 counts the
    frames it has chased, up to 32767 (0x7FFF).
-   Runs every frame it is in action 1, step 4; you see it come after you.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 4; you see it come after you. */
 void GammaHunter_ChaseTarget(Thing *t) {
     if (t->timer2 < 0x7FFF) {
         t->timer2++;
@@ -115,10 +106,7 @@ void GammaHunter_ChaseTarget(Thing *t) {
    0 in front, 1 behind) and on water: 0x25 / 0x26 on land, 0x27 / 0x28 in water. After animation frame 30 it tilts to
    the floor's slope. When the motion ends: alive, it lies down (action 4: step 0 hit in front, 3 behind, 6 in water);
    dead, it dies (step 2 in front, 5 behind, 8 in water).
-   Runs every frame it is in action 3, step 2; you see it topple.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 3, step 2; you see it topple. */
 void GammaHunter_FinishFall(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -165,11 +153,8 @@ void GammaHunter_FinishFall(Thing *t) {
 
 /* Action 1, step 8 (File 2: step 7): online, when another player's machine sends where this gamma hunter really is, it
    glides there over 20 frames (two thirds of a second), swimming, running or walking as fits, then takes on the action,
-   step and timers it was sent. Walls do not stop it and nothing can hit it while it glides (moveFlags 5).
-   Runs every frame it is in that step; you see it slide smoothly to where the other machine has it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   step and timers it was sent. Walls do not stop it and nobody pushes it while it glides (moveFlags 5).
+   Runs every frame it is in that step; you see it slide smoothly to where the other machine has it. */
 // src: BEHAVIOUR (action 0, network glide)
 void GammaHunter_GlideToSavedSpot(Thing *t) {
     t->moveFlags = 5;
@@ -227,10 +212,7 @@ void GammaHunter_GlideToSavedSpot(Thing *t) {
 }
 
 /* Hands back the number it is given; it does nothing in the game. Code note: GammaHunter_ApplyRootMotion calls it so
-   its steps come in the original's order and it rebuilds exactly.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   its steps come in the original's order and it rebuilds exactly. */
 static inline f32 Gamma_F32Val(f32 v) {
     return v;
 }
@@ -242,9 +224,7 @@ static inline f32 Gamma_F32Val(f32 v) {
    move is then multiplied by moveScale (its speed factor) and added to its place.
    Called by GammaHunter_Update every frame; you see its feet stay on the ground as it walks and its leaps reach as far
    as they should.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: BEHAVIOUR (root-motion step)
 void GammaHunter_ApplyRootMotion(Thing *t) {
     f32 py;

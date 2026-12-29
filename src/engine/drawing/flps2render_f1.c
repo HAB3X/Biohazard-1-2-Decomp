@@ -1,8 +1,8 @@
 // cc: mwcps2-3.0b52-030722 -O3 -str readonly -DTARGET_PS2
 /* FILE 1 ONLY | engine > drawing > flps2render_f1.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
-   src/anniversary/sf33rd/AcrSDK/ps2/flps2render.c. The function below compiles to the same bytes as Outbreak's. Its
-   name stays in the code; the game's symbol lists give the asm the same name. */
+   src/anniversary/sf33rd/AcrSDK/ps2/flps2render.c. The function below compiles to the same bytes as Outbreak's. The
+   donor calls it flPS2InitRenderState; here it is Gs_InitRenderState. */
 #include "capcom/flps2render.h"
 #include "cri/common_11.h"
 #include "capcom/flps2debug.h"
@@ -21,11 +21,7 @@
    changes, is drawn correctly.
    When the game runs it: when the picture is first switched on and whenever the graphics are set up again.
    The "GS" is the PlayStation 2's graphics chip. The name in the original code is flPS2InitRenderState.
-   In: nothing. Out: always 1.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: nothing. Out: always 1. */
 // src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/flps2render.c flPS2InitRenderState
 s32 Gs_InitRenderState() {
     s32 wk0;

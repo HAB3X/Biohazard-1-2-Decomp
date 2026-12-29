@@ -843,8 +843,9 @@ char D_00237EF0[32] = "DATA\\ROM\\MODEL\\IT\\OBJS41";
 
 char D_00237F10[24] = "DATA\\ROM\\ETC\\DE01";
 
-/* The item files' names above, one pointer a kind of file: the pictures first, then the models (bootinit.c picks one by
-   the item's number). */
+/* The file names above. build_texture_file_name picks the item files (OBJS) by the scenario's number, which their names
+   end in: D_0023A080 to D_0023A098 the pictures, D_0023A0A4 to D_0023A0BC the models. D_0023A09C and D_0023A0C0 are the
+   named file DE01's, D_0023A0A0 the game's own picture list (GAME_ETC). */
 char *D_0023A080[1] = { D_00236620 };
 char *D_0023A084[1] = { D_00236640 };
 char *D_0023A088[1] = { D_00236660 };

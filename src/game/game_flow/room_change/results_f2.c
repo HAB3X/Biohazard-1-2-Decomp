@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | game > game flow > room change > results_f2.c */
 /* File 2's online results screen (phase 13): its pictures, the new-fact notes and the save notice. The pages are in
-   results_players_f2.c.
-   Games: File 2 only.
-   Versions: Japanese. */
+   results_players_f2.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -37,29 +35,27 @@ void ResultScreen_LoadPictures(void);
 void ResultScreen_DrawEventList(void);
 void ResultScreen_DrawNote(void);
 char *ResultScreen_DecodeNote(s32 n);
-s32 get_first_screen_pack(void);
+s32 SpecialItem_GetMessages(void);
 
 /* Sets up File 2's online results screen as it opens (step 1 of GamePhase_ShowResultsOnline): clears its working
    record (1,344 bytes, kept in the memory the room script used), reads evelist.dat (the list of events) and
    newfact.dat (the new facts) one after the other, calls func_001DAC80 (not named yet), loads the pictures, keeps the
-   first loaded set of screen pictures ("screen pack") and adds this game's results to the system save
+   special items' messages and adds this game's results to the system save
    (Results_AddToSystemSave).
-   Name: worked out from what it does.
-   How the games differ: File 1 also reads spitem.dat (the special items) and loads the pictures first.
-   Games: File 2 only.
-   Versions: Japanese. */
+
+   How the games differ: File 1 also reads spitem.dat (the special items) and loads the pictures first. */
 void ResultScreen_Init(void) {
     s32 size;
 
     gResultWork = (ResultSceneWork *)gOptions.script;
     memset(gResultWork, 0, 0x540);
     gResultWork->eventText = gOptions.unk6C;
-    size = gfx_decode_image_dispatch(D_00752550, gResultWork->eventText, 1, 0);
+    size = Archive_ReadFile(D_00752550, gResultWork->eventText, 1, 0);
     gResultWork->noteText = gResultWork->eventText + size;
-    gfx_decode_image_dispatch(D_00752580, gResultWork->noteText, 1, 0);
+    Archive_ReadFile(D_00752580, gResultWork->noteText, 1, 0);
     func_001DAC80();
     ResultScreen_LoadPictures();
-    gResultWork->unk90 = get_first_screen_pack();
+    gResultWork->unk90 = SpecialItem_GetMessages();
     Results_AddToSystemSave(0);
 }
 
@@ -67,10 +63,8 @@ void ResultScreen_Init(void) {
    is unpacked and filed under the numbers from 0x2600 up, and where each one is kept. Then it calls func_006BA8C0
    (not named yet) and reloads the item message files. ResultScreen_Init calls it as the online results screen
    opens.
-   Name: worked out from what it does.
-   How the games differ: File 1 always loads six pictures, each at a fixed place in the unpacked file.
-   Games: File 2 only.
-   Versions: Japanese. */
+
+   How the games differ: File 1 always loads six pictures, each at a fixed place in the unpacked file. */
 void ResultScreen_LoadPictures(void) {
     char name[256];
     s32 *slot;
@@ -85,7 +79,7 @@ void ResultScreen_LoadPictures(void) {
     src = (u8 *)gOptions.workMemory;
     work = (u8 *)(gOptions.workMemory + 0x100000);
     strcpy(name, D_00752520);
-    if (gfx_decode_image_dispatch(name, src, 1, 0) != 0) {
+    if (Archive_ReadFile(name, src, 1, 0) != 0) {
         entry = (s32 *)(src + 8);
         count = *(s32 *)(src + 4);
         slot = &gResultWork->tex[0];
@@ -104,11 +98,7 @@ void ResultScreen_LoadPictures(void) {
 
 /* Draws the results screen once a frame while it is open: ResultScreen_RunOnline hands it to the drawing code to run
    each frame. In mode 1 (the pages) it draws the page of the current step: 0 the players and the difficulty, 1 the
-   stats page and 2 the events list (File 2's copies of those two pages, ResultScreen_DrawStatsPage and
-   ResultScreen_DrawEventList, are not named yet). In mode 2 (the notes) it draws a new-fact note instead.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   stats page and 2 the events list. In mode 2 (the notes) it draws a new-fact note instead. */
 void ResultScreen_Update(void) {
     ResultSceneWork *w = gResultWork;
 
@@ -136,10 +126,7 @@ void ResultScreen_Update(void) {
 
 /* Draws one of the new-fact notes, once a frame while it shows (ResultScreen_Update, mode 2): the backdrop and
    panels, then the note line by line, each line centred on the 640-pixel-wide screen, from y 144 pixels down, 24
-   pixels a line.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   pixels a line. */
 void ResultScreen_DrawNote(void) {
     char line[256];
     s32 len;
@@ -183,12 +170,10 @@ void ResultScreen_DrawNote(void) {
 
 /* Draws the picture in resource 0x2600 full screen, once a frame while the save screen runs: results picture 0 (the
    results pictures are loaded first, so the save picture does not replace it).
-   Name: worked out from what it does.
+
    How the games differ: File 1 also writes two lines saying the game can be continued from LOAD GAME next time. File
-   2 keeps only the tests before them (the "scenario is ending" mark gGame.unkA6, ownCharOut and the lobby byte that
-   is File 1's D_008B90A3, all read by their File 2 addresses); nothing is drawn after them.
-   Games: File 2 only.
-   Versions: Japanese. */
+   2 keeps only the tests before them (the "scenario is ending" mark gGame.scenarioEnding, ownCharOut and byte 3 of the
+   lobby's record, gLobbyRecord); nothing is drawn after them. */
 void SaveNotice_Draw(void) {
     s32 tex = rescache_lookup_current(0x2600);
 
@@ -204,9 +189,9 @@ void SaveNotice_Draw(void) {
         flSetRenderState(4, tex);
         set_blend_mode(4, 5);
         Sprite2D_DrawTexRectScreen(D_0071C390);
-        if (get_session_mode_byte() == 1 && (*(s8 *)0x491346 == 0 || *(s8 *)0x491347 == 0)) {
+        if (get_session_mode_byte() == 1 && (gGame.scenarioEnding == 0 || gGame.ownCharOut == 0)) {
             /* Code note: match: an early return that changes nothing; the original still reads the byte here. */
-            if (*(s8 *)0x86BD53 == 0) {
+            if ((s8)gLobbyRecord[3] == 0) {
                 return;
             }
         }
@@ -228,11 +213,9 @@ void SaveNotice_Draw(void) {
    6 run it until it returns 0, then start fade kind 9 (the fade-out);
    7 a third of a second later release the picture;
    8 leave the game.
-   Name: worked out from what it does.
+
    How the games differ: File 2 frees the texture cache and logs event 0xD in step 0, and sets up the save screen
-   with 5 (File 1: 1).
-   Games: File 2 only.
-   Versions: Japanese. */
+   with 5 (File 1: 1). */
 void GamePhase_ShowResultsOnline(void) {
     switch (D_0023AAD0->step) {
     /* Stop the fades, clear the backdrop, show the black bars and free the cached textures. */
@@ -310,10 +293,7 @@ void GamePhase_ShowResultsOnline(void) {
 
 /* Reads the text of new-fact note n (0 to 16) for ResultScreen_DrawNote: each note is 256 bytes (0x100) of
    newfact.dat, stored with every bit of every byte flipped (a simple scramble); it is turned back into plain text in
-   the working record's note line (noteLine) and returned. Returns nothing (NULL) for a number out of range.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the working record's note line (noteLine) and returned. Returns nothing (NULL) for a number out of range. */
 char *ResultScreen_DecodeNote(s32 n) {
     ResultSceneWork *w;
     char *src;
@@ -337,21 +317,15 @@ char *ResultScreen_DecodeNote(s32 n) {
     return gResultWork->noteLine;
 }
 
-/* Frees the error picture (the picture filed under 0x4000, written 16384; which error it shows, the code here does not
-   say) and packs the used memory together. Only parts of the game still kept as the original machine code use it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Frees the error picture (0x4000, written 16384), shown when the connection was lost, and packs the used memory
+   together. GamePhase_RunEndingOnline calls it once the picture has faded. */
 void ErrorPicture_Release(void) {
     release_assets_by_key_range(16384, 1);
     flCompact();
 }
 
 /* Frees resource 0x2600 (written 9728), the picture SaveNotice_Draw shows, and packs memory, after the picture has
-   faded out.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   faded out. */
 void SaveNotice_ReleasePicture(void) {
     release_assets_by_key_range(9728, 1);
     flCompact();

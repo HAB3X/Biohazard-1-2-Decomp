@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > window_text_f2_decls.h */
+/* FILE 2 ONLY | include > window_text_f2_decls.h */
 #ifndef WINDOW_TEXT_F2_DECLS_H
 #define WINDOW_TEXT_F2_DECLS_H
 
@@ -6,7 +6,6 @@
 #include "thing.h"
 #include "engine_text_decls.h"
 
-extern void *gMapData[];
 extern void *D_00767018[];
 extern u8 gPositionRecords[];
 void decode_ff_xor_message_string(u8 *s, char *out);

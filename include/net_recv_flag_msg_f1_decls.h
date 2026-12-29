@@ -1,9 +1,10 @@
-/* BOTH GAMES | include > net_recv_flag_msg_f1_decls.h */
+/* FILE 1 ONLY | include > net_recv_flag_msg_f1_decls.h */
 #ifndef NET_RECV_FLAG_MSG_F1_DECLS_H
 #define NET_RECV_FLAG_MSG_F1_DECLS_H
 
 #include "common.h"
 #include "thing.h"
+#include "enemy.h"
 
 typedef struct {
     u8 room;
@@ -14,7 +15,7 @@ typedef struct {
 typedef struct {
     u8 claim;
     u8 holder;
-    u8 granted;
+    u8 refused;         /* 1: someone else holds the claim */
     u8 unk3;
     s16 value;
 } ClaimAnswerF1;
@@ -73,5 +74,5 @@ typedef struct {
     } u;
 } RoomNetMsgF1;
 
-extern u8 gNetMsg[][0x60];
+extern EnemySet gEnemySets[];
 #endif

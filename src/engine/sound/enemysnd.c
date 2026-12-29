@@ -3,9 +3,7 @@
    of each of the room's (up to four) enemy types, one step a call: load_enemy_sounds_step does one step, and
    clear_enemy_sound_state starts over. The files are staged for the sound driver by stage_enemy_sound_bank_data
    (sebank.c). The file tables below are by enemy type. The types list uses 0 for "none", so its numbers
-   are not known to be include/enums/enemy_type.h's (where 0 is the Licker); the case numbers stay as plain numbers.
-   Games: Both games.
-   Versions: Japanese. */
+   are not known to be include/enums/enemy_type.h's (where 0 is the Licker); the case numbers stay as plain numbers. */
 #include "common.h"
 #include "options.h"
 #include "enemy_sound_files.h"
@@ -24,10 +22,7 @@ void flSndJointSet(u8 *snd);
 #define ALIGN_64(address) (((u32)(address) + 0x3F) & ~0x3F)
 
 /* clear_enemy_sound_state: starts the loading of enemy sounds over from its first step. Runs each time a room's enemy
-   sounds start loading (load_enemy_type_sounds).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   sounds start loading (load_enemy_type_sounds). */
 void clear_enemy_sound_state(void) {
     memset(gEnemySoundLoadStep, 0, sizeof(gEnemySoundLoadStep));
 }
@@ -39,11 +34,7 @@ void clear_enemy_sound_state(void) {
    loads the two files of sounds all enemies share (enemy.tq and enemy.tsb). Steps 1 to 4 each load the sound file of
    one of the kinds; kinds 2, 3 and 4 (the dog and the rat among them) pick one of two files at random, so they do
    not always sound the same; kinds 58 (0x3A) and up take their file from a second list (gEnemySoundFilesHigh).
-   Out: 0 more to do; 1 finished; -1 a file is missing or the room has no enemies.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Out: 0 more to do; 1 finished; -1 a file is missing or the room has no enemies. */
 s32 load_enemy_sounds_step(u8 *types) {
 #if defined(VERSION_F1_US) || defined(VERSION_F1_PAL) || defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
     char name[256];
@@ -78,12 +69,12 @@ s32 load_enemy_sounds_step(u8 *types) {
         sprintf(name, gEnemyTqFileFmt, gSoundDirectory);
         buf = (u8 *)ALIGN_64((u8 *)gOptions.workMemory + ENEMY_SOUND_FILE_AREA);
         p = name;
-        tqSize = gfx_decode_image_dispatch(p, buf, 1, 0);
+        tqSize = Archive_ReadFile(p, buf, 1, 0);
         if (tqSize <= 0) {
             return -1;
         }
         sprintf(p, gEnemyTsbFileFmt, gSoundDirectory);
-        tsbSize = gfx_decode_image_dispatch(p, buf + tqSize, 1, 0);
+        tsbSize = Archive_ReadFile(p, buf + tqSize, 1, 0);
         if (tsbSize <= 0) {
             return -1;
         }
@@ -116,7 +107,7 @@ s32 load_enemy_sounds_step(u8 *types) {
         }
         /* Load it into the work memory, 16 KB (0x4000 bytes) in, and hand it to the sound player. */
         file = (u8 *)gOptions.workMemory + 0x4000;
-        if (gfx_decode_image_dispatch(name, file, 1, 0) <= 0) {
+        if (Archive_ReadFile(name, file, 1, 0) <= 0) {
             return -1;
         }
         flSndJointSet(file);

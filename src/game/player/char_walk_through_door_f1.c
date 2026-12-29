@@ -8,14 +8,10 @@
 #include "char_walk_through_door_f1_decls.h"
 #include "enums/actor_type.h"
 
-/* Action one, step 0x38 (going through a door on foot): walks to the door spot (opening the door for action 0x67),
+/* Step 0x67 (motion kind 0x38, going through a door on foot): walks to the door spot while the door opens,
    then after 30 frames (15 at half rate) walks on through it, forward (step 4) or backward (step 6) by which way it
    faces, for the door's walk-on distance. At a door it then fades out and changes rooms; elsewhere it stands.
-   File 2 starts the walk with a blend of -16 or -8, by the byte at 0xBB2, and uses its own
-   status bit.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   File 2 starts the walk with a blend of -16 or -8, by the character's condition, and uses its own status bit. */
 void Char_WalkThroughDoorAndLeave(DrawObjFull *o) {
     o->moveFlags |= 0xD;
     o->flags |= 0x10000;
@@ -81,7 +77,7 @@ void Char_WalkThroughDoorAndLeave(DrawObjFull *o) {
         }
         break;
     case 4:
-        if (o->type == ACTOR_TYPE_PLAYER && o->atDoor && !((f32)o->timer0++ < D_006E78FC[o->doorAction * 4])) {
+        if (o->type == ACTOR_TYPE_PLAYER && o->atDoor && !((f32)o->timer0++ < gDoorTimings[o->doorAction * 4])) {
             o->act[3]++;
             Char_SetStopStatus(o);
         }
@@ -100,7 +96,7 @@ void Char_WalkThroughDoorAndLeave(DrawObjFull *o) {
         }
         break;
     case 6:
-        if (o->type == ACTOR_TYPE_PLAYER && o->atDoor && !((f32)o->timer0++ < D_006E78FC[o->doorAction * 4])) {
+        if (o->type == ACTOR_TYPE_PLAYER && o->atDoor && !((f32)o->timer0++ < gDoorTimings[o->doorAction * 4])) {
             o->act[3]++;
             Char_SetStopStatus(o);
         }

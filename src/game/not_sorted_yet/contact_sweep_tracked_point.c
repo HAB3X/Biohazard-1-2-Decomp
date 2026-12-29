@@ -4,9 +4,7 @@
    Words: the "room grid" is the room's walls, doors and other solid parts kept in a grid of squares for quick tests;
    the room's "triangles" are its floor and wall surfaces, made of flat three-cornered pieces. A "normal" is the
    direction pointing straight out of a surface. Actor type 9 is a thrown or flying thing (ACTOR_TYPE_ITEM: shots and
-   thrown items).
-   Games: Both games.
-   Versions: Japanese. */
+   thrown items). */
 
 #include "common.h"
 #include "contact_basis.h"
@@ -39,16 +37,10 @@
 #endif
 
 /* Gives back v unchanged. It exists only so the compiler reads and adds the numbers in the original's order, to
-   rebuild the original exactly: see Contact_SweepTrackedPoint's note.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   rebuild the original exactly: see Contact_SweepTrackedPoint's note. */
 static inline s32 Identity_S32(s32 v) { return v; }
 
-/* Gives back v unchanged, for the same reason as Identity_S32 above (see Contact_SweepTrackedPoint's note).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Gives back v unchanged, for the same reason as Identity_S32 above (see Contact_SweepTrackedPoint's note). */
 static inline f32 Identity_F32(f32 v) { return v; }
 
 s32 Grid_FirstTriangleHit(f32 *prev, f32 *cur, f32 *a, f32 *b, s32 c, s32 d,
@@ -66,13 +58,11 @@ extern u8 gDoorOpen[];
    a triangle hit on a water floor (kind 0x81) marks it as in water. An enemy in action 3 tests nothing.
    Attacks_UpdateInProgress calls it every frame for each hit point of an attack in progress; the player sees a blow
    stop at a wall or a door, or land on someone.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: File 2's copy is in effects_npc_walk_and_room_cells_f2.c.
    Code note: kept this way to rebuild the original exactly: Identity_F32 and Identity_S32 (above) wrap two values so
    the compiler reads and adds them in the original's order; the "found" mark is tested as one byte; the groups of
-   three numbers are copied whole.
-   Games: File 1 only.
-   Versions: Japanese. */
+   three numbers are copied whole. */
 s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         SweepRef *ref, u32 *out, s32 *hit) {
     u8 kind;
@@ -182,9 +172,7 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
    margin (in game units) added all round. It answers 1 or 2 as Contact_SweepTrackedPoint does, and counts the hit.
    Attacks_UpdateInProgress calls it every frame for each hit line of an attack in progress; the player sees a swing
    stop at a wall or catch someone near the line.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Contact_SweepSegmentWithMargin(SegHit *h, SegOwner *o, SegMarginHolder *d, s32 *k, s32 *done) {
     SegMarginDef *s = d->seg;
     f32 *m;
@@ -239,7 +227,7 @@ s32 Contact_SweepSegmentWithMargin(SegHit *h, SegOwner *o, SegMarginHolder *d, s
                 h->result = 1;
                 *done = 1;
 #ifdef VERSION_F2
-                if (o != NULL && (kind & 0x4000) && ((s16 (*)[0x20])D_004776E0)[gOptionsRoom[0]][*k] != 0) {
+                if (o != NULL && (kind & 0x4000) && ((s16 (*)[0x20])gRoomCountersF2)[gOptionsRoom[0]][*k] != 0) {
                     ((u8 *)o)[0x11B] |= 1;
                 }
 #endif
@@ -275,11 +263,8 @@ s32 Contact_SweepSegmentWithMargin(SegHit *h, SegOwner *o, SegMarginHolder *d, s
 }
 
 #ifdef VERSION_F1
-/* As Contact_SweepSegmentWithMargin for a cone: the room shortens it
-   (and narrows it by as much) before the characters inside the cone are tested.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* As Contact_SweepSegmentWithMargin for a cone: a floor or wall triangle shortens it (and narrows it by as much)
+   before the characters inside the cone are tested. */
 s32 Contact_SweepCone(SegHit *h, SegOwner *o, SegConeHolder *d, s32 *k, s32 *done) {
     SegConeDef *s = d->seg;
     f32 *m;

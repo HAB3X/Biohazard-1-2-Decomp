@@ -2,10 +2,7 @@
 /* Licker (type 0): action 1, the step in which it jumps down to the floor (Licker_JumpDownStep).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,7 +21,7 @@ typedef struct {
     f32 fallSpeed;
     u8 padB0[0xD0 - 0xB0];
     f32 gravity;
-    u8 padD4[VER(0xBA3, 0xBBB) - 0xD4];
+    u8 padD4[ENM_VER(0xBA3, 0xBBB) - 0xD4];
     s8 posture;
     u8 padBA4;
     s8 unkBA5; /* 0xBA5 / 0xBBD: 1 keeps the game from putting it on the floor (the enemy's noFloor) */
@@ -54,10 +51,7 @@ void Licker_StartFall(DrawObjFull *o, f32 height, f32 speed);
    Pieces (act[2]): 0 start the take-off motion (0x12); 1 when it ends, start the falling motion (0x13) and the fall;
    2 fall, playing the falling motion stretched to last as long as the fall, then land in the landing motion (0x14);
    3 when the landing ends, pick the next action; 10 and 11 first stand up from its resting crouch
-   (Licker_LeaveRestingPoseStep).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (Licker_LeaveRestingPoseStep). */
 void Licker_JumpDownStep(DrawObjFull *o) {
     DropView *v = (DropView *)o;
     f32 height;

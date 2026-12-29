@@ -6,18 +6,15 @@
 #include "enemy_type_18_hit_and_come_back_f2.h"
 
 /* The second kind takes a hit: the effect and sound, the damage, and the hurt step or death that follows.
-   Runs as entry 2 of the table that Enemy_OnHit reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Enemy_OnHit reads. */
 u8 Enemy18_TakeHitSecondKind(ActorF2 *o, ActorF2 *by) {
     s8 death;
 
     switch (o->hitMotion) {
     case 1:
-        if ((o->motion == 0x1F && o->motionTracks >= 30.0f && o->motionTracks <= 120.0f) ||
-            (o->motion == 0x1E && ((o->motionTracks >= 50.0f && o->motionTracks <= 90.0f) ||
-                                   (o->motionTracks >= 150.0f && o->motionTracks <= 190.0f)))) {
+        if ((o->motion == 0x1F && o->motionFrame >= 30.0f && o->motionFrame <= 120.0f) ||
+            (o->motion == 0x1E && ((o->motionFrame >= 50.0f && o->motionFrame <= 90.0f) ||
+                                   (o->motionFrame >= 150.0f && o->motionFrame <= 190.0f)))) {
         } else {
             o->damage /= 2;
         }
@@ -29,10 +26,10 @@ u8 Enemy18_TakeHitSecondKind(ActorF2 *o, ActorF2 *by) {
     request_spatial_actor_sound_bank12(o, 0x26, 0);
     death = Enemy_ApplyHitDamage(o, by, 1000);
     if (death == 1) {
-        gEnemySetsDead[o->set].v = 1;
+        gEnemySets[o->set].dead = 1;
     }
-    o->unkBFC = o->act[0];
-    o->unkBFD = o->act[1];
+    o->prevAct[0] = o->act[0];
+    o->prevAct[1] = o->act[1];
     if (o->act[0] == 2) {
         if (gGame.playerNo == get_first_room_owner(o->room)) {
             o->unkD28 = 0;
@@ -44,7 +41,7 @@ u8 Enemy18_TakeHitSecondKind(ActorF2 *o, ActorF2 *by) {
             o->act[0] = 3;
             o->act[1] = 6;
         } else {
-            Knockback_StartRandomPair(D_249CF0, &o->unkCF0);
+            Knockback_StartRandomPair(D_249CF0, &o->knockSlots);
             return 2;
         }
         o->contactFlags |= 1;
@@ -53,11 +50,11 @@ u8 Enemy18_TakeHitSecondKind(ActorF2 *o, ActorF2 *by) {
             o->act[0] = 4;
             o->act[1] = 4;
         } else {
-            Knockback_StartRandomPair(D_249CF0, &o->unkCF0);
+            Knockback_StartRandomPair(D_249CF0, &o->knockSlots);
             return 2;
         }
     } else if (o->act[0] == 4) {
-        Knockback_StartRandomPair(D_249CF0, &o->unkCF0);
+        Knockback_StartRandomPair(D_249CF0, &o->knockSlots);
         return 2;
     } else if (death == 1) {
         o->act[0] = 4;
@@ -66,13 +63,13 @@ u8 Enemy18_TakeHitSecondKind(ActorF2 *o, ActorF2 *by) {
         o->act[0] = 3;
         o->act[1] = 6;
     } else if (o->act[1] == 11 || o->act[1] == 12) {
-        Knockback_StartRandomPair(D_249CF0, &o->unkCF0);
+        Knockback_StartRandomPair(D_249CF0, &o->knockSlots);
         return 2;
     } else {
         if (gGame.playerNo == get_first_room_owner(o->room)) {
             o->unkD28 = 0;
         }
-        Knockback_StartRandomPair(D_249CF0, &o->unkCF0);
+        Knockback_StartRandomPair(D_249CF0, &o->knockSlots);
         return 2;
     }
     o->act[2] = 0;
@@ -81,10 +78,7 @@ u8 Enemy18_TakeHitSecondKind(ActorF2 *o, ActorF2 *by) {
 }
 
 /* Jumps toward the nearest item, to one of four sides, and picks it as its goal when it lands.
-   Runs as entry 7 of the table that Enemy_Update reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 7 of the table that Enemy_Update reads. */
 void Enemy18_StepJumpToNearItem(ActorF2 *o) {
     Vec3 step;
     Vec3 next;
@@ -102,29 +96,29 @@ void Enemy18_StepJumpToNearItem(ActorF2 *o) {
         Actor_ChangeMotion(o, o->act[3] + 6, 0.0f);
         Actor_SetTrackRestartMarks(o);
         if (Coll_IsBlockedOnGrid0(o->pos, o->unkD54, 0x20FFFF, 0, &hit) != 0) {
-            Nav_NextPoint(o->unkC60, o->unkD54, o->pos);
+            Nav_NextPoint(o->goalPos, o->unkD54, o->pos);
         } else {
-            *(Vec3 *)o->unkC60 = *(Vec3 *)o->unkD54;
+            *(Vec3 *)o->goalPos = *(Vec3 *)o->unkD54;
         }
         o->unkC5C = 1.0f;
-        step.z = gFrameStep * (o->timer1 / o->unk1EC);
+        step.z = gFrameStep * (o->timer1 / o->motionLoopFrame);
         flvecRotY(&step, D_0024928C * (f32)(s32)(u16)(o->rot[1] + (o->act[3] << 14)) / 65536.0f);
-        *(Vec3 *)&o->unkD18 = step;
+        *(Vec3 *)o->fallVel = step;
         *(Vec3 *)o->unkD54 = D_003967D8[o->unkC56].at;
         o->timer0 = 20 / gFrameStep;
         break;
     case 1:
         o->noFloor = 1;
-        Vec3_Add(o->pos, o->pos, &o->unkD18);
+        Vec3_Add(o->pos, o->pos, o->fallVel);
         Actor_AdvanceMotionTracks(o, o->unkC5C);
-        if ((s8)Enemy18_FallAndLand(o) != 0 && o->motionTracks >= o->unk1EC) {
+        if ((s8)Enemy18_FallAndLand(o) != 0 && o->motionFrame >= o->motionLoopFrame) {
             o->act[2]++;
         } else if (--o->timer0 >= 0) {
             ClearBytes(&next, 12);
-            o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], 0x889);
-            next.z = gFrameStep * (o->timer1 / o->unk1EC);
+            o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, o->goalPos) - o->rot[1], 0x889);
+            next.z = gFrameStep * (o->timer1 / o->motionLoopFrame);
             flvecRotY(&next, D_0024928C * (f32)(s32)(u16)(o->rot[1] + (o->act[3] << 14)) / 65536.0f);
-            *(Vec3 *)&o->unkD18 = next;
+            *(Vec3 *)o->fallVel = next;
         }
         break;
     case 2:
@@ -145,10 +139,7 @@ void Enemy18_StepJumpToNearItem(ActorF2 *o) {
 }
 
 /* Falls out of its place or flies across the room, one after another, by the step of its action.
-   Runs as entry 2 of the table that Actor_UpdateByTable reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Actor_UpdateByTable reads. */
 void Enemy18_StepFallOutInTurn(ActorF2 *o) {
     ActorF2 *by = o->target;
     TintQ tint;
@@ -160,14 +151,14 @@ void Enemy18_StepFallOutInTurn(ActorF2 *o) {
     case 0:
         o->act[1]++;
         o->visible = 0;
-        o->unkC9E = 1;
-        o->unkC58 = 1.0f;
+        o->skipRootMotion = 1;
+        o->prevTargetDist = 1.0f;
         if (by->act[0] == 2 && by->act[1] == 6) {
             o->unkC55 &= 1;
-            o->unkC54 = o->act[3] % 6;
+            o->tellOthers = o->act[3] % 6;
             o->pos[0] = 0x3AFC;
             o->pos[1] = -0xA8C;
-            o->pos[2] = 0x73A + 150.0f * o->unkC54;
+            o->pos[2] = 0x73A + 150.0f * o->tellOthers;
             o->rot[1] = -0x4000;
             o->timer0 = gEnemySetsStartDelay[o->set].v * 10;
         } else {
@@ -175,7 +166,7 @@ void Enemy18_StepFallOutInTurn(ActorF2 *o) {
         }
         break;
     case 1:
-        o->unkC9E = 1;
+        o->skipRootMotion = 1;
         if (--o->timer0 < 0) {
             o->act[1]++;
             o->visible = 1;
@@ -183,12 +174,12 @@ void Enemy18_StepFallOutInTurn(ActorF2 *o) {
             start_motion_on_all_tracks_set_two((DrawObjFull *)o, 100, 0.0f, 0.0f);
             Actor_SetTrackRestartMarks(o);
             o->contactFlags &= ~1;
-            Sound_StartFromBank(o, 0x23, 1);
+            Attack_StartFromList(o, 0x23, 1);
             o->timer1 = 5;
-            ((f32 *)&o->unkCC)[0] = 0;
-            ((f32 *)&o->unkCC)[1] = 0;
-            ((f32 *)&o->unkCC)[2] = 750 / o->unk1E8 * gFrameStep;
-            *(Vec3 *)o->velocity = *(Vec3 *)&o->unkCC;
+            o->accel[0] = 0;
+            o->accel[1] = 0;
+            o->accel[2] = 750 / o->motionEndFrame * gFrameStep;
+            *(Vec3 *)o->velocity = *(Vec3 *)o->accel;
             flvecRotY(o->velocity, D_0024928C * (f32)(s32)(u16)o->rot[1] / 65536.0f);
         }
         break;
@@ -202,7 +193,7 @@ void Enemy18_StepFallOutInTurn(ActorF2 *o) {
             } else {
                 o->rot[1] = -0x3800;
             }
-            *(Vec3 *)o->velocity = *(Vec3 *)&o->unkCC;
+            *(Vec3 *)o->velocity = *(Vec3 *)o->accel;
             flvecRotY(o->velocity, D_0024928C * (f32)(s32)(u16)o->rot[1] / 65536.0f);
         }
         break;
@@ -211,7 +202,7 @@ void Enemy18_StepFallOutInTurn(ActorF2 *o) {
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) == 2 && --o->timer1 <= 0) {
             o->act[1]++;
             o->rot[1] = -0x4000;
-            *(Vec3 *)o->velocity = *(Vec3 *)&o->unkCC;
+            *(Vec3 *)o->velocity = *(Vec3 *)o->accel;
             flvecRotY(o->velocity, D_0024928C * (f32)(s32)(u16)o->rot[1] / 65536.0f);
         }
         break;
@@ -245,23 +236,20 @@ void Enemy18_StepFallOutInTurn(ActorF2 *o) {
 }
 
 /* Waits out of the room, then jumps in again at one of its spots.
-   Runs as entry 4 of the table that Enemy_RunAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that Enemy_RunAction reads. */
 void Enemy18_StepComeBackIn(ActorF2 *o) {
     Vec3 step;
     RespawnSpot *spot;
 
     o->moveFlags |= 5;
-    Enemy_UpdatePlayerInterest((Thing *)o, o->unkBE4, o->unkCA8, o->unkBE8, 0x11);
+    Enemy_UpdatePlayerInterest((Thing *)o, o->sightRange, o->sightAngle, o->senseRange, 0x11);
     switch (o->act[2]) {
     case 0:
         o->hp = o->maxHp;
         Enemy_SendChangedMessage(o, 8);
         Enemy_ChangeShape(o, 1);
-        o->unkBBB = o->unkBC4 + 1;
-        spot = (RespawnSpot *)Epp_LookUpRespawnPoint(gOptions.room, gOptions.roomVariant, o->unkBCD);
+        o->unkBBB = o->params[0] + 1;
+        spot = (RespawnSpot *)Epp_LookUpRespawnPoint(gOptions.room, gOptions.roomVariant, o->params[9]);
         if (spot != NULL) {
             o->pos[0] = spot->pos[0];
             o->pos[1] = spot->pos[1];
@@ -279,21 +267,21 @@ void Enemy18_StepComeBackIn(ActorF2 *o) {
         ClearBytes(&step, 12);
         o->unkC5C = D_0024929C;
         {
-            f32 frames = o->unk1EC / D_0024929C;
+            f32 frames = o->motionLoopFrame / D_0024929C;
             if (frames > 0.0f) {
                 step.z = gFrameStep * (o->timer1 / frames);
                 flvecRotY(&step, D_0024928C * (f32)(s32)(u16)(o->rot[1] + (o->act[3] << 14)) / 65536.0f);
             }
         }
-        *(Vec3 *)&o->unkD18 = step;
-        gEnemySetsDead[o->set].v = 0;
+        *(Vec3 *)o->fallVel = step;
+        gEnemySets[o->set].dead = 0;
         break;
     case 1:
         o->noFloor = 1;
-        Vec3_Add(o->pos, o->pos, &o->unkD18);
+        Vec3_Add(o->pos, o->pos, o->fallVel);
         Actor_AdvanceMotionTracks(o, o->unkC5C);
         Enemy18_FallAndLand(o);
-        if (o->motionTracks >= 4.0f + o->unk1EC) {
+        if (o->motionFrame >= 4.0f + o->motionLoopFrame) {
             o->act[2]++;
         }
         break;
@@ -306,8 +294,8 @@ void Enemy18_StepComeBackIn(ActorF2 *o) {
         o->noFloor = 0;
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             if (o->pos[0] < 0x2C24) {
-                o->unkC48 = 0;
-                D_0071A05A[o->set].v = 0;
+                o->hiddenStep = 0;
+                gEnemySets[o->set].hiddenStep = 0;
                 Enemy_SendChangedMessage(o, 0x32);
                 hand_actor_over_to_target(o);
             } else {
@@ -323,10 +311,7 @@ void Enemy18_StepComeBackIn(ActorF2 *o) {
 }
 
 /* Clings to its target and hurts it until it is shaken off or lets go.
-   Runs as entry 1 of the table that Enemy_UpdateClassA reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that Enemy18_RunAttackAction reads. */
 void Enemy18_StepClingToTarget(ActorF2 *o) {
     ActorF2 *by = o->target;
     Vec3 push;
@@ -363,12 +348,12 @@ void Enemy18_StepClingToTarget(ActorF2 *o) {
             } else if (!(o->timer1 & 1)) {
                 o->contactFlags &= ~1;
                 if (o->unk4 == 1) {
-                    Sound_StartFromBank(o, 0x37, 1);
+                    Attack_StartFromList(o, 0x37, 1);
                 } else {
-                    Sound_StartFromBank(o, 9, 1);
+                    Attack_StartFromList(o, 9, 1);
                 }
                 o->unkBBB++;
-                if (o->unk4 == 0 && o->unkBBB >= o->unkBC4 + 1) {
+                if (o->unk4 == 0 && o->unkBBB >= o->params[0] + 1) {
                     o->act[2]++;
                 }
             }
@@ -383,12 +368,12 @@ void Enemy18_StepClingToTarget(ActorF2 *o) {
         o->contactFlags |= 1;
         push = D_00720228;
         flvecRotY(&push, D_0024928C * (f32)(s32)(u16)o->rot[1] / 65536.0f);
-        *(Vec3 *)&o->unkD18 = push;
+        *(Vec3 *)o->fallVel = push;
         up = o->pos[1] - o->floorY;
         if (up <= 0.001f) {
             up = 0.001f;
         }
-        func_0065A050((Thing *)o, up, 0.0f);
+        Enemy18_StartJumpTimer((Thing *)o, up, 0.0f);
         if (o->timer1 > 0) {
             o->unkC5C = 14.0f / gFrameStep / o->timer1;
         } else {
@@ -398,12 +383,12 @@ void Enemy18_StepClingToTarget(ActorF2 *o) {
         o->unkD25 = 0;
         break;
     case 3:
-        if (!(o->motionTracks <= 14.0f)) {
+        if (!(o->motionFrame <= 14.0f)) {
             o->unkC5C = 1.0f;
             o->prevPos[1] = o->pos[1] = o->floorY;
         } else if (!(o->pos[1] <= o->floorY)) {
-            o->unkD1C -= o->unkD0;
-            Vec3_Add(o->pos, o->pos, &o->unkD18);
+            o->fallVel[1] -= o->accel[1];
+            Vec3_Add(o->pos, o->pos, o->fallVel);
         }
         if ((s8)Actor_AdvanceMotionTracks(o, o->unkC5C) > 0) {
             if (o->hp > 0) {

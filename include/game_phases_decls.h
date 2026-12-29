@@ -53,7 +53,7 @@ void close_sound_bank_loader(void);
 
 void configure_stream_channel_level_ramp(s32, s32, s32);
 
-void run_pending_player_resets(void);
+void Door_ReleaseWaitingPlayers(void);
 
 s32 func_001BB080(void);
 
@@ -66,9 +66,9 @@ void Msg_BeginNext(void);
 void MsgPlay_UpdateActors(u8 a);
 
 
-void Players_RunTransition(void);
+void Msg_PoseCharacters(void);
 
-void Players_FinishFaces(void);
+void Msg_FinishFaces(void);
 
 void Actor_UpdateActiveBank(void);
 

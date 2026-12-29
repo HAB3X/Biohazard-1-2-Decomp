@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > func_00135FA8_f2.c */
 /* CRI CVFS files: the sector length.
    From a matched decomp.me scratch (decomp.me/scratch/DkuoU).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define NULL	((void *)0)
 
 typedef int Sint32;
@@ -78,9 +77,7 @@ void cvFsError(const char *msg);
 
 /* Asks an open file's device for its block size (2,048 bytes on a disc). Reads are counted in these blocks. Out: the
    size, or 0 on an error (reported). No code in File 2 calls it.
-   Name: from Digimon World 4's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: DECOMPME DkuoU.c cvFsGetSctLen
 Sint32 cvFsGetSctLen(CVFS cvfs) {
     Sint32 val;

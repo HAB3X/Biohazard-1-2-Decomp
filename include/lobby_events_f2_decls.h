@@ -1,10 +1,10 @@
-/* BOTH GAMES | include > lobby_events_f2_decls.h */
+/* FILE 2 ONLY | include > lobby_events_f2_decls.h */
 #ifndef LOBBY_EVENTS_F2_DECLS_H
 #define LOBBY_EVENTS_F2_DECLS_H
 
 #include "common.h"
 
-extern s8 D_0062EB7E[];
+extern s8 gMadeRoom[];
 int cnLBS_Set_RoomProperty(int property, int cb);
 void cnLBS_Get_RecvMessage(char *, char *, char *);
 extern s32 gScreenWorkMem[];

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > player_21_f2_decls.h */
+/* FILE 2 ONLY | include > player_21_f2_decls.h */
 #ifndef PLAYER_21_F2_DECLS_H
 #define PLAYER_21_F2_DECLS_H
 

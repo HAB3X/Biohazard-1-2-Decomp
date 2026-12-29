@@ -11,8 +11,7 @@
      calls.
    - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
      first.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 
@@ -25,12 +24,10 @@ typedef struct {
 
 extern void BN_CTX_init(BN_CTX *);
 
-/* Makes a pool of 12 scratch big numbers that the bigger sums borrow from. Out: the pool, or nothing.
+/* Makes a pool of 13 scratch big numbers that the bigger sums borrow from. Out: the pool, or nothing.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA44D8.c func_00BA44D8
 BN_CTX *BN_CTX_new(void) {
     BN_CTX *ctx = (BN_CTX *)R_malloc(sizeof(BN_CTX));

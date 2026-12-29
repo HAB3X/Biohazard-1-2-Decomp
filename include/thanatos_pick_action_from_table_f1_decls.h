@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > thanatos_pick_action_from_table_f1_decls.h */
+/* FILE 1 ONLY | include > thanatos_pick_action_from_table_f1_decls.h */
 #ifndef THANATOS_PICK_ACTION_FROM_TABLE_F1_DECLS_H
 #define THANATOS_PICK_ACTION_FROM_TABLE_F1_DECLS_H
 

@@ -15,7 +15,7 @@ s32 Grid_IsAtPushSide(Character *o, u8 item);
 #ifdef VERSION_F1
 s32 Grid_HasCapacity(u8 id);
 #else
-s32 Grid_CanStartPush(s32 id, f32 *pos, s32 slot);
+s32 Grid_CanClimbOnto(s32 id, f32 *pos, s32 slot);
 #endif
 
 s32 Zone_FindFacedBoxSide(f32 *pos, s16 yaw, Zone *zone, f32 *out);

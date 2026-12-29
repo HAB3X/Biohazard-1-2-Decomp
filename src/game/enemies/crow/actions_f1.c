@@ -1,29 +1,15 @@
 /* FILE 1 ONLY | game > enemies > crow > actions_f1.c */
-/* Perching, landing, recoil, and delayed release actions for the File 1 crow (type 5).
+/* The File 1 crow (enemy type 5): taking a hit, pecking the character it holds on to, and dropping after a hit.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers: play runs at 30 frames a second. A count written N / gFrameStep (the frame step, 2 in play) lasts N 60ths
-   of a second, so 60 / gFrameStep is one second. Distances are game units.
+   of a second, so 60 / gFrameStep is one second. Distances are game units. */
 
-   Games: File 1 only.
-   Versions: Japanese. */
-
+#include "ver.h"
 #include "crow.h"
 #include "crow_actions.h"
 #include "enums/act_crow.h"
 #include "enums/actor_type.h"
-
-/* Answers whether one mark is set in a word of marks (word AND mask; not 0 when it is set). The crow's
-   Crow_WaitReleaseTakeOff uses it to test the room's event mark that lets a waiting crow fly out.
-
-   Code note: the test is a separate tiny function because the original was built that way; written in place, the
-   rebuilt game would not match byte for byte. The game plays the same.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-static inline u32 CrowFlagBit(u32 word, u32 mask) {
-    return word & mask;
-}
 
 /* Answers a hit on the crow: takes the damage, throws out feathers, and puts the crow into its hurt, knocked or death
    action.
@@ -37,10 +23,7 @@ static inline u32 CrowFlagBit(u32 word, u32 mask) {
    sound; feathers fly; then by what it was doing: attacking, it stops and is hurt or dies; already hurt, it is knocked
    about or dies; down, it is knocked about; otherwise it is hurt or dies. A killed crow's set starts the timer that
    decides when it comes back, and is marked dead.
-   Name: worked out from what it does (the "// src: BEHAVIOUR" tag below says the same).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (the "// src: BEHAVIOUR" tag below says the same). */
 // src: BEHAVIOUR (damage intake and reaction routing)
 s32 Crow_TakeHit(Thing *t) {
     CrowWork *cw = (CrowWork *)t;
@@ -82,17 +65,17 @@ s32 Crow_TakeHit(Thing *t) {
     t->rot[0] = 0;
     Crow_SpawnFeathers(t, 0);
     /* What happens next depends on what it was doing. Attacking: whoever it held is let go (answer 6), the others are
-       told of the hit, it stops touching anything, and it dies (func_005B45C0, still machine code) or is hurt.
+       told of the hit, it stops touching anything, and it dies (Crow_StartDeath) or is hurt.
        Already hurt: in hurt steps 6 and 7, or when it lives, it is knocked about (two pushes picked at random from a
        table); otherwise it dies. Down: knocked about. Anything else: it dies or is hurt. */
     if (t->act[0] == CROW_ACT_ATTACK) {
         if (t->found != NULL) {
             ((Thing *)t->found)->grabAnswer = 6;
         }
-        Net_ReportHit((DrawObjFull *)t);
+        Log_NoteHelpfulHit((DrawObjFull *)t);
         t->contactFlags |= 1;
         if (resp != 0) {
-            func_005B45C0(t);
+            Crow_StartDeath(t);
         } else {
             Crow_StartHurt(t, t->hitStrength);
         }
@@ -101,7 +84,7 @@ s32 Crow_TakeHit(Thing *t) {
             if (t->act[1] == 6 || t->act[1] == 7) {
                 Knockback_StartRandomPair(D_0023A928, (Knock *)t->unkCD8);
             } else {
-                func_005B45C0(t);
+                Crow_StartDeath(t);
             }
         } else {
             Knockback_StartRandomPair(D_0023A928, (Knock *)t->unkCD8);
@@ -109,13 +92,13 @@ s32 Crow_TakeHit(Thing *t) {
     } else if (t->act[0] == CROW_ACT_DOWN) {
         Knockback_StartRandomPair(D_0023A928, (Knock *)t->unkCD8);
     } else if (resp != 0) {
-        func_005B45C0(t);
+        Crow_StartDeath(t);
     } else {
         Crow_StartHurt(t, t->hitStrength);
     }
     /* Killed: the set's timer for coming back starts, and the set is marked dead. */
     if (killed == 1) {
-        Enemy_StartReactionTimerAtStep(t, gEnemySets[t->set].respawn == 1);
+        Enemy_StartSetTimerAtStep(t, gEnemySets[t->set].respawn == 1);
         gEnemySets[t->set].dead = 1;
     }
     return 1;
@@ -124,19 +107,16 @@ s32 Crow_TakeHit(Thing *t) {
 /* Action 2, step 2: the crow clings to the character it dived on and pecks.
 
    What the player sees: the crow holds on to the character and pecks up to three times, with feathers flying; then it
-   lets go and flies off. If the character shakes it off early it lets go sooner.
+   lets go and flies off. If the character shakes it off it lets go after the second peck.
    When the game runs it: once a frame after the crow's clinging dive has taken hold (Crow_DiveLatchStep).
 
    The pieces, in order: 0 wait up to one second for the character to show it is held by an enemy; 1 once held, place
    itself so that bone 21 of the character's skeleton (0x15) is 32 game units in front of it and 12 below it, and start
-   the peck animation (14); 2 and 3 peck (animations 14 and 9 in turn) up to three times, letting go early when the
+   the peck animation (14); 2 and 3 peck (animations 14 and 9 in turn) up to three times, or only twice when the
    character struggles free (grab answer 4); then tell the character it is let go (signal 0x63) and play the letting-go
    animation (15); 4 when that ends, back to flying after its target (action 1, step 8). If the character stops being
    held between pieces 2 and 3, the crow flies off at once.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Crow_PeckGrabbedPlayer(Thing *t) {
     Thing *target = t->target;
     f32 bonePos[4];
@@ -207,7 +187,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
 
 /* Where the drop ends (0xD14). */
 typedef struct {
-    u8 pad0[0xD14];
+    u8 pad0[ENM(0xD14)];
     f32 dropY;
 } CrowDropView;
 
@@ -216,10 +196,7 @@ typedef struct {
    below, or to 2000 game units below its ground height when no floor is found below it. It lands with motions 0x14
    and 0x17 and goes to action 4 (down).
 
-   When the game runs it: once a frame while a crow hit in the air is in hurt step 7; you see it fall and lie dead.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: once a frame while a crow hit in the air is in hurt step 7; you see it fall and lie dead. */
 void Crow_DropToFloorAfterHit(Thing *t) {
     CrowWork *cw = (CrowWork *)t;
     CrowDropView *dv = (CrowDropView *)t;

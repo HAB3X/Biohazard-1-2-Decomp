@@ -1,40 +1,44 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > combat > hit_sweeps_f1.c */
-/* GAME.BIN: what a swing or a shot hits on its way: the room's targets, each made of balls. */
+/* What a swing or a shot hits on its way in File 1: the room's targets, each made of balls. The three sweeps go along a
+   line, as a ball, and in a cone. An attack hits only the nearest target, or every target it reaches when bit 0 of its
+   hitsAll is set. File 2's are in hit_sweeps_f2.c. */
 
 #include "common.h"
 #include "vu0.h"
+#include "enums/actor_type.h"
 #include "hit_sweeps_f1.h"
 
 /* Keeps a value between two others.
    File 1 only. */
 #define CLAMP(v, low, high) ((v) < (low) ? (low) : (v) > (high) ? (high) : (v))
 
-/* Goes on with the next target when this one is the attacker, its holder, or of a type the attack does not hit.
+/* Goes on with the next target when this one is the attacker, its holder, or of a type the attack does not hit. With
+   the game rule RULE_HIT_PLAYERS an attack on enemies hits players and NPCs too.
    File 1 only. */
 #define SKIP_IF_NOT_HIT_BY(h, t)                                                                          \
     if ((h)->owner == (t) || (h)->owner->holder == (t)) {                                                 \
         continue;                                                                                         \
     }                                                                                                     \
-    if ((gRuleBits[0] & 2) && ((h)->targets & 2)) {                                                       \
-        if ((t)->type == 0) {                                                                             \
-            if ((t)->status & 0x80) {                                                                     \
-                if (!(((h)->targets | 5) & 2)) {                                                          \
+    if ((gRuleBits[0] & RULE_HIT_PLAYERS) && ((h)->targets & HIT_TARGET_ENEMY)) {                         \
+        if ((t)->type == ACTOR_TYPE_PLAYER) {                                                             \
+            if ((t)->status & TARGET_STATUS_AS_ENEMY) {                                                   \
+                if (!(((h)->targets | (HIT_TARGET_PLAYER | HIT_TARGET_NPC)) & HIT_TARGET_ENEMY)) {      \
                     continue;                                                                             \
                 }                                                                                         \
-            } else if (!(((h)->targets | 5) & 1)) {                                                       \
+            } else if (!(((h)->targets | (HIT_TARGET_PLAYER | HIT_TARGET_NPC)) & HIT_TARGET_PLAYER)) {  \
                 continue;                                                                                 \
             }                                                                                             \
-        } else if (!(((h)->targets | 1) & gTargetBitOfType[(t)->type])) {                                 \
+        } else if (!(((h)->targets | HIT_TARGET_PLAYER) & gTargetBitOfType[(t)->type])) {                 \
             continue;                                                                                     \
         }                                                                                                 \
     } else {                                                                                              \
-        if ((t)->type == 0) {                                                                             \
-            if ((t)->status & 0x80) {                                                                     \
-                if (!((h)->targets & 2)) {                                                                \
+        if ((t)->type == ACTOR_TYPE_PLAYER) {                                                             \
+            if ((t)->status & TARGET_STATUS_AS_ENEMY) {                                                   \
+                if (!((h)->targets & HIT_TARGET_ENEMY)) {                                                 \
                     continue;                                                                             \
                 }                                                                                         \
-            } else if (!((h)->targets & 1)) {                                                             \
+            } else if (!((h)->targets & HIT_TARGET_PLAYER)) {                                             \
                 continue;                                                                                 \
             }                                                                                             \
         } else if (!((h)->targets & gTargetBitOfType[(t)->type])) {                                       \
@@ -47,23 +51,23 @@
 #define ADD_DAMAGE(h, t, seen)                                                                            \
     (t)->hitPending++;                                                                                    \
     attacker = (h)->owner;                                                                                \
-    if (attacker->type == 9) {                                                                            \
+    if (attacker->type == 9) { /* a shot or a held weapon: it counts for its holder */                    \
         attacker = attacker->holder;                                                                      \
     }                                                                                                     \
     switch ((u8)Coll_GetPairKind((HitHead *)attacker, (HitHead *)(t))) {                                  \
-    case 0:                                                                                               \
+    case HIT_PAIR_PLAYER_ON_ENEMY:                                                                        \
         crit = Char_GetCritFactor((DrawObjFull *)attacker, (u8 *)(h));                                    \
         (t)->damage += (s16)Hit_ComputeDamage((ContactActor *)(t), (ContactActor *)attacker,              \
             (ContactRecord *)(h)->rec, &strength, crit);                                                  \
         break;                                                                                            \
-    case 1:                                                                                               \
-    case 3:                                                                                               \
+    case HIT_PAIR_ENEMY_ON_PLAYER:                                                                        \
+    case HIT_PAIR_ENEMY_ON_ENEMY:                                                                         \
         (t)->damage += gDamageRolls[(h)->rec->damage][gGameDifficulty[0] & 3][random_number(1) & 7];      \
         (t)->staggerDamage = (t)->staggerDamage +                                                         \
                       gStaggerRolls[(h)->rec->damage][gGameDifficulty[0] & 3][random_number(1) & 7];      \
         strength = (h)->rec->strength;                                                                    \
         break;                                                                                            \
-    case 2:                                                                                               \
+    case HIT_PAIR_PLAYER_ON_PLAYER:                                                                       \
         crit = Char_GetCritFactor((DrawObjFull *)attacker, (u8 *)(h));                                    \
         (t)->damage += (s16)Hit_ComputeDamageFromFlatTable((ContactActor *)(t), (ContactActor *)attacker, \
             (ContactRecord *)(h)->rec, &strength, crit);                                                  \
@@ -107,8 +111,8 @@
 
 /* Moves a ball from one point to another past the targets, and hits those it touches: each once when the attack hits
    all, else only the nearest. Returns how many balls of targets it touched.
-   @bug: the damage of the nearest target is added, but the last target's is the one kept in range.
-   File 1 only. */
+   @bug: the damage of the nearest target is added, but the last target's is the one kept in range. And its hitDir is
+   worked out from the wrong place: by then `center` has gone past the last ball of the last target. */
 s32 Hit_SweepBall(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to) {
 #if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
     /* match: the disc's code needs this order of the locals */
@@ -154,8 +158,8 @@ s32 Hit_SweepBall(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to) {
     hits = 0;
     crit = 1.0f;
     best = 0.0f;
-    for (i = 0; i < D_0023BE08; i++) {
-        t = D_003937A0[i];
+    for (i = 0; i < gHitTargetCount; i++) {
+        t = gHitTargets[i];
         SKIP_IF_NOT_HIT_BY(h, t);
         ball = t->shapes;
         center = t->shapePos;
@@ -226,10 +230,11 @@ s32 Hit_SweepBall(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to) {
     return hits;
 }
 
-/* Hits the targets in a part of a ball: within a distance and two opening angles of a direction. As Hit_SweepBall else.
-   @bug: as in Hit_SweepBall, the last target's damage is kept in range instead of the nearest's.
-   File 1 only. */
-s32 Hit_SweepAngle(f32 openA, f32 openB, HitSweep *h, Vec3 *from, Vec3 *aim) {
+/* Hits the targets that a cone touches: its tip is at from, it points along aim, reaches `range` far and is `width`
+   wide (its radius) at that distance. As Hit_SweepBall else.
+   @bug: as in Hit_SweepBall, the last target's damage is kept in range instead of the nearest's, and the nearest's
+   hitDir is worked out from the wrong place. */
+s32 Hit_SweepAngle(f32 width, f32 range, HitSweep *h, Vec3 *from, Vec3 *aim) {
 #if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
     /* match: the disc's code needs this order of the locals */
     Vec3 *center;
@@ -273,20 +278,21 @@ s32 Hit_SweepAngle(f32 openA, f32 openB, HitSweep *h, Vec3 *from, Vec3 *aim) {
     nearest = NULL;
     crit = 1.0f;
     best = 0.0f;
-    for (i = 0; i < D_0023BE08; i++) {
-        t = D_003937A0[i];
+    for (i = 0; i < gHitTargetCount; i++) {
+        t = gHitTargets[i];
         SKIP_IF_NOT_HIT_BY(h, t);
         ball = t->shapes;
         done = 0;
         center = t->shapePos;
         for (shape = 0; shape < t->shapeCount; shape++, center++, ball++) {
             if (done == 0) {
-                if ((h->rec->flags & 0x20) && Coll_IsBlockedOnGrid0((f32 *)from, (f32 *)center, 0x2FFFF, 0,
+                if ((h->rec->flags & ATTACK_WALLS_STOP) && Coll_IsBlockedOnGrid0((f32 *)from, (f32 *)center,
+                ATTACK_BLOCKING_KINDS, 0,
                                                                       &wall) == 1) {
                     continue;
                 }
                 if (Hit_FindBallInCone(ball->radius, (f32 *)center,
-                        (f32 *)from, (f32 *)aim, openB, openA, (f32 *)&pos) == 1) {
+                        (f32 *)from, (f32 *)aim, range, width, (f32 *)&pos) == 1) {
                     distance = flAbs(flvecCalcDistance(from, &pos));
                     if (h->rec->hitsAll & 1) {
                         done = 1;
@@ -339,12 +345,12 @@ s32 Hit_SweepAngle(f32 openA, f32 openB, HitSweep *h, Vec3 *from, Vec3 *aim) {
     return hits;
 }
 
-/* Follows a line, or a ball along it when the radius is above 0, and hits what it meets first: in each target when the
+/* Sends an attack along a line, `radius` thick (0: a bare line), and hits what it meets first: in each target when the
    attack hits all, else in the nearest. Gives the place hit in outPos, and a ball leaves a mark behind the target
-   there, but not when the target is let off by its status. Returns how many balls of targets it met.
+   there, but not when the target is dying, or an enemy with flag 0x1000. Returns how many balls of targets it met.
    @bug: as in Hit_SweepBall, the last target's damage is kept in range instead of the nearest's; and `nearest` is not
-   set before the first hit.
-   File 1 only. */
+   set before the first hit. An attack that hits all does not note its attacker in the target (hitBy, unk144), as the
+   others do. */
 s32 Hit_SweepLine(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to, Vec3 *outPos) {
     Vec3 *center;
     HitTarget *t;
@@ -369,15 +375,16 @@ s32 Hit_SweepLine(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to, Vec3 *outPos) {
     hits = 0;
     crit = 1.0f;
     best = 0.0f;
-    for (i = 0; i < D_0023BE08; i++) {
-        t = D_003937A0[i];
+    for (i = 0; i < gHitTargetCount; i++) {
+        t = gHitTargets[i];
         SKIP_IF_NOT_HIT_BY(h, t);
         ball = t->shapes;
         center = t->shapePos;
         bestHere = 0.0f;
         hitsHere = 0;
         for (shape = 0; shape < t->shapeCount; shape++, center++, ball++) {
-            if ((h->rec->flags & 0x20) && Coll_IsBlockedOnGrid0((f32 *)from, (f32 *)center, 0x2FFFF, 0,
+            if ((h->rec->flags & ATTACK_WALLS_STOP) && Coll_IsBlockedOnGrid0((f32 *)from, (f32 *)center,
+            ATTACK_BLOCKING_KINDS, 0,
                                                                       &wall) == 1) {
                 continue;
             }
@@ -442,9 +449,9 @@ s32 Hit_SweepLine(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to, Vec3 *outPos) {
         }
     }
     if (hits != 0) {
-        if (radius > 0.0f && !(h->rec->flags & 1) && nearest != NULL) {
-            if ((nearest->type == 0 && (nearest->status & 8)) ||
-                (nearest->type == 2 && (nearest->enemyFlags & 0x1000))) {
+        if (radius > 0.0f && !(h->rec->flags & ATTACK_NO_MARK) && nearest != NULL) {
+            if ((nearest->type == ACTOR_TYPE_PLAYER && (nearest->status & TARGET_STATUS_DYING)) ||
+                (nearest->type == ACTOR_TYPE_ENEMY && (nearest->enemyFlags & 0x1000))) {
                 return hits;
             }
             PointToPoint((f32 *)&pos, (f32 *)to, (f32 *)from);

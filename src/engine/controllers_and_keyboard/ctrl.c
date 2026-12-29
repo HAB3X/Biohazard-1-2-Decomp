@@ -2,9 +2,7 @@
 /* Each player's controls as the game reads them (a Ctrl record): the buttons held, pressed and let go this frame, the
    last three frames' buttons, the two sticks as positions (-127 to 127), how far they are pushed and their angles (in
    the game's angle units, 0x10000 a full turn), and the menus' auto-repeat. The button layout the player chose
-   (gOptions.buttonType) decides which pad buttons are confirm, cancel and the like.
-   Games: Both games.
-   Versions: Japanese. */
+   (gOptions.buttonType) decides which pad buttons are confirm, cancel and the like. */
 #include "common.h"
 #include "pad.h"
 #include "options.h"
@@ -46,9 +44,7 @@ extern PadHalf D_00306430[], D_00306432[], D_00306434[], D_00306436[], D_0030643
 /* Turns an angle in radians (the maths unit for angles: a full turn is about 6.28 radians) into the game's angle units
    (0x10000 a full turn, so 0x4000 is a quarter turn), always 0 or more. The controls use it for the sticks' angles
    every frame.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00173320
 u32 flConvertRtoS(f32 rad) {
     f32 deg = (180.0f * rad) / gSinCosPi;
@@ -60,10 +56,7 @@ u32 flConvertRtoS(f32 rad) {
 }
 
 /* Gives player i's three stick dead zones (how far a stick may move before it counts; flPADConfigSetACRtoXX stored
-   them). apply_stick_dead_zone asks it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   them). apply_stick_dead_zone asks it. */
 void get_player_dead_zones(s32 i, s16 *x, s16 *y, s16 *z) {
     *x = gPadDeadZones[i].x;
     *y = gPadDeadZones[i].y;
@@ -71,10 +64,7 @@ void get_player_dead_zones(s32 i, s16 *x, s16 *y, s16 *z) {
 }
 
 /* Answers one stick position with the dead zone taken off: 0 inside it, else the distance past it times scale, so a
-   full push still reaches 127, with its sign kept. apply_stick_dead_zone uses it for x and y.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   full push still reaches 127, with its sign kept. apply_stick_dead_zone uses it for x and y. */
 s16 rescale_axis_past_dead_zone(f32 scale, s16 v, s16 dead) {
     s16 sign = 1;
 
@@ -94,12 +84,10 @@ s16 rescale_axis_past_dead_zone(f32 scale, s16 v, s16 dead) {
     return v;
 }
 
-/* Gives a copy of one player's stick (which: 0 the right stick, 1 the left) with the player's dead zone (the small push
+/* Gives a copy of one player's stick (which: 0 the left stick, 1 the right) with the player's dead zone (the small push
    near the middle that counts as no push) taken off. Three numbers change: how far the stick is pushed (0 to 127) and
-   how far it leans left-right (x) and up-down (y), each -127 to 127. update_player_ctrls asks it every frame of play.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   how far it leans left-right (x) and up-down (y), each -127 to 127. update_player_ctrls asks it every frame of
+   play. */
 void apply_stick_dead_zone(s32 player, s32 which, PadStick *out) {
     s16 unused;
     s16 dead;
@@ -107,7 +95,7 @@ void apply_stick_dead_zone(s32 player, s32 which, PadStick *out) {
     f32 scale;
     s32 d;
 
-    *out = (&gPadInputs[player].right)[which];
+    *out = (&gPadInputs[player].left)[which];
     get_player_dead_zones(player, &unused, &dead, &dead2);
     if (which != 0) {
         dead = dead2;
@@ -128,14 +116,14 @@ void apply_stick_dead_zone(s32 player, s32 which, PadStick *out) {
     (c).cur = 0;        \
     (c).pressed = 0;    \
     (c).released = 0;   \
-    (c).rmag = 0;       \
     (c).lmag = 0;       \
-    (c).rangle = 0;     \
+    (c).rmag = 0;       \
     (c).langle = 0;     \
-    (c).rx = 0;         \
-    (c).ry = 0;         \
+    (c).rangle = 0;     \
     (c).lx = 0;         \
-    (c).ly = 0;
+    (c).ly = 0;         \
+    (c).rx = 0;         \
+    (c).ry = 0;
 
 /* Shifts the controller's button history and copies the new input into it; the angles turn from radians into the
    game's units, a quarter turn back. A macro for the same reason as CTRL_CLEAR. */
@@ -146,14 +134,14 @@ void apply_stick_dead_zone(s32 player, s32 which, PadStick *out) {
     (c).cur = (in).cur;                                                     \
     (c).pressed = (in).pressed;                                             \
     (c).released = (in).released;                                           \
-    (c).rx = (in).right.x;                                                  \
-    (c).ry = (in).right.y;                                                  \
     (c).lx = (in).left.x;                                                   \
     (c).ly = (in).left.y;                                                   \
-    (c).rmag = (in).right.mag;                                              \
+    (c).rx = (in).right.x;                                                  \
+    (c).ry = (in).right.y;                                                  \
     (c).lmag = (in).left.mag;                                               \
-    (c).rangle = (flConvertRtoS((in).right.rad) & 0xFFFF) - 0x4000;         \
-    (c).langle = (flConvertRtoS((in).left.rad) & 0xFFFF) - 0x4000;
+    (c).rmag = (in).right.mag;                                              \
+    (c).langle = (flConvertRtoS((in).left.rad) & 0xFFFF) - 0x4000;          \
+    (c).rangle = (flConvertRtoS((in).right.rad) & 0xFFFF) - 0x4000;
 
 #pragma push
 /* match: the function needs -O4 (as padread.c's pad readers); at -O3 the input's index is not kept across the
@@ -165,15 +153,12 @@ void apply_stick_dead_zone(s32 player, s32 which, PadStick *out) {
    controller's own input record. A controller that is not connected is cleared first, but its record is written again
    from the empty port right after, so only the button history ends up zero. The two apply_stick_dead_zone calls fill a
    short list of their own that nothing reads afterwards (an oddity of the original, kept so the code still builds the
-   same bytes).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   same bytes). */
 void update_player_ctrls(void) {
     s32 i;
     PadStick sticks[2];
 #ifndef VERSION_F2_PAL
-    PadStick *left = &sticks[1];
+    PadStick *right = &sticks[1];
 #endif
 
     for (i = 0; i < gPlayerCount; i++) {
@@ -189,7 +174,7 @@ void update_player_ctrls(void) {
 #ifdef VERSION_F2_PAL
         apply_stick_dead_zone(i, 1, &sticks[1]);
 #else
-        apply_stick_dead_zone(i, 1, left);
+        apply_stick_dead_zone(i, 1, right);
 #endif
         CTRL_UPDATE(D_00306410[i], gPadInputs[i]);
     }
@@ -201,10 +186,7 @@ void update_player_ctrls(void) {
    again after 13 frames (about half a second at 30 frames a second) and every 3 frames (a tenth of a second) after
    that. The other buttons (the group 0x8FF0, codes 0x10 to 0x800 and 0x8000: cancel, confirm, the page buttons, close
    and the rest; include/ctrl_bits.h names them) count only on the frame they are pressed. build_menu_input_snapshot
-   runs it every frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   runs it every frame. */
 void repeat_menu_directions(Ctrl *c) {
     c->repeat = 0;
     /* A new press: it counts, and the 13-frame wait starts. */
@@ -247,9 +229,7 @@ extern ButtonType gButtonTypes[];
    0. Offline, characters use controller 0 and computer partners are skipped. In any other mode the controller comes
    from the list gCharacterPads (-1 is none). Runs every frame for each character in a room, online and offline, so the
    character you play moves with your buttons.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void copy_mapped_input_to_actor(DrawObjFull *p) {
     Ctrl *c;
     u32 cur;
@@ -313,14 +293,14 @@ void copy_mapped_input_to_actor(DrawObjFull *p) {
     /* Pressed and let go this frame, then the sticks. */
     c->pressed = c->cur & ~c->prev[0];
     c->released = c->prev[0] & ~c->cur;
-    c->rx = D_00306434[n].v;
-    c->ry = D_00306436[n].v;
-    c->lx = D_0030643C[n].v;
-    c->ly = D_0030643E[n].v;
-    c->rmag = D_00306430[n].v;
-    c->lmag = D_00306438[n].v;
-    c->rangle = D_00306432[n].v;
-    c->langle = D_0030643A[n].v;
+    c->lx = D_00306434[n].v;
+    c->ly = D_00306436[n].v;
+    c->rx = D_0030643C[n].v;
+    c->ry = D_0030643E[n].v;
+    c->lmag = D_00306430[n].v;
+    c->rmag = D_00306438[n].v;
+    c->langle = D_00306432[n].v;
+    c->rangle = D_0030643A[n].v;
 }
 
 /* Builds the menus' controls (gMenuPad) from player 1's: three frames of history, pressed and let go, the sticks, the
@@ -328,9 +308,7 @@ void copy_mapped_input_to_actor(DrawObjFull *p) {
    0x80000, move down onto the d-pad's 0x1 to 0x8), so the menus move with either. Last it writes the menus' button word
    (D_48C020, which lives in the menu program SUBMAIN.BIN; the menus read it for confirm and cancel) with the three
    mapped buttons swapped by the button layout. Runs every frame (update_all_controllers), so every menu answers you.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void build_menu_input_snapshot(void) {
 #if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
     u32 v;
@@ -351,16 +329,16 @@ void build_menu_input_snapshot(void) {
     gMenuPad.prev[1] = gMenuPad.prev[0];
     gMenuPad.prev[0] = gMenuPad.cur;
     gMenuPad.cur = gCtrl[0].cur;
-    gMenuPad.rx = gCtrl[0].rx;
-    gMenuPad.ry = gCtrl[0].ry;
-    gMenuPad.pressed = gMenuPad.cur & ~gMenuPad.prev[0];
-    gMenuPad.released = gMenuPad.prev[0] & ~gMenuPad.cur;
     gMenuPad.lx = gCtrl[0].lx;
     gMenuPad.ly = gCtrl[0].ly;
-    gMenuPad.rmag = gCtrl[0].rmag;
+    gMenuPad.pressed = gMenuPad.cur & ~gMenuPad.prev[0];
+    gMenuPad.released = gMenuPad.prev[0] & ~gMenuPad.cur;
+    gMenuPad.rx = gCtrl[0].rx;
+    gMenuPad.ry = gCtrl[0].ry;
     gMenuPad.lmag = gCtrl[0].lmag;
-    gMenuPad.rangle = gCtrl[0].rangle;
+    gMenuPad.rmag = gCtrl[0].rmag;
     gMenuPad.langle = gCtrl[0].langle;
+    gMenuPad.rangle = gCtrl[0].rangle;
     /* The auto-repeat, then the stick's directions count as the d-pad's. */
     repeat_menu_directions(&gMenuPad);
     gMenuPad.pressed |= (gMenuPad.pressed & 0xF0000) >> 16;

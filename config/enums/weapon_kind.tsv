@@ -60,5 +60,5 @@ value	name	games	confidence	evidence
 66	WEAPON_KIND_CAPSULE_SHOOTER_RED	both	proven	item tables of both games
 67	WEAPON_KIND_CAPSULE_SHOOTER_GREEN	both	proven	item tables of both games
 68	WEAPON_KIND_CAPSULE_SHOOTER_WHITE	both	proven	item tables of both games
-69	WEAPON_KIND_DETONATOR_SWITCH	both	proven	item tables of both games
-70	WEAPON_KIND_MINE_DETECTOR	both	proven	item tables of both games
+69	WEAPON_KIND_DETONATOR_SWITCH	both	proven	File 2's item tables (File 1 gives this item's id to another item)
+70	WEAPON_KIND_MINE_DETECTOR	both	proven	File 2's item tables (File 1 gives this item's id to another item)

@@ -19,7 +19,6 @@
 #include "enums/act_zombie.h"
 
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
-extern Row60S D_0071A04E[];
 void Enemy_ForgetTargets(Thing *t);
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
 void Zombie_SetWait();

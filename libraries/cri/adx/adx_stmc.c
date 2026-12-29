@@ -3,8 +3,7 @@
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_stmc.c.
    Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a channel is one track of a sound,
    such as the left or the right.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define fn_80059AB4 SVM_Unlock
 #define fn_80059B44 SVM_Lock
 #include "cri/types_3.h"
@@ -129,9 +128,7 @@ extern struct fn_8004AEE4_Arg0 {
    stretch starts, and its size (given in 2,048-byte blocks), and marks the reader as having a file to open. The
    library's lock is held meanwhile. A sound player or movie reader runs it when it starts reading a file
    (adxt_start_stm, ADXSTM_BindFile, MWSTM_SetFname and the like).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: FZERO src/dol/adx/adx_stmc.c fn_8004B180 (the same bytes as this function, under the donor's name)
 void ADXSTM_BindFileNw(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     u32 v0;

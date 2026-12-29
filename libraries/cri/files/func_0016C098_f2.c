@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -g
 /* FILE 2 ONLY | libraries > cri > files > func_0016C098_f2.c */
 /* CRI CVFS file system: removing a volume.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/types_5.h"
 
 typedef struct {
@@ -22,9 +21,7 @@ void *memset(void *dst, s32 value, u32 size);
    volume is one set of files on it, such as a big archive file opened as if it were a disc. In: `devname`, the device's
    name; `volname`, the volume's name. Out: the device's answer, or -1 on an error (reported to the game's error
    function) or when the device cannot do it. No code in the game calls it directly.
-   Name: from a Capcom game's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a Capcom game's symbol table (CRI's own name). */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016C098.c func_0016C098 (the same bytes as this function, under the donor's name)
 s32 cvFsDelVolume(const char *devname, const char *volname) {
     s32 arg[5];

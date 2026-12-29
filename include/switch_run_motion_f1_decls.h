@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > switch_run_motion_f1_decls.h */
+/* FILE 1 ONLY | include > switch_run_motion_f1_decls.h */
 #ifndef SWITCH_RUN_MOTION_F1_DECLS_H
 #define SWITCH_RUN_MOTION_F1_DECLS_H
 
@@ -20,8 +20,8 @@ typedef struct {
     u8 unkA;            /* 0x0A */
     u8 unkB;            /* 0x0B */
     s16 frame;          /* 0x0C */
-    s16 key;            /* 0x0E: in D_006ED8D0[unk9] */
-    s16 ev;             /* 0x10: in D_006EDD70[unk9] (-1 done) */
+    s16 key;            /* 0x0E: in D_006ED8D0[curve] */
+    s16 ev;             /* 0x10: in D_006EDD70[curve] (-1 done) */
     u8 unk12[0x20 - 0x12];
     Mat44 mtx;          /* 0x20 */
 } RoomSwitch;

@@ -1,9 +1,6 @@
 /* Declarations for the C library: the standard names, record layouts and function lists that C programs share.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-/* newlib's struct _reent and FILE, as SLPS_251.98's libc was built with
- * them (offsets checked against the code: docs/sdk.md). _impure_ptr is
- * D_0046A9C8. sdk segment. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
+/* newlib's struct _reent and FILE, for mallocr_2.c. Carried over from Kingdom Hearts' decomp. */
 #ifndef KH1_SDK_REENT_H
 #define KH1_SDK_REENT_H
 
@@ -97,8 +94,7 @@ struct _reent {
     FILE __sf[3];                       /* 0x1E4 */
 };
 
-extern struct _reent *D_0046A9C8;
-#define _impure_ptr D_0046A9C8
+extern struct _reent *_impure_ptr;
 #define _REENT _impure_ptr
 
 #define _stdout_r(x) ((x)->_stdout)

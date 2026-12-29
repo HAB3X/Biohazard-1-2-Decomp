@@ -1,10 +1,11 @@
-/* BOTH GAMES | include > giant_spider_update_f1_decls.h */
+/* FILE 1 ONLY | include > giant_spider_update_f1_decls.h */
 #ifndef GIANT_SPIDER_UPDATE_F1_DECLS_H
 #define GIANT_SPIDER_UPDATE_F1_DECLS_H
 
+#include "ver.h"
 #include "common.h"
 #include "thing.h"
-#include "room_variant_step.h"
+#include "crow_update.h"
 
 typedef struct {
     s16 v[4];
@@ -13,7 +14,7 @@ typedef struct {
 typedef struct {
     u8 thing[0xC0];
     f32 vel[3];             /* 0xC0: how far it moved this frame */
-    u8 padCC[0xCD8 - 0xCC];
+    u8 padCC[ENM(0xCD8) - 0xCC];
     u8 slots[0x10];         /* 0xCD8 */
     u8 padCE8[0xD28 - 0xCE8];
     f32 ceiling;            /* 0xD28: the ceiling's height, from D_0047092C when it starts */
@@ -34,7 +35,7 @@ void Enemy_SendChangedMessage(Thing *t, s32 se);
 void GiantSpider_MoveByMotion(Thing *t);
 void *memset(void *p, s32 c, u32 n);
 void Spider_TiltToFloor(Thing *t);
-void Enemy_AddToHittableList(Thing *t);
+void Enemy_AddToPushList(Thing *t);
 void Enemy_RunKnockbacks();
 void GiantSpider_TurnOntoWall(Thing *t);
 void GiantSpider_FollowSurfaceEdge(Thing *t);

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > inventory_map_and_files_f2_decls.h */
+/* FILE 2 ONLY | include > inventory_map_and_files_f2_decls.h */
 #ifndef INVENTORY_MAP_AND_FILES_F2_DECLS_H
 #define INVENTORY_MAP_AND_FILES_F2_DECLS_H
 
@@ -21,7 +21,7 @@ extern u8 D_00755098[];
 extern u8 D_00755088[];
 s32 Menu_GetOpenPageNumber(void);
 void unregister_menu_draw(void);
-s32 scenario_silences_map_close(void);
+s32 Scenario_HasNoMap(void);
 extern u8 *D_0076A6FC[];
 extern u32 D_0076A6BC[];
 extern s32 D_0023BFC8;

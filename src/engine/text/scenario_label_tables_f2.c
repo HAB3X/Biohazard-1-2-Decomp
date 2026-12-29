@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | engine > text > scenario_label_tables_f2.c */
-/* File 2 scenario and stage label string table. */
+/* File 2's play record phrases (used, lent a shoulder to, hid under the bed). */
 
 #include "common.h"
 

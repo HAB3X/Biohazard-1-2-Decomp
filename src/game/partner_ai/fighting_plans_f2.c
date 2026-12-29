@@ -3,10 +3,7 @@
    Partner_RunFightThink in fighting_plans.c) and the place File 2's partners may go to instead of fighting. You see
    a partner break off a fight and go and stand at a spot in the room.
 
-   Distances are in game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Distances are in game units. */
 #include "partner_ai_file2.h"
 #include "enemy_set_routes_f2.h"
 
@@ -18,10 +15,8 @@ typedef struct {
 /* Every frame of a fight plan: puts on the "target changed" mark (the 2 in aiFlags, the partner's yes-or-no marks)
    when the most dangerous enemy (dangerEnemy) is no longer the one the partner watches, or there is none (0xFF).
    The plan's tasks then end and a new plan is chosen: you see the partner turn to the new threat.
-   Name: worked out from what it does.
-   How the games differ: File 1's twin is mark_policy_target_changed (fighting_plans.c).
-   Games: File 2 only.
-   Versions: Japanese. */
+
+   How the games differ: File 1's twin is mark_policy_target_changed (fighting_plans.c). */
 void mark_partner_watching_other(DrawObjFull *o) {
     if ((u8)o->dangerEnemy == 0xFF) {
         o->aiFlags |= 2;
@@ -33,9 +28,7 @@ void mark_partner_watching_other(DrawObjFull *o) {
 /* Whether the partner leaves the fight to go to a place (fight step 4 in Partner_RunFightThink). Answers 1 half the
    time (a 50 per cent chance) when its place timer (the number at 0x106E, which Partner_Restart also sets) has run
    out and a place is near (find_nearest_kind7_zone). The fight sets that timer to 3 to 10 seconds afterwards, so
-   this cannot happen again at once.
-   Games: File 2 only.
-   Versions: Japanese. */
+   this cannot happen again at once. */
 s32 func_007E3A20(DrawObjFull *o) {
     f32 p[4];
 
@@ -52,9 +45,7 @@ s32 func_007E3A20(DrawObjFull *o) {
 
 /* Whether height y fits zone z: 1 when y is at the zone's top height, up to 200 game units below it, or above it
    but not past the zone's bottom height; else 0. Only find_nearest_kind7_zone uses it, to skip spots on another
-   floor. Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   floor. */
 static inline s32 ZoneAtHeight(Zone *z, f32 y) {
     s32 r = 0;
 
@@ -76,10 +67,7 @@ static inline s32 ZoneAtHeight(Zone *z, f32 y) {
    whose number at 0x4C is 4, switched on, with byte 0x3D at 0, and at pos's height (ZoneAtHeight), within 10000 game
    units. What kind 7 and number 4 stand for beyond "a partner's standing spot" is not known yet. pos is moved to the
    middle of the zone's top (the four corners' average). Answers the zone, or nothing (NULL, pos unchanged). Used by
-   the fight (func_007E3A20) and fight action 23 (run_partner_go_to_place_step).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the fight (func_007E3A20) and fight action 23 (run_partner_go_to_place_step). */
 Zone *find_nearest_kind7_zone(f32 *pos) {
     Zone *z;
     Zone *found = NULL;
@@ -106,19 +94,19 @@ Zone *find_nearest_kind7_zone(f32 *pos) {
     /* Every zone of the room: skip the ones that are off, not kind 7 or not of id 4. */
     while (z != NULL) {
         if (z->on == 0) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
         if (z->unk3D != 0) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
         if (z->kind != 7) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
         if (z->unk4C != 4) {
-            z = z->next;
+            z = z->prev;
             continue;
         }
         /* The middle of its top, and its distance from pos; keep the nearest. */
@@ -133,7 +121,7 @@ Zone *find_nearest_kind7_zone(f32 *pos) {
                 best = at;
             }
         }
-        z = z->next;
+        z = z->prev;
     }
     *(Vec3 *)pos = best;
     return found;

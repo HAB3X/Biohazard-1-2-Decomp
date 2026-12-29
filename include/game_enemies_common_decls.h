@@ -12,7 +12,6 @@ void Enemy_WakeHiddenEnemy(ActorF2 *a);
 void Enemy_PlaySoundUnlessHurtAtFrame(s32 frame, Thing *t, s32 sound, f32 speed);
 
 extern Npc gNpcPool[];                /* the NPCs */
-extern u16 D_3844F4[][200];
 extern void (*D_00718320[])(Thing *, f32);
 extern s8 D_0023A828[8];        /* x offsets the hit marks take in turn */
 void Zombie_PlayMotionEvents(Thing *t, f32 speed);

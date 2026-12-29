@@ -8,8 +8,7 @@
    the answer; 0x106 bad divisor (its top piece is 0); 0x107 bad modulus (0, even, or a top piece of 0); 0x108 a number
    not smaller than the modulus; 0x109 the answer would be below zero; 0x10A both numbers are 0; 0x10B no inverse
    exists; 0x10C the answer does not fit.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp.c
 /*
@@ -21,9 +20,7 @@
 
 
 /* Swaps two big numbers by swapping their records; the digit memory changes owner and nothing is copied. Out: 0.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_SwapContents(CMPInt *a, CMPInt *b)
 {
     CMPInt t;
@@ -41,9 +38,7 @@ int CMP_SwapContents(CMPInt *a, CMPInt *b)
 }
 
 /* Copies one big number into another, which grows if it must. Out: 0, or 0x100 (out of memory).
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_Move(CMPInt *src, CMPInt *dst)
 {
     int len = src->length;
@@ -58,9 +53,7 @@ int CMP_Move(CMPInt *src, CMPInt *dst)
 }
 
 /* Compares two big numbers. Out: 1 when the first is larger, -1 when smaller, 0 when equal.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_Compare(CMPInt *a, CMPInt *b)
 {
     int len = a->length;
@@ -86,9 +79,7 @@ int CMP_Compare(CMPInt *a, CMPInt *b)
 
 /* Adds two big numbers piece by piece, carrying as it goes; a carry out of the top makes the answer one piece longer.
    Out: 0, or 0x100 (out of memory).
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
     int bigLen;
@@ -158,9 +149,7 @@ int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
 }
 
 /* Adds one 64-bit number to a big number in place, carrying upwards. Out: 0, or 0x100 (out of memory).
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_AddCMPWord(unsigned long word, CMPInt *x)
 {
     unsigned long *v = x->value;
@@ -189,9 +178,7 @@ int CMP_AddCMPWord(unsigned long word, CMPInt *x)
 
 /* Subtracts the second big number from the first, which must not be the smaller. Out: 0; 0x109 (below zero) when the
    answer would be negative.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
     int alen = a->length;
@@ -257,9 +244,7 @@ int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *dst)
 
 /* Subtracts one 64-bit number from a big number in place, borrowing upwards. Out: 0; 0x109 (below zero) when the answer
    would be negative.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_SubtractCMPWord(unsigned long word, CMPInt *x)
 {
     unsigned long *v = x->value;
@@ -305,9 +290,7 @@ int CMP_SubtractCMPWord(unsigned long word, CMPInt *x)
 }
 
 /* Gives a big number's length in binary digits (bits); 1 for the value 0, and 0 for a number with no pieces at all.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_BitLengthOfCMPInt(CMPInt *x)
 {
     unsigned long *w = x->value;
@@ -331,9 +314,7 @@ int CMP_BitLengthOfCMPInt(CMPInt *x)
 }
 
 /* Reads one binary digit (bit) of a big number; bits past its top read as 0. Out: 0.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_GetBit(int bitIndex, CMPInt *x, int *out)
 {
     int wordIndex = bitIndex / 64;
@@ -347,9 +328,7 @@ int CMP_GetBit(int bitIndex, CMPInt *x, int *out)
 }
 
 /* Sets one binary digit (bit) of a big number to 0 and trims its length. Out: 0.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_ClearBit(int bitIndex, CMPInt *x)
 {
     int bitOffset = bitIndex % 64;
@@ -364,9 +343,7 @@ int CMP_ClearBit(int bitIndex, CMPInt *x)
 
 /* Sets one binary digit (bit) of a big number to 1, making it longer when the bit lies past its top. Out: 0, or 0x100
    (out of memory).
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int CMP_SetBit(int bitIndex, CMPInt *x)
 {
     int wordIndex = bitIndex / 64;

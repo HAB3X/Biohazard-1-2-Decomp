@@ -111,12 +111,12 @@ typedef struct {
 void Char_TidyItems(DrawObjFull *obj);
 
 typedef struct {
-    s8 hp;              /* when (Player_GetVirusPercent under) to heal */
+    s8 virusLevel;      /* the virus per cent (Player_GetVirusPercent) from which it takes a virus medicine */
     s8 pct;             /* healing below this share of the maximum health */
     u16 flags;          /* 1, 2, 4: try the lists from the end */
 } PartnerHeal;
 
-extern PartnerHeal D_0083A1B0[];
+extern PartnerHeal gMedicineRules[];
 f32 Player_GetVirusPercent(void);
 
 #ifdef VERSION_F2
@@ -210,11 +210,11 @@ s32 Partner_PickHeading(DrawObjFull *obj, s32 sw);
 /* The partner's controls for this frame by how it should turn (Partner_PickHeading's: 0 walk the
    stick toward unk1038, 1/2 press, 3 turn, 4 turn and step; -1 nothing). */
 void apply_actor_steering_flags(DrawObjFull *obj, s32 how);
-void Partner_WalkToNearestPlace(DrawObjFull *obj);
+void Partner_PutAtNearestPlace(DrawObjFull *obj);
 void clear_substates_and_snap_to_node(DrawObjFull *obj);
 
 /* game/partner_ai/going_to_other_rooms.c */
-void Partner_SetActionForMoveStep2(DrawObjFull *obj);
+void Partner_SetOffScreenMotionKind(DrawObjFull *obj);
 s32 Partner_StartWalkToLink(DrawObjFull *obj, s32 v);
 
 /* game/partner_ai/fighting_plans.c */
@@ -222,7 +222,7 @@ s32 Partner_ShouldEndFightStep(DrawObjFull *obj, u32 mask);
 s32 Partner_IsReadyToAct(DrawObjFull *obj, s32 busy);
 
 /* game/partner_ai/fighting_steps.c */
-s32 dispatch_single_policy_condition_by_id(DrawObjFull *obj, s32 k);
+s32 Partner_RunFightAction(DrawObjFull *obj, s32 k);
 s32 run_nested_cond13_0feee004(DrawObjFull *obj);
 s32 run_nested_cond22_0efbd004(DrawObjFull *obj);
 s32 run_nested_target_relation_conds(DrawObjFull *obj);

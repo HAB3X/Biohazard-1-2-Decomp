@@ -8,10 +8,8 @@
    on); the decoder (unpacker) turns packed sound data back into sound values; AHX and AC-3 are two other ways of
    packing sound (AHX mostly for speech, AC-3 for surround sound); a loop is a stretch of a sound that plays again and
    again, as music does; a scrambled sound needs its key text to unpack, a guard against copying.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 /* likely: ADXB_EvokeDecode, ADXB_EndDecode (high; DW4's code) */
-#define ADXB_EvokeDecode admit_ADXB_predictor_block_count_against_input_output_and_sample_budgets_candidate
 #define ADXB_EndDecode collect_ADX_predictor_result_and_copy_PCM_wrap_overflow_candidate
 #define adxb_key0 adxb_def_k0
 #define adxb_key1 adxb_def_km
@@ -33,9 +31,7 @@ void ADXB_EndDecode(AdxbObj *adxb);
    (ADXB_EntryGetWrFunc). It gives: its sound memory (the answer); in `wpos`, how far into that memory the next value
    goes, in sound values; in `room`, how many values still fit; in `rest`, how many values of the sound are still to
    come. Nothing calls it by name: the unpacker is set up with it when it is made.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c adxb_DefGetWr
 short *adxb_DefGetWr(void *adxb, int *wpos, int *room, int *rest) {
     AdxbObj *obj = adxb;
@@ -49,9 +45,7 @@ short *adxb_DefGetWr(void *adxb, int *wpos, int *room, int *rest) {
 /* The unpacker's own note of what was written, used when the caller stored no function of its own: it moves the write
    place and the running total on by `b` sound values. `a`, the bytes of packed data used, is not used here. Nothing
    calls it by name: the unpacker is set up with it when it is made.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c adxb_DefAddWr
 void adxb_DefAddWr(void *adxb, int a, int b) {
     AdxbObj *obj = adxb;
@@ -63,11 +57,9 @@ void adxb_DefAddWr(void *adxb, int a, int b) {
 /* Reads the header of a sound in any format the library knows, telling the format from the first bytes: ADX (and AHX,
    CRI's packed formats), SPSD, WAV, AIFF and AU (unpacked sound files from computers) or AC-3
    (surround sound). In: `dec`, the unpacker; `hdr`, `size`, the data and its length in bytes. Out: the header's length
-   in bytes; 0 when more data is needed or the header is bad; -1 for an unknown format. Called only from code not yet
-   turned into C (asm), when a sound starts.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   in bytes; 0 when more data is needed or the header is bad; -1 for an unknown format. adxsjd_decode_prep calls it
+   when a sound starts.
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_DecodeHeader
 int ADXB_DecodeHeader(AdxbObj *dec, unsigned char *hdr, int size) {
     if (SWAP16(*(unsigned short *)hdr) == 0x8000) {  /* the ADX mark: its first two bytes, read as one number */
@@ -93,9 +85,7 @@ int ADXB_DecodeHeader(AdxbObj *dec, unsigned char *hdr, int size) {
 
 /* Stores the function an unpacker asks where its next sound values should go, and `arg`, a value handed back with each
    call. The decoder sets it to adxsjd_get_wr when it is made (ADXSJD_Create).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_EntryGetWrFunc
 void ADXB_EntryGetWrFunc(AdxbObj *obj, AdxbGetWrFunc cb, void *arg) {
     obj->getwrfunc = cb;
@@ -104,9 +94,7 @@ void ADXB_EntryGetWrFunc(AdxbObj *obj, AdxbGetWrFunc cb, void *arg) {
 
 /* Stores the function an unpacker tells how much it has written, and `arg`, a value handed back with each call. No code
    in either game calls it.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_EntryAddWrFunc
 void ADXB_EntryAddWrFunc(AdxbObj *obj, AdxbAddWrFunc cb, void *arg) {
     obj->addwrfunc = cb;
@@ -114,9 +102,7 @@ void ADXB_EntryAddWrFunc(AdxbObj *obj, AdxbAddWrFunc cb, void *arg) {
 }
 
 /* Gives the memory an unpacker writes its sound values to. adxsjd_get_wr asks it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_GetPcmBuf
 short *ADXB_GetPcmBuf(AdxbObj *obj) {
     return obj->pcmbuf;
@@ -124,9 +110,7 @@ short *ADXB_GetPcmBuf(AdxbObj *obj) {
 
 /* Gives the format of the sound an unpacker is set up for: ADX, AHX, WAV and so on. The decoder asks it each round
    (adxsjd_decexec_start).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_GetFormat
 int ADXB_GetFormat(AdxbObj *obj) {
     return obj->fmttype;
@@ -134,9 +118,7 @@ int ADXB_GetFormat(AdxbObj *obj) {
 
 /* Gives the sound's rate: how many sound values a second. The decoder passes it on (ADXSJD_GetSfreq).
    Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in adx_bsc_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in adx_bsc_f2.c. */
 // src: DW4 src/cri/adxb.c ADXB_GetSfreq
 int ADXB_GetSfreq(AdxbObj *obj) {
     return obj->sfreq;
@@ -144,9 +126,7 @@ int ADXB_GetSfreq(AdxbObj *obj) {
 
 /* Gives how many bits (the smallest units of data: 8 make a byte) each sound value takes in the packed file. The
    decoder passes it on (ADXSJD_GetFmtBps).
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_GetFmtBps
 int ADXB_GetFmtBps(AdxbObj *obj) {
     return obj->bps;
@@ -155,9 +135,7 @@ int ADXB_GetFmtBps(AdxbObj *obj) {
 /* Gives how many sound values of one channel a block holds (ADX packs sound in blocks of a fixed size). The decoder
    passes it on (ADXSJD_GetBlkSmpl).
    Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in adx_bsc_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also has its own copy in adx_bsc_f2.c. */
 // src: DW4 src/cri/adxb.c ADXB_GetBlkSmpl
 int ADXB_GetBlkSmpl(AdxbObj *obj) {
     return obj->blknsmpl;
@@ -166,9 +144,7 @@ int ADXB_GetBlkSmpl(AdxbObj *obj) {
 /* Sets the key every newly opened scrambled sound starts with, made from a text the game supplies. Sound files can be
    stored scrambled so they cannot be copied out of the disc and played; the key unscrambles them. The decoder passes it
    on (ADXSJD_SetDefExtString).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_SetDefExtString
 void ADXB_SetDefExtString(const char *text) {
     SKG_GenerateKey(text, strlen(text), &adxb_key0, &adxb_key1, &adxb_key2);
@@ -177,9 +153,7 @@ void ADXB_SetDefExtString(const char *text) {
 /* Makes an unpacker that has finished a round (state 3) ready to unpack the next stretch of data: the expanding worker
    is reset, writing starts again from the memory's start, and the state goes back to 0 (idle). The decoder calls it
    after it has collected a round's sound (adxsjd_decexec_end).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_Reset
 void ADXB_Reset(AdxbObj *obj) {
     if (obj->stat == 3) {
@@ -190,18 +164,14 @@ void ADXB_Reset(AdxbObj *obj) {
 }
 
 /* Gives how many bytes of packed data the last round used. The decoder asks it after each round.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_GetDecDtLen
 int ADXB_GetDecDtLen(AdxbObj *obj) {
     return obj->ndeclen;
 }
 
 /* Gives how many sound values the last round produced. The decoder asks it after each round.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_GetDecNumSmpl
 int ADXB_GetDecNumSmpl(AdxbObj *obj) {
     return obj->ndecsmpl;
@@ -209,9 +179,7 @@ int ADXB_GetDecNumSmpl(AdxbObj *obj) {
 
 /* Gives an unpacker's expanding worker (ADXPD: the part that does the arithmetic of turning ADX blocks into sound
    values). No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_GetAdxpd
 AdxPdObj *ADXB_GetAdxpd(AdxbObj *obj) {
     return obj->xpd;
@@ -220,9 +188,7 @@ AdxPdObj *ADXB_GetAdxpd(AdxbObj *obj) {
 /* Starts the expanding worker (ADXPD, which turns ADX blocks into sound values) on `n` blocks of two-channel ADX data
    for each channel, with left and right going to their own areas of the sound memory. ADXB_EvokeDecode calls it for
    stereo sound.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_EvokeExpandSte
 void ADXB_EvokeExpandSte(AdxbObj *obj, int n) {
     short *obufl;
@@ -237,9 +203,7 @@ void ADXB_EvokeExpandSte(AdxbObj *obj, int n) {
 
 /* Copies `count` sound values of 2 bytes each from `src` to `dst`, one at a time. (Named after memcpy, the standard
    "copy memory" function, which counts bytes.) The two ADXB_CopyExtraBuf functions call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c memcpy2
 void memcpy2(short *dst, short *src, int count) {
     while (count > 0) {
@@ -253,9 +217,7 @@ void memcpy2(short *dst, short *src, int count) {
    written in one go; this copy then moves the part that went past the end to the start, where it belongs. In: `offset`,
    the memory's size in sound values; `second`, where the right channel's area starts; `count`, how many values went
    past. ADXB_EndDecode calls it for stereo sound.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_CopyExtraBufSte
 void ADXB_CopyExtraBufSte(short *buffer, int offset, int second, int count) {
     memcpy2(buffer, buffer + offset, count);
@@ -264,9 +226,7 @@ void ADXB_CopyExtraBufSte(short *buffer, int offset, int second, int count) {
 
 /* Copies what one channel wrote past the end of the sound memory back to its start (see ADXB_CopyExtraBufSte, which
    does this for two channels). ADXB_EndDecode calls it for one-channel sound.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_CopyExtraBufMono
 void ADXB_CopyExtraBufMono(short *buffer, int offset, int unused, int count) {
     memcpy2(buffer, buffer + offset, count);
@@ -275,9 +235,7 @@ void ADXB_CopyExtraBufMono(short *buffer, int offset, int unused, int count) {
 /* Does one round of unpacking ADX sound. In: `w`, the unpacker. Its states: 1 data in hand, 2 unpacking, 3 the round is
    finished. The expanding worker's (ADXPD's) states: 0 idle, 3 finished. The unpacker's server runs it while a sound
    plays (ADXB_ExecHndl), and ADXB_Start runs it once straight away.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxb.c ADXB_ExecOneAdx
 void ADXB_ExecOneAdx(AdxbObj *w) {
     /* Step 1. With data in hand (state 1) and the worker idle (0): ask where the sound should go and start the worker
@@ -305,9 +263,7 @@ void ADXB_ExecOneAdx(AdxbObj *w) {
 /* Finishes a round of ADX unpacking: works out how many bytes were used and how many sound values came out (stopping
    exactly at the loop's end when that falls inside a block), and copies anything written past the end of the sound
    memory back to its start. ADXB_ExecOneAdx calls it when the worker has finished.
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/adxb.c ADXB_EndDecode
 void ADXB_EndDecode(AdxbObj *adxb) {
     AdxDecPara *buf = &adxb->dp;

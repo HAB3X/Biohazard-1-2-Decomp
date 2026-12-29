@@ -8,10 +8,7 @@
    0x12 (18) of action 1. A few send nothing to the other players; the code does not show why those do not. File 1's
    other slots are in player/commands/room2_route_commands_f1.c and player/player_start_action_steps.c. Doors queue
    reactions 0x12 and 0x27 (Door_EndInteraction); slot 0x12 holds set_actor_secondary8c_or8d, not a function of this
-   file.
-
-   Games: Both games.
-   Versions: Japanese. */
+   file. */
 
 #include "common.h"
 #include "object.h"
@@ -28,10 +25,7 @@
 
 /* Reaction 0x18: puts the character into action 1, step 0x12 (the character walks to its spot and plays three
    animations), remembers where it starts and tells the other players' machines (update kind 3). Runs when something
-   queues reaction 0x18 for the character (Char_StartReaction). Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   queues reaction 0x18 for the character (Char_StartReaction). */
 void Reaction18_EnterStep12(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x12);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -40,10 +34,7 @@ void Reaction18_EnterStep12(DrawObjFull *o) {
 
 /* Reaction 0x21: puts the character into action 3, step 0x13 (a hurt step; what it shows is not worked out), remembers
    where it starts and tells the other players' machines (update kind 3). Runs when something queues reaction 0x21 for
-   the character (Char_StartReaction). Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   the character (Char_StartReaction). */
 void Reaction21_EnterAction3Step13(DrawObjFull *o) {
     ENTER_STEP(o, 3, 0x13);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -54,10 +45,7 @@ void Reaction21_EnterAction3Step13(DrawObjFull *o) {
 
 /* Reaction 2: puts the character into action 1, step 0x1D (pushing a door: walks to the door spot and plays a push
    animation), remembers where it starts and tells the other players' machines (update kind 3). Runs when something
-   queues reaction 2 for the character (Char_StartReaction). Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   queues reaction 2 for the character (Char_StartReaction). */
 void Reaction02_EnterStep1D(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x1D);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -66,10 +54,7 @@ void Reaction02_EnterStep1D(DrawObjFull *o) {
 
 /* Reaction 3: puts the character into action 1, step 0x1A (walks to a spot beside something, bends to it and waits for
    the "pick this up?" answer), remembers where it starts and tells the other players' machines (update kind 3). Runs
-   when something queues reaction 3 for the character (Char_StartReaction). Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   when something queues reaction 3 for the character (Char_StartReaction). */
 void Reaction03_EnterStep1A(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x1A);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -78,10 +63,7 @@ void Reaction03_EnterStep1A(DrawObjFull *o) {
 
 /* Reaction 4: puts the character into action 1, step 0x6B (walks to a door's spot and works the door), remembers
    where it starts and tells the other players' machines (update kind 3). Runs when something queues reaction 4 for the
-   character (Char_StartReaction). Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   character (Char_StartReaction). */
 void Reaction04_EnterStep6B(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x6B);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -90,10 +72,7 @@ void Reaction04_EnterStep6B(DrawObjFull *o) {
 
 /* Reaction 0xF: puts the character into action 1, step 0x70 (stands at the door's spot and heading and holds an
    animation there), remembers where it starts and sends nothing to the other players' machines. Runs when something
-   queues reaction 0xF for the character (Char_StartReaction). Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   queues reaction 0xF for the character (Char_StartReaction). */
 void Reaction0F_EnterStep70(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x70);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -101,10 +80,7 @@ void Reaction0F_EnterStep70(DrawObjFull *o) {
 
 /* Reaction 0x11: puts the character into action 1, step 0x6C (plays an animation with the door's model moving along,
    then turns half round), remembers where it starts and sends nothing to the other players' machines. Runs when
-   something queues reaction 0x11 for the character (Char_StartReaction). Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   something queues reaction 0x11 for the character (Char_StartReaction). */
 void Reaction11_EnterStep6C(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x6C);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -113,10 +89,7 @@ void Reaction11_EnterStep6C(DrawObjFull *o) {
 /* Reaction 0x14: puts the character into action 1, step 0xC2 (lines up with a spot set for it beforehand, its
    standPos), remembers where it starts and
    tells the other players' machines (update kind 3). Runs when something queues reaction 0x14 for the character
-   (Char_StartReaction). Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   (Char_StartReaction). */
 void Reaction14_EnterStepC2(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0xC2);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -126,10 +99,7 @@ void Reaction14_EnterStepC2(DrawObjFull *o) {
 /* Reaction 0x15: puts the character into action 1, step 0xC3 (lines up with a spot set for it beforehand, waits,
    then plays a two-part
    exit animation), remembers where it starts and tells the other players' machines (update kind 3). Runs when something
-   queues reaction 0x15 for the character (Char_StartReaction). Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   queues reaction 0x15 for the character (Char_StartReaction). */
 void Reaction15_EnterStepC3(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0xC3);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -138,10 +108,7 @@ void Reaction15_EnterStepC3(DrawObjFull *o) {
 
 /* Reaction 0x1B: puts the character into action 1, step 0xCE (walks to a spot, plays an animation and turns a quarter
    turn), remembers where it starts and tells the other players' machines (update kind 3). Runs when something queues
-   reaction 0x1B for the character (Char_StartReaction). Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   reaction 0x1B for the character (Char_StartReaction). */
 void Reaction1B_EnterStepCE(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0xCE);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -150,10 +117,7 @@ void Reaction1B_EnterStepCE(DrawObjFull *o) {
 
 /* Reaction 0x1D: puts the character into action 1, step 0x61 (walks to a spot, waits there, then walks on a set
    distance and stands), remembers where it starts and tells the other players' machines (update kind 3). Runs when
-   something queues reaction 0x1D for the character (Char_StartReaction). Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   something queues reaction 0x1D for the character (Char_StartReaction). */
 void Reaction1D_EnterStep61(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x61);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -162,10 +126,7 @@ void Reaction1D_EnterStep61(DrawObjFull *o) {
 
 /* Reaction 0x1E: puts the character into action 1, step 0x39 (stands on its spot and holds the middle animation of a
    door push), remembers where it starts and tells the other players' machines (update kind 3). Runs when something
-   queues reaction 0x1E for the character (Char_StartReaction). Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   queues reaction 0x1E for the character (Char_StartReaction). */
 void Reaction1E_EnterStep39(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x39);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -174,10 +135,7 @@ void Reaction1E_EnterStep39(DrawObjFull *o) {
 
 /* Reaction 0x1F: puts the character into action 1, step 0x7F (goes to a spot and sits down against a wall there, with
    no shadow), remembers where it starts and tells the other players' machines (update kind 3). Runs when something
-   queues reaction 0x1F for the character (Char_StartReaction). Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   queues reaction 0x1F for the character (Char_StartReaction). */
 void Reaction1F_EnterStep7F(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x7F);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -186,10 +144,7 @@ void Reaction1F_EnterStep7F(DrawObjFull *o) {
 
 /* Reaction 0x20: puts the character into action 1, step 0x80 (gets up from sitting against a wall, then stands),
    remembers where it starts and sends nothing to the other players' machines. Runs when something queues reaction 0x20
-   for the character (Char_StartReaction). Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   for the character (Char_StartReaction). */
 void Reaction20_EnterStep80(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x80);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -197,10 +152,7 @@ void Reaction20_EnterStep80(DrawObjFull *o) {
 
 /* Reaction 0x2A: puts the character into action 1, step 0x41 (stands idle), remembers where it starts and tells the
    other players' machines (update kind 3). Runs when something queues reaction 0x2A for the character
-   (Char_StartReaction). Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   (Char_StartReaction). */
 void Reaction2A_EnterStep41(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x41);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -210,10 +162,7 @@ void Reaction2A_EnterStep41(DrawObjFull *o) {
 /* Puts the character into action 1, step 0xB6 (the coin toss: two animations, then standing), remembers where it
    starts and tells the other players' machines (update kind 1, its whole state). Runs when the character takes the
    coin (item 0x193, ITEM_COIN) from the room (the item code at 0x0061FFC0, not yet rebuilt exactly); it is not in the
-   reaction table. Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   reaction table. */
 void Actor_EnterStepB6(DrawObjFull *o, u8 item) {
     ENTER_STEP(o, 1, 0xB6);
     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -226,11 +175,8 @@ void Actor_EnterStepB6(DrawObjFull *o, u8 item) {
 /* The control check (the test run each frame beside a step) for action 1, step 0x12 (18), the walk to a spot and
    three animations (Char_WalkToSpotThenPlayThreeMotions), from File 1's list of checks gActionOneStepChecks: it does
    nothing and answers 0 ("no new action"), so the player cannot break that step off; the list needs an entry for
-   every step. Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 Action1_RunStep12(void) {
+   every step. */
+s32 Action1_CheckStep12(void) {
     return 0;
 }
 #endif

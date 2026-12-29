@@ -1,9 +1,9 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* The CRI MPS (MPEG program stream demultiplexer) library: its handles and work area
- * (src/cri/mpsutl.c, mpsdmx.c, mps.c). */
+ * (CRI's mpsutl.c, mpsdmx.c, mps.c).
+   The layout here is a later version's; Outbreak's is in mps_ob.h. */
 #ifndef DW4_CRI_MPS_H
 #define DW4_CRI_MPS_H
 
@@ -131,7 +131,7 @@ void mpsutl_Init(void);
 void mpsutl_Finish(void);
 
 void mpsdmx_Init(void);
-void mpsdmx_Finish(void);
+void MPSGET_Finish(void);
 int mpsdmx_Decode(MpsHn *mps, unsigned char *pos, int n, int *len, int *flags);
 int MPS_GetStartCodeKind(unsigned char *p);
 
@@ -143,8 +143,8 @@ int MPS_DecHd(MpsHn *mps, unsigned char *pos, int n, int *len, int *flags);
 int MPS_IsMpeg1(unsigned char *buf, int size);
 
 int MPS_GetPackHd(MpsHn *mps, MpsPackHd *out);
-int MPS_GetSysHdOfKind(MpsHn *mps, MpsSysHd *out, int kind);
-int MPS_GetSysHd(MpsHn *mps, MpsSysHd *out);
+int MPS_GetSysHd(MpsHn *mps, MpsSysHd *out, int kind);
+int MPS_GetLastSysHd(MpsHn *mps, MpsSysHd *out);
 int MPS_GetPesInf(MpsHn *mps, MpsPesInf *out);
 char *MPS_GetVersionStr(void);
 int MPS_Init(int nhn, MpsWork *work);

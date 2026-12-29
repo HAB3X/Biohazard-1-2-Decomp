@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > caterpillar > caterpillar_tilt_f2.c */
-/* The giant caterpillar (enemy type 10), File 2: how its long body tilts and bends where the floor goes up or down.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The giant caterpillar (enemy type 33), File 2: how its long body tilts and bends where the floor goes up or down. */
 
 #include "common.h"
 #include "object.h"
@@ -48,10 +45,11 @@
 /* Tilts the caterpillar to the floor under it: what the player sees is its long body lying along a slope, and its
    front bending while it rears up (animations 0x12D, 0x12E and 0x131).
 
-   When the game runs it: each frame while it moves; no C code calls it (its callers are game code not turned into C
-   yet). In: t, the caterpillar; back, not
-   0 when it moves backward; most, the most it may tilt; ahead and behind, how far ahead and behind to look at the
-   floor. Out: nothing; its floor height is left as it was.
+   When the game runs it: every frame, from Caterpillar_UpdateF2, except in rooms 25 and 27.
+   In: t, the caterpillar; back, not 0 when it moves backward; most, the most its tilt may change in a frame; behind,
+   how far behind to look at the floor; ahead, used in place of "behind" when it moves backward (how far to look ahead
+   comes from a small table). Out: nothing. Its floor height is put back at the end without its fraction; in the two
+   motions where it lies flat it keeps the height the first search found.
 
    Steps: find the floor here; in two of its motions (two entries of its motion table, D_0073C59C and D_0073C5A2) it
    lies flat. Else find the floor ahead
@@ -61,11 +59,7 @@
 
    @bug: on a slope down the front bend should go to -0x400 (about -5.6 degrees) over 30 frames, but it is compared
    with and divided from 0xFC00, the same number written with no minus sign (so read as a large positive one); it is
-   set to -0x400 at once.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   set to -0x400 at once. */
 void Caterpillar_TiltToFloor(Thing *t, s32 back, s16 most, f32 ahead, f32 behind) {
     BendState *s = (BendState *)t;
     Vec3 near;
@@ -78,7 +72,7 @@ void Caterpillar_TiltToFloor(Thing *t, s32 back, s16 most, f32 ahead, f32 behind
     u8 kindNear;
     u8 kindFar;
 
-    /* Keep the floor height to put back at the end; look the longer way when moving backward. */
+    /* Keep the floor height to put back at the end; moving backward, look "ahead" that far behind. */
     floor = (s32)t->floorY;
     reach = behind;
     if (back != 0) {

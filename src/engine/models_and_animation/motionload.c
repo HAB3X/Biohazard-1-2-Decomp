@@ -6,9 +6,7 @@
        into the engine's own form (plCreateMotionSetFromAAN) and stored under a handle (the number the memory system
        gives a loaded piece) the first time; its place in the file then holds {-1, handle}, so a second load reuses it.
      - a skeleton is a model's bones; each bone has matrices (tables of numbers that turn and place it): its place in
-       the world and its rest pose (bind pose).
-   Games: Both games.
-   Versions: Japanese. */
+       the world and its rest pose (bind pose). */
 #include "common.h"
 #include "sce.h"
 #include "options.h"
@@ -62,21 +60,21 @@ extern MotionSet D_0048D990;
 extern MotionSet D_0048CD00;
 void decode_motion_file_8_groups(u16 *file, MotionSet *set, s32 size, s32 stride, s32 base);
 void load_common_player_motion_once(void);
-void load_scenario_motion_table(u8 room);
+void load_scenario_motion_table(u8 scenario);
 extern MotionSet gMotionStores;
 extern Mat44 D_00470BB0[];
 s32 plCreateInitMotionSetFromAHI(void *hdr, void *out, void *motion, s32 root);
 void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose);
 void load_effects_bone_matrices(Slot1468 *m, void *motion);
 void load_object_model_skeletons(Slot1468 *m, void *motion);
-void load_body_part_bone_ids(Slot1468 *m, void *motion, s32 kind);
+void Effects_LoadModelBones(Slot1468 *m, void *motion, s32 kind);
 extern RoomObjModel D_0039A3D0;
 s32 plAHIGetTreeNum(void *f);
 s32 plAHIGetTreeRootModel(void *f, u32 n);
 s32 build_bone_run_maya(FlBone *bones, s32 skel);
 
-/* A character's body parts (one skeleton root each): for each, its root bone's id and the ids
-   (unk174) of the bones it holds; kind 0 into D_00389750, else work memory. */
+/* A file of effect models (one skeleton root each): each one's number and the model data numbers (modelDataId) of its
+   bones; kind 0 into D_00389750, else work memory. */
 typedef struct {
     u8 unk0[0x820];
     s16 nroots;         /* 0x820 */
@@ -84,7 +82,7 @@ typedef struct {
     u16 rootId[0x200];  /* 0x824 */
     s16 count[0x200];   /* 0xC24 */
     s16 bones[1][16];   /* 0x1024 */
-} BodyParts;
+} EffectModelBones;
 
 extern u8 D_00389750[];
 /* Per-door results of load_door_skeleton_matrices, inside the room work area. */
@@ -105,16 +103,12 @@ extern DoorWork D_00470090;
    freed first. Each row with any motion takes the next `per` slots of the set, and the set's index (100 entries a
    group) points at it. Runs while a room, a character or a message scene loads its motions; you then see the
    characters move with them.
-   Name: worked out from what it does.
 
    How the games differ: File 2's copy (below) fills the set from the front (mode 0) or from the end, skips the first
    motion of a row already set, and counts how many slots it used.
 
    Code note: the order of the locals and the way the index place is written keep the program the same as the
-   original.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   original. */
 void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) {
     MotionTmp tmp;
     u16 h;
@@ -196,14 +190,10 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
    @bug: only a row's first motion checks whether the row is set already. The row's other motions are still loaded
    into new slots and the row's index entry is pointed at those slots, whose first slot was never filled. Whether any
    file the game loads has such a row is not known.
-   Name: worked out from what it does.
 
    How the games differ: File 1's copy (above) starts at a fixed place for each mode and fills every row.
 
-   Code note: no locals for the row's start or the handle's place, so the program comes out the same as the original.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Code note: no locals for the row's start or the handle's place, so the program comes out the same as the original. */
 void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) {
     MotionTmp tmp;
     u16 h;
@@ -295,16 +285,14 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
 }
 #endif
 
-/* Reads a motion file with 20 groups into a motion set: the file starts with the motion count and the row length (per),
+/* Reads a motion file with 20 groups into a motion set: the file starts with its first track and the row length (per),
    then the groups from byte 8. Runs while a room, a character or an NPC loads its motions.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 // src: PAL-SERVER 0x001D09C0 GUESS (confidence: high)
 void decode_motion_file_20_groups(u16 *file, MotionSet *set, s32 size, u8 mode) {
     u8 per = file[2];
 
-    set->count = file[0];
+    set->first = file[0];
     set->per = per;
     decode_motion_groups_20((u8 *)file, set, (MotionGroup *)(file + 4), size, mode);
 }
@@ -312,23 +300,21 @@ void decode_motion_file_20_groups(u16 *file, MotionSet *set, s32 size, u8 mode) 
 #pragma push
 #pragma opt_propagation off
 /* Reads the player motion file into the two player motion sets: the player's own groups (from byte 8, into
-   D_004B9AF0) and the groups every character shares (from byte 168, 0xA8, into D_004B7BA0). Runs when a scenario
-   or room loads the player motions; you then see the players walk, run and fight with them.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   gPlayerMotionSet) and the groups every character shares (from byte 168, 0xA8, into gSharedMotionSet). Runs when a
+   scenario or room loads the player motions; you then see the players walk, run and fight with them.
+   Name: from the PAL server project's labels. */
 // src: PAL-SERVER 0x001D0A50 GUESS (confidence: high)
 void decode_player_motion_file(s32 *file, s32 size, u8 mode) {
-    s32 count = file[0];
+    s32 first = file[0];
     s32 per = file[1];
     MotionSet *g;
 
-    g = &D_004B9AF0;
-    g->count = (u16)count;
+    g = &gPlayerMotionSet;
+    g->first = (u16)first;
     g->per = (u16)per;
     decode_motion_groups_20((u8 *)file, g, (MotionGroup *)(file + 2), size, mode);
-    g = &D_004B7BA0;
-    g->count = (u16)count;
+    g = &gSharedMotionSet;
+    g->first = (u16)first;
     g->per = (u16)per;
     decode_motion_groups_20((u8 *)file, g, (MotionGroup *)((u8 *)file + 0xA8), size, mode);
 }
@@ -341,9 +327,7 @@ extern char D_00247680[];
    scenario). Runs when a scenario starts and when a room reloads its data; you then see the players move. Steps: free
    the old player motions (motion family 0, which also marks them not loaded), load and read the file, forget which
    player motion set was loaded (f2_func_001B29F0, so the next room loads its own), and mark them loaded.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_common_player_motion_once(void) {
     char name[128];
     u8 *buf;
@@ -352,7 +336,7 @@ void load_common_player_motion_once(void) {
         release_motion_family0();
         buf = gOptionsWorkMemory[0];
         sprintf(name, D_00247680, gOptions.scenario);
-        decode_player_motion_file((s32 *)buf, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 0);
+        decode_player_motion_file((s32 *)buf, Archive_ReadFile(name, buf, 0x20001, 0), 0);
         f2_func_001B29F0();
         gGame.playerMotionsLoaded = 1;
     }
@@ -362,9 +346,7 @@ void load_common_player_motion_once(void) {
    when a room reloads its data; you then see the players move. Steps: free the old player motions (motion family 0,
    which also marks them not loaded), load and read the file, clear the record of which player motion set is loaded
    (so the next room loads the scenario's set), and mark them loaded.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_common_player_motion_once(void) {
     char name[128];
     u8 *buf;
@@ -373,7 +355,7 @@ void load_common_player_motion_once(void) {
         release_motion_family0();
         buf = gOptionsWorkMemory[0];
         sprintf(name, D_00238350);
-        decode_player_motion_file((s32 *)buf, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 0);
+        decode_player_motion_file((s32 *)buf, Archive_ReadFile(name, buf, 0x20001, 0), 0);
         clear_two_shared_motion_bank_cursors();
         gGame.playerMotionsLoaded = 1;
     }
@@ -385,9 +367,7 @@ extern char D_002476B0[];
 
 /* Loads one player motion file (its file name holds the number id) and reads it into the player motion sets. Nothing
    for id 0. Runs when the players change rooms and the room needs other motions (reload_motion_banks_on_room_change).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_character_motion_banks(u16 id) {
     char name[128];
     u8 *buf;
@@ -395,16 +375,14 @@ void load_character_motion_banks(u16 id) {
     if (id != 0) {
         buf = gOptionsWorkMemory[0];
         sprintf(name, D_002476B0, id);
-        decode_player_motion_file((s32 *)buf, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 1);
+        decode_player_motion_file((s32 *)buf, Archive_ReadFile(name, buf, 0x20001, 0), 1);
     }
 }
 #else
 /* Loads the player motion file whose name holds the number id, then each player character's own motion file into
    that character's motion set. Runs when the players change rooms and the room needs other motions
    (reload_motion_banks_on_room_change).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void load_character_motion_banks(u16 id) {
     char name[128];
     s32 size;
@@ -416,7 +394,7 @@ void load_character_motion_banks(u16 id) {
 
     sprintf(name, D_00238380, id);
     n = name;
-    size = gfx_decode_image_dispatch(n, buf, 0x20001, 0);
+    size = Archive_ReadFile(n, buf, 0x20001, 0);
     decode_player_motion_file((s32 *)buf, size, 1);
     /* Each of the 8 players in the game: load their character's own motions. */
     for (i = 0; i < 8; i++) {
@@ -424,32 +402,27 @@ void load_character_motion_banks(u16 id) {
         if (obj->active != 0) {
             kind = &obj->character;
             sprintf(name, D_002383B0, *kind);
-            size = gfx_decode_image_dispatch(n, buf, 0x20001, size);
+            size = Archive_ReadFile(n, buf, 0x20001, size);
             decode_motion_file_20_groups((u16 *)buf, &gCharacterMotionSets[*kind], size, 1);
         }
     }
 }
 #endif
 
-/* Loads the scenario's motion file into the shared motion store (gMotionStores). The parameter is called room, but
-   its one caller passes the scenario number, which the file name holds. Runs when a scenario loads its player and
-   room data (Scenario_LoadPlayerAndRoomAssets).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
-void load_scenario_motion_table(u8 room) {
+/* Loads the scenario's motion file into the shared motion store (gMotionStores). The file name holds the scenario
+   number. Runs when a scenario loads its player and room data (Scenario_LoadPlayerAndRoomAssets).
+   Name: from a fan's label list. */
+void load_scenario_motion_table(u8 scenario) {
     char name[128];
     u8 *buf = gOptionsWorkMemory[0];
 
-    sprintf(name, D_002383E0, room);
-    decode_motion_file_20_groups((u16 *)buf, &gMotionStores, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 2);
+    sprintf(name, D_002383E0, scenario);
+    decode_motion_file_20_groups((u16 *)buf, &gMotionStores, Archive_ReadFile(name, buf, 0x20001, 0), 2);
 }
 
 /* Turns one motion from the file into the form the game plays, ready in memory (Capcom's library function
    plCreateMotionSetFromAAN does it). Runs for each motion as a motion file is read.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void convert_raw_curve_set(MotionTmp *tmp, u8 *work, s32 *src) {
     plCreateMotionSetFromAAN(tmp, work, src);
 }
@@ -458,15 +431,13 @@ void convert_raw_curve_set(MotionTmp *tmp, u8 *work, s32 *src) {
    (bank slot 12). Runs while a room's enemies are put in place; you then hear the enemies' groans and attacks. Steps:
    clear sound port 12 (0xC) and the enemy sound state, load piece by piece, and when no step failed, merge the
    pieces into the work memory 16 KB (0x4000 bytes) in and send them as the bank.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 // src: PAL-SERVER 0x001D3130 GUESS (confidence: medium)
 void load_enemy_type_sounds(u8 *types) {
     u8 *buf = (u8 *)gOptions.workMemory;
     s32 r;
 
-    cmdring_push_byte(0xC);
+    SoundBank_ClearSlot(0xC);
     clear_enemy_sound_state();
     while (!(r = load_enemy_sounds_step(types))) {
     }
@@ -476,10 +447,7 @@ void load_enemy_type_sounds(u8 *types) {
 }
 
 /* Reads the skeleton of one root (one tree of bones; a model can have several) of a model's skeleton file. Capcom's
-   library function plCreateInitMotionSetFromAHI does it. Runs while a model's skeleton loads.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   library function plCreateInitMotionSetFromAHI does it. Runs while a model's skeleton loads. */
 s32 create_init_motion_set(void *hdr, void *out, void *motion, s32 root) {
     return plCreateInitMotionSetFromAHI(hdr, out, motion, root);
 }
@@ -489,9 +457,7 @@ s32 create_init_motion_set(void *hdr, void *out, void *motion, s32 root) {
    then links the bones into a list. Runs when a character's, enemy's or object's model loads. Steps: read the
    skeleton's first tree, copy it under a handle, note that handle in the list of handles in use, take one block per
    bone, link them.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 // src: PAL-SERVER 0x001D1D90 GUESS (confidence: high)
 void load_model_skeleton(Slot1468 *m, void *motion) {
     u32 hdr[4];
@@ -511,9 +477,7 @@ void load_model_skeleton(Slot1468 *m, void *motion) {
 /* Gives each bone of a model's second set of bone blocks (a second copy of its pose, unk4) a block too, and links
    them, when the model has one. What the second copy is used for is not known yet. Runs when a model loads, after
    load_model_skeleton.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 // src: PAL-SERVER 0x001D2900 GUESS (confidence: high)
 void load_model_skeleton_second_set(Slot1468 *m) {
     s32 i;
@@ -527,21 +491,19 @@ void load_model_skeleton_second_set(Slot1468 *m) {
     }
 }
 
-/* Sets up a model's bones by its model number (id, the number its file is listed under; the ranges are written in
-   hex): body parts 0x2000-0x20FF (kind 0) and 0x2400-0x24FF (kind 1), room objects 0x2A00-0x2FFF, doors
-   0x1800-0x1FFF, effects 0x2100-0x23FF, and any other model the plain way: its skeleton, and a second set of bone
-   blocks when it has one and its unk81C is not 1 (what unk81C holds is not known yet). Runs whenever a model loads.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+/* Sets up a model's bones by its model number (id, the number its file is listed under; the ranges are written in hex):
+   the scenario's effect models 0x2000-0x20FF (kind 0) and a message scene's 0x2400-0x24FF (kind 1), room objects
+   0x2A00-0x2FFF, the room's own model with its doors 0x1800-0x1FFF, the room's effects 0x2100-0x23FF, and any other
+   model the plain way: its skeleton, and a second set of bone blocks when it has one of its own (blocksShared is not
+   1). Runs whenever a model loads. */
 // src: PAL-SERVER 0x001CCD50 GUESS (confidence: high)
-void load_model_motion_by_id(s32 id, Slot1468 *m, void *motion) {
+void Model_LoadSkeletonByKey(s32 id, Slot1468 *m, void *motion) {
     if (id >= 0x2000 && id < 0x2100) {
-        load_body_part_bone_ids(m, motion, 0);
+        Effects_LoadModelBones(m, motion, 0);
         return;
     }
     if (id >= 0x2400 && id < 0x2500) {
-        load_body_part_bone_ids(m, motion, 1);
+        Effects_LoadModelBones(m, motion, 1);
         return;
     }
     if (id >= 0x2A00 && id < 0x3000) {
@@ -557,7 +519,7 @@ void load_model_motion_by_id(s32 id, Slot1468 *m, void *motion) {
         return;
     }
     load_model_skeleton(m, motion);
-    if (m->unk4 != NULL && m->unk81C != 1) {
+    if (m->unk4 != NULL && m->blocksShared != 1) {
         load_model_skeleton_second_set(m);
     }
 }
@@ -571,12 +533,8 @@ void load_model_motion_by_id(s32 id, Slot1468 *m, void *motion) {
    each bone sits and faces, now and at rest) of the bones under each root, into the room object store (D_39B740, in
    the room work area). Runs when a room object's model loads (model numbers 0x2A00 to 0x2FFF); the room's moving
    parts then sit where the file puts them.
-   Name: worked out from what it does.
 
-   How the games differ: unlike File 1's copy (below), File 2's keeps neither the number of roots nor their ids.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: unlike File 1's copy (below), File 2's keeps neither the number of roots nor their ids. */
 void load_object_model_skeletons(Slot1468 *m, void *motion) {
     u16 first[97];
     u32 hdr[4];
@@ -622,10 +580,7 @@ void load_object_model_skeletons(Slot1468 *m, void *motion) {
 /* Reads the room objects' bones (one skeleton root, a tree of bones, each): for each, its root bone's id and the world
    and rest pose matrices (where each bone sits and faces, now and at rest) of the bones under it, into the room
    object store (D_0039A3D0, in the room work area). Runs when a room object's model loads (model numbers 0x2A00 to
-   0x2FFF); the room's moving parts then sit where the file puts them.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   0x2FFF); the room's moving parts then sit where the file puts them. */
 void load_object_model_skeletons(Slot1468 *m, void *motion) {
     u16 first[97];
     u32 hdr[4];
@@ -680,39 +635,36 @@ void load_object_model_skeletons(Slot1468 *m, void *motion) {
 #define ROOT_END (*(u16 *)((u8 *)&first[1] + (r << 1)))
 #endif
 
-/* Reads, for each body part of a character (one skeleton root, a tree of bones, each), its root bone's id and the list
-   of bone ids (unk174, each bone's own number) it holds. Kind 0 (model numbers 0x2000 to 0x20FF) writes them to the
-   body part store D_00389750, which the scenario set-up clears; kind 1 (0x2400 to 0x24FF) to the work memory, 3 MB
-   (0x2FF000 bytes) in. Which body parts each kind is in the game is not known yet. Runs when such a model loads.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-void load_body_part_bone_ids(Slot1468 *m, void *motion, s32 kind) {
+/* Reads, for each effect model of a file (one skeleton root, a tree of bones, each), its number (the root bone's layer)
+   and the model data numbers of its other bones (modelDataId), the pieces it is drawn with. Kind 0 (the scenario's
+   effects, model numbers 0x2000 to 0x20FF) writes them to D_00389750, which the scenario set-up clears; kind 1 (a
+   message scene's, 0x2400 to 0x24FF) to the work memory, 3 MB (0x2FF000 bytes) in. Runs when such a model loads. */
+void Effects_LoadModelBones(Slot1468 *m, void *motion, s32 kind) {
     u16 k;
     FlBone *b;
     FlBone *buf;
     u16 r;
     u16 *rootStart;
     u16 *rootId;
-    BodyParts *bp;
+    EffectModelBones *bp;
     u16 first[520];
     s16 *boneCount;
     u32 hdr[4];
 
     if (kind == 0) {
-        bp = (BodyParts *)D_00389750;
+        bp = (EffectModelBones *)D_00389750;
     } else {
-        bp = (BodyParts *)((u32)gOptionsWorkMemory[0] + MODEL_WORK);
+        bp = (EffectModelBones *)((u32)gOptionsWorkMemory[0] + MODEL_WORK);
     }
     m->nblocks = plAHIGetModelNum(motion);
     bp->nroots = plAHIGetTreeNum(motion);
-    /* Where each part's bones start in the model. */
+    /* Where each model's bones start in the file. */
     for (r = 0; r < bp->nroots; r++) {
         first[r] = plAHIGetTreeRootModel(motion, r);
     }
     first[r] = m->nblocks;
     buf = (FlBone *)(gOptions.workMemory + 0x200000);
-    /* Each part: read its skeleton, keep its root's id and its other bones' ids, then free it. */
+    /* Each model: read its skeleton, keep its number and its bones' data numbers, then free it. */
     for (r = 0; r < bp->nroots; r++) {
         create_init_motion_set(hdr, buf, motion, r);
         m->motionHandle = flCreateInitMotionSetHandle(hdr);
@@ -724,7 +676,7 @@ void load_body_part_bone_ids(Slot1468 *m, void *motion, s32 kind) {
         rootId = &bp->rootId[r];
 #endif
         BONE_COUNT = 0;
-        /* Code note: the end of the part is read from first[1] plus a byte count, as the original program does. */
+        /* Code note: the end of the model is read from first[1] plus a byte count, as the original program does. */
         for (k = ROOT_START, b = buf; k < ROOT_END; k++, b++) {
             if (k == ROOT_START) {
                 ROOT_ID = b->layer;
@@ -748,20 +700,16 @@ void load_body_part_bone_ids(Slot1468 *m, void *motion, s32 kind) {
 #define NEXT_BONE c
 #define BONE_NO k
 #endif
-/* Reads the room's door models (model numbers 0x1800 to 0x1FFF), one skeleton root (tree of bones) a door. For each
-   door it keeps: its first bone's number less 2 for each door before it (why 2 is not known yet), a number taken from
-   the scale of its first bone without an id, its place, and the matrices (where each bone sits and faces) of its
-   bones with an id, into world and pose. Runs when a room's door model loads; the doors you open then sit and swing
-   where the file puts them.
+/* Reads the doors out of the room's own model (model numbers 0x1800 to 0x1FFF), one skeleton root (tree of bones) a
+   door. For each door it keeps: its first bone's number less 2 for each door before it (why 2 is not known yet), a
+   number taken from the scale of its first bone without an id, its place, and the matrices (where each bone sits and
+   faces) of its bones with an id, into world and pose. Runs when a room's model loads; the doors you open then sit and
+   swing where the file puts them.
 
    @bug: the pose matrices get the world matrix again, not b->pose: both tables get the same values.
-   Name: worked out from what it does.
 
    match: built at optimisation level 4, with the loop starts, the order of the set-up lines and the byte-count
-   reads of first[] written as they are, so the program comes out the same as the original.
-
-   Games: Both games.
-   Versions: Japanese. */
+   reads of first[] written as they are, so the program comes out the same as the original. */
 void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose) {
     u16 first[32];
     FlBone *buf;
@@ -855,9 +803,7 @@ void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 
 /* Reads an effects model (model numbers 0x2100 to 0x23FF): the world matrices (where each bone sits and faces) of the
    bones with an id in its first tree of bones (root 0), into the work memory gOptions.unk68 points at. Runs when an
    effects model loads.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 // src: PAL-SERVER 0x001D2170 GUESS (confidence: high)
 void load_effects_bone_matrices(Slot1468 *m, void *motion) {
     u32 hdr[4];
@@ -891,9 +837,7 @@ void load_effects_bone_matrices(Slot1468 *m, void *motion) {
    the first group's motions go from slot base, the next group's from base + stride, and so on, one slot a motion.
    Each motion becomes a handle the first time (an old handle in its slot is freed first). Runs when an enemy's
    motions, an event scene's motions or File 2's model viewer's motions load.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 // src: PAL-SERVER 0x001D0510 GUESS (confidence: medium)
 void decode_motion_groups_8(u8 *file, MotionSet *set, s32 stride, MotionGroup *g, s32 size, s32 base) {
     MotionTmp tmp;
@@ -946,32 +890,27 @@ void decode_motion_groups_8(u8 *file, MotionSet *set, s32 stride, MotionGroup *g
     }
 }
 
-/* Reads a motion file with 8 groups into a motion set: the file starts with the motion count and the row length (per),
+/* Reads a motion file with 8 groups into a motion set: the file starts with its first track and the row length (per),
    then the groups from byte 8. It also marks the set not loaded (loaded = 0). Runs when an enemy's motions, an event
    scene's motions or File 2's model viewer's motions load.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 // src: PAL-SERVER 0x001D09E0 GUESS (confidence: high)
 void decode_motion_file_8_groups(u16 *file, MotionSet *set, s32 size, s32 stride, s32 base) {
     u8 per = file[2];
-    u8 count = file[0];
+    u8 first = file[0];
 
-    set->count = count;
+    set->first = first;
     set->per = per;
     set->loaded = 0;
     decode_motion_groups_8((u8 *)file, set, stride, (MotionGroup *)(file + 4), size, base);
 }
 
 /* Loads the three motion files of an event scene's characters into three motion sets (D_0048D990, D_0048CD00 and the
-   player's own set, D_004B9AF0); a file that is not there is skipped. Each file name holds two numbers: room (its
-   caller passes the scenario number) and a (the scene's first number, gMsgWork.a). Runs when a message scene (a story
-   scene played with the game's own models) loads; you then see the characters act it out. It first marks the player
-   motions not loaded, because the third file overwrites them, so they load again after the scene.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-void load_demo_motions(s32 room, s32 a) {
+   player's own set, gPlayerMotionSet); a file that is not there is skipped. Each file name holds the scenario and the
+   scene's first number (gMsgWork.a). Runs when a message scene (a story scene played with the game's own models) loads;
+   you then see the characters act it out. It first marks the player motions not loaded, because the third file
+   overwrites them, so they load again after the scene. */
+void load_demo_motions(s32 scenario, s32 scene) {
     char name[128];
     u8 *buf;
     s32 n;
@@ -979,53 +918,45 @@ void load_demo_motions(s32 room, s32 a) {
 
     gGame.playerMotionsLoaded = 0;
     buf = gOptionsWorkMemory[0];
-    sprintf(name, D_00238400, room, a);
+    sprintf(name, D_00238400, scenario, scene);
     path = name;
-    n = gfx_decode_image_dispatch(path, buf, 1, 0);
+    n = Archive_ReadFile(path, buf, 1, 0);
     if (n > 0) {
         decode_motion_file_8_groups((u16 *)buf, &D_0048D990, n, 0xC8, 0);
     }
-    sprintf(name, D_00238430, room, a);
-    n = gfx_decode_image_dispatch(path, buf, 1, 0);
+    sprintf(name, D_00238430, scenario, scene);
+    n = Archive_ReadFile(path, buf, 1, 0);
     if (n > 0) {
         decode_motion_file_8_groups((u16 *)buf, &D_0048CD00, n, 0xC8, 0);
     }
-    sprintf(name, D_00238460, room, a);
-    n = gfx_decode_image_dispatch(path, buf, 1, 0);
+    sprintf(name, D_00238460, scenario, scene);
+    n = Archive_ReadFile(path, buf, 1, 0);
     if (n > 0) {
-        decode_motion_file_8_groups((u16 *)buf, &D_004B9AF0, n, 0xC8, 0);
+        decode_motion_file_8_groups((u16 *)buf, &gPlayerMotionSet, n, 0xC8, 0);
     }
 }
 
 /* Does nothing (a place left for loading enemy pictures). Called when an enemy is made (Enemy_Alloc) and when a room's
-   enemies are saved as the players leave (Enemy_SaveRoomToSets).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   enemies are saved as the players leave (Enemy_SaveRoomToSets). */
 void Enemy_TexLoadHook(void) {
 }
 
 /* Does nothing (a place left for loading other characters' models). Called when an NPC's model slot loads
-   (Npc_LoadModelSlot).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (Npc_LoadModelSlot). */
 void Npc_ModelLoadHook(void) {
 }
 
 /* Loads the motion file of an event scene's background (its moving scenery) into the background motion set
    (D_48C070), when the file is there. Its file name holds two numbers: a (its caller passes the scenario number) and
    b (the scene's first number, gMsgWork.a). Runs when a message scene loads.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void load_demo_bg_motion(s32 a, s32 b) {
     char name[128];
     u8 *buf = (u8 *)gOptionsWorkMemory[0];
     s32 n;
 
     sprintf(name, D_00238490, a, b);
-    n = gfx_decode_image_dispatch(name, buf, 1, 0);
+    n = Archive_ReadFile(name, buf, 1, 0);
     if (n > 0) {
         decode_motion_file_8_groups((u16 *)buf, (MotionSet *)D_48C070, n, 0xC8, 0);
     }
@@ -1038,11 +969,7 @@ extern Material gMaterials[];
    materials, where its colours are) and makes a copy of each listed material with the set's two colours. A material is
    how a part of the model is drawn (its picture and colours). The material copied is one the room object store
    (D_39B740) already lists: its parts table (152 bytes a part) gives the material's number. Runs when File 2 loads
-   an object model with pictures or the file list screen's model;
- you see the model in its set's colours.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   an object model with pictures; you see the model in its set's colours. */
 void load_model_picture_sets(u8 *data) {
     Slot1468 *slot;
     u8 *rec;
@@ -1056,7 +983,7 @@ void load_model_picture_sets(u8 *data) {
     slot = (Slot1468 *)&D_39B740;
     for (i = 0; i < D_39B740.nsets; rec += 8, i++) {
         D_39B740.sets[i].id = *(s16 *)rec;
-        D_39B740.sets[i].mat = rec[2];
+        D_39B740.sets[i].part = rec[2];
         D_39B740.sets[i].n = rec[3];
         if (D_39B740.sets[i].n != 0) {
             /* Code note: the colours' address as a (u32) sum, as its neighbours in nbd_loading.c add offsets */
@@ -1065,7 +992,7 @@ void load_model_picture_sets(u8 *data) {
                 D_39B740.mats[i][j] = take_material_slot();
                 m = &gMaterials[D_39B740.mats[i][j]];
                 *m = gMaterials[slot->ids[*(s32 *)(slot->buf
-                        + D_39B740.sets[i].mat * 0x98 + j * 4 + 8)]];
+                        + D_39B740.sets[i].part * 0x98 + j * 4 + 8)]];
 #ifdef VERSION_F2_PAL
                 m->col1[0] = *col++;
                 m->col1[1] = *col++;

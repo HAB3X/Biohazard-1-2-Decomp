@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_lib_choose_cipher.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
-   ssl3_choose_cipher: the first of the offered ciphers that the certificates allow and the preference list holds.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   ssl3_choose_cipher: the first of the offered ciphers that the certificates allow and the preference list holds. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -72,9 +71,7 @@
    temporary key for. Out: the choice, or nothing.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
-   nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   nothing in the game calls it. */
 #line 467 /* the line number is part of the binary */
 #line 683 /* the line number is part of the binary */
 #line 729 /* the line number is part of the binary */

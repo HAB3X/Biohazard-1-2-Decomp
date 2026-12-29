@@ -17,5 +17,5 @@ value	name	games	confidence	evidence
 3	SEVERED_ARMS_ACT_HURT	f2	good	step_tables_f2.c: entry 3 of the action table gSeveredArmsActions is SeveredArms_Hurt
 4	SEVERED_ARMS_ACT_RUN_STEP	f1	lead	step_tables_f1.c: entry 4 of the action table gSeveredArmsActions is SeveredArms_RunDeadAction (a name marked guess)
 4	SEVERED_ARMS_ACT_RUN_STEP	f2	lead	step_tables_f2.c: entry 4 of the action table gSeveredArmsActions is SeveredArms_RunDeadAction (a name marked guess)
-5	SEVERED_ARMS_ACT_RESET	f1	good	step_tables_f1.c: entry 5 of the action table gSeveredArmsActions is SeveredArms_RunPutAwayAction
-5	SEVERED_ARMS_ACT_RESET	f2	good	step_tables_f2.c: entry 5 of the action table gSeveredArmsActions is SeveredArms_RunPutAwayAction
+5	SEVERED_ARMS_ACT_RUN_PUT_AWAY_ACTION	f1	good	step_tables_f1.c: entry 5 of the action table gSeveredArmsActions is SeveredArms_RunPutAwayAction
+5	SEVERED_ARMS_ACT_RUN_PUT_AWAY_ACTION	f2	good	step_tables_f2.c: entry 5 of the action table gSeveredArmsActions is SeveredArms_RunPutAwayAction

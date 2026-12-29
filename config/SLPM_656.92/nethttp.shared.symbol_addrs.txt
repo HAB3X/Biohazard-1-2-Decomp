@@ -1525,8 +1525,8 @@ HttpTaskPull = 0x00701950; // type:func
 HttpTaskPullCheck = 0x007019E0; // type:func
 HttpTaskPush = 0x00701A30; // type:func
 http_test_proc = 0x00701A60; // type:func
-// src: BEHAVIOUR the callback http_test_03 gives sceHTTPSetOption (option 0x17): stores the value in http->result
-Http_StoreOptionResult = 0x00701A80; // type:func
+// src: BEHAVIOUR formerly Http_StoreOptionResult: libhttp calls it when opening a connection ends (option 0x17, state 3)
+Http_StoreOpenResult = 0x00701A80; // type:func
 func_00712A90 = 0x00701A90; // type:func
 is_sjis = 0x00701AA0; // type:func
 http_test_00 = 0x00701B00; // type:func
@@ -2255,7 +2255,8 @@ recv_work = 0x00671C50;
 send_work = 0x00672260;
 run_http_send_worker = 0x006B4BA8; // type:func guess
 http_receive_timeout_callback = 0x006B4C58; // type:func guess
-mpvhook_fn_IsDecodable = 0x007076C0; // twin of File 1's 0x007186C0 (overlay data 0x11000 lower)
+// src: BEHAVIOUR formerly mpvhook_fn_IsDecodable (DW4, from CRI code with the same bytes): R_time_set_import_func stores RCOM's time reader here and R_time_import calls it
+gTimeImportFunc = 0x007076C0; // twin of File 1's 0x007186C0 (overlay data 0x11000 lower)
 // Twins named with the HTTPS import (found from the matched C's relocations in both games).
 D_0064C690 = 0x00638CA0;
 D_0062EB70 = 0x0062E758;

@@ -21,7 +21,7 @@ static inline void set_way(NpcWalker *o, s32 way) {
     }
 }
 
-/* Waits until the NPC's event flag is set, then walks to a spot, or does what its record says.
+/* Waits until the NPC's player flag (its index + 0x1A) is set, then walks to a spot, or does what its record says.
    File 2 only. */
 void Npc_WaitForFlagThenWalk(NpcWalker *o) {
     Vec3 to = D_00740CC0;

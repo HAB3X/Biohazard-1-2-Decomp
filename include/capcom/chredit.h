@@ -1,6 +1,9 @@
 #ifndef CHREDIT_H
 #define CHREDIT_H
 
+/* From Monster Hunter 2's decomp (mh2-decomp). It describes that game; Outbreak's shared Capcom code uses
+   parts of it. */
+
 #include "capcom/common_9.h"
 
 #define CHARA_NAME_LEN 0x12     /* a hunter's name, in bytes: ChrEdit.name and SaveData.name */

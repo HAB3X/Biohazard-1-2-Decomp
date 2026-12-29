@@ -1,20 +1,16 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libmpeg > sequence.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libmpeg/sequence.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md. */
 
-#define _setFieldPointers _initRefImages
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl.h"
 
 void _initSeq(sceMpeg *mp);
 
-void _setFieldPointers(_sceMpegPicture *p0, _sceMpegPicture *p1, _sceMpegPicture *p2, _sceMpegPicture *p3,
+void _initRefImages(_sceMpegPicture *p0, _sceMpegPicture *p1, _sceMpegPicture *p2, _sceMpegPicture *p3,
                        _sceMpegPicture *p4, _sceMpegPicture *p5, _sceMpegPicture *p6, _sceMpegPicture *p7,
                        _sceMpegPicture *p8, char *buffer0, char *buffer1, char *buffer2, int width, int height);
 
@@ -45,9 +41,7 @@ unsigned char _defaultNonIntraMatrix[64] = {
     16, 16, 16, 16, 16, 16, 16, 16,
 };
 
-/* Records a picture's width and height, in dots and in 16-by-16 blocks. Out: 1.
-   Games: Both games.
-   Versions: Japanese. */
+/* Records a picture's width and height, in dots and in 16-by-16 blocks. Out: 1. */
 // src: DW4 src/sony/libmpeg/sequence.c _setPictureSize
 int _setPictureSize(_sceMpegPicture *picture, int width, int height)  {
     picture->width = width;
@@ -61,9 +55,7 @@ int _setPictureSize(_sceMpegPicture *picture, int width, int height)  {
    that say how coarsely each part of a block's detail was stored; coarser takes less room). In: `dec`, the
    decoder.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs when a movie the game plays reaches its main header (_sceMpegNextHeader calls it), at the start of the movie.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when a movie the game plays reaches its main header (_sceMpegNextHeader calls it), at the start of the movie. */
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceHeader
 void _sequenceHeader(_sceMpegDecoder *dec)  {
     unsigned int bits;
@@ -105,9 +97,7 @@ void _sequenceHeader(_sceMpegDecoder *dec)  {
 /* Sizes the decoder's pictures for the movie whose header was just read, and lays out its picture memory when the size
    has changed. In: `mp`, the movie.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs after each main header of a movie the game plays (_sequenceHeader calls it).
-   Games: Both games.
-   Versions: Japanese. */
+   Runs after each main header of a movie the game plays (_sequenceHeader calls it). */
 // src: DW4 src/sony/libmpeg/sequence.c _initSeq
 void _initSeq(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -147,7 +137,7 @@ void _initSeq(sceMpeg *mp)  {
     dec->frame_buffers[2] = _sceMpegAlalcAlloc(dec, &dec->alalc, bytes, 64);
     /* Step 5. Point the nine picture records at that memory: three whole frames, and three each of top and bottom
        halves at half height. */
-    _setFieldPointers(&dec->pictures[0], &dec->pictures[1], &dec->pictures[2], &dec->pictures[3], &dec->pictures[4],
+    _initRefImages(&dec->pictures[0], &dec->pictures[1], &dec->pictures[2], &dec->pictures[3], &dec->pictures[4],
                       &dec->pictures[5], &dec->pictures[6], &dec->pictures[7], &dec->pictures[8],
                       dec->frame_buffers[0], dec->frame_buffers[1], dec->frame_buffers[2], width, height);
     _setPictureSize(&dec->pictures[0], width, height);
@@ -161,7 +151,7 @@ void _initSeq(sceMpeg *mp)  {
     _setPictureSize(&dec->pictures[8], width, height / 2);
 }
 
-void _setFieldPointers(_sceMpegPicture *p0, _sceMpegPicture *p1, _sceMpegPicture *p2, _sceMpegPicture *p3,
+void _initRefImages(_sceMpegPicture *p0, _sceMpegPicture *p1, _sceMpegPicture *p2, _sceMpegPicture *p3,
                        _sceMpegPicture *p4, _sceMpegPicture *p5, _sceMpegPicture *p6, _sceMpegPicture *p7,
                        _sceMpegPicture *p8, char *buffer0, char *buffer1, char *buffer2, int width, int height);
 
@@ -170,9 +160,7 @@ void _setFieldPointers(_sceMpegPicture *p0, _sceMpegPicture *p1, _sceMpegPicture
    values.
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs after each main header of a movie the game plays, when the movie uses the standard tables (_sequenceHeader
-   calls it).
-   Games: Both games.
-   Versions: Japanese. */
+   calls it). */
 // src: DW4 src/sony/libmpeg/sequence.c _loadQuantMatrix
 void _loadQuantMatrix(_sceMpegDecoder *dec, unsigned int command, unsigned char *matrix)  {
     sceMpegCbData cbdata;
@@ -206,9 +194,7 @@ void _loadQuantMatrix(_sceMpegDecoder *dec, unsigned int command, unsigned char 
 /* Reads the header extension that marks a movie as MPEG-2, and the extra bits it adds to the size and rate. In: `dec`,
    the decoder.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs when an MPEG-2 movie's header is read (_extensionAndUserData picks it from its table of readers).
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when an MPEG-2 movie's header is read (_extensionAndUserData picks it from its table of readers). */
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceExtension
 void _sequenceExtension(_sceMpegDecoder *dec)  {
     unsigned int bits;
@@ -245,9 +231,7 @@ void _sequenceExtension(_sceMpegDecoder *dec)  {
 /* Reads the part of the movie's header that says how it is meant to be shown: its colour system and the size of the
    display area. In: `dec`, the decoder.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs when a movie's header has this part (_extensionAndUserData picks it from its table of readers).
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when a movie's header has this part (_extensionAndUserData picks it from its table of readers). */
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceDisplayExtension
 void _sequenceDisplayExtension(_sceMpegDecoder *dec)  {
     /* Step 1. The TV system (not kept); then, if the movie says it has them, three colour descriptions, of which only
@@ -264,33 +248,25 @@ void _sequenceDisplayExtension(_sceMpegDecoder *dec)  {
     dec->display_v_size = _ipuGetBits(dec, 14);
 }
 
-/* Reports an error: the movie uses MPEG-2's layered ("scalable") coding, which this library does not support.
-   Games: Both games.
-   Versions: Japanese. */
+/* Reports an error: the movie uses MPEG-2's layered ("scalable") coding, which this library does not support. */
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceScalableExtension
 void _sequenceScalableExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, "_sequenceScalableExtension() is not implemented");
 }
 
-/* Reports an error: the movie has a header extension of a kind this library does not know.
-   Games: Both games.
-   Versions: Japanese. */
+/* Reports an error: the movie has a header extension of a kind this library does not know. */
 // src: DW4 src/sony/libmpeg/sequence.c _unknownExtension
 void _unknownExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, "Unknown Extension");
 }
 
-/* Reports an error: the picture uses layered ("spatial scalable") coding, which this library does not support.
-   Games: Both games.
-   Versions: Japanese. */
+/* Reports an error: the picture uses layered ("spatial scalable") coding, which this library does not support. */
 // src: DW4 src/sony/libmpeg/sequence.c _pictureSpatialScalableExtension
 void _pictureSpatialScalableExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, "_pictureSpatialScalableExtension is not supported");
 }
 
-/* Reports an error: the picture uses layered ("temporal scalable") coding, which this library does not support.
-   Games: Both games.
-   Versions: Japanese. */
+/* Reports an error: the picture uses layered ("temporal scalable") coding, which this library does not support. */
 // src: DW4 src/sony/libmpeg/sequence.c _pictureTemporalScalableExtension
 void _pictureTemporalScalableExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, "_pictureTemporalScalableExtension is not supported");
@@ -302,9 +278,7 @@ void _pictureTemporalScalableExtension(_sceMpegDecoder *dec)  {
    104). Out: 1.
    Name: from Sony's library names (Digimon World 4's decomp).
    sceMpegCreate registers it; the decoder runs it whenever it must pause the data flow while the game plays a
-   movie (a bad block, or loading a quantiser table).
-   Games: Both games.
-   Versions: Japanese. */
+   movie (a bad block, or loading a quantiser table). */
 // src: DW4 src/sony/libmpeg/sequence.c _sceMpegDefaultStopDMA
 int _sceMpegDefaultStopDMA(sceMpeg *mp, sceMpegCbData *cbdata, void *anyData) {
     sceIpuStopDMA((sceIpuDmaEnv *)(*(char **)((char *)mp + 0x40) + 0x68));
@@ -314,9 +288,7 @@ int _sceMpegDefaultStopDMA(sceMpeg *mp, sceMpegCbData *cbdata, void *anyData) {
 /* The library's own way of carrying on the flow of movie data that was paused, used when the game has not supplied
    one. It reads back what _sceMpegDefaultStopDMA stored, from the same place in the decoder's record. Out: 1.
    Name: from Sony's library names (Digimon World 4's decomp).
-   sceMpegCreate registers it; the decoder runs it after each pause of the data flow while the game plays a movie.
-   Games: Both games.
-   Versions: Japanese. */
+   sceMpegCreate registers it; the decoder runs it after each pause of the data flow while the game plays a movie. */
 int _sceMpegDefaultRestartDMA(sceMpeg *mp, sceMpegCbData *cbdata, void *anyData) {
     sceIpuRestartDMA((sceIpuDmaEnv *)(*(char **)((char *)mp + 0x40) + 0x68));
     return 1;

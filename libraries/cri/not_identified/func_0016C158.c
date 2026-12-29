@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. The code uses Outbreak's names for them.
    Everything else of the file is a
    declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 extern enum CvFsOptCode {
     CVFS_OPT_SET_CUR_VOLUME = 1,
@@ -82,9 +81,7 @@ extern CvFsVtbl *getDevice(const char *devname);
    (CVFS_OPT_GET_VOLUME_INFO). Nothing in the game calls it. In: `devname`, the device's name; `volume`, the volume's
    name; `info`, where to put the details. Out: the device's answer, or -1 on an error (reported on the debug console)
    or when the device has no function for requests.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016C158.c func_0016C158 (the same bytes as this function, under the donor's name)
 int cvFsGetVolumeInfo(const char *devname, const char *volume, void *info) {
     CvFsOptPrm arg;

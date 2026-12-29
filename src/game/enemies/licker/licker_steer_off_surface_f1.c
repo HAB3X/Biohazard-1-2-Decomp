@@ -22,10 +22,7 @@
    - on a wall, with the floor or the ceiling ahead: it turns straight down, or straight up;
    - with a climbable wall ahead: it turns straight at the wall;
    - past an outside corner, where a second look back along a line 20 units behind its surface meets the next wall: it
-     turns the way that wall faces.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+     turns the way that wall faces. */
 s8 Licker_SteerOffSurface(Thing *t) {
     SurfaceWalker *w = (SurfaceWalker *)t;
     s32 kind;

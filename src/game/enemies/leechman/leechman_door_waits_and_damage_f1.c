@@ -2,10 +2,7 @@
 /* The Leech Man (enemy type 27), File 1: going through the special door, beating on something that blocks it, and
    taking a hit.
 
-   The list of its actions and steps, and the words used, are at the top of leechman_steps_f1.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   The list of its actions and steps, and the words used, are at the top of leechman_steps_f1.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -37,18 +34,14 @@ s32 Coll_DoorLockAhead(u8 *o, f32 *off, s16 ang, f32 *hit, f32 *normal);
    What the player sees: in the scenario "The Hive", room 0x20 (32), the Leech Man slides to the spot in front of the
    door in one second while the door's own movement starts, then stays there two seconds.
    When the game runs it: once a frame while the Leech Man is in action 1, step 13.
-   In: o, the Leech Man. Out: nothing; afterwards it chooses its next action.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the Leech Man. Out: nothing; afterwards it chooses its next action. */
 void Leechman_UseSpecialDoorStep(DrawObjFull *o) {
     Thing *t = (Thing *)o; /* the same Leech Man, as an enemy record */
     Leechman *v = (Leechman *)o; /* and seen as its own part of the record */
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         /* Piece 0: still facing the door? If not, choose something else to do. */
@@ -104,13 +97,9 @@ void Leechman_UseSpecialDoorStep(DrawObjFull *o) {
    In: o, the Leech Man. Out: nothing.
 
    The pieces, by the number in t->act[2]:
-        0  first swing (motion 12, sound 0x4A); work out a half-second slide up to the surface, square to it
+        0  first swing (motion 12, attack 0x4A); work out a half-second slide up to the surface, square to it
         1  slide, swing; stop when the target is gone or no longer protected, or the surface is no longer there
-        2  the other arm (motion 13, sound 0x4B), and back to piece 1
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+        2  the other arm (motion 13, attack 0x4B), and back to piece 1 */
 void Leechman_StrikeDoor(DrawObjFull *o) {
     f32 hit[3]; /* the point on the surface in the way */
     f32 normal[3]; /* which way that surface faces */
@@ -125,7 +114,7 @@ void Leechman_StrikeDoor(DrawObjFull *o) {
         t->act[2]++; /* on to the next piece */
         Leechman_PlayMotion(t, 12, 0.0f);
         t->contactFlags &= ~1; /* contact flag 1 off: its swing can hit */
-        Sound_StartFromBank((SndOwner *)o, 0x4A, 1); /* the swing's sound */
+        Attack_StartFromList((SndOwner *)o, 0x4A, 1); /* the swing's attack */
         t->act[3] = 0;
         /* Is a surface of kind 2 in the way, in the direction of the target? Then plan half a second (30 ticks) of
            sliding to the point found, and of turning to face the surface squarely. No sliding along the direction the
@@ -170,12 +159,12 @@ void Leechman_StrikeDoor(DrawObjFull *o) {
         }
         break;
     case 2:
-        /* Piece 2: swap arms. act[3] is the arm: 0 left (motion 12, sound 0x4A), 1 right (motion 13, sound 0x4B). */
+        /* Piece 2: swap arms. act[3] is the arm: 0 left (motion 12, attack 0x4A), 1 right (motion 13, attack 0x4B). */
         t->act[2] = 1;
         t->act[3] ^= 1;
         Leechman_PlayMotion(t, t->act[3] + 12, 0.0f);
         t->contactFlags &= ~1;
-        Sound_StartFromBank((SndOwner *)o, t->act[3] + 0x4A, 1);
+        Attack_StartFromList((SndOwner *)o, t->act[3] + 0x4A, 1);
         t->timer1 = 0;
         break;
     }
@@ -196,11 +185,7 @@ void Leechman_StrikeDoor(DrawObjFull *o) {
                                                    later: a knock-back
       any other attack, or moving about           a flinch (hurt step 0) for a hit of strength 1, a knock-down
                                                    (hurt step 1) for strength 2
-      already hurt or down                         a knock-back
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+      already hurt or down                         a knock-back */
 s32 Leechman_TakeHit(Thing *t) {
     Leechman *grab = (Leechman *)t; /* the same Leech Man, seen as its own part of the record */
     u16 angle; /* the direction the hit came from, counted from the way it faces */
@@ -259,7 +244,7 @@ s32 Leechman_TakeHit(Thing *t) {
                 if (t->found != NULL) {
                     ((Leechman *)t->found)->grabAnswer = 6;
                 }
-                Net_ReportHit((DrawObjFull *)t);
+                Log_NoteHelpfulHit((DrawObjFull *)t);
                 return 0;
             }
             Knockback_StartRandomPair(D_0023A898, (Knock *)grab->hitSlots);

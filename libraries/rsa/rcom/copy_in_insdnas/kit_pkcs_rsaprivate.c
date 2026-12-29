@@ -8,9 +8,7 @@
    private key and joining the answers (CRT) are explained in libraries/README.md. A private key's parts: the modulus
    (n), the public power (e), the private power (d); for each secret prime the prime and its own smaller power; and
    the joining numbers (one fewer than the primes), each the inverse of a prime, which the fast private-key sum uses
-   to join its answers.
-   Games: File 2 only.
-   Versions: Japanese. */
+   to join its answers. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_pkcs_rsaprivate.c
 /* This overlay's C already defines these under their address names. */
@@ -30,9 +28,7 @@ extern B_KeyInfoType KIT_PKCS_RSAMultiPrimePrivate;
    read back from it, by naming one of these forms. Out: 1 (key descriptor functions answer 1 when they hand one
    back).
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KI_PKCS_RSAPrivate(void **info)
 {
     *info = &KIT_PKCS_RSAPrivate;
@@ -42,9 +38,7 @@ int KI_PKCS_RSAPrivate(void **info)
 /* Hands back the key descriptor for an RSA private key with any number of secret primes. Out: 1 (key descriptor
    functions answer 1 when they hand one back).
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KI_PKCS_RSAMultiPrimePrivate(void **info)
 {
     *info = &KIT_PKCS_RSAMultiPrimePrivate;
@@ -55,9 +49,7 @@ int KI_PKCS_RSAMultiPrimePrivate(void **info)
    powers, the two primes, their two powers and the one joining number are pointed at in the caller's key, not
    copied. Out: 0, or an error from KIT_PKCS_RSAMultiPrimeAddInfo.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KIT_PKCS_RSAPrivateAddInfo(void *ctx, KitRsaPrivateKey *header)
 {
     KitMpKey mp;
@@ -83,10 +75,7 @@ int KIT_PKCS_RSAPrivateAddInfo(void *ctx, KitRsaPrivateKey *header)
 
    Step map: 1 make two lists of 3 * primes + 2 places (3 for n, e and d, then the primes, their powers and the
    joining numbers), one pointing into the caller's key and one into the new copy; 2 take memory for the copy and its
-   three lists; 3 fill the two lists; 4 copy each part; 5 free the two lists and note the copy in the key record.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   three lists; 3 fill the two lists; 4 copy each part; 5 free the two lists and note the copy in the key record. */
 int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
 {
     KitMpKey *info;
@@ -165,9 +154,7 @@ int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
 /* Gives a key record's RSA private key in the two-prime form, worked out from the stored many-prime form; the key
    must have exactly two primes. The parts are pointed at, not copied. Out: 0, BE_KEY_INFO for a key with another
    number of primes, or BE_ALLOC. Runs during the DNAS check, when the two-prime form of a private key is asked for.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KIT_PKCS_RSAPrivateMakeInfo(KitRsaPrivateKey **out, void *key)
 {
     KitMpKey *data;
@@ -202,9 +189,7 @@ int KIT_PKCS_RSAPrivateMakeInfo(KitRsaPrivateKey **out, void *key)
 /* A many-prime private key cannot be worked out from any other form, so this always answers BE_KEY_INFO ("the key is
    not in a form that can give this one"; BE_WRONG_KEY_INFO, a different error, is for a key of the wrong size).
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KIT_PKCS_RSAMultiPrimeMakeInfo(void)
 {
     return BE_KEY_INFO;

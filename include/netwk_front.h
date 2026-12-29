@@ -12,7 +12,7 @@ typedef struct NetFrontWork {
     u8 unk1;
     u8 unk2[2];
     s16 unk4;                       /* 0x4: the list's chosen entry */
-    s16 unk6;                       /* 0x6 */
+    s16 unk6;                       /* 0x6: the scenario chosen, or the picked room's (gPickedRoomScenario) */
     s8 unk8;                        /* 0x8 */
     s8 unk9;                        /* 0x9 */
     u8 unkA[2];
@@ -30,7 +30,7 @@ typedef struct NetFrontWork {
     s32 unk420;                     /* 0x420: frames */
     u8 unk424[4];
     u8 unk428;                      /* 0x428 */
-    s8 unk429;                      /* 0x429: ConnectionEnded_RunLeaveSteps's step */
+    s8 leaveStep;                   /* 0x429: ConnectionEnded_RunLeaveSteps's step */
     u8 unk42A;                      /* 0x42A */
     u8 awaitedRequest;                      /* 0x42B: the request awaited */
     s8 unk42C;                      /* 0x42C */
@@ -76,7 +76,7 @@ typedef struct NetFrontWork {
     s8 unk49A;                      /* 0x49A */
     s8 unk49B;                      /* 0x49B */
     u8 unk49C;
-    u8 unk49D;                      /* 0x49D: the room's scenario (check_room_scenario_matches) */
+    u8 unk49D;                      /* 0x49D: the room's disc number, when it is not ours (RoomJoin_CheckDisc) */
 #ifdef VERSION_F2
     u8 unk49E[0x53C - 0x49E + 0x10];
 #else
@@ -107,7 +107,7 @@ typedef struct NetFrontWork {
     show_connection_ended_message) */
     s8 unk94C;                      /* 0x94C: the chosen entry (acknowledge_room_error) */
     u8 unk94D;
-    s8 unk94E;                      /* 0x94E: the room holds a match (four menu entries) */
+    s8 madeRoom;                      /* 0x94E: 1 when the player made the room (its maker gets one more menu entry) */
     s8 unk94F;                      /* 0x94F: the members changed */
     s32 unk950;                     /* 0x950 */
     s32 unk954;                     /* 0x954 */
@@ -115,7 +115,8 @@ typedef struct NetFrontWork {
     s32 unk95C;                     /* 0x95C: the countdown to the match (MatchStart_Run) */
     u8 unk960;                      /* 0x960: the rooms listed */
     u8 unk961;
-    u8 unk962;                      /* 0x962 */
+    u8 popupAllowed;                      /* 0x962: 1: the pop-up menu may open this frame
+    (open_popup_menu_on_button) */
     s8 unk963;                      /* 0x963 */
     s16 unk964;                     /* 0x964 */
     s8 unk966;                      /* 0x966 */
@@ -124,10 +125,10 @@ typedef struct NetFrontWork {
     s32 unk970;                     /* 0x970: frames left for the quick entry (QuickEntry_PickRoom) */
     s32 unk974;                     /* 0x974: frames left for the room entry */
     u8 unk978;
-    s8 unk979;                      /* 0x979 */
+    s8 enterAnswer;                 /* 0x979: the server's answer to our room entry: -1 none yet, 0 in, 1 refused */
     u8 unk97A;                      /* 0x97A */
     u8 unk97B;                      /* 0x97B */
-    u8 unk97C[BY_GAME(1, 0x1F)];
+    u8 triedRooms[BY_GAME(1, 0x1F)]; /* 0x97C: File 2: one per listed room, 1 when it has been tried */
     u8 unk97D;                      /* 0x97D */
     u8 unk97E;                      /* 0x97E */
     u8 unk97F[0x981 - 0x97F];
@@ -149,7 +150,7 @@ typedef struct NetFrontWork {
                                        us follow them */
 } NetFrontWork;
 
-/* One entry of PlazaInfo: what a lobby level's list shows (0x15C bytes). The game copies a room's entry of the
+/* One entry of gRoomRecords: what a lobby level's list shows (0x15C bytes). The game copies a room's entry of the
    lobby server's table into it (CNET_PIECE, capcom/lbnet.h): members named as there. */
 typedef struct NetPlazaInfo {
     u16 number;                     /* 0x0: the entry's number, from 1 */
@@ -163,11 +164,11 @@ typedef struct NetPlazaInfo {
     u8 explain[0x15C - 0x59];       /* 0x59: the explanation (File 2: Cnet_GetPlazaExplanation) */
 } NetPlazaInfo;
 
-/* One room listed by a lobby screen (0x3A8 bytes). */
+/* One member of a room (0x3A8 bytes). */
 typedef struct NetRoomRec {
     u8 unk0[0x280];
-    char name[US_F1(0x10, 8)];                   /* 0x280 */
-    char unk288[0x14];              /* 0x288 */
+    char id[US_F1(0x10, 8)];        /* 0x280: the member's ID */
+    char handle[0x14];              /* 0x288: the member's handle (the name they chose) */
     u8 info[0xF0];                  /* 0x29C: its first 0xD0 are copied to gScreenWorkMem + 0xDD6C0 for the match */
     u8 unk38C;                      /* 0x38C */
     u8 unk38D[0x3A4 - 0x38D];
@@ -188,25 +189,25 @@ typedef struct {
     s8 unkF16[50];                  /* 0xF16 */
 } NetChatLog;
 
-/* The front end work as the room list screens see it: the four listed rooms and the one picked. */
+/* The front end work as the room list screens see it: the room's four members and the one picked. */
 typedef struct NetListedView {
     u8 unk0[0x448 + BY_GAME(0, 4)];
-    s8 unk448;                      /* 0x448: the listed room picked */
+    s8 unk448;                      /* 0x448: the member picked */
     u8 unk449[0x496 - 0x449 + NETFRONT_US(8)];
     s8 unk496;                      /* 0x496 */
     s8 unk497;                      /* 0x497: the member being sent our data */
     u8 unk498[0x8D6 - 0x498 + BY_GAME(0, 0x25)];
     s8 choice;                      /* 0x8D6: the menu entry (RoomListMenu_Run) */
-    s8 cur;                         /* 0x8D7: the room shown */
+    s8 cur;                         /* 0x8D7: the member shown */
     s8 unk8D8;                      /* 0x8D8 */
     u8 unk8D9[0x19DC - 0x8D9 + BY_GAME(0, 0x21F) + NETFRONT_US(BY_GAME(0x1F0, 0x210))];
-    char own[0x10];                 /* 0x19DC: compared with the rooms' names to find ours (Room_FillOwnRecord) */
+    char own[0x10];                 /* 0x19DC: our ID, compared with the members' to find ours (Room_FillOwnRecord) */
     u8 unk19EC[0x1AC0 - 0x19EC - US_F1(8, 0)];
     s16 unk1AC0;                    /* 0x1AC0: copied to the front work's unkC (take_match_characters) */
     s16 unk1AC2;                    /* 0x1AC2: to unk9 */
     s16 unk1AC4;                    /* 0x1AC4: to unk8 */
     u8 unk1AC6[0x1B04 - 0x1AC6];
-    NetRoomRec match[4];            /* 0x1B04: the rooms of cnLBS_Get_MatchInfomation's answer (reread_match_info) */
+    NetRoomRec match[4];            /* 0x1B04: the players of cnLBS_Get_MatchInfomation's answer (reread_match_info) */
     NetRoomRec rec[4];              /* 0x29A4 */
     NetRoomRec picked;              /* 0x3844 */
 } NetListedView;
@@ -273,9 +274,9 @@ typedef struct { s32 attr; u8 pad[0x158]; } NetRoomAttr;
 typedef struct { u8 kind; u8 sub; u8 id; u8 unk3; } NetListEntry;
 typedef struct { u8 unk0[0xA]; s16 count; u8 unkC[0x1A - 0xC]; NetListEntry e[1]; } NetListView;
 
-/* A room as snapshot_area_data_block lists it. The rooms start every NET_SNAP_ROOM_SIZE bytes from the list's start,
-   but this view is 3 bytes longer: unk0's first three bytes are the end of the room before (the list's head for the
-   first room), and grid's last three are the start of the room after. The game reads them that way. */
+/* One of a room's rules as RoomRule_CopyTable lists them. The rules start every NET_SNAP_ROOM_SIZE bytes from the
+   list's start, but this view is 3 bytes longer: unk0's first three bytes are the end of the rule before (the list's
+   head for the first rule), and grid's last three are the start of the rule after. The game reads them that way. */
 typedef struct {
     u8 unk0[4];
     char name[0x41];                /* 0x04 */
@@ -288,7 +289,7 @@ typedef struct {
     u8 grid[0x20][0x20][3];         /* 0x8A8 */
 } NetSnapRoom;
 #define NET_SNAP_ROOM_SIZE 0x14A5
-/* What snapshot_area_data_block fills: its first 3 bytes, then 0x20 rooms */
+/* What RoomRule_CopyTable fills: its first 3 bytes, then 0x20 rules */
 typedef struct {
     u8 data[0x20 * NET_SNAP_ROOM_SIZE + 0x10];
 } NetSnapList;
@@ -332,7 +333,12 @@ typedef struct NetResult {
 #define NET_RES(res) NetResult res
 #define NET_RES_TAKE(res)
 #endif
+#ifdef VERSION_F1_US        /* US File 1 runs this on the front work before such requests */
+void func_us_00580420(NetFrontWork *w);
+#define NET_ROOMS_STEP(w) func_us_00580420((NetFrontWork *)(w))
+#else
 #define NET_ROOMS_STEP(w)
+#endif
 
 /* A block of front-end values the original keeps as one object (0x0062EB90 in File 1, 0x0062E778 in File 2): the
    code reads its members again after a store, as MWCC does only for an object bigger than 8 bytes.

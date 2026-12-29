@@ -15,13 +15,13 @@ void Job_PickMusicForEnemySet(Job *j) {
         w->step = 1;
         w->wait = 3;
         for (; song < 256; song++) {
-            if (gEnemySets[song].kind == 0x29 &&
-                ((gEnemySets[song].row == 4 && (gEnemyGroupsGone[0] & 0x10)) ||
-                 (gEnemySets[song].row == 5 && (gEnemyGroupsGone[0] & 0x20)) ||
-                 (gEnemySets[song].row == 14 && (gEnemyGroupsGone[0] & 0x4000)) ||
-                 (gEnemySets[song].row == 15 && (gEnemyGroupsGone[0] & 0x8000)) ||
-                 (gEnemySets[song].row == 12 && (gEnemyGroupsGone[0] & 0x1000)) ||
-                 (gEnemySets[song].row == 19 && (gEnemyGroupsGone[0] & 0x80000)))) {
+            if (gEnemySets[song].type == 0x29 &&
+                ((gEnemySets[song].flag == 4 && (gEnemyGroupsOn[0] & 0x10)) ||
+                 (gEnemySets[song].flag == 5 && (gEnemyGroupsOn[0] & 0x20)) ||
+                 (gEnemySets[song].flag == 14 && (gEnemyGroupsOn[0] & 0x4000)) ||
+                 (gEnemySets[song].flag == 15 && (gEnemyGroupsOn[0] & 0x8000)) ||
+                 (gEnemySets[song].flag == 12 && (gEnemyGroupsOn[0] & 0x1000)) ||
+                 (gEnemySets[song].flag == 19 && (gEnemyGroupsOn[0] & 0x80000)))) {
                 w->set = song;
                 break;
             }
@@ -41,7 +41,7 @@ void Job_PickMusicForEnemySet(Job *j) {
             break;
         }
         w->wait = 0;
-        if (gOptionsRoom[0] == D_0071A052[w->set].v && gEnemySetsReleased[w->set].v != 0) {
+        if (gOptionsRoom[0] == gEnemySets[w->set].room && gEnemySets[w->set].released != 0) {
             u32 row = (u32)j->args[4] >> 5;
             u32 now;
             s32 bit = j->args[4] & 0x1F;

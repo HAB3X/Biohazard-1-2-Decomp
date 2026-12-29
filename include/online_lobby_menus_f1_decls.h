@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > online_lobby_menus_f1_decls.h */
+/* FILE 1 ONLY | include > online_lobby_menus_f1_decls.h */
 #ifndef ONLINE_LOBBY_MENUS_F1_DECLS_H
 #define ONLINE_LOBBY_MENUS_F1_DECLS_H
 
@@ -30,7 +30,7 @@ typedef struct {
 } MailSubStep;
 
 extern u8 gNetUsbKey[], gNetUsbMods[];
-extern u8 D_8B5440[];
+extern u8 gBlockList[];
 extern s32 D_0062DCD0[], gNetPadPressed[], gNetPadRepeat[];
 s32 add_name_to_first_free_slot(char (*tbl)[NET_FRIEND_SIZE], const char *name);
 void Screen_BuildKindWidgets(s8 kind);

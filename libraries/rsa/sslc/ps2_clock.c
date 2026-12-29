@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ps2_clock.c */
 /* NETHTTP.BIN: RCOM's time on the PS2: the clock of the disc drive, and the conversion to seconds since 1970.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* The members of the C library's struct tm the conversion uses. */
 struct PsTm {
@@ -21,10 +20,8 @@ extern const unsigned short __mon_yday[2][13];
 /* Works out the day of the year for a year, month (0 to 11) and day of the month (1 to 31), minding leap years. It
    adds the day of the month to the days before that month, so it counts from 1 (1 January is 1); mktime takes 1 off
    itself.
-   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
-   online disc check); called by sceGetTime.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); called by sceGetTime. */
 int get_yday(int year, int mon, int mday) {
     return __mon_yday[year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)][mon] + mday;
 }
@@ -39,10 +36,8 @@ int decode_packed_bcd_byte(unsigned char *bcd);
 
 /* Reads the console's clock and gives it as seconds since the start of 1970. Out: the seconds, or -1 when the clock
    cannot be read.
-   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
-   online disc check); called by md_ctrl and time_mi_time.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); called by md_ctrl and time_mi_time. */
 long sceGetTime(void) {
     unsigned char clock[8];
     struct PsTm tm;
@@ -69,9 +64,7 @@ extern int date_timer;
 /* Turns a date and time given in parts into seconds since the start of 1970. Months outside 0 to 11 carry into the
    year; seconds are held to 0 to 59.
    Name: the C library's standard name (the GNU C library's mktime.c has the same code). Used by the game's secure
-   (HTTPS) online link and the DNAS check (Sony's online disc check); called by sceGetTime.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   (HTTPS) online link and the DNAS check (Sony's online disc check); called by sceGetTime. */
 long mktime(const struct PsTm *tm) {
     struct PsTm epoch;
     int sec = tm->tm_sec;
@@ -108,9 +101,7 @@ long mktime(const struct PsTm *tm) {
 /* Counts the seconds between two moments: one given as year, day of the year, hour, minute and second, the other as
    a time record. Out: the seconds; 1 when no record is given.
    Name: from the GNU C library's mktime.c, which has the same helper. Used by the game's secure (HTTPS) online link
-   and the DNAS check (Sony's online disc check); called by mktime.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   and the DNAS check (Sony's online disc check); called by mktime. */
 long ydhms_tm_diff(int year, int yday, int hour, int min, int sec, const struct PsTm *tm) {
     int to_fours, from_fours, to_hundreds, from_hundreds;
 
@@ -138,10 +129,8 @@ long ydhms_tm_diff(int year, int yday, int hour, int min, int sec, const struct 
 }
 
 /* The alarm that ends a wait for the clock: sets the "time is up" mark.
-   Name: worked out from what it does. Used by the game's secure (HTTPS) online link; sceHTTPLibGetTime passes it on
-   to be called.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+    Used by the game's secure (HTTPS) online link; sceHTTPLibGetTime passes it on
+   to be called. */
 int handler(int id, int scheduled, int actual, int *expired) {
     *expired = 1;
     date_timer = -1;

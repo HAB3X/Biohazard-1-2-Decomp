@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/game/filesystem/unit_0017E110/func_0017E600.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/m2c.h"
 M2C_UNK release_cached_models();
 M2C_UNK release_global_character_additional_and_scene_motion_stores_candidate();
@@ -25,10 +24,7 @@ void release_all_motion_resources(void);
    release_all_motion_cache_tokens); File 1 calls three (its own motion-store clean-up,
    release_all_motion_cache_tokens, then func_00548CD0). func_00548CD0 is LobbyAvatars_ReleaseMotions in the netwk
    overlay (a part of the program loaded only for online play); this file is in the main program, which reaches it
-   by its address, so the name stays the address name.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   by its address, so the name stays the address name. */
 // src: PES6 src/game/filesystem/unit_0017E110/func_0017E600.c func_0017E600
 void release_models_and_motion_caches(void) {
     TexCache_FreeAll();

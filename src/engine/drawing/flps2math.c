@@ -3,14 +3,11 @@
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
    src/anniversary/sf33rd/AcrSDK/ps2/flps2math.c. The function below compiles to the same bytes as Outbreak's. Its name
    stays in the code; the game's symbol lists give the asm the same name. flmatMakeViewport, from the same donor file,
-   is built in projection.c.
-   Games: Both games.
-   Versions: Japanese. */
+   is built in projection.c. */
 #include "capcom/flps2math.h"
 #include "cri/common_11.h"
 #include "capcom/flps2render.h"
 #include "capcom/foundaps2.h"
-#include "capcom/structs_3.h"
 #include "vu0.h"
 
 /* flPS2MakeClipViewport: Capcom's PS2 hardware code, make clip viewport.
@@ -21,10 +18,7 @@
    flPS2VIEWPORT (a 4 by 4 grid of 16 numbers, a "matrix", read in rows: f[0] to f[3] the first row) so that -1 to 1
    becomes the viewport's dots. In: two unused values (the viewport's corner), then its width and height in dots
    and its nearest and farthest depth.
-   Name: from Monster Hunter 1's symbols.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 // src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/flps2math.c flPS2MakeClipViewport
 void flPS2MakeClipViewport(s32  , s32  , s32 dwWidth, s32 dwHeight, f32 dvMinz, f32 dvMaxz) {
     f32 width = dwWidth / 2;

@@ -11,8 +11,7 @@
    way of scrambling data with a key (DES, RC2 and RC4 are three); RSA, DSA, DH: key-pair methods; RSA and DSA sign and
    lock data with a public and a secret key, DH lets two sides agree a shared key over an open line; SSL, TLS,
    handshake: the agreed way two computers set up a scrambled link; the opening exchange of keys and certificates is the
-   handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -59,9 +58,7 @@ extern char D_0071DF10[];
 /* Registers the scrambling and fingerprint methods secure connections use (DES, triple DES, RC4, RC2, MD5, SHA-1 and
    so on) and their nicknames. Out: 1.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by SSL_library_init.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by SSL_library_init. */
 // src: PES6 src/overlays/https/func_00BCD1C8.c func_00BCD1C8
 s32 SSL_library_evp_setup(void) {
     EVP_OBJ_add_cipher(EVP_des_cbc());

@@ -7,10 +7,7 @@
 #include "held_by_enemy_steps_f2.h"
 
 /* Step 0: turned the way a licker stands; free again, it staggers and stands, or falls when its health is gone.
-   Runs as entry 0 of the table that Actor_RunActionFiveF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Actor_RunActionFiveF2 reads. */
 void Char_HeldByLicker(DrawObjFull *o) {
     Enemy *by = NULL;
     DrawObjFull *who;
@@ -132,7 +129,7 @@ void Char_HeldByLicker(DrawObjFull *o) {
         break;
     case 8:
         o->act[2]++;
-        set_head_node_height_by_mode(o, 0);
+        Char_SetChestHeightByMode(o, 0);
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x1043, 0.0f, 10.0f);
         break;
@@ -161,10 +158,7 @@ void Char_HeldByLicker(DrawObjFull *o) {
 }
 
 /* Step 2: turned to the enemy, who is told once the character is in place, and what its last movement was.
-   Runs as entry 2 of the table that Actor_RunActionFiveF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Actor_RunActionFiveF2 reads. */
 void Char_HeldFacingEnemy(DrawObjFull *o) {
     Enemy *by = NULL;
     u8 step = o->act[2];
@@ -290,10 +284,7 @@ void Char_HeldFacingEnemy(DrawObjFull *o) {
 }
 
 /* Step 6: held where it stands, bitten at each end of its motion.
-   Runs as entry 6 of the table that Actor_RunActionFiveF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 6 of the table that Actor_RunActionFiveF2 reads. */
 void Char_HeldWhereItStands(DrawObjFull *o) {
     Enemy *by = NULL;
     DrawObjFull *who;
@@ -401,11 +392,9 @@ void Char_HeldWhereItStands(DrawObjFull *o) {
     }
 }
 
-/* Step 7: eased round to face the enemy, bitten, then pushes it away.
-   Runs as entry 7 of the table that Actor_RunActionFiveF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Step 7: eased round to face the enemy, bitten, then gets free. The push (pieces 10 and 11) runs only when other code
+   sets piece 10.
+   Runs as entry 7 of the table that Actor_RunActionFiveF2 reads. */
 void Char_HeldFaceToFace(DrawObjFull *o) {
     Enemy *by = NULL;
     DrawObjFull *who;
@@ -536,11 +525,8 @@ void Char_HeldFaceToFace(DrawObjFull *o) {
     }
 }
 
-/* Step 14: held in the water; after four bites it is dead.
-   Runs as entry 14 of the table that Actor_RunActionFiveF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Step 14: held in the water and bitten; then gets free, or dies with its last health point.
+   Runs as entry 14 of the table that Actor_RunActionFiveF2 reads. */
 void Char_HeldInWater(DrawObjFull *o) {
     u8 floor = 0;
     Enemy *by = NULL;
@@ -661,10 +647,7 @@ void Char_HeldInWater(DrawObjFull *o) {
 }
 
 /* Step 15: kept at a bone of the enemy, and thrown back at the end.
-   Runs as entry 15 of the table that Actor_RunActionFiveF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 15 of the table that Actor_RunActionFiveF2 reads. */
 void Char_HeldAtBoneThenThrown(DrawObjFull *o) {
     s16 heading;
     f32 spot[3];
@@ -783,7 +766,7 @@ void Char_HeldAtBoneThenThrown(DrawObjFull *o) {
         o->rot[1] = by->rot[1] + 0x7FFF + 1;
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_0071E830[(u8)o->motionGroup * 3 + 2]);
         o->contactFlags &= ~1;
-        Sound_StartFromBank((SndOwner *)o, 0xCB, 0);
+        Attack_StartFromList((SndOwner *)o, 0xCB, 0);
         break;
     case 6:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
@@ -822,10 +805,7 @@ void Char_HeldAtBoneThenThrown(DrawObjFull *o) {
 }
 
 /* Step 17: eased to a spot before the enemy or behind it, and turned as that one stands.
-   Runs as entry 17 of the table that Actor_RunActionFiveF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 17 of the table that Actor_RunActionFiveF2 reads. */
 void Char_HeldAtSpotOfEnemy(DrawObjFull *o) {
     Vec3 spot;
     Enemy *by = NULL;
@@ -953,10 +933,7 @@ void Char_HeldAtSpotOfEnemy(DrawObjFull *o) {
 }
 
 /* Step 18: held as the enemy stands, then dropped into the water.
-   Runs as entry 18 of the table that Actor_RunActionFiveF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 18 of the table that Actor_RunActionFiveF2 reads. */
 void Char_HeldThenDroppedInWater(DrawObjFull *o) {
     u8 floor = 0;
     Enemy *by = NULL;

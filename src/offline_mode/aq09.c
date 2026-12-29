@@ -3,9 +3,7 @@
    the host receives for another player as a kind 1 record (the message's first word, then up to OTHER_DATA_MAX bytes
    of its data) and hands it to the host sync for that player. single.c calls it for control channels 1 to 4 and 7.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/aq/aq09.c.
-   Games: Both games.
-   Versions: Japanese. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/aq/aq09.c. */
 #include "capcom/types_4.h"
 #include "control_message.h"
 #include "netwk_lobby_screens.h"
@@ -23,9 +21,7 @@
    messages the same way.
    Name: from Monster Hunter's decomp (mh1-xbox, src/main/aq/aq09.c).
    Code note: the message's data and player are read first and the record is filled through rec, a second name for
-   buf, as the original does it.
-   Games: Both games.
-   Versions: Japanese. */
+   buf, as the original does it. */
 // src: MH1 0x0022D740
 void Single_ForwardControlMsg(ControlMsg *m, int flag) {
     ForwardMsg buf;

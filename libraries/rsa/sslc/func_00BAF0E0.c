@@ -7,8 +7,8 @@
    des_encrypt: one DES block in place with a key schedule, either direction, with the initial and final
    permutations; the S-boxes come from RCOM's common data.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAF0E0.c.
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -62,9 +62,7 @@ extern const Tables *get_common_global(void);
 /* The heart of DES: scrambles or unscrambles one 8-byte block in 16 rounds, with the opening and closing shuffles of
    the bits.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BAF0E0.c func_00BAF0E0
 void des_encrypt(DES_LONG *data, const DES_LONG *ks, int enc) {
     register DES_LONG l, r, u, t;

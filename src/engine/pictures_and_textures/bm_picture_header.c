@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0.3-020716 -O3 -sdatathreshold 0
 /* BOTH GAMES | engine > pictures and textures > bm_picture_header.c */
 /* From Marvel vs. Capcom 2's decomp (g-guthrie/mvc2-ps2-decomp, used with the author's permission): src/w1910_d.c.
-   It compiles to the same bytes as Outbreak's.
-   Games: Both games.
-   Versions: Japanese. */
+   It compiles to the same bytes as Outbreak's. */
 #include "common.h"
 #include "capcom/heap.h"
 #include "engine_pictures_and_textures_decls.h"
@@ -23,10 +21,7 @@
        value); there is no see-through part (notes 16 to 18 are 0).
    When it stops it hands a line to plReport ("This is not BMP image." or "Not support except 24bit."), which keeps
    it and shows it nowhere in the shipped game. Out: 1 when the picture can be used, 0 when not.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: MVC2 src/w1910_d.c func_003F3770
 s32 read_bmp_header(s32 *d, u16 *s) {
     s32 w;

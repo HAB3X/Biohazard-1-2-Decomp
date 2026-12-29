@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > licker_hit_and_wall_step_f1_decls.h */
+/* FILE 1 ONLY | include > licker_hit_and_wall_step_f1_decls.h */
 #ifndef LICKER_HIT_AND_WALL_STEP_F1_DECLS_H
 #define LICKER_HIT_AND_WALL_STEP_F1_DECLS_H
 
@@ -15,6 +15,6 @@ void *Enemy_FindAttacker(Thing *t);
 void request_spatial_actor_sound_bank12();
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
 s32 Enemy_ApplyHitDamage(Thing *t, void *src, s16 cap);
-void Net_ReportHit(DrawObjFull *o);
+void Log_NoteHelpfulHit(DrawObjFull *o);
 void Knockback_StartRandomPair(u8 *pairs, Knock *slots);
 #endif

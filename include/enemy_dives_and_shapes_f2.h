@@ -36,8 +36,6 @@ typedef struct {
 
 extern DrawObjFull gPlayers[];
 extern u8 gFrameStep;
-extern EnemyRowByte gEnemySetsDead[];
-extern EnemyRowByte D_0071A073[];
 extern EnemyRowByte D_00760633[];
 extern u8 gEnemySetTimer[];    /* by set: 0xFF once its time to come back is there */
 extern u8 gRoomVariant[];
@@ -56,7 +54,7 @@ extern PlayerPlace D_47BD68[];
 
 u16 random_number(s32 n);
 void Enemy44_PickMotion();
-s32 func_0070F8F0();
+s32 Enemy44_ArePartsFree();
 void Enemy44_ChooseNextStep();
 s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void Enemy_ForgetTargets();
@@ -70,7 +68,7 @@ void Geom_PitchAndHeadingTo();
 void Crow_SetMotion(Thing *t, s32 motion, f32 start);
 void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 void Actor_SetTrackRestartMarks();
-void Sound_StartFromBank();
+void Attack_StartFromList();
 void Actor_GetPartPosition();
 void Vec3_AddScaledDirection(f32 s, const f32 *dir, const f32 *p, f32 *out);
 u8 *Epp_LookUpRespawnPoint(u16 a, u16 b, u16 slot);
@@ -86,7 +84,7 @@ void Enemy_StayAtTargetHead(ActorF2 *o);
 void Enemy_ChangeShape(ActorF2 *o, u8 shape);
 void Enemy_StepGoBackToSpot(ActorF2 *o);
 void Enemy16_SetStepTimer(ActorF2 *o);
-void Enemy45_GoOnWithMotion(ActorF2 *o, s32 motion, s8 whole);
+void Enemy45_GoOnWithMotion(ActorF2 *o, s32 motion, s8 oneTrack);
 void Enemy45_StepComeBack(ActorF2 *o);
 void Enemy_SpawnStepDustAtFrame(s32 frame, ActorF2 *o, f32 scale, f32 speed);
 s32 Actor_IsPlayerInClearLine(ActorF2 *o, u8 n);

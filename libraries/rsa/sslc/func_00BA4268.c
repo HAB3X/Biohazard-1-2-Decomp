@@ -9,8 +9,7 @@
    - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
      first.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_num_bits).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -82,9 +81,7 @@ extern int BN_num_bits_word(unsigned long word);
    Out: the count; 0 for the value 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA4268.c func_00BA4268
 int BN_num_bits(const BIGNUM *number) {
     unsigned long high;

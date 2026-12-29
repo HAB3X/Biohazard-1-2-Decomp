@@ -12,8 +12,7 @@
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/evp/e_rc4.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -74,8 +73,7 @@
  */
 #ifndef NO_RC4
 
-/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
-   library's own name. */
+/* The library's name for this address. */
 #define r4_40_cipher D_00716908
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -102,9 +100,7 @@ extern EVP_CIPHER r4_40_cipher;
    same step does both.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_rc4.c rc4_cipher
 void rc4_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;
@@ -120,9 +116,7 @@ unsigned int inl;
    the weak strength the USA once allowed for export. Out: the record.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_rc4.c EVP_rc4_40
 EVP_CIPHER *EVP_rc4_40() {
     return (&r4_40_cipher);

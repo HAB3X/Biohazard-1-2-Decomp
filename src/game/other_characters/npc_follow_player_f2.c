@@ -23,9 +23,7 @@ static inline void set_way(Npc *n, s32 way) {
 
 /* Follows its player: walks when more than 100 units away, stands when nearer, and gives up beyond 300.
    Runs when Npc_RunRoomStep calls it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 /* match: Npc_GetFollowedPlayer has no prototype here: the original takes its result as a full int. */
 void Npc_StepFollowPlayer(Npc *n) {
     DrawObjFull *p;
@@ -87,16 +85,14 @@ static inline void start_way(Npc *n, s32 way) {
     n->way = way;
 }
 
-/* An NPC goes to someone it is looking for, when they are near.
+/* An NPC waits until an enemy it is looking for is near, then aims and fires at it, and waits again.
 
    In: a, the NPC. Out: nothing.
-        step 0: take up the "looking" pose (state value 9). If the one it wants is within 300 units and not dead in
-                the room's record, note their place and start walking to it (state value 0xC)
+        step 0: wait (way 9). If the one it wants is within 300 units and not dead in the room's record, note their
+                place and start aiming and firing at it (way 0xC, Npc_WayFireRepeatedly)
         step 1: when that move is over, tell the other players and go back to step 0
    Runs when func_006A0A90 calls it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Npc_WaitForCharacterWithin300(Npc *n) {
     DrawObjFull *p;
 

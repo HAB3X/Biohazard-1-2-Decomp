@@ -8,8 +8,7 @@
      change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - @bug: a mistake in the original code, kept because the game has it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 typedef struct asn1_string_st {
     int length;
@@ -22,9 +21,7 @@ typedef struct asn1_string_st {
    @bug: after each character the check for the end of the text tests "past the end" where it should test "at the
    end", so a text that ends early is read one byte past its end (SSLeay 0.9.1b does the same).
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00B9EC90.c func_00B9EC90
 int ASN1_UTCTIME_check(ASN1_STRING *d) {
     /* The lowest value allowed for each field (year, month, day, hour, minute, second, zone hours, zone minutes):

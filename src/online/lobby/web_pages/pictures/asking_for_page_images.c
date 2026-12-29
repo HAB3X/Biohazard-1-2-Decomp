@@ -1,9 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > pictures > asking_for_page_images.c */
 /* NETWK.BIN: the lobby's web browser takes a page's answer from the server, then asks for the page's pictures and takes
    them as they come. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/page_frame.c. MH2's names stay in the
-   code; the game's symbol lists give the asm the same names, and a #define below maps a name to the one the asm uses.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   code; the game's symbol lists give the asm the same names, and a #define below maps a name to the one the asm
+   uses. */
 #define Browser_SetUrl BsUrlSet
 #define BrowserReq_Poll BsRequestCheck
 
@@ -37,9 +36,7 @@
 
    How the games differ: File 2 notes that the answer came (gBrowserAwaitingAnswer = 0); for result 1 it ends the
    browser (-2) on the browser's first page; for result 4 it gives 2 when it can go back to the start address and -2
-   otherwise, with none of File 1's checks.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   otherwise, with none of File 1's checks. */
 // src: MH2 Page_Load (mh2-decomp, CC0): src/lobby/page_frame.c
 s32 CheckHTMLSource(void) {
     BrowserResult *answer = BrowserReq_Poll((char **)gBrowserWork->urlWork);
@@ -52,8 +49,8 @@ s32 CheckHTMLSource(void) {
 #endif
     gBrowserState->forceStyle8 = 0;
     /* By the answer's result, the number the request code (history_and_cache.c, request_queue.c) set: 0 the page came,
-       1 the network was not up, 2 the fetch failed, 4 the connection failed, 7 the fetch was stopped, 8 the page had no
-       place in the page memory, 9 the server sent the page elsewhere (a redirect), 10 and 11 the server or its proxy
+       1 the network was not up, 2 the fetch failed, 4 the connection failed, 7 the fetch was stopped, 8 a posted page
+       that must not be sent again, 9 the server sent the page elsewhere (a redirect), 10 and 11 the server or its proxy
        (a go-between server) asked for a user name and password the browser does not have. 3, 5 and 6 are not set by
        the request code. */
     switch (answer->result) {
@@ -143,7 +140,7 @@ s32 CheckHTMLSource(void) {
         return 1; /* unlike case 2's -1: the caller goes on to parse what came */
 #endif
     case 8:
-        /* 8: no place in the page memory: read what came as the page. */
+        /* 8: a posted page that must not be sent again: read what came as the page. */
         gBrowserWork->pageData = answer->data;
         return 1;
     case 9:
@@ -165,10 +162,7 @@ s32 CheckHTMLSource(void) {
 /* Asks the server for the page's pictures, 20 at most (PAGE_IMG_MAX; the others fail), one request each; a picture with
    no address counts as loaded. The page's step becomes "pictures coming" (PAGE_LOAD_IMAGES, 8) while some are coming,
    else "page done" (PAGE_LOAD_DONE, 10). Runs once after a page has been read and laid out (lay_out_arrived_page calls
-   it).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   it). */
 void request_page_images(void) {
     u16 i;
     u8 n = 0;
@@ -213,9 +207,7 @@ void request_page_images(void) {
    -1 the first time (texFailOnce, set again when the browser starts or a link is followed). Until then the step stays
    "pictures coming" (PAGE_LOAD_IMAGES) and it answers 0. The browser runs it every frame while the pictures come
    (run_shown_page and the request-ending steps call it); the player sees the pictures appear.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 Page_CheckImages (mh2-decomp, CC0): src/lobby/page_frame.c
 s32 CheckAllImages(void) {
     u16 i;

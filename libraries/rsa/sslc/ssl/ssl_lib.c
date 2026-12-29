@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib.c).
    SSL_new: creates a connection from a context, sharing its certificate set and copying its verify and buffer
-   settings.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   settings. */
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -134,7 +133,7 @@ SSL_CTX *ctx;
         }
 
     s->references=1;
-    s->new_session=(ctx->method->ssl_accept != ssl_undefined_function);
+    s->server=(ctx->method->ssl_accept != ssl_undefined_function);
     s->options=ctx->options;
     s->rbuf_size=s->ctx->default_rbuf_size;
     s->wbuf_size=s->ctx->default_wbuf_size;

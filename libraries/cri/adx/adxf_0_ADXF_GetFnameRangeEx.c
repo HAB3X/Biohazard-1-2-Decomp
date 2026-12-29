@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_GetFnameRangeEx.c */
 /* CRI ADXF: the place of a file in an archive, with the folder.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/string_2.h"
 #include "cri/cri_adxf.h"
 
@@ -31,9 +30,7 @@ int adxf_ChkPrmGfr(unsigned int ptid, int flid);
    outputs are then set to "none").
    The sound player calls it to find each music or voice file it plays from an archive (ADXT_StartAfs, ADXT_EntryAfs);
    so do ADXF_OpenAfs and the movie player (MWSFPLY_ReqStartAfs).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxf.c ADXF_GetFnameRangeEx
 int ADXF_GetFnameRangeEx(int ptid, int flid, char *fname, void **dir, int *ofst, int *nsct) {
     AdxfPtInfo *ptinfo;

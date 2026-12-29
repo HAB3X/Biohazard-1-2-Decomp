@@ -6,9 +6,7 @@
    move after the other. Each bone's world matrix places it in the room, its parent's times its own. The bind pose is
    the pose the model was made in; a bone's skinning matrix (its bind pose undone, then its world matrix) moves the
    model's points with the bone. Maya (the modelling program) skeletons apply a parent's scale differently, so most
-   steps here have two ways: SI (the scale passed down) and MAYA. These are Capcom's own library functions (fl...).
-   Games: Both games.
-   Versions: Japanese. */
+   steps here have two ways: SI (the scale passed down) and MAYA. These are Capcom's own library functions (fl...). */
 #include "system.h"
 #include "model.h"
 #include "ps2mem.h"
@@ -85,7 +83,7 @@ typedef struct {
 
 typedef struct {
     u8 unk0;
-    u8 value; /* 0x1: which of the bone's values */
+    u8 channel; /* 0x1: which of the bone's values it moves */
     u8 unk2[6];
 } MotionChannel; /* 0x8 */
 
@@ -96,9 +94,7 @@ f32 flFCVGetValue2(f32 frame, MotionChannel *c, u16 *state);
 /* flCreateInitMotionSetHandle: fl stands for Capcom's low-level library.
    Copies a model's skeleton (the model file's header gives where it starts; chunk.c reads that header) into memory of
    its own and returns its handle (the number that names that memory). Runs when a model is loaded (load_model_skeleton
-   and the door, effect and object loaders). Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   and the door, effect and object loaders). Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00173A80
 s32 flCreateInitMotionSetHandle(u32 *hdr) {
     SkelFile *skel = (SkelFile *)hdr[2];
@@ -116,9 +112,7 @@ s32 flCreateInitMotionSetHandle(u32 *hdr) {
 /* flCreateMotionSetHandle: fl stands for Capcom's low-level library.
    Copies a motion's data block into memory of its own, 4 bytes at a time, and returns its handle. Runs when a motion
    file is unpacked (decode_motion_groups_8 and _20). Name: from Monster Hunter 1's symbol table (File 1's list: same
-   place, order and size there; the PAL server project's labels give it too).
-   Games: Both games.
-   Versions: Japanese. */
+   place, order and size there; the PAL server project's labels give it too). */
 // src: PAL-SERVER 0x00188A30 GUESS (confidence: medium)
 s32 flCreateMotionSetHandle(MotionTmp *tmp) {
     MotionData *d = tmp->data;
@@ -135,9 +129,7 @@ s32 flCreateMotionSetHandle(MotionTmp *tmp) {
 
 /* flReleaseInitMotionSetHandle: fl stands for Capcom's low-level library.
    Frees the memory of a skeleton handle. Runs when a model is let go. Out: always 1. Name: from Monster Hunter 1's
-   symbol table (the same Capcom library).
-   Games: Both games.
-   Versions: Japanese. */
+   symbol table (the same Capcom library). */
 // src: MH1-SYM 0x00173B90
 s32 flReleaseInitMotionSetHandle(s32 handle) {
     flPS2ReleaseSystemMemory(handle);
@@ -146,9 +138,7 @@ s32 flReleaseInitMotionSetHandle(s32 handle) {
 
 /* flReleaseMotionSetHandle: fl stands for Capcom's low-level library.
    Frees the memory of a motion handle. Runs when a motion is let go. Out: always 1. Name: from Monster Hunter 1's
-   symbol table (the same Capcom library).
-   Games: Both games.
-   Versions: Japanese. */
+   symbol table (the same Capcom library). */
 // src: MH1-SYM 0x00173BB0
 s32 flReleaseMotionSetHandle(s32 handle) {
     flPS2ReleaseSystemMemory(handle);
@@ -161,10 +151,7 @@ s32 flReleaseMotionSetHandle(s32 handle) {
    its bones is drawn: characters in play (Model_DrawParts), the File 2 model viewer and the lobby's characters. Name:
    from Monster Hunter 1's symbol table (the same Capcom library).
 
-   Code note: the walk through the tree is written with goto; a loop gives a different program.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Code note: the walk through the tree is written with goto; a loop gives a different program. */
 void flSetSkinTrans(FlBone *b) {
     FlBone *root = b;
 
@@ -193,9 +180,7 @@ top:
    Runs every frame for each character, enemy and lobby figure on screen, before its model is drawn (Model_DrawParts,
    Lobby_DrawAvatarModel, LowZombie_DrawCrowd).
    match: the same walk as flSetSkinTrans.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00173FB0
 void flSetSkinTransMatrixList(f32 *out, FlBone *b) {
     FlBone *root = b;
@@ -223,9 +208,7 @@ top:
 /* flSetMatrixList: fl stands for Capcom's low-level library.
    Copies the matrices one part of a model uses (list: how many, then their bone numbers) from mats into the scratchpad,
    one after the other, ready for drawing that part. Runs for each part drawn. Name: from Monster Hunter 1's symbol
-   table (the same Capcom library).
-   Games: Both games.
-   Versions: Japanese. */
+   table (the same Capcom library). */
 void flSetMatrixList(s16 *list, f32 *mats) {
     s32 i = 0;
     s32 n = list[0];
@@ -236,10 +219,8 @@ void flSetMatrixList(s16 *list, f32 *mats) {
     }
 }
 
-/* Gives how many bones a skeleton handle has (0 for no skeleton). Name: worked out from what it does.
-   Called when a model's skeleton loads (load_model_skeleton).
-   Games: Both games.
-   Versions: Japanese. */
+/* Gives how many bones a skeleton handle has (0 for no skeleton).
+   Called when a model's skeleton loads (load_model_skeleton). */
 // src: PAL-SERVER 0x00189530 GUESS (confidence: medium)
 s32 get_skeleton_bone_count(s32 h) {
     SkelFile *s = (SkelFile *)flPS2GetSystemBuffAdrs(h);
@@ -251,9 +232,7 @@ s32 get_skeleton_bone_count(s32 h) {
 }
 
 /* Works out the world matrices of the tree from b under parent, starting at scale 1. The game calls it when it poses a
-   model. Name: from Monster Hunter 1's symbol table (the same Capcom library).
-   Games: Both games.
-   Versions: Japanese. */
+   model. Name: from Monster Hunter 1's symbol table (the same Capcom library). */
 void flCalcTransSI(FlBone *b, f32 *parent) {
     flCalcTransSISub(b, parent, 1.0f, 1.0f, 1.0f);
 }
@@ -262,9 +241,7 @@ void flCalcTransSI(FlBone *b, f32 *parent) {
    siblings'. The order: the bone's own scale, its turn, then the parents' scale undone together with its place, then
    its parent's matrix. Children get this bone's scale. Name: from Monster Hunter 1's symbol table (the same Capcom
    library).
-   Called each frame a character's bones are worked out, for example while a dog or licker turns its head to you.
-   Games: Both games.
-   Versions: Japanese. */
+   Called each frame a character's bones are worked out, for example while a dog or licker turns its head to you. */
 void flCalcTransSISub(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz) {
     f32 t[4][4];
     f32 x = b->cur[0][0];
@@ -293,10 +270,7 @@ void flCalcTransSISub(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz) {
     }
 }
 
-/* Sets up a run of bones from a Maya skeleton (flGetHierarchy3 with mode 1). Runs when a model is loaded. Name: worked
-   out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Sets up a run of bones from a Maya skeleton (flGetHierarchy3 with mode 1). Runs when a model is loaded. */
 s32 build_bone_run_maya(FlBone *bones, s32 skel) {
     return flGetHierarchy3(bones, skel, 0, 1);
 }
@@ -304,9 +278,7 @@ s32 build_bone_run_maya(FlBone *bones, s32 skel) {
 /* flGetHierarchy3: fl stands for Capcom's low-level library.
    Sets up a run of bones (one after the other in memory) from a skeleton handle: cleared, read from the skeleton,
    linked into a tree, and put in the bind pose the SI way (mode 0) or the Maya way (mode 1). Out: always 1. Name: from
-   the game's symbols (Monster Hunter 1's symbol table, the same library).
-   Games: Both games.
-   Versions: Japanese. */
+   the game's symbols (Monster Hunter 1's symbol table, the same library). */
 s32 flGetHierarchy3(FlBone *bones, s32 skel, s32 unused, s32 mode) {
     s16 n;
     u8 *s;
@@ -344,9 +316,7 @@ s32 flGetHierarchy3(FlBone *bones, s32 skel, s32 unused, s32 mode) {
 }
 
 /* Links bone b to its parent, and through it its children and siblings, in a run of bones. flGetHierarchy3 calls it
-   when a model's skeleton loads. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   when a model's skeleton loads. Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00174940
 void flGetHierarchy3_sub(FlBone *bones, FlBone *b, FlBone *parent) {
     if (parent != NULL) {
@@ -363,20 +333,15 @@ void flGetHierarchy3_sub(FlBone *bones, FlBone *b, FlBone *parent) {
 }
 
 /* Sets up a Maya skeleton's bones held as a list of bone places (each entry says where in memory one bone is), with
-   build_bone_list in mode 1. Name: worked out from what it does.
-   Called when a model's skeleton loads.
-   Games: Both games.
-   Versions: Japanese. */
+   build_bone_list in mode 1.
+   Called when a model's skeleton loads. */
 s32 build_bone_list_maya(FlBone **bones, s32 skel) {
     return build_bone_list(bones, skel, 0, 1);
 }
 
 /* As flGetHierarchy3, for bones held as a list of bone places (each entry says where in memory one bone is): cleared,
-   read from the skeleton, linked from bone 0, and put in the bind pose (mode 0 SI, 1 Maya). Out: always 1. Name:
-   worked out from what it does.
-   Called when a model's skeleton loads.
-   Games: Both games.
-   Versions: Japanese. */
+   read from the skeleton, linked from bone 0, and put in the bind pose (mode 0 SI, 1 Maya). Out: always 1.
+   Called when a model's skeleton loads. */
 s32 build_bone_list(FlBone **bones, s32 skel, s32 unused, s32 mode) {
     s16 n;
     u8 *s;
@@ -414,10 +379,8 @@ s32 build_bone_list(FlBone **bones, s32 skel, s32 unused, s32 mode) {
 }
 
 /* Links bone b to its parent, and through it its children and siblings, for bones held as a list of bone places (each
-   entry says where in memory one bone is). Name: worked out from what it does.
-   Called when a model's skeleton loads.
-   Games: Both games.
-   Versions: Japanese. */
+   entry says where in memory one bone is).
+   Called when a model's skeleton loads. */
 void link_bone_list(FlBone **bones, FlBone *b, FlBone *parent) {
     if (parent != NULL) {
         b->parent = parent;
@@ -434,9 +397,7 @@ void link_bone_list(FlBone **bones, FlBone *b, FlBone *parent) {
 
 /* Puts the tree from b in its bind pose the SI way, starting at scale 1. Out: always 1. Name: from Monster Hunter 1's
    symbol table (the same Capcom library).
-   Called when a model's skeleton loads.
-   Games: Both games.
-   Versions: Japanese. */
+   Called when a model's skeleton loads. */
 // src: MH1-SYM 0x00174A00
 s32 flInitPostureHierarchySI(FlBone *b) {
     return flInitPostureHierarchySISub(b, 1.0f, 1.0f, 1.0f, (f32 *)flPS2INITMATRIX);
@@ -445,9 +406,7 @@ s32 flInitPostureHierarchySI(FlBone *b) {
 /* Puts one bone in its bind pose and notes that pose undone (pose), then its children and siblings. The pose values
    come back from the bind values; the children get the parents' scales multiplied together. Out: always 1. Name: from
    Monster Hunter 1's decomp (mh1-xbox).
-   Called when a model's skeleton loads.
-   Games: Both games.
-   Versions: Japanese. */
+   Called when a model's skeleton loads. */
 s32 flInitPostureHierarchySISub(FlBone *b, f32 sx, f32 sy, f32 sz, f32 *parent) {
     f32 m[4][4];
     s32 i;
@@ -469,9 +428,7 @@ s32 flInitPostureHierarchySISub(FlBone *b, f32 sx, f32 sy, f32 sz, f32 *parent) 
 
 /* Puts the tree from b in its bind pose the Maya way, starting at scale 1. Out: always 1. Name: from Monster Hunter 1's
    symbol table (the same Capcom library).
-   Called when a model's skeleton loads.
-   Games: Both games.
-   Versions: Japanese. */
+   Called when a model's skeleton loads. */
 // src: MH1-SYM 0x00174B40
 s32 flInitPostureHierarchyMAYA(FlBone *b) {
     return flInitPostureHierarchyMAYASub(b, 1.0f, 1.0f, 1.0f, (f32 *)flPS2INITMATRIX);
@@ -479,9 +436,7 @@ s32 flInitPostureHierarchyMAYA(FlBone *b) {
 
 /* As flInitPostureHierarchySISub, but the bone's own matrix holds only its turn and place; its scale goes into the
    matrix passed to the children instead. Out: always 1. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called when a model's skeleton loads.
-   Games: Both games.
-   Versions: Japanese. */
+   Called when a model's skeleton loads. */
 s32 flInitPostureHierarchyMAYASub(FlBone *b, f32 sx, f32 sy, f32 sz, f32 *parent) {
     f32 m[4][4];
     f32 t[4][4];
@@ -507,9 +462,7 @@ s32 flInitPostureHierarchyMAYASub(FlBone *b, f32 sx, f32 sy, f32 sz, f32 *parent
    Builds a matrix from a bone's turn (its values 4 to 6) and place (values 7 to 9), without its scale.
    Out: always 1. Name: from
    Monster Hunter 1's decomp (mh1-xbox).
-   Called every frame while bones are posed, and when a skeleton loads.
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame while bones are posed, and when a skeleton loads. */
 // src: MH1 0x00174C90
 s32 flGetMatrixWithoutScale(f32 *m, f32 *v) {
     flmatInit(m);
@@ -522,9 +475,7 @@ s32 flGetMatrixWithoutScale(f32 *m, f32 *v) {
 
 /* Builds a bone's matrix the SI way: its scale times the parents' scale, its turn, then the parents' scale undone with
    its place (the bone's values 7 to 9). Out: always 1. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Called when a model's skeleton loads.
-   Games: Both games.
-   Versions: Japanese. */
+   Called when a model's skeleton loads. */
 // src: MH1 0x00174CF0
 s32 flGetMatrixSI(f32 *m, f32 *v, f32 sx, f32 sy, f32 sz) {
     f32 r[4][4];
@@ -547,9 +498,7 @@ s32 flGetMatrixSI(f32 *m, f32 *v, f32 sx, f32 sy, f32 sz) {
 
 /* As flGetMatrixSI, but the bone's own scale is not multiplied by the parents'. Out: always 1. Name: from Monster
    Hunter 1's decomp (mh1-xbox).
-   Called when a model's skeleton loads.
-   Games: Both games.
-   Versions: Japanese. */
+   Called when a model's skeleton loads. */
 // src: MH1 0x00174DE0
 s32 flGetMatrixMAYA(f32 *m, f32 *v, f32 sx, f32 sy, f32 sz) {
     f32 r[4][4];
@@ -574,9 +523,7 @@ s32 flGetMatrixMAYA(f32 *m, f32 *v, f32 sx, f32 sy, f32 sz) {
    Reads bone i of a skeleton file into b: its numbers, its links (first child, next sibling) and its scale, turn and
    place, as both its bind pose and its pose now. Out: always 1. Name: from Monster Hunter 1's symbol table (the same
    Capcom library).
-   Called when a model's skeleton loads.
-   Games: Both games.
-   Versions: Japanese. */
+   Called when a model's skeleton loads. */
 // src: MH1-SYM 0x00174EC0
 s32 flGetHierarchyData2(FlBone *b, u8 *skel, s32 i) {
     SkelFileBone *e = ((SkelFile *)skel)->bones;
@@ -605,9 +552,7 @@ s32 flGetHierarchyData2(FlBone *b, u8 *skel, s32 i) {
 /* Works out a bone's pose values at one frame of its motion track (an f-curve: a value that changes over time, kept as
    key points). Runs every frame for each moving bone (anim.c). Plain tracks give the values as they are; fixed-point
    tracks give angles in 16384ths of a turn (turned into radians) and the rest in 16ths. The bind input is not used.
-   Out: always 1. Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Out: always 1. Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 flGetFcurveValue(MotionTrack *t, f32 *bind, f32 *cur, f32 frame, u16 *state) {
     if (t != NULL) {
         switch (t->flags & MOTION_KIND) {
@@ -619,7 +564,7 @@ s32 flGetFcurveValue(MotionTrack *t, f32 *bind, f32 *cur, f32 frame, u16 *state)
 
             c = (MotionChannel *)(t->channels + (u32)gMotionBase);
             for (i = 0; i < t->nchannels; i++, c++) {
-                k = c->value;
+                k = c->channel;
                 cur[k] = flFCVGetValue2(frame, c, &state[k]);
             }
             break;
@@ -633,7 +578,7 @@ s32 flGetFcurveValue(MotionTrack *t, f32 *bind, f32 *cur, f32 frame, u16 *state)
 
             c = (MotionChannel *)(t->channels + (u32)gMotionBase);
             for (i = 0; i < t->nchannels; i++, c++) {
-                k = c->value;
+                k = c->channel;
                 p = &cur[k];
                 *p = flFCVGetValue2(frame, c, &state[k]);
                 switch (k) {

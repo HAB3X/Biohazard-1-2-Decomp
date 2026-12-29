@@ -38,7 +38,7 @@ extern u8 D_00750E40[][5];
 void Prompt_ShowMessageAndConfirm();
 s8 Prompt_StepChoice();
 void Prompt_StartChoice();
-void set_or_clear_auxiliary_spk_bit();
+void TimerRunningBit_Switch();
 Obj250L *Effect_FindByKind();
 
 void Job_RunPlatePuzzle(Job *j);

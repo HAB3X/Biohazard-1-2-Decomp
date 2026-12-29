@@ -2,15 +2,12 @@
 /* File 2: releasing a texture handle without waiting for the DMA queue, as in texture_f1.c.
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/texture.c. The donor named the function for
    palettes; the bytes here use the texture table (flTexture, gTexCount), so it is the texture release.
-   MH1's symbol table calls it flReleaseTextureHandle_NOWAITDMA.
-   Games: File 2 only.
-   Versions: Japanese. */
+   MH1's symbol table calls it flReleaseTextureHandle_NOWAITDMA. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define Mem_Free flPS2ReleaseSystemMemory
 #define Tex_Evict flPS2DeleteVramList
 #define gTexRecs flTexture
 #include "capcom/common_9.h"
-#include "capcom/dma.h"
 #include "capcom/texture.h"
 #include "capcom/heap.h"
 #include "capcom/gs_setup.h"
@@ -25,7 +22,6 @@
    or not in use. The PNG and BMP picture loaders and File 2's menu set-up use it to let a picture go.
    Name: from Monster Hunter 1's symbols.
 
-   Games: File 2 only.
    Versions: Japanese. File 1's copy is in texture_f1.c. */
 // src: MH2 0x0017C000
 s32 flReleaseTextureHandle_NOWAITDMA(u32 handle) {

@@ -6,10 +6,7 @@
    0x2B02 is put down as 0x2B01, which enemies go for and eat; item 0x2CF4 is put down as 0x2CF7, which Desperate
    Times counts down (room_items_6_f2.c); item 0xA1 is the time bomb once put down. Row flags are yes/no marks in an
    item kind's row of facts: 1 a weapon, 4 healing, 8 used in the room, 0x10 sets a story flag when taken, 0x40 a kind
-   not named yet. An "operation" is one of the online item messages Item_RunRemoteOperation lists.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   not named yet. An "operation" is one of the online item messages Item_RunRemoteOperation lists. */
 
 #include "common.h"
 #include "npc.h"
@@ -38,18 +35,12 @@ void Item_SendOperation(u16 a, u8 b, u8 c);
 void ItemSlot_UseUpAndCloseGapF2(DrawObjFull *o, u16 slot);
 void TimeBomb_GoOff(u8 slot);
 
-/* Says a healing item can be used: always 1 (Item_CanUse asks it for items whose row has flag 4).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Says a healing item can be used: always 1 (Item_CanUse asks it for items whose row has flag 4). */
 s32 func_005870D0(void) {
     return 1;
 }
 
-/* Says a weapon can be used: always 1 (Item_CanUse asks it for items whose row has flag 1).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Says a weapon can be used: always 1 (Item_CanUse asks it for items whose row has flag 1). */
 s32 func_005870E0(void) {
     return 1;
 }
@@ -61,11 +52,7 @@ s32 func_005870E0(void) {
    In: item, the item slot; who, the character. Out: 1 yes, 0 no.
    The time bomb (0xA0) not while ten placed bombs (0xA1) lie in the room; item 0x2B02 not while ten 0x2B01 do; item
    0x2CF4 not while one 0x2CF7 does; and none of the three while the character has status mark 0x1000000 (a state not
-   named yet). Any other item always can.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   named yet). Any other item always can. */
 s8 Item_CanUseInRoom(ItemSlot *item, DrawObjFull *who) {
     switch (item->itemId) {
     case 0x2CF4:
@@ -89,10 +76,7 @@ s8 Item_CanUseInRoom(ItemSlot *item, DrawObjFull *who) {
     return !(who->status & 0x1000000);
 }
 
-/* Says an item whose row has flag 0x40 (a kind not named yet) can be used: always 1 (Item_CanUse asks it last).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Says an item whose row has flag 0x40 (a kind not named yet) can be used: always 1 (Item_CanUse asks it last). */
 s32 func_005871D0(void) {
     return 1;
 }
@@ -101,11 +85,7 @@ s32 func_005871D0(void) {
 
    When it runs: when File 2's player combines two items (Item_Combine).
    In: it, the item slot; the second value is passed but never read; id, the new item (below 0: no change). Out: 1
-   when it changed, 0 when not.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   when it changed, 0 when not. */
 s32 ItemSlot_ConvertTo(ItemSlot *it, s32 unused, s32 id) {
     s16 v = id;
     s32 r = 0;
@@ -124,13 +104,9 @@ s32 ItemSlot_ConvertTo(ItemSlot *it, s32 unused, s32 id) {
    0x2C, the number item looks are picked by) to 9, and makes its pick-up area (File 2's copy of File 1's
    ItemSlot_PlaceAboveHolder in inventory.c).
 
-   When it runs: from a character's item-use task (tick_item_action_nine_task), at its start.
+   When it runs: from a character's item-use task (Task_ShowItemAndSpeakLine), at its start.
    In: slot, the item slot. Out: nothing.
-   The holder is a player (owner 1-4) or a computer-run character (from 5).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   The holder is a player (owner 1-4) or a computer-run character (from 5). */
 void RoomItem_PlaceOnOwner(u8 slot) {
     ItemSlot *rec = &gRoomItems[slot];
     DrawObjFull *owner;
@@ -156,11 +132,7 @@ void RoomItem_PlaceOnOwner(u8 slot) {
 
    When it runs: when a room script or a job takes an item from a player (Script_RemoveItemFromPlayer,
    ItemJob_TakeItemAndSetFlag, Job_OfferItem135Use); the player sees the item leave the list.
-   In: o, the character; item, the item number. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: o, the character; item, the item number. Out: nothing. */
 void Char_ConsumeItemById(DrawObjFull *o, u16 item) {
     u8 slot;
 
@@ -178,10 +150,7 @@ void Char_ConsumeItemById(DrawObjFull *o, u16 item) {
    (0xFF) or an item without flag 0x10 (File 2's copy of File 1's get_resource_template_signed_byte).
    When it runs: when this machine's own character takes such an item (Item_TakeConfirmed, and Char_ReceiveUpdate
    when another machine reports the pick-up); the caller then sets that story flag (FlagBank_Set).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s8 get_resource_template_signed_byte(u8 i) {
     ItemSlot *e = &gRoomItems[i];
     s8 r;
@@ -208,10 +177,7 @@ s8 get_resource_template_signed_byte(u8 i) {
    When it runs: from File 2's routine for placed items (Items_RunTimers), before the bomb's time
    is up.
    In: slot, the item slot. Out: nothing. Any other item is left alone.
-   Name: worked out from what it does (sets a placed time bomb off at once).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (sets a placed time bomb off at once). */
 void TimeBomb_SetOffNow(u32 slot) {
     if (gRoomItems[(u8)slot].active != 0 && gRoomItems[(u8)slot].itemId == 0xA1) {
         Item_SendOperation((u8)slot, 0, 6);

@@ -2,10 +2,7 @@
 /* The alpha hunter's step tables, File 1. Each frame it runs one function: gAlphaHunterActions picks its action by
    act[0], and that action's table picks the step by act[1]. alpha_hunter.c's file top says what each step does.
 
-   The table names are worked out from what each holds.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   The table names are worked out from what each holds. */
 #include "alpha_hunter_steps.h"
 
 /* The actions: 0 set-up, 1 moving, 2 attacking, 3 hurt, 4 down, 5 hidden, 7 coming in, 10 reset; 6, 8 and 9
@@ -55,7 +52,7 @@ EnemyStep gAlphaHunterAttackSteps[6] = {
 EnemyStep gAlphaHunterHurtSteps[10] = {
     AlphaHunter_Flinch,
     AlphaHunter_StaggerFromHit,
-    AlphaHunter_RecoverFromHit,
+    AlphaHunter_FallThenGoDown,
     AlphaHunter_HopFromHit,
     AlphaHunter_FallAfterHit,
     AlphaHunter_KnockedDown,

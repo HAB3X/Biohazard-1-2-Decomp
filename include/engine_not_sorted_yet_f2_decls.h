@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > engine_not_sorted_yet_f2_decls.h */
+/* FILE 2 ONLY | include > engine_not_sorted_yet_f2_decls.h */
 #ifndef ENGINE_NOT_SORTED_YET_F2_DECLS_H
 #define ENGINE_NOT_SORTED_YET_F2_DECLS_H
 
@@ -25,13 +25,12 @@ extern u8 D_003137B2[];
 extern s32 D_0024B000;
 extern f32 D_003134D0[3];
 void compute_shadow_normals(void *obj);
-/* Whether o is the character id names: model (id & 0xFFF) - 1, or without one the kind (id >> 12). */
 extern SavedRecord D_00866EC0[];
 extern u8 D_00490109[]; /* facts collected */
 extern f32 f2_D_0035B6D0[]; /* per gGame.unkBA % 4 */
 extern f32 f2_D_0035B6B0[]; /* per flags: unk44 and unk45 still clear */
 extern f32 D_002492C0;
-extern u8 D_0049010C[]; /* per player */
+extern u8 gKillCounts[]; /* per player */
 extern u8 D_00308095[]; /* a last factor in tenths (0: none) */
 extern f32 f2_D_0035B6C0[]; /* per gGame.unkBA % 4 */
 extern f32 f2_D_0035B6E0[]; /* per players down */
@@ -55,15 +54,15 @@ s32 can_show_player(DrawObjFull *p);
 f32 Player_GetVirusPercent(void);
 void MatchPlayer_SetStateByCode(s32 state, u16 code, s32 id);
 void set_session_time_clamped(s32 t);
-void clamp_time_value(u32 t);
+void Session_SetScore(u32 t);
 void func_7D4ED0(s8 *kind, s8 *num);
 extern s32 D_0021C0B0[];
 extern s32 D_0021CC40[];
 extern s32 D_0024AD34;
-extern s32 D_0024AD48;
+extern s32 gSecondFontMemory;
 extern s32 D_00281E10[];
 extern s32 D_002F8894[];
-extern s32 D_003130D8[];
+extern s32 gShopOnSale[];
 extern s32 D_003130EC[];
 extern s32 D_00313100[];
 extern s32 D_00318334[];
@@ -82,16 +81,16 @@ void release_all_motion_cache_tokens(void);
 void release_all_motion_resources(void);
 void apply_saved_options(void);
 void reset_update_patch_pointers(void);
-s32 Profile_DecodeInPlace();
+s32 SavePart_Decode();
 void TexCache_FreeAll(void);
 s32 func_344AD0();
 s32 func_5BE900();
 s32 func_5BF7B0(s32, s32);
-void release_list_channels_and_flush(void);
+void InitTex_ReleasePictures(void);
 s32 rescache_lookup_current(s32);
 extern s32 gUpdatePatchWork[];
 void restore_saved_options_from_block(s32);
-void copy_game_state_from_block(s32);
+void SystemSave_CopyFrom(s32);
 extern u8 sbuff[]; /* the sound driver's send buffer (ended by 0xFF) */
 extern u8 gOptionsLanguage[]; /* (Options) the language */
 extern char ***D_0021EC60[]; /* per language: each text is a list of lines */

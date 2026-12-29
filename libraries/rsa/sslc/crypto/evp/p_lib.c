@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > p_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_lib.c).
-   Key accessors that are macros in SSLeay: adding a reference, the key's base type, the size of its first RSA value
+   Key accessors that are macros in SSLeay: adding a reference, the key's base type, the number of primes in an RSA key
    and its saved type.
    Words used here:
    - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
@@ -16,8 +16,7 @@
    - public key, private key: the two halves of a key pair: anyone can scramble or check with the public one; only the
      private one's holder can unscramble or sign.
    - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
-     must stay.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     must stay. */
 /* crypto/evp/p_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -55,9 +54,7 @@ extern char D_0071D260[];
    changes the count at the same time. A key record is freed only when its last user lets go of it.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_lib.c EVP_PKEY_reference_inc
 void EVP_PKEY_reference_inc(pkey) EVP_PKEY *pkey;
 {
@@ -68,9 +65,7 @@ void EVP_PKEY_reference_inc(pkey) EVP_PKEY *pkey;
 /* Gives the basic kind of key a key record holds (RSA, DSA or Diffie-Hellman), as the library's number for it.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_lib.c EVP_PKEY_key_type
 int EVP_PKEY_key_type(pkey)
 EVP_PKEY *pkey;
@@ -82,9 +77,7 @@ EVP_PKEY *pkey;
    list of named values; 0 for a key that is not RSA.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_lib.c EVP_PKEY_get_num_primes
 int EVP_PKEY_get_num_primes(pkey)
 EVP_PKEY *pkey;
@@ -101,9 +94,7 @@ EVP_PKEY *pkey;
 /* Gives the kind number a key record was read in as (its save kind), which can be more exact than its basic kind.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_lib.c EVP_PKEY_save_type
 int EVP_PKEY_save_type(pkey)
 EVP_PKEY *pkey;

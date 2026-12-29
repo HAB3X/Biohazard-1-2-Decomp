@@ -4,9 +4,7 @@
    into a key record's own memory. The DNAS check (Sony's disc and network check, run before File 2 goes online) uses
    it when it stores RSA keys; the player sees only the check's progress. Names are RSA's, from the RCOM 1.1.0 source
    in open-bn (the published source of Sony's BB Navigator). Words such as big number and key record are explained in
-   libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_integer_items.c
 /* This overlay's C already defines these under their address names. */
@@ -25,10 +23,7 @@
 
    The layout trick: the sample record is only there to give places. Each entry is found by its distance in bytes
    from the sample record's start, and that same distance finds it in both the caller's record and the one being
-   filled, so one function copies any choice of entries from any key layout.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   filled, so one function copies any choice of entries from any key layout. */
 int AllocAndCopyIntegerItems(void *outBuf, void *header, ITEM *layoutBase,
                              ITEM **items, unsigned int count, void *ctx)
 {

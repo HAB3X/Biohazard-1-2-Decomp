@@ -1,8 +1,7 @@
 /* BOTH GAMES | include > sdk > mc2_socket_param.h */
 /* The one record the game fills in to open a memory card connection (sceMc2SocketParam). It sits in its own small
    header, in plain C types, so the game's save code (include/mcjob.h) and Sony's memory card library
-   (include/sdk/libmc2.h, which used to call it Mc2SocketParam) share one copy.
-   Games: Both games. Versions: Japanese. */
+   (include/sdk/libmc2.h, which used to call it Mc2SocketParam) share one copy. */
 #ifndef SDK_MC2_SOCKET_PARAM_H
 #define SDK_MC2_SOCKET_PARAM_H
 

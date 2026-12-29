@@ -2,10 +2,7 @@
 /* Players: the steps of action 1 that play a room interaction's animation of action 0x30 (File 1's steps 0xBF, 0xC1
    and 0xC2), the catch that needs button mashing (falling in, struggling: steps 0xC5 to 0xC9), two turning stances,
    health and virus gauge bands, the item and object messages to the server, and who holds a claim slot. Frames are 30
-   a second.
-
-   Games: Both games.
-   Versions: Japanese. */
+   a second. */
 
 #include "common.h"
 #include "world_state.h"
@@ -39,7 +36,7 @@ typedef struct {
     u8 unk2;
     u8 unk3;
     u8 item;
-    u8 who;             /* filled with the player's room number (o->room), not its id, in every kind */
+    u8 room;            /* the player's room */
     u8 req;             /* the request's number */
     s8 dir;             /* the heading's high byte (3, 5) */
 } ItemMsg;
@@ -56,13 +53,10 @@ f32 Virus_ToPercent(u32 n);
    0xFF ends the player's interaction job (InteractionJob_FinishForPlayer) and goes back to normal standing (action 1,
    step 0, the standing animation 0x2050). An animation change ordered from outside goes straight back to standing,
    without ending the job.
-   Name: worked out from what it does.
-   How the games differ: File 2's step 0xBF is f2_func_0055C520.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's step 0xBF is f2_func_0055C520. */
 void Player_InteractionMotionA(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -81,7 +75,7 @@ void Player_InteractionMotionA(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
+        o->motionKind = 0x30; /* what others see it doing: 0x30, an interaction at a room spot */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -122,13 +116,10 @@ void Player_InteractionMotionA(DrawObjFull *o) {
 /* Action 1, step 0xC1 (D_006DED10): the same as step 0xBF (Player_InteractionMotionA) with another animation (kept in
    D_006D5968): the ending of step 0xBE's timed press when the player did not press at all. Runs every frame while the
    character is in the step.
-   Name: worked out from what it does.
-   How the games differ: File 2's step 0xC1 is func_0055C870.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's step 0xC1 is func_0055C870. */
 void Player_InteractionMotionB(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -147,7 +138,7 @@ void Player_InteractionMotionB(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
+        o->motionKind = 0x30; /* what others see it doing: 0x30, an interaction at a room spot */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -192,14 +183,10 @@ void Player_InteractionMotionB(DrawObjFull *o) {
    When it runs: once a frame while the character is in step 0xC5.
    Pieces: 0 starts the step and runs straight on into 1, which starts the animation (blended in over 20 animation
    frames); 2 plays it. An animation change ordered from outside starts the step again.
-   Name: worked out from what it does. The name is an old guess made of code words; it is listed for a rename (to
-   say "the first catch's struggle").
-   How the games differ: File 2's step 0xC5 is func_0055D440.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's step 0xC5 is func_0055D440. */
 void hold_action30_descriptor7092c8(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     /* flags 0x40 and 0x1000000, set every frame of the catch steps (what each does is not known yet) */
@@ -212,7 +199,7 @@ void hold_action30_descriptor7092c8(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
+        o->motionKind = 0x30; /* what others see it doing: 0x30, an interaction at a room spot */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -238,12 +225,9 @@ void hold_action30_descriptor7092c8(DrawObjFull *o) {
    kept in D_007179A0, with nothing able to hit it and no shadow); at its end the character goes on to step 0xC8, the
    harder catch (60 presses to break free). Runs every frame while the character is in the step.
    Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it; 3 goes on to step
-   0xC8.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void f2_func_0055D6D0(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+   0xC8. */
+void Char_StepFallIntoHarderCatch(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     /* status bit 0x2000 (File 2's place for File 1's scripted-move bit 0x800000) and flags 0x40 and 0x1000000, set
@@ -259,7 +243,7 @@ void f2_func_0055D6D0(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
+        o->motionKind = 0x30; /* what others see it doing: 0x30, an interaction at a room spot */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -295,16 +279,13 @@ void f2_func_0055D6D0(DrawObjFull *o) {
 #ifdef VERSION_F2
 /* File 2's action 1, step 0x84: the character plays one animation at a room spot (kept in D_007179C0; others see
    motion kind 0x30, an interaction at a room spot) once, with nothing able to hit it and no shadow, then the player's
-   room-script interaction job ends (func_00590380) and it stands (action 1, step 0, the standing animation 0x2050).
-   Which room spots use it is not known yet. An animation change ordered from outside starts it again. Runs every
-   frame while the character is in the step.
+   room-script interaction job ends (InteractionJob_FinishForPlayerF2) and it stands (action 1, step 0, the standing
+   animation 0x2050). Which room spots use it is not known yet. An animation change ordered from outside starts it
+   again. Runs every frame while the character is in the step.
    Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it; 0xFF ends the job and
-   stands.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_0055DD90(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+   stands. */
+void Player_InteractionMotionC(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     /* status bit 0x2000 (File 2's scripted-move bit) and flag 0x40 (not known yet) */
@@ -318,7 +299,7 @@ void func_0055DD90(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
+        o->motionKind = 0x30; /* what others see it doing: 0x30, an interaction at a room spot */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -344,7 +325,7 @@ void func_0055DD90(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
-        func_00590380(o); /* end the player's interaction job */
+        InteractionJob_FinishForPlayerF2(o); /* end the player's interaction job */
         o->motionKind = 0; /* what others see it doing: nothing special */
         o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
         /* Back to action 1 (moving about normally), standing. */
@@ -368,16 +349,11 @@ void func_0055DD90(DrawObjFull *o) {
    Pieces: 0 starts the step and runs straight on into 1, which starts the animation (blended in over 20 animation
    frames); 2 plays it to its end; 3 starts the next step: 0xC8 in File 1 (the harder catch, 60 presses in 20 seconds),
    0xC5 in File 2. An animation change ordered from outside starts the step again.
-   Name: worked out from what it does.
-   How the games differ: the status bit set every frame is 0x800000 in File 1, 0x2000 in File 2 (the scripted-move bit
-   File 1's monsters check). File 2's step 0xC7 is f2_func_0055D6D0.
-   The name is an old guess made of code words (two field offsets and an action number); it is listed for a rename
-   (to say "falls into the catch").
 
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: the status bit set every frame is 0x800000 in File 1, 0x2000 in File 2 (the scripted-move bit
+   File 1's monsters check). File 2's step 0xC7 is Char_StepFallIntoHarderCatch. */
 void play_ba0_ba4_flagged_action30(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->status |= VER(0x800000, 0x2000);   /* File 2 moved this bit */
@@ -392,7 +368,7 @@ void play_ba0_ba4_flagged_action30(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
+        o->motionKind = 0x30; /* what others see it doing: 0x30, an interaction at a room spot */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -428,14 +404,10 @@ void play_ba0_ba4_flagged_action30(DrawObjFull *o) {
    (hold_action30_descriptor7092c8) with another struggling animation (kept in D_006D59A8); its control check is
    Player_HeldUntilMashedOrHelped60. Runs every frame while the character is in the step.
    Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it.
-   Name: worked out from what it does. The name is an old guess made of code words; it is listed for a rename (to say
-   "the harder catch's struggle").
-   How the games differ: File 2's step 0xC8 is func_0055D830.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's step 0xC8 is func_0055D830. */
 void hold_action30_descriptor7092d8(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     /* flags 0x40 and 0x1000000, set every frame of the catch steps (what each does is not known yet) */
@@ -448,7 +420,7 @@ void hold_action30_descriptor7092d8(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
+        o->motionKind = 0x30; /* what others see it doing: 0x30, an interaction at a room spot */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -474,13 +446,10 @@ void hold_action30_descriptor7092d8(DrawObjFull *o) {
    while the character is in the step.
    Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it; 3 goes on to step
    0xC5.
-   Name: worked out from what it does. The name is an old guess made of code words; it is listed for a rename.
-   How the games differ: File 2's step 0xC9 is play_ba0_ba4_flagged_action30 itself.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's step 0xC9 is play_ba0_ba4_flagged_action30 itself. */
 void play_ba0_ba4_flagged_action30_c5(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     /* status bit 0x800000 (the scripted-move bit File 1's monsters check) and flags 0x40 and 0x1000000 (what each
@@ -496,7 +465,7 @@ void play_ba0_ba4_flagged_action30_c5(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
+        o->motionKind = 0x30; /* what others see it doing: 0x30, an interaction at a room spot */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -529,11 +498,7 @@ void play_ba0_ba4_flagged_action30_c5(DrawObjFull *o) {
 }
 
 /* Answers player i's health in four bands: 0 at 75% or more, 1 at 50% or more, 2 at 25% or more, 3 below. The partners'
-   danger checks and fight plans use it, and so does one of the start steps (player_start_action_steps.c).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   danger checks and fight plans use it, and so does one of the start steps (player_start_action_steps.c). */
 s32 Player_GetHealthLevel(s32 i) {
     DrawObjFull *p = &gPlayers[i];
     f32 v;
@@ -557,11 +522,7 @@ s32 Player_GetHealthLevel(s32 i) {
 }
 
 /* Answers player i's virus gauge in four bands: 0 below 50%, 1 from 50%, 2 from 80%, 3 from 90%. The partners' danger
-   checks and fight plans and the status screen (player_status_bytes.c) use it.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   checks and fight plans and the status screen (player_status_bytes.c) use it. */
 s32 Player_GetVirusLevel(s32 i) {
     DrawObjFull *p = &gPlayers[i];
     s32 v = 100.0f * ((f32)(u32)p->virus / (f32)gVirusMax[p->character]); /* the gauge in %, by character */
@@ -581,12 +542,8 @@ s32 Player_GetVirusLevel(s32 i) {
    0xA0) whose moves are not named yet. Online, only these let another machine's copy of the character slide smoothly
    to the place it was sent (player.c), and the update this machine sends marks them (status bit 0x8000000, the
    "moving freely" mark, send_char_update.c).
-   Out: 1 in one of those steps, else 0.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 Char_IsStandingStep(DrawObjFull *o) {
+   Out: 1 in one of those steps, else 0. */
+s32 Char_IsMovingFreely(DrawObjFull *o) {
     switch (o->act[0]) {
     case 1:
         switch (o->act[1]) {
@@ -654,13 +611,8 @@ s32 Char_IsStandingStep(DrawObjFull *o) {
 /* For a character this machine plays: when the virus gauge rises from the amount `from` to the amount `to` past 50%,
    70% or 90%, it records play-log event 0x21, 0x22 or 0x23 (the play log keeps notable moments of the game; only the
    first point passed is recorded). It sends nothing to the other machines. The game calls it whenever the gauge rises
-   (player.c, player_11.c, Char_ChangeVirusGauge).
-   Name: worked out from what it does. The name says it sends messages, but it records log events; it is listed for a
-   rename.
-
-   Games: Both games.
-   Versions: Japanese. */
-void Virus_SendThresholdMessages(DrawObjFull *o, u32 from, u32 to) {
+   (player.c, player_11.c, Char_ChangeVirusGauge). */
+void Virus_LogThresholds(DrawObjFull *o, u32 from, u32 to) {
     f32 a;
     f32 b;
 
@@ -686,11 +638,8 @@ void Virus_SendThresholdMessages(DrawObjFull *o, u32 from, u32 to) {
 /* NOT USED BY FILE 2: its own is in game/player/player_36_f2.c. */
 /* Answers this machine's player's virus gauge as a percentage (0 to 100). The results screen and the partners' item
    choices use it.
-   Name: worked out from what it does.
-   How the games differ: File 2's own copy is in player_36_f2.c.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's own copy is in player_36_f2.c. */
 f32 Player_GetVirusPercent(void) {
     DrawObjFull *p = &gPlayers[gGame.playerNo];
 
@@ -698,11 +647,7 @@ f32 Player_GetVirusPercent(void) {
 }
 
 /* Answers a virus amount n as a percentage of the full gauge of this machine's player's character (each character's
-   gauge holds a different amount, gVirusMax). Virus_SendThresholdMessages uses it as the gauge rises.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   gauge holds a different amount, gVirusMax). Virus_LogThresholds uses it as the gauge rises. */
 f32 Virus_ToPercent(u32 n) {
     DrawObjFull *p = &gPlayers[gGame.playerNo];
 
@@ -710,11 +655,7 @@ f32 Virus_ToPercent(u32 n) {
 }
 
 /* Answers this machine's player's virus gauge in four bands: 0 below 50%, 1 from 50%, 2 from 80%, 3 from 90%. The
-   update sent to the other machines carries it (send_char_update.c).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   update sent to the other machines carries it (send_char_update.c). */
 u8 Player_GetVirusBandLocal(void) {
     f32 v = Player_GetVirusPercent();
     u8 r;
@@ -738,11 +679,8 @@ u8 Player_GetVirusBandLocal(void) {
    When it runs: once a frame while the character is in one of these steps.
    Pieces: 0 and 1 start the animation (blended in over 40 animation frames, unless it already plays) and run straight
    on into 2, which plays it. An animation change ordered from outside sends it to step 0x4A.
-   Name: worked out from what it does.
-   How the games differ: File 2's copy is func_0064BDD0.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is func_0064BDD0. */
 void Player_TurnLoopA(DrawObjFull *o) {
     o->moveFlags |= 0x10; /* for this frame: flag 0x10 (not known yet) */
     /* told to change its animation: back to the first step of the set, 0x4A */
@@ -770,7 +708,7 @@ void Player_TurnLoopA(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
     case 1:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x22; /* what others see it doing: number 0x22 (not named yet) */
+        o->motionKind = 0x22; /* what others see it doing: 0x22, deep-water moves */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
@@ -787,11 +725,8 @@ void Player_TurnLoopA(DrawObjFull *o) {
 /* Action 1, steps 0x50 to 0x52 (D_006DED10), the same deep-water set: as Player_TurnLoopA with another standing
    animation, 0x1015 (others see motion kind 0x24): 0x50 stands still, 0x51 and 0x52 turn. What the animation shows,
    and how it differs from 0x1011, is not known yet. Runs every frame while the character is in one of these steps.
-   Name: worked out from what it does.
-   How the games differ: File 2's copy is func_0064BF20.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is func_0064BF20. */
 void Player_TurnLoopB(DrawObjFull *o) {
     o->moveFlags |= 0x10; /* for this frame: flag 0x10 (not known yet) */
     if (Char_TakeMotionChange(o)) {
@@ -818,7 +753,7 @@ void Player_TurnLoopB(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
     case 1:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x24; /* what others see it doing: number 0x24 (not named yet) */
+        o->motionKind = 0x24; /* what others see it doing: 0x24, deep-water moves */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
@@ -838,11 +773,7 @@ void Player_TurnLoopB(DrawObjFull *o) {
    the player's room in the field called `who`. Offline there is no server, so kinds 1, 3 and 5 are granted at once
    (answer 1).
    When it runs: when a player asks to pick up an item (1), gives one up (2), leans on or pushes a room object (3, 4),
-   and the like (5, 6: action_checks.c, player_room_start.c).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   and the like (5, 6: action_checks.c, player_room_start.c). */
 void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item) {
     ItemMsg m;
 
@@ -858,14 +789,14 @@ void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item) {
                 m.kind = kind;
                 m.len = 8;
                 m.item = item;
-                m.who = o->room;
+                m.room = o->room;
                 m.req = o->lastRequest;
                 break;
             case 2:
                 m.kind = kind;
                 m.len = 8;
                 m.item = item;
-                m.who = o->room;
+                m.room = o->room;
                 m.req = o->lastRequest;
                 break;
             case 3:
@@ -874,14 +805,14 @@ void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item) {
                 m.len = 8;
                 m.item = item;
                 m.dir = o->rot[1] >> 8;
-                m.who = o->room;
+                m.room = o->room;
                 m.req = o->lastRequest;
                 break;
             case 4:
                 m.kind = kind;
                 m.len = 8;
                 m.item = item;
-                m.who = o->room;
+                m.room = o->room;
                 m.req = o->lastRequest;
                 break;
             case 5:
@@ -890,14 +821,14 @@ void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item) {
                 m.len = 8;
                 m.item = item;
                 m.dir = o->rot[1] >> 8;
-                m.who = o->room;
+                m.room = o->room;
                 m.req = o->lastRequest;
                 break;
             case 6:
                 m.kind = kind;
                 m.len = 8;
                 m.item = item;
-                m.who = o->room;
+                m.room = o->room;
                 m.req = o->lastRequest;
                 break;
             }
@@ -922,11 +853,7 @@ void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item) {
 /* Stores the server's answer r (1 yes, 2 no) to request number req, for the player numbered `to` (1 is the first
    player). It stores it only in session modes 1 and 2 (online). The message code calls it when the answer comes in
    (aq09.c online; single.c, the offline stand-in, calls it too, but offline the request was already granted when it
-   was sent, by clear_answer_and_send_item_message).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   was sent, by clear_answer_and_send_item_message). */
 void Item_SetRequestReply(s32 to, s32 r, s32 req) {
     DrawObjFull *p;
 
@@ -941,11 +868,7 @@ void Item_SetRequestReply(s32 to, s32 r, s32 req) {
    0 the owner asked about, 1 nobody (its time is 0), 2 someone else. Online the owner is this machine's player, and
    only when its claim is the latest: the claim's request count (claimCount, raised by each request) equals the count
    it was taken at (claimStamp), so a newer request from someone else has not overtaken it. Runs while a room-script
-   job waits for a claim (InteractionJob_ClaimItemSlot).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   job waits for a claim (InteractionJob_ClaimItemSlot). */
 s32 Claim_WhoHolds(s32 slot, s32 owner) {
     /* Offline: the owner holds it when its number is the holder's. Online: this machine's player, and only when the
        two counts agree. */
@@ -964,17 +887,15 @@ s32 Claim_WhoHolds(s32 slot, s32 owner) {
 #ifndef VERSION_F2
 /* Back to normal standing: action 1, step 0, the standing animation 0x2050 blended in over 10 animation frames. */
 #define FINISH_F1_ACTION30(a) \
-    do { \
-        (a)->motionKind = 0; \
-        (a)->actionFlags &= ~1; \
-        (a)->act[0] = 1; \
-        (a)->act[1] = 0; \
-        (a)->act[2] = 1; \
-        (a)->act[3] = 0; \
-        Char_SaveStart(a); \
-        Char_StartMotion((a), 0x2050, 0.0f, 10.0f); \
-        Actor_SetTrackRestartMarks(a); \
-    } while (0)
+    (a)->motionKind = 0; \
+    (a)->actionFlags &= ~1; \
+    (a)->act[0] = 1; \
+    (a)->act[1] = 0; \
+    (a)->act[2] = 1; \
+    (a)->act[3] = 0; \
+    Char_SaveStart(a); \
+    Char_StartMotion((a), 0x2050, 0.0f, 10.0f); \
+    Actor_SetTrackRestartMarks(a)
 
 /* Action 1, step 0xC2 in File 1 (D_006DED10; reaction 0x14 starts it, Player_StartAction1StepC2AndTell): the character
    lines up at a spot a room script saved for it (its place and facing) and plays one animation there (kept in
@@ -986,16 +907,13 @@ s32 Claim_WhoHolds(s32 slot, s32 owner) {
    frames (a third of a second at 30 a second; 20 sixtieths under the 60-a-second rate) while the animation plays; 0xFF
    ends the player's interaction job and goes back to normal standing (action 1, step 0, motion 0x2050). An animation
    change ordered from outside goes straight back to standing.
-   Name: worked out from what it does.
-   How the games differ: File 2's is in player_39_f2.c.
 
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's is in player_39_f2.c. */
 void Char_AlignAction30ToGoal(DrawObjFull *a) {
     f32 delta[3];
     f32 total;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     a->moveFlags |= 0x1F;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -1006,7 +924,7 @@ void Char_AlignAction30ToGoal(DrawObjFull *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++; /* on to the next piece */
-        a->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
+        a->motionKind = 0x30; /* what others see it doing: 0x30, an interaction at a room spot */
         a->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(a); /* remember where it stands as this begins */
         /* The animation must not move it this frame. */
@@ -1016,18 +934,18 @@ void Char_AlignAction30ToGoal(DrawObjFull *a) {
         a->moveStart[0] = a->standPos[0];
         a->moveStart[2] = a->standPos[2];
         a->moveStart[1] = a->pos[1];
-        *(u16 *)&a->moveHeading = a->standHeading;
+        a->moveHeading = a->standHeading;
     case 1:
         a->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 10.0f, D_006D5970);
-        *(StepVec3Val *)a->moveSum = *(StepVec3Val *)a->pos;
-        *(s16 *)a->unkC4E = a->rot[1];
+        *(Vec3 *)a->moveSum = *(Vec3 *)a->pos;
+        a->easeHeading = a->rot[1];
         a->timer3 = (gOptionsHalfRate[0] != 0) ? 0xA : 0x14; /* a third of a second */
         flCalcTransVelocity(0.0f, 20.0f, delta, ((FlBone **)((Slot1468 *)a->model)->blockTable)[1]);
         /* turn that move by the goal's facing (D_00239D30 holds two pi, which turns the game's angle into radians) */
-        flvecRotY(delta, D_00239D30 * (f32)(s32)*(u16 *)&a->moveHeading / 65536.0f);
+        flvecRotY(delta, D_00239D30 * (f32)(s32)(u16)a->moveHeading / 65536.0f);
         ((Vec3 *)a->moveStart)->x += ((Vec3 *)delta)->x;
         ((Vec3 *)a->moveStart)->y += ((Vec3 *)delta)->y;
         ((Vec3 *)a->moveStart)->z += ((Vec3 *)delta)->z;
@@ -1038,13 +956,13 @@ void Char_AlignAction30ToGoal(DrawObjFull *a) {
             total = (gOptionsHalfRate[0] != 0) ? 0xA : 0x14;
             a->timer3--;
             interpolate_position_smooth(a->pos, a->moveSum, a->moveStart, total - (f32)a->timer3, total);
-            Angle_Ease(&a->rot[1], (s16 *)a->unkC4E, &a->moveHeading, total - (f32)a->timer3, total);
+            Angle_Ease(&a->rot[1], &a->easeHeading, &a->moveHeading, total - (f32)a->timer3, total);
             /* The animation must not move it this frame. */
             a->rootMove[0] = 0.0f;
             a->rootMove[1] = 0.0f;
             a->rootMove[2] = 0.0f;
             if (a->timer3 == 0) {
-                *(StepVec3Val *)a->pos = *(StepVec3Val *)a->moveStart;
+                *(Vec3 *)a->pos = *(Vec3 *)a->moveStart;
                 a->rot[1] = a->moveHeading;
             }
         }

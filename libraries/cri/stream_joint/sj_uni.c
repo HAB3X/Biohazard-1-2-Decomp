@@ -1,11 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > stream joint > sj_uni.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/sj_uni.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. Their names are the ones Outbreak's lists use. The donor
+   file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/common_11.h"
 #include "cri/sj_err.h"
 
@@ -77,9 +75,7 @@ void SJUNI_Error(void* obj, Sint32 ecode);
 
 /* Starts the list pipes: the first caller clears all 64 records (a record is the memory that describes one pipe);
    later callers are only counted. ADXT_Init and the movie library's start (mwPlyInitSfdFx) call it.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_Init
 void SJUNI_Init() {
     if (sjuni_init_cnt == 0) {
@@ -92,9 +88,7 @@ void SJUNI_Init() {
 
 /* Counts one user of the list pipes out; the last one clears all 64 records. ADXT_Finish and the movie library's
    shut-down call it.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_Finish
 void SJUNI_Finish() {
     if (--sjuni_init_cnt == 0) {
@@ -110,9 +104,7 @@ void SJUNI_Finish() {
    so `wksize` / 16 links). Out: the pipe, or 0 when all 64 records are in use.
    The sound output (ps2rna.c) makes one per sound channel in join mode, to hold sound on its way to the second
    processor.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_Create
 SJ SJUNI_Create(Sint32 mode, Sint8* work, Sint32 wksize) {
     SJUNI sjuni;
@@ -147,9 +139,7 @@ SJ SJUNI_Create(Sint32 mode, Sint8* work, Sint32 wksize) {
 
 /* Gives a list pipe's record back: clears it, so it can be used for a new pipe. The sound output (ps2rna.c) calls it,
    through the pipe's table of functions, when it lets a channel go.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_Destroy
 void SJUNI_Destroy(SJUNI sjuni) {
     if (sjuni != NULL) {
@@ -161,9 +151,7 @@ void SJUNI_Destroy(SJUNI sjuni) {
 
 /* Gives the pipe's kind mark: a fixed 16-byte number (a UUID) every list pipe shares, so other code can tell a list
    pipe from other kinds. Code reaches it through the pipe's table of functions.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_GetUuid
 UUID* SJUNI_GetUuid(SJUNI sjuni) {
     return sjuni->uuid;
@@ -172,9 +160,7 @@ UUID* SJUNI_GetUuid(SJUNI sjuni) {
 
 /* Sets the function a list pipe calls on an error, and a value handed to it. Code reaches it through the pipe's
    table of functions; nothing in Outbreak was seen to change the default (SJUNI_Error).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_EntryErrFunc
 void SJUNI_EntryErrFunc(SJUNI sjuni, void (*func)(void* obj, Sint32 ecode), void* obj) {
     sjuni->err_func = func;
@@ -184,9 +170,7 @@ void SJUNI_EntryErrFunc(SJUNI sjuni, void (*func)(void* obj, Sint32 ecode), void
 
 /* Empties a list pipe: every chain link goes back on the spare chain, and the four lines are empty. SJUNI_Create calls
    it, and code reaches it through the pipe's table of functions.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_Reset
 void SJUNI_Reset(SJUNI sjuni) {
     Sint32 i;
@@ -215,9 +199,7 @@ void SJUNI_Reset(SJUNI sjuni) {
 /* Adds up the bytes of all the stretches on one line of a list pipe. In: `id`, the line, 0 to 3. Out: the total in
    bytes; an unknown line is reported as an error (SJ_ERR_PRM, a bad value) and gives 0. The sound status display
    (adxt_disp_rna_stat) asks it, through the pipe's table of functions.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_GetNumData
 Sint32 SJUNI_GetNumData(SJUNI sjuni, Sint32 id) {
     SJUNI_CK* chunk;
@@ -246,9 +228,7 @@ Sint32 SJUNI_GetNumData(SJUNI sjuni, Sint32 id) {
 /* Takes the first stretch off one line of a list pipe. In: `id`, the line, 0 to 3; `nbyte`, the most bytes wanted;
    `ck`, where to put the stretch's address (its place in memory) and length (empty when there is none). Code
    reaches it through the pipe's table of functions.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_GetChunk
 void SJUNI_GetChunk(SJUNI sjuni, Sint32 id, Sint32 nbyte, SJCK* ck) {
     SJCK sjck0;
@@ -302,9 +282,7 @@ void SJUNI_GetChunk(SJUNI sjuni, Sint32 id, Sint32 nbyte, SJCK* ck) {
    from the line's last one is simply joined to it. In: `id`, the line, 0 to 3; `ck`, the stretch. An empty stretch is
    ignored; an unknown line or no spare chain link left is reported as an error. The sound output (ps2rna.c) puts each
    channel's buffer on the free line with it, through the pipe's table of functions.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_PutChunk
 void SJUNI_PutChunk(SJUNI sjuni, Sint32 id, SJCK* ck) {
     SJUNI_CK* last;
@@ -363,9 +341,7 @@ void SJUNI_PutChunk(SJUNI sjuni, Sint32 id, SJCK* ck) {
    that ends where the line's first one begins is joined to it. In: `id`, the line, 0 to 3; `ck`, the stretch. An
    empty stretch is ignored; an unknown line or no spare chain link left is reported as an error. Code reaches it
    through the pipe's table of functions.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_UngetChunk
 void SJUNI_UngetChunk(SJUNI sjuni, Sint32 id, SJCK* ck) {
     SJUNI_CK* temp;
@@ -415,9 +391,7 @@ void SJUNI_UngetChunk(SJUNI sjuni, Sint32 id, SJCK* ck) {
    0 to 3; `nbyte`, the size in bytes; `rbyte`, where to put the first stretch's length (0 when the line is empty).
    Out: 1 when it could: in join mode the first stretch must be at least that long; otherwise exactly that long. 0
    when not, or for an unknown line (reported as an error). Code reaches it through the pipe's table of functions.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_IsGetChunk
 Sint32 SJUNI_IsGetChunk(SJUNI sjuni, Sint32 id, Sint32 nbyte, Sint32* rbyte) {
     SJCK ck;
@@ -453,9 +427,7 @@ Sint32 SJUNI_IsGetChunk(SJUNI sjuni, Sint32 id, Sint32 nbyte, Sint32* rbyte) {
 
 /* Counts the stretches on one line of a list pipe. In: `id`, the line, 0 to 3; unlike the functions above, it does
    not check `id`. Out: the count. No caller found.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_GetNumChunk
 Sint32 SJUNI_GetNumChunk(SJ sj, Sint32 id) {
     SJUNI sjuni = (SJUNI)sj;
@@ -473,9 +445,7 @@ Sint32 SJUNI_GetNumChunk(SJ sj, Sint32 id) {
 
 /* Counts the spare chain links a list pipe has left: how many more stretches it could hold. No caller
    found.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_GetNumChainPool
 Sint32 SJUNI_GetNumChainPool(SJ sj) {
     SJUNI sjuni = (SJUNI)sj;

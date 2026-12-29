@@ -1,7 +1,6 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* SCE CONFIDENTIAL
  "PlayStation 2" Programmer Tool Runtime Library Release 2.5
  */
@@ -100,14 +99,14 @@ void sceVu0SubVector(sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2);
 /// @param v2 Input vector
 void sceVu0MulVector(sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2);
 
-/// @brief Interpolation vector between two vectors and a parameter (v0 = v1*t + v2*(1-t))
+/// @brief Interpolation vector between two vectors and a parameter (v0 = v1*r + v2*(1-r))
 /// @param v0 Output vector
 /// @param v1 Input vector
 /// @param v2 Input vector
 /// @param r Interpolation parameter
 void sceVu0InterVector(sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2, float r);
 
-/// @brief Interpolation vector between two vectors and a parameter (v0 = v1*t + v2*(1-t)).
+/// @brief Interpolation vector between two vectors and a parameter (v0 = v1*r + v2*(1-r)).
 /// The W element of v1 is directly copied into v0 without modification.
 /// @param v0 Output vector
 /// @param v1 Input vector
@@ -145,9 +144,9 @@ void sceVu0OuterProduct(sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2);
 /// @param v1 Input vector
 void sceVu0Normalize(sceVu0FVECTOR v0, sceVu0FVECTOR v1);
 
-/// @brief Multiply vector by matrix (v0 = m0 * v1)
+/// @brief Multiply vector by matrix (v0 = m * v1)
 /// @param v0 Output vector
-/// @param m0 Input matrix
+/// @param m Input matrix
 /// @param v1 Input vector
 void sceVu0ApplyMatrix(sceVu0FVECTOR v0, sceVu0FMATRIX m, sceVu0FVECTOR v1);
 

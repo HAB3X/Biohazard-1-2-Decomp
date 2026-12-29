@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > class_question_f2_decls.h */
+/* FILE 2 ONLY | include > class_question_f2_decls.h */
 #ifndef CLASS_QUESTION_F2_DECLS_H
 #define CLASS_QUESTION_F2_DECLS_H
 

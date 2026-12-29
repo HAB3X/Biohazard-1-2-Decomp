@@ -4,9 +4,7 @@
    bytes (a triple DES key: three 8-byte DES keys). The DNAS check (Sony's disc and network check, run before File 2
    goes online) uses the library to scramble, unscramble and check its data; the player sees only the check's
    progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB Navigator).
-   Words such as descriptor and key record are explained in libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Words such as descriptor and key record are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_24byte.c
 /* This overlay's C already defines these under their address names. */
@@ -24,9 +22,7 @@ extern B_KeyInfoType KIT_24Byte;
 /* Hands back the key descriptor for a key given as exactly 24 bytes. A key is put into a key record, or read back
    from it, by naming one of these forms. Out: 1 (key descriptor functions answer 1 when they hand one back).
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KI_24Byte(void **info)
 {
     *info = &KIT_24Byte;
@@ -37,9 +33,7 @@ int KI_24Byte(void **info)
    from plain bytes can be worked out from it, and once as the 24-byte form itself, so asking for that form finds it
    straight away. Out: 0, or BE_ALLOC when memory runs out. Runs during the DNAS check, when a triple DES scrambler
    gets its key.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KIT_24ByteAddInfo(void *ctx, void *header)
 {
     void *entry;
@@ -57,9 +51,7 @@ int KIT_24ByteAddInfo(void *ctx, void *header)
 /* Gives a key record's key as 24 bytes, worked out from a key stored as plain bytes, which must be 24 long. Out: 0,
    or BE_WRONG_KEY_INFO for another length. Runs during the DNAS check, when a triple DES scrambler starts with a key
    given as plain bytes.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KIT_24ByteMakeInfo(unsigned char **out, void *key)
 {
     ITEM *data;

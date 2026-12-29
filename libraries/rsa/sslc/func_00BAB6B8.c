@@ -10,8 +10,7 @@
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    DER: the plain binary layout of a certificate or key; d2i_ functions read it, i2d_ functions write it; EVP: SSL-C's
    one front door to every scrambling and fingerprint method; reference count: how many parts of the program still use a
-   record; it is freed when that reaches 0. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   record; it is freed when that reaches 0. Other words: libraries/README.md. */
 
 #include "http/rcom_certificate.h"
 
@@ -28,9 +27,7 @@ extern void X509_PUBKEY_free(X509_PUBKEY *key);
 /* Reads a packed public key (in the form certificates carry) into a key record. Out: the key, or 0.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in func_00BAB748.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BAB748.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BAB6B8.c func_00BAB6B8
 EVP_PKEY *sslcert_do_d2i_PublicKey(s32 type, EVP_PKEY **out, u8 **input, long length) {
     X509_PUBKEY *encoded;

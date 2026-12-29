@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > lookup_first_nonzero_motion_entry_f1_decls.h */
+/* FILE 1 ONLY | include > lookup_first_nonzero_motion_entry_f1_decls.h */
 #ifndef LOOKUP_FIRST_NONZERO_MOTION_ENTRY_F1_DECLS_H
 #define LOOKUP_FIRST_NONZERO_MOTION_ENTRY_F1_DECLS_H
 

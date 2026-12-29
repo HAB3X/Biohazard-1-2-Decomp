@@ -2,10 +2,7 @@
 /* Knockback, wall-launch, and falling death reactions shared by both games for the scissortail (type 36).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "scissortail.h"
 
@@ -16,10 +13,7 @@
    (motion 0x22) at 7 game units a 60th of a second, times gFrameStep, for 20 60ths (a third of a second), tipping
    face down as it goes (its up direction drops by the stored constant D_00239D7C each frame); then it falls
    (motion 0x23) straight down to the floor and is down (action 4, step 0). The fall's height is kept in unkC40, never
-   0 (then the tiny constant D_00239E14).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   0 (then the tiny constant D_00239E14). */
 void Scissortail_LaunchOffWall(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
 
@@ -83,10 +77,7 @@ void Scissortail_LaunchOffWall(Thing *t) {
 /* Action 3 (hurt), step 4: the scissortail is knocked back off its feet. You see it face whoever hit it (t->partner,
    its attacker) and fly back (motion 0x24) away from them at 10 game units a frame for 9 frames (the count of 10 is
    cut before it is tested), then drop straight to the floor and be down (action 4, step 0). The fall's height is kept
-   in unkC40, never 0 (then the tiny constant D_00239E14).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   in unkC40, never 0 (then the tiny constant D_00239E14). */
 void Scissortail_KnockbackAndFall(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
     Thing *src = t->partner;
@@ -140,10 +131,7 @@ void Scissortail_KnockbackAndFall(Thing *t) {
 /* Action 3 (hurt), step 5: the scissortail is thrown back and falls. You see it face whoever hit it (t->partner), be
    lifted 60 game units and moved 12 back (D_006DE710, turned the way it faces; File 2 turns it with D_00239D30, its own
    copy of two pi, where File 1 uses kTwoPi), then fly 150 game units away from the attacker (motion 0x24) over the
-   time its fall takes, and land down (action 4, step 0). Nothing can hit it meanwhile.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   time its fall takes, and land down (action 4, step 0). Nothing can hit it meanwhile. */
 void Scissortail_StepBackAndFall(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
     Vec3 dir;
@@ -155,7 +143,7 @@ void Scissortail_StepBackAndFall(Thing *t) {
         return;
     }
     t->noFloor = 1; /* it is not put on the floor */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -197,9 +185,9 @@ void Scissortail_StepBackAndFall(Thing *t) {
     }
 }
 
-/* Action 1 (moving about), step 15: the scissortail crawls from one surface onto another without stopping (from the
-   floor onto a wall, or round a wall's edge). Nothing can hit it meanwhile. The code that finds the new surface picks
-   the first piece (act[2]); the step it came from waits in act[3].
+/* Action 1 (moving about), step 15 (File 2: step 11): the scissortail crawls from one surface onto another without
+   stopping (from the floor onto a wall, or round a wall's edge). Nothing can hit it meanwhile. The code that finds the
+   new surface picks the first piece (act[2]); the step it came from waits in act[3].
    Pieces:
      0, 1  a turn onto a surface ahead (motion 10 or 11); then piece 4
      2     a turn between floor and wall (motion 10); then piece 5
@@ -209,17 +197,14 @@ void Scissortail_StepBackAndFall(Thing *t) {
            and stuck to the new surface (snap_actor_to_support)
      5     the same, its posture swapped between floor (0) and wall (1)
    Online, message 7 (its actions, timers, place and the wall it is on) tells the other players.
-   Scissortail_RunMoveAction runs it every frame it is in step 15.
-   Name: worked out from what it does (first given by a fan's label list; the "// src: BEHAVIOUR" line below is the tag
-   our naming check reads).
-   Games: Both games.
-   Versions: Japanese. */
+   Scissortail_RunMoveAction runs it every frame of the step.
+   Name: a fan's label list; the "// src: BEHAVIOUR" line below is the tag our naming check reads. */
 // src: BEHAVIOUR (surface alignment turn)
 void Scissortail_StepSurfaceTurn(Thing *t) {
     ScissortailWork *sw = (ScissortailWork *)t;
 
     t->noFloor = 1; /* it is not put on the floor */
-    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nobody pushes it */
     t->noHitTimer = 0xFF; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:

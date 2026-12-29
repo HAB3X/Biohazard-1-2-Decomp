@@ -13,8 +13,7 @@
    - look-up table (hash table): a table that finds an entry fast through a number worked out from the entry (its
      look-up number).
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/objects/obj_dat.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -102,9 +101,7 @@ extern int D_0071849C;
    2 bits so the four never mix. Out: the number.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c add_hash
 unsigned long add_hash(ca)
 ADDED_OBJ *ca;
@@ -146,9 +143,7 @@ ADDED_OBJ *ca;
    they match, else below or above 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c add_cmp
 int add_cmp(ca, cb)
 ADDED_OBJ *ca, *cb;
@@ -198,9 +193,7 @@ ADDED_OBJ *ca, *cb;
    that say its record, its texts and its packed bytes were made by the library, so the next pass frees them all.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c cleanup1
 void cleanup1(a) ADDED_OBJ *a;
 {
@@ -212,9 +205,7 @@ void cleanup1(a) ADDED_OBJ *a;
    the first of them.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c OBJ_new_nid
 int OBJ_new_nid(int num) {
     int i = D_0071849C;

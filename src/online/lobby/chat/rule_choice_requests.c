@@ -3,9 +3,7 @@
  * choice of a rule and its values. The caller is the room settings reader in cnlbsd.c; both replies go to
  * _cnet_CallBack_Result_RoomRuleCaption. Not chat code: the file waits for the one-tree move.
  *
- * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_chat.c.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+ * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_chat.c. */
 #include "capcom/lbnet_proto.h"
 #include "rule_choice_requests_decls.h"
 
@@ -16,9 +14,7 @@
    done, the function to call when the server answers. Out: the slot's number, or -1 when every slot is taken and
    nothing was sent. The room rules reader (__cnet_bgProg_ReadRoomRule) sends it when a room screen reads a room's
    rules.
-   Name: worked out from what it does (Monster Hunter 2's symbols call the same code LobbyReq_TownMsgTo).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: worked out from what it does (Monster Hunter 2's symbols call the same code LobbyReq_TownMsgTo). */
 // src: MH2 0x00700FE0
 int RoomRule_RequestChoiceName(int room, int rule, int choice, void (*done)()) {
     int slot = __cnetSub_Set_BgProcess(1, 0, done);
@@ -35,9 +31,7 @@ int RoomRule_RequestChoiceName(int room, int rule, int choice, void (*done)()) {
    so the request takes one of the "waiting for the server" slots. In: room, rule and choice, which one; done, the
    function to call when the server answers. Out: the slot's number, or -1 when every slot is taken and nothing was
    sent. The room rules reader (__cnet_bgProg_ReadRoomRule) sends it when a room screen reads a room's rules.
-   Name: worked out from what it does (Monster Hunter 2's symbols call the same code LobbyReq_TownMsgTo).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: worked out from what it does (Monster Hunter 2's symbols call the same code LobbyReq_TownMsgTo). */
 // src: MH2 0x00700FE0 (the same code as RoomRule_RequestChoiceName, other symbols)
 int RoomRule_RequestChoiceValues(int room, int rule, int choice, void (*done)()) {
     int slot = __cnetSub_Set_BgProcess(1, 0, done);

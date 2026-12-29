@@ -1,8 +1,7 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-/* include/cri/sftim.h - Sofdec timing and picture-decode work areas.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
+/* Sofdec timing and picture-decode work areas, from God Hand; the addresses are that game's.
  *
  * SftimHn is the Sofdec handle seen from the timing (0xD30) and picture
  * decode (0x1FC0) code. Offsets are exact; unnamed fields stay as unkNNN

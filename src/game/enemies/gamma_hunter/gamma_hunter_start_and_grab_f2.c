@@ -7,10 +7,7 @@
 #include "gamma_hunter_start_and_grab_f2.h"
 
 /* Sets up a gamma hunter: its shapes, its marks, and its first step, or its death when its set was dead.
-   Runs as entry 0 of the table that GammaHunter_UpdateF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that GammaHunter_UpdateF2 reads. */
 void GammaHunter_StartF2(ActorF2 *o) {
     Mtx_SetAngles(o->rot[0], o->rot[1], o->rot[2], (Mat44 *)o->mtx);
     o->visible = 1;
@@ -78,9 +75,7 @@ void GammaHunter_StartF2(ActorF2 *o) {
 
 /* Runs the 5-step standing grab-and-swallow sequence in motions 0x14 to 0x17.
    Runs as entry 4 of the table that GammaHunter_Attack reads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void GammaHunter_GrabSwallowFront(ActorF2 *t) {
     ActorF2 *target = t->target;
     Vec3 ofs;
@@ -135,9 +130,7 @@ void GammaHunter_GrabSwallowFront(ActorF2 *t) {
 
 /* Runs the 5-step leaping grab-and-swallow sequence in motions 0x19 to 0x1C.
    Runs as entry 6 of the table that GammaHunter_Attack reads.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void GammaHunter_GrabSwallowJump(ActorF2 *t) {
     ActorF2 *target = t->target;
     Vec3 ofs;

@@ -71,8 +71,8 @@ f32 flCos(f32);
    pictures, and 32 sparks that drift. Returns where the free memory starts.
    PAL File 1 only (File 2 has the same function). */
 u8 *init_files_background(s32 unused, u8 *img, s32 count, s32 tbp) {
-    s32 vtbp;
-    u8 *vsrc;
+    s32 palette;
+    u8 *vsrc;           /* match: the alphas first, the pictures later; with a local for each the code differs */
     u8 *p;
     u8 *q;
     u32 *c;
@@ -98,12 +98,12 @@ u8 *init_files_background(s32 unused, u8 *img, s32 count, s32 tbp) {
     c = bg->clut;
     memset(c, 0, 4);
     src = gFilesBackgroundColors;
-    for (vtbp = 0; vtbp <= 2; vtbp++) {
+    for (palette = 0; palette <= 2; palette++) {
         for (i = 0; i < 16; i++) {
             *c++ = *src++;
         }
     }
-    for (; vtbp <= 12; vtbp++) {
+    for (; palette <= 12; palette++) {
         *c++ = src[0];
         for (i = 1; i < 16; i++) {
             *c++ = src[1];
@@ -111,12 +111,12 @@ u8 *init_files_background(s32 unused, u8 *img, s32 count, s32 tbp) {
         src += 2;
     }
     vsrc = gFilesBackgroundAlphas;
-    for (; vtbp <= 13; vtbp++) {
+    for (; palette <= 13; palette++) {
         for (i = 0; i < 16; i++) {
             *c++ = (*vsrc++ << 24) | 0xFFFFFF;
         }
     }
-    for (; vtbp <= 15; vtbp++) {
+    for (; palette <= 15; palette++) {
         for (i = 0; i < 16; i++) {
             *c++ = *vsrc++ << 24;
         }

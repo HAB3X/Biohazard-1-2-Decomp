@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > crowd > crowd_layout_f2.c */
 /* Where the crowds stand, File 2. The same places as File 1's table (crowd_layout_f1.c); File 2 has no table of
-   low-detail zombie places.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   low-detail zombie places. */
 #include "crowd_place.h"
 #include "low_detail_zombie.h"
 

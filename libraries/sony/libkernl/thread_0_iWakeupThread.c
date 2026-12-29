@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > thread_0_iWakeupThread.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/thread.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names. The donor file's other
+   parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
@@ -43,9 +41,7 @@ extern ThreadRequestQueue topArg;
 /* Asks the console which job was running when the interruption broke in. One request to the console's built-in
    program (request -47, written in the processor's own instructions). Out: the job's number.
    iWakeupThread calls it.
-   Name: Sony's, from Digimon World 4's decomp (its thread.c).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Digimon World 4's decomp (its thread.c). */
 static inline int iGetThreadId(void)  {
     int thread;
     __asm__("li $3,-47\n\tsyscall\n\tmove %0,$2" : "=r"(thread) : : "$2", "$3", "memory");
@@ -58,9 +54,7 @@ static inline int iGetThreadId(void)  {
    The request link (_request_call), the sound library (adxm_iWakeupThread) and two alarm functions
    (wake_thread_on_alarm, al_cbfunc) call it from inside interruption handlers.
    Name: Sony's iWakeupThread, from Digimon World 4's decomp; the __asm__ line near the top links it under a fan's label
-   (interrupt_wakeup_thread_or_defer_current_thread_candidate), and Sony's name goes to the console request it makes.
-   Games: Both games.
-   Versions: Japanese. */
+   (interrupt_wakeup_thread_or_defer_current_thread_candidate), and Sony's name goes to the console request it makes. */
 // src: DW4 src/sony/libkernl/thread.c iWakeupThread
 int iWakeupThread(int thread)  {
     /* Which job did the signal break into? */

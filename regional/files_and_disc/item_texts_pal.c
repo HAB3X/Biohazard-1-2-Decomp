@@ -2,7 +2,7 @@
 #include "common.h"
 #include "options.h"
 
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
+s32 Archive_ReadFile(const char *name, void *buf, s32 flags, s32 unused);
 
 extern u8 *D_00306650[];            /* (Options) the event list */
 extern u8 *gMessageTable[];            /* (Options) the special items */
@@ -18,7 +18,7 @@ void load_event_list_text(u8 *buf) {
 
     sprintf(name, "data\\rom\\scene\\item_msg\\evlist%s.dat", gLanguageSuffixes[gOptions.language]);
     D_00306650[0] = buf;
-    gfx_decode_image_dispatch(name, buf, 1, 0);
+    Archive_ReadFile(name, buf, 1, 0);
 }
 
 /* Reads the special items' texts in the player's language into buf. */
@@ -27,7 +27,7 @@ void load_special_item_text(u8 *buf) {
 
     sprintf(name, "data\\rom\\scene\\item_msg\\spitem%s.dat", gLanguageSuffixes[gOptions.language]);
     gMessageTable[0] = buf;
-    gfx_decode_image_dispatch(name, buf, 1, 0);
+    Archive_ReadFile(name, buf, 1, 0);
 }
 
 /* Reads the nwfact file of the player's language into buf, in the event list's place. */
@@ -36,7 +36,7 @@ void load_nwfact_text(u8 *buf) {
 
     sprintf(name, "data\\rom\\scene\\item_msg\\nwfact%s.dat", gLanguageSuffixes[gOptions.language]);
     D_00306650[0] = buf;
-    gfx_decode_image_dispatch(name, buf, 1, 0);
+    Archive_ReadFile(name, buf, 1, 0);
 }
 
 /* Puts the player's language into a file name: "name.bin" becomes "name_e.bin". */
@@ -55,12 +55,12 @@ char *localize_file_name(char *name);
 /* Reads the event list of the player's language into buf. */
 void load_event_list_text(u8 *buf) {
     D_00306650[0] = buf;
-    gfx_decode_image_dispatch(localize_file_name("data\\rom\\scene\\item_msg\\evelist.dat"), buf, 1, 0);
+    Archive_ReadFile(localize_file_name("data\\rom\\scene\\item_msg\\evelist.dat"), buf, 1, 0);
 }
 
 /* Reads the special items' texts in the player's language into buf. */
 void load_special_item_text(u8 *buf) {
     gMessageTable[0] = buf;
-    gfx_decode_image_dispatch(localize_file_name("data\\rom\\scene\\item_msg\\spitem2.dat"), buf, 1, 0);
+    Archive_ReadFile(localize_file_name("data\\rom\\scene\\item_msg\\spitem2.dat"), buf, 1, 0);
 }
 #endif

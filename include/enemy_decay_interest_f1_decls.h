@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > enemy_decay_interest_f1_decls.h */
+/* FILE 1 ONLY | include > enemy_decay_interest_f1_decls.h */
 #ifndef ENEMY_DECAY_INTEREST_F1_DECLS_H
 #define ENEMY_DECAY_INTEREST_F1_DECLS_H
 

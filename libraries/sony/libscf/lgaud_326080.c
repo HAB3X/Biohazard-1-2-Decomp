@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/lgaud/lgaud_326080.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 
 int sceOpen(int *, int);
@@ -20,9 +19,7 @@ extern char D_002323A8[]; /* the text "rom0:ROMVER", the version file in the con
 /* Gives the console's version text, which says which model and region the console is. It is read from the console's
    built-in memory the first time and kept. Out: the text.
    Called by IsT10K.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/lgaud/lgaud_326080.c GetRomName
 signed char *GetRomName(void)  {
     int temp_v0;
@@ -60,14 +57,12 @@ extern unsigned char gConfigLanguage;
    number (0 is Japanese, 1 English). On a developer's test console ("T10K", Sony's DTL-T10000, which has no settings
    screen) the value set by sceScfSetT10kConfig is given.
    No C file in the tree calls it.
-   Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/lgaud/lgaud_326080.c sceScfGetLanguage
 int sceScfGetLanguage(void)  {
     unsigned int c;
     int r;
-    /* Read the console's settings word (sceOsdConfigParam in libscf_f2.c) once before the test-console check; the
+    /* Read the console's settings word (Sony's sceOsdConfigParam) once before the test-console check; the
        test console path does not use it. */
     GetOsdConfigParam(&c);
     if (IsT10K()) {

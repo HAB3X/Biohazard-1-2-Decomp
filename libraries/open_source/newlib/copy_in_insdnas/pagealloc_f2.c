@@ -6,8 +6,7 @@
    share a page (malloc_bytes).
    This is phkmalloc, FreeBSD's malloc.c by Poul-Henning Kamp, with a fixed memory area in place of the system's brk
    and running totals added. The online disc check (netdnas) has the same page code (copy_in_netdnas/pagealloc.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/types_5.h"
 
 #define NULL 0
@@ -46,9 +45,7 @@ void func_006B01C8(PageSpan *span); /* phkmalloc's ifree: gives memory back to t
 
 /* Takes `pages` fresh pages from the top of the part of the pool used so far. Out: where they start, or 0 when the
    pool's memory or its page table is full. malloc_pages calls it when no free run is big enough.
-   Name: from phkmalloc (FreeBSD's malloc.c), the same routine, with a fixed area end in place of the system's brk.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from phkmalloc (FreeBSD's malloc.c), the same routine, with a fixed area end in place of the system's brk. */
 u32 map_pages(u32 pages) {
     u32 old = malloc_brk;
     u32 top = old + (pages << malloc_pageshift); /* the new top: `pages` pages, turned into bytes, higher */
@@ -67,9 +64,7 @@ u32 map_pages(u32 pages) {
 /* Hands out whole pages for a request of `size` bytes: from the first free run big enough, otherwise fresh pages from
    map_pages. Out: where the pages start, or 0 when there are none. imalloc (func_006AF928) calls it for requests over
    half a page; malloc_make_chunks calls it for a page to cut up.
-   Name: from phkmalloc (FreeBSD's malloc.c), the same routine with running totals added.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from phkmalloc (FreeBSD's malloc.c), the same routine with running totals added. */
 u32 malloc_pages(u32 size) {
     PageSpan *span;
     PageSpan *used = NULL;
@@ -167,9 +162,7 @@ void *func_006AF928(u32 size); /* phkmalloc's imalloc: hands out memory of any s
    header records which blocks are free, one bit each. In: `shift`, the block size as a power of two. Out: 1, or 0 when
    there is no memory. malloc_bytes calls it when no page of that size has a free block; the compiler builds it into
    malloc_bytes, so it has no address of its own.
-   Name: from phkmalloc (FreeBSD's malloc.c), the same routine.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from phkmalloc (FreeBSD's malloc.c), the same routine. */
 static inline s32 malloc_make_chunks(s32 shift) {
     Slab *slab;
     u32 page;
@@ -229,9 +222,7 @@ static inline s32 malloc_make_chunks(s32 shift) {
 /* Hands out a small block from this memory pool: the smallest power-of-two size, at least 16 bytes, that holds the
    request. In: `size`, in bytes. Out: the block, or 0 when there is no memory. imalloc (func_006AF928) calls it for
    requests of half a page or less.
-   Name: from phkmalloc (FreeBSD's malloc.c), the same routine with the running total added.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from phkmalloc (FreeBSD's malloc.c), the same routine with the running total added. */
 u32 malloc_bytes(u32 size) {
     u32 shift;
     u32 n;

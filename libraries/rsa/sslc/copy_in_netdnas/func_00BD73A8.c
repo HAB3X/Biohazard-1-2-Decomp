@@ -14,8 +14,7 @@
    - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
      read it.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define D_00758A80 f2_D_00744880
@@ -45,9 +44,7 @@ extern EVP_MD *D_00758A80[2];           /* digests by index; filled in at run ti
    scrambling (which takes the do-nothing method); 0x20000 MD5, 0x40000 SHA-1 (SSLeay's numbers). Each mark picks an
    entry of the library's tables of methods. Out: 1 when both methods are there, 0 when not.
    Likely library name: ssl_cipher_get_evp (SSLeay's ssl_ciph.c function, with the same marks).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BD73A8.c func_00BD73A8
 int func_00706FC0(SSL_CIPHER *c, EVP_CIPHER **enc, EVP_MD **md) {
     int i;

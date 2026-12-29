@@ -1,28 +1,24 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_ctx_code2.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_ctx_code.c).
-   OP_CTX_code: scans a coder program once, building its label table and allocating its registers.
-   It runs when the game opens a secure connection (a scrambled link to its online servers).
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   OP_CTX_code: scans a coder program once, building its label table and allocating its marks.
+   It runs when the game opens a secure connection (a scrambled link to its online servers). */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 #include "rcom/r_com.h"
 
-/* Loads a script into a runner: goes through its steps once to count the registers it uses and to note where each label
-   (a place a jump can go to) is, so jumps can find them. Step 146 carries one extra word after it, which this pass
-   skips. (A script is a list of steps the library's packer runs to write or read keys and certificates in their
-   standard packed form. Registers are the script runner's numbered slots for values; the present item is the packed
-   value the script is at.) Out: 0, or an error.
+/* Loads a script into a runner: goes through its steps once to count the marks it uses (places in the tree of packed
+   values that steps 16 to 19, op_mark, remember) and to note where each label (a place a jump can go to) is, so jumps
+   can find them. Step 146 carries one extra word after it, which this pass skips. (A script is a list of steps the
+   library's packer runs to write or read keys and certificates in their standard packed form.) Out: always 0.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/op_ctx_code.c OP_CTX_code
 #line 15
 
 int OP_CTX_code(OpCtx *ctx, unsigned long *code) {
-    int maxReg = 0;
+    int maxMark = 0;
     unsigned long word;
     int cursor = 0;
     int status = 0;
@@ -31,7 +27,7 @@ int OP_CTX_code(OpCtx *ctx, unsigned long *code) {
     int operand2;
     int operand3;
     int label;
-    int reg;
+    int mark;
     int j;
     int cap = 0;
     int highWater = 0;
@@ -62,14 +58,14 @@ int OP_CTX_code(OpCtx *ctx, unsigned long *code) {
         operand2 = 0;
         operand1 = 0;
         label = -1;
-        reg = -1;
+        mark = -1;
 
         switch (word & 0xff) {
         case 16:
         case 17:
         case 18:
         case 19:
-            reg = (int)((word >> 16) & 0xffff);
+            mark = (int)((word >> 16) & 0xffff);
             break;
         case 32:
             label = (int)((word >> 16) & 0xffff);
@@ -97,8 +93,8 @@ int OP_CTX_code(OpCtx *ctx, unsigned long *code) {
                 highWater = label + 1;
             }
         }
-        if (reg > maxReg) {
-            maxReg = reg;
+        if (mark > maxMark) {
+            maxMark = mark;
         }
     }
 
@@ -108,14 +104,14 @@ int OP_CTX_code(OpCtx *ctx, unsigned long *code) {
     }
     ctx->labels = labels;
     labels = 0;
-    maxReg = maxReg + 1;
-    ctx->markCount = maxReg;
-    if (maxReg > 0) {
+    maxMark = maxMark + 1;
+    ctx->markCount = maxMark;
+    if (maxMark > 0) {
         if (ctx->marks != 0) {
             R_free(ctx->marks);
         }
-        ctx->marks = (int *)R_malloc(maxReg * 4);
-        memset(ctx->marks, 0, maxReg * 4);
+        ctx->marks = (int *)R_malloc(maxMark * 4);
+        memset(ctx->marks, 0, maxMark * 4);
     } else {
         ctx->marks = 0;
     }

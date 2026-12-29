@@ -1,10 +1,7 @@
 /* FILE 2 ONLY | game > partner ai > using_items_f2.c */
 /* SINGLE.BIN, File 2 only, the computer-controlled partners offline: four item choices File 2 added. Which room items
    a partner may pick up, putting burst rounds back in a grenade launcher, which item to bring the player (goal 12),
-   and which lockpick Alyssa uses on a lock.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   and which lockpick Alyssa uses on a lock. */
 #include "partner_ai_file2.h"
 #include "game_partner_ai_decls.h"
 #include "using_items_f2_decls.h"
@@ -22,10 +19,7 @@ typedef struct {
 /* Whether a partner may pick up room item e. Answers 0 for an item nobody holds whose "partners leave it" byte (byte
    0x16 of its item info) is set, and, in End of the Road (scenario 6), for an item lying in the room at item place
    84 (0x54, one item spot of that scenario; which one is not named yet); 1 otherwise. Asked for each item on the
-   floor when the partner looks for one to take (picking_up_items.c).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   floor when the partner looks for one to take (picking_up_items.c). */
 s32 can_partner_use_item_entry(void *o, ItemEnt *e) {
     if (e->unk28 == 0) {
         if (ItemSlot_GetInfo(e->unk2)->unk16 != 0) {
@@ -44,10 +38,7 @@ s32 can_partner_use_item_entry(void *o, ItemEnt *e) {
    holds flame, acid, extinguisher or gas rounds (items 24 to 27) is combined with the first Burst Grenade rounds it
    carries (item 0x101). Runs when the partner looks over its items (service_inventory_combinations, request 2).
    @bug: the search through the round kinds 0x101 to 0x105 always stops at the first (its counter starts at 0, which
-   is always below the count), so only Burst rounds are ever tried.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   is always below the count), so only Burst rounds are ever tried. */
 void load_partner_carried_items(DrawObjFull *o) {
     s32 i;
     u8 it;
@@ -76,15 +67,12 @@ void load_partner_carried_items(DrawObjFull *o) {
 }
 
 /* Which item the partner brings the player for goal 12 (Partner_ChooseGoal, by chance). When its level with the
-   player is 2 (File 2's inDanger byte, set once at the start from the two characters, choosing_a_goal_f2.c),
+   player is 2 (File 2's f2_pairLevel byte, set once at the start from the two characters, choosing_a_goal_f2.c),
    choose_partner_item_for_lead picks first. Otherwise, of its items other than the one in hand and the characters'
    own things (item numbers from 0x190 up), the one with
    the highest rank number (get_single_inventory_priority_byte: a lower rank is better, so the one it needs least;
-   the last of equals). Answers its item, or 0 for none.
-   Name: worked out from what it does (the item is given to the player, not loaded).
-   Games: File 2 only.
-   Versions: Japanese. */
-u8 choose_partner_item_to_load(DrawObjFull *o) {
+   the last of equals). Answers its item, or 0 for none. */
+u8 Partner_ChooseItemToBring(DrawObjFull *o) {
     u8 r = 0;
     s32 n;
     u8 it;
@@ -110,7 +98,7 @@ u8 choose_partner_item_to_load(DrawObjFull *o) {
             slots[i] = 0;
         }
     }
-    if (o->inDanger == 2) {
+    if (o->f2_pairLevel == 2) {
         r = choose_partner_item_for_lead(o, slots, n);
     }
     /* Else the one it ranks lowest. */
@@ -137,9 +125,7 @@ u8 choose_partner_item_to_load(DrawObjFull *o) {
    picks a column of the lockpick table for the difficulty (D_00725530): four rows, one per lockpick (I, S, W, P:
    items 0x19E to 0x1A1). The row with
    the highest value wins (the first of equals). Answers her item of that lockpick, or 0 when she has none (or no
-   zone).
-   Games: File 2 only.
-   Versions: Japanese. */
+   zone). */
 s32 func_007EE0E0(DrawObjFull *o, u8 *p) {
     u32 i;
     s32 who;

@@ -6,8 +6,7 @@
    File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB48D0.c.
    Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways). Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -27,9 +26,7 @@ M2C_UNK R_free(s32 *);
 
 /* Wipes and frees a fingerprint working record.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called by HMAC_new, HMAC_free and 5 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by HMAC_new, HMAC_free and 5 more. */
 // src: PES6 src/overlays/https/func_00BB48D0.c func_00BB48D0
 void EVP_MD_CTX_free(s32 *ctx) {
     s32 *mdData;

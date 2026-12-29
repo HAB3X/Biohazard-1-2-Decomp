@@ -22,11 +22,7 @@
 #include "switch_run_motion_f1_decls.h"
 
 
-/* Runs switch i's animation: its matrix is its model's, turned or moved by the keyframed
-   value as its kind (unkA) says, once or twice a frame (gOptions.unkC).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Adds by to base. match: a function, so that the two numbers of the sum keep their order. */
 static inline f32 Offset(f32 base, f32 by) { return base + by; }
 /* Moves one of the room's switches (a door, a lift) a frame along its curve.
 
@@ -37,10 +33,7 @@ static inline f32 Offset(f32 base, f32 by) { return base + by; }
 
    Pieces (runStep): 0 still, nothing to do; 1 starting: go back to the first key and frame, then on as 2;
    2 running. How the value moves it (moveKind): 0 turns it about the up-down line; 1 slides it sideways (its own
-   left-right); 2 lifts it; 3 slides it forwards. On half-rate play (gOptions.halfRate) it moves twice a frame.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   left-right); 2 lifts it; 3 slides it forwards. On half-rate play (gOptions.halfRate) it moves twice a frame. */
 void Switch_RunMotion(u8 i) {
     SwitchKey *k;
     SwitchEv *ev;

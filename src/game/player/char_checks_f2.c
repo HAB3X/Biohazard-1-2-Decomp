@@ -18,7 +18,7 @@ u8 Char_GetSideOfRange(Thing *t, DrawObjFull *to, u32 width) {
     }
     switch (to->type) {
     case ACTOR_TYPE_PLAYER:
-        angle = Enemy_GetPlayerAngleOrOverride(t, (s8)to->kind);
+        angle = Enemy_GetPlayerAngleOrKept(t, (s8)to->kind);
         break;
     case ACTOR_TYPE_NPC:
         angle = Enemy_GetNpcAngleOrKept(t, (s8)to->kind);
@@ -48,7 +48,7 @@ s32 Char_StepStandingReady(ActorF2 *o) {
     if (o->act[1] == 0x13) {
         switch (o->act[2]) {
         case 2:
-            if (o->motionTracks < 4.0f) {
+            if (o->motionFrame < 4.0f) {
                 if (!(o->unkF90 & 0x20)) {
                     o->act[2] = 4;
                     Char_SendUpdate(o, 1);

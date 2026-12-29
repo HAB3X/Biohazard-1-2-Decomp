@@ -29,15 +29,15 @@ typedef struct {
 extern u8 gFrameStep;
 extern Thing *gCaterpillarTarget;     /* its target */
 extern s8 D_24B1DC;         /* its route's group */
-extern f32 D_24B1EC;        /* how far its goal is: x */
-extern f32 D_24B1E8;        /* z */
+extern f32 gGoalGapX;        /* how far its goal is: x */
+extern f32 gGoalGapZ;        /* z */
 extern f32 gCaterpillarGoalDistance;        /* both */
 extern s16 gCaterpillarWaits[4];
 extern s16 gCaterpillarChaseMotion[];
 
 void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 s32 Caterpillar_WaitIfNotRoomOwner();
-s32 Caterpillar_ChooseMoveFromTable2(ActorF2 *a);
+s32 Caterpillar_ChooseAttack(ActorF2 *a);
 s32 Caterpillar_ShouldDropTarget(ActorF2 *a);
 s32 Caterpillar_IsPlayerNearAfterFrame(ActorF2 *a, f32 frame);
 s32 Caterpillar_CanKeepTarget(ActorF2 *a);
@@ -51,7 +51,7 @@ s8 Nav_NeighbourToward(f32 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
 s8 Nav_NextPointInSight(u8 *o, s32 unused, f32 *out, f32 *a, f32 *b);
 void Actor_ClearTrackRestartMarks(Actor *o);
 void or_primary_motion_track_flags_82(DrawObjFull *o);
-void Sound_StartFromBank();
+void Attack_StartFromList();
 f32 Math_SafeSqrt(f32 x);
 
 #endif

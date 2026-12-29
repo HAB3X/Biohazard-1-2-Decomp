@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan4.c */
 /* CRI Sofdec stream splitter: seeking, and how many streams were joined.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sfmps_SetCustomPketLen(SfdPly *hn);
@@ -14,9 +13,7 @@ SfdRecSys *sfmps_GetHd(SfdPly *hn);
    own headers, the first tracks' numbers and the starting times. With no jump record, or one not yet marked finished
    (valid), it does nothing. Out: 0, or an error.
    Runs from SFD_Seek, which nothing in either game calls.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmps.c SFMPS_Seek
 int SFMPS_Seek(SfdPly *hn) {
     SfdRecSys *rec = sfmps_GetHd(hn);
@@ -47,8 +44,7 @@ int SFMPS_Seek(SfdPly *hn) {
 /* Gives how many files joined end to end the splitter has gone through so far (counted by sfmps_Concat).
    Runs while a movie plays (sfmps_GetHd, sfhds_GetHd).
    Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games; File 2 also has its own copy in sfd_mps_f2.c.
-   Versions: Japanese. */
+   Games: Both games; File 2 also has its own copy in sfd_mps_f2.c. */
 // src: DW4 src/cri/sfmps.c SFMPS_GetConcatCnt
 int SFMPS_GetConcatCnt(void *sfd) {
     SfdPly *hn = sfd;

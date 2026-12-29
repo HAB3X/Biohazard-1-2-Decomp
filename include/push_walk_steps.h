@@ -11,7 +11,7 @@ s16 get_shorter_turn_direction(s16 from, s16 to);
 f32 flAbs(f32 x);
 extern f32 kOnePointTwo;
 #ifdef VERSION_F2
-extern f32 D_002492A4;      /* 0.6: below it the slowest walk with the weapon up */
+extern f32 gSwellFullRed;      /* 0.6: below it the slowest walk with the weapon up */
 extern u32 gWeapons[][0x11];
 #endif
 

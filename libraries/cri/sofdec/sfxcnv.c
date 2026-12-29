@@ -2,13 +2,10 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfxcnv.c */
 /* CRI SFX: a brightness table.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxcnv.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 /* Builds a 256-entry brightness table that squeezes the television brightness range (16 to 235) into 0 to 128: 0
    below, a ramp between, 128 above.
-   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it. */
 // src: DW4 src/cri/sfxcnv.c SFXCNV_MakeCcirFromY
 void SFXCNV_MakeCcirFromY(unsigned char *t) {
     int i;

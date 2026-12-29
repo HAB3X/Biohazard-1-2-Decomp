@@ -4,8 +4,7 @@
    does not link (the code is the library's own, as open-bn has it; the #defines give File 2's names). Packing (BER or
    DER, the standard way) writes each value as a kind number, its length, then its bytes; unpacking reads it back. A
    memory pool is the list of memory blocks one job takes, so all of them can be given back together. The words these
-   comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   comments use are explained in libraries/README.md. */
 
 #define ASN_DecodeAny f2_func_00709488
 #define B_MemoryPoolAdoptData f2_func_0070B908
@@ -20,37 +19,29 @@
 
 // src: OPENBN ref/rcom-1.1.0 ASN_DecodeAny
 /* Unpacks one value from the bytes given and checks its kind number is the one the caller expects. Out: 0, with the
-   value's bytes (their place and length) in the caller's space; or the wrong-data error when the kind differs or is not
-   known; or the unpacker's error.
+   value's bytes (their place and length) in the caller's space; or the wrong-data error when the kind differs or the
+   value is an open-ended container (total size 0); or the unpacker's error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs during the DNAS check. */
 int ASN_DecodeAny(unsigned int type, unsigned char *data, unsigned int len, ITEM *out)
 {
-    unsigned int recognized;
+    unsigned int totalLen;
     unsigned int decodedType;
     unsigned int extraCount;
     int status;
 
-    status = _A_DecodeType(&recognized, &decodedType, &extraCount, out, data, len);
+    status = _A_DecodeType(&totalLen, &decodedType, &extraCount, out, data, len);
     if (status != 0)
         return status;
-    if (decodedType != type)
-        goto bad;
-    if (recognized == 0) {
-bad:
+    if (decodedType != type || totalLen == 0)
         return BER_ERR_INPUT_DATA;
-    }
     return 0;
 }
 
 /* Takes a block of memory of the given size in bytes, puts it on a memory pool's list (so it is given back when the
    pool is freed), and copies the given data into it. Out: 0, or the out-of-memory error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolAllocAndCopy
 int B_MemoryPoolAllocAndCopy(BsafeMemoryPool *pool, void **outPtr, const void *src, unsigned int size)
 {
@@ -66,9 +57,7 @@ int B_MemoryPoolAllocAndCopy(BsafeMemoryPool *pool, void **outPtr, const void *s
    When the list cannot grow, the block is wiped to zeros and given back here, and the caller's note of it is cleared.
    Out: 0, or the out-of-memory error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs during the DNAS check. */
 int B_MemoryPoolAdoptData(BsafeMemoryPool *pool, void **pData, unsigned int size)
 {
     int status;

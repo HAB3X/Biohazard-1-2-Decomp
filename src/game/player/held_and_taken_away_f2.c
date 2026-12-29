@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > player > held_and_taken_away_f2.c */
-/* A character caught by an enemy that takes it away (action 5, step 22 of File 2).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* A character caught by an enemy that takes it away (action 5, step 22 of File 2). */
 
 #include "grabbed.h"
 #include "game.h"
@@ -30,7 +27,6 @@
    Runs every frame while the character is in action 5, step 22 (entry 22 of File 2's paired-motion table
    D_0071EA20, the table File 2 runs for a character held by an enemy); you see it hurt in the enemy's hold and then
    vanish into it. Which enemy starts this step is not traced yet. In: o, the character. Out: nothing.
-   Name: worked out from what it does.
 
    Pieces (act[2]):
      0        pairs with the enemy and stands at (-50, 0, 440) game units from it, in its own directions
@@ -47,10 +43,7 @@
    hurt, 3 getting free. Frames: 30 a second; a count halved under gOptions.halfRate is given in sixtieths of a
    second; 0x8000 is half a turn.
 
-   How the games differ: File 1's table (D_006DD850) has 22 entries; there is no step 22.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's table (D_006DD850) has 22 entries; there is no step 22. */
 void Char_HeldAndTakenAway(DrawObjFull *o) {
     Vec3 from;
     Vec3 to;

@@ -2,9 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > network settings > net_name_display.c */
 /* NETWK.BIN: draws one of the texts on the network settings screens (the connection's name, the user ID, the progress
    and so on). The function sits among network_screens.c's, but only compiler build 3.0.3 gives the game's code for it
-   (that file needs 3.0b52), so it has its own file.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (that file needs 3.0b52), so it has its own file. */
 #include "common.h"
 #include "netwk_ver.h"
 #include "capcom/types_4.h"
@@ -32,10 +30,7 @@
 
    How the games differ: File 2 draws nothing for kinds 9 to 11.
 
-   Code note: the password's length is cut to a 16-bit number as it is read, as the original does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Code note: the password's length is cut to a 16-bit number as it is read, as the original does. */
 // src: MH1 src/main/net/netname01.c Net_disp_net_name (mh1-xbox, MIT), with Outbreak's texts and font calls
 void Net_disp_net_name(u32 kind) {
     char name[20];
@@ -139,7 +134,5 @@ char gNetNamePercentFmt[] = "%3d";                         /* the progress */
 char gNetNamePercentSign[] = "\x81\x93";                   /* the full-width percent sign after it */
 char gNetNameErrorFmt[] = "\x83\x47\x83\x89\x81\x5B: %d";  /* "eraa: %d", the error number */
 #ifndef VERSION_F2
-/* Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
 char gNetNamePostDot[] = ".";                              /* after the code's first letter */
 #endif

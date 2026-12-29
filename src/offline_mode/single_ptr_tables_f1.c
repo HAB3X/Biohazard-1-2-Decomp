@@ -22,7 +22,7 @@ u32 D_00839240[16] = {
     (u32)single_actor_goal_zero_returns_zero, (u32)run_single_actor_timed_local_wander_goal,
     (u32)func_00823FF0, (u32)run_reference_offset_follow_goal, (u32)run_room_wander_follow_goal,
     (u32)goal5_target_policy_adapter, (u32)Partner_GoalReset,
-    (u32)Partner_GoalUseItemA, (u32)run_single_actor_goal_eight_action_five,
+    (u32)Partner_GoalPickUpItem, (u32)run_single_actor_goal_eight_action_five,
     (u32)run_single_actor_goal_nine_action_six, (u32)Partner_StepFollowFirstPlayer, (u32)Partner_TakeOfferedItem,
     (u32)run_owned_item_reference_goal, (u32)run_flag8_reference_nav_goal, (u32)Partner_StepWhileDown,
     (u32)run_char_reference_item_goal,
@@ -31,13 +31,13 @@ u32 D_00839240[16] = {
 void (*D_00839460[12])() = {
     single_actor_idle_action_noop, turn_actor_toward_reference_actor,
     dispatch_single_waypoint_action, Partner_RunMoveReason,
-    run_single_actor_request_669340, Partner_StepUseItem,
+    Partner_StepPickUpItem, Partner_StepUseItem,
     Partner_StepCombineItem, maintain_reference_interaction,
-    request_reference_facing_669340, request_reference_facing_669270,
-    run_single_reference_request_6694c0, NULL,
+    Partner_StepTakeItem, Partner_StepOfferItem,
+    Partner_StepUseItemOnPlayer, NULL,
 };
 
-void (*D_00839490[16])() = {
+void (*gPartnerMoveWays[16])() = {
     steer_single_waypoint_default_action, run_waypoint_actions_1_2_8_9,
     run_waypoint_actions_1_2_8_9, run_waypoint_region_actions_3_4,
     run_waypoint_region_actions_3_4, run_waypoint_condition_action_5,
@@ -50,7 +50,7 @@ void (*D_00839490[16])() = {
 void (*D_008394D0[12])() = {
     reset_single_actor_action_to_zero, reset_single_actor_action_to_zero,
     advance_off_room_waypoint_timer, reset_single_actor_action_to_zero,
-    run_single_off_room_request_824120, Partner_StepEquipItem,
+    Partner_StepPickUpOffScreen, Partner_StepEquipItem,
     Partner_StepReload, reset_single_actor_action_to_zero,
     reset_single_actor_action_to_zero, reset_single_actor_action_to_zero,
     reset_single_actor_action_to_zero, NULL,

@@ -20,13 +20,13 @@
     }
 
 /* Fills the cells of a player's page with the items carried: the name of the character, each item with its picture,
-   and where the cursor starts. Someone who has left shows what was kept of them.
+   how many cells there are, and which item is in hand. Someone who has left shows what was kept of them.
    File 2 only. */
 void Menu_LoadPlayerItems(UiScreen *s, s32 player, s32 a) {
     s32 n;
     ItemInfo *info;
-    u16 *cursor;
-    u16 *cursor2;
+    s16 *handOut;
+    s16 *handOut2;
     ItemCarrier *p;
     InvCell *c;
 
@@ -42,11 +42,11 @@ void Menu_LoadPlayerItems(UiScreen *s, s32 player, s32 a) {
         strcpy(gUiScreen->names[player], get_alternate_character_name(n));
     }
     c = s->items[player];
-    ((s16 *)s->storageCursor)[player] = -1;
+    s->handItem[player] = -1;
     if (player != D_4912BD[0] && (p->flags & 0x70)) {
         gPlayerItemsHidden[player] = 1;
-        gUiScreen->itemCursor[player] = 8;
-        for (n = 0; n < gUiScreen->itemCursor[player]; n++, c++) {
+        gUiScreen->itemCount[player] = 8;
+        for (n = 0; n < gUiScreen->itemCount[player]; n++, c++) {
             c->present = gWorldState.kept[player][n] != 0;
             if (c->present == 0) {
                 memset(c, 0, sizeof(InvCell));
@@ -58,9 +58,9 @@ void Menu_LoadPlayerItems(UiScreen *s, s32 player, s32 a) {
     } else {
         gPlayerItemsHidden[player] = 0;
         if (player != D_4912BD[0] && p->character == 6) {
-            gUiScreen->itemCursor[player] = 8;
-            cursor = &s->storageCursor[player];
-            for (n = 0; n < gUiScreen->itemCursor[player]; n++, c++) {
+            gUiScreen->itemCount[player] = 8;
+            handOut = &s->handItem[player];
+            for (n = 0; n < gUiScreen->itemCount[player]; n++, c++) {
                 if (n < 4) {
                     c->present = p->slots[n] != 0;
                 } else {
@@ -74,19 +74,19 @@ void Menu_LoadPlayerItems(UiScreen *s, s32 player, s32 a) {
                     } else {
                         c->itemId = p->slots[n + 1];
                     }
-                    FILL_CELL(c, if (c->itemId == p->inHand) { *cursor = p->inHand; })
+                    FILL_CELL(c, if (c->itemId == p->inHand) { *handOut = p->inHand; })
                 }
             }
         } else {
-            gUiScreen->itemCursor[player] = 4;
-            cursor2 = &s->storageCursor[player];
-            for (n = 0; n < gUiScreen->itemCursor[player]; n++, c++) {
+            gUiScreen->itemCount[player] = 4;
+            handOut2 = &s->handItem[player];
+            for (n = 0; n < gUiScreen->itemCount[player]; n++, c++) {
                 c->present = p->slots[n] != 0;
                 if (c->present == 0) {
                     memset(c, 0, sizeof(InvCell));
                 } else {
                     c->itemId = p->slots[n];
-                    FILL_CELL(c, if (c->itemId == p->inHand) { *cursor2 = p->inHand; })
+                    FILL_CELL(c, if (c->itemId == p->inHand) { *handOut2 = p->inHand; })
                 }
             }
         }

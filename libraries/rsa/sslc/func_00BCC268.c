@@ -7,8 +7,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCC268.c.
    Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways); SSL, TLS,
    handshake: the agreed way two computers set up a scrambled link; the opening exchange of keys and certificates is the
-   handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md. */
 
 #include "http/m2c.h"
 #include "http/ssl_lifetime.h"
@@ -25,9 +24,7 @@ M2C_UNK R_free(s32 *);
 
 /* Frees a connection's SSL 3 state: its read and write areas, temporary keys, fingerprints and the state record.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by tlsv1_base_method.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by tlsv1_base_method. */
 // src: PES6 src/overlays/https/func_00BCC268.c func_00BCC268
 void ssl3_free(SSL *ssl) {
     s32 *bufferC8;

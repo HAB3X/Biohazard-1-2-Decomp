@@ -7,12 +7,9 @@
    priority wins. A camera is one of nine types:
         1     fixed: it stands still and looks at one point
         2 to 7, 9   on a rail: the eye slides between two points as the player moves from one end of the zone to the
-              other. What it looks at depends on the type (see RoomCam_SetRail)
+              other (type 3 keeps the eye still). What it looks at depends on the type (see RoomCam_SetRail)
         8     a path: several cameras chained end to end; eye and target follow curves along the whole chain
-   The last two functions drive the camera during a "message" scene (a short scripted scene), from key frames.
-
-   Games: Both games.
-   Versions: Japanese. */
+   The last two functions drive the camera during a "message" scene (a short scripted scene), from key frames. */
 
 #include "common.h"
 #include "game.h"
@@ -39,12 +36,12 @@ typedef struct {
     s32 pts[4][2][3];   /* 0x084: four pairs of points */
     u8 parts[0x10];     /* 0x0E4: the room parts shown from it */
     s32 light;          /* 0x0F4 */
-    s32 unkF8;          /* 0x0F8 */
+    s32 pathStart;      /* 0x0F8: RoomCam.pathStart */
     s32 prev;           /* 0x0FC */
     s32 next;           /* 0x100 */
-    f32 unk104[3];      /* 0x104 */
-    f32 unk110[3];      /* 0x110 */
-    u8 unk11C[8];       /* 0x11C */
+    f32 eyeBend[3];     /* 0x104: RoomCam.eyeBend */
+    f32 targetBend[3];  /* 0x110: RoomCam.targetBend */
+    u8 shownEffects[8]; /* 0x11C: RoomCam.shownEffects */
     s32 switches;       /* 0x124 */
     s32 unk128;         /* 0x128 */
     s32 priority;       /* 0x12C */
@@ -67,20 +64,20 @@ typedef struct {
    that face points and keeps one point on it (face number k), then copies the player's place, raised by 10 game
    units, ready for the test. The last two arguments say where the first corner's height and the raised height go. */
 #define CAM_FACE(k, a, b, c_, ydst, pyexpr)                                                 \
-    t[0].x = c->zone[a][0];                                                                \
+    corner[0].x = c->zone[a][0];                                                                \
     (ydst) = c->zone[a][1];                                                                \
-    t[0].z = c->zone[a][2];                                                                \
-    t[1].x = c->zone[b][0];                                                                \
-    t[1].y = c->zone[b][1];                                                                \
-    t[1].z = c->zone[b][2];                                                                \
-    t[2].x = c->zone[c_][0];                                                               \
-    t[2].y = c->zone[c_][1];                                                               \
-    t[2].z = c->zone[c_][2];                                                               \
-    if (UnitNormalVectorCCW(&t[0].x, &t[1].x, &t[2].x, n[k]) == 0) {                        \
+    corner[0].z = c->zone[a][2];                                                                \
+    corner[1].x = c->zone[b][0];                                                                \
+    corner[1].y = c->zone[b][1];                                                                \
+    corner[1].z = c->zone[b][2];                                                                \
+    corner[2].x = c->zone[c_][0];                                                               \
+    corner[2].y = c->zone[c_][1];                                                               \
+    corner[2].z = c->zone[c_][2];                                                               \
+    if (UnitNormalVectorCCW(&corner[0].x, &corner[1].x, &corner[2].x, normal[k]) == 0) {                        \
         return 0;                                                                           \
     }                                                                                       \
-    q[k] = t[0];                                                                            \
-    pt = *(CamVec *)p->pos;                                                                 \
+    onFace[k] = corner[0];                                                                            \
+    place = *(CamVec *)p->pos;                                                                 \
     (pyexpr) += 10.0f
 
 /* The game's view matrix and camera settings together, so both can be copied at once (16 bytes at a time). */
@@ -108,11 +105,7 @@ void RoomCam_SetPath(RoomCam *c);
    When the game runs it: when a room is loaded.
    In: f, the camera file. Out: nothing; gRoomCameras holds every camera, none of them switched on yet.
 
-   How the games differ: File 2 also starts with "no camera chosen" (cur 0xFF).
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also starts with no camera forced by a script (forced 0xFF). */
 void RoomCam_Load(RoomCamFile *f) {
     u16 n;
     u16 i;
@@ -130,17 +123,16 @@ void RoomCam_Load(RoomCamFile *f) {
     /* Start clean: no camera chosen yet, and the player this machine plays is the one the cameras follow. */
     memset(t, 0, sizeof(RoomCams));
     n = f->count;
-    /* Switch camera choosing on (RoomCam_ChooseAndUpdate does nothing while the first value is 0). The number of the
-       camera in use last frame starts as 0xFF, none. The third value starts at 0, and a number is set to 80.0; nothing
-       in this file reads either, and what does is not known yet. */
-    gRoomCameras.unk0 = 1;
+    /* Switch camera choosing on (RoomCam_ChooseAndUpdate does nothing while ready is 0), with no camera in use yet.
+       What the 80.0 is for is not known. */
+    gRoomCameras.ready = 1;
     gRoomCameras.playerNo = gGame.playerNo;
-    gRoomCameras.unk2 = 0;
+    gRoomCameras.step = 0;
     gRoomCameras.count = n;
-    gRoomCameras.unk3 = 0xFF;
+    gRoomCameras.now = 0xFF;
     gRoomCameras.unk28 = 80.0f;
 #ifdef VERSION_F2
-    gRoomCameras.cur = 0xFF;
+    gRoomCameras.forced = 0xFF;
 #endif
     gRoomCameras.sameFrames = 0;
     gRoomCameras.lastCam = 0;
@@ -148,8 +140,8 @@ void RoomCam_Load(RoomCamFile *f) {
     gRoomCameras.ratio0Eased = 0;
     gRoomCameras.ratio1 = 0;
     gRoomCameras.ratio1Eased = 0;
-    gRoomCameras.unk6 = 0;
-    gRoomCameras.unk25 = 0;
+    gRoomCameras.forcedTime = 0;
+    gRoomCameras.view = 0;
     /* Copy each camera of a known type (1 to 9) out of the file: its angles, zoom, zone corners, its four pairs of
        points, the room parts it shows, its light and its priority. */
     for (off = f->offs, i = 0; i < n; i++, off++) {
@@ -176,7 +168,7 @@ void RoomCam_Load(RoomCamFile *f) {
             t->cams[i].light = d->light;
             t->cams[i].priority = d->priority;
             memcpy(t->cams[i].parts, d->parts, 0x10);
-            memcpy(t->cams[i].unk188, d->unk11C, 8);
+            memcpy(t->cams[i].shownEffects, d->shownEffects, 8);
             t->cams[i].switches = d->switches;
             t->cams[i].unk194 = d->unk128;
             for (j = 0; j < 8; j++) {
@@ -209,12 +201,12 @@ void RoomCam_Load(RoomCamFile *f) {
             }
             t->cams[i].len3 = flvecCalcDistance(v[0], v[1]);
             RoomCam_BuildZoneEdges(&t->cams[i], 1);
-            t->cams[i].unk164 = d->unkF8;
+            t->cams[i].pathStart = d->pathStart;
             t->cams[i].prev = d->prev;
             t->cams[i].next = d->next;
             for (j = 0; j < 3; j++) {
-                t->cams[i].unk168[j] = d->unk104[j];
-                t->cams[i].unk174[j] = d->unk110[j];
+                t->cams[i].eyeBend[j] = d->eyeBend[j];
+                t->cams[i].targetBend[j] = d->targetBend[j];
             }
             break;
         }
@@ -237,7 +229,7 @@ void RoomCam_Load(RoomCamFile *f) {
             c = &t->cams[p->next];
             at = t->cams[c->prev].next;
             t->cams[p->next].head = head;
-            c->pathPos = c->unk164;
+            c->pathPos = c->pathStart;
             p = c;
         }
     }
@@ -254,39 +246,36 @@ void RoomCam_Load(RoomCamFile *f) {
    box's top four, 4-7 the four below them). The camera's endCorners word picks the row: its lowest two bits for end 0
    (first table), the two bits at bit 16 for end 1 (second table). The second and fourth number of a row are stored as
    4-7, so 4 is taken off to reach the matching top corner. Only each corner's across (x) and depth (z) are used: the
-   height is set to 0, so all four points lie on the floor.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   height is set to 0, so all four points lie on the floor. */
 void RoomCam_BuildZoneEdges(RoomCam *c, s32 which) {
     f32 *q;
     f32 n[4];
     f32 p[4][3];
 
     if (which == 0) {
-        p[0][0] = c->zone[D_006D6CD0[c->endCorners & 3][0]][0];
-        p[0][2] = c->zone[D_006D6CD0[c->endCorners & 3][0]][2];
-        p[1][0] = c->zone[D_006D6CD0[c->endCorners & 3][1] - 4][0];
-        p[1][2] = c->zone[D_006D6CD0[c->endCorners & 3][1] - 4][2];
-        p[2][0] = c->zone[D_006D6CD0[c->endCorners & 3][2]][0];
-        p[2][2] = c->zone[D_006D6CD0[c->endCorners & 3][2]][2];
-        p[3][0] = c->zone[D_006D6CD0[c->endCorners & 3][3] - 4][0];
-        p[3][2] = c->zone[D_006D6CD0[c->endCorners & 3][3] - 4][2];
+        p[0][0] = c->zone[gCamEnd0Corners[c->endCorners & 3][0]][0];
+        p[0][2] = c->zone[gCamEnd0Corners[c->endCorners & 3][0]][2];
+        p[1][0] = c->zone[gCamEnd0Corners[c->endCorners & 3][1] - 4][0];
+        p[1][2] = c->zone[gCamEnd0Corners[c->endCorners & 3][1] - 4][2];
+        p[2][0] = c->zone[gCamEnd0Corners[c->endCorners & 3][2]][0];
+        p[2][2] = c->zone[gCamEnd0Corners[c->endCorners & 3][2]][2];
+        p[3][0] = c->zone[gCamEnd0Corners[c->endCorners & 3][3] - 4][0];
+        p[3][2] = c->zone[gCamEnd0Corners[c->endCorners & 3][3] - 4][2];
     } else {
-        p[0][0] = c->zone[D_006D6CE0[(c->endCorners >> 16) & 3][0]][0];
-        p[0][2] = c->zone[D_006D6CE0[(c->endCorners >> 16) & 3][0]][2];
-        p[1][0] = c->zone[D_006D6CE0[(c->endCorners >> 16) & 3][1] - 4][0];
-        p[1][2] = c->zone[D_006D6CE0[(c->endCorners >> 16) & 3][1] - 4][2];
-        p[2][0] = c->zone[D_006D6CE0[(c->endCorners >> 16) & 3][2]][0];
-        p[2][2] = c->zone[D_006D6CE0[(c->endCorners >> 16) & 3][2]][2];
-        p[3][0] = c->zone[D_006D6CE0[(c->endCorners >> 16) & 3][3] - 4][0];
-        p[3][2] = c->zone[D_006D6CE0[(c->endCorners >> 16) & 3][3] - 4][2];
+        p[0][0] = c->zone[gCamEnd1Corners[(c->endCorners >> 16) & 3][0]][0];
+        p[0][2] = c->zone[gCamEnd1Corners[(c->endCorners >> 16) & 3][0]][2];
+        p[1][0] = c->zone[gCamEnd1Corners[(c->endCorners >> 16) & 3][1] - 4][0];
+        p[1][2] = c->zone[gCamEnd1Corners[(c->endCorners >> 16) & 3][1] - 4][2];
+        p[2][0] = c->zone[gCamEnd1Corners[(c->endCorners >> 16) & 3][2]][0];
+        p[2][2] = c->zone[gCamEnd1Corners[(c->endCorners >> 16) & 3][2]][2];
+        p[3][0] = c->zone[gCamEnd1Corners[(c->endCorners >> 16) & 3][3] - 4][0];
+        p[3][2] = c->zone[gCamEnd1Corners[(c->endCorners >> 16) & 3][3] - 4][2];
     }
     p[0][1] = 0.0f;
     p[1][1] = 0.0f;
     p[2][1] = 0.0f;
     p[3][1] = 0.0f;
+    /* match: byte sums; with c->ends[which][0] and [1] the function is one instruction shorter. */
     *(Vec3 *)((u8 *)c->ends + which * 24) = *(Vec3 *)p[0];
     *(Vec3 *)((u8 *)c->ends + which * 24 + 12) = *(Vec3 *)p[3];
     find_nearest_point_on_line_3d(p[0], p[1], p[2], n);
@@ -303,20 +292,16 @@ void RoomCam_BuildZoneEdges(RoomCam *c, s32 which) {
    When the game runs it: once a frame during play.
    What the player sees: the view changes as the character walks from one camera's zone into another's.
 
-   How it chooses: a camera the room's script holds wins (room jobs set and clear a hold word for it). Otherwise, of
-   the cameras that are switched on and whose
-   zone the player is in, the one with the highest priority; among equals the present camera is kept. With no camera
-   found, the present one stays (or camera 0 at the very start). A change to a camera of lower priority waits up to 8
-   frames, so the view does not flicker at a zone's edge. On a change the new camera's light is set, the room parts it
-   shows are switched on and the others off. Every frame, change or not, the chosen camera's four switches are copied
-   for the room's script to read.
+   How it chooses: a camera a script or a room job forces wins, for as long as its time lasts. Otherwise, of the
+   cameras that are switched on and whose zone the player is in, the one with the highest priority; among equals the
+   present camera is kept. With no camera found, the present one stays (or camera 0 at the very start). A change to a
+   camera of lower priority waits up to 8 frames, so the view does not flicker at a zone's edge. On a change the new
+   camera's light is set, the room parts and effects it shows are switched on and the others off. Every frame, change or
+   not, the chosen camera's four switches are copied for the room's script to read.
    RoomCamera_UpdateOverride and RoomCamera_ReleaseForced call it.
 
-   Name: worked out from what it does.
    match: it stands before RoomCam_IsPlayerInside, and idx is a wide copy of the counter: the original does not cut the
-   counter down again at each use.
-   Games: File 1 only.
-   Versions: Japanese. */
+   counter down again at each use. */
 #ifdef VERSION_F1
 void RoomCam_ChooseAndUpdate(void) {
     u16 i;
@@ -327,13 +312,13 @@ void RoomCam_ChooseAndUpdate(void) {
     Room *r;
     s32 idx;
 
-    gRoomCameras.unk4 = 0;
-    if (gRoomCameras.unk0 == 0) {
+    gRoomCameras.changed = 0;
+    if (gRoomCameras.ready == 0) {
         return;
     }
     sel = 0xFF;
-    if (gRoomCameras.unk6 != 0) {
-        sel = gRoomCameras.cur;
+    if (gRoomCameras.forcedTime != 0) {
+        sel = gRoomCameras.forced;
     } else {
         for (i = 0, best = sel; i < t->count; i++) {
             if (t->cams[i].on == 0 || RoomCam_IsPlayerInside(i, &t->cams[i]) != 1) {
@@ -343,7 +328,7 @@ void RoomCam_ChooseAndUpdate(void) {
                 best = t->cams[i].priority;
                 sel = i;
             } else if (best == t->cams[i].priority) {
-                if (t->unk3 == i) {
+                if (t->now == i) {
                     sel = i;
                 }
             } else if (best < t->cams[i].priority) {
@@ -353,27 +338,27 @@ void RoomCam_ChooseAndUpdate(void) {
         }
     }
     if (sel == 0xFF) {
-        if (t->unk3 == 0xFF) {
+        if (t->now == 0xFF) {
             sel = 0;
         } else {
             Camera_SendToRenderer();
             return;
         }
     }
-    if (t->unk3 == sel) {
+    if (t->now == sel) {
         if (t->sameFrames < 0xFF) {
             t->sameFrames++;
         }
     } else {
-        if (t->unk3 != 0xFF) {
-            if (t->cams[t->unk3].priority > t->cams[sel].priority && t->sameFrames < 8) {
+        if (t->now != 0xFF) {
+            if (t->cams[t->now].priority > t->cams[sel].priority && t->sameFrames < 8) {
                 t->sameFrames++;
                 Camera_SendToRenderer();
                 return;
             }
-            t->unk4 = 1;
+            t->changed = 1;
         }
-        t->unk3 = sel;
+        t->now = sel;
         t->sameFrames = 0;
         RoomLight_SetCurrent(t->cams[sel].light);
         r = &D_00470090;
@@ -384,7 +369,7 @@ void RoomCam_ChooseAndUpdate(void) {
                 r->partFlags[idx] |= 1;
             }
         }
-        memcpy(gRoomCameras.unk1C, t->cams[sel].unk188, 8);
+        memcpy(gRoomCameras.shownEffects, t->cams[sel].shownEffects, 8);
     }
     for (k = 0; k < 4; k++) {
         idx = k;
@@ -415,9 +400,7 @@ void RoomCam_ChooseAndUpdate(void) {
    In: a, b, p, the three corners. Out: out, the direction; returns 0 when the three points lie in a line (no
    direction), 1 otherwise. RoomCam_IsPlayerInside calls it six times, once for each face of a camera's zone.
 
-   Name: from Monster Hunter 1's symbol list (the "src: MH1-SYM" tag below gives its address there).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbol list (the "src: MH1-SYM" tag below gives its address there). */
 // src: MH1-SYM 0x001208D0
 s32 UnitNormalVectorCCW(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
     f32 u[4];
@@ -431,11 +414,7 @@ s32 UnitNormalVectorCCW(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
 }
 
 /* Returns 1 when point p is on the front side of the flat surface through q that faces direction n; 0 when not.
-   RoomCam_IsPlayerInside uses it to test the player against each face of a camera's zone, every frame.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   RoomCam_IsPlayerInside uses it to test the player against each face of a camera's zone, every frame. */
 s32 Plane_IsInFront(f32 *p, f32 *q, f32 *n) {
     f32 w[4];
 
@@ -450,41 +429,38 @@ s32 Plane_IsInFront(f32 *p, f32 *q, f32 *n) {
    How it works: the zone is a box with six faces. The character's place, raised by 10 game units, must be behind all
    six.
 
-   Name: worked out from what it does.
-   match: t0y and py hold the addresses of two heights, so those two are worked out ahead of the corners'.
-   Games: File 1 only.
-   Versions: Japanese. */
+   match: corner0Y and placeY hold the addresses of two heights, so those two are worked out ahead of the corners'. */
 s8 RoomCam_IsPlayerInside(u16 i, RoomCam *c) {
     DrawObjFull *p = &gPlayers[gRoomCameras.playerNo];
-    CamVec pt;
-    f32 n[6][3];
-    Vec3 q[6];
-    Vec3 t[3];
-    f32 *t0y;
-    f32 *py;
+    CamVec place;
+    f32 normal[6][3];
+    Vec3 onFace[6];
+    Vec3 corner[3];
+    f32 *corner0Y;
+    f32 *placeY;
 
-    CAM_FACE(0, 0, 3, 1, *(t0y = &t[0].y), *(py = &pt.v[1]));
-    if (Plane_IsInFront(pt.v, &q[0].x, n[0])) {
+    CAM_FACE(0, 0, 3, 1, *(corner0Y = &corner[0].y), *(placeY = &place.v[1]));
+    if (Plane_IsInFront(place.v, &onFace[0].x, normal[0])) {
         return 0;
     }
-    CAM_FACE(1, 0, 1, 4, *t0y, *py);
-    if (Plane_IsInFront(pt.v, &q[1].x, n[1])) {
+    CAM_FACE(1, 0, 1, 4, *corner0Y, *placeY);
+    if (Plane_IsInFront(place.v, &onFace[1].x, normal[1])) {
         return 0;
     }
-    CAM_FACE(2, 0, 4, 3, *t0y, *py);
-    if (Plane_IsInFront(pt.v, &q[2].x, n[2])) {
+    CAM_FACE(2, 0, 4, 3, *corner0Y, *placeY);
+    if (Plane_IsInFront(place.v, &onFace[2].x, normal[2])) {
         return 0;
     }
-    CAM_FACE(3, 6, 7, 5, *t0y, *py);
-    if (Plane_IsInFront(pt.v, &q[3].x, n[3])) {
+    CAM_FACE(3, 6, 7, 5, *corner0Y, *placeY);
+    if (Plane_IsInFront(place.v, &onFace[3].x, normal[3])) {
         return 0;
     }
-    CAM_FACE(4, 6, 2, 7, *t0y, *py);
-    if (Plane_IsInFront(pt.v, &q[4].x, n[4])) {
+    CAM_FACE(4, 6, 2, 7, *corner0Y, *placeY);
+    if (Plane_IsInFront(place.v, &onFace[4].x, normal[4])) {
         return 0;
     }
-    CAM_FACE(5, 6, 5, 2, *t0y, *py);
-    return !Plane_IsInFront(pt.v, &q[5].x, n[5]);
+    CAM_FACE(5, 6, 5, 2, *corner0Y, *placeY);
+    return !Plane_IsInFront(place.v, &onFace[5].x, normal[5]);
 }
 
 /* Points the game's camera for a fixed room camera (type 1).
@@ -492,11 +468,7 @@ s8 RoomCam_IsPlayerInside(u16 i, RoomCam *c) {
    What the player sees: the view from a camera that does not move.
    In: c, the room camera. Out: nothing; gCamera gets the eye (the second pair's first point), the angles, the roll, the
    zoom, and the point it looks at (the third pair's first point).
-   RoomCam_ChooseAndUpdate calls it every frame while a fixed camera is in use.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   RoomCam_ChooseAndUpdate calls it every frame while a fixed camera is in use. */
 void RoomCam_SetFixed(RoomCam *c) {
     f32 m[16];
     f32 v[3];
@@ -521,12 +493,9 @@ void RoomCam_SetFixed(RoomCam *c) {
     gCamera.target.z = c->pts[2][0][2];
 }
 
-/* Returns how far our player is from one end of a camera's zone to the other: 0 at that end, 1 at the far side.
-   The rail and path cameras (RoomCam_SetRail, RoomCam_SetPath) call it every frame to place the camera.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Returns how far our player is across a camera's zone, from 0 to 1, measured at end `which` of the zone, 0 or 1 (see
+   RoomCam_PointRatio).
+   The rail and path cameras (RoomCam_SetRail, RoomCam_SetPath) call it every frame to place the camera. */
 f32 RoomCam_PlayerRatio(RoomCam *c, s32 which) {
     DrawObjFull *p = &gPlayers[gRoomCameras.playerNo];
 
@@ -535,11 +504,9 @@ f32 RoomCam_PlayerRatio(RoomCam *c, s32 which) {
 
 /* Returns how far a point on the floor is across one end of a camera's zone: its distance in from the first edge,
    divided by the sum of that and its distance in from the second edge. 0 on the first edge, 1 on the second.
-   RoomCam_PlayerRatio calls it every frame a rail or path camera is in use, with the player's place.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   ends is a camera's ends; which picks end 0 or 1. The edges' directions (dirs) follow the two ends in the record, so
+   e[12] and e[15] are the first and second edge's direction for the same end.
+   RoomCam_PlayerRatio calls it every frame a rail or path camera is in use, with the player's place. */
 f32 RoomCam_PointRatio(f32 *ends, s32 which, f32 x, f32 z) {
     f32 *e = ends + which * 6;
     f32 dx0 = x - e[0];
@@ -552,19 +519,15 @@ f32 RoomCam_PointRatio(f32 *ends, s32 which, f32 x, f32 z) {
     return a / (a + b);
 }
 
-/* Finds the point between a camera's two points of one pair. The bigger t is beside u, the nearer the point is to the
-   pair's second point: t alone gives the second point, u alone the first. RoomCam_SetRail calls it every frame to
-   slide the eye and the look-at point.
+/* Finds the point between a camera's two points of one pair. The bigger the second point's weight is beside the
+   first's, the nearer the result is to the second point. RoomCam_SetRail calls it every frame to
+   slide the eye and the look-at point. */
+void RoomCam_BlendPoint(u8 pair, f32 *out, f32 weight1, RoomCam *c, f32 weight0) {
+    f32 sum = weight1 + weight0;
 
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-void RoomCam_BlendPoint(u8 pair, f32 *out, f32 t, RoomCam *c, f32 u) {
-    f32 sum = t + u;
-
-    out[0] = (u * c->pts[pair][0][0] + t * c->pts[pair][1][0]) / sum;
-    out[1] = (u * c->pts[pair][0][1] + t * c->pts[pair][1][1]) / sum;
-    out[2] = (u * c->pts[pair][0][2] + t * c->pts[pair][1][2]) / sum;
+    out[0] = (weight0 * c->pts[pair][0][0] + weight1 * c->pts[pair][1][0]) / sum;
+    out[1] = (weight0 * c->pts[pair][0][1] + weight1 * c->pts[pair][1][1]) / sum;
+    out[2] = (weight0 * c->pts[pair][0][2] + weight1 * c->pts[pair][1][2]) / sum;
 }
 
 /* Points the game's camera for a rail camera (types 2 to 7 and 9).
@@ -581,18 +544,14 @@ void RoomCam_BlendPoint(u8 pair, f32 *out, f32 t, RoomCam *c, f32 u) {
         9     the player, 100 units up
         5     the third pair's first point, fixed
         6, 7  a point sliding between the third pair, by the player's place across the zone's other end; type 7
-              also carries the eye along with it
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+              also carries the eye along with it */
 void RoomCam_SetRail(RoomCam *c) {
     DrawObjFull *p = &gPlayers[gRoomCameras.playerNo];
     f32 v[3];
-    f32 a;
-    f32 b;
-    f32 a2;
-    f32 b2;
+    f32 along1;
+    f32 along0;
+    f32 across1;
+    f32 across0;
 
     Camera_SetDefaults();
     gRoomCameras.ratio0 = RoomCam_PlayerRatio(c, 0);
@@ -609,13 +568,13 @@ void RoomCam_SetRail(RoomCam *c) {
         gRoomCameras.ratio0Eased += (gRoomCameras.ratio0 - gRoomCameras.ratio0Eased) / 6.0f;
         gRoomCameras.ratio1Eased += (gRoomCameras.ratio1 - gRoomCameras.ratio1Eased) / 6.0f;
     }
-    /* Turn the eased ratio into two weights for RoomCam_BlendPoint: how far along (a) and what is left (b). 100000 is
-       only a scale: the blend divides by a + b, so any scale gives the same point. */
-    a = (f32)100000 * gRoomCameras.ratio0Eased;
-    b = (f32)100000 - a;
+    /* Turn the eased ratio into two weights for RoomCam_BlendPoint: how far along (along1) and what is left (along0).
+       100000 is only a scale: the blend divides by their sum, so any scale gives the same point. */
+    along1 = (f32)100000 * gRoomCameras.ratio0Eased;
+    along0 = (f32)100000 - along1;
     if (c->type == 6 || c->type == 7) {
-        a2 = (f32)100000 * gRoomCameras.ratio1Eased;
-        b2 = (f32)100000 - a2;
+        across1 = (f32)100000 * gRoomCameras.ratio1Eased;
+        across0 = (f32)100000 - across1;
     }
     switch (c->type) {
     case 2:
@@ -624,17 +583,17 @@ void RoomCam_SetRail(RoomCam *c) {
     case 6:
     case 7:
     case 9:
-        RoomCam_BlendPoint(1, v, a, c, b);
+        RoomCam_BlendPoint(1, v, along1, c, along0);
         gCamera.pos.x = c->eye[0] = v[0];
         gCamera.pos.y = c->eye[1] = v[1];
         gCamera.pos.z = c->eye[2] = v[2];
         if (c->angles[2] != c->angles[3]) {
-            gCamera.roll = c->angles[2] + (s32)(a * (c->angles[3] - c->angles[2]) / (f32)100000);
+            gCamera.roll = c->angles[2] + (s32)(along1 * (c->angles[3] - c->angles[2]) / (f32)100000);
         } else {
             gCamera.roll = c->angles[2];
         }
         if (c->fov0 != c->fov1) {
-            gCamera.fov = (b * c->fov0 + a * c->fov1) / (a + b);
+            gCamera.fov = (along0 * c->fov0 + along1 * c->fov1) / (along1 + along0);
         } else {
             gCamera.fov = c->fov0;
         }
@@ -651,7 +610,7 @@ void RoomCam_SetRail(RoomCam *c) {
     case 2:
     case 3:
     case 4:
-        RoomCam_BlendPoint(2, v, a, c, b);
+        RoomCam_BlendPoint(2, v, along1, c, along0);
         if (c->type == 4) {
             gCamera.target.x = p->pos[0];
             gCamera.target.z = p->pos[2];
@@ -668,7 +627,7 @@ void RoomCam_SetRail(RoomCam *c) {
         break;
     case 6:
     case 7:
-        RoomCam_BlendPoint(2, v, a2, c, b2);
+        RoomCam_BlendPoint(2, v, across1, c, across0);
         gCamera.target.x = v[0];
         gCamera.target.y = v[1];
         gCamera.target.z = v[2];
@@ -689,11 +648,7 @@ void RoomCam_SetRail(RoomCam *c) {
     }
 }
 
-/* Returns the camera n places further along a path. RoomCam_SetPath calls it every frame a path camera is in use.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Returns the camera n places further along a path. RoomCam_SetPath calls it every frame a path camera is in use. */
 RoomCam *RoomCam_PathStep(RoomCam *c, u8 n) {
     s32 i;
 
@@ -711,17 +666,13 @@ RoomCam *RoomCam_PathStep(RoomCam *c, u8 n) {
    player is through its zone. That number is followed a sixth of the way each frame. Its whole part picks the camera in
    the chain, and its fraction says how far between that camera's two ends. The eye and the point it looks at each
    follow a curve through that camera's points; roll and zoom are mixed as in RoomCam_SetRail. Each curve runs from a
-   pair's first point to its second, bent toward a middle point the room's file gives (unk168 for the eye, unk174 for
-   the look-at point). RoomCam_ChooseAndUpdate calls it every frame while a path camera is in use.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   pair's first point to its second, bent toward a middle point the room's file gives (eyeBend, and
+   targetBend for the look-at point). RoomCam_ChooseAndUpdate calls it every frame while a path camera is in use. */
 void RoomCam_SetPath(RoomCam *c) {
     f32 out[3];
     f32 p[3][3];
-    f32 a;
-    f32 b;
+    f32 along1;
+    f32 along0;
     f32 t;
 
     Camera_SetDefaults();
@@ -733,15 +684,15 @@ void RoomCam_SetPath(RoomCam *c) {
         gRoomCameras.lastCam = c->head;
         gRoomCameras.ratio0Eased = gRoomCameras.ratio0;
     }
-    a = (f32)100000 * flFraction(gRoomCameras.ratio0Eased);
-    t = a / (f32)100000;
-    b = (f32)100000 - a;
+    along1 = (f32)100000 * flFraction(gRoomCameras.ratio0Eased);
+    t = along1 / (f32)100000;
+    along0 = (f32)100000 - along1;
     p[0][0] = c->pts[1][0][0];
     p[0][1] = c->pts[1][0][1];
     p[0][2] = c->pts[1][0][2];
-    p[1][0] = c->unk168[0];
-    p[1][1] = c->unk168[1];
-    p[1][2] = c->unk168[2];
+    p[1][0] = c->eyeBend[0];
+    p[1][1] = c->eyeBend[1];
+    p[1][2] = c->eyeBend[2];
     p[2][0] = c->pts[1][1][0];
     p[2][1] = c->pts[1][1][1];
     p[2][2] = c->pts[1][1][2];
@@ -750,21 +701,21 @@ void RoomCam_SetPath(RoomCam *c) {
     gCamera.pos.y = c->eye[1] = out[1];
     gCamera.pos.z = c->eye[2] = out[2];
     if (c->angles[2] != c->angles[3]) {
-        gCamera.roll = c->angles[2] + (s32)(a * (c->angles[3] - c->angles[2]) / (f32)100000);
+        gCamera.roll = c->angles[2] + (s32)(along1 * (c->angles[3] - c->angles[2]) / (f32)100000);
     } else {
         gCamera.roll = c->angles[2];
     }
     if (c->fov0 != c->fov1) {
-        gCamera.fov = (b * c->fov0 + a * c->fov1) / (a + b);
+        gCamera.fov = (along0 * c->fov0 + along1 * c->fov1) / (along1 + along0);
     } else {
         gCamera.fov = c->fov0;
     }
     p[0][0] = c->pts[2][0][0];
     p[0][1] = c->pts[2][0][1];
     p[0][2] = c->pts[2][0][2];
-    p[1][0] = c->unk174[0];
-    p[1][1] = c->unk174[1];
-    p[1][2] = c->unk174[2];
+    p[1][0] = c->targetBend[0];
+    p[1][1] = c->targetBend[1];
+    p[1][2] = c->targetBend[2];
     p[2][0] = c->pts[2][1][0];
     p[2][1] = c->pts[2][1][1];
     p[2][2] = c->pts[2][1][2];
@@ -781,23 +732,19 @@ void RoomCam_SetPath(RoomCam *c) {
    How it works: two lists of key frames, one for the eye (with roll and zoom) and one for the point it looks at. Each
    key has a time (in frames, 30 a second); between two keys the place follows a curve, and roll and zoom go straight
    or with an ease. A next key whose time is 0xFFFF is not a time but an end marker: the camera stays on the last key.
-   The game keeps where it is in each list in two words: the eye's key now (D_0023BD48) and the look-at point's key now
-   (D_0023BD4C). Msg_Play calls it every frame of the scene.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   The game keeps where it is in each list in two words: the eye's key now (gMsgEyeKey) and the look-at point's key now
+   (gMsgTargetKey). Msg_Play calls it every frame of the scene. */
 void MsgCam_UpdateKeys(void) {
     ViewCam c;
     CamKey *e;
     f32 t;
     s32 d;
 
-    if (D_0023BD48 == NULL || D_0023BD4C == NULL) {
+    if (gMsgEyeKey == NULL || gMsgTargetKey == NULL) {
         return;
     }
     c = *(ViewCam *)&gViewMatrix;
-    e = D_0023BD48;
+    e = gMsgEyeKey;
     if (e[1].time == 0xFFFF) {
         c.v.cam.pos = e->pos;
         c.v.cam.fov = e->fov;
@@ -825,7 +772,7 @@ void MsgCam_UpdateKeys(void) {
             c.v.cam.fov = e->fov;
         }
     }
-    e = D_0023BD4C;
+    e = gMsgTargetKey;
     if (e[1].time == 0xFFFF) {
         c.v.cam.target = e->pos;
     } else {
@@ -844,15 +791,12 @@ void MsgCam_UpdateKeys(void) {
 /* Moves the camera through a "cut": a camera move stored as twelve curves.
 
    When the game runs it: once a frame while a cut plays.
-   How it works: each curve is a list of key frames; the value at the present time is read off the curve (curve 8 is
-   taken as it is). Time goes on by half a frame a call at 60 frames a second and a whole one at 30. Then the camera is
-   set from the values: 1 to 3 the eye, 5 to 7 the point it looks at, 0 the roll, 4 the zoom. The roll is stored in
-   radians (a full turn is two pi, about 6.28) and is turned into the game's angle units (65536 a full turn). The zoom
-   is divided by 4/3 (the word D_00239EAC holds 1.333). Msg_Play calls it every frame of the scene.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   How it works: each curve is a list of key frames; the value at the present time is read off the curve. Curve 8 is
+   taken as it is, and nothing here uses curves 8 to 11. Time goes on by half a frame a call at 60 frames a second and a
+   whole one at 30. Then the camera is set from the values: 1 to 3 the eye, 5 to 7 the point it looks at, 0 the roll, 4
+   the zoom. The roll is stored in radians (a full turn is two pi, about 6.28) and is turned into the game's angle units
+   (65536 a full turn). The zoom is divided by 4/3 (the word D_00239EAC holds 1.333). Msg_Play calls it every frame of
+   the scene. */
 void MsgCam_UpdateCut(void) {
     CutKey *k;
     f32 step;
@@ -867,7 +811,7 @@ void MsgCam_UpdateCut(void) {
         step = 0.5f;
     }
     if (gMsgCut.time <= gMsgCut.end) {
-        for (i = 0; i < 12; i++) {
+        for (i = 0; i < CUT_CHANNELS; i++) {
             k = gMsgCut.keys[i];
             if (k == NULL) {
                 continue;
@@ -886,14 +830,14 @@ void MsgCam_UpdateCut(void) {
     }
     /* Always runs: the debug switch always answers 0 on the disc (see MsgCam_UpdateKeys). */
     if (disabled_feature_query_zero(0x2B) == 0) {
-        gCamera.pos.x = gMsgCut.val[1];
-        gCamera.pos.y = gMsgCut.val[2];
-        gCamera.pos.z = gMsgCut.val[3];
-        gCamera.target.x = gMsgCut.val[5];
-        gCamera.target.y = gMsgCut.val[6];
-        gCamera.target.z = gMsgCut.val[7];
-        gCamera.roll = (u32)(65536.0f * gMsgCut.val[0] / kTwoPi + 0.5f) & 0xFFFF;
-        gCamera.fov = Camera_FovFromZoom(gMsgCut.val[4]) / D_00239EAC;
+        gCamera.pos.x = gMsgCut.val[CUT_EYE_X];
+        gCamera.pos.y = gMsgCut.val[CUT_EYE_Y];
+        gCamera.pos.z = gMsgCut.val[CUT_EYE_Z];
+        gCamera.target.x = gMsgCut.val[CUT_TARGET_X];
+        gCamera.target.y = gMsgCut.val[CUT_TARGET_Y];
+        gCamera.target.z = gMsgCut.val[CUT_TARGET_Z];
+        gCamera.roll = (u32)(65536.0f * gMsgCut.val[CUT_ROLL] / kTwoPi + 0.5f) & 0xFFFF;
+        gCamera.fov = Camera_FovFromZoom(gMsgCut.val[CUT_ZOOM]) / D_00239EAC;
         Camera_SendToRenderer();
     }
 }

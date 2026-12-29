@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | menus > inventory map and files > map_add_room_sprite.c */
-/* A room's picture on the map screen.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* A room's picture on the map screen. */
 
 #include "common.h"
 #include "map_add_room_sprite.h"
@@ -12,11 +9,8 @@
    depth and colour, and where the picture lies in the texture), widened by the screen's width over 640 and halved in
    height when the screen draws half its lines. Answers where the packet ends. Runs for each room of the shown floor
    while the map is drawn.
-   Name: worked out from what it does.
-   match: the width of the screen is read a second time for its left edge.
 
-   Games: Both games.
-   Versions: Japanese. */
+   match: the width of the screen is read a second time for its left edge. */
 u8 *Map_AddRoomSprite(MapState *map, u8 *packet) {
     u32 *p = (u32 *)packet;
     s32 offsetY;

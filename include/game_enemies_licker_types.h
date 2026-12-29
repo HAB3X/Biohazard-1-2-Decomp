@@ -25,7 +25,7 @@ typedef struct {
     u8 unk115;               /* 0x115 (flags) */
     u8 pad116[0x1E8 - 0x116];
     f32 unk1E8;              /* 0x1E8: the length of its motion */
-    u8 pad1EC[VER(0xB99, 0xBB1) - 0x1EC];
+    u8 pad1EC[ENM_VER(0xB99, 0xBB1) - 0x1EC];
     u8 unkB99;               /* 0xB99 (File 2: 0xBB1): part of the key of the place it comes back at */
     u8 padB9A[0xD00 - 0xB9A];
     f32 normal[3];           /* 0xD00 (File 2: 0xD18): the normal of the surface it holds on to */
@@ -91,7 +91,7 @@ typedef struct {
     u8 pad548[0x54A - 0x548];
     u16 moveFlags;          /* 0x54A */
     u8 pad54C[0x551 - 0x54C];
-    s8 unk551;              /* 0x551 */
+    s8 aimBone;              /* 0x551 */
     s8 lookBone;            /* 0x552 */
     s8 castsShadow;         /* 0x553 */
     u8 pad554[ENM(0xB98) - 0x554];

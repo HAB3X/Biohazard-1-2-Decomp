@@ -44,7 +44,7 @@ void Char_DieFromAttackC();
 void Char_DieFromAttackD();
 void Char_DieFromAttackE();
 void Char_DieFromBlowAhead();
-void Char_ForwardSetModel();
+void Char_StepStruckOnly();
 void Char_KillAndDropItems();
 void Char_StartStanding();
 void Char_StepBlownAway();

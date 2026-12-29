@@ -423,7 +423,7 @@ int sceMcSync(int mode, int *function, int *result) {
         WaitSema(gMcDone);
         busy = 0;
     }
-    busy = !busy;
+    busy = !busy;   /* match: one variable, as the original has it; from here on it is 1 when the call is done */
     if (function != NULL) {
         *function = gMcFunction;
     }

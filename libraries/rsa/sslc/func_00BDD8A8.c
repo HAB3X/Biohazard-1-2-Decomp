@@ -10,8 +10,7 @@
    revocation list (CRL): a signed list of certificates withdrawn before they ran out; LHASH: SSL-C's hash table, which
    grows and shrinks as entries come and go; error report a/b/c: a note kept in a list for a developer (no player sees
    it); a is the library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another
-   part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -58,9 +57,7 @@ extern void X509_OBJECT_free_contents(X509_OBJECT *a);
    @bug: obj's type and data are never filled in with the revocation list x, so an uninitialised record is referenced
    and inserted into the table.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_load_crl_file.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_load_crl_file. */
 // src: PES6 src/overlays/https/func_00BDD8A8.c func_00BDD8A8
 int X509_STORE_add_crl(X509_STORE *ctx, X509_CRL *x) {
     X509_OBJECT *obj;

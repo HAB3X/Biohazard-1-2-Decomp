@@ -12,17 +12,17 @@ extern s16 D_249FC8[4];
 void Caterpillar_ChooseNextF2(ActorF2 *a, s32 x);
 s32 test_byte_is_one_or_five(void *o);
 
-extern void (*D_006D7490[])(Thing *t);
+extern void (*gCaterpillarMoveSteps[])(Thing *t);
 extern u8 gCaterpillarRandom;
-extern u8 D_006D74B0[];
-extern u8 D_006D74C0[];
+extern u8 gCaterpillarMovePicks[];
+extern u8 gCaterpillarTargetPicks[];
 extern u8 D_006D74C1[];
 extern u8 D_006D74C3[];
-extern u8 D_006D7500[];
+extern u8 gCaterpillarNearPicks[];
 extern u8 D_006D7501[];
 extern u8 D_006D7503[];
-extern void (*jtbl_23A8C8)(Thing *t);
-extern void (*D_006D7470[])(Thing *t);  /* its actions */
+extern void (*gCaterpillarCrawlSteps)(Thing *t);
+extern void (*gCaterpillarActions[])(Thing *t);  /* its actions */
 s32 Caterpillar_IsRoomOwner();
 extern void (*jtbl_249FB0)(Thing *t);
 extern void (*jtbl_249FB8)(Thing *t);

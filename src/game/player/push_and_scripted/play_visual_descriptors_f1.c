@@ -3,10 +3,7 @@
    1's step table D_006DED10 (game_extra_tables_f1.c). Each plays one set animation. File 2 gives steps 0x96 and 0x97
    plain standing (Char_StepStand); its step 0x81 is func_00607050.
 
-   Frames: the game runs at 30 a second. Blends count animation frames.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Frames: the game runs at 30 a second. Blends count animation frames. */
 
 #include "common.h"
 #include "ver.h"
@@ -26,19 +23,15 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    What the player sees: one animation, then the character stands normally.
    Runs once a frame in that step; an outside change of animation starts it again. In: o, the character. Out: nothing.
    Others see motion kind 0x34 (not named yet).
-   Name: worked out from what it does (first given by a fan's label list; the numbers are the motion kind 0x34 and the
-   animation 0x16D).
+   Name: a fan's label list; the numbers are the motion kind 0x34 and the animation 0x16D.
 
    Pieces (act[2]):
      0  start (runs on into 1)
      1  start the animation, blended in over 20 frames
      2  play it to its end
-     3  stand
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     3  stand */
 void play_visual34_descriptor16d(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -58,7 +51,7 @@ void play_visual34_descriptor16d(DrawObjFull *o) {
         /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC2C0); /* start the animation D_006DC2C0, blended in over 20 frames */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -85,17 +78,13 @@ void play_visual34_descriptor16d(DrawObjFull *o) {
 
 /* Step 151 (0x97) of action 1 (File 1): as play_visual34_descriptor16d (step 0x96), with the next animation in the
    list (D_006DC2C8: animation 0x16E; what it shows is not worked out yet). The character plays it, then stands;
-   nothing can hit it meanwhile.
+   nobody pushes it meanwhile.
    What the player sees: one animation, then the character stands normally.
    Runs once a frame in that step; an outside change of animation starts it again. In: o, the character. Out: nothing.
    Others see motion kind 0x34 (not named yet).
-   Name: worked out from what it does (first given by a fan's label list; the numbers are the motion kind 0x34 and the
-   animation 0x16E).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the numbers are the motion kind 0x34 and the animation 0x16E. */
 void play_visual34_descriptor16e(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -115,7 +104,7 @@ void play_visual34_descriptor16e(DrawObjFull *o) {
         /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC2C8); /* start the animation D_006DC2C8, blended in over 20 frames */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -146,13 +135,9 @@ void play_visual34_descriptor16e(DrawObjFull *o) {
    What the player sees: the character sits against the wall.
    Runs once a frame in that step; an outside change of animation starts it again. In: o, the character. Out: nothing.
    Others see motion kind 0x31 (sitting against a wall, not named yet).
-   Name: worked out from what it does (first given by a fan's label list; 0x31 is its motion kind; "loop" is the pose
-   kept playing).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; 0x31 is its motion kind; "loop" is the pose kept playing. */
 void initialize_visual31_and_loop(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->castsShadow = 0; /* no shadow while it plays */
@@ -173,7 +158,7 @@ void initialize_visual31_and_loop(DrawObjFull *o) {
         /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC1D8); /* start the animation D_006DC1D8, blended in over 10 frames */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */

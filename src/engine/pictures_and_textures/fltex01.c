@@ -3,10 +3,7 @@
    screen): filling in a texture's entry in the texture table from a description of the picture.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/main/fl/fltex01.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   LICENSES/borrowed-mh1.txt): src/main/fl/fltex01.c. */
 #include "fltex.h"
 
 /* A texture as it is handed in. */
@@ -31,21 +28,20 @@ int flPS2GetTextureSize(int pix, int w, int h, int mips);
 s32 flLogOut(char *fmt, ...);
 
 /* Fills in texture handle's entry in the texture table from the picture's description c, when the game makes a texture
-   from a picture file (a BMP or TIM2 file, or a new empty texture): its size, its colour format, its count of smaller
-   copies (mips), who owns it (owner), and the sizes the GS works with. Width and height must each be 32, 64, 128, 256,
+   from a picture file (a BMP or TIM2 file, or a new empty texture): its size, its colour format, how many sizes of the
+   picture it has, the full one included (mips), when its pixels go to graphics memory (mode: TEX_MODE_* in
+   capcom/texture.h), and the sizes the GS works with. Width and height must each be 32, 64, 128, 256,
    512 or 1024 pixels; any other gets a debug message ("Not supported width...%d" or the height one) and 0. Returns 1
    when the entry is filled in.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00187DF0
-int flPS2GetTextureInfoFromContext(TEXCTX *c, int mips, int handle, int owner) {
+int flPS2GetTextureInfoFromContext(TEXCTX *c, int mips, int handle, int mode) {
     FlTexture *t = &flTexture[(handle & 0xFFFF) - 1];
     int n;
 
-    /* The entry is in use; take the owner, size and mip count from c; nothing loaded or locked yet. */
+    /* The entry is in use; take the mode, the size and the count of sizes; nothing loaded or locked yet. */
     t->be_flag = 1;
-    t->flag = owner;
+    t->flag = mode;
     t->desc = c->x0;
     t->width = c->w;
     t->height = c->h;

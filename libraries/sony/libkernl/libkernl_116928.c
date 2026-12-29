@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libkernl/libkernl_116928.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef struct { int a; int b; } Pair6928;
 
@@ -87,9 +86,7 @@ extern void FlushCache(int);
 /* On consoles whose built-in program has not been repaired yet, installs repaired versions of the built-in alarm
    routines. The test: a switch in the settings of the console's counter chip number 3 (address 0x10001810) is off.
    _InitSys calls it once at start-up; the player sees nothing.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SYPHON src/lib/libkernl/libkernl_116928.c InitAlarm
 void InitAlarm(void)  {
     Pair6928 *p;

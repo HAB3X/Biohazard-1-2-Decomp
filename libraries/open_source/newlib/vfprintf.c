@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/vfprintf.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
@@ -15,9 +14,7 @@
 int exponent(char *, int, int);
 
 /* Writes out the pieces of text a formatting call has gathered, and empties the list. In: `fp`, the file; `uio`, the
-   list. Out: 0, or the write's error.
-   Games: Both games.
-   Versions: Japanese. */
+   list. Out: 0, or the write's error. */
 // src: DW4 src/newlib/vfprintf.c __sprint
 int __sprint(FILE *fp, register struct __suio *uio)  {
         register int err;
@@ -34,9 +31,7 @@ int __sprint(FILE *fp, register struct __suio *uio)  {
 /* Formats text for a file that has no holding memory, by collecting the output in 1,024 bytes of the function's own
    short-lived working memory and writing it out in one go at the end. Without this each character would be a separate
    write. In: `fp`, the file; `fmt`, `ap`, the format and values. Out: the characters written, or -1.
-   Name: newlib's own name, as Digimon World 4's decomp has it. vfprintf calls it for such a file.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: newlib's own name, as Digimon World 4's decomp has it. vfprintf calls it for such a file. */
 // src: DW4 src/newlib/vfprintf.c __sbprintf
 int __sbprintf(register FILE *fp, const char *fmt, va_list ap)  {
         int ret;
@@ -64,9 +59,7 @@ int __sbprintf(register FILE *fp, const char *fmt, va_list ap)  {
    number, "%s" a text and so on). It is the worker behind printf and its relatives. In: `fp`, the file; `fmt`, the
    format text; `ap`, the values. Out: how many letters were written, or -1 on an error.
    Name: the C library's own name, as Digimon World 4's decomp has it. printf calls it; many parts of the game print
-   developer messages with printf (start-up, settings, file systems), which a player never sees.
-   Games: Both games.
-   Versions: Japanese. */
+   developer messages with printf (start-up, settings, file systems), which a player never sees. */
 // src: DW4 src/newlib/vfprintf.c vfprintf
 int
 vfprintf(FILE * fp ,
@@ -83,9 +76,7 @@ _vfprintf_r(struct _reent *data ,
         va_list ap);
 
 /* Writes the exponent part of a number in scientific form, such as "e+05". In: `p0`, where to write; `exp`, the
-   exponent; `fmtch`, the letter to use ("e" or "E"). Out: how many characters were written.
-   Games: Both games.
-   Versions: Japanese. */
+   exponent; `fmtch`, the letter to use ("e" or "E"). Out: how many characters were written. */
 // src: DW4 src/newlib/vfprintf.c exponent
 int exponent(char *p0, int exp, int fmtch)  {
         register char *p, *t;

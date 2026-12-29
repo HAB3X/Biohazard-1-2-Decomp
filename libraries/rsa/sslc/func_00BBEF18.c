@@ -8,8 +8,7 @@
    pk_rsa_verify: decrypts a signature with the public key and compares the end of the result with the expected
    bytes, reporting the answer in matches.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBEF18.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -28,9 +27,7 @@ extern int memcmp(const void *, const void *, u32);
    Out: 0 when the step ran (whether it fits goes in `matches`), or an error number.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Nothing in the game calls it; it came with
-   the library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the library. */
 // src: PES6 src/overlays/https/func_00BBEF18.c func_00BBEF18
 s32 pk_rsa_verify(CryptoKey *key, s32 unused, const u8 *input, u32 *matches, u32 inputSize, const u8 *suffix,
                   u32 suffixSize, s32 options) {

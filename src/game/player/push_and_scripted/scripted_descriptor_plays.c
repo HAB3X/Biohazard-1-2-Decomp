@@ -1,16 +1,14 @@
 /* BOTH GAMES | game > player > push and scripted > scripted_descriptor_plays.c */
 /* File 1's steps of action 1 that play one set animation and then hand on: three of the special way of moving of steps
    0x74 to 0x7E (the one step 0x63 leads into after a climb; what it looks like in the game is not proven yet), and
-   four others. File 2 has its own copies, under the same names, in push_and_scripted_f2.c.
+   three others. File 2 has its own copies in push_and_scripted_f2.c.
 
    Each runs once a frame while the character is in its step (File 1's step table D_006DED10 in
-   game_extra_tables_f1.c). While one plays, nothing can hit the character. An outside change of animation starts the
+   game_extra_tables_f1.c). While one plays, nothing can hit the character (except in
+   play_visual37_descriptorf6). An outside change of animation starts the
    step again from its first piece (play_visual37_descriptorf6 stands instead).
 
-   Frames: the game runs at 30 a second. Blends count animation frames. Angles: 0x10000 is a full turn.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Frames: the game runs at 30 a second. Blends count animation frames. Angles: 0x10000 is a full turn. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,12 +31,9 @@ void Player_StartYawModelTask(DrawObjFull *o, u8 a, s32 b);
    What the player sees: one movement in that pose, then the character holds still again.
    In: o, the character. Out: nothing. Others see motion kind 0x2D (not named yet).
    Runs once a frame in that step.
-   Name: worked out from what it does (the numbers are the animation 0x2DD and the step it goes back to).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (the numbers are the animation 0x2DD and the step it goes back to). */
 void play_descriptor_2dd_then_step_74(DrawObjFull *o) {
-    o->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    o->moveFlags |= 0x14; /* for this frame: nobody pushes it, flag 0x10 (not known yet) */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -57,7 +52,7 @@ void play_descriptor_2dd_then_step_74(DrawObjFull *o) {
         /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC198); /* start the animation D_006DC198, blended in over 20 frames */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -80,12 +75,9 @@ void play_descriptor_2dd_then_step_74(DrawObjFull *o) {
    What the player sees: the character comes out of that pose and stands normally.
    In: o, the character. Out: nothing. Others see motion kind 0x2D (not named yet).
    Runs once a frame in that step.
-   Name: worked out from what it does (the numbers are the animation 0x2E1).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (the numbers are the animation 0x2E1). */
 void play_descriptor_2e1_then_return(DrawObjFull *o) {
-    o->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    o->moveFlags |= 0x14; /* for this frame: nobody pushes it, flag 0x10 (not known yet) */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -104,7 +96,7 @@ void play_descriptor_2e1_then_return(DrawObjFull *o) {
         /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC1A0); /* start the animation D_006DC1A0, blended in over 20 frames */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -136,12 +128,9 @@ void play_descriptor_2e1_then_return(DrawObjFull *o) {
    What the player sees: the character turns round in that pose and holds still again.
    In: o, the character. Out: nothing. Others see motion kind 0x2D (not named yet).
    Runs once a frame in that step.
-   Name: worked out from what it does (first given by a fan's label list; the numbers are the animation 0x2E3).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the numbers are the animation 0x2E3. */
 void play_descriptor2e3_turn_half_circle(DrawObjFull *o) {
-    o->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    o->moveFlags |= 0x14; /* for this frame: nobody pushes it, flag 0x10 (not known yet) */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -160,7 +149,7 @@ void play_descriptor2e3_turn_half_circle(DrawObjFull *o) {
         /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC1C8); /* start the animation D_006DC1C8, blended in over 20 frames */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -190,11 +179,7 @@ void play_descriptor2e3_turn_half_circle(DrawObjFull *o) {
    What the player sees: one animation, then the character stands normally.
    In: o, the character. Out: nothing. Others see motion kind 0x37 (not named yet).
    Runs once a frame in that step.
-   Name: worked out from what it does (first given by a fan's label list; the numbers are the motion kind 0x37 and the
-   animation 0xF6).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a fan's label list; the numbers are the motion kind 0x37 and the animation 0xF6. */
 void play_visual37_descriptorf6(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */
@@ -221,7 +206,7 @@ void play_visual37_descriptorf6(DrawObjFull *o) {
             /* runs on into piece 1 */
         case 1:
             o->act[2]++; /* on to the next piece */
-            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+            /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
             or_primary_motion_track_flags_82(o);
             /* start the animation D_006DC3C0, blended in over 10 frames */
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC3C0);
@@ -256,12 +241,9 @@ void play_visual37_descriptorf6(DrawObjFull *o) {
    What the player sees: the character works the door as it swings, then stands.
    In: o, the character. Out: nothing. Others see motion kind 0x2B (at a door).
    Runs once a frame in that step.
-   Name: worked out from what it does (the numbers are the animation 0x2D6).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: worked out from what it does (the numbers are the animation 0x2D6). */
 void play_descriptor_2d6_with_task(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->flags |= 0x40; /* mark 0x40 in its flags on (what it changes is not known yet) */
@@ -283,7 +265,7 @@ void play_descriptor_2d6_with_task(DrawObjFull *o) {
         /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC128); /* start the animation D_006DC128, blended in over 20 frames */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -314,14 +296,9 @@ void play_descriptor_2d6_with_task(DrawObjFull *o) {
    What the player sees: the character stands at the door with empty hands until the door scene moves it on.
    In: o, the character. Out: nothing. Others see motion kind 0x2B (at a door). Mark 0x20000000 in its status and mark
    0x40 in its flags are set every frame (what they change is not known yet).
-   Runs once a frame in that step (after step 0x6C).
-   Name: worked out from what it does (first given by a fan's label list; an older reading took the hidden item for a
-   "resource"; holding the pose with the item hidden is what it does).
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void initialize_resource_flag(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+   Runs once a frame in that step (after step 0x6C). */
+void Char_HoldAtDoorHandsEmpty(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->flags |= 0x40; /* mark 0x40 in its flags on (what it changes is not known yet) */
@@ -346,7 +323,7 @@ void initialize_resource_flag(DrawObjFull *o) {
         /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* two marks on the main animation: 2, its move is not blended in; 0x80, not known yet */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC138); /* start the animation D_006DC138 at once */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */

@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > zombie > substeps_f2.c */
 /* Each action uses its own list of steps. The final three tables pick
-   the next action by zombie kind instead of by step number.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   the next action by zombie kind instead of by step number. */
 #include "zombie_substeps_f2.h"
 
 /* Movement and route following. */
@@ -121,7 +118,7 @@ ZombieActorStep gZombieGrabSteps[13] = {
 };
 
 /* Enemy_RunStepWhileTargetInMotionB0 */
-ZombieStep D_00726A60[8] = {
+ZombieStep gZombieGrabPieces[8] = {
     (ZombieStep)Zombie_StartGrabPull,
     (ZombieStep)Zombie_FirstGrabConnect,
     (ZombieStep)Zombie_FirstGrabPullIn,
@@ -158,9 +155,9 @@ ZombieStep gZombieThirdGrabPieces[6] = {
 ZombieStep gZombieHalfTurnGrabPieces[5] = {
     Zombie_HalfTurnGrabStart,
     Zombie_TurnGrabHalfTurn,
-    Zombie_TurnGrabSettle,
-    (ZombieStep)Zombie_TurnGrabReach,
-    (ZombieStep)Zombie_TurnGrabFinish,
+    Zombie_HalfTurnGrabLunge,
+    (ZombieStep)Zombie_HalfTurnGrabFace,
+    (ZombieStep)Zombie_HalfTurnGrabCatch,
 };
 
 /* Zombie_PlacedGrab */

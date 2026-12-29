@@ -6,9 +6,7 @@
    key: Esc hk_key_esc, the space bar hk_key_space, Backspace hk_key_backspace, the dakuten and handakuten keys
    hk_key_dakuten and hk_key_handakuten, F1 to F4 hk_key_f1 to hk_key_f4, Home hk_key_home, Delete hk_key_delete; the
    other keys are in other_keys_and_romaji.c. hk_kanainp_chg switches between typing kana and typing romaji. File 2 has
-   its own space bar and Home key (soft_keyboard_steps_f2.c).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   its own space bar and Home key (soft_keyboard_steps_f2.c). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "keyboard_functions.h"
@@ -18,9 +16,7 @@
 
 /* Reads the USB keyboard once a frame while the lobby's text entry is up: the key down and the modifier keys down, and
    which of them are new since last frame (a held key counts as new only once).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void kbdExecServer(void) {
     u8 *report;
 
@@ -45,10 +41,7 @@ void kbdExecServer(void) {
 }
 
 /* Copies the USB keyboard's state for the lobby's menus, six bytes: the key down, last frame's and the new one, then
-   the same three for the modifier keys. The lobby's menus call it (online_front_end_small.c).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the same three for the modifier keys. The lobby's menus call it (online_front_end_small.c). */
 void hk_get_key_state(u8 *state) {
     state[0] = lpSKey->usbKey;
     state[1] = lpSKey->usbPrevKey;
@@ -66,9 +59,7 @@ void hk_get_key_state(u8 *state) {
    Code note: the repeat value is cleared through a jump back from the end, as the original does. unused is
    SoftKeyboard_move's text, passed on to hk_kbd_input and used by neither; without it the rebuilt code does not
    match.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void HardKeyboard_move(char *unused) {
     u8 *repeat;
 
@@ -91,9 +82,7 @@ clear:
 
 /* Answers nonzero while an Alt key is down; Alt with the katakana/hiragana key switches kana and romaji.
    Asked when the katakana/hiragana key is pressed (hk_key_kata_hira).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 hk_alt_key_ck(void) {
     return lpSKey->usbMods & USB_MOD_ALT;
 }
@@ -101,53 +90,40 @@ s32 hk_alt_key_ck(void) {
 /* hk_shift_key_ck: hk_ stands for hard keyboard, ck for check.
    Answers nonzero while a Shift key is down; Shift with the space bar goes back a kanji choice.
    Asked by the USB keys that act differently with Shift (letters, arrows, Space, convert, the mode keys).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 hk_shift_key_ck(void) {
     return lpSKey->usbMods & USB_MOD_SHIFT;
 }
 
 /* Answers nonzero while a Ctrl key is down; Ctrl with Backspace or Delete removes a whole part of the text.
    Asked by the arrow, Backspace and Delete keys, which act differently with Ctrl.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 hk_ctrl_key_ck(void) {
     return lpSKey->usbMods & USB_MOD_CTRL;
 }
 
 /* Answers 1 when the keys type kana, 0 when they type romaji (Latin letters turned into kana). Asked for each USB key
    typed and for the voicing-mark keys (hk_kbd_input_sub, hk_key_dakuten, hk_key_handakuten).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 u8 hk_kanainp_ck(void) {
     return lpSKey->kanaInput;
 }
 
 /* Switches between typing kana and typing romaji. Runs when the player presses Alt with the katakana/hiragana key.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void hk_kanainp_chg(void) {
     lpSKey->kanaInput ^= 1;
 }
 
-/* Goes back to typing romaji. Runs when the player starts typing on the USB keyboard after the pad
-   keyboard (sk_skb_kill).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Goes back to typing romaji. Runs when the player starts typing on the USB keyboard after the pad (hk_kbd_input).
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void hk_kanainp_clr(void) {
     lpSKey->kanaInput = 0;
 }
 
 /* The Esc key: stops choosing a kanji (and, for a symbol, drops what was typed), else drops the letters typed, else
    cancels the text entry; with the cancel sound. Runs when the player presses Esc.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void hk_key_esc(void) {
     u8 *converting = &lpSKey->converting;
 
@@ -177,9 +153,7 @@ void hk_key_esc(void) {
    (handle_convert_key; in a name it enters them as typed instead); while choosing, goes to the next kanji choice, or
    with Shift to the one before. File 1 only: File 2's space bar is its own copy, softkbd_key_space. Runs when the
    player presses the space bar.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void hk_key_space(s32 fromPad) {
     if (lpSKey->converting == 0) {
         if ((u8)lpSKey->kana[0] == 0) {
@@ -203,9 +177,7 @@ void hk_key_space(s32 fromPad) {
 /* hk_key_backspace: hk_ stands for hard keyboard.
    The Backspace key: removes the letter before the cursor; with Ctrl, everything before it. Runs when the player
    presses Backspace.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void hk_key_backspace(void) {
     u16 *cursor;
     char *text;
@@ -230,9 +202,7 @@ void hk_key_backspace(void) {
    The dakuten key (゛, the voicing mark): when the keys type kana, joins the mark to the kana before the cursor
    (cmd_dakuten); else types the key's own letter (sk_cmd_input types the USB key). Nothing while choosing a kanji. Runs
    when the player presses the key.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void hk_key_dakuten(void) {
 #if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
     /* no voiced marks on the US and PAL discs */
@@ -256,9 +226,7 @@ void hk_key_dakuten(void) {
    The handakuten key (゜, the p-sound mark): when the keys type kana, joins the mark to the kana before the cursor
    (cmd_handakuten); else types the key's own letter. Nothing while choosing a kanji. Runs when the player presses the
    key.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void hk_key_handakuten(void) {
 #if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
     /* no voiced marks on the US and PAL discs */
@@ -280,9 +248,7 @@ void hk_key_handakuten(void) {
 
 /* The F1 key: the on-screen keyboard's next page of letters; sound 5 instead while choosing a kanji. Runs when the
    player presses F1.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void hk_key_f1(void) {
     if (lpSKey->converting == 0) {
         sk_pltchange(0);
@@ -293,9 +259,7 @@ void hk_key_f1(void) {
 
 /* The F2 key: the on-screen keyboard's page before; sound 5 instead while choosing a kanji. Runs when the player
    presses F2.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void hk_key_f2(void) {
     if (lpSKey->converting == 0) {
         sk_pltchange(1);
@@ -307,9 +271,7 @@ void hk_key_f2(void) {
 /* hk_key_f3: hk_ stands for hard keyboard.
    The F3 key: goes to the free-key page when this kind of entry has one and the input mode allows it, with the confirm
    sound; else sound 5. Runs when the player presses F3.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void hk_key_f3(void) {
     s32 se = 5;
 
@@ -332,9 +294,7 @@ void hk_key_f3(void) {
 /* hk_key_f4: hk_ stands for hard keyboard.
    The F4 key: goes to the fixed-phrase page in the same way, first entering what is typed. Runs when the player presses
    F4.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void hk_key_f4(void) {
     s32 se = 5;
 
@@ -360,9 +320,7 @@ void hk_key_f4(void) {
    nothing to do). Runs when the player presses Home. File 2 has its own (softkbd_key_home).
    @bug File 1's Home moves the text's cursor, not the letters' cursor, and only while letters are typed.
    File 2's Home (softkbd_key_home) moves the letters' cursor then, and the text's cursor otherwise.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void hk_key_home(void) {
     s32 se = 5;
     u16 *cursor;
@@ -381,9 +339,7 @@ void hk_key_home(void) {
 /* hk_key_delete: hk_ stands for hard keyboard.
    The Delete key: removes the letter at the cursor; with Ctrl, everything from there on. Sound 5 instead while choosing
    a kanji. Runs when the player presses Delete.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void hk_key_delete(void) {
     s32 se = 5;
 

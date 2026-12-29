@@ -814,7 +814,7 @@ u32 gOverlayLow[4] = {
     0x000000FFU, 0x000000FFU, 0x000000FFU, 0x00000000U,
 };
 
-u32 D_00239F50[4] = {
+u32 gStreamChannelCounts[4] = {
     0x00010202U, 0x00000000U, 0x03020100U, 0x0000FF04U,
 };
 

@@ -6,8 +6,7 @@
    online servers.
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAE408.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -20,9 +19,7 @@ typedef struct {
 /* Changes a setting of the source of random numbers. Out: 0, or an error number for an unknown setting.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Nothing calls it by name; it sits in a table of
-   functions (in crypto_access.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   functions (in crypto_access.c) and runs from there. */
 // src: PES6 src/overlays/https/func_00BAE408.c func_00BAE408
 s32 crypto_sslc_random_set_info(void **ctx, s32 id, s32 *value) {
     s32 status;

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_clnt_get_server_hello.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_clnt.c).
    get_server_hello of the SSL 2 client: reads SERVER-HELLO, checks a resumed session, or takes the server's
-   certificate and picks a shared cipher.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   certificate and picks a shared cipher. */
 
 /* ssl/s2_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -86,9 +85,7 @@ int get_server_hello();
    the first cipher both sides have; for a session being picked up it checks the server agreed. Out: 1 when done; 0
    or less while more data is needed or on an error.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c get_server_hello
 #line 256
 

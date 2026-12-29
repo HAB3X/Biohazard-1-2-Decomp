@@ -15,7 +15,7 @@ typedef struct {
     u8 group;           /* 0x02 */
     u8 unk3[5];
     f32 scale;          /* 0x08 */
-    f32 gravity;        /* 0x0C */
+    f32 heightOffset;   /* 0x0C */
     u8 unk10[4];
 } NpcModelRow;
 
@@ -49,7 +49,7 @@ typedef struct {
 
 extern NpcIdRow gNpcIdRecords[];
 extern HealthRange D_007284A0[];    /* by health class */
-extern f32 D_00728450[];    /* online, by difficulty */
+extern f32 gDifficultyHealthScale[];    /* online, by difficulty */
 extern f32 D_00728460[];    /* by speed class */
 extern f32 D_249E20[];    /* by start class */
 extern u8 D_308093[];

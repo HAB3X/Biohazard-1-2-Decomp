@@ -5,10 +5,7 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "ver.h"
@@ -29,20 +26,17 @@ s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void Thanatos_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Thanatos_ChooseNext(Thing *t);
 
-/* Which level of a room with several levels a point is on, or -1. The first value is the room (callers pass
-   t->room; the code calls it "scenario"). Heights are game units above the room's base:
+/* Which level of a room with several levels a point is on, or -1. room is the room's number. Heights are game units
+   above the room's base:
      room 80 (0x50): level 0 within 10 of 0; level 1 within 10 of 240; level 2 within 10 of 400; between those,
      above 0 and under 240 is level 1, from 240 to under 400 level 2;
      room 86 (0x56): level 0 within 10 of 0, level 1 within 10 of 400; anything else -1.
    Called by Thanatos_CountTargetApartFrames, Thanatos_WanderStep, Thanatos_ShouldLeaveForTarget and
    Thanatos_CompareFloorWithDoor, as Thanatos decides whether to jump to the player's level.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 also knows room 4, laid out as room 80.
-   Games: Both games.
-   Versions: Japanese. */
-s8 Thanatos_GetRoomFloorBand(u16 scenario, f32 *pos) {
-    switch (scenario) {
+   How the games differ: File 2 also knows room 4, laid out as room 80. */
+s8 Thanatos_GetRoomFloorBand(u16 room, f32 *pos) {
+    switch (room) {
 #ifdef VERSION_F2
     case 4:
 #endif
@@ -91,10 +85,7 @@ s8 Thanatos_GetRoomFloorBand(u16 scenario, f32 *pos) {
      turned on someone, tells the others with event 0x58); a stronger one starts hurt step 1 (Thanatos_ReactToHit).
 
     How the games differ: in File 2 a hit that kills it (Enemy_ApplyHitDamage answers 1) starts action 4, which in
-   File 2's table is func_006D4680 (still in machine code).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   File 2's table is func_006D4680 (still in machine code). */
 s32 Thanatos_TakeHit(Thing *t) {
     ThanatosHitView *v = (ThanatosHitView *)t;
     s16 angles[3];
@@ -194,14 +185,11 @@ s32 Thanatos_TakeHit(Thing *t) {
            (piece 2); state 1, burst through (piece 2)
      1     when the opening ends, burst through (motion 0x12)
      2     when that ends: set player flag 0x51 (what it marks is not known yet); if the door leads nowhere now (its
-           zone link is not active), choose again; else stand 4 seconds (piece 3)
+           zone link is not active), choose again; either way, start the 4-second stand (piece 3)
      3     then follow the route through the door (Thanatos_AdvanceRoute) and tell the others (event 0x48)
 
    How the games differ: File 2 leaves flag 0x51 alone in scenarios 21 to 23 (Showdown 1 to 3), and goes on with its
-   own route routine (func_006D35A0).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   own route routine (func_006D35A0). */
 void Thanatos_OpenAndCrossDoor(Thing *t) {
     ThanatosDoorLinkView *v = (ThanatosDoorLinkView *)t;
     ThanatosCrossTimerView *ct = (ThanatosCrossTimerView *)t;

@@ -1,19 +1,17 @@
 /* BOTH GAMES | game > game flow > room change > result_screen_draw_stats_page.c */
-/* Draws the stats page: its panels, fourteen headings (the fifth and sixth only while their flag is clear), twelve
+/* Draws the stats page: its panels, fourteen headings (the sixth and seventh only while their flag is clear), twelve
    values (five counts func_34CE90 fills in, the virus percent and six totals) and the names of the special items
    found. */
 
 #include "result_screen_draw_stats_page_decls.h"
 
 /* Draws the results screen's stats page once a frame while you look at it (ResultScreen_RunOnline calls it): the
-   panels, fourteen headings, twelve numbers and the names of the special items you found. Headings 5 and 6 show only
-   while their mark in the score records (D_00389694) is clear. The first six numbers are percentages (five worked
-   out by func_34CE90, not named yet, and the virus percent); the last six are counts ("times", from the score
-   records' counts, D_00389688).
-   Name: worked out from what it does.
-   Code note: match: each loop has its own pointer and counter, as in the original.
-   Games: Both games.
-   Versions: Japanese. */
+   panels, fourteen headings, twelve numbers and the names of the special items you found. The sixth and seventh show
+   only while their mark in the score records (D_00389694) is clear. The first six numbers are percentages (five worked
+   out by func_34CE90, not named yet, and the virus percent); the last six are counts ("times", from the score records'
+   counts, D_00389688).
+
+   Code note: match: each loop has its own pointer and counter, as in the original. */
 void ResultScreen_DrawStatsPage(void) {
     char text[64];
 #ifdef VERSION_F2

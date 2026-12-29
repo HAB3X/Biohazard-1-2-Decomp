@@ -5,10 +5,7 @@
    chat code: the file waits for the one-tree move.
 
    clr_move_work is from Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the
-   mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/main/pl/pl78.c.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/main/pl/pl78.c. */
 #include "common.h"
 #include "system.h"
 #include "ps2mem.h"
@@ -49,13 +46,11 @@ typedef struct {
    picture buffer. Runs when the player leaves the account screens, the lobby's screen 9 closes or the connection
    ends (AccountScreens_Leave, func_005BC370, ConnEnded_RunSteps, ConnError_RunSteps). (Monster Hunter's names use
    "work" for a part's memory, "clr" for clear.)
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00154EE0
 void clr_move_work(void) {
 #ifdef VERSION_F2
-    free_image_buffer();
+    Font_FreeSecond();
 #endif
     clr_set_work();
     clear_frame_callbacks();
@@ -66,10 +61,7 @@ void clr_move_work(void) {
 /* Copies text src, stored scrambled, into dst as readable text, ending it with a 0 byte. The scrambling turns every
    character code c into 255 - c (each of its eight on/off bits flipped, `^ 0xFF`), so the labels cannot be read in
    the file as they are; doing it again gives the text back. Runs for the map labels (Map_FindLabel) and the item
-   labels (lookup_item_label).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   labels (lookup_item_label). */
 void Text_DecodeInverted(s8 *src, s8 *dst) {
     s32 n = strlen((char *)src);
     s32 i;
@@ -86,10 +78,7 @@ void Text_DecodeInverted(s8 *src, s8 *dst) {
 /* Finds the map file's label with number id among its 127 labels and answers it as readable text, in a buffer of the
    game's kept for this (D_0068C850). Only id's low byte counts (id & 0xFF: a number 0 to 255). Answers 0 when the
    scenario's map file (D_00306648) is not loaded or has no such label. Runs when a results record names its place
-   (copy_record_label_one_line).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   (copy_record_label_one_line). */
 s8 *Map_FindLabel(u16 id) {
     s32 i;
     MapLabel *r;
@@ -118,10 +107,7 @@ s8 *Map_FindLabel(u16 id) {
    moving left edge; the sprite's own u0 and u1 are not read. Places sent to the graphics chip are in sixteenths of a
    pixel, on the chip's 4096-wide drawing area with the screen in its middle. On a TV picture drawn in fields (every
    other line at a time) heights are halved. The drawing order sent to the chip is a "packet": a short block of
-   numbers it reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   numbers it reads. */
 void Prim_ScrollSprite(Sprite *s, f32 u) {
     s32 ox;
     s32 oy;

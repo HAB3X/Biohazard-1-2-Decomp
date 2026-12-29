@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > hurt_3_f1_decls.h */
+/* FILE 1 ONLY | include > hurt_3_f1_decls.h */
 #ifndef HURT_3_F1_DECLS_H
 #define HURT_3_F1_DECLS_H
 

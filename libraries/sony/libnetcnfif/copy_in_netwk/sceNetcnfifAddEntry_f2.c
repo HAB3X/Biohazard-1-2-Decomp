@@ -3,9 +3,8 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/func_0027CB80.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. Its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
-char * Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
+   The words these comments use are explained in libraries/README.md. */
+char * strcpy(char *, const char *);
 #include "sdk/sif.h"
 extern sceSifClientData netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
 #include "sdk/libnetcnfif.h"
@@ -17,9 +16,7 @@ extern int sce_call_rpc(sceSifClientData *, NetcnfifRequest *, int);
 /* Asks the network settings driver to save a new connection setting. The settings screens call it when the player
    saves a new connection. In: `fname`, the settings file; `type`, the kind (provider or network device); `entry`,
    the setting's name. Out: the request's result.
-   Name: from Monster Hunter's symbol table.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/func_0027CB80.c sceNetcnfifAddEntry
 int sceNetcnfifAddEntry(const char *fname, int type, const char *entry) {
     NetcnfifRequest *p;
@@ -28,9 +25,9 @@ int sceNetcnfifAddEntry(const char *fname, int type, const char *entry) {
        reads them as they are). */
     sceNetcnfifInit();
     p = &buf;
-    Libc_Strcpy__as_strcpy(p->fname, fname);
+    strcpy(p->fname, fname);
     p->type = type;
-    Libc_Strcpy__as_strcpy(p->name, entry);
+    strcpy(p->name, entry);
     p->noDecode = _f_no_decode;
     return sce_call_rpc(&netcnfif_driver, p, NETCNFIF_REQ_ADD_ENTRY);
 }

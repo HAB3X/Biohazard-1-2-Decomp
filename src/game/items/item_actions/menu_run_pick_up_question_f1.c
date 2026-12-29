@@ -18,10 +18,7 @@
    the free place of Cindy's herb case for that herb (3 each of green, blue and red); a full bag, or anything but a herb
    for Cindy, refuses it.
    In: o, the character; blocked, not 0 while it may not answer. Out: 1 when the question is over, 0 while it is up.
-   Runs while a character picks something up (the pick-up steps call it).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs while a character picks something up (the pick-up steps call it). */
 s32 Menu_RunPickUpQuestion(DrawObjFull *o, s32 blocked) {
     s32 i;
     s32 owner;

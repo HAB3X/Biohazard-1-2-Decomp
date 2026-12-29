@@ -3,9 +3,7 @@
 /* File 2's room puzzle job for Wild Things (job 11 of its list, D_0074DE40): a counter that shows how many more times
    the players must use the room's item (PlayerSet_SumCounters adds them up), in two rounds. A job is a small program a
    room's script starts; it runs every frame (30 a second) until it ends. The room models it shows and hides are
-   numbered as the room lists them: 6 to 15 are the ten digits, 0x10 to 0x18 the lamps.
-   Games: File 2 only.
-   Versions: Japanese. */
+   numbered as the room lists them: 6 to 15 are the ten digits, 0x10 to 0x18 the lamps. */
 
 #include "common.h"
 #include "enums/difficulty.h"
@@ -141,10 +139,7 @@
    goes to 3 (round one) or 4 (round two). 2 after 60 frames (2 seconds): check again, or go back to 1. 3 and 4 after 20
    frames (two thirds of a second): light the round's lamps, then 5. 5, 6 and 7 after 40 or 60 frames (1.3 or 2
    seconds): back to 1, giving our player and the camera back unless player flag 0x6A is set, in which case camera 9
-   takes over. 8 ends the job. While the camera watches, our player stands still (reaction 5).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   takes over. 8 ends the job. While the camera watches, our player stands still (reaction 5). */
 void Job_RunCountdownPuzzle(CountJob *j) {
     CountModels *models = &D_00470090;
     CountWork *w = &j->w;

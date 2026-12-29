@@ -4,17 +4,14 @@
    The C's shape is from Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
    src/cri/mpvhook.c, whose mpvhook functions, unrelated CRI code, have the same bytes (a call through a stored
    function, 0 without one). The names are RCOM's own (r_time.c and r_time_func.c of RCOM 1.1.0).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 extern int (*D_007186C4)(void);
 
 /* Writes a time out in a given format through the registered function; 0 when none is registered. The time, the
    format and where to write go straight through to that function: our C leaves them out because this code never
    touches them. R_time_to_int calls it.
-   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name (r_time.c of RCOM 1.1.0).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name (r_time.c of RCOM 1.1.0). */
 // src: OPENBN ref/rcom-1.1.0/r_time.c R_time_export
 int R_time_export(void) {
     if (D_007186C4 != 0) {

@@ -3,8 +3,7 @@
 /* CRI Sofdec clock: its start values, the clock sources and the choice of the frame to show. The casts to volatile
    stand for members that the vertical blank interrupt changes; SfdTim does not declare them so.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sftim.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 
@@ -21,9 +20,7 @@ int sftim_GetTimeUfrm(void *sfd, int *time, int *unit);
 /* Clears a movie time record: its count and its time code (hours, minutes, seconds, pictures). It stores the given
    value as the record's time, with 1 as its unit.
    Name: from Digimon World 4's decomp. Runs when a movie is opened (SFTIM_InitHn), when its header is read, and when
-   two movie files are joined end to end.
-   Games: Both games; File 2 also has its own copy in SFTIM_InitTtu_f2.c.
-   Versions: Japanese. */
+   two movie files are joined end to end. */
 // src: DW4 src/cri/sftim.c SFTIM_InitTtu
 void SFTIM_InitTtu(SfdTimeRec *rec, int time) {
     rec->valid = 0;
@@ -37,9 +34,7 @@ void SFTIM_InitTtu(SfdTimeRec *rec, int time) {
    usual gap. The skip decision uses these to know how long it is until the next stand-alone picture, the next safe
    place to catch up by skipping.
    Name: from Digimon World 4's decomp. The decoder calls it while a movie plays, when it checks whether it is running
-   late (sfmpv_IsLate).
-   Games: Both games.
-   Versions: Japanese. */
+   late (sfmpv_IsLate). */
 // src: DW4 src/cri/sftim.c SFTIM_UpdateItime
 void SFTIM_UpdateItime(SfdTim *tim, int now) {
     int last = tim->last;
@@ -79,9 +74,7 @@ void SFTIM_UpdateItime(SfdTim *tim, int now) {
 /* Says when the next stand-alone picture (one stored whole; see SFTIM_UpdateItime) is to be expected: after the usual
    gap; failing that, after the longest gap seen; failing that, never.
    Name: from Digimon World 4's decomp. The decoder calls it while a movie plays, when it checks whether it is running
-   late (sfmpv_IsLate).
-   Games: Both games.
-   Versions: Japanese. */
+   late (sfmpv_IsLate). */
 // src: DW4 src/cri/sftim.c SFTIM_GetNextItime
 int SFTIM_GetNextItime(SfdTim *tim, int now) {
     int last = tim->last;
@@ -100,9 +93,7 @@ int SFTIM_GetNextItime(SfdTim *tim, int now) {
 
 /* Moves one decoder's clocks on at a screen refresh, by the playing speed, when its movie's time is running.
    Name: CRI's, from Monster Hunter's symbol list. Runs on every screen refresh (60 a second) for each open movie
-   (sftim_HnVbIn).
-   Games: Both games.
-   Versions: Japanese. */
+   (sftim_HnVbIn). */
 // src: DW4 src/cri/sftim.c sftim_CntupHnVbIn
 void sftim_CntupHnVbIn(SfdPly *hn) {
     SfdTim *tim = &hn->tim;
@@ -116,9 +107,7 @@ void sftim_CntupHnVbIn(SfdPly *hn) {
 
 /* Says whether a movie's time is running: it is playing, not paused, and not waiting for data.
    Name: CRI's, from Monster Hunter's symbol list. Runs on every screen refresh while a movie is open, and on each
-   reading of a game-driven clock.
-   Games: Both games.
-   Versions: Japanese. */
+   reading of a game-driven clock. */
 // src: DW4 src/cri/sftim.c sftim_IsTimeIncre
 int sftim_IsTimeIncre(SfdPly *hn) {
     /* Code note: the record's place is worked out before the tests, as in the original program. */
@@ -134,9 +123,7 @@ int sftim_IsTimeIncre(SfdPly *hn) {
 
 /* Says how long the movie's time has stood still, counted by the screen refreshes or by the game's own clock,
    according to a setting.
-   Name: CRI's, from Monster Hunter's symbol list. sftim_IsAudioStagnant asks it while a movie plays.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. sftim_IsAudioStagnant asks it while a movie plays. */
 // src: DW4 src/cri/sftim.c sftim_GetVtimeTmr
 void sftim_GetVtimeTmr(SfdPly *hn, SfdTim *tim, int *pos, int *rate) {
     SfdTimLib *lib = &sfd_lib.tim;
@@ -152,9 +139,7 @@ void sftim_GetVtimeTmr(SfdPly *hn, SfdTim *tim, int *pos, int *rate) {
 /* Gives the time counted from the movie's beginning: the time since playing started, plus the place in the movie
    where the sound or the pictures began.
    Name: CRI's, from Monster Hunter's symbol list. The game's time reading (SFD_GetTime) and the movie player's end-time
-   check use it while a movie plays.
-   Games: Both games.
-   Versions: Japanese. */
+   check use it while a movie plays. */
 // src: DW4 src/cri/sftim.c SFTIM_GetTimeSub
 int SFTIM_GetTimeSub(void *sfd, int *time, int *unit) {
     SfdPly *hn = sfd;
@@ -175,9 +160,7 @@ int SFTIM_GetTimeSub(void *sfd, int *time, int *unit) {
 
 /* Reads the clock and keeps the value. When it has changed, the measure of how long it has stood still starts again.
    Name: CRI's, from Monster Hunter's symbol list. Runs on every screen refresh (60 a second) while a movie is open
-   (sftim_HnVbIn).
-   Games: Both games.
-   Versions: Japanese. */
+   (sftim_HnVbIn). */
 // src: DW4 src/cri/sftim.c sftim_UpdateTime
 void sftim_UpdateTime(SfdPly *hn) {
     SfdTim *tim = &hn->tim;
@@ -196,9 +179,7 @@ void sftim_UpdateTime(SfdPly *hn) {
    the game's own count of pictures, 2 the sound, set by the sound part, 4 a reading function the game hands in, 5 a
    clock of the game's own).
    Name: CRI's, from Monster Hunter's symbol list. Runs when a movie is opened (SFTIM_InitHn), and when the game or the
-   sound part sets a clock.
-   Games: Both games.
-   Versions: Japanese. */
+   sound part sets a clock. */
 // src: DW4 src/cri/sftim.c SFTIM_SetTimeFn
 void SFTIM_SetTimeFn(void *sfd, SfdTimeFn fn, int index) {
     SfdPly *hn = sfd;
@@ -210,9 +191,7 @@ void SFTIM_SetTimeFn(void *sfd, SfdTimeFn fn, int index) {
 
 /* Decides whether a picture is due before the movie's clock has started: the first one at once, later ones by the
    screen refreshes counted since.
-   Name: from Digimon World 4's decomp. SFTIM_IsExecTime asks it for each picture while a movie starts.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. SFTIM_IsExecTime asks it for each picture while a movie starts. */
 // src: DW4 src/cri/sftim.c sftim_IsTakeOffExecTime
 void sftim_IsTakeOffExecTime(SfdPly *hn, int time, int unit, int *decision) {
     SfdTim *tim = &hn->tim;
@@ -230,9 +209,7 @@ void sftim_IsTakeOffExecTime(SfdPly *hn, int time, int unit, int *decision) {
 /* Decides whether a picture is due when its time is close to the clock's. Clearly early: no. Clearly late: yes.
    Inside the margin (the movie's setting 46, in the same units as the two times), the last decision is repeated for a
    refresh or so, which keeps the pictures evenly spaced when movie and screen run at nearly the same rate.
-   Name: from Digimon World 4's decomp. SFTIM_IsExecTime asks it for each picture while a movie plays.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. SFTIM_IsExecTime asks it for each picture while a movie plays. */
 // src: DW4 src/cri/sftim.c sftim_IsGrExecTime
 void sftim_IsGrExecTime(SfdPly *hn, int *decision, float t, float ref) {
     float margin = (float)hn->cond[46];
@@ -269,15 +246,13 @@ void sftim_IsGrExecTime(SfdPly *hn, int *decision, float t, float ref) {
 
 /* Says whether the last picture has been on screen for its full time; always yes when nothing was decoded.
    Name: from Digimon World 4's decomp. The picture output asks it at the end of a movie (sfvom_IsTerm), so the movie
-   closes only after the last picture has shown.
-   Games: Both games.
-   Versions: Japanese. */
+   closes only after the last picture has shown. */
 // src: DW4 src/cri/sftim.c SFTIM_IsVideoTerm
 int SFTIM_IsVideoTerm(void *sfd) {
     SfdPly *hn = sfd;
     SfdTim *tim = &hn->tim;
     int base = tim->base;
-    int frames = tim->base_frames;
+    int unit = tim->base_unit;
     int first;
     int second;
     if (hn->plyInf.numTotalDec == 0) {
@@ -287,13 +262,11 @@ int SFTIM_IsVideoTerm(void *sfd) {
         return 0;
     }
     SFTIM_GetTime(hn, &first, &second);
-    return UTY_CmpTime(base + frames * 2000 / 59940, frames, first, second) != 0;
+    return UTY_CmpTime(base + unit * 2000 / 59940, unit, first, second) != 0;
 }
 
 /* Sets the playing speed in thousandths; 1,000 is normal.
-   Name: CRI's, from Monster Hunter's symbol list. Runs when the game sets a movie's speed (SFD_SetSpeed).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the game sets a movie's speed (SFD_SetSpeed). */
 // src: DW4 src/cri/sftim.c SFTIM_SetSpeed
 void SFTIM_SetSpeed(void *sfd, int value) {
     SfdPly *hn = sfd;
@@ -302,9 +275,7 @@ void SFTIM_SetSpeed(void *sfd, int value) {
 
 /* Gives the playing speed in thousandths; 1,000 is normal.
    Name: from Digimon World 4's decomp. The decoder asks it while a movie plays, when it checks whether it is running
-   late.
-   Games: Both games.
-   Versions: Japanese. */
+   late. */
 // src: DW4 src/cri/sftim.c SFTIM_GetSpeed
 int SFTIM_GetSpeed(void *sfd) {
     SfdPly *hn = sfd;
@@ -312,9 +283,7 @@ int SFTIM_GetSpeed(void *sfd) {
 }
 
 /* Clears a time code.
-   Name: from Digimon World 4's decomp. SFTIM_InitTtu calls it each time it clears a time record.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. SFTIM_InitTtu calls it each time it clears a time record. */
 // src: DW4 src/cri/sftim.c SFTIM_InitTcode
 void SFTIM_InitTcode(SfdTimeCode *tc) {
     tc->rate = 0;
@@ -330,9 +299,7 @@ void SFTIM_InitTcode(SfdTimeCode *tc) {
    readings, but only while the movie's time is running, so pauses do not count. With no such clock registered it
    answers -2.
    Name: CRI's, from Monster Hunter's symbol list. The library picks it from its list of clock readers (SFTIM_InitHn
-   puts it there); no code calls it by name.
-   Games: Both games.
-   Versions: Japanese. */
+   puts it there); no code calls it by name. */
 // src: DW4 src/cri/sftim.c sftim_GetTimeExtClock
 int sftim_GetTimeExtClock(void *sfd, int *time, int *unit) {
     SfdPly *hn = sfd;
@@ -362,9 +329,7 @@ int sftim_GetTimeExtClock(void *sfd, int *time, int *unit) {
 
 /* Sets a new decoder's clock to its starting state: registers the built-in clock readers, clears every recorded
    time, the end-to-end totals and the lists, sets normal speed, and marks the start counter as not yet running.
-   Name: CRI's, from Monster Hunter's symbol list. Runs each time a movie is opened (sfply_InitHn).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. Runs each time a movie is opened (sfply_InitHn). */
 // src: DW4 src/cri/sftim.c SFTIM_InitHn
 void SFTIM_InitHn(void *sfd, SfdTim *tim) {
     SfdPly *hn = sfd;
@@ -401,7 +366,7 @@ void SFTIM_InitHn(void *sfd, SfdTim *tim) {
         tim->queue.items[i] = 0;
     }
     tim->base = -5;
-    tim->base_frames = 1;
+    tim->base_unit = 1;
     tim->dec_time = -5;
     tim->dec_unit = 1;
     tim->cached_pos = -5;

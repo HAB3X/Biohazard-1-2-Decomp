@@ -2,8 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > files > dvCiExecHndl_f1.c */
 /* CRI DVCI disc files: the step of an open file.
    From a matched decomp.me scratch (decomp.me/scratch/w9xhE).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define NULL 0
 
 typedef char s8;
@@ -34,9 +33,7 @@ void SVM_UnlockVar();
 /* Does one pass of work for an open file on the game disc: looks at how its read is getting on and updates the file's
    state (0 idle, 1 read finished, 3 read failed). In: `dvg_ci`, the file. The disc device's server (dvCiExecServer)
    runs it for each open file each time it runs.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME w9xhE.c dvCiExecHndl
 void dvCiExecHndl(DVG_CI dvg_ci) {
     if (dvg_ci->srd == NULL) {

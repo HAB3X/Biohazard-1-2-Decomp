@@ -3,10 +3,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
-   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "common.h"
 #include "thing.h"
@@ -25,10 +22,7 @@ s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
    it moves about again) or it spots a target with an interest of at least 250 (out of 8191; then it chooses an action).
    It turns 0xB6 (about 1 degree) a 60th of a second in its other way of moving (unk188 not 0: its own set of motions, 9
    / 0xA), else 0xA3 (motions 7 / 8). Angles: 0x10000 is a full turn.
-   Runs every frame it is in action 1, step 2; you see it look around.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 2; you see it look around. */
 void GammaHunter_TurnInPlaceStep(Thing *t) {
     s16 left;
 

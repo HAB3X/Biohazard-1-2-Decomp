@@ -3,10 +3,7 @@
    its route goal until its wait ends (Zombie_WalkRouteGoalUntilWait).
 
    When the game runs them: each runs every frame the zombie is in its step or piece. Times: a plain count lowered by
-   1 a frame counts 30 a second. Angles: 0x10000 is a full turn.
-
-   Games: Both games.
-   Versions: Japanese. */
+   1 a frame counts 30 a second. Angles: 0x10000 is a full turn. */
 
 #include "common.h"
 #include "ver.h"
@@ -26,10 +23,7 @@ void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 a);
 /* A zombie that was hit lies in its lying motion for 10 frames (a third of a second), then picks what to do next
    (Zombie_ChooseAfterGetUp). Kind 9 (the zombie that lies in wait) takes this step when hit: you see it flinch on
    the floor.
-   Runs every frame it is in action 3 (hit), step 7 in File 1, step 8 in File 2.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 3 (hit), step 7 in File 1, step 8 in File 2. */
 void Zombie_LieForTenUpdates(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -50,10 +44,7 @@ void Zombie_LieForTenUpdates(Thing *t) {
 /* A zombie on its slow route walk walks on toward the goal on its route, turning slowly, until its wait runs out
    (timer1: 5 to 15 seconds, from Zombie_SetWait), then picks what to do next. When it has a target it rolls a wait
    from its set's wait row and goes on to the next piece. You see it shuffle along its route.
-   Runs every frame it is in action 1, step 26 (Zombie_SlowRouteWalk), piece 1, in both games.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 26 (Zombie_SlowRouteWalk), piece 1, in both games. */
 void Zombie_WalkRouteGoalUntilWait(Thing *t) {
     if (--t->timer1 <= 0) {
         Enemy_SaveOldActionAndEnd(t);
@@ -61,7 +52,7 @@ void Zombie_WalkRouteGoalUntilWait(Thing *t) {
         Enemy_UpdateRouteGoal(t, 1, (s8)t->unkB9D); /* move its goal along its route (unkB9D: its route group) */
         /* turn slowly, at most 0x40 (1/1024 of a turn) a frame, toward the goal (kept at 0xC44 in File 1, 0xC60 in
            File 2) */
-        Enemy_TurnTowardPoint(t, (f32 *)((u8 *)t + VER(0xC44, 0xC60)), 0x40);
+        Enemy_TurnTowardPoint(t, (f32 *)((u8 *)t + ENM_VER(0xC44, 0xC60)), 0x40);
         if (t->enemyFlags & 0x800) { /* enemy flag 0x800: it has a target */
             t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);

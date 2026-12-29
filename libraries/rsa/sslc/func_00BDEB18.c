@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_EXTENSION_create_by_OBJ: builds or fills an extension from its object, critical flag and data.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDEB18.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/asn1.h"
@@ -32,9 +31,7 @@ extern int X509_EXTENSION_set_data(X509_EXTENSION *ex, ASN1_STRING *data);
 /* Makes a certificate extra (or fills the one given) from a name, the "must be understood" mark and its contents.
    Out: the extra, or nothing with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link; called by X509_EXTENSION_create_by_NID.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link; called by X509_EXTENSION_create_by_NID. */
 // src: PES6 src/overlays/https/func_00BDEB18.c func_00BDEB18
 X509_EXTENSION *X509_EXTENSION_create_by_OBJ(X509_EXTENSION **ex, ASN1_OBJECT *obj, int crit, ASN1_STRING *data) {
     X509_EXTENSION *ret;

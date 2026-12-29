@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB8648.c.
    Words: BIO: SSL-C's stand-in for a file or a network line, so code reads and writes without caring which; object
    number (NID): SSL-C's own number for one standard name, such as an algorithm or a certificate field. Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 /* the donor headers' and sources' names for these */
 #define _ctype_ D_002193E8
@@ -34,9 +33,7 @@ extern int OBJ_create(char *oid, char *sn, char *ln);
    were added.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Nothing in the game calls it; it came with
-   the library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the library. */
 // src: PES6 src/overlays/https/func_00BB8648.c func_00BB8648
 int OBJ_create_objects(BIO *in) {
     char buf[512];

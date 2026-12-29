@@ -52,8 +52,8 @@
     s8 unk199; /* 0x199 */
     u8 pad19A[0x1A8 - 0x19A];
     void *unk1A8; /* 0x1A8 */
-    ThingVec4 quat; /* 0x1AC: the rotation drawn this frame (copied from postureQuat) */
-    ThingVec4 prevQuat; /* 0x1BC: quat when the frame began */
+    ThingVec4 sphereVec; /* 0x1AC: sphere, whole: its collision sphere (copied from bodySphere) */
+    ThingVec4 prevSphereVec; /* 0x1BC: prevSphere, whole: sphere when the frame began */
     u8 pad1CC[0x1D8 - 0x1CC];
     void *unk1D8; /* 0x1D8 */
     void *o_unk1DC; /* 0x1DC: -> unkAEC */
@@ -66,7 +66,7 @@
     EnemyMotions *o_anims; /* 0x51C: (D_0048FDB0) */
     s16 unk520; /* 0x520 */
 #ifdef VERSION_F2
-    s8 unk524; /* 0x522: File 2's hp ... unk554 sit 4 bytes lower (include/object.h, OBJ_FIELDS_522) */
+    s8 unk524; /* 0x522: File 2's hp ... unk554 sit 4 bytes lower (OBJ_FIELDS_522 in old_names/obj_fields.h) */
     u8 pad523[0x540 - 0x523];
 #else
     u8 pad522[0x524 - 0x522];
@@ -90,7 +90,7 @@
 #else
     u8 pad555[0xAA8 - 0x555];
 #endif
-    f32 unkAA8; /* 0xAA8: gravity */
+    f32 unkAA8; /* 0xAA8: heightOffset */
     u8 padAAC[0xAEC - 0xAAC];
     u8 unkAEC[4]; /* 0xAEC */
     u8 padAF0[0xB1D - 0xAF0];
@@ -99,10 +99,10 @@
    measured neighbour, so one of them may still be off. */
 #ifdef VERSION_F2
     u8 f2padB1D[0x18];
-    u8 padB1D; /* 0xB1D: (Enemy_TakeTouchedAsTarget) the candidate's number */
+    u8 o_unkB1D; /* 0xB1D: (Enemy_TakeTouchedAsTarget) the candidate's number */
     u8 padB1E; /* 0xB1E */
     u8 f2padB37[0x5];
-    void *padB24; /* 0xB24: a candidate target */
+    void *o_unkB24; /* 0xB24: a candidate target */
     f32 padB28[3]; /* 0xB28: carried along (0x54A bit 5) */
     u8 f2padB4C[0x64];
     u8 o_set; /* 0xB98: its gEnemySets entry */
@@ -113,7 +113,7 @@
     u8 unkB9D; /* 0xB9D */
     u8 o_unkB9E; /* 0xB9E */
     s8 o_unkB9F; /* 0xB9F */
-    u8 padBA0; /* 0xBA0: (Crow_TakeOffOrChooseNextStep) its next step */
+    u8 o_unkBA0; /* 0xBA0: (Crow_TakeOffOrChooseNextStep) its next step */
     u8 padBA1; /* 0xBA1 */
     u8 f2padBBA[0x1];
     u8 padBA3; /* 0xBA3 */
@@ -131,9 +131,9 @@
     u8 f2padBD4[0x10];
     f32 padBCC; /* 0xBCC */
     f32 o_unkBD0; /* 0xBD0 */
-    f32 padBD4; /* 0xBD4: distance to its target */
+    f32 o_unkBD4; /* 0xBD4: distance to its target */
     u8 f2padBF0[0x4];
-    s16 padBD8; /* 0xBD8: its target's direction, relative to its heading */
+    s16 o_unkBD8; /* 0xBD8: its target's direction, relative to its heading */
     s16 padBDA; /* 0xBDA */
     s16 padBDC; /* 0xBDC */
     u8 f2padBFA[0x2];
@@ -153,15 +153,15 @@
     u8 o_unkC2A; /* 0xC2A */
     u8 o_unkC2B; /* 0xC2B */
     u8 f2unkC49; /* File 2 only: Enemy_SendScenarioMessageOnce has told the others */
-    u8 padC2C; /* 0xC2C: told the others */
+    u8 o_unkC2C; /* 0xC2C: told the others */
     u8 f2padC2D[0x1];
     s16 padC2E; /* 0xC2E */
     s16 o_unkC30; /* 0xC30 */
     f32 f2padC50; /* File 2 only: the distance left, where File 1 counts down unkC40 */
     s8 padC36; /* 0xC36 */
     u8 o_unkC37; /* 0xC37 */
-    u8 padC38; /* 0xC38: the pickup it is heading for */
-    u8 padC39; /* 0xC39: its route point (unkC44) is set */
+    u8 o_unkC38; /* 0xC38: the pickup it is heading for */
+    u8 o_unkC39; /* 0xC39: its route point (unkC44) is set */
     f32 padC3C; /* 0xC3C: unkBD4 last frame */
     f32 o_unkC40; /* 0xC40: the start frame of the next motion 0x1A */
     u8 unkC44[0xC70 - 0xC44]; /* 0xC44: (its route, Nav_GetNodePos) */
@@ -169,7 +169,7 @@
     u8 o_unkC80; /* 0xC80 */
     u8 f2padC9D[0x1];
     u8 o_unkC82; /* 0xC82 */
-    u8 padC83; /* 0xC83: its target is out of view */
+    u8 o_unkC83; /* 0xC83: its target is out of view */
     s8 o_unkC84; /* 0xC84 */
     u8 o_unkC85; /* 0xC85 */
     u8 padC86; /* 0xC86 */
@@ -186,7 +186,7 @@
     u8 padC9A; /* 0xC9A */
     u8 padC9B; /* 0xC9B */
     u8 padC9C; /* 0xC9C */
-    s8 padC9D; /* 0xC9D: frames to the next look at its target */
+    s8 o_unkC9D; /* 0xC9D: frames to the next look at its target */
     s8 unkCBA; /* 0xCBA (File 2 only): the alpha hunter keeps its appearance fade here */
     u8 unkCBB; /* 0xCBB (File 2 only) */
     s8 unkCA0; /* 0xCA0 */
@@ -207,7 +207,7 @@
     u8 f2padD5E[0x2];
     s16 o_unkD48; /* 0xD48 */
     u8 f2padD62[0x4];
-    s16 padD4E; /* 0xD4E: the hp it staggers at */
+    s16 o_unkD4E; /* 0xD4E: the hp it staggers at */
     u8 f2padD68[0x5];
     u8 o_unkD55; /* 0xD55 */
     u8 f2padD6E[0x13];
@@ -223,11 +223,11 @@
 #ifdef VERSION_F1_PAL
     u8 palpadB1D[0x18]; /* PAL File 1 moves the rest by 0x18 (as Enemy in enemy.h) */
 #endif
-    u8 padB1D; /* 0xB1D: (Enemy_TakeTouchedAsTarget) the candidate's number */
+    u8 o_unkB1D; /* 0xB1D: (Enemy_TakeTouchedAsTarget) the candidate's number */
     u8 padB1E; /* 0xB1E */
     u8 unkB1F; /* 0xB1F: (bit 3: where the hit landed) */
     u8 padB20[0xB24 - 0xB20];
-    void *padB24; /* 0xB24: a candidate target */
+    void *o_unkB24; /* 0xB24: a candidate target */
     f32 padB28[3]; /* 0xB28: carried along (0x54A bit 5) */
     u8 padB34[0xB98 - 0xB34];
     u8 o_set; /* 0xB98: its gEnemySets entry */
@@ -238,7 +238,7 @@
     u8 unkB9D; /* 0xB9D */
     u8 o_unkB9E; /* 0xB9E */
     s8 o_unkB9F; /* 0xB9F */
-    u8 padBA0; /* 0xBA0: (Crow_TakeOffOrChooseNextStep) its next step */
+    u8 o_unkBA0; /* 0xBA0: (Crow_TakeOffOrChooseNextStep) its next step */
     u8 padBA1; /* 0xBA1 */
     u8 padBA2[0xBA3 - 0xBA2];
     u8 padBA3; /* 0xBA3 */
@@ -257,8 +257,8 @@
     u8 padBC0[0xBCC - 0xBC0];
     f32 padBCC; /* 0xBCC */
     f32 o_unkBD0; /* 0xBD0 */
-    f32 padBD4; /* 0xBD4: distance to its target */
-    s16 padBD8; /* 0xBD8: its target's direction, relative to its heading */
+    f32 o_unkBD4; /* 0xBD4: distance to its target */
+    s16 o_unkBD8; /* 0xBD8: its target's direction, relative to its heading */
     s16 padBDA; /* 0xBDA */
     s16 padBDC; /* 0xBDC */
     u8 padBDE[0xBE8 - 0xBDE];
@@ -277,15 +277,15 @@
     u8 o_unkC29; /* 0xC29 */
     u8 o_unkC2A; /* 0xC2A */
     u8 o_unkC2B; /* 0xC2B */
-    u8 padC2C; /* 0xC2C: told the others (Enemy_SendScenarioMessageOnce) */
+    u8 o_unkC2C; /* 0xC2C: told the others (Enemy_SendScenarioMessageOnce) */
     u8 padC2D;
     s16 padC2E; /* 0xC2E */
     s16 o_unkC30; /* 0xC30 */
     u8 padC32[0xC36 - 0xC32];
     s8 padC36; /* 0xC36 */
     u8 o_unkC37; /* 0xC37 */
-    u8 padC38; /* 0xC38: the pickup it is heading for */
-    u8 padC39; /* 0xC39: its route point (unkC44) is set */
+    u8 o_unkC38; /* 0xC38: the pickup it is heading for */
+    u8 o_unkC39; /* 0xC39: its route point (unkC44) is set */
     u8 padC3A[0xC3C - 0xC3A];
     f32 padC3C; /* 0xC3C: unkBD4 last frame */
     f32 o_unkC40; /* 0xC40: the start frame of the next motion 0x1A */
@@ -294,7 +294,7 @@
     u8 o_unkC80; /* 0xC80 */
     u8 padC81;
     u8 o_unkC82; /* 0xC82 */
-    u8 padC83; /* 0xC83: its target is out of view */
+    u8 o_unkC83; /* 0xC83: its target is out of view */
     s8 o_unkC84; /* 0xC84 */
     u8 o_unkC85; /* 0xC85 */
     u8 padC86; /* 0xC86 */
@@ -311,7 +311,7 @@
     u8 padC9A; /* 0xC9A */
     u8 padC9B; /* 0xC9B */
     u8 padC9C; /* 0xC9C */
-    s8 padC9D; /* 0xC9D: frames to the next look at its target */
+    s8 o_unkC9D; /* 0xC9D: frames to the next look at its target */
     u8 padC9E[0xCA0 - 0xC9E];
     s8 unkCA0; /* 0xCA0 */
     u8 unkCA1; /* 0xCA1 */
@@ -341,7 +341,7 @@
     u8 padD46[0xD48 - 0xD46];
     s16 o_unkD48; /* 0xD48 */
     u8 padD4A[0xD4E - 0xD4A];
-    s16 padD4E; /* 0xD4E: the hp it staggers at */
+    s16 o_unkD4E; /* 0xD4E: the hp it staggers at */
     u8 padD50[0xD55 - 0xD50];
     u8 o_unkD55; /* 0xD55 */
     u8 padD56[0xD58 - 0xD56];

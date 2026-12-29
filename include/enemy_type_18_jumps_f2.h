@@ -14,9 +14,9 @@ void Actor_ChangeMotion(ActorF2 *a, s32 motion, f32 start);
 void hand_actor_over_to_target();
 void PointToPoint(f32 *out, const f32 *a, const f32 *b);
 void Vec3_Add();
-void Sound_StartFromBank();
+void Attack_StartFromList();
 u16 Enemy_GetBearingToPlayer();
-void func_0065A050(Thing *, f32, f32);
+void Enemy18_StartJumpTimer(Thing *, f32, f32);
 s32 Enemy18_FallAndLand();
 void Enemy_PickNextAction();
 s32 Enemy_HasTouchedCharacter();
@@ -25,7 +25,7 @@ void Enemy_ChangeAction(ActorF2 *a, u8 act, u8 step);
 
 void Enemy18_StepJump(ActorF2 *o);
 void Enemy18_StepJumpAtTarget(ActorF2 *o);
-void Enemy18_StepJumpDown(ActorF2 *o);
+void Enemy18_StepKnockedFromJump(ActorF2 *o);
 
 s16 S16_ClampAbs();
 void Enemy18_StepJumpToSide(ActorF2 *o);

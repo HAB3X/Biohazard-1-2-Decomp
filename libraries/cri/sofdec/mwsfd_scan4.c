@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfd_scan4.c */
 /* CRI Sofdec player library: its server functions, ending it, and the last error.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfd.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/cri_adxt.h"
 #include "cri/svm.h"
@@ -17,9 +16,7 @@ void MWSFSVM_EntryIdleFunc(SvmSvrFunc fn, void *obj);
 /* Gives the movie library's three regular jobs to CRI's job system (the part that runs library work at set times):
    one for each screen refresh (kind 2 of the job system's refresh jobs), one for the main loop, and one for idle time
    (where the decoding is done). mwPlyInitSfdFx calls it once, when the movie library starts up.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfd.c mwsflib_SetSvrFunc
 void mwsflib_SetSvrFunc(MwsfdInitPrm *iprm) {
     MWSFSVM_EntryIdVfunc(2, MWSFSVR_VsyncThrdProc, 0);
@@ -30,9 +27,7 @@ void mwsflib_SetSvrFunc(MwsfdInitPrm *iprm) {
 /* Counts one user of the movie library out. The last one frees every player still in use, removes the library's
    regular jobs, and shuts down everything underneath. end_movie_playback calls it when the game shuts the movie
    library down.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfd.c mwPlyFinishSfdFx
 void mwPlyFinishSfdFx(void) {
     MwsfdWork *work = MWSFLIB_GetLibWorkPtr();
@@ -69,9 +64,7 @@ void mwPlyFinishSfdFx(void) {
    decoder could not be removed; -307 a movie could not be started; -308 a movie could not be stopped; -309 the time
    could not be read; -310 a movie could not be paused or unpaused; -311 the decoder could not be got ready; -312 the
    decoder's data source could not be set. The movie player's functions call it on each of those errors.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 int MWSFLIB_SetErrCode(int code) {
     MWSFLIB_GetLibWorkPtr()->errCode = code;
     return code;

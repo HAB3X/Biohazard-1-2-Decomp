@@ -10,8 +10,7 @@
      look the same through it. Channels can be chained, each passing data on to the next.
    - control function, command: the one function of a channel or look-up that takes every other request, picked by a
      command number.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -21,9 +20,7 @@ extern long BIO_ctrl(BIO *b, int cmd, long larg, char *parg);
    channel with command 6 ("a channel was joined on"). Out: the first channel of the chain.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA30B8.c func_00BA30B8
 BIO *BIO_push(BIO *b, BIO *bio) {
     BIO *lb;

@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > targeting > target_priorities_f2.c */
-/* Enemies choosing a target, File 2: how fast interest fades, and the order in which players are tried.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Enemies choosing a target, File 2: how fast interest fades, and the order in which players are tried. */
 #include "common.h"
 
 /* An enemy's interest in a player drops each time by 2500 divided by one of these numbers, plus one. */

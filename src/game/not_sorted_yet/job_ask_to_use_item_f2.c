@@ -35,15 +35,12 @@ static inline u32 EvFlag_IsSet(u32 n) {
 
 /* Asks the player; for a yes it sets its flag and uses up the item, for a no, or when its event flag is set
    already or the player is held, it takes its flags back.
-   Runs as entry 9 of the table that Job_RunHandler reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 9 of the table that Job_RunHandler reads. */
 void Job_AskThenUseUpItem(Job *j) {
     DrawObjFull *me = &gPlayers[gGamePlayerNo[0]];
     s32 *args = j->args;
 
-    if (D_47C8E8[gGamePlayerNo[0]].v & 0x04000000) {
+    if (gPlayers[gGamePlayerNo[0]].status & 0x04000000) {
         Job_SkipToEnd(j);
     }
     if (EvFlag_IsSet(args[1])) {
@@ -55,7 +52,7 @@ void Job_AskThenUseUpItem(Job *j) {
         Prompt_StartChoice(j, 1);
         Prompt_ShowMessageAndConfirm(args[4], 1);
         Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 5);
-        D_47C804[gGamePlayerNo[0]].v = 2;
+        gPlayers[gGamePlayerNo[0]].reactionPending = 2;
         break;
     case 1:
         Prompt_StepChoice(j, 2, 3);

@@ -1,8 +1,8 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-/* The CRI MPV (M2V) decoder library's handle pool and work area (src/cri/mpv.c). */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
+/* The CRI MPV (M2V) decoder library's handle pool and work area (CRI's mpv.c).
+   The layout here is a later version's; Outbreak's is in mpv_ob.h. */
 #ifndef DW4_CRI_MPV_H
 #define DW4_CRI_MPV_H
 
@@ -26,8 +26,8 @@ typedef enum MpvUdLevel {
 /* the sequence header values of a handle */
 typedef struct MpvSeqInf {
     char pad0[24];
-    int width;   /* 24 */
-    int height;  /* 28 */
+    int dctCnt0;  /* 24: two counts MPV_GetDctCnt gives */
+    int dctCnt1;  /* 28 */
 } MpvSeqInf;
 
 /* the motion vector range of one direction of a P or B picture */
@@ -143,11 +143,11 @@ int MPV_Destroy(MpvHn *hn);
 int MPV_SetCond(MpvHn *hn, int no, int value);
 int MPV_GetCond(MpvHn *hn, int no, int *value);
 int MPVLIB_CheckHn(MpvHn *hn);
-int mpv_StartLower(MpvHn *hn, SfdSj *sj);
+int MPVM2V_DecodePicAtr(MpvHn *hn, SfdSj *sj);
 
 void mpv_InitLibErr(void);
 void mpv_ResetErr(MpvErrObj *err);
-int mpv_ReportError(MpvHn *mpv, int code);
+int MPVERR_SetCode(MpvHn *mpv, int code);
 void mpvapi_Init(void);
 struct SfdFrmPara;
 int MPV_DecPicSj(MpvHn *mpv, SfdSj *sj, struct SfdFrmPara *para);

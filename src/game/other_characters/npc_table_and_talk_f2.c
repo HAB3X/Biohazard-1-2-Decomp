@@ -24,10 +24,7 @@ static inline void set_way(ActorF2 *o, u8 way) {
 }
 
 /* Sets up an extra character from its row: health, virus, speed, damage and size.
-   Runs when initialize_or_restore_actor_slot_models calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when initialize_or_restore_actor_slot_models calls it. */
 void Npc_SetUpFromTable(ActorF2 *o) {
     NpcIdRow *r = gNpcIdRecords;
     s32 id;
@@ -50,23 +47,20 @@ void Npc_SetUpFromTable(ActorF2 *o) {
     low = D_007284A0[k].low;
     o->maxHp = low + random_number(0) % (D_007284A0[k].high - low + 1);
     if (get_session_mode_byte() == 1) {
-        o->maxHp = o->maxHp * D_00728450[D_308093[0] & 3];
+        o->maxHp = o->maxHp * gDifficultyHealthScale[D_308093[0] & 3];
     }
     o->hp = o->maxHp * D_249E20[r->start & 7];
     ((DrawObjFull *)o)->virusRate = r->virus;
     ((DrawObjFull *)o)->walkScale = D_00728460[r->speed & 7];
     ((DrawObjFull *)o)->damageScale = r->damage;
     o->unkBB1 = gNpcModelTable[id].group;
-    ((DrawObjFull *)o)->gravity = gNpcModelTable[id].gravity;
+    ((DrawObjFull *)o)->heightOffset = gNpcModelTable[id].heightOffset;
     o->scaleX = o->scaleY = o->scaleZ = gNpcModelTable[id].scale;
 }
 
 /* Runs a character's conversation turn while it lives, starting the line its record gives it; when it is dying or dead,
    notes that and tells the others.
-   Runs when Npc_DispatchCommandStep calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Npc_DispatchCommandStep calls it. */
 void Npc_UpdateTalkAndLife(ActorF2 *o) {
     NpcTalkRow *r = &gNpcRecords[o->unkFD1];
     s32 life = Npc_GetLifeStatus(o);
@@ -111,11 +105,8 @@ void Npc_UpdateTalkAndLife(ActorF2 *o) {
 }
 
 /* Answers who spoke to the character, or for a player starts the first line whose conditions are met. Returns 1 when it
-   has something to say.
-   Runs when Talk_UpdateChar calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   answered, or when a talk command (talkCmd) is waiting.
+   Runs when Talk_UpdateChar calls it. */
 s32 Talk_AnswerOrStart(DrawObjFull *o) {
     TalkLine *reply;
     TalkLine *line;

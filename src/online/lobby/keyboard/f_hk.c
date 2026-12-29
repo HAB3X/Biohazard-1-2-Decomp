@@ -4,9 +4,7 @@
    kbd_insert puts one string into another within a length; hk_yn_hardkeyboard_check says whether a letter typed on the
    USB keyboard may go into a name. cmd_ (command) and kakutei (settle) are Capcom's words. Names: Capcom's, from
    Monster Hunter's symbol list, where the same functions come in the same order. The code was first written from
-   Monster Hunter's decomp (mh1-xbox, MIT licence: LICENSES/borrowed-mh1.txt), src/main/hk/f_hk.c.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   Monster Hunter's decomp (mh1-xbox, MIT licence: LICENSES/borrowed-mh1.txt), src/main/hk/f_hk.c. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "keyboard_functions.h"
@@ -20,9 +18,7 @@ u32 strlen(const char *);
 
 #ifdef VERSION_F2
 /* The letters a name may take from the USB keyboard (hk_yn_hardkeyboard_check), each as two bytes: File 2's list
-   starts with the one-byte ASCII letters (a space as the second byte), then hiragana and katakana in Shift-JIS.
-   Games: File 2 only.
-   Versions: Japanese. */
+   starts with the one-byte ASCII letters (a space as the second byte), then hiragana and katakana in Shift-JIS. */
 char yn_spell_tbl_2236[264][2] = {
     { (char)0x20, (char)0x20}, { (char)0x21, (char)0x20}, { (char)0x22, (char)0x20},
     { (char)0x23, (char)0x20}, { (char)0x24, (char)0x20}, { (char)0x25, (char)0x20 },
@@ -115,9 +111,7 @@ char yn_spell_tbl_2236[264][2] = {
 };
 #else
 /* File 1's list of the letters a name may take: full-width symbols, digits and Latin letters, then hiragana and
-   katakana, all in two-byte Shift-JIS.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   katakana, all in two-byte Shift-JIS. */
 char yn_spell_tbl_2236[264][2] = {
     { (char)0x81, (char)0x40}, { (char)0x81, (char)0x49}, { (char)0x81, (char)0x68},
     { (char)0x81, (char)0x94}, { (char)0x81, (char)0x90}, { (char)0x81, (char)0x93 },
@@ -214,9 +208,7 @@ char yn_spell_tbl_2236[264][2] = {
    The Delete key: removes the letter at the cursor from the letters typed (two bytes), or, when none are waiting, from
    the text (one letter, one or two bytes). Nothing while choosing a kanji. Runs when the player presses Delete
    (hk_key_delete).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void cmd_delete(void) {
     char *p;
     char *s;
@@ -232,7 +224,7 @@ void cmd_delete(void) {
         } else {
             pos = lpSKey->textPos;
             s = lpSKey->text;
-#ifdef VERSION_F1_US    /* US File 1 types single bytes */
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)    /* US File 1 types single bytes */
             n = 1;
 #else
             n = sk_letlenU(s, pos);
@@ -254,9 +246,7 @@ void cmd_delete(void) {
    space) when it is a printable plain letter, digit or sign (ASCII, the usual code for English text: the codes from
    space to ~) but not the comma, or a two-byte one when yn_spell_tbl lists it. hk_kbd_input_sub asks it each time the
    player types a letter of a name on the USB keyboard.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 int hk_yn_hardkeyboard_check(void *ch) {
     u8 *k = ch;
     u32 i;
@@ -284,9 +274,7 @@ int hk_yn_hardkeyboard_check(void *ch) {
    Enters the letters typed: makes them full width and puts them into the text at the cursor, as far as the text's
    length allows. While choosing kanji, it takes the clauses the conversion chose instead and ends the conversion. Runs
    from the key functions (F4, the no-convert key and others) and the lobby menus.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void cmd_kakutei_all(void) {
     char buf[256];
     int n;
@@ -316,9 +304,7 @@ void cmd_kakutei_all(void) {
 /* Puts s into d at pos and answers the length put in, in bytes. When d would pass max bytes, s itself is cut, in place,
    to the whole two-byte letters that fit. cmd_kakutei_all and the keyboard's other entering steps use it.
    Called whenever typed letters go into the text: settling a conversion, a key typed, a symbol, a phrase.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 kbd_insert(char *d, char *s, s32 pos, s32 max) {
     char tail[256];
     int cur = strlen(d);

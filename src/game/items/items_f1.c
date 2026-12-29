@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > items > items_f1.c */
-/* Items, File 1: reading a value off an animation curve.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Items, File 1: reading a value off an animation curve. */
 
 #include "common.h"
 #include "ver.h"
@@ -16,11 +13,7 @@
    so there it counts 60ths of a second in normal play); n, how many points; end, the caller's "finished" mark. Out:
    the value at time t. Before the first point: the first value. Past the last point: the last value, and the
    caller's "finished" mark is set to 1.
-   Used by a carried weapon's moving parts (Item_StepWeaponParts) and by other curve-driven motions.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Used by a carried weapon's moving parts (Item_StepWeaponParts) and by other curve-driven motions. */
 f32 interpolate_key_pairs_and_mark_end(KeyPair *k, s32 t, s32 n, s32 *end) {
     s32 i;
     s32 j;

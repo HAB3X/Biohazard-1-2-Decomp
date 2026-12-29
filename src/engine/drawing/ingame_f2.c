@@ -3,9 +3,7 @@
 /* SUBMAIN.BIN, File 2: the in-game frame's drawing (Ingame_RenderFrameF2, Actor_DrawByKindF2, RoomItem_DrawF2), angle
    and rotation helpers and a render callback: File 2's own copies of File 1 functions in src/engine/drawing/ingame.c
    and src/engine/maths/geom.c. Angles are the game's units (0x10000 a full turn) unless they say radians; a matrix is
-   the table of numbers that turns and places a model.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the table of numbers that turns and places a model. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "model.h"
@@ -20,37 +18,25 @@
 
 /* Answers the sine of an angle given in eighths of a turn: D_00249150 is pi/4, an eighth of a turn in radians (a full
    turn is about 6.28 radians). The sine is how far an angle points to the side, -1 to 1. Used by the room cameras'
-   light colours (effects_pools_and_room_camera.c).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   light colours (effects_pools_and_room_camera.c). */
 f32 Angle_SinEighthTurns(u8 a) {
     return flSin(D_00249150 * (f32)(u32)a);
 }
 
 /* Answers the sine (how far an angle points to the side, -1 to 1) of an angle in the game's units (0x10000 a full
-   turn). File 2's copy of Angle_Sin16; no C code calls it yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   turn). File 2's copy of Angle_Sin16; no C code calls it yet. */
 f32 Angle_Sin16F2(u16 a) {
     return flSin(kAngleToRadians * (u32)a);
 }
 
 /* Answers the cosine (how far an angle points forward, -1 to 1) of an angle in the game's units. File 2's copy of
-   Angle_Cos16; no C code calls it yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Angle_Cos16; no C code calls it yet. */
 f32 Angle_Cos16F2(u16 a) {
     return flCos(kAngleToRadians * (u32)a);
 }
 
 /* Turns matrix m by three angles in the game's units (0x10000 a full turn): about the front-back line (z) first, then
-   up-down (y), then left-right (x). Used to place an effect's parts (pool_place_part_f2.c).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   up-down (y), then left-right (x). Used to place an effect's parts (pool_place_part_f2.c). */
 void Mtx_RotAnglesZYX(s32 rx, s32 ry, s32 rz, f32 *m) {
     f32 x = flConvertStoR((u16)rx);
     f32 y = flConvertStoR((u16)ry);
@@ -59,10 +45,7 @@ void Mtx_RotAnglesZYX(s32 rx, s32 ry, s32 rz, f32 *m) {
 }
 
 /* Sets m's turn (the matrix's table of numbers that holds which way a thing faces) from three angles in the game's
-   units. File 2's copy of Mtx_SetAngles; no C code calls it yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   units. File 2's copy of Mtx_SetAngles; no C code calls it yet. */
 void Mtx_SetAnglesF2(s32 rx, s32 ry, s32 rz, f32 *m) {
     f32 x = flConvertStoR((u16)rx);
     f32 y = flConvertStoR((u16)ry);
@@ -73,10 +56,7 @@ void Mtx_SetAnglesF2(s32 rx, s32 ry, s32 rz, f32 *m) {
 /* Draws one frame of play, every frame during a game: the room first, then the shadows of the players, partners and
    enemies (only of those more than 0x30 of 0xFF solid, and not while an event scene plays), the characters and what
    they hold, the computer characters, the enemies, the items and shots, the event scene's characters, the effects, the
-   draw callbacks, the brightness tint and the black bars and fade. File 2's form of Ingame_RenderFrame.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   draw callbacks, the brightness tint and the black bars and fade. File 2's form of Ingame_RenderFrame. */
 void Ingame_RenderFrameF2(void) {
     s8 i;
     Enemy *enemy;
@@ -147,7 +127,7 @@ void Ingame_RenderFrameF2(void) {
     f2_func_00564CA0();
     Camera_SendToRenderer();
     Shot_DrawAll();
-    Actor_DrawSecondaryList();
+    Task_DrawAll();
     flSetRenderState(RS_ZWRITE, 1);
     /* In an event scene: its 16 characters (D_360104 points at them, 0x11A0 bytes each) that are shown. */
     if (D_0048BF88[0] != 0) {
@@ -181,24 +161,20 @@ void Ingame_RenderFrameF2(void) {
 
 #define OBJ_COLOR(o) ((o)->color[2] | ((o)->color[1] << 8 | ((o)->color[3] << 24 | (o)->color[0] << 16)))
 
-/* Draws one thing by its type: a player (with its lights: Char_SetPulseLight, a game function not named yet, sets them
+/* Draws one thing by its type: a player (with its lights: Char_SetPulseLight sets them
    up and publish_base_lighting_block puts them back), a computer character or an enemy through their model parts with
    the two nearest lights, the room (type 4), an item (type 8) or a thing with its own model (type 10). Enemy kinds 0x11
    (17, the flat crowd zombies) and 0x25 (37, the low-detail zombies) draw as crowds; kind 0x12 first sets its first
    material's colours (f2_func_0065B660), and 0x16 (22, the Alpha Hunter) sets each part's see-through level as it
    draws. The look-up lists are as in File 1's Actor_DrawByKind (D_003559A0 players, D_00355A40 NPCs, D_00356850 and
    D_0034F680 enemies). File 2's form of Actor_DrawByKind; the frame draw runs it for each thing shown.
-   Name: worked out from what it does.
 
-   match: `default: return;`, as the original.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   match: `default: return;`, as the original. */
 void Actor_DrawByKindF2(void *obj) {
     DrawObjFull *o = obj;
     f32 m[4];
-    MotionEntry *anim = NULL;
-    MotionEntry *tbl;
+    SpecialParts *anim = NULL;
+    SpecialParts *tbl;
 
     switch (o->type) {
     case ACTOR_TYPE_PLAYER:
@@ -272,12 +248,8 @@ void Actor_DrawByKindF2(void *obj) {
 /* Draws an item lying in the room: each of its bones into place (from the room's object model's poses, D_39B740), then
    its model. Its materials come from the item's root entry in the room's object model when that entry has a list of its
    own; else from the model's own list. File 2's form of RoomItem_Draw; runs every frame for each item shown.
-   Name: worked out from what it does.
 
-   match: built at the compiler's level 4, as File 1's RoomItem_Draw.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   match: built at the compiler's level 4, as File 1's RoomItem_Draw. */
 void RoomItem_DrawF2(void *obj) {
     ItemObj *o = obj;
     Slot1468 *t;
@@ -330,10 +302,7 @@ void RoomItem_DrawF2(void *obj) {
 #pragma pop
 
 /* Render callback that draws the effect it was given (Effect_Draw). The draw callbacks run it each frame for a queued
-   effect.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   effect. */
 void Effect_DrawCallbackF2(DrawCb *cb) {
     Effect_Draw(cb->arg);
 }

@@ -3,7 +3,6 @@
 #define SETTINGS_DRAWING_EXTERNS_H
 
 #include "common.h"
-#include "sdk/game_2.h"
 #include "capcom/yn.h"
 #include "netwk_yn.h"
 #include "online_lobby_network_settings_types.h"

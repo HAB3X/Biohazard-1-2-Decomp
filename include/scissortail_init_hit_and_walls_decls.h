@@ -7,8 +7,7 @@
 typedef struct HeadingView HeadingView;
 
 typedef struct {
-    u8 pad0[0xBC];
-    f32 speed;
+    u8 pad0[0xC0];
     f32 vel[3];
 } MoveView;
 
@@ -18,7 +17,7 @@ extern u8 D_0023ACB0[8];
 void *Enemy_FindAttacker(Thing *t);
 void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 se, s32 unused);
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
-void Net_ReportHit(DrawObjFull *o);
+void Log_NoteHelpfulHit(DrawObjFull *o);
 void Knockback_StartRandomPair(u8 *pairs, Knock *slots);
 void *memset(void *p, s32 c, u32 n);
 

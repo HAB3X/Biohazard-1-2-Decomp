@@ -2,10 +2,7 @@
 /* Enemy timers: tables of waits to pick from at random. Each row holds eight choices with equal chances, so a number
    that appears more often is picked more often.
 
-   How the games differ: Two of the tables hold other numbers in File 2.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: Three of the tables hold other numbers in File 2. */
 #include "common.h"
 
 /* The timer Enemy_StartSetTimerByDifficulty gives an enemy's room record: by difficulty, then by kind. (D_006F7617 is

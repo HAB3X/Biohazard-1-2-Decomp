@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > sound > sound_position_ticks_f1.c */
-/* A room sound task that waits for an event flag, File 1.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* A room sound task that waits for an event flag, File 1. */
 
 #include "common.h"
 #include "world_state.h"
@@ -23,11 +20,7 @@
    been checked (ScriptJob_SpinModelWithSound also plays them for a spinning room part).
 
    When the game runs it: once a frame while the task lives. In: o, the task. Out: nothing.
-   Pieces (act[0]): 0 start, running on into 1; 1 wait for the flag.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Pieces (act[0]): 0 start, running on into 1; 1 wait for the flag. */
 void tick_position_sounds(DrawObjFull *o) {
     Vec3 pos = D_006DA790;
 

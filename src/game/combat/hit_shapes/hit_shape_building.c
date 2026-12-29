@@ -16,7 +16,7 @@
 #include "leechman.h"
 
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);        /* vector add: out = a + b (SUBMAIN.BIN) */
-void Vec3_Sub();    /* vector subtract: out = to - from (SUBMAIN.BIN) */
+void Vec3_Sub();    /* vector subtract: (out, a, b) gives out = a - b (SUBMAIN.BIN) */
 
 /* Clears n bytes (the game's inline loop). Written this way so it rebuilds the original exactly; the game plays the
    same. match: the NULL test and the do-while are the original's. */
@@ -36,9 +36,7 @@ void Vec3_Sub();    /* vector subtract: out = to - from (SUBMAIN.BIN) */
    it is that one's point; with neither (NO_BONE both) it is o's own position.
    Written this way so it rebuilds the original exactly; the game plays the same. match: the model's bone table (at
    0x820) is read through integer casts and the points are copied as `*&point`, which gives the original's operand
-   order; the clear is the game's inline loop, with its NULL test (CLEAR). Both games.
-   Games: Both games.
-   Versions: Japanese. */
+   order; the clear is the game's inline loop, with its NULL test (CLEAR). */
 void get_shape_point(DrawObjFull *o, f32 *out, u8 bone1, u8 bone2, f32 *offset1, f32 *offset2) {
     Vec3 point1;
     Vec3 point2;
@@ -76,9 +74,7 @@ void get_shape_point(DrawObjFull *o, f32 *out, u8 bone1, u8 bone2, f32 *offset1,
 /* Builds actor o's hit shape from its shadow definition (a sphere, or a capsule between two points), moved by how far
    registered actor i was pushed this frame. Does nothing for an actor without a shadow definition.
    Written this way so it rebuilds the original exactly; the game plays the same. match: the push is read as
-   gHitPushes[(s16)i], the index cast the original has. Both games.
-   Games: Both games.
-   Versions: Japanese. */
+   gHitPushes[(s16)i], the index cast the original has. */
 void build_hit_shape(DrawObjFull *o, HitShape *shape, s16 i) {
     ShadowDef *def = (ShadowDef *)o->shadowDef;
 
@@ -111,9 +107,8 @@ void build_hit_shape(DrawObjFull *o, HitShape *shape, s16 i) {
     }
 }
 
-/* Puts actor o's blob shadow under its hit shape: centred on the shape's middle, as long as the shape and turned the
-   way it points (in the floor plane).
-   Both games. */
+/* Puts actor o's blob shadow under its hit shape: centred on the shape's middle, with half the shape's length on the
+   floor (shadowLength: from one end to the middle), and turned the way it points. */
 void set_shadow_from_hit_shape(DrawObjFull *o, HitShape *shape) {
     f32 dx;
     f32 dz;
@@ -129,9 +124,7 @@ void set_shadow_from_hit_shape(DrawObjFull *o, HitShape *shape) {
 /* Puts actor o's blob shadow where its shadow definition says, without building the hit shape: under the point for a
    sphere (no length, no turn), or as set_shadow_from_hit_shape does for a capsule. Does nothing for a NULL actor or an
    actor without a shadow definition. Written this way so it rebuilds the original exactly; the game plays the same.
-   match: the NULL test and the `else return` shape are the original's. Both games.
-   Games: Both games.
-   Versions: Japanese. */
+   match: the NULL test and the `else return` shape are the original's. */
 void set_shadow_from_shadow_def(DrawObjFull *o) {
     f32 point[4];
     f32 end1[4];

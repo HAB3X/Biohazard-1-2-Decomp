@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | menus > in game > glyph_menus_f2.c */
 /* Two small in-game menus where the player sets digits (a three-digit dial and a four-digit code lock). Each frame
    these functions fill in the menu's table of things to draw: for each digit, the frame round it (highlighted for
-   the one under the cursor) and the picture of the digit itself.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the one under the cursor) and the picture of the digit itself. */
 
 #include "common.h"
 #include "thing.h"
@@ -16,10 +14,7 @@
    which digit is under the cursor (the field's name is older than its use here), and the three digits' values come
    after it. For each digit it sets two pictures in the menu's list of pictures: the frame round it, picture number
    49 (the lit frame) under the cursor and 55 when not; and the digit, the picture of "0" (a number the game keeps)
-   plus the digit's value, so picture "0" plus 3 is the picture of 3.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   plus the digit's value, so picture "0" plus 3 is the picture of 3. */
 void update_three_digit_menu_glyphs(Thing *t) {
     s32 i;
     u8 *tbl;
@@ -47,14 +42,11 @@ void update_three_digit_menu_glyphs(Thing *t) {
     }
 }
 
-/* Fills in the four places of the code lock menu, each frame it is open; the code lock's own code (Job_RunSignLock, not
-   named yet) calls it. In: m, the menu's notes: the cursor's place and the four values. It works like
+/* Fills in the four places of the code lock menu, each frame it is open; the code lock's own code (Job_RunLetterLock)
+   calls it. In: m, the menu's notes: the cursor's place and the four values. It works like
    update_three_digit_menu_glyphs (the same frame pictures, its own list of pictures), with two sets of pictures:
    values 0 to 9 count on from one picture number the game keeps, and values from 10 up from a second set, whose
-   pictures are not read yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   pictures are not read yet. */
 void update_code_menu_glyphs(CodeMenu *m) {
     s32 i;
     u8 *tbl;

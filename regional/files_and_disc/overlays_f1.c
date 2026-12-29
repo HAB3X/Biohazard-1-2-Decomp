@@ -2,12 +2,12 @@
 #include "common.h"
 #include "options.h"
 
-extern void *gRoomPartition;
+extern void *gDefaultArchive;
 s32 read_whole_file(void *dir, char *name, void *buf, s32 flags);
 
 /* Reads a file of the room archive into buf. */
 s32 read_room_archive_file(char *name, void *buf) {
-    return read_whole_file(gRoomPartition, name, buf, 1);
+    return read_whole_file(gDefaultArchive, name, buf, 1);
 }
 
 #ifdef VERSION_F1_PAL

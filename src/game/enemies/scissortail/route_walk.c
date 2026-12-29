@@ -2,15 +2,12 @@
 /* Scissortail (type 36): walking along its route.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "scissortail.h"
 
 #ifdef VERSION_F2
-/* File 2's scissortail has its own routines for these three steps. */
+/* File 2's scissortail has its own routines for these two. */
 s32 Enemy_LookForTarget(Thing *t);
 void reroll_actor_step(Thing *t);
 #define Scissortail_StartIdle reroll_actor_step
@@ -24,10 +21,7 @@ void reroll_actor_step(Thing *t);
    Scissortail_SteerOffSurface (it turns it square to an edge it is about to cross). Pieces 10 and 11 first play its
    getting-ready motion (6).
    How the games differ: File 2 uses its own routines here: its own target check (Enemy_LookForTarget), its own idle
-   pick (reroll_actor_step) and its own copy of Scissortail_SteerOffSurface.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   pick (reroll_actor_step) and its own copy of Scissortail_SteerOffSurface. */
 void Scissortail_WalkRoute(Thing *t) {
     switch (t->act[2]) {
     case 0:

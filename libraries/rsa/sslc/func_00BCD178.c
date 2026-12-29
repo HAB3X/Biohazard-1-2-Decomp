@@ -10,8 +10,7 @@
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways); provider (slot N):
    the table of certificate functions SSLCERT_normal_setup installs, one numbered slot per job. Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -33,9 +32,7 @@ extern void SSL_enable_time(void);
    fills the certificate function table, starts the big-number code, makes SHA-1 the random source and switches on
    time keeping. No error texts are loaded. The
    game calls it once before its first secure connection. Out: 1.
-   Name: from Monster Hunter 1's symbols (the same library).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter 1's symbols (the same library). */
 // src: PES6 src/overlays/https/func_00BCD178.c func_00BCD178
 s32 SSL_library_init(void) {
     SSL_feature_reset();

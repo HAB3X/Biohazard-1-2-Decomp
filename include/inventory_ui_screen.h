@@ -16,17 +16,19 @@ typedef struct {
 /* One cell of an item list on the inventory screen (stride 0x98): a player's pocket or a room storage slot. */
 typedef struct InvCell {
     u8 present;         /* 0x00: 0 for an empty cell */
-    u8 id;              /* 0x01: the item */
-    u16 content;        /* 0x02: what the item holds (its ammo or a file's number) */
+    u8 id;              /* 0x01: the item's place in gRoomItems (ItemSlot.index) */
+    u16 content;        /* 0x02: which item it is (ItemSlot.itemId) */
     s16 count;          /* 0x04: the quantity */
-    s16 unk6;
+    s16 bombWait;       /* 0x06: ItemSlot.bombWait */
     char name[0x40];    /* 0x08 */
     s32 flags;          /* 0x48: item_shows_count reads them */
-    u8 itemId;          /* 0x4C: the item's type */
+    u8 itemId;          /* 0x4C: the item's place in gRoomItems, as the player's pockets hold it */
     u8 fromScene;       /* 0x4D: a room's own item, named by the room's scene record */
     u8 loadKind;
     s8 unk4F;           /* 0x4F */
-    u8 unk50[4];
+    s8 pickShape;       /* 0x50: ItemSlot.pickShape */
+    u8 inRange;         /* 0x51: the item's number counted from rangeBase */
+    u16 rangeBase;      /* 0x52: the first number of its range in the item text file */
     char text[0x40 + INVCELL_EXTRA];    /* 0x54: what the item is */
     u8 *icon;           /* 0x94: its icon's record, an ItemPictureRef (draw_item_icon_entry) */
 } InvCell;
@@ -66,7 +68,7 @@ typedef struct UiScreen {
     s16 unk3046;            /* 0x3046 */
     s16 unk3048;            /* 0x3048 */
     u8 unk304A[2];
-    u16 storageCursor[4];   /* 0x304C: (storage box) the selected item per player */
+    s16 handItem[4];   /* 0x304C: per player, the item in hand, -1 for none */
     u8 unk3054[0x306A - 0x3054];
     u8 canTake;             /* 0x306A: whether the item to be picked up fits where the cursor is */
     u8 unk306B;             /* 0x306B */
@@ -89,7 +91,7 @@ typedef struct UiScreen {
     s32 *pages;             /* 0x3100: (file reader) start offsets of the file's pages in the text bank */
     u8 *bankEnd;            /* 0x3104: (file reader) end of the text bank */
     u8 unk3108;             /* 0x3108 */
-    union { u8 itemCount[4]; u8 itemCursor[4]; };  /* 0x3109: per player, how many item cells there are: 4, or 8 with
+    u8 itemCount[4];  /* 0x3109: per player, how many item cells there are: 4, or 8 with
                                                        extra room */
     u8 unk310D;             /* 0x310D */
     char names[4][10];      /* 0x310E: per player, the name shown over the pockets */
@@ -122,12 +124,12 @@ typedef struct Menu {
     u16 pressed;            /* 0x32C0: buttons that went down this frame */
     u16 held;               /* 0x32C2: buttons that are down (the two the button setting swaps already swapped) */
     u16 repeat;             /* 0x32C4: buttons that went down, or have been held long enough to count again */
-    s16 rx;                 /* 0x32C6: right stick, sideways */
-    s16 lx;                 /* 0x32C8: left stick, sideways */
-    s16 ry;                 /* 0x32CA: right stick, up and down */
-    s16 ly;                 /* 0x32CC: left stick, up and down */
-    u16 rmag;               /* 0x32CE: how far the right stick is pushed */
-    u16 lmag;               /* 0x32D0: how far the left stick is pushed */
+    s16 lx;                 /* 0x32C6: left stick, sideways */
+    s16 rx;                 /* 0x32C8: right stick, sideways */
+    s16 ly;                 /* 0x32CA: left stick, up and down */
+    s16 ry;                 /* 0x32CC: right stick, up and down */
+    u16 lmag;               /* 0x32CE: how far the left stick is pushed */
+    u16 rmag;               /* 0x32D0: how far the right stick is pushed */
     u8 unk32D2[2];
     u32 tex[4];             /* 0x32D4: the menu's four loaded pictures (texture handles) */
     u8 unk32E4[0x3300 - 0x32E4];
@@ -147,7 +149,7 @@ typedef struct Menu {
     u8 lastPage;            /* 0x33BF: the page shown before this one */
     u8 changePage;          /* 0x33C0: set by the page buttons: MENU_PAGE_NEXT or MENU_PAGE_PREVIOUS */
     u8 autosave;            /* 0x33C1: suspend question: gAutosaveOn when the save started */
-    u8 unk33C2[0x3444 - 0x33C2];
+    u8 unk33C2[0x3444 - 0x33C2 + INVCELL_EXTRA];
 } Menu;                     /* 0x3444 bytes */
 
 extern Menu gMenu;

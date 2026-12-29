@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > regis licker > regis_licker_choose_next_action.c */
-/* The Regis Licker (enemy type 20): choosing what it does next.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The Regis Licker (enemy type 20): choosing what it does next. */
 
 #include "common.h"
 #include "ver.h"
@@ -26,20 +23,15 @@ void RegisLicker_ResumeAfterHit(Thing *o);
    In: t, the licker. Out: nothing; act[0] and act[1] are set, the step's wait is set, and (online) the other players
    are told. Without a target, nothing changes.
         its interest in the target (unkBF8, the enemy's interest: a score that builds while it senses someone; 4000
-        is strong) has dropped under 250: go on as after a hit (idle, or the three slashes when its
-        timer says so)
-        its timer0 is running: the three slashes (action 2, step 3)
+        is strong) has dropped under 250: go on as after a hit (idle, or the three slashes when they are due)
+        its three slashes are due (timer0 is set to 1 at each 500 points of health lost): action 2, step 3
         the target cannot be attacked, or is above its head: idle
         the target is within an eighth of a turn of straight ahead: within 100 game units, the tongue (step 1);
         within 400, the aimed slash (step 0); further, idle
         otherwise: turn to face the target (action 1, step 1)
-   Name: worked out from what it does.
 
    How the games differ: the "cannot be attacked" marks of the target's status are 0x02000000 in File 1 and 0x8DC8 in
-   File 2 (a set of status marks; which states they are is not known yet).
-
-   Games: Both games.
-   Versions: Japanese. */
+   File 2 (a set of status marks; which states they are is not known yet). */
 void RegisLicker_ChooseNextAction(Thing *t) {
     DrawObjFull *target = t->target;
 

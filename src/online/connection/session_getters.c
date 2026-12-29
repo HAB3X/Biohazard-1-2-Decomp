@@ -4,9 +4,7 @@
    address, the session's clock), and the command queue that gathers the game's messages to the other players each frame
    and packs them into one packet (a block of data sent over the network). From Monster Hunter's decomp (mh1-xbox, MIT
    licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt):
-   src/main/net/cng05.c.
-   Games: Both games.
-   Versions: Japanese. */
+   src/main/net/cng05.c. */
 #include "capcom/types_4.h"
 #include "cngnet.h"
 #include "capcom/aqcmd.h"
@@ -21,9 +19,7 @@ int CngNet_MSG_Init();
 /* CngIsHost: Cng stands for in-game network library.
    CngIsHost (Cng: Capcom's online library). Answers whether this console hosts the online game (the session's "host"
    mark). CngNetAQIsHost asks it. Called during an online game when the code needs to know who hosts it.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022E860
 s8 CngIsHost(CNGP2P *s) {
     return s->isHost;
@@ -32,9 +28,7 @@ s8 CngIsHost(CNGP2P *s) {
 /* CngGetConnectID: Cng stands for in-game network library.
    CngGetConnectID (Cng: Capcom's online library). Answers this console's number in the session (the online game the
    players share). CngNetAQConnectIdGet asks it. Called during an online game when the code needs this console's number.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022E870
 int CngGetConnectID(CNGP2P *s) {
     return s->me;
@@ -42,9 +36,7 @@ int CngGetConnectID(CNGP2P *s) {
 
 /* Answers the place in memory of the session's count of joined players, so CngNetAQJoinNumGet can read the count there.
    Called during an online game when the code counts the players.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x0022E880
 u8 *CngGetSessionInfo(CNGP2P *s) {
     return (u8 *)&s->num;
@@ -53,9 +45,7 @@ u8 *CngGetSessionInfo(CNGP2P *s) {
 /* CngHostIPSet: Cng stands for in-game network library.
    CngHostIPSet (Cng: Capcom's online library). Copies the host's address (its IP address: the console's number address
    on the internet, written as text) into the session. CngNetAQHostIPSet uses it before joining.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022E890
 void CngHostIPSet(CNGP2P *s, char *ip) {
     strcpy(s->ip, ip);
@@ -64,9 +54,7 @@ void CngHostIPSet(CNGP2P *s, char *ip) {
 /* CngSessionTimeGet: Cng stands for in-game network library.
    CngSessionTimeGet (Cng: Capcom's online library). Answers the session's clock: the seconds since the session started.
    CngNetAQNetTimeGet asks it. Called every frame of an online game.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022E8A0
 f32 CngSessionTimeGet(CNGP2P *s) {
     return s->elapsed;
@@ -78,9 +66,7 @@ f32 CngSessionTimeGet(CNGP2P *s) {
    aq_receive_buff and aq_send_buff; the receive message sits at the very start of the queue's notes, so the queue
    itself is passed for it) and its session link (CngNetMcsP2PInit). Runs as the online game's session is set up
    (func_00821B50).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022E8B0
 void CngNetAQInit(CNGAQ *q) {
     q->x1CC = 0;
@@ -95,9 +81,7 @@ void CngNetAQInit(CNGAQ *q) {
    and marks it with this console's number (kept in the flags byte's lowest five bits, room for 0 to 31). Answers 1, or
    0 when pkt is empty, has no player, length or id, is longer than a slot, or the queue is full. The online game's
    message code (enqueue_outgoing_net_message) uses it whenever it has something to tell the others.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x0022E900
 int CngNetAQDataPut(CNGAQ *q, AQPKT *pkt) {
     AQPKT *slot = (AQPKT *)q->cmdNext;
@@ -162,9 +146,7 @@ int CngNetAQDataPut(CNGAQ *q, AQPKT *pkt) {
    kind: a number 0 to 15); an urgency 4 command that does not fit is kept for the next packet, a less urgent one is
    dropped. Answers 0 when nothing was queued, else 1. CngNetAQPacketSend runs it each time it sends (once a frame
    during an online game).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022EAA0
 int CngNetAQPacketMake(CNGAQ *q) {
     int pri;
@@ -251,9 +233,7 @@ int CngNetAQPacketMake(CNGAQ *q) {
    the last call, times 1.0256 (a fixed number kept at D_00239C80) and divided by 16,000, so about 15,600 blanks make a
    second. The counter only goes up to 65,535 and then starts again from 0; a call in which that happened adds nothing.
    The session code (CngNetMcsP2PPoll and the session start) uses it for its clock.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x002303F0
 f32 CngNetTimeGet(void) {
     s32 now;

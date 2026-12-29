@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > enter_levels_steps_f2.c */
 /* NETWK.BIN, File 2: the steps that put up the "entering" message, ask the server to enter the levels and leave the
    screen on its answer (File 1 runs its plaza list at this point instead: PlazaList_RunTask in the shared
-   online_front_end_small.c).
-   Games: File 2 only.
-   Versions: Japanese. */
+   online_front_end_small.c). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_f2.h"
@@ -23,10 +21,7 @@
      4  answer 1: go back to the lobby's first screen with every step at 0; answer 2 (refused): go to the
         "connection ended" screen with reason 4, a failed request
 
-   File 1 runs its plaza list here instead (PlazaList_RunTask).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 1 runs its plaza list here instead (PlazaList_RunTask). */
 void Lobby_StepEnterLevels(NetF2Work *w) {
     switch (w->step3) {
     case 0:
@@ -59,7 +54,7 @@ void Lobby_StepEnterLevels(NetF2Work *w) {
             w->step4 = 0;
             w->unk12[0] = 0;
         } else if (w->unk98F == 2) {
-            enter_screen_mode(4);
+            ConnEnded_Open(4);
         }
         break;
     }

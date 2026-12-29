@@ -4,17 +4,17 @@
 
 #include "common.h"
 
-/* The room's trigger zones (a list from gZoneList, next at 0x28; gFreeZoneCount 0x80: none). */
+/* The room's trigger zones (a list from its last, gZoneList, back by prev; gFreeZoneCount 0x80: none). */
 typedef struct Zone {
     s32 corner[4][2];   /* 0x00: x, z */
     s32 top;            /* 0x20 */
     s32 bottom;         /* 0x24 */
-    struct Zone *next;  /* 0x28 */
-    u8 unk2C[4];
+    struct Zone *prev;  /* 0x28 */
+    struct Zone *next;  /* 0x2C */
     u8 kind;            /* 0x30 */
     union {
         u8 unk31;       /* (the old names, for files not yet moved over: unk31, unk32, unk3D, unk3E, unk48) */
-        u8 forWhom;     /* 0x31: which kind of visitor may set it off (Zone_Trigger's `kind`) */
+        u8 way;         /* 0x31: how it may be set off (Zone_Trigger): 0 touch, 2 an item used on it, 6 a lockpick */
     };
     union {
         u8 unk32;

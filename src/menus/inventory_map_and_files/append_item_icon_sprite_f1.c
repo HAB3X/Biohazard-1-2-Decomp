@@ -8,9 +8,7 @@
    picture drawn scaled to the screen's width (640 dots in the game's own measure) and placed from the icon's own
    position (halved in height when the screen draws every other line); shift halves the picture's width that many
    times. Answers the end of the packet. The item page
-   runs it for each icon it draws. Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   runs it for each icon it draws. */
 u32 *append_item_icon_sprite(ItemIconPicture *icon, u32 *p, u32 src, s32 shift) {
     f32 sprW;
     s32 x0;

@@ -4,8 +4,7 @@
    it). A chooser is the list of ways of doing each scrambler's sums that the library picks from when a job starts; the
    hardware chooser adds the ways a piece of hardware offers to the program's own (software) list. A stand-in entry
    (AM_FAUX_AIT) marks where the hardware's entries go. The words these comments use are explained in
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #define CountAmList func_007228A8
 #define AM_FAUX_AIT D_0075A9E0
@@ -24,9 +23,7 @@
    the caller's count. It also gives 0 when the program's own list already ends with the stand-in entry (it was combined
    before). Out: the number of places, or 0.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 int CountAmList(HwAlgorithmMethod **templateList, HwAlgorithmMethod **softwareList, HwChooserObj *obj, int *pCount)
 {
     int n;

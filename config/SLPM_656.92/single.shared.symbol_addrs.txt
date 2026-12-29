@@ -39,7 +39,8 @@ draw_results_note = 0x007D55C0; // type:func guess
 get_results_note_text = 0x007D5720; // type:func guess
 draw_single_sprites = 0x007D57B0; // type:func guess
 draw_single_sprites_one_picture = 0x007D59E0; // type:func guess
-find_single_picture_index = 0x007D5C00; // type:func guess
+// src: BEHAVIOUR place of a character id in gNpcIdRecords, the same loop as GAME.BIN's NpcRecord_FindIndex; was find_single_picture_index
+NpcRecord_FindIndexOffline = 0x007D5C00; // type:func
 // src: BEHAVIOUR it draws two sprite lists and advances the animation counter; every caller drops the result
 draw_animated_cursor = 0x007D5C60; // type:func guess
 clear_single_room_navigation_banks = 0x007D5CF0; // type:func guess
@@ -53,8 +54,8 @@ get_script_link_count = 0x007D5F20; // type:func guess
 get_script_links = 0x007D5F40; // type:func guess
 // src: BEHAVIOUR returns the end of the link records: start plus count times 12
 get_script_links_end = 0x007D5F60; // type:func guess
-// src: BEHAVIOUR returns the end of the link records plus count squared bytes, rounded up to whole words
-get_script_link_matrix = 0x007D5FA0; // type:func guess
+// src: BEHAVIOUR formerly get_script_link_matrix: the end of the link records plus count squared bytes, rounded up to whole words, so what follows the table
+RoomScript_GetLinkMatrixEnd = 0x007D5FA0; // type:func guess
 // src: BEHAVIOUR returns the first word of the room table, the number of rooms
 get_script_room_count = 0x007D5FE0; // type:func guess
 // src: BEHAVIOUR returns entry i of the 12-byte entries after the room count
@@ -131,21 +132,26 @@ run_waypoint_actions_1_2_8_9 = 0x007DA8B0; // type:func guess
 run_waypoint_condition_action_5 = 0x007DAD40; // type:func guess
 run_single_waypoint_action_ten = 0x007DAF30; // type:func guess
 run_waypoint_actions_11_12 = 0x007DAFD0; // type:func guess
-run_single_actor_request_669340 = 0x007DB1A0; // type:func guess
+// src: BEHAVIOUR moving step 4: Char_StartPickUp for wantItem (fan label run_single_actor_request_669340)
+Partner_StepPickUpItem = 0x007DB1A0; // type:func
 // src: BEHAVIOUR what the code does
 Partner_StepUseItem = 0x007DB240; // type:func
 // src: BEHAVIOUR partner moving step: combines wantItem with the item at itemPlace
 Partner_StepCombineItem = 0x007DB2E0; // type:func
-request_reference_facing_669270 = 0x007DB810; // type:func guess
-run_single_reference_request_6694c0 = 0x007DB8D0; // type:func guess
+// src: BEHAVIOUR moving step 9: holds an item out to the player, motion kind 0x15 (fan label request_reference_facing_669270)
+Partner_StepOfferItem = 0x007DB810; // type:func
+// src: BEHAVIOUR moving step 10: Char_UseItemOnCharacter on the player (fan label run_single_reference_request_6694c0)
+Partner_StepUseItemOnPlayer = 0x007DB8D0; // type:func
 Partner_PickHeading = 0x007DBA10; // type:func guess
 apply_actor_steering_flags = 0x007DBC90; // type:func guess
 clear_substates_and_snap_to_node = 0x007DBF60; // type:func guess
 dispatch_single_actor_off_room_action = 0x007DBFC0; // type:func guess
 advance_off_room_waypoint_timer = 0x007DC020; // type:func guess
-Partner_SetActionForMoveStep2 = 0x007DC2B0; // type:func guess
+// src: BEHAVIOUR only writes motionKind for a partner off screen (fan label Partner_SetActionForMoveStep2)
+Partner_SetOffScreenMotionKind = 0x007DC2B0; // type:func
 apply_room_transition_effects = 0x007DC610; // type:func guess
-Partner_WalkToNearestPlace = 0x007DC7A0; // type:func guess
+// src: BEHAVIOUR sets the partner's place at once; it does not walk (was Partner_WalkToNearestPlace)
+Partner_PutAtNearestPlace = 0x007DC7A0; // type:func
 run_policy_cat0_bucket0 = 0x007DCDD0; // type:func guess
 run_policy_cat1_bucket0 = 0x007DD280; // type:func guess
 run_policy_cat1_bucket1 = 0x007DD410; // type:func guess
@@ -176,8 +182,10 @@ task_step_action4_1_or_5_units = 0x007DFF30; // type:func guess
 task_step_action4_random_units = 0x007DFFE0; // type:func guess
 task_step_action4_target_units = 0x007E0180; // type:func guess
 single_task_step_route_request_kind_two = 0x007E0280; // type:func guess
-eft01_set = 0x007E0340; // type:func
-single_task_step_request_823040_and_wait = 0x007E0420; // type:func guess
+// src: BEHAVIOUR sends the partner to a spot near the enemy (send_partner_near_enemy, Partner_StepWalk) (MH1 name eft01_set, 0x00102B00)
+Partner_FightWalkToSpot = 0x007E0340; // type:func
+// src: BEHAVIOUR fight action 12: Partner_StartWalkToLink, then Partner_StepWalk (fan label single_task_step_request_823040_and_wait)
+Partner_FightWalkToDoorway = 0x007E0420; // type:func
 task_step_active_target_action6 = 0x007E06E0; // type:func guess
 task_step_route_request_kind3 = 0x007E0800; // type:func guess
 task_step_active_random_action6 = 0x007E08E0; // type:func guess
@@ -188,12 +196,13 @@ Partner_RunMoveReason = 0x007E0FC0; // type:func
 Partner_HoldButton400UntilAction = 0x007E10E0; // type:func guess
 // src: BEHAVIOUR what the code does
 Partner_StepFireWeapon = 0x007E11C0; // type:func
-Partner_WaitForAction0 = 0x007E1470; // type:func guess
-// src: BEHAVIOUR what the code does
-Partner_StepWalkWaitFinish = 0x007E14D0; // type:func
+// src: BEHAVIOUR moving row 3: waits until the motion kind is 0, standing (fan label Partner_WaitForAction0)
+Partner_StepStand = 0x007E1470; // type:func
+// src: BEHAVIOUR moving row 4: runs rows 1 (raise the weapon), 2 (fire) and 3 (stand)
+Partner_StepAimFireStand = 0x007E14D0; // type:func
 approach_target_until_near = 0x007E15D0; // type:func guess
-// src: BEHAVIOUR what the code does
-Partner_StepWalkFirstThenWait = 0x007E1710; // type:func
+// src: BEHAVIOUR moving row 6: runs row 5 (walk up), then rows 1, 2 and 3
+Partner_StepWalkUpAndFire = 0x007E1710; // type:func
 // src: BEHAVIOUR what the code does
 Partner_StepAimAndUse = 0x007E1870; // type:func
 move_single_actor_away_from_target = 0x007E19F0; // type:func guess
@@ -201,7 +210,8 @@ wait_within_waypoint_radius = 0x007E1B60; // type:func guess
 // src: BEHAVIOUR what the code does
 Partner_ShouldEndFightStep = 0x007E1BF0; // type:func
 single_policy_optional_gate_always_false = 0x007E2110; // type:func guess
-dispatch_single_policy_condition_by_id = 0x007E2120; // type:func guess
+// src: BEHAVIOUR runs row k of the fight-action table jtbl_00839C10 (fan label dispatch_single_policy_condition_by_id)
+Partner_RunFightAction = 0x007E2120; // type:func
 dispatch_alt_task_with_status = 0x007E2140; // type:func guess
 start_single_actor_action_three_behavior = 0x007E2180; // type:func guess
 // src: BEHAVIOUR what the code does
@@ -228,7 +238,8 @@ Partner_IsReadyToAct = 0x007E3080; // type:func guess
 Partner_ListReachableLinks8 = 0x007E31A0; // type:func
 // src: BEHAVIOUR what the code does
 Partner_StartWalkToLink = 0x007E3560; // type:func
-single_actor_special_reason_or_slot_flag = 0x007E3660; // type:func guess
+// src: BEHAVIOUR Player_UpdateGunElevation sets the gun's tilt to 0 when it answers 1 (fan label single_actor_special_reason_or_slot_flag)
+Partner_KeepsGunLevel = 0x007E3660; // type:func
 select_vertical_fallback_task = 0x007E3730; // type:func guess
 admit_single_inventory_item = 0x007E3C60; // type:func guess
 classify_item_capacity_or_combine = 0x007E3DD0; // type:func guess
@@ -322,8 +333,10 @@ jtbl_0083B500 = 0x007F2A80;
 jtbl_0083B570 = 0x007F2AF0;
 D_0083B780 = 0x007F2C00;
 D_0083B930 = 0x007F2DB0;
-D_0083B960 = 0x007F2DE0;
-D_0083BB60 = 0x007F2FE0;
+// src: BEHAVIOUR formerly D_0083B960: emit_single_room_owner_deltas compares it with the lists last sent and sends what differs
+gRoomPlayersNow = 0x007F2DE0;
+// src: BEHAVIOUR formerly D_0083BB60: emit_single_room_owner_deltas copies each changed room here once it has sent it
+gRoomPlayersSent = 0x007F2FE0;
 D_0083BB61 = 0x007F2FE1;
 D_0083BB62 = 0x007F2FE2;
 D_0083BB63 = 0x007F2FE3;
@@ -480,7 +493,8 @@ select_index_by_compat_priority = 0x007E8190; // type:func guess
 select_single_mask_one_index_by_priority = 0x007E8330; // type:func guess
 run_single_actor_timed_local_wander_goal = 0x007EB9A0; // type:func guess
 task_step_reference_target_action6 = 0x007E04C0; // type:func guess
-run_single_off_room_request_824120 = 0x007DC370; // type:func guess
+// src: BEHAVIOUR moving step 4 in a room off screen: apply_inventory_admission (fan label run_single_off_room_request_824120)
+Partner_StepPickUpOffScreen = 0x007DC370; // type:func
 func_00821B10 = 0x007D3B40; // type:func
 apply_inventory_admission = 0x007E4BB0; // type:func guess
 select_single_resource_variant = 0x007D6340; // type:func guess
@@ -531,8 +545,8 @@ test_near_selected_waypoint_collision = 0x007DA160; // type:func guess
 single_actor_goal_zero_returns_zero = 0x007EB990; // type:func guess
 func_00823FF0 = 0x007EBC00; // type:func
 goal5_target_policy_adapter = 0x007EC720; // type:func guess
-// src: BEHAVIOUR what the code does
-Partner_GoalUseItemA = 0x007EC750; // type:func
+// src: BEHAVIOUR goal 7: starts moving step 4, pick up the item
+Partner_GoalPickUpItem = 0x007EC750; // type:func
 run_single_actor_goal_eight_action_five = 0x007EC7E0; // type:func guess
 run_single_actor_goal_nine_action_six = 0x007EC860; // type:func guess
 // src: BEHAVIOUR what the code does
@@ -545,12 +559,14 @@ policy_cat3_bucket2_thunk = 0x007DDC50; // type:func guess
 policy_cat4_bucket0_thunk = 0x007DDC60; // type:func guess
 policy_cat4_bucket1_thunk = 0x007DDC70; // type:func guess
 policy_cat4_bucket2_thunk = 0x007DDC80; // type:func guess
-request_reference_facing_669340 = 0x007DB6C0; // type:func guess
+// src: BEHAVIOUR moving step 8: takes the item the player holds out, Char_StartPickUp (fan label request_reference_facing_669340)
+Partner_StepTakeItem = 0x007DB6C0; // type:func
 func_0063D680 = 0x0063D680; // type:func
 D_0083A020 = 0x007EFD40;
 D_0083A0A0 = 0x007EFDB0;
 D_0083A180 = 0x007EFEA0;
-D_0083A1B0 = 0x007EFEF0;
+// src: BEHAVIOUR each character's virus per cent, health per cent and list order for taking medicine (PartnerHeal)
+gMedicineRules = 0x007EFEF0;
 D_0083A258 = 0x007EFF98;
 D_0083A270 = 0x007EFFB0;
 Grid_ShortenSegment = 0x00549660; // type:func
@@ -580,8 +596,8 @@ func_006BA8C0 = 0x006BA8C0; // type:func
 // src: BEHAVIOUR reads itmsg.dat, itmsg%03d.dat and spitem.dat into the item message buffers and the map; State comes from gGame flags
 load_item_message_files = 0x006BB0F0; // type:func
 func_001DAC80 = 0x001DAC80; // type:func
-// src: BEHAVIOUR returns the first of the loaded pack entries D_0076A6E0
-get_first_screen_pack = 0x006BA8B0; // type:func
+// src: BEHAVIOUR formerly get_first_screen_pack: returns entry 0 of the loaded pack, which map_screen_loading_f2.c keeps as the special items' messages
+SpecialItem_GetMessages = 0x006BA8B0; // type:func
 // src: BEHAVIOUR File 2: adds the finished game's time, tallies, bests and finds to the system save's results block
 Results_AddToSystemSave = 0x0034F0B0; // type:func guess
 D_00839BA0 = 0x007EF8C0;
@@ -596,7 +612,8 @@ steer_single_waypoint_default_action = 0x007DA860; // type:func guess
 run_waypoint_region_actions_3_4 = 0x007DAAE0; // type:func guess
 select_item_partner_action = 0x007E66A0; // type:func guess
 repeat_item_operation_bounded = 0x007E6BC0; // type:func guess
-jtbl_00839490 = 0x007EF1A0;
+// src: BEHAVIOUR formerly jtbl_00839490: walking.c runs the partner's movement from it, by moveWay
+gPartnerMoveWays = 0x007EF1A0;
 Switch_GetStatus = 0x00550C80; // type:func
 Item_UseOne = 0x00586500; // type:func  (GAME.BIN, the twin by func_00835DE0's call, 0.86 alike)
 select_nearby_unclaimed_room_record = 0x007DC490; // type:func guess

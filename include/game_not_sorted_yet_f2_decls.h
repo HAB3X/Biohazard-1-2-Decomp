@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > game_not_sorted_yet_f2_decls.h */
+/* FILE 2 ONLY | include > game_not_sorted_yet_f2_decls.h */
 #ifndef GAME_NOT_SORTED_YET_F2_DECLS_H
 #define GAME_NOT_SORTED_YET_F2_DECLS_H
 
@@ -14,7 +14,6 @@ void Effect_SpawnScaled(s32 id, void *m, f32 *ofs, s32 life, f32 scale);
 s32 Player_IsBusyOrFlagged(void);
 void Job_SendOwnKind4ToStep5F2(void *a);
 
-extern u8 D_0071A05A[]; /* unk2A of the enemy sets (0x60 bytes each) */
 void Task_ShakeCameraByKeys();
 void update_pose_following_effect();
 extern u8 D_0071F5CB[];
@@ -26,12 +25,12 @@ extern s32 D_0075197C[][4];
 void Effect_UpdateThenFadeOut();
 extern u8 D_0071F59F[];
 void Grid_ClampToOccupant();
-void route_matching_actor_event_record(DrawObjFull *a);
+void Job_EndOwnKind11(DrawObjFull *a);
 void Char_EndSlot7Job(Thing *a);
 void Crow_AttackClimb(Thing *t);
 void Crow_StartDiveAtTarget();
 void Crow_CheckDiveEnd();
-void Crow_AttackSpinFall();
+void Crow_AttackPullOut();
 void Crow_AttackTurnAway();
 extern s8 D_006D8030[][3];
 void Crow_StartStepTimersF2(Thing *t);
@@ -82,7 +81,7 @@ extern void *D_0074FDC0[];
 extern void *D_00750440[];
 extern void *D_24A628[];
 extern void *D_0076AE20[];
-void func_00548D70(Thing *t, u8 state);
+void Enemy34_SetAction(Thing *t, u8 state);
 u8 TentacleTip_PickTarget(Thing *t);
 extern Obj250L *D_0024AF94;
 void Enemy_FireAtShotSpots();

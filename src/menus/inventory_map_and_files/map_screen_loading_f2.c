@@ -3,10 +3,8 @@
    pit_comn.dat and the scenario's pit_s*.dat (a pack is several pieces of data in one file); start_screen_data_load and
    reload_map_if_loaded load the item messages or the map; select_loading_message_pack picks what the loading message
    shows; load_door_records_f2 lists the doors; and the two setup functions lay out the drawing packets (lists of
-   commands for the graphics chip) that send the map's and the files page's pictures. It also still holds two small item
-   page helpers that have not been moved: cycle_ui_subpage and draw_item_icon_entry.
-   Games: File 2 only.
-   Versions: Japanese. */
+   commands for the graphics chip) that send the item icons' and the files page's pictures. It also still holds two
+   small item page helpers that have not been moved: cycle_ui_subpage and draw_item_icon_entry. */
 #include "common.h"
 #include "inventory_screens_f2.h"
 #include "options.h"
@@ -23,15 +21,12 @@
 #include "src/engine/memory_cards/save_work.h"
 #include "inventory_map_and_files_f2_decls.h"
 
-/* The room's doors (the pack's door entry). */
-
-extern DoorData gMapData;
 extern u8 D_007209B0[0xE8];
 extern s32 gMapFile[];
 
-extern u8 *D_0023BFB4;
+extern u8 *gFileTexts;
 extern u8 *gMapDefinition;
-extern u8 *D_0023BFC0;
+extern u8 *gItemTextFile;
 s32 start_files_background(void);
 
 extern u8 D_00723FA0[];    /* the page-turn request: 1 on, 2 back (cycle_ui_subpage) */
@@ -42,17 +37,14 @@ void reset_ui_state_for_previous_subpage(void);
 
    What the player sees: nothing but a slightly longer wait when a scenario (a level) starts. Afterwards the menu
    can show each item's description, the documents found, the doors and the map.
-   When the game runs it: once, as a scenario is loaded.
+   When the game runs it: as a scenario is loaded, and again before a message's loading text is picked
+   (select_loading_message_pack, mode 0).
    How it works: the data is in two files on the disc. Each is a "pack": several pieces of data in one file, with
    a list at the front saying where each piece starts and how long it is. pit_comn.dat has the pieces every
    scenario shares; pit_s###.dat (### is the scenario's number) has this scenario's own. Both are read into one
    block of memory, one after the other. The places and lengths of all the pieces (15 at most) are listed in two
    tables: D_0076A6E0 (places) and D_0076A6A0 (lengths), the shared pieces first.
-   In: nothing. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: nothing. Out: nothing. */
 void load_screen_data_packs(void) {
     char name[256];     /* the scenario file's name */
     u8 **ptr;           /* the next free row of the table of places */
@@ -64,18 +56,18 @@ void load_screen_data_packs(void) {
     u8 *scene;          /* where the scenario's pack is loaded */
     s32 i;
 
-    /* Three one-byte notes are set while loading (2, 1, 1); the first two go back to 0 at the end. What reads them
-       is not known yet, so they keep their address names. */
-    D_0049134C[0] = 2;
-    D_0049134D[0] = 1;
-    D_0049134E[0] = 1;
+    /* While loading, the item messages are marked 2 (which halves the pictures' see-through levels); at the end they
+       and the map are marked as not loaded. */
+    gGame.itemMessagesLoaded = 2;
+    gGame.mapLoaded = 1;
+    gGame.filesScreenLoaded = 1;
     /* Empty the table of places (15 rows of 4 bytes). */
     memset(D_0076A6E0, 0, 0x3C);
     /* Load the shared pack (the name D_00755000) 0xA0000 bytes into the memory the options menu lends us. The loader
        is called "image" but loads any file. Then list its pieces: the count is the pack's second number, and the
        list starts 8 bytes in. */
     buf = (u8 *)(gOptionsWorkMemory[0] + 0xA0000);
-    n = gfx_decode_image_dispatch(D_00755000, buf, 1, 0);
+    n = Archive_ReadFile(D_00755000, buf, 1, 0);
     if (n != 0) {
         ptr = D_0076A6E0;
         size = D_0076A6A0;
@@ -91,7 +83,7 @@ void load_screen_data_packs(void) {
        the low six bits rounds up to one). Its pieces are listed after the shared ones. */
     scene = (u8 *)(((s32)buf + n + 0x3F) & ~0x3F);
     sprintf(name, D_00755030, gOptionsScenario[0]);
-    n = gfx_decode_image_dispatch(name, scene, 0x10001, 0);
+    n = Archive_ReadFile(name, scene, 0x10001, 0);
     if (n != 0) {
         e = (s32 *)(scene + 8);
         count = ((s32 *)scene)[1];
@@ -113,15 +105,15 @@ void load_screen_data_packs(void) {
     D_0076A718[0] = Item_ReservePictureBuffers();
     D_0076A714[0] = D_0076A718[0];
     D_0076A718[0] = open_map_view(gMapDefinition);
-    /* Point four readers at their pieces, where the piece is there (its length is not 0): piece 0 (also kept at the
-       fixed address 0x313874), piece 4, piece 5 (the room's) and piece 6. Which reader is the item messages', the
-       documents' and the special items' has not been pinned to each name yet. */
-    D_0023BFC0 = NULL;
+    /* Point the four readers at their pieces, where the piece is there (its length is not 0): the item texts
+       (gItemTextFile, piece 4), the scenario's own items (D_0023BFC4, piece 5), the special items (D_0023BFD0, piece 0,
+       also kept at the fixed address 0x313874) and the texts of the files to read (gFileTexts, piece 6). */
+    gItemTextFile = NULL;
     D_0023BFC4 = NULL;
     D_0023BFD0 = NULL;
-    D_0023BFB4 = NULL;
+    gFileTexts = NULL;
     if (D_0076A6B0[0] != 0) {
-        D_0023BFC0 = D_0076A6F0[0];
+        gItemTextFile = D_0076A6F0[0];
     }
     if (D_0076A6B4[0] != 0) {
         D_0023BFC4 = D_0076A6F4[0];
@@ -130,13 +122,13 @@ void load_screen_data_packs(void) {
         D_0023BFD0 = D_0076A6E0[0];
     }
     if (D_0076A6B8[0] != 0) {
-        D_0023BFB4 = D_0076A6F8[0];
+        gFileTexts = D_0076A6F8[0];
     }
     {
         u8 *t = D_0023BFD0;
-        D_0049134C[0] = 0;
-        D_0049134D[0] = 0;
-        *(u8 **)0x313874 = t;
+        gGame.itemMessagesLoaded = 0;
+        gGame.mapLoaded = 0;
+        gMessageTable[0] = t;
     }
 }
 
@@ -144,11 +136,9 @@ void load_screen_data_packs(void) {
    (Scenario_LoadAllResources), and turns its first number (a place counted from byte 16) into a place in memory, as
    File 1's load_door_records does for its door%03d.dat file. Nothing happens
    when the pack has no door piece or no door area was set up. Name: worked out from what it does (File 2's twin of
-   load_door_records).
-   Games: File 2 only.
-   Versions: Japanese. */
+   load_door_records). */
 void load_door_records_f2(void) {
-    DoorData *d;
+    MapData *d;
     u8 *buf;
 
     if (D_0076A6FC[0] == NULL) {
@@ -164,12 +154,12 @@ void load_door_records_f2(void) {
     d = &gMapData;
     d->size = D_0076A6BC[0];
     buf = d->buf;
-    d->unk4 = ((u8 **)buf)[0];
+    d->end = ((MarkerGroup **)buf)[0];
     d->unkC = ((s32 *)buf)[1];
-    d->body = buf + 0x10;
-    d->unk4 = (u8 *)((u32)d->unk4 + (u32)d->body);
-    d->end = d->buf + d->size;
-    memset(d->end, 0, 0x80);
+    d->groups = (MarkerGroup *)&buf[0x10];
+    d->end = (MarkerGroup *)((u32)d->end + (u32)d->groups);
+    d->seen = d->buf + d->size;
+    memset(d->seen, 0, 0x80);
 }
 
 /* Picks the data the loading message reads (what reads it is not known yet), clears the text window's notes (232
@@ -177,11 +167,8 @@ void load_door_records_f2(void) {
    pack's piece 9 (the loading texts, as a guess) is there, reads the packs (load_screen_data_packs) and takes piece
    9, else none. Mode 1: the map's piece, unless the scenario is a special one (Scenario_IsSpecial) or the pack's
    piece 8 is missing. Does nothing while the menu is in its mode 1 (D_0023BB98, not named yet). File 2's twin of
-   load_loading_message. Name: worked
-   out from what it does.
-   Runs from LoadingText_Show, which the game calls when it changes room and when it shows a message.
-   Games: File 2 only.
-   Versions: Japanese. */
+   load_loading_message.
+   Runs from LoadingText_Show, which the game calls when it changes room and when it shows a message. */
 void select_loading_message_pack(s32 mode) {
     if (D_0023BB98 != 1) {
         memset(D_007209B0, 0, sizeof(D_007209B0));
@@ -205,9 +192,7 @@ void select_loading_message_pack(s32 mode) {
 
 /* Turns the menu page when you press the page buttons: one way (D_00723FA0 1) steps on, the other (2) steps back, going
    round the three pages (items, special items, files). It remembers the page left, resets that page's state and plays
-   the page sound. Every call clears the page-turn request. Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the page sound. Every call clears the page-turn request. */
 void cycle_ui_subpage(void) {
     Menu *v = &gMenu;
 
@@ -241,10 +226,7 @@ void cycle_ui_subpage(void) {
 /* Draws the icon of the item in one cell of the item screen, at x, y (dots), unless the cell or its picture is empty.
    Most icons come from the item pictures; an item that belongs to the room (fromScene) has its icon on a second sheet.
    In: mode 1 draws it solid, any other half see-through. The callers also pass the cell's column and whether it is
-   chosen, which this ignores. The item pages call it for each icon, every frame.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   chosen, which this ignores. The item pages call it for each icon, every frame. */
 void draw_item_icon_entry(s32 column, s32 x, s32 y, InvCell *cell, s32 chosen, s32 mode) {
     ItemPictureRef *icon;
     s32 picture;
@@ -271,13 +253,11 @@ void draw_item_icon_entry(s32 column, s32 x, s32 y, InvCell *cell, s32 chosen, s
 extern MapState gMapScreen;
 s32 append_item_icon_clut_upload_reference(MapState *g, s32 a, void *b);
 
-/* Lays out the map page's picture in memory and builds its two drawing packets, one for each of the two screen images
-   the game draws in turn. The picture is 129 rows of 2,304 bytes (48 units across) with two colour lists
-   (palettes); the colour lists go to clutBase in the graphics chip's memory. When D_0048C00C is 2, each colour's
-   see-through part is halved first. Answers the first free address after the packets, rounded up to 64 bytes. The game
-   calls it when it loads the map. Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Lays out the item icons' picture in memory and builds its two drawing packets, one for each of the two screen images
+   the game draws in turn. The picture is 129 icons of 48 by 48 dots (2,304 bytes each) with two colour lists
+   (palettes); the colour lists go to clutBase in the graphics chip's memory. While the packs load
+   (gGame.itemMessagesLoaded 2), each colour's see-through part is halved first. Answers the first free address after
+   the packets, rounded up to 64 bytes. Runs when the item pictures get their memory (Item_ReservePictureBuffers). */
 s32 setup_image_packet_buffers(s32 unused0, u8 *base, s32 unused2, s32 clutBase) {
     s32 i;
     s32 step;
@@ -295,11 +275,11 @@ s32 setup_image_packet_buffers(s32 unused0, u8 *base, s32 unused2, s32 clutBase)
     gMapScreen.stride = 0x900;
     gMapScreen.nclut = 2;
     gMapScreen.unk44 = 0x28;
-    mode = D_0048C00C[0];
+    mode = gGame.itemMessagesLoaded;
     gMapScreen.pixels = (u8 *)D_0076A6EC[0];
     gMapScreen.clut = (u8 *)((D_0076A6EC[0] + gMapScreen.stride * gMapScreen.rows + 0x3F) & ~0x3F);
-    /* D_0048C00C is 2: halve each colour's see-through part (the chip's 0x80 is solid, so 0xFF becomes 0x80), keeping 0
-       at 0 and anything else at least 1. */
+    /* While the packs load: halve each colour's see-through part (the chip's 0x80 is solid, so 0xFF becomes 0x80),
+       keeping 0 at 0 and anything else at least 1. */
     if (mode == 2) {
         p = g->clut;
         p += 3;
@@ -380,9 +360,7 @@ u32 *append_file_clut_upload_reference();
    see-through part halved while the packs load, and the two lists of copy orders. Answers the first free address after
    the packets, rounded up to 64 bytes. Name: worked out from what it does (File 2's twin of File 1's function of the
    same name).
-   Runs when the menu's pictures load (load_menu_icon_images).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when the menu's pictures load (load_menu_icon_images). */
 u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase) {
     s32 n;
     u8 *alpha;
@@ -403,7 +381,7 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
     gMapScreen.filePixels = (u8 *)aligned;
     aligned = (aligned + gMapScreen.fileStride * gMapScreen.fileRows + 0x3F) & ~0x3F;
     gMapScreen.fileClut = (u8 *)aligned;
-    /* While the packs load (load_screen_data_packs sets this byte, D_0049134C, to 2): halve each colour's see-through
+    /* While the packs load (load_screen_data_packs sets the byte to 2): halve each colour's see-through
        part, as setup_image_packet_buffers does. */
     if (gGame.itemMessagesLoaded == 2) {
         for (alpha = buf->fileClut, alpha += 3, n = 0; n < (s32)(buf->fileNclut << 8); n++, alpha += 4) {
@@ -459,14 +437,10 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
    When the game runs it: as the in-game menu opens on one or the other.
    In: mode, 0 for the item messages, 1 for the map.
    Out: 1 when it had to load (the other is now gone); 0 when what was asked for was already loaded, or mode was
-   neither 0 nor 1.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   neither 0 nor 1. */
 s32 start_screen_data_load(s32 mode) {
     gGame.filesScreenLoaded = 1;
-    /* The two loaders have no names yet: Item_ReservePictureBuffers loads the item messages, open_map_view the map. */
+    /* Item_ReservePictureBuffers loads the item messages, open_map_view the map. */
     if (mode == 0) {
         gGame.mapLoaded = 0;
         if (gGame.itemMessagesLoaded == 1) {
@@ -487,9 +461,7 @@ s32 start_screen_data_load(s32 mode) {
 }
 
 /* Loads the map again when the scenario has one: points the loader back at the map's place in memory (D_0076A708) and
-   runs it. The menu calls it when it needs the map back. Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   runs it. The menu calls it when it needs the map back. */
 void reload_map_if_loaded(void) {
     if (gMapDefinition != NULL) {
         D_0076A718[0] = D_0076A708[0];

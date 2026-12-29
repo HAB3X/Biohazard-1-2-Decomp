@@ -41,8 +41,8 @@ typedef struct {
 /* A character, as far as the reaction that waits for it. */
 typedef struct {
     u8 unk0[0xAB8];
-    u8 pending;         /* 0xAB8 */
-    u8 action;          /* 0xAB9 */
+    u8 doorPending;     /* 0xAB8 */
+    u8 doorAction;      /* 0xAB9 */
     u8 atDoor;          /* 0xABA */
     u8 slot;            /* 0xABB */
     f32 to[3];          /* 0xABC */
@@ -59,11 +59,11 @@ typedef struct {
     u16 msg;            /* 0x50 */
     u16 flag;           /* 0x52 */
     u16 msg2;           /* 0x54 */
-    u16 arg;            /* 0x56 */
+    u16 cameraTime;     /* 0x56 */
     u16 msgBy[8];       /* 0x58 */
     s16 max;            /* 0x68 */
     s16 count;          /* 0x6A */
-    u8 snd;             /* 0x6C */
+    u8 camera;          /* 0x6C: 0xFF none */
     u8 mask;            /* 0x6D */
     u8 once;            /* 0x6E */
     u8 unk6F;
@@ -76,10 +76,6 @@ extern Vec3 D_006D77A0;
 extern Vec3 D_006D77B8;
 extern Vec3 D_006D77D0;
 extern RoomModelMats D_00470090;
-extern u8 D_004912D5[];
-extern u8 D_004912D7[];
-extern s16 D_003137C0[];
-extern s16 D_003137C2[];
 extern void (*D_00718820[])();
 extern void (*D_0071881C[])();
 extern void (*D_0071882C[])();

@@ -15,8 +15,7 @@
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
    - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
    - Montgomery speed-up: a way of doing many multiply-and-take-remainder sums against the same number quickly.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -60,9 +59,7 @@ extern int BN_MONT_CTX_set_word(BN_MONT_CTX *mont, BIGNUM *modulus, BN_CTX *ctx)
    and the two scratch numbers it borrowed from the pool `ctx` are never given back.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA7608.c func_00BA7608
 int BN_mod_exp2_mont(BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BIGNUM *m, BN_CTX *ctx,
                      BN_MONT_CTX *in_mont) {

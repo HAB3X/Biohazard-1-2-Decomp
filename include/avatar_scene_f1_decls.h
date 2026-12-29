@@ -19,7 +19,7 @@ extern char D_005ED8A0[]; /* "%sPL\\EP%02d_%02d.NBD" */
 extern u32 D_00306500[];
 extern u32 D_00306508[];
 void Avatar_StartMotionTrack(u8 *avatar, u8 *motion, u16 track, f32 frame, s32 layer, f32 blend);
-void play_actor_sound_unless_dialog();
+void Avatar_PlayRoomSound();
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 extern f32 gCameraTarget[];
 extern u16 D_005D61C0[][2];
@@ -39,14 +39,14 @@ typedef struct {
 s32 type;
 s32 count;
 s32 offset;
-} NetSceneFogHead;
+} NetMainLightHead;
 typedef struct {
 u8 pad0[0x80];
 u32 buttons;
 } DebugCameraPad;
-typedef struct { char *text; s16 frames; s16 last; } LobbyTextLine;
+typedef struct { char *text; s16 frames; s16 more; } LobbyTextLine;
 typedef struct { u8 pad0[8]; f32 *unk8; s32 unkC; LobbyTextLine **unk10; } LobbyTextSet; /* unk8: the scene's points */
-extern NetSceneFogHead *gOptionsWorkMemory[];
+extern NetMainLightHead *gOptionsWorkMemory[];
 extern DebugCameraPad *gPadInputPorts;
 extern LobbyTextSet *D_0062EAF8[];
 
@@ -56,4 +56,5 @@ void change_avatar_anim(u8 *o, s32 mot, f32 a, f32 b);
 f32 distance_between_points_ignoring_y(f32 *a, f32 *b);
 void Avatar_WalkToPlace();
 
+extern s16 D_00475078[];
 #endif

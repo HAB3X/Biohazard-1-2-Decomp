@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc_26B1F0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libgcc/types_7.h"
 #define F_(b, o, T) (*(T*)((char*)(b) + (o)))
@@ -16,9 +15,7 @@ extern unsigned int pad2_started[4];
 
 /* Starts the controller library. The game calls it once at start-up, before it opens any controller. In: `mode` is not
    used. Out: 1.
-   Name: from Sony's library names (Syphon Filter's decomp).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Sony's library names (Syphon Filter's decomp). */
 // src: SYPHON src/lib/libdbc/libdbc_26B1F0.c scePad2Init
 int scePad2Init(int mode)  {
     char *var_a0;

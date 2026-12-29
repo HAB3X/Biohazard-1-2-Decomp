@@ -5,10 +5,10 @@
 #define ENUMS_ITEM_ID_H
 
 /* Which number is which item: the number in ItemSlot.itemId and ItemInfo.id, and what ItemSlot_New and
-   Char_FindItemSlot take. Both games use the same ids. What proves a name: the game's own item label file gives
-   each id a label (File 1: itmsg.dat in ROMDATA.AFS; File 2: the last part of pit_comn.dat), and each scenario's
-   item table (item%03d.dat) uses the same ids. Ids from 10000 up are one scenario's own things and have no name
-   here. */
+   Char_FindItemSlot take. Both games use the same ids, but 0x13, 0x6C and 0x9D are another item in each. What
+   proves a name: the game's own item label file gives each id a label (File 1: itmsg.dat in ROMDATA.AFS; File 2:
+   the last part of pit_comn.dat), and each scenario's item table (item%03d.dat) uses the same ids. Ids from 10000
+   up are one scenario's own things and have no name here. */
 enum ItemId {
     ITEM_HANDGUN = 0x0, /* label files and item tables; group: Guns and sprays */
     /* label files and item tables; group: Guns and sprays; SG, GL and HP: the letters the labels give the models */
@@ -35,18 +35,16 @@ enum ItemId {
     ITEM_CAPSULE_SHOOTER_WHITE = 0x12,
     ITEM_ROCKET_LAUNCHER = 0x14, /* label files and item tables; group: Guns and sprays */
     /* label files and item tables; group: Guns and sprays; 0x17 to 0x1B: the inventory code turns each into its
-       round, */
+       round, 0x101 to 0x105 */
     ITEM_GRENADE_LAUNCHER_BURST = 0x17,
-    /* label files and item tables; group: Guns and sprays; 0x101 to 0x105 (below) */
-    ITEM_GRENADE_LAUNCHER_FLAME = 0x18,
+    ITEM_GRENADE_LAUNCHER_FLAME = 0x18, /* label files and item tables; group: Guns and sprays */
     ITEM_GRENADE_LAUNCHER_ACID = 0x19, /* label files and item tables; group: Guns and sprays */
     /* label files and item tables; group: Guns and sprays; File 1 label only; not placed */
     ITEM_GRENADE_LAUNCHER_EXTINGUISHER = 0x1A,
     ITEM_GRENADE_LAUNCHER_GAS = 0x1B, /* label files and item tables; group: Guns and sprays; File 1 label only */
-    /* label files and item tables; group: Guns and sprays; 0x1C and 0x1D: David's recipes make the flame spray from
-       the */
+    /* label files and item tables; group: Guns and sprays; David's recipes make the flame spray (0x1D) from it */
     ITEM_PESTICIDE_SPRAY = 0x1C,
-    /* label files and item tables; group: Guns and sprays; pesticide spray and keep its count */
+    /* label files and item tables; group: Guns and sprays; made from the pesticide spray, whose count it keeps */
     ITEM_FLAME_SPRAY = 0x1D,
     /* label files and item tables; group: Guns and sprays; File 2 label only; recharged with a battery */
     ITEM_STUN_GUN = 0x1E,

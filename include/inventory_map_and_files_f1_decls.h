@@ -26,7 +26,7 @@ extern u32 D_007209A4[];
 void route_item_notice_to_peers();
 void clear_item_message(void);
 extern s32 D_00360010[];
-extern char D_0070DBA8[]; /* "same time" */
+extern char kSameTimeLine[]; /* "same time" */
 extern Byte10E0 D_0047731F[];
 extern u8 *gItemCellA[];
 extern u8 D_006FFD00[];
@@ -45,7 +45,7 @@ extern u8 D_006FE509[];
 extern s32 D_00723EC4[];
 extern char D_00723FA2[]; /* the decoded name */
 extern char *D_0023B1A8[2];
-extern u8 *D_0023BFC0;
+extern u8 *gItemTextFile;
 extern char D_0070DC28[];
 extern char D_0070DC30[];
 extern char D_0070DC50[];

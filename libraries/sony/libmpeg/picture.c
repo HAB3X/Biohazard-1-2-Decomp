@@ -1,12 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libmpeg > picture.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libmpeg/picture.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libmpeg.h"
 
@@ -23,9 +20,7 @@ extern char D_0021FC20[];
    half of an interlaced frame (each frame sent as two half-pictures). In: `dec`, the decoder. Out: 1 when decoded, 0
    when the picture was given up.
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs for each picture while the game plays a movie (_decodeOrSkipFrame and _decodeOrSkipField call it).
-   Games: Both games.
-   Versions: Japanese. */
+   Runs for each picture while the game plays a movie (_decodeOrSkipFrame and _decodeOrSkipField call it). */
 // src: DW4 src/sony/libmpeg/picture.c _decPicture
 int _decPicture(_sceMpegDecoder *dec) {
     _sceMpegPicture *picture;
@@ -69,9 +64,7 @@ int _decPicture(_sceMpegDecoder *dec) {
    so count - 1 is passed on); `output`, 0 when there is nothing to show yet.
    Name: from Sony's library names (Digimon World 4's decomp).
    Runs for each picture while the game plays a movie (_decodeOrSkipFrame and _decodeOrSkipField call it). You see
-   the picture it hands out.
-   Games: Both games.
-   Versions: Japanese. */
+   the picture it hands out. */
 // src: DW4 src/sony/libmpeg/picture.c _sceMpegOutputFrame
 void _sceMpegOutputFrame(_sceMpegDecoder *dec, int count, int output) {
     _sceMpegPicture *top, *bottom;
@@ -104,9 +97,7 @@ void _sceMpegOutputFrame(_sceMpegDecoder *dec, int count, int output) {
    In: `dec`, the decoder; `second`, 1 for the second half of an interlaced frame. Out: 1 when the pictures it builds
    on are there, 0 when not (the picture is then passed over).
    Name: from Sony's library names (Digimon World 4's decomp).
-   Runs for each picture while the game plays a movie (_decodeOrSkipFrame and _decodeOrSkipField call it).
-   Games: Both games.
-   Versions: Japanese. */
+   Runs for each picture while the game plays a movie (_decodeOrSkipFrame and _decodeOrSkipField call it). */
 // src: DW4 src/sony/libmpeg/picture.c _updateRefImage
 int _updateRefImage(_sceMpegDecoder *dec, int second) {
     _sceMpegPicture *selected;
@@ -140,13 +131,13 @@ int _updateRefImage(_sceMpegDecoder *dec, int second) {
            pictures use nothing from the group before) needs no picture before. */
         if (dec->picture_structure == MPEG_FRAME_PICTURE) {
             if (dec->slots[0].ref_image->decoded == 1 || dec->closed_gop) {
-                if (dec->slots[0].prev_image->decoded == 1) {
+                if (dec->slots[0].newest_image->decoded == 1) {
                     ready = 1;
                 }
             }
         } else if ((dec->slots[1].ref_image->decoded == 1 && dec->slots[2].ref_image->decoded == 1) || dec->closed_gop) {
-            if (dec->slots[1].prev_image->decoded == 1) {
-                if (dec->slots[2].prev_image->decoded == 1) {
+            if (dec->slots[1].newest_image->decoded == 1) {
+                if (dec->slots[2].newest_image->decoded == 1) {
                     ready = 1;
                 }
             }
@@ -158,24 +149,25 @@ int _updateRefImage(_sceMpegDecoder *dec, int second) {
             _sceMpegPicture *tmp;
 
             tmp = dec->slots[0].ref_image;
-            dec->slots[0].ref_image = dec->slots[0].prev_image;
-            dec->slots[0].prev_image = tmp;
+            dec->slots[0].ref_image = dec->slots[0].newest_image;
+            dec->slots[0].newest_image = tmp;
             tmp = dec->slots[1].ref_image;
-            dec->slots[1].ref_image = dec->slots[1].prev_image;
-            dec->slots[1].prev_image = tmp;
+            dec->slots[1].ref_image = dec->slots[1].newest_image;
+            dec->slots[1].newest_image = tmp;
             tmp = dec->slots[2].ref_image;
-            dec->slots[2].ref_image = dec->slots[2].prev_image;
-            dec->slots[2].prev_image = tmp;
+            dec->slots[2].ref_image = dec->slots[2].newest_image;
+            dec->slots[2].newest_image = tmp;
         }
-        dec->slots[0].decode = dec->slots[0].prev_image;
-        dec->slots[1].decode = dec->slots[1].prev_image;
-        dec->slots[2].decode = dec->slots[2].prev_image;
+        dec->slots[0].decode = dec->slots[0].newest_image;
+        dec->slots[1].decode = dec->slots[1].newest_image;
+        dec->slots[2].decode = dec->slots[2].newest_image;
         if (dec->picture_structure == MPEG_FRAME_PICTURE) {
             if (dec->picture_coding_type != P_TYPE || dec->slots[0].ref_image->decoded == 1) {
                 ready = 1;
             }
         } else {
-            selected = dec->picture_structure == MPEG_TOP_FIELD ? dec->slots[2].prev_image : dec->slots[1].prev_image;
+            selected =
+                dec->picture_structure == MPEG_TOP_FIELD ? dec->slots[2].newest_image : dec->slots[1].newest_image;
             if (dec->picture_coding_type != P_TYPE || (second && selected->decoded == 1) ||
                 (dec->slots[1].ref_image->decoded == 1 && dec->slots[2].ref_image->decoded == 1)) {
                 ready = 1;

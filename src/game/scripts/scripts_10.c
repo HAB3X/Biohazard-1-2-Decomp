@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > scripts > scripts_10.c */
-/* GAME.BIN: starting an enemy's motion with a variation set (the same steps as Thanatos_SetMotion).
-   Games: Both games.
-   Versions: Japanese. */
+/* GAME.BIN: starting an enemy's motion with a variation set (the same steps as Thanatos_SetMotion). */
 
 #include "common.h"
 #include "ver.h"
@@ -26,12 +24,10 @@ void Enemy_StartMotionsFromTable(Thing *t, s16 motion, u32 blend, f32 start);
    Thanatos_SetMotion, with this file's own tables.
    Runs whenever the room script's Thanatos (the one scenes move) starts a new motion: walking, turning, leaping,
    reacting to a hit. You see him change movement.
-   Name: worked out from what it does.
-   How the games differ: File 1 first calls func_006D3800 (not turned into C yet) with the same values. File 2 first
-   calls func_006DDD20 (not turned into C yet), and when the motion asked for already plays, only moves it on by one
-   frame.
-   Games: Both games.
-   Versions: Japanese. */
+
+   How the games differ: each first calls a function that turns him a quarter turn while one motion plays
+   (func_006D3800, File 2 func_006DDD20). File 2, when the motion asked for already plays, then only moves it on by one
+   frame. */
 void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
 #ifdef VERSION_F2
     func_006DDD20(t);

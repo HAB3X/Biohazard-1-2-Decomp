@@ -18,8 +18,8 @@ void GMutant_GlideToSentPose(Thing *t);
 void GMutant_StandStep(Thing *t);
 void GMutant_WalkStep(Thing *t);
 void GMutant_WalkStepFlagSpeed(Thing *t);
-void GMutant_MoveStep5(Thing *t);
-void GMutant_PlayMotion7Step(Thing *t);
+void GMutant_WalkAndStrikeStep(Thing *t);
+void GMutant_LashOutStep(Thing *t);
 
 /* After a hit. */
 void GMutant_Flinch(Thing *t);
@@ -45,6 +45,6 @@ void GMutant_DieBySide(Thing *t);
 
 /* Attacking and following the target. */
 void GMutant_AttackStrike(Thing *t);
-void GMutant_FollowStep2(Thing *t);
+void GMutant_ChaseAndStrikeStep(Thing *t);
 
 #endif

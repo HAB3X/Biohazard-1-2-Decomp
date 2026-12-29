@@ -4,17 +4,14 @@
    time_mi_loffset and time_mi_cmp. The functions work on a 20-byte scratch: an 8-byte header and the 12-byte time
    (R_TimeMiPayload).
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "rcom/time_mi_2.h"
 
 /* Compares two of the library's time records part by part. `result` gets 1, -1 or 0. The secure connection uses it when
    it checks a certificate's dates. Out: 0.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/time_mi.c time_mi_cmp
 int time_mi_cmp(void *scratch1, void *scratch2, int *result) {
     int ret = 0;

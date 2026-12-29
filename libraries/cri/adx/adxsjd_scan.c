@@ -5,8 +5,7 @@
    Words used here: a channel is one track of a sound, such as the left or the right; a pipe is CRI's queue of data (SJ)
    between two parts of the library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder
    (unpacker) turns packed sound data back into sound values.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define adxsjd_objs adxsjd_obj
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
@@ -20,9 +19,7 @@ void adxsjd_clear(AdxSjdObj *sjd);
 
 /* Shuts the sound decoders down: clears all the records.
    ADXT_Finish calls it when the sound library shuts down.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Finish
 void ADXSJD_Finish(void) {
     memset(adxsjd_objs, 0, sizeof(adxsjd_objs));
@@ -32,9 +29,7 @@ void ADXSJD_Finish(void) {
    each channel. In: `sji`, the input pipe; `nch`, the channels; `sjo`, the output pipes (ring pipes). Out: the
    decoder, stopped, or 0 when none is free or no unpacker could be made.
    ADXT_Create calls it when it makes a sound player.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Create
 AdxSjdObj *ADXSJD_Create(SfdSj *sji, int nch, SfdSj **sjo) {
     AdxSjdObj *sjd;
@@ -84,9 +79,7 @@ AdxSjdObj *ADXSJD_Create(SfdSj *sji, int nch, SfdSj **sjo) {
 
 /* Frees a sound decoder and its unpacker.
    ADXT_Destroy calls it when a sound player is freed.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Destroy
 void ADXSJD_Destroy(AdxSjdObj *sjd) {
     AdxbObj *adxb;
@@ -105,9 +98,7 @@ void ADXSJD_Destroy(AdxSjdObj *sjd) {
 
 /* Does one round of work for every sound decoder in use.
    The sound player's regular round runs it (ADXT_ExecServer) while sound plays.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxsjd.c ADXSJD_ExecServer
 void ADXSJD_ExecServer(void) {
     AdxSjdObj *sjd = adxsjd_objs;

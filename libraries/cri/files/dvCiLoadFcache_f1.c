@@ -2,8 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > files > dvCiLoadFcache_f1.c */
 /* CRI DVCI disc files: the cache of file positions.
    From a matched decomp.me scratch (decomp.me/scratch/OapUZ).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define analysis_flist_003DC6A0 dvci_analysis_flist
 #define NULL 0
 
@@ -39,9 +38,7 @@ Sint32 search_fstate(Sint8*, Sint32);
    In: `flist`, the name of the list file; `fcbuf`, `fcsize`, memory for the table of names, positions and sizes;
    `maxflen`, the longest name. Out: the bytes of the table used; 0 when anything is missing or the list cannot be read.
    The sound library calls it when the game sets up its list of disc files (ADXPS2_LoadFcacheDvd, ADXPS2_SetFcacheDvd).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME OapUZ.c dvCiLoadFcache
 Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen) {
     Sint32 maxFiles;

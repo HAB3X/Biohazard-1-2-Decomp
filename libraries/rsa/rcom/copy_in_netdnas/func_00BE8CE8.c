@@ -2,17 +2,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE8CE8.c */
 /* netdnas: unpacks a 4-byte whole number. Packing (BER or DER, the standard way) writes each value as a kind number,
    its length, then its bytes; unpacking reads it back. The words these comments use are explained in
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #include "rcom/netdnas_bsafe.h"
 
 /* Unpacks a whole number from 0 to about 4 billion (it must fit in 4 bytes). Out: 0 with the number, or an error number
    (wrong data, or too big).
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online). */
 // src: PES6 src/overlays/https/func_00BE8CE8.c func_00BE8CE8
 s32 BERDecodeUint4(const BER_ELEMENT *item, u32 *out) {
     u8 data[4];

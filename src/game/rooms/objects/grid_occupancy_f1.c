@@ -9,10 +9,7 @@
      one for each shove of the push step), and a second player claiming a side to help (Grid_ClaimSecondaryDirection,
      Grid_ClearSecondaryClaim).
    An object's flags: 1 placed in the room, 2 moving (a push is under way), 0x10 and 0x20 two marks that stop pushes
-   (what sets them is not worked out yet).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   (room script ops 0xC5 to 0xC7 set and clear them). */
 
 #include "common.h"
 #include "ver.h"
@@ -29,15 +26,15 @@
 #include "game_rooms_objects_decls.h"
 #include "game_rooms_objects_types.h"
 #include "game_rooms_objects_f1_decls.h"
+#include "room_objects.h"
 
-extern RoomExtraSlot gRoomObjects[32];
 
 RoomExtraSlot *Grid_FindById(s8 id);
 void Grid_MakeActor(RoomExtraSlot *o);
 
 extern FootprintOffsets D_006E5880;     /* the eight points around an actor that count as its footprint (x, z) */
 extern u32 D_00710C00[][3];             /* the grid's squares taken this frame: 96 rows of 96 bits, one per square */
-extern u32 D_00711080[96][3];           /* the grid's squares the room itself takes (walls, fixed furniture) */
+extern u32 D_00711080[96][3];           /* floor 0's taken squares: the room's own and the room objects' */
 extern f32 D_00395EA4[];                /* the height of the grid's floor, in game units */
 /* gNpcPool, gEnemyPool: the NPC and enemy records, read here only for their front part (Occupant) */
 extern u8 gNpcPool[10][NPC_SIZE];
@@ -69,9 +66,7 @@ extern u8 gEnemyPool[50][ENEMY_SIZE];
    yet, makes one; then rebuilds the room's walls so characters bump into it.
    What the player sees: a box or cabinet appears again in the room.
    When the game runs it: when a room script brings an object back (Script_EnableGrid).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Grid_EnableById(s8 id) {
     RoomExtraSlot *o;
 
@@ -86,13 +81,11 @@ void Grid_EnableById(s8 id) {
     Grid_AddAllCollision();
 }
 
-/* Rebuilds which grid squares are taken: first the room's own (D_00711080), then every square a player, NPC or enemy
-   stands on (MARK_OCCUPIED_CELLS, above). The push check (Grid_IsPushAllowed) runs it each time it tests a push, so a
-   box is not pushed onto someone.
+/* Rebuilds which grid squares are taken: first those of floor 0 (D_00711080: the room's own and every room object's),
+   then every square a player, NPC or enemy stands on (MARK_OCCUPIED_CELLS, above). The push check (Grid_IsPushAllowed)
+   runs it each time it tests a push, so a box is not pushed onto someone.
    What the player sees: a box will not slide into a person standing in its way.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Grid_RebuildOccupancy(void) {
     FootprintOffsets offsets = D_006E5880;
     s32 i;
@@ -119,13 +112,10 @@ void Grid_RebuildOccupancy(void) {
 
 /* A second player asks to help push room object id from the side it faces (angle: its facing, 0x10000 a full turn).
    Only in an online game (is_session_submode_1_or_2), and only while the object has neither of the marks 0x10 and
-   0x20 that stop pushes. Out: 1 when this player holds the claim on that side (it took it, or already had it), else 0.
+   0x20 that stop pushes. Out: 1 when that side is now the claimed one, whoever claimed it, else 0.
    What the player sees: a second player can join a push from the side they face.
-   When the game runs it: when a request about a shared object arrives online (handle_shared_object_request), and
-   offline from the code at 0x00821D60 (single.c).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: when a request about a shared object arrives online (handle_shared_object_request).
+   Name: from a fan's label list. */
 s8 Grid_ClaimSecondaryDirection(u8 id, u16 angle) {
     RoomExtraSlot *o;
     s8 r;
@@ -163,9 +153,7 @@ s8 Grid_ClaimSecondaryDirection(u8 id, u16 angle) {
    What the player sees: each shove moves the box a little nearer to sliding a square.
    When the game runs it: once at the start of each push stroke, when the character leading the push starts the
    stroke (Char_PushTogether, piece 1).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Grid_CountPush(u8 id, u16 angle) {
     RoomExtraSlot *o;
     u8 m;
@@ -185,11 +173,8 @@ void Grid_CountPush(u8 id, u16 angle) {
 
 /* Lets go of the second player's claim on room object slot (see Grid_ClaimSecondaryDirection), so another player may
    help from another side.
-   When the game runs it: when a request about a shared object arrives online (handle_shared_object_request), and
-   offline from the code at 0x00821D60 (single.c).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: when a request about a shared object arrives online (handle_shared_object_request).
+   Name: from a fan's label list. */
 void Grid_ClearSecondaryClaim(u8 slot) {
     RoomExtraSlot *s = &gRoomObjects[slot & 0x1F];
 
@@ -202,9 +187,7 @@ void Grid_ClearSecondaryClaim(u8 slot) {
    is moving (flag 2, a push under way), the push is over: flag 2 and the push direction are cleared.
    What the player sees: when the push ends, a box that was not shoved enough stays where it is.
    When the game runs it: as the character who led the push ends it (Char_EndPush, step 0xB4).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Grid_DecayPush(u8 id) {
     RoomExtraSlot *o;
 

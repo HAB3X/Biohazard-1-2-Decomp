@@ -7,8 +7,7 @@
    where data waits until a whole block is there. The filling rule says how the last block is filled out: 0 none (the
    data must fill whole blocks), 1 standard filling (each added byte holds the count of bytes added, 1 to a whole
    block), 2 stream (no blocks to fill).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/ah.c
 #include "rcom/ah.h"
@@ -28,9 +27,7 @@ extern BsafeAlgMethods ah_ahFeedbackCipherMethods;
    descriptors (the fixed tables that name each one) and settings. Out: the record, or 0 when memory runs out.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 void *AHFeedbackCipherConstructor(void *this_, BsafeExtendedError *extError, void *encryptionAIT, void *encryptionInfo,
                                     void *feedbackAIT, void *feedbackInfo, int paddingType, int feedbackType)
 {
@@ -54,9 +51,7 @@ void *AHFeedbackCipherConstructor(void *this_, BsafeExtendedError *extError, voi
    wiped to zeros first.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 void AHFeedbackCipherDestructor(AHFeedbackCipher *this_)
 {
     AHChooseFeedbackDestructor(&this_->feedback);
@@ -70,9 +65,7 @@ void AHFeedbackCipherDestructor(AHFeedbackCipher *this_)
 /* Gives a chained scrambler's block size in bytes, as found when it was started. Out: 0.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AHFeedbackCipherGetBlockLen(AHFeedbackCipher *this_, unsigned int *outLen)
 {
     *outLen = this_->blockLen;
@@ -84,9 +77,7 @@ int AHFeedbackCipherGetBlockLen(AHFeedbackCipher *this_, unsigned int *outLen)
    wrong-data error when the block sizes differ; the out-of-memory error; or the error of a starting step.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *chooser, void *surrender)
 {
     unsigned int blockLenA, blockLenB;
@@ -124,9 +115,7 @@ int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *choose
    is started for scrambling. Out: 0, or an error number as for scrambling.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AHFeedbackCipherDecryptInit(AHFeedbackCipher *this_, void *key, void *chooser, void *surrender)
 {
     unsigned int blockLenA, blockLenB;
@@ -168,9 +157,7 @@ int AHFeedbackCipherDecryptInit(AHFeedbackCipher *this_, void *key, void *choose
    error when the output room is smaller than the whole blocks to write; or the chaining rule's error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AHFeedbackCipherEncryptUpdate(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *in, unsigned int inLen, void *randomAlg, void *surrender)
 {
@@ -253,9 +240,7 @@ int AHFeedbackCipherEncryptUpdate(AHFeedbackCipher *this_, void *output, unsigne
    not-supported error for another filling rule; or the chaining rule's error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AHFeedbackCipherEncryptFinal(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                    void *randomAlg, void *surrender)
 {
@@ -297,14 +282,12 @@ int AHFeedbackCipherEncryptFinal(AHFeedbackCipher *this_, void *output, unsigned
 }
 
 /* Unscrambles the next stretch of data. With the stream filling rule (2) the data goes straight through. Otherwise
-   whole blocks go through as for scrambling, except that with standard filling (1) the last whole block is always held
-   back, because the finishing step has to take the filling off it; with no filling (0) nothing is held back but a part
-   block. Out: 0; the no-room error; or the chaining rule's error.
+   whole blocks go through as for scrambling and a part block is held back. With standard filling (1) the last whole
+   block is held back too when the data ends exactly on its edge, because the finishing step has to take the filling off
+   it. Out: 0; the no-room error; or the chaining rule's error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AHFeedbackCipherDecryptUpdate(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *in, unsigned int inLen, void *randomAlg, void *surrender)
 {
@@ -388,9 +371,7 @@ int AHFeedbackCipherDecryptUpdate(AHFeedbackCipher *this_, void *output, unsigne
    or an error number.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AHFeedbackCipherDecryptFinal(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                    void *randomAlg, void *surrender)
 {
@@ -443,9 +424,7 @@ int AHFeedbackCipherDecryptFinal(AHFeedbackCipher *this_, void *output, unsigned
    the same length as the old, to be loaded at its next finish. Out: 0, or the too-short error when the lengths differ.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AHFeedbackCipherReInitIV(AHFeedbackCipher *this_, ITEM *curInfo, ITEM *newInfo)
 {
     unsigned int len = curInfo->len;

@@ -4,16 +4,15 @@
    the console's second processor; the game hands it the data in a shared block of memory (SifRpcWork) and asks it
    to send (a "remote call", RPC). "TCP" is the internet's way of sending that makes sure everything arrives, in
    order. A "socket" is one open connection, known by its number.
-   Games: Both games.
+
    Versions: Japanese.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet01.c. */
 #include "capcom/common_9.h"
-#include "capcom/ave.h"
 #include "collection_f2.h"
 #include "ave_tcp_send_decls.h"
 
-#ifndef VERSION_F1_US   /* in regional/network for the US and PAL builds */
+#if !(defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL))   /* in regional/network for the US and PAL builds */
 
 
 /* A tiny pause: seven "do nothing" instructions (nop) for the processor.
@@ -34,8 +33,8 @@
    match: the count is kept in memory (volatile), or the compiler would leave the empty count out.
    Name: from Monster Hunter 1's symbols.
 
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH1 0x00234180
 int Ave_TcpSend(s16 sock, u8 *buf, s16 len) {
     int r;

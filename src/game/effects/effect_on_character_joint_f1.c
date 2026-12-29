@@ -1,7 +1,5 @@
 /* FILE 1 ONLY | game > effects > effect_on_character_joint_f1.c */
-/* Effects (File 1): an effect that follows a player's joint while they stand in certain room sound areas.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Effects (File 1): an effect that follows a player's joint while they stand in certain room sound areas. */
 
 #include "common.h"
 #include "effect.h"
@@ -21,10 +19,7 @@ void Effect_UpdateStandard(Obj250L *e);
    their command 0xA4), and the player stands in a room sound area (a part of the room with its own sounds) whose kind
    is 0x43 or 0x44. It sits on one of three joints of the character's skeleton, numbers 21, 13 or 17 (0x15, 0xD, 0x11;
    which body parts these are is not known yet), picked by the effect's own number 0-2. It is lifted by a height from a
-   table of two heights for each character (D_006D5720), and then updates as the standard effect.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   table of two heights for each character (gJointEffectHeights), and then updates as the standard effect. */
 void Effect_UpdateOnCharacterJoint(Obj250L *e) {
     f32 t[4];
     u32 *p;
@@ -61,7 +56,7 @@ void Effect_UpdateOnCharacterJoint(Obj250L *e) {
        original does; written as a plain list lookup, two values swap places in the processor and it no longer
        rebuilds exactly. */
     flmatGetTrans(&t[0], *(f32 **)((u8 *)c->model + (bit << 2) + 0x820));
-    t[1] += D_006D5720[word];
+    t[1] += gJointEffectHeights[word];
     e->ofs[0] = t[0];
     e->ofs[1] = t[1];
     e->ofs[2] = t[2];

@@ -6,10 +6,7 @@
 /* Action 2 (attacking), step 3: the licker holds the character it caught. You see it pin them and strike (its holding
    motion, 0x1D) up to four times, its body stretched to the height between the two, until they break free. Then it
    lets go (motion 0x1E) and crouches, or falls (action 3 step 4, Licker_FallFromSurfaceStep) when it has no health.
-   Runs every frame it is in action 2 (Licker_RunAttackAction), step 3.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every frame it is in action 2 (Licker_RunAttackAction), step 3. */
 void Licker_HoldTargetStep(Thing *t) {
     Licker *licker = (Licker *)t;
     DrawObjFull *target = t->target;

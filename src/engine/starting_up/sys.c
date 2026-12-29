@@ -2,9 +2,7 @@
 /* The system setup at start-up: restarting the IOP (the PS2's second chip, which runs the disc, sound, network and USB
    drivers) with the game's modules (its driver programs), the engine's memory, the DMA channels (the hardware that
    copies memory without the main chip), the GS (the graphics chip) and the frame timer. fl and flPS2 are Capcom's
-   prefixes for its low-level library.
-   Games: Both games.
-   Versions: Japanese. */
+   prefixes for its low-level library. */
 #include "sce.h"
 #include "kernel.h"
 #include "libgraph.h"
@@ -75,9 +73,7 @@ void flPS2SystemTmpBuffFlush(void);
    programs are "modules") from the boot archive DRIVE.DAT, already copied to IOP memory. It tries again until the load
    works and answers the number the module's own start-up gives back (no caller checks it). reset_iop_and_init_usb runs
    it for each module at start-up.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 start_embedded_iop_module(DriveDat *archive, s32 index, s32 argLen, char *args) {
     s32 result;
     void *module = (void *)archive->entry[index].offset;
@@ -90,9 +86,7 @@ s32 start_embedded_iop_module(DriveDat *archive, s32 index, s32 argLen, char *ar
 /* Restarts the second processor (the IOP, which runs the disc, sound and controllers), loads its programs ("modules")
    from the boot archive DRIVE.DAT and starts the hard disk, USB and USB keyboard drivers. Runs once at start-up
    (init_iop_and_graphics_hardware), while the screen is still black.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void reset_iop_and_init_usb(void) {
     s32 fd, size, id;
     DriveEntry *entry;
@@ -168,9 +162,7 @@ void reset_iop_and_init_usb(void) {
 /* flPS2VramInit: flPS2 stands for Capcom's PS2 hardware code, Vram for graphics memory.
    Clears the records of what is in graphics memory (the memory pictures are drawn from): the 6 blocks it is split into
    and the 512 picture records. system_work_init runs it once at start-up, before any picture is loaded.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void flPS2VramInit(void) {
     s32 i;
 
@@ -190,9 +182,7 @@ void flPS2VramInit(void) {
    of it handed to a second memory keeper that gives out blocks; it points the engine's "take memory" and "give memory
    back" at them and sets the drawing's first settings (two fixed numbers, 0x202 and 0x0138B032, whose parts are not
    worked out yet). Answers 0 when there is not enough memory, else 1. Runs once at start-up.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 system_work_init(void) {
     u32 mem;
 
@@ -231,9 +221,7 @@ s32 system_work_init(void) {
 
 /* Takes the two 512 KB areas that hold each frame's drawing orders (one is filled while the other is drawn) and points
    at the first. Runs once at start-up (flInitialize), before the first picture.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 void flPS2SystemTmpBuffInit(void) {
     s32 i;
 
@@ -245,9 +233,7 @@ void flPS2SystemTmpBuffInit(void) {
 
 /* Points the drawing-order area (512 KB, see flPS2SystemTmpBuffInit) at this frame's half and rewinds it to its start.
    Runs every frame when the pictures swap (flFlip) and when the list of transfers to the graphics chip has been sent.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0016F900
 void flPS2SystemTmpBuffFlush(void) {
     switch (flPs2State.bufState) {
@@ -266,9 +252,7 @@ void flPS2SystemTmpBuffFlush(void) {
    transfer channels, resets vector unit 0 (VU0, a maths helper chip) and starts the transfer queue to vector unit 1
    (VU1, which turns models into screen shapes; 4,096 entries). Answers 0 on a failure, else 1. Runs once at start-up
    (flInitialize).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 // src: PAL-SERVER 0x00195E00 GUESS (confidence: medium)
 s32 init_iop_and_graphics_hardware(void) {
     s32 i;
@@ -290,13 +274,11 @@ s32 init_iop_and_graphics_hardware(void) {
 
 /* flInitialize: fl stands for Capcom's low-level library.
    Starts the whole system: the second processor and hardware, the drawing-order areas, the graphics memory, the
-   display, the controllers, and the frame timer (one of the console's counters, set to count the processor's clock
+   display, the controllers, and the frame timer (one of the console's counters, set to count the bus clock's
    ticks). The caller passes the screen's width and height (640 by 448 dots), but this code never uses them. Answers 0
    on a failure, else 1. Runs once at start-up, while the screen is black; the start-up loop calls it again until it
    works.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 s32 flInitialize(s32 width, s32 height) {
     if (init_iop_and_graphics_hardware() == 0) {
         return 0;
@@ -327,9 +309,7 @@ s32 flInitialize(s32 width, s32 height) {
    Marks the drawing system as being set up (bufState 0: not ready to draw; 1 is a frame being drawn, 2 a frame
    finished). Gs_InitRenderState runs it before it sets up the drawing state, once at start-up (flInitialize sets up the
    display).
-   Name: from Street Fighter III 3rd Strike's decomp, which has the same library.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp, which has the same library. */
 void flInitPhaseStarted(void) {
     flPs2State.bufState = 0;
 }
@@ -337,9 +317,7 @@ void flInitPhaseStarted(void) {
 /* flInitPhaseFinished: fl stands for Capcom's low-level library.
    Marks the drawing system's set-up as done (bufState 2, the same mark as a finished frame). Gs_InitRenderState runs it
    when the drawing state is set up, once at start-up (flInitialize sets up the display).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0018D890
 void flInitPhaseFinished(void) {
     flPs2State.bufState = 2;
@@ -348,9 +326,7 @@ void flInitPhaseFinished(void) {
 /* Sets the frame rate from the next frame on. The TV redraws its screen 60 times a second; the picture changes only
    after more redraws than wait, so 0 is 60 frames a second, 1 is 30 and 2 is 20. Start-up (gameinit.c) sets 1, so the
    game runs at 30 a second.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1-SYM 0x0018D8A0
 void flSetFPS(s32 wait) {
     flPs2State.nextSwapWait = wait;
@@ -358,10 +334,7 @@ void flSetFPS(s32 wait) {
 
 /* Stores where the model entries live (gClays: 640 "clays", Capcom's word for one model being drawn, 384 bytes each, in
    a 240 KB, 0x3C000-byte, area taken at start-up). Runs once at start-up (gameinit.c); the model drawing
-   (mesh_packets.c) then finds a free entry there for each model.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (mesh_packets.c) then finds a free entry there for each model. */
 void set_clay_buffer_address(s32 value) {
     gClays = value;
 }

@@ -2,10 +2,7 @@
 /* FILE 2 ONLY | game > player > player_vibration_f2.c */
 /* Shaking this player's controller when something happens to the character. The file builds with the older compiler
    mwcps2-3.0.3-020716, whose switch tables use `addi` (an add that stops the program on overflow), as the original
-   does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   does. */
 
 #include "common.h"
 #include "ver.h"
@@ -26,12 +23,9 @@ s32 Char_GetHeldWeaponKind(ActorD *a);
    Runs when the character is hurt (Char_TakeHitByKind, Char_TakePendingHit), bleeds or is poisoned
    (Char_UpdateBleedPoison), mashes or breaks free in a hold, takes a health item's effect, is hit by a door, and in
    Char_StepStyleShotF2; you feel the controller shake. In: a, the character; selector, as above. Out: nothing.
-   Name: worked out from what it does.
-      Code note: match: (kept this way to rebuild the original exactly) the three-way choice for a hit is written as one
-   expression that feeds one call, as the original does.
 
-   Games: File 2 only.
-   Versions: Japanese. */
+      Code note: match: (kept this way to rebuild the original exactly) the three-way choice for a hit is written as one
+   expression that feeds one call, as the original does. */
 void Player_StartVibration(ActorD *a, s32 selector) {
     u8 pattern;
     s32 weapon;

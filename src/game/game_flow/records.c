@@ -5,10 +5,7 @@
    Each scenario has two tables of events. The first is tested every frame: an event whose two conditions both hold is
    awarded once. The second is awarded when something in the game calls for it by number. The log has a fixed number of
    entries. Each entry has a level of importance; when the log is full, the least important entries are thrown out to
-   make room.
-
-   Games: Both games.
-   Versions: Japanese. */
+   make room. */
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -35,10 +32,7 @@ s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 
 /* Answers not 0 when flag i is on in a list of on/off flags kept 32 to a word: the same test as BIT, done another way
    (it first finds the word that holds flag i). The event conditions use one form for the items' flags and the other
-   for the event flags (test_event_condition).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   for the event flags (test_event_condition). */
 static inline u32 TestBit(const u32 *bits, u16 i) {
     const u32 *w = &bits[i >> 5];
 
@@ -63,10 +57,7 @@ static inline u32 TestBit(const u32 *bits, u16 i) {
    How the games differ: Condition 6: File 1 wants the word equal to arg[0], File 2 wants all of arg[0]'s bits set.
    Condition 15 tests status flag 0x80 in File 1 and 0x20 in File 2. Condition 16 is File 2's only.
 
-   func_0034B260 (every frame) and trigger_scenario_event ask it for each event.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   func_0034B260 (every frame) and trigger_scenario_event ask it for each event. */
 s32 test_event_condition(RoomEvent *e, u8 cond) {
     s32 me;
 
@@ -95,7 +86,7 @@ s32 test_event_condition(RoomEvent *e, u8 cond) {
         break;
     case 6:
 #ifdef VERSION_F2
-        /* File 2: every room bit of the argument must be set */
+        /* File 2: every map level bit of the argument must be set */
         if ((e->arg[0] & gWorldState.shownMapLevels) == e->arg[0]) {
 #else
         if (gWorldState.shownMapLevels == e->arg[0]) {
@@ -159,10 +150,7 @@ s32 release_record_node(RecordNode *n);
 
    Out: the entry; nothing (NULL) when none is free.
 
-   log_event_record and Log_EventRecordWithValues call it for each entry they log.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   log_event_record and Log_EventRecordWithValues call it for each entry they log. */
 RecordNode *alloc_record_node(void) {
     RecordNode *n;
 
@@ -192,10 +180,7 @@ RecordNode *alloc_record_node(void) {
    more can go. Each call frees every entry at or below the current "thrown out" level, then raises that level by one
    (up to 9). From then on, entries of the levels thrown out (below the new level) are no longer logged.
 
-   log_event_record and Log_EventRecordWithValues call it when the log is full.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   log_event_record and Log_EventRecordWithValues call it when the log is full. */
 s32 drop_low_level_records(void) {
     RecordNode *n;
     RecordNode *next;
@@ -226,10 +211,7 @@ s32 drop_low_level_records(void) {
 
    If the log is full it first makes room; if no room can be made, the event is not logged.
 
-   func_0034B260 and trigger_scenario_event call it when they award an event.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   func_0034B260 and trigger_scenario_event call it when they award an event. */
 void log_event_record(u16 id) {
     RecordNode *n;
     u32 frames;
@@ -265,10 +247,7 @@ void log_event_record(u16 id) {
    How the games differ: File 2 logs only ids below 40 (0x28).
 
    The player steps call it when such a thing happens (Char_ShoulderPartner, Char_PickPlayerToHelp,
-   Char_AlignAndHoldForPickUpConfirm, Actor_RunDeadAction and others).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Char_AlignAndHoldForPickUpConfirm, Actor_RunDeadAction and others). */
 void Log_EventRecordWithValues(u16 id, u16 a, u16 b) {
     RecordNode *n;
     u32 frames;
@@ -309,10 +288,7 @@ void Log_EventRecordWithValues(u16 id, u16 a, u16 b) {
 
 /* Awards a scoring event: marks it done and adds its points to the score.
 
-   func_0034B260 and trigger_scenario_event call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   func_0034B260 and trigger_scenario_event call it. */
 void award_scenario_event(RoomEvent *e) {
     D_00389698[e->id >> 5] |= 1 << (e->id & 0x1F);
     D_003896A0[0] += e->points;
@@ -321,9 +297,7 @@ void award_scenario_event(RoomEvent *e) {
 /* Once a frame: awards every event of the scenario's first table whose two conditions both hold now. Each event is
    awarded once, and logged.
 
-   Game_UpdateFrame calls it every frame.
-   Games: Both games.
-   Versions: Japanese. */
+   Game_UpdateFrame calls it every frame. */
 void func_0034B260(void) {
     RoomEvent *e = D_00359AF0[D_00359AC0[gOptions.scenario]][0];
     u8 *done;
@@ -349,10 +323,7 @@ extern s8 D_0035D3F0[];
    is awarded and logged.
 
    The item uses call it with the item's happening number (Char_UseItemById, Item_UseOnCharacter, Item_UseOnce,
-   ItemSlot_TurnIntoNextItem and others).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   ItemSlot_TurnIntoNextItem and others). */
 void trigger_scenario_event(s32 op) {
     u16 id;
     RoomEvent *e;
@@ -380,10 +351,7 @@ void trigger_scenario_event(s32 op) {
 
    Out: 1 when done; 0 when every entry is free already.
 
-   drop_low_level_records calls it for each entry it throws out.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   drop_low_level_records calls it for each entry it throws out. */
 s32 release_record_node(RecordNode *n) {
     if (gRecordFreeCount == RECORD_POOL_SIZE) {
         return 0;

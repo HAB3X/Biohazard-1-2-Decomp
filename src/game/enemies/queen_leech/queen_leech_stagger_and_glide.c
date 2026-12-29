@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > queen leech > queen_leech_stagger_and_glide.c */
-/* The Queen Leech (enemy type 19): staggering from a hard hit, and gliding back to its saved place.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The Queen Leech (enemy type 19): staggering from a hard hit, and gliding back to its saved place. */
 
 #include "common.h"
 #include "thing.h"
@@ -23,16 +20,12 @@ extern Speed12 gEnemySpeeds[];
    What the player sees: it reels from a hard hit (animation 13). If the hits have built up far enough (1000), it then
    rears up.
    When the game runs it: once a frame in action 3, step 2.
-   In: t, the Queen Leech. Out: nothing; at the end it chooses its next step.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the Queen Leech. Out: nothing; at the end it chooses its next step. */
 void QueenLeech_StaggerStep(Thing *t) {
     switch (t->act[2]) {
-    /* Piece 0: the hit landed on this machine (QueenLeech_AnswerHit set the step here): run the usual reaction to a hit
-       (its effect and sound), then go straight on into piece 0xFF. Piece 0xFF: the step was started some other way,
-       such as by another player's machine. Both start the animation, fading in over 10 frames. */
+    /* Piece 0xFF: the hit landed on this machine (QueenLeech_AnswerHit started the step). Piece 0: another player's
+       machine passed the hit on (message 0x3E), so the usual reaction to a hit (its effect and sound) runs here first.
+       Both start the animation, fading in over 10 frames. */
     case 0:
         Enemy_RunHitReaction(t, t->kind);
     case 0xFF:
@@ -76,13 +69,9 @@ void QueenLeech_StaggerStep(Thing *t) {
    faces there, playing row 5 of its animations (or row 6 when slideRun says the place is over 200 units away).
    When the game runs it: once a frame in action 5.
    In: t, the Queen Leech. Out: nothing; at the end it is exactly at the saved place, and back in the action, step and
-   timers it had when the place was saved.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   timers it had when the place was saved. */
 void QueenLeech_GlideToSavedSpotStep(Thing *t) {
-    t->moveFlags = 5; /* walls do not stop it and nothing can hit it */
+    t->moveFlags = 5; /* walls do not stop it and nobody pushes it */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:

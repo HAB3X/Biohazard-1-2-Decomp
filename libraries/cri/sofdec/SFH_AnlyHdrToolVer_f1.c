@@ -2,8 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyHdrToolVer_f1.c */
 /* CRI Sofdec movies: the tool version in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/iu8hx).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef int Sint32;
 typedef Sint32 Bool;
@@ -22,9 +21,7 @@ typedef struct {
 /* Reads the version number of the tool that made the movie, as two numbers, out of the tool's name text in the header.
    Runs as a movie starts, when the movie decoder checks and reads the movie file's header (SFH_IsSfdHeader,
    sfhds_DoProcessHdr). Out: 1 when read; 0 when there is no valid header or the text holds no version.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME iu8hx.c SFH_AnlyHdrToolVer
 Bool SFH_AnlyHdrToolVer(SfhObj* sfh, Sint32* major_version, Sint32* minor_version) {
     SfhToolInfo tool_inf;

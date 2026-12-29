@@ -16,10 +16,7 @@
    the player.
    Runs as entry 3 of the table that ScenarioTask_RunTypeHandlerB reads.
    match: two of the place's numbers are reached through pointers (py, pz), and the job is copied from a plain pointer
-   after them; without the first 55 instructions differ, without the second 10.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   after them; without the first 55 instructions differ, without the second 10. */
 void Job_SpawnEffectOnRoomPlayers(void *arg) {
     Vec3 at;
     f32 *py = &at.y;

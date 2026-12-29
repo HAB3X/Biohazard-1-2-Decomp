@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > online_game_session_f2_decls.h */
+/* FILE 2 ONLY | include > online_game_session_f2_decls.h */
 #ifndef ONLINE_GAME_SESSION_F2_DECLS_H
 #define ONLINE_GAME_SESSION_F2_DECLS_H
 

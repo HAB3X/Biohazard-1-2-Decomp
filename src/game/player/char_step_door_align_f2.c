@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > player > char_step_door_align_f2.c */
-/* Characters, File 2: getting exactly into place before a step that needs it.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Characters, File 2: getting exactly into place before a step that needs it. */
 
 #include "common.h"
 #include "script.h"
@@ -39,16 +36,13 @@
    unk31, unkC4E and unk4E4 are working values of the character's that this step clears or keeps (not named yet).
    Name: worked out from what it does (File 1's twin is Char_StepDoorAlign).
 
-   How the games differ: File 1's copy blends differently, has a case for step 0x64, and turns round at piece 1.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy blends differently, has a case for step 0x64, and turns round at piece 1. */
 void Char_StepDoorAlignF2(DrawObjFull *o) {
     AlignFramesView *v = (AlignFramesView *)o;
     f32 n;
     s32 frames;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does */
     o->moveFlags |= 0xF;
     o->unk31[1] = 0xFF;

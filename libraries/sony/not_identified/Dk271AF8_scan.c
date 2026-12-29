@@ -3,8 +3,7 @@
 /* Sony's device library (libdev): the error masks of the two VIFs.
    From Bokura no Kazoku's decomp (conor-sometimes/bokura-no-kazoku-decomp, used with the author's permission):
    src/Dk271AF8.cpp.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/common_2.h"
 
 #define HWREG(a) (*(volatile u32 *)(a))
@@ -15,9 +14,7 @@
    not know. Out: the
    value written.
    No C file in the tree calls it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: BOKURA src/Dk271AF8.cpp func_00272728
 u32 write_VIF0_ERR(u32 mii, u32 me0, u32 me1) {
     u32 v = mii | (me0 << 1) | (me1 << 2);
@@ -29,9 +26,7 @@ u32 write_VIF0_ERR(u32 mii, u32 me0, u32 me1) {
 /* Sets which of VIF1's three kinds of fault it carries on past, as write_VIF0_ERR does for VIF0. (VIF1 is the unit
    that unpacks drawing data for VU1 and the graphics chip.) In: the same three switches. Out: the value written.
    No C file in the tree calls it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A58
 u32 write_VIF1_ERR(u32 mii, u32 me0, u32 me1) {
     u32 v = mii | (me0 << 1) | (me1 << 2);

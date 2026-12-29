@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > httpmd5.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (httpmd5.c). MD5 message digest (RFC 1321, RSAREF md5c.c) for the HTTP
    Digest authentication. The target is little-endian.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/httpmd5.h"
 
@@ -28,9 +27,7 @@ unsigned char PADDING[64] = {
    library uses it to prove a password to a server without sending the password.) In: `context`, the checksum so far;
    `input`, `inputLen`, the data.
    The login code (digest_skey, digest_entity, digest_response) feeds it each piece of a "digest" login.
-   Name: Sony's, from Monster Hunter's symbol list; MD5Update is also the name in RSA's published MD5 code.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list; MD5Update is also the name in RSA's published MD5 code. */
 // src: OPENBN src/http/httpmd5.c MD5Update
 void MD5Update(MD5_CTX *context, const unsigned char *input, unsigned int inputLen) {
     unsigned int i, index, partLen;
@@ -68,9 +65,7 @@ void MD5Update(MD5_CTX *context, const unsigned char *input, unsigned int inputL
 /* Finishes an MD5 checksum and writes the 16-byte fingerprint. In: `context`, the checksum's working record, wiped
    afterwards. Out through `digest`: the fingerprint.
    The login code calls it at the end of each "digest" sum.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/httpmd5.c MD5Final
 void MD5Final(unsigned char digest[16], MD5_CTX *context) {
     unsigned char bits[8];
@@ -144,9 +139,7 @@ void MD5Final(unsigned char digest[16], MD5_CTX *context) {
    in four rounds of 16, each using one of the block's 16 numbers and a constant. In: `state`, the checksum's four
    running numbers; `block`, the data.
    MD5Update calls it for each full 64-byte block. The 64 constants come from MD5's published rules (RFC 1321).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/httpmd5.c MD5Transform
 void MD5Transform(unsigned int *state, const unsigned char *block) {
     unsigned int a = state[0], b = state[1], c = state[2], d = state[3], x[16];
@@ -154,7 +147,8 @@ void MD5Transform(unsigned int *state, const unsigned char *block) {
     /* Step 1. Read the block as 16 numbers. */
     Decode(x, block, 64);
 
-    /* Step 2. The four rounds. Each round uses its own scrambling rule and takes the block's numbers in its own order. */
+    /* Step 2. The four rounds. Each round uses its own scrambling rule and takes the block's numbers in its own
+       order. */
     /* Round 1 */
     FF(a, b, c, d, x[0], S11, 0xd76aa478); /* 1 */
     FF(d, a, b, c, x[1], S12, 0xe8c7b756); /* 2 */
@@ -240,9 +234,7 @@ void MD5Transform(unsigned int *state, const unsigned char *block) {
 /* Writes 32-bit numbers out as bytes, lowest byte first, the order MD5 lays down. In: `output`, where to write;
    `input`, the numbers; `len`, how many bytes.
    MD5Final uses it. A 32-bit number is one of 4 bytes.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/httpmd5.c Encode
 void Encode(unsigned char *output, unsigned int *input, unsigned int len) {
     unsigned int i, j;
@@ -258,9 +250,7 @@ void Encode(unsigned char *output, unsigned int *input, unsigned int len) {
 /* Reads bytes as 32-bit numbers, lowest byte first, the order MD5 lays down. In: `output`, the numbers; `input`, the
    bytes; `len`, how many bytes.
    MD5Transform uses it. A 32-bit number is one of 4 bytes.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/httpmd5.c Decode
 void Decode(unsigned int *output, const unsigned char *input, unsigned int len) {
     unsigned int i, j;
@@ -274,9 +264,7 @@ void Decode(unsigned int *output, const unsigned char *input, unsigned int len) 
 /* Copies bytes, one at a time. The MD5 code brings its own so that it does not depend on the C library (the standard
    helpers every C program has).
    MD5Update uses it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/httpmd5.c MD5_memcpy
 void MD5_memcpy(unsigned char *output, const unsigned char *input, unsigned int len) {
     unsigned int i;
@@ -289,9 +277,7 @@ void MD5_memcpy(unsigned char *output, const unsigned char *input, unsigned int 
 /* Fills bytes with one value, one at a time. The MD5 code brings its own so that it does not depend on the C library
    (the standard helpers every C program has).
    MD5Final and MD5Transform use it to wipe their working values.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/httpmd5.c MD5_memset
 void MD5_memset(unsigned char *output, int value, unsigned int len) {
     unsigned int i;

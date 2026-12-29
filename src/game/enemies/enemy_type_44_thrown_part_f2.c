@@ -12,25 +12,19 @@ static inline s16 Angle_FromRadians(f32 a) {
 }
 
 /* How fast something has to go up (`out`) to rise `height` units, in whole frames, which it returns.
-   Runs when Enemy44_StepThrownPart calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s16 Enemy44_AimThrow(ActorF2 *o, f32 *out, f32 dist) {
+   Runs when Enemy44_StepThrownPart calls it. */
+s16 Enemy44_AimThrow(ActorF2 *o, f32 *out, f32 height) {
     f32 k = gOptions.halfRate ? 2.0f : 1.0f;
     s16 n;
 
-    o->unkD0 = -k;
-    n = Math_SafeSqrt(2.0f * k * dist) / k;
-    *out = (dist + 0.5f * k * ((f32)n * (f32)n)) / n;
+    o->accel[1] = -k;
+    n = Math_SafeSqrt(2.0f * k * height) / k;
+    *out = (height + 0.5f * k * ((f32)n * (f32)n)) / n;
     return n;
 }
 
 /* A part that is thrown at a target: it flies there, turned the way it goes, splashes on the floor and fades out.
-   Runs as entry 2 of the table that Enemy_RunFrameSavingPlace reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Enemy_RunFrameSavingPlace reads. */
 void Enemy44_StepThrownPart(ActorF2 *o) {
     ActorF2 *by = o->target;
     u8 kind;
@@ -45,7 +39,7 @@ void Enemy44_StepThrownPart(ActorF2 *o) {
         o->act[1]++;
         o->visible = 1;
         o->castsShadow = 1;
-        o->unkCE7 = 0xFF;
+        o->color[3] = 0xFF;
         if (by->act[0] == 2 && by->act[1] == 3) {
             ThreePartSizes sizes = D_007503C8;
             Vec3 step;
@@ -58,7 +52,7 @@ void Enemy44_StepThrownPart(ActorF2 *o) {
             o->scaleX = o->scaleY = o->scaleZ = sizes.v[o->unk4 % 3];
             flvecApplyMat33(goal, (void *)&D_00750360[o->unk4 % 3], ((ModelHead *)by->model)->head);
             Vec3_Add(o->pos, goal, &((ModelHead *)by->model)->head->pos.x);
-            *(Vec3 *)goal = *(Vec3 *)o->unkC60;
+            *(Vec3 *)goal = *(Vec3 *)o->goalPos;
             if (goal[0] < 5800.0f) {
                 goal[0] = 5800.0f;
             }
@@ -93,13 +87,13 @@ void Enemy44_StepThrownPart(ActorF2 *o) {
     case 1:
         o->act[1]++;
         o->contactFlags &= ~1;
-        Sound_StartFromBank(o, 0x20, 1);
+        Attack_StartFromList(o, 0x20, 1);
     case 2: {
         f32 flat;
         f32 len;
 
         Vec3_Add(o->pos, o->pos, o->velocity);
-        o->velocity[1] += o->unkD0;
+        o->velocity[1] += o->accel[1];
         if (o->velocity[1] == 0.0f) {
             o->rot[0] = 0;
         } else {
@@ -124,9 +118,9 @@ void Enemy44_StepThrownPart(ActorF2 *o) {
             o->act[1]++;
             o->rot[0] = -0x4000;
             o->pos[1] = len;
-            Sound_StartFromBank(o, 0x21, 1);
+            Attack_StartFromList(o, 0x21, 1);
             start_motion_on_all_tracks_set_two((DrawObjFull *)o, 0x65, 0.0f, 0.0f);
-            o->timer0 = o->timer1 = (s16)(o->unk1E8 - 20.0f) / gFrameStep;
+            o->timer0 = o->timer1 = (s16)(o->motionEndFrame - 20.0f) / gFrameStep;
         } else {
             Actor_AdvanceMotionTracks(o, 1.0f);
         }
@@ -135,16 +129,16 @@ void Enemy44_StepThrownPart(ActorF2 *o) {
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[1]++;
-            o->unkCE7 = 0;
+            o->color[3] = 0;
             o->contactFlags |= 1;
-        } else if (o->motionTracks == 8.0f) {
+        } else if (o->motionFrame == 8.0f) {
             o->castsShadow = 0;
             request_spatial_actor_sound_bank12(o, 7, 0);
-        } else if (o->motionTracks == 10.0f) {
+        } else if (o->motionFrame == 10.0f) {
             Effect_SpawnSpill(o, (Vec3 *)o->pos, 2);
-        } else if (!(o->motionTracks <= 20.0f)) {
+        } else if (!(o->motionFrame <= 20.0f)) {
             if (--o->timer1 >= 0) {
-                o->unkCE7 = o->timer1 * 255 / o->timer0;
+                o->color[3] = o->timer1 * 255 / o->timer0;
             }
         }
         break;

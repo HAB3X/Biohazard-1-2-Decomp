@@ -1,2 +1,0 @@
-- The PlayStation 2 kernel's library: threads, locks (semaphores), interrupts, alarms, loading modules onto the second processor, and file calls.
-- Every other part of the game stands on it.

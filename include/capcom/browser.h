@@ -53,6 +53,8 @@ typedef struct UrlScheme {
 #define MMBB_FIELD_SERVER_USERS 12      /* a lobby server's users, as text */
 #define MMBB_FIELD_SERVER_CAPACITY 13   /* a lobby server's capacity, as text */
 
+/* Monster Hunter 2's layout, with 40 rows a list. Outbreak's (NetBsForm, account_form_texts_decls.h) has 10, so only
+ * the members down to the first row of serverAddr stand at the same place here. */
 typedef struct MmbbData {
     char userId[0x11];        /* 0x0000 [1]: the "user-id" (at most 14) */
     char connectionId[0xB];   /* 0x0011 [2]: the "connection-id" (10) */
@@ -716,9 +718,9 @@ enum PageStep {
     PAGE_STEP_DIALOG = 5,     /* run_shown_page (MH2: Portal_DialogStep) */
     PAGE_STEP_RESHOW = 6,     /* wait_for_cancel_then_show_page (MH2: Portal_ReshowStep) */
     PAGE_STEP_HISTORY = 7,    /* wait_for_cancel_then_go_in_history (MH2: Portal_HistoryStep) */
-    PAGE_STEP_RELOAD = 8,     /* end_wait_and_reset_browser (MH2: Portal_ReloadStep) */
+    PAGE_STEP_NEXT_URL = 8,   /* end_wait_and_reset_browser (MH2: Portal_ReloadStep): loads the address set next */
     PAGE_STEP_OPEN = 9,       /* end_wait_and_request_url (MH2: Portal_OpenStep) */
-    PAGE_STEP_BACK = 10,      /* end_wait_and_reload_page (MH2: Portal_BackStep) */
+    PAGE_STEP_RELOAD = 10,    /* end_wait_and_reload_page (MH2: Portal_BackStep) */
     PAGE_STEP_GAME_MENU = 11, /* wait_for_cancel_then_quit_one (MH2: Portal_GameMenuStep) */
     PAGE_STEP_CANCEL = 12,    /* wait_for_cancel_then_quit_two (MH2: Portal_CancelStep) */
     PAGE_STEP_WAIT_REQ = 13,  /* wait_for_answer_then_show_error (MH2: Portal_WaitReqStep): the request still out */

@@ -11,8 +11,7 @@
    callback: a function handed over to be run later, when something happens; error report a/b/c: a note kept in a list
    for a developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more
    is one passed up from another part (2048 plus that part's number); provider (slot N): the table of certificate
-   functions SSLCERT_normal_setup installs, one numbered slot per job. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   functions SSLCERT_normal_setup installs, one numbered slot per job. Other words: libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error
@@ -24,9 +23,8 @@ extern RcomApiFunction D_007204B8[];
    certificate work through a table of installed functions, so the certificate code can be swapped; this one calls
    the table's entry for the job. Out: the entry's answer, or 0 when none is installed.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into
+   C. */
 // src: PES6 src/overlays/https/func_00BAC958.c func_00BAC958
 X509_STORE_CTX *SSLCERT_STORE_CTX_new(void) {
     typedef X509_STORE_CTX *(*Operation)(void);

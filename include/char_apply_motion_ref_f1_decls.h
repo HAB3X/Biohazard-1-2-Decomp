@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > char_apply_motion_ref_f1_decls.h */
+/* FILE 1 ONLY | include > char_apply_motion_ref_f1_decls.h */
 #ifndef CHAR_APPLY_MOTION_REF_F1_DECLS_H
 #define CHAR_APPLY_MOTION_REF_F1_DECLS_H
 

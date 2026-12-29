@@ -17,8 +17,7 @@
    - Diffie-Hellman (DH): a way for two sides to agree a shared secret number over an open line.
    - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
    - open-bn: the published source of Sony's BB Navigator, which includes this library's source.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006F0A40 func_006E0178
@@ -50,7 +49,7 @@ typedef struct Cert {
 } CERT;
 
 /* reaches the library's installed key routine and reports "not implemented" when there is none, as D_006DC358 does */
-extern void func_006DD330(EVP_PKEY *pkey);   /* likely EVP_PKEY_free */
+extern void func_006DD330(EVP_PKEY *pkey);   /* likely SSL_EVP_PKEY_free */
 extern char D_00777DA8[];                    /* "./ssl/../ssl/ssl_cert.c" */
 
 /* Lets go of a certificate record (the certificates and keys one side of a connection shows). The record counts its
@@ -58,9 +57,7 @@ extern char D_00777DA8[];                    /* "./ssl/../ssl/ssl_cert.c" */
    RSA keys, the two spare Diffie-Hellman keys, the five certificate and private-key pairs, the chain of certificates
    that vouch for them (each through the certificate release, D_006DC358), and the record.
    Likely library name: ssl_cert_free (the library's published source in open-bn frees the same parts in this order).
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BCD3E8.c func_00BCD3E8
 void func_006FD3A0(CERT *c) {
     int i;

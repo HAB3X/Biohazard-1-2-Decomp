@@ -1,5 +1,5 @@
-/* PAL FILE 2 | engine > memory > image_buffer_pal_f2.c */
-/* The 3 MB block that the online overlays need in PAL File 2: reserved here, given back by free_image_buffer. */
+/* PAL FILE 2 | regional > memory > image_buffer_pal_f2.c */
+/* The 3 MB block that the online overlays need in PAL File 2: reserved here, given back by Font_FreeSecond. */
 #include "common.h"
 #include "options.h"
 

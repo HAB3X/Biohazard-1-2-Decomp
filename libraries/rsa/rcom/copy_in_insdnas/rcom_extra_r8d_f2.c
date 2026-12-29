@@ -3,18 +3,14 @@
 /* INSDNAS.BIN, File 2's DNAS installer: the game's own copy of RSA's CMP_Add (the body is the library's own), a step
    of the big-number code. The DNAS check (Sony's disc and network check, run before File 2 goes online) uses it
    inside the RSA sums; the player sees only the check's progress. Words such as big number and piece are explained
-   in libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   in libraries/README.md. */
 
 #include "rcom/bsafe.h"
 #include "rcom/cmp.h"
 
 /* Adds two big numbers piece by piece, carrying as it goes; a carry out of the top makes the answer one piece
    longer. Out: 0, or 0x100 (256) when memory runs out. Runs during the DNAS check, inside the RSA sums.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 // src: OPENBN ref/rcom-1.1.0 CMP_Add
 int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
 {

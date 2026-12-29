@@ -9,7 +9,7 @@ u8 gGMutantStaggerMotionsSide1[8] = { 28, 27, 28, 26, 28, 28, 27, 26 };
 u8 gGMutantStaggerMotionsSide2[8] = { 31, 30, 31, 29, 31, 31, 30, 29 };
 
 /* With less health left, the pattern is more likely to keep step 5 or 6. */
-HpStep D_0023AD10[4] = {
+HpStep gGMutantKeepChances[4] = {
     { 20, 60 },
     { 20, 40 },
     { 30, 35 },

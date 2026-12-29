@@ -3,9 +3,7 @@
 /* GAME.BIN: the item message window's icon drawing and the drawing of one floor of the map, with the small file-local
    helpers they share above them (the screen offset, the palette and colour settings, and a picture row's address). A
    packet here is a block of drawing orders for the graphics chip. The callers keep their arguments in the same
-   registers across the helper calls only because the helpers are static and defined above (a match need).
-   Games: Both games.
-   Versions: Japanese. */
+   registers across the helper calls only because the helpers are static and defined above (a match need). */
 
 #include "common.h"
 #include "ver.h"
@@ -21,9 +19,7 @@ void *append_item_icon_sprite();
 /* flAdjustScreen: fl stands for Capcom's low-level library.
    Sets the screen offset (x, y in pixels) the next lists of picture drawing commands are drawn at. The map and the item
    message use it for each piece they place.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00186D10
 static void flAdjustScreen(s32 x, s32 y) {
     gSysDispAdjX[0] = x;
@@ -32,41 +28,34 @@ static void flAdjustScreen(s32 x, s32 y) {
 
 /* Sets which palette (colour set) the next map or icon packet uses: on the map, 0 a room not yet seen, 1 a room seen, 2
    the room the player is in.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    Runs when an item icon or the map's floor picture is added to the frame (append_consecutive_item_icon_uploads,
-   Map_DrawFloor).
-   Games: Both games.
-   Versions: Japanese. */
+   Map_DrawFloor). */
 static void set_item_icon_palette(s32 v) {
     gMapScreen.palette = v;
 }
 
 /* Sets the colour word (red, green, blue, alpha) of the next map or icon packets: 0x80808080 is full strength,
    0x40808080 half see-through.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    Runs when an item icon or the map's floor picture is added to the frame (append_consecutive_item_icon_uploads,
-   Map_DrawFloor).
-   Games: Both games.
-   Versions: Japanese. */
+   Map_DrawFloor). */
 static void set_item_icon_color(s32 v) {
     gMapScreen.rgba = v;
 }
 
 /* Answers where icon y of the picture starts (each row of the picture holds one icon).
    append_consecutive_item_icon_uploads uses it for each icon.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 static u8 *get_item_icon_row(MapState *tex, s32 y) {
     return tex->pixels + tex->stride * y;
 }
 
 /* Adds count item icons to the item message's drawing, one after another from left to right, starting at picture row
    first, with that palette and screen offset; flag 1 draws them solid, else half see-through. Nothing while the packet
-   area is missing or the item message is not up. Runs every frame while the item message shows icons.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   area is missing or the graphics memory is not held for the in-game pictures (gOptions.unk45 is not 1). Runs every
+   frame while the item message shows icons.
+   Name: from a fan's label list. */
 void append_consecutive_item_icon_uploads(s32 first, s32 palette, s32 count, s32 adjX, s32 adjY, s32 flag) {
     s32 i;
     MapState *m = &gMapScreen;
@@ -74,7 +63,7 @@ void append_consecutive_item_icon_uploads(s32 first, s32 palette, s32 count, s32
     u8 *p;
     u8 *src;
 
-    if (gImagePacketBase[0] != 0 && *(u8 *)VER(0x3065D5, 0x3137F5) == 1) {
+    if (gImagePacketBase[0] != 0 && gOptionsVramKind[0] == 1) {
         set_item_icon_palette(palette);
         flAdjustScreen(adjX, adjY);
         if (flag == 1) {
@@ -95,11 +84,11 @@ void append_consecutive_item_icon_uploads(s32 first, s32 palette, s32 count, s32
     }
 }
 
-/* Whether the scenario's rooms are on the map: in File 2 unless scenario_silences_map_close says no; in File 1 only
+/* Whether the scenario's rooms are on the map: in File 2 unless Scenario_HasNoMap says no; in File 1 only
    for scenarios 0 to 2, 0x1C, 0x23 and 0x29.
    Both games. */
 #if defined(VERSION_F2) || defined(VERSION_F1_PAL)
-#define HAS_ROOM_MAPS (scenario_silences_map_close() == 0)
+#define HAS_ROOM_MAPS (Scenario_HasNoMap() == 0)
 #else
 #define HAS_ROOM_MAPS \
     (gOptions.scenario == 0x1C || gOptions.scenario == 0x29 || (u32)gOptions.scenario <= 2 || gOptions.scenario == 0x23)
@@ -112,10 +101,7 @@ void append_consecutive_item_icon_uploads(s32 first, s32 palette, s32 count, s32
    answers 0.
    The steps: clear what the map screen reads; count the room marks down; for each room part choose its palette (or
    skip it), place it, widen the edges, skip it when it is off screen, take the middle room's name, note the position
-   records and players in it, and add its packet; then the area and floor names.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   records and players in it, and add its packet; then the area and floor names. */
 s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
     MapState *map = &gMapScreen;
     s32 nparts;
@@ -155,7 +141,7 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
     for (i = 0; i < 4; i++) {
         gMapDefinition->playerAt[i] = 0xFF;
     }
-    /* No map picture, or the screen effects are off (the options' byte 0x45): nothing to draw. */
+    /* No map picture, or the graphics memory is not held for the in-game pictures: nothing to draw. */
     if (map->pixels == NULL) {
         return 0;
     }

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_cert_verify.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_cert_verify.c).
    ssl_verify_cert_chain: verifies a peer's chain through the certificate provider, with the application's callback
-   when it set one.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   when it set one. */
 
 /* ssl/ssl_cert.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -73,9 +72,7 @@
    table. Out: 1 when it holds; 0 or less when not (the reason is kept on the connection).
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_set_certificate
-   and ssl3_get_server_certificate.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   and ssl3_get_server_certificate. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_cert_verify.c ssl_verify_cert_chain
 #line 72
 int ssl_verify_cert_chain(s, sk)

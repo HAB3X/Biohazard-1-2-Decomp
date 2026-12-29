@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > dog > dog_fade_away_f2.c */
-/* Cerberus, the zombie dog (enemy type 2), File 2: a dead dog fading away (Dog_FadeAwayStepF2).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Cerberus, the zombie dog (enemy type 2), File 2: a dead dog fading away (Dog_FadeAwayStepF2). */
 #include "common.h"
 #include "ver.h"
 #include "actord.h"
@@ -13,7 +10,7 @@
 
 s8 Actor_AdvanceMotionTracks(ActorD *a, f32 speed);
 void Dog_StartAction(ActorD *a, s32 act, s32 step);
-void Enemy_SendChangedMessage(ActorD *a, s32 x, s32 slot, s32 y);
+void Enemy_SendChangedMessage(ActorD *a, s32 x);
 
 /* Action 4, step 5: a dead dog fades out over one second.
 
@@ -25,43 +22,38 @@ void Enemy_SendChangedMessage(ActorD *a, s32 x, s32 slot, s32 y);
         (message 50, the hidden step)
    Nothing can hit it or aim at it meanwhile; its animation is held still (speed 0).
    Runs every frame of the step; you see the body fade away.
-   Name: worked out from what it does.
 
-   How the games differ: File 1's Dog_FadeAwayStep goes to hidden step 5.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's Dog_FadeAwayStep goes to hidden step 5. */
 void Dog_FadeAwayStepF2(ActorD *a) {
     s16 left;
-    s32 q;
-    s32 slot;
+    s32 frames;
+    s32 level;
 
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    a->unkCB0 |= 0x201;
-    a->moveFlags |= 4; /* for this frame: nothing can hit it */
+    a->enemyFlags |= 0x201;
+    a->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (a->act[2]) {
     case 0:
         a->act[2]++; /* on to the next piece */
         a->hp = 0; /* no health left */
-        q = 60 / gFrameStep;
-        a->timer0 = q;
-        a->timer1 = q;
+        frames = 60 / gFrameStep;
+        a->timer0 = frames;
+        a->timer1 = frames;
         break;
     case 1:
         left = a->timer1 - 1;
         a->timer1 = left;
         if (left <= 0) {
             Dog_StartAction(a, 5, 4);
-            a->unkC48 = 5;
-            slot = a->set;
-            gEnemySets[slot].hiddenStep = 5;
-            Enemy_SendChangedMessage(a, 0x32, slot, 5);
+            a->hiddenStep = 5;
+            gEnemySets[a->set].hiddenStep = 5;
+            Enemy_SendChangedMessage(a, 0x32);
         } else {
-            q = (a->timer1 * 0xFF) / a->timer0;
-            a->unkCE6 = q;
-            a->unkCE5 = q;
-            a->unkCE4 = q;
-            a->unkCE7 = q;
+            level = (a->timer1 * 0xFF) / a->timer0;
+            a->color[2] = level;
+            a->color[1] = level;
+            a->color[0] = level;
+            a->color[3] = level;
         }
         break;
     }

@@ -4,10 +4,7 @@
 
    When the game runs it: every frame, for the animation playing on the zombie's first track; each event happens
    once, on the frame the animation passes the frame number given. Frames are the animation's own (at normal speed,
-   30 a second).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   30 a second). */
 
 #include "common.h"
 #include "ver.h"
@@ -34,16 +31,14 @@
    - Enemy_PlaySoundAtFrame(frame, t, sound, range, speed): at that frame, sound `sound`, or with range 2 or more
      one of the `range` sounds from it at random. Its footsteps use the sounds picked at the top: sound 0 or 1 on
      dry floor, sound 0xF in water (and 9, 4 or 0x10 for its heavier steps). Sound 0x48 with range 0x10 is one of 16
-     groans, one time in four, when it has a target within 4,000 units.
+     groans; in the idle motions 0x64 to 0x66 it comes one time in four, and only with a target of strong interest
+     (4000).
    - Enemy_SetAttackAtFrame(frame, t, mode, sound, speed): mode 0 makes its blow live from that frame (it can hurt
      what it touches, with that sound); mode 2 ends it.
    - Enemy_PlaySoundAtPointAtFrame plays a sound at one of its bones; Enemy_PlaySoundUnlessHurtAtFrame plays one
      unless it is hurt or down; Enemy_FireShotAtFrame, Zombie_FireVariantShotAtFrame and Shot_Create fire shots;
      Enemy_StartDoorModelAtFrame makes its door move.
-   Called by Enemy_RunMotionEvents for every zombie, each frame.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Enemy_RunMotionEvents for every zombie, each frame. */
 void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
     s32 snd;
     s32 snd2;
@@ -168,7 +163,7 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
         }
         break;
     case 0x83:
-        /* the two bones it plays from (13 and 11, or 19 and 15 in its second form) are kept in snd and range, which
+        /* the two bones it plays from (19 and 15, or 13 and 11 in its second form) are kept in snd and range, which
            this animation does not use for footsteps. Code note: written so, as in the original; with locals of their
            own the original would not rebuild exactly. */
         if (t->unkB9B & 1) {
@@ -349,11 +344,11 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
     case 0x136:
     case 0x137:
     case 0x138:
-    case 0x139: /* other sounds */
+    case 0x139: /* other sounds; a shot, for two variants */
         Enemy_PlaySoundAtFrame(2, t, 0x38, 8, speed);
         Zombie_FireVariantShotAtFrame(2, t, speed);
         break;
-    case 0x13A: /* footsteps; other sounds */
+    case 0x13A: /* footsteps; other sounds; a shot, for two variants */
         Enemy_PlaySoundAtFrame(2, t, 0x38, 8, speed);
         Enemy_PlaySoundAtFrame(0x10, t, snd, range, speed);
         Enemy_PlaySoundAtFrame(0x2A, t, snd, range, speed);
@@ -361,7 +356,7 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x7A, t, snd, range, speed);
         Zombie_FireVariantShotAtFrame(2, t, speed);
         break;
-    case 0x13B: /* footsteps; other sounds */
+    case 0x13B: /* footsteps; other sounds; a shot, for two variants */
         Enemy_PlaySoundAtFrame(2, t, 0x38, 8, speed);
         Enemy_PlaySoundAtFrame(0x20, t, snd, range, speed);
         Enemy_PlaySoundAtFrame(0x36, t, snd, range, speed);
@@ -394,13 +389,13 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x5A, t, snd2, 0, speed);
         Enemy_PlaySoundAtFrame(0x74, t, snd2, 0, speed);
         break;
-    case 0x140: /* heavier steps */
+    case 0x140: /* heavier steps; a shot, for two variants */
         Enemy_PlaySoundAtFrame(0x22, t, snd2, 0, speed);
         Enemy_PlaySoundAtFrame(0x48, t, snd2, 0, speed);
         Enemy_PlaySoundAtFrame(0x60, t, snd2, 0, speed);
         Zombie_FireVariantShotAtFrame(2, t, speed);
         break;
-    case 0x141: /* heavier steps; other sounds; not in some steps */
+    case 0x141: /* heavier steps; other sounds; not in some steps; a shot, for two variants */
         Enemy_PlaySoundAtFrame(2, t, 0x40, 8, speed);
         Enemy_PlaySoundAtFrame(0x26, t, snd2, 0, speed);
         Enemy_PlaySoundAtFrame(0x3E, t, snd2, 0, speed);
@@ -587,7 +582,7 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
     case 0x1A7: /* heavier steps */
         Enemy_PlaySoundAtFrame(0x4C, t, snd2, 0, speed);
         break;
-    case 0x1C2: /* a blow, live between the frames given */
+    case 0x1C2: /* a blow, live from frame 4; its end (frame 2) comes first, so this motion does not end it */
         Enemy_SetAttackAtFrame(4, t, 0, 0x28, speed);
         Enemy_SetAttackAtFrame(2, t, 2, 0, speed);
         break;
@@ -624,10 +619,7 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
 /* When its animation passes frame `frame`, a zombie of variant 0x1F or 0x20 (two of the zombie's model variants,
    ThingKind.defs; which ones in the game is not known yet) fires a shot of kind 9 from bone 21 of its model, the way
    it faces. Other zombies fire nothing.
-   Called by Zombie_PlayMotionEvents for some of its animations.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by Zombie_PlayMotionEvents for some of its animations. */
 void Zombie_FireVariantShotAtFrame(s32 frame, Thing *t, f32 speed) {
     if ((t->def == 0x1F || t->def == 0x20) && Motion_PassesFrame((DrawObjFull *)t, 0, frame, speed)) {
         Shot_Create((DrawObjFull *)t, (f32 *)&t->mtx, BONE_POS(t, 21), (s16 *)t->rot, 9, 0);

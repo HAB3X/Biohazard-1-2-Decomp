@@ -2,9 +2,7 @@
 /* FILE 2 ONLY | game > not sorted yet > motion_set9_and_room_records_f2.c */
 /* File 2 code with no folder of its own yet: the motion events of motion set 9, a zone condition that tests a
    character, the room's door and switch records, the task that plays an item's voice line, and the tentacle tip's
-   step waits and hit.
-   Games: File 2 only.
-   Versions: Japanese. */
+   step waits and hit. */
 
 #include "common.h"
 #include "zone_interaction.h"
@@ -32,10 +30,7 @@ void Crowd_DebugMoveFigure(void);
 void start_door_slot_program_from_zone(u8 i);
 
 /* Answers 1 when a condition's result is not the one its record expects (`expect`). Script_CheckCharacterCondition
-   uses it each time a zone tests a character.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   uses it each time a zone tests a character. */
 static inline s32 Cond_Differs(s32 result, s32 expect) {
     return result != expect;
 }
@@ -44,10 +39,7 @@ static inline s32 Cond_Differs(s32 result, s32 expect) {
    9 (animations 0x65 to 0x68, 0x125 and 0x12C; which characters use set 9 is not known yet), as the listed frames
    pass; the first number of each call is the animation frame. The floor marks are effect 6, the mark
    create_random_surface_mark lays, with settings 0x81 and 0x82 or 0x41 and 0x42 (by the pairs, probably the two feet;
-   not confirmed). MotionEvents_Dispatch runs it every frame the character moves.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   not confirmed). MotionEvents_Dispatch runs it every frame the character moves. */
 void MotionEvents_Set9(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
@@ -98,10 +90,7 @@ void MotionEvents_Set9(DrawObjFull *o, f32 speed) {
    holds when that answer (1 yes, 0 no) equals the record's `expect`, so one record can ask for a match or a
    mismatch. Mode 3 holds only offline and only for a character this machine does not control
    (is_locally_controlled_actor); mode 4 only for one it controls; mode 0 always. Zone_StartInteractionForCharacter
-   asks it before a zone starts its action.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   asks it before a zone starts its action. */
 s32 Script_CheckCharacterCondition(DrawObjFull *o, CheckRec *rec) {
     switch (rec->mode) {
     case 0:
@@ -143,10 +132,7 @@ s32 Script_CheckCharacterCondition(DrawObjFull *o, CheckRec *rec) {
      (start_door_slot_program_from_zone) and clears the wait; when its hit mark is 0 or 0x80, the mark is
      cleared 40 frames later (1.3 seconds at 30 a second), else it is cleared at once;
    - it moves the switches on by one frame (Switch_UpdateAll);
-   - it sets 32 counts of the room work area back to 0 (what they count is not known).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   - it sets 32 counts of the room work area back to 0 (what they count is not known). */
 void Room_UpdateDoorsAndSwitches(void) {
     s32 i;
     RoomSwitchWork *work;
@@ -189,12 +175,8 @@ void Room_UpdateDoorsAndSwitches(void) {
    shows text line 0 and plays the character's voice line for the item (from D_007198F0 by character; NPC models other
    than 0x5B say line 0xBD; which NPC model 0x5B is is not known yet). It ends, taking the item's model away, when the
    character leaves that step or gets mark 0x2000000 (its flags). The step's own code
-   (Char_StepUseHandItem) starts it. (The name's "nine" is a fan label's guess;
-   the code shows step 0x24.)
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void tick_item_action_nine_task(DrawObjFull *o) {
+   (Char_StepHoldOutItem) starts it. */
+void Task_ShowItemAndSpeakLine(DrawObjFull *o) {
     DrawObjFull *p = FIELD(o, DrawObjFull *, 0x28);
     Tbl8 voices = D_007198F0;
     s32 model;
@@ -246,10 +228,7 @@ void tick_item_action_nine_task(DrawObjFull *o) {
    (counted in 60ths of a second, which dividing by gFrameStep turns into frames), Enemy_RandomWaitFrames for step 0;
    in action 2, 100 to 199 frames (3.3 to 6.6 seconds at 30 a second); in action 5 a wait by difficulty. Then it picks
    the step's variant (TentacleTip_PickStepVariant: which way it turns, or which player and body point it clings to).
-   TentacleTip_Init, TentacleTip_Update, TentacleTip_ChooseAction and the other action starters call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   TentacleTip_Init, TentacleTip_Update, TentacleTip_ChooseAction and the other action starters call it. */
 void TentacleTip_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     *(s16 *)t->unkC = 0; /* its second count */
@@ -299,10 +278,7 @@ void TentacleTip_SetStepTimers(Thing *t) {
    - (only in File 1's form of this code, which this File 2 file never builds) a tip in action 5, step 4 gets step 4
      of action 4;
    - any other tip gets step 0 of action 4 when its byte parts2[0] is 2, else step 1.
-   It answers 1 when it gave a dying step.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   It answers 1 when it gave a dying step. */
 s32 TentacleTip_HandleHit(Thing *t) {
     void *held = Enemy_FindAttacker(t);
 

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scebase64.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): the base64 coder and decoder.
    From open-bn (MatteoTurri/open-bn, MIT; its licence is in the LICENSE of this library's folder): src/http/scebase64.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/scebase64.h"
 
@@ -13,9 +12,7 @@ extern const char *b64str;
    every three bytes. Web logins send the user name and password this way. In: `src`, `len`, the bytes; `dst`, where to
    write the text. Out: the text's length.
    sceHTTPSetBasicAuth calls it for a "basic" login.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scebase64.c sceBASE64Encoder
 int sceBASE64Encoder(unsigned char *src, char *dst, int len) {
     char *dstStart = dst;
@@ -82,9 +79,7 @@ signed char char2index[256] = {
    put the bytes. Out: how many bytes; -1 when the text holds a character that is not base64, or does not end in a full
    group of four.
    No code in the game calls it; it comes with the library.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scebase64.c sceBASE64LineDecoder
 int sceBASE64LineDecoder(const char *src, char *dst, int len) {
     const unsigned char *p = (const unsigned char *)src;

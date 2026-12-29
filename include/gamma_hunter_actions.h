@@ -70,7 +70,7 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, u8 slot);
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
 void Vec3_Scale(f32 *out, const f32 *v, f32 s);
 void Knockback_StartRandomPair(u8 *pairs, Knock *slots);
-void Net_ReportHit(DrawObjFull *o);
+void Log_NoteHelpfulHit(DrawObjFull *o);
 /* match: empty parameter list passes the third zero argument ignored by sebank.c while agreeing with its definition. */
 void request_spatial_actor_sound_bank12();
 s32 Grid_ShortenSegment(

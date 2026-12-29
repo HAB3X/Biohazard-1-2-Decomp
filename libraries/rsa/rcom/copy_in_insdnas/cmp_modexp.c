@@ -11,9 +11,7 @@
    modulus. The cancel check (CheckSurrender) lets the caller stop a long sum.
    Built into the game: CMP_GetWindowSize only. The game has its own CMP_ModExp, CMP_ModExpCRT,
    CMP_ModExpMultiPrimeCRT (in rcom_extra_plain_f2.c) and CMP_ComputeWindowTable (in rcom_extra_nsa_f2.c); the others
-   have no function tied to their names yet, and CMP_GetBitsAtIndex is open-bn's 32-bit copy.
-   Games: File 2 only.
-   Versions: Japanese. */
+   have no function tied to their names yet, and CMP_GetBitsAtIndex is open-bn's 32-bit copy. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_modexp.c
 
@@ -27,9 +25,7 @@
    CMP_ModExpPrecomp1. The table of windows is wiped and freed at the end. Out: 0, 0x108 when the base is not smaller
    than the modulus, the cancel check's answer, or another error.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_plain_f2.c (this one's bytes differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
 {
     unsigned long n0;
@@ -78,10 +74,8 @@ int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
    the window table and its length, the window size in bits, the largest window value, the modulus, the Montgomery
    helper number, the answer, and the cancel check. Out: 0, 0x100 when memory runs out, or an error.
    Not built into the game: INSDNAS uses its own copy (func_006BE030; rcom_extra_plain_f2.c calls it by this name).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
-int CMP_ModExpPrecomp1(CMPInt *base, unsigned long *table, int tableLen,
+   Name: RSA's, from the RCOM source in open-bn. */
+int CMP_ModExpPrecomp1(CMPInt *base, unsigned int *table, int tableLen,
                        int wbits, int maxWindow, CMPInt *mod, unsigned long n0,
                        CMPInt *out, void *ctx)
 {
@@ -147,15 +141,12 @@ int CMP_ModExpPrecomp1(CMPInt *base, unsigned long *table, int tableLen,
 
    The window table is pairs of numbers: bits used, window value. The sum switches between two working numbers, t and
    out: each step reads one and writes the other, so nothing is copied; cur says which holds the latest value (0 t, 1
-   out).
-
-   Games: File 2 only.
-   Versions: Japanese. */
-int CMP_ModExpPrecomp2(CMPInt *tbl, int count, unsigned long *table,
+   out). */
+int CMP_ModExpPrecomp2(CMPInt *tbl, int count, unsigned int *table,
                        int tableLen, unsigned long n0, CMPInt *t, CMPInt *mod,
                        CMPInt *out, void *ctx)
 {
-    unsigned long *p;
+    unsigned int *p;
     int k;
     int used;
     int val;
@@ -236,9 +227,7 @@ int CMP_ModExpPrecomp2(CMPInt *tbl, int count, unsigned long *table,
    the joining number to CMP_ModExpMultiPrimeCRT. In: the base (the message), p, q, dp, dq, the joining number, the
    answer and the cancel check. Out: 0, or an error.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_plain_f2.c (this one's bytes differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ModExpCRT(CMPInt *base, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
                   CMPInt *coeff, CMPInt *out, void *ctx)
 {
@@ -262,10 +251,7 @@ int CMP_ModExpCRT(CMPInt *base, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
    second prime, so the joining must start from it); 2 one power sum for each prime, of the message's remainder by
    that prime; 3 join: for each further prime, take the answers' difference into range, multiply by the joining
    number, and add that many times the product of the primes so far; 4 swap the first two back, so the caller's lists
-   are as they were.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   are as they were. */
 int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
                             CMPInt *exps, CMPInt *coeff, CMPInt *out, void *ctx)
 {
@@ -374,9 +360,7 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
 /* The shortcut for the smallest powers: 0 gives 1, 1 gives the base, 3 a cube, any other a square. Its only caller
    here (CMP_ModExp) sends it only powers 0 and 1. Out: 0, or an error.
    Not built into the game: INSDNAS uses its own copy (func_006BE910; rcom_extra_plain_f2.c calls it by this name).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ModExpSpecialExponent(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out,
                               int ebits, void *ctx)
 {
@@ -393,9 +377,7 @@ int CMP_ModExpSpecialExponent(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out,
 /* Works out a big number cubed, remainder taken by the modulus, with the cancel check between the two
    multiplications. Out: 0, or an error.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ModCube(CMPInt *base, CMPInt *mod, CMPInt *out, void *ctx)
 {
     CMPInt t;
@@ -424,9 +406,7 @@ int CMP_ModCube(CMPInt *base, CMPInt *mod, CMPInt *out, void *ctx)
    here and the caller frees it. Out: 0, 0x104 when a table was already given, or 0x100 when memory runs out; the
    window size and the largest window value come back too.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_nsa_f2.c.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
                            int *tableLen, int *maxWindow)
 {
@@ -484,9 +464,7 @@ int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
    which need fewer multiplications overall. The limits (1,020, 382, 80 and 18 bits) are RSA's tuned values. Out: the
    size.
    Runs during the DNAS check, at the start of each power sum.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_GetWindowSize(int bits)
 {
     if (bits >= 1020)
@@ -504,9 +482,7 @@ int CMP_GetWindowSize(int bits)
    and drops trailing zero bits so the window's value is odd. Out: 0, with the bits used and the value.
    Not built into the game: INSDNAS has no function tied to this name yet. This copy is open-bn's, written for 32-bit
    pieces (it reads 32 bits a piece, top bit 0x80000000); the game's pieces are 64 bits.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int CMP_GetBitsAtIndex(CMPInt *x, int bitIndex, int maxBits, int *outUsed,
                        int *outValue)
 {

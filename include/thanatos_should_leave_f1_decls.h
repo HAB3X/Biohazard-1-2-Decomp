@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > thanatos_should_leave_f1_decls.h */
+/* FILE 1 ONLY | include > thanatos_should_leave_f1_decls.h */
 #ifndef THANATOS_SHOULD_LEAVE_F1_DECLS_H
 #define THANATOS_SHOULD_LEAVE_F1_DECLS_H
 

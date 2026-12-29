@@ -6,8 +6,7 @@
    - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
      change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
-   - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   - error noted: the library writes a fault number to its error list; no player ever sees it. */
 
 /* crypto/err/err.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -81,9 +80,7 @@
    then the list itself.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_state.c ERR_STATE_free
 #line 77
 

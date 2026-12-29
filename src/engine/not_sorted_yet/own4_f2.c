@@ -1,12 +1,11 @@
 /* FILE 2 ONLY | engine > not sorted yet > own4_f2.c */
 /* More of File 2's own functions (ones with no File 1 twin), each worked out from the machine code: loading picture
    bundles (the cockpit: the on-screen status pictures; init.tex; the demo and select screens' pictures), coding and
-   decoding the online profile (Profile_DecodeInPlace, encode_profile_container), room sounds that follow their source,
-   a sound effect by mode, counting the cells a text takes on screen, and starting an object's sound stream. Names say
-   what each does as far as it is known.
-   Games: File 2 only.
-   Versions: Japanese. */
+   decoding the parts of a memory card save (SavePart_Decode, SavePart_Encode), room sounds that follow
+   their source, a sound effect by mode, counting the cells a text takes on screen, and starting an object's sound
+   stream. Names say what each does as far as it is known. */
 #include "common.h"
+#include "localized_name.h"
 #include "drawlist.h"
 #include "actor_step.h"
 #include "crow_actions.h"
@@ -14,7 +13,6 @@
 #include "engine_memory_cards_decls.h"
 #include "engine_sound_decls.h"
 #include "shared_decls.h"
-#include "capcom/lobby_a.h"
 #include "sdk/libmc2.h"
 #include "engine_not_sorted_yet_f2_decls.h"
 
@@ -23,7 +21,6 @@ typedef struct {
     u8 unk0[0x7545];
     u8 flag[4];
 } FlaggedPlayers;
-char *localize_file_name(char *name);
 
 void lz_decompress_halfwords(void *src, void *dst);
 void rescache_alloc_load_variantA(s32 id, void *data);
@@ -40,16 +37,13 @@ typedef struct {
 } InitTexEntry;
 
 s32 sprintf();
-#define LOCALIZED(name) (name)
 
 /* Loads the cockpit pictures (the on-screen status pictures) from data\rom\scene\pit_tex\cockpit.tex as pictures
    0x2600 to 0x2603 (picture numbers in the picture cache, the store of loaded pictures by number), then, unless it is
    in the cache already, the scenario's item picture as 0x2604: from the item_msg folder's file with the scenario's
    number (path pattern D_00247868), or sii_<scenario>.itt from the room archive (pattern D_002478A0) when the game
    reads archives. The scenario's
-   loading (scenario_load_f2.c) runs it. Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   loading (scenario_load_f2.c) runs it. */
 void load_cockpit_pictures(void) {
     char path[256];
     s32 size;
@@ -63,7 +57,7 @@ void load_cockpit_pictures(void) {
     strcpy(path, LOCALIZED(D_00247840));
     name = path;
     /* Read and unpack the bundle (1 MB on in the work memory), and put its four pictures in the cache. */
-    if (gfx_decode_image_dispatch(name, buf, 1, 0) != 0) {
+    if (Archive_ReadFile(name, buf, 1, 0) != 0) {
         lz_decompress_halfwords(buf, out);
         for (i = 0; i < 4; i++, id++) {
             picture = out + D_0021FAD0[i];
@@ -76,7 +70,7 @@ void load_cockpit_pictures(void) {
 #ifdef VERSION_F2_PAL
                 strcpy(path, localize_file_name(path));
 #endif
-                if (gfx_decode_image_dispatch(name, picture, 1, 0) != 0) {
+                if (Archive_ReadFile(name, picture, 1, 0) != 0) {
                     rescache_alloc_load_variantA(id, picture);
                 }
             } else {
@@ -84,7 +78,7 @@ void load_cockpit_pictures(void) {
 #ifdef VERSION_F2_PAL
                 strcpy(path, localize_file_name(path));
 #endif
-                size = gfx_decode_image_dispatch(name, picture, 0x10001, 0);
+                size = Archive_ReadFile(name, picture, 0x10001, 0);
                 lz_decompress_halfwords(picture, out);
                 if (size != 0) {
                     rescache_alloc_load_variantA(id, out);
@@ -102,10 +96,7 @@ extern char sEsrbPicture[];   /* esrb.tm2, the age rating */
 
 /* Loads the pictures of the init.tex bundle (file name D_002478B0) into the picture cache (the store of loaded
    pictures by number): at most four, numbered from 1, the last one under the number 10 (0xA).
-   Runs when the front end's transition screen is set up (init_transition_frontend).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when the front end's transition screen is set up (init_transition_frontend). */
 void load_init_tex_pictures(void) {
     char path[256];
     u8 *buf = gOptionsWorkMemory[0];
@@ -120,7 +111,7 @@ void load_init_tex_pictures(void) {
 #endif
 
     strcpy(path, D_002478B0);
-    if (gfx_decode_image_dispatch(path, buf, 1, 0) != 0) {
+    if (Archive_ReadFile(path, buf, 1, 0) != 0) {
         n = *(s32 *)(buf + 4);
         next = 1;
         p = (InitTexEntry *)(buf + 8);
@@ -136,11 +127,11 @@ void load_init_tex_pictures(void) {
         }
 #if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
         picture = gOptionsWorkMemory[0];
-        if (gfx_decode_image_dispatch(sSnapPicture, picture, 1, 0) != 0) {
+        if (Archive_ReadFile(sSnapPicture, picture, 1, 0) != 0) {
             rescache_alloc_load_variantA(5, picture);
         }
 #ifdef VERSION_F2_US
-        if (gfx_decode_image_dispatch(sEsrbPicture, gOptionsWorkMemory[0], 1, 0) != 0) {
+        if (Archive_ReadFile(sEsrbPicture, gOptionsWorkMemory[0], 1, 0) != 0) {
             rescache_alloc_load_variantA(6, picture);
         }
 #endif
@@ -150,10 +141,7 @@ void load_init_tex_pictures(void) {
 
 /* Loads the pictures of another picture bundle (the file D_00247810 names, not init.tex) into the picture cache as
    numbers 1 up: every picture but the bundle's last. Each picture's cache entry is stored in the array given. Nothing
-   in the C or the asm calls it by name.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   in the C or the asm calls it by name. */
 void load_demo_common_pictures(s32 *entries) {
     char path[256];
     u8 *buf = gOptionsWorkMemory[0];
@@ -165,7 +153,7 @@ void load_demo_common_pictures(s32 *entries) {
     s32 i;
 
     strcpy(path, LOCALIZED(D_00247810));
-    if (gfx_decode_image_dispatch(path, buf, 1, 0) != 0) {
+    if (Archive_ReadFile(path, buf, 1, 0) != 0) {
         n = *(s32 *)(buf + 4);
         p = (InitTexEntry *)(buf + 8);
         id = 1;
@@ -184,11 +172,8 @@ void load_demo_common_pictures(s32 *entries) {
    at every step (it starts from the header's second 2-byte number, and each step works the next key out from the
    last: times 176, 0xB0, then the remainder after dividing by 65,363). The unscrambled numbers added up must equal
    the header's third 2-byte number. Answers 0 when they do, -2 when they do not (the save is damaged). Mode 5 is a
-   fixed-length part with an unscrambler of its own. Runs whenever a save part is read from the memory card.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Profile_DecodeInPlace(u8 *buf, s32 len, s32 mode) {
+   fixed-length part with an unscrambler of its own. Runs whenever a save part is read from the memory card. */
+s32 SavePart_Decode(u8 *buf, s32 len, s32 mode) {
     s32 i;
     u16 key;
     u16 sum;
@@ -223,10 +208,7 @@ extern u8 gPlayers[];
 /* Runs a GAME.BIN update not identified yet (func_543780) on each player whose request switch is on, then turns the
    switch off. Offline (is_session_offline) it does this for every player (switches in D_4747E0); online only for this
    console's own player (its number is the byte at 0x4912BD; switches in D_47BD25). What the update and the switch
-   are is not known yet. Runs during a message scene (GamePhase_PlayMessage).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   are is not known yet. Runs during a message scene (GamePhase_PlayMessage). */
 void update_flagged_player_objects(void) {
     u32 i;
     u8 cur;
@@ -249,10 +231,10 @@ void update_flagged_player_objects(void) {
         }
         return;
     }
-    cur = *(u8 *)0x4912BD;
+    cur = gGamePlayerNo[0];
     if (D_47BD25[cur] != 0) {
         func_543780(gPlayers + cur * 0x1100);
-        D_47BD25[*(u8 *)0x4912BD] = 0;
+        D_47BD25[gGamePlayerNo[0]] = 0;
     }
 }
 
@@ -265,10 +247,7 @@ s32 compute_placed_sound_volume_pan(f32 *pos, s32 a, s32 *out1, s32 *out2);
    (a sound tied to a thing that can move): the kind table D_0021C9A0 (thingdef.c's D_002170D0) holds it. Runs every
    frame while that sound plays; the player hears it move with its source.
    Code note: pos, the countdown's local and the shared last return are written so the program comes out the same as
-   the original.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the original. */
 void update_following_room_sound(u8 *o) {
     f32 pos[3];
     s32 out1;
@@ -305,24 +284,17 @@ void update_following_room_sound(u8 *o) {
     }
 }
 
-extern s16 D_47C270[];
-extern s16 D_47C272[];
-
-/* Plays a sound effect from sound bank 1, with no place (request_bank1_sound_no_owner with none): sound 80 or 81
-   (0x50, 0x51) in Elimination 3, 1 and 2 (scenarios 27, 29, 30) when switch 0x40000 of the word at 0x48FE70 is on
-   (not identified yet); else sound 0 or 1, plus 2 when this console's player's first counter is under 40 percent of
-   its second (two 2-byte values at D_47C270 and D_47C272 in the player; what they are is not proven). flag picks the
-   sound of each pair. The name's "bank0" does not fit: the sound is from bank 1. Runs while the game waits to leave
-   a room (GamePhase_WaitForExitRequest).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void request_bank0_event_sound(s32 flag, s32 unused, u8 who) {
+/* Plays a sound effect from sound bank 1, with no place (request_bank1_sound_no_owner with none): sound 80 or 81 (0x50,
+   0x51) in Elimination 3, 1 and 2 (scenarios 27, 29, 30) when switch 0x40000 of gWorldState.flagBanks[0][0] is on (not
+   identified yet); else sound 0 or 1, plus 2 when this console's player's health is under 40 percent of its most. flag
+   picks the sound of each pair. Runs while the game waits to leave a room (GamePhase_WaitForExitRequest). */
+void Sound_PlayHealthStateF2(s32 flag, s32 unused, u8 who) {
     s32 snd;
     s32 off;
     s32 mode;
 
-    if ((*(s32 *)0x48FE70 & 0x40000) && ((mode = gOptionsScenario[0]) == 0x1B || mode == 0x1D || mode == 0x1E)) {
+    if ((gWorldState.flagBanks[0][0] & 0x40000)
+        && ((mode = gOptionsScenario[0]) == 0x1B || mode == 0x1D || mode == 0x1E)) {
         if (flag == 0) {
             snd = 0x50;
         } else {
@@ -334,9 +306,12 @@ void request_bank0_event_sound(s32 flag, s32 unused, u8 who) {
         } else {
             snd = 1;
         }
-        who = *(u8 *)0x4912BD;
+        who = gGamePlayerNo[0];
+        /* match: the player's offset is added to each member's address; with gPlayers[who] the code is 2 instructions
+           shorter. */
         off = who * 0x1100;
-        if (100.0f * ((f32) * (s16 *)((u8 *)D_47C270 + off) / (f32) * (s16 *)((u8 *)D_47C272 + off)) < 40.0f) {
+        if (100.0f * ((f32) * (s16 *)((u8 *)&((Character *)gPlayers)->hp + off) /
+                      (f32) * (s16 *)((u8 *)&((Character *)gPlayers)->maxHp + off)) < 40.0f) {
             snd += 2;
         }
     }
@@ -351,9 +326,7 @@ s32 decode_motion_file_20_groups();
    list of allowed ids (D_00247710, ended by -1): that is the name's "if allowed". The file is named after the id and
    its place in the list (pattern D_00247720).
    Called when a character's files load (Scenario_LoadCharacterModels).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void load_npc_motion_table_if_allowed(u8 id) {
     char name[128];
     s8 *list;
@@ -368,7 +341,7 @@ void load_npc_motion_table_if_allowed(u8 id) {
     if (D_00247710[i] != -1) {
         buf = gOptionsWorkMemory[0];
         sprintf(name, D_00247720, id, i);
-        decode_motion_file_20_groups(buf, gMotionStores, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 0);
+        decode_motion_file_20_groups(buf, gMotionStores, Archive_ReadFile(name, buf, 0x20001, 0), 0);
     }
 }
 
@@ -379,12 +352,8 @@ s32 utf82unicode(u8 **str);
    find a tag it copies "<" and the next three letters, blanks the third, and compares the result with "<p >"
    (D_00231CB8) and "<c >" (D_00231CC0); a tag found is skipped whole. Called when a text's width on screen is
    measured (count_text_cells_by_encoding).
-   Name: worked out from what it does.
 
-   Code note: the tag copy reads through an integer address, as the original does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Code note: the tag copy reads through an integer address, as the original does. */
 s32 count_text_cells(u8 *str) {
     char tag[8];
     s32 n = 0;
@@ -446,9 +415,7 @@ s32 count_text_cells(u8 *str) {
 /* Counts the cells (letter places) a text takes on screen, for the text's encoding. With a UTF-8 font (encoding 2): a
    letter the font has counts 1 and one it lacks 2, a control character 2, a line break and the tags "<p?>" and "<c?>"
    (D_00231CB8 "<p >" and D_00231CC0 "<c >", four letters each) none. With any other encoding it is
-   count_text_cells. The item notices use it to size their windows to the text. Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   count_text_cells. The item notices use it to size their windows to the text. */
 s32 count_text_cells_by_encoding(u8 *str) {
     u8 t;
     s32 n;
@@ -565,9 +532,7 @@ extern F2SoundSlot gRoomSounds[];
 /* File 2's RoomSounds_EndAndClear, for leaving the room: each of the four active slots whose sound does not loop plays
    its end sound (the next sound, id + 1) at its place (a fixed place, the slot's own position or the position of the
    object it follows); then the table (240 bytes, 0xF0: four 60-byte slots) is cleared. Runs when the player
-   leaves a room (GamePhase_WaitForExitRequest). Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   leaves a room (GamePhase_WaitForExitRequest). */
 void RoomSounds_EndAndClearF2(void) {
     f32 pos[4];
     s32 i;
@@ -600,16 +565,13 @@ void RoomSounds_EndAndClearF2(void) {
 }
 
 
-/* Scrambles one part of a memory card save in place before it is written (Profile_DecodeInPlace undoes it). Steps:
+/* Scrambles one part of a memory card save in place before it is written (SavePart_Decode undoes it). Steps:
    fill the 16-byte header with random bytes, then set its first 2-byte number to 0x9012 (over the first two random
    bytes); add up each 2-byte number of the rest into the header's third 2-byte number (the check number) and scramble
    it with the key that changes at every step, starting from the header's second 2-byte number. Mode 5 has a
    scrambler of its own. Runs when the player saves (fill_and_sign_save_image, write_and_sign_save_part,
-   verify_and_restore_save_block).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void encode_profile_container(u8 *buf, s32 len, s32 mode) {
+   SaveData_RewriteWithUnlocks). */
+void SavePart_Encode(u8 *buf, s32 len, s32 mode) {
     s32 k;
     u8 *p = buf;
     u16 *head = (u16 *)buf;
@@ -655,9 +617,7 @@ s32 compute_placed_sound_volume_pan();
    slot 4. It sets the channel's level from the object's distance: a third of it when the 2-byte number 482 bytes
    (0x1E2) into the object differs from the same number in this console's player (what that number is is not known
    yet). Out: 0, or -1 when the slot is off, the id is negative
-   or the channel is busy. The game uses it for a character's or object's voice. Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   or the channel is busy. The game uses it for a character's or object's voice. */
 s32 start_object_stream(u8 *o, s32 ch, s32 id) {
     s32 level;
     s32 pan;
@@ -689,7 +649,7 @@ s32 start_object_stream(u8 *o, s32 ch, s32 id) {
         if (compute_placed_sound_volume_pan(o + 0x38, D_0021C954[0], &level, &pan) == 0) {
             set_stream_channel_level(ch + 1, 0);
         } else {
-            if (*(u16 *)(o + 0x1E2) != *(u16 *)((u8 *)D_47BF12 + *(u8 *)0x4912BD * 0x1100)) {
+            if (*(u16 *)(o + 0x1E2) != *(u16 *)((u8 *)D_47BF12 + gGamePlayerNo[0] * 0x1100)) {
                 level = level / 3;
             }
             set_stream_channel_level(ch + 1, level);
@@ -705,10 +665,7 @@ void set_current_asset_registry_key(s32 key);
 
 /* Loads the pictures of the select screen's picture bundle (the file D_002478D0 names) into the picture cache as
    numbers 0x4200 up, and stores each one's cache entry in the array given.
-   Called when the select screen's pictures load.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called when the select screen's pictures load. */
 void load_select_pictures(s32 unused, s32 *entries) {
     u8 *buf;
     u8 *out;
@@ -719,7 +676,7 @@ void load_select_pictures(s32 unused, s32 *entries) {
     set_current_asset_registry_key(0x4200);
     buf = gOptionsWorkMemory[0];
     out = (u8 *)((u32)buf + 0x100000); /* match: added as an integer, so the constant is built in a register first */
-    if (gfx_decode_image_dispatch(LOCALIZED(D_002478D0), buf, 1, 0) != 0) {
+    if (Archive_ReadFile(LOCALIZED(D_002478D0), buf, 1, 0) != 0) {
         s32 i; /* match: declared here, and offset kept apart, or i and n swap registers */
 
         p = (InitTexEntry *)(buf + 8);

@@ -36,7 +36,7 @@ void dialog_open_set(s8 step, s8 message);
 void dialog_close_set(s8 step);
 s32 func_00593730();
 void init_card_work(void);
-void start_card_save(int data);
+void Card_StartSaveCheck(int data);
 s32 run_card_job(void);
 void save_net_settings(void *dst);
 void start_card_check(void);
@@ -50,7 +50,7 @@ extern s32 gOptionsWorkMemory[];
 extern u32 D_0023C0D8;                /* the buffer the browser's save goes through */
 s32 is_confirm_pressed(void);
 s32 mc_bs_chg(s8 message);
-void func_005D5B30(s32 v);
+void Browser_ShowCardBox(s32 v);
 void do_nothing_b(void);
 
 #endif

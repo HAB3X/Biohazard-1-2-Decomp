@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > items > room items > room_items_reload_room_f2.c */
-/* File 2's item set-up when a scenario starts, and the wait before a new item object shows.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2's item set-up when a scenario starts, and the wait before a new item object shows. */
 
 #include "common.h"
 #include "actorm.h"
@@ -37,11 +34,7 @@ void ItemActor_UpdateHeldOrRoom();
    While the online option bit gGame.unkC6 bit 0 is on (one of the online option screen's choices, copied in by
    apply_option_flags; which choice is not known yet; it also keeps counts from running down), every weapon (row
    flag 1) whose row also has flag 0x2000 or 0x4000 (two kinds not named yet) and that holds nothing gets a count of
-   1 (but not the ampoule shooter).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   1 (but not the ampoule shooter). */
 void Item_ReloadRoom(void) {
     u16 room = gOptions.scenario;
     s32 i;
@@ -71,11 +64,7 @@ void Item_ReloadRoom(void) {
    the item screen display rows. The file's start gives, for each table, where it begins in the file and how long it
    is; a table with either number 0 is skipped.
    Runs as the scenario loads, from Item_ReloadRoom.
-   In: room, the scenario's number.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: room, the scenario's number. */
 void Item_LoadRoomFile(u16 room) {
     char name[64];
     void *buffer = (void *)gOptions.workMemory;
@@ -83,7 +72,7 @@ void Item_LoadRoomFile(u16 room) {
 
     if (gOptions.useArchives == 0) {
         sprintf(name, D_00751510, D_007514D0, room);
-        if (gfx_decode_image_dispatch(name, buffer, 1, 0) == 0) {
+        if (Archive_ReadFile(name, buffer, 1, 0) == 0) {
             return;
         }
     } else {
@@ -106,12 +95,7 @@ void Item_LoadRoomFile(u16 room) {
 
 /* A new item object's first update, once a frame: hides it while its wait counts down by one a frame (frames at 30 a
    second; ItemActor_Create set the wait, in the object's counter named timer2), then shows it and hands it to its
-   normal update (ItemActor_UpdateHeldOrRoom, File 2's item-object update; not turned into C yet). Set by
-   ItemActor_Create.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   normal update (ItemActor_UpdateHeldOrRoom, File 2's item-object update). Set by ItemActor_Create. */
 void ItemActor_WaitToShow(Obj250L *p) {
     s16 t;
 

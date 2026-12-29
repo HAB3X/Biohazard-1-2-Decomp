@@ -9,11 +9,9 @@
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
    - Diffie-Hellman (DH): a way for two sides to agree a shared secret number over an open line.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
-/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
-   library's own name. */
+/* The code uses readable names; each line below ties one to the address name the symbol lists have for it. */
 #define dh_default_meth_hook D_00716780
 #include <stdio.h>
 #include "rcom/pk_int.h"
@@ -25,9 +23,7 @@ extern PK_METH *(*dh_default_meth_hook)(void);
    for (see DH_set_default_meth). Out: the record, or 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/pk_default_dh.c DH_new
 DH *DH_new(void) {
     return DH_new_meth((*dh_default_meth_hook)());
@@ -36,9 +32,7 @@ DH *DH_new(void) {
 /* Installs the supplier: the function DH_new calls to get the default Diffie-Hellman function table.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/pk_default_dh.c DH_set_default_meth
 void DH_set_default_meth(PK_METH *(*fn)(void)) {
     dh_default_meth_hook = fn;

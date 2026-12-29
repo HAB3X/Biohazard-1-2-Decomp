@@ -27,7 +27,7 @@ void Enemy45_GoOnWithMotion();
 void Actor_RotateVector();
 void Zone_Trigger(f32, f32 *, DrawObjFull *, s32);
 s32 read_zone_link_endpoint(u8 id, u8 *a, u8 *b, u8 *c);
-void Enemy45_GoIdle();
+void Enemy45_ChooseWanderStep();
 
 void Enemy45_GoThroughDoor(ActorF2 *o);
 

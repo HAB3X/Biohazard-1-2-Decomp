@@ -2,9 +2,7 @@
 /* The main program, File 2: the start-up sequence (the notices and checks the player sees after switching on) and the
    drawing of its notices. File 1's run_boot_sequence (boottask.c) has other states; File 2 first asks
    check_first_pad_ready for the first screen and waits in state 11 when no DualShock 2 is in the first port. File 2's
-   run_boot_step reaches it through Boot_RunStep (not_sorted_yet/stubs_f2.c).
-   Games: File 2 only.
-   Versions: Japanese. */
+   run_boot_step reaches it through Boot_RunStep (not_sorted_yet/stubs_f2.c). */
 #include "task.h"
 #include "capcom/render_state.h"
 #include "actor_step.h"
@@ -40,7 +38,7 @@ void clear_four_option_pairs(void);
 void Boot_DrawNotice(void);
 void draw_text_list_fixed_lines(void);
 void DataCheck_Reset(void);
-void build_update_patch_buffers_once(void);
+void UpdatePatch_CheckOnce(void);
 s32 check_first_pad_ready(Task *t);
 s32 pad0_is_dualshock2(void);
 s32 SaveScreen_RunF2(Task *t);
@@ -61,11 +59,7 @@ s32 measure_text_width(char *text);
      2  the second notice picture, about 4 seconds
      3  the violence warning: a picture with the warning's text on top
      4  the plain panel behind the memory card check
-   In: nothing. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   In: nothing. Out: nothing. */
 void Boot_DrawNotice(void) {
     s32 tex;    /* the notice's picture, as a number the drawing code knows it by (a "texture handle") */
     s32 screen = gBootNoticeScreen[0];
@@ -113,7 +107,8 @@ void Boot_DrawNotice(void) {
         for (line = get_violence_warning_text(); *line != NULL; line++) {
             n++;
         }
-        /* A gap as tall as a line goes between every two lines, so n lines take the room of 2n - 1. */
+        /* The block is centred as if the gaps were a whole line tall (n lines and n - 1 gaps), though the lines are
+           drawn 48 dots apart, with gaps of half a line. */
         n += n - 1;
         /* Letters 32 dots (pixels) square, in the first colour set, at normal brightness. */
         set_font_square_size(32);
@@ -144,10 +139,7 @@ void Boot_DrawNotice(void) {
    until the title starts.
    Step map (t->sub): 0 the pad check; 11 waiting for a DualShock 2; 1 the hard disk check; 2 a 20-frame pause; 3 the
    memory card check; 4 a 20-frame pause; 5 the warning; 6 the data check; 7 to 9 the notices; 10 hand over to the
-   front end.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   front end. */
 void Boot_SequenceStep(Task *t) {
     s8 r;
 
@@ -206,8 +198,8 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     case 5:
-        /* Step 5: reset the data check, mark the update buffers as not built yet (D_0024ADC0 = 0) and show the
-           violence warning. */
+        /* Step 5: reset the data check, forget the update patch check's answer (D_0024ADC0 = 0) and show the violence
+           warning. */
         DataCheck_Reset();
         D_0024ADC0 = 0;
         t->sub++;
@@ -261,10 +253,10 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     case 10:
-        /* Step 10: once the update buffers are built (D_0024ADC0 not 0), stop the notice drawing and start the front
-           end. */
+        /* Step 10: once the update patch check has answered (D_0024ADC0 not 0), stop the notice drawing and start the
+           front end. */
         if (D_0024ADC0 == 0) {
-            build_update_patch_buffers_once();
+            UpdatePatch_CheckOnce();
             return;
         }
         unregister_render_callback(Boot_DrawNotice);
@@ -295,8 +287,8 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     }
-    /* While the notices show, build the update buffers (once). */
+    /* While the notices show, run the update patch check until it answers. */
     if (t->sub >= 7 && t->sub < 10) {
-        build_update_patch_buffers_once();
+        UpdatePatch_CheckOnce();
     }
 }

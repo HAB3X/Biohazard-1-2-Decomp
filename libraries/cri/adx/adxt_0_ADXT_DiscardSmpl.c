@@ -4,8 +4,7 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
    Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); the
    sound player (ADXT) plays one sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxrna.h"
 
 enum AdxtTmode {
@@ -22,9 +21,7 @@ extern int adxt_time_unit;
    it to pull sound back in step with the picture. In: `adxt`; `nsmpl`, how many sound values. Out: how many were
    dropped; 0 when the sound player is not paused.
    The movie code calls it (SFADXT_Pause).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxt.c ADXT_DiscardSmpl
 int ADXT_DiscardSmpl(AdxtObj *adxt, int nsmpl) {
     int ndiscard;

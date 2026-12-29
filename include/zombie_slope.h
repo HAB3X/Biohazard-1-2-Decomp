@@ -14,7 +14,6 @@ typedef struct {
 } ZombieSavedFloor;
 
 void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
-/* match: empty parameter list agrees with zombie_f1.h while taking s8 reverse. */
 void Zombie_AlignPoseToSlope(Thing *t, s8 reverse);
 
 #endif

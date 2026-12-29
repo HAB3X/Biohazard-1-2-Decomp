@@ -10,7 +10,7 @@ extern void *gHitEffects[];
 void Licker_ApplyTiltAndMove(Thing *t);
 void GiantBee_ApplyTiltAndMove(Thing *t);
 void GiantSpider_ApplyTiltAndMove(Thing *t);
-extern void (*D_00726A60[])(Thing *);
+extern void (*gZombieGrabPieces[])(Thing *);
 extern u8 D_00760632[];
 
 #endif

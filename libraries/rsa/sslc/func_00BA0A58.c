@@ -8,8 +8,7 @@
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - any-kind holder: a record that holds one packed value of any kind, with its kind number.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -42,9 +41,7 @@ typedef struct asn1_type_st {
 /* Makes an empty any-kind holder (kind -1, holding nothing). Out: the holder, or nothing with an error noted.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA0A58.c func_00BA0A58
 ASN1_TYPE *ASN1_TYPE_new() {
     ASN1_TYPE *ret = (void *)0;

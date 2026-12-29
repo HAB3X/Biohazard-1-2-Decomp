@@ -116,12 +116,15 @@ DATA_SECTIONS = (".rodata", ".data", ".sdata")
 
 
 def is_data_only_source(module, source, code_sources):
+    """True for a file that holds data and no function: a C file of tables, or a graphics program (`.vu`), which is data
+    to the main processor."""
     if (not isinstance(source, str) or source in code_sources or ".." in source
-            or not source.startswith(("src/", "libraries/")) or not source.endswith(".c")):
+            or not source.startswith(("src/", "libraries/")) or not source.endswith((".c", ".vu"))):
         return False
     p = folders.ROOT / source
-    return (p.is_file() and folders.program_of(source) == module
-            and not csource.parse(source, p.read_text(errors='replace')).functions)
+    if not p.is_file() or folders.program_of(source) != module:
+        return False
+    return source.endswith(".vu") or not csource.parse(source, p.read_text(errors='replace')).functions
 
 
 def section_sizes(module, rows, tables, data_ranges):

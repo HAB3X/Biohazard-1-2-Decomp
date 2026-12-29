@@ -14,11 +14,11 @@ typedef struct {
 /* The hunter's work block: how its body aims at its target. */
 typedef struct {
     u8 unk0[0x40];
-    u8 unk40;           /* 0x40 */
+    u8 active;           /* 0x40: 1 while it aims */
     u8 unk41[0x44 - 0x41];
-    s16 unk44;          /* 0x44 */
-    s16 unk46[3];       /* 0x46 */
-    s16 unk4C[6];       /* 0x4C */
+    s16 framesLeft;          /* 0x44: frames until the wanted turns are reached */
+    s16 stepAngles[3];       /* 0x46: how far each of the three turns goes a frame */
+    s16 aimAngles[6];       /* 0x4C: [0] to [2] the turns reached, [3] to [5] the turns wanted */
 } WorkC;
 
 /* The speeds of a walk. */

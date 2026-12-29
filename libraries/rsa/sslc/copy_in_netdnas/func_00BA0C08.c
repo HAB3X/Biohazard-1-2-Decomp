@@ -4,8 +4,7 @@
    signature with the public key. Returns 1, 0 for a bad signature, -1 on error. PAL ASN1_verify, adapted from SSLeay
    0.9.1b, crypto/asn1/a_verify.c. See THIRD_PARTY.md.
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -83,9 +82,7 @@ extern int func_006EAA20(RcomEvpDigest *ctx, unsigned char *signature, unsigned 
    fingerprints the bytes, and checks the signature against that with the signer's public key. Out: 1 when it is good, 0
    or less when not. SSL-C's ASN1_verify: the disc check's list of names it shares with the secure web program
    (netdnas.lib.txt) gives ASN1_verify this address. That list already holds the name, so the C keeps the address name.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00BA0C08.c func_00BA0C08
 int func_006D15A0(int (*encode)(char *, unsigned char **), X509_ALGOR *algorithm, ASN1_STRING *signature, char *data,
                   EVP_PKEY *key) {

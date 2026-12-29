@@ -13,8 +13,7 @@
    - control function, command: the one function of a channel or look-up that takes every other request, picked by a
      command number.
    - @bug: a mistake in the original code, kept because the game has it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -61,9 +60,7 @@ extern void BIO_clear_retry_flags(BIO *);
    `ibuf_len` is a count, not a place, so it can miss lines or look past the held bytes.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA22B0.c func_00BA22B0
 long buffer_ctrl(BIO *b, int cmd, long num, char *ptr) {
     BIO *dbio;

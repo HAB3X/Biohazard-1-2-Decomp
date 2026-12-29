@@ -3,12 +3,9 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libkernel/func_001A7420.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
-int func_001B0730__as_strncmp(const char *, const char *, unsigned) __asm__("strncmp");
-void func_001AD7F0__as_bzero(char *, int) __asm__("bzero");
-extern int func_001B0730__as_strncmp(const char *, const char *, unsigned);
-extern void func_001AD7F0__as_bzero(char *, int);
+   The words these comments use are explained in libraries/README.md. */
+extern int strncmp(const char *, const char *, unsigned);
+extern void bzero(char *, int);
 extern char *strchr(const char *, int);
 extern char D_005FE168[];
 
@@ -17,9 +14,7 @@ extern char D_005FE168[];
    between its second and third dots; any other name is copied whole.
    In: `src`, the name; `dst`, `size`, where to put it and how much room there is. Out: 0, or -101 when either is
    missing.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/sceNetcnfifConvAuthname.c sceNetcnfifConvAuthname
 int sceNetcnfifConvAuthname(const char *src, char *dst, int size) {
     int special = 0;
@@ -27,13 +22,13 @@ int sceNetcnfifConvAuthname(const char *src, char *dst, int size) {
     const char *p;
     int cmp;
     /* Step 1. Clear the destination and check both were given. */
-    func_001AD7F0__as_bzero(dst, size);
+    bzero(dst, size);
     if (!src)
         return -101;
     if (!dst)
         return -101;
     /* Step 2. Does the name start with the prefix? If so, count its dots; five dots mark the special form. */
-    cmp = func_001B0730__as_strncmp(src, D_005FE168, 7);
+    cmp = strncmp(src, D_005FE168, 7);
     if (cmp == 0) {
         size--;
         p = src;

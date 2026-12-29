@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > bn_mod_word.c */
 /* Source: decompiled for this project; the code follows SSLeay's crypto/bn/bn_word.c (see THIRD_PARTY.md).
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* NETHTTP.BIN: RCOM's bignum library: the remainder of a bignum by a word, half a word at a time. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -63,17 +62,14 @@
  * [including the GNU Public Licence.]
  */
 
-typedef struct bignum_st {
-    unsigned long *d;
-    int top;
-} BIGNUM;
+#include <stdio.h>
+#include "ssl/crypto/bn/bn_2.h"
 
-/* Works out the remainder of a big number divided by one 64-bit number, 32 bits at a time from the top. Out: the
-   remainder.
+/* Works out the remainder of a big number divided by one number of up to 32 bits (a bigger one can give a wrong
+   answer),
+   32 bits at a time from the top. Out: the remainder.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 unsigned long BN_mod_word(BIGNUM *a, unsigned long w) {
     unsigned long ret = 0;
     int i;

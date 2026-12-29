@@ -1,14 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > 00323a00.c */
-/* From God Hand's decomp (god-hand-decomp, MIT): src/cod/00323a00.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* CRI Sofdec movies: what a movie header says about each track. From God Hand's decomp (god-hand-decomp, MIT):
+   src/cod/00323a00.c.
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/criStm.h"
-#include "cri/globals_2.h"
 
 extern void *getElemInfPtr(void *a, int b);
 
@@ -16,9 +12,7 @@ extern void *getElemInfPtr(void *a, int b);
    starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the
    track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a sound
    track.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 2 also has its own copy in SFH_AnlyElemChNum_f2.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00323a00.c SFH_AnlyElemChNum
 int SFH_AnlyElemChNum(void *a0, int a1, int *a2)  {
     int s0;
@@ -42,9 +36,7 @@ int SFH_AnlyElemChNum(void *a0, int a1, int *a2)  {
    Runs as a movie starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header
    reader's record; the track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track
    or it is not a sound track.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 2 also has its own copy in SFH_AnlyElemSmpHz_f2.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00323a00.c SFH_AnlyElemSmpHz
 int SFH_AnlyElemSmpHz(int a0, int a1, int *a2)  {
     void *s1;
@@ -71,9 +63,7 @@ int sfmps_CopyElemOutSj(int a0, int (*a1)(int, int), int a2, int a3, int a4, int
    starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the
    track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a sound
    track.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 1 also has its own copy in SFH_AnlyElemCodecAud_f1.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00323a00.c SFH_AnlyElemCodecAud
 int SFH_AnlyElemCodecAud(int a0, int a1, int *a2)  {
     int s0;
@@ -102,9 +92,7 @@ int SFH_AnlyElemCodecAud(int a0, int a1, int *a2)  {
    is not known yet). Runs as a movie starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr).
    In: the header reader's record; the track's number; where to put the answer. Out: 1 when read; 0 when the header has
    no such track or it is not a picture track.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 2 also has its own copy in SFH_AnlyElemCodecVid_f2.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00323a00.c SFH_AnlyElemCodecVid
 int SFH_AnlyElemCodecVid(int a0, int a1, int *a2)  {
     int s0;
@@ -128,9 +116,7 @@ int SFH_AnlyElemCodecVid(int a0, int a1, int *a2)  {
    it into pictures a second times 1,000 (29,970 for the TV's 29.97 pictures a second). Runs as a movie starts, when the
    movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the track's number;
    where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a picture track.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 1 also has its own copy in SFH_AnlyElemPicRate_f1.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00323a00.c SFH_AnlyElemPicRate
 int SFH_AnlyElemPicRate(int a0, int a1, int *a2)  {
     int s0;
@@ -155,9 +141,7 @@ int SFH_AnlyElemPicRate(int a0, int a1, int *a2)  {
    starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the
    track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a picture
    track.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games; File 1 also has its own copy in SFH_AnlyElemBitRate_f1.c.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00323a00.c SFH_AnlyElemBitRate
 int SFH_AnlyElemBitRate(int a0, int a1, int *a2)  {
     void *s1;

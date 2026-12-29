@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > char_step_zero_hp_crawl_f1_decls.h */
+/* FILE 1 ONLY | include > char_step_zero_hp_crawl_f1_decls.h */
 #ifndef CHAR_STEP_ZERO_HP_CRAWL_F1_DECLS_H
 #define CHAR_STEP_ZERO_HP_CRAWL_F1_DECLS_H
 

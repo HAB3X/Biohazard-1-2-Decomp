@@ -5,10 +5,7 @@
    A crowd is made of two kinds of cheap stand-in. "Figures" are flat pictures of zombies (enemy type 17). "Low-detail
    zombies" are simple models that walk about (see low_detail_zombie.c). Each kind has a table of 32.
 
-   The two games' code is the same.
-
-   Games: Both games.
-   Versions: Japanese. */
+   The two games' code is the same. */
 
 #include "common.h"
 #include "collection_f2.h"
@@ -30,11 +27,7 @@ extern s32 D_0023BF34;
    What the player sees: nothing by itself; the next room starts with no crowd left over from the last one.
    When the game runs it: when the game clears everything for a new game, and when you leave a room
    (Game_ClearAllSubsystems, Room_ClearForLeaving).
-   In: nothing. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: nothing. Out: nothing. */
 void Crowd_ClearFigures(void) {
     /* "memset(x, 0, size)" fills x with zeros. First the figures and the low-detail zombies themselves, */
     memset(gCrowdFigures, 0, sizeof(gCrowdFigures));

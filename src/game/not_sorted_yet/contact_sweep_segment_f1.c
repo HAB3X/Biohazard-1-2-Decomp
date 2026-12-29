@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > not sorted yet > contact_sweep_segment_f1.c */
 /* File 1's test of an attack's hit line against the room and the characters: it ends the line at the first hit and
-   records the hit.
-   Games: File 1 only.
-   Versions: Japanese. */
+   records the hit. */
 
 #include "common.h"
 #include "ver.h"
@@ -40,9 +38,7 @@ s32 Grid_ShortenSegment(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 mask, s32
    else 0, as Contact_SweepTrackedPoint does. When a test switch (number 0x3D, read by disabled_feature_query_zero,
    which always answers 0 in the released game) is on, it would also draw the line in red on the screen.
    Attacks_UpdateInProgress calls it every frame for each hit line of an attack in progress.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Contact_SweepSegment(SegHit *h, SegOwner *o,
         SegHitDefHolder *d, s32 *k, s32 *done) {
     SegDef *s = d->seg;

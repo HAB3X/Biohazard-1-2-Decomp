@@ -1,10 +1,7 @@
 /* FILE 1 ONLY | game > enemies > leechman > leechman_grabs_f1.c */
 /* The Leech Man (enemy type 27), File 1: its grab attack, and its reaction to a hit that knocks it down.
 
-   The list of its actions and steps, and the words used, are at the top of leechman_steps_f1.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   The list of its actions and steps, and the words used, are at the top of leechman_steps_f1.c. */
 
 #include "common.h"
 #include "object.h"
@@ -32,11 +29,7 @@ s32 Enemy_BothOnUnmarkedFloor(Thing *t);
         2  start the next round's motion (the two alternate)
         3  play it; check for an early end; count the round
         4  start "let go"
-        5  play it, then choose the next action
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+        5  play it, then choose the next action */
 static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
     Thing *target = t->target; /* the victim */
     Leechman *grab = (Leechman *)t; /* the same Leech Man, seen as its own part of the record */
@@ -45,7 +38,7 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
     if (target == NULL) {
         return;
     }
-    /* For this frame: nothing can hit it (4), it is not scaled to its size (8), it is carried along (0x20). */
+    /* For this frame: nobody pushes it (4), it is not scaled to its size (8), it is carried along (0x20). */
     t->moveFlags |= 0x2C;
     switch (t->act[2]) {
     case 0: {
@@ -132,10 +125,7 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
 
    In: t, the Leech Man. Out: nothing.
 
-   When the game runs it: once a frame while the Leech Man is in action 2, step 2.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: once a frame while the Leech Man is in action 2, step 2. */
 void Leechman_GrabMotion15(Thing *t) {
     Leechman_Grab(t, &D_006D6FE8, 15);
 }
@@ -146,10 +136,7 @@ void Leechman_GrabMotion15(Thing *t) {
 
    In: t, the Leech Man. Out: nothing.
 
-   When the game runs it: once a frame while the Leech Man is in action 2, step 3.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: once a frame while the Leech Man is in action 2, step 3. */
 void Leechman_GrabMotion19(Thing *t) {
     Leechman_Grab(t, &D_006D6FF8, 19);
 }
@@ -161,11 +148,7 @@ void Leechman_GrabMotion19(Thing *t) {
    When the game runs it: once a frame while the Leech Man is in action 3 (hurt), step 1.
    In: t, the Leech Man. Its hitWhere (0 to 3, set by Leechman_TakeHit) says from which quarter the hit came; which
    value is front, back, left or right is not known yet.
-   Out: nothing; when the motion ends it is down (action 4), at step 0, 4, 2 or 6.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Out: nothing; when the motion ends it is down (action 4), at step 0, 4, 2 or 6. */
 void Leechman_ReactToHit(Thing *t) {
     Leechman *hit = (Leechman *)t; /* the same Leech Man, seen as its own part of the record */
 

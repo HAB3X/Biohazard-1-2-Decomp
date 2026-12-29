@@ -11,9 +11,7 @@
    lies on its front or back, whichever way it fell (act[3] 0 or 1). An NPC or a computer partner offline drops what it
    holds and goes straight to its final pose (step 1). A player lies until the wait is over or the virus gauge is full
    (Char_EnterDownOrDead), or, with status bit 0x800 or 0x40000000, drops what it holds and dies (step 4).
-   Name: File 2's copy of the same function has it (fall_and_collapse_steps_f2.c).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: File 2's copy of the same function has it (fall_and_collapse_steps_f2.c). */
 void Char_StepCollapse(DrawObjFull *o) {
     u8 condition = o->condition;
     f32 len;
@@ -36,7 +34,7 @@ void Char_StepCollapse(DrawObjFull *o) {
         o->startingMotion = 1;
         o->status |= 0x20;
         Char_SaveStart(o);
-        set_head_node_height_by_mode(o, 0);
+        Char_SetChestHeightByMode(o, 0);
         Player_StartVibration(o, 4);
         o->hp = 0;
         /* fallthrough */
@@ -92,7 +90,7 @@ void Char_StepCollapse(DrawObjFull *o) {
         o->motionKind = 0xA0;
         o->startingMotion = 1;
         Char_SaveStart(o);
-        set_head_node_height_by_mode(o, 0);
+        Char_SetChestHeightByMode(o, 0);
         o->status |= 0x20;
         o->hp = 0;
         or_primary_motion_track_flags_82(o);

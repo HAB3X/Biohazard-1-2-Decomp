@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > filestub_scan.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/filestub.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/sif.h"
@@ -124,9 +122,7 @@ void _sceFsSigSema(void);
    Out: the new place, counted from the start, or a negative error number. For a no-wait file it returns 0 at once.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
    The disc-file code calls it to find a file's length and to move to a place in a file before reading (flFileLength,
-   get_file_length), and the hard-disk install uses it to check file sizes.
-   Games: Both games.
-   Versions: Japanese. */
+   get_file_length), and the hard-disk install uses it to check file sizes. */
 // src: DW4 src/sony/libkernl/filestub.c sceLseek
 int sceLseek(int fd, int offset, int whence)  {
     _sceFsIob *io = get_iob(fd);
@@ -190,9 +186,7 @@ int sceLseek(int fd, int offset, int whence)  {
    Out: how many were written, or a negative error number. For a no-wait file it returns 0 at once.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
    The hard-disk install calls it to copy the disc's files to the hard disk; the developer's debug files are also
-   written with it. Memory card saves do not use it.
-   Games: Both games.
-   Versions: Japanese. */
+   written with it. Memory card saves do not use it. */
 // src: DW4 src/sony/libkernl/filestub.c sceWrite
 int sceWrite(int fd, const void *buf, int size)  {
     _sceFsIob *io = get_iob(fd);
@@ -279,9 +273,7 @@ int sceWrite(int fd, const void *buf, int size)  {
    In: `fd`; `offset`; `whence`, from the start, the current place or the end. Out: the new place, or a negative error
    number.
    Name: Sony's, from Monster Hunter's symbol list.
-   The hard-disk sound reader (SRD_SceLseek) calls it.
-   Games: Both games.
-   Versions: Japanese. */
+   The hard-disk sound reader (SRD_SceLseek) calls it. */
 // src: DW4 src/sony/libkernl/filestub.c sceLseek64
 long long sceLseek64(int fd, long long offset, int whence)  {
     _sceFsIob *io = get_iob(fd);

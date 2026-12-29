@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ctrl.c).
    SSL_ctrl: SSL-C's connection controls (read ahead, message limits, buffer sizes, debug), passing others to the
    protocol method.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,13 +67,11 @@
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
-/* A secure connection's general control function: read-ahead, options, the session's lifetime, the limits on message
-   sizes, the number of users and so on; anything else goes to the version's own control function. Out: the command's
-   answer.
+/* A secure connection's general control function: read-ahead, options, the two size limits, the sizes of the read
+   and write areas, the debug setting and the number of users; anything else goes to the version's own control function.
+   Out: the command's answer.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_shutdown.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_shutdown. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ctrl.c SSL_ctrl
 long SSL_ctrl(s, cmd, larg, parg)
 SSL *s;

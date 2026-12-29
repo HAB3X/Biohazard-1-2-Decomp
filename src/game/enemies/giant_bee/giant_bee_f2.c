@@ -4,10 +4,7 @@
    giant_bee_move_f2.c; the steps of every action are listed at the top of giant_bee.c.
 
    How the games differ: File 2 plays a splash when a falling bee reaches water (GiantBee_NoteWaterBelow,
-   GiantBee_PlaySplashSound). Its other hurt and hidden steps are in giant_bee_wall_falls_f2.c.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   GiantBee_PlaySplashSound). Its other hurt and hidden steps are in giant_bee_wall_falls_f2.c. */
 
 #include "common.h"
 #include "thing.h"
@@ -31,11 +28,8 @@ void GiantBee_StartApproach(Thing *t);
    its settling motion (0x17) and then goes for them. Its wait is its enemy set's start delay, set when it appears.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
-   Pieces: 0 start the idle motion; 1 sink and watch, running on into piece 2 each frame; 2 wait for the motion's end.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Pieces: 0 start the idle motion; 1 sink and watch, running on into piece 2 each frame; 2 wait for the motion's
+   end. */
 void GiantBee_DescendAndWatchStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -73,13 +67,9 @@ void GiantBee_DescendAndWatchStep(Thing *t) {
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
    Pieces: 0 start the fall; 1 until frame 18; 2 drop; 3 land; 4 short pause (no floor); 5 flinch (no floor).
-   Name: worked out from what it does.
 
    How the games differ: File 1 picks an idle step after the flinch, and keeps the bee from going below the floor
-   while it drops; File 2 chases again and plays the splash.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   while it drops; File 2 chases again and plays the splash. */
 void GiantBee_SinkToFloor(Thing *t) {
     BeeTail *v = (BeeTail *)t;
 
@@ -140,11 +130,9 @@ void GiantBee_SinkToFloor(Thing *t) {
 /* Looks for water below a falling bee: it looks for a water surface from 500 game units above the bee and keeps its
    height. It notes whether there is water (timer0 1) or not (0).
 
-   When the game runs it: once, when the bee starts to drop (GiantBee_SinkToFloor). In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: once, when the bee starts to drop (GiantBee_SinkToFloor), falls from a wall or the ceiling
+   (GiantBee_FallFromWallStep, GiantBee_FallFromCeilingStep) or dies in the air (GiantBee_DieInAir). In: t, the bee.
+   Out: nothing. */
 void GiantBee_NoteWaterBelow(Thing *t) {
     u8 kind;
     Vec3 pos;
@@ -161,11 +149,7 @@ void GiantBee_NoteWaterBelow(Thing *t) {
 /* Plays the splash (sound 0xD of the shared sound bank 12, at the bee) once, when the falling bee reaches the water
    that GiantBee_NoteWaterBelow found.
 
-   When the game runs it: each frame the bee drops. In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: each frame the bee drops. In: t, the bee. Out: nothing. */
 void GiantBee_PlaySplashSound(Thing *t) {
     if (t->timer0 != 0 && t->pos[1] <= ((BeeTail *)t)->waterHeight) {
         request_spatial_actor_sound_bank12((DrawObjFull *)t, 0xD, 0);
@@ -177,13 +161,9 @@ void GiantBee_PlaySplashSound(Thing *t) {
    turn, then goes to action 4: step 2 (respawn) when its enemy set's respawn setting is 1 (it comes back), else step 0
    (fade away). Nothing can hit it, players' aim skips it, and its animation does not move it.
 
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the step. In: t, the bee. Out: nothing. */
 void GiantBee_DieOnFloorStep(Thing *t) {
-    t->moveFlags |= MOVE_NO_HITS; /* for this frame */
+    t->moveFlags |= MOVE_NOT_PUSHED; /* for this frame */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 1; /* players' aim skips it */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
@@ -221,11 +201,7 @@ void GiantBee_DieOnFloorStep(Thing *t) {
 
 /* Action 4, step 1: the bee gets up (motion 0x15) and picks an idle step.
 
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the step. In: t, the bee. Out: nothing. */
 void GiantBee_GetUpStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -243,11 +219,7 @@ void GiantBee_GetUpStep(Thing *t) {
 /* Action 5, hidden until its enemy set lets it appear: runs the hidden step it is in (the table
    gGiantBeeHiddenStepsF2), then sets enemy flag 0x100 (what it does is not known yet).
 
-   When the game runs it: every frame of action 5. In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of action 5. In: t, the bee. Out: nothing. */
 void GiantBee_Hidden(Thing *t) {
     gGiantBeeHiddenStepsF2[t->act[1]](t);
     t->enemyFlags |= 0x100;
@@ -256,11 +228,7 @@ void GiantBee_Hidden(Thing *t) {
 /* Action 5, steps 0 and 1: the bee stays hidden and out of play. It is not drawn, nothing can hit it, and players'
    and partners' aim skips it.
 
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: every frame of the step. In: t, the bee. Out: nothing. */
 void GiantBee_StayHidden(Thing *t) {
     t->visible = 0; /* not drawn */
     t->moveFlags = 0x1F; /* all five move flags: walls do not stop it, nothing hits it, and the rest */
@@ -276,17 +244,13 @@ void GiantBee_StayHidden(Thing *t) {
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
    Pieces: 0 hide; 1 wait for the release; 2 wait the delay, then appear.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 also hides the bee again in pieces 1 and 2.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 2 also hides the bee again in pieces 1 and 2. */
 void GiantBee_AppearOnWallStep(Thing *t) {
     BeeTail *v = (BeeTail *)t;
     s16 left;
 
-    t->moveFlags = MOVE_NO_WALLS | MOVE_NO_HITS;
+    t->moveFlags = MOVE_NO_WALLS | MOVE_NOT_PUSHED;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 0x209; /* players' aim skips it (1), partners too (0x200); flag 8 is not known yet */
@@ -336,11 +300,7 @@ void GiantBee_AppearOnWallStep(Thing *t) {
    When the target holds under 250 of its interest it picks an idle step instead. It tells the other players.
 
    When the game runs it: when an idle or wait step finds a target. In: t, the bee. Out: nothing (nothing happens
-   with no target).
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   with no target). */
 void GiantBee_StartApproach(Thing *t) {
     if (t->target != NULL) {
         t->prevAct[0] = t->act[0];
@@ -371,12 +331,8 @@ void GiantBee_StartApproach(Thing *t) {
    4). It tells the other players.
 
    When the game runs it: through GiantBee_ChooseAttack. In: t, the bee. Out: nothing.
-   Name: worked out from what it does.
 
-   How the games differ: File 1 leaves alone a target with status bits 0x02000178 or in its action 5.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1 leaves alone a target with status bits 0x02000178 or in its action 5. */
 void GiantBee_PickAttackOrMove(Thing *t) {
     DrawObjFull *target = t->target;
     s8 response;
@@ -385,7 +341,7 @@ void GiantBee_PickAttackOrMove(Thing *t) {
         t->act[0] = GIANT_BEE_ACT_MOVE;
         t->act[1] = 0x10;
     } else {
-        /* How the target stands toward the bee (a helper still in assembly; 3 and 4 lead to an attack). */
+        /* How the target stands toward the bee (3 and 4 lead to an attack). */
         response = Enemy_ChooseAnswerToTarget(t, 0x10000, 24, 400.0f);
         switch (response) {
         case 3:
@@ -421,11 +377,7 @@ void GiantBee_PickAttackOrMove(Thing *t) {
 
 /* Does nothing in the game. In the original it reads the bee's piece and returns; only that read is left.
 
-   When the game runs it: at the end of GiantBee_SetStepTimers. In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: at the end of GiantBee_SetStepTimers. In: t, the bee. Out: nothing. */
 static void GiantBee_ReadStepOnly(Thing *t) {
     if (t->target != NULL) {
         if (t->act[0] == GIANT_BEE_ACT_MOVE) {
@@ -442,12 +394,8 @@ static void GiantBee_ReadStepOnly(Thing *t) {
    another surface (action 1, step 7) its drawing matrix (the grid of numbers that places it) first gets its new
    position.
 
-   When the game runs it: through Enemy_ApplyTiltAndMoveByType (its caller is still in assembly). In: t, the bee.
-   Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: through Enemy_ApplyTiltAndMoveByType, when a message from another player's machine moves the
+   bee (online). In: t, the bee. Out: nothing. */
 void GiantBee_ApplyTiltAndMove(Thing *t) {
     BeeTail *v = (BeeTail *)t;
 
@@ -463,11 +411,7 @@ void GiantBee_ApplyTiltAndMove(Thing *t) {
 /* Sets the two timers of the bee's step: how long it lasts, by its step and the frame rate, and for a flight the way it
    goes, which it keeps when it comes from a step that had one.
 
-   When the game runs it: as a new step starts.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: as a new step starts. */
 void GiantBee_SetStepTimers(Thing *t) {
     TimedGiantBee *o = (TimedGiantBee *)t;
 

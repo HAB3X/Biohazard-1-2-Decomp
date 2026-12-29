@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O3 -sdatathreshold 0 -str readonly
 /* BOTH GAMES | game > player > player_helper_actor.c */
-/* Making the extra people of a message (a scripted cutscene) from the NPC model table.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Making the extra people of a message (a scripted cutscene) from the NPC model table. */
 #include "common.h"
 #include "gamedecl.h"
 #include "options.h"
@@ -17,18 +14,14 @@
 /* Makes an extra person of NPC model `model` for a message: takes a free NPC, gives it the model's health, size and
    motion sets, and puts it at the origin, facing ahead, in the room the game is in. In form 1 it also gets one of the
    four attachment slots (a second model that goes with it) and shows its model part 1, which other forms hide. The NPC
-   is updated and drawn as it stands, without the thinking of a room's NPC. Msg_PlaceCast calls it.
+   is updated and drawn as it stands, without the thinking of a room's NPC. Msg_SetUpCast calls it.
    Out: the NPC, or nothing (NULL) when the pool is full.
-   Name: worked out from what it does.
 
-   How the games differ: File 1 also copies the model's byte 3 (unkB9A).
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 1 also copies the model's byte 3 (unkB9A). */
 Npc *Npc_NewWithOptionalAttachment(u16 model, u8 form) {
     Npc *n;
     NpcModelInfo *info;
-    f32 **look;
+    f32 **sphere;
     u8 i;
 
     if ((n = Npc_Alloc(1)) == NULL) {
@@ -52,7 +45,7 @@ Npc *Npc_NewWithOptionalAttachment(u16 model, u8 form) {
 #endif
     n->hp = info->hp;
     n->maxHp = n->hp;
-    n->gravity = info->unkC;
+    n->heightOffset = info->unkC;
     for (i = 0; i < ((Slot1468 *)n->model)->nparts; i++) {
         n->partShown[i] = 1;
     }
@@ -74,17 +67,17 @@ Npc *Npc_NewWithOptionalAttachment(u16 model, u8 form) {
     n->pushWorld[0] = 0.0f;
     n->moveScale = 1.0f;
     n->shadowDef = (void *)D_006E7C30[0];
-    look = D_006E7C50[0];
-    *(Vec4f *)n->sphere = *(Vec4f *)*look;
+    sphere = D_006E7C50[0];
+    *(Vec4f *)n->sphere = *(Vec4f *)*sphere;
     *(Vec4f *)n->prevSphere = *(Vec4f *)n->sphere;
-    n->sphereGoal = *look;
+    n->sphereGoal = *sphere;
     n->unkAB0 = D_0023AE88;
     n->hitShape = (void *)D_006E2480[info->unk4];
     n->unk1DC = n->unk_AEC;
     n->flags |= 2;
     /* its motion sets: the messages' own, the one its model shares, and its type's */
     n->motions[0] = D_0048D990;
-    n->motions[1] = (u8)n->motionGroup != 0 ? D_004B7BA0 : D_004B9AF0;
+    n->motions[1] = (u8)n->motionGroup != 0 ? gSharedMotionSet : gPlayerMotionSet;
     n->layerCount = 1;
     n->motions[2] = gCharacterMotionSets[n->unk_4];
     n->room = gOptionsScenario[1];

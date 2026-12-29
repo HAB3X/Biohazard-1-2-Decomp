@@ -14,7 +14,7 @@ typedef struct {
     Vec3 goal;          /* 0xD84 */
 } RouteWalker;
 
-/* A part of the head, as far as its size. */
+/* A part of the head, as far as where it is. */
 typedef struct {
     u8 unk0[0x104];
     f32 atX;            /* 0x104 */

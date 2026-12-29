@@ -5,9 +5,7 @@
    File 2 goes online) uses this library to scramble, unscramble and check its data; the player sees only the check's
    progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB Navigator).
    Words such as key record and descriptor are explained in libraries/README.md.
-   Built into the game: B_KeyAddItemInfo. The others are not (each says why).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Built into the game: B_KeyAddItemInfo. The others are not (each says why). */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_keyinfo.c
 /* This overlay's C already defines these under their address names. */
@@ -19,9 +17,7 @@
 /* Stores a key in a key record that has none yet, through the descriptor's own store function (AddInfo). Out: 0,
    BE_KEY_OBJ when there is no record, BE_KEY_ALREADY_SET when it already holds a key, or the store function's error.
    Not built into the game: INSDNAS uses its own copy, func_006BCA50, in func_00BECF90_f2.c.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_KeySetInfo(BsafeKeyObj *key, B_KeyInfoType *infoType, void *info)
 {
     if (key == 0)
@@ -36,9 +32,7 @@ int B_KeySetInfo(BsafeKeyObj *key, B_KeyInfoType *infoType, void *info)
    BE_KEY_NOT_SET when the record has no key, or an error.
    Not built into the game: INSDNAS uses its own copy, func_006BCA88, in func_00BECFC8_f2.c (this one's bytes
    differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_KeyGetInfo(BsafeKeyObj *key, void **info, B_KeyInfoType *infoType)
 {
     int status;
@@ -58,9 +52,7 @@ int B_KeyGetInfo(BsafeKeyObj *key, void **info, B_KeyInfoType *infoType)
 /* Stores a key given as plain bytes and a length in a key record, as an 8-byte entry (where the bytes are, how
    many). The bytes themselves are not copied, so the caller must keep them. Out: 0, or BE_ALLOC when memory runs
    out. Runs during the DNAS check, when a key's bytes are stored.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_KeyAddItemInfo(BsafeKeyObj *key, unsigned char *data, unsigned int len)
 {
     ITEM *item;
@@ -75,9 +67,7 @@ int B_KeyAddItemInfo(BsafeKeyObj *key, unsigned char *data, unsigned int len)
 /* Counts the bits a number really uses, for a number stored highest byte first (as keys are); 0 for a number that is
    all zeros. For example 00 00 01 FF uses 9 bits.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_IntegerBits(const unsigned char *data, unsigned int len)
 {
     unsigned int i;

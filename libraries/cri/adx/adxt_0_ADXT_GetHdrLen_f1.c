@@ -5,8 +5,7 @@
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
    Words used here: a header is the short description at the front of a sound file (its rate, channels, loop points and
    so on).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/adxrna.h"
 
@@ -14,9 +13,7 @@ extern char E02080822_ADXT_GetHdrLen_parameter_error[];
 
 /* Gives the length in bytes of the sound's header (the short description at the front of a sound file); 0 before it has
    been read; -1 with an error report when no player is given. No code in File 1 calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxt.c ADXT_GetHdrLen
 int ADXT_GetHdrLen(AdxtObj *adxt)  {
     if (adxt == 0) {

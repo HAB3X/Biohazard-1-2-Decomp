@@ -2,16 +2,15 @@
 /* BOTH GAMES | online > connection > ave_rpc_receive.c */
 /* Receiving data from another computer over the internet: the other half of ave_tcp_send.c, which explains AVE, TCP,
    sockets and the shared block.
-   Games: Both games.
+
    Versions: Japanese.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/ave03.c. */
 #include "capcom/common_9.h"
-#include "capcom/ave.h"
 #include "collection_f2.h"
 #include "ave_rpc_receive_decls.h"
 
-#ifndef VERSION_F1_US   /* in regional/network for the US and PAL builds */
+#if !(defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL))   /* in regional/network for the US and PAL builds */
 
 
 /* Ave_TcpRecv: takes the bytes that have arrived on one internet connection.
@@ -26,8 +25,8 @@
    the original code does; for the sizes used this changes no result.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   Games: Both games.
-   Versions: Japanese; not in File 1's USA releases. */
+   Versions: Japanese; not in File 1's USA releases.
+   Not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH1 0x002343D0
 int Ave_TcpRecv(s16 sock, void *buf, int len) {
     int r;

@@ -1,8 +1,8 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-/* CRI ADXSTM: a file stream that reads sectors of one file through cvFs into an SJ. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
+/* CRI ADXSTM: a file stream that reads sectors of one file through cvFs into an SJ.
+   The records here are a later version's of the library; Outbreak's are in adxstm_ob.h. */
 #ifndef DW4_CRI_ADXSTM_H
 #define DW4_CRI_ADXSTM_H
 

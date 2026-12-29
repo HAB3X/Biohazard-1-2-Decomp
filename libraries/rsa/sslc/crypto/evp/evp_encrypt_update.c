@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_encrypt_update.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_encrypt_update.c). EVP_CIPHER_CTX_set_cipher and
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_encrypt_update.c).
    EVP_EncryptUpdate of SSL-C, not in SSLeay 0.9.0b.
    Words used here:
    - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
@@ -13,8 +13,7 @@
      calls.
    - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
      game's exact code.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/evp/evp_enc2.c */
 #include <stdio.h>
@@ -27,9 +26,7 @@
    DES), so whole blocks come out now and a part block waits in the record for more.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_encrypt_update.c EVP_EncryptUpdate
 void EVP_EncryptUpdate(ctx, out, outl, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;

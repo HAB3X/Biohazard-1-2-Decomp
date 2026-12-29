@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > gamma hunter > motion_data.c */
-/* The two idle choices on land and in water, the grab offsets and the root-motion scales.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The two idle choices on land and in water, the grab offsets and the root-motion scales. */
 #include "gamma_hunter_actions.h"
 
 GammaMotionPair D_006D62F0 = { { { 1, 2 }, { 3, 3 } } };

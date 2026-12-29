@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libdma > libdma_scan.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libdma/libdma.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names. The donor file's
+   other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libdma_2.h"
 #include "sdk/libkernl.h"
@@ -19,9 +17,7 @@ extern char D_00219378[];
 /* Waits until a channel's copy has ended. Every copy-starting function here calls it first, so a new copy never
    starts over a running one. After about 16 million looks it prints "libdma: sync timeout" for developers and pauses
    the channel. In: `d`, the channel.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libdma/libdma.c WaitDma
 void WaitDma(sceDmaChan *d)  {
     int n = 0x1000000;

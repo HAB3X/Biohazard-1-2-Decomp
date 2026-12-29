@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_0_MWSFD_Free.c */
 /* CRI Sofdec player, creation: giving memory back, and a new player's conditions.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mwply_ob.h" /* Outbreak's layout of the player handle */
 
@@ -13,9 +12,7 @@ void mwsfcre_UsrFree(void *ptr);
 
 /* Gives one block of a movie player's memory back, to its work area or to the game's function, and counts it out.
    mwsfcre_AllFree calls it for each block when a movie player is removed.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c MWSFD_Free
 void MWSFD_Free(MwsfdPly *ply, void *ptr) {
     if (ply->pool.base != 0) {
@@ -32,9 +29,7 @@ void MWSFD_Free(MwsfdPly *ply, void *ptr) {
    Settings 0, 1, 8, 14, 23, 28 and 51, and picture-decoder setting 5 ("adjust Y16"), get fixed values; what CRI's
    numbered settings 0, 1, 8, 14, 23, 28 and 51 do is not known yet. mwPlyCreateSofdec calls it when the game makes a
    movie player.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c MWSFCRE_SetCondSfd
 void MWSFCRE_SetCondSfd(MwsfdPly *ply, MwsfdCreInf *cprm, int dispCycle, int dispLatency) {
     void *sfd = ply->sfd;

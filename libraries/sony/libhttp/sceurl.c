@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > sceurl.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (sceurl.c). URL percent-encoding and decoding.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/scehttp_2.h"
 #include "http/sceurl.h"
@@ -17,9 +16,7 @@ extern char enlen[256];
    digits. In: `s`, the text. Out: the new length, adding each character's 1 or 3 from the enlen table. sceURLEscape
    calls it to know how much room the written-out text needs. Sony's name is url_encoded_len; open-bn's source calls
    it url_escaped_len.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/sceurl.c url_escaped_len
 int url_encoded_len(const unsigned char *s) {
     int len = 0;

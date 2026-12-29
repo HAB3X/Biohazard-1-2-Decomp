@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define _data_table D_0023EEC0
 #include "sdk/sif.h"
@@ -35,9 +34,7 @@ void _sceRpcFreePacket(sceSifRpcPktHeader *packet);
    Out: 0, sent (and, when waiting, done). -1, no free request message. -2, the link was full. -3, no lock could be
    made.
    No code in either game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifGetOtherData
 int sceSifGetOtherData(sceSifReceiveData *rd, void *src, void *dest, int size, unsigned int mode)  {
     struct SemaParam param;

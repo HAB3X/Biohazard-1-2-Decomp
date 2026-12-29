@@ -11,12 +11,12 @@
 #include "vu0.h"
 
 typedef struct {
-    u8 pad0[VER(0xBA0, 0xBB8)];
+    u8 pad0[ENM_VER(0xBA0, 0xBB8)];
     u32 targetFlags;
 } ScissortailTargetView;
 
 typedef struct {
-    u8 pad0[VER(3328, 3352)];
+    u8 pad0[ENM_VER(0xD00, 0xD18)];
     f32 surfaceNormal[3];    /* 0xD00 / 0xD18 */
     f32 surfacePoint[3];     /* 0xD0C / 0xD24 */
     f32 alignment[4];        /* 0xD18 / 0xD30 */

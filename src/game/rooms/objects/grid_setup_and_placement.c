@@ -7,11 +7,9 @@
      (obj%03d.dat) and their placements (r%03d.sto). Grid_SetUpRoom then makes the objects in the room you enter.
    - Grid_MoveChar, Grid_FindUnder and Grid_GetLift let characters stand on top of an object.
    - Grid_ProbeGrid and Grid_ProbeGridFor tell the walking code whether a point is free, blocked or over a drop.
-   - Grid_GetSideAreaQuads works out the strips beside an object that a player stands in to push it.
+   - Grid_GetSideAreaQuads works out the strips beside an object that a player stands in to climb it.
 
-   How the games differ: most functions here are File 1 only; File 2 has its own copies in grid_placements_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: most functions here are File 1 only; File 2 has its own copies in grid_placements_f2.c. */
 
 #include "common.h"
 #include "options.h"
@@ -158,15 +156,12 @@ void Grid_ClearAll(void);
 void Grid_LoadTypes(u16 scenario);
 
 /* Clears every room object, their types, the grid and the counts, as a scenario's room objects are set up
-   (RoomObjects_InitScenario).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (RoomObjects_InitScenario). */
 void Grid_ClearAll(void) {
     memset(gRoomObjects, 0, sizeof(gRoomObjects));
     memset(&gRoomGrid, 0, sizeof(gRoomGrid));
     /* no rows in use */
-    D_0023BF54 = 0;
+    gRoomObjectCount = 0;
     memset(gRoomObjTypes, 0, sizeof(gRoomObjTypes));
     /* no model for any kind (-1) */
     memset(D_00715FC0, -1, sizeof(D_00715FC0));
@@ -182,10 +177,7 @@ void Grid_ClearAll(void) {
    The parameters are written in the old C way (their types listed after the brackets), as the original code was;
    it takes room, id and type all the same.
    @bug: when the count says there is room but every row is taken, it falls off the end and gives back no answer (the
-   caller then reads whatever value was left over).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   caller then reads whatever value was left over). */
 RoomGrid *Grid_New(room, id, type)
 s8 room;
 s8 id;
@@ -194,8 +186,8 @@ s16 type;
     s32 i;
     RoomGrid *o;
 
-    /* D_0023BF54 counts the rows in use; 31 is the most */
-    if (D_0023BF54 >= 0x1F) {
+    /* gRoomObjectCount counts the rows in use; 31 is the most */
+    if (gRoomObjectCount >= 0x1F) {
         return NULL;
     }
     for (i = 1; i < 32; i++) {
@@ -208,7 +200,7 @@ s16 type;
             o->index = i;
             o->type = type;
             /* one more row in use */
-            D_0023BF54++;
+            gRoomObjectCount++;
             return o;
         }
     }
@@ -222,10 +214,7 @@ s16 type;
 /* Makes the room object of placement s as a scenario starts (Grid_LoadPlacements): its cell, which quarter turn it
    faces, its size (its type's, or with flag 4 its own, as type 0x1F) and flags. Returns the object, or NULL when
    none is free.
-   A grid cell is 50 game units across; heights count in steps of 50 too.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   A grid cell is 50 game units across; heights count in steps of 50 too. */
 RoomGrid *Grid_Place(RoomGridSpot *s) {
     u16 type;
     RoomGrid *o;
@@ -265,10 +254,7 @@ RoomGrid *Grid_Place(RoomGridSpot *s) {
 #pragma pop
 
 /* Puts this room's objects (things characters can stand on) into the room as it finishes loading
-   (Room_FinishLoading): each one placed in this room gets its model and its collision.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (Room_FinishLoading): each one placed in this room gets its model and its collision. */
 void Grid_SetUpRoom(void) {
     s32 i;
     RoomGrid *o;
@@ -300,16 +286,13 @@ void Grid_SetUpRoom(void) {
 }
 
 /* Gets a scenario's room objects ready as the scenario's resources load (Scenario_LoadAllResources): clears them,
-   loads their types (objSSS.dat) and their placements (rSSS.sto).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   loads their types (objSSS.dat) and their placements (rSSS.sto). */
 void RoomObjects_InitScenario(void) {
     Grid_ClearAll();
     Grid_LoadTypes(gOptions.scenario);
     /* kind 31, the last row of gRoomObjTypes (8 bytes a row at 0x716000), set by hand: up to 4 may stand on it
        (byte 1, mostStanding), it cannot be pushed (byte 2, fewestPushers 0) and no one may push it (byte 4,
-       mostPushers 0); which object kind 31 is in the game is not worked out yet */
+       mostPushers 0). It is the kind of the objects with their own size and no model (Grid_Place) */
     D_007160FA[0] = 0;
     D_007160F9[0] = 4;
     D_007160FC[0] = 0;
@@ -317,10 +300,7 @@ void RoomObjects_InitScenario(void) {
 }
 
 /* Loads the scenario's room object placements from rSSS.sto (from single files or the room archive) and makes an
-   object for each. The file is a version word (2), a count n, then n placements of 16 bytes.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   object for each. The file is a version word (2), a count n, then n placements of 16 bytes. */
 void Grid_LoadPlacements(void) {
     char name[64];
     s32 *buf = (s32 *)gOptions.workMemory;
@@ -359,10 +339,7 @@ void Grid_LoadPlacements(void) {
 /* Loads the scenario's object kinds file, obj%03d.dat (the number is the scenario passed in), into gRoomObjTypes. The
    file holds a word not read here, the count n, the place of n kinds (8 bytes each) and the place of n model numbers
    (2 bytes each, into D_00715FC0). Places are counted in bytes from the start of the file; 0 is none. Nothing
-   happens when the file is missing or empty.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   happens when the file is missing or empty. */
 void Grid_LoadTypes(u16 scenario) {
     char name[64];
     s32 size;
@@ -403,10 +380,7 @@ void Grid_LoadTypes(u16 scenario) {
 /* Makes a new thing (a drawn, updated object) for a room object of this type: its update by the type's kind, the
    room object draw function and the type's model, at the origin, not turned, full size. Grid_MakeActor calls it;
    none (NULL) when no thing is free. D_006E57F0 is the list of the four update steps, D_00341EB0 the things' draw
-   function.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   function. */
 ItemObj *Grid_NewActor(u16 type) {
     RoomGridFns fns = D_006E57F0;
     ItemObj *o;
@@ -443,10 +417,8 @@ ItemObj *Grid_NewActor(u16 type) {
    (Grid_EnableById): turned by its quarter turns (0x4000 each, 0x10000 a full turn), its model bound when flag 8 is
    set, then placed and given its areas. Returns the thing, or none (NULL) for an object with its own size (flag 4: it
    has no model) or when no thing is free.
-   Name: worked out from what it does.
-   How the games differ: File 2 uses its own copy in grid_placements_f2.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: File 2 uses its own copy in grid_placements_f2.c. */
 ItemObj *Grid_MakeActor(RoomGrid *r) {
     ItemObj *o;
     u8 k;
@@ -485,11 +457,9 @@ ItemObj *Grid_MakeActor(RoomGrid *r) {
    side (D_006E5840: plus or minus 15, always inwards); strip B the same the other way round (D_006E5850). A player who
    stands in one can climb the object. The object's size is turned the way it faces; the 5 and 15 are not.
    Called by objects.c and grid_occupants_f2.c when they make an object's side areas.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: File 2's record keeps the width and depth two bytes earlier (at bytes 0x1D and 0x1F of the
-   object's record, against 0x1F and 0x21 in File 1).
-   Games: Both games.
-   Versions: Japanese. */
+   object's record, against 0x1F and 0x21 in File 1). */
 void Grid_GetSideAreaQuads(RoomGrid *o, s32 (*quadA)[2], s32 (*quadB)[2]) {
     Vec3 off;
     Vec3 pos;
@@ -533,10 +503,7 @@ void Grid_GetSideAreaQuads(RoomGrid *o, s32 (*quadA)[2], s32 (*quadB)[2]) {
 
 /* Counts a character moving from room object prev onto room object now (-1: none): one more on now (up to the number
    its type allows) and one fewer on prev. Players_Update and Actors_UpdateInOurRoom call it once a frame for each
-   character. When now is set but not in use, it stops there and prev keeps its count.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   character. When now is set but not in use, it stops there and prev keeps its count. */
 void Grid_MoveChar(s8 now, s8 prev) {
     RoomGrid *o;
 
@@ -567,10 +534,7 @@ void Grid_MoveChar(s8 now, s8 prev) {
 }
 
 /* Finds the room object a character stands on: when pos is at least 50 game units above the grid, gives the object
-   at its cell in out. Returns 1 when there is one, else 0. The character updates call it once a frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   at its cell in out. Returns 1 when there is one, else 0. The character updates call it once a frame. */
 s32 Grid_FindUnder(s8 *out, f32 *pos) {
     s32 xy[2];
     s32 r = 0;
@@ -595,10 +559,7 @@ s32 Grid_FindUnder(s8 *out, f32 *pos) {
 }
 
 /* Gives how high room object i lifts a character standing on it, in game units: 50 for each step of its height, 0
-   for a flag-4 object or one not in use. The character updates and the lift steps use it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   for a flag-4 object or one not in use. The character updates and the lift steps use it. */
 f32 Grid_GetLift(u8 i) {
     RoomGrid *o = &gRoomObjects[i & 0x1F];
 
@@ -618,10 +579,7 @@ f32 Grid_GetLift(u8 i) {
 /* Says where pos is on the room objects' grid, for a character's move (Grid_ConstrainMove): 0 outside the grid on
    the floor's own level, 1 on a free cell, 2 on a blocked cell (an object, or a taken cell of an upper floor's grid),
    3 outside the grid over a drop; -1 for no position. The cell goes to out.
-   A grid cell is 50 game units across; heights count in steps of 50 too.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   A grid cell is 50 game units across; heights count in steps of 50 too. */
 s8 Grid_ProbeGrid(GridXY *out, f32 *pos) {
     s8 r = 0;
     s8 k = -1;
@@ -674,10 +632,7 @@ s8 Grid_ProbeGrid(GridXY *out, f32 *pos) {
 
 /* The same as Grid_ProbeGrid, but a cell taken by a room object other than skip that is full (as many characters on
    it as its type allows) counts as blocked (2). Grid_ConstrainMove uses it so characters do not crowd onto one
-   object.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   object. */
 s8 Grid_ProbeGridFor(GridXY *out, f32 *pos, s8 skip) {
     s8 r = Grid_ProbeGrid(out, pos);
     s8 n;
@@ -696,12 +651,8 @@ s8 Grid_ProbeGridFor(GridXY *out, f32 *pos, s8 skip) {
     return r;
 }
 
-/* Texts this file uses.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Texts this file uses. */
 #ifndef VERSION_F2
 char D_0070BE88[] = "r%03d.sto";
-/* Games: File 1 only.
-   Versions: Japanese. */
 char D_0070BEC8[] = "obj%03d.dat";
 #endif

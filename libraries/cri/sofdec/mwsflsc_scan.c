@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsflsc_scan.c */
 /* CRI Sofdec player: the switch for linked streams.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -14,9 +13,7 @@ extern char D_00222068[];
    from the present one. Switching off after it was on is noted, so the player knows the present file is the last. An
    invalid player is reported as an error. mwPlyStartSeamless switches it on when a movie starts; mwPlyReleaseSeamless
    and mwSfdStop switch it off.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsflsc.c mwPlyLinkStm
 void mwPlyLinkStm(void *hn, int sw) {
     /* match: the player is given its type only after the check; only so do the bytes match. */

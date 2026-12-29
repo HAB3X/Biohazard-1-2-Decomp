@@ -8,17 +8,15 @@
    lookup is skipped.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD2E8.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
-   revocation list (CRL): a signed list of certificates withdrawn before they ran out. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   revocation list (CRL): a signed list of certificates withdrawn before they ran out. Other words:
+   libraries/README.md. */
 
 #include "http/ssl_records.h"
 
 /* Asks a look-up for the certificate with a given owner's name. Out: its answer; 0 when the way cannot do this or
    the look-up is switched off.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_STORE_get_by_subject.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_STORE_get_by_subject. */
 // src: PES6 src/overlays/https/func_00BDD2E8.c func_00BDD2E8
 int X509_LOOKUP_by_subject(X509_LOOKUP *ctx, int type, X509_NAME *name, X509_OBJECT *ret) {
     if ((ctx->method == 0) || (ctx->method->get_by_subject == 0)) {

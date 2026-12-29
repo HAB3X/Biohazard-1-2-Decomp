@@ -3,17 +3,14 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/findfp.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
 #include "libc/newlib_mallocr.h"
 
 /* Gets memory for another batch of the C library's open-file records and clears it. In: `d`, the library's working
-   record; `n`, how many records. Out: the batch, or 0 when there is no memory.
-   Games: Both games.
-   Versions: Japanese. */
+   record; `n`, how many records. Out: the batch, or 0 when there is no memory. */
 // src: DW4 src/newlib/findfp.c __sfmoreglue
 struct _glue *__sfmoreglue(struct _reent *d, int n)  {
     struct _glue *g;

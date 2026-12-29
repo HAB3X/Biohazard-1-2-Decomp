@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define open func_00114B08 /* the name File 2's lists give this copy */
 
@@ -15,9 +14,7 @@ extern int *__errno(void);
    it gives -1 and sets the error number to 5, "input/output error". The game opens files with Sony's own function
    (sceOpen) instead. File 2 has two copies of it, each under its own name.
    Called by cvFsOpen.
-   Name: from Monster Hunter's symbol table.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table. */
 // src: SOCOM2 src/lib/sdk/glue.c open
 int open(const char *name, int flags, int mode)  {
 	*__errno() = 5;

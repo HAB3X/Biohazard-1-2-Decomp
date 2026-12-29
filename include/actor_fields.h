@@ -39,7 +39,8 @@
     f32 forward[3];
     f32 scale[3];                    /* 0x0B4 */
     f32 vel[3];                      /* 0x0C0: speed per frame */
-    f32 accel[3];                    /* 0x0CC: what vel gains a frame (some enemies keep a speed here) */
+    f32 accel[3];                    /* 0x0CC: what vel gains a frame (some enemies, and characters who sink to
+                                        their death, keep a speed here) */
     f32 pushLocal[3];                /* 0x0D8: a move for this frame in its own directions, then cleared */
     f32 pushWorld[3];                /* 0x0E4: the same in the room's directions */
     f32 moveScale;                   /* 0x0F0: times its motion's own movement */
@@ -71,7 +72,7 @@
     u8 hitterIndex;                  /* 0x149 */
     u8 hitterOwnerType;              /* 0x14A: and on whose behalf */
     u8 hitterOwnerIndex;             /* 0x14B */
-    u8 unk14C;                       /* 0x14C */
+    u8 hitTurn;                      /* 0x14C: the hit's own angle, in 256ths of a turn (0: none given) */
     u8 unk14D;
     s16 staggerDamage;               /* 0x14E (the name is a guess) */
     u8 unk150;                       /* 0x150 */
@@ -95,15 +96,24 @@
     u8 unk19A[0x2];
     f32 shadowX;                     /* 0x19C: where its shadow falls */
     f32 shadowZ;                     /* 0x1A0 */
-    u16 shadowLength;                /* 0x1A4: (two-point shadows) */
+    u16 shadowLength;                /* 0x1A4: (two-point shadows) half its length: end to middle */
     s16 shadowHeading;               /* 0x1A6 */
     void *shadowDef;                 /* 0x1A8: the shadow's definition (its points or size) */
     f32 sphere[4];                   /* 0x1AC: collision sphere: offset and radius */
     f32 prevSphere[4];               /* 0x1BC: sphere last frame */
     f32 sphereTurned[3];             /* 0x1CC: sphere's offset through the matrix */
     void *hitShape;                  /* 0x1D8: where it can be hit (spheres, ended by radius -1) */
-    void *unk1DC;                    /* 0x1DC: -> unkAEC */
-    u8 unk1E0[0x2];
+    union {
+        void *unk1DC;                /* 0x1DC: -> unkAEC */
+        void *hitPlaces;             /* 0x1DC: where each of its hit balls is this frame (Vec3) */
+    };
+    union {
+        u8 unk1E0[0x2];
+        struct {
+            u8 hitPlaceCount;        /* 0x1E0: how many */
+            u8 pairFrames;           /* 0x1E1: (online) frames it and another have been pushed apart */
+        };
+    };
     u16 room;                        /* 0x1E2: the room it is in (Options.unk1C is the one we see) */
     MotionTrack motionTracks[12];    /* 0x1E4: its motions, blended; [0] is the main one */
     MotionTrack motionTracks2[12];   /* 0x364: the second copy, for the motion being blended in */
@@ -140,7 +150,7 @@
     u8 unk54E;                       /* 0x54E / 0x54A */
     u8 motionKind;                   /* 0x54F / 0x54B: (characters) what its action is, for others to see */
     u8 unk_550;                      /* 0x550 / 0x54C */
-    u8 unk551;                       /* 0x551 / 0x54D */
+    u8 aimBone;  /* 0x551 / 0x54D: the bone others aim at */
     u8 lookBone;                     /* 0x552 / 0x54E: the bone others look at */
     u8 castsShadow;                  /* 0x553 / 0x54F */
     u8 unk_554;                      /* 0x554 / 0x550 */
@@ -148,7 +158,7 @@
     IkChain ik[7];                   /* 0x560: (characters) legs (0, 1), arms, ... */
     f32 leftFootY;                   /* 0xAA0: the floor under the left foot */
     f32 rightFootY;                  /* 0xAA4 */
-    f32 gravity;                     /* 0xAA8 */
+    f32 heightOffset;                /* 0xAA8: added to the model's height over the floor, mostly below 0 */
     u8 unkAAC[0x4];
     s32 unkAB0;                      /* 0xAB0 */
     u8 unkAB4[0x4];
@@ -168,5 +178,5 @@
     u8 reactionPending;              /* 0xAD4 */
     u8 reaction;                     /* 0xAD5: which (D_006DDA80) */
     u8 unkAD6[20];
-    s16 unkAEA;                      /* 0xAEA / 0xAEA */
+    union { s16 unkAEA; s16 spotWait; };  /* 0xAEA / 0xAEA: frames to wait at standPos */
     u8 unk_AEC[0x30];                /* 0xAEC */

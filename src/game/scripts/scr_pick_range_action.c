@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > scripts > scr_pick_range_action.c */
-/* GAME.BIN: an enemy picking a near or far action, and the characters nobody plays standing in for NPCs.
-   Games: Both games.
-   Versions: Japanese. */
+/* GAME.BIN: an enemy picking a near or far action, and the characters nobody plays standing in for NPCs. */
 
 #include "common.h"
 #include "ver.h"
@@ -25,11 +23,9 @@
    three numbers it keeps the first two: the third is always set to 0xFF (none), and the second becomes 0 when the
    first is 2 and the second 3 while the enemy's altGate mark is set. Returns 1 when an action was picked, 0 when not.
    Runs while Thanatos chases in a scripted scene (Thanatos_ScriptedChaseWalkStep): you see him choose his next
-   attack or move. Name: worked out from what it does.
+   attack or move.
    How the games differ: the wait before it tries again is 180 sixtieths (3 seconds) in File 1 and 60 sixtieths
-   (1 second) in File 2.
-   Games: Both games.
-   Versions: Japanese. */
+   (1 second) in File 2. */
 s32 Scr_PickRangeAction(Enemy *e) {
     RangeActionView *v = (RangeActionView *)e;
     u8 farBand;
@@ -68,10 +64,8 @@ s32 Scr_PickRangeAction(Enemy *e) {
    four) become absent character n's (200 + n), and enemy sets of type 1 with variant 60 to 69 become variant 70 + n.
    This is how the characters you did not pick can appear in a scenario. Returns 0 (the script goes on).
    Runs from a scenario's room script, at its start.
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 keeps the list 16 bytes further into the script state.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2 keeps the list 16 bytes further into the script state. */
 s32 Scr_RemapAbsentChars(void) {
     s32 j;
     s32 i;

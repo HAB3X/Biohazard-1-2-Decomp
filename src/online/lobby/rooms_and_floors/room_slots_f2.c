@@ -4,9 +4,7 @@
    choices and the cursor over them), the free place mark and the player count, and the blinking. Each piece is a
    widget: a small record in the lobby's pool of on-screen helpers whose function (its task) the screen runs every
    frame (30 a second) while it is up. Places are in screen dots from the top left. Colours are written 0xAABBGGRR,
-   how solid first.
-   Games: File 2 only.
-   Versions: Japanese. */
+   how solid first. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -24,14 +22,11 @@ void release_overlay_callback_record(void);
 void RoomSlots_Blink(NetWidget *w);
 
 /* Widget task: draws a heading at (160, 176) and, at (284, 196), the name of the entry the player picked from the
-   pick list (CharChoice_Build's list of characters): for a main character (kind 0) its name (from get_scenario_name,
-   a name that fits poorly here), with the name of its version after it when it is not the first; for an extra
-   character (kind 1) that character's name. Ends itself (frees its record) once the screen sets its
-   switch to 0 (the place it was handed, the screen's step3). Room_UiBuildTasks makes it when the automatic room
-   choice opens; it runs every frame after that.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   pick list (CharChoice_Build's list of characters): for a main character (kind 0) its name (from
+   Character_GetCapitalName), with the name of its version after it when it is not the
+   first; for an extra character (kind 1) that character's name. Ends itself (frees its record) once the screen sets its
+   switch to 0 (the place it was handed, the screen's step3). Room_UiBuildTasks makes it when the automatic room choice
+   opens; it runs every frame after that. */
 void RoomSlots_DrawMember(NetWidget *w) {
     char buf[128];
 
@@ -43,7 +38,7 @@ void RoomSlots_DrawMember(NetWidget *w) {
         if (D_0062E24A[D_0062E234[0]][0] == 0) {
             char *name;
 
-            if ((name = get_scenario_name(D_0062E24C[D_0062E234[0]][0])) != NULL) {
+            if ((name = Character_GetCapitalName(D_0062E24C[D_0062E234[0]][0])) != NULL) {
                 s8 n = D_0062E24B[D_0062E234[0]][0];
 
                 if (n != 0) {
@@ -72,10 +67,7 @@ void RoomSlots_DrawMember(NetWidget *w) {
 
 /* Widget task: a mark that blinks, at (256, 192) on channel 0 or (360, 192) on the other. Its see-through level
    follows a sine wave, from 0 up to 255 and back in 32 frames (about a second); setting its restart mark starts it
-   again at full. Ends itself once the screen sets its switch to 0. Room_UiBuildTasks makes it; it runs every frame.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   again at full. Ends itself once the screen sets its switch to 0. Room_UiBuildTasks makes it; it runs every frame. */
 void RoomSlots_DrawBlinkMark(NetWidget *w) {
     f32 a;
 
@@ -90,7 +82,7 @@ void RoomSlots_DrawBlinkMark(NetWidget *w) {
         w->unk8 = 0x14;
         w->unk9 = 0;
         *(s8 *)&w->unkA = -1;
-        w->fadeSpeed = 0;
+        w->pulseAngle = 0;
         w->colour = -1;
         /* Flag 0x80: draw with the colour's see-through part (without it the mark is fully solid). */
         w->flags |= 0x80;
@@ -103,13 +95,13 @@ void RoomSlots_DrawBlinkMark(NetWidget *w) {
     case 1:
         /* Step 1, every frame: move along the wave (0x400 of the 0x8000 that make half a turn) and set the colour's top
            byte (its alpha) from it. */
-        w->fadeSpeed = (u16)w->fadeSpeed + 0x400;
-        w->fadeSpeed = (u16)w->fadeSpeed & 0x7FFF;
+        w->pulseAngle = (u16)w->pulseAngle + 0x400;
+        w->pulseAngle = (u16)w->pulseAngle & 0x7FFF;
         if (w->unk9 != 0) {
-            w->fadeSpeed = 0x4000;
+            w->pulseAngle = 0x4000;
             w->unk9 = 0;
         }
-        a = 255.0f * flSin(kTwoPi * (f32)(s32)(u16)w->fadeSpeed / 65536.0f);
+        a = 255.0f * flSin(kTwoPi * (f32)(s32)(u16)w->pulseAngle / 65536.0f);
         w->colour &= 0xFFFFFF;
         w->colour |= (u32)a << 24;
         break;
@@ -122,13 +114,9 @@ void RoomSlots_DrawCount(NetWidget *w);
 /* Makes the room screen's three slot widgets (their pictures and places from two small tables) and then its two count
    widgets, once per visit (a "room slots made" mark in the front end's work notes it is done). Stops early when the
    widget pool is full. Room_StepStartChoice runs it when its choice starts.
-   Name: worked out from what it does.
 
    Code note: the picture's place in the table is worked out in its own line (pic = i * 2) and the same local then
-   holds the picture's number, as the original's code does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   holds the picture's number, as the original's code does. */
 void RoomSlots_Build(void) {
     F2SlotPics pics = f2_D_0024AB18;
     s32 i;
@@ -172,10 +160,7 @@ void RoomSlots_Build(void) {
 
 /* Widget task of one of the three slots. Slots 0 and 1 are the two choices of the room's start choice; the third
    slot (index 2) is the cursor: it blinks and moves onto the choice the cursor is on. Ends itself once the player has
-   confirmed the choice (the "choice made" mark is set). Runs every frame while the choice is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   confirmed the choice (the "choice made" mark is set). Runs every frame while the choice is up. */
 void RoomSlots_DrawSlot(NetWidget *w) {
     NetFrontWork *front = (NetFrontWork *)gNetFront;
 
@@ -195,7 +180,7 @@ void RoomSlots_DrawSlot(NetWidget *w) {
         /* Step 1, every frame: the third slot blinks and follows the cursor's row. */
         if (w->index == 2) {
             RoomSlots_Blink(w);
-            w->unk30 = 1;
+            w->layer = 1;
             w->x = f2_D_005EBF90[front->unk444F2[0]][0];
             w->y = D_005EBF92[front->unk444F2[0]][0];
         }
@@ -206,10 +191,7 @@ void RoomSlots_DrawSlot(NetWidget *w) {
 /* Widget task of the counts: widget 0 is a blinking mark on the next free place, 70 dots apart (hidden once 4 or
    more players have entered for the match; its picture is picked by that count); widget 1 prints the count (the
    first match entry count) under the slots. Ends itself, and lets RoomSlots_Build run again, once the player has
-   confirmed the choice (the "choice made" mark is set). Runs every frame while the choice is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   confirmed the choice (the "choice made" mark is set). Runs every frame while the choice is up. */
 void RoomSlots_DrawCount(NetWidget *w) {
     char buf[128];
 
@@ -255,20 +237,17 @@ void RoomSlots_DrawCount(NetWidget *w) {
 
 /* Moves a widget's blink on one frame: its see-through level follows a sine wave from 0 up to 255 and back in 32
    frames (about a second); setting the widget's restart mark starts it again at full (a quarter of the way round
-   the wave). The slot and count widgets use it every frame.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the wave). The slot and count widgets use it every frame. */
 void RoomSlots_Blink(NetWidget *w) {
     f32 a;
 
-    w->fadeSpeed = (u16)w->fadeSpeed + 0x400;
-    w->fadeSpeed = (u16)w->fadeSpeed & 0x7FFF;
+    w->pulseAngle = (u16)w->pulseAngle + 0x400;
+    w->pulseAngle = (u16)w->pulseAngle & 0x7FFF;
     if (w->unk9 != 0) {
-        w->fadeSpeed = 0x4000;
+        w->pulseAngle = 0x4000;
         w->unk9 = 0;
     }
-    a = 255.0f * flSin(kTwoPi * (f32)(s32)(u16)w->fadeSpeed / 65536.0f);
+    a = 255.0f * flSin(kTwoPi * (f32)(s32)(u16)w->pulseAngle / 65536.0f);
     w->colour &= 0xFFFFFF;
     w->colour |= (u32)a << 24;
 }

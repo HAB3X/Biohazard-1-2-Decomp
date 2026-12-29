@@ -3,24 +3,12 @@
 #define ROOM_DOOR_AND_CHOICE_JOBS_F2_H
 
 #include "common.h"
+#include "turning_part_f2.h"
 #include "game.h"
 #include "job.h"
 #include "enemy_f2_steps.h"
 #include "row_views_f2.h"
 #include "effect.h"
-
-/* A model of the room that turns with a switch. */
-typedef struct {
-    u8 unk0[4];
-    u8 unk4;
-    u8 flag;            /* 0x05 */
-    u8 model;           /* 0x06 */
-    u8 unk7;
-    u8 act[4];          /* 0x08 */
-    s16 timer0;         /* 0x0C */
-    u8 unkE[0x22];
-    Mat44 mtx;          /* 0x30 */
-} TurningModel;
 
 /* The work memory of the room, as far as its models. */
 typedef struct {
@@ -31,10 +19,8 @@ typedef struct {
 extern DrawObjFull gPlayers[];
 extern u16 gOptionsScenario[];
 extern u16 gOptionsRoom[];
-extern s16 D_004776E0[][0x20];
+extern s16 gRoomCountersF2[][0x20];
 extern u32 gEventFlags[];
-extern PlayerByte D_47C804[];
-extern PlayerWord D_47C8E8[];
 extern s8 D_00491359[];
 extern CameraByte gRoomCameraUse[];
 extern u8 gRoomCamerasCurrent[];
@@ -71,6 +57,6 @@ void Job_AskToSetFlag(Job *j);
 void Job_AskAndClaim(Job *j);
 void Job_AskWithCamera(Job *j);
 void Job_ShowCameraUntilFlag(Job *j);
-void Room_TurnModelByFlag(TurningModel *t);
+void Room_TurnModelByFlag(TurningPart *t);
 
 #endif

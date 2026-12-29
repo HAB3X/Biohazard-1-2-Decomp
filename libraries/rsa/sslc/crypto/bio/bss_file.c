@@ -14,8 +14,7 @@
      look the same through it. Channels can be chained, each passing data on to the next.
    - control function, command: the one function of a channel or look-up that takes every other request, picked by a
      command number.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 /* 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of stdin/stdout with binary data (e.g. asn1parse -inform DER <
    xxx) under Windows */
 
@@ -79,13 +78,12 @@
 #ifndef HEADER_BSS_FILE_C
 #define HEADER_BSS_FILE_C
 
-/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
-   library's own name. */
 #include <stdio.h>
 #include <errno.h>
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/bio/bio.h"
 #include "ssl/crypto/err/err_2.h"
+#include "rcom/bn_me.h"
 #if !defined(NO_STDIO)
 #ifndef NOPROTO
 
@@ -97,15 +95,13 @@ int MS_CALLBACK file_new();
 
 #endif
 
-extern BIO_METHOD D_0071B500;
+extern BNME_ENTRY D_0071B500;
 
 /* Opens a named file on a file channel, in the given mode ("r" to read, "w" to write and so on), by sending the
    channel command 136 (open this file) with the name and mode. Out: 1, or -1 on failure.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_open_file
 int BIO_open_file(bio, filename, mode)
 BIO *bio;
@@ -120,7 +116,7 @@ char *mode;
 
     args.filename = filename;
     args.mode = mode;
-    if (BIO_ctrl(bio, 136, 1, (char *)&args)) {
+    if (BIO_ctrl(bio, BIO_C_RCOM_SET_FILENAME_MODE, 1, (char *)&args)) {
         ret = 1;
     }
     return (ret);
@@ -131,20 +127,16 @@ char *mode;
    place, not this function.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_s_file
-BIO_METHOD *BN_get_default_exp_table() {
+BNME_ENTRY *BN_get_default_exp_table() {
     return (&D_0071B500);
 }
 
 /* Sets a new file channel (a data channel that reads and writes a file) up as not yet open, with no file. Out: 1.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_new
 int MS_CALLBACK file_new(bi)
 BIO *bi;

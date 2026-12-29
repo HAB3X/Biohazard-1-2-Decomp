@@ -3,9 +3,7 @@
    file system or the DVD, and each one's file list (0flist.dir, and numbered ones, rNNN.dir: the list of files and
    where each starts). The host file system was made for a development PC; the finished game points it at the hard disk
    when the game is installed there (hdd_source.c). Start with set_up_file_systems; set_up_files_and_sound runs it at
-   start-up.
-   Games: Both games.
-   Versions: Japanese. */
+   start-up. */
 #include "cri.h"
 #include "sce.h"
 #include "fs.h"
@@ -15,12 +13,12 @@
 #include "engine_files_and_disc_file_types.h"
 
 
-void ADXPS2_SetupThrd(void *tprm);
+void ADXM_SetupThrd(void *tprm);
 void ADXPS2_SetupHstFs(void *prm);
 void ADXPS2_SetupDvdFs(void *prm);
 void ADXPS2_LoadFileListHst(FsListParam *prm);
 s32 ADXPS2_LoadFileListDvd(FsListParam *prm);
-void ADXM_SetCbErr(void (*cb)(void), void *obj);   /* ADX user v-sync callback */
+void ADXM_SetCbErr(void (*cb)(void), void *obj);   /* sets the function told about errors */
 void set_htci_and_dvci_debug_level(s32 mode);
 
 extern s32 gFileSystem;           /* 0: host file system, 1: DVD */
@@ -49,19 +47,16 @@ extern char gBackslash[];   /* "\\" */
 /* Sets up where the game reads its files from. A "file system" here is one place files come from: the host (a
    developer's computer linked to the console) or the DVD. Each has a "root", the folder its files start from: host for
    the host's and dvd for the disc's (either may be missing; the DVD wins when both are given). Then it starts the
-   library's file reading thread (a task that runs beside the game). At start-up only the DVD is given.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   library's file reading thread (a task that runs beside the game). At start-up only the DVD is given. */
 void set_up_file_systems(const char *host, const char *dvd) {
     gRoomPrefix[0] = 0;
-    gFileSystem = 0;
     gSoundPrefix[0] = 0;
     gFileRoot[0] = 0;
     gFsRoots[0][0] = 0;
     gFsRoots[1][0] = 0;
     gLoadedFileList[0][0] = 0;
     gLoadedFileList[1][0] = 0;
+    gFileSystem = 0;
     /* The host file system: its root, and its prefix ("HST:") for the room and sound files. */
     if (host != NULL) {
         printf(gSetupHostMsg);
@@ -86,8 +81,8 @@ void set_up_file_systems(const char *host, const char *dvd) {
         strcpy(gSoundPrefix, gEmptyText);
         strcpy(gFileRoot, dvd);
     }
-    /* Start the file reading thread; the disc is locked in. */
-    ADXPS2_SetupThrd(NULL);
+    /* Start the file reading thread; from now on other disc readers lock it out first (gDiscLockOn). */
+    ADXM_SetupThrd(NULL);
     gDiscLockOn = 1;
     /* How much the disc and host file code prints for developers: level 2. Nothing a player sees. */
     set_htci_and_dvci_debug_level(2);
@@ -95,10 +90,7 @@ void set_up_file_systems(const char *host, const char *dvd) {
 
 /* Sets the host file system up again with root host (prefix for the room files), and the DVD one again when it has a
    root. With no host, the DVD becomes the files' source again. The switch between the disc and the hard disk
-   (switch_file_source_hdd_or_disc) runs it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (switch_file_source_hdd_or_disc) runs it. */
 void reset_host_file_system(const char *host, const char *prefix) {
     printf(gSetupHostMsg);
     memset(gHostFsParams, 0, sizeof(gHostFsParams));
@@ -124,12 +116,8 @@ void reset_host_file_system(const char *host, const char *prefix) {
     }
 }
 
-/* Unloads the host file system's file list (the host is a developer's computer linked to the console; the shipped game
-   reads from the disc) and forgets its name, so the next request reads it again. Runs before a new file list is loaded
-   (load_numbered_file_list).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Unloads the host file system's file list (in the finished game the host file system is the hard disk) and forgets its
+   name, so the next request reads it again. Runs before a new file list is loaded (load_numbered_file_list). */
 void unload_host_file_list(void) {
     if (gLoadedFileList[0][0] != 0) {
         ADXPS2_LoadFileListHst(NULL);
@@ -138,10 +126,7 @@ void unload_host_file_list(void) {
 }
 
 /* Unloads the DVD's file list and forgets its name, so the next request reads it again. Runs before a new file list is
-   loaded (load_numbered_file_list).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   loaded (load_numbered_file_list). */
 void unload_dvd_file_list(void) {
     if (gLoadedFileList[1][0] != 0) {
         ADXPS2_LoadFileListDvd(NULL);
@@ -151,10 +136,7 @@ void unload_dvd_file_list(void) {
 
 /* Loads file list rNNN.dir for number n (-1: the main list, 0flist.dir; -2: the one on the hard disk). A numbered list
    that is not there loads the main one instead. Answers 1 when a new list was loaded, 0 when it was already loaded.
-   Runs at start-up with -1.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs at start-up with -1. */
 s32 load_numbered_file_list(s32 n) {
     char name[256];
     FsListParam *prm;
@@ -204,18 +186,13 @@ again:
     return 1;
 }
 
-/* Does nothing: the game gives it to the ADX library as the function to tell about errors, so errors are ignored.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Does nothing: the game gives it to the ADX library as the function to tell about errors, so errors are ignored. */
 void adx_error_callback(void) {
 }
 
 /* At start-up (start_boot_systems): starts the DVD file system, the movie player and ADX sound, then loads the main
    file list and the archive list (the game's big files that hold the rest).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void set_up_files_and_sound(void) {
     set_up_file_systems(NULL, gBackslash);
     init_movie_player();

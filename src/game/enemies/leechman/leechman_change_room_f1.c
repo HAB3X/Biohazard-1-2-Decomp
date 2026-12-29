@@ -22,9 +22,7 @@
    any player, then any room; and picks one at random from the first try that finds some. After a move that asked for no
    player the next wait is 30 seconds; otherwise it is a random 10, 20, 40 or 60. A move to its item starts the item
    timer, 40 seconds. Returns 1 when it moved. Nothing happens during a message, or before the leechman is released.
-   Name: not found yet.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: not found yet. */
 s32 func_0069C4C0(void *set, Mark *m) {
     RelocMasks masks = gLeechmanRoomWants;
     f32 pos[3];

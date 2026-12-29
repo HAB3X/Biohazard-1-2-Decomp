@@ -1,10 +1,7 @@
 /* FILE 2 ONLY | game > player > player_39_f2.c */
-/* File 2: player and NPC odds and ends: the timed-press draft, lining up with a goal (step 0xC2), the message-skip
+/* File 2: player and NPC odds and ends: lining up with a goal (step 0xC2), the message-skip
    notice, the item-use count, which model part shows, the number-code screen, three scenarios' room jobs, and NPC
-   reset and save. Frames are 30 a second.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   reset and save. Frames are 30 a second. */
 
 #include "common.h"
 #include "ver.h"
@@ -41,27 +38,19 @@ void Char_StartMotionRef(void *a, f32 start, f32 blend, void *ref);
 void or_primary_motion_track_flags_82(void *a);
 void Actor_SetTrackRestartMarks(void *a);
 s8 Actor_AdvanceMotionTracks(void *a, f32 speed);
-void func_00590380(void *a);
-
-typedef struct {
-    f32 x, y, z;
-} VecXyz;
+void InteractionJob_FinishForPlayerF2(void *a);
 
 /* Ends the line-up: back to normal standing (action 1, step 0, piece 1) with the standing animation 0x2050. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: a macro, as the original
-   writes it out in both places. */
 #define FINISH_ALIGNMENT(a) \
-    do { \
-        (a)->unk54B = 0; \
-        (a)->unk544 &= ~1; \
-        (a)->act[0] = 1; \
-        (a)->act[1] = 0; \
-        (a)->act[2] = 1; \
-        (a)->act[3] = 0; \
-        Char_SaveStart(a); \
-        Char_StartMotion(a, 0x2050, 0.0f, 10.0f); \
-        Actor_SetTrackRestartMarks(a); \
-    } while (0)
+    (a)->motionKind = 0; \
+    (a)->actionFlags &= ~1; \
+    (a)->act[0] = 1; \
+    (a)->act[1] = 0; \
+    (a)->act[2] = 1; \
+    (a)->act[3] = 0; \
+    Char_SaveStart(a); \
+    Char_StartMotion(a, 0x2050, 0.0f, 10.0f); \
+    Actor_SetTrackRestartMarks(a)
 
 void Actor_SetTrackRestartMarks(void *a);
 s8 Actor_AdvanceMotionTracks(void *a, f32 speed);
@@ -82,7 +71,7 @@ typedef struct {
     Vec3 pos;
     s16 yaw;
     u8 pad16[0x28 - 0x16];
-    s32 unk28; /* its phase */
+    s32 phase;
     u8 pad2C[0x78 - 0x2C];
 } SavedRec;
 extern SavedRec gNpcRecords[];
@@ -95,23 +84,21 @@ extern SavedRec gNpcRecords[];
    Pieces (act[2]): 0 takes the saved spot as the goal and runs on into 1 (no break); 1 starts the animation and moves
    the goal on by how far the animation itself carries the character over its first 20 frames; 2 slides the character
    onto the goal over 10 frames (a third of a second at 30 a second; 20 frames at 60 a second) while the animation
-   plays; 0xFF finishes the room job waiting for this (func_00590380) and goes back to normal standing (action 1, step
-   0, the standing animation 0x2050). An animation change ordered from outside ends it at once, standing.
-   Name: worked out from what it does.
-   Code note: match: (kept this way to rebuild the original exactly) the goal is moved on one direction at a time.
-   How the games differ: File 1's is in player_action_30_descriptors.c.
+   plays; 0xFF finishes the room job waiting for this (InteractionJob_FinishForPlayerF2) and goes back to normal
+   standing (action 1, step 0, the standing animation 0x2050). An animation change ordered from outside ends it at once,
+   standing.
 
-   Games: File 2 only.
-   Versions: Japanese. */
+   Code note: match: (kept this way to rebuild the original exactly) the goal is moved on one direction at a time.
+   How the games differ: File 1's is in player_action_30_descriptors.c. */
 void Char_AlignAction30ToGoal(ActorAlign *a) {
     f32 delta[3];
     f32 total;
     s32 i;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
-    a->unk546 |= 0x1F;
-    a->unk32 = 0xFF; /* nothing can hit it */
+    a->moveFlags |= 0x1F;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* an animation change ordered from outside: stand again at once */
     if (Char_TakeMotionChange(a) != 0) {
         FINISH_ALIGNMENT(a);
@@ -120,13 +107,13 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++; /* on to the next piece */
-        a->unk54B = 0x30; /* what others see it doing: motion kind 0x30, an interaction at a room spot */
-        a->unkD14 = 1; /* 1 while a special animation is being started */
+        a->motionKind = 0x30; /* what others see it doing: motion kind 0x30, an interaction at a room spot */
+        a->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(a); /* remember where it stands as this begins */
         /* the goal: the saved spot, at the character's own height */
-        a->unk4E4[0] = 0.0f;
-        a->unk4E4[1] = 0.0f;
-        a->unk4E4[2] = 0.0f;
+        a->rootMove[0] = 0.0f;
+        a->rootMove[1] = 0.0f;
+        a->rootMove[2] = 0.0f;
         a->goal[0] = a->savedPos[0];
         a->goal[2] = a->savedPos[2];
         a->goal[1] = a->pos[1];
@@ -136,26 +123,26 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 10.0f, D_006D5970);
-        *(Vec3Copy *)a->start = *(Vec3Copy *)a->pos;
+        *(Vec3 *)a->start = *(Vec3 *)a->pos;
         a->startYaw = a->yaw;
-        a->timer = (*(u8 *)0x3137AC != 0) ? 0xA : 0x14;
-        flCalcTransVelocity(0.0f, 20.0f, delta, *(void **)((u8 *)a->model + 0x824));
+        a->timer = gOptions.halfRate ? 0xA : 0x14;
+        flCalcTransVelocity(0.0f, 20.0f, delta, ((FlBone **)((Slot1468 *)a->model)->blockTable)[1]);
         flvecRotY(delta, kWheelTwoPi * (f32)(s32)a->goalYaw / 65536.0f);
-        ((VecXyz *)a->goal)->x += ((VecXyz *)delta)->x;
-        ((VecXyz *)a->goal)->y += ((VecXyz *)delta)->y;
-        ((VecXyz *)a->goal)->z += ((VecXyz *)delta)->z;
+        ((Vec3 *)a->goal)->x += ((Vec3 *)delta)->x;
+        ((Vec3 *)a->goal)->y += ((Vec3 *)delta)->y;
+        ((Vec3 *)a->goal)->z += ((Vec3 *)delta)->z;
         break;
     case 2:
         if (a->timer != 0) {
-            total = (*(u8 *)0x3137AC != 0) ? 0xA : 0x14;
+            total = gOptions.halfRate ? 0xA : 0x14;
             a->timer--;
             interpolate_position_smooth(a->pos, a->start, a->goal, total - (f32)a->timer, total);
             Angle_Ease(&a->yaw, &a->startYaw, (s16 *)&a->goalYaw, total - (f32)a->timer, total);
-            a->unk4E4[0] = 0.0f;
-            a->unk4E4[1] = 0.0f;
-            a->unk4E4[2] = 0.0f;
+            a->rootMove[0] = 0.0f;
+            a->rootMove[1] = 0.0f;
+            a->rootMove[2] = 0.0f;
             if (a->timer == 0) {
-                *(Vec3Copy *)a->pos = *(Vec3Copy *)a->goal;
+                *(Vec3 *)a->pos = *(Vec3 *)a->goal;
                 a->yaw = *(s16 *)&a->goalYaw;
             }
         }
@@ -164,7 +151,7 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
         }
         break;
     case 0xFF:
-        func_00590380(a);
+        InteractionJob_FinishForPlayerF2(a);
         FINISH_ALIGNMENT(a);
         break;
     }
@@ -172,11 +159,7 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
 
 /* Starts one animation (number `motion`) of a character's third animation set on all its animation layers, at
    animation frame `start`, blending into it from the old pose over `blend` animation frames. File 2's monster and
-   NPC steps use it.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   NPC steps use it. */
 void start_motion_on_all_tracks_set_two(DrawObjFull *o, s32 motion, f32 start,
                                                                            f32 blend) {
     Actor_StartMotionOnAllTracks(o, o->motions[2], motion, start, blend);
@@ -184,11 +167,7 @@ void start_motion_on_all_tracks_set_two(DrawObjFull *o, s32 motion, f32 start,
 
 /* Adds up how many times the four players have used the one item a room puzzle counts (gWorldState.countedItemUses).
    A room puzzle's script step (a "job", one running task of a room script; room_puzzle_jobs_f2.c) uses the total to
-   show how many more uses are wanted. Which item it counts is set by the puzzle.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   show how many more uses are wanted. Which item it counts is set by the puzzle. */
 u16 PlayerSet_SumCounters(void) {
     u16 total = 0;
     s32 i;
@@ -199,12 +178,9 @@ u16 PlayerSet_SumCounters(void) {
     return total;
 }
 
-/* Answers the first number of row i (0 to 11) of a File 2 table of twelve rows (D_007530B2; each row is 16 bytes),
-   or 0 for any other i. What the table holds, and when the game asks, is not known yet: its callers are not in C yet.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 func_005DA920(u8 i) {
+/* Answers the first number of row i (0 to 11) of a File 2 table of twelve rows (D_007530B2; each row is 16 bytes), or 0
+   for any other i. Enemy32_StepComeOutOfHiding asks it, with the number of the spot the monster comes out at. */
+s32 Spots_GetHeading(u8 i) {
     if ((s32)i >= 0 && i < 0xC) {
         return *(s16 *)(D_007530B2 + i * 16);
     }
@@ -215,12 +191,9 @@ s32 func_005DA920(u8 i) {
    a message of kind 0x10 with the five numbers that name the message on screen. It sends only in an online game
    (session modes 1 and 2) and only if this player has not asked already; then it marks this player's skip here
    (Msg_MarkPlayerAcknowledged).
-   Name: worked out from what it does. The name says "Item", but it sends a message skip; it is listed for a rename.
-   How the games differ: File 1's is in player_27_f1.c.
 
-   Games: File 2 only.
-   Versions: Japanese. */
-void Item_SendAck(u16 *ack) {
+   How the games differ: File 1's is in player_27_f1.c. */
+void Msg_SendSkip(u16 *ack) {
     u8 m[16];
 
     if (is_session_submode_1_or_2() == 1 && Msg_TestLocalAck(gGamePlayerNo[0]) == 0) {
@@ -239,12 +212,8 @@ void Item_SendAck(u16 *ack) {
 /* Picks which of a character's two swappable model parts is drawn (one of two versions of the same piece of the
    model; which piece, such as a hand holding or not holding something, is not known yet). The second version shows
    while animation 0x96 is before its 10th animation frame, while animations 0x12C and 0x12D are on their first frame,
-   and through all of animations 0x64 to 0x6A; the first version shows otherwise. What those animations are, and
-   when the game asks, is not known yet: its callers are not in C yet.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   and through all of animations 0x64 to 0x6A; the first version shows otherwise. What those
+   animations are is not known yet. Enemy49_Update runs it once a frame. */
 void Char_SetPartVisibility(DrawObjFull *o) {
     switch (o->motionTracks[0].motion) {
     case 0x96:
@@ -286,12 +255,8 @@ void Char_SetPartVisibility(DrawObjFull *o) {
 /* Updates the four digits shown on a number-code screen (the screen where the player dials a code, such as a lock's
    four-digit number). For each digit it sets its colour code (0x31 for the digit being changed, 0x37 for the others)
    and the letter to draw, in the screen's list of text pieces (D_0070E2A4): 0 to 9 count on from the letter code of
-   "0" (kept at D_24A414), 10 and up from a second letter code (kept at D_24A418). Which rooms use it is not known yet:
-   its callers are not in C yet.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   "0" (kept at D_24A414), 10 and up from a second letter code (kept at D_24A418). The room jobs of the four-digit locks
+   run it (room_lock_and_prompt_jobs_f2.c, lock_puzzle_jobs_f2.c). */
 void CodeMenu_UpdateDisplay(CodeMenu *m) {
     s32 i;
     u8 *tbl;
@@ -327,11 +292,7 @@ void CodeMenu_UpdateDisplay(CodeMenu *m) {
 /* Ends a room-script job (one running task of a room script, such as waiting for a player to use something): when
    its count of uses is 0 the character stops what it is doing (reaction 0, the "cancel" reaction), then the job's two
    player flags (whose numbers are its first two settings) are cleared for its player, and the job is freed. Runs when
-   an interaction job finishes for a player (InteractionJob_FinishForPlayer) and from the job function tables.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   an interaction job finishes for a player (InteractionJob_FinishForPlayer) and from the job function tables. */
 void Job_End(Job *j, void *o) {
     if (j->count == 0) {
         Actor_QueueReaction(o, 0);
@@ -344,11 +305,7 @@ void Job_End(Job *j, void *o) {
 /* Runs one room job (one running task of a room script) for Showdown 1, 2 and 3 (scenarios 21 to 23; the list of
    room-job functions by scenario, D_006D66F0, points here). The job's kind picks its function from that scenario's
    list (D_0074FDA0); offline, for the computer partners (any player but the first), from a second list (D_0074FDB0).
-   Runs for each running job of those scenarios.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs for each running job of those scenarios. */
 void Job_DispatchA(Job *j) {
     if (is_session_offline() == 1 && j->player != 0) {
         D_0074FDB0[j->kind](j);
@@ -357,14 +314,10 @@ void Job_DispatchA(Job *j) {
     }
 }
 
-/* State 0 of an NPC (a computer-run survivor): starts it fresh. Its script steps and its action go back to 0, it is
-   set to state 1, and, unless status bit 0x8000000 is on (what that bit is for is not known yet), its way of moving
-   (way; 0 is standing) is cleared and it is drawn. Runs from an NPC's state table (func_00703560 in player_30_f2.c)
-   (when that state comes up is not shown here).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* State 0 of an NPC (a computer-run survivor): starts it fresh. Its script steps and its action go back to 0, it is set
+   to state 1, its way of moving (way) goes back to 0, standing, and it is drawn unless status bit 0x8000000 (held in a
+   pair) is on. The test of `way` inside can never pass, as it has just been cleared. Runs from an NPC's state table
+   (Npc11_Update in player_30_f2.c) (when that state comes up is not shown here). */
 void Npc_Reset(Npc *n) {
     n->scriptStep[3] = 0;
     n->scriptStep[2] = 0;
@@ -392,27 +345,19 @@ void Npc_Reset(Npc *n) {
 
 /* Saves an NPC's place, facing, room and phase (the part of its script it has reached) in its record (gNpcRecords),
    which keeps the NPC while it is in another room. Runs when an NPC starts a conversation (Npc_StartConversation) and
-   in two NPC steps (func_007038F0, func_007039B0).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   in two NPC steps (Npc_SetUpConversation, Npc_WaitForTalkAction). */
 void Npc_SaveRecordPlace(Npc *n) {
     SavedRec *r = &gNpcRecords[n->slot];
 
     r->pos = *(Vec3 *)n->pos;
     r->yaw = n->rot[1];
     r->room = n->room;
-    r->unk28 = n->phase;
+    r->phase = n->phase;
 }
 
 /* Runs one room job for Underbelly (scenario 10; D_006D66F0 points here): the job's kind picks its function from
    Underbelly's list (D_00750AF0), or offline, for the computer partners, from a second list (D_00750B30). Runs for each
-   running job of Underbelly.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   running job of Underbelly. */
 void Job_DispatchB(Job *j) {
     if (is_session_offline() == 1 && j->player != 0) {
         D_00750B30[j->kind](j);
@@ -423,11 +368,7 @@ void Job_DispatchB(Job *j) {
 
 /* Runs one room job for Training Ground (scenario 20; D_006D66F0 points here): the job's kind picks its function from
    Training Ground's list (D_00751090), or offline, for the computer partners, from a second list (D_007510B0). Runs for
-   each running job of Training Ground.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   each running job of Training Ground. */
 void Job_DispatchC(Job *j) {
     if (is_session_offline() == 1 && j->player != 0) {
         D_007510B0[j->kind](j);

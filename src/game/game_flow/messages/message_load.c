@@ -37,7 +37,8 @@ void Msg_ClearActors(void) {
     init_sixteen_model_work_records(o);
 }
 
-/* Loads the message's room, textures, motions and event file. Returns 1 when it is not ready yet.
+/* Loads the message's room, textures, motions and event file. Returns 1 when the event file cannot be loaded or is
+   short; the caller then gives the message up.
    Both games. */
 s32 Msg_LoadResources(void) {
     s32 i;
@@ -63,7 +64,7 @@ s32 Msg_LoadResources(void) {
         Room_ReleaseSpecialModels();
     }
     Room_LoadResourcesIfChanged(gMsgWork.room2[0], gMsgWork.room2[1], gMsgWork.room2[2]);
-    Msg_PlaceCast();
+    Msg_SetUpCast();
     load_room_lighting();
     Room_ClearWork();
     Scenario_StartRenderWorkers();
@@ -78,12 +79,12 @@ s32 Msg_LoadResources(void) {
     load_demo_bg_motion(gOptions.scenario, gMsgWork.a, gMsgWork.b, gMsgWork.who);
     for (j = 0; j < 16; j++) {
         for (i = 0; i < gMsgWork.sets[j].n; i++) {
-            Char_LoadFaceMotion((DrawObjFull *)gMsgWork.sets[j].id, gMsgWork.a, gMsgWork.sets[j].a[i][0],
+            Char_LoadFaceMotion((DrawObjFull *)gMsgWork.sets[j].character, gMsgWork.a, gMsgWork.sets[j].a[i][0],
                                 gMsgWork.sets[j].b[i][0]);
         }
     }
     load_effect_texture_list_2();
-    load_file_list_screen_model();
+    Msg_LoadSceneEffects();
     load_scenario_dm_event_file(0);
     return 0;
 }
@@ -120,8 +121,8 @@ void *Msg_ClaimActorSlot(void) {
 }
 
 /* Reads a message's dm event file p: the room it plays in, then each table, as a count and the entries, pointing the
-   message's table pointers at them. Returns 1 when the file stops after the effect sets (no light moves or later
-   tables), else 0.
+   message's table pointers at them. Returns 1 when the file stops after the actions (no light moves or later tables),
+   else 0.
    Both games. */
 s32 Msg_ReadEventFile(u8 *p) {
     s32 n;

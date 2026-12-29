@@ -6,8 +6,7 @@
    measurement of the sound wave (tens of thousands make a second); a header is the short description at the front of a
    sound file (its rate, channels, loop points and so on); the decoder (unpacker) turns packed sound data back into
    sound values.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* sqrtf stays gcc's built-in here: sqrt.s, then a call of the library's sqrtf when that gives a NaN. */
 float sqrtf(float arg);
@@ -21,9 +20,7 @@ float cosf(float arg);
    sound value as its difference from a guess based on the two values before; these constants are the guess's weights.
    The results are whole numbers scaled by 4,096. The game uses it when it sets up an ADX sound (ADXPD_Create,
    ADXPD_SetCoef).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DECOMPME 80FgB.c ADX_GetCoefficient
 void ADX_GetCoefficient(int highpass_frequency, int sample_rate, short *coef1_ptr, short *coef2_ptr) {
     float f21, f20;

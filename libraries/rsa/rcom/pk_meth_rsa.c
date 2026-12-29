@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_meth_rsa.c). PK_encode_pkcs1_digest and
    PK_METH_rsa_pkcs1_SSLv23, the method table of RSA with the SSLv23 padding.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "rcom/pk_int.h"
 #include <string.h>
@@ -15,9 +14,7 @@
    @bug: it writes the length through outLen before checking that outLen was given, so a caller that passes none makes
    it write to memory address 0.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/pk_meth_rsa.c PK_encode_pkcs1_digest
 int PK_encode_pkcs1_digest(void *outBuf, int *outLen, int maxOutLen, void *algOid, void *digestData, int digestLen) {
     int oidLen;

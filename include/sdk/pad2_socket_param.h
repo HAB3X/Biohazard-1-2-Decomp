@@ -1,8 +1,7 @@
 /* BOTH GAMES | include > sdk > pad2_socket_param.h */
 /* The one record the game fills in to open a controller connection (scePad2SocketParam). It sits in its own small
-   header, in plain C types, so every header that needs it can include it: include/libpad2.h, include/capcom/padio.h
-   and include/capcom/libpad2_2.h each used to keep their own copy.
-   Games: Both games. Versions: Japanese. */
+   header, in plain C types, so every header that needs it can include it: include/libpad2.h and
+   include/capcom/padio.h each used to keep their own copy. */
 #ifndef SDK_PAD2_SOCKET_PARAM_H
 #define SDK_PAD2_SOCKET_PARAM_H
 

@@ -1,7 +1,6 @@
 /* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
    that the code in libraries/rsa shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * The AH objects of BSAFE, which an algorithm object dispatches to. AHChooseBlockCryptor,
  * AHChooseFeedback and AHChooseEncrypt wait for a choice: at Init AlgaChoiceChoose picks an algorithm
@@ -69,7 +68,8 @@ typedef struct AHChooseFeedback {
 typedef struct AHChooseEncrypt {
     /* 0x00 */ BsafeAlgSub base;  /* methods: overwritten by AH_RSAEncryption */
     /* 0x10 */ AlgaChoice choice;
-    /* 0x2C */ int initArg;  /* passed by AlgaChoiceChoose to the Init of the chosen alga; 241 in the RSA public encryptor */
+    /* 0x2C */ int initArg;  /* passed by AlgaChoiceChoose to the Init of the chosen alga; 241 in the RSA public
+       encryptor */
 } AHChooseEncrypt; /* size = 0x30 */
 
 /* A block cipher in a feedback mode, both chosen at Init. */

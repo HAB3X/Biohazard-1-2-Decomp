@@ -1,10 +1,8 @@
 // cc: mwcps2-3.0.1-020123 -O3 -str readonly
 /* FILE 1 ONLY | online > connection > session_exit_f1.c */
-/* File 1: ending the online session before it starts: the empty CngExitSession.
+/* File 1: ending the online session, and the link between the players' consoles, run once a frame.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cng03.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cng03.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
 #include "cngnet.h"
@@ -15,18 +13,14 @@
 
 /* CngExitSession: does nothing (Cng: in-game network library). Leaving an online game's session needs no work here in
    File 1; the function is still called.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022E430
 void CngExitSession() {
     /* empty */
 }
 
 /* CngExitSession_online: switches the game's online library off as play leaves online (Cng: in-game network library).
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 void CngExitSession_online(void) {
     CnInetNetworkCleanup_online();
 }
@@ -46,7 +40,6 @@ void CngExitSession_online(void) {
    Runs every frame of online play, from the packet queue's poll (CngNetAQPoll).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   Games: File 1 only.
    Versions: Japanese. File 2's copy (p2p_poll_f2.c) also records a serious session error when the network reports an
    error. */
 // src: MH1 0x0022E450

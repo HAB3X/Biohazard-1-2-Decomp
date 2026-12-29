@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > room_slots_f2_decls.h */
+/* FILE 2 ONLY | include > room_slots_f2_decls.h */
 #ifndef ROOM_SLOTS_F2_DECLS_H
 #define ROOM_SLOTS_F2_DECLS_H
 
@@ -10,8 +10,8 @@ extern char *D_005DE358[];
 u8 *allocate_first_free_overlay_callback(void);
 void ui_draw_set_size(s32);
 void ui_draw_set_color(s16);
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
-char *get_scenario_name(s32);
+void draw_lobby_text(s32 x, s32 y, s8 layer, void *s);
+char *Character_GetCapitalName(s32);
 char *get_alternate_character_name(s32);
 s32 lookup_id_to_index(s32);
 extern u8 D_0062E235[], D_0062EE35[];

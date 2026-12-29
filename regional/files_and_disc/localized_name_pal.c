@@ -1,4 +1,4 @@
-/* PAL FILE 2 | engine > files and disc > localized_name_pal.c */
+/* PAL FILE 2 | regional > files and disc > localized_name_pal.c */
 /* The name of a file in the language picked at the start. */
 #include "common.h"
 #include "options.h"

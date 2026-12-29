@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > effect_start_from_table_f1_decls.h */
+/* FILE 1 ONLY | include > effect_start_from_table_f1_decls.h */
 #ifndef EFFECT_START_FROM_TABLE_F1_DECLS_H
 #define EFFECT_START_FROM_TABLE_F1_DECLS_H
 
@@ -7,7 +7,7 @@
 #include "effect_parts.h"
 #include "effect_table.h"
 
-extern EffectTableRow D_006DFAB0[];
+extern EffectTableRow gEffectTable[];
 
 void tick_follow_effect(Obj250L *e);
 void Effect_DrawQueuedPart(Obj250L *e);

@@ -10,10 +10,7 @@
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/html_text_tags.c, src/lobby/html_link_font_select_tags.c.
 
-   Some names are still listed by address or under another name; a #define gives each the name used here.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   Some names are still listed by address or under another name; a #define gives each the name used here. */
 
 #include "capcom/common_9.h"
 #include "capcom/html.h"
@@ -23,10 +20,7 @@
 
 u8 *strstr(const void *s, const void *sub);
 
-/* <B> and <STRONG>: text is bold from here, in the open table cell or on the page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* <B> and <STRONG>: text is bold from here, in the open table cell or on the page. */
 // src: MH1 0x005FDE10
 s32 start_bold_tag(u8 **cur, u8 *text) {
     tagoutprintf3(text);
@@ -40,9 +34,7 @@ s32 start_bold_tag(u8 **cur, u8 *text) {
 }
 
 /* </B> and </STRONG>: text is no longer bold (a table's heading cell, <TH>, stays bold).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x007450D0
 s32 Html_TagEndB(u8 **cur, u8 *text) {
     u16 i;
@@ -65,9 +57,7 @@ s32 Html_TagEndB(u8 **cur, u8 *text) {
    <H1> to <H6>: a heading. Sets the font size for the heading's number (the digit of the tag's name, the letter just
    before the reader's place, looked up in gHeadingSizes), skips to the tag's ">" (lit_155_006676E0 holds ">") and
    starts a new line.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005FE140
 s32 tagAct_042(u8 **cur, u8 *text) {
     font_data_clear();
@@ -81,9 +71,7 @@ s32 tagAct_042(u8 **cur, u8 *text) {
 
 /* tagAct_193: tagAct_ stands for web page, handle HTML tag.
    <FONT> with nothing in it: back to the normal font size, 3 (the text "3", lit_1389_006677C0).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005FF510
 s32 tagAct_193(u8 **cur, u8 *text) {
     font_data_clear();
@@ -93,10 +81,7 @@ s32 tagAct_193(u8 **cur, u8 *text) {
 }
 
 /* <FONT ...> with settings: lays out the text before it and starts a new font; its settings (colour, size) are read
-   next.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   next. */
 // src: MH2 0x007468A0
 // src: MH1 0x005FF550
 s32 start_font_with_attributes_tag(u8 **cur, u8 *text) {
@@ -105,10 +90,7 @@ s32 start_font_with_attributes_tag(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* The ">" that ends <FONT ...>: takes the colour and size just read into use.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* The ">" that ends <FONT ...>: takes the colour and size just read into use. */
 // src: MH1 0x005FF5E0
 s32 finish_font_tag(u8 **cur, u8 *text) {
     font_data_set();
@@ -117,9 +99,7 @@ s32 finish_font_tag(u8 **cur, u8 *text) {
 
 /* tagAct_033: tagAct_ stands for web page, handle HTML tag.
    </FONT>, </SMALL> and </BIG>: back to the font used before.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x00746950
 // src: MH1-SYM lobby 0x005FF600
 s32 tagAct_033(u8 **cur, u8 *text) {
@@ -130,9 +110,7 @@ s32 tagAct_033(u8 **cur, u8 *text) {
 
 /* tagAct_602: tagAct_ stands for web page, handle HTML tag.
    <SMALL>: the font one size smaller (1 at the least).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005FFCB0
 s32 tagAct_602(u8 **cur, u8 *text) {
     u8 size;
@@ -151,9 +129,7 @@ s32 tagAct_602(u8 **cur, u8 *text) {
 
 /* tagAct_603: tagAct_ stands for web page, handle HTML tag.
    <BIG>: the font one size bigger (7 at the most).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005FFD20
 s32 tagAct_603(u8 **cur, u8 *text) {
     u8 size;
@@ -172,9 +148,7 @@ s32 tagAct_603(u8 **cur, u8 *text) {
 
 /* tagAct_028: tagAct_ stands for web page, handle HTML tag.
    <U>: what follows is underlined.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 tagAct_028(u8 **cur, u8 *text) {
     tagoutprintf3(text);
     gHtml->underline = 1;
@@ -183,9 +157,7 @@ s32 tagAct_028(u8 **cur, u8 *text) {
 
 /* tagAct_029: tagAct_ stands for web page, handle HTML tag.
    </U>: stops underlining.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 tagAct_029(u8 **cur, u8 *text) {
     tagoutprintf3(text);
     gHtml->underline = 0;
@@ -194,9 +166,7 @@ s32 tagAct_029(u8 **cur, u8 *text) {
 
 /* tagAct_038: tagAct_ stands for web page, handle HTML tag.
    <STRIKE>: what follows is struck out (a line through it).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 tagAct_038(u8 **cur, u8 *text) {
     tagoutprintf3(text);
     gHtml->strike = 1;
@@ -205,19 +175,14 @@ s32 tagAct_038(u8 **cur, u8 *text) {
 
 /* tagAct_039: tagAct_ stands for web page, handle HTML tag.
    </STRIKE>: stops striking out.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 tagAct_039(u8 **cur, u8 *text) {
     tagoutprintf3(text);
     gHtml->strike = 0;
     return 0;
 }
 
-/* </H1> to </H6>: lays out the heading, ends its line and goes back to the font used before it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* </H1> to </H6>: lays out the heading, ends its line and goes back to the font used before it. */
 s32 end_heading_tag(u8 **cur, u8 *text) {
     tagoutprintf4(text);
     Html_PopFont();
@@ -226,9 +191,7 @@ s32 end_heading_tag(u8 **cur, u8 *text) {
 
 /* tagAct_192: tagAct_ stands for web page, handle HTML tag.
    SIZE=... inside <FONT ...>: keeps the size's text, used when the tag ends.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 tagAct_192(u8 **cur, u8 *text) {
     get_tag_in_parameter(cur, gHtml->fontAttr.size, sizeof(gHtml->fontAttr.size));
     return 0;

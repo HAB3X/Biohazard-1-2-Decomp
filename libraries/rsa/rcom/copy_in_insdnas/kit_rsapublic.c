@@ -4,9 +4,7 @@
    its modulus (the huge number the remainders are taken by) and its public power (exponent). The DNAS check (Sony's
    disc and network check, run before File 2 goes online) uses RSA public keys to check signatures; the player sees
    only the check's progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of Sony's
-   BB Navigator). Words such as descriptor, RSA and public key are explained in libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   BB Navigator). Words such as descriptor, RSA and public key are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_rsapublic.c
 /* This overlay's C already defines these under their address names. */
@@ -24,9 +22,7 @@ extern B_KeyInfoType KIT_RSAPublic;
    read back from it, by naming one of these forms. Out: 1 (key descriptor functions answer 1 when they hand one
    back).
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KI_RSAPublic(void **info)
 {
     *info = &KIT_RSAPublic;
@@ -35,9 +31,7 @@ int KI_RSAPublic(void **info)
 
 /* Stores an RSA public key, its modulus and public power, in the key record's own memory. Out: 0, or BE_ALLOC when
    memory runs out. Runs during the DNAS check, when it gives a key record an RSA public key.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KIT_RSAPublicAddInfo(void *ctx, void *header)
 {
     void *buf;
@@ -62,9 +56,7 @@ int KIT_RSAPublicAddInfo(void *ctx, void *header)
 
 /* Gives the public half of a key record's RSA private key: its modulus and public power, pointed at, not copied.
    Out: 0, or an error. Runs during the DNAS check, when the public key of a stored private key is asked for.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int KIT_RSAPublicMakeInfo(void **out, void *key)
 {
     KitMpKey *data;

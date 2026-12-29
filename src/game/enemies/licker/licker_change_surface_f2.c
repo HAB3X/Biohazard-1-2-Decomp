@@ -5,10 +5,7 @@
 #include "licker_change_surface_f2.h"
 
 /* Goes over to another surface: the motion by the one it had, and then the step it was told, on the new surface.
-   Runs as entry 12 of the table that Licker_RunMovingAction reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 12 of the table that Licker_RunMovingAction reads. */
 void Licker_ChangeSurfaceStep(Thing *t) {
     t->noFloor = 1;
     t->moveFlags |= 5;

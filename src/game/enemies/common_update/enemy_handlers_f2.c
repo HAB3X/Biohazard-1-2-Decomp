@@ -1,10 +1,7 @@
 /* FILE 2 ONLY | game > enemies > common update > enemy_handlers_f2.c */
 /* Tables with one function per enemy type (the row number is the type, 0 to 99): the shared code calls the row of
    the enemy's type, so each type answers in its own way. Types with nothing to do get an empty function. A cast
-   "(EnemyTest)" lets a function that takes its own record type sit in the table.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   "(EnemyTest)" lets a function that takes its own record type sit in the table. */
 #include "enemy_handlers_f2.h"
 
 #define TEN(fn) fn, fn, fn, fn, fn, fn, fn, fn, fn, fn
@@ -29,7 +26,7 @@ EnemyTest gEnemyPoseChecks[100] = {
     /* 15 */ Enemy_ZeroHandlerC,
     /* 16 */ (EnemyTest)Enemy16_CheckSavedPose,
     /* 17 */ Enemy_ZeroHandlerC,
-    /* 18 */ func_0065B580,
+    /* 18 */ Enemy_IsNearSavedPlace,
     /* 19 */ QueenLeech_CanGlideToSavedPlace,
     /* 20 */ Enemy_ZeroHandlerC,
     /* 21 */ Enemy_ZeroHandlerC,
@@ -44,7 +41,7 @@ EnemyTest gEnemyPoseChecks[100] = {
     /* 30 */ (EnemyTest)Enemy30_CheckSavedPose,
     /* 31 */ Enemy_ZeroHandlerC,
     /* 32 */ (EnemyTest)Enemy32_CheckSavedPose,
-    /* 33 */ (EnemyTest)Caterpillar_MeasureSavedPoseDistance,
+    /* 33 */ (EnemyTest)Caterpillar_CheckSavedPose,
     /* 34 */ Enemy_ZeroHandlerC,
     /* 35 */ Enemy_ZeroHandlerC,
     /* 36 */ (EnemyTest)func_00630ED0,
@@ -52,11 +49,11 @@ EnemyTest gEnemyPoseChecks[100] = {
     /* 38 */ Enemy_ZeroHandlerC,
     /* 39 */ Enemy_ZeroHandlerC,
     /* 40 */ Enemy_ZeroHandlerC,
-    /* 41 */ (EnemyTest)func_00708C60,
+    /* 41 */ (EnemyTest)Enemy41_IsNearSavedPlace,
     /* 42 */ Enemy_ZeroHandlerC,
     /* 43 */ (EnemyTest)Enemy_CheckNearSavedPoint,
     /* 44 */ Enemy_IsNearSavedPlaceB,
-    /* 45 */ (EnemyTest)Zombie_CanApproachSavedSpot,
+    /* 45 */ (EnemyTest)Enemy45_CanSlideToSavedPlace,
     /* 46 */ Enemy_ZeroHandlerC,
     /* 47 */ Enemy_ZeroHandlerC,
     /* 48 */ Enemy_ZeroHandlerC,
@@ -75,7 +72,7 @@ EnemyTest gEnemyPoseChecks[100] = {
     /* 61 */ Enemy_ZeroHandlerC,
     /* 62 */ Enemy_ZeroHandlerC,
     /* 63 */ Enemy_ZeroHandlerC,
-    /* 64 */ func_0065B580,
+    /* 64 */ Enemy_IsNearSavedPlace,
     /* 65 */ (EnemyTest)Dog_CheckSavedPose,
     /* 66 */ Enemy_ZeroHandlerC,
     /* 67 */ Enemy_ZeroHandlerC,
@@ -131,7 +128,7 @@ EnemyAction gEnemySlideStarts[100] = {
     /* 40 */ Enemy_EmptyHandlerD,
     /* 41 */ (EnemyAction)func_00708D80,
     /* 42 */ Enemy_EmptyHandlerD,
-    /* 43 */ Thanatos_StartAction4Or7,
+    /* 43 */ Thanatos_StartSlideToSavedSpot,
     /* 44 */ (EnemyAction)func_00710190,
     /* 45 */ (EnemyAction)Enemy45_StartSlideToSavedPlace,
     /* 46 */ Enemy_EmptyHandlerD,

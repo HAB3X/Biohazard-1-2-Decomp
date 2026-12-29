@@ -1,7 +1,5 @@
 /* FILE 2 ONLY | game > game flow > room change > game_task_f2.c */
-/* File 2's game task start-up (in File 1 it is game_task_f1.c) and its cleanup callback.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2's game task start-up (in File 1 it is game_task_f1.c) and its cleanup callback. */
 
 #include "common.h"
 #include "object.h"
@@ -32,11 +30,9 @@
    debug setting D_0023BB94, enters phase 0, makes room for 4800 (0x12C0) records of model parts (the pieces each model
    is drawn from), stops any fade and registers the cleanup function. Setting the byte D_00306659 to 1 tells the title
    screen to come back to its main menu after the game.
-   Name: worked out from what it does.
+
    How the games differ: File 2 also clears the options record's byte unkB and calls func_1AC0D0 at the end (neither
-   is known yet).
-   Games: File 2 only.
-   Versions: Japanese. */
+   is known yet). */
 void GameTask_Init(void) {
     func_005BA2B0();
     clear_two_scene_state_blocks();
@@ -47,15 +43,12 @@ void GameTask_Init(void) {
     initialize_model_part_record_arena(0x12C0);
     LevelFade_Stop();
     gOptions.unk10[2] = 0;
-    route_session_op_8101D0_or_811BB0(0);
+    Session_Start(0);
     set_callback_slot_cleanup(4, GameTask_Cleanup);
     D_00306659[0] = 1;
     func_1AC0D0();
 }
 
-/* The game task's cleanup function, run when the task ends; it does nothing.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The game task's cleanup function, run when the task ends; it does nothing. */
 void GameTask_Cleanup(void) {
 }

@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | menus > inventory map and files > file_screen_pages_f2.c */
-/* File 2's file pages of the in-game menu: the file reader page (the documents found in the scenario), the file list
-   page, and the virus percentage drawn with them. Places are screen pixels (640 by 448).
-   Games: File 2 only.
-   Versions: Japanese. */
+/* File 2's file pages of the in-game menu: the file reader page (the documents found in the scenario), the special
+   item list page, and the virus percentage drawn with them. Places are screen pixels (640 by 448). */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "inventory_screens_f2.h"
@@ -22,7 +20,7 @@
 #include "capcom/lobby_a.h"
 
 
-extern u8 *D_0023BFB4;
+extern u8 *gFileTexts;
 s32 count_sprites(UiSprite *s);
 void draw_ui_sprites(UiSprite *s, s32 n, u32 color);
 void set_font_square_size(s32 n);
@@ -32,10 +30,7 @@ s32 strlen(void *s);
 
 /* Draws the file reader page, every frame while it is up: the frame, then the open file's icon and text (page step 3),
    or else up to six file titles taken from the scenario's document pack, only the ones found (the game keeps a found
-   mark for each), with the selection bars on the chosen row and the scroll arrows. The menu's page drawing calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   mark for each), with the selection bars on the chosen row and the scroll arrows. The menu's page drawing calls it. */
 void draw_file_reader_page(void) {
     UiSprite s;
     u8 text[256];
@@ -69,7 +64,7 @@ void draw_file_reader_page(void) {
         return;
     }
     if (D_0076A6B8[0] != 0) {
-        p = (s32 *)D_0023BFB4;
+        p = (s32 *)gFileTexts;
         base = (u8 *)p;
         if (p != NULL) {
             set_font_square_size(0x14);
@@ -119,10 +114,7 @@ void draw_file_reader_page(void) {
    player's virus percentage as digit pictures, right-aligned to end near 616 dots across, with the "%" picture after
    it. The percentage is left out while a menu setting (D_00491364, not named yet) is on or the player's status mark
    0x1000 (not named yet) is on, or when one of the four menu pictures (picture slots 0x2600 to 0x2603) is missing.
-   Runs every frame while the item screen is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame while the item screen is up. */
 void Inventory_DrawVirusPercent(void) {
     UiSprite s;
     u8 text[32];
@@ -206,11 +198,8 @@ void Inventory_DrawVirusPercent(void) {
 /* Draws the special item list page (the special items the player has found), every frame while it is up: the frame,
    then either the chosen item's name and description (page step 3) or up to six names of the list from the scroll
    place, with the selection bars and the scroll arrows. Unlike the file reader page (draw_file_reader_page, above) it
-   takes the names and descriptions from the message table (copy_file_title_text, copy_file_description_text). The
-   menu's page drawing calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   takes the names and descriptions from the message table (SpecialItem_CopyNameF2, SpecialItem_CopyDescriptionF2). The
+   menu's page drawing calls it. */
 void draw_special_item_list_page(void) {
     UiSprite s;
     UiSprite *q;
@@ -241,9 +230,9 @@ void draw_special_item_list_page(void) {
         set_font_square_size(0x14);
         set_active_font_packed_rgba(0x80808080);
         set_active_font_cursor_xy(0x8C, 0x6C);
-        draw_text_at_cursor((char *)copy_file_title_text(id));
+        draw_text_at_cursor((char *)SpecialItem_CopyNameF2(id));
         set_active_font_cursor_xy(0x8C, 0x94);
-        draw_text_at_cursor((char *)copy_file_description_text(id));
+        draw_text_at_cursor((char *)SpecialItem_CopyDescriptionF2(id));
     } else {
         /* The list: six names from the scroll place, the bars on the chosen row. */
         if (gUiScreen->entryCount == 0) {
@@ -259,10 +248,10 @@ void draw_special_item_list_page(void) {
             if (k < 6 && i < count) {
                 set_active_font_cursor_xy(0x90, *ys++);
                 if (disabled_feature_query_zero(0x5B) != 0) {
-                    draw_text_at_cursor((char *)copy_file_title_text(i));
+                    draw_text_at_cursor((char *)SpecialItem_CopyNameF2(i));
                 } else {
                     /* match: this place is D_00491166[i]; written by that name the code comes out different */
-                    draw_text_at_cursor((char *)copy_file_title_text(gWorldState.files[i]));
+                    draw_text_at_cursor((char *)SpecialItem_CopyNameF2(gWorldState.files[i]));
                 }
                 if (k == gUiScreen->row) {
                     for (j = 0; j < 3; j++) {

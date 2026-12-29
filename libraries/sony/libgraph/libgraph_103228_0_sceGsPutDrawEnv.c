@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgraph/libgraph_103228.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 extern int scePrintf(const char *, ...);
 
@@ -14,9 +13,7 @@ extern char D_0021A280[];
    this at every screen swap.
    In: `tag`, the settings, whose first number says how long they are. Out: 0 when sent on its way, -1 when the chip's
    data channel never came free.
-   Name: Sony's, from Syphon Filter's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Syphon Filter's decomp. */
 // src: SYPHON src/lib/libgraph/libgraph_103228.c sceGsPutDrawEnv
 int sceGsPutDrawEnv(unsigned long *tag)  {
     unsigned int i = 0;

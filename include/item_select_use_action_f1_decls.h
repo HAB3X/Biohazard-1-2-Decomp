@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > item_select_use_action_f1_decls.h */
+/* FILE 1 ONLY | include > item_select_use_action_f1_decls.h */
 #ifndef ITEM_SELECT_USE_ACTION_F1_DECLS_H
 #define ITEM_SELECT_USE_ACTION_F1_DECLS_H
 

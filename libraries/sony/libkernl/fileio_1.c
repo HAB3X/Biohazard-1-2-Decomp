@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/stdarg_4.h"
 
@@ -98,9 +97,7 @@ void _sceFs_Poff_Intr(void *pkt, void *arg);
    first time any file function is used.
    Out: 0 when ready. -1 when the file service could not be reached. -65,537 (-0x10001) when its first request
    failed.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: SOCOM2 src/lib/sdk/fileio.c sceFsInit
 int sceFsInit(void)  {
 	extern void *rcv_adr[2] __asm__("D_0023EF00");  /* the game's static */

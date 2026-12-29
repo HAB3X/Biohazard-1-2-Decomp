@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define kCopy D_0011D478
 #define setup setup_void_2
@@ -30,9 +29,7 @@ void setup(int number, void *handler);
 
 /* Finds where the console's built-in program keeps its table of request routines. The address differs between console
    models, so it is found by searching. Runs once at start-up.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/initsys.c InitSystemCallTableAddress
 void InitSystemCallTableAddress(void)  {
     int *find;

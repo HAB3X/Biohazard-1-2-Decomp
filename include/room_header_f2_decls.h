@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > room_header_f2_decls.h */
+/* FILE 2 ONLY | include > room_header_f2_decls.h */
 #ifndef ROOM_HEADER_F2_DECLS_H
 #define ROOM_HEADER_F2_DECLS_H
 

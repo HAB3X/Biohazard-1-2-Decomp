@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdring_scan.c */
 /* CRI Sofdec time stamps (SFPTS): finding the one that belongs to a position.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdring.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned int base, unsigned int span);
@@ -16,9 +15,7 @@ int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsig
    Code note: the area's start is taken as h->buf and then indexed; written as &h->buf[index] the compiler adds the
    offset into every load.
    Runs as each picture is decoded while a movie plays (sfmpv_ReadPtsQue).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdring.c SFPTS_ReadPtsQue
 int SFPTS_ReadPtsQue(SfdPly *h, int index, unsigned int pos, SfdItem *out) {
     SfdBufEnt *ents = h->buf;       /* see the code note above */
@@ -43,9 +40,7 @@ int SFPTS_ReadPtsQue(SfdPly *h, int index, unsigned int pos, SfdItem *out) {
 /* Throws away the time stamps that come before the one belonging to a place, and reads that one, which stays in the
    list.
    Runs as each picture is decoded while a movie plays (from SFPTS_ReadPtsQue).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdring.c sfpts_ReadPtsQueSub
 void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned int base, unsigned int span) {
     int skip;
@@ -69,9 +64,7 @@ void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned
 /* Counts how many time stamps in the list stand before the one whose stretch of data holds a given place. The stretch
    may run round the end of the ring. Out: the count, or -1 when none holds it.
    Runs as each picture is decoded while a movie plays (from sfpts_ReadPtsQueSub).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfdring.c sfpts_SearchPtsQue
 int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsigned int span) {
     int size = ring->size;

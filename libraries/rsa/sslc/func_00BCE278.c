@@ -9,8 +9,7 @@
    Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); stack (sk_): SSL-C's growable list
    of pointers; error report a/b/c: a note kept in a list for a developer (no player sees it); a is the library part, b
    the function, c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus that part's
-   number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -40,9 +39,7 @@ typedef struct ssl_st {
 /* Turns the cipher codes received on the line into a list of the cipher choices they stand for, skipping unknown
    codes. Out: the list, or nothing with an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BCE278.c func_00BCE278
 STACK *ssl_bytes_to_cipher_list(SSL *s, unsigned char *p, int num, STACK **skp) {
     SSL_CIPHER *c;

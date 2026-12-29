@@ -23,8 +23,7 @@
      game's exact code.
    - signature: a fingerprint scrambled with a private key; anyone with the public key can check it.
    - starting value (IV): extra bytes mixed into the first block, so the same message scrambles differently each time.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include <string.h>
 #define ERR_FAILED 0x2711
@@ -32,7 +31,7 @@
 #define ERR_NO_ITEM 0x2718
 #define ERR_BAD_ITEM 0x271B
 #define ERR_NO_PARAMS 0x2721
-#define ERR_NO_CTX 0x2722
+#define ERR_NOT_SUPPORTED 0x2722 /* an unknown question, or a record with no work area */
 #define ERR_BAD_KEY_LENGTH 0x2726
 
 typedef struct {
@@ -98,7 +97,7 @@ void *R_rand_get_default(void);
 
 int R_EITEMS_add(void *items, int a, int b, int c, void *value, int d, int e);
 
-int R_EITEMS_find_item(void *items, int a, int b, void **c, ParamValue **value, int d);
+int R_EITEMS_find_item(void *items, int a, int b, int *index, ParamValue **value, int d);
 
 void *PK_METH_rsa_pkcs1(void);
 
@@ -118,9 +117,7 @@ int PK_get_pubkey(void *ctx, unsigned char *out, unsigned int *out_len, unsigned
    any other kind is not used. Out: 0, or an error number.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_digest_init(CryptoCtx *ctx, KeyItem *key) {
     int ret = 0;
     int len;
@@ -153,9 +150,7 @@ end:
    shorter number is moved to the end and the front filled with zeros up to that length. Out: 0, or an error number.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_dh_key_exch_phase_1(CryptoCtx *ctx, unsigned char *out, unsigned int *out_len) {
     unsigned int need;
     int ret;
@@ -164,7 +159,7 @@ int crypto_sslc_dh_key_exch_phase_1(CryptoCtx *ctx, unsigned char *out, unsigned
     int pad;
 
     if (ctx->data == 0) {
-        ret = ERR_NO_CTX;
+        ret = ERR_NOT_SUPPORTED;
     } else {
         ret = PK_phase1(ctx->data, 0);
         if (ret == 0) {
@@ -197,9 +192,7 @@ int crypto_sslc_dh_key_exch_phase_1(CryptoCtx *ctx, unsigned char *out, unsigned
    refused. A shorter secret is filled with leading zeros up to the full length. Out: 0, or an error number.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_dh_key_exch_phase_2(CryptoCtx *ctx, unsigned char *peer, unsigned int len, unsigned char *out,
                                     unsigned int *out_len) {
     unsigned int need;
@@ -209,7 +202,7 @@ int crypto_sslc_dh_key_exch_phase_2(CryptoCtx *ctx, unsigned char *peer, unsigne
     int pad;
 
     if (ctx->data == 0) {
-        ret = ERR_NO_CTX;
+        ret = ERR_NOT_SUPPORTED;
     } else {
         ret = PK_get_info(ctx->data, 0x103, 0, &need);
         if (ret == 0) {
@@ -248,11 +241,9 @@ int crypto_sslc_dh_key_exch_phase_2(CryptoCtx *ctx, unsigned char *peer, unsigne
    out two instructions shorter than the game's.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_rsa_public_encrypt_init(CryptoCtx *ctx, void *params) {
-    void *found = 0;
+    int index = 0;
     ParamValue *value;
     int ret;
 
@@ -261,14 +252,14 @@ int crypto_sslc_rsa_public_encrypt_init(CryptoCtx *ctx, void *params) {
         goto end;
     }
     if (ctx->data == 0) {
-        ret = ERR_NO_CTX;
+        ret = ERR_NOT_SUPPORTED;
         goto end;
     }
     ret = R_EITEMS_add(params, 1, 2, 0, R_rand_get_default(), 0, 0);
     if (ret != 0) {
         goto end;
     }
-    ret = R_EITEMS_find_item(params, 0x10, 0x1001, &found, &value, 0);
+    ret = R_EITEMS_find_item(params, 0x10, 0x1001, &index, &value, 0);
     if (ret != 0) {
         goto end;
     }
@@ -289,11 +280,9 @@ end:
    crypto_sslc_rsa_public_encrypt_init above, which says each step.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_rsa_public_decrypt_init(CryptoCtx *ctx, void *params) {
-    void *found = 0;
+    int index = 0;
     ParamValue *value;
     int ret;
 
@@ -302,14 +291,14 @@ int crypto_sslc_rsa_public_decrypt_init(CryptoCtx *ctx, void *params) {
         goto end;
     }
     if (ctx->data == 0) {
-        ret = ERR_NO_CTX;
+        ret = ERR_NOT_SUPPORTED;
         goto end;
     }
     ret = R_EITEMS_add(params, 1, 2, 0, R_rand_get_default(), 0, 0);
     if (ret != 0) {
         goto end;
     }
-    ret = R_EITEMS_find_item(params, 0x10, 0x1001, &found, &value, 0);
+    ret = R_EITEMS_find_item(params, 0x10, 0x1001, &index, &value, 0);
     if (ret != 0) {
         goto end;
     }
@@ -330,11 +319,9 @@ end:
    crypto_sslc_rsa_public_encrypt_init above, which says each step.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_rsa_private_encrypt_init(CryptoCtx *ctx, void *params) {
-    void *found = 0;
+    int index = 0;
     ParamValue *value;
     int ret;
 
@@ -343,14 +330,14 @@ int crypto_sslc_rsa_private_encrypt_init(CryptoCtx *ctx, void *params) {
         goto end;
     }
     if (ctx->data == 0) {
-        ret = ERR_NO_CTX;
+        ret = ERR_NOT_SUPPORTED;
         goto end;
     }
     ret = R_EITEMS_add(params, 1, 2, 0, R_rand_get_default(), 0, 0);
     if (ret != 0) {
         goto end;
     }
-    ret = R_EITEMS_find_item(params, 0x10, 0x1001, &found, &value, 0);
+    ret = R_EITEMS_find_item(params, 0x10, 0x1001, &index, &value, 0);
     if (ret != 0) {
         goto end;
     }
@@ -371,11 +358,9 @@ end:
    key): the same code as crypto_sslc_rsa_public_encrypt_init above, which says each step.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_rsa_private_decrypt_init(CryptoCtx *ctx, void *params) {
-    void *found = 0;
+    int index = 0;
     ParamValue *value;
     int ret;
 
@@ -384,14 +369,14 @@ int crypto_sslc_rsa_private_decrypt_init(CryptoCtx *ctx, void *params) {
         goto end;
     }
     if (ctx->data == 0) {
-        ret = ERR_NO_CTX;
+        ret = ERR_NOT_SUPPORTED;
         goto end;
     }
     ret = R_EITEMS_add(params, 1, 2, 0, R_rand_get_default(), 0, 0);
     if (ret != 0) {
         goto end;
     }
-    ret = R_EITEMS_find_item(params, 0x10, 0x1001, &found, &value, 0);
+    ret = R_EITEMS_find_item(params, 0x10, 0x1001, &index, &value, 0);
     if (ret != 0) {
         goto end;
     }
@@ -413,9 +398,7 @@ int crypto_sslc_cipher_ctx_init(CryptoCtx *ctx);
 /* Makes the scrambling working record for triple DES (DES three times, with three keys): a 24-byte key and an 8-byte
    starting value. Out: 0, or an error number.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 int crypto_sslc_3des_ctx_init(CryptoCtx *ctx) {
     int ret = crypto_sslc_cipher_ctx_init(ctx);
 
@@ -431,9 +414,7 @@ int crypto_sslc_3des_ctx_init(CryptoCtx *ctx) {
    or an error number.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_cipher_ctx_init(CryptoCtx *ctx) {
     if (ctx->data != 0) {
         EVP_CIPHER_CTX_free(ctx->data);
@@ -454,9 +435,7 @@ int crypto_sslc_cipher_ctx_init(CryptoCtx *ctx) {
    out). Out: 0, or an error number for any other question.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_cipher_get_info(CryptoCtx *ctx, int id, void *out) {
     int ret = 0;
 
@@ -471,7 +450,7 @@ int crypto_sslc_cipher_get_info(CryptoCtx *ctx, int id, void *out) {
     } else if (id == 8) {
         memcpy(out, ((CipherCtx *)ctx->data)->unk88, 8);
     } else {
-        ret = ERR_NO_CTX;
+        ret = ERR_NOT_SUPPORTED;
     }
     return ret;
 }
@@ -481,9 +460,7 @@ int crypto_sslc_cipher_get_info(CryptoCtx *ctx, int id, void *out) {
    record's 8 stored bytes. Out: 0, or an error number for any other setting.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_cipher_set_info(CryptoCtx *ctx, int id, void *in) {
     int ret = 0;
 
@@ -498,7 +475,7 @@ int crypto_sslc_cipher_set_info(CryptoCtx *ctx, int id, void *in) {
     } else if (id == 8) {
         memcpy(((CipherCtx *)ctx->data)->unk88, in, 8);
     } else {
-        ret = ERR_NO_CTX;
+        ret = ERR_NOT_SUPPORTED;
     }
     return ret;
 }
@@ -507,9 +484,7 @@ int crypto_sslc_cipher_set_info(CryptoCtx *ctx, int id, void *in) {
    number.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_des_ctx_init(CryptoCtx *ctx) {
     int ret = crypto_sslc_cipher_ctx_init(ctx);
 
@@ -525,9 +500,7 @@ int crypto_sslc_des_ctx_init(CryptoCtx *ctx) {
    record is a keyed-fingerprint (HMAC) one, so it serves plain and keyed sums alike. Out: 0, or an error number.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_digest_ctx_init(CryptoCtx *ctx) {
     int ret;
 
@@ -549,16 +522,14 @@ int crypto_sslc_digest_ctx_init(CryptoCtx *ctx) {
    question.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_null_cipher_get_info(CryptoCtx *ctx, int id, int *out) {
     int ret = 0;
 
     if (id == 1 || id == 5 || id == 6 || id == 8 || id == 7) {
         *out = 0;
     } else {
-        ret = ERR_NO_CTX;
+        ret = ERR_NOT_SUPPORTED;
     }
     return ret;
 }
@@ -567,14 +538,12 @@ int crypto_sslc_null_cipher_get_info(CryptoCtx *ctx, int id, int *out) {
    with them. Out: 0, or an error number for any other.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_null_cipher_set_info(CryptoCtx *ctx, int id) {
     int ret = 0;
 
     if (id != 1 && id != 5 && id != 6 && id != 8 && id != 7) {
-        ret = ERR_NO_CTX;
+        ret = ERR_NOT_SUPPORTED;
     }
     return ret;
 }
@@ -583,16 +552,14 @@ int crypto_sslc_null_cipher_set_info(CryptoCtx *ctx, int id) {
    question.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 int crypto_sslc_null_key_exch_get_info(CryptoCtx *ctx, int id, int *out) {
     int ret = 0;
 
     if (id == 1) {
         *out = 0;
     } else {
-        ret = ERR_NO_CTX;
+        ret = ERR_NOT_SUPPORTED;
     }
     return ret;
 }

@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libcdvd/sceCdRead.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libcdvd.h"
 
@@ -27,9 +26,7 @@ extern char D_002192E8[];
    In: `lbn`, the number of the first block; `sectors`, how many blocks; `buf`, where to put the data; `mode`, how many
    retries, the spin speed and the block size.
    Out: 1 when the read was started, 0 when the disc is not ready or the drive is busy.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libcdvd/sceCdRead.c sceCdRead
 int sceCdRead(unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode *mode) {
     CdReadCommand *cmd = (CdReadCommand *)_sceCd_ncmdsdata;

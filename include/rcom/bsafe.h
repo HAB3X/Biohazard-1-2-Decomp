@@ -1,7 +1,6 @@
 /* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
    that the code in libraries/rsa shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * The core objects of BSAFE: memory pools, info caches, key and algorithm objects, and the AH object
  * an algorithm object dispatches to. Every function returns a status (0 = success) and its results
@@ -189,8 +188,8 @@ int B_AlgorithmGetInfo(BsafeAlgorithmObj *obj, void **info, struct B_AlgorithmIn
 int B_AlgorithmCheckType(BsafeAlgorithmObj *obj, void *expectedTag);
 int B_AlgorithmCheckTypeAndInitFlag(BsafeAlgorithmObj *obj, void *expectedTag);
 
-int B_AlgorithmEncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, BsafeAlgorithmObj *surrender);
-int B_AlgorithmDecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, BsafeAlgorithmObj *surrender);
+int B_AlgorithmEncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, void *surrender);
+int B_AlgorithmDecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, void *surrender);
 int B_AlgorithmEncryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
                               void *input, unsigned int inputLen, BsafeAlgorithmObj *randomAlg, void *surrender);
 int B_AlgorithmDecryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -233,14 +232,14 @@ int B_SetAlgorithmInfo(BsafeAlgorithmObj *obj, BsafeInfoChooser infoType, void *
 int B_DecryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen,
                    unsigned int maxOutLen, BsafeAlgorithmObj *randomAlg, void *surrender);
 int B_DecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser,
-                  BsafeAlgorithmObj *surrender);
+                  void *surrender);
 int B_DecryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen,
                     unsigned int maxOutLen, void *input, unsigned int inputLen,
                     BsafeAlgorithmObj *randomAlg, void *surrender);
 int B_EncryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen,
                    unsigned int maxOutLen, BsafeAlgorithmObj *randomAlg, void *surrender);
 int B_EncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser,
-                  BsafeAlgorithmObj *surrender);
+                  void *surrender);
 int B_EncryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen,
                     unsigned int maxOutLen, void *input, unsigned int inputLen,
                     BsafeAlgorithmObj *randomAlg, void *surrender);

@@ -40,7 +40,7 @@ typedef struct SaveScreenWork {
     u8 unk44[0xD4 - 0x44];
     s32 x;              /* 0xD4 */
     s32 y;              /* 0xD8 */
-    s32 wide;           /* 0xDC: a failed screen goes on to ask whether to leave */
+    s32 asksToLeave;    /* 0xDC: a failed screen goes on to ask whether to leave */
     s32 cardRemoved;    /* 0xE0: 1 when the card was taken out during a question */
     s32 buf0;           /* 0xE4: 256 bytes */
     s32 buf1;           /* 0xE8: the save image to write */
@@ -52,7 +52,8 @@ typedef struct SaveScreenWork {
 
 /* Steps many save screens end in. */
 #define SAVE_STEP_DONE      0x61    /* counts wait down, then the screen ends */
-#define SAVE_STEP_FAILED    0x62    /* any button ends the screen (the automatic save counts wait down here) */
+#define SAVE_STEP_FAILED    0x62    /* any button ends the screen */
+#define SAVE_STEP_AUTOSAVED SAVE_STEP_FAILED    /* the automatic save: counts wait down, then the screen ends */
 #define SAVE_STEP_ERROR     0x63    /* shows the card's state or error; any button ends the screen */
 
 /* The low byte of an MC_ result: the error a screen keeps. */
@@ -189,7 +190,7 @@ void open_save_screen(s32 mode, s32 kind) {
             break;
         case 1:
         case 2:
-            gSaveScreenWork->wide = 1;
+            gSaveScreenWork->asksToLeave = 1;
             gSaveScreenWork->x = 0x50;
             gSaveScreenWork->y = 0x8C;
             break;
@@ -207,7 +208,7 @@ void open_save_screen(s32 mode, s32 kind) {
         case 1:
         case 2:
         case 5:
-            gSaveScreenWork->wide = 1;
+            gSaveScreenWork->asksToLeave = 1;
             gSaveScreenWork->x = 0x50;
             gSaveScreenWork->y = 0x8C;
             break;
@@ -222,7 +223,7 @@ void open_save_screen(s32 mode, s32 kind) {
         case 1:
         case 2:
         case 5:
-            gSaveScreenWork->wide = 1;
+            gSaveScreenWork->asksToLeave = 1;
             gSaveScreenWork->x = 0x50;
             gSaveScreenWork->y = 0x8C;
             break;
@@ -253,7 +254,7 @@ void open_save_screen(s32 mode, s32 kind) {
             break;
         case 1:
         case 2:
-            gSaveScreenWork->wide = 1;
+            gSaveScreenWork->asksToLeave = 1;
             gSaveScreenWork->x = 0x50;
             gSaveScreenWork->y = 0x8C;
             break;
@@ -379,7 +380,7 @@ s32 run_save_screen(void) {
         if (SaveScreen_Saving(w) == 0) {
         /* match: one copy, reached by goto as in the original */
         save_end:
-            if (w->wide == 0) {
+            if (w->asksToLeave == 0) {
                 hide_save_screen();
                 return 0;
             }
@@ -393,7 +394,7 @@ s32 run_save_screen(void) {
         break;
     case 3:
         if (SaveScreen_Loading(w) == 0) {
-            if (w->wide == 0) {
+            if (w->asksToLeave == 0) {
                 hide_save_screen();
                 return 0;
             }
@@ -1670,7 +1671,7 @@ s32 SaveScreen_AutomaticSave(SaveScreenWork *w) {
         case 0:
             w->msg = CARD_MSG_AUTOSAVED;
             w->error = 0;
-            w->step = SAVE_STEP_FAILED;
+            w->step = SAVE_STEP_AUTOSAVED;
             w->wait = 60;
             gUnsavedChanges[0] = 0;
             break;
@@ -1693,7 +1694,7 @@ s32 SaveScreen_AutomaticSave(SaveScreenWork *w) {
         }
         w->lastPoll = ps2_v_counter;
         break;
-    case SAVE_STEP_FAILED:
+    case SAVE_STEP_AUTOSAVED:
         if (--w->wait == 0) {
             return 0;
         }

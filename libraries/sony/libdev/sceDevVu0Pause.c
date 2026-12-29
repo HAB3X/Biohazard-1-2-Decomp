@@ -5,8 +5,7 @@
    From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in the LICENSE of this library's
    folder): src/sce/libdev/sceDevVu0Reset.c, there named sceDevVu0Reset. libdev's name is sceDevVu0Pause: the code sets
    VU0's force-stop switch.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libdev/libdev_internal.h"
 
 int classify_VU0_status(void);
@@ -16,9 +15,7 @@ int classify_VU0_status(void);
    is now free to use (it was idle, already stopped by force, or is stopped now); 0 when it is held at a "D" (debug) or
    "T" (trace) stop mark, which is left alone.
    Name: worked out from what it does: it is Sony's sceDevVu1Pause (Shadow of Rome's symbol list) with VU0's force-stop
-   switch in place of VU1's. King's Field IV's decomp calls the same bytes sceDevVu0Reset.
-   Games: Both games.
-   Versions: Japanese. */
+   switch in place of VU1's. King's Field IV's decomp calls the same bytes sceDevVu0Reset. */
 // src: KFIV src/sce/libdev/sceDevVu0Reset.c sceDevVu0Reset (King's Field IV's name for the same bytes)
 int sceDevVu0Pause(void) {
     unsigned int s;

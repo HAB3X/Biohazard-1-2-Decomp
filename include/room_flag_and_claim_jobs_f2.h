@@ -33,8 +33,6 @@ extern u16 gOptionsScenario[];
 extern u32 gEventFlags[];
 extern s32 D_00751070[];    /* by number: its event flag */
 extern u32 gVirusMax[];
-extern PlayerRowWord D_47C8E8[];
-extern PlayerRowByte D_47C804[];
 extern u8 D_4912BE[];
 extern u8 gRoomCamerasCurrent[];
 extern s16 gForcedCameraTime[];
@@ -64,7 +62,7 @@ void Claim_RequestOrRelease();
 s32 classify_timed_claim_slot_against_local();
 
 void Job_RollThreeDigitCode(Job *j);
-void Job_RollFlagByDifficulty(Job *j);
+void Job_RollFlagByCharacter(Job *j);
 void Job_HoldCameraForTime(Job *j);
 void Job_SwapRoomModels(Job *j);
 void Job_ClaimSpot(Job *j);

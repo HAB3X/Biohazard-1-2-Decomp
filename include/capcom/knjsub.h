@@ -1,7 +1,6 @@
 #ifndef KNJSUB_H
 #define KNJSUB_H
 
-#include "capcom/structs_3.h"
 #include "capcom/types_6.h"
 
 void KnjInit(u32 type, uintptr_t adrs, u32 disp_max, u32 top_dbp);

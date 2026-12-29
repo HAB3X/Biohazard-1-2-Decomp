@@ -20,10 +20,7 @@
 
 
 /* The same job as Job_WatchRoomCounterWithBurstsA with another set of effects, sounds and event flags (0x105 at 80,
-   0x104 at 0).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   0x104 at 0). */
 void Job_WatchRoomCounterWithBurstsB(BurstJob *j) {
     BurstTail *a = &j->t;
     Vec3 pos = D_006D5DA0;

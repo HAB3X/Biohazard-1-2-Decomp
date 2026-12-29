@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > thanatos > step_tables_f2.c */
-/* The first table selects an action. The following tables select a step within that action.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The first table selects an action. The following tables select a step within that action. */
 #include "thanatos_steps.h"
 
 /* Actions. */

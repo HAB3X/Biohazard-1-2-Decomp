@@ -5,10 +5,7 @@
    (Tex_CreateFromTim2).
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/texconv.c. The functions keep that decomp's names here; a
-   #define gives each the name the game's symbol lists use (Capcom's, from Monster Hunter 1's symbols).
-
-   Games: Both games.
-   Versions: Japanese. */
+   #define gives each the name the game's symbol lists use (Capcom's, from Monster Hunter 1's symbols). */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define Tex_Size flPS2GetTextureSize
 #define Tex_Swizzle flPS2Conv4_8_32
@@ -16,7 +13,6 @@
 #define Tex_Swizzle8Block PageConv8to32
 
 #include "capcom/common_9.h"
-#include "capcom/dma.h"
 #include "capcom/texture.h"
 #include "capcom/heap.h"
 #include "capcom/gs_setup.h"
@@ -78,10 +74,7 @@ s32 *gTexSwizzle4Tbls[4] = {
    the GS uses the smaller ones for far-away surfaces). The palette code (Pal_SetupRec) and the texture set-up
    (flPS2GetTextureInfoFromContext) use it when a texture or palette is made.
 
-   Name: flPS2GetTextureSize, from Monster Hunter 1's symbols; written here by Monster Hunter 2's decomp's name.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: flPS2GetTextureSize, from Monster Hunter 1's symbols; written here by Monster Hunter 2's decomp's name. */
 // src: MH2 0x0017D4A0
 // src: MH1 0x00189F30
 s32 Tex_Size(u32 psm, s32 width, s32 height, s32 levels) {
@@ -115,10 +108,7 @@ s32 Tex_Size(u32 psm, s32 width, s32 height, s32 levels) {
    Swizzles width by height pixels at src into the GS's order at dst: is8Bit 0 for 4-bit pixels, 1 for 8-bit. Answers 0,
    or -1 for any other is8Bit. Runs as a picture loads (Tex_CreateFromTim2).
 
-   Name: flPS2Conv4_8_32, from Monster Hunter 1's symbols; written here by Monster Hunter 2's decomp's name.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: flPS2Conv4_8_32, from Monster Hunter 1's symbols; written here by Monster Hunter 2's decomp's name. */
 // src: MH2 0x0017E1C0
 // src: MH1 0x0018AC90
 s32 Tex_Swizzle(s32 width, s32 height, u8 *src, u8 *dst, s32 is8Bit) {
@@ -139,10 +129,7 @@ s32 Tex_Swizzle(s32 width, s32 height, u8 *src, u8 *dst, s32 is8Bit) {
    order gSwizzle4BlockOrder gives. widthBlocks is the picture's width in blocks, which sets where each row lands.
 
    Called when a picture is turned into the graphics chip's order before it is sent (Tex_Swizzle).
-   Name: PageConv4to32, from Monster Hunter 1's symbols; written here by Monster Hunter 2's decomp's name.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: PageConv4to32, from Monster Hunter 1's symbols; written here by Monster Hunter 2's decomp's name. */
 // src: MH2 0x0017E370
 // src: MH1 0x0018AE40
 void Tex_Swizzle4Block(u8 *block, u8 *dst, s32 widthBlocks) {
@@ -166,9 +153,7 @@ void Tex_Swizzle4Block(u8 *block, u8 *dst, s32 widthBlocks) {
    (gTexSwizzle4Tbls) giving, for every pixel of dst, which pixel of src goes there. widthBlocks sets the distance
    between dst's rows.
    Called by Tex_Swizzle4Block for each piece.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x0017E460
 void Tex_Swizzle4Kernel(u8 *src, u8 *dst, s32 widthBlocks) {
     s32 j;
@@ -210,10 +195,7 @@ void Tex_Swizzle4Kernel(u8 *src, u8 *dst, s32 widthBlocks) {
    gSwizzle8BlockOrder gives. widthBlocks is the picture's width in blocks.
 
    Called when an 8-bit picture is turned into the graphics chip's order.
-   Name: PageConv8to32, from Monster Hunter 1's symbols; written here by Monster Hunter 2's decomp's name.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: PageConv8to32, from Monster Hunter 1's symbols; written here by Monster Hunter 2's decomp's name. */
 // src: MH2 0x0017E6E0
 // src: MH1 0x0018B1B0
 void Tex_Swizzle8Block(u8 *block, u8 *dst, s32 widthBlocks) {

@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > enemies > giant bee > update_f1.c */
-/* The giant bee (enemy type 6), File 1: its update every frame and its set-up when it is placed in a room.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The giant bee (enemy type 6), File 1: its set-up when it is placed in a room. Its update every frame is in
+   giant_bee_update.c. */
 
 #include "giant_bee.h"
 #include "enums/act_giant_bee.h"
@@ -14,11 +12,7 @@
    (action 4, step 0, piece 5); a hidden one waits in its hidden step (action 5); one on a wall or ceiling clings to
    the nearest wall and idles; one on the floor idles; one in the air wanders (action 1, step 11).
 
-   When the game runs it: once, when the bee is placed. In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: once, when the bee is placed. In: t, the bee. Out: nothing. */
 void GiantBee_Init(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
     Vec3 drop;
@@ -30,7 +24,7 @@ void GiantBee_Init(Thing *t) {
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1; /* drawn */
     t->moveScale = 1.0f;
-    /* Its counters not named yet (unkC80, unkCE8, unkCFC, unk551, unkD5A) start at fixed values. */
+    /* Its counters not named yet (unkC80, unkCE8, unkCFC, unkD5A) start at fixed values. */
     t->unkC80 = 0;
     t->motion = -1;
     t->knockDown = 0;
@@ -38,8 +32,8 @@ void GiantBee_Init(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->shadowDef = NULL;
     t->hitShape = D_0023B090[1];
-    t->postureQuat = *D_006F4C98[0]->src;
-    t->quat = t->postureQuat;
+    t->bodySphere = *D_006F4C98[0]->src;
+    t->sphereVec = t->bodySphere;
     t->enemyFlags |= 0x44; /* 0x40: measures distance directly; 4 is not known yet */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
@@ -63,7 +57,7 @@ void GiantBee_Init(Thing *t) {
     }
     bee->lowerHeight = t->floorY;
     t->lookBone = 0x18;
-    t->unk551 = 0x1D;
+    t->aimBone = 0x1D;
     memset(t->prevAct, 0, 4);
     memset(&t->timer0, 0, 8);
     bee->unkD5A = 1;

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > online_lobby_menus_f2_decls.h */
+/* FILE 2 ONLY | include > online_lobby_menus_f2_decls.h */
 #ifndef ONLINE_LOBBY_MENUS_F2_DECLS_H
 #define ONLINE_LOBBY_MENUS_F2_DECLS_H
 

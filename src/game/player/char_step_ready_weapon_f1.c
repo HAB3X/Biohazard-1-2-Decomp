@@ -24,11 +24,9 @@ static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
    item in the hand is dropped from it; the confirm button may start an item use; the run button may start the
    character's own special step; the use-item button with a target in reach starts step 0xA (the aim at it). For
    Alyssa, Mark and Kevin it counts down the delay before a held repeat shot (by character, halved at 30 frames a
-   second). Then forward starts step 5 and back step 6; otherwise it tilts the gun with the aim. Answers 1 when it
-   started another action. The aim check and the break-off steps call it (Char_StepAimCheck, Npc_BreakOffAction4).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   second). Then right starts step 5 and left step 6 (turning); otherwise it tilts the gun with the aim. Answers 1 when
+   it started another action. Char_StepAimCheck and Char_StepAimCheckButton4 call it.
+   Name: from a fan's label list. */
 s32 Char_StepReadyWeapon(DrawObjFull *o) {
     s32 item;
 

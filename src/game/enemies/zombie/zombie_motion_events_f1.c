@@ -4,10 +4,7 @@
 
    When the game runs it: every frame, for the animation playing on the zombie's first track; each event happens
    once, on the frame the animation passes the frame number given. Frames are the animation's own (at normal speed,
-   30 a second).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   30 a second). */
 
 #include "common.h"
 #include "ver.h"
@@ -32,15 +29,13 @@
    - Enemy_PlaySoundAtFrame(frame, t, sound, range, speed): at that frame, sound `sound`, or with range 2 or more
      one of the `range` sounds from it at random. Its footsteps use the sounds picked at the top: sound 0 or 1 on
      dry floor, sound 0xF in water (and 9, 4 or 0x10 for its heavier steps). Sound 0x48 with range 0x10 is one of 16
-     groans, one time in four, when it has a target within 4,000 units.
+     groans; in the idle motions 0x64 to 0x66 it comes one time in four, and only with a target of strong interest
+     (4000).
    - Enemy_SetAttackAtFrame(frame, t, mode, sound, speed): mode 0 makes its blow live from that frame (it can hurt
      what it touches, with that sound); mode 2 ends it.
    - Enemy_PlaySoundAtPointAtFrame plays a sound at one of its bones; Enemy_PlaySoundUnlessHurtAtFrame plays one
      unless it is hurt or down; Enemy_FireShotAtFrame fires a shot; Enemy_StartDoorModelAtFrame makes its door move.
-   Called by Enemy_RunMotionEvents for every zombie (ENEMY_ZOMBIE), each frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Enemy_RunMotionEvents for every zombie (ENEMY_ZOMBIE), each frame. */
 void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
     s32 snd;
     s32 snd2;
@@ -549,7 +544,7 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
     case 0x1A7: /* heavier steps */
         Enemy_PlaySoundAtFrame(0x4C, t, snd2, 0, speed);
         break;
-    case 0x1C2: /* a blow, live between the frames given */
+    case 0x1C2: /* a blow, live from frame 4; its end (frame 2) comes first, so this motion does not end it */
         Enemy_SetAttackAtFrame(4, t, 0, 0x28, speed);
         Enemy_SetAttackAtFrame(2, t, 2, 0, speed);
         break;

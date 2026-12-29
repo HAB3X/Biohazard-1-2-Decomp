@@ -23,10 +23,7 @@ static inline void set_way(DrawObjFull *n, s32 way) {
 
 /* Walks straight to its player, or to a nav point when something is in the way, for 20 frames; stands when there is no
    way.
-   Runs when Npc_StepFollowPlayer calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Npc_StepFollowPlayer calls it. */
 /* match: Coll_IsBlockedOnGrid0 has no prototype here: the original takes its result as a full int. */
 void Npc_FindWayToPlayer(DrawObjFull *o, DrawObjFull *p) {
     Npc *n = (Npc *)o;

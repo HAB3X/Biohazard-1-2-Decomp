@@ -3,8 +3,7 @@
 /* From God Hand's decomp (god-hand-decomp, MIT): src/cod/0035fc88.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/sfxlib.h"
 typedef struct {
@@ -22,9 +21,7 @@ extern Sint8 D_002230C0[];
    D_002230C0), and hands that piece, or nothing, to the depth helper (SFXZ_SetTagInf). Last it marks the record as
    holding tag information (SJ_TAG_SET). Runs while a movie plays, as each picture's tag information is read
    (mwsftag_GetSFXinfFromAinf).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/0035fc88.c SFX_SetTagInf
 void SFX_SetTagInf(TagHn *hn, Sint8 *data, Sint32 len) {
     SjTagRec *rec = &hn->rec;

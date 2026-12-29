@@ -1,6 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > rooms > climb_and_press_jobs_f2.c */
-/* Jobs of File 2 that keep the player busy: climbing at a spot, pressing along, and resetting a counter. */
+/* Jobs of File 2 that keep the player busy: climbing at a spot, pressing along, and counting one off an enemy set. */
 
 #include "common.h"
 #include "enums/character.h"
@@ -8,10 +8,7 @@
 
 /* Has the player climb at a zone that no one else has claimed: he goes to the spot, climbs, and the zone's flag is set.
    Runs as entry 0 of the table that Scr_TriggerRoomModelTurn, Zone_StartInteractionForCharacter and
-   script_op_start_actor_callback read.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Scr_TriggerRoomModelTurnOffline read. */
 void Job_RunClimb(Job *j) {
     ClimbJob *w = (ClimbJob *)j;
     DrawObjFull *me;
@@ -77,7 +74,7 @@ void Job_RunClimb(Job *j) {
     case 4:
         if (me->character == CHARACTER_MARK) {
             if (((ActorF2 *)me)->unkBB4 == 0) {
-                str_play_vol(D_00755920, 60, 1);
+                Text_ShowLines(D_00755920, 60, 1);
             }
             j->step = 8;
             j->unkC = 30;
@@ -134,10 +131,7 @@ void Job_RunClimb(Job *j) {
 
 /* Shows lines one after another, with a sound for each, and waits for the button after every one; then it sets its
    flag.
-   Runs as entry 1 of the table that Job_DispatchC reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 1 of the table that Job_DispatchC reads. */
 void Job_RunPressAlong(Job *j) {
     PressAlongArgs *w = (PressAlongArgs *)j->args;
 
@@ -210,11 +204,8 @@ void Job_RunPressAlong(Job *j) {
 }
 
 /* Shows how many are left of what an enemy set counts and asks whether to count one off.
-   Runs as entry 0 of the table that CollisionProxy_StartJobOnTouch reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Job_AskToResetSetCounter(Job *j) {
+   Runs as entry 0 of the table that CollisionProxy_StartJobOnTouch reads. */
+void Job_AskToStepSetCounter(Job *j) {
     s32 *args = j->args;
     ActorF2 *o = (ActorF2 *)args[1];
     char line[256];
@@ -223,7 +214,7 @@ void Job_AskToResetSetCounter(Job *j) {
     char *a;
     char *b;
 
-    Job_WaitIfPlayerBusy(j, 6, 1);
+    Job_LeaveIfPlayerBusy(j, 6, 1);
     switch (j->step) {
     case 0:
         Camera_ForceRoomCamera(*(u8 *)&args[0], 0xFFFF);
@@ -232,9 +223,9 @@ void Job_AskToResetSetCounter(Job *j) {
         D_004912DA[0] = 0;
         clear_slots_over_limit(0);
         Prompt_StartChoice(j, 1);
-        if (D_0071A05A[o->set].v == 0xFF) {
+        if (gEnemySets[o->set].hiddenStep == 0xFF) {
             j->step = 1;
-        } else if (D_0071A05A[o->set].v == 0) {
+        } else if (gEnemySets[o->set].hiddenStep == 0) {
             j->step = 3;
             j->unkC = 90;
         } else {
@@ -244,7 +235,7 @@ void Job_AskToResetSetCounter(Job *j) {
     case 2:
         Prompt_StepChoice(j, 4, 6);
         display_two_cached_confirmation_strings(1);
-        sprintf(num, D_00751898, D_0071A05A[o->set].v);
+        sprintf(num, D_00751898, gEnemySets[o->set].hiddenStep);
         Text_WidenToDoubleByte(num, wide);
         a = get_interaction_prompt_string(0x25);
         b = get_interaction_prompt_string(0x26);
@@ -330,7 +321,7 @@ void Job_RunStandAtSpot(Job *j) {
             j->step = 3;
             if (me->character == CHARACTER_MARK && j->step == 3) {
                 if (((ActorF2 *)me)->unkBB4 == 0) {
-                    str_play_vol(D_00755920, 60, 1);
+                    Text_ShowLines(D_00755920, 60, 1);
                 }
                 j->step = 5;
             }

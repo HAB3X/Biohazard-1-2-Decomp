@@ -1,5 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
+
+/* From Monster Hunter's decomp. It describes that game; Outbreak's shared Capcom code uses parts of it. */
 /* game_w (0x3F33F0, 0x224 bytes): global game/session state.
  * Offsets from matched code: master (Pl_master_ck, pl_sw_set). */
 #include "capcom/types_4.h"

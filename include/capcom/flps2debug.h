@@ -1,7 +1,6 @@
 #ifndef FLPS2DEBUG_H
 #define FLPS2DEBUG_H
 
-#include "capcom/structs_3.h"
 #include "capcom/types_6.h"
 
 f64 flGetSystemTime();

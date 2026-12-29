@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > enemies_f2.c */
 /* Jobs shared by several enemy types, File 2: tilting and moving by type, hiding by type, bringing an enemy into the
-   room from the room's record, a grab step, and a list of types.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   room from the room's record, a grab step, and a list of types. */
 
 #include "common.h"
 #include "object.h"
@@ -20,7 +17,7 @@
 #include "enums/enemy_type.h"
 #include "enemies_f2_decls.h"
 
-void func_00630E60(Thing *t);
+void Scissortail_TiltAndMove(Thing *t);
 
 void Enemy_StartAction1ByOnline(Thing *t);
 
@@ -28,12 +25,8 @@ void Enemy_StartAction1ByOnline(Thing *t);
 /* Runs the "tilt to the surface and move" function of an enemy that walks on walls: the licker, the giant bee, the
    giant spider or the scissortail. Other types: nothing.
 
-   When the game runs it: once a frame for such an enemy, from File 2 code still in machine code; you see it lean to
-   the wall or ceiling it crawls on.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: online, when another machine sends such an enemy's place and pose (EnemyMsg_ApplyStepAndTilt
+   and its second copy); you see it lean to the wall or ceiling it crawls on. */
 void Enemy_ApplyTiltAndMoveByType(Thing *t) {
     switch (t->kind) {
     case ENEMY_LICKER:
@@ -46,7 +39,7 @@ void Enemy_ApplyTiltAndMoveByType(Thing *t) {
         GiantSpider_ApplyTiltAndMove(t);
         break;
     case ENEMY_SCISSORTAIL:
-        func_00630E60(t);
+        Scissortail_TiltAndMove(t);
         break;
     }
 }
@@ -56,35 +49,31 @@ void Enemy_ApplyTiltAndMoveByType(Thing *t) {
    type 32 7; type 41 (caprado's notes call it the Tyrant) 2; Thanatos 4. Other types are only hidden.
 
    When the game runs it: when the enemies of a room are made (Placement_CreateRoomEnemies), and when an enemy's
-   record says it is in another room (EnemySet_ApplyToEnemy); the enemy is not drawn.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   record says it is in another room (EnemySet_ApplyToEnemy); the enemy is not drawn. */
 void Enemy_HideByType(Thing *o) {
     if (o != NULL) {
         o->visible = 0; /* not drawn */
         switch (o->kind) {
         case ENEMY_ZOMBIE:
-            FIELD(o, u8, 0xC48) = 0x11;
+            o->hiddenStep = 0x11;
             break;
         case ENEMY_ALPHA_HUNTER:
-            FIELD(o, u8, 0xC48) = 1;
+            o->hiddenStep = 1;
             break;
         case ENEMY_LEECHMAN:
-            FIELD(o, u8, 0xC48) = 1;
+            o->hiddenStep = 1;
             break;
         case 0x20:
-            FIELD(o, u8, 0xC48) = 7;
+            o->hiddenStep = 7;
             break;
         case 0x29:
-            FIELD(o, u8, 0xC48) = 2;
+            o->hiddenStep = 2;
             break;
         case ENEMY_THANATOS:
-            FIELD(o, u8, 0xC48) = 4;
+            o->hiddenStep = 4;
             break;
         case 0x2D:
-            FIELD(o, u8, 0xC48) = 1;
+            o->hiddenStep = 1;
             break;
         }
     }
@@ -101,11 +90,7 @@ void Enemy_HideByType(Thing *o) {
         the record is for another room: the enemy is hidden (Enemy_HideByType)
 
    When the game runs it: online, when a message from another machine places an enemy in a room (messages 35, 51 and
-   58, and the moves of enemy sets between rooms); you see the enemy come in.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   58, and the moves of enemy sets between rooms); you see the enemy come in. */
 void EnemySet_ApplyToEnemy(Thing *t, EnemySet *rec) {
     if (t != NULL) {
         if (rec->room == gOptionsRoom[0]) {
@@ -113,7 +98,7 @@ void EnemySet_ApplyToEnemy(Thing *t, EnemySet *rec) {
             t->hp = rec->hp;
             t->posture = rec->posture;
             memset(&t->act[0], 0, 4);
-            memset(&t->unkC[0], 0, 8);
+            memset(&t->timer0, 0, 8);
             switch (t->kind) {
             case ENEMY_ZOMBIE:
                 t->act[0] = 7;
@@ -132,16 +117,16 @@ void EnemySet_ApplyToEnemy(Thing *t, EnemySet *rec) {
                 }
                 break;
             case ENEMY_LEECHMAN:
-                t->unkC2B = 2;
+                t->hiddenStep = 2;
                 break;
             case 32:
-                t->unkC2B = VER(5, 6);
+                t->hiddenStep = 6;
                 break;
             case 41:
-                t->unkC2B = 1;
+                t->hiddenStep = 1;
                 break;
             case ENEMY_THANATOS:
-                t->unkC2B = 2;
+                t->hiddenStep = 2;
                 break;
             case 45:
                 t->act[0] = 7;
@@ -165,21 +150,17 @@ void EnemySet_ApplyToEnemy(Thing *t, EnemySet *rec) {
    see it hold the character.
    In: t, the enemy. Out: nothing. If the character stops being held during pieces 2 to 5, the zombie gives up, goes
    back to moving about (action 1) and clears its "holding" mark (set while a grab lasts; Enemy_HasActionTwoFlag reads
-   it).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   it). */
 void Enemy_RunStepWhileTargetInMotionB0(Thing *t) {
     DrawObjFull *target = t->target;
 
-    t->moveFlags = 0x2C; /* for this frame: nothing can hit it, and two more move marks (not known yet) */
+    t->moveFlags = 0x2C; /* for this frame: nobody pushes it, and two more move marks (not known yet) */
     t->enemyFlags |= 0x2000;
     if (target->motionKind != 0xB0 && t->act[2] > 1 && t->act[2] < 6) {
         Enemy_StartAction1ByOnline(t);
         t->enemyFlags &= ~0x2000;
     } else {
-        D_00726A60[t->act[2]](t);
+        gZombieGrabPieces[t->act[2]](t);
     }
 }
 
@@ -187,11 +168,7 @@ void Enemy_RunStepWhileTargetInMotionB0(Thing *t) {
    number: 4 the rat, 17 the crowd, 34, 37 the low-detail zombie, 46, 53, 54, 57, 58, 60 and 61 the typewriter. What
    the eleven have in common is not known yet.
 
-   When the game runs it: no C code calls it; the game reaches it from code still in machine code.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: when it counts such sets (EnemySets_CountUnlisted). */
 s32 Enemy_IsInListedTypes(u16 idx) {
     s32 r = 0;
 

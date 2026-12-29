@@ -3,8 +3,7 @@
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_mps2.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/svm_2.h"
@@ -38,9 +37,7 @@ Sint32 adxm_SuspendThread(Sint32 tid);
 
 /* Gives the sound library's lock back. When the last of the counted takes lets go, the guard job is put back
    to sleep and the caller returns to its own priority. The count is never left below 0.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_unlock
 void adxm_unlock()  {
     if (--adxm_lock_level == 0) {

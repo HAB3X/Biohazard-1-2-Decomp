@@ -5,10 +5,8 @@
 
 #include "files_background_f1.h"
 
-/* Sets the alpha blend for the item message: mode selects the clamp/test setup, blend (0 to 5) the ALPHA register
-   value.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Sets how a sprite of the menu's background mixes with what is behind it: blend (0 to 5) picks the blend, mode the
+   chip's test settings. */
 static u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
     switch (mode) {
     case 0:
@@ -91,9 +89,7 @@ static u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
 }
 
 /* Writes the TEX0 and TEX1 registers for a picture of width w and height h at texture base tbp, with its
-   palette at cbp, optionally preceded by a texture flush; the log2 sizes are worked out from w and h.
-   Games: File 1 only.
-   Versions: Japanese. */
+   palette at cbp, optionally preceded by a texture flush; the log2 sizes are worked out from w and h. */
 static u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flush, s32 filter) {
     s32 tw;
     s32 th;
@@ -142,9 +138,8 @@ static u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, 
     return p + 4;
 }
 
-/* Writes the drawing packet of an item message sprite from its geometry and returns the end of the packet.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Writes the two corners of a background sprite, and in uv where its texture coordinates are. Returns the end of the
+   packet. */
 static u64 *append_sprite_geometry(u64 *p, s32 *s, void **uv) {
     p[0] = 0x8001 | ((u64)0x64000000 << 32);
     p[1] = 0x535310;
@@ -161,9 +156,7 @@ static u64 *append_sprite_geometry(u64 *p, s32 *s, void **uv) {
 }
 
 /* write_dma_tag: write DMA copy tag.
-   Fills in a DMA header for n quadwords: a cnt tag and a DIRECT command.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Fills in a DMA header for n quadwords: a cnt tag and a DIRECT command. */
 static void write_dma_tag(u32 *p, u32 n) {
     p[0] = n | 0x10000000;
     p[1] = 0;
@@ -172,9 +165,7 @@ static void write_dma_tag(u32 *p, u32 n) {
 }
 
 /* Appends one sprite of the files background to its draw packet: the alpha mode, the texture setup and the textured
-   quad, scaled to the screen width.
-   Games: File 1 only.
-   Versions: Japanese. */
+   quad, scaled to the screen width. */
 static void append_background_sprite(FileBgSprite *spr) {
     FilesBackground *bg;
     FileBgPart *part;
@@ -195,7 +186,7 @@ static void append_background_sprite(FileBgSprite *spr) {
     void **uv;
 
     bg = gFilesBackground;
-    p = (u64 *)bg->unk34;
+    p = (u64 *)bg->cursor;
     part = &D_006FF7C0[spr->part];
     prev = &bg->prev;
     tbp = bg->tbp + part->tbp;
@@ -244,13 +235,12 @@ static void append_background_sprite(FileBgSprite *spr) {
     }
     end = append_sprite_geometry(end, box, uv);
     write_dma_tag((u32 *)tag, (u32)((u8 *)end - (u8 *)body) >> 4);
-    bg->unk34 = (u8 *)end;
+    bg->cursor = (u8 *)end;
     bg->spriteCount++;
 }
 
-/* Writes the scrolling texture coordinates of the item message background.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Writes the scrolling texture coordinates of a highlighted menu piece (the open tab, the cell cursor, the chosen
+   action). */
 static void write_background_scroll_uv(FilesBackground *t, s64 *out) {
     s32 u;
     s32 u2;
@@ -269,10 +259,8 @@ static void write_background_scroll_uv(FilesBackground *t, s64 *out) {
     out[2] = (s64)u2 | ((s64)b << 16);
 }
 
-/* Draws the item message window's three column backgrounds, then the chosen column's highlight, and updates the
-   background's scrolling picture.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Draws the menu's three page tabs (items, special items, files), then the open page's tab highlighted, and moves the
+   highlight's picture on. */
 void draw_screen_tab_strip(void) {
     FileBgSprite spr;
     s32 i;
@@ -293,9 +281,7 @@ void draw_screen_tab_strip(void) {
 }
 
 /* Queues the inventory screen's background sprites: the ECG scrolling strip tinted for the local player's health
-   level, the four player pocket backdrops, the selected slot cursor, any open action menu strip, and the frame.
-   Games: File 1 only.
-   Versions: Japanese. */
+   level, the four player pocket backdrops, the selected slot cursor, any open action menu strip, and the frame. */
 void Menu_DrawItemPagePanels(s32 onlySpark) {
     FileBgSprite spr;
     FileBgSprite *t = D_006FF8F0;
@@ -363,7 +349,7 @@ void Menu_DrawItemPagePanels(s32 onlySpark) {
             spr = D_006FF9F0[0];
             spr.x += D_006FEBB0[slot][0];
             *py += D_006FEBB0[slot][1];
-            if (gUiScreen->itemCursor[player] == 8) {
+            if (gUiScreen->itemCount[player] == 8) {
                 if (gItemSelection[player + 0x55] == 1) {
                     *ph <<= 1;
                 }
@@ -458,9 +444,7 @@ skip_cursor:
 }
 
 /* Keeps spark i of the files background inside its box, x 522 to 580 and y 334 to 392: a spark that reaches an edge is
-   put back on it and turns round on that axis.
-   Games: File 1 only.
-   Versions: Japanese. */
+   put back on it and turns round on that axis. */
 static void bounce_spark_in_box(s32 i) {
     FilesBackground *bg = gFilesBackground;
 
@@ -483,9 +467,7 @@ static void bounce_spark_in_box(s32 i) {
 }
 
 /* Steps the 32 sparks of the files background unless the local player is busy in D_00477974: turns and rescales each
-   spark's step every 16 frames, picks a new drift direction every 64 frames, and bounces each spark inside its box.
-   Games: File 1 only.
-   Versions: Japanese. */
+   spark's step every 16 frames, picks a new drift direction every 64 frames, and bounces each spark inside its box. */
 static void Menu_MoveVirusSparks(void) {
     s32 i;
     FilesBackground *bg = gFilesBackground;
@@ -524,9 +506,7 @@ static void Menu_MoveVirusSparks(void) {
 
 /* Queues the files screen's four background sprites (D_006FFB70) after Menu_MoveVirusSparks, unless
    D_0048C00E is clear or this player's flag 0x1000 is set: the second with the picture for the virus level
-   (D_006FFC10), the third once at each of the first tintSteps sparks, the others as they are.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (D_006FFC10), the third once at each of the first tintSteps sparks, the others as they are. */
 void Menu_DrawVirusPicture(void) {
     FileBgSprite spr;
     FileBgSprite *t;

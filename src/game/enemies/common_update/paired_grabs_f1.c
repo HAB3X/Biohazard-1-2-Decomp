@@ -18,10 +18,7 @@
        the game stores them. Action 1, step 74 (0x4A) is a File 1 step whose use is not known yet.
      - Char_TakeHitByKind(o, N): the grab hurts; N is the row of damage the hit takes (in player.c).
      - "Blend" is how many frames the change from the old pose to the new animation takes. A few grabs pass a negative
-       blend (-8, -32); what that does is not known yet.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+       blend (-8, -32); what that does is not known yet. */
 
 #include "common.h"
 #include "ver.h"
@@ -58,11 +55,7 @@
      7      when the recovery ends, the end (0xFF)
      8, 9   fall dead (animation 0x1043); a computer-run partner drops its items and is dead, a player goes to its
             ending
-     0xFF   the end: one second safe from hits, then standing
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     0xFF   the end: one second safe from hits, then standing */
 void Char_StepPairedGrab3(DrawObjFull *o) {
     CharPairedGrabView *cg = (CharPairedGrabView *)o;
     Thing *partner = NULL;
@@ -70,7 +63,7 @@ void Char_StepPairedGrab3(DrawObjFull *o) {
     CharPairedGrabView *grabber;
     s32 rem;
 
-    /* Every frame: nothing can hit it, and it moves as far as its animation does. */
+    /* Every frame: nobody pushes it, and it moves as far as its animation does. */
     cg->moveFlags |= 0xC;
     cg->hitOffTimer = 0xFF;
     /* A change of animation ordered from outside ends the grab: back to standing. */
@@ -216,7 +209,7 @@ void Char_StepPairedGrab3(DrawObjFull *o) {
     case 8:
         o->act[2]++; /* on to the next piece */
         /* With no health left: fall dead (animation 0x1043). */
-        set_head_node_height_by_mode(o, 0);
+        Char_SetChestHeightByMode(o, 0);
         /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x1043, 0.0f, 10.0f);
@@ -272,11 +265,7 @@ void Char_StepPairedGrab3(DrawObjFull *o) {
      5, 6   tell the enemy it is coming free (signal 4); play the letting-go animation; then the end
      10, 11  the player broke free by pressing buttons (the struggle code puts the grab here): tell the enemy it is
             thrown off (signal 5); play the breaking-free animation; then the end
-     0xFF   the end: one second safe from hits, then standing
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     0xFF   the end: one second safe from hits, then standing */
 void Char_StepPairedGrab8(DrawObjFull *o) {
     CharPairedGrabView *cg = (CharPairedGrabView *)o;
     Thing *partner = NULL;
@@ -284,7 +273,7 @@ void Char_StepPairedGrab8(DrawObjFull *o) {
     CharPairedGrabView *grabber;
     f32 total;
 
-    /* Every frame: nothing can hit it, and it moves as far as its animation does. */
+    /* Every frame: nobody pushes it, and it moves as far as its animation does. */
     cg->moveFlags |= 0xC;
     cg->hitOffTimer = 0xFF;
     /* A change of animation ordered from outside ends the grab: back to standing. */
@@ -463,18 +452,14 @@ void Char_StepPairedGrab8(DrawObjFull *o) {
      5      the player broke free (the struggle code puts the grab here): tell the enemy (signal 4)
      6      let the held animation end
      7, 8   the letting-go animation; then the end
-     0xFF   the end: one second safe from hits, then standing
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     0xFF   the end: one second safe from hits, then standing */
 void Char_StepPairedGrab7(DrawObjFull *o) {
     CharPairedGrabView *cg = (CharPairedGrabView *)o;
     Thing *partner = NULL;
     u8 prevStep = o->act[2];
     CharPairedGrabView *grabber;
 
-    /* Every frame: nothing can hit it, and it moves as far as its animation does. */
+    /* Every frame: nobody pushes it, and it moves as far as its animation does. */
     cg->moveFlags |= 0xC;
     cg->hitOffTimer = 0xFF;
     /* A change of animation ordered from outside ends the grab: back to standing. */
@@ -634,11 +619,7 @@ void Char_StepPairedGrab7(DrawObjFull *o) {
      5      the player broke free (the struggle code puts the grab here): tell the enemy (signal 4)
      6      fall until it reaches the deep water (floor kind 3)
      7, 8   land (animation 0x1048); then dead
-     0xFF   cut short: one second safe from hits, then action 1, step 0x4A
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     0xFF   cut short: one second safe from hits, then action 1, step 0x4A */
 void Char_StepPairedGrab17(DrawObjFull *o) {
     CharPairedGrabView *cg = (CharPairedGrabView *)o;
     Thing *partner = NULL;
@@ -648,7 +629,7 @@ void Char_StepPairedGrab17(DrawObjFull *o) {
     PairedGrabVec3 localOfs;
     f32 floorY;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     cg->moveFlags |= 0x1F;
     cg->hitOffTimer = 0xFF;
@@ -691,7 +672,7 @@ void Char_StepPairedGrab17(DrawObjFull *o) {
         cg->grabTimer = 0;
         cg->grabSignal = 0;
         cg->grabSubFlag = 0;
-        /* Find the enemy that asked for this grab. If there is none, back to standing. */
+        /* Find the enemy that asked for this grab. If there is none, action 1, step 0x4A. */
         grabber = (CharPairedGrabView *)Char_Get(cg->grabReqType, cg->grabReqSlot);
         if (grabber == NULL) {
             o->act[0] = 1;
@@ -821,11 +802,7 @@ void Char_StepPairedGrab17(DrawObjFull *o) {
      5      the player broke free (the struggle code puts the grab here): tell the enemy (signal 4)
      6      fall until it reaches the deep water (floor kind 3)
      7, 8   land (animation 0x1048); then dead
-     0xFF   cut short: one second safe from hits, then standing (or step 0x4A in deep water, floor kind 3)
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     0xFF   cut short: one second safe from hits, then standing (or step 0x4A in deep water, floor kind 3) */
 void Char_StepPairedGrab19(DrawObjFull *o) {
     CharPairedGrabView *cg = (CharPairedGrabView *)o;
     Thing *partner = NULL;
@@ -835,7 +812,7 @@ void Char_StepPairedGrab19(DrawObjFull *o) {
     PairedGrabVec3 localOfs;
     f32 floorY;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     cg->moveFlags |= 0x1F;
     cg->hitOffTimer = 0xFF;
@@ -1033,17 +1010,13 @@ void Char_StepPairedGrab19(DrawObjFull *o) {
      6, 7   the player broke free (the struggle code puts the grab here): tell the enemy it is thrown off (signal 5);
             the breaking-free animation; then the end
      8, 9   tell the enemy (signal 4); fall dead; a computer-run partner is dead, a player goes to its ending
-     0xFF   the end: one second safe from hits, then standing
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     0xFF   the end: one second safe from hits, then standing */
 void Char_StepPairedGrab11(DrawObjFull *o) {
     CharPairedGrabView *cg = (CharPairedGrabView *)o;
     Thing *partner = NULL;
     u8 prevStep = o->act[2];
 
-    /* Every frame: nothing can hit it, and it moves as far as its animation does. */
+    /* Every frame: nobody pushes it, and it moves as far as its animation does. */
     cg->moveFlags |= 0xC;
     cg->hitOffTimer = 0xFF;
     /* A change of animation ordered from outside ends the grab: back to standing. */
@@ -1258,17 +1231,13 @@ void Char_StepPairedGrab11(DrawObjFull *o) {
      5, 6   thrown off (the struggle code puts the grab here): tell the enemy (signal 5); then the end
      7, 8   no health left; tell the enemy (signal 4); fall dead: a computer-run partner is dead, a player goes to its
             ending
-     0xFF   the end: one second safe from hits, then standing
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     0xFF   the end: one second safe from hits, then standing */
 void Char_StepPairedGrab12(DrawObjFull *o) {
     CharPairedGrabView *cg = (CharPairedGrabView *)o;
     Thing *partner = NULL;
     u8 prevStep = o->act[2];
 
-    /* Every frame: nothing can hit it, and it moves as far as its animation does. */
+    /* Every frame: nobody pushes it, and it moves as far as its animation does. */
     cg->moveFlags |= 0xC;
     cg->hitOffTimer = 0xFF;
     /* A change of animation ordered from outside ends the grab: back to standing. */
@@ -1457,23 +1426,20 @@ void Char_StepPairedGrab12(DrawObjFull *o) {
 
    What the player sees: the character is pulled to one point of the enemy's body (bone 29 of its skeleton), turned to
    the opposite of the enemy's heading (half a turn round from the way the enemy faces), and hurt while held. When the
-   enemy lets go it is thrown (animation 0x1042, with sound 0xCB and a dust effect), sinks 16 units over two thirds of a
-   second, and is knocked down.
+   enemy lets go the character comes free (with attack 0xCB), is thrown (animation 0x1042, with a dust effect), sinks 16
+   units over two thirds of a second, and is knocked down.
    When the game runs it: once a frame while the character is held in this grab.
-   In: o, the character. Out: nothing. It always ends knocked down (Char_KnockDown), safe from hits for one second.
+   In: o, the character. Out: nothing. It ends knocked down (Char_KnockDown), safe from hits for one second; with no
+   enemy to be found, or when another animation is ordered, it goes back to standing.
 
    The pieces, in the order the step runs them:
      0      tie the character and the enemy together (signal 1 to the enemy)
      1, 2   pull it to the enemy: two held animations mixed by distance, all of the near one when it stands on the
             enemy, sliding evenly to all of the far one at 150 game units or more
      3, 4   held at the point, hurt, until the enemy lets go (signal 0x63)
-     5, 6   tell the enemy it is coming free (signal 4); the letting-go animation
+     5, 6   tell the enemy it is coming free (signal 4); the letting-go animation, with attack 0xCB
      7, 8   thrown: animation 0x1042, the dust, and the sink
-     0xFF   the end: one second safe from hits, then knocked down
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     0xFF   the end: one second safe from hits, then knocked down */
 void Char_StepPairedGrab18(DrawObjFull *o) {
     CharPairedGrabView *cg = (CharPairedGrabView *)o;
     Thing *partner = NULL;
@@ -1485,7 +1451,7 @@ void Char_StepPairedGrab18(DrawObjFull *o) {
     f32 stepY;
     s16 goalYaw;
 
-    /* Every frame: nothing can hit it, and it moves as far as its animation does. */
+    /* Every frame: nobody pushes it, and it moves as far as its animation does. */
     cg->moveFlags |= 0xC;
     cg->hitOffTimer = 0xFF;
     /* A change of animation ordered from outside ends the grab: back to standing. */
@@ -1622,7 +1588,7 @@ void Char_StepPairedGrab18(DrawObjFull *o) {
         o->rot[1] = partner->rot[1] + 0x8000;
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_006DD5E0[cg->sex * 3 + 2]);
         ((CharPairedGrabView *)o)->contactFlags &= ~1;
-        Sound_StartFromBank((SndOwner *)o, 0xCB, 0);
+        Attack_StartFromList((SndOwner *)o, 0xCB, 0);
         break;
     case 6:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
@@ -1677,18 +1643,14 @@ void Char_StepPairedGrab18(DrawObjFull *o) {
      1, 2   start the first animation, facing the enemy's way
      3, 4   play it to its end
      5, 6   160 units below the floor, the second animation; at its end, step 0x4A
-     0xFF   cut short: one second safe from hits, then standing (or step 0x4A in deep water, floor kind 3)
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     0xFF   cut short: one second safe from hits, then standing (or step 0x4A in deep water, floor kind 3) */
 void Char_StepPairedGrab21(DrawObjFull *o) {
     CharPairedGrabView *cg = (CharPairedGrabView *)o;
     Thing *partner = NULL;
     u8 floorKind = 0;
     u8 prevStep = o->act[2];
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     cg->moveFlags |= 0x1F;
     cg->hitOffTimer = 0xFF;
@@ -1706,9 +1668,8 @@ void Char_StepPairedGrab21(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
-    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end piece
-       (0xFF). (The enemy is found by its place in the enemy table, so the test for no enemy never fires; the original
-       has it too.) */
+    /* After the first frame, check on the enemy. Gone or holding someone else: the end piece (0xFF). (The enemy is
+       found by its place in the enemy table, so the test for no enemy never fires; the original has it too.) */
     if (o->act[2] != 0) {
         partner = &gEnemyPool[gEnemySets[cg->grabEnemySet].obj];
         if (partner == NULL) {
@@ -1831,11 +1792,7 @@ void Char_StepPairedGrab21(DrawObjFull *o) {
      1      start the held animation
      2      wait for signal 0x62; then start the last animation (from frame 1, or 2 at 30 frames a second)
      3      held at the enemy's place until the animation ends; then no health left and dead
-     0xFF   cut short: one second safe from hits, then standing (or step 0x4A in deep water, floor kind 3)
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     0xFF   cut short: one second safe from hits, then standing (or step 0x4A in deep water, floor kind 3) */
 void Char_StepPairedGrab26(DrawObjFull *o) {
     CharPairedGrabView *cg = (CharPairedGrabView *)o;
     Thing *partner = NULL;
@@ -1843,7 +1800,7 @@ void Char_StepPairedGrab26(DrawObjFull *o) {
     u8 prevStep = o->act[2];
     CharPairedGrabView *grabber;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* for this frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     cg->moveFlags |= 0x1F;
     cg->hitOffTimer = 0xFF;
@@ -1886,7 +1843,7 @@ void Char_StepPairedGrab26(DrawObjFull *o) {
         cg->grabTimer = 0;
         cg->grabSignal = 0;
         cg->grabSubFlag = 0;
-        /* Find the enemy that asked for this grab. If there is none, back to standing. */
+        /* Find the enemy that asked for this grab. If there is none, action 1, step 0x4A. */
         grabber = (CharPairedGrabView *)Char_Get(cg->grabReqType, cg->grabReqSlot);
         if (grabber == NULL) {
             o->act[0] = 1;
@@ -1987,11 +1944,7 @@ void Char_StepPairedGrab26(DrawObjFull *o) {
      1, 2   start the held animation and work out where it must stand
      3, 4   eased into place and turned; hurt at each loop, until the enemy lets go (signal 0x63)
      5, 6   tell the enemy it is coming free (signal 4); the letting-go animation; then the end
-     0xFF   the end: one second safe from hits, then standing
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     0xFF   the end: one second safe from hits, then standing */
 void Char_StepPairedGrab6(DrawObjFull *o) {
     CharPairedGrabView *cg = (CharPairedGrabView *)o;
     Thing *partner = NULL;
@@ -1999,7 +1952,7 @@ void Char_StepPairedGrab6(DrawObjFull *o) {
     CharPairedGrabView *grabber;
     PairedGrabVec3 localOfs;
 
-    /* Every frame: nothing can hit it, and it moves as far as its animation does. */
+    /* Every frame: nobody pushes it, and it moves as far as its animation does. */
     cg->moveFlags |= 0xC;
     cg->hitOffTimer = 0xFF;
     /* A change of animation ordered from outside ends the grab: back to standing. */
@@ -2171,11 +2124,7 @@ void Char_StepPairedGrab6(DrawObjFull *o) {
      1, 2   in front or behind (the step keeps which): start that animation
      3, 4   eased into place; hurt at each loop, until the enemy lets go (signal 0x63)
      5      tell the enemy it is coming free (signal 4); then the end
-     0xFF   the end: one second safe from hits, then standing
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+     0xFF   the end: one second safe from hits, then standing */
 void Char_StepPairedGrab23(DrawObjFull *o) {
     CharPairedGrabView *cg = (CharPairedGrabView *)o;
     Thing *partner = NULL;
@@ -2183,7 +2132,7 @@ void Char_StepPairedGrab23(DrawObjFull *o) {
     CharPairedGrabView *grabber;
     PairedGrabVec3 localOfs;
 
-    /* Every frame: nothing can hit it, and it moves as far as its animation does. */
+    /* Every frame: nobody pushes it, and it moves as far as its animation does. */
     cg->moveFlags |= 0xC;
     cg->hitOffTimer = 0xFF;
     /* A change of animation ordered from outside ends the grab: back to standing. */

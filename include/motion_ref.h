@@ -20,8 +20,10 @@ typedef struct {
     u8 unk5;            /* 0x5 */
     u8 unk6;            /* 0x6 */
     u8 pad7;
-    s16 frame1;         /* 0x8: layer 1's (and 2-4's) motion */
-    s16 frame0;         /* 0xA: layer 0's */
+    s16 motion1;        /* 0x8: layer 1's (and 2-4's) motion */
+    s16 motion0;        /* 0xA: layer 0's */
 } MotInfo;              /* 0xC */
+
+extern MotRef gCharSharedMotions[]; /* the characters' shared list of animations, one a row */
 
 #endif

@@ -6,8 +6,8 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    des_decrypt3: three-key triple DES decryption of one block, the keys in reverse order.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB0780.c.
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -15,9 +15,7 @@ extern void des_encrypt2(unsigned long *data, des_key_schedule ks, int enc);
 
 /* Unscrambles one block of triple DES: the three steps of scrambling undone in reverse order.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BB0780.c func_00BB0780
 void des_decrypt3(unsigned long *data, des_key_schedule ks1, des_key_schedule ks2, des_key_schedule ks3) {
     register unsigned long l;

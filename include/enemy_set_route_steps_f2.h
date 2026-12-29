@@ -16,17 +16,6 @@ typedef struct {
     s8 unk18;
 } RouteStepWork;
 
-/* An enemy set, as far as its route. */
-typedef struct {
-    u8 b0;              /* 0x00 */
-    u8 unk1[0x21];
-    s8 room;            /* 0x22 */
-    u8 unk23[0x1D];
-    u8 at;              /* 0x40 */
-    u8 unk41[4];
-    u8 flags45;         /* 0x45 */
-} RouteSetRow;
-
 extern u8 gOptionsHalfRate[];
 extern s8 D_00753180[];    /* the rooms of the route */
 extern u16 gOptionsScenario[];
@@ -36,7 +25,7 @@ void write_record_position_flags(EnemySet *rec, f32 *pos, u8 a, u8 b);
 s8 *Route_FindNodeList(s8 id, s8 *tbl);
 s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
 
-s8 Room_FindRouteStep(s8 from, s8 to, s8 *step, s8 *door);
+s8 Room_FindRouteStep(s8 from, s8 to, s8 *farDoor, s8 *nearDoor);
 s32 EnemySet_StartOnFixedRoute(void *set, RouteStepWork *w);
 
 #endif

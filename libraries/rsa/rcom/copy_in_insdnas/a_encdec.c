@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > a_encdec.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_encdec.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/a_encdec.c
 /* This overlay's C already defines these under their address names. */
@@ -32,11 +31,8 @@ static int _A_FinishEncode(AsnEncodeCtx *ctx);
 /* Unpacks bytes by a template: a list that says which items to expect, in what order, and where to put each. In: the
    template; the bytes; where to put the values. `outVal`, when given, receives the number of bytes used. Out: 0, or
    an error code.
-   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: the disc check installer uses its own copy in rcom_extra_plain_f2.c.
+   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0). */
 int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
                void *values)
 {
@@ -56,11 +52,8 @@ int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned in
 }
 
 /* Unpacks bytes by a template, and on failure also gives the name of the item that failed.
-   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: the disc check installer uses its own copy, func_006BA908, in rcom_extra_plain_f2.c.
+   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0). */
 int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
                 void *values, char **out)
 {
@@ -76,22 +69,19 @@ int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned i
 }
 
 /* Unpacks one item and checks it is of the expected kind. Out: 0 with its contents in `out`, or an error.
-   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: the disc check installer uses its own copy, func_006BA958, in func_00BEAE98_f2.c.
+   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0). */
 int ASN_DecodeAny(unsigned int type, unsigned char *data, unsigned int len, ITEM *out)
 {
-    unsigned int recognized;
+    unsigned int totalLen;
     unsigned int decodedType;
     unsigned int extraCount;
     int status;
 
-    status = _A_DecodeType(&recognized, &decodedType, &extraCount, out, data, len);
+    status = _A_DecodeType(&totalLen, &decodedType, &extraCount, out, data, len);
     if (status != 0)
         return status;
-    if (decodedType != type || recognized == 0)
+    if (decodedType != type || totalLen == 0)
         return BER_ERR_INPUT_DATA;
     return 0;
 }
@@ -99,11 +89,8 @@ int ASN_DecodeAny(unsigned int type, unsigned char *data, unsigned int len, ITEM
 /* Unpacks the item for one template entry, and the entries inside it when it is a container, calling itself for
    those. More data is fetched from the input when the bytes in hand run out. Optional items that are absent are
    skipped. On failure the failing item's name is built up for the caller.
-   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0). */
 int _A_DecodeElement(AsnTemplateEntry *e, void *info, unsigned char *buf,
                      unsigned int len, AsnStream *st, unsigned int *elemLen,
                      AsnElement **items, char **out)
@@ -339,12 +326,9 @@ emit:
 /* Reads one packed item's header: its kind and its length. It gives the total size of header and contents (0 for an
    open-ended container), the kind, how many extra bytes a large kind number took, and where the contents are. Out:
    0, or an error for data that is cut short or wrong.
-   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
-int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned int *extraCount,
+   Not built into the game: the skip list holds this copy back (its bytes differ from the game's).
+   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0). */
+int _A_DecodeType(unsigned int *totalLen, unsigned int *decodedType, unsigned int *extraCount,
                    ITEM *out, unsigned char *data, unsigned int maxlen)
 {
     if (maxlen == 0)
@@ -370,14 +354,14 @@ int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned 
         unsigned int hdrLen;
         out->len = len;
         hdrLen = *extraCount + 2;
-        *recognized = len + hdrLen;
+        *totalLen = len + hdrLen;
         out->data = data + 1;
     } else if (data[0] == 0x80) {
         if ((*decodedType & 0x20) == 0)
             return BER_ERR_INPUT_DATA;
         out->data = data + 1;
         out->len = 0;
-        *recognized = 0;
+        *totalLen = 0;
     } else if (data[0] == 0x81) {
         unsigned int len;
         unsigned int hdrLen;
@@ -386,7 +370,7 @@ int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned 
         len = data[1];
         out->len = len;
         hdrLen = *extraCount + 3;
-        *recognized = len + hdrLen;
+        *totalLen = len + hdrLen;
         out->data = data + 2;
     } else if (data[0] == 0x82) {
         unsigned int len;
@@ -396,7 +380,7 @@ int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned 
         len = (data[1] << 8) | data[2];
         out->len = len;
         hdrLen = *extraCount + 4;
-        *recognized = len + hdrLen;
+        *totalLen = len + hdrLen;
         out->data = data + 3;
     } else if (data[0] == 0x83) {
         unsigned int len;
@@ -406,7 +390,7 @@ int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned 
         len = (data[1] << 16) | (data[2] << 8) | data[3];
         out->len = len;
         hdrLen = *extraCount + 5;
-        *recognized = len + hdrLen;
+        *totalLen = len + hdrLen;
         out->data = data + 4;
     } else if (data[0] == 0x84) {
         unsigned int len;
@@ -416,24 +400,21 @@ int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned 
         len = (data[1] << 24) | (data[2] << 16) | (data[3] << 8) | data[4];
         out->len = len;
         hdrLen = *extraCount + 6;
-        *recognized = len + hdrLen;
+        *totalLen = len + hdrLen;
         out->data = data + 5;
     } else {
         return BER_ERR_INPUT_DATA;
     }
 
-    if (maxlen < *recognized)
+    if (maxlen < *totalLen)
         return BER_ERR_INPUT_LEN;
     return 0;
 }
 
 /* Unpacks an item that arrives in several pieces: calls the reader for its kind once for each piece, fetching more
    input in between, until the pieces add up to the stated length.
-   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0). */
 static int _A_DecodeRecover(unsigned int *elemLen, AsnTemplateEntry *e,
                             AsnElement **items, unsigned char *buf,
                             unsigned int len, AsnStream *st, unsigned int tag,
@@ -506,9 +487,7 @@ static int _A_DecodeRecover(unsigned int *elemLen, AsnTemplateEntry *e,
    entry inside can arrive in pieces. Out: 1 when one can, 0 when not.
    Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 static int _A_DecodePrepare(AsnTemplateEntry *e)
 {
     unsigned int entryFlags;
@@ -535,11 +514,8 @@ static int _A_DecodePrepare(AsnTemplateEntry *e)
 }
 
 /* Sets up a packing job that writes to a given output. Out: 0, or an error when its memory pool cannot be made.
-   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: the disc check installer uses its own copy, func_006BB698, in func_00BEBBD8_f2.c.
+   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0). */
 int ASN_EncodeCtxConstructor(AsnEncodeCtx *ctx, AsnOutStream *stream)
 {
     int status;
@@ -555,15 +531,13 @@ int ASN_EncodeCtxConstructor(AsnEncodeCtx *ctx, AsnOutStream *stream)
 /* Frees a packing job: wipes and frees its working memory and every piece it took.
    Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 void ASN_EncodeCtxDestructor(AsnEncodeCtx *ctx)
 {
     unsigned int i;
 
     if (ctx->buffer != 0) {
-        T_memset(ctx->buffer, 0, ctx->elemSize);
+        T_memset(ctx->buffer, 0, ctx->bufferSize);
         T_free(ctx->buffer);
     }
     for (i = 0; i < ctx->capacity; i++) {
@@ -576,11 +550,8 @@ void ASN_EncodeCtxDestructor(AsnEncodeCtx *ctx)
 
 /* Packs one value into freshly taken memory, in two passes: the first works out the size, the second writes. Out: 0
    with the bytes and their length, or an error.
-   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0). */
 int ASN_EncodeAnyAlloc(unsigned int type, void *data, unsigned int len, unsigned char **out,
                        unsigned int *outLen)
 {
@@ -599,11 +570,8 @@ int ASN_EncodeAnyAlloc(unsigned int type, void *data, unsigned int len, unsigned
 }
 
 /* Packs one value with a large kind number into freshly taken memory, in two passes: size first, then the bytes.
-   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0). */
 int ASN_EncodeAnyExtendedAlloc(unsigned int type, unsigned char *contBytes, void *data, unsigned int len,
                                unsigned char **out, unsigned int *outLen)
 {
@@ -625,9 +593,7 @@ int ASN_EncodeAnyExtendedAlloc(unsigned int type, unsigned char *contBytes, void
    then writes everything to the output. On failure the failing item's name is built up for the caller.
    Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 int _A_EncodeElement(AsnEncodeCtx *ctx, AsnTemplateEntry *e, AsnElement **items,
                      char **out)
 {
@@ -773,9 +739,7 @@ done:
    size needed. Out: 0, or an error when the memory is too small.
    Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 int _A_EncodeType(unsigned char *buf, unsigned int *outLen, unsigned int size,
                    unsigned int type, unsigned char *contBytes, void *data, unsigned int len)
 {
@@ -851,9 +815,7 @@ int _A_EncodeType(unsigned char *buf, unsigned int *outLen, unsigned int size,
    inside has been measured.
    Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 static int _A_EmitHeader(AsnEncodeCtx *ctx, int tag, AsnTemplateEntry *e)
 {
     unsigned char hdr[2];
@@ -878,9 +840,7 @@ static int _A_EmitHeader(AsnEncodeCtx *ctx, int tag, AsnTemplateEntry *e)
 /* Closes an open-ended container by writing the two zero bytes that end it, once only its closing marker is left.
    Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 static int _A_CloseConstructed(AsnEncodeCtx *ctx)
 {
     AsnOutStream *stream;
@@ -897,9 +857,7 @@ static int _A_CloseConstructed(AsnEncodeCtx *ctx)
    the output, and clears the job for reuse. Out: 0, or an error.
    Name: RCOM's own name, from its published source (a_encdec.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 static int _A_FinishEncode(AsnEncodeCtx *ctx)
 {
     unsigned int len;
@@ -912,13 +870,13 @@ static int _A_FinishEncode(AsnEncodeCtx *ctx)
     status = _A_GetElementLen(&len, &idx, ctx->elements);
     if (status != 0)
         return status;
-    if (len > ctx->elemSize) {
+    if (len > ctx->bufferSize) {
         if (ctx->buffer != 0)
-            T_memset(ctx->buffer, 0, ctx->elemSize);
+            T_memset(ctx->buffer, 0, ctx->bufferSize);
         ctx->buffer = T_realloc(ctx->buffer, len);
         if (ctx->buffer == 0)
             return BER_ERR_ALLOC;
-        ctx->elemSize = len;
+        ctx->bufferSize = len;
     }
     _A_ConstructElement(ctx->buffer, &len, len, &idx, ctx->elements,
                         ctx->count - 1);

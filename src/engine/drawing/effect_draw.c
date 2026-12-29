@@ -4,9 +4,7 @@
    own because the original compiled it with no prototype (the line that tells the compiler a function's types) for
    get_pitch_between_points and get_yaw_between_points in sight: Effect_Draw uses their answers as plain whole numbers,
    with no mask, while every caller that sees the prototypes (ingame.c, through angles_between_points.h) masks the
-   16-bit angles they return. So this file must not include that header.
-   Games: Both games.
-   Versions: Japanese. */
+   16-bit angles they return. So this file must not include that header. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "world_state.h"
@@ -41,11 +39,7 @@
 
    Step map: set up the lights, the picture's scrolling and the blend; pick the model part; its colour and materials
    (the surface settings of each picture); work out its matrix (the numbers that place, turn and size it), facing the
-   camera when asked; then draw it.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   camera when asked; then draw it. */
 void Effect_Draw(void *e0) {
     EffDraw *e = e0;
     EffDef *def;

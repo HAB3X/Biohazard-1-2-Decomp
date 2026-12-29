@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > player_46_f2_decls.h */
+/* FILE 2 ONLY | include > player_46_f2_decls.h */
 #ifndef PLAYER_46_F2_DECLS_H
 #define PLAYER_46_F2_DECLS_H
 
@@ -12,6 +12,6 @@ void func_0063CA10(DrawObjFull *o);
 s32 Char_AnswerHitByMotion(DrawObjFull *o);
 
 void Effect_StartScaledAndTinted(s32 id, Mat44 *m, f32 *ofs, s16 life, f32 scale, f32 *tint);
-extern ThingVec4 D_00750AE0; /* {0.7, 0.6, 0.5, 1}: func_00710D60's tint, copied whole */
+extern ThingVec4 D_00750AE0; /* {0.7, 0.6, 0.5, 1}: Enemy_StartEffectAtFrame's tint, copied whole */
 
 #endif

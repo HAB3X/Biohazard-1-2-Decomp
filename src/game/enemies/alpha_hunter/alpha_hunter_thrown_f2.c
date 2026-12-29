@@ -5,8 +5,7 @@
 #include "common.h"
 #include "alpha_hunter_thrown_f2.h"
 
-/* Is thrown to the front or the back by a hit, lands, and gets up or stays down.
-   File 2 only. */
+/* Action 3 (hurt), step 7: a hit throws the hunter to the front or the back; it lands, and gets up or stays down. */
 void AlphaHunter_StepThrown(ActorF2 *o) {
     ActorF2 *who = (ActorF2 *)o->unk11C;
     s16 yaw;
@@ -22,20 +21,20 @@ void AlphaHunter_StepThrown(ActorF2 *o) {
         *(Row4 *)o->prevSphere = *(Row4 *)o->sphere;
         o->act[2]++;
         yaw = Enemy_BearingFromTarget(o, who);
-        if (o->unkB37 != 0) {
+        if (o->hitWhere != 0) {
             o->rot[1] = yaw ^ 0x8000;
             *(f32 *)&o->unkD4 = 5.0f;
             motion = 0xD;
             o->timer1 = 42;
             o->timer2 = 1;
-            o->unkBBB = 1;
+            o->posture = 1;
         } else {
             o->rot[1] = yaw;
             *(f32 *)&o->unkD4 = -5.0f;
             motion = 0xC;
             o->timer1 = 36;
             o->timer2 = 0;
-            o->unkBBB = 2;
+            o->posture = 2;
         }
         o->unkD0 = 0.0f;
         *(f32 *)&o->unkCC = 0.0f;
@@ -47,7 +46,7 @@ void AlphaHunter_StepThrown(ActorF2 *o) {
         *(Row4 *)o->unkC8C = *gHunterPoseSources[0]->pose;
         *(Row4 *)o->sphere = *(Row4 *)o->unkC8C;
         *(Row4 *)o->prevSphere = *(Row4 *)o->sphere;
-        if (o->motionTracks < o->timer1) {
+        if (o->motionFrame < o->timer1) {
             Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         }
         Vec3_Add(o->pos, o->pos, (f32 *)&o->unkCC);
@@ -60,7 +59,7 @@ void AlphaHunter_StepThrown(ActorF2 *o) {
         }
         break;
     case 2: {
-        f32 before = o->motionTracks;
+        f32 before = o->motionFrame;
 
         if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) > 0) {
             if (o->hp > 0) {
@@ -78,7 +77,7 @@ void AlphaHunter_StepThrown(ActorF2 *o) {
                 }
             }
         } else {
-            Row4 frames = D_0071CF40;
+            Row4 frames = gHunterThrownLandings;
             u16 row;
             u16 count;
             u16 i;
@@ -94,11 +93,11 @@ void AlphaHunter_StepThrown(ActorF2 *o) {
             for (i = 0; i < count; i++) {
                 f32 at = frames.v[i + row];
 
-                if (at > before && at <= o->motionTracks) {
+                if (at > before && at <= o->motionFrame) {
                     Effect_Spawn41AtBone((Actor *)o, 3, 5.0f);
                 }
             }
-            if (o->floorKind == 1 && o->motionTracks > 30.0f) {
+            if (o->floorKind == 1 && o->motionFrame > 30.0f) {
                 AlphaHunter_LeanWithFloor(o, (s8)(o->timer2 & 1), 0);
             }
         }
@@ -107,9 +106,9 @@ void AlphaHunter_StepThrown(ActorF2 *o) {
     case 3:
         o->moveFlags = 4;
         if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) > 0) {
-            if (D_0071A074[o->set].v == 1) {
+            if (gEnemySets[o->set].respawn == 1) {
                 AlphaHunter_ChangeAction(o, 4, 4);
-            } else if (o->unkBBB == 1) {
+            } else if (o->posture == 1) {
                 AlphaHunter_ChangeAction(o, 4, 2);
             } else {
                 AlphaHunter_ChangeAction(o, 4, 0);

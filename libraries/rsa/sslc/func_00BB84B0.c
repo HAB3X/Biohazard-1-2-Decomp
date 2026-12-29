@@ -7,8 +7,7 @@
    OBJ_sn2nid: the numeric identifier for a short name.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB84B0.c.
    Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go; object number (NID): SSL-C's own
-   number for one standard name, such as an algorithm or a certificate field. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   number for one standard name, such as an algorithm or a certificate field. Other words: libraries/README.md. */
 
 #include "nethttp/sslc/asn1.h"
 
@@ -53,9 +52,7 @@ extern int sn_cmp(ASN1_OBJECT **ap, ASN1_OBJECT **bp);
 /* Finds a method's number by its short name. Out: the number, or 0.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Nothing in the game calls it; it came with
-   the library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the library. */
 // src: PES6 src/overlays/https/func_00BB84B0.c func_00BB84B0
 int OBJ_sn2nid(char *s) {
     ASN1_OBJECT o;

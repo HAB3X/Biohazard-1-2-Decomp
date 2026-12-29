@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdout.c */
 /* CRI Sofdec video output element: its server step.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdout.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfvom_OutputServer(SfdPly *hn);
@@ -15,9 +14,7 @@ void sfvom_ChkPrepFlg(SfdPly *hn);
    and checks whether it is ready. It does nothing when the movie shows no pictures (setting 5, "has pictures", off).
    Out: what its own work gives back, always 0. The decoder calls it through the stage's table of steps on each round
    while a movie plays.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdout.c SFVOM_ExecServer
 int SFVOM_ExecServer(SfdPly *hn) {
     int result;
@@ -33,9 +30,7 @@ int SFVOM_ExecServer(SfdPly *hn) {
 
 /* Says whether the last picture's time has passed, by the movie clock. When the movie keeps no clock (setting "sync
    mode" 0), the answer is always 1 (yes). sfvom_ChkTermFlg asks it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdout.c sfvom_IsTerm
 int sfvom_IsTerm(SfdPly *hn) {
     if (SFSET_GetCond(hn, SFD_COND_SYNCMODE) == 0) {
@@ -46,10 +41,7 @@ int sfvom_IsTerm(SfdPly *hn) {
 
 /* Says whether the picture-output stage is ready. It has nothing to wait for, so the answer is always 1 (ready).
    sfvom_ChkPrepFlg asks it while a movie gets ready.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in sfd_mps_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdout.c sfvom_IsPrepEnd
 int sfvom_IsPrepEnd(SfdPly *hn) {
     return 1;
@@ -57,9 +49,7 @@ int sfvom_IsPrepEnd(SfdPly *hn) {
 
 /* The picture-output stage's own work in a round. There is none, since the movie player fetches each picture itself
    (SFVOM_GetRead). Out: always 0. SFVOM_ExecServer calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdout.c sfvom_OutputServer
 int sfvom_OutputServer(SfdPly *hn) {
     return 0;
@@ -67,9 +57,7 @@ int sfvom_OutputServer(SfdPly *hn) {
 
 /* The picture-output stage's "make" step. It has nothing to set up. Out: always 0. The decoder calls it through the
    stage's table of steps when a movie player is made.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdout.c SFVOM_Create
 int SFVOM_Create(void) {
     return 0;

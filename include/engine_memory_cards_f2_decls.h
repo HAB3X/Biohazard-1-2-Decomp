@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > engine_memory_cards_f2_decls.h */
+/* FILE 2 ONLY | include > engine_memory_cards_f2_decls.h */
 #ifndef ENGINE_MEMORY_CARDS_F2_DECLS_H
 #define ENGINE_MEMORY_CARDS_F2_DECLS_H
 

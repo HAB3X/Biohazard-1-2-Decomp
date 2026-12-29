@@ -3,10 +3,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
-   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "common.h"
 #include "object.h"
@@ -33,10 +30,7 @@ void GammaHunter_ChooseAction(Thing *o);
    is refilled and the other players' machines are told (message 8, online). Its set's restart timer is turned off
    (0xFF), its knock-down count reset and its set no longer marked down or dead. When the motion ends it chooses its
    next action.
-   Runs every frame it is in action 4, step 7; you see it rise again.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4, step 7; you see it rise again. */
 void GammaHunter_GetUpLastStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -60,10 +54,7 @@ void GammaHunter_GetUpLastStep(Thing *t) {
 
 /* Starts action 1 (moving about) at step 0, a pause, or step 1, walking its route. When it was pausing, it walks on
    with a chance of 7 in 10 in water (3 in 10 it pauses again) and 9 in 10 on land; otherwise it pauses.
-   Called when it loses interest in its target or a wait runs out; you see it wander off.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called when it loses interest in its target or a wait runs out; you see it wander off. */
 void GammaHunter_StartMoving(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -96,10 +87,7 @@ void GammaHunter_StartMoving(Thing *t) {
 /* Picks at random (a coin toss: random_number(1) & 1) which of its two motion variants a step will use, in action 1
    steps 0, 2 and 6, and action 3 step 0.
    Called by GammaHunter_SetStepTimers whenever a step starts; you see it turn left or right, or flinch one way or the
-   other.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   other. */
 void GammaHunter_RollVariant(DrawObjFull *o) {
     if (o->act[0] == GAMMA_HUNTER_ACT_MOVE) {
         switch (o->act[1]) {

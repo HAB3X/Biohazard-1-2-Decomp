@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/usbkb/func_00223DB8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 extern const unsigned short Keycode_table_101[2][256],Keycode_table_106[2][256],Keycode_table_106_KANA[2][256];
 extern int scePrintf(const char *,...);
 extern unsigned short cnv_keypad(unsigned char,unsigned char);
@@ -13,9 +12,8 @@ extern unsigned short cnv_keypad(unsigned char,unsigned char);
    when the keyboard is set to give characters. In: `type`, the keyboard layout (0 the 101-key table, 1 the 106-key
    table, 2 the 106-key kana table); `mods`, which of Shift, Ctrl and so on are held; `locks`, the lock lights (1 Num
    Lock, 2 Caps Lock); `key`, the raw number. Out: the character. A number-pad key comes back with 0x4000 added
-   (cnv_keypad), a key with no character as its raw number with 0x8000 added. Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   (cnv_keypad), a key with no character as its raw number with 0x8000 added. Name: from Monster Hunter's symbol
+   table. */
 // src: SYPHON src/lib/usbkb/func_00223DB8.c sceUsbKbCnvRawCode
 unsigned short sceUsbKbCnvRawCode(int type,int mods,int locks,unsigned short key) {
  int shift;

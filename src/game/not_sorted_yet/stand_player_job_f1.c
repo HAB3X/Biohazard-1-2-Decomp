@@ -1,7 +1,6 @@
 /* FILE 1 ONLY | game > not sorted yet > stand_player_job_f1.c */
-/* File 1's Below Freezing Point room job that stands our player at a set place for a moment, then sets an event flag.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* File 1's Below Freezing Point room job that stands our player at a set place for a moment, then sets an event
+   flag. */
 
 #include "common.h"
 #include "object.h"
@@ -31,10 +30,7 @@ void Job_Clear(Job *job);
 
 /* Below Freezing Point (job 2 of its list, D_006D65A0): makes our player stand at one of the set places (D_006D6660,
    picked by args[2]) facing its way (reaction 0x16, 22), waits 60 frames (2 seconds), or 30 frames (1 second) in room
-   0x13 (room 19 of Below Freezing Point), then sets event flag args[1] and ends.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   0x13 (room 19 of Below Freezing Point), then sets event flag args[1] and ends. */
 void Job_StandPlayerThenSetFlag(Job *job) {
     PoseJob *wait = (PoseJob *)job;
     DrawObjFull *o;

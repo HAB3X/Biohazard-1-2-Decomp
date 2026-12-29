@@ -3,8 +3,7 @@
 /* netdnas: attaches a data string to the newest error. Adapted from SSLeay 0.9.0b, crypto/err/err.c
    (ERR_set_error_data). licence: ssleay (see THIRD_PARTY.md)
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -71,9 +70,7 @@
    the same steps.
    @bug: when the newest error is in place 0, the text goes to the last place while its mark goes to place 0, so the two
    do not match (SSLeay does the same).
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00BB39C0.c func_00BB39C0
 void func_006E3E88(char *data, int flags) {
     ERR_STATE *state = func_006E3CB0();

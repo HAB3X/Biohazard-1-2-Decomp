@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    EVP_EncodeFinal: encodes the bytes still held, with a newline, and ends the string.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2C70.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -16,9 +15,7 @@ extern int EVP_EncodeBlock(unsigned char *t, unsigned char *f, int dlen);
 /* Finishes turning bytes into base-64 text: writes out the last part line with its "=" filling.
    Name: from Monster Hunter 1's symbols (the same library).
    Used to scramble or fingerprint the data of the game's HTTPS link. Nothing in the game calls it; it came with the
-   library.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   library. */
 // src: PES6 src/overlays/https/func_00BB2C70.c func_00BB2C70
 void EVP_EncodeFinal(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl) {
     unsigned int ret = 0;

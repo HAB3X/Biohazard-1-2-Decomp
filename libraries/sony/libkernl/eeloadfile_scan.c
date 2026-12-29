@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > eeloadfile_scan.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/eeloadfile.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/sif.h"
 #include "sdk/sifdev.h"
@@ -13,7 +11,7 @@
 #include "cri/string_2.h"
 /* The driver loader's numbers: its service number on the second processor, its requests, the room for a file name and
    for the driver's text (252 bytes each), and the answers for "could not connect", "the request failed" and "wrong
-   loader version". Every answer the loader sends back is 8 bytes: two whole numbers (the result and the driver's own
+   loader version". The answer to a load or stop request is 8 bytes: two whole numbers (the result and the driver's own
    answer). */
 #define LF_SERVER 0x80000006
 #define LF_LOAD_MODULE_BUFFER 6
@@ -68,9 +66,7 @@ extern LfVersion _lfversion;
 
 /* Connects to the driver loader on the second processor, the first time it is needed. Out: 0 when connected, a
    negative number on failure. Every loader request in eeloadfile.c and this file calls it first.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _lf_bind
 int _lf_bind(void)  {
     int i;
@@ -102,11 +98,9 @@ int _lf_version(void);
 /* Does the work of sceSifLoadModuleBuffer: asks the driver loader to start a driver from a copy in the second
    processor's memory.
    In: `addr`, the copy; `arglen`, `args`, text for the driver; `modres`, where to report what its start-up returned.
-   Out: the driver's number, or a negative number. sceSifLoadModuleBuffer, sceSifLoadStartModuleBuffer and
-   sceSifLoadFileReset call it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Out: the driver's number, or a negative number. sceSifLoadModuleBuffer and sceSifLoadStartModuleBuffer
+   call it.
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadModuleBuffer
 int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modres)  {
     int result;
@@ -144,9 +138,7 @@ int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modre
    In: `modid`, the driver's number; `arglen`, `args`, text handed to the driver's own stop code; `modres`, where to
    report what that code returned. Out: the loader's answer, or a negative number. The game calls it to unload a
    driver it no longer needs (network_modules.c, settings_files.c).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifStopModule
 int sceSifStopModule(int modid, int arglen, const char *args, int *modres)  {
     int result;
@@ -182,11 +174,9 @@ int sceSifStopModule(int modid, int arglen, const char *args, int *modres)  {
 
 /* Does the work of sceSifLoadModule: asks the driver loader to read a driver from a file and start it.
    In: `path`, the file; `arglen`, `args`, text for the driver; `modres`, where to report what its start-up returned;
-   `cmd`, which loader request to use. Out: the driver's number, or a negative number. sceSifLoadModule,
-   sceSifLoadStartModule and sceSifLoadStartModuleBuffer call it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   `cmd`, which loader request to use. Out: the driver's number, or a negative number. sceSifLoadModule and
+   sceSifLoadStartModule call it.
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadModule
 int _sceSifLoadModule(const char *path, int arglen, const char *args, int *modres, int cmd)  {
     int result;

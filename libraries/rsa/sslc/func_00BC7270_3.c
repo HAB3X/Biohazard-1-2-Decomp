@@ -7,8 +7,7 @@
    TLSv1_client_method: the TLS 1 client method, built from the base method on first use.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC7270.c.
    Words: SSL, TLS, handshake: the agreed way two computers set up a scrambled link; the opening exchange of keys and
-   certificates is the handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   certificates is the handshake. SSL 2, SSL 3 and TLS 1 are its versions. Other words: libraries/README.md. */
 
 #include "http/client_method.h"
 
@@ -30,9 +29,7 @@ extern SSL_METHOD *tls1_get_client_method(int version);
    use.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by ssl23_get_client_method,
-   tls1_get_client_method and 1 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   tls1_get_client_method and 1 more. */
 // src: PES6 src/overlays/https/func_00BC7270.c func_00BC7270
 SSL_METHOD *TLSv1_client_method(void) {
     if (D_007199B8) {

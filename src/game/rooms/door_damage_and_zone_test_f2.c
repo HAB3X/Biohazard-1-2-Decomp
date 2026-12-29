@@ -11,12 +11,9 @@ static inline s32 Flags_HasBit(u32 word, s32 bit) {
     return word & bit;
 }
 
-/* Takes damage off a door, or off one of the other things that can break: a door that is through opens, with its
-   effect, when it is in the room that is shown.
-   Runs when Door_DamageAndTellOthers, Net_RecvRoomMessage and RoomSwitches_BroadcastChanges call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Takes damage off a door, or off one of the other things that can break. Every hit on a door in the room that is shown
+   starts an effect; a door whose health runs out opens.
+   Runs when Door_DamageAndTellOthers, Net_RecvRoomMessage and RoomSwitches_BroadcastChanges call it. */
 void Door_TakeDamage(u8 room, u8 slot, s32 amount) {
     DoorZoneModels *z;
 
@@ -41,14 +38,14 @@ void Door_TakeDamage(u8 room, u8 slot, s32 amount) {
             D_47972B[slot].v = 1;
         }
         if (Flags_HasBit(D_0048AFB4[room].broken, bit)) {
-            D_004776E0[room][slot] = 0;
+            gRoomCountersF2[room][slot] = 0;
             D_47972B[slot].v = 0;
             gDoorBroken[slot].v = 0;
             return;
         }
-        D_004776E0[room][slot] = D_004776E0[room][slot] - amount;
-        if (D_004776E0[room][slot] <= 0) {
-            D_004776E0[room][slot] = 500;
+        gRoomCountersF2[room][slot] = gRoomCountersF2[room][slot] - amount;
+        if (gRoomCountersF2[room][slot] <= 0) {
+            gRoomCountersF2[room][slot] = 500;
             if (room == gOptionsRoom[0]) {
                 D_47972B[slot].v = 0;
                 gDoorBroken[slot].v = 0;
@@ -58,19 +55,16 @@ void Door_TakeDamage(u8 room, u8 slot, s32 amount) {
             FlagWord_Clear(room, slot, 3);
         }
     } else {
-        D_004776E0[room][slot] = D_004776E0[room][slot] - amount;
-        if (D_004776E0[room][slot] < 0) {
-            D_004776E0[room][slot] = 0;
+        gRoomCountersF2[room][slot] = gRoomCountersF2[room][slot] - amount;
+        if (gRoomCountersF2[room][slot] < 0) {
+            gRoomCountersF2[room][slot] = 0;
         }
     }
 }
 
 /* Whether a zone has a point in it for this character: each kind of zone has a test of its own, such as whom it is for,
    whether its door is closed, or what is held.
-   Runs when Zone_Trigger calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Zone_Trigger calls it. */
 s32 Zone_ContainsCharacter(ActorF2 *o, DoorZoneModels *z, Vec3 *at, f32 height) {
     s32 p[2];
     s32 q[2];
@@ -142,10 +136,7 @@ s32 Zone_ContainsCharacter(ActorF2 *o, DoorZoneModels *z, Vec3 *at, f32 height) 
 }
 
 /* Where the lines between the opposite corners of a zone cross, at the zone's height.
-   Runs when Zone_StartWalkThrough calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Zone_StartWalkThrough calls it. */
 void Zone_GetCentre(s32 (*in)[2], f32 *out) {
     f32 cross[4];
     f32 p[4][3];

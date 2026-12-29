@@ -14,7 +14,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
 DrawObjFull *Char_GetLinked(DrawObjFull *o);
 #ifdef VERSION_F2
-void Job_SendOwnKind3ToStep7(void *o); /* File 2's copy of the routine above */
+void Job_SendOwnKind3ToStep7(void *o); /* File 2's own Job_SendKind3ToStep7 */
 #endif
 typedef struct {
     s8 active;

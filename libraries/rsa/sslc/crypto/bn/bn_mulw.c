@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bn > bn_mulw.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bn_mulw.c).
    The word-level multiply, multiply-and-add and square loops the big number code is built on.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* crypto/bn/bn_mulw.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -70,7 +69,6 @@
 #ifdef BN_LLONG
 
 /* match: the library builds without a double-word type */
-/* Outbreak's name for bn_div64 */
 // src: OPENBN ref/sslc-2.1.0/crypto/bn/bn_mulw.c bn_mul_add_words
 BN_ULONG bn_mul_add_words(rp,ap,num,w)
 BN_ULONG *rp,*ap;

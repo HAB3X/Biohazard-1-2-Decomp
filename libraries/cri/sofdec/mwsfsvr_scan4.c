@@ -1,22 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsvr_scan4.c */
-/* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* CRI Sofdec server: a player's turn of the decoding job, and starting its streams. From Digimon World 4's decomp
+   (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
+   The words these comments use are explained in libraries/README.md. */
 
-#define MWSFSEE_ChkSupply func_0015F7F8
-#define mwlSfdExecDecSvrPlaying func_00163930
-#define mwply_UpdateStat func_00163628
-#define mwsfd_CheckFsErr func_00163A30
-#ifdef VERSION_F2   /* File 2's names for these */
-#define func_00163628 mwlSfdExecDecSvrPrep
-#endif
-#ifdef VERSION_F2   /* File 2's names for these */
-#define func_00163930 mwlSfdExecDecSvrPlaying
-#endif
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -30,12 +17,8 @@
 #include "cri/lsc.h"
 #include "cri/svm.h"
 #include "libc/newlib_stdio.h"
-#ifdef VERSION_F2   /* File 2's names for these */
-#define func_00163A30 mwsfd_CheckFsErr
-#define func_0015F7F8 MWSFSEE_ChkSupply
-#endif
 
-void mwply_UpdateStat(MwsfdPly *ply);
+void mwlSfdExecDecSvrPrep(MwsfdPly *ply);
 
 void mwlSfdExecDecSvrPlaying(MwsfdPly *ply);
 
@@ -45,14 +28,12 @@ void mwsfd_CheckFsErr(MwsfdPly *ply);
    it can (mwlSfdExecDecSvrPrep); while playing (state 2) it watches for the end (mwlSfdExecDecSvrPlaying); stopped (0),
    ended (3) and failed (4) need nothing. Then, whatever the state, it checks for disc errors and keeps the decoder fed.
    Out: always 0. mwsfd_ExecSvrHndl calls it on each round while a movie plays.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsvr.c mwSfdExecDecSvrHndl
 int mwSfdExecDecSvrHndl(MwsfdPly *ply)  {
     switch (ply->stat) {
     case 1:
-        mwply_UpdateStat(ply);
+        mwlSfdExecDecSvrPrep(ply);
         break;
     case 2:
         mwlSfdExecDecSvrPlaying(ply);
@@ -84,9 +65,7 @@ int mwsfsvr_StartStream(MwsfdPly *ply);
    decoder to join it to the end, reporting an error if the decoder refuses. Last it lifts the sound-track player's
    pause too, unless the game asked for one. mwsfsvr_StartPlayback calls it for a player that has an add-on sound-track
    player.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsvr.c mwply_CheckPreparedSst (the same bytes as this function, under the donor's name)
 void mwsfsvr_SyncStartSst(MwsfdPly *ply) {
     MwsfdSst *sst = &ply->sst;
@@ -116,9 +95,7 @@ void mwsfsvr_SyncStartSst(MwsfdPly *ply) {
    and "E211141 MWSTM_ReqStart: can't start" is reported with the file's name; but MWSTM_ReqStart always answers 1 in
    this version, so that branch never runs. mwlSfdExecDecSvrPrep calls it when the game has asked for a file to be
    played.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsvr.c mwsfsvr_StartStm (the same bytes as this function, under the donor's name)
 int mwsfsvr_StartStream(MwsfdPly *ply) {
     SfdSj *sj;
@@ -152,9 +129,7 @@ void mwsfsvr_StartPlayback(MwsfdPly *ply);
    (state 2) when the decoder is playing (decoder state 4) or has already ended (decoder state 6): a movie that ends
    while still getting ready also passes through playing, where mwlSfdExecDecSvrPlaying marks it ended.
    mwSfdExecDecSvrHndl calls it on each round while the player gets ready.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00348d58.c mwlSfdExecDecSvrPrep
 void mwlSfdExecDecSvrPrep(MwsfdPly *ply) {
     int pending = ply->stmReq;

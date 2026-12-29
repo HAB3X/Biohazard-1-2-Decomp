@@ -3,8 +3,7 @@
 /* From Kingdom Hearts' decomp (ShayVD/kh1-decomp, MIT; its licence is in the LICENSE of this library's folder): src/sdk/libc/mallocr.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. Its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libc/reent_3.h"
 #define INTERNAL_SIZE_T size_t
@@ -85,9 +84,7 @@ extern struct mallinfo __malloc_current_mallinfo;
    for a request. In: the library's working record; `nb`, the size needed. Nothing is returned; the caller looks at the
    top again.
    Name: newlib's own name, as Kingdom Hearts' decomp has it. _malloc_r calls it when the pool has no free block big
-   enough.
-   Games: Both games.
-   Versions: Japanese. */
+   enough. */
 // src: KH1 src/sdk/libc/mallocr.c malloc_extend_top
 void malloc_extend_top(RARG INTERNAL_SIZE_T nb)  {
     /* sbrk is the system call that hands the pool more memory at the end of what it already has. */

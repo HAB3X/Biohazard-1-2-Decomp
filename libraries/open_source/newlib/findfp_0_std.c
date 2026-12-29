@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/findfp.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
@@ -14,9 +13,7 @@ void std(FILE *, int, int, struct _reent *);
 
 /* Sets one of the C library's standard files to its starting state: empty, with the given mode and file number, and
    the library's own read, write, seek and close functions. In: `ptr`, the file record; `flags`, the mode; `file`, the
-   file number; `data`, the library's working record.
-   Games: Both games.
-   Versions: Japanese. */
+   file number; `data`, the library's working record. */
 // src: DW4 src/newlib/findfp.c std
 void std(FILE *ptr, int flags, int file, struct _reent *data)  {
     ptr->_p = 0;

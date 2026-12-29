@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > menu_run_pick_up_question_f1_decls.h */
+/* FILE 1 ONLY | include > menu_run_pick_up_question_f1_decls.h */
 #ifndef MENU_RUN_PICK_UP_QUESTION_F1_DECLS_H
 #define MENU_RUN_PICK_UP_QUESTION_F1_DECLS_H
 

@@ -7,10 +7,7 @@
 #include "giant_spider_start_f2.h"
 
 /* Sets up a giant spider: its shapes, the wall it is on, and its first step, or its death when its set was dead.
-   Runs as entry 0 of the table that GiantSpider_UpdateF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that GiantSpider_UpdateF2 reads. */
 void GiantSpider_StartF2(ActorF2 *o) {
     WallSpider *s = (WallSpider *)o;
     u8 kind;

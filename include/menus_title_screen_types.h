@@ -85,7 +85,7 @@ typedef struct {
     s8 state;           /* 0x04 */
     s8 sel;             /* 0x05: the step inside the state (on a question, the answer picked) */
     s8 sub;             /* 0x06: on the scenario wheel, which way it turns: 0 to the next, 1 to the one before */
-    s8 unk7;            /* 0x07 */
+    s8 wrapped;         /* 0x07: the character wheel: an entry is on its way round the end */
     u16 held;           /* 0x08 */
     u16 pressed;        /* 0x0A */
     u16 nav;            /* 0x0C: pressed or repeating */
@@ -93,7 +93,7 @@ typedef struct {
     s32 timer;          /* 0x10 */
     u8 unk14[0xC];
     s32 timer2;         /* 0x20 */
-    s32 unk24;          /* 0x24: 1 once the player backs out of the step */
+    s32 cancelled;      /* 0x24: 1 once the player backs out of the step */
     s32 shown[35];      /* 0x28 */
     s32 unkB4;
     s32 file[35];       /* 0xB8: the save files listed (-1: none) */
@@ -170,7 +170,7 @@ typedef struct {
 #endif
     s32 scroll;         /* 0x83A8: item list scroll (File 2: 0x8574) */
     s32 eventsFoundPercent[35];    /* 0x83AC: per file, the percentage of its events found */
-    u8 costumeSlotUsed[35][8]; /* 0x8438: per file, which of its eight costume slots hold anything */
+    u8 recordUsed[35][8]; /* 0x8438: per file, which of its eight saved records hold anything */
     s32 titleCursor;    /* 0x8550: the title cursor, kept while the lists are rebuilt */
     s32 bootFlags;      /* 0x8554: gBootInfo.flags, kept while the lists are rebuilt */
     s32 movieTimer;     /* 0x8558 */
@@ -252,10 +252,10 @@ typedef struct {
     u8 unk13C[0x188 - 0x13C];
 #ifdef VERSION_F2
     u8 f2_unk188[0x198 - 0x190];    /* File 2's offsets from here */
-    s32 hits0;                      /* 0x198: Records_GetClearRate(0), here func_350660 */
-    s32 hits1;                      /* 0x19C: the same for 1 */
-    s32 perShot0;                   /* 0x1A0: Records_GetAverageVirusPercent(0), here func_350B80 */
-    s32 perShot1;                   /* 0x1A4: the same for 1 */
+    s32 clearRate0;                 /* 0x198: Records_GetClearRate(0), here func_350660 */
+    s32 clearRate1;                 /* 0x19C: the same for 1 */
+    s32 averageVirus0;              /* 0x1A0: Records_GetAverageVirusPercent(0), here func_350B80 */
+    s32 averageVirus1;              /* 0x1A4: the same for 1 */
     u8 f2_unk1A8[0x624 + SCREEN_MORE * 2 - 0x1A8];
 #endif
 } DemoWork;             /* 0x188; File 2: 0x624 */
@@ -269,32 +269,11 @@ typedef struct {
     s8 *tracks;             /* 0x10 */
 } DemoCut;                  /* 0x14 */
 
-/* File 2's mode list step (step_main_menu_list) reads the title task and the select work through these. */
+/* File 2's mode list step (SelectScreen_RunDifficultyStepF2) reads the title task and the select work through these. */
 typedef struct {
     u8 unk0[0xE];
     u8 cursor;              /* 0xE */
     u8 count;               /* 0xF: entries in the list */
 } ModeListTask;
-
-typedef struct {
-    u8 unk0[8];
-    s8 screen;              /* 0x8 */
-    s8 step;                /* 0x9 */
-    u8 unkA[4];
-    u16 pressed;            /* 0xE */
-    u16 nav;                /* 0x10: pressed or repeating */
-    u8 unk12[0x24 - 0x12];
-    s32 wait;               /* 0x24 */
-    s32 confirmed;          /* 0x28 */
-    u8 unk2C[0x998 - 0x2C];
-    UiElem elems[0x108];    /* 0x998 */
-    u8 unk53D8[0x7A34 - 0x53D8];
-    s32 anim[0x14];         /* 0x7A34 */
-    u8 unk7A84[0xACEC - 0x7A84];
-    s32 unkACEC;            /* 0xACEC */
-    s32 unkACF0;            /* 0xACF0 */
-    s32 unkACF4;
-    s32 unkACF8;            /* 0xACF8 */
-} ModeListWork;
 
 #endif

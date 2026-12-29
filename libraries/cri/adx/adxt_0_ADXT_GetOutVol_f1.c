@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
    Words used here: the sound player (ADXT) plays one sound from its start to its end.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/adxrna.h"
 
@@ -13,9 +12,7 @@ extern char E02080824_ADXT_GetOutVol_parameter_error[];
 
 /* Gives a sound player's volume; 0 with an error report when no player is given. The volume is in tenths of a decibel:
    0 is full volume, -100 is 10 decibels quieter. The movie player's sound part calls it.
-   Name: from a Capcom game's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a Capcom game's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxt.c ADXT_GetOutVol
 int ADXT_GetOutVol(AdxtObj *adxt)  {
     if (adxt == 0) {

@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_transfer.c */
 /* Source: decompiled for this project from the game's code, on open-bn's sceHTTPClient layout; no donor code.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): one transfer on the connection's I/O thread. The caller hands the buffer
    over, wakes the thread and waits for it, with a kernel alarm for the timeout. Both return the thread's result, or -1
    with the client's error set. */
@@ -24,9 +23,7 @@ int salarm_handler();
    `flags`, 1 to take whatever one receive brings, 0 to wait for the full amount. Out: how many bytes came, or -1 on
    error, time-out or cancel.
    Every receive of a reply goes through here (read_headers, read_response, hashed_recv, readline).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int timeout, int flags) {
     int tid;
     int prio;
@@ -86,9 +83,7 @@ int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int 
    the data; `timeout`, the limit in seconds (-1 for none); `flags`, 1 for a single send, 0 to send it all. Out: how
    many bytes went, or -1 on error, time-out or cancel.
    Every send of a request goes through here (send_request, send_body, hashed_send, connect_proxy).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int sceHTTPLibSend(struct sceHTTPClient *conn, const void *buf, unsigned int len, int timeout, int flags) {
     int tid;
     int prio;

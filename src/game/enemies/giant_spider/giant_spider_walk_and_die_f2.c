@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > giant spider > giant_spider_walk_and_die_f2.c */
-/* Giant spider (type 7), File 2: walking about, chasing, flinching and dying.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Giant spider (type 7), File 2: walking about, chasing, flinching and dying. */
 
 #include "common.h"
 #include "thing.h"
@@ -45,10 +42,8 @@ void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start);
 s32 Enemy_PickTarget(Thing *t, s32 range);
 
 /* Returns v unchanged; it does nothing in the game.
-   Called by GiantSpider_ApplyMotionMovement. Code note: it keeps the original's order of steps so it rebuilds exactly.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called by GiantSpider_ApplyMotionMovement. Code note: it keeps the original's order of steps so it rebuilds
+   exactly. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
@@ -59,10 +54,7 @@ static inline f32 Identity_F32(f32 v) {
    a frame (about 2 degrees), and steers off edges first. Without route points it walks on, steering off edges; on the
    floor, once its first 10 60ths of a second (5 frames) have passed, it turns on the spot (step 2) when unk16C (a byte
    not named yet) is set.
-   Runs every frame of the step; you see the spider crawl about.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame of the step; you see the spider crawl about. */
 void GiantSpider_WalkAboutStep(Thing *t) {
     s16 left;
 
@@ -111,10 +103,7 @@ void GiantSpider_WalkAboutStep(Thing *t) {
    distance set when it chose to chase); then it picks its next action. It steers off edges first; otherwise it turns at
    most 0x16C a frame (about 2 degrees) toward the next route point, in a room with route points (a fresh chase route,
    0, when it has just come from another step; carrying on, 1), or straight toward the target.
-   Runs every frame of the step; you see the spider come after you.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame of the step; you see the spider come after you. */
 void GiantSpider_ChaseStep(Thing *t) {
     s16 left;
 
@@ -156,10 +145,7 @@ void GiantSpider_ChaseStep(Thing *t) {
 /* Action 3, step 0: flinches from a hit (its flinch motion, 0xD). Then without health it goes down; with it, it attacks
    (action 2, step 1) one time in 3 when it stands on the floor, the target is ahead, and our machine runs its room, or
    picks its next action.
-   Action 3, step 0. Runs every frame of the step; you see the spider flinch when you hit it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Action 3, step 0. Runs every frame of the step; you see the spider flinch when you hit it. */
 void GiantSpider_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -187,14 +173,11 @@ void GiantSpider_Flinch(Thing *t) {
    aim 1, partners 0x200, and 0x100, not known yet; File 1 sets 0x201). It plays its death fall (0x13), then lies dead
    (0x15); its set is marked dead.
    Piece 5 starts its lying-dead motion straight away, for a spider set up already dead.
-   Runs every frame of the step; you see the spider die.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame of the step; you see the spider die. */
 void GiantSpider_DieStep(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x301;
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -223,14 +206,11 @@ void GiantSpider_DieStep(Thing *t) {
 /* Action 4, step 5: the spider dies on its back: health 0, nothing can hit it and nobody aims at it (enemy flags 0x301,
    as in step 2). It plays its death fall (0x12), then lies dead (0x14); its set is marked dead.
    Piece 5 starts its lying-dead motion straight away, for a spider set up already dead.
-   Runs every frame of the step; you see the spider die on its back.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame of the step; you see the spider die on its back. */
 void GiantSpider_DieOtherSideStep(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x301;
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -261,10 +241,7 @@ void GiantSpider_DieOtherSideStep(Thing *t) {
    here), and by its move scale (a speed factor). While it climbs round onto another surface (action 1, step 7) it uses
    its turn as it is (its matrix).
    Called every frame from File 2's spider update (GiantSpider_UpdateF2); you see it move as its
-   legs do.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   legs do. */
 void GiantSpider_ApplyMotionMovement(Thing *t) {
     WalkGiantSpider *spider = (WalkGiantSpider *)t;
     f32 rot[16];

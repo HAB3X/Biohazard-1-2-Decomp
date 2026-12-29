@@ -1,7 +1,7 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
    Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games (no C file includes it by name; kept for reference). Versions: Japanese. */
+   Games: Both games (no C file includes it by name; kept for reference). */
 /*
  * sce/libmpeg/libmpeg.h
  *
@@ -42,6 +42,5 @@ int sceMpegIsRefBuffEmpty(sceMpeg *mp); /* definition in sce/ */
 void sceMpegReset(sceMpeg *mp);         /* definition in sce/ */
 void sceMpegSetDecodeMode(sceMpeg *mp, int ni, int np, int nb); /* definition in sce/ */
 
-/* The library's internal symbols are in libmpeg_internal.h. */
 
 #endif /* SCE_LIBMPEG_LIBMPEG_H */

@@ -67,10 +67,10 @@ extern s16 D_006E76C0[]; /* (0xBA0 & 0x80) by the action's kind */
 extern s16 D_006E7280[][8]; /* 0x8000 | n: per character */
 extern s16 D_006E7630[][8];
 extern u16 D_006E7C10[][3]; /* the walk motions (by condition), per kind 0-2 */
-void Virus_SendThresholdMessages(DrawObjFull *o, u32 from, u32 to);
+void Virus_LogThresholds(DrawObjFull *o, u32 from, u32 to);
 s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o);   /* (picking_up_items.c declares its own, with a u8 slot) */
 s32 adjust_virus_gauge_with_gates(DrawObjFull *o, u16 amount, s8 mode);
-s32 Char_IsStandingStep(DrawObjFull *o);
+s32 Char_IsMovingFreely(DrawObjFull *o);
 void Char_ChoosePushStep(DrawObjFull *o);
 void clear_actor_ba0_bit_80000(DrawObjFull *o);
 void clear_nonnull_class_zero_actor_d28_word(DrawObjFull *o);
@@ -89,8 +89,7 @@ extern s8 D_003B9490[][0x824]; /* what each enemy holds */
 void Actor_KeepMotion(Thing *t, s32 motion);
 void Player_Step(DrawObjFull *o);
 void Char_ReadHeadTurn();
-extern u8 D_006D57D0[];
-extern f32 D_006E78FC[];
+extern f32 gDoorTimings[];
 extern u8 D_006D5A20[];
 extern u8 D_006D5A30[];
 extern f32 D_006E6C30[];
@@ -107,14 +106,16 @@ extern u8 D_006D5930[];
 extern u8 D_006D5938[];
 extern u8 D_006D5940[];
 u8 roll_periodic_reduction(DrawObjFull *o);
+void Char_FadeColourUp(DrawObjFull *o);
+void Char_FadeColourDown(DrawObjFull *o);
 Obj250L *Effect_StartFromTable();
 extern u8 D_006D5958[];
 extern u8 D_006D5968[];
 extern u8 D_006D5998[];
 extern u8 D_006D59A0[];
 #ifdef VERSION_F2
-extern u8 D_007179A0[]; /* f2_func_0055D6D0's motion */
-extern u8 D_007179C0[]; /* func_0055DD90's motion */
+extern u8 D_007179A0[]; /* Char_StepFallIntoHarderCatch's motion */
+extern u8 D_007179C0[]; /* Player_InteractionMotionC's motion */
 #endif
 extern u8 D_006D59A8[];
 extern u8 D_006D59B0[];
@@ -127,15 +128,15 @@ void Effect_StepFollowing(Obj250L *e);
 extern f32 D_00712280[];
 extern s8 D_0023AE78[];
 extern u8 D_0023AE80[];
-extern s16 D_006E6ED0[];
-extern f32 D_006E6D10[];
-/* The condition from the health percentage (D_006E6EE0: the two thresholds) and the status. */
-extern f32 D_006E6EE0[];
+extern s16 gCharacterMaxHealth[];
+extern f32 gCharacterHeightOffset[];
+/* The condition from the health percentage (gConditionLimits: the two thresholds) and the status. */
+extern f32 gConditionLimits[];
 extern u8 gMotionStores[];
-/* Puts item slot in an NPC's hand. */
-extern u8 D_003967D2[][0x3C];
-extern u8 D_003967F8[][0x3C];
-extern s32 D_0023BE10; /* start points */
+/* The item slots (0x3C bytes each), read from two of their members: */
+extern u8 D_003967D2[][0x3C]; /* the slot's own number */
+extern u8 D_003967F8[][0x3C]; /* its owner: 0 nobody, 1 to 4 a player, NPCs their model + 5 */
+extern s32 gStartPointCount; /* start points */
 void Char_PickEndAction(DrawObjFull *p, s32 a);
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 void Player_UpdateStatusEffects(DrawObjFull *p);
@@ -164,12 +165,12 @@ void Motion_StartWithLayout(f32 blend, DrawObjFull *o, s16 motion);
 /* The animation speed factor (1, or 0.5 when the actor's flag is set) and the blend length factor (1 or 2). */
 f32 Char_MotionSpeedFactor(DrawObjFull *o);
 f32 Char_BlendTimeFactor(DrawObjFull *o);
-void choose_actor_gauge_flag(DrawObjFull *o);
+void Struggle_RollItemUse(DrawObjFull *o);
 s8 Item_Combine(u8 a, u8 b);
 void Player_StartVibration(DrawObjFull *o, s32 a);
 void play_footstep_sound(DrawObjFull *o, s8 kind);
 void flCalcTransSI(FlBone *b, f32 *parent);
-void set_status_bit_or_start_poison(DrawObjFull *o, s32 a);
+void Char_SetStatusOrStartBleeding(DrawObjFull *o, s32 a);
 s16 Item_GetCombineKind(u8 first, u8 second);
 s32 flSetMotionEx(FlBone *anim, s32 id, u16 layer);
 void flMemcpy(void *dst, const void *src, s32 n);

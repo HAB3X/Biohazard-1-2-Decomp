@@ -1,7 +1,5 @@
 /* FILE 2 ONLY | game > talk > speech > speech_2_f2.c */
-/* GAME.BIN: File 2's timed text task, its room-part curve task, where the speech files sit, and the idle-line pick.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* GAME.BIN: File 2's timed text task, its room-part curve task, where the speech files sit, and the idle-line pick. */
 
 #include "common.h"
 #include "actorm.h"
@@ -58,10 +56,7 @@ typedef struct PoseCopy {
 } PoseCopy;
 
 /* Sets n bytes at dst to 0 (nothing when dst is NULL). SceneCurve_StepSlotMatrix clears its ten channel values with
-   it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   it. */
 static inline void ClearBytes(void *dst, s32 n) {
     u8 *p = dst;
     s32 left = n;
@@ -75,11 +70,9 @@ static inline void ClearBytes(void *dst, s32 n) {
 
 /* Adds rise to height; the curve steps add a channel offset to a room part's height through it so the code rebuilds
    the same.
-   Name: worked out from what it does.
+
    Written this way so it rebuilds the original exactly; the game plays the same. match: the sum written as a call keeps
-   the part's height first in the sum, as the original adds them.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the part's height first in the sum, as the original adds them. */
 static inline f32 Raised(f32 height, f32 rise) {
     return height + rise;
 }
@@ -102,10 +95,7 @@ HistoryPair *Talk_FindHistorySlot(s32 id);
    starts it as a task, which then runs every frame): waits delay frames, shows the line, keeps it up for timer
    frames (30 a second), then frees itself. It ends at once in two cases: the line is taken down (the game's "a
    line is up" mark, gGame.unk3A, is cleared, as a newer line does), or our player is busy (gGame.unk1E is set; the
-   message-scene code clears it when a scene ends).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   message-scene code clears it when a scene ends). */
 void Task_ShowTimedSpeechText(TextShowTask *t) {
     if ((u8)gGame.unk3A == 0 || gGame.unk1E[0] != 0) {
         remove_text_bank_messages(t->unkE, t->unk12);
@@ -143,9 +133,7 @@ void Task_ShowTimedSpeechText(TextShowTask *t) {
    game frame (30 a second); when every channel is past its last key it ends, writing the matrix back to the slot
    when channel 0 asks. Its keys are places in the room data (0x8000 bytes into the room script's memory). Room scripts
    (Scr_NewModelCallbackTask) and Job_PlayModelCurvesOnCountdowns start it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void SceneCurve_StepSlotMatrix(ChannelTask *t) {
     u8 *base = D_00470090;
     f32 rot[16];
@@ -175,7 +163,7 @@ void SceneCurve_StepSlotMatrix(ChannelTask *t) {
                 finished++;
                 continue;
             }
-            key = (CurveKey *)(chan->keyOffset + (u32)(*(u8 **)0x313814 + 0x8000));
+            key = (CurveKey *)(chan->keyOffset + (u32)(gOptions.script + 0x8000));
             for (;;) {
                 if (key[1].frame == -1) {
                     break;
@@ -225,10 +213,7 @@ void SceneCurve_StepSlotMatrix(ChannelTask *t) {
    five speech slots, one for each player's character's lines (0 to 3) and slot 4 for the non-player characters'.
    For kind 0 it notes the file's two line tables (the file says where they start, in the numbers at its bytes 0x10
    and 0x14); for any other kind the file itself. It also notes which slot each player uses. No caller has been
-   found yet, in C or in the disassembly.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   found yet, in C or in the disassembly. */
 void Talk_RegisterPack(u8 *p, s32 kind, s32 slot) {
     if (kind == 0) {
         D_007604CC[slot] = p + *(s32 *)(p + 0x10);
@@ -241,18 +226,13 @@ void Talk_RegisterPack(u8 *p, s32 kind, s32 slot) {
     }
 }
 
-/* Does nothing: File 2's return_without_actor_spk_trigger_side, an empty hook Talk_AfterLine calls with 1 or 2.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Does nothing: File 2's return_without_actor_spk_trigger_side, an empty hook Talk_AfterLine calls with 1 or 2. */
 void func_00693D30(void) {
 }
 
 /* Offers line id as the idle line to say next (kind 3, the automatic lines): it replaces the current pick
    (D_007195A4) when it has been said fewer times than that one in the line history, or as often with a lower id.
-   Each line gets a history entry when first offered. File 2's Talk_ScanIdleEntries calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Each line gets a history entry when first offered. File 2's Talk_ScanIdleEntries calls it. */
 void Talk_PickLeastUsedIdleLine(s32 id) {
     HistoryPair *cur;
     HistoryPair *next;

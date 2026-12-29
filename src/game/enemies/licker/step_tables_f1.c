@@ -3,10 +3,7 @@
    action (act[0], gLickerActions); that function runs its step (act[1]) from the action's own table below. licker.c's
    file top says what each step does.
 
-   The table names are worked out from what each holds.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   The table names are worked out from what each holds. */
 #include "licker_steps.h"
 
 /* The actions (act[0]): 0 set up, 1 moving, 2 attacking, 3 hurt, 4 down, 5 hidden. */

@@ -8,7 +8,7 @@
 #include "motion_ref.h"
 
 void announce_own_player_left_room();
-extern f32 D_006E78FC[];        /* the last word of each DoorMot: the frame the door opens */
+extern f32 gDoorTimings[];        /* the last word of each DoorMot: the frame the door opens */
 void Char_SetStopStatus();
 void Npc_TakePartnerThroughDoor();
 s32 Player_SetHealthClass();

@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > enemies > giant bee > hit_shapes.c */
 /* The giant bee's shadow, its hit spheres and two drawing values. The pointers to them that the bee's code reads
-   start at D_0023B090 in File 1 and 0x24A068 in File 2.
-
-   Games: Both games.
-   Versions: Japanese. */
+   start at D_0023B090 in File 1 and 0x24A068 in File 2. */
 #include "hit_shapes.h"
 #include "actor_hit_sphere.h"
 #include "thing.h"

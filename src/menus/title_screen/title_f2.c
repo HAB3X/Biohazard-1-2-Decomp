@@ -1,8 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | menus > title screen > title_f2.c */
-/* DEMO.BIN, File 2: its own title screen functions that compile from the C of File 1's in
-   src/menus/title_screen/title.c,
-   renamed and pointed at File 2's own callees. The declarations and notes below are that file's. */
+/* DEMO.BIN, File 2: its own versions of the title screen's functions in title.c, and Cursor_MoveClamped, which File 1
+   does not have. */
 #include "common.h"
 #include "demoui.h"
 #include "gamedecl.h"
@@ -15,10 +14,7 @@
 
 /* File 2's Menu_StartMovieIfEnabled: starts the main menu's background movie loop (Movie_StartOptionsLoop), unless
    movies are switched off (developer switch 0xE).
-   Runs when the main menu opens.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when the main menu opens. */
 void Menu_StartMovieIfEnabledF2(void) {
     if (disabled_feature_query_zero(0xE) == 0) {
         Movie_StartOptionsLoop();
@@ -28,10 +24,7 @@ void Menu_StartMovieIfEnabledF2(void) {
 /* Opens File 2's select screen (scenario, character and difficulty choices) when the player starts a game from the
    main menu (run_single_player_entry). Its step 0 clears the jobs the game runs each frame and gets the screen ready
    (func_00551840: its working memory and pictures); step 1 runs it every frame (run_select_state_machineF2). The same
-   shape as File 1's load_then_run_select_screen.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   shape as File 1's load_then_run_select_screen. */
 void Title_RunSelectTask(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -47,9 +40,7 @@ void Title_RunSelectTask(TitleWork *w) {
 
 /* Opens File 2's memory card load screen from the single player menu (run_single_player_entry, choice 1): the
    player sees the card screen and loads a saved game. Step 0 clears the jobs the game runs each frame and gets the
-   screen's memory ready (Title_ClearScreenWork); step 1 runs the card screen every frame (func_0055BC70).
-   Games: File 2 only.
-   Versions: Japanese. */
+   screen's memory ready (Title_ClearScreenWork); step 1 runs the card screen every frame (func_0055BC70). */
 void func_00550C90(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -66,10 +57,7 @@ void func_00550C90(TitleWork *w) {
 /* The select screen, every frame: reads the pad, goes back to the title after 9000 idle frames (5 minutes at 30 a
    second), runs the step the
    screen is on (set-up, the scenario, character, partner, mode and difficulty steps, leaving) and restarts the
-   background movie when it has run its length.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   background movie when it has run its length. */
 void run_select_state_machineF2(TitleWork *w) {
     SelectWork *s = *(SelectWork **)&D_0024B080;    /* the select screen's working memory */
 
@@ -166,13 +154,13 @@ void run_select_state_machineF2(TitleWork *w) {
         run_partner_stepF2(w, s);
         break;
     case 11:
-        step_main_menu_list((ModeListTask *)w, (ModeListWork *)s);
+        SelectScreen_RunDifficultyStepF2((ModeListTask *)w, s);
         break;
     case 12:
-        func_00558430((ModeListTask *)w, (ModeListWork *)s);
+        func_00558430((ModeListTask *)w, s);
         break;
     case 13:
-        func_00558970((ModeListTask *)w, (ModeListWork *)s);
+        func_00558970((ModeListTask *)w, s);
         break;
     case 15:
         run_select_step_15F2(w, s);
@@ -247,10 +235,7 @@ static void Wheel_Layout(SelectWork *w);
 /* Select step 8: choose a scenario on the wheel. File 2's twin of run_scenario_step: it draws through a render
    callback (draw_scenario_stepF2) instead of after each step, and its item list has a second page (step 6) for the
    scenarios Scenario_IsSpecial does not refuse.
-   Runs every frame of File 2's scenario step.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame of File 2's scenario step. */
 void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
     s32 i;
     s32 k;
@@ -286,7 +271,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         s->elems[99].visible = 0;
         s->elems[36].visible = 0;
         s->elems[37].visible = 0;
-        s->unk24 = 0;
+        s->cancelled = 0;
         s->sel++;
         s->timer2 = 0x14;
         AreaFade_Start(8);
@@ -294,20 +279,20 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         register_unique_render_callback_up(draw_scenario_stepF2);
         break;
     case 1:
-        /* Step 1: wait out the fade-in (timer2, 20 frames, set by step 0, or 8 after a turn), then read the buttons:
+        /* Step 1: wait out the fade-in (timer2, 20 frames, set by step 0), then read the buttons:
            triangle (0x200) opens the event list (not on the first entry), cancel (0x10) leaves, confirm (0x20) goes
            on, right and left turn the wheel; the arrows hide at its ends. */
         if (s->timer2 != 0) {
             s->timer2--;
         } else if ((s->pressed & PAD_THIRD) && s->cur != 0) {
             s->sel = 3;
-            setup_rank_elements(s);
+            SelectScreen_SetUpEventList(s);
             request_bank_twelve_sound_by_event(2);
             break;
         } else if (s->pressed & PAD_BACK) {
             hide_scenario_wheel_arrows(s);
             request_bank_twelve_sound_by_event(1);
-            s->unk24 = 1;
+            s->cancelled = 1;
             s->sel = 4;
             s->timer2 = 0x14;
             AreaFade_Start(7);
@@ -383,7 +368,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         /* Step 4: after the fade, close the movie when leaving. */
         if (--s->timer2 == 0) {
             v = 1;
-            if (s->unk24 == v) {
+            if (s->cancelled == v) {
                 if (disabled_feature_query_zero(0xE) != 0) {
                     s->timer2 = 1;
                 } else {
@@ -401,7 +386,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         /* Step 5: leave for the main menu, or keep the chosen scenario and go to the character step. */
         if (--s->timer2 == 0) {
             unregister_render_callback(draw_scenario_stepF2);
-            if (s->unk24 == 1) {
+            if (s->cancelled == 1) {
                 Title_LeaveSelectScreen(w);
                 Fade_ResetAll();
                 return_to_main_menu(w);
@@ -450,10 +435,8 @@ turn:
    the screen. An entry not in use stops the layout: k does not move on, so the rest of the 35 rounds test that same
    entry again and place nothing more. It runs when the wheel opens, after each turn, and when the player comes back
    from the event list (Wheel_ShowEntries).
-   Name: worked out from what it does.
-   Code note: static (private to this file), as the original's calls need.
-   Games: File 2 only.
-   Versions: Japanese. */
+
+   Code note: static (private to this file), as the original's calls need. */
 static void Wheel_Layout(SelectWork *w) {
     UiElem *e;
     s32 i;
@@ -509,10 +492,7 @@ static void Wheel_Layout(SelectWork *w) {
 /* Fades element 0x24 or 0x25 (the scenario wheel's arrows) in, holds it and fades it out again, over and over: the
    alpha (see-through amount, 0 to 255) follows a smooth wave: each frame moves it 1/64 of a full wave (0x400 of
    0x10000), so 16 frames in, 16 held, 16 out (about half a second each at 30 a second). It runs every frame for each
-   wheel element; other elements are left alone. File 2's twin of ScenarioWheel_FadeArrow.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   wheel element; other elements are left alone. File 2's twin of ScenarioWheel_FadeArrow. */
 void ScenarioWheel_FadeArrowF2(UiElem *e, s32 n) {
     if (n == 0x24 || n == 0x25) {
         switch (e->anim) {
@@ -560,10 +540,7 @@ void ScenarioWheel_FadeArrowF2(UiElem *e, s32 n) {
 /* Lays the wheel out, then sets which elements show. The code's later loops overwrite its first ones, so the end is the
    same whatever w->files holds: element 35 and 38 to 61 shown; 36 and 37 (the two arrows, which fade in by themselves)
    and 62 to 99 hidden. Its only callers (run_scenario_stepF2's steps 3 and 6) run when the player closes the event
-   list and goes back to the wheel; the opening step uses Wheel_Layout itself.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   list and goes back to the wheel; the opening step uses Wheel_Layout itself. */
 void Wheel_ShowEntries(SelectWork *w) {
     s32 i;
     UiElem *e;
@@ -595,10 +572,7 @@ void Wheel_ShowEntries(SelectWork *w) {
 /* Fades element 24 or 25 (0x18, 0x19: the character wheel's arrows) in, holds it and fades it out again, over and
    over, as ScenarioWheel_FadeArrowF2 does (16 frames in, 16 held, 16 out: about half a second each). It runs every
    frame for each wheel element on the character, partner and step-15 choices. File 2's twin of CharWheel_FadeArrow
-   (whose elements are 23 and 24 in File 1).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (whose elements are 23 and 24 in File 1). */
 void CharWheel_FadeArrowF2(UiElem *e, s32 n) {
     if (n == 0x18 || n == 0x19) {
         switch (e->anim) {
@@ -645,10 +619,7 @@ void CharWheel_FadeArrowF2(UiElem *e, s32 n) {
 
 /* Moves cursor cur back by step when up is pressed (value 1 in pad) and forward on down (2), within 0 to n - 1, and
    sounds when it moved; the same code as File 1's Title_MoveListCursor.
-   Called every frame by the options screens' lists.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called every frame by the options screens' lists. */
 s32 Title_MoveListCursorF2(u16 pad, s32 cur, s32 n, s32 step) {
     s32 old = cur;
 
@@ -667,10 +638,7 @@ s32 Title_MoveListCursorF2(u16 pad, s32 cur, s32 n, s32 step) {
 /* Moves cursor cur back by step when left is pressed (value 4 in pad) and forward on right (8), within 0 to n - 1,
    and sounds when it moved. File 1
    has no such function (its Title_MoveListCursorWrap wraps round at the ends).
-   Called every frame by the options screens' left-and-right settings.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called every frame by the options screens' left-and-right settings. */
 s32 Cursor_MoveClamped(u16 pad, s32 cur, s32 n, s32 step) {
     s32 old = cur;
 

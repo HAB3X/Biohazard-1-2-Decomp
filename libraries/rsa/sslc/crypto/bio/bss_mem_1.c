@@ -10,8 +10,7 @@
      look the same through it. Channels can be chained, each passing data on to the next.
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/bio/bss_mem.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -71,8 +70,6 @@
  * [including the GNU Public Licence.]
  */
 
-/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
-   library's own name. */
 #include <stdio.h>
 #include <errno.h>
 #include "ssl/crypto/cryptlib.h"
@@ -86,9 +83,7 @@ extern BIO_METHOD D_00715428;
 /* Gives the function table of the network channel (a data channel over a network connection). SSL-C put this
    function where SSLeay's file has BIO_s_mem, so the src tag below names that place. Out: the table.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c BIO_s_mem
 BIO_METHOD *BIO_s_socket() {
     return (&D_00715428);

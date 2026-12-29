@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > stream joint > sjx_send_iop.c */
 /* CRI joint exchange between the EE and the IOP (SJX): what goes to the other side.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjx.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define SJX_MAX_OBJ 32
 #define SJX_MAX_SEND 128
 #include "cri/sj.h"
@@ -35,9 +34,7 @@ extern SjxObj sjx_obj[SJX_MAX_OBJ];
 
 /* Fills in the next message with the waiting stretches of all pipe links, up to 128. The same code as sjx_sndcbf, but
    nothing uses this copy: SJX_Init registers sjx_sndcbf.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sjx.c sjx_sndcbf (the same bytes as this function, under the donor's name)
 void sjx_sndcbf_iop(void *obj, void *buf, int size) {
     SjxList *list = buf;

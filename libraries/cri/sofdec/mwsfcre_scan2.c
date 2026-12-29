@@ -2,14 +2,12 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan2.c */
 /* CRI Sofdec player, creation: ending a player.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define mwply_vtbl mwsfd_if
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 #include "cri/lsc.h"
 
-extern MwsfdPlyVtbl mwply_vtbl;
+extern MwsfdPlyVtbl mwsfd_if;
 extern char E2053005_forgot_free[];
 int mwsfcre_GetMallocCnt(MwsfdPly *ply);
 void mwsfcre_AllFree(MwsfdPly *ply);
@@ -19,9 +17,7 @@ void MWSFCRE_DestroySfd(void *sfd);
    reader, both input pipes, the decoder, the sound part (MWSST_Destroy), and all its memory blocks. Movie_Destroy
    calls it through the player's table of functions when a movie is over or is stopped; mwPlyCreateSofdec calls it
    when making a player fails. A block left over afterwards is reported as an error.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfcre.c mwSfdDestroy
 void mwSfdDestroy(MwsfdPly *ply) {
     if (ply != 0) {
@@ -55,6 +51,6 @@ void mwSfdDestroy(MwsfdPly *ply) {
            stays ready to be made into a player again. */
         memset(ply, 0, sizeof(MwsfdPly));
         ply->used = 0;
-        ply->vtbl = &mwply_vtbl;
+        ply->vtbl = &mwsfd_if;
     }
 }

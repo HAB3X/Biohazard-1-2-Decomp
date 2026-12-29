@@ -22,7 +22,7 @@ files, found by number. Source: our code, `src/engine/files_and_disc/archive_fil
 
 | Archive | What it holds | Opened by |
 |---|---|---|
-| `ROMDATA.AFS` | the default archive: files every scenario uses (`gRoomPartition`) | `read_default_archive_member` |
+| `ROMDATA.AFS` | the default archive: files every scenario uses (`gDefaultArchive`) | `read_default_archive_member` |
 | `scenario/rNNN/rNNN.afs` | one scenario's files, NNN its number in three digits (`gRoomArchive`) | `select_room_archive` |
 | `rfff/rfff.afs` | the common set, opened when the number is 0xFFFF | `select_room_archive` |
 

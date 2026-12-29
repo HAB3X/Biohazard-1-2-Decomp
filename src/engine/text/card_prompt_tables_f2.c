@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | engine > text > card_prompt_tables_f2.c */
-/* File 2 memory card prompt line tables. */
+/* File 2's scenario descriptions: three lines of story or advice for each scenario, extra battle and training. */
 
 #include "common.h"
 

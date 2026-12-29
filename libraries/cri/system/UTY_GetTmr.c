@@ -4,8 +4,7 @@
    From a matched decomp.me scratch (decomp.me/scratch/3taxY). The variable names are the scratch's; each asm label
    gives the name the symbol lists have for that address. (The lists call the pointer at 0x00258680 utytmr_main; the
    scratch calls it utytmr_ptr and gives utytmr_main to the timer it points to.)
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef unsigned short Uint16;
 typedef int Sint32;
@@ -28,9 +27,7 @@ extern volatile Uint32 *utytmr_t_count[] __asm__("D_00223210");
    this one holds numbers up to 65,535), widened so it never wraps. Each time the counter is seen to have gone back to
    the start, 65,536 is added. Out: the count; 0 when no counter is in use.
    Name: CRI's, from Monster Hunter's symbol list. The movie player times its work with it while a movie plays
-   (sfply_ExecOne, sfmpv_DecodeFrm).
-   Games: Both games.
-   Versions: Japanese. */
+   (sfply_ExecOne, sfmpv_DecodeFrm). */
 // src: DECOMPME 3taxY.c UTY_GetTmr
 Sint64 UTY_GetTmr(void) {
     Sint64 tmr;

@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_mark.c).
    op_mark: the coder's labels and its moves through the BER item tree.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
@@ -14,9 +13,7 @@
    script runner's numbered slots for values; the present item is the packed value the script is at.) Out: 0, or an
    error.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN src/rcom/op_mark.c op_mark
 int op_mark(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     int imm;

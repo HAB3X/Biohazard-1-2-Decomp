@@ -13,7 +13,7 @@
 typedef struct {
     Vec3 at;
     u8 unkC[0x34];
-} RoomSquare;
+} NavPointRow;
 
 /* A model, as far as its chest. */
 typedef struct {
@@ -34,7 +34,7 @@ extern f32 D_0024928C;
 extern s32 gNavNodeCount;
 extern u32 gCharacterCount;
 extern Vec3 D_00715CC0;    /* where the last part is, from the chest */
-extern RoomSquare D_00394F24[];
+extern NavPointRow D_00394F24[];
 extern PlayerPlace D_47AC68[];
 
 u16 random_number(s32 n);

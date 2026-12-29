@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > items > reset_pool_of_64_records.c */
-/* Items: emptying the pool of item things.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Items: emptying the pool of item things. */
 
 #include "common.h"
 #include "options.h"
@@ -23,11 +20,7 @@ extern s32 gLastItemObj;
 /* Empties the pool of 64 item things (the objects drawn for items on the ground): clears them all, marks all 64 free,
    and empties the list of those in use.
 
-   When the game runs it: when a room is set up.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the game runs it: when a room is set up. */
 void ItemActor_ResetPool(void) {
     s32 i;
 

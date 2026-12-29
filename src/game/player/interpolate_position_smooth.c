@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > player > interpolate_position_smooth.c */
 /* Easing a point from one place to another, for characters that slide into position. On its own because it is built
-   with another compiler build (3.0b38) than the player files around it.
-
-   Games: Both games.
-   Versions: Japanese. */
+   with another compiler build (3.0b38) than the player files around it. */
 
 #include "common.h"
 #include "vu0.h"
@@ -21,10 +18,7 @@
    In: from and to, the two places (x, y, z in game units); elapsed and total, the time so far and the whole time
    (frames; a total of 0 gives the end place). Out: out, the place for this frame.
    Code note (match): the second and third parts of the two vectors are reached through pointers taken before the
-   subtraction, as the original does; indexing them directly builds other code.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   subtraction, as the original does; indexing them directly builds other code. */
 void interpolate_position_smooth(f32 *out, f32 *from, f32 *to, f32 elapsed, f32 total) {
     f32 delta[3];
     f32 progress;

@@ -1,15 +1,12 @@
 /* FILE 1 ONLY | game > items > item actions > char_swap_item_with_player_f1.c */
-/* Swapping an item with another player, or with the room, in File 1. File 2's copy is
-   char_swap_item_with_player_f2.c. */
+/* Swapping an item with another player in File 1. File 2's copy is char_swap_item_with_player_f2.c. */
 
+#include "ver.h"
 #include "char_swap_item_with_player_f1.h"
 
-/* Swaps an item between two characters, or with the room (owner 0): tells the game who holds which now, tidies both
-   bags, counts the swap for the results and shows the words. mode 0: our player takes, 1: another player does. Returns
-   0 when it cannot be done, -1 when it is not ours to do.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Swaps an item between two characters: tells the game who holds which now, tidies both bags, counts the swap for the
+   results and shows the words. mode 0: our player takes, 1: another player does. Returns
+   0 when it cannot be done, -1 when it is not ours to do. */
 s32 Char_SwapItemWithPlayer(DrawObjFull *o, u8 mode, s32 owner, s32 item, s32 other) {
     DrawObjFull *to;
     DrawObjFull *from;
@@ -51,7 +48,7 @@ s32 Char_SwapItemWithPlayer(DrawObjFull *o, u8 mode, s32 owner, s32 item, s32 ot
     case 1:
         if (owner != 0) {
             if (is_session_up()) {
-                if (*(s32 *)(D_00476890 + (u8)owner * 0x10E0) & OUT_OF_GAME) {
+                if (*(s32 *)(D_00476890 + (u8)owner * CHARACTER_SIZE) & OUT_OF_GAME) {
                     ItemSlot_Release(item, (u8)owner - 1);
                 } else {
                     ItemSlot_Reserve(item, (u8)owner - 1);
@@ -62,7 +59,7 @@ s32 Char_SwapItemWithPlayer(DrawObjFull *o, u8 mode, s32 owner, s32 item, s32 ot
                     ItemSlot_Release(other, 0xFF);
                 }
             }
-            status = (s32 *)(D_00476890 + (u8)owner * 0x10E0);
+            status = (s32 *)(D_00476890 + (u8)owner * CHARACTER_SIZE);
             if (*status & OUT_OF_GAME) {
                 Item_RegroupBankList((u8)owner - 1);
             } else {

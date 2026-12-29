@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
-   Small functions of the SSL 3 method: session timeout, the base method and the cipher count.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Small functions of the SSL 3 method: session timeout, the base method and the cipher count. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -85,9 +84,7 @@ extern SSL_METHOD SSLv3_data;
 /* Gives how long an SSL 3 session stays usable: 2 hours, in seconds.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
-   table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   table of functions. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_default_timeout
 long ssl3_default_timeout() {
     /* 2 hours, the 24 hours mentioned in the SSLv3 spec
@@ -97,9 +94,7 @@ long ssl3_default_timeout() {
 
 /* Gives the base function table for SSL 3 connections.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSLv3_client_method.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSLv3_client_method. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c sslv3_base_method
 SSL_METHOD *sslv3_base_method() {
     return (&SSLv3_data);
@@ -108,9 +103,7 @@ SSL_METHOD *sslv3_base_method() {
 /* Gives the number of SSL 3 cipher choices the library knows.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_get_cipher,
-   ssl23_get_cipher_by_char and ssl23_num_ciphers; the library reaches it through a table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   ssl23_get_cipher_by_char and ssl23_num_ciphers; the library reaches it through a table of functions. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_num_ciphers
 int ssl3_num_ciphers() {
     return (SSL3_NUM_CIPHERS);

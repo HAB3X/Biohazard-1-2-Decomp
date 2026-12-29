@@ -12,8 +12,7 @@
      one.
    - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
      for another.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/bio/bf_buff.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -73,8 +72,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
-   library's own name. */
+/* The library's name for this address. */
 #define methods_buffer D_00715378
 #include <stdio.h>
 #include <errno.h>
@@ -98,9 +96,7 @@ extern BIO_METHOD methods_buffer;
    into bigger pieces, so the channel behind it is called less often. Out: the table.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bf_buff.c BIO_f_buffer
 BIO_METHOD *BIO_f_buffer() {
     return (&methods_buffer);
@@ -110,9 +106,7 @@ BIO_METHOD *BIO_f_buffer() {
    (DEFAULT_BUFFER_SIZE). Out: 1, or 0 when memory runs out.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bf_buff.c buffer_new
 int buffer_new(bi)
 BIO *bi;

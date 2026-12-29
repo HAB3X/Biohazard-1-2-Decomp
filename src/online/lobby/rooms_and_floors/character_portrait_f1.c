@@ -1,7 +1,5 @@
 /* FILE 1 JP/US ONLY | online > lobby > rooms and floors > character_portrait_f1.c */
-/* NETWK.BIN, File 1: the character screen's portrait staging.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* NETWK.BIN, File 1: the character screen's portrait staging. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "gamedecl.h"
@@ -31,8 +29,6 @@ UiDef D_005ECDD0[18] = {
     { 6, 0, 0, 0, 0, 0, 56, 128, 448, 0, 56, 128 },
 };
 
-/* The character screen's controller state (pointed to by D_003065FC). */
-
 s32 Movie_GetState(void);
 
 /* CharSelect_Step: the "choose your character" screen of the online lobby, one frame at a time.
@@ -46,11 +42,7 @@ s32 Movie_GetState(void);
         step also asks for area fade 8, the fade that brings the screen in over the movie
      2  the choosing itself (CharSelect_RunChoice)
      3  finished
-   Out: 0 while the screen is up; at step 3, -1 when the player backed out and 1 when a character was chosen.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Out: 0 while the screen is up; at step 3, -1 when the player backed out and 1 when a character was chosen. */
 s32 CharSelect_Step(void) {
     NetSelectWork *w;
 

@@ -5,7 +5,7 @@
 #include "common.h"
 #include "item_step_weapon_parts_f2.h"
 
-/* Moves the parts of a weapon that lies in the room or is held, by its six channels of keys.
+/* Moves the parts of a weapon held in a hand, by its six channels of keys.
    File 2 only. */
 void Item_StepWeaponParts(ItemObj *o) {
     s32 n;

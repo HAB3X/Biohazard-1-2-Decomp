@@ -1,10 +1,7 @@
 /* BOTH GAMES | game > enemies > g mutant > joint_scale.c */
 /* The G mutant (enemy type 29): how its flesh swells and shrinks. Each list is one track: a size to reach (1.0 is its
    normal size) and how many frames it takes to get there. A track's last entry is marked -1; after it the track starts
-   again. Three tracks (left-right, up-down, front-back) make one set; the joints of motion_data.c each use one set.
-
-   Games: Both games.
-   Versions: Japanese. */
+   again. Three tracks (left-right, up-down, front-back) make one set; the joints of motion_data.c each use one set. */
 #include "g_mutant_actions.h"
 
 /* Set 1, X, Y and Z. */
@@ -77,8 +74,8 @@ ScaleKey D_006DF410[] = {
     { 1.0f, 11 }, { 1.0f, 11, -1 },
 };
 
-/* Set 5: one track for all three directions, used after a hit: it swells, shrinks to a tenth of its size for a second,
-   and comes back. */
+/* Set 5: one track for all three directions, used by the joint a G-Larva comes from: it swells, shrinks to a tenth of
+   its size for two seconds, and comes back. */
 ScaleKey D_006DF450[] = {
     { 0.992456f, 1 }, { 1.042255f, 2 }, { 0.955573f, 2 },
     { 1.042928f, 4 }, { 1.01413f, 2 }, { 1.068781f, 6 },

@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | offline mode > single_const_tables_f2.c */
-/* SINGLE.BIN: initialized offline scenario UI sprite, layout, and string constants. */
+/* SINGLE.BIN: initialized offline scenario UI sprite and layout constants. */
 #include "common.h"
 #include "sgltext.h"
 

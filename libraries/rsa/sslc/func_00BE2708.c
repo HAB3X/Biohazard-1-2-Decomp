@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_PUBKEY_get: the key a public key info record holds, decoded on first use and cached.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE2708.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -82,9 +81,7 @@ typedef struct X509_pubkey_st {
    Out: the key, or nothing with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by X509_get_pubkey and
-   sslcert_do_d2i_PublicKey.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   sslcert_do_d2i_PublicKey. */
 // src: PES6 src/overlays/https/func_00BE2708.c func_00BE2708
 EVP_PKEY *X509_PUBKEY_get(X509_PUBKEY *key) {
     EVP_PKEY *ret = (void *)0;

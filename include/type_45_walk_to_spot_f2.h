@@ -4,20 +4,8 @@
 
 #include "common.h"
 #include "type_45_attack_and_doors_f2.h"
+#include "type_45_door_spots_f2.h"
 #include "enums/act_zombie.h"
-
-typedef struct {
-    u8 kind;
-    u8 which;
-} DoorSpot;
-
-typedef struct {
-    Vec3 pos;
-    s16 yaw;
-} DoorSpotPose;
-
-extern DoorSpot D_0071CD80[];
-extern DoorSpotPose D_0071CDD0[];
 
 s32 Char_FindPosePlace();
 

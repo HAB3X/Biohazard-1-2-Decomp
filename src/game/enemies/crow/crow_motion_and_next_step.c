@@ -4,10 +4,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers: play runs at 30 frames a second. A count written N / gFrameStep (the frame step, 2 in play) lasts N 60ths
-   of a second, so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   of a second, so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "common.h"
 #include "thing.h"
@@ -22,10 +19,7 @@
    (action 1) the change is blended in, with a blend value of 5 times the frame step (10 in play); in step 11 the
    blend value is negative (what that does is not known yet). In every other action the new motion starts at
    once, without a blend.
-   Called by every crow step that changes its animation.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Called by every crow step that changes its animation. */
 void Crow_SetMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
 
@@ -54,12 +48,8 @@ void Crow_SetMotion(Thing *t, s32 motion, f32 start) {
    rows of three standing steps (its variant, a version of the crow type, picks the row). From a step in its row it
    moves at random to one of the other two; from any step of 7 or more (flying) it goes to step 9 (coming down to land).
    Runs when a standing crow's wait is over; you see it change to another fidget, or land.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in crow_attack_steps_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in crow_attack_steps_f2.c. */
 void Crow_ChooseNextMoveStep(Thing *t) {
     s8 i;
 
@@ -95,10 +85,7 @@ void Crow_ChooseNextMoveStep(Thing *t) {
 
 /* With a target, takes off (action 1, step 7); but when its interest in the target is under 250 (of 8191) and its
    stir timer is 0, it only goes on to its next standing step.
-   Runs when a standing crow has watched someone for a while; you see it take off, or carry on standing.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when a standing crow has watched someone for a while; you see it take off, or carry on standing. */
 void Crow_TakeOffOrChooseNextStep(Thing *t) {
     if (t->target == NULL) {
         return;
@@ -120,10 +107,7 @@ void Crow_TakeOffOrChooseNextStep(Thing *t) {
 
 /* Starts an action at a step: it remembers the action and step it was in, starts the new step's timers and tells the
    other players (message 1).
-   Runs whenever File 1's crow moves to a new action, such as back to flying after an attack.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs whenever File 1's crow moves to a new action, such as back to flying after an attack. */
 void Crow_StartAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];

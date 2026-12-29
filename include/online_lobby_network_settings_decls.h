@@ -64,7 +64,7 @@ void reset_net_screens(s32 unused);
 void run_net_screens(void *a);
 s32 run_settings_screens(void);
 s32 run_soft_keyboard(void);
-s32 set_yn_font(s32 value);
+s32 NetSettings_SetStartMode(s32 value);
 void shutdown_net_interface(void);
 void start_frontend_movie(void);
 void yn_button_font(void);
@@ -134,7 +134,7 @@ extern s32 gNetScreensStep[]; /* the step of run_net_screens */
 extern void *D_0023C0E0;
 s32 ms_network_sub(void);
 void ncm_str_disp_sub(u8 *str, s32 x, s32 y, s32 col, s32 col2, s32 size);
-extern char *D_005EBD70[];
+extern char *gNetScreenTitles[];
 extern s8 D_005EC070[]; /* and how many */
 extern char D_005FDD38[]; /* shown for an unusable entry */
 extern char D_005FDD48[]; /* "%d.%s" */

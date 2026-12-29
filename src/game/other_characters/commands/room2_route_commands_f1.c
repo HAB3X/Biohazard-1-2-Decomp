@@ -1,9 +1,7 @@
 /* FILE 1 ONLY | game > other characters > commands > room2_route_commands_f1.c */
 /* File 1: the life states of NPC models 0xCE and 0xCB (which people they are is not known yet), and the steps of the
    room 1 and room 2 scenes of NPC model 0xCE. Places are given as (across, height, along) in game units. Words used
-   here (state, way, request, held) are explained in ../command_steps/command_steps.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+   here (state, way, request, held) are explained in ../command_steps/command_steps.c. */
 
 #include "common.h"
 #include "object.h"
@@ -27,10 +25,10 @@ void queue_actor_message_with_zero_payload(u8 id);
 void Npc_SendActionToOthers(Npc *o, u8 kind);
 typedef struct {
     u8 pad[CHR(0xFB7)];
-    u8 held;
-    s8 heldB;
+    u8 way;             /* 0xFB7: how it moves */
+    s8 wayStep;         /* 0xFB8 */
     u8 pad2[0xFD2 - 0xFB9];
-    u8 phase;
+    u8 step;            /* 0xFD2: the scene phase's own step */
 } CommandsScenView;
 void Npc_AdvanceScriptPhase(void *t);
 
@@ -44,29 +42,27 @@ typedef struct {
 extern RouteWaypoints D_006FBB30;   /* the route's two waypoints */
 extern RouteSpot D_006FBB48;        /* where the route starts */
 
-/* Switches the character to motion `m` (unless its flags forbid it), restarting the motion's steps when it changes. */
-#define ROUTE_SET_MOTION(n, m) \
+/* Switches the character to way `m` (unless its flags forbid it), restarting the way's steps when it changes. */
+#define ROUTE_SET_WAY(n, m) \
     do { \
         if (!((n)->flags & 0x80000)) { \
-            if ((n)->motion != (m)) { \
+            if ((n)->way != (m)) { \
                 (n)->act[0] = 0; \
                 (n)->act[1] = 0; \
                 (n)->act[2] = 0; \
                 (n)->act[3] = 0; \
-                (n)->unkFB8 = 0; \
+                (n)->wayStep = 0; \
             } \
-            (n)->motion = (m); \
+            (n)->way = (m); \
             (n)->visible = 1; \
         } \
     } while (0)
 
 /* State 2 of NpcCE_Update (NPC model 0xCE), every frame: while the character lives it runs its room 1 or room 2 scene
    (dispatch_room_one_two_script) and its conversation turn. When it is hurt it goes to state 3; when it dies, to state
-   4 with no health left, and the other players are told. The name was a fan's guess; the code shows a life check.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
-void classify_command_admission_or_tick_room(Npc *n) {
+   4 with no health left, and the other players are told.
+   Name: from a fan's label list. */
+void NpcCE_StepWhileAlive(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
     if (life == 0) {
@@ -85,28 +81,26 @@ void classify_command_admission_or_tick_room(Npc *n) {
 }
 
 /* Phase 0 of NPC model 0xCE's room 1 scene: the character stands (way 0, unless it is held: a scripted action running),
-   then waits each frame until event flag 0x20 is set (bit 1 of word 1 of the event flags: the "global bit" of the name;
-   the room's script sets it), and the scene moves on to phase 1 (it walks to the exit).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   then waits each frame until event flag 0x20 is set (bit 0, value 1, of word 1 of the event
+   flags; the room's script sets it), and the scene moves on to phase 1 (it walks to the exit).
+   Name: from a fan's label list. */
 void idle_until_global_bit_then_advance(Actor *t) {
     CommandsScenView *v = (CommandsScenView *)t;
 
-    switch (v->phase) {
+    switch (v->step) {
     case 0:
         if (!(FIELD(t, s32, CHR(0xBA0)) & 0x80000)) {
-            if (v->held != 0) {
+            if (v->way != 0) {
                 t->act[0] = 0;
                 t->act[1] = 0;
                 t->act[2] = 0;
                 t->act[3] = 0;
-                v->heldB = 0;
+                v->wayStep = 0;
             }
-            v->held = 0;
+            v->way = 0;
             t->visible = 1; /* drawn */
         }
-        v->phase++;
+        v->step++;
     case 1:
         if (gWorldState.flagBanks[6][1] & 1) {
             Npc_AdvanceScriptPhase(t);
@@ -119,17 +113,14 @@ void idle_until_global_bit_then_advance(Actor *t) {
    D_006FBB48) facing -0x4000 (a quarter turn; 0x10000 is a full turn) and walks (way 1) to each of two points in turn
    ((4398, -3600, 7325), then (3951, -3600, 7310); D_006FBB30; on to the next within 50 game units). It then turns to
    face 0x8000 (half a turn; way 0xD, turn to a given facing), and once the turn ends (scriptKind back to 0) it stands
-   (way 0) and stays.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (way 0) and stays. */
 void Npc_StepRoom2Route(RouteNpc *n) {
     RouteWaypoints waypoints = D_006FBB30;
     RouteSpot start = D_006FBB48;
 
     switch (n->stage) {
     case 0:
-        ROUTE_SET_MOTION(n, 1);
+        ROUTE_SET_WAY(n, 1);
         n->stage++;
         *(RouteSpot *)n->pos = start;
         n->yaw = -0x4000;
@@ -140,20 +131,20 @@ void Npc_StepRoom2Route(RouteNpc *n) {
         n->target[1] = waypoints.spot[n->stage - 1].v[1];
         n->target[2] = waypoints.spot[n->stage - 1].v[2];
         Npc_WalkTo((Npc *)n, waypoints.spot[n->stage - 1].v);
-        ROUTE_SET_MOTION(n, 1);
+        ROUTE_SET_WAY(n, 1);
         if (50.0f > Char_GetDistance((DrawObjFull *)n, n->target)) {
             n->stage++;
         }
         break;
     case 3:
         n->unkFF4 = 0x8000;
-        n->unkFCC = 1;
+        n->scriptKind = 1;
         n->stage++;
-        ROUTE_SET_MOTION(n, 0xD);
+        ROUTE_SET_WAY(n, 0xD);
         break;
     case 4:
-        if (n->unkFCC == 0) {
-            ROUTE_SET_MOTION(n, 0);
+        if (n->scriptKind == 0) {
+            ROUTE_SET_WAY(n, 0);
             n->stage++;
         }
         break;
@@ -165,9 +156,7 @@ void Npc_StepRoom2Route(RouteNpc *n) {
 /* Saves an NPC model 0xCE character's place, facing, room and scene phase in its saved record. The room 1 and room 2
    scenes call it when they move on (approach_fixed_exit_then_deactivate, Npc_WalkInToWaitPoint,
    wait_global400_then_advance). "6d6de0" in the name is a raw number from a fan's label list.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void save_actor_6d6de0_transform(Thing *t) {
     SavedRec *r = &gNpcRecords[FIELD(t, u8, CHR(0xFB5))];
 
@@ -179,12 +168,9 @@ void save_actor_6d6de0_transform(Thing *t) {
 
 /* State 2 of NpcCB_Update (NPC model 0xCB), every frame: while the character lives it runs its Decisions, Decisions
    scene (Npc_StepRoomScriptInScenario29) and its conversation turn. When it is hurt it goes to state 3; when it dies,
-   to state 4 with no health left, and the other players are told. The name was a fan's guess; the code shows a life
-   check.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
-void classify_command_admission_or_tick(Npc *n) {
+   to state 4 with no health left, and the other players are told.
+   Name: from a fan's label list. */
+void NpcCB_StepWhileAlive(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
     if (life == 0) {

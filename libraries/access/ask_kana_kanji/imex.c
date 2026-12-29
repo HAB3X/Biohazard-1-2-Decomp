@@ -5,8 +5,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imex.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "capcom/types_4.h"
 
 #include "access/ime_types.h"
@@ -45,9 +44,7 @@ int into_editing();
    request's values: first the kana to add, or 0; then where to put the first clause's text, and where to put the text
    after it. Out: how many candidates the first clause has; 0 when nothing is typed; -1 when no dictionary is open
    (FUNC_CLOSED) or the text does not fit.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00249540
 int api_henkan(int *a) {
     u8 *in;
@@ -88,9 +85,7 @@ int api_henkan(int *a) {
 
 /* Copies out the two texts the game shows during conversion: the clause being worked on, and everything after it. In:
    `a`, where to put the clause's text; `b`, where to put the text after it.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00249630
 void get_kouhostr(u8 *a, u8 *b) {
     strcpy(a, select_subtostr(cur_pos, cur_len));
@@ -102,9 +97,7 @@ void get_kouhostr(u8 *a, u8 *b) {
    values: where to put the clause's text, and where to put the text after it. The request's number sits just before
    them in memory (api_funcent hands over the list after its first number), and the code reads it from there. Out: the
    chosen candidate's number within its group, counted from 1; 0 when no conversion is in progress.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002496A0
 int api_movekh(int *a) {
     u8 *clause;
@@ -151,9 +144,7 @@ int api_movekh(int *a) {
    copy out the texts. In: `a`, the request's values: where to put the clause's text, and where to put the text after
    it; the request's number sits just before them (see api_movekh). Out: how many candidates the group has; 0
    when there is no group that way or no conversion in progress.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00249800
 int api_moveblk(int *a) {
     int fail;
@@ -188,9 +179,7 @@ int api_moveblk(int *a) {
 /* Request 24, accept the whole conversion as it stands (sent by apiask_24_AllKakutei). The engine learns from the
    choices, hands back the finished text, and empties the typing line. In: `a`, the request's value: where to put the
    text. Out: 0, or -1 when no conversion is in progress.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002498D0
 int api_allfix(int *a) {
     u8 *out;
@@ -211,9 +200,7 @@ int api_allfix(int *a) {
    1); where to put the accepted text; where to put the next clause's text; where to put the text after it; where to
    put how many candidates the next clause has. Out: how many bytes of typed text the accepted clause covered; 0 for a
    number out of range; -1 when no conversion is in progress.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00249940
 int api_select(int *a) {
     u8 *clause;
@@ -259,9 +246,7 @@ int api_select(int *a) {
    failures to open or read the dictionary; 1 for one failure only, the dictionary not being found (-7 from dic_open);
    -1 when the engine is locked (lock_mode, the engine's started mark, is 0: not started; reset_typing_engine sets it
    to 1).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00249A90
 int api_dicopen(void) {
     if (lock_mode == 0) {
@@ -278,9 +263,7 @@ int api_dicopen(void) {
 /* Request 29: throw away what is typed and close the dictionary. None of the game's request helpers sends it, so the
    game never runs this. Out: 0, or -1 when the engine is locked (lock_mode, the engine's started mark, is 0: not
    started).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00249B00
 int api_dicclose(void) {
     if (lock_mode == 0) {

@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_clnt.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_clnt.c).
-   ca_dn_cmp: orders certificate authority names for the client's lists.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   ca_dn_cmp: orders certificate authority names for the client's lists. */
 
 /* ssl/s3_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -83,9 +82,7 @@ int ca_dn_cmp();
 /* Compares two authority names, for sorting the list a server sends with its certificate request.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); ssl3_get_certificate_request
-   passes it on to be called.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   passes it on to be called. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ca_dn_cmp
 int ca_dn_cmp(a, b)
 X509_NAME **a, **b;

@@ -41,7 +41,7 @@ void spawn_scaled_effect_by_table(f32 *, s32, f32);
 void Light_SpawnWhiteAt(f32 *);
 void *Enemy_FindAttacker();
 struct Shot *Shot_CreateAt();
-void Sound_StartFromBank();
+void Attack_StartFromList();
 void EvFlag_PutAsOurs();
 
 void Enemy58_BreakWithLightB(BreakingEnemy58 *t);

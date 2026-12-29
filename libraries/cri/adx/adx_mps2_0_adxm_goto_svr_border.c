@@ -3,9 +3,7 @@
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_mps2.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   Words used here: a loop is a stretch of a sound that plays again and again, as music does.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/svm_2.h"
@@ -45,9 +43,7 @@ extern char D_0021C138[];
    got there, an internal error is reported.
    Code note: this file's first line turns one compiler setting off (lead ruling 2026-12-23); only then does the code
    rebuild the game's exact bytes. The game works the same.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_goto_svr_border
 void adxm_goto_svr_border(Sint32 tid, Sint32 priority)  {
     Sint32 var_s0;

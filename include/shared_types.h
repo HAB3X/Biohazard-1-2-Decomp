@@ -7,7 +7,7 @@
 /* One motion an actor plays, as the code that blends whole-model motions sees it (MotionTrack, actor.h). The unkXX
    members are the old names, for files not yet moved over. */
 typedef struct {
-    f32 start;          /* 0x00: the frame it started on */
+    union { f32 start; f32 frame; };        /* 0x00: the frame it is on */
     union { f32 unk4; f32 length; };        /* 0x04: the motion's length */
     union { f32 unk8; f32 loopFrame; };     /* 0x08: the frame it loops back to */
     union { s8 unkC; s8 loops; };           /* 0x0C: 1: it loops (flGetMotionSetLoopInfo) */
@@ -18,6 +18,18 @@ typedef struct {
     u16 blendFrames;    /* 0x18 */
     u8 unk1A[6];
 } ActorMotionTrack;
+
+void initialize_scalar_frame_record_bind(void *anim, ActorMotionTrack *l, s32 ms, f32 start);
+
+/* Message 13: an item one player gave or asks another for. */
+typedef struct {
+    u8 kind;            /* 0x00 */
+    u8 size;            /* 0x01 */
+    u8 from;            /* 0x02: the sender's slot */
+    u8 to;              /* 0x03: the player it is for */
+    u16 item;           /* 0x04 */
+    u8 guest;           /* 0x06 */
+} ItemNoticeMsg;
 
 typedef struct {
     u8 unk0[0x12];

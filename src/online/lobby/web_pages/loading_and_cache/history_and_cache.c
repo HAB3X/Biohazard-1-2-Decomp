@@ -10,15 +10,10 @@
    the player sent, so it is never fetched again by itself), and Shift-JIS (the page's Japanese text came in that form).
    A form is the boxes and buttons on a page the player fills in and sends.
 
-   Mostly from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_cache.c. Two functions still listed by
-   address keep plain names through the #defines below.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   Mostly from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_cache.c. */
 
 #include "netwk_ver.h"
 #include "capcom/common_9.h"
-#include "capcom/nethttp.h"
 #include "capcom/browser.h"
 #include "netwk_browser.h"
 #include "collection_f2.h"
@@ -47,9 +42,7 @@ static void bs_page_status_flag_set(BrowserNodeFlags *tag, u8 bit, s32 on);
 /* Takes the first free node of a list without moving it, writes the address name into it and marks it taken
    (BNODE_TAKEN). Returns the node, or NULL when every node is in use. The request makers (BrowserReq_Page,
    BrowserReq_Post, BrowserReq_Image, the history moves) use it.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00722360
 // src: MH1 0x005E5F90
 BrowserNode *bs_request_queue_add(BrowserNode *list, char *name) {
@@ -72,9 +65,7 @@ BrowserNode *bs_request_queue_add(BrowserNode *list, char *name) {
 }
 
 /* Takes a finished request off the queue and empties it for the next one.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void reset_browser_request_slot(BrowserReqNode *reqNode) {
     bs_request_queue_free_node(gBrowserWork->reqList, reqNode);
     reqNode->loadKind = 0;
@@ -89,9 +80,7 @@ void reset_browser_request_slot(BrowserReqNode *reqNode) {
 
 /* Takes the last node of a list (a free one, or else the oldest page), moves it to the front, writes the address name
    into it and marks it taken. Returns the node. bs_route_commit uses it to add a page to the history.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x007224B0
 // src: MH1 0x005E60D0
 BrowserNode *bs_route_queue_add(BrowserNode *list, char *name) {
@@ -119,9 +108,7 @@ BrowserNode *bs_route_queue_add(BrowserNode *list, char *name) {
 
 /* Returns the node in front of node in the list (in the history: the next newer page), or node itself when it is the
    first. The node must be in the list: the walk does not stop otherwise.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00722520
 // src: MH1 0x005E6140
 static BrowserNode *bs_route_queue_forward(BrowserNode *list, BrowserNode *node) {
@@ -138,9 +125,7 @@ static BrowserNode *bs_route_queue_forward(BrowserNode *list, BrowserNode *node)
 
 /* Returns the node after node when there is one and it is in use (in the history: the next older page), else node
    itself.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00722560
 // src: MH1 0x005E6180
 static BrowserNode *bs_route_queue_back(BrowserNode *list, BrowserNode *node) {
@@ -154,9 +139,7 @@ static BrowserNode *bs_route_queue_back(BrowserNode *list, BrowserNode *node) {
 
 /* Frees the first node of a list: moves it to the end of the chain and clears its name, its status and its tag. Returns
    cur, or the new first node when cur was the one freed.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x00722590
 BrowserNode *NameList_DropFirst(BrowserNode *list, BrowserNode *cur) {
     BrowserNode *last = list;
@@ -195,10 +178,7 @@ BrowserNode *NameList_DropFirst(BrowserNode *list, BrowserNode *cur) {
 /* Frees every node in front of cur (in the history: the pages newer than cur, the forward history), and returns cur.
    The browser does this when the player opens a new page from an older one.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Code note: the loop is written with a jump back to its start (goto), the form that rebuilds the original.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Code note: the loop is written with a jump back to its start (goto), the form that rebuilds the original. */
 // src: MH2 0x00722640
 // src: MH1 0x005E6260
 BrowserNode *bs_route_queue_free_after(BrowserNode *list, BrowserNode *cur) {
@@ -214,9 +194,7 @@ void bs_route_commit(BrowserNode *list, BrowserReqNode *reqNode, char *name);
 
 /* Turns one yes/no mark (bit: the mark's value, such as BTAG_POSTED or BTAG_SJIS) in a node's tag on when on is not
    0, else off. The tag keeps several such marks in one number.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x007227F0
 // src: MH1 0x005E6380
 static void bs_page_status_flag_set(BrowserNodeFlags *tag, u8 bit, s32 on) {
@@ -228,9 +206,7 @@ static void bs_page_status_flag_set(BrowserNodeFlags *tag, u8 bit, s32 on) {
 }
 
 /* Answers whether one of the marks in flag is on in the tag (not 0 when it is, 0 when none is).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00722830
 // src: MH1 0x005E63C0
 static s32 bs_page_status_flag_get(BrowserNodeFlags *tag, s32 flag) {
@@ -240,9 +216,7 @@ static s32 bs_page_status_flag_get(BrowserNodeFlags *tag, s32 flag) {
 
 /* Looks in a cache (pages or pictures) for the node in use with the address name, and moves it to the front, so the
    front is always the most recently used. Returns the node, or NULL when the cache does not have it.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00722850
 // src: MH1 0x005E63E0
 BrowserNode *bs_cache_queue_check(BrowserNode *list, char *name) {
@@ -287,9 +261,7 @@ BrowserNode *bs_cache_queue_check(BrowserNode *list, char *name) {
 
 /* Returns the last node in use of a cache (the least recently used), or NULL when the cache holds nothing. The page and
    picture caches free it to make room.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00722920
 // src: MH1 0x005E64B0
 BrowserNode *bs_cache_queue_get_last(BrowserNode *list) {
@@ -312,9 +284,7 @@ BrowserNode *bs_cache_queue_get_last(BrowserNode *list) {
 
 /* Frees a node of a cache: moves it to the end of the chain and clears its name, its status and its tag. Does nothing
    when the node is not in the cache.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x00722960
 void NameCache_Release(BrowserNode *list, BrowserNode *node) {
     BrowserNode *prev = NULL;
@@ -346,9 +316,7 @@ void NameCache_Release(BrowserNode *list, BrowserNode *node) {
 
 /* Takes the first free node of a cache, moves it to the front, writes the address name into it and marks it taken
    (BNODE_TAKEN). Returns the node, or NULL when every node is in use.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x007229F0
 // src: MH1 0x005E6580
 BrowserNode *bs_cache_queue_get(BrowserNode *list, char *name) {
@@ -382,9 +350,7 @@ BrowserNode *bs_cache_queue_get(BrowserNode *list, char *name) {
 /* Moves the history once a page has loaded (or failed in a way that still counts): forward and back move the page shown
    one step; a reload gives it the request's new tag; any other load drops the forward history and adds name as the new
    page shown, with the request's tag. In: list, the history.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 bs_route_commit
 void bs_route_commit(BrowserNode *list, BrowserReqNode *reqNode, char *name) {
     switch (reqNode->loadKind) {
@@ -408,9 +374,7 @@ void bs_route_commit(BrowserNode *list, BrowserReqNode *reqNode, char *name) {
 /* BsRouteForward: Bs stands for lobby web browser.
    Queues the load of the next newer page of the history (the browser's forward button), or a reload of the page shown
    when there is none. Returns the address to load.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 BsRouteForward
 char *BsRouteForward(void) {
     BrowserNode *dest;
@@ -439,9 +403,7 @@ char *BsRouteForward(void) {
 
 /* BsRouteForwardCheck: Bs stands for lobby web browser.
    Answers 1 when the history has a page newer than the one shown (forward can be used), 0 when it does not.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 BsRouteForwardCheck
 s32 BsRouteForwardCheck(void) {
     BrowserNode *cur = BcRoute_cur;
@@ -452,9 +414,7 @@ s32 BsRouteForwardCheck(void) {
 /* Queues the load of the next older page of the history (the browser's back button), or a reload of the page shown when
    there is none. Returns the address to load. Unlike the forward move, the older page is sent as its own "came from"
    page (the referer the server is told), not the page shown now.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 BrowserHist_Back
 char *BrowserHist_Back(void) {
     BrowserNode *dest;
@@ -482,9 +442,7 @@ char *BrowserHist_Back(void) {
 }
 
 /* Answers 1 when the history has a page older than the one shown (back can be used), 0 when it does not.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 BrowserHist_CanBack
 s32 BrowserHist_CanBack(void) {
     BrowserNode *cur = BcRoute_cur;
@@ -493,19 +451,14 @@ s32 BrowserHist_CanBack(void) {
 }
 
 /* Returns the tag of the page shown.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005E6C60
 static BrowserNodeFlags *bs_route_current_page_status(void) {
     return &BcRoute_cur->tag;
 }
 
 /* BrowserReq_Reload: Req stands for request.
-   Queues a reload of the page shown, with the next load number and the page's marks. Returns its address.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Queues a reload of the page shown, with the next load number and the page's marks. Returns its address. */
 // src: MH2 BrowserReq_Reload
 char *BrowserReq_Reload(void) {
     BrowserReqNode *reqNode;
@@ -522,9 +475,7 @@ char *BrowserReq_Reload(void) {
 }
 
 /* Frees a node of the page cache and clears its page (32,768 bytes, 32 KB).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 void PageCache_Free(BrowserPageNode *page) {
     NameCache_Release((BrowserNode *)gBrowserWork->pageList, &page->node);
     memset(page->buf, 0, 0x8000);
@@ -532,10 +483,7 @@ void PageCache_Free(BrowserPageNode *page) {
 }
 
 /* Frees a node of the picture cache and the picture made from it (its texture: the picture as the graphics chip draws
-   it).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   it). */
 void ImgCache_Free(BrowserNode *node) {
     BrowserImgNode *img = (BrowserImgNode *)node;
 
@@ -550,10 +498,7 @@ void ImgCache_Free(BrowserNode *node) {
     img->h = 0;
 }
 
-/* Frees every picture of the cache.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Frees every picture of the cache. */
 void ImgCache_Clear(void) {
     ImgCache_FreeUsed((BrowserNode *)gBrowserWork->imgList);
 }
@@ -561,9 +506,7 @@ void ImgCache_Clear(void) {
 /* BsRouteReloadCheck: Bs stands for lobby web browser.
    Answers 0 when the page shown came from a form the player sent (posted), since a form is not sent again; else 1. It
    also tests mark 2 and drops the answer, as the game's code does.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00723830
 // src: MH1 0x005E6D00
 s32 BsRouteReloadCheck(void) {
@@ -585,21 +528,14 @@ BrowserNode *ImgCache_Get(char *name, s32 unused, BrowserNodeFlags *reqTag);
 s32 ImgCache_MakeTexture(BrowserImgNode *img);
 
 
-/* Empties the form's text to send (its name=value list).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* Empties the form's text to send (its name=value list). */
 void clear_form_query(void) {
     memset(gBrowserWork->formData, 0, sizeof(gBrowserWork->formData));
 }
 
 /* Frees every picture in a picture cache, the least recently used first. File 2 then packs the free memory together.
-   Name: worked out from what it does.
 
-   How the games differ: only File 2 packs the free memory together afterwards (flCompact).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   How the games differ: only File 2 packs the free memory together afterwards (flCompact). */
 void ImgCache_FreeUsed(BrowserNode *list) {
     BrowserNode *n = bs_cache_queue_get_last(list);
 
@@ -617,9 +553,7 @@ void ImgCache_FreeUsed(BrowserNode *list) {
    no-cache, where the answer goes and its size, the names and passwords, whether it sends a form (POST) or only asks
    (GET), and whether to turn the answer's text into Shift-JIS. The page the player came from (referer) is passed only
    when it is an http:// or https:// address. start_page_request (a page) and bs_request_set_task_image call it.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00724310
 // src: MH1 0x005E76A0
 void bs_request_set_task_core(HttpReq *http, char *targetUrl, s8 proxyMode, char *httpProxy, char *httpsProxy,
@@ -672,9 +606,7 @@ void bs_request_set_task_core(HttpReq *http, char *targetUrl, s8 proxyMode, char
 
 /* BsRequestCancelHtml: Bs stands for lobby web browser.
    Puts the history back where it was before a page that failed to load.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 BsRequestCancelHtml
 void BsRequestCancelHtml(void) {
     switch (BcCurrentPage[0]) {
@@ -701,9 +633,7 @@ void BsRequestCancelHtml(void) {
    form servers use) unless the page came in Shift-JIS, and the value is written the way addresses need it (percent
    encoding: "%" and a number for each other letter). Returns the text's new length, or -1 when it does not fit (4,095
    letters in all, 255 for the name or the value).
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 BrowserForm_Add
 s32 BrowserForm_Add(char *name, char *value) {
     char converted[256];
@@ -750,10 +680,7 @@ s32 BrowserForm_Add(char *name, char *value) {
 
 /* BrowserReq_Image: Req stands for request.
    Queues the load of a picture of the page shown. The request fails at once when the address does not end in a file
-   type the browser knows (any known type passes, a page's ".htm" too, not only picture types).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   type the browser knows (any known type passes, a page's ".htm" too, not only picture types). */
 // src: MH2 BrowserReq_Image
 void BrowserReq_Image(char **url) {
     BrowserReqNode *reqNode;
@@ -773,10 +700,7 @@ void BrowserReq_Image(char **url) {
 }
 
 /* Finds or makes the page cache node for url. Returns NULL when a posted page is no longer cached and the player moved
-   through the history or reloaded (a form is not sent again).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   through the history or reloaded (a form is not sent again). */
 // src: MH2 PageCache_Get
 BrowserPageNode *PageCache_Get(char *url, s32 loadKind, BrowserNodeFlags *reqTag) {
     BrowserPageNode *page;
@@ -831,9 +755,7 @@ BrowserPageNode *PageCache_Get(char *url, s32 loadKind, BrowserNodeFlags *reqTag
 
 /* Makes the texture of a picture just loaded (PNG or BMP). While the graphics memory is full, it frees the oldest
    picture and tries again, but never one the page shown uses. Returns 0 when it is made, 6 when it fails.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from a fan's label list. */
 // src: MH2 ImgCache_MakeTexture
 s32 ImgCache_MakeTexture(BrowserImgNode *img) {
     s32 texResult;
@@ -880,29 +802,10 @@ retry:
     }
 }
 
-/* The fields of Outbreak's HTTP request that the browser reads (the unk parts are bytes the browser does not read). */
-typedef struct NetHttpReply {
-    u8 unk0[0x10];
-    char *buf;                  /* 0x10: the reply */
-    u8 unk14[0x34 - 0x14];
-    s8 toSjis;                  /* 0x34 */
-    s8 cancel;                  /* 0x35 */
-    u8 unk36[2];
-    s32 len;                    /* 0x38 */
-    s8 errStep;                 /* 0x3C */
-    s8 err;                     /* 0x3D */
-    s8 httpErr;                 /* 0x3E */
-    s8 sjis;                    /* 0x3F */
-    u8 unk40[0x68 - 0x40];
-    s8 used;                    /* 0x68: 2 = finished */
-} NetHttpReply;
-
 /* BrowserReq_Post: Req stands for request.
    Queues the sending of a form, with the next load number and the posted mark, so the answer page is never fetched
    again from the history.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 BrowserReq_Post
 void BrowserReq_Post(char **url) {
     BrowserReqNode *reqNode;
@@ -928,12 +831,10 @@ void BrowserReq_Post(char **url) {
      9  sent on to another address (18; the reply is kept)
      10, 11  the server, or the network's proxy, asks for a user name (19, 20)
    The page's steps read the result to choose what the player sees (the page, or an error box).
-   Name: worked out from what it does (first given by the PAL server project's labels).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from the PAL server project's labels. */
 // src: MH2 BrowserReq_TakeHttpResult
 void BrowserReq_TakeHttpResult(BrowserReqNode *reqNode) {
-    NetHttpReply *http = (NetHttpReply *)reqNode->req;
+    NetBsReqHandler *http = (NetBsReqHandler *)reqNode->req;
 
     if (http->used != 2) {
         return;
@@ -1012,9 +913,7 @@ void BrowserReq_TakeHttpResult(BrowserReqNode *reqNode) {
 
 /* Finds or makes the picture cache node for name. Returns the loaded picture, or NULL while another request is still
    loading it or when a reload finds it from an older load (it is freed to be fetched again).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 ImgCache_Get
 BrowserNode *ImgCache_Get(char *name, s32 unused, BrowserNodeFlags *reqTag) {
     BrowserNode *img;

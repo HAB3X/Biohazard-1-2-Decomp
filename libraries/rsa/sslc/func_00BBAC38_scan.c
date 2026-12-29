@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBAC38.c.
    Words: callback: a function handed over to be run later, when something happens; error report a/b/c: a note kept in a
    list for a developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048 or
-   more is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   more is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -45,9 +44,8 @@ extern char *EVP_get_pw_prompt(void);
 /* The stock way of asking for the password of a scrambled key file: asks until at least 4 characters are given. Out:
    the password's length, or -1 with an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into
+   C. */
 // src: PES6 src/overlays/https/func_00BBAC38.c pem_pwd_def_cb
 int pem_pwd_def_cb(char *buf, int num, int w) {
     int i;

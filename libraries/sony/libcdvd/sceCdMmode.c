@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libcdvd/sceCdMmode.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libcdvd.h"
 
@@ -15,9 +14,7 @@ extern int incnt_mmode;
 
 /* Tells the drive which kind of disc to expect. The game calls it once at start-up. In: `media`, 1 for a CD, 2 for a
    DVD. Out: 1 when the drive took it, 0 when not.
-   Name: Sony's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Digimon World 4's decomp. */
 // src: DW4 src/sony/libcdvd/sceCdMmode.c sceCdMmode
 int sceCdMmode(int media) {
     int *send = _sceCd_scmdsdata;

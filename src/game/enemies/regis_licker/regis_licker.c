@@ -8,10 +8,7 @@
         2 holding a victim, 3 TripleSlash.
       Action 3, hurt (RegisLicker_RunHurtAction): 0 Flinch, 1 and 2 the two recoils.
       Action 4, down (RegisLicker_RunDownAction): dying and lying dead.
-   Setting it up and running it each frame: regis_licker_init_f1.c, regis_licker_init_f2.c, regis_licker_update.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Setting it up and running it each frame: regis_licker_init_f1.c, regis_licker_init_f2.c, regis_licker_update.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,11 +30,7 @@
 #define REGIS_TONGUE_BONE 28
 
 /* Action 1: idle. Runs the current step (0 idle, 1 turn to face the target, 2 wait safe from hits) from its table of
-   idle steps (jtbl_006D64A8). Its update (RegisLicker_Update) runs it every frame it is in action 1.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   idle steps (jtbl_006D64A8). Its update (RegisLicker_Update) runs it every frame it is in action 1. */
 void RegisLicker_RunIdleAction(Thing *t) {
     jtbl_006D64A8[t->act[1]](t);
 }
@@ -48,11 +41,7 @@ void RegisLicker_RunIdleAction(Thing *t) {
    score that builds while it senses them; 4000 is strong) and that character is within 400 game units all round, it
    starts to turn toward them.
    When the game runs it: once a frame while it is in action 1, step 0.
-   In: t, the licker. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the licker. Out: nothing. */
 void RegisLicker_IdleStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -67,7 +56,7 @@ void RegisLicker_IdleStep(Thing *t) {
         } else if (Enemy_PickTarget(t, 0xFA)) {
             /* Noticed within a view 0x10000 wide (a full turn: all round) and 400 game units; 0xE (14) is passed on
                (what it is not known yet). */
-            if (Npc_MayInteractWith(t, t->target, 0x10000, 0xE, 400.0f)) {
+            if (Enemy_NoticesCharacter(t, t->target, 0x10000, 0xE, 400.0f)) {
                 RegisLicker_SetAction(t, 1, 1);
             }
         }
@@ -76,11 +65,7 @@ void RegisLicker_IdleStep(Thing *t) {
 }
 
 /* Idle, step 2: the Regis Licker waits out its start delay. Nothing can hit it; you see it rest in its idle animation.
-   When the wait (timer1) is over it goes to step 0. It runs every frame of the wait.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   When the wait (timer1) is over it goes to step 0. It runs every frame of the wait. */
 void RegisLicker_WaitInvulnerableStep(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
@@ -99,11 +84,7 @@ void RegisLicker_WaitInvulnerableStep(Thing *t) {
 }
 
 /* Action 2: attacking. Runs the current step from its table of attack steps (jtbl_006D64C0). Its update
-   (RegisLicker_Update) runs it every frame it is in action 2.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (RegisLicker_Update) runs it every frame it is in action 2. */
 void RegisLicker_RunAttackAction(Thing *t) {
     jtbl_006D64C0[t->act[1]](t);
 }
@@ -115,20 +96,16 @@ void RegisLicker_RunAttackAction(Thing *t) {
    In: t, the licker. Out: nothing; when the animation ends it goes back to idling.
 
    The pieces, by the number in act[2]: 0 aims (RegisLicker_AimTongueSlash), makes the tongue able to hurt and plays its
-   cry (sound 0x3E of its bank); 1 plays a single animation; 2 plays the mix of two animations. In 1 and 2 the tongue's
+   attack (0x3E of its list); 1 plays a single animation; 2 plays the mix of two animations. In 1 and 2 the tongue's
    bone is stretched along its length by the amount worked out when aiming (tongueStretch). The slash is played at the
-   attack speed of its speed row (gEnemySpeedsColumn2[speedRow][0]).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   attack speed of its speed row (gEnemySpeedsColumn2[speedRow][0]). */
 void RegisLicker_PitchedAttackStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
         RegisLicker_AimTongueSlash(t);
         t->contactFlags &= 0xFE; /* contact on: its tongue can touch someone */
-        Sound_StartFromBank(t, 0x3E, 1); /* its cry: sound 0x3E of its bank */
+        Attack_StartFromList(t, 0x3E, 1); /* attack 0x3E of its list */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
@@ -153,22 +130,14 @@ void RegisLicker_PitchedAttackStep(Thing *t) {
 
 /* Action 3: hurt. Its update runs it every frame after a hit; you see it flinch. It notes in the room's record of this
    enemy that it was hurt (mark 0x10 of the record's dead byte), then runs the current step from its table of hurt
-   steps (jtbl_006D64D0).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   steps (jtbl_006D64D0). */
 void RegisLicker_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     jtbl_006D64D0[t->act[1]](t);
 }
 
 /* Hurt, step 0: the Regis Licker flinches, with one of three animations (11 to 13, 0xB to 0xD, picked when the step
-   started); when the animation ends it goes on by its health. It runs every frame of the flinch.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   started); when the animation ends it goes on by its health. It runs every frame of the flinch. */
 void RegisLicker_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -186,12 +155,8 @@ void RegisLicker_Flinch(Thing *t) {
 /* Action 4: down. Its update runs it every frame it is down. Nothing can hit it, players' aim and partners skip it;
    then the current step runs (dying, or lying dead) from each game's own table of down steps (jtbl_249788 in File 2,
    jtbl_23A850 in File 1).
-   Name: worked out from what it does.
 
-   How the games differ: File 2 also gives it a shadow here, and each game has its own table of steps.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also gives it a shadow here, and each game has its own table of steps. */
 void RegisLicker_RunDownAction(Thing *t) {
 #ifdef VERSION_F2
     t->castsShadow = 1;

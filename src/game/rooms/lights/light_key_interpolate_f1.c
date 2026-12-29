@@ -12,19 +12,17 @@
 #include "item.h"
 #include "message.h"
 #include "light_key_interpolate_f1_decls.h"
+#include "room_lights.h"
 
 
 /* match: (his file gives no note for these settings) */
 #pragma pack(0)
-/* Moves a cutscene light's work on by one frame: between its key and the next one (position by a curve, colours,
-   radius and the last value in even steps), or fixed to the key when it is the last.
-   File 1 only.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Moves a cutscene light's work on by one frame: between its key and the next one (position by a curve, colours, reach
+   and falloff in even steps), or fixed to the key when it is the last.
+   File 1 only. */
 void LightKey_Interpolate(s8 i) {
-    LightStart *v;
-    u8 **slot;
+    LightDef *v;
+    RoomLight **slot;
     LightKey *key = D_0035FE60[i][0];
     f32 steps;
     f32 t;
@@ -38,18 +36,18 @@ void LightKey_Interpolate(s8 i) {
     if (*slot == NULL) {
         return;
     }
-    v = (LightStart *)(*slot + 4);
+    v = (LightDef *)(*slot)->color;
     if (key[1].time == 0xFFFF) {
         *(Vec3 *)v->pos = key->pos;
-        Coll_GetFloorSubKind(v->pos, *slot + 1, 0xFF);
-        v->unk20 = key->unk20;
-        v->colorA[0] = (u32)key->colorA[0] / 255.0f;
-        v->colorA[1] = (u32)key->colorA[1] / 255.0f;
-        v->colorA[2] = (u32)key->colorA[2] / 255.0f;
+        Coll_GetFloorSubKind(v->pos, &(*slot)->group, 0xFF);
+        v->reach = key->reach;
+        v->color[0] = (u32)key->colorA[0] / 255.0f;
+        v->color[1] = (u32)key->colorA[1] / 255.0f;
+        v->color[2] = (u32)key->colorA[2] / 255.0f;
         v->colorB[0] = (u32)key->colorB[0] / 255.0f;
         v->colorB[1] = (u32)key->colorB[1] / 255.0f;
         v->colorB[2] = (u32)key->colorB[2] / 255.0f;
-        v->unk2C = key->unk2C;
+        v->falloff = key->falloff;
     } else {
         steps = key[1].time - key->time;
         if (steps == 0.0f) {
@@ -57,32 +55,32 @@ void LightKey_Interpolate(s8 i) {
         } else {
             t = (f32)(gMsgWork.frames - key->time) / steps;
         }
-        bezier_point_xyz(t, &key->pos.x, &key->unk14.x, &key[1].pos.x, v->pos);
-        Coll_GetFloorSubKind(v->pos, *slot + 1, 0xFF);
+        bezier_point_xyz(t, &key->pos.x, &key->bend.x, &key[1].pos.x, v->pos);
+        Coll_GetFloorSubKind(v->pos, &(*slot)->group, 0xFF);
         if (gOptionsHalfRate[0] != 0) {
             steps /= 2.0f;
         }
         if (steps > 1.0f) {
-            v->unk20 += (key[1].unk20 - key->unk20) / steps;
+            v->reach += (key[1].reach - key->reach) / steps;
             d1 = ((f32)(u32)key[1].colorA[1] - (f32)(u32)key->colorA[1]) / 255.0f / steps;
             d2 = ((f32)(u32)key[1].colorA[2] - (f32)(u32)key->colorA[2]) / 255.0f / steps;
-            v->colorA[0] += ((f32)(u32)key[1].colorA[0] - (f32)(u32)key->colorA[0]) / 255.0f / steps;
-            v->colorA[1] += d1;
-            v->colorA[2] += d2;
+            v->color[0] += ((f32)(u32)key[1].colorA[0] - (f32)(u32)key->colorA[0]) / 255.0f / steps;
+            v->color[1] += d1;
+            v->color[2] += d2;
             d1 = ((f32)(u32)key[1].colorB[1] - (f32)(u32)key->colorB[1]) / 255.0f / steps;
             d2 = ((f32)(u32)key[1].colorB[2] - (f32)(u32)key->colorB[2]) / 255.0f / steps;
             v->colorB[0] += ((f32)(u32)key[1].colorB[0] - (f32)(u32)key->colorB[0]) / 255.0f / steps;
             v->colorB[1] += d1;
             v->colorB[2] += d2;
-            v->unk2C += (key[1].unk2C - key->unk2C) / steps;
+            v->falloff += (key[1].falloff - key->falloff) / steps;
         }
     }
-    if ((*slot)[2] == 2) {
-        D_0023BF58[1] = (*slot)[1];
-        memcpy(D_0023BF58 + 4, v, 0x34);
+    if ((*slot)->kind == 2) {
+        D_0023BF58->group = (*slot)->group;
+        memcpy(D_0023BF58->color, v, sizeof(LightDef));
     }
-    if (D_0035FE60[i][1]->unk1 == 0) {
-        v->unk2C = 0.0f;
+    if (D_0035FE60[i][1]->lit == 0) {
+        v->falloff = 0.0f;
     }
 }
 #pragma pack reset

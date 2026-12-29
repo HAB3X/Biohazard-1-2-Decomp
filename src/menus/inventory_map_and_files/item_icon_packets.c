@@ -2,9 +2,7 @@
 /* The item and file icons of the in-game menu as GS packets (blocks of drawing commands for the PS2's drawing chip:
    palette and texture uploads, then sprites), the item page's frame (the chosen player, when the menu must close), and
    the cursor over the item grid's single and double (wide) cells. Each packet buffer is kept twice: one is filled while
-   the other is sent. Positions are in screen pixels; the GS counts them in sixteenths.
-   Games: Both games.
-   Versions: Japanese. */
+   the other is sent. Positions are in screen pixels; the GS counts them in sixteenths. */
 
 #include "common.h"
 #include "capcom/render_state.h"
@@ -41,23 +39,20 @@ typedef struct {
     CursorSlot slot[12];
 } PlayerItems;
 
-#define PLAYER_ITEMS(ui, player) ((PlayerItems *)((u8 *)(ui) + (player) * 0x720))
+#define PLAYER_ITEMS(ui, player) ((PlayerItems *)((u8 *)(ui) + (player) * (0x720 + 12 * INVCELL_EXTRA)))
 
 #define WIDE_SLOT 0x80
 
 
 /* Sends this frame's list of item icon drawing commands (kept in the picture notes, gMapScreen) to the graphics chip,
    with an end mark, through the console's copier (the DMA queue), then swaps to the other of its two lists for the
-   next frame. When the menu is not open (a menu byte, at 0x3065D5 in File 1 and 0x3137F5 in File 2, is not 1) it
-   only hides the icons. Runs each frame the item screen or the map draws (draw_inventory_screen, Map_DrawScreen).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   next frame. When the picture memory is not set out for the menu (gOptionsVramKind is not 1) it
+   only hides the icons. Runs each frame the item screen or the map draws (draw_inventory_screen, Map_DrawScreen). */
 void send_item_icon_packets(void) {
     MapState *d = &gMapScreen;
     u32 *p;
 
-    if (*(u8 *)VER(0x3065D5, 0x3137F5) != 1) {
+    if (gOptionsVramKind[0] != 1) {
         gMapScreen.shown = 0;
     } else if (d->shown != 0 && d->npackets != 0) {
         flSetRenderState(RS_TEX_FILTER, 0x10000);
@@ -79,15 +74,13 @@ void send_item_icon_packets(void) {
 }
 
 /* Sends this frame's list of file icon drawing commands to the graphics chip, as send_item_icon_packets does for the
-   item icons (the same "hide when the menu is not open" test included), then swaps to its other list. Runs each frame
-   the files page draws. Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   item icons (the same test of gOptionsVramKind included), then swaps to its other list. Runs each frame
+   the files page draws. Name: from a fan's label list. */
 void enqueue_file_icon_packet(void) {
     MapState *d = &gMapScreen;
     u32 *p;
 
-    if (*(u8 *)VER(0x3065D5, 0x3137F5) != 1) {
+    if (gOptionsVramKind[0] != 1) {
         gMapScreen.shown = 0;
     } else if (d->fileReady != 0) {
         flSetRenderState(RS_TEX_FILTER, 0x10000);
@@ -107,11 +100,9 @@ void enqueue_file_icon_packet(void) {
     d->fileCursor = (u32 *)d->filePktEnd[d->fileSide];
 }
 /* Puts the item page back on the player's own items, unless the player chosen now is still one of the four listed (the
-   others in the room).  Name: worked out from what it does.
+   others in the room).
    Runs on the item screen each frame it runs (ItemMenu_Run), so the screen never stays on a player who has left the
-   room.
-   Games: Both games.
-   Versions: Japanese. */
+   room. */
 void reset_selected_player_if_unlisted(void) {
     u8 sel;
     s32 i;
@@ -133,15 +124,11 @@ void reset_selected_player_if_unlisted(void) {
 
 /* Closes the player's own item page when it can no longer stay open: the player's status marks 0x120 (File 1) or
    0x140 (File 2) are on (not named yet), the player's motion is not kind 9 (the standing motion the menu needs, as a
-   guess; unless a menu setting, D_0048BF7E, is on), or the player's mark in a menu byte (D_0048C016) is on. Answers 1
-   when it closed it, else 0. Runs every frame the item page is up (update_item_page). Name: worked out from what it
-   does.
+   guess; unless a menu setting, gMapOpenPlayer, is on), or the player's mark in a menu byte (D_0048C016) is on. Answers
+   1 when it closed it, else 0. Runs every frame the item page is up (update_item_page).
 
    @bug: the test (D_0048C016[0] & (1 << me)) == 1 is true only for player 0, so for every other player the mask never
-   closes the screen.
-
-   Games: Both games.
-   Versions: Japanese. */
+   closes the screen. */
 s32 close_menu_if_not_usable(void) {
     DrawObjFull *p;
     s32 me = gGamePlayerNo[0];
@@ -155,7 +142,7 @@ s32 close_menu_if_not_usable(void) {
         close_status_menu();
         return 1;
     }
-    if (p->motionKind != 9 && D_0048BF7E[0] == 0) {
+    if (p->motionKind != 9 && gMapOpenPlayer[0] == 0) {
         close_status_menu();
         return 1;
     }
@@ -170,11 +157,7 @@ s32 close_menu_if_not_usable(void) {
 
    What the player sees: their bag of items, and beside it the bags of the other players in the same room.
    When the game runs it: every frame while the in-game menu is on its items page.
-   In and out: nothing; it works on the menu's notes (gUiScreen, gMenu).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In and out: nothing; it works on the menu's notes (gUiScreen, gMenu). */
 void update_item_page(void) {
     u8 *page = &gMenu.step;
     s32 i;
@@ -205,11 +188,8 @@ void update_item_page(void) {
 }
 
 /* Moves a menu cursor over a two-column grid by the held direction: up and down by 2 (one row), right and left by 1,
-   within 0 to limit - 1. Answers 1 when it moved, else 0. Name: worked out from what it does (first given by a fan's
-   label list).
-   Runs when the player presses up or down in a short list of the item screen (the item box, a bag, a take request).
-   Games: Both games.
-   Versions: Japanese. */
+   within 0 to limit - 1. Answers 1 when it moved, else 0. Name: from a fan's label list.
+   Runs when the player presses up or down in a short list of the item screen (the item box, a bag, a take request). */
 s32 move_bounded_byte_cursor(Menu *menu, u8 *cur, s32 limit) {
     u16 bits = menu->repeat;
     s32 v;
@@ -230,9 +210,7 @@ s32 move_bounded_byte_cursor(Menu *menu, u8 *cur, s32 limit) {
 
 /* Moves the cursor over the chosen player's two-column item grid by the held direction, stepping over both halves of a
    wide slot (a cell whose item takes two places, marked by its top mark, 0x80), and plays the cursor sound when it
-   moves. count is the number of cells. Runs every frame the item cursor can move. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   moves. count is the number of cells. Runs every frame the item cursor can move. */
 void move_item_cursor(Menu *menu, s32 count, u8 *cursor) {
     s32 wide;
     s32 pos;

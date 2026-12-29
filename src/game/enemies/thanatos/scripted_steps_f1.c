@@ -1,7 +1,5 @@
 /* FILE 1 ONLY | game > enemies > thanatos > scripted_steps_f1.c */
-/* What Thanatos does in a scene the scenario's script runs, by action (Thanatos_UpdateScripted in thanatos_f1.c).
-   Games: File 1 only.
-   Versions: Japanese. */
+/* What Thanatos does in a scene the scenario's script runs, by action (Thanatos_UpdateScripted in thanatos_f1.c). */
 #include "scripted_steps_f1_decls.h"
 
 void (*D_00709210[8])() = {

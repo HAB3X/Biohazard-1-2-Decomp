@@ -19,11 +19,7 @@
    the map opens (open_map_view) and when the menu's pictures load (load_menu_icon_images). Out: where the file texts
    are, or 0 when they did not load.
 
-   Not matching yet: the original reads the background's place again from memory for the clearing; the C keeps it.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Not matching yet: the original reads the background's place again from memory for the clearing; the C keeps it. */
 s32 load_files_screen_data(void) {
     s32 n;
     u8 *buf;
@@ -35,7 +31,7 @@ s32 load_files_screen_data(void) {
         gFilesBackground = (FilesBackground *)base;
         memset(gFilesBackground, 0, 0x594);
         buf = (u8 *)((base + 0x5D3) / 64 * 64);
-        n = gfx_decode_image_dispatch(D_0070D970, buf, 1, 0);
+        n = Archive_ReadFile(D_0070D970, buf, 1, 0);
         if (n == 0) {
             gFilesBackground = NULL;
         } else {
@@ -48,11 +44,11 @@ s32 load_files_screen_data(void) {
         } else {
             sprintf(name, D_0070D9D0, D_0070D9B0, gOptions.scenario);
         }
-        if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) == 0) {
+        if (Archive_ReadFile(name, buf, 0x10001, 0) == 0) {
             buf = NULL;
         }
     } else {
-        buf = (u8 *)D_0023BFB4;
+        buf = (u8 *)gFileTexts;
     }
     return (s32)buf;
 }

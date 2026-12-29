@@ -7,21 +7,21 @@
    X509_REVOKED_cmp: orders revoked certificates by serial number.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/sn_cmp.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
-   revocation list (CRL): a signed list of certificates withdrawn before they ran out. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   revocation list (CRL): a signed list of certificates withdrawn before they ran out. Other words:
+   libraries/README.md. */
+
+#include "nethttp/sslc/asn1.h"
 
 typedef struct {
-    const char *serialNumber, *revocationDate;
+    ASN1_STRING *serialNumber, *revocationDate;
 } X509_REVOKED;
 
-extern int ASN1_STRING_cmp(const char *, const char *);
+extern int ASN1_STRING_cmp(ASN1_STRING *a, ASN1_STRING *b);
 
 /* Compares two withdrawn-certificate entries by serial number, for sorting.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
-   of functions (in func_00BE1A28.c) and runs from there.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   of functions (in func_00BE1A28.c) and runs from there. */
 // src: PES6 src/overlays/https/sn_cmp.c sn_cmp
 int X509_REVOKED_cmp(X509_REVOKED **ap, X509_REVOKED **bp) {
     return ASN1_STRING_cmp((*ap)->serialNumber, (*bp)->serialNumber);

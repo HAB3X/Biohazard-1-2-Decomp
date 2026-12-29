@@ -15,10 +15,7 @@
 #pragma push
 #pragma optimization_level 4 /* match: keeps t and far in the original saved registers */
 /* Picks the actor's next action from D_007092F0 by whether its target is past 300 units, sets its wait timer, and
-   starts motion 4 when entering action 6, step 1 without unkD65.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   starts motion 4 when entering action 6, step 1 without unkD65. */
 void Thanatos_PickActionFromTable(Thing *t) {
     u8 far;
     f32 start;

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > keyinfo_ber.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (keyinfo_ber.c).
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/keyinfo_ber.c
 /*
@@ -25,9 +24,7 @@ extern unsigned short keyinfo_ber_PrivateKeyInfoVersion;
 
 /* Unpacks a public key in its standard wrapping: which algorithm it is for, the algorithm's settings, and the key
    bytes. Out: 0, or an error for wrong data.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int DecodePublicKeyInfo(void *algorithmOid, void *algorithmParams, ITEM *out, ITEM *in)
 {
     BerBitString val;
@@ -51,9 +48,7 @@ int DecodePublicKeyInfo(void *algorithmOid, void *algorithmParams, ITEM *out, IT
 
 /* Unpacks a private key in its standard wrapping: which algorithm it is for, the algorithm's settings, and the key
    bytes. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int DecodePrivateKeyInfo(void *algorithmOid, void *algorithmParams, void *privateKey, ITEM *in)
 {
     void *values[5];
@@ -68,9 +63,7 @@ int DecodePrivateKeyInfo(void *algorithmOid, void *algorithmParams, void *privat
 }
 
 /* Packs a public key in its standard wrapping into freshly taken memory. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int EncodePublicKeyInfoAlloc(void *out, void *algorithmOid, void *algorithmParams, ITEM *in)
 {
     BerBitString val;
@@ -87,9 +80,7 @@ int EncodePublicKeyInfoAlloc(void *out, void *algorithmOid, void *algorithmParam
 }
 
 /* Packs a private key in its standard wrapping into freshly taken memory. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int EncodePrivateKeyInfoAlloc(void *out, void *algorithmOid, void *algorithmParams, void *privateKey)
 {
     void *values[5];

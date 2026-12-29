@@ -1,6 +1,6 @@
 /* FILE 2 ONLY | game > effects > effect_part_track_readers_f2.c */
 /* Effects (File 2): reading a part's size, angles and position from its animation tracks.
-   Games: File 2 only.
+
    Versions: Japanese.
    Includes enemy code matched by zm2283145. */
 
@@ -14,10 +14,8 @@
    key frames for one number: the size along each of the three directions, the three angles, and the place. For each
    channel it reads the value at this frame. Size and place are the value over 16 (game units for the place). An angle
    is stored in 16384ths of a turn: times 0.02197265625 (360/16384) turns it into degrees, and then into the game's
-   angle units (65536 a full turn). The part placers (Effect_SamplePartPose, Eff_SampleChildTrack) call it each frame.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   angle units (65536 a full turn). The part placers (Effect_SamplePartPose, Eff_SampleChildTrack) call it each
+   frame. */
 void Effect_SampleTrackPose(Obj250L *e, SampledXform *out, u16 group, s32 index) {
     u8 *data = (u8 *)((EffectBank *)e->unk1F4)->definitions;
     EffectPartTrack *track = (EffectPartTrack *)(data + ((EffectDefinition *)data)[group].parts);

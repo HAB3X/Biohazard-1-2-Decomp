@@ -31,16 +31,6 @@ typedef struct {
 } PlacedActorSpeed;
 
 typedef struct {
-    u8 v;
-    u8 pad[0x5F];
-} B60;
-
-typedef struct {
-    s16 v;
-    u8 pad[0x5E];
-} S60;
-
-typedef struct {
     u16 v[2];
 } IdList2;
 

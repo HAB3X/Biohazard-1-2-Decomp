@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > room_header_f2.c */
 /* NETWK.BIN, File 2: the room header widget (File 1's draw_header_label in the shared
-   online_front_end_small.c draws one text, without the player's own line).
-   Games: File 2 only.
-   Versions: Japanese. */
+   online_front_end_small.c draws one text, without the player's own line). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -23,9 +21,8 @@ s32 PlazaTable_GetEntryBar(s32);
    (drawn goes to 0). Then step 0 runs on into step 1. Step 1 draws it each frame: with mark 0x8000 the room's text and
    the plaza lines; with 0x4000 the title (the rest of the number, below 0x100, picks which). Step 2 ends the heading.
    Places and letter sizes are in dots.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   Games: File 2 only.
    Versions: Japanese. File 1's draw_header_label (online_front_end_small.c) draws one text only. */
 void draw_header_label(NetWidget *w) {
     char buf[128];
@@ -44,7 +41,7 @@ void draw_header_label(NetWidget *w) {
         if ((u16)w->pic & 0x8000 || (u16)w->pic & 0x4000 || (u16)w->pic & 0x2000) {
             w->drawn = 0;
         }
-        w->unk34 = -0x1A;           /* -26: a widget setting whose use is not known yet */
+        w->depth = -0x1A;           /* -26: a widget setting whose use is not known yet */
         /* fallthrough: on into step 1 */
     case 1:
         /* A room's heading: its text in 30-dot letters, then the plaza's line in 20-dot letters (the plaza's name as

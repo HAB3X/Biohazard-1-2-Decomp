@@ -5,8 +5,7 @@
    Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
    (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); a loop is a stretch of a sound that plays again and again, as music
    does.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/lsc.h"
 #include "cri/string_2.h"
@@ -33,9 +32,7 @@ extern char D_0021EFB8[];
    whenever the pipe's data falls under 80% of its size. In: `sj`, the pipe. Out: the queue, or 0 with an error report
    when no pipe was given or no queue is free. The sound player and the movie player make one each when they make a
    player (ADXT_Create, mwPlyCreateSofdec).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_Create
 LscObj *LSC_Create(SfdSj *sj) {
     LscCrs crs;
@@ -69,9 +66,7 @@ LscObj *LSC_Create(SfdSj *sj) {
 
 /* Stops a file queue and frees it. The sound and movie players call it when they free a player (ADXT_Destroy,
    mwSfdDestroy).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_Destroy
 void LSC_Destroy(LscObj *lsc) {
     if (lsc != 0) {
@@ -83,9 +78,7 @@ void LSC_Destroy(LscObj *lsc) {
 
 /* Sets the file reader (ADXSTM, the part that reads one file from the disc into a pipe) a queue uses to read its files.
    The sound and movie players set it when they make a player.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_SetStmHndl
 void LSC_SetStmHndl(LscObj *lsc, void *stm) {
     lsc->stm = stm;
@@ -94,9 +87,7 @@ void LSC_SetStmHndl(LscObj *lsc, void *stm) {
 /* Adds a whole file to the end of a queue: a stretch from block 0 that is 0xFFFFF blocks long (about 2 gigabytes, more
    than any file). Out: the entry's number, or -1 on an error. The sound and movie players pass it on (ADXT_EntryFname,
    mwPlyEntryFname).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_EntryFname
 int LSC_EntryFname(LscObj *lsc, const char *fname) {
     return LSC_EntryFileRange(lsc, fname, 0, 0, 0xFFFFF);
@@ -110,9 +101,7 @@ extern char D_0021F010[];
    entry's number, or -1 when the queue is missing, full (16 entries), or no name was given. The entries sit in a ring:
    after entry 15 comes entry 0 again (`% LSC_MAX_STM`). The sound and movie players call it for parts of a packed
    archive (ADXT_EntryAfs, mwPlyEntryAfs); LSC_EntryFname and the queue itself (to repeat a file) call it too.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_EntryFileRange
 int LSC_EntryFileRange(LscObj *lsc, const char *fname, void *dir, int ofst, int nsct) {
     LscStm *stm;
@@ -168,9 +157,7 @@ int LSC_EntryFileRange(LscObj *lsc, const char *fname, void *dir, int ofst, int 
 
 /* Empties a stopped queue. A missing queue is reported as an error. The sound player passes it on (ADXT_ResetEntry);
    LSC_Stop calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_ResetEntry
 void LSC_ResetEntry(LscObj *lsc) {
     if (lsc == 0) {
@@ -187,9 +174,7 @@ void LSC_ResetEntry(LscObj *lsc) {
 /* Starts a queue from its first entry; a queue already running is stopped first, and an empty queue waits for its first
    file. A missing queue is reported as an error. The sound and movie players call it to start gapless play
    (ADXT_StartSeamless, mwPlyStartSeamless).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_Start
 void LSC_Start(LscObj *lsc) {
     if (lsc == 0) {
@@ -208,9 +193,7 @@ void LSC_Start(LscObj *lsc) {
 
 /* Stops a queue, the disc read under way included, and empties it. A missing queue is reported as an error. The sound
    and movie players call it when a sound or movie stops or starts again (ADXT_Stop, ADXT_StartFnameLp).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_Stop
 void LSC_Stop(LscObj *lsc) {
     if (lsc == 0) {
@@ -233,9 +216,7 @@ extern char D_0021F058[];
 
 /* Says whether the entry with a given number is waiting (0), being read (1) or finished (2). -1 with an error report
    when the queue is missing or has no such entry. The movie player passes it on (MWSFLSC_GetStmStat).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_GetStmStat
 int LSC_GetStmStat(LscObj *lsc, int id) {
     int i;
@@ -258,10 +239,7 @@ int LSC_GetStmStat(LscObj *lsc, int id) {
 
 /* Gives how many blocks (2,048 bytes each) have been read of the entry with a given number. Out: the count; 0 with an
    error report when the queue is missing or has no such entry. The movie player passes it on (MWSFLSC_GetStmRdSct).
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in func_0013CF80_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_GetStmRdSct
 int LSC_GetStmRdSct(LscObj *lsc, int id) {
     int i;
@@ -286,9 +264,7 @@ extern char D_0021F080[];
 
 /* Sets how little data, in bytes, may be left in a queue's pipe before reading carries on. A missing queue or a value
    outside the pipe's size is reported as an error. The sound and movie players set it when they start gapless play.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_SetFlowLimit
 void LSC_SetFlowLimit(LscObj *lsc, int min) {
     if (lsc == 0) {
@@ -304,10 +280,7 @@ void LSC_SetFlowLimit(LscObj *lsc, int min) {
 
 /* Gives how little data, in bytes, may be left in a queue's pipe before reading carries on. -1 with an error report
    when the queue is missing. Called only from code not yet turned into C (asm).
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   How the games differ: File 2 also has its own copy in func_0013D080_f2.c.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_GetFlowLimit
 int LSC_GetFlowLimit(LscObj *lsc) {
     if (lsc == 0) {
@@ -326,9 +299,7 @@ char lsc_err_msg[256] = {0};
 
 /* Stores the function called when a queue runs out of files; `obj` and `usr` are two values of the caller's own handed
    back with each call; 0 for `func` removes it. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_EntryChgStatFunc
 void LSC_EntryChgStatFunc(LscStatFunc func, void *obj, void *usr) {
     if (func == 0) {
@@ -344,9 +315,7 @@ void LSC_EntryChgStatFunc(LscStatFunc func, void *obj, void *usr) {
 
 /* Calls the "out of files" function stored by LSC_EntryChgStatFunc, if there is one. lsc_StatEnd calls it when a
    queue's last file is done.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_CallStatFunc
 void LSC_CallStatFunc(void) {
     if (lsc_stat_func != 0) {
@@ -356,9 +325,7 @@ void LSC_CallStatFunc(void) {
 
 /* Sets whether each file goes back to the end of the queue when it is done (`loop` 1), so the queue repeats for ever. A
    missing queue is reported as an error. The sound and movie players pass it on (ADXT_SetSeamlessLp, mwPlySetLpFlg).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_SetLpFlg
 void LSC_SetLpFlg(LscObj *lsc, int loop) {
     if (lsc == 0) {
@@ -370,9 +337,7 @@ void LSC_SetLpFlg(LscObj *lsc, int loop) {
 
 /* Gives back the lock on the pipes (SJCRS, the lock that stops other threads from changing a pipe meanwhile), taken by
    LSC_LockCrs. LSC_Create and LSC_Init call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_UnlockCrs
 void LSC_UnlockCrs(LscCrs *crs) {
     SJCRS_Unlock();
@@ -380,9 +345,7 @@ void LSC_UnlockCrs(LscCrs *crs) {
 
 /* Stores the function the file queues report errors to, and `obj`, a value of the caller's own handed back with each
    call; 0 removes it. The sound and movie players set it when they start (ADXT_Init, mwPlyInitSfdFx).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_EntryErrFunc
 void LSC_EntryErrFunc(LscErrFunc func, void *obj) {
     if (func == 0) {
@@ -396,9 +359,7 @@ void LSC_EntryErrFunc(LscErrFunc func, void *obj) {
 
 /* Builds an error message from a pattern with places for values ("%d" for a number, "%s" for a text) and the values,
    and hands it to the error function the game stored. The queue calls it for every error it finds.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c LSC_CallErrFunc
 void LSC_CallErrFunc(const char *format, ...) {
     va_list args;
@@ -413,18 +374,14 @@ void LSC_CallErrFunc(const char *format, ...) {
 
 /* Would add the queues' regular work to CRI's list of jobs it runs over and over (see svm.c); empty in this build,
    as the sound library's background job runs the queues itself (LSC_ExecServer). LSC_Init calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c lsc_EntrySvrInt
 void lsc_EntrySvrInt(void) {
 }
 
 /* Would take the queues' regular work out of CRI's list of jobs it runs over and over; empty in this build. LSC_Finish
    calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c lsc_DeleteSvrInt
 void lsc_DeleteSvrInt(void) {
 }
@@ -435,9 +392,7 @@ extern char D_0021F0D8[]; /* "E0013: '%s' is different from entry file name.(LSC
    pointed at the entry's stretch and started. If the file name's text has changed since the entry was added (its sum of
    characters differs), the error "'name' is different from entry file name" is reported and nothing is read.
    lsc_ExecHndl runs it while a queue waits for its next file.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c lsc_StatWait
 void lsc_StatWait(LscObj *lsc) {
     LscStm *stm = &lsc->stms[lsc->rpos];
@@ -476,9 +431,7 @@ void lsc_StatWait(LscObj *lsc) {
 
 /* Moves a queue on when a file is done: steps to the next entry, calls the "out of files" function when none are left,
    and, when the queue repeats, adds the finished file again at the end. lsc_ExecHndl runs it.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c lsc_StatEnd
 void lsc_StatEnd(LscObj *lsc) {
     const char *fname = 0;
@@ -512,9 +465,7 @@ extern char D_0021F118[];
 /* Follows a file that is being read: notes how many blocks have come, marks the entry finished when the reader is done,
    and marks the queue failed on a read error. A queue with no file reader is reported as an error ("lsc->fp=NULL").
    lsc_ExecHndl runs it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c lsc_StatRead
 void lsc_StatRead(LscObj *lsc) {
     LscStm *stm;
@@ -539,9 +490,7 @@ void lsc_StatRead(LscObj *lsc) {
 /* Does one pass of work for a queue that is running (not stopped, waiting or failed), has entries, and is not paused
    (`pause` 1 is paused), by the present entry's state: being read, finished, or waiting to start. One pass can go
    through all three. LSC_ExecServer runs it for every queue, over and over while files are read.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/lsc.c lsc_ExecHndl
 void lsc_ExecHndl(LscObj *lsc) {
     if (lsc->pause != 1 && lsc->stat == LSC_STAT_EXEC && lsc->nstm > 0) {

@@ -5,10 +5,7 @@
 
    An item on the ground has a slot in the room's list of items (gRoomItems, 256 slots). While a player reaches for it,
    the slot is "reserved" for that player (reservedBy: the player's number plus 1; 0 for nobody), so two players cannot
-   take the same item.
-
-   Games: Both games.
-   Versions: Japanese. */
+   take the same item. */
 
 #include "common.h"
 #include "ver.h"
@@ -34,11 +31,7 @@ void ItemSlot_ClearReservations(u8 p);
    In: at, 0 to add it at the end of the chain, anything else at the front. Out: the item thing; nothing (NULL) when
    all 64 are in use.
    Used whenever an item's 3D object is made (ItemActor_New and others), and for the room's own objects
-   (Grid_NewActor, Grid_CreateActor), which share the same store.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   (Grid_NewActor, Grid_CreateActor), which share the same store. */
 ItemObj *ItemActor_Alloc(s32 at) {
     ItemObj *o;
 
@@ -71,11 +64,7 @@ ItemObj *ItemActor_Alloc(s32 at) {
 /* Gives an item thing back to the pool and takes it out of the list.
 
    In: o, the item thing. Out: 1 when done; 0 when the pool is already full.
-   Used whenever an item's object goes: picked up, used up or replaced.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Used whenever an item's object goes: picked up, used up or replaced. */
 s32 ItemActor_Free(ItemObj *o) {
     if (D_0023BDB0 == 0x40) {
         return 0;
@@ -112,11 +101,7 @@ s32 ItemActor_Free(ItemObj *o) {
 }
 
 /* Clears every reservation in the room: no item is being picked up by anyone.
-   Runs when a player starts in a room.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when a player starts in a room. */
 void ItemSlot_ClearAllReservations(void) {
     s32 i;
     ItemSlot *e;
@@ -131,11 +116,7 @@ void ItemSlot_ClearAllReservations(void) {
 /* Reserves item slot i for player "who", who is picking it up.
 
    How the games differ: File 2's is reserve_item_slot_for_player.
-   Runs online when a player's pick-up request is handled (handle_shared_object_request).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs online when a player's pick-up request is handled (handle_shared_object_request). */
 void ItemSlot_Reserve(u8 i, u8 who) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -145,11 +126,7 @@ void ItemSlot_Reserve(u8 i, u8 who) {
 }
 
 /* Ends a reservation of item slot i: player "who" lets go of it; 0xFF clears it whoever holds it.
-   Runs when a pick-up, use or swap ends, and when a character dies.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when a pick-up, use or swap ends, and when a character dies. */
 void ItemSlot_Release(u8 i, u8 who) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -164,11 +141,7 @@ void ItemSlot_Release(u8 i, u8 who) {
 }
 
 /* Returns 1 when item slot i is reserved by a player other than "who"; 0 when free, reserved by "who", or empty.
-   Used online when a pick-up request comes in, so two players never take the same item.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Used online when a pick-up request comes in, so two players never take the same item. */
 s32 ItemSlot_IsReservedByOther(u8 i, u8 who) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -182,11 +155,7 @@ s32 ItemSlot_IsReservedByOther(u8 i, u8 who) {
 }
 
 /* Clears every reservation player p holds.
-   Runs when a player becomes a zombie.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Runs when a player becomes a zombie. */
 void ItemSlot_ClearReservations(u8 p) {
     s32 i;
     ItemSlot *e;

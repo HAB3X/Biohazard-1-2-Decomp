@@ -3,22 +3,19 @@
 /* From God Hand's decomp (god-hand-decomp, MIT): src/cod/00348cb8.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
+int mwsfsvr_ExecForceSvrBdr(int *ply);
 
-
-/* Runs the movie player's forced server round (mwsfsvr_ExecForceSvrBdr: one pass of the movie player's work, done
-   at once rather than waiting its turn) when the "force a round" switch, number 24 of the movie's record, is 1. Runs
-   when the game pauses a movie or stops its decoding (mwlSfdSleepDecSvr). In: `a0`, the movie's record. Out: the
-   answer mwsfsvr_ExecForceSvrBdr gives, or 1 when the switch is off.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+/* Waits until the decoding job is out of a movie player (mwsfsvr_ExecForceSvrBdr, up to 10 screen refreshes), when the
+   player's record asks for that wait (its number 24 is 1). Runs when the game pauses a movie or stops its decoding
+   (mwlSfdSleepDecSvr). In: `ply`, the player's record. Out: 1 when no wait was asked for; after a wait the answer is
+   not set.
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: GODHAND src/cod/00348cb8.c MWSFSVR_CheckForceSvrBdr
-int MWSFSVR_CheckForceSvrBdr(int *a0) {
-    if (a0[0x18] == 1) {
-        return mwsfsvr_ExecForceSvrBdr();
+int MWSFSVR_CheckForceSvrBdr(int *ply) {
+    if (ply[24] == 1) {
+        return mwsfsvr_ExecForceSvrBdr(ply);
     }
     return 1;
 }

@@ -3,8 +3,7 @@
 /* NETDNAS.BIN and NETHTTP.BIN: growing an unpacking job's input memory, from RSA's scrambling library (BSAFE).
    Unpacking reads packed values (each a kind number, a length and its bytes) back; an input source hands the bytes over
    a piece at a time, and the job keeps what it has read in its input memory.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/a_stream.c
 #include "rcom/bsafe.h"
@@ -18,21 +17,19 @@
    out-of-memory error; or the source's error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int _A_FlushStreamFlushExtended(AsnStream *ctx, unsigned char **outBuf, unsigned int *outLen,
-                                 unsigned int growAmount)
+                                 unsigned int neededSize)
 {
     unsigned char *newBuf;
     unsigned int newLen;
     unsigned int readCount;
     int status;
 
-    if (growAmount == 0)
+    if (neededSize == 0)
         return 0;
 
-    ctx->size = growAmount + 50;
+    ctx->size = neededSize + 50;
     newBuf = T_malloc(ctx->size);
     if (newBuf == 0)
         return BER_ERR_ALLOC;
@@ -41,7 +38,7 @@ int _A_FlushStreamFlushExtended(AsnStream *ctx, unsigned char **outBuf, unsigned
     T_free(ctx->buffer);
     ctx->buffer = newBuf;
 
-    if (!ctx->full) {
+    if (!ctx->ended) {
         status = ctx->source->vtbl->read(ctx->source, ctx->buffer + ctx->used, &readCount,
                                         ctx->size - ctx->used);
         if (status != 0)
@@ -50,7 +47,7 @@ int _A_FlushStreamFlushExtended(AsnStream *ctx, unsigned char **outBuf, unsigned
         newLen = ctx->used + readCount;
         ctx->used = newLen;
         if (newLen < ctx->size)
-            ctx->full = 1;
+            ctx->ended = 1;
     }
 
     *outBuf = ctx->buffer;

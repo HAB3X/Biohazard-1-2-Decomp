@@ -5,7 +5,7 @@
 #include "common.h"
 #include "netwk_front.h"
 
-s32 show_notice_one_second();
+s32 FriendList_ShowNotice();
 s32 FriendList_SaveStep();
 extern NetFrontWork gNetFront;
 void NetFront_ResetBackground();

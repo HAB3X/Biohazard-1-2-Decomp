@@ -1,6 +1,5 @@
 /* Declarations shared by library code whose maker is not known.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* include/other/eesyscall.h — EE kernel syscall-stub helper.
  *
  * # Why this header is project-local

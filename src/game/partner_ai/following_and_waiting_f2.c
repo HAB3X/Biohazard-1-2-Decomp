@@ -4,10 +4,7 @@
    when the player is in trouble (goal 10, help the player). The lead player is gPlayers[0].
 
    Times: the game runs at 30 frames a second; a count written gOptions.halfRate ? A : B uses A. Distances are in
-   game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   game units. */
 #include "partner_ai_file2.h"
 #include "game_partner_ai_decls.h"
 #include "following_and_waiting_f2_decls.h"
@@ -25,10 +22,7 @@
      part 2: wait until the standing motion ends.
    It also ends when no place is left, and in parts 0 and 1 when Partner_ShouldEndFightStep says so (stop mask
    0xEF01004: the usual stops, the player's trouble and a new ad-lib, fighting_steps.c top; two of its events, the
-   goal's events 0x20 and 0x40, never stop anything).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   goal's events 0x20 and 0x40, never stop anything). */
 s32 run_partner_go_to_place_step(DrawObjFull *o) {
     Vec3 to;
     Vec3 pos;
@@ -111,12 +105,9 @@ s32 run_partner_go_to_place_step(DrawObjFull *o) {
    It also ends on the 10-second limit, on an event in stop mask 0xFBE (test_single_actor_goal_interruption_mask: the
    urgent stops, a change in the player's or its own health or virus, an enemy coming into view, a change of danger
    band) and when the player leaves the room. Every frame it also stops the partner rolling to help again for 60 to
-   90 seconds (f2_unk10D4).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   90 seconds (f2_unk10D4). */
 s32 run_partner_beside_lead_step(DrawObjFull *o) {
-    s32 wait;
+    s32 stop;
     DrawObjFull *lead = gPlayers;
     f32 dist = gCharRelations[o->kind][lead->kind].dist;
     f32 near;
@@ -125,33 +116,33 @@ s32 run_partner_beside_lead_step(DrawObjFull *o) {
 
     /* No new roll to help for 60 to 90 seconds. */
     FIELD(o, u16, 0x10D4) = WAIT_FRAMES(0x708, 0xE10);
-    /* Has the reason gone? (wait 1: end the goal) */
-    wait = 0;
+    /* Has the reason gone? (stop 1: end the goal) */
+    stop = 0;
     switch (o->thinkStep[3]) {
     /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: the reasons are
        listed one by one, so the original's separate test of each is kept. */
     case 0:
     default:
         if (!(lead->status & 8)) {
-            wait = 1;
+            stop = 1;
         }
         near = 80.0f;
         break;
     case 1:
         if (lead->motionKind != 0x30 || !(lead->flags & 0x1000000)) {
-            wait = 1;
+            stop = 1;
         }
         near = 80.0f;
         break;
     case 2:
         if (lead->motionKind != 0x25) {
-            wait = 1;
+            stop = 1;
         }
         near = 100.0f;
         break;
     case 3:
         if (lead->condition != CONDITION_DANGER) {
-            wait = 1;
+            stop = 1;
         }
         if (o->motionKind == 0x16) {
             Partner_SetGoal(o, 2);
@@ -162,9 +153,9 @@ s32 run_partner_beside_lead_step(DrawObjFull *o) {
     }
     /* The player is in another room. */
     if (o->room != lead->room) {
-        wait = 1;
+        stop = 1;
     }
-    if (wait) {
+    if (stop) {
         Partner_SetGoal(o, 0);
         Partner_SetAction(o, 0);
         return 0;
@@ -212,17 +203,17 @@ s32 run_partner_beside_lead_step(DrawObjFull *o) {
     }
     /* The stops (opening above). */
     if (test_single_actor_goal_interruption_mask(o, 0xFBE)) {
-        wait = 1;
+        stop = 1;
     }
     if (o->thinkTimer[0] == 0) {
-        wait = 1;
+        stop = 1;
     } else {
         o->thinkTimer[0]--;
     }
     if (lead->room != o->room) {
-        wait = 1;
+        stop = 1;
     }
-    if (wait) {
+    if (stop) {
         Partner_SetAction(o, 0);
         Partner_SetGoal(o, 0);
     }

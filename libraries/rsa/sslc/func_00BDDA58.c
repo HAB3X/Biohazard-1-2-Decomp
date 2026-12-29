@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDDA58.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    extra data (ex_data): numbered places where the program using the library can hang its own values on a record. Other
-   words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   words: libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -17,9 +16,8 @@ extern s32 CRYPTO_set_ex_data(void *, s32, s8 *);
 
 /* Stores a value in an extra-data slot of a chain-checking record.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into
+   C. */
 // src: PES6 src/overlays/https/func_00BDDA58.c func_00BDDA58
 s32 X509_STORE_CTX_set_ex_data(s32 context, s32 index, s8 *value) {
     /* The working record's extra data is kept at byte 0x2C of it. */

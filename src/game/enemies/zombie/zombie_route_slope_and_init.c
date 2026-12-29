@@ -1,10 +1,7 @@
 /* BOTH GAMES | game > enemies > zombie > zombie_route_slope_and_init.c */
 /* The zombie: lying along a slope.
 
-   How the games differ: the one function here is File 1's.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: the one function here is File 1's. */
 
 #include "common.h"
 #include "enemy_knock.h"
@@ -23,14 +20,10 @@
 
    What the player sees: on stairs or a ramp, the zombie's front and back halves tip to lie on the slope.
    When the game runs it: every frame while a zombie gets up or staggers after a hit, from frame 100 of its motion
-   (Zombie_StandUp, Zombie_ReactByHitSide, Zombie_RecoverFromHit).
+   (Zombie_FallDownAfterHit, Zombie_ReactByHitSide, Zombie_FallFromHit).
    In: t, the zombie; reverse, not 0 when it lies the other way round (so the slopes are measured the other way).
    Out: nothing; its two tilt angles (pushA for the front half, pushB for the back) each move by up to 200 a call
-   toward the slope's angle (angles: 0x10000 is a full turn, so 200 is about one degree).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   toward the slope's angle (angles: 0x10000 is a full turn, so 200 is about one degree). */
 void Zombie_AlignPoseToSlope(Thing *t, s8 reverse) {
     Vec3 frontPos;
     Vec3 backPos;

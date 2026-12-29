@@ -19,12 +19,9 @@ static inline f32 Strike_GetEndFrame(DrawObjFull *o) {
     return 38.0f;
 }
 
-/* While it strikes: a press at the right time goes on with the next blow, one too early or too late spoils it. After
-   the blow it may go on with the weapon ready.
-   Runs when Char_CheckAimStep calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* While it strikes: a press at the right time goes on with the next blow, one too early spoils it, one too late does
+   nothing. After the blow it may go on with the weapon ready.
+   Runs when Char_CheckAimStep calls it. */
 s32 Char_CheckNextBlow(DrawObjFull *o) {
     f32 late;
 
@@ -74,10 +71,7 @@ s32 Char_CheckNextBlow(DrawObjFull *o) {
 }
 
 /* Runs the check that goes with the step of action 2. One who stands in water stands again.
-   Runs as entry 2 of the table that Char_RunAction and Player_Step read.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Char_RunAction and Player_Step read. */
 void Char_CheckAimStep(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->flags |= 4;
@@ -106,15 +100,15 @@ void Char_CheckAimStep(DrawObjFull *o) {
         Player_CheckIdleOrReadyWeapon(o);
         break;
     case 5:
-        Char_CheckAimTurnLeft(o);
-        func_00631CE0(o);
-        break;
-    case 6:
         Char_CheckAimTurnRight(o);
         func_00631CE0(o);
         break;
+    case 6:
+        Char_CheckAimTurnLeft(o);
+        func_00631CE0(o);
+        break;
     case 7:
-        func_00555E80(o);
+        Player_CheckIdleReloadOrStand(o);
         func_00631CE0(o);
         break;
     case 8:
@@ -126,13 +120,13 @@ void Char_CheckAimStep(DrawObjFull *o) {
         func_00631CE0(o);
         break;
     case 10:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 11:
         Char_StepHoldFire(o);
         break;
     case 12:
-        func_00556370(o);
+        Player_CheckIdleB(o);
         break;
     case 13:
         Char_CheckNextStrike(o);
@@ -141,10 +135,10 @@ void Char_CheckAimStep(DrawObjFull *o) {
         Char_ItemStepRepeatUseNarrow(o);
         break;
     case 15:
-        func_00556590(o);
+        Player_CheckIdleOrReadyWeaponB(o);
         break;
     case 16:
-        func_00556590(o);
+        Player_CheckIdleOrReadyWeaponB(o);
         break;
     case 17:
         Char_ItemStepRepeatUseNarrow(o);
@@ -162,28 +156,28 @@ void Char_CheckAimStep(DrawObjFull *o) {
         Char_CheckNextBlow(o);
         break;
     case 22:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 23:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 24:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 25:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 26:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 27:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 28:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 29:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 30:
         func_00604E00(o);
@@ -210,10 +204,10 @@ void Char_CheckAimStep(DrawObjFull *o) {
         func_00605220(o);
         break;
     case 38:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 39:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 40:
         func_00604E00(o);
@@ -240,29 +234,29 @@ void Char_CheckAimStep(DrawObjFull *o) {
         func_00605220(o);
         break;
     case 48:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 49:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 50:
         Char_CheckWalkWithWeapon(o);
         break;
     case 51:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 52:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 53:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     case 54:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
 
     default:
-        func_00554C10(o);
+        Char_AimCheckNone(o);
         break;
     }
 }

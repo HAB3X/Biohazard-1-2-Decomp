@@ -14,8 +14,7 @@
    - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
    - exclusive-or: joins two numbers bit by bit: each result bit is 1 where the two bits differ.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -85,9 +84,7 @@ extern s32 func_00709E28(const EVP_MD *digest, const u8 *secret, s32 secretLengt
    connection come from it. Out: 1, or 0 on failure.
    Likely library name: tls1_PRF. The secure web program has the same code under that name; this copy keeps its address
    as its name, because that name is already taken.
-   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00BDA3D8.c func_00BDA3D8
 s32 func_00709FF0(const EVP_MD *md5, const EVP_MD *sha1, const u8 *seed, s32 seedLength, const u8 *secret,
                   s32 secretLength, u8 *output, u8 *tmp, s32 outputLength) {

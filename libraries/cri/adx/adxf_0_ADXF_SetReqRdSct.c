@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_SetReqRdSct.c */
 /* CRI ADXF: the size of one read request.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
 #include "cri/adxerrs.h"
@@ -38,9 +37,7 @@ extern char D_0021BF08[];
 /* Sets how many blocks an open file asks its disc reader for at a time. Not allowed while a read is going on
    (reported as an error).
    No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxf.c ADXF_SetReqRdSct
 void ADXF_SetReqRdSct(AdxfHandle *adxf, int rqrdsct) {
     if (adxf->stat == 2) {

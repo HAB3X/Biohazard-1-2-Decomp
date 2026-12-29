@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > type 58 > hit_shapes_f1.c */
-/* Enemy type 58, File 1: its shadow, the three ball shapes a hit is tested against, and where its effects start.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Enemy type 58, File 1: its shadow, the three ball shapes a hit is tested against, and where its effects start. */
 #include "hit_shapes.h"
 #include "actor_hit_sphere.h"
 

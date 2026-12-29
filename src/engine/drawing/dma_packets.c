@@ -1,9 +1,7 @@
 /* BOTH GAMES | engine > drawing > dma_packets.c */
 /* Headings for lists of drawing commands. The game sends its drawing commands to the graphics hardware as a chain of
    pieces; each piece starts with a 16-byte heading (a "DMA tag") that says how long the piece is, where its data is,
-   and whether another piece follows.
-   Games: Both games.
-   Versions: Japanese. */
+   and whether another piece follows. */
 
 #include "capcom/common_9.h"
 #include "capcom/dma.h"
@@ -14,10 +12,9 @@ u128 *flPS2DmaAddEndTag(u128 *tag, s32 qwc, s32 irq, s32 unused);
 /* flPS2DmaAddRefTag: writes a heading that says "send this many 16-byte units from that address, then carry on with
    what comes after this heading". In: tag, where to write; qwc, how many units; addr, where the data is (an address in
    the console's fast scratch memory gets a mark saying so); irq, 1 to have the hardware signal when it gets here; one
-   unused value. Out: the place just after the heading. The game's own drawing code calls it from code not yet in C.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   unused value. Out: the place just after the heading. Dma_BuildLoadImage calls it for each slice of a picture but the
+   last.
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00179620
 // src: MH1 0x0016DA50
 u128 *flPS2DmaAddRefTag(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
@@ -39,10 +36,8 @@ u128 *flPS2DmaAddRefTag(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
 }
 
 /* flPS2DmaAddRefeTag: the same as flPS2DmaAddRefTag, but the chain (the list of drawing commands the copier follows,
-   one piece after another) ends after this piece. The game's own drawing code calls it from code not yet in C.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   one piece after another) ends after this piece. Dma_BuildLoadImage calls it for the last slice of a picture.
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH2 0x00179680
 // src: MH1 0x0016DAB0
 u128 *flPS2DmaAddRefeTag(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
@@ -71,10 +66,7 @@ u128 *flPS2DmaAddRefeTag(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
    In: pkt, where to write; irq, 1 to have the hardware signal when it is done.
    Name: from Monster Hunter 1's symbols.
 
-   match: the headings are written through 8-byte words, as the original does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: the headings are written through 8-byte words, as the original does. */
 // src: MH2 0x00179D20
 // src: MH1-SYM 0x0016E150
 void flPS2VIF1MakeEndLoadImage(u128 *pkt, s32 irq) {

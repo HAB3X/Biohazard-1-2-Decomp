@@ -15,11 +15,9 @@
 #include "enums/actor_type.h"
 
 
-/* Decides how a player or enemy that touches a room object's zone (kinds 2, 4, 5 and 6; kind 3 does nothing) reacts:
-   ladder or door route when motionKind is 0x1A, otherwise a stand position and facing when not walking away.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Decides how a player or another character (NPC, not an enemy) that touches a room object's zone (kinds 2, 4, 5 and 6;
+   kind 3 does nothing) reacts: ladder or door route when motionKind is 0x1A, otherwise a stand position and facing when
+   not walking away. */
 void Zone_StartReactionOnTouch(ZoneReact *z) {
     f32 ofs[3];
     f32 dir[3];
@@ -46,9 +44,9 @@ void Zone_StartReactionOnTouch(ZoneReact *z) {
                 return;
             case 4:
                 if (is_locally_controlled_actor(o) != 0) {
-                    gGame.unk35 = z->id2 | 0x80;
-                    gGame.unk37 = 4;
-                    gOptions.unk20 = gOptions.scenario;
+                    gGame.entryDoor = z->id2 | 0x80;
+                    gGame.entryKind = 4;
+                    gOptions.nextScenario = gOptions.scenario;
                     gOptions.nextRoom = z->room2;
                 }
                 o->doorAction = 0xF;
@@ -57,9 +55,9 @@ void Zone_StartReactionOnTouch(ZoneReact *z) {
                 return;
             case 5:
                 if (is_locally_controlled_actor(o) != 0) {
-                    gGame.unk35 = z->id2;
-                    gGame.unk37 = 4;
-                    gOptions.unk20 = gOptions.scenario;
+                    gGame.entryDoor = z->id2;
+                    gGame.entryKind = 4;
+                    gOptions.nextScenario = gOptions.scenario;
                     gOptions.nextRoom = z->room2;
                 }
                 o->doorAction = 0x10;

@@ -17,10 +17,7 @@
 #include "enemy_pack_interest_rows_f1_decls.h"
 
 
-/* Keeps the four highest player and NPC interest scores on an enemy and packs their slot and kind bits.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Keeps the four highest player and NPC interest scores on an enemy and packs their slot and kind bits. */
 void Enemy_PackInterestRows(Thing *t, u16 *out) {
     EnemyRankInterestView *e = (EnemyRankInterestView *)t;
     u16 score[4];

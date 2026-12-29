@@ -1,19 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > func_00120F38.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgcc/libgcc_3.c.
-   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   The functions below compile to the same bytes as Outbreak's, under the C library's names.
    Everything else of the file is a declaration here.
    These are the C library's maths functions. A number with a decimal point is kept in 32 bits (a "float") or 64
    bits (a "double"): one sign bit (plus or minus), then an exponent (the power of two that scales the number), then
    the number's digits in binary. The code below reads those stored bits as a whole number to test or change them:
    in a float, 0x80000000 is the sign bit, 0x7f800000 the exponent and 0x007fffff the digits; a pattern such as
    0x3ee00000 is the stored form of one number (0.4375).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
-#define Math_CosKernel __kernel_cosf
-#define Math_RemPio2 __ieee754_rem_pio2f
-#define Math_SinKernel __kernel_sinf
 
 typedef union { double value; struct { unsigned int lsw; unsigned int msw; } parts; } ieee_double_shape_type;
 
@@ -27,9 +23,7 @@ extern const double D_00499BA8;
 /* Says whether a double-precision number is infinity. It does what the C library's isinf does. Out: 1 when it is, 0
    when not.
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
-   The libgcc double sums (dp_bit.c) use it to spot infinity.
-   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
-   Versions: Japanese. */
+   The C library's text printing (_vfprintf_r) uses it. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c isinf
 int isinf(double x)  {
 	int hx,lx;
@@ -44,16 +38,10 @@ int isinf(double x)  {
 }
 
 // src: SYPHON src/lib/libgcc/libgcc_3.c Double_IsNaN
-/* Some functions below are written under one name and link under the C library's (the __asm__ part): Double_IsNaN is
-   isnan, Libc_Atanf atanf, Libc_Cosf cosf, Libc_Fabsf fabsf, Libc_Floorf floorf. */
-int Double_IsNaN(double x) __asm__("isnan");
-
 /* Says whether a double-precision number is "not a number" (the C library's isnan). Out: 1 when it is, 0 when not.
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
-   The libgcc double sums (dp_bit.c) use it to spot "not a number".
-   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
-   Versions: Japanese. */
-int Double_IsNaN(double x)  {
+   The C library's text printing (_vfprintf_r) uses it. */
+int isnan(double x)  {
     int hx, lx;
     /* Worked out from the stored bits without any "if": "not a number" has every exponent bit set and some digits.
        Any digit in the low word sets one bit in the top word; 0x7ff00000 less the top word then goes below zero only
@@ -80,20 +68,18 @@ extern const float atanlo[];
 
 extern const float aT[];
 
+/* match: a second C name for fabsf. Called as fabsf, the compiler puts its own inline steps in place of the call
+   (156 instructions, not 163, in atanf). */
 float Libc_Fabsf(float x) __asm__("fabsf");
 
 extern float Libc_Fabsf(float x);
 
-// src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Atanf
-float Libc_Atanf(float x) __asm__("atanf");
-
 /* Works out the arc tangent: the angle whose slope is the given number (the C library's atanf). In: `x`. Out: the
    angle in radians, between minus and plus a quarter turn.
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
-   The game's angle helper (mathf.c) and the arc tangent and arc cosine routines (libgcc_2.c) call it.
-   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
-   Versions: Japanese. */
-float Libc_Atanf(float x)  {
+   The game's angle helper (flArcTan, mathf.c) and the C library's __ieee754_atan2f call it. */
+// src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Atanf
+float atanf(float x)  {
 	const float one   = 1.0, huge   = 1.0e30;
 	float w,s1,s2,z;
 	int ix,hx,id;
@@ -150,9 +136,7 @@ float Libc_Atanf(float x)  {
 
 /* Gives the first number with the sign of the second. It does what the C library's copysignf does. In: `x`, `y`.
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
-   Who calls it: no C in the tree yet; parts of the game still in assembly may.
-   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
-   Versions: Japanese. */
+   The C library's scalbnf calls it. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c copysignf
 float copysignf(float x, float y)  {
 	unsigned int ix,iy;
@@ -162,37 +146,33 @@ float copysignf(float x, float y)  {
 	return x;
 }
 
-extern float Math_CosKernel(float x, float y);
+extern float __kernel_cosf(float x, float y);
 
-extern float Math_SinKernel(float x, float y, int iy);
+extern float __kernel_sinf(float x, float y, int iy);
 
-extern int Math_RemPio2(float x, float* y);
-
-// src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Cosf
-float Libc_Cosf(float x) __asm__("cosf");
+extern int __ieee754_rem_pio2f(float x, float* y);
 
 /* Works out the cosine of an angle in radians (the C library's cosf). In: `x`. Out: the cosine.
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
-   The web browser's page code (back_forward_and_reload.c) and CRI's sound code (ADX_GetCoefficient.c) use cosf.
-   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
-   Versions: Japanese. */
-float Libc_Cosf(float x)  {
+   The web browser's page code (back_forward_and_reload.c) and CRI's sound code (ADX_GetCoefficient.c) use cosf. */
+// src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Cosf
+float cosf(float x)  {
     float y[2], z = 0.0f;
     int n, ix;
     do { ieee_float_shape_type gf_u; gf_u.value = (x); (ix) = gf_u.word; } while (0);
     ix &= 0x7fffffff;
     /* A small angle (up to about a quarter of pi, 0.785 radians: 0x3f490fd8) goes straight to the cosine series. */
-    if (ix <= 0x3f490fd8) return Math_CosKernel(x, z);
+    if (ix <= 0x3f490fd8) return __kernel_cosf(x, z);
     else if (!1) return x - x; /* fdlibm's "infinity or not a number" test; newlib built this way writes it as !1
                                   (never true), so this line never runs */
     else {
         /* Otherwise take off whole quarter turns. The number taken off says which series to use and with which sign. */
-        n = Math_RemPio2(x, y);
+        n = __ieee754_rem_pio2f(x, y);
         switch (n & 3) {
-        case 0: return Math_CosKernel(y[0], y[1]);
-        case 1: return -Math_SinKernel(y[0], y[1], 1);
-        case 2: return -Math_CosKernel(y[0], y[1]);
-        default: return Math_SinKernel(y[0], y[1], 1);
+        case 0: return __kernel_cosf(y[0], y[1]);
+        case 1: return -__kernel_sinf(y[0], y[1], 1);
+        case 2: return -__kernel_cosf(y[0], y[1]);
+        default: return __kernel_sinf(y[0], y[1], 1);
         }
     }
 }
@@ -200,9 +180,7 @@ float Libc_Cosf(float x)  {
 /* Gives a single-precision number without its sign (the C library's fabsf), by clearing the sign bit (the top bit,
    0x80000000, which says plus or minus) in its stored form.
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
-   The angle routines (Math_RemPio2, __ieee754_atan2f) call it.
-   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
-   Versions: Japanese. */
+   The angle routines (__ieee754_rem_pio2f, __ieee754_atan2f) call it. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Fabsf
 float Libc_Fabsf(float x)  {
 	unsigned int ix;
@@ -211,15 +189,11 @@ float Libc_Fabsf(float x)  {
 	return x;
 }
 
-// src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floorf
-float Libc_Floorf(float x) __asm__("floorf");
-
 /* Rounds a single-precision decimal number down to the whole number at or below it (the C library's floorf).
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
-   The game's maths helpers (mathf.c) call it.
-   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
-   Versions: Japanese. */
-float Libc_Floorf(float x)  {
+   The game's maths helpers (mathf.c) call it. */
+// src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floorf
+float floorf(float x)  {
     int i0, j0;
     unsigned int i, ix;
     /* Step 1. Read the stored bits and the exponent: the power of two, from the 8 exponent bits less 127 (0x7f). */

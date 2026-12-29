@@ -142,10 +142,10 @@ u32 gCollectionCostumes[156] = {
     0x00000000U, 0x00000011U, 0x00510000U, 0x00000FA0U, 0x00000050U, 0x00000000U, 0x00000012U, 0x00520000U,
     0x00001770U, 0x00000051U, 0x00000000U, 0x00000013U, 0x00530000U, 0x00001388U, 0x00000052U, 0x00000000U,
     0x00000014U, 0x00540000U, 0x00001388U, 0x00000053U, 0x00000000U, 0x00000015U, 0x00550000U, 0x00001388U,
-    0x00000054U, 0x00000000U, 0x00000016U, (u32)D_00560000, 0x00000DACU, 0x00000055U, 0x00000000U,
-    0x00000017U, (u32)D_00570000, 0x00000BB8U, 0x00000056U, 0x00000000U, 0x00000018U, (u32)D_00580000,
-    0x00002710U, 0x00000057U, 0x00000000U, 0x00000019U, (u32)D_00590000, 0x00000BB8U, 0x00000058U,
-    0x00000000U, 0x0000001AU, (u32)D_005A0000, 0x00001F40U, 0x00000059U, 0x00000000U, 0x0000001BU,
+    0x00000054U, 0x00000000U, 0x00000016U, 0x00560000U, 0x00000DACU, 0x00000055U, 0x00000000U,
+    0x00000017U, 0x00570000U, 0x00000BB8U, 0x00000056U, 0x00000000U, 0x00000018U, 0x00580000U,
+    0x00002710U, 0x00000057U, 0x00000000U, 0x00000019U, 0x00590000U, 0x00000BB8U, 0x00000058U,
+    0x00000000U, 0x0000001AU, 0x005A0000U, 0x00001F40U, 0x00000059U, 0x00000000U, 0x0000001BU,
     0x005B0000U, 0x00001388U, 0x0000005AU, 0x00000000U, 0x0000001CU, 0x005C0000U, 0x00002710U, 0x0000005BU,
     0x00000000U, 0x0000001DU, 0x00B10000U, 0x000186A0U, 0x0000009DU, 0x00000000U, 0x0000001EU, 0x00000000U,
 };
@@ -160,7 +160,7 @@ u32 D_0055C090[4] = {
 
 u32 D_0055C860[16] = {
     0x0001001EU, 0x00450044U, 0x00470046U, 0x00490048U, 0x004B004AU, 0x004D004CU, 0x004F004EU, 0x00510050U,
-    0x00530052U, 0x00550054U, (u32)D_00570056, (u32)D_00590058, 0x005B005AU, 0x005D005CU, 0x005F005EU,
+    0x00530052U, 0x00550054U, 0x00570056U, 0x00590058U, 0x005B005AU, 0x005D005CU, 0x005F005EU,
     0x00610060U,
 };
 
@@ -210,21 +210,28 @@ u32 D_0055FAE0[4] = {
     (u32)D_00563DE8, (u32)D_00563DF0, (u32)D_00563DF8, 0x00000000U,
 };
 
-u32 gCollectionScreens[20] = {
+u32 gCollectionScreens[12] = {
     (u32)initialize_collection_menu_points, (u32)advance_collection_opening_delay,
     (u32)update_collection_catalogue, (u32)dispatch_collection_purchase_dialogue,
     (u32)run_collection_purchased_picture_viewer, (u32)run_collection_costume_information_modal,
     (u32)run_collection_purchased_movie_group, (u32)run_collection_purchased_soundtrack,
     (u32)run_collection_exit_yes_no_modal, (u32)apply_purchased_collection_unlocks, 0x00000000U,
-    0x00000000U, (u32)D_00563E08, (u32)D_00563E10, (u32)D_00563E18, (u32)D_00563E20, (u32)D_00563E28,
-    (u32)D_00563E30, (u32)D_00563E38, (u32)D_00563E40,
+    0x00000000U,
 };
 
-u32 gCollectionDigits[16] = {
+/* Eight texts; gColourTags are the third to seventh, gCountColourTag the last. */
+u32 D_0055FB20[8] = {
+    (u32)D_00563E08, (u32)D_00563E10, (u32)D_00563E18, (u32)D_00563E20, (u32)D_00563E28, (u32)D_00563E30,
+    (u32)D_00563E38, (u32)D_00563E40,
+};
+
+u32 gCollectionDigits[10] = {
     (u32)D_00563E48, (u32)D_00563E50, (u32)D_00563E58, (u32)D_00563E60, (u32)D_00563E68, (u32)D_00563E70,
     (u32)D_00563E78, (u32)D_00563E80, (u32)D_00563E88, (u32)D_00563E90,
-    (u32)begin_collection_catalogue_ten_update, (u32)finish_collection_catalogue_delay,
-    (u32)handle_collection_grid_category, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+void (*gGridSteps[3])() = {
+    begin_collection_catalogue_ten_update, finish_collection_catalogue_delay, handle_collection_grid_category,
 };
 
 void (*gObtainSteps[8])() = {

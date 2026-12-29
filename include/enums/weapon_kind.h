@@ -61,8 +61,8 @@ enum WeaponKind {
     WEAPON_KIND_CAPSULE_SHOOTER_RED = 66, /* item tables of both games */
     WEAPON_KIND_CAPSULE_SHOOTER_GREEN = 67, /* item tables of both games */
     WEAPON_KIND_CAPSULE_SHOOTER_WHITE = 68, /* item tables of both games */
-    WEAPON_KIND_DETONATOR_SWITCH = 69, /* item tables of both games */
-    WEAPON_KIND_MINE_DETECTOR = 70 /* item tables of both games */
+    WEAPON_KIND_DETONATOR_SWITCH = 69, /* File 2's item tables (File 1 gives this item's id to another item) */
+    WEAPON_KIND_MINE_DETECTOR = 70 /* File 2's item tables (File 1 gives this item's id to another item) */
 };
 
 #endif

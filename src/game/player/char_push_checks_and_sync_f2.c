@@ -35,10 +35,7 @@ static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
 
 /* While it waits to push a thing of the room: goes on once the others have answered that it may and the thing is free,
    or asks again and stands when they have not. Returns 1 when it changed its step.
-   Runs as entry 174 of the table that Char_RunActionOneChecks reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 174 of the table that Char_RunActionOneChecks reads. */
 s32 Char_CheckPushAnswer(DrawObjFull *o) {
     s8 result;
 
@@ -89,10 +86,7 @@ s32 Char_CheckPushAnswer(DrawObjFull *o) {
 
 /* While it holds a thing of the room: lets go with the button; waits for the others who hold it too, and then pushes or
    lets go by the thing's state. Returns 1 when it changed its step.
-   Runs as entry 180 of the table that Char_RunActionOneChecks reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 180 of the table that Char_RunActionOneChecks reads. */
 s32 Char_CheckPushTogether(DrawObjFull *o) {
     s8 result;
     u8 i;
@@ -146,10 +140,7 @@ s32 Char_CheckPushTogether(DrawObjFull *o) {
 
 /* Whether the others have to be told again and again where the character is: in the steps in which it moves by itself.
    Returns 1 or 0.
-   Runs when Char_PeriodicSync, Char_SendUpdate and Player_StepBeingMoved call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_PeriodicSync, Char_SendUpdate and Player_StepBeingMoved call it. */
 s32 Char_NeedsPeriodicSync(DrawObjFull *o) {
     switch (o->act[0]) {
     case 1:
@@ -225,10 +216,7 @@ s32 Char_NeedsPeriodicSync(DrawObjFull *o) {
 
 /* Puts a character into the room that has been loaded: at its place when nobody else plays, else on with its step or
    back to standing.
-   Runs when Char_ResetForRoomChange calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_ResetForRoomChange calls it. */
 void Char_PlaceInNewRoom(DrawObjFull *o) {
     WaitPlace *w = (WaitPlace *)o;
 
@@ -300,10 +288,7 @@ void Char_PlaceInNewRoom(DrawObjFull *o) {
 
 /* What a character who holds an object does next: joins the one who pushes it already, begins to push, or lets go.
    Returns 1 when it has begun another step.
-   Runs as entry 175 of the table that Char_RunActionOneChecks reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 175 of the table that Char_RunActionOneChecks reads. */
 s32 Char_CheckPushWhileHolding(DrawObjFull *o) {
     s8 result;
     u8 i;
@@ -372,10 +357,7 @@ s32 Char_CheckPushWhileHolding(DrawObjFull *o) {
 
 /* What a character who pushes does next: when two push, the one with the lower number leads; it lets go when the stick
    is let go, the object is stuck or the other one stops. Returns 1 when that was decided.
-   Runs as entry 178 of the table that Char_RunActionOneChecks reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 178 of the table that Char_RunActionOneChecks reads. */
 s32 Char_CheckPushWhilePushing(DrawObjFull *o) {
     s8 result;
     u8 i;

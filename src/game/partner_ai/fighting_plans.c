@@ -28,19 +28,16 @@
    The enemy's set marks the stop tests read: 1 dead, 0x10 being hurt (its hurt action puts it on), 2 knocked down.
 
    Times are in frames at 60 a second; at half rate (gOptions.halfRate, 30 a second) the code halves them, so for
-   example 600 or 300 frames is 10 seconds.
-
-   Games: Both games.
-   Versions: Japanese. */
+   example 600 or 300 frames is 10 seconds. */
 #include "partner_ai.h"
 #include "game_partner_ai_decls.h"
 #include "fighting_plans_decls.h"
 #include "enums/condition.h"
 
 #ifdef VERSION_F2   /* File 2 tests status 0x400 where File 1 tests 0x200 */
-#define PARTNER_STATUS_200 0x400
+#define PARTNER_STATUS_HURT_OR_HELD 0x400
 #else
-#define PARTNER_STATUS_200 0x200
+#define PARTNER_STATUS_HURT_OR_HELD 0x200
 #endif
 
 /* Partner_ScoreRisk's points (a score with no unit: higher is safer) by health level (0 to 3) and by virus level
@@ -55,12 +52,9 @@ s32 Partner_RiskClass(DrawObjFull *obj, u32 n);
 #ifdef VERSION_F2
 
 /* A fight plan's task chooser: while the player is held by an enemy (the player's action 5, the grabs), picks task
-   100, help (moving reason 5), by a 30% chance, when the help-chance table's byte for the partner's inDanger level
-   (D_007F1EB9, the table's second row) is set or the player's ad-lib 5 is still in force. Answers 1 when it picked,
-   0 when not. Every plan calls it when it chooses a task; you see the partner run to free you.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   100, help (moving reason 5), by a 30% chance, when the byte for the partner's level with the player (gHelpWhenHeld,
+   three bytes, one for each level) is set or the player's ad-lib 5 is still in force. Answers 1 when it picked,
+   0 when not. Every plan calls it when it chooses a task; you see the partner run to free you. */
 s32 select_single_reference_state_five_task(DrawObjFull *obj) {
     f32 chance;
     s32 held;
@@ -69,7 +63,7 @@ s32 select_single_reference_state_five_task(DrawObjFull *obj) {
         return 0;
     }
     held = gPlayers[0].unk1075 == 5 && obj->unk1084 != 0;
-    if ((f32)D_007F1EB9[obj->inDanger] + (f32)held) {
+    if ((f32)gHelpWhenHeld[obj->f2_pairLevel] + (f32)held) {
         chance = 30.0f;
     } else {
         chance = 0.0f;
@@ -85,10 +79,8 @@ s32 select_single_reference_state_five_task(DrawObjFull *obj) {
 /* A fight plan's task chooser: while the player is held by an enemy (the player's action 5, the grabs), picks task
    100, help (moving reason 5), by the plan's percent chance (the plan-chance table D_0083952C, by plan). Answers 1
    when it picked, 0 when not. Every plan calls it when it chooses a task; you see the partner run to free you.
-   Name: worked out from what it does.
-   How the games differ: File 2 uses a fixed 30% (above).
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: File 2 uses a fixed 30% (above). */
 s32 select_single_reference_state_five_task(DrawObjFull *obj) {
     if (gPlayers[0].act[0] != 5) {
         return 0;
@@ -109,9 +101,7 @@ s32 select_single_reference_state_five_task(DrawObjFull *obj) {
    "offered" mark unk1080), asked to bring an item (the timer unk108A runs) or being hurt or held (status bit 0x200;
    File 2: 0x400, or asked to sort its items, 0x10B4). Otherwise 0 while its hold timer (holdTimer, the task's
    minimum time) runs, then 1 when `busy` is 0. Every fight task calls it each frame.
-   Name: worked out from what it does (it says whether the partner is free to act on a stop).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (it says whether the partner is free to act on a stop). */
 s32 Partner_IsReadyToAct(DrawObjFull *obj, s32 busy) {
     u8 a = obj->motionKind;
 
@@ -167,7 +157,7 @@ s32 Partner_IsReadyToAct(DrawObjFull *obj, s32 busy) {
    no enemy; else 0. Each task passes its own list of events as a mask (a number whose yes-or-no bits each stand for
    one event; the hex number in the task's name). The events, by bit:
      the partner: 4 being hurt or held (status bit 0x200, File 2 0x400); 8 it went into danger; 0x10 it came out of
-       danger; 0x20 it is dying; 0x40 and 0x10000 it is bleeding; 0x80 its poison is about to run out (poison timer
+       danger; 0x20 it is dying; 0x40 and 0x10000 it is bleeding; 0x80 its bleeding is about to stop (bleedTimeLeft
        at 1);
      the player: 0x100 being hurt or held; 0x200 went into danger; 0x400 bleeding; 0x800 dying; 0x1000 any of
        those four;
@@ -178,10 +168,7 @@ s32 Partner_IsReadyToAct(DrawObjFull *obj, s32 busy) {
      time: 0x200000 counts the task's time limit (stepLimit, in frames) down one and stops when it reaches 0;
      others: 0x1000000 the player is no longer held by an enemy (left action 5); 0x2000000 the player offers it an
        item; 0x4000000 it is asked to bring an item (timer unk108A; File 2 also: to sort its items, 0x10B4);
-       0x8000000 it is carried while helped up (motion kind 0x3B).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+       0x8000000 it is carried while helped up (motion kind 0x3B). */
 s32 Partner_ShouldEndFightStep(DrawObjFull *obj, u32 mask) {
     /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: item (mask
        0x4000) read into an s32, then masked again, as the original does. */
@@ -195,7 +182,7 @@ s32 Partner_ShouldEndFightStep(DrawObjFull *obj, u32 mask) {
     if (mask == 0) {
         return 0;
     }
-    if ((mask & 4) && (obj->status & PARTNER_STATUS_200)) {
+    if ((mask & 4) && (obj->status & PARTNER_STATUS_HURT_OR_HELD)) {
         r = 1;
     }
     if ((mask & 8) && obj->prevCondition < CONDITION_DANGER && obj->condition == CONDITION_DANGER) {
@@ -210,10 +197,10 @@ s32 Partner_ShouldEndFightStep(DrawObjFull *obj, u32 mask) {
     if ((mask & 0x40) && (obj->status & 2)) {
         r = 1;
     }
-    if ((mask & 0x80) && obj->poisonTime == 1) {
+    if ((mask & 0x80) && obj->bleedTimeLeft == 1) {
         r = 1;
     }
-    if ((mask & 0x100) && (gPlayers[0].status & PARTNER_STATUS_200)) {
+    if ((mask & 0x100) && (gPlayers[0].status & PARTNER_STATUS_HURT_OR_HELD)) {
         r = 1;
     }
     if ((mask & 0x200) && gPlayers[0].prevCondition < 2 && gPlayers[0].condition == 2) {
@@ -226,7 +213,7 @@ s32 Partner_ShouldEndFightStep(DrawObjFull *obj, u32 mask) {
         r = 1;
     }
     if (mask & 0x1000) {
-        if (gPlayers[0].status & PARTNER_STATUS_200) {
+        if (gPlayers[0].status & PARTNER_STATUS_HURT_OR_HELD) {
             r = 1;
         }
         if (gPlayers[0].prevCondition < 2 && gPlayers[0].condition == 2) {
@@ -305,10 +292,7 @@ s32 Partner_ShouldEndFightStep(DrawObjFull *obj, u32 mask) {
 /* A fight plan's task chooser, only while the watched enemy is knocked down (its set's mark 2): by the plan's
    percent chances (the plan-chance table D_00839500), task 210 (moving reason 2, move about), else task 150 or 160
    (reason 4), else 210. Answers 1 when it picked, 0 when the enemy is not knocked down. The plans call it when they
-   choose a task; you see the partner move about or close in on the fallen enemy.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   choose a task; you see the partner move about or close in on the fallen enemy. */
 s32 select_flag_policy_task(DrawObjFull *obj) {
     PartnerPlan *p = &D_00839500[obj->unk103E];
     f32 r;
@@ -337,10 +321,7 @@ s32 select_flag_policy_task(DrawObjFull *obj) {
 
 /* A fight plan's last task chooser (class 6 plans): when the partner stands more than 50 game units above the
    enemy, task 200 (reason 2, move about). Not while it holds a gun with rounds left (weapon flag 0x10: a weapon that
-   takes rounds; its item's count is the rounds left) and the enemy is in its reach. Name: worked out from what it
-   does.
-   Games: Both games.
-   Versions: Japanese. */
+   takes rounds; its item's count is the rounds left) and the enemy is in its reach. */
 void select_vertical_fallback_task(DrawObjFull *obj) {
     DrawObjFull *t = obj->watched;
     s32 item = obj->handItem;
@@ -368,10 +349,8 @@ void select_vertical_fallback_task(DrawObjFull *obj) {
        ends, then set the place timer at 0x106E to a random 180 to 599 sixtieths of a second (3 to 10 seconds) and end
    In a room off screen it waits out stepFrames (the frames the fight lasts there), then ends the goal. Answers 1
    (think again this frame) when its items took over, else 0.
-   Name: worked out from what it does.
-   How the games differ: File 2 adds step 4.
-   Games: Both games.
-   Versions: Japanese. */
+
+   How the games differ: File 2 adds step 4. */
 s32 Partner_RunFightThink(DrawObjFull *obj) {
     f32 pos[4];
     DrawObjFull *p;
@@ -466,7 +445,7 @@ s32 Partner_RunFightThink(DrawObjFull *obj) {
 #ifdef VERSION_F2   /* File 2: after finding something by func_007E3A20, wait a random time and quit */
     case 4:
         mark_partner_watching_other(obj);
-        if (dispatch_single_policy_condition_by_id(obj, 0x17)) {
+        if (Partner_RunFightAction(obj, 0x17)) {
             FIELD(obj, u16, 0x106E) = gOptions.halfRate ? (s32)((random_number(1) & 0xFFFF) % 420 + 180) / 2
                                                       : (random_number(1) & 0xFFFF) % 420 + 180;
             obj->thinkStep[0] = 0xFF;
@@ -505,9 +484,7 @@ s32 Partner_RunFightThink(DrawObjFull *obj) {
    (200) unless the hand holds a gun with rounds left (weapon flag 0x10).
    The tasks: 50 fire once when in reach; 60 aim, wait for reach, fire 1 to 3 times; 100 walk up to the enemy
    nearest the player and fire; 150, 160, 200, 210 move about. The plan ends when its task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat0_bucket0(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -568,9 +545,7 @@ void run_policy_cat0_bucket0(DrawObjFull *obj) {
    the plan moves about (200) instead.
    The tasks: 50 fire once when in reach; 60 aim, wait for reach, fire 1 to 3 times; 100 walk up to the enemy
    nearest the player and fire; 150, 160, 200, 210 move about. The plan ends when its task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat0_bucket1(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -627,9 +602,7 @@ void run_policy_cat0_bucket1(DrawObjFull *obj) {
    the plan moves about (200) instead.
    The tasks: 50 fire once when in reach; 60 aim, wait for reach, fire 1 to 3 times; 100 walk up to the enemy
    nearest the player and fire; 150, 160, 200, 210 move about. The plan ends when its task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat0_bucket2(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -686,9 +659,7 @@ void run_policy_cat0_bucket2(DrawObjFull *obj) {
    The tasks: 50 and 150 keep firing until a stop event (50 also stops when the enemy is knocked down); 160 fire 1
    to 3 times; 60 aim, wait for reach, fire 1 to 3 times; 100 walk up to the enemy nearest the player and fire; 200
    and 210 move about. Out of reach, 50, 150 and 160 switch to moving about. The plan ends when its task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat1_bucket0(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -750,9 +721,7 @@ void run_policy_cat1_bucket0(DrawObjFull *obj) {
    The tasks: 50 keeps firing and also stops when the item in hand changes or the enemy is hurt or knocked down;
    150 keeps firing; 160 fires 1 to 3 times; 60 aims, waits for reach and fires 1 to 3 times; 100 walks up to the
    enemy nearest the player and fires; 200 and 210 move about. The plan ends when its task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat1_bucket1(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -816,9 +785,7 @@ void run_policy_cat1_bucket1(DrawObjFull *obj) {
    The tasks: 50, 150 and 160 become 51 (a one-in-three chance: keep firing) or 52 (back off to the enemy's middle
    distance); 60 aims, waits for reach and fires 1 to 3 times; 100 walks up to the enemy nearest the player and
    fires; 200 and 210 move about. The plan ends when its task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat1_random(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -880,10 +847,7 @@ void run_policy_cat1_random(DrawObjFull *obj) {
 /* The fallback fight plan, column 3 of every enemy class (risk score 200 or more, or below 0). Runs every frame
    while the partner fights (from Partner_RunFightThink). Piece 1: task 100 (help) when the player is held by an
    enemy (the player's action 5), else task 200 (move about). It first sets a minimum time of 180 sixtieths of a
-   second (3 seconds) and no time limit. You see the partner keep away from the enemy.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   second (3 seconds) and no time limit. You see the partner keep away from the enemy. */
 void run_policy_fallback_bucket3(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -939,9 +903,7 @@ void run_policy_fallback_bucket3(DrawObjFull *obj) {
    The tasks: 50 keeps firing and also stops when the item in hand changes or the enemy is hurt or knocked down;
    150 keeps firing; 160 fires 1 to 3 times; 60 aims, waits for reach and fires 1 to 3 times; 100 walks up to the
    enemy nearest the player and fires; 200 and 210 move about. The plan ends when its task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat2_bucket1(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -1008,9 +970,7 @@ void run_policy_cat2_bucket1(DrawObjFull *obj) {
    to a doorway into another room; 150 keeps firing; 160 fires 1 to 3 times;
    60 aims, waits for reach and fires 1 to 3 times; 100 walks up to the enemy nearest the player and fires; 200 and
    210 move about. The plan ends when its task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat3_bucket0(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -1075,9 +1035,7 @@ void run_policy_cat3_bucket0(DrawObjFull *obj) {
    distance; 60 aims, waits for reach and fires 1 to 3
    times; 100 walks up to the enemy nearest the player and fires; 200 and 210 move about. The plan ends when its
    task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat5_bucket0(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -1132,9 +1090,7 @@ void run_policy_cat5_bucket0(DrawObjFull *obj) {
    The tasks: 50, 150 and 160 fire or keep a distance by where the enemy is and whether it faces the partner; 60
    aims, waits for reach and fires 1 to 3 times; 100 walks up to the enemy nearest the player and fires; 200 and 210
    move about. The plan ends when its task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat5_bucket1(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -1192,9 +1148,7 @@ void run_policy_cat5_bucket1(DrawObjFull *obj) {
    The tasks: 50, 150 and 160 fire (3 times with a gun that takes rounds, else once); 51 and 53 back off to the
    middle distance; 52 walks up until in reach; 60 aims, waits for reach and fires 1 to 3 times; 100 walks up to the
    enemy nearest the player and fires; 200 and 210 move about. The plan ends when its task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat5_bucket2(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -1285,9 +1239,7 @@ void run_policy_cat5_bucket2(DrawObjFull *obj) {
    other weapon, walk up and fire, or back off to the middle distance, or stand still for 3 seconds; 60 aims, waits for
    reach and fires 1 to 3 times; 100 walks up to the enemy nearest the player and fires; 200 and 210 move about.
    The plan ends when its task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat6_bucket0(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -1343,9 +1295,7 @@ void run_policy_cat6_bucket0(DrawObjFull *obj) {
    The tasks: 50, 150 and 160 pick by the weapon and the danger band, with other chances than the strong plan's,
    and may walk up and fire once first; 60 aims, waits for reach and fires 1 to 3 times; 100 walks up to the enemy
    nearest the player and fires; 200 and 210 move about. The plan ends when its task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat6_bucket1(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -1401,9 +1351,7 @@ void run_policy_cat6_bucket1(DrawObjFull *obj) {
    The tasks: 50, 150 and 160 pick by the weapon and the danger band, as in the strong plan for class 6; 60 aims,
    waits for reach and fires 1 to 3 times; 100 walks up to the enemy nearest the player and fires; 200 and 210 move
    about. The plan ends when its task ends.
-   Name: worked out from what it does (the plan's enemy class and column).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (the plan's enemy class and column). */
 void run_policy_cat6_bucket2(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -1454,10 +1402,7 @@ void run_policy_cat6_bucket2(DrawObjFull *obj) {
 /* Before a fight plan starts: clears the fight's marks (aiFlags, and the four bytes from unk104C kept for the
    fight), puts on mark 1 ("had an item") when the partner holds one, and keeps the item's rank
    (get_item_priority_no_actor) in unk104C[5], so a task can stop when the item changes (event 0x2000) or is gone
-   (event 0x8000). Partner_RunFightThink calls it once a fight's plan is chosen.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (event 0x8000). Partner_RunFightThink calls it just before it chooses the plan. */
 void snapshot_single_actor_policy_item_status(DrawObjFull *obj) {
     obj->aiFlags = 0;
     *(u32 *)obj->unk104C = 0;
@@ -1470,10 +1415,8 @@ void snapshot_single_actor_policy_item_status(DrawObjFull *obj) {
 /* Every frame of a fight plan: puts on the "target changed" mark (the 2 in aiFlags) when the most dangerous enemy
    is no longer the one the partner watches, or there is none. The plan's tasks then stop and a new plan is chosen:
    you see the partner turn to the new threat. Partner_RunFightThink calls it each frame of step 3.
-   Name: worked out from what it does.
-   How the games differ: File 2 calls mark_partner_watching_other in its place.
-   Games: File 1 only.
-   Versions: Japanese. */
+
+   How the games differ: File 2 calls mark_partner_watching_other in its place. */
 void mark_policy_target_changed(DrawObjFull *obj) {
     if ((u8)obj->dangerEnemy == 0xFF) {
         obj->aiFlags |= 2;
@@ -1486,9 +1429,7 @@ void mark_policy_target_changed(DrawObjFull *obj) {
 /* The partner's risk score for choosing a fight plan (a count of points with no unit; higher is safer): health
    level 50, 30, 0 or -30 points (levels 0 to 3), virus level 10, 0, -10 or -20, bleeding (status bit 2) -50,
    poisoned (status bit 1) -10, plus the item in hand's points (get_single_item_signed_policy_score).
-   Partner_RunFightThink calls it when it chooses a plan. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Partner_RunFightThink calls it when it chooses a plan. */
 s32 Partner_ScoreRisk(DrawObjFull *obj) {
     s32 v = 0;
 
@@ -1510,9 +1451,7 @@ s32 Partner_ScoreRisk(DrawObjFull *obj) {
    D_00839B24 and D_00839B28; for character 0: 200, 61, 31). For character 0: 0 to 30 points is weak (2); 31 to 60
    middling (1); 61 to 199 strong (0); 200 or more gives the fallback plan (3). A score below 0 also gives the
    fallback: the comparison reads the score as a whole number with no sign, so a negative one looks huge.
-   Partner_RunFightThink calls it when it chooses a plan. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Partner_RunFightThink calls it when it chooses a plan. */
 s32 Partner_RiskClass(DrawObjFull *obj, u32 n) {
     s32 r;
 
@@ -1528,58 +1467,42 @@ s32 Partner_RiskClass(DrawObjFull *obj, u32 n) {
     return r;
 }
 
-/* Goal 5 (fight) in the goal table: runs Partner_RunFightThink. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Goal 5 (fight) in the goal table: runs Partner_RunFightThink. */
 void goal5_target_policy_adapter(DrawObjFull *obj) {
     Partner_RunFightThink(obj);
 }
 
-/* Fight plan for enemy class 2, strong: the same as run_policy_cat1_bucket0. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Fight plan for enemy class 2, strong: the same as run_policy_cat1_bucket0. */
 void policy_cat2_bucket0_thunk(DrawObjFull *obj) {
     run_policy_cat1_bucket0(obj);
 }
 
-/* Fight plan for enemy class 2, weak: the same as run_policy_cat1_random. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Fight plan for enemy class 2, weak: the same as run_policy_cat1_random. */
 void policy_cat2_bucket2_thunk(DrawObjFull *obj) {
     run_policy_cat1_random(obj);
 }
 
-/* Fight plan for enemy class 3, middle: the same as run_policy_cat3_bucket0. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Fight plan for enemy class 3, middle: the same as run_policy_cat3_bucket0. */
 void policy_cat3_bucket1_thunk(DrawObjFull *obj) {
     run_policy_cat3_bucket0(obj);
 }
 
-/* Fight plan for enemy class 3, weak: the same as run_policy_cat3_bucket0. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Fight plan for enemy class 3, weak: the same as run_policy_cat3_bucket0. */
 void policy_cat3_bucket2_thunk(DrawObjFull *obj) {
     run_policy_cat3_bucket0(obj);
 }
 
-/* Fight plan for enemy class 4, strong: the same as run_policy_cat1_bucket0. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Fight plan for enemy class 4, strong: the same as run_policy_cat1_bucket0. */
 void policy_cat4_bucket0_thunk(DrawObjFull *obj) {
     run_policy_cat1_bucket0(obj);
 }
 
-/* Fight plan for enemy class 4, middle: the same as run_policy_cat2_bucket1. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Fight plan for enemy class 4, middle: the same as run_policy_cat2_bucket1. */
 void policy_cat4_bucket1_thunk(DrawObjFull *obj) {
     run_policy_cat2_bucket1(obj);
 }
 
-/* Fight plan for enemy class 4, weak: the same as run_policy_cat1_random. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+/* Fight plan for enemy class 4, weak: the same as run_policy_cat1_random. */
 void policy_cat4_bucket2_thunk(DrawObjFull *obj) {
     policy_cat2_bucket2_thunk(obj);
 }

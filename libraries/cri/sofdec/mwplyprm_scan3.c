@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_scan3.c */
 /* CRI Sofdec player: its effects handle, and choosing what the picture is timed by.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -14,9 +13,7 @@
 
 /* Gives the picture converter that turns a movie player's decoded pictures into screen colours. No code in either
    game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c MWSFD_GetSfxHn
 void *MWSFD_GetSfxHn(MwsfdPly *ply) {
     return ply->sfx;
@@ -27,9 +24,7 @@ extern char D_002211C0[];
 /* Sets what a movie's pictures keep time with: 0 nothing, 1 the screen refresh (60 TV pictures a second), 2 the sound.
    A movie without sound takes the screen refresh in place of the sound. Any other mode is ignored and changes
    nothing. An invalid player is reported as an error. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwplyprm.c mwPlySetSyncMode
 void mwPlySetSyncMode(MwsfdPly *ply, int mode) {
     void *sfd;

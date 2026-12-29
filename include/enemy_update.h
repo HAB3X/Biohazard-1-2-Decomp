@@ -35,7 +35,7 @@ s32 Coll_IsLineBlocked(const f32 *from, const f32 *to, s32 kind, s32 skip);
 /* from enemy_messages_knockback_and_motions.c */
 void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
-void Enemy_StartReactionTimer(Thing *t);
+void Enemy_StartSetTimer(Thing *t);
 
 /* from player.c */
 void Char_SaveStart(DrawObjFull *o);

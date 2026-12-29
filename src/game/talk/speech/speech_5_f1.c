@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > talk > speech > speech_5_f1.c */
 /* GAME.BIN: File 1's tasks that turn or move a part of the room, such as a door or a lift, along keys (a key is a
-   value and the frame it is reached at).
-   Games: File 1 only.
-   Versions: Japanese. */
+   value and the frame it is reached at). */
 
 #include "common.h"
 #include "object.h"
@@ -58,11 +56,9 @@ extern SceneWork *gScreenWorkMem[];
 
 /* Adds rise to height; the curve step adds a channel offset to a room part's height through it so the code rebuilds
    the same.
-   Name: worked out from what it does.
+
    Written this way so it rebuilds the original exactly; the game plays the same. match: the sum written as a call keeps
-   the part's height first in the sum, as the original adds them.
-   Games: File 1 only.
-   Versions: Japanese. */
+   the part's height first in the sum, as the original adds them. */
 static inline f32 Raised(f32 height, f32 rise) {
     return height + rise;
 }
@@ -98,10 +94,7 @@ typedef struct {
    and 3, about the sideways axis for the others. A key may carry a sound (the upper half of its frame number), which
    plays from the part when the key is reached. It moves 2 key frames each game frame when gOptions.halfRate is set,
    else 1. After the last key it makes the turn the part's own place for good, when D_0023AFA0 says so for this list,
-   and ends. Room script op 0x92 starts it (script_op_create_actor_callback_task).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   and ends. Room script op 0x92 starts it (script_op_create_actor_callback_task). */
 void SlotTask_TurnSlotMatrix(SlotTask *t) {
     f32 rot[16];
     u16 angle;
@@ -173,9 +166,7 @@ void SlotTask_TurnSlotMatrix(SlotTask *t) {
    when channel 0 asks. Its keys are places in the scene data (the part of the game's work memory that stays loaded,
    gScreenWorkMem's resident block). Room scripts (Scr_NewModelCallbackTask) and Job_PlayModelCurvesOnCountdowns start
    it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void SceneCurve_StepSlotMatrix(SceneCurveTask *t) {
     u8 *base = (u8 *)&D_00470090;
     f32 rot[16];

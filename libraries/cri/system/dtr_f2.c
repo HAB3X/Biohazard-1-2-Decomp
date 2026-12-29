@@ -3,8 +3,7 @@
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/dtr.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a
    declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/dtr_2.h"
@@ -24,9 +23,7 @@ extern char D_00225188[];
    `sj`, the pipe the data comes from; `sjd`, the pipe on the second processor's side it goes to. Out: the transfer,
    or 0 when all 32 records are in use.
    Name: CRI's, from Monster Hunter's symbol list.
-   The sound output (PS2RNA_Create) makes one per sound channel when the game sets up its sound.
-   Games: File 2 only.
-   Versions: Japanese. */
+   The sound output (PS2RNA_Create) makes one per sound channel when the game sets up its sound. */
 // src: SF3 src/anniversary/cri/libadxe/dtr.c DTR_Create
 DTR DTR_Create(SJ sj, SJ sjd)  {
     DTR dtr;

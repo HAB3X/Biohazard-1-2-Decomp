@@ -4,8 +4,7 @@
    SSL-C's file_ctrl (bss_file.c) moved onto sceOpen and sceLseek; it keeps the open mode as text next to the
    sceOpen flags, as file_ctrl keeps the fopen mode.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <stdio.h>
 #include <string.h>
@@ -13,12 +12,6 @@
 #include "ssl/crypto/bio/bio.h"
 #include "ssl/crypto/err/err_2.h"
 #include "cri/sifdev_2.h"
-
-/* The part of a BIO this uses. */
-struct ScefdBio {
-    /* 0x00 */ char unk00[0x1C];
-    /* 0x1C */ int num; /* the file descriptor */
-};
 
 /* The file name, the open mode as text and the sceOpen flags (BIO_C_RCOM_SET_FILENAME_MODE passes the first two). */
 struct scefd_open {
@@ -42,9 +35,7 @@ extern char D_0071BA30[];
    file number, open a file by name and mode, and set whether closing the channel closes the file. Out: the command's
    answer; 0 for an unknown command.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_ctrl, moved onto sceOpen (the game's strings name the flags)
 long scefd_ctrl(BIO *b, int cmd, long num, char *ptr) {
     long ret = 1;
@@ -153,10 +144,8 @@ long scefd_ctrl(BIO *b, int cmd, long num, char *ptr) {
 /* Reads the next line of a file, line end included, and leaves the file position just after it. Out: the line's length,
    or 0 on failure.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
-int scefd_gets(struct ScefdBio *bio, char *buf, int size) {
+   check. */
+int scefd_gets(BIO *bio, char *buf, int size) {
     int ret = 0;
     int pos;
 

@@ -9,8 +9,7 @@
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two sides
    agree a shared key over an open line; reference count: how many parts of the program still use a record; it is freed
-   when that reaches 0; stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   when that reaches 0; stack (sk_): SSL-C's growable list of pointers. Other words: libraries/README.md. */
 
 #include "nethttp/sslc/mem.h"
 
@@ -57,9 +56,7 @@ typedef struct cert_st {
 /* Lets go of a record of a side's own certificates and keys: counts one user out and frees everything when nobody is
    left.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called by SSL_free, SSL_CTX_free and 3 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by SSL_free, SSL_CTX_free and 3 more. */
 // src: PES6 src/overlays/https/func_00BCD3E8.c func_00BCD3E8
 void ssl_cert_free(CERT *c) {
     int i;

@@ -3,8 +3,7 @@
 /* CRI ADX player: what the time is counted by.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
    Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxt.h"
 
 enum AdxtTmode {
@@ -18,9 +17,7 @@ extern int adxt_time_unit;
 
 /* Sets what the sound players' clocks count by: sound values played, or screen refreshes at 59.94 a second (NTSC) or 50
    a second (PAL). No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxt.c ADXT_SetTimeMode
 void ADXT_SetTimeMode(int mode) {
     /* The clock's unit: the screen refreshes in 100 seconds. 5994 is 59.94 a second (NTSC, the Japanese and

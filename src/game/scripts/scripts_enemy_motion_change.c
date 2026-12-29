@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > scripts > scripts_enemy_motion_change.c */
 /* GAME.BIN: the room script's Thanatos and enemies like it: getting up after a hit, waiting while another machine
-   runs it, a hidden-player test, and Thanatos's hit handler.
-   Games: Both games.
-   Versions: Japanese. */
+   runs it, a hidden-player test, and Thanatos's hit handler. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,25 +22,22 @@ u8 Enemy_IsPlayerHidden(Thing *t, s8 p);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/enemy_brain_steps_f2.c. */
 /* Gets a scripted Thanatos back on its feet after a hit. You see it stand up and carry on.
-   It clears its hit state, puts back its normal shadow and hit shape (the box hits are tested against), and stands it
-   upright (the first posture of its table). Then one of two things:
+   It clears its hit state, puts back its normal shadow, its hit shape (the box hits are tested against) and its normal
+   body sphere (the first of its table). Then one of two things:
    - a Thanatos with its mark byte set (unk4; what the mark is is not known yet) whose health is at or below its
      stagger line starts action 2 (attack), step 4, and the line moves to 1000 health points below its health;
    - any other picks its next action (func_006D3A80, below).
    The scripted Thanatos's steps also call it when an attack or a wait ends (Scr_MotionStepSpawningFloorEffects,
-   func_006D11C0 and others).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   func_006D11C0 and others). */
 void Enemy_RecoverFromHit(Thing *t) {
     t->unkD65 = 0;
     t->unkD48 = 0;
     t->knockDown = 0;
     t->shadowDef = D_00707D74[0];
     t->hitShape = D_0023B31C[0];
-    t->postureQuat = *D_006F4D2C[0][1];
-    t->quat = t->postureQuat;
-    t->prevQuat = t->quat;
+    t->bodySphere = *D_006F4D2C[0][1];
+    *(ThingVec4 *)t->sphere = t->bodySphere;
+    *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
     if (t->unk4 != 0 && t->staggerHp >= t->hp) {
         t->staggerHp = t->hp - 1000;
         t->act[0] = 2;
@@ -59,9 +54,7 @@ void Enemy_RecoverFromHit(Thing *t) {
    another player's machine runs the enemy, ours makes it wait (action 5): you see it stand still until that machine's
    next order arrives. The wait is one of four picked at random from a table (D_0023B3D0: 120, 180, 180 or 300
    sixtieths of a second, so 2, 3, 3 or 5 seconds; dividing by gFrameStep turns it into frames). Returns 1 when it
-   made the enemy wait, else 0. The scripted pick steps ask it first (Scr_PickRangeAction, func_006D3A80).
-   Games: File 1 only.
-   Versions: Japanese. */
+   made the enemy wait, else 0. The scripted pick steps ask it first (Scr_PickRangeAction, func_006D3A80). */
 s32 func_006D4380(Thing *t) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
         t->act[0] = 5;
@@ -77,9 +70,7 @@ s32 func_006D4380(Thing *t) {
 
 /* Whether player p is out of enemy t's sight (Enemy_IsPlayerHidden answers; it is not about hiding in a locker).
    Thanatos's scripted chase steps ask it every frame they run, to decide whether to keep chasing that player
-   (Thanatos_ScriptedChaseWalkStep, Thanatos_ScriptedChaseRunStep). Returns 1 when hidden, else 0.
-   Games: Both games.
-   Versions: Japanese. */
+   (Thanatos_ScriptedChaseWalkStep, Thanatos_ScriptedChaseRunStep). Returns 1 when hidden, else 0. */
 s8 func_006D4040(Thing *t, s32 p) {
     return Enemy_IsPlayerHidden(t, (s8)p);
 }
@@ -107,10 +98,7 @@ void Enemy_StartRandomAttack(Thing *t);
       then sets event flags 0x9C and 0x9B (hurt step 0xB) or 0x9C and 0x9A, and returns 1; with the byte 0 it
       returns 0 even though action 4 started.
    7. Knock-down limit reached (answer 2): it starts a random attack (action 2) and returns 1.
-   8. Any other hit starts action 3 (hurt), step 1, and returns 1.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   8. Any other hit starts action 3 (hurt), step 1, and returns 1. */
 s32 Thanatos_TakeHitB(Thing *t) {
     s16 ang[4];
     s8 result;
@@ -147,8 +135,8 @@ s32 Thanatos_TakeHitB(Thing *t) {
             return 0;
         }
         if (phase == 2) {
-            FIELD(t, u8, 0xCE8) = 0;
-            FIELD(t, u8, 0xCFC) = 0;
+            FIELD(t, u8, ENM(0xCE8)) = 0;
+            FIELD(t, u8, ENM(0xCFC)) = 0;
             Knockback_StartRandomPair(&D_0023B3A8, (u8 *)t + ENM(0xCD8));
             return 1;
         }

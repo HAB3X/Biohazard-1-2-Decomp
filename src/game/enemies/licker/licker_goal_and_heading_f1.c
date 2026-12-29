@@ -4,11 +4,9 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
-   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units. */
 
-   Games: File 1 only.
-   Versions: Japanese. */
-
+#include "ver.h"
 #include "common.h"
 #include "world_state.h"
 #include "object.h"
@@ -28,7 +26,7 @@
    quaternion that
    overlaps pushB there. */
 typedef struct {
-    u8 pad0[0xBA3];
+    u8 pad0[ENM(0xBA3)];
     u8 posture;
     u8 padBA4[0xD18 - 0xBA4];
     f32 alignQuat[4];
@@ -41,20 +39,14 @@ typedef struct {
 } GoalModel;
 
 /* Returns v unchanged; it does nothing in the game.
-   Called by Licker_ApplyMotionMovement. Code note: it keeps the original's order of steps so it rebuilds exactly.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called by Licker_ApplyMotionMovement. Code note: it keeps the original's order of steps so it rebuilds exactly. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
 /* Tells whether bit number "bit" (0 to 31) of a 32-bit word is on: here, whether one of the game's event flags is up.
    Called by Licker_ReachForGoalStep to test an event flag. Code note: the word comes in as an input so it rebuilds
-   exactly.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   exactly. */
 static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
@@ -68,7 +60,7 @@ void Licker_ChangeAction(DrawObjFull *t, s32 a, s32 b);
 typedef struct {
     u8 pad0[0x92];
     s16 yaw;                /* 0x092 */
-    u8 pad94[0xBA3 - 0x94];
+    u8 pad94[ENM(0xBA3) - 0x94];
     u8 posture;           /* 0xBA3: its alignment (floor, wall or ceiling) */
     u8 padBA4[0xD18 - 0xBA4];
     f32 quat[4];            /* 0xD18 */
@@ -82,10 +74,7 @@ s32 Geom_HeadingTo(const f32 *a, const f32 *b);
    of the game's flags) is up, else it picks an idle step.
    Pieces: 0 start the reach toward the point; 1 and 2 play it (2 with two animation layers mixed,
    Licker_TickBlendedMotion); 10 goes back to piece 0.
-   Runs every frame it is in action 1, step 20; you see it stretch toward a spot.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 20; you see it stretch toward a spot. */
 void Licker_ReachForGoalStep(DrawObjFull *o) {
     Thing *t = (Thing *)o;
 
@@ -136,11 +125,7 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
    holds on to, scaled by its width and depth unless move flag 8 is on this frame (cleared here), and by its move scale
    (a speed factor). While it climbs onto another surface (action 1, step 15) it uses its turn as it is (its matrix,
    unk50).
-   Called every frame by Licker_Update (still in assembly; File 2's update calls its own copy); you see it move as its
-   limbs do.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Called every frame by Licker_Update (File 2's update calls its own copy); you see it move as its limbs do. */
 void Licker_ApplyMotionMovement(DrawObjFull *o) {
     RootView *v = (RootView *)o;
     f32 rot[16];
@@ -185,10 +170,7 @@ void Licker_ApplyMotionMovement(DrawObjFull *o) {
    forward direction (D_006DBDA0, straight ahead) turned by its heading (D_00239D30 is two pi, to turn the heading into
    radians) and its body's tilt, then read as a heading.
    Called by Licker_HoldTargetStep and Char_StepPairedGrab3 (and File 2's copy of it, Char_HeldByLicker) when
-   it holds a player, so the held player faces the right way.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   it holds a player, so the held player faces the right way. */
 s16 Licker_GetFacingAngle(FacingActor *a) {
     Vec3 dir = D_006DBDA0;
     Vec3 target = {0.0f, 0.0f, 0.0f};

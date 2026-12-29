@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | menus > inventory map and files > find_floor_of_room.c */
-/* Which floor of the map a room is on.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Which floor of the map a room is on. */
 
 #include "common.h"
 #include "ver.h"
@@ -18,10 +15,7 @@
 #ifdef VERSION_F2
 /* Returns 1 in the Underbelly scenario's room 4 when the local player is Jim (character 2), else 0. The map asks each
    frame (Map_RunScreen, Map_DrawScreen): there the floor buttons do nothing.
-   match: static, though other files call it too; the original has it in one file with find_floor_of_room.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   match: static, though other files call it too; the original has it in one file with find_floor_of_room. */
 static s32 is_jim_in_underbelly_room_4(void) {
     if (gOptions.scenario == SCENARIO_UNDERBELLY && gOptions.room == 4 && gPlayers[gGamePlayerNo[0]].character == 2) {
         return 1;
@@ -30,23 +24,15 @@ static s32 is_jim_in_underbelly_room_4(void) {
 }
 #endif
 
-/* Whether a room of the map is the given one.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Whether a room of the map is the given one. */
 static inline s32 is_room(MapRoom *r, u8 room) {
     return r->id == room;
 }
 
-/* Finds which floor of the map a room is on, given a height y (game units): it looks only at floors lower than the
-   floor above y, and gives the first of them whose parts include the room. Out: the floor, or -1 when none. Runs when
+/* Finds which floor of the map a room is on, given a height y (game units): it skips the floors that
+   end below y, and gives the first of the rest whose parts include the room. Out: the floor, or -1 when none. Runs when
    the map opens and when a room or a character is placed on the map (open_map_view, list_room_map_parts,
-   find_npc_floor).
-
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   find_npc_floor). */
 s32 find_floor_of_room(u8 room, s16 y) {
     MapState *st = &gMapScreen;
     u32 i;

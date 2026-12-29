@@ -1,6 +1,5 @@
 /* Declarations for the C library: the standard names, record layouts and function lists that C programs share.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * sce/libc/string.h
  *
@@ -31,6 +30,6 @@ char *strncpy(char *d, const char *s, unsigned int n);
 char *strstr(const char *searchee, const char *lookfor); /* definition in sce/ */
 char *strrchr(const char *s, int i);                     /* definition in sce/ */
 void *memchr(const void *s, int c, int n);
-int strtok_r(int str, int sep, int lastp); /* definition in sce/ */
+char *strtok_r(char *str, const char *sep, char **lastp); /* definition in sce/ */
 
 #endif /* SCE_LIBC_STRING_H */

@@ -3,8 +3,7 @@
 /* netdnas: returns the number of significant bits of a big number. Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c
    (BN_num_bits). licence: ssleay (see THIRD_PARTY.md)
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -70,9 +69,7 @@
 /* Counts the bits a big number really uses; 0 for the value 0. SSL-C's BN_num_bits: the disc check's list of names it
    shares with the secure web program (netdnas.lib.txt) gives BN_num_bits this address. That list already holds the
    name, so the C keeps the address name.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00BA4268.c func_00BA4268
 int func_006D4C00(const BIGNUM *number) {
     unsigned long high;

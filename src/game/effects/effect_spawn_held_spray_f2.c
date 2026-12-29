@@ -3,6 +3,7 @@
 /* The spray of a weapon that is held down in File 2. */
 
 #include "common.h"
+#include "effect.h"
 #include "effect_spawn_held_spray_f2.h"
 
 enum {
@@ -27,7 +28,7 @@ void Effect_SpawnHeldSpray(void *owner, Mat44 *m, Vec3 *pos, s32 spray, u32 turn
     }
     another = turnAndSwitch & HELD_SPRAY_ANOTHER;
     if (another == 0) {
-        e = gRenderWorkHead[0];
+        e = gEffectListHead[0];
         /* match: a for or while loop jumps to its test first; the original tests before the loop instead. */
         if (e != NULL) {
             do {
@@ -39,11 +40,11 @@ void Effect_SpawnHeldSpray(void *owner, Mat44 *m, Vec3 *pos, s32 spray, u32 turn
         }
     }
     turn = turnAndSwitch & ~HELD_SPRAY_ANOTHER;
-    id = D_00715B80[spray + turn].id;
+    id = gHeldSprays[spray + turn].id;
     if ((e = Effect_AllocForId(id)) != NULL) {
         e->kind = EFFECT_KIND_HELD_SPRAY;
         e->unk5 = another != 0;
-        Effect_SelectVariant(e, id, D_00715B80[spray + turn].variant);
+        Effect_SelectVariant(e, id, gHeldSprays[spray + turn].variant);
         if ((u16)e->unk206 <= 0xFE) {
             Effect_FindDefinition(e, def, (u16)e->unk206);
             definition = def[0];
@@ -59,7 +60,7 @@ void Effect_SpawnHeldSpray(void *owner, Mat44 *m, Vec3 *pos, s32 spray, u32 turn
                 e->mtx = &e->mtxCopy;
             }
             e->target = owner;
-            e->flags = 0x1A193;
+            e->flags = EFFECT_FLAGS_STANDARD;
             Effect_InitParts(e, definition, parts, gEffectMasks[id]);
         } else {
             Effect_Free(e);

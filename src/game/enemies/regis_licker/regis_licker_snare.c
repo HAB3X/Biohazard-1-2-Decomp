@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > regis licker > regis_licker_snare.c */
-/* The Regis Licker (enemy type 20): catching a target that walks right under it.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The Regis Licker (enemy type 20): catching a target that walks right under it. */
 
 #include "common.h"
 #include "object.h"
@@ -14,17 +11,13 @@
 
 /* Lets the Regis Licker shoot its tongue at a target that is close below it.
 
-   What the player sees: a character who comes within 100 game units under the licker is snatched at with its tongue,
-   whatever the licker was doing.
+   What the player sees: a character who comes within 100 game units under the licker is snatched at with its tongue
+   while it idles, flinches or makes its aimed slash.
    When the game runs it: once a frame from the licker's update.
    In: t, the licker. Out: 1 when the tongue attack was started (action 2, step 1); 0 when not. Not while it is dead,
    has no target, is below its target, waits safe from hits, or is in an attack other than the first. Players who are
    above its head are taken off its target order (unkBB6, four player numbers) for this: their entry becomes 0, which
-   is player 1's number, so player 1 takes that place (whether the game means that is not known).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   is player 1's number, so player 1 takes that place (whether the game means that is not known). */
 s32 RegisLicker_TryCloseSnare(Thing *t) {
     DrawObjFull *target = t->target;
     s32 i;
@@ -56,7 +49,7 @@ s32 RegisLicker_TryCloseSnare(Thing *t) {
            and in reach. */
         Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0xE);
         Enemy_PickTarget(t, 250);
-        if (Npc_MayInteractWith(t, target, 0x10000, 0xE, 100.0f) != 0) {
+        if (Enemy_NoticesCharacter(t, target, 0x10000, 0xE, 100.0f) != 0) {
             RegisLicker_SetAction(t, 2, 1);
             t->contactFlags |= 1;
             Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */

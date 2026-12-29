@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_enc.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_enc.c).
-   ssl2_enc_init: sets up the SSL 2 digests and read and write cipher contexts from fresh key material.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   ssl2_enc_init: sets up the SSL 2 digests and read and write cipher contexts from fresh key material. */
 
 /* ssl/s2_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,9 +66,7 @@
 /* SSL 2: sets the two scrambling records (reading and writing) up with keys cut from the session's key material.
    Out: 1, or 0 with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_enc.c ssl2_enc_init
 #line 63
 

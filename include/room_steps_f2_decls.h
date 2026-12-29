@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > room_steps_f2_decls.h */
+/* FILE 2 ONLY | include > room_steps_f2_decls.h */
 #ifndef ROOM_STEPS_F2_DECLS_H
 #define ROOM_STEPS_F2_DECLS_H
 
@@ -13,7 +13,7 @@ void Room_TakeEnterLevelsAnswer();
 void Room_UiBuildTasks(void *);
 void Lb_mix_init_member(void);
 extern u8 gLobbyFloor[];
-extern NetPlazaInfo PlazaInfo[];
+extern NetPlazaInfo gRoomRecords[];
 extern char tmp_friend_data[];
 void NetFront_ResetBackground();
 int Lobby_AskMatchEntry();

@@ -8,8 +8,7 @@
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    error report a/b/c: a note kept in a list for a developer (no player sees it); a is the library part, b the function,
    c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus that part's number). Other
-   words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   words: libraries/README.md. */
 
 /* the donor headers' and sources' names for these */
 #define func_00BB3380 ERR_put_error
@@ -21,9 +20,7 @@ extern RcomApiFunction D_00720498[];
    through a table of installed functions, so the certificate code can be swapped; this one calls the table's entry
    for the job. Out: the entry's answer, or 0 when none is installed.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by verify_subject_name.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by verify_subject_name. */
 // src: PES6 src/overlays/https/func_00BAC630.c func_00BAC630
 X509_NAME_ENTRY *SSLCERT_NAME_get_entry(X509_NAME *name, s32 index) {
     typedef X509_NAME_ENTRY *(*Operation)(X509_NAME *name, s32 index);

@@ -5,20 +5,6 @@
 #include "common.h"
 #include "enemy_f2_steps.h"
 
-/* A picture that is loaded: whose, and which. */
-typedef struct {
-    u8 key;             /* 0x00 */
-    u8 unk1[3];
-    void *who;          /* 0x04 */
-} LoadedPicture;
-
-/* Where the next picture goes, and its two numbers. */
-typedef struct {
-    u8 *at;             /* 0x00 */
-    u16 a;              /* 0x04 */
-    u16 b;              /* 0x06 */
-} PictureSlot;
-
 /* A text of the pack: its number, its title and its name. */
 typedef struct {
     u8 unk0;
@@ -52,18 +38,9 @@ typedef struct {
 } LoadingText;
 
 extern u16 gOptionsScenario[];
-extern PictureSlot D_0070F670[];
-extern char D_0070F570[];
-extern const char D_0070B910[];
-extern const char D_0070B930[];
-extern const char D_0070B950[];
-extern const char D_0070B970[];
 extern u8 *D_313824[];
 extern u8 *D_31388C[];
 extern u8 D_3137DE[];
-extern s32 D_0024B174;
-extern s32 D_0024B170;
-extern LoadedPicture D_0070F770[];
 extern s32 D_0024B23C;
 extern PackHead *D_0024B238;
 extern LoadingText D_007209B0;

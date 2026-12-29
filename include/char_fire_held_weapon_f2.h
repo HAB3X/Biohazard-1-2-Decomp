@@ -43,7 +43,7 @@ extern FireKind D_00726F97[];
 extern f32 D_006E6D30[][8];
 
 s32 disabled_feature_query_zero();
-void Effect_SpawnAtBoneByKind();
+void Effect_SpawnWeaponCasing();
 void Player_StartVibration(DrawObjFull *o, s32 a);
 void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item);
 void Weapon_SelectMotionSet(DrawObjFull *o, s32 which);

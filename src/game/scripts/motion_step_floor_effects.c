@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > scripts > motion_step_floor_effects.c */
 /* One attack of the Thanatos that a room's script drives, the one that raises dust and shakes the camera: step 2 of his
-   action 2 (attack). The steps of that action run from the list D_00709250 (Enemy_RunActionWithTimer).
-   Games: Both games.
-   Versions: Japanese. */
+   action 2 (attack). The steps of that action run from the list D_00709250 (Enemy_RunActionWithTimer). */
 
 #include "motion_step_floor_effects_decls.h"
 
@@ -11,9 +9,7 @@
 #define MOTION_LEAD_IN 5
 #define MOTION_ATTACK 23
 
-/* Raises dust on the floor under one bone of his model.
-   Games: Both games.
-   Versions: Japanese. */
+/* Raises dust on the floor under one bone of his model. */
 static inline void RaiseDustUnderBone(Thing *t, Mat44 *m, s32 n) {
     FlBone *bone = ((FlBone **)t->model->blockTable)[n];
 
@@ -31,10 +27,7 @@ static inline void RaiseDustUnderBone(Thing *t, Mat44 *m, s32 n) {
      3           the rest of it; then Enemy_RecoverFromHit, unless switch 0x27 of the game's feature switches holds him
    Beside that, act[3] watches the attack's frames: at frame 104 his shadow changes and his collision sphere starts to
    grow, by 80 game units a frame up to 450 (Thanatos_StepRampValue moves it; unkC80 and unkC81 switch it on, unkC68 is
-   the step and postureQuat.v[2] the limit); at frame 284 he gets his own shadow back.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the step and bodySphere.v[2] the limit); at frame 284 he gets his own shadow back. */
 void Scr_MotionStepSpawningFloorEffects(Thing *t) {
     Mat44 m;
 
@@ -90,7 +83,7 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
             t->shadowDef = D_00707D74[1];
             t->unkC80 = 1;
             t->unkC81 = 1;
-            t->postureQuat.v[2] = D_00709280[0].limit;
+            t->bodySphere.v[2] = D_00709280[0].limit;
             t->unkC68 = D_00709280[0].step;
         }
         break;

@@ -7,8 +7,7 @@
    chaining rule (ECB none, CBC, OFB, CFB and their variants: how each block is mixed with the one before) and a filling
    rule ("nopad" none, "pad" standard filling, "stream" none needed). The caller names each by text; the three tables
    below list the names the library knows.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai.c
 #include "rcom/bsafe_aitype.h"
@@ -65,9 +64,7 @@ extern B_AlgorithmInfoType AIT_FeedbackCipher;
 /* Gives the descriptor for a chained scrambler (a block scrambler with a chaining rule and a filling rule). Out: 0.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int AI_FeedbackCipher(void **info)
 {
     *info = &AIT_FeedbackCipher;
@@ -82,9 +79,7 @@ int AI_FeedbackCipher(void **info)
    the out-of-memory error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
                                     B_BLK_CIPHER_W_FEEDBACK_PARAMS *params)
 {
@@ -153,9 +148,7 @@ static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
    new record; or 0 when no settings were stored or memory runs out.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 static int AIFeedbackCipherNewHandler(void *key, BsafeAlgorithmObj *algorithm)
 {
     FeedbackCipherInfo *info;

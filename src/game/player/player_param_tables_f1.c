@@ -3,12 +3,14 @@
 
 #include "common.h"
 
-u32 D_006D57D0[20] = {
+/* The sideways stance's animations (steps 0xCD, 0xD0 to 0xD5), two words each. */
+u32 gCharSharedMotions[20] = {
     0x00000010U, 0x03040304U, 0x00000010U, 0x03020302U, 0x00000010U, 0x03030303U, 0x00000010U, 0x03050305U,
     0x00000010U, 0x03060306U, 0x00000010U, 0x03090309U, 0x00000010U, 0x030A030AU, 0x00000010U, 0x03070307U,
     0x00000010U, 0x03080308U, 0x00000010U, 0x030C030CU,
 };
 
+/* The animation of step 0xD6, which leads into the sideways stance. */
 u8 D_006D5820[112] = {
     16, 0, 0, 0, 14, 3, 14, 3, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -22,6 +24,7 @@ u8 D_006D5820[112] = {
     0, 0, 0, 0,
 };
 
+/* The eight places Outbreak's scrolling effects in room 0x17 start from (x, y, z each). */
 f32 D_006D5890[24] = {
     0.0f, 0.0f, 837.5f, 4000.0f, 0.0f, 837.5f,
     0.0f, 0.0f, 2512.5f, 4000.0f, 0.0f, 2512.5f,
@@ -29,6 +32,7 @@ f32 D_006D5890[24] = {
     0.0f, 0.0f, 5862.5f, 4000.0f, 0.0f, 5862.5f,
 };
 
+/* A computer partner's chance in 100 at the timed press: a row for each motion group, six health levels each. */
 f32 D_006D58F0[12] = {
     75.0f, 65.0f, 50.0f, 40.0f, 40.0f, 10.0f,
     65.0f, 50.0f, 35.0f, 30.0f, 30.0f, 10.0f,
@@ -50,19 +54,19 @@ u8 D_006D5A30[32] = {
     0, 0, 0, 0, 0, 0, 0, 0,
 };
 
-u8 D_006D6E00[48] = {
+u8 gHitByOwnerMotions[48] = {
     192, 0, 0, 0, 28, 0, 28, 0, 192, 0, 0, 0,
     1, 0, 1, 0, 192, 0, 0, 0, 2, 0, 2, 0,
     192, 0, 0, 0, 78, 0, 78, 0, 192, 0, 0, 0,
     51, 0, 51, 0, 192, 0, 0, 0, 52, 0, 52, 0,
 };
 
-u8 D_006D6E30[16] = {
+u8 gHitTurnAwayMotions[16] = {
     144, 0, 0, 0, 3, 0, 3, 0, 144, 0, 0, 0,
     53, 0, 53, 0,
 };
 
-u8 D_006D6E40[32] = {
+u8 gHitThenDieMotions[32] = {
     144, 0, 0, 0, 1, 0, 1, 0, 144, 0, 0, 0,
     2, 0, 2, 0, 144, 0, 0, 0, 51, 0, 51, 0,
     144, 0, 0, 0, 52, 0, 52, 0,
@@ -81,7 +85,7 @@ u8 D_006D6E90[32] = {
     144, 0, 0, 0, 51, 0, 51, 0,
 };
 
-u8 D_006D6EB0[32] = {
+u8 gHitThenDieMotionsB[32] = {
     144, 0, 0, 0, 1, 0, 1, 0, 144, 0, 0, 0,
     2, 0, 2, 0, 144, 0, 0, 0, 51, 0, 51, 0,
     144, 0, 0, 0, 52, 0, 52, 0,
@@ -266,7 +270,7 @@ u8 D_006DC490[16] = {
     0, 0, 0, 0,
 };
 
-u16 D_006DD9B0[104] = {
+u16 gZoneActionSteps[104] = {
     0, 0, 23, 95, 23, 95, 38, 0, 39, 0, 40, 0,
     41, 0, 42, 44, 43, 45, 38, 0, 39, 0, 51, 52,
     53, 52, 93, 52, 94, 52, 68, 69, 91, 92, 26, 26,
@@ -317,16 +321,19 @@ u32 D_006E6C90[8] = {
     0x0000001Eu, 0x0000000Fu,
 };
 
-f32 D_006E6D10[8] = {
+/* How far each character's model is moved up or down from the floor, in game units: 0 but for the second. */
+f32 gCharacterHeightOffset[8] = {
     0.0f, -5.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f,
 };
 
-s16 D_006E6ED0[8] = {
+/* Each character's full health. */
+s16 gCharacterMaxHealth[8] = {
     2300, 3000, 1800, 2100, 2200, 2000, 1300, 1500,
 };
 
-f32 D_006E6EE0[4] = {
+/* The health percentages where fine and caution begin (Player_SetHealthClass). */
+f32 gConditionLimits[4] = {
     50.0f, 25.0f, 0.0f, 0.0f,
 };
 

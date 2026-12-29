@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > enemies > common > spare_shapes_f1.c */
 /* Spheres round an enemy's or a character's middle (place, then size), each reached from a list kept in the main
-   program, and numbers that sit among the enemy tables with nothing in the game reading them.
-   Games: File 1 only.
-   Versions: Japanese. */
+   program, and numbers that sit among the enemy tables with nothing in the game reading them. */
 #include "common.h"
 #include "thing.h"
 

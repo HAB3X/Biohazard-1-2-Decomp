@@ -10,8 +10,8 @@
    File 2 only. */
 static inline void StartAimTracks(DrawObjFull *o, u16 id, u8 cond) {
     void *set;
-    s32 frame1;
-    s32 frame0;
+    s32 motion1;
+    s32 motion0;
     MotRef *ref;
     s8 setId;
 
@@ -21,11 +21,11 @@ static inline void StartAimTracks(DrawObjFull *o, u16 id, u8 cond) {
         ref = &D_006F2780[(u16)ref->v[3] + o->character];
         setId = (((u8 *)ref)[0] & 0xF0) >> 4;
     }
-    frame1 = (s16)((u16)ref->v[2] & 0xFFF);
-    frame0 = (s16)((u16)ref->v[3] & 0xFFF);
+    motion1 = (s16)((u16)ref->v[2] & 0xFFF);
+    motion0 = (s16)((u16)ref->v[3] & 0xFFF);
     set = Char_GetMotionSet(o, setId);
-    Actor_StartTrackOfBank(0.0f, o, set, (s16)frame1, 1, 1);
-    Actor_StartTrackOfBank(0.0f, o, set, (s16)frame0, 0, 1);
+    Actor_StartTrackOfBank(0.0f, o, set, (s16)motion1, 1, 1);
+    Actor_StartTrackOfBank(0.0f, o, set, (s16)motion0, 0, 1);
 }
 
 /* Starts the motion of the other end of the aim on the upper layer.

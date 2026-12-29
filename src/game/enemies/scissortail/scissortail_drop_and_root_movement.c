@@ -1,11 +1,8 @@
 /* BOTH GAMES | game > enemies > scissortail > scissortail_drop_and_root_movement.c */
-/* GAME.BIN: the drop and the root movement of an enemy that clings to surfaces.
+/* The scissortail (type 36): how its animation moves it, on the floor and on a wall.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in play (N / gFrameStep is N 60ths of a second). Distances are game units. */
 
 #include "common.h"
 #include "ver.h"
@@ -21,7 +18,7 @@
 
 /* The members of an aligned actor that object.h does not name yet. */
 typedef struct {
-    u8 pad0[VER(0xBA3, 0xBBB)];
+    u8 pad0[ENM_VER(0xBA3, 0xBBB)];
     u8 alignMode;
     u8 padBA4[VER(0xC40, 0xC5C) - VER(0xBA4, 0xBBC)];
     f32 scale;
@@ -31,10 +28,7 @@ typedef struct {
 
 /* Returns v unchanged. accumulate_aligned_root_translation passes two sums through it.
    Code note: passing them through it makes the compiler add them in the original's order, so the rebuilt code is the
-   same (match: keeps the operand order of the last two position adds).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   same (match: keeps the operand order of the last two position adds). */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
@@ -49,9 +43,7 @@ void Licker_SetMotion(Thing *t, s32 motion, f32 start);
    - In attack steps 1 and 2 (the lunge and the leap) only the up-and-down part is kept, scaled by its own number
      (scale); the rest is left out.
    - Else, unless this frame's moveFlags mark 8 says "unscaled", it is scaled to its width, height and length.
-   Name: worked out from what it does (an early name, still in lower case).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does (an early name, still in lower case). */
 void accumulate_aligned_root_translation(DrawObjFull *o) {
     DropRootView *v = (DropRootView *)o;
     f32 rot[16];

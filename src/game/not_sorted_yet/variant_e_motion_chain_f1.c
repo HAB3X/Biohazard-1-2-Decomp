@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > not sorted yet > variant_e_motion_chain_f1.c */
 /* File 1's crow helpers: a chain of three motions before it lies down, its move and turn after a frame's pushes, and a
-   look ahead for walls while it flies.
-   Games: File 1 only.
-   Versions: Japanese. */
+   look ahead for walls while it flies. */
 
 #include "common.h"
 #include "ver.h"
@@ -22,11 +20,8 @@ void Crow_SetMotion(DrawObjFull *o, s32 motion, f32 start);
 
 /* A crow plays three motions one after another (motions 0x11, 0x14 and 0x17 of its model; what each looks like is not
    known yet), each starting when the last one ends, then lies down (action 4, Crow_Down). It is row 6 of the crow's
-   list of steps jtbl_006D8000, run every frame while the crow is in that step.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void tick_variant_e_stand_sequence(DrawObjFull *o) {
+   list of steps jtbl_006D8000, run every frame while the crow is in that step. */
+void Crow_StepLieDownSequence(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
@@ -56,11 +51,8 @@ void tick_variant_e_stand_sequence(DrawObjFull *o) {
    grid of numbers that holds its place and turn) from its three angles, the plain way while it attacks (action 2), else
    with Actor_BuildRotationFromTurns. It then moves the crow by its push along its own facing (turned by that grid) plus
    its push in the room, clears both pushes, and writes the new place into the grid. This is File 1's copy; File 2 has
-   its own in enter_steps_and_enemy_frames_f2.c, which Enemy_RunFrameSavingPlace calls.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void apply_variant_e_deltas(DrawObjFull *o) {
+   its own in enter_steps_and_enemy_frames_f2.c, which Enemy_RunFrameSavingPlace calls. */
+void Actor_MoveByPushes(DrawObjFull *o) {
     f32 moved[3];
     Mat44 *m = (Mat44 *)o->unk50;
 
@@ -85,10 +77,7 @@ void apply_variant_e_deltas(DrawObjFull *o) {
    and its heading plus yawOffset (0x10000 is a full turn), against the room's walls and floors (the 0x20FFFF mark picks
    which kinds of surface count). When the line hits something, it answers 1 and writes the way the surface faces into
    normal and the place it was hit into hit; else 0. The crow's flying steps call it so it turns before it hits a wall
-   (Crow_RoamFlyStep, Crow_ChaseFlyStep, Crow_DivePeckStep, Crow_DiveLatchStep).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (Crow_RoamFlyStep, Crow_ChaseFlyStep, Crow_DivePeckStep, Crow_DiveLatchStep). */
 s32 probe_variant_e_forward(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset, f32 length) {
     s32 kind;
     f32 point[3];

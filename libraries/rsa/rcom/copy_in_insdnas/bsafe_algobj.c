@@ -6,9 +6,7 @@
    its data; the player sees only the check's progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the
    published source of Sony's BB Navigator). Words such as algorithm record and descriptor are explained in
    libraries/README.md. An algorithm record's marks (flags): 1 started; 2 a starting value may still be given; 4 a
-   speed-up table may still be given; 8 a chained scrambler is stored, so its starting value may be changed.
-   Games: File 2 only.
-   Versions: Japanese. */
+   speed-up table may still be given; 8 a chained scrambler is stored, so its starting value may be changed. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_algobj.c
 /* This overlay's C already defines these under their address names. */
@@ -20,9 +18,7 @@
 
 /* Sets an algorithm record to empty: no settings, no error, and its 8 bytes for the algorithm and the marks cleared
    to 0. Runs during the DNAS check, when B_CreateAlgorithmObject makes a record.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void B_AlgorithmConstructor(BsafeAlgorithmObj *obj)
 {
     B_InfoCacheConstructor(&obj->cache);
@@ -32,9 +28,7 @@ void B_AlgorithmConstructor(BsafeAlgorithmObj *obj)
 
 /* Frees what an algorithm record holds: its error details, its algorithm (after the algorithm's own clean-up step),
    and its settings. Runs during the DNAS check, when a record is destroyed.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 void B_AlgorithmDestructor(BsafeAlgorithmObj *obj)
 {
     BsafeAlgSub *sub;
@@ -52,9 +46,7 @@ void B_AlgorithmDestructor(BsafeAlgorithmObj *obj)
    the class: the caller passes the class's destroy function as the mark to compare. Out: 0, BE_ALG_OPERATION_UNKNOWN
    for another class, or BE_ALGORITHM_NOT_SET when there is no algorithm.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_plain_f2.c (this one's bytes differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_AlgorithmCheckType(BsafeAlgorithmObj *obj, void *expectedTag)
 {
     BsafeAlgSub *sub = obj->sub;
@@ -66,9 +58,7 @@ int B_AlgorithmCheckType(BsafeAlgorithmObj *obj, void *expectedTag)
 /* Checks that an algorithm record has an algorithm of the expected class and has been started (mark 1). Out: 0, the
    class check's error, or BE_ALGORITHM_NOT_INITIALIZED.
    Not built into the game: INSDNAS uses its own copy in rcom_extra_plain_f2.c (this one's bytes differ).
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_AlgorithmCheckTypeAndInitFlag(BsafeAlgorithmObj *obj, void *expectedTag)
 {
     int status = B_AlgorithmCheckType(obj, expectedTag);
@@ -85,10 +75,7 @@ int B_AlgorithmCheckTypeAndInitFlag(BsafeAlgorithmObj *obj, void *expectedTag)
    Name: RSA's, from the RCOM source in open-bn.
 
    Code note: the settings reach the descriptor's store function (AddInfo) without being named in the call: they stay
-   where they came in, as the third value, and the game's code relies on that.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   where they came in, as the third value, and the game's code relies on that. */
 int B_AlgorithmSetInfo(BsafeAlgorithmObj *obj, B_AlgorithmInfoType *typeId, void *info)
 {
     B_AlgorithmInfoTypeVTable *vtbl;
@@ -132,9 +119,7 @@ directSet:
    descriptor's own function (MakeInfo) works them out from what is stored, and the answer is kept for next time.
    Out: 0, BE_ALGORITHM_NOT_SET when the record has no settings, or an error. Runs during the DNAS check, when a step
    needs a setting.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int B_AlgorithmGetInfo(BsafeAlgorithmObj *obj, void **info, B_AlgorithmInfoType *typeId)
 {
     int status;

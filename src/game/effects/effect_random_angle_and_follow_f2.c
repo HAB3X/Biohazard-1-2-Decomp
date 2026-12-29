@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | game > effects > effect_random_angle_and_follow_f2.c */
 /* Effects (File 2): three every-frame updates: a part turned at random, an effect that waits before it shows, and a
-   sound effect that sticks to a character.
-   Games: File 2 only.
-   Versions: Japanese. */
+   sound effect that sticks to a character. */
 #include "common.h"
 #include "ver.h"
 #include "actord.h"
@@ -21,10 +19,7 @@ s32 Effect_SamplePartPose();
    (a sixteenth of a full turn, 0x10000, each) for part 0, or for part 1 when it is effect number 50 (0x32; what that
    effect looks like is not known yet). Each frame it places its parts from their tracks and gives that part the
    angle; it ends when its time (60ths of a second, 2 off each frame) runs out. No code calls it by name: the code
-   that starts an effect stores it as that effect's every-frame update.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   that starts an effect stores it as that effect's every-frame update. */
 void Effect_UpdateWithRandomPartAngle(RenderWork *rw) {
     s16 left;
     u8 sampled;
@@ -37,10 +32,10 @@ void Effect_UpdateWithRandomPartAngle(RenderWork *rw) {
         rw->visible = 1; /* drawn */
         rw->unk1F8 = (s32)rw->unk1F4->data;
         rw->unk9C = (random_number(1) & 0xF) << 12;
-        rw->unkC = rw->unk204 == 0x32;
+        rw->timer0 = rw->unk204 == 0x32;
     }
-    left = rw->unkE - 2;
-    rw->unkE = left;
+    left = rw->timer1 - 2;
+    rw->timer1 = left;
     list = rw->list;
     if (left < 0) {
         Effect_ReleaseParts(rw);
@@ -51,21 +46,18 @@ void Effect_UpdateWithRandomPartAngle(RenderWork *rw) {
         child = list[i + 8];
         sampled = Effect_SamplePartPose(rw, child, *((s16 *)list + i));
         rw->unkF4[i] = sampled;
-        if (sampled != 0 && rw->unkC == i) {
+        if (sampled != 0 && rw->timer0 == i) {
             child->unk34 = rw->unk9C;
         }
     }
-    rw->unk10 += 2;
+    rw->timer2 += 2;
 }
 
 /* The every-frame update of an effect that waits before it shows: hidden for its delay (frames, 30 a second), then
    each frame it places its parts from their tracks and moves each placed part toward the camera by a distance the
    effect keeps (in game units; it draws the part in front of what is behind it). It ends when its time (60ths of a
    second, 2 off each frame) runs out. Glints and falling ceiling dust use it (Effect_SpawnGlint,
-   Effect_SpawnCeilingDebris).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Effect_SpawnCeilingDebris). */
 void Effect_UpdateDelayed(RenderWork *rw) {
     RenderChild **list;
     RenderChild *child;
@@ -73,16 +65,16 @@ void Effect_UpdateDelayed(RenderWork *rw) {
     s32 i;
 
     if (rw->state == 0) {
-        if (--rw->unkC > 0) {
+        if (--rw->timer0 > 0) {
             rw->visible = 0; /* not drawn */
             return;
         }
         rw->state++;
         rw->visible = 1; /* drawn */
     }
-    rw->unkE -= 2;
+    rw->timer1 -= 2;
     list = rw->list;
-    if (rw->unkE < 0) {
+    if (rw->timer1 < 0) {
         Effect_ReleaseParts(rw);
         Effect_Free(rw);
         return;
@@ -92,10 +84,10 @@ void Effect_UpdateDelayed(RenderWork *rw) {
         sampled = Effect_SamplePartPose(rw, child, *((s16 *)list + i));
         rw->unkF4[i] = sampled;
         if (sampled != 0) {
-            Effect_PushPartTowardCamera(rw->unkF0, rw, child);
+            Effect_PushPartTowardCamera(rw->cameraPull, rw, child);
         }
     }
-    rw->unk10 += 2;
+    rw->timer2 += 2;
 }
 
 /* The every-frame update of a sound effect that sticks to a character (an animation event starts it,
@@ -103,10 +95,7 @@ void Effect_UpdateDelayed(RenderWork *rw) {
    it has no character. A player gets sound 4 played at the character (variant 1); any other character gets sound 7
    from sound bank 13 (variant 3; a bank is one of the game's numbered sets of sounds). The sound waits 24 frames (0.8
    of a second at 30 a second). Each frame it moves to the character's follow point (a place the character's record
-   keeps for effects to stick to) and runs Effect_UpdateWithSound.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   keeps for effects to stick to) and runs Effect_UpdateWithSound. */
 void Effect_FollowParentAndPlaySound(RenderWork *rw) {
     ActorD *owner = rw->unk28;
 
@@ -115,16 +104,16 @@ void Effect_FollowParentAndPlaySound(RenderWork *rw) {
             rw->unkB = 1;
             if (rw->unk24->type == ACTOR_TYPE_PLAYER) {
                 rw->unk4 = 1;
-                rw->unk23C = 4;
+                rw->soundId = 4;
             } else {
                 rw->unk4 = 3;
-                rw->unk23C = 7;
+                rw->soundId = 7;
             }
             /* The sound waits 24 frames. The first frame also counts as time run: 2 sixtieths off the time left,
                2 onto the time so far, on top of Effect_UpdateWithSound's own step. */
-            rw->unk12 = 0x18;
-            rw->unkE -= 2;
-            rw->unk10 += 2;
+            rw->timer3 = 24;
+            rw->timer1 -= 2;
+            rw->timer2 += 2;
         } else {
             Effect_ReleaseParts(rw);
             Effect_Free(rw);

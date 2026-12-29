@@ -48,12 +48,12 @@ void Char_ApplyMotionRefToLayers(DrawObjFull *who, MotRef *m, f32 a, f32 b, s32 
             } else {
                 switch (i) {
                 case 0:
-                    if (info.frame0 != 0) {
+                    if (info.motion0 != 0) {
                         o->track[i].event = 0;
                     }
                     break;
                 case 1:
-                    if (info.frame1 != 0) {
+                    if (info.motion1 != 0) {
                         o->track[i].event = 0;
                     }
                     break;
@@ -79,27 +79,27 @@ void Char_ApplyMotionRefToLayers(DrawObjFull *who, MotRef *m, f32 a, f32 b, s32 
     }
     switch (slot) {
     case 0:
-        a = info.frame0 != 0 ? a : o->track[0].frame;
-        Actor_StartMotionTrack((DrawObjFull *)o, (MotionSet *)set, info.frame0, a, b, 0);
-        o->track[0].motion = info.frame0;
+        a = info.motion0 != 0 ? a : o->track[0].frame;
+        Actor_StartMotionTrack((DrawObjFull *)o, (MotionSet *)set, info.motion0, a, b, 0);
+        o->track[0].motion = info.motion0;
         break;
     default:
-        Actor_StartMotionTrack((DrawObjFull *)o, (MotionSet *)set, info.frame0,
-                               info.frame0 != 0 ? a : o->track[0].frame, b, 0);
-        o->track[0].motion = info.frame0;
+        Actor_StartMotionTrack((DrawObjFull *)o, (MotionSet *)set, info.motion0,
+                               info.motion0 != 0 ? a : o->track[0].frame, b, 0);
+        o->track[0].motion = info.motion0;
     case 1:
-        Actor_StartMotionTrack((DrawObjFull *)o, (MotionSet *)set, info.frame1,
-                               info.frame1 != 0 ? a : o->track[1].frame, b, 1);
-        o->track[1].motion = info.frame1;
+        Actor_StartMotionTrack((DrawObjFull *)o, (MotionSet *)set, info.motion1,
+                               info.motion1 != 0 ? a : o->track[1].frame, b, 1);
+        o->track[1].motion = info.motion1;
         find_and_clear_animation_track_links(o->body->root, 2);
         find_and_clear_animation_track_links(o->body->root, 3);
         find_and_clear_animation_track_links(o->body->root, 4);
         memset(&o->track[2], 0, 0x20);
         memset(&o->track[3], 0, 0x20);
         memset(&o->track[4], 0, 0x20);
-        Actor_StartMotionTrack((DrawObjFull *)o, (MotionSet *)set, info.frame1, a, b, 2);
-        Actor_StartMotionTrack((DrawObjFull *)o, (MotionSet *)set, info.frame1, a, b, 3);
-        Actor_StartMotionTrack((DrawObjFull *)o, (MotionSet *)set, info.frame1, a, b, 4);
+        Actor_StartMotionTrack((DrawObjFull *)o, (MotionSet *)set, info.motion1, a, b, 2);
+        Actor_StartMotionTrack((DrawObjFull *)o, (MotionSet *)set, info.motion1, a, b, 3);
+        Actor_StartMotionTrack((DrawObjFull *)o, (MotionSet *)set, info.motion1, a, b, 4);
         if (o->type == 0) {
             o->motionMark = o->slot != 0 ? info.markB : info.markA;
             o->motionPassed = 0;

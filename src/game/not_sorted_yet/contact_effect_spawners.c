@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > not sorted yet > contact_effect_spawners.c */
-/* Hit effects: showing the effect for one kind of contact, with its sound.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Hit effects: showing the effect for one kind of contact, with its sound. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,12 +33,9 @@
    - effect 0x30: effect 0x37 is started first, at the same place;
    - any other: started as it is.
    Then the effect gets the usual tint, and sound 19 (0x13) of sound bank 8, picked for the owner's kind, plays at the
-   place. Which pictures the effects are has not been checked in the game. Name: worked out from what it does.
+   place. Which pictures the effects are has not been checked in the game.
 
-   How the games differ: File 1 knows kinds below 0x44, File 2 below 0x48.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 1 knows kinds below 0x44, File 2 below 0x48. */
 void Effect_SpawnTableHitWithSound(void *owner, s32 arg1, void *pos, s32 kind) {
     f32 v[3];
     Mat44 *m = (Mat44 *)arg1;
@@ -66,9 +60,9 @@ void Effect_SpawnTableHitWithSound(void *owner, s32 arg1, void *pos, s32 kind) {
         e = Effect_Spawn(m, p, (u16)mask, (s8)id, 0, 0x1A193, Effect_UpdateSimple);
         if (e != NULL) {
             s = 1.0f + (f32)((random_number(1) & 0x1F) - 16) / 100.0f;
-            e->velocity[2] = s;
-            e->velocity[1] = s;
-            e->velocity[0] = s;
+            e->size.z = s;
+            e->size.y = s;
+            e->size.x = s;
             e->unk23E = 4;
         }
         break;

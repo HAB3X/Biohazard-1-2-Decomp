@@ -10,7 +10,7 @@ s32 flReloadTexture(s32 n, s32 *handles);
 /* A menu's per-frame step: state gCollectionMenuState[0] 0 runs dispatch_collection_state on it, 1 advances c[1]. */
 extern u8 gCollectionMenuState[];
 void clear_message_queue(void);
-extern u32 gSystemSaveSeen[][8]; /* gSystemSave.seen */
+extern u32 gSystemSaveBought[][8]; /* gSystemSave.bought */
 extern RecordLine gSoundRows[];
 extern MenuPos gRecordsTextPlaces[];
 extern MenuText gRecordsPageBoxes[];   /* the record page's boxes: 20, the five tabs lit, 10 more, the scroll bar's
@@ -56,15 +56,12 @@ extern char kRecTimesFormat[];
 extern char kRecTextFormat[];
 char *decode_description_name(s32 n); /* a description's name */
 extern char kRecScenarioLineFormat[];
-/* Bit `bit` of player who's (-1: the first) two 256-bit sets. */
-extern u32 gCollectionOnSaleBits[][8];
+extern u32 gCollectionOnSaleBits[][8]; /* per save slot: one bit an entry, set when it can be bought */
 extern s32 gMenuPadRepeat[]; /* buttons repeating */
 extern u16 gCollectionListSizes[]; /* per list: its entries */
 extern RecordPage gSoundRowPages[];
 void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);
-/* A white box at gWindowRects[k] that shrinks to its centre as f closes (a quarter of its width per hold
-step, a third of its height per wait step, 2 high at last), drawn in f's alpha. */
-extern MenuRect gWindowRects[];
+extern MenuRect gWindowRects[]; /* each window's place and size */
 extern char gNumberText[]; /* the count being formatted */
 extern char *gCountColourTag[]; /* and what goes before it */
 extern RecordPages gPicturePages[];

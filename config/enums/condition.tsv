@@ -1,7 +1,7 @@
 #: enum Condition
 #: header condition.h
 #: about A person's condition, as the status screen shows it: the condition member (0xB9B / 0xBB2).
-#: about Player_SetHealthClass sets it from health: the two thresholds of D_006E6EE0 give 0 and 1, below both gives 2.
+#: about Player_SetHealthClass sets it from health: the two thresholds of gConditionLimits give 0 and 1, below both gives 2.
 #: field DrawObjFull,Thing,Character,Enemy,Npc,ActorF2,ActorD condition
 #: field DrawObjFull,Thing,Character,Enemy,Npc,ActorF2,ActorD prevCondition
 value	name	games	confidence	evidence

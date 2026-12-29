@@ -12,10 +12,7 @@
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/html_table_tags.c.
 
-   Some names are still listed by address or under another name; a #define gives each the name used here.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Some names are still listed by address or under another name; a #define gives each the name used here. */
 
 #include "capcom/common_9.h"
 #include "capcom/html.h"
@@ -25,9 +22,7 @@
 /* tagAct_047: web page, handle HTML tag 047.
    <BR>: ends the line.
    Runs when the browser reads <BR> in a lobby web page; the player sees the text go on at the next line.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005FE580 (an address MH1's symbols also give tagAct_040 and tagAct_210; this one calls tagoutprintf4,
 // tagAct_047: tagAct_ stands for web page, handle HTML tag.
 // which ends the line; lay_out_text_for_tag's tagoutprintf3 does not)
@@ -39,10 +34,7 @@ s32 tagAct_047(u8 **cur, u8 *text) {
 }
 
 /* <CENTER>: lays out the text so far and centres what follows, in the table cell or on the page.
-   Runs when the browser reads <CENTER>; the player sees the text after it centred.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the browser reads <CENTER>; the player sees the text after it centred. */
 // src: MH1 0x005FDFE0
 s32 start_center_tag(u8 **cur, u8 *text) {
     HtmlState *html;
@@ -75,9 +67,7 @@ s32 start_center_tag(u8 **cur, u8 *text) {
 /* tagAct_044: web page, handle HTML tag 044.
    </CENTER>: lays out the text so far and takes one <CENTER> back.
    Runs when the lobby's web browser reads that tag in a page.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005FE0A0
 s32 tagAct_044(u8 **cur, u8 *text) {
     HtmlState *html;
@@ -107,10 +97,7 @@ s32 tagAct_044(u8 **cur, u8 *text) {
 }
 
 /* <DL>: ends the text before it, with an empty line unless the line above is one.
-   Runs when the lobby's web browser reads that tag in a page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the lobby's web browser reads that tag in a page. */
 // src: MH1 0x005FE200
 s32 start_definition_list_tag(u8 **cur, u8 *text) {
     tagoutprintf6(text);
@@ -121,10 +108,7 @@ s32 start_definition_list_tag(u8 **cur, u8 *text) {
 }
 
 /* <P>: as <DL>, unless a paragraph is open; opens one.
-   Runs when the lobby's web browser reads that tag in a page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the lobby's web browser reads that tag in a page. */
 // src: MH1 0x005FE340
 s32 start_paragraph_tag(u8 **cur, u8 *text) {
     tagoutprintf6(text);
@@ -138,10 +122,7 @@ s32 start_paragraph_tag(u8 **cur, u8 *text) {
 }
 
 /* </P>: closes the paragraph, then as <DL>.
-   Runs when the lobby's web browser reads that tag in a page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the lobby's web browser reads that tag in a page. */
 // src: MH1 0x005FE3B0
 s32 end_paragraph_tag(u8 **cur, u8 *text) {
     gHtml->paragraph = 0;
@@ -153,10 +134,7 @@ s32 end_paragraph_tag(u8 **cur, u8 *text) {
 }
 
 /* </DL>: ends the text before it and the indent of <DD>.
-   Runs when the lobby's web browser reads that tag in a page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the lobby's web browser reads that tag in a page. */
 // src: MH1 0x005FE410
 s32 end_definition_list_tag(u8 **cur, u8 *text) {
     tagoutprintf4(text);
@@ -169,10 +147,7 @@ s32 end_definition_list_tag(u8 **cur, u8 *text) {
 }
 
 /* <DD>: ends the text before it and indents what follows by 60 dots.
-   Runs when the lobby's web browser reads that tag in a page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the lobby's web browser reads that tag in a page. */
 // src: MH1 0x005FE480
 s32 start_definition_tag(u8 **cur, u8 *text) {
     HtmlCell *cell;
@@ -189,10 +164,7 @@ s32 start_definition_tag(u8 **cur, u8 *text) {
 }
 
 /* <DT>: ends the indent of <DD> and the text before it.
-   Runs when the lobby's web browser reads that tag in a page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the lobby's web browser reads that tag in a page. */
 // src: MH1 0x005FE510
 s32 start_term_tag(u8 **cur, u8 *text) {
     if (gHtml->tableDepth != 0) {
@@ -205,10 +177,7 @@ s32 start_term_tag(u8 **cur, u8 *text) {
 }
 
 /* <HR>: a rule 4 dots thick across the page.
-   Runs when the browser reads <HR> in a lobby web page; the player sees a line drawn across the page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the browser reads <HR> in a lobby web page; the player sees a line drawn across the page. */
 // src: MH1 0x005FF380
 s32 start_rule_tag(u8 **cur, u8 *text) {
     tagoutprintf6(text);
@@ -219,10 +188,7 @@ s32 start_rule_tag(u8 **cur, u8 *text) {
 }
 
 /* <HR ...>: the same thickness and width until its attributes say otherwise.
-   Runs when the lobby's web browser reads that tag in a page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the lobby's web browser reads that tag in a page. */
 // src: MH1 0x005FF3C0
 s32 start_rule_with_attributes_tag(u8 **cur, u8 *text) {
     tagoutprintf6(text);
@@ -232,10 +198,7 @@ s32 start_rule_with_attributes_tag(u8 **cur, u8 *text) {
 }
 
 /* <HR ...>'s ">": draws the rule, centred when a WIDTH was given.
-   Runs when the browser reads the end of an <HR ...> tag; the player sees the line drawn across the page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the browser reads the end of an <HR ...> tag; the player sees the line drawn across the page. */
 // src: MH1 0x005FF400
 s32 finish_rule_tag(u8 **cur, u8 *text) {
     tagoutprintf6(text);
@@ -248,10 +211,7 @@ s32 finish_rule_tag(u8 **cur, u8 *text) {
 }
 
 /* <HR SIZE=...>: 4 dots at the least.
-   Runs when the lobby's web browser reads that tag in a page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the lobby's web browser reads that tag in a page. */
 // src: MH1 0x005FF450
 s32 read_rule_size_attribute(u8 **cur, u8 *text) {
     char buf[HTML_ATTR_MAX + 1];
@@ -267,9 +227,7 @@ s32 read_rule_size_attribute(u8 **cur, u8 *text) {
 /* tagAct_182: web page, handle HTML tag 182.
    <HR WIDTH=...>: 2 dots at the least.
    Runs when the lobby's web browser reads that tag in a page.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005FF4B0
 s32 tagAct_182(u8 **cur, u8 *text) {
     char buf[HTML_ATTR_MAX + 1];
@@ -286,9 +244,7 @@ s32 tagAct_182(u8 **cur, u8 *text) {
    into one space). It lays out the text before the tag and ends the line, marks the table cell (or the page) as
    pre-formatted, then ends the line a second time, now in pre-formatted mode.
    Runs when the lobby's web browser reads that tag in a page.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x00746C30
 s32 Html_TagPre(u8 **cur, u8 *text) {
     tagoutprintf4(text);
@@ -305,9 +261,7 @@ s32 Html_TagPre(u8 **cur, u8 *text) {
 /* </PRE>: ends pre-formatted text. It lays out the text so far and ends the line; from here spaces and line ends are
    folded again, as in normal text.
    Runs when the lobby's web browser reads that tag in a page.
-   Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 2's decomp. */
 // src: MH2 0x00746CE0
 s32 Html_TagEndPre(u8 **cur, u8 *text) {
     tagoutprintf4(text);
@@ -323,9 +277,7 @@ s32 Html_TagEndPre(u8 **cur, u8 *text) {
 /* tagAct_604: web page, handle HTML tag 604.
    <DIV>: one deeper, with no ALIGN yet; the text so far is laid out.
    Runs when the lobby's web browser reads that tag in a page.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH1 0x005FF9C0
 s32 tagAct_604(u8 **cur, u8 *text) {
     gHtml->divAlign[gHtml->divDepth] = 0;
@@ -336,9 +288,7 @@ s32 tagAct_604(u8 **cur, u8 *text) {
 
 /* The ALIGN setting of <DIV>: keeps the division's alignment (up to 16 divisions inside each other),
    and for CENTER adds one to the centring count of the table cell or the page. Name: from Monster Hunter 2's decomp.
-   Runs when the lobby's web browser reads that tag in a page.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the lobby's web browser reads that tag in a page. */
 // src: MH2 0x00746DE0
 s32 Html_AttrDivAlign(u8 **cur, u8 *text) {
     char buf[HTML_ATTR_MAX + 1];
@@ -378,9 +328,7 @@ s32 Html_AttrDivAlign(u8 **cur, u8 *text) {
 /* </DIV>: closes the innermost division; when it was centred, takes one off the centring count of the table cell or
    the page. A </DIV> with no division open clears the division part of the count. Name: from Monster Hunter 2's
    decomp.
-   Runs when the lobby's web browser reads that tag in a page.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the lobby's web browser reads that tag in a page. */
 // src: MH2 0x00746F30
 s32 Html_TagEndDiv(u8 **cur, u8 *text) {
     HtmlCell *cell;
@@ -420,10 +368,7 @@ s32 Html_TagEndDiv(u8 **cur, u8 *text) {
 }
 
 /* </DT>, </DD>, <SCRIPT> and <STYLE>: lays out the text read so far, without ending the line.
-   Runs when the lobby's web browser reads that tag in a page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Runs when the lobby's web browser reads that tag in a page. */
 s32 lay_out_text_for_tag(u8 **cur, u8 *text) {
     tagoutprintf3(text);
     return 0;

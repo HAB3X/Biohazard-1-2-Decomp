@@ -1,7 +1,6 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > cri_msg_tables_f1.c */
 /* CRI Middleware Sofdec and ADX diagnostic message strings (src: CRI ADX/Sofdec PS2 SDK).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 char D_0021B920[48] = "E9040802:'ptinfo' is NULL.(adxf_ChkPrmPt)";
 
@@ -153,7 +152,7 @@ int D_002200F0[4] = {
     8, 4, 2, 1,
 };
 
-char D_002208A0[48] = "E2010801: mwPlyGetFrmSync: handle is invalid.";
+char E2010801_mwPlyGetFrmSync_inv_hn[48] = "E2010801: mwPlyGetFrmSync: handle is invalid.";
 
 char D_002208D0[48] = "E1122614: mwPlyGetCurFrm: handle is invalid.";
 

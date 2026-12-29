@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > enemy_score_all_f1_decls.h */
+/* FILE 1 ONLY | include > enemy_score_all_f1_decls.h */
 #ifndef ENEMY_SCORE_ALL_F1_DECLS_H
 #define ENEMY_SCORE_ALL_F1_DECLS_H
 

@@ -4,8 +4,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imes.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "capcom/types_4.h"
 
 typedef unsigned long long u64;
@@ -24,9 +23,7 @@ int josi_match(BS *b, int c, int d, int base);
    of another word; here a word of class CLS_PLAIN with no length of its own), 0 for the rest. henkan (the conversion)
    runs it for the clause after the first in the conversion HENKAN_FIRST_SET (the player has set the first clause's
    length). In: `pos`, the kana's place.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00248050
 void bs_prefix(int pos) {
     BS *b;
@@ -46,9 +43,7 @@ void bs_prefix(int pos) {
 /* After a clause is chosen, gives each clause that can follow it a carried-over score (BS.carried, added to its own
    score later in calc_point) for how well it follows grammatically. bs_prefer runs it. In: `b`, the chosen clause;
    `pos`, where it starts; `end`, where the text ends.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002480C0
 void bs_ctd(BS *b, int pos, int end) {
     BS *n;
@@ -78,9 +73,7 @@ void bs_ctd(BS *b, int pos, int end) {
 
 /* Says whether a clause's word has the engine's class CLS_KANJI or CLS_SYMBOL (converted kanji and symbols already in
    the text, or a stand-in clause), which the scoring leaves out. In: `b`, the clause. Out: 1 when it does.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00248180
 int ignore_syn(BS *b) {
     PW *pw;
@@ -99,9 +92,7 @@ int ignore_syn(BS *b) {
    player converts. In:
    `b`, the clause; `n`, the follower, or 0. Out: the score. The numbers are the dictionary's own classes; nothing in
    the game or in MH1 names them.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c setu_point
 int setu_point(BS *b, BS *n) {
     int pt;
@@ -183,9 +174,7 @@ int setu_point(BS *b, BS *n) {
    0xC0 and up) against the clause that follows. setu_point runs it. In: `b`, the clause; `c`, the particle's class;
    `d`, the follower's class; `base`, the score so far. Out: the score, raised by between 3 and 30 (0x1E) for pairs
    that go well together. The numbers are the dictionary's own classes; nothing in the game or in MH1 names them.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c josi_match
 int josi_match(BS *b, int c, int d, int base) {
     PW *p;

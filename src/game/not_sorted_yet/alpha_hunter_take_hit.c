@@ -18,10 +18,7 @@
      (action 3) gives a knockback (a body part jolts back) or a strong hurt; down (action 4) gives a fall, a hurt or a
      knockback by how it lies and how hard the hit was; any other action gives a strong hurt on a kill, else a hurt;
    - on a kill it starts its set's timer (with step 4 when its set respawns, 2 when it was lying, else 0) and marks its
-     enemy set dead.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+     enemy set dead. */
 s32 AlphaHunter_TakeHit(Thing *t) {
     Thing *src;
     s32 resp;
@@ -85,7 +82,7 @@ s32 AlphaHunter_TakeHit(Thing *t) {
             Knockback_StartRandomPair(D_0023AB40, (struct Knock *)gHunterWork);
         }
     } else if (t->act[0] == 4) {
-        if (AlphaHunter_IsDead(t)) {
+        if (AlphaHunter_IsLyingDown(t)) {
             if ((u8)resp == 1) {
                 AlphaHunter_StartDown(t);
             } else {
@@ -120,7 +117,7 @@ s32 AlphaHunter_TakeHit(Thing *t) {
         } else {
             sub = 0;
         }
-        Enemy_StartReactionTimerAtStep(t, sub);
+        Enemy_StartSetTimerAtStep(t, sub);
         gEnemySets[t->set].dead = 1;
 #ifdef VERSION_F2
         if (t->unk4 == 1 && t->params[0] != 0) {

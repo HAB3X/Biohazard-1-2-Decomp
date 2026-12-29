@@ -3,27 +3,24 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B56E0.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-void Libc_Strcpy__as_strcpy(char *, char *) __asm__("strcpy");
+   The words these comments use are explained in libraries/README.md. */
 typedef struct { int a; int op; int x8; volatile int xC; volatile int x10; int x14; int x18; char p[0x400]; char name[0x80]; char name2[0x80]; } RQ;
 extern int D_00211F90;
 extern RQ D_0025BA00;
 extern int test_libmc2_handle_has_device_record(void);
 extern void mc2_WakeWorker(void);
 extern unsigned int strlen(const char *);
-extern void Libc_Strcpy__as_strcpy(char *, char *);
+extern void strcpy(char *, char *);
 
 /* Starts the job of listing the files in a folder of the memory card. The save screens use it to find the game's
    saves. It returns at once.
-   In: `a`, the connection; `name`, the folder or a pattern; `c`, where the list goes; `d`, which entry to start at;
-   `e`, the most entries; `f`, where to put how many were found. Out: 0 when started. 0x81018001, 0x81018002,
-   0x81010010 as sceMc2GetInfoAsync. 0x8101005B when the name is 128 characters or more.
+   In: `a`, the connection; `name`, the folder and a name pattern; `offset`, how many entries to skip; `count`, the
+   most to list; `entries`, where the list goes; `found`, where to put how many were found. Out: 0 when started.
+   0x81018001, 0x81018002, 0x81010010 as sceMc2GetInfoAsync. 0x8101005B when the name is 128 characters or more.
    Name: from Syphon Filter's decomp. The game's mc_get_dir and mc_delete_dir call it.
-   Games: Both games; File 2 also has its own copy in run6_lib_mc2_f2.c.
-   Versions: Japanese. */
+   Games: Both games; File 2 also has its own copy in mc2_calls_f2.c. */
 // src: SYPHON src/lib/func_002B56E0.c sceMc2GetDirAsync
-int sceMc2GetDirAsync(int a, char *name, int c, int d, int e, int f) {
+int sceMc2GetDirAsync(int a, char *name, int offset, int count, int entries, int found) {
     /* Step 1. The checks. */
     if (D_00211F90 == 0) return 0x81018001;
     if (!test_libmc2_handle_has_device_record()) return 0x81018002;
@@ -32,11 +29,11 @@ int sceMc2GetDirAsync(int a, char *name, int c, int d, int e, int f) {
     /* Step 2. Write the job down for the worker (job number 10) and wake the worker. */
     D_0025BA00.a = a;
     D_0025BA00.op = 10;
-    Libc_Strcpy__as_strcpy(D_0025BA00.name, name);
-    D_0025BA00.xC = c;
-    D_0025BA00.x18 = f;
-    D_0025BA00.x14 = e;
-    D_0025BA00.x10 = d;
+    strcpy(D_0025BA00.name, name);
+    D_0025BA00.xC = offset;
+    D_0025BA00.x18 = found;
+    D_0025BA00.x14 = entries;
+    D_0025BA00.x10 = count;
     mc2_WakeWorker();
     return 0;
 }

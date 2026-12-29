@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsvr_0_MWSFSVM_Error.c */
 /* CRI Sofdec player: error messages.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/string_2.h"
 #include "libc/newlib_stdio.h"
 
@@ -15,9 +14,7 @@ void mwl_callErrCb(const char *msg);
    follow it (C's usual way of building text). The finished message goes to the game's error function. Every part of the
    movie library calls it when something goes wrong; the text only shows on a developer's debug screen, never to a
    player.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_Error
 void MWSFSVM_Error(const char *format, ...) {
     va_list args;

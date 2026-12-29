@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > sony > dnas > copy in insdnas > insdnas_extra_tables_f2.c */
 /* INSDNAS.BIN: remaining non-obfuscated RSA RCOM and installer tables.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 // src: OPENBN ref/rcom-1.1.0 method tables and constants
 
 extern unsigned char AIFeedbackCipherNewHandler[];
@@ -111,6 +110,5 @@ unsigned int AM_FAUX_AIT[4] = { 0 };
 
 unsigned int bsafe_key_bsafeKeyObjTag[2] = { 0 };
 
-/* Texts of the libraries: where a fault was found (a file), a cipher's or certificate field's name, or how a number
-   is written. */
+/* The name of a kind of scrambling method: one that works on a stream of bytes, not on blocks. */
 char D_006E02B0[] = "stream";

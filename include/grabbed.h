@@ -32,7 +32,7 @@ s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 s32 advance_four_tracks_then_blend(DrawObjFull *o, f32 speed, f32 w);
 s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
-void set_head_node_height_by_mode(DrawObjFull *o, u8 mode);
+void Char_SetChestHeightByMode(DrawObjFull *o, u8 mode);
 void Actor_SetTrackRestartMarks(DrawObjFull *o);
 void request_class0_actor_sound(DrawObjFull *o, s32 kind);
 s32 Char_DropHeldItems(DrawObjFull *o, s32 a);

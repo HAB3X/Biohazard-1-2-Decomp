@@ -1,13 +1,10 @@
 /* FILE 2 ONLY | game > enemies > type 30 > type_30_falls_f2.c */
-/* Enemy type 30, File 2: two of its dying steps. File 1 has the same code in type_30_held_motions_f1.c.
+/* Enemy type 30, File 2: two of its dying steps. File 1 has the same code in type_30_falls_f1.c.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
    gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
-   units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   units. */
 
 #include "common.h"
 #include "object.h"
@@ -23,10 +20,7 @@ void set_action_and_step_keeping_previous(Thing *t, s32 act, s32 step);
    partners skip it.
 
    Runs every frame it is in action 4, step 2; you see it collapse. In: t, the enemy. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Enemy30_FallWithEffectsStep(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
@@ -48,10 +42,7 @@ void Enemy30_FallWithEffectsStep(Thing *t) {
    (step 7, Enemy30_ShrinkAwayKeepHealth, which shrinks it down into the floor).
 
    Runs every frame it is in action 4, step 6; you see it collapse. In: t, the enemy. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Enemy30_FallOtherWayStep(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */

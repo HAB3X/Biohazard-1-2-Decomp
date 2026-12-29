@@ -1,7 +1,6 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef COMMON_H
 #define COMMON_H
 
@@ -34,7 +33,7 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 
 /* A pointer in the EE's 32-bit address representation, which is how this
  * engine passes a packet or buffer address through a u32 field or argument.
- * It lives here rather than in eeregs.h because 60 units need it and almost
+ * It lives here because 60 units need it and almost
  * every unit already includes this header. On target the cast is the whole
  * of it; a build with wider pointers redefines both of these and must keep
  * them inverse to each other. */
@@ -220,7 +219,7 @@ typedef SADDR_TYPE saddr_t;
 #define FAKEMATCH_ASM_READ_PAIR(first, second) __asm__("" : : "r" (first), "r" (second))
 #endif
 /* Keep a real scalar live alongside a real initialized memory operand.
- * Neither macro emits instructions or acts as a general memory barrier. */
+ * This macro emits no instruction and is no general memory barrier. */
 #ifndef FAKEMATCH_ASM_LIVE_WITH_MEM
 #define FAKEMATCH_ASM_LIVE_WITH_MEM(value, lvalue) __asm__("" : "+r" (value) : "m" (lvalue))
 #endif
@@ -263,6 +262,5 @@ typedef volatile u64 vu64;
 
 #define ARRAY_COUNT(arr) (s32)(sizeof(arr) / sizeof(arr[0]))
 
-#include "sdk/include_asm_6.h"
 
 #endif /* COMMON_H */

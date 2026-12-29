@@ -34,7 +34,7 @@ s32 Npc_PlaceFromScenario(void);
 void Players_RoomStart(void);
 void ItemActor_RemakeRoom(void);
 void Effect_ReleaseMovie(void);
-void func_00652360(void);
+void Npc_RoomSetUpNoop(void);
 void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind);
 void select_actor_texture_list(DrawObjFull *obj, u8 kind, u8 costume);
 void load_character_model(DrawObjFull *obj, u8 kind, u8 costume);
@@ -49,7 +49,6 @@ void load_slot_character_model(u8 slot, u8 model, u8 a, u8 b);
 void release_auxiliary_actor_attachment_slot(u8 i);
 extern u8 D_0070E4D1[];
 extern u8 D_0070E4D2[];
-/* Character slot's model, let go. */
 extern u8 D_0070E4D4[]; /* D_0070E4D0.slot */
 void destroy_model_nodes_and_parts(Slot1468 *m);
 void Talk_ResetTables(void);

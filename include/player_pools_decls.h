@@ -2,6 +2,7 @@
 #ifndef PLAYER_POOLS_DECLS_H
 #define PLAYER_POOLS_DECLS_H
 
+#include "ver.h"
 #include "common.h"
 
 extern s32 D_0023BE00;
@@ -17,7 +18,7 @@ extern u8 gPlayers[0x8700];
 typedef struct {
     u8 unk0[3];
     u8 id;
-    u8 unk4[0x1170 - 4];
+    u8 unk4[NPC_SIZE - 4];
 } Actor1170;
 extern Actor1170 gNpcPool[10];
 extern Actor1170 *D_00386BA0[10];

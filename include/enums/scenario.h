@@ -8,7 +8,7 @@
    file names (r%03d.bin, r%03d.evb). Proven from the game's own tables: D_00358EE8 (SUBMAIN.BIN) pairs each
    scenario's place in the scenario lists with this number, File 1 names its five in gScenarioNamesEnglish and File 2
    its twelve in D_0021E480. caprado's File 2 format notes list the same twelve numbers. The numbering is one for both
-   games: File 1's own code already switches on File 2's numbers (MotionEvents_00570310 has cases 6, 10, 15). */
+   games: File 1's own code already switches on File 2's numbers (MotionEvents_RunScenario has cases 6, 10, 15). */
 enum Scenario {
     SCENARIO_OUTBREAK = 1, /* pair table D_00358EE8 and the name list; a File 1 scenario */
     SCENARIO_HELLFIRE = 2, /* pair table D_00358EE8 and the name list; a File 1 scenario */

@@ -3,15 +3,14 @@
 /* File 2's effects of a hit, of what an enemy drops, of splashes and of a held spray. */
 
 #include "common.h"
+#include "effect_switches.h"
+#include "effect.h"
 #include "enums/actor_type.h"
 #include "effects_of_hits_and_sprays_f2.h"
 
-/* Splashes at five bones of an enemy whenever one goes into the water, or moves fast in it, but not more often than
-   every half second.
-   Effect_SpawnForEnemy hands it on to be run.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Splashes at five bones of an enemy whenever one goes into the water, or moves fast in it, but at each bone not more
+   often than about once a second.
+   Effect_SpawnForEnemy hands it on to be run. */
 void Effect_UpdateStepSplashes(Obj250L *e) {
     Vec3 at;
     ActorF2 *o = e->target;
@@ -25,7 +24,7 @@ void Effect_UpdateStepSplashes(Obj250L *e) {
     f32 dx;
     f32 dz;
 
-    if (o == NULL || o->active == 0 || gOptionsRoom[0] != D_0071A052[o->set].v) {
+    if (o == NULL || o->active == 0 || gOptionsRoom[0] != gEnemySets[o->set].room) {
         ((u8 *)o)[0xD30]--;
         Effect_Free(e);
         return;
@@ -39,7 +38,7 @@ void Effect_UpdateStepSplashes(Obj250L *e) {
         }
         e->act[0] = 1;
     }
-    for (i = 0, row = D_0074EDA0; i < 5; i++, row++) {
+    for (i = 0, row = gStepSplashBones; i < 5; i++, row++) {
         at = *(Vec3 *)((BonesOfModel *)o->model)->bones[row->bone]->m[3];
         hit = 0;
         low = row->y;
@@ -63,11 +62,11 @@ void Effect_UpdateStepSplashes(Obj250L *e) {
         marks->at[i] = at;
         if (hit != 0) {
             at.y = 3.0f;
-            n = Effect_Spawn(NULL, &at, D_0071F5D2[0], 0x92, 0, 0x1A193, Effect_UpdateSimple);
+            n = Effect_Spawn(NULL, &at, gEffectMasks[0x92], 0x92, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
             if (n != NULL) {
-                *(Vec3 *)n->velocity = row->size;
-                n->scale = far / 20.0f;
-                n->unk23E = 0x104;
+                n->size = row->size;
+                n->fadeLevel = far / 20.0f;
+                n->placeFlags = EFFECT_PLACE_FADE | EFFECT_PLACE_SCALED;
                 marks->wait[i] = 30;
             }
         }
@@ -75,10 +74,7 @@ void Effect_UpdateStepSplashes(Obj250L *e) {
 }
 
 /* Keeps a spray at the muzzle of what a character holds, in four turns, and ends when the character stops.
-   Effect_SpawnHeldSpray hands it on to be run.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Effect_SpawnHeldSpray hands it on to be run. */
 void Effect_UpdateHeldSpray(Obj250L *e) {
     DrawObjFull *who = (DrawObjFull *)e->target;
     PartIds *ids;
@@ -91,6 +87,7 @@ void Effect_UpdateHeldSpray(Obj250L *e) {
         e->unk1F8 = ((SprayItem *)e->unk1F4)->unk18;
         e->timer3 = 5;
         e->unk174[0x6C] = 0;
+        /* fall through */
     case 1:
         if (e->unk174[0x6C] == 0) {
             if (who->act[0] != 2 || (who->act[1] != 50 && who->act[1] != 2) ||
@@ -103,6 +100,7 @@ void Effect_UpdateHeldSpray(Obj250L *e) {
             e->visible = 1;
             e->act[1]++;
             *(Vec3 *)&e->pos = *(Vec3 *)e->ofs;
+            /* fall through */
         case 1:
             if (e->unk5 == 0) {
                 if (e->visible != 0 && --e->timer1 < 0) {

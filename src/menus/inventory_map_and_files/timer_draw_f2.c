@@ -5,8 +5,9 @@
 #include "common.h"
 #include "timer_draw_f2.h"
 
-/* Draws the clock of the scenario: minutes, seconds and hundredths, or a sign that fades in and out when it has
-   stopped. In the extra scenarios also how many enemies are left.
+/* Draws the clock of the scenario: minutes, seconds and hundredths, or a red sign that fades in and out when it has
+   stopped. Scenario 0x1A shows a white fading sign in place of the running clock. In the extra scenarios also how many
+   enemies are gone.
    File 2 only. */
 void Timer_Draw(void) {
     s32 tex;
@@ -122,7 +123,7 @@ void Timer_Draw(void) {
             Timer_DrawGlyph(0, 0xB, color);
         }
         if ((1 << D_3137BA[0]) & 0x68000000) {
-            EnemySets_CountListed(&total, &left);
+            EnemySets_CountUnlisted(&total, &left);
             cent = total - left;
             Timer_DrawWhiteGlyph(0, (u32)cent / 10);
             Timer_DrawWhiteGlyph(1, (u32)cent % 10);

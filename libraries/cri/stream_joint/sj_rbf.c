@@ -9,8 +9,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "cri/common_11.h"
 #include "cri/sj_err.h"
@@ -98,9 +97,7 @@ void SJRBF_Error(void* obj, Sint32 ecode);
 
 /* Starts the ring pipes. The first caller clears all 256 pipe records (one record holds one pipe's state); later
    callers are only counted. The ADX sound player calls it while it starts up.
-   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Init
 void SJRBF_Init()  {
     sj_build; /* Reads the library's version text once and does nothing with it; the original program has this read, and
@@ -118,9 +115,7 @@ void SJRBF_Init()  {
 
 /* Counts one user of the ring pipes out; the last one clears all 256 pipe records. Called when the sound player
    shuts down.
-   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Finish
 void SJRBF_Finish()  {
     SJCRS_Lock();
@@ -137,9 +132,7 @@ void SJRBF_Finish()  {
    stretch that crosses the end can still be handed out in one piece. In: `buf`, the memory; `bsize`, the ring's size;
    `xsize`, the tail's size (all in bytes). Out: the pipe, or 0 when all 256 records are in use. The sound player calls
    it when it sets up a sound stream; the movie player when it sets up a movie.
-   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Create
 SJ SJRBF_Create(Sint8* buf, Sint32 bsize, Sint32 xsize)  {
     SJRBF sjrbf;
@@ -176,9 +169,7 @@ SJ SJRBF_Create(Sint8* buf, Sint32 bsize, Sint32 xsize)  {
 }
 
 /* Gives a ring pipe's record back: clears it so SJRBF_Create can use it again. Called when a stream or movie ends.
-   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Destroy
 void SJRBF_Destroy(SJRBF sjrbf)  {
     SJCRS_Lock();
@@ -194,9 +185,7 @@ void SJRBF_Destroy(SJRBF sjrbf)  {
 /* Gives the pipe's kind mark: a 16-byte number every ring pipe shares (sjrbf_uuid), which other pipe code checks to
    tell a ring pipe from the other kinds.
    Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
-   Pipe code reaches it through the pipe's table of functions; no code calls it by name.
-   Games: Both games.
-   Versions: Japanese. */
+   Pipe code reaches it through the pipe's table of functions; no code calls it by name. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetUuid
 UUID* SJRBF_GetUuid(SJRBF sjrbf)  {
     return sjrbf->uuid;
@@ -204,9 +193,7 @@ UUID* SJRBF_GetUuid(SJRBF sjrbf)  {
 
 /* Sets the function a ring pipe calls on an error (a bad line number), and a value handed to it. Other CRI code can set
    it through the pipe's list of functions; SJRBF_Create sets the default, SJRBF_Error.
-   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_EntryErrFunc
 void SJRBF_EntryErrFunc(SJRBF sjrbf, void (*func)(void* obj, Sint32 ecode), void* obj)  {
     sjrbf->err_func = func;
@@ -215,9 +202,7 @@ void SJRBF_EntryErrFunc(SJRBF sjrbf, void (*func)(void* obj, Sint32 ecode), void
 
 /* Empties a ring pipe: no data waiting, all of it free room, both lines starting at the ring's start, and the four
    running counts back to 0. Runs when a pipe is made, and when other CRI code resets the pipe through its list of functions.
-   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Reset
 void SJRBF_Reset(SJRBF sjrbf)  {
     SJCRS_Lock();
@@ -234,9 +219,7 @@ void SJRBF_Reset(SJRBF sjrbf)  {
 
 /* Says how many bytes are on a line of a ring pipe: data waiting (line 1) or free room (line 0). An unknown line is
    reported as an error. Other CRI code asks it, through the pipe's list of functions, how much is ready to play or free to read into.
-   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetNumData
 Sint32 SJRBF_GetNumData(SJRBF sjrbf, Sint32 id)  {
     if (id == 1) {
@@ -258,9 +241,7 @@ Sint32 SJRBF_GetNumData(SJRBF sjrbf, Sint32 id)  {
    and an error.
    Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
    Pipe code reaches it through the pipe's table of functions (no code calls it by name), each time sound or movie data
-   moves through a ring pipe.
-   Games: Both games.
-   Versions: Japanese. */
+   moves through a ring pipe. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetChunk
 void SJRBF_GetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, SJCK* ck)  {
     SJCRS_Lock();
@@ -297,9 +278,7 @@ void SJRBF_GetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, SJCK* ck)  {
    stretch is ignored.
    Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
    Pipe code reaches it through the pipe's table of functions (no code calls it by name), each time sound or movie data
-   moves through a ring pipe.
-   Games: Both games.
-   Versions: Japanese. */
+   moves through a ring pipe. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_PutChunk
 void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
     ptrdiff_t overrun; /* bytes that ran past the ring's end into the tail */
@@ -349,9 +328,7 @@ void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
    stretch taken last can go back; anything else is reported as an error. Either way the line's "taken" count goes down
    by the stretch's length, even when the stretch is refused. In: `id`, the line; `ck`, the stretch. An empty stretch
    is ignored. Other CRI code calls it through the pipe's list of functions.
-   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_UngetChunk
 void SJRBF_UngetChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
     Sint32 a;
@@ -412,16 +389,15 @@ void SJRBF_UngetChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
    taking it. In: `id`, the line; `nbyte`, the size; `rbyte`, where to put how much could be had. Out: 1 when the full
    size could. The same sums as SJRBF_GetChunk, with nothing moved.
    Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
-   Pipe code reaches it through the pipe's table of functions; no code calls it by name.
-   Games: Both games.
-   Versions: Japanese. */
+   Pipe code reaches it through the pipe's table of functions; no code calls it by name. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_IsGetChunk
 Sint32 SJRBF_IsGetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, Sint32* rbyte)  {
     Sint32 avail; /* the bytes that could be had in one piece */
 
     SJCRS_Lock();
 
-    /* As much as is on the line, fits before the end of the tail, and was asked for. A bad line gives 0 and an error. */
+    /* As much as is on the line, fits before the end of the tail, and was asked for. A bad line gives 0 and an
+       error. */
     if (id == 0) {
         avail = MIN(sjrbf->free_len, sjrbf->bsize - sjrbf->free_pos + sjrbf->xsize);
         avail = MIN(avail, nbyte);
@@ -443,9 +419,7 @@ Sint32 SJRBF_IsGetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, Sint32* rbyte)  {
 
 /* Gives where a ring pipe's memory starts. The ADX decoder (adxsjd.c) and the movie code
    (mwsfd_scan4.c) call it to reach the pipe's memory directly.
-   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetBufPtr
 void* SJRBF_GetBufPtr(SJ sj)  {
     SJRBF sjrbf = (SJRBF)sj;
@@ -453,9 +427,7 @@ void* SJRBF_GetBufPtr(SJ sj)  {
 }
 
 /* Gives the size of a ring pipe's ring in bytes (the spare tail not counted), for the same callers as SJRBF_GetBufPtr.
-   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name). */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetBufSize
 Sint32 SJRBF_GetBufSize(SJ sj)  {
     SJRBF sjrbf = (SJRBF)sj;

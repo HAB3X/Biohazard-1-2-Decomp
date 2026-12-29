@@ -16,11 +16,8 @@ typedef struct {
 } EnemyRowHalf;
 
 extern ActorF2 *D_0024B2E8, *D_0024B2C0;
-extern f32 D_00249154, D_002492A4;
+extern f32 D_00249154, gSwellFullRed;
 extern u32 gEventFlags[];
-extern u16 gOptionsScenario[];
-extern EnemyRowByte gEnemySetsDead[];
-extern EnemyRowHalf D_0071A04C[];
 extern s16 D_0071A0D4[8];
 
 s8 Actor_AdvanceMotionTracks(DrawObjFull *, f32);

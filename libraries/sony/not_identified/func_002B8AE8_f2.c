@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B8AE8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define _GetFreeEntrySize func_00184918 /* File 2's lists still call it by its place in memory */
 #define _sceMcFatGetNextClust func_00182B88 /* File 2's lists still call it by its place in memory */
 extern unsigned short D_00278400[];
@@ -16,9 +15,7 @@ extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
    Out: the count, or -1 on a card error. When the folder's last entry is the first of its block, the empty second place
    is counted too.
    Called by _sceMcFatCreateFile, func_00186510.
-   Name: from Syphon Filter's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002B8AE8.c _GetFreeEntrySize
 int _GetFreeEntrySize(int dev, unsigned int cl, int n, int *err) {
     int cnt = 0;

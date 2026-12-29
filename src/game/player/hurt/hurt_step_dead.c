@@ -6,10 +6,7 @@
    character's hit record: hitterType and hitterIndex name who did it, hitterOwnerType and hitterOwnerIndex name a
    second person tied to the hit.
 
-   How the games differ: where File 2 differs, the function says how.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: where File 2 differs, the function says how. */
 
 #include "common.h"
 #include "ver.h"
@@ -44,13 +41,10 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    When the game runs it: once a frame while the character is in action 4, step 4.
    In: o, the character. Out: nothing; the character itself is changed.
 
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: the "down" status flags are 0x120 in File 1 and 0x140 in File 2.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: the "down" status flags are 0x120 in File 1 and 0x140 in File 2. */
 void Char_StepDead(DrawObjFull *o) {
-    /* Every frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* Every frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, and flag 0x10 (not known yet); and it can never be hit again. */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
@@ -93,8 +87,7 @@ void Char_StepDead(DrawObjFull *o) {
 }
 
 /* A step of the hurt action in which the character cries out, plays one fixed animation and goes on to step 0x81 of
-   the normal action. Which animation that is (what the player sees it do) is not known yet; its name is an older
-   guess.
+   the normal action. Which animation that is (what the player sees it do) is not known yet.
 
    When the game runs it: once a frame while the character is in step 0x14 of the hurt action (action 3).
    In: o, the character. Out: nothing; the character itself is changed.
@@ -102,14 +95,11 @@ void Char_StepDead(DrawObjFull *o) {
    The pieces, by the number in o->act[2]: 0 the cry, 1 get ready, 2 start the animation (0, 1 and 2 run straight on
    into each other), 3 play it, 4 go on to action 1, step 0x81.
 
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: File 2 keeps the status flag set here in another bit, and tells the other players' machines at
-   the end.
-
-   Games: Both games.
-   Versions: Japanese. */
+   the end. */
 void Char_StepCryAndPlayMotion(DrawObjFull *o) {
-    /* Every frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* Every frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, and flag 0x10; and it can never be hit. It also sets one status flag (File 1 keeps it in bit 0x800000,
        File 2 in bit 0x2000) and one of its own flags (0x40). What these three flags do is not known yet. */
     o->moveFlags |= 0x1F;
@@ -138,7 +128,7 @@ void Char_StepCryAndPlayMotion(DrawObjFull *o) {
            blended in over 10 frames (a third of a second). */
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5818);
+        Char_StartMotionRef(o, 0.0f, 10.0f, gCryStepMotion);
         Actor_SetTrackRestartMarks(o);
         break;
     case 3:
@@ -171,11 +161,7 @@ void Char_StepCryAndPlayMotion(DrawObjFull *o) {
    The pieces, by the number in o->act[2]:
         0     find who did it, turn away, start the flinch
         1     play it
-        0xFF  finished: one second of safety, then action 1, step 0x4A
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+        0xFF  finished: one second of safety, then action 1, step 0x4A */
 void Actor_StepHitTurnAway(DrawObjFull *o) {
     DrawObjFull *p; /* whoever hit it */
 
@@ -208,7 +194,7 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
                character's animation set (a table of flinch animations, one for each set). A sound, one of two at
                random, and a hit effect on a random part of the body. */
             o->rot[1] = (s16)Geom_HeadingTo(o->pos, p->pos) + 0x8000;
-            Char_StartMotionRef(o, 0.0f, 20.0f, D_006D6E30 + (u8)o->motionGroup * 8);
+            Char_StartMotionRef(o, 0.0f, 20.0f, &gHitTurnAwayMotions[(u8)o->motionGroup]);
             request_random_actor_sound_variant(o);
             Effect_HitOnRandomBodyPart(o);
         }
@@ -243,16 +229,13 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
         0  find who did it, turn, start the reeling animation
         1  play it
         2  die: no health, drop everything, dead action
-   Name: worked out from what it does.
+
    Code note: both branches pick the animation first and then turn the character; the half turn stays a plain
    "+ 0x8000" (half of 0x10000, one full turn), as the original has it.
 
    How the games differ: File 2 sets all five movement flags (walls do not stop it, it keeps its floor, nothing can hit
    it, it moves as far as its animation does, flag 0x10) (File 1 only flag 8), uses other bits for the "down" status
-   flags, sets one more status flag (0x400000), and dies in step 8 of the dead action where File 1 uses step 4.
-
-   Games: Both games.
-   Versions: Japanese. */
+   flags, sets one more status flag (0x400000), and dies in step 8 of the dead action where File 1 uses step 4. */
 void Actor_StepHitThenDie(DrawObjFull *o) {
     DrawObjFull *p; /* whoever hit it */
     s16 yaw; /* the direction to them */
@@ -294,7 +277,7 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
                 idx = (u8)o->motionGroup * 2 + 1;
                 o->rot[1] = yaw + 0x8000;
             }
-            Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6E40 + idx * 8);
+            Char_StartMotionRef(o, 0.0f, 10.0f, &gHitThenDieMotions[idx]);
             request_random_actor_sound_variant(o);
             Effect_HitOnRandomBodyPart(o);
         }
@@ -338,11 +321,7 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
 
    How it differs from Actor_StepHitThenDie above: it looks up the second person (hitterOwnerType and
    hitterOwnerIndex), uses another table of animations (three for each animation set; the second and third are used),
-   and the character does not die.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   and the character does not die. */
 void Actor_StepHitByOwner(DrawObjFull *o) {
     DrawObjFull *p;
     s16 yaw;
@@ -381,7 +360,7 @@ void Actor_StepHitByOwner(DrawObjFull *o) {
                 idx = (u8)o->motionGroup * 3 + 2;
                 o->rot[1] = yaw + 0x8000;
             }
-            Char_StartMotionRef(o, 0.0f, 20.0f, D_006D6E00 + idx * 8);
+            Char_StartMotionRef(o, 0.0f, 20.0f, &gHitByOwnerMotions[idx]);
             request_random_actor_sound_variant(o);
             Effect_HitOnRandomBodyPart(o);
         }
@@ -411,11 +390,7 @@ void Actor_StepHitByOwner(DrawObjFull *o) {
    only the movement flag "its animation moves it its own distance" (8) and dies in step 4 of the dead action.
 
    When it runs: once a frame while the character is in hurt step 0x48 (Char_RunActionThree).
-   In: o, the character. Out: nothing; at the end it is in the dead action.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the character. Out: nothing; at the end it is in the dead action. */
 void Actor_StepHitThenDieB(DrawObjFull *o) {
     DrawObjFull *p;
     s16 yaw;
@@ -454,7 +429,7 @@ void Actor_StepHitThenDieB(DrawObjFull *o) {
                 idx = (u8)o->motionGroup * 2 + 1;
                 o->rot[1] = yaw + 0x8000;
             }
-            Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6EB0 + idx * 8);
+            Char_StartMotionRef(o, 0.0f, 10.0f, &gHitThenDieMotionsB[idx]);
             request_random_actor_sound_variant(o);
             Effect_HitOnRandomBodyPart(o);
         }

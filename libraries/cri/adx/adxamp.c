@@ -5,8 +5,7 @@
    Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
    channel is one track of a sound, such as the left or the right; a pipe is CRI's queue of data (SJ) between two parts
    of the library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxamp.h"
 #include "cri/adxcrs.h"
 #include "cri/string_2.h"
@@ -43,9 +42,7 @@ void adxamp_extract(AdxAmpObj *amp);
    to drive a volume display or a character's mouth.) The first caller clears the records; later callers are only
    counted.
    No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c ADXAMP_Init
 void ADXAMP_Init(void) {
     if (adxamp_init_cnt == 0) {
@@ -56,9 +53,7 @@ void ADXAMP_Init(void) {
 
 /* Counts one user of the loudness meters out; the last one clears the records.
    No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c ADXAMP_Finish
 void ADXAMP_Finish(void) {
     if (--adxamp_init_cnt == 0) {
@@ -70,9 +65,7 @@ void ADXAMP_Finish(void) {
    `sjo`, the pipes its readings go to. Out: the meter, stopped, measuring in tenths of a second, or 0 when all 16 are
    in use. It starts set for 44,100 sound values a second (the sound's own rate is set later, ADXAMP_SetSfreq). The
    pipes are CRI's data queues (see the file top). No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c ADXAMP_Create
 AdxAmpObj *ADXAMP_Create(int maxnch, SfdSj **sji, SfdSj **sjo) {
     AdxAmpObj *amp;
@@ -108,9 +101,7 @@ AdxAmpObj *ADXAMP_Create(int maxnch, SfdSj **sji, SfdSj **sjo) {
 
 /* Gives a loudness meter's record back. The record is the meter's notes (its pipes, counts and settings); it is cleared
    so the meter is free again. The sound player calls it when it frees a player (ADXT_Destroy).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c ADXAMP_Destroy
 void ADXAMP_Destroy(AdxAmpObj *amp) {
     if (amp != 0) {
@@ -122,9 +113,7 @@ void ADXAMP_Destroy(AdxAmpObj *amp) {
 
 /* Gives a loudness meter's state: stopped or measuring.
    No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c ADXAMP_GetStat
 int ADXAMP_GetStat(AdxAmpObj *amp) {
     return amp->stat;
@@ -132,9 +121,7 @@ int ADXAMP_GetStat(AdxAmpObj *amp) {
 
 /* Starts a loudness meter measuring: zeroes its counts, and empties and clears every input and output pipe.
    The sound player calls it when a sound starts (adxt_start_sj).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c ADXAMP_Start
 void ADXAMP_Start(AdxAmpObj *amp) {
     SfdSjChunk ck;
@@ -164,9 +151,7 @@ void ADXAMP_Start(AdxAmpObj *amp) {
 
 /* Stops a loudness meter.
    The sound player calls it when a sound stops (ADXT_StopWithoutLsc).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c ADXAMP_Stop
 void ADXAMP_Stop(AdxAmpObj *amp) {
     amp->stat = ADXAMP_STAT_STOP;
@@ -174,9 +159,7 @@ void ADXAMP_Stop(AdxAmpObj *amp) {
 
 /* Does one round of work for a loudness meter, if it is measuring.
    ADXAMP_ExecServer runs it for every meter in use.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c ADXAMP_ExecHndl
 void ADXAMP_ExecHndl(AdxAmpObj *amp) {
     if (amp->stat == ADXAMP_STAT_EXEC) {
@@ -186,9 +169,7 @@ void ADXAMP_ExecHndl(AdxAmpObj *amp) {
 
 /* Does one round of work for every loudness meter in use.
    No code in either game calls it, so the meters never measure in Outbreak.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c ADXAMP_ExecServer
 void ADXAMP_ExecServer(void) {
     AdxAmpObj *amp;
@@ -203,9 +184,7 @@ void ADXAMP_ExecServer(void) {
 
 /* Gives how many sound values of the first channel a loudness meter has measured.
    Every channel moves on together, so the first channel's count stands for all. No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c ADXAMP_GetExtractNumSmpl
 int ADXAMP_GetExtractNumSmpl(AdxAmpObj *amp) {
     return amp->nsmpl[0];
@@ -213,9 +192,7 @@ int ADXAMP_GetExtractNumSmpl(AdxAmpObj *amp) {
 
 /* Sets the sampling rate a loudness meter counts its time slices by. A time slice is a stretch of sound the meter gives
    one reading for (0.1 seconds unless set). The sound player sets the rate from the sound's header (adxt_stat_decinfo).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c ADXAMP_SetSfreq
 void ADXAMP_SetSfreq(AdxAmpObj *amp, int sfreq) {
     amp->sfreq = sfreq;
@@ -223,9 +200,7 @@ void ADXAMP_SetSfreq(AdxAmpObj *amp, int sfreq) {
 
 /* Gives the sampling rate a loudness meter counts its time slices by.
    (A time slice: the stretch of sound the meter gives one reading for.) No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c ADXAMP_GetSfreq
 int ADXAMP_GetSfreq(AdxAmpObj *amp) {
     return amp->sfreq;
@@ -233,9 +208,7 @@ int ADXAMP_GetSfreq(AdxAmpObj *amp) {
 
 /* Sets how long each of a loudness meter's time slices is, in seconds.
    No code in either game calls it.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c ADXAMP_SetFrmLen
 void ADXAMP_SetFrmLen(AdxAmpObj *amp, float frmlen) {
     amp->frmlen = frmlen;
@@ -245,9 +218,7 @@ void ADXAMP_SetFrmLen(AdxAmpObj *amp, float frmlen) {
    sound value in the slice and writes a 16-byte reading (the peak, the running count of values, the sampling rate
    and the slice's length) to the output pipe. The sound itself is handed on as used.
    ADXAMP_ExecHndl runs it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxamp.c adxamp_extract
 void adxamp_extract(AdxAmpObj *amp) {
     SfdSjChunk ck;

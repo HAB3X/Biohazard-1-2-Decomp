@@ -12,8 +12,7 @@
      length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
    - string record: a record holding a run of bytes, its length and its kind.
    - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
-     must stay.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     must stay. */
 
 /* crypto/x509/x509_v3.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -93,9 +92,7 @@ int xem_cmp();
 /* Counts the extra fields in a list of a certificate's extra fields (the optional entries after its main parts, such
    as what the key may be used for); 0 for no list.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c X509v3_get_ext_count
 int X509v3_get_ext_count(x)
 STACK *x;
@@ -108,9 +105,7 @@ STACK *x;
 
 /* Gives the name record (identifier) of a certificate's extra field; nothing for no field.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c X509_EXTENSION_get_object
 ASN1_OBJECT *X509_EXTENSION_get_object(ex)
 X509_EXTENSION *ex;
@@ -123,9 +118,7 @@ X509_EXTENSION *ex;
 
 /* Gives the contents of a certificate's extra field, as a string record of packed bytes; nothing for no field.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c X509_EXTENSION_get_data
 ASN1_OCTET_STRING *X509_EXTENSION_get_data(ex)
 X509_EXTENSION *ex;
@@ -139,9 +132,7 @@ X509_EXTENSION *ex;
 /* Says whether a certificate's extra field is marked "must be understood" (a checker that does not know the field
    must refuse the certificate); 0 for no field.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c X509_EXTENSION_get_critical
 int X509_EXTENSION_get_critical(ex)
 X509_EXTENSION *ex;
@@ -155,9 +146,7 @@ X509_EXTENSION *ex;
 /* Compares two extra-field handlers (the records that say how to read each kind of extra field) by their field's
    number, for sorting them. Out: below 0, 0 or above 0.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c xem_cmp
 int xem_cmp(a, b)
 X509_EXTENSION_METHOD **a, **b;

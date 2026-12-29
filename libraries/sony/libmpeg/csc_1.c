@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libmpeg/csc.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl/eekernel.h"
@@ -18,9 +17,7 @@
    scratch memory. It writes a short list saying which areas to fetch and starts one fast memory copy that follows the
    list. In: `dec`, the decoder.
    _motionCompensation calls it for each block built from other pictures while a film plays.
-   Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/sony/libmpeg/csc.c dmaRefImage
 void dmaRefImage(_sceMpegDecoder *dec)  {
     extern unsigned long long _sprtagdata[64] __asm__("D_00246F00");  /* the list of areas, kept in the game's data */

@@ -7,7 +7,7 @@
 /* A set of motions: anims[] are memory handles of decoded motions, index[] maps a motion number
    to its first anim (per animations a motion has). */
 typedef struct {
-    u8 count;           /* 0x00 */
+    u8 first;           /* 0x00: the first of its tracks */
     u8 per;             /* 0x01: anims per motion */
     s8 loaded;          /* 0x02 */
     u8 unk3;

@@ -1,9 +1,7 @@
 /* FILE 1 JP/US ONLY | online > lobby > rooms and floors > room_list_and_entry_widgets_f1.c */
 /* NETWK.BIN (the online program), File 1: widgets (the small moving pictures and texts the lobby's screens are made of)
    for the lobby's screens: those built from a screen's table, the member list's, and the arrow that blinks while a
-   message waits. Each widget has a task that runs every frame (at 30 a second) while its screen is up.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release (it has no online play). */
+   message waits. Each widget has a task that runs every frame (at 30 a second) while its screen is up. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -15,10 +13,7 @@
 
 /* Builds the widgets of front end screen kind from its table (each row: picture, place, task), then adds the screen's
    heading (heading kind 0xD) and turns on the dark layer behind the lobby's windows. Runs when such a screen opens
-   (func_005A9A20).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   (func_005A9A20). */
 void Screen_BuildKindWidgets(s8 kind) {
     NetRowDef *d;
     NetWidget *o;
@@ -46,9 +41,7 @@ void Screen_BuildKindWidgets(s8 kind) {
 void BlinkArrow_Run(u8 *);
 
 /* Starts the blinking arrow widget (BlinkArrow_Run) with picture 0x39. Runs when the member list or a joined room's
-   screen opens.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   screen opens. */
 void func_005AB360(void) {
     u8 *t = allocate_first_free_overlay_callback();
 
@@ -66,10 +59,7 @@ void func_005AB360(void) {
    between pictures 0x39 and 0x3A every 13 frames (the count runs from 12 down past 0; under half a second), and plays
    sound 3 once when the mark came with the front end's "play the sound" mark (which it then clears). Without the
    mark it shows picture 0x39. Runs every frame while the member list or a joined room's screen is up
-   (func_005AB360 starts it).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   (func_005AB360 starts it). */
 void BlinkArrow_Run(u8 *obj) {
     s8 *w = (s8 *)obj;
     s8 *f = (s8 *)gNetFront;
@@ -103,14 +93,11 @@ void BlinkArrow_Run(u8 *obj) {
     }
 }
 
-void MemberList_DrawWidgets(NetWidget *o);
+void PlazaMenu_DrawWidgets(NetWidget *o);
 
-/* Builds the member list screen's widgets: its three text widgets, the menu, a caption, the blinking arrow, the header
-   and the chat row markers. Runs when the member list opens on a floor of the lobby.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-void MemberList_BuildWidgets(u8 *w) {
+/* Builds the plaza menu's widgets its three text widgets, the menu, a caption, the
+   blinking arrow, the header and the chat row markers. PlazaMenu_RunSteps runs it as the menu opens. */
+void PlazaMenu_BuildWidgets(u8 *w) {
     NetWidget *o;
     s32 i;
 
@@ -122,10 +109,10 @@ void MemberList_BuildWidgets(u8 *w) {
         o->inUse = 1;
         o->drawn = 1;
         o->pic = D_005E97B0[i].a;
-        o->unk34 = D_005E97B0[i].b;
-        o->unk30 = D_005E97B0[i].c;
+        o->depth = D_005E97B0[i].b;
+        o->layer = D_005E97B0[i].c;
         o->channel = i;
-        o->task = MemberList_DrawWidgets;
+        o->task = PlazaMenu_DrawWidgets;
     }
     spawn_menu_widgets_from_table(1, 0, w + NFU(0x8D6), F1_US(3, 2));
     Caption_Spawn(4, 2, w + NFU(0x8D6));
@@ -135,14 +122,11 @@ void MemberList_BuildWidgets(u8 *w) {
     enable_special_black_overlay_pass();
 }
 
-/* The member list's widgets, each frame. Widget 0 writes the floor's line (its number and name) and how many of the
-   player's received mails are unread out of all of them, then the chat rows. Widget 1 is the chat window's arrow,
+/* The plaza menu's widgets, each frame. Widget 0 writes the player count of gPlazaList's second plaza and how many of
+   the player's received mails are unread out of all of them, then the chat rows. Widget 1 is the chat window's arrow,
    hidden while the chat has the cursor. Widget 2 draws nothing. Step 2 frees the widget. Runs every frame while the
-   member list is up (MemberList_BuildWidgets made them).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
-void MemberList_DrawWidgets(NetWidget *o) {
+   plaza menu is up (PlazaMenu_BuildWidgets made them). */
+void PlazaMenu_DrawWidgets(NetWidget *o) {
     char buf[80];
     NetListLine *line;
     s32 count;
@@ -157,13 +141,13 @@ void MemberList_DrawWidgets(NetWidget *o) {
         /* fallthrough */
     case 1:
         kind = o->channel;
-        /* Widget 0: the floor's line, then "unread of all", counting the unread mark of each kept mail. */
+        /* Widget 0: the player count, then "unread of all", counting the unread mark of each kept mail. */
         if (kind == 0) {
             line = D_005DDFC0[0];
             ui_draw_set_size(line[0].size);
             ui_draw_set_color((s8)line[0].unk2);
             sprintf(buf, D_005FA380, D_0062DB5E[0], line[0].text);
-            draw_lobby_text(line[0].x, line[0].y, line[0].align, buf);
+            draw_lobby_text(line[0].x, line[0].y, line[0].layer, buf);
             ui_draw_set_size(line[1].size);
             ui_draw_set_color((s8)line[1].unk2);
             count = D_0062EBB0[0];
@@ -173,7 +157,7 @@ void MemberList_DrawWidgets(NetWidget *o) {
                 }
             }
             sprintf(buf, D_005FA388, marked, i);
-            draw_lobby_text(line[1].x, line[1].y, line[1].align, buf);
+            draw_lobby_text(line[1].x, line[1].y, line[1].layer, buf);
             ChatWindow_DrawRows(0);
         } else if ((u8)(s32)kind == 1) {
             /* Widget 1: the chat window's arrow (picture 0x35). */
@@ -205,8 +189,8 @@ NetRowDef D_005E95F0[21] = {
     { 0x68, 6, 0, 0, { 0, 0 }, 0 },
     { 0x68, 7, 0, 0, { 0, 0 }, 0 },
     { 0x68, 8, 0, 0, { 0, 0 }, 0 },
-    { 0x69, 0, 0, 0, { 0, 0 }, (s32)update_friend_selection_frame },
-    { 0x69, 0, 0, 1, { 0, 0 }, (s32)update_friend_selection_frame },
+    { 0x69, 0, 0, 0, { 0, 0 }, (s32)MailList_PlaceCursor },
+    { 0x69, 0, 0, 1, { 0, 0 }, (s32)MailList_PlaceCursor },
     { 0x7A, 9, 0, 0, { 0, 0 }, (s32)update_unread_marker },
     { 0x7A, 10, 0, 1, { 0, 0 }, (s32)update_unread_marker },
     { 0x7A, 11, 0, 2, { 0, 0 }, (s32)update_unread_marker },

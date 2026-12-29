@@ -1,15 +1,12 @@
 /* FILE 2 ONLY | game > rooms > script_job_hooks_f2.c */
-/* Hooks of File 2 that scripts and jobs reach: the cursor of a yes-or-no choice, the script command that releases a
-   group of enemy sets, and the job that holds a character's state while it is flagged.
+/* Hooks of File 2 that scripts and jobs reach: the cursor of a yes-or-no choice, the script command that releases the
+   first enemy set of a group, and the job that holds a character's state while it is flagged.
 
    No common subject is proven for them: they sit together until their callers are described (the choice cursor is
    called from several screens, the release from the scripts, the job from a job table).
    - draw_choice_cursor draws the cursor of a yes-or-no choice;
-   - EnemySet_SetReleased is a script command that releases a group of enemy sets;
-   - hold_flag_job_while_character_flagged is a job that goes back to its saved step while a character is flagged.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   - EnemySet_SetReleased is a script command that releases the first enemy set of a group;
+   - hold_flag_job_while_character_flagged is a job that goes back to its saved step while a character is flagged. */
 
 #include "common.h"
 #include "actor_steps_f2.h"
@@ -30,11 +27,7 @@
    language setting, since the words differ in length.
 
    Runs each frame a yes/no prompt is on screen: Prompt_StartChoice and Prompt_StepChoice hand it to the prompt's job
-   as its draw hook, and it clears the hook's "draw now" mark after drawing. You see the highlight on Yes or No.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   as its draw hook, and it clears the hook's "draw now" mark after drawing. You see the highlight on Yes or No. */
 void draw_choice_cursor(void) {
     Thing *e = (Thing *)gJobHooks[1];
     s16 width;
@@ -57,10 +50,7 @@ void draw_choice_cursor(void) {
    id and whose group number is variant to value (1 released, 0 held).
 
    Runs when a File 2 room script releases a group of enemies (func_00673B70). You may then see those enemies start
-   to move. Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   to move. */
 void EnemySet_SetReleased(u8 id, u8 variant, s8 value) {
     s16 i;
     EnemySet *e = gEnemySets;
@@ -80,10 +70,7 @@ void EnemySet_SetReleased(u8 id, u8 variant, s8 value) {
    and, for a computer-run partner, the partner is in the room the game goes to next. Once one of these fails, it
    clears the job's two player flags and ends the job.
 
-   What the player sees is not known yet. Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   What the player sees is not known yet. */
 void hold_flag_job_while_character_flagged(Job *j, DrawObjFull *a) {
     if ((a->isNpc == 0 || a->room == gOptions.nextRoom) && (u8)D_0048BF50[0] == 0 && (a->flags & 0x40)) {
         j->step = j->unk3;

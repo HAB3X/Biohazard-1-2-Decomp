@@ -2,8 +2,7 @@
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the function that carries out each request, by the
    request's number. api_none stands where a number has none. The functions' names are from Monster Hunter's decomp
    (mh1-xbox, MIT licence: LICENSES/borrowed-mh1.txt); the list itself was read from the games' data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "common.h"
 
 #ifdef VERSION_F2

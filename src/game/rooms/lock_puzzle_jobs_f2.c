@@ -13,10 +13,7 @@ static inline s32 EvFlag_IsSet(u32 n) {
 }
 
 /* A lock with three digits: asks, lets the player set them, and sets a flag when they are those of the counter.
-   Runs as entry 3 of the table that RoomJob_RunByKind reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 3 of the table that RoomJob_RunByKind reads. */
 void Job_RunThreeDigitLock(Job *j) {
     CodeMenuWork *m = (CodeMenuWork *)j;
     s32 cam;
@@ -32,7 +29,7 @@ void Job_RunThreeDigitLock(Job *j) {
     case 0:
         j->step++;
         Actor_QueueReaction(&gPlayers[gGame.playerNo], 5);
-        D_47C804[gGame.playerNo].v = 2;
+        gPlayers[gGame.playerNo].reactionPending = 2;
         Camera_ForceRoomCamera(j->args[2], 0xFFFF);
         Prompt_StartChoice(j, 1);
         m->digit = m->digits[0] = m->digits[1] = m->digits[2] = 0;
@@ -96,10 +93,7 @@ void Job_RunThreeDigitLock(Job *j) {
 }
 
 /* A lock with four digits: one of 16 codes, by chance, is right. It says so when nothing is to be seen yet.
-   Runs as entry 0 of the table that ScenarioTask_RunTypeHandlerA reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that ScenarioTask_RunTypeHandlerA reads. */
 void Job_RunFourDigitLockB(Job *j) {
     LockWork *w = (LockWork *)j;
     s32 cam;
@@ -120,7 +114,7 @@ void Job_RunFourDigitLockB(Job *j) {
         w->step++;
         w->opened = 0;
         Actor_QueueReaction(&gPlayers[gGame.playerNo], 5);
-        D_47C804[gGame.playerNo].v = 2;
+        gPlayers[gGame.playerNo].reactionPending = 2;
         Camera_ForceRoomCamera(j->args[3], 0xFFFF);
         if (gWorldState.flagBanks[0][(u32)j->args[2] >> 5] & (1 << (j->args[2] & 31))) {
             Prompt_StartChoice(j, 1);
@@ -188,11 +182,8 @@ void Job_RunFourDigitLockB(Job *j) {
 }
 
 /* A lock with four signs, digits or letters: one of 16 codes, by chance, is right.
-   Runs as entry 2 of the table that dispatch_guest_callback_category reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Job_RunLetterLock(Job *j) {
+   Runs as entry 2 of the table that dispatch_guest_callback_category reads. */
+void Job_RunSignLock(Job *j) {
     LockWork *w = (LockWork *)j;
     s32 cam;
     s32 right;
@@ -212,7 +203,7 @@ void Job_RunLetterLock(Job *j) {
         j->unk3 = 4;
         PlayerFlag_Put(106, 1, j->player);
         Actor_QueueReaction(&gPlayers[gGame.playerNo], 5);
-        D_47C804[gGame.playerNo].v = 2;
+        gPlayers[gGame.playerNo].reactionPending = 2;
         Camera_ForceRoomCamera(j->args[3], 0xFFFF);
         if (gWorldState.flagBanks[0][2] & 0x4000000) {
             Prompt_StartChoice(j, 1);
@@ -275,11 +266,8 @@ void Job_RunLetterLock(Job *j) {
 }
 
 /* A lock with four letters, or four digits: one of 16 codes, by chance, is right.
-   Runs as entry 3 of the table that Job_DispatchB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Job_RunSignLock(Job *j) {
+   Runs as entry 3 of the table that Job_DispatchB reads. */
+void Job_RunLetterLock(Job *j) {
     CodeMenuWork *m = (CodeMenuWork *)j;
     s32 high;
     s32 low;
@@ -296,7 +284,7 @@ void Job_RunSignLock(Job *j) {
     case 0:
         j->step++;
         Actor_QueueReaction(&gPlayers[gGame.playerNo], 5);
-        D_47C804[gGame.playerNo].v = 2;
+        gPlayers[gGame.playerNo].reactionPending = 2;
         Prompt_StartChoice(j, 1);
         m->digit = 0;
         if (j->args[2] == 0) {
@@ -355,7 +343,7 @@ void Job_RunSignLock(Job *j) {
         if (m->digits[0] == code[0] && m->digits[1] == code[1] && m->digits[2] == code[2] && m->digits[3] == code[3]) {
             EvFlag_PutAsOurs(j->args[0], 1);
             if (j->args[2] == 0) {
-                set_or_clear_auxiliary_spk_bit(0x98, 1);
+                TimerRunningBit_Switch(0x98, 1);
             }
             Prompt_ShowMessage(0x27, 60);
         } else {

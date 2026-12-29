@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | menus > inventory map and files > position_record_store.c */
-/* The list of the places the map marks: 64 records, each where one item lies.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The list of the places the map marks: 64 records, each where one item lies. */
 
 #include "common.h"
 #include "position_record_store.h"
@@ -17,10 +14,7 @@
 /* Notes where an item lies, for the map. A record of the same item (its slot number) makes way when it is only an item
    seen in a room; when a player left the item there, that record stays and the new one is dropped. With all 64 places
    taken, the oldest record goes. Runs when a swap leaves an item on the floor (ItemPosition_Record) and when the items
-   of a room are gathered (collect_unowned_flagged_item_positions).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   of a room are gathered (collect_unowned_flagged_item_positions). */
 void store_position_record(PosPoolEntry *rec) {
     PosPoolEntry *e;
     s32 i;

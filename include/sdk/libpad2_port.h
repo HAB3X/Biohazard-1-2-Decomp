@@ -1,7 +1,6 @@
 /* Declarations for Sony's controller library (libpad2): the record it keeps for each controller connection, and the
    reading the driver writes for it. libpad2's files and libdbc_26B960.c share them.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef SDK_LIBPAD2_PORT_H
 #define SDK_LIBPAD2_PORT_H
 

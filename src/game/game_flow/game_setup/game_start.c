@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > game flow > game setup > game_start.c */
 /* Starting a game: the characters from what the player chose in the menus, the session's first reset and the
-   scenario's data files.
-   Games: Both games.
-   Versions: Japanese. */
+   scenario's data files. */
 
 #include "common.h"
 #include "world_state.h"
@@ -40,28 +38,40 @@ void Claim_ClearOwners(void);
 extern u8 D_24AF3C[3];
 #endif
 
-/* Sets up the characters of a new game from what the player chose in the menus (gBootInfo): the scenario, the
-   players' and then the computer-run partners' characters, costumes and models, the character count, the difficulty
-   and a random number 0 to 2 (gRandomByte). Game_InitSession calls it as a game starts.
-   Name: worked out from what it does.
+/* Sets up the characters of a new game from what the player chose in the menus (gBootInfo): the scenario, the players'
+   and then the computer-run partners' characters, costumes and models, the character count, the difficulty and a
+   random number 0 to 3 (gRandomByte). Game_InitSession calls it as a game starts.
+
    How the games differ: File 2 builds the game's start flags (gGame.unkC6, read by the rest of the game) here:
    offline, the mark 4 for a scenario played without partners (who are then dropped); online, the menus' flags; the
-   marks 1 and 8 from the two extra yes/no choices. File 1 copies the menus' flags only.
-   Games: Both games.
-   Versions: Japanese. */
+   marks 1 and 8 from the two extra yes/no choices. File 1 copies the menus' flags only. */
 void Players_SetUpFromBootInfo(void) {
+#ifdef VERSION_F1_PAL
+    Options *opt;
+    GameState *g;
+    BootInfo *sel;
+#else
     Options *opt = &gOptions;
     GameState *g = &gGame;
     BootInfo *sel = &gBootInfo;
+#endif
     DrawObjFull *o;
     s32 i;
 
+#ifdef VERSION_F1_PAL       /* SLES_515.89 leaves an online game's players as they are */
+    if (get_session_mode_byte() == 1) {
+        return;
+    }
+    opt = &gOptions;
+    g = &gGame;
+    sel = &gBootInfo;
+#endif
 #ifdef VERSION_F2
     /* File 2: the start flags are built here: offline, the mark 4 for a scenario played without partners (who are
        then dropped); online, the menus' flags; the marks 1 and 8 from the two extra yes/no choices. */
     gGame.unkC6 = 0;
     if (get_session_mode_byte() == 0) {
-        g->unk62 = 1;
+        g->humanPlayers = 1;
         if (Scenario_IsSpecial(sel->scenario) == 1) {
             g->unkC6 |= 4;
             sel->partnerCount = 0;
@@ -78,7 +88,7 @@ void Players_SetUpFromBootInfo(void) {
     o = gPlayers;
 #else
     if (get_session_mode_byte() == 0) {
-        g->unk62 = 1;
+        g->humanPlayers = 1;
     }
     o = gPlayers;
     g->unkC6 = sel->flags;
@@ -106,14 +116,12 @@ void Players_SetUpFromBootInfo(void) {
    every part of the game (Game_ClearAllSubsystems), sets the players up from the menus' choices, resets the talk
    tables and the list of who has claimed which item or place ("claim owners"), sets the game record's byte unk36 to
    1 (not known yet) and marks no speech played yet (gWorldState.speechPlayed 0xFF).
-   Name: worked out from what it does.
+
    How the games differ: File 1 also clears two bytes (D_0023BD84 and D_0023BD85, not known yet) and asks
    is_session_submode_1_or_2 without using the answer. File 2 clears three bytes (D_24AF3C, not known yet), writes
    gGame.unk36 by its File 2 address, and copies the scenario number again from the menus' choices (gBootInfo's byte
    3) into gOptions.scenario, also by address.
-   This copy is File 2's; File 1's copy follows.
-   Games: File 2 only.
-   Versions: Japanese. */
+   This copy is File 2's; File 1's copy follows. */
 #ifdef VERSION_F2
 void Game_InitSession(void) {
     s32 i;
@@ -124,18 +132,16 @@ void Game_InitSession(void) {
     for (i = 2; i >= 0; i--) {
         D_24AF3C[i] = 0;
     }
-    (*(u8 *)0x4912D6) = 1;
+    gGame.unk36 = 1;
     gWorldState.speechPlayed = 0xFF;
     Claim_ClearOwners();
-    (*(u16 *)0x3137BA) = (*(u8 *)0x308073);
+    gOptionsScenario[0] = gBootInfo.scenario;
 }
 #elif defined(VERSION_F1_PAL)
 extern u8 *gStartRoomsByPlayer[];
 /* SLES_515.89: as File 1's, and then, in a game of the kind that is_session_submode_1_or_2 answers for, the scenario
    is taken from the start table of the game's mode (gStartRoomsByPlayer: four bytes for each player, the first is
-   the scenario).
-   Games: File 1 only.
-   Versions: The PAL release only. */
+   the scenario). */
 void Game_InitSession(void) {
     s32 mode;
     u8 *ids;
@@ -157,9 +163,7 @@ void Game_InitSession(void) {
     }
 }
 #else
-/* File 1's copy: starts a game session as the opening above says (File 1 also clears D_0023BD84 and D_0023BD85).
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+/* File 1's copy: starts a game session as the opening above says (File 1 also clears D_0023BD84 and D_0023BD85). */
 void Game_InitSession(void) {
     Game_ClearAllSubsystems();
     Players_SetUpFromBootInfo();
@@ -177,10 +181,7 @@ void Game_InitSession(void) {
    func_001AB970 (not named yet) with the scenario number, then the sound bank, the scenario's archives, the partners'
    (NPC) set, the enemy list and the room script; it clears the records and loads the single-player script. The script
    load sits behind a feature check (number 0x58) that is switched off in the released game
-   (disabled_feature_query_zero always answers 0), so the script always loads.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (disabled_feature_query_zero always answers 0), so the script always loads. */
 void Scenario_LoadData(void) {
     func_001AB970(gOptions.scenario);
     load_scenario_common_sound_bank_slot1(gOptions.scenario);
@@ -188,7 +189,7 @@ void Scenario_LoadData(void) {
     load_scenario_movie_archive();
     decode_npc_set_file_to_spawns();
     Placement_LoadEnemyList();
-    load_room_script();
+    Scenario_LoadScript();
     Records_ClearForScenario();
     if (disabled_feature_query_zero(0x58) == 0) {
         load_single_player_script();

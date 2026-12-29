@@ -2,8 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyFtrGopN_f1.c */
 /* CRI Sofdec movies: the GOP N value of one video stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/MQxUD).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define FALSE	(0)
 #define TRUE	(1)
 
@@ -65,9 +64,7 @@ typedef SfhObj *Sfh;
    stands for "not fixed". Runs as a movie starts, when the movie decoder reads the movie file's header
    (SFHDS_ProcessHdr). In: the header reader's record; the track's number; where to put the answer. Out: 1 when read; 0
    when the header has no such track or the track carries no such details.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DECOMPME MQxUD.c SFH_AnlyFtrGopN
 Bool SFH_AnlyFtrGopN(Sfh sfh, Uint8 stream_id, Sint32* ftr_gop_n) {
     Sint32 gop_n;

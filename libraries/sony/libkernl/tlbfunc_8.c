@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > sony > libkernl > tlbfunc_8.c */
 /* Sony's kernel library: filling in the processor's memory map (the TLB) at start-up.
    From Guilty Gear X's decomp (devin-thomas/guilty-gear-x, CC0): libs/sony-sdk/src/libkernl/tlbfunc.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl/eekernel_2.h"
 #include "sdk/libkernl/libkernl_internal.h"
@@ -42,12 +41,9 @@ extern char D_0021A8B8[];
 extern char D_0021A888[];
 
 /* Writes the processor's whole memory map for an ordinary console with 32 MB of memory. The map has 48 entries and
-   says which addresses lead to real memory. Runs at start-up and again before the game hands over to another program.
+   says which addresses lead to real memory. InitTLB runs it when the program ends or hands over to another program.
    Out: how many entries are in use.
-   InitTLB calls it once at start-up.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: GGX libs/sony-sdk/src/libkernl/tlbfunc.c InitTLB32MB
 int InitTLB32MB(void)  {
     /* match: i is pinned to register t9 ($25), where the original keeps it across the calls. A called function may

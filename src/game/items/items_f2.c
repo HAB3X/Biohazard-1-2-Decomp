@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > items > items_f2.c */
-/* Items and weapons, File 2: how much damage an attack does to an enemy, a draft for special pick-ups, and reading a
-   value off an animation curve.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Items and weapons, File 2: how much damage an attack does to an enemy, starting the step for a few special items,
+   and reading a value off an animation curve. */
 
 #include "common.h"
 #include "object.h"
@@ -31,18 +28,15 @@
    - 200 and up (0xC8): attacks that carry their own damage in their record; that damage times the attacker's
      damage scale;
    - 144 to 199 (0x90 to 0xC7): no damage;
-   - below 144: the weapon's power (File 2's weapon power table, D_00740E90) times a percentage from the enemy type's
+   - below 144: the weapon's power (File 2's weapon power table, gHitBaseDamage) times a percentage from the enemy
+   type's
      table, which has three columns by distance (under 140 game units, under 600, further), times the attacker's
      damage scale and mult.
    A mult over 1 makes the reaction one step harder. The enemy also keeps, in its record at byte 0xC52, the highest
    number any weapon that hit it has in a second table by weapon number (D_0074C710; what that number stands for is not
    known yet).
    Runs when a character's attack hits an enemy; it is called only from File 2 code not yet turned into C
-   (Hit_AddDamage).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   (Hit_AddDamage). */
 s16 Attack_CalcEnemyDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult) {
     f32 f;
     f32 dist;
@@ -70,7 +64,7 @@ s16 Attack_CalcEnemyDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult)
     } else {
         band = 2;
     }
-    tbl = D_0074BF30[a->kind];
+    tbl = gDamageToEnemies[a->kind];
     if (tbl != NULL) {
         e = (s16 *)(tbl + (band + rec[0x13] * 3) * 4);
         v = e[0];
@@ -79,7 +73,7 @@ s16 Attack_CalcEnemyDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult)
         *out = 0;
         v = 0x64;
     }
-    t = D_00740E90[rec[0x13]];
+    t = gHitBaseDamage[rec[0x13]];
     d = t * (s16)v / 100;
     f = (f32)d * b->damageScale;
     f = f * mult;
@@ -100,10 +94,7 @@ s16 Attack_CalcEnemyDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult)
 
 /* Attack_CalcEnemyDamage for a target that is no enemy: the percentage depends on the weapon and the distance alone,
    and rule bit 8 doubles the damage.
-   Runs when Hit_AddDamage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Hit_AddDamage calls it. */
 s16 Attack_CalcPlainDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult) {
     f32 f;
     f32 dist;
@@ -130,10 +121,10 @@ s16 Attack_CalcPlainDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult)
     } else {
         band = 2;
     }
-    e = D_0074C050[band + rec[0x13] * 3];
+    e = gDamageToPlayers[band + rec[0x13] * 3];
     v = e[0];
     *out = e[1];
-    t = D_00740E90[rec[0x13]];
+    t = gHitBaseDamage[rec[0x13]];
     d = t * v / 100;
     f = (f32)d * b->damageScale;
     f = f * mult;
@@ -152,14 +143,12 @@ s16 Attack_CalcPlainDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult)
 /* Starts the character's step for using one of a few special items, by the item: the coin (0x193) starts step 0xB6
    (two animations one after the other, Actor_EnterStepB6); the time bomb (0xA0) and the three scenario items that are
    put down (0x3201, 0x2B02, 0x2CF4) start step 0xB8 (Actor_EnterStepB8). For the time bomb, when the character is run
-   by this machine, it first also notes that a bomb was put down (D_0038AE15, which greys a heading of the
-   results) and counts it (D_0038ADE4). Returns 1 when the item was one of them, 0 for any other.
+   by this machine, it first also notes that our character used an item in hand (D_0038AE15, which greys a heading of
+   the results) and counts the bomb (D_0038ADE4). Returns 1 when the item was one of them, 0 for any other.
 
    Runs when a character uses an item from File 2's item screen (Item_UsePickedSlot, File 2's "use" action).
    In: o, the character; slot, the item's place among the room's items.
-   match: the coin's step is given the item too, which it does not use.
-   Games: File 2 only.
-   Versions: Japanese. */
+   match: the coin's step is given the item too, which it does not use. */
 s32 Char_StartItemStep(DrawObjFull *o, u8 slot) {
     switch (gRoomItems[slot].itemId) {
     case ITEM_COIN:
@@ -187,11 +176,7 @@ s32 Char_StartItemStep(DrawObjFull *o, u8 slot) {
    In: k, the points; t, the time, in the curve's own frame count; n, how many points; end, the caller's "finished"
    mark. Out: the value at time t. Before the first point: the first value. Past the last point: the last value, and
    the caller's "finished" mark is set to 1.
-   Used by curve-driven motions (Curve_SetOwnerMatrixF2, evaluate_curve_matrix).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Used by curve-driven motions (Curve_SetOwnerMatrixF2, evaluate_curve_matrix). */
 f32 interpolate_key_pairs_and_mark_end(KeyPair *k, s32 t, s32 n, s32 *end) {
     s32 i;
     s32 j;

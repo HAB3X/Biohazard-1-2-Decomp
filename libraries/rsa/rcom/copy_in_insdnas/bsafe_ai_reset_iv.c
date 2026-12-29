@@ -4,9 +4,7 @@
    changes the starting value of a chained scrambler already set up. The DNAS check (Sony's disc and network check,
    run before File 2 goes online) uses this library to scramble, unscramble and check its data; the player sees only
    the check's progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB
-   Navigator). Words such as descriptor, chaining rule and starting value are explained in libraries/README.md.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Navigator). Words such as descriptor, chaining rule and starting value are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_reset_iv.c
 #include "rcom/bsafe.h"
@@ -15,9 +13,7 @@
 /* Hands back the descriptor for "change the starting value". A caller hands a descriptor and its settings to an
    algorithm record to pick an algorithm. Out: 0.
    Not built into the game: INSDNAS has no function tied to this name yet.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int AI_RESET_IV(void **info)
 {
     *info = &AIT_RESET_IV;
@@ -28,9 +24,7 @@ int AI_RESET_IV(void **info)
    "change the starting value" function in the record's settings when it was set up; this calls it with the new
    value. Out: 0, BE_ALGORITHM_NOT_SET when the record has no chaining rule, or the rule's own answer. Runs during
    the DNAS check, when a caller sends a new message with the same key.
-   Name: RSA's, from the RCOM source in open-bn.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn. */
 int AIT_RESET_IVAddInfo(void *unused, BsafeAlgorithmObj *obj, void *iv)
 {
     AitInitVectorEntry *found;

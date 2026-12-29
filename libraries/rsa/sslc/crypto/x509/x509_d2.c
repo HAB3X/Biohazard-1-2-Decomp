@@ -12,8 +12,7 @@
    - text-armoured file (PEM), base-64: a key or certificate written as plain letters between BEGIN and END lines;
      base-64 writes any 3 bytes as 4 letters or digits.
    - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
-     must stay.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     must stay. */
 
 /* crypto/x509/x509_d2.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -82,13 +81,11 @@
 
 /* Tells a store of trusted certificates where its certificates are: a text-armoured file, a folder, or both. Out: 0 on
    failure (and when neither is given, an error noted: part 11 certificates, function 226, reason 158); when only one
-   is given and it works, that look-up's answer (for a file, the number of certificates loaded, which can be more than
-   1); when both are given and neither fails outright, 1.
+   is given and it works, that look-up's answer (1 for a file); when both are given, 1 if
+   either works.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_d2.c X509_STORE_load_locations
 #line 87
 

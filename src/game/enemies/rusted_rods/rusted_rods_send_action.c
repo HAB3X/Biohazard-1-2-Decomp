@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > enemies > rusted rods > rusted_rods_send_action.c */
-/* The rusted steel rods (enemy type 56): placing a cluster that is about to fall, and telling the other players.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The rusted steel rods (enemy type 56): placing a cluster that is about to fall, and telling the other players. */
 
 #include "common.h"
 #include "rusted_rods.h"
@@ -20,11 +17,7 @@
    How far ahead: 300 units plus ten times a number from the table gRustedRodsDropDistances. Each cluster walks
    through that table (4 rows of 8), so the clusters land at different distances each time. z, one of the two floor
    directions of the room, is kept at 3600 or more for the rods and 3550 or more for the splash (why is not known yet;
-   probably the room's edge).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   probably the room's edge). */
 void RustedRods_StartDropAhead(RodsCluster *o) {
     f32 off[3];
     f32 rot[3];
@@ -78,11 +71,7 @@ void RustedRods_StartDropAhead(RodsCluster *o) {
 /* (Online) tells the other players' machines what the rods are doing, when an action asked for that.
 
    When the game runs it: once a frame from RustedRods_Update. In: t, the rods. Out: nothing. It sends only in an
-   online game (is_session_submode_1_or_2 answers 1 there).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   online game (is_session_submode_1_or_2 answers 1 there). */
 void RustedRods_SendActionOnline(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
         Enemy_SendChangedMessage(t, t->tellOthers);

@@ -412,13 +412,13 @@ The 14 actions come from `jtbl_006DECD0` in `src/game/player/action_tables_f1.c`
 | 4 | `Actor_RunDeadAction` | `func_0059D250` | Runs a character's "dead" action (action 4): tidies its hands, then runs the step for the way it is dying. |
 | 5 | `Actor_RunActionFive` | `Actor_RunActionFiveF2` | Action 5 of a character or NPC: sets its status flags, on the first frame lets go of the direction it kept since the camera cut when this machine plays it, and runs the step from the table. |
 | 6 | `Char_StepAction6` | `Char_StepAction6` | Runs action 6, a scripted motion: clears the movement and the motion layers at step 0, shows the actor at step 1, then plays the script's motion and its callback. |
-| 7 | `Noop_Void` | `func_00652CA0` | (empty) File 1 only. |
-| 8 | `actor_dispatch_noop` | `func_00640860` | Empty function. |
-| 9 | `actor_dispatch_noop` | `func_00640860` | Empty function. |
-| 10 | `actor_dispatch_noop` | `func_00640860` | Empty function. |
-| 11 | `actor_dispatch_noop` | `func_00640860` | Empty function. |
-| 12 | `actor_dispatch_noop` | `func_00640860` | Empty function. |
-| 13 | `actor_dispatch_noop` | `func_00640860` | Empty function. |
+| 7 | `Noop_Void` | `Noop_Void` | (empty) File 1 only. |
+| 8 | `actor_dispatch_noop` | `Char_StepNothing` | Empty function. |
+| 9 | `actor_dispatch_noop` | `Char_StepNothing` | Empty function. |
+| 10 | `actor_dispatch_noop` | `Char_StepNothing` | Empty function. |
+| 11 | `actor_dispatch_noop` | `Char_StepNothing` | Empty function. |
+| 12 | `actor_dispatch_noop` | `Char_StepNothing` | Empty function. |
+| 13 | `actor_dispatch_noop` | `Char_StepNothing` | Empty function. |
 
 ### The 226 steps of action 1
 
@@ -466,7 +466,7 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0x19 | 25 | `actor_action_one_step19_secondary_noop` | `Char_StepStand` | File 1: Empty function. File 2: Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. |
 | 0x1A | 26 | `Char_AlignAndHoldForPickUpConfirm` | same | Normal action, step 0x1A: a character walks to its spot beside something, bends to it, and waits for the "pick this up?" answer. |
 | 0x1B | 27 | `actor_action_one_step1b_root_distance` | `Player_DoorSlideOut` | File 1: Plays motion 0x204B until its root motion has moved 120 units sideways, then plays 0x2024 and returns to idle. File 2: Action handler: step 0 enters state 0xD, step 1 starts motion 0x204B and starts adding up the root motion's x, step 2 adds each frame's move until the sum reaches 120 and starts motion 0x2024, step 3 waits for the animation and ends through Job_SendOwnKind4ToStep5F2, and step 0xFF restarts the action with motion 0x2050 (for the local player it also drops the stick direction kept over a camera cut). |
-| 0x1C | 28 | `actor_action_one_step1c_motion204c` | `func_006448A0` | File 1: Plays motion 0x204C, then returns the actor to its idle state when it ends. File 2: Empty function. |
+| 0x1C | 28 | `actor_action_one_step1c_motion204c` | `Char_NoopInStep1C` | File 1: Plays motion 0x204C, then returns the actor to its idle state when it ends. File 2: Empty function. |
 | 0x1D | 29 | `Player_DoorPush` | `func_006448B0` | Walks to the door spot, then plays the first two motions of one of three sets (0x203A, 0x203D or 0x2040 by act[3]) and turns the actor round. File 2: no C yet. |
 | 0x1E | 30 | `actor_action_one_step1e_motion_three` | same | Plays the last motion of one of three sets (0x203C, 0x203F or 0x2042 by act[3]), then stops the actor and returns to idle. |
 | 0x1F | 31 | `actor_action_one_step1f_secondary_noop` | `Char_StepStand` | File 1: Empty function. File 2: Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. |
@@ -492,8 +492,8 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0x33 | 51 | `Char_StepDoorAlign` | `Char_StepDoorAlignF2` | File 1: Walks to the door spot, then eases the character onto it, facing it, before going on to the next state. File 2: A character walks to a set spot, lines itself up there, and goes on to step 0x34 of the normal action. |
 | 0x34 | 52 | `actor_action_one_step34_motion205f_hold` | `Player_LiftWait` | File 1: Starts motion 0x205F and holds it, ticking the animation. File 2: Action handler of a player: starts motion 0x205F (blending over 6 frames, or at once from motion 0x205C) and then plays it at the speed at 0xBC0. |
 | 0x35 | 53 | `Char_ClimbToDoorLevelThenPlayAction` | `f2_func_006482D0` | Normal action, steps 0x35, 0x5E and 0x63: the character climbs up or down to the level of a door spot, then plays the step's animation. File 2: no C yet. |
-| 0x36 | 54 | `Player_LiftBoardOnline` | `func_006487D0` | Walks the actor to the grid slot it pushes, counts it onto the slot in session modes 1 and 2, and plays the slot's lift motion (0x202B or 0x2053). File 2: no C yet. |
-| 0x37 | 55 | `Player_LiftLeaveOnline` | `func_00648D30` | Takes the actor off its grid slot (counting it off in session modes 1 and 2), plays the slot's lift-down motion (0x202C or 0x2054) and returns to idle. File 2: no C yet. |
+| 0x36 | 54 | `Char_ClimbOntoPushBox` | `func_006487D0` | Walks the actor to the grid slot it pushes, counts it onto the slot in session modes 1 and 2, and plays the slot's lift motion (0x202B or 0x2053). File 2: no C yet. |
+| 0x37 | 55 | `Char_ClimbDownFromPushBox` | `func_00648D30` | Takes the actor off its grid slot (counting it off in session modes 1 and 2), plays the slot's lift-down motion (0x202C or 0x2054) and returns to idle. File 2: no C yet. |
 | 0x38 | 56 | `Char_StepReload` | same | Loads the weapon in hand (action 1, steps 0x38, 0x3E and 0x3F) from what the character carries: a whole magazine if it has one, else round by round, with the motions for its kind of weapon. |
 | 0x39 | 57 | `actor_action_one_step39_anchor` | same | Puts the actor on its stand point and heading, then holds the middle motion of one of three sets (0x203B, 0x203E or 0x2041). |
 | 0x3A | 58 | `actor_action_one_state3a_contact_bounded_root_compensation_candidate` | same | no C yet |
@@ -524,8 +524,8 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0x53 | 83 | `actor_action_one_states53_54_55` | same | Turns the actor at its turn speed (right for steps 0x53 and 0x54, left for 0x55) while playing motion 0x1012. |
 | 0x54 | 84 | `actor_action_one_states53_54_55` | same | Turns the actor at its turn speed (right for steps 0x53 and 0x54, left for 0x55) while playing motion 0x1012. |
 | 0x55 | 85 | `actor_action_one_states53_54_55` | same | Turns the actor at its turn speed (right for steps 0x53 and 0x54, left for 0x55) while playing motion 0x1012. |
-| 0x56 | 86 | `actor_action_one_step56_door` | `Player_DoorEnter` | File 1: Walks the actor to its door spot and plays motion 0x1016, then goes to step 0x4A. File 2: Action handler of a player going to a door: step 0 keeps the spot at 0xABC and the heading at 0xAC8 and starts walking there, and steps go on until the player has arrived. |
-| 0x57 | 87 | `actor_action_one_step57_door3` | `Player_DoorEnterQuick` | File 1: Walks the actor to its door spot (way 3) and plays motion 0x1017, then returns to idle. File 2: Action handler for leaving a door: on a motion change it restarts the action 1 step 0x4A; otherwise step 0 remembers the door spot from the actor's members and steps toward it, later steps keep stepping, then start motion 0x1017 and wait for it, and step 0xFF restarts the action with motion 0x2050. |
+| 0x56 | 86 | `actor_action_one_step56_door` | `Player_StepIntoWater` | File 1: Walks the actor to its door spot and plays motion 0x1016, then goes to step 0x4A. File 2: Action handler of a player going to a door: step 0 keeps the spot at 0xABC and the heading at 0xAC8 and starts walking there, and steps go on until the player has arrived. |
+| 0x57 | 87 | `actor_action_one_step57_door3` | `Player_ClimbOutOfWater` | File 1: Walks the actor to its door spot (way 3) and plays motion 0x1017, then returns to idle. File 2: Action handler for leaving a door: on a motion change it restarts the action 1 step 0x4A; otherwise step 0 remembers the door spot from the actor's members and steps toward it, later steps keep stepping, then start motion 0x1017 and wait for it, and step 0xFF restarts the action with motion 0x2050. |
 | 0x58 | 88 | `actor_action_one_step58_vertical` | `Player_DropIntoWater` | File 1: Walks to the door spot and plays a drop (motion 0x1018) until the actor reaches the floor, then lands with a footstep, a splash and motion 0x1019. File 2: Action handler for a door jump: step 0 remembers the door spot and steps toward it; later steps start motion 0x1018, wait for it, fall until the actor reaches the floor, start motion 0x1019 with the surface effects and wait again before restarting the actor at action 1 step 0x4A. |
 | 0x59 | 89 | `actor_action_one_step59_motion101a` | same | Stops the actor and plays motion 0x101A with a short guard time, then goes to step 0x4A. |
 | 0x5A | 90 | `actor_action_one_step5a_halfturn` | same | Plays motion 0x101B, turns the actor round, plays 0x101C, then goes to step 0x4A. |
@@ -547,14 +547,14 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0x6A | 106 | `Char_StepDoorMotion` | same | Walks to the door spot, then plays the door's motion from the table and starts the door at the motion's event frame. |
 | 0x6B | 107 | `align_actor_then_play_descriptor2d3` | same | Written this way so it rebuilds the original exactly; the game plays the same. |
 | 0x6C | 108 | `play_resource_flagged_descriptor2d5` | `func_00605590` | Plays motion D_006DC118 with the door's model moving along and the top flag of the item in hand's object set, then turns half round and goes on to step 0x6D. File 2: no C yet. |
-| 0x6D | 109 | `initialize_resource_flag` | `func_00605820` | File 1: Clears the top flag of the object in hand, then plays the motion D_006DC138 of action 0x2B and stays in it. File 2: Action-state handler: marks the actor busy (status flags, byte 0x54B = 0x2B), starts the motion set entry at D_0071DC78 (phase 0 sets the state up and falls into phase 1) and plays it from then on. |
+| 0x6D | 109 | `Char_HoldAtDoorHandsEmpty` | `Char_HoldAtDoorHandsEmptyF2` | File 1: Clears the top flag of the object in hand, then plays the motion D_006DC138 of action 0x2B and stays in it. File 2: Action-state handler: marks the actor busy (status flags, byte 0x54B = 0x2B), starts the motion set entry at D_0071DC78 (phase 0 sets the state up and falls into phase 1) and plays it from then on. |
 | 0x6E | 110 | `play_resource_release_descriptors2d7_26e` | same | Plays motion D_006DC120 with the door's model moving along and the top flag of the item in hand's object cleared, turns half round with motion D_006DC140 and stands. |
 | 0x6F | 111 | `play_descriptor_2d6_with_task` | same | Plays the motion reference of descriptor 0x2D6 with the actor flags set and binds a callback task, waits for the animation and then returns to the base action with motion 0x2050. |
 | 0x70 | 112 | `snap_saved_target_and_loop_descriptor2d4` | same | Puts o at the door's spot and heading at once and holds motion D_006DC130 there. |
 | 0x71 | 113 | `Char_GoToDoorAndStartModel` | `Char_GoToDoorAndStartModelF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Written this way so it rebuilds the original exactly; the game plays the same. |
 | 0x72 | 114 | `Char_GoToDoorAndStartModel` | `Char_GoToDoorAndStartModelF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Written this way so it rebuilds the original exactly; the game plays the same. |
 | 0x73 | 115 | `Char_GoToDoorAndStartModel` | `Char_GoToDoorAndStartModelF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Written this way so it rebuilds the original exactly; the game plays the same. |
-| 0x74 | 116 | `Char_PlayAction2DMotion` | `func_00606390` | File 1: Plays the motion D_006DC170 of action 0x2D and stays in it. File 2: Plays the looping motion of action 0x2D and ticks its animation. |
+| 0x74 | 116 | `Char_HoldStep74Pose` | `func_00606390` | File 1: Plays the motion D_006DC170 of action 0x2D and stays in it. File 2: Plays the looping motion of action 0x2D and ticks its animation. |
 | 0x75 | 117 | `Char_SteerWhileTurningInPlace` | same | Turns the actor by its turn speed, one way in step 0x75 and the other in step 0x76, while it holds motion 0x2DE; goes to action 1 step 0x74 when the motion set changes. |
 | 0x76 | 118 | `Char_SteerWhileTurningInPlace` | same | Turns the actor by its turn speed, one way in step 0x75 and the other in step 0x76, while it holds motion 0x2DE; goes to action 1 step 0x74 when the motion set changes. |
 | 0x77 | 119 | `steer_states77_78_79` | same | Steps 0x77 to 0x79 of action 1: holds the moving motion D_006DC188 going straight on (0x77) or turning one way or the other (0x78, 0x79); interrupted, it goes to step 0x74. |
@@ -570,7 +570,7 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0x81 | 129 | `initialize_visual31_and_loop` | `func_00607050` | File 1: Plays the motion D_006DC1D8 of action 0x31 and stays in it. File 2: Plays the looping motion of action 0x31 and ticks its animation. |
 | 0x82 | 130 | `play_side_motion_and_classify_collision` | `Char_EdgeSideways` | File 1: Moves sideways (step 0x82 to one side, others to the other) without a shadow; what the probe to that side finds stops the movement or sends o on to step 0x80. File 2: Normal action, step 0x82 and its twin: the character moves sideways, one way or the other, with no shadow. |
 | 0x83 | 131 | `play_side_motion_and_classify_collision` | `Char_EdgeSideways` | File 1: Moves sideways (step 0x82 to one side, others to the other) without a shadow; what the probe to that side finds stops the movement or sends o on to step 0x80. File 2: Normal action, step 0x82 and its twin: the character moves sideways, one way or the other, with no shadow. |
-| 0x84 | 132 | `Char_StepStand` | `func_0055DD90` | File 1: Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. File 2: Action 0x30 with motion D_007179C0: plays it with all five move flags, status bit 0x2000 and flag 0x40, no shadow and no hits, then finishes the player's interaction job (func_00590380) and stands. |
+| 0x84 | 132 | `Char_StepStand` | `Player_InteractionMotionC` | File 1: Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. File 2: Action 0x30 with motion D_007179C0: plays it with all five move flags, status bit 0x2000 and flag 0x40, no shadow and no hits, then finishes the player's interaction job (InteractionJob_FinishForPlayerF2) and stands. |
 | 0x85 | 133 | `Char_StepStand` | same | Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. |
 | 0x86 | 134 | `Char_StepStand` | same | Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. |
 | 0x87 | 135 | `Char_StepStand` | same | Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. |
@@ -629,15 +629,15 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0xBC | 188 | `Char_PlayMotionThenIdle1` | `Char_StepStand` | File 1: Plays the motion D_006D5938 of action 0x2A, then puts the actor back in action 1, standing (motion 0x2050). File 2: Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. |
 | 0xBD | 189 | `Char_PlayMotionThenIdle2` | `Char_StepStand` | File 1: As Char_PlayMotionThenIdle1, with the motion D_006D5940. File 2: Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. |
 | 0xBE | 190 | `Char_SlideIntoSpotThenEndAction` | same | A character walks to a spot, settles onto it while one animation plays, and at frame 130 of that animation goes on to another step. |
-| 0xBF | 191 | `Player_InteractionMotionA` | `f2_func_0055C520` | File 1: Plays the motion D_006D5958 of action 0x30, ends the player's job that waits for it and puts the actor back in action 1, standing (motion 0x2050); a pending motion change puts it back at once. File 2: Plays one motion of action 0x30 once, runs func_00590380 and returns the actor to its standing action and motion 0x2050; a motion change on the way ends it early. |
+| 0xBF | 191 | `Player_InteractionMotionA` | `f2_func_0055C520` | File 1: Plays the motion D_006D5958 of action 0x30, ends the player's job that waits for it and puts the actor back in action 1, standing (motion 0x2050); a pending motion change puts it back at once. File 2: Plays one motion of action 0x30 once, runs InteractionJob_FinishForPlayerF2 and returns the actor to its standing action and motion 0x2050; a motion change on the way ends it early. |
 | 0xC0 | 192 | `play_hidden_flag_action30` | same | Plays motion D_006D5960 without a shadow, then goes on to step 0xC8. |
-| 0xC1 | 193 | `Player_InteractionMotionB` | `func_0055C870` | File 1: As Player_InteractionMotionA, with the motion D_006D5968. File 2: Plays another motion of action 0x30 once, runs func_00590380 and returns the actor to its standing action and motion 0x2050; a motion change on the way ends it early. |
+| 0xC1 | 193 | `Player_InteractionMotionB` | `func_0055C870` | File 1: As Player_InteractionMotionA, with the motion D_006D5968. File 2: Plays another motion of action 0x30 once, runs InteractionJob_FinishForPlayerF2 and returns the actor to its standing action and motion 0x2050; a motion change on the way ends it early. |
 | 0xC2 | 194 | `Char_AlignAction30ToGoal` | same | Written this way so it rebuilds the original exactly; the game plays the same. |
 | 0xC3 | 195 | `Char_WaitByGoalThenTurnAway` | same | no C yet |
 | 0xC4 | 196 | `delay_action3d_motion` | same | Waits D_0023A7F8 frames, plays motion D_006D5980 without a shadow, completes the event job's request and stands. |
 | 0xC5 | 197 | `hold_action30_descriptor7092c8` | `func_0055D440` | File 1: Plays the motion D_006D5998 of action 0x30 and stays in it. File 2: Plays one motion of action 0x30 and ticks its animation. |
 | 0xC6 | 198 | `play_ba0_flagged_action30` | same | Plays motion D_006D5988 without a shadow, completes the event job's request and stands. |
-| 0xC7 | 199 | `play_ba0_ba4_flagged_action30` | `f2_func_0055D6D0` | File 1: Plays the motion D_006D59A0 of action 0x30, then puts the actor in action 1, substate 0xC8. File 2: play_ba0_ba4_flagged_action30's copy with its own motion (D_007179A0); it ends in action 1, substate 0xC8. |
+| 0xC7 | 199 | `play_ba0_ba4_flagged_action30` | `Char_StepFallIntoHarderCatch` | File 1: Plays the motion D_006D59A0 of action 0x30, then puts the actor in action 1, substate 0xC8. File 2: play_ba0_ba4_flagged_action30's copy with its own motion (D_007179A0); it ends in action 1, substate 0xC8. |
 | 0xC8 | 200 | `hold_action30_descriptor7092d8` | `func_0055D830` | File 1: Plays the motion D_006D59A8 of action 0x30 and stays in it. File 2: Plays another motion of action 0x30 and ticks its animation. |
 | 0xC9 | 201 | `play_ba0_ba4_flagged_action30_c5` | `play_ba0_ba4_flagged_action30` | File 1: As play_ba0_ba4_flagged_action30, with the motion D_006D59B0 and substate 0xC5. File 2: Plays the motion D_006D59A0 of action 0x30, then puts the actor in action 1, substate 0xC8. |
 | 0xCA | 202 | `Char_StepSinkToDeath` | `func_0055DA90` | A character sinks and dies. File 2: no C yet. |
@@ -646,8 +646,8 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0xCD | 205 | `initialize_numeric_action27_contact` | same | Plays the looping motion of action 0x27 and ticks its animation. |
 | 0xCE | 206 | `align_actor_to_saved_goal` | `Char_PlayQuarterTurnAtSpotF2` | File 1: Walks to a spot, plays a motion, turns a quarter turn with the next one and goes on to step 0xCD (steps 0xCE and 0xCF turn opposite ways). File 2: Normal action, steps 0xCE and 0xCF: a character walks to a spot, plays one animation, turns a quarter turn into a second one, and goes on to step 0xCD. |
 | 0xCF | 207 | `align_actor_to_saved_goal` | `Char_PlayQuarterTurnAtSpotF2` | File 1: Walks to a spot, plays a motion, turns a quarter turn with the next one and goes on to step 0xCD (steps 0xCE and 0xCF turn opposite ways). File 2: Normal action, steps 0xCE and 0xCF: a character walks to a spot, plays one animation, turns a quarter turn into a second one, and goes on to step 0xCD. |
-| 0xD0 | 208 | `Char_StepSideRoll` | same | Rolls to one side (substate 0xD0 or 0xD1); by what the probe finds there it rolls on, stops after one of two distances and enters that follow-up substate, or stays in place. |
-| 0xD1 | 209 | `Char_StepSideRoll` | same | Rolls to one side (substate 0xD0 or 0xD1); by what the probe finds there it rolls on, stops after one of two distances and enters that follow-up substate, or stays in place. |
+| 0xD0 | 208 | `Char_StepSideMove` | same | Rolls to one side (substate 0xD0 or 0xD1); by what the probe finds there it rolls on, stops after one of two distances and enters that follow-up substate, or stays in place. |
+| 0xD1 | 209 | `Char_StepSideMove` | same | Rolls to one side (substate 0xD0 or 0xD1); by what the probe finds there it rolls on, stops after one of two distances and enters that follow-up substate, or stays in place. |
 | 0xD2 | 210 | `play_d2_d3_recovery_motion` | same | Plays the motion of step 0xD2 or 0xD3, turns a quarter turn to that step's side and goes back to step 0xCD. |
 | 0xD3 | 211 | `play_d2_d3_recovery_motion` | same | Plays the motion of step 0xD2 or 0xD3, turns a quarter turn to that step's side and goes back to step 0xCD. |
 | 0xD4 | 212 | `play_d4_d5_two_motions` | same | Plays two motions one after the other (a pair each for steps 0xD4 and 0xD5), then holds still until told to stand up. |
@@ -663,7 +663,7 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0xDE | 222 | `play_descriptor2e3_turn_half_circle` | same | Plays the motion reference of descriptor 0x2E3, then turns the actor half a circle and switches to action 1 step 0x74. |
 | 0xDF | 223 | `Char_WalkToSpotThenHoldMotionWithFlag` | `func_0054E290` | Motion kind 0x10 at a spot: walks to it (unless within 40), slides into place on motion D_006D54D0, plays D_006D54E0 and holds it for 434 frames (217 at double speed), putting on player flag unkAD6 (below 0x200) for our player, then plays D_006D54F0 and stands. File 2: no C yet. |
 | 0xE0 | 224 | `delay_resource_release` | same | Waits 30 frames, then plays motion D_006DC148 with the top flag of the item in hand's object cleared and a sound at frame 16, and stands. |
-| 0xE1 | 225 | `Char_UseHandItemAtDoorSpot` | `func_006DEF70` | The last entry of the player's scripted action table: walks to the door spot (standPos, standHeading), plays motion D_0023B3E8 with the top flag of the item in hand's object set, then clears the flag and stands (motion 0x2050, action 1). File 2: no C yet. |
+| 0xE1 | 225 | `Char_StepDoorSpotItemHidden` | `func_006DEF70` | The last entry of the player's scripted action table: walks to the door spot (standPos, standHeading), plays motion D_0023B3E8 with the top flag of the item in hand's object set, then clears the flag and stands (motion 0x2050, action 1). File 2: no C yet. |
 
 ## Motion kinds
 
@@ -678,13 +678,13 @@ set them, which say which moves use them.
 | Value (hex) | Value | Name | Places that set it | Set by, for example | Tested by, for example |
 |---|---|---|---|---|---|
 | 0x00 | 0 | nothing special | 206 | `Char_StepSupportPartner`, `play_visual_42_then_return` | none found |
-| 0x01 | 1 | not named yet | 3 | `Char_StepWalk`, `Partner_SetActionForMoveStep2` | none found |
+| 0x01 | 1 | not named yet | 3 | `Char_StepWalk`, `Partner_SetOffScreenMotionKind` | none found |
 | 0x02 | 2 | not named yet | 2 | `actor_action_one_states_09_0a_0b` | `Player_SetStickButtons`, `Char_CheckObstacle` |
-| 0x03 | 3 | not named yet | 3 | `Char_StepRun`, `Partner_SetActionForMoveStep2` | `Dog_ChooseTargetAction` |
+| 0x03 | 3 | not named yet | 3 | `Char_StepRun`, `Partner_SetOffScreenMotionKind` | `Dog_ChooseTargetAction` |
 | 0x05 | 5 | not named yet | 1 | `Char_StepTurnRound` | none found |
 | 0x07 | 7 | not named yet | 5 | `Char_WalkOutThroughDoor`, `Char_WalkToSpotThenPlayThreeMotions` | none found |
 | 0x08 | 8 | not named yet | 10 | `Char_PlayAtPushBoxF2`, `Char_PushBoxWithSoundF2` | `func_00822520`, `Player_BecomeZombie`, `count_other_actors_in_motion_8` |
-| 0x09 | 9 | not named yet | 3 | `Char_AlignAndHoldForPickUpConfirm`, `Char_StartPickUp` | `run_single_actor_request_669340`, `ItemMenu_Run`, `draw_item_screen_item_model` |
+| 0x09 | 9 | not named yet | 3 | `Char_AlignAndHoldForPickUpConfirm`, `Char_StartPickUp` | `Partner_StepPickUpItem`, `ItemMenu_Run`, `draw_item_screen_item_model` |
 | 0x0A | 10 | busy at a door | 8 | `Char_StepDoorHit`, `Char_StepDoor` | `RoomCamera_UpdateOverride`, `Enemy_CanTargetPlayer`, `Enemy_CanTargetPlayerF2` |
 | 0x0B | 11 | 0xB, the code of these walk-to-a-spot moves | 12 | `Char_WalkToSpotThenPlayLongMotion`, `Char_WalkToSpotPlayLongMotionNoShadow` | none found |
 | 0x0D | 13 | not named yet | 6 | `Char_AlignAndHoldForPickUpConfirm`, `Player_DoorSlideOut` | none found |
@@ -692,7 +692,7 @@ set them, which say which moves use them.
 | 0x0F | 15 | not named yet | 3 | `Player_DoorPush`, `actor_action_one_step1e_motion_three` | none found |
 | 0x10 | 16 | not named yet | 2 | `Char_WalkToSpotThenHoldMotionWithFlag` | none found |
 | 0x11 | 17 | not named yet | 1 | `actor_action_one_step20_motion204d` | none found |
-| 0x12 | 18 | not named yet | 3 | `actor_action_one_states21_22_motion`, `Char_UseItemOnCharacter` | `run_single_reference_request_6694c0` |
+| 0x12 | 18 | not named yet | 3 | `actor_action_one_states21_22_motion`, `Char_UseItemOnCharacter` | `Partner_StepUseItemOnPlayer` |
 | 0x13 | 19 | not named yet | 2 | `actor_action_one_states21_22_motion` | none found |
 | 0x14 | 20 | not named yet | 1 | `Char_StepScriptedMotion` | none found |
 | 0x15 | 21 | not named yet | 2 | `admit_item_action_24_and_put_away_hand`, `actor_action_one_step25_completion` | `func_00822520`, `Partner_TakeOfferedItem`, `run_owned_item_reference_goal` |
@@ -700,13 +700,13 @@ set them, which say which moves use them.
 | 0x17 | 23 | not named yet | 3 | `Char_DrawItemForUse`, `Char_StartUseItem` | `Partner_StepUseItem` |
 | 0x18 | 24 | not named yet | 1 | `Char_HideAtAction1Step30` | none found |
 | 0x19 | 25 | not named yet | 1 | `actor_action_one_step31_motion2017` | none found |
-| 0x1A | 26 | not named yet | 15 | `Char_ClimbToDoorLevelThenPlayAction`, `Partner_SetActionForMoveStep2` | `select_position_node_query_mode`, `advance_single_actor_navigation`, `set_single_actor_navigation_destination` |
+| 0x1A | 26 | not named yet | 15 | `Char_ClimbToDoorLevelThenPlayAction`, `Partner_SetOffScreenMotionKind` | `select_position_node_query_mode`, `advance_single_actor_navigation`, `set_single_actor_navigation_destination` |
 | 0x1C | 28 | not named yet | 5 | `Char_DrawItemForUse`, `Char_StartCombineItems` | `Partner_StepCombineItem`, `ItemMenu_RunScreen` |
 | 0x1D | 29 | not named yet | 2 | `actor_action_one_step46_motion2018`, `func_005FABC0` | none found |
 | 0x1E | 30 | not named yet | 1 | `hold_visual1e_secondary_descriptor` | none found |
 | 0x1F | 31 | getting up | 1 | `Char_StepGetUp` | none found |
 | 0x20 | 32 | not named yet | 2 | `Char_PlayScriptedMotion`, `actor_action_one_states48_49_direct` | none found |
-| 0x21 | 33 | not named yet | 10 | `Player_DoorEnter`, `Player_DoorEnterQuick` | none found |
+| 0x21 | 33 | not named yet | 10 | `Player_StepIntoWater`, `Player_ClimbOutOfWater` | none found |
 | 0x22 | 34 | not named yet | 2 | `func_0064BDD0`, `Player_TurnLoopA` | none found |
 | 0x23 | 35 | not named yet | 1 | `actor_action_one_states53_54_55` | none found |
 | 0x24 | 36 | not named yet | 2 | `func_0064BF20`, `Player_TurnLoopB` | none found |
@@ -716,7 +716,7 @@ set them, which say which moves use them.
 | 0x28 | 40 | not named yet | 2 | `Char_FallDownLieAndGetUp` | `Player_RoomStartOwn` |
 | 0x29 | 41 | not named yet | 2 | `Char_PlayConditionMotion`, `Player_ConditionChangeMotion` | none found |
 | 0x2A | 42 | not named yet | 5 | `Char_PlayMotion2AThenNext`, `Char_PlayHoldMotion1` | none found |
-| 0x2B | 43 | not named yet | 9 | `play_descriptor_2d6_with_task`, `align_actor_then_play_descriptor2d3` | `play_footstep_sound`, `run_partner_go_to_place_step`, `Npc_StartAction1StepE0From6D` |
+| 0x2B | 43 | not named yet | 9 | `play_descriptor_2d6_with_task`, `align_actor_then_play_descriptor2d3` | `play_footstep_sound`, `run_partner_go_to_place_step`, `Char_StartAction1StepE0From6D` |
 | 0x2C | 44 | not named yet | 2 | `Char_GoToDoorAndStartModelF2`, `Char_GoToDoorAndStartModel` | none found |
 | 0x2D | 45 | not named yet | 10 | `Char_SteerWhileTurningInPlace`, `play_descriptor_2dd_then_step_74` | none found |
 | 0x2E | 46 | not named yet | 2 | `steer_states77_78_79` | none found |
@@ -739,7 +739,7 @@ set them, which say which moves use them.
 | 0x40 | 64 | not named yet | 4 | `Char_AlignWaitThenMoveF2`, `align_scripted_target_wait_then_move` | none found |
 | 0x41 | 65 | not named yet | 12 | `Char_PlayMotionAndHoldGunLevel`, `Char_StepTiltTurnF2` | `Player_UpdateVirus`, `Player_SetStickButtons`, `Char2_IsInMotion41` |
 | 0x42 | 66 | not named yet | 2 | `play_visual_42_then_return` | none found |
-| 0x43 | 67 | not named yet | 2 | `Char_UseHandItemAtDoorSpot` | `Map_IsBlocked` |
+| 0x43 | 67 | not named yet | 2 | `Char_StepDoorSpotItemHidden` | `Map_IsBlocked` |
 | 0x46 | 70 | not named yet | 0 | none found | `Player_UpdateVirus` |
 | 0x80 | 128 | not named yet | 19 | `Char_StepFire`, `Char_StepAimAtTarget` | `Partner_StepFireWeapon`, `Partner_HoldButton400UntilAction`, `Char_PlaceHandItem` |
 | 0x90 | 144 | being shoved or knocked over | 19 | `Char_StepSideDrop`, `Char_StepShoved` | none found |

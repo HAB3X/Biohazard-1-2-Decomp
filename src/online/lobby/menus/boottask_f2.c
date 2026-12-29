@@ -1,9 +1,7 @@
 /* FILE 2 ONLY | online > lobby > menus > boottask_f2.c */
 /* File 2's own functions (no File 1 twin) that compile from the C of File 1 functions in
    src/engine/starting_up/boottask.c, renamed and pointed at File 2's own callees and data. The
-   declarations and notes below are that file's.
-   Games: File 2 only.
-   Versions: Japanese. */
+   declarations and notes below are that file's. */
 #include "task.h"
 #include "common.h"
 #include "netwk_f2.h"
@@ -29,10 +27,7 @@ s32 CnfWork_Start(s32);
 
 /* NetTask_WaitThenStartOnline: the task that runs the network settings screens. Step 0 waits a moment and gets the
    online side ready (Lobby_WaitThenStartOnline); step 1 then runs every frame (NetTask_Frame). In: t, the task.
-   No call to it and no table naming it was found in the code; it is a task, started by its address.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   No call to it and no table naming it was found in the code; it is a task, started by its address. */
 void NetTask_WaitThenStartOnline(Task *t) {
     switch (t->step) {
     case 0:
@@ -46,10 +41,7 @@ void NetTask_WaitThenStartOnline(Task *t) {
 
 /* NetTask_ConnectAndRun: the task that runs the online lobby. Step 0 connects (BootTask_Connect); step 1 then runs
    the lobby every frame (Lobby_RunTaskFrame). In: t, the task.
-   No call to it and no table naming it was found in the code; it is a task, started by its address.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   No call to it and no table naming it was found in the code; it is a task, started by its address. */
 void NetTask_ConnectAndRun(Task *t) {
     switch (t->step) {
     case 0:
@@ -68,11 +60,7 @@ void NetTask_ConnectAndRun(Task *t) {
    loads the lobby's letters, sets the network's mode (the first time only), opens the lobby's file of pictures and
    sounds, and leaves any earlier online session. Part 2 waits until the old connection is closed, then moves the
    task to its next step, stores two values for the network screens and sets the lobby's screens up.
-   Runs every frame of NetTask_ConnectAndRun's step 0, until the lobby is connected.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame of NetTask_ConnectAndRun's step 0, until the lobby is connected. */
 void BootTask_Connect(Task *t) {
     s32 r;
 
@@ -108,10 +96,7 @@ void BootTask_Connect(Task *t) {
     }
 }
 
-/* NetTask_Frame: one frame of the network settings screens: reads the USB keyboard, then runs the screens.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* NetTask_Frame: one frame of the network settings screens: reads the USB keyboard, then runs the screens. */
 void NetTask_Frame(Task *t) {
     kbdExecServer_flag_clear();
     kbdExecServer();

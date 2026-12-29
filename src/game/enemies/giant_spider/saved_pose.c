@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > enemies > giant spider > saved_pose.c */
-/* Online: can the giant spider slide to the pose another machine sent?
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Online: can the giant spider slide to the pose another machine sent? */
 #include "common.h"
 #include "thing.h"
 #include "enemy_ai.h"
@@ -15,10 +12,7 @@
 
    How the games differ: File 2 also refuses glides of 10 game units or less.
 
-   Runs online when another machine sends where the spider is.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs online when another machine sends where the spider is. */
 s32 GiantSpider_CheckSavedPose(Thing *t) {
     s32 ok = 0;
     f32 len;

@@ -4,8 +4,7 @@
    order follows the Digimon World 4 decomp's mpvinst.c; Outbreak's build has no IsDecodable hook.
    Words used here: the picture decoder (MPV) unpacks a movie's pictures; the MPEG-2 decoder (M2V) is the picture
    decoder's part for MPEG-2, the newer movie format.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 extern void (*mpvhook_fn_GetVersionStr)(void);
 extern void (*m2vapi_Init)(void);
@@ -51,9 +50,7 @@ void m2v_GetLinkFlg(void);
 /* Installs the MPEG-2 decoder: fills the picture decoder's table of 19 MPEG-2 jobs (start, stop, make a decoder, read
    a picture's headers and so on), putting in each place the MPEG-2 decoder's function for that job, and marks the
    table as filled. Runs once at start-up, from MPVM2V_Init, when the game gets its movie player ready.
-   Name: from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 void mpv_InstallHooks(void) {
     mpvhook_fn_GetVersionStr = M2V_GetVersionStr;
     m2vapi_Init = m2v_Init;

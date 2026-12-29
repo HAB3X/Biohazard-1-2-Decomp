@@ -5,8 +5,8 @@
    certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    des_encrypt2: DES rounds without the initial and final permutations, for triple DES.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAFBF0.c.
-   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words:
+   libraries/README.md. */
 
 #include "http/types_5.h"
 
@@ -37,9 +37,7 @@ extern const Tables *get_common_global(void);
 
 /* The 16 rounds of DES on one block without the opening and closing shuffles, for use inside triple DES.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called by des_encrypt3 and des_decrypt3.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by des_encrypt3 and des_decrypt3. */
 // src: PES6 src/overlays/https/func_00BAFBF0.c func_00BAFBF0
 void des_encrypt2(DES_LONG *data, const DES_LONG *ks, int enc) {
     register DES_LONG l, r, u, t;

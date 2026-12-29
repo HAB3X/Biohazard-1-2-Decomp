@@ -25,7 +25,7 @@ void Npc_WalkToRoomSpot(ActorF2 *a) {
     a->unk113C[1] = *(f32 *)(D_0074ED34 + off);
     a->unk113C[2] = *(f32 *)(D_0074ED38 + off);
     Npc_WalkTo((Npc *)a, a->unk113C);
-    ActorF2_EnterState(a, 1);
+    ActorF2_SetWay(a, 1);
     if (a->unkBB8 & 0x08000000) {
         a->unkFD3 = 0;
     }

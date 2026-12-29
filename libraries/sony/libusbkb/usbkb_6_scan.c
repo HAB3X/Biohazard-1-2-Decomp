@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/usbkb/usbkb_6.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. The record is in include/sdk/libusbkb.h.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libusbkb.h"
 
@@ -26,9 +25,7 @@ extern int cnv_keycode(int kb, unsigned char mods, unsigned char locks, int coun
    Step map: (1) keyboard gone? (2) raw mode: copy the keys without key repeat (they are still turned into characters
    by cnv_keycode); (3) check the repeat timer, which vblank_e_handler counts up each TV picture, and queue a
    repeated key when it is due; (4) no new report: hand out a queued key if there is one; (5) a new report: find the
-   newly pressed keys, start or stop the repeat, and remember the report.
-   Games: Both games; File 2 also has its own copy in usbkb_10_f2.c.
-   Versions: Japanese. */
+   newly pressed keys, start or stop the repeat, and remember the report. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_Read
 int SetResult_Read(void)  {
     unsigned char* raw = RDATA;

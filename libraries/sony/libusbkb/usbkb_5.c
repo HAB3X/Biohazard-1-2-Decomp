@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. The record and the request numbers are in
    include/sdk/libusbkb.h.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libusbkb.h"
 
@@ -18,9 +17,7 @@ extern int SetResult(void);
 /* Collects the answer to the request last sent to the keyboard driver. The game's keyboard set-up and reading call it
    after each request. In: `mode`, 0 to wait for the answer, 1 to check without waiting; `out`, where to put the
    request's result (SetResult copies the answer and gives it). Out: 0 when the answer was collected, 1 when it is not
-   in yet, -1 when the library is not started, -11 for a bad mode. Name: from Monster Hunter 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   in yet, -1 when the library is not started, -11 for a bad mode. Name: from Monster Hunter 2's decomp. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c sceUsbKbSync
 int sceUsbKbSync(int mode, int *out)  {
     if (semaid_rpc == -1) return -1;
@@ -45,9 +42,7 @@ int sceUsbKbSync(int mode, int *out)  {
 void iSignalSema(int);
 
 /* Runs when the keyboard driver has answered (the library hands it to sceSifCallRpc). Frees the library's lock, so the
-   answer can be collected and the next request sent. Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   answer can be collected and the next request sent. Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c rpccall_end
 void rpccall_end(void)  {
     iSignalSema(semaid_rpc);
@@ -61,9 +56,7 @@ extern void * const dat_0048AB00[6];
 
 /* Finishes the request that was last sent: runs the step that copies that kind of answer to where the game asked for
    it, then marks the library as having no request out. sceUsbKbSync calls it. Out: the step's result; 0 when there
-   was no request. Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   was no request. Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c SetResult
 int SetResult(void)  {
     int r = 0;
@@ -77,9 +70,7 @@ int SetResult(void)  {
 }
 
 /* Runs each time the TV finishes a picture (60 times a second; sceUsbKbInit sets it up). Moves on the key-repeat timer
-   of every keyboard that has a key held and repeat switched on. Out: 0. Name: from Monster Hunter's symbol table.
-   Games: Both games.
-   Versions: Japanese. */
+   of every keyboard that has a key held and repeat switched on. Out: 0. Name: from Monster Hunter's symbol table. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c vblank_e_handler
 int vblank_e_handler(void) {
     int i;

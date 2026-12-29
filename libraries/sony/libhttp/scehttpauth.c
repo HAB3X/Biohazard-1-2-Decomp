@@ -5,8 +5,7 @@
    that hold a server's login demands, and reading a site's realm (the name of the protected area).
    Words: MD5 is a standard sum that turns any data into a 16-byte "fingerprint"; hexadecimal is counting in sixteens,
    with 0-9 then a-f, so each byte is written as two digits.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the donor headers' and sources' names for these */
 #define MD5Init md5Init
@@ -19,9 +18,7 @@
 
 /* Writes a 16-byte MD5 fingerprint as 32 hexadecimal digits in small letters, the form web logins send. No end mark is
    added. In: `in`, the bytes; `out`, where to write.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpauth.c http_hex32
 void cvthex(const unsigned char *in, char *out) {
     unsigned int i;
@@ -46,9 +43,7 @@ extern char D_0071A730[];
    password, joined by colons. This is how the password is proved to the server without being sent.
    In: `au`, the login details; `out`, where to write the 32 hexadecimal digits. Out: 0, or -1 when a detail is
    missing.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpauth.c digest_ha1
 int digest_skey(struct sceHTTPDigest *au, char *out) {
     MD5_CTX ctx;
@@ -105,9 +100,7 @@ int digest_skey(struct sceHTTPDigest *au, char *out) {
 /* Writes the MD5 fingerprint of a block of data as 32 hexadecimal digits. A digest login can use it to vouch for the
    request's body. In: `data`, `len`, the data; `out`, where to write. Out: 0, or -1 when the data or the place to
    write is missing.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpauth.c http_md5_hex
 int digest_entity(const void *data, unsigned int len, char *out) {
     MD5_CTX ctx;
@@ -137,9 +130,7 @@ extern char D_0071A7C0[];
    In: `au`, the login details; `ha1`, the first half (from digest_skey); `ha2`, the body's fingerprint, for the
    variant that vouches for the body; `out`, where to write the 32 digits; `flags`, non-zero to leave the method's name
    out. Out: 0, or -1 when a detail is missing.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpauth.c digest_response
 int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, int flags) {
     MD5_CTX ctx;
@@ -217,9 +208,7 @@ int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, i
 
 /* Adds a copy of one set of login details to the end of a list. In: `list`, the list (0 to start one); `data`, the
    details. Out: the new entry, or 0 when memory ran out.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpauth.c http_append_auth
 struct sceHTTPAuthList *addlist(struct sceHTTPAuthList *list, const struct sceHTTPAuth *data) {
     struct sceHTTPAuthList *n;
@@ -244,9 +233,7 @@ struct sceHTTPAuthList *addlist(struct sceHTTPAuthList *list, const struct sceHT
    power of two (2, 4, 8 ... entries) that holds the items and the end mark. parse calls it for each detail of a
    server's login request. In: `list` (0 to start one); `item`. Out: the list, which may have moved, or 0 when memory
    ran out.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpauth.c http_ptr_array_add
 void **addvec(void **list, void *item) {
     void **p;
@@ -298,9 +285,7 @@ extern char D_0071A7C8[];
 /* Picks the realm (the name of the protected area, shown in a login prompt) out of the server's request for a login.
    The text must read: realm="some name". In: `str`, the text; `out`, where to put a copy of the name. Out: 0, or -1
    when the text does not have that form.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpauth.c parseb
 int parseb(char *str, char **out) {
     char *end;
@@ -398,9 +383,7 @@ extern char D_0071A828[];
 
 /* Finds the last place a character appears in a stretch of text, searching backwards. In: `s`, `e`, the stretch's
    first and last character; `c`, the character. Out: where it is, or 0.
-   Name: from open-bn, the published source of Sony's BB Navigator, which has the same function.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from open-bn, the published source of Sony's BB Navigator, which has the same function. */
 // src: OPENBN src/http/scehttpauth.c http_rfind
 static __inline__ char *http_rfind(char *s, char *e, int c) {
     for (; e >= s; e--) {
@@ -417,9 +400,7 @@ static __inline__ char *http_rfind(char *s, char *e, int c) {
    memory ran out (everything copied so far is freed).
    Step map: 1 start empty; 2 for each item, pick out its name; 3 read the value by name; 4 next item; 5 hand back the
    results.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpauth.c http_parse_digest_body (with the PS2 library's order of the first zeroings)
 int parse(char *p, char **realm_out, char **nonce_out, char **opaque_out, void ***domain_out, int *stale_out,
           int *algorithm_out, int *qop_out) {
@@ -668,9 +649,7 @@ extern char D_0071A848[];
 extern char D_0071A850[];
 
 /* Gives the value, 0 to 15, of a hexadecimal digit written with small letters, or -1 when the character is not one.
-   Name: from open-bn, the published source of Sony's BB Navigator, which has the same function.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from open-bn, the published source of Sony's BB Navigator, which has the same function. */
 static __inline__ int http_hexval(unsigned char c) {
     if (c >= '0' && c <= '9') {
         return c - '0';
@@ -686,9 +665,7 @@ static __inline__ int http_hexval(unsigned char c) {
    as name=value items with commas between.
    In: `p`, the text; then where to put each detail. Out: 0 when read, -1 when the text does not have the right form or
    memory ran out (everything copied so far is freed).
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpauth.c http_parse_authinfo_value
 int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out, int *nc_out, int *qop_out) {
     char *q, *semi, *t;
@@ -855,9 +832,7 @@ fail:
 }
 
 /* Frees a list of login requests received from a server, with every text each one holds. Out: 0.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPFreeAuthList
 int sceHTTPFreeAuthList(struct sceHTTPAuthList *node) {
     struct sceHTTPAuthList *next;
@@ -884,9 +859,7 @@ int sceHTTPFreeAuthList(struct sceHTTPAuthList *node) {
 
 /* Frees the record of what a server sent back after a login, with the texts it holds. Out: 0, or -1 when no record is
    given.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPFreeAuthInfo
 int sceHTTPFreeAuthInfo(struct sceHTTPAuthInfo *p) {
     if (p == 0) {

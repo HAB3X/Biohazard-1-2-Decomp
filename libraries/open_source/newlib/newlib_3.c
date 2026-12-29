@@ -4,18 +4,15 @@
    instructions; the bodies here are that assembly pasted into C, not C the compiler turned into it. The arguments
    are read from the registers they arrive in ($4 to $6).
    How the wide loops test 8 or 16 bytes at once: (x - 0x0101...) & ~x & 0x8080... is 0 only when no byte of x is 0.
-   From Dark Ages of the Rose's decomp (kira-502/dotr-decomp, CC0): src/sdk/newlib_3.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   From The Duelists of the Roses' decomp (kira-502/dotr-decomp, CC0): src/sdk/newlib_3.c.
+   The words these comments use are explained in libraries/README.md. */
 
 typedef int s32;
 typedef unsigned int u32;
 
 /* Finds the first character `c` in the text `s` (the C library's strchr), 16 or 8 bytes at a time when `s` is aligned
    for it. Out: where it is; 0 when there is none.
-   Name: the C library's own name, as Dark Ages of the Rose's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: the C library's own name, as The Duelists of the Roses' decomp has it. */
 /* match: pasted assembly. The makers wrote this function in assembly with the EE's 128-bit instructions (pcpyld, psubb,
    pnor and others), and the compiler has no C form for those. */
 // src: DOTR src/sdk/newlib_3.c strchr
@@ -142,9 +139,7 @@ char *strchr(char *s, s32 c) {
 
 /* Compares two texts (the C library's strcmp). Out: negative, 0 or positive as `a` comes before, equals or comes
    after `b`. It compares 16 or 8 bytes at a time while both texts are aligned for it.
-   Name: the C library's own name, as Dark Ages of the Rose's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: the C library's own name, as The Duelists of the Roses' decomp has it. */
 /* match: pasted assembly. The makers wrote this function in assembly with the EE's 128-bit instructions (pcpyld, psubb,
    pnor and others), and the compiler has no C form for those. */
 // src: DOTR src/sdk/newlib_3.c strcmp
@@ -256,9 +251,7 @@ s32 strcmp(const char *a, const char *b) {
    When both are 16-byte aligned, it first tests 16 bytes for the text's end with the wrong value (the flipped bytes,
    not the bytes themselves). Any plain letter among them then counts as the end, so such a text is copied byte by byte:
    slower, but the copy is right.
-   Name: the C library's own name, as Dark Ages of the Rose's decomp has it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: the C library's own name, as The Duelists of the Roses' decomp has it. */
 /* match: pasted assembly. The makers wrote this function in assembly with the EE's 128-bit instructions (pcpyld, psubb,
    pnor and others), and the compiler has no C form for those. */
 // src: DOTR src/sdk/newlib_3.c strncpy

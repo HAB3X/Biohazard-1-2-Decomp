@@ -17,7 +17,7 @@ typedef struct {
     u16 kind[4];        /* 0x18: each way's kind (1-13: doors and such; how the partner moves) */
     u8 unk20[4];
     u16 cost[4];        /* 0x24: each way's length */
-    u32 keys[4];        /* 0x2C: each way's four conditions (a byte each, on the room's ids) */
+    u32 keys[4];        /* 0x2C: each way's four conditions (a byte each, on the room's marks) */
     u8 unk3C[4];
 } SglPlace;
 
@@ -43,7 +43,7 @@ typedef struct {
     s32 *unk94;         /* 0x94 */
     s32 n;              /* 0x98: switches */
     SglSwitch *sw;      /* 0x9C */
-    u8 *ids;            /* 0xA0: per id, set by script_op_f1_set_room_mask_byte */
+    u8 *marks;          /* 0xA0: on (1) or off (0), switched by room script ops 0xF0 and 0xF1 */
 } SglRoom;              /* 0xA4 */
 
 /* A link between rooms: a place of one room (and variant) leading on (0xC bytes). */

@@ -1,7 +1,5 @@
 /* BOTH GAMES | game > not sorted yet > room_model_lift.c */
-/* The task that lifts a room model along a fixed curve of keys.
-   Games: Both games.
-   Versions: Japanese. */
+/* The task that lifts a room model along a fixed curve of keys. */
 
 #include "common.h"
 #include "ver.h"
@@ -31,11 +29,9 @@ void Model_ClearSlotFlag(u8 n);
 
 /* Adds rise to height (both in game units). Task_LiftRoomModelWithSound uses it every frame only so the rebuilt code
    adds the two in the original's order; the game plays the same without it.
-   Name: worked out from what it does.
+
    match: (kept this way to rebuild the original exactly) as a call, the model's height stays the first number of the
-   sum.
-   Games: Both games.
-   Versions: Japanese. */
+   sum. */
 static inline f32 Raised(f32 height, f32 rise) {
     return height + rise;
 }
@@ -48,15 +44,11 @@ static inline f32 Raised(f32 height, f32 rise) {
    proportion. Each frame the task moves on two 60ths at 30 frames a second (one at 60), so the lift takes the same time
    at either rate. It plays a sound from sound table 2 when it starts, and at the end it lets the model go where it
    stopped. Job_StepPairVerticalCurve (File 1) and Job_StartRoomModelLift (File 2) start it.
-   Name: worked out from what it does.
 
    How the games differ: File 1 plays sound 0xAA (170) and File 2 sound 3; File 2 also sets event flag 0x29 when it
    ends.
    match: (kept this way to rebuild the original exactly) a #pragma stops the compiler moving the end-of-path test out
-   of the loop, because the original reads it again on every pass.
-
-   Games: Both games.
-   Versions: Japanese. */
+   of the loop, because the original reads it again on every pass. */
 void Task_LiftRoomModelWithSound(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;

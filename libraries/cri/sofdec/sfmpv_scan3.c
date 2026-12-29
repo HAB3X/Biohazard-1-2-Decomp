@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan3.c */
 /* CRI Sofdec video: the sequence header in the seek record.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int MEM_Copy(void *dst, void *src, int n);
@@ -14,9 +13,7 @@ SfdRecVideo *sfmpv_GetHd(SfdPly *player);
    a unit of 1; a rate of 0x3FFFF (all of its 18 bits set) is "not given" and stored as 0. With no jump record, which
    neither game gives, it does nothing.
    Runs once, as a movie's first picture is read (sfmpv_FirstPicAtr).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetMpvHd
 void sfmpv_SetMpvHd(SfdPly *player, int bitRate, SfdSjChunk *chunk) {
     SfdRecVideo *picture;
@@ -49,9 +46,7 @@ void sfmpv_SetMpvHd(SfdPly *player, int bitRate, SfdSjChunk *chunk) {
 /* Gives the picture part of the jump record; none when there is no jump record, or once another file has been joined
    on.
    Runs as a movie's first picture is read and after a jump (sfmpv_SetMpvHd, sfmpv_ReprocessShc).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpv.c sfmpv_GetHd
 SfdRecVideo *sfmpv_GetHd(SfdPly *player) {
     SfdRec *work = player->see.rec;

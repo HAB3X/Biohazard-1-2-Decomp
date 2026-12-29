@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > coll_triangle_counts_f1_decls.h */
+/* FILE 1 ONLY | include > coll_triangle_counts_f1_decls.h */
 #ifndef COLL_TRIANGLE_COUNTS_F1_DECLS_H
 #define COLL_TRIANGLE_COUNTS_F1_DECLS_H
 
@@ -8,8 +8,8 @@
 typedef struct {
     u32 unk0;           /* cell width */
     u32 unk4;           /* cell depth */
-    u32 ny;             /* 0x08: cells along x */
-    u32 nx;             /* 0x0C: cells along z */
+    u32 cellsX;         /* 0x08: cells along x */
+    u32 cellsZ;         /* 0x0C: cells along z */
     u32 unk10;          /* origin x */
     u32 unk14;          /* origin z */
     s32 **cells;        /* 0x18 */

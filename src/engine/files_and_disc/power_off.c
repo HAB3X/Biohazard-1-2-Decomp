@@ -7,10 +7,7 @@
    driver's own bay-off (HDIOC_DEV9OFF), 0x4807 ask the HDD's state (HDIOC_STATUS).
 
    How the games differ: File 2 first asks whether the HDD driver is loaded and how the HDD is, and switches the console
-   off with a drive command (0x4323) where File 1 calls sceCdPowerOff.
-
-   Games: Both games.
-   Versions: Japanese. */
+   off with a drive command (0x4323) where File 1 calls sceCdPowerOff. */
 #include "sce.h"
 #include "kernel.h"
 #include "engine_movies_decls.h"
@@ -40,9 +37,7 @@ void *sceCdPOffCallback(void (*func)(void *), void *data);
 /* Sets up the safe power-off: makes the semaphore (a signal one thread waits on and another gives), starts
    PowerOffThread waiting on it, and asks the CD/DVD library to call PowerOffHandler when the power button is pressed.
    Runs once at start-up, when the HDD drivers are loaded (set_up_hdd_driver_stack).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 void ps2HddPowerOffSet(void) {
     struct SemaParam sp;
     struct ThreadParam tp;
@@ -76,7 +71,7 @@ extern s32 gPowerOffRequested;
    HDD's files (unless the HDD reports state 3, no HDD there), switches the expansion bay off and switches the console
    off. It never returns.
    Name: from Monster Hunter 1's symbols.
-   Games: Both games.
+
    Versions: Japanese; File 1's USA releases only. */
 void PowerOffThread(void *sema) {
     WaitSema((s32)sema);
@@ -120,9 +115,7 @@ void PowerOffThread(void *sema) {
 #else
 /* File 1's power-off thread. It waits until the power button is pressed, then stops the movie and its sound, closes the
    HDD's files, switches the expansion bay off and switches the console off. It never returns.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese; not in the USA releases. */
+   Name: from Monster Hunter 1's symbols. */
 void PowerOffThread(void *sema) {
     WaitSema((s32)sema);
     /* Woken: stop any movie and its sound, close every file on the HDD, and switch the bay off (repeated until it
@@ -144,19 +137,14 @@ void PowerOffThread(void *sema) {
 #endif
 
 /* Wakes the power-off thread; the CD/DVD library calls it when the player presses the power button.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's symbols. */
 void PowerOffHandler(void *sema) {
     iSignalSema((s32)sema);
 }
 
 /* Takes the safe power-off down again before the game leaves for the disc's network settings program
    (yn_scecom_reboot): stops the library's call, ends the thread and its semaphore, closes the HDD's files and
-   switches the expansion bay off.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   switches the expansion bay off. */
 void end_power_off_thread(void) {
     if (gPowerOffThread >= 0) {
         sceCdPOffCallback(NULL, NULL);

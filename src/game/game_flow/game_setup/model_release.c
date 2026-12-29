@@ -1,7 +1,5 @@
 /* BOTH GAMES | game > game flow > game setup > model_release.c */
-/* Giving back memory when a room is left: the room's models, the NPC models and the model and texture caches.
-   Games: Both games.
-   Versions: Japanese. */
+/* Giving back memory when a room is left: the room's models, the NPC models and the model and texture caches. */
 
 #include "common.h"
 #include "game_setup.h"
@@ -42,10 +40,7 @@ extern u8 D_0039A3D0[];
 extern u8 D_0070E4D0[];
 
 /* Frees the room's model and the model of its objects (D_004700F0 and D_0038E774), then the room's loaded pieces (those
-   filed under the numbers 0x1800 to 0x1FFF), as the players leave a room (Room_ClearForLeaving).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   filed under the numbers 0x1800 to 0x1FFF), as the players leave a room (Room_ClearForLeaving). */
 void Room_ReleaseModels(void) {
     release_model_parts_keep_motion(D_004700F0);
     release_model_parts_keep_motion(D_0038E774);
@@ -56,10 +51,7 @@ void Room_ReleaseModels(void) {
    model caches, then packs memory. keepOne 0 clears the wider set of cached models (func_005BB110 mode 4: groups 1 and
    4), else group 1 only (mode 1). Runs as
    the players leave a room (Room_ClearForLeaving) and before the next message's (cutscene's) data loads
-   (Msg_ReleaseForNext).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (Msg_ReleaseForNext). */
 void Npcs_ReleaseModels(s32 keepOne) {
     Npc *npc = gNpcPool;
     s32 i;
@@ -93,9 +85,7 @@ void Npcs_ReleaseModels(s32 keepOne) {
 /* Frees cached models and pictures (textures) by group, then packs memory: mode 1 frees group 1 (flags 1), mode 4
    groups 1 and 4 (flags 5), mode 2 groups 1, 2 and 4 (flags 7); modes 4 and 2 also free the enemy motions; other modes
    do nothing. Which models each group holds is not known yet. a is passed on to the two cache clears. Runs as a room is
-   left or a scene's caches are cleared.
-   Games: Both games.
-   Versions: Japanese. */
+   left or a scene's caches are cleared. */
 void func_005BB110(s32 mode, s32 a) {
     u8 flags;
 
@@ -123,10 +113,7 @@ void func_005BB110(s32 mode, s32 a) {
 /* Only when the debug setting D_0023BB98 ("debug checks") is 1: frees the room's model, the model of its objects and
    one more model (D_0039A3D0), the room's loaded pieces (0x1800 to 0x1FFF), packs memory and marks the loaded room's
    three numbers empty (0xFF, D_0070E4D0 to D_0070E4D2), so the next load reads the room again. Msg_LoadResources calls
-   it before a message's (cutscene's) resources load.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   it before a message's (cutscene's) resources load. */
 void Room_ReleaseSpecialModels(void) {
     if (D_0023BB98 == 1) {
         release_model_parts_keep_motion(D_004700F0);

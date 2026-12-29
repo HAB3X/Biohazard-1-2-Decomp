@@ -4,8 +4,7 @@
    methods over the X509 functions and the private keys, filled by SSLCERT_normal_setup through SSLCERT_set_field, and
    the trampolines that call them. A trampoline with an empty slot reports ERR_put_error(26, function, 14) and returns 0
    unless noted.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the donor headers' and sources' names for these */
 #define sslcert_methods D_00720430
@@ -61,7 +60,7 @@ typedef struct SSLCERT_METHOD_TABLE {
     void *store_ctx_set_error_fn;          /* 172 case49 X509_STORE_CTX_set_error */
     void *store_ctx_get_error_depth_fn;    /* 176 case50 X509_STORE_CTX_get_error_depth */
     void *store_ctx_get_current_cert_fn;   /* 180 case59 X509_STORE_CTX_get_current_cert */
-    void *reserved_28_fn;                  /* 184 case 28 (the switch has no case 28) */
+    void *reserved_28_fn;                  /* 184 case28; nothing in the game sets it */
     void *do_application_cb_fn;            /* 188 case29 static */
     void *do_verify_cb_fn;                 /* 192 case30 static */
     void *check_private_key_fn;            /* 196 case32 X509_check_private_key */
@@ -79,9 +78,7 @@ extern SSLCERT_METHOD_TABLE sslcert_methods;
 
 /* Clears the table of installed certificate readers, and the two switches (flag_a, flag_b) kept with it.
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. SSLCERT_normal_setup calls it
-   first, when the online code sets up its certificate readers.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   first, when the online code sets up its certificate readers. */
 // src: OPENBN ref/rcom-1.1.0/cert.c sslcert_set_clear
 void sslcert_set_clear() {
     memset(&sslcert_methods, 0, sizeof(sslcert_methods));
@@ -91,9 +88,7 @@ void sslcert_set_clear() {
 /* Sets one of the certificate part's two numbered switches: 0 sets flag_a, 1 sets flag_b. What they change is not
    known yet: nothing in our C reads them. Out: 1, or 0 for an unknown switch.
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. Who calls it: no C in the tree
-   yet.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   yet. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_set_flag
 int SSLCERT_set_flag(which, value)
 int which;
@@ -116,9 +111,7 @@ int value;
 
 /* Gives one of the certificate part's two numbered switches (0: flag_a, 1: flag_b); -1 for an unknown one.
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. Who calls it: no C in the tree
-   yet.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   yet. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_flag
 int SSLCERT_get_flag(which)
 int which;
@@ -139,9 +132,7 @@ int which;
 
 /* Gives the label of one part of a name in a certificate (which kind of part it is, such as country or
    organisation), in its packed form.
-   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. Out: 1 when read, 0 when not.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. Out: 1 when read, 0 when not. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_NAME_ENTRY_get_oid_info
 int SSLCERT_NAME_ENTRY_get_oid_info(entry, oid_type, oid_data, oid_len)
 X509_NAME_ENTRY *entry;
@@ -153,9 +144,7 @@ int *oid_len;
 }
 
 /* Gives the value of one part of a name in a certificate (the text itself, such as "JP").
-   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. Out: 1 when read, 0 when not.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. Out: 1 when read, 0 when not. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_NAME_ENTRY_get_data_info
 int SSLCERT_NAME_ENTRY_get_data_info(entry, val_type, val_data, val_len)
 X509_NAME_ENTRY *entry;

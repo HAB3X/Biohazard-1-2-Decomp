@@ -15,7 +15,7 @@ typedef struct CNET_SYS {
     s16 rcmd;                    /* 0x1274 (MH1 0xFE4) command of the last packet */
     u16 rcat;                    /* 0x1276 (MH1 0xFE6) category of the last packet */
     u16 rseq;                    /* 0x1278 (MH1 0xFE8) sequence of the last packet */
-    u16 rseq2;                   /* 0x127A (MH1 0xFEA) */
+    u16 rsize;                   /* 0x127A (MH1 0xFEA): the message's size (MH1's name: rseq2) */
     s8 rres;                     /* 0x127C (MH1 0xFEC) result byte */
     u8 _pad127D[0x1];
     u16 xfee;                    /* 0x127E (MH1 0xFEE) */
@@ -26,8 +26,8 @@ typedef struct CNET_SYS {
     s32 patch_cnt;               /* 0x1290 (MH1 0x1000) */
     s16 x1004;                   /* 0x1294 (MH1 0x1004) */
     u16 patch_x;                 /* 0x1296 (MH1 0x1006) */
-    s32 patch_ver;               /* 0x1298 (MH1 0x1008) patch information version */
-    s32 patch_size;              /* 0x129C (MH1 0x100C) */
+    s32 patch_size;               /* 0x1298 (MH1 0x1008): the patch's size in bytes (MH1's name: patch_ver) */
+    s32 patch_sum;              /* 0x129C (MH1 0x100C): its checksum (MH1's name: patch_size) */
     u8 _pad12A0[0x4];
     char patch_a[0x10];          /* 0x12A4 (MH1 0x1014) patch information string */
     char patch_b[8];             /* 0x12B4 (MH1 0x1024) patch information string 2 */

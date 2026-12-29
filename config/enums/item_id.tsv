@@ -2,7 +2,7 @@
 #: header item_id.h
 #: radix hex
 #: about Which number is which item: the number in ItemSlot.itemId and ItemInfo.id, and what ItemSlot_New and
-#: about Char_FindItemSlot take. Both games use the same ids. What proves a name: the game's own item label file gives
+#: about Char_FindItemSlot take. Both games use the same ids, but 0x13, 0x6C and 0x9D are another item in each. What proves a name: the game's own item label file gives
 #: about each id a label (File 1: itmsg.dat in ROMDATA.AFS; File 2: the last part of pit_comn.dat), and each scenario's
 #: about item table (item%03d.dat) uses the same ids. Ids from 10000 up are one scenario's own things and have no name here.
 #: field ItemSlot,ItemInfo itemId
@@ -34,13 +34,13 @@ value	name	games	confidence	evidence
 0x13	ITEM_MINE_DETECTOR	f2	proven	label files and item tables; group: Guns and sprays; File 2's meaning: File 1's label differs (its own row)
 0x13	ITEM_UNPLACED_GUN	f1	proven	label files and item tables; group: Guns and sprays; File 1's label file calls it a gun; no File 1 scenario places it
 0x14	ITEM_ROCKET_LAUNCHER	both	proven	label files and item tables; group: Guns and sprays
-0x17	ITEM_GRENADE_LAUNCHER_BURST	both	proven	label files and item tables; group: Guns and sprays; 0x17 to 0x1B: the inventory code turns each into its round,
-0x18	ITEM_GRENADE_LAUNCHER_FLAME	both	proven	label files and item tables; group: Guns and sprays; 0x101 to 0x105 (below)
+0x17	ITEM_GRENADE_LAUNCHER_BURST	both	proven	label files and item tables; group: Guns and sprays; 0x17 to 0x1B: the inventory code turns each into its round, 0x101 to 0x105
+0x18	ITEM_GRENADE_LAUNCHER_FLAME	both	proven	label files and item tables; group: Guns and sprays
 0x19	ITEM_GRENADE_LAUNCHER_ACID	both	proven	label files and item tables; group: Guns and sprays
 0x1A	ITEM_GRENADE_LAUNCHER_EXTINGUISHER	both	proven	label files and item tables; group: Guns and sprays; File 1 label only; not placed
 0x1B	ITEM_GRENADE_LAUNCHER_GAS	both	proven	label files and item tables; group: Guns and sprays; File 1 label only
-0x1C	ITEM_PESTICIDE_SPRAY	both	proven	label files and item tables; group: Guns and sprays; 0x1C and 0x1D: David's recipes make the flame spray from the
-0x1D	ITEM_FLAME_SPRAY	both	proven	label files and item tables; group: Guns and sprays; pesticide spray and keep its count
+0x1C	ITEM_PESTICIDE_SPRAY	both	proven	label files and item tables; group: Guns and sprays; David's recipes make the flame spray (0x1D) from it
+0x1D	ITEM_FLAME_SPRAY	both	proven	label files and item tables; group: Guns and sprays; made from the pesticide spray, whose count it keeps
 0x1E	ITEM_STUN_GUN	both	proven	label files and item tables; group: Guns and sprays; File 2 label only; recharged with a battery
 0x1F	ITEM_NAIL_GUN	both	proven	label files and item tables; group: Guns and sprays
 0x20	ITEM_AMPOULE_SHOOTER	both	proven	label files and item tables; group: Guns and sprays; takes Daylight

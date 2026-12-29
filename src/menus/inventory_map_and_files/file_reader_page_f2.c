@@ -7,10 +7,7 @@
 
 /* Draws the open file's text page: the title, the page counter, then the page body with its line breaks and the
    <c0> and <c1> colour tags, and the arrows for the neighbouring pages.
-   Runs when draw_file_reader_page calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when draw_file_reader_page calls it. */
 void FileReader_DrawTextPageF2(void) {
     char line[256];
     char text[256];
@@ -30,7 +27,7 @@ void FileReader_DrawTextPageF2(void) {
     s32 n;
     s32 tx;
 
-    base = D_0024B224;
+    base = gFileTexts;
     entry = gUiScreen->pages;
     for (i = 0; i < gUiScreen->page; i++) {
         entry++;

@@ -65,7 +65,7 @@ void Scissortail_WaitToPounce(Thing *t);
 void Scissortail_AppearWhenTargeted(Thing *t);
 void Scissortail_GetUpWhenTargeted(Thing *t);
 void Scissortail_RiseWhenTargeted(Thing *t);
-void Scissortail_WaitHiddenThenHold(Thing *t);
+void Scissortail_CrawlInWhenTargeted(Thing *t);
 void Scissortail_Respawn(Thing *t);
 void Scissortail_WakeUp(DrawObjFull *o);
 #else
@@ -73,8 +73,8 @@ void Scissortail_WakeUp(DrawObjFull *o);
 /* Actions. */
 void Scissortail_InitF2();
 void func_0062A270(Thing *t);
-void Boss_UpdateTable2(ActorD *a);
-void Boss_UpdateTable3(ActorD *a);
+void Scissortail_RunHurtActionF2(ActorD *a);
+void Scissortail_RunDyingAction(ActorD *a);
 void Actor_UpdateInvulnerable(ActorD *a);
 
 /* Movement. */

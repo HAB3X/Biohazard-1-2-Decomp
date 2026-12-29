@@ -1,5 +1,6 @@
 #ifndef LOBBY_GLOBALS_H
 #define LOBBY_GLOBALS_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 
 /*
  * sub_main globals the lobby used to read through raw address casts

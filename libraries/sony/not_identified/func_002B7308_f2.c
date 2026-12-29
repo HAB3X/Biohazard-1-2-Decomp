@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B7308.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define _reset_problem_patch func_00183180 /* File 2's lists still call it by its place in memory */
 typedef struct { char pad[0x28]; unsigned short f28; short p; unsigned short f2C; short p2; int f30; } A;
 typedef struct { int a, b, c, d; } M;
@@ -18,9 +17,7 @@ extern int func_00187860(int, M *); /* File 2's store_libmc2_device_geometry */
    at card start-up; the code only passes these numbers on. In: `x`, the card; `a`, the header. Out: that part's
    answer.
    Called by _sceMcFatGetInfo.
-   Name: from Syphon Filter's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002B7308.c _reset_problem_patch
 int _reset_problem_patch(int x, A *a) {
     M m;

@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_CRL_new: allocates a revocation list with one reference.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE1AE8.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -47,9 +46,7 @@ extern X509_CRL_INFO *X509_CRL_INFO_new();
 /* Makes an empty list of withdrawn certificates. Out: the record, or nothing with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by d2i_X509_CRL;
-   d2i_X509_CRL_bio passes it on to be called.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   d2i_X509_CRL_bio passes it on to be called. */
 // src: PES6 src/overlays/https/func_00BE1AE8.c func_00BE1AE8
 X509_CRL *X509_CRL_new() {
     X509_CRL *ret = (void *)0;

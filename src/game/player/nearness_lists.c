@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > nearness_lists.c */
 /* How far players, non-player characters (NPCs) and monsters are from each other, worked out anew every frame of
-   play. Monsters use these lists to pick the nearest player, and the game uses them to know who can see whom.
-
-   Games: Both games.
-   Versions: Japanese. */
+   play. Monsters use these lists to pick the nearest player, and the game uses them to know who can see whom. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,16 +16,13 @@
 #define BONE_POS(m, i) (*(Vec3 *)(((SkeletonModel *)(m))->bones[i] + 0x30))
 
 /* The point of a monster that sight lines are drawn to: one bone of its skeleton, whose number the monster keeps (in
-   its field unk551), or where it stands when its model has no bones (File 2 also when it has no model). Rel_UpdateAll
+   its field aimBone), or where it stands when its model has no bones (File 2 also when it has no model). Rel_UpdateAll
    uses it; the player sees nothing of it, but monsters and partners use the answers to see each other.
-   Name: worked out from what it does.
+
    Code note: match: (kept this way to rebuild the original exactly) the place is copied as a whole point (Vec3), not
    read through the monster's own position.
 
-   How the games differ: File 2 first checks that the monster has a model.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 first checks that the monster has a model. */
 static inline void get_enemy_target(Thing *t, Vec3 *out) {
 #ifdef VERSION_F2
     if (t->model == NULL) {
@@ -37,7 +31,7 @@ static inline void get_enemy_target(Thing *t, Vec3 *out) {
     }
 #endif
     if (((SkeletonModel *)t->model)->bones[0] != NULL) {
-        *out = BONE_POS(t->model, t->unk551);
+        *out = BONE_POS(t->model, t->aimBone);
     } else {
         *out = ((PlacedThing *)t)->pos;
     }
@@ -48,11 +42,7 @@ static inline void get_enemy_target(Thing *t, Vec3 *out) {
    read the results to choose whom to go after.
    Step map: 1 players from each other (offline only); 2 players from monsters; 3 NPCs from monsters; 4 players from
    NPCs. After steps 2 to 4 each one's list of the others in its room is sorted nearest first (0xFF ends a list).
-   Distances are in game units; directions are game angles across the floor (Geom_HeadingTo).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Distances are in game units; directions are game angles across the floor (Geom_HeadingTo). */
 void Rel_UpdateAll(void) {
     s32 count[68];
     f32 rows[68][68];
@@ -161,7 +151,7 @@ void Rel_UpdateAll(void) {
         }
     }
 
-    /* 4: players and NPCs; the direction kept is the difference of their headings (the field unk92, the turn about the
+    /* 4: players and NPCs; the direction kept is the difference of their headings (rot[1], the turn about the
        up-down line). Unlike steps 2 and 3, a row is counted only for a player in play. */
     nrows = 0;
     for (i = 0; i < 8; i++) {
@@ -179,7 +169,7 @@ void Rel_UpdateAll(void) {
                     d = gPlayerNpcRelations[i][j].dist = flvecCalcDistance(gPlayers[i].pos, gNpcPool[j].pos);
                     cols[count[i]][nrows] = d;
                     rows[nrows][count[i]] = d;
-                    gPlayerNpcRelations[i][j].angle = gPlayers[i].unk92 - gNpcPool[j].unk92;
+                    gPlayerNpcRelations[i][j].angle = gPlayers[i].rot[1] - gNpcPool[j].rot[1];
                     gPlayerNpcRelations[i][j].hidden = 0;
                     count[i]++;
                 }

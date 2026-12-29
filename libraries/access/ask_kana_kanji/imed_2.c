@@ -4,8 +4,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imed.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "capcom/types_4.h"
 
 #include "access/ime_types.h"
@@ -19,9 +18,7 @@ extern int kana_len;
 
 /* Gives the width of the typing line: 72 (0x48) half-width characters (the narrow forms; a kanji takes two).
    into_editing asks for it when the engine gets ready for a new text.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x0023F1B0
 int nwin_length() {
     return 0x48;
@@ -31,9 +28,7 @@ int nwin_length() {
    init_edit0 runs it when the engine gets ready for a new text, accepts a line, converts, or closes the dictionary.
    Each area has markers for where typing is, where the cursor is and where it ends; every marker goes back to the
    area's start.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x0023F1C0
 void init_roman(void) {
     kana_len = 0;

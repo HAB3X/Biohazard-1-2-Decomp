@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/X509_NAME_ENTRY_dup.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    DER: the plain binary layout of a certificate or key; d2i_ functions read it, i2d_ functions write it. Other words:
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 typedef struct X509_name_st X509_NAME;
 
@@ -19,9 +18,7 @@ extern X509_NAME *d2i_X509_NAME(X509_NAME **a, unsigned char **pp, long length);
 
 /* Copies a certificate name by packing and unpacking it.
    Name: from SSLeay's source (the free library SSL-C grew out of).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_NAME_dup_stack.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_NAME_dup_stack. */
 // src: PES6 src/overlays/https/X509_NAME_ENTRY_dup.c X509_NAME_ENTRY_dup
 X509_NAME *X509_NAME_dup(X509_NAME *name) {
     return (X509_NAME *)ASN1_dup((int (*)())i2d_X509_NAME, (char *(*)())d2i_X509_NAME, (char *)name);

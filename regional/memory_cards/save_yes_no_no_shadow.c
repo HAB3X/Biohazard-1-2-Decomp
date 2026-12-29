@@ -1,4 +1,4 @@
-/* US AND PAL FILE 2 | engine > memory cards > save_yes_no_no_shadow.c */
+/* US AND PAL FILE 2 | regional > memory cards > save_yes_no_no_shadow.c */
 /* The save screens' yes/no choice in text without a shadow. */
 #include "common.h"
 #include "options.h"

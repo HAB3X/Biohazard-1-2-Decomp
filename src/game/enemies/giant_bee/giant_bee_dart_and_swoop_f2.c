@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > enemies > giant bee > giant_bee_dart_and_swoop_f2.c */
 /* The giant bee (enemy type 6), File 2's own: its dart attack (action 2, step 0) and its move in a swoop.
-   File 1's copies are in giant_bee_dart_and_swoop_f1.c.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   File 1's copies are in giant_bee_dart_and_swoop_f1.c. */
 
 #include "common.h"
 #include "thing.h"
@@ -15,7 +12,7 @@
 #include "bee_tail.h"
 #include "enums/floor_kind.h"
 
-void Sound_StartFromBank(Thing *t, u8 id, s32 a);
+void Attack_StartFromList(Thing *t, u8 id, s32 a);
 void GiantBee_PlayMotionNoBlend(Thing *t, s32 motion, f32 start);
 void request_spatial_actor_sound_bank12(Thing *t, s32 id, s32 a);
 s16 S16_ClampAbs(s16 v, s16 limit);
@@ -26,17 +23,13 @@ s32 GiantBee_FindWallAhead(Thing *t, Vec3 *normalOut, Vec3 *pointOut, s16 yawOff
 
 /* Action 2, step 0: the bee's dart. It rises 2 game units a frame for 15 frames (half a second) while it turns to face
    its target (at most about 11 degrees a frame), takes aim (its aim motion, 0xB), then darts down and forward (25 game
-   units each a frame) with a buzz (sound 0x6D of its bank) for up to 10 frames (a third of a second). Its body can
+   units each a frame) with its sting (attack 0x6D of its list) for up to 10 frames (a third of a second). Its body can
    touch during the dart. When it touches someone it stings (its sting sound, 8); time up or a wall within 50 game units
    also ends the dart. It never goes below the floor. Then it turns half way round and flies on (GiantBee_FlyOn). With
    no target it does nothing.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
-   Pieces: 0 start; 1 rise and aim; 2 take aim; 3 dart; 4 pull out.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Pieces: 0 start; 1 rise and aim; 2 take aim; 3 dart; 4 pull out. */
 void GiantBee_DartAttackStep(Thing *t) {
     Vec3 normal;
     Vec3 point;
@@ -75,7 +68,7 @@ void GiantBee_DartAttackStep(Thing *t) {
                 *(Vec3 *)t->accel = v;
                 t->timer1 = 10;
                 t->contactFlags &= 0xFE; /* its body counts in hits and collision again */
-                Sound_StartFromBank(t, 0x6D, 1);
+                Attack_StartFromList(t, 0x6D, 1);
             }
             break;
         case 3:
@@ -116,11 +109,7 @@ void GiantBee_DartAttackStep(Thing *t) {
    turning round every 12 frames, and its forward speed grows each frame up to 40 game units a frame. Over a floor it
    never goes below the floor height.
 
-   When the game runs it: each frame of the swoop (GiantBee_SwoopAndBob). In: t, the bee. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   When the game runs it: each frame of the swoop (GiantBee_SwoopAndBob). In: t, the bee. Out: nothing. */
 void GiantBee_MoveInSwoop(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
     Vec3 d;

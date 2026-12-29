@@ -8,8 +8,7 @@
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
    - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
    - look-up table (hash table): a table that finds an entry fast through a number worked out from the entry (its
-     look-up number).
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+     look-up number). */
 
 /* crypto/lhash/lhash.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -98,9 +97,7 @@ LHASH_NODE **getrn();
    replaced, or nothing; nothing also when memory runs out (then `lh->error` is set).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c lh_insert
 #line 190
 
@@ -147,9 +144,7 @@ char *data;
    entries a slot on average (`down_load`, in 256ths). Out: the entry removed, or nothing when it was not there.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c lh_delete
 #line 231
 
@@ -186,12 +181,12 @@ char *data;
 
 /* Grows a look-up table by one slot (a slot holds a short list of the entries whose look-up numbers lead there). The
    slot being split gives the new slot the entries that now belong in it. When every slot of the current round has
-   been split, the slot list doubles in size (on no memory, `lh->error` is set and the table stays as it is).
+   been split, the slot list doubles in size.
+   @bug: when that gets no memory, the round starts again but the entries already moved to the new slots stay there,
+   where a look-up no longer finds them.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c expand
 #line 321
 
@@ -255,9 +250,7 @@ void contract();
    compare function). Out: that place; the look-up number goes in `rhash`.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c getrn
 LHASH_NODE **getrn(lh, data, rhash)
 LHASH *lh;

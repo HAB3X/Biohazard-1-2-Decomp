@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | menus > inventory map and files > map_screen_draw.c */
 /* GAME.BIN: draws the map screen (page 2 of the in-game menu). The screen is 640 by 448 pixels; map places are turned
-   into screen places by the map's zoom (magnify) around the screen's middle (320, 224).
-   Games: Both games.
-   Versions: Japanese. */
+   into screen places by the map's zoom (magnify) around the screen's middle (320, 224). */
 
 #include "common.h"
 #include "capcom/render_state.h"
@@ -93,17 +91,20 @@ extern s16 gMapLegendX[];               /* 0x6F2F90: the ten legend pieces' x in
             }                                                                               \
         }                                                                                   \
     }
+
+/* The width the room's name is centred in. */
+#ifdef VERSION_F1_PAL
+#define MAP_NAME_WIDTH 248
+#else
 #define MAP_NAME_WIDTH 208
+#endif
 
 /* Draws the map screen, every frame while it is up: the red cross lines through its middle, the floor shown with its
    doors, the position records' icons, the player's arrow (turned the way the character faces) when they are on that
    floor, the other players' marks, the buttons, and the names of the area, the floor and the room in the middle.
    Steps: the cross lines; the floor and its doors; the record icons; the player's arrow; the other players' marks;
    the button pictures (and the floor buttons and floor name when the map has more than one floor); the record icons
-     again on top; the area and room names; the border.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+     again on top; the area and room names; the border. */
 void Map_DrawScreen(void) {
     UiSprite ui;
     f32 at[3];

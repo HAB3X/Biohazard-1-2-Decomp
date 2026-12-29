@@ -1,11 +1,9 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_third_grab_f2.c */
-/* Zombie (File 2): what it does when it lets go after its third grab.
+/* Zombie (File 2): a step of a zombie at a door, and what it does when it lets go after its third grab.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Timers count game frames, 30 a second in normal play (gFrameStep turns a time in 60ths of a second into frames).
+   Distances are game units. */
 #include "common.h"
 #include "object.h"
 #include "thing.h"
@@ -26,10 +24,7 @@ void Enemy_EnterAction(Thing *t, s32 act,
    (Actor_StartDoorModelProgram) and starts its idle motion.
    Runs on the first frame of piece 7 of a door walk (action 7, Zombie_UseDoor, steps 0 and 3, Zombie_GoThroughDoor);
    you see the door begin to open in front of the zombie. The B marks it as the second of two near-copies: the other,
-   Zombie_StartDoorScript (zombie_door_f2.c), also sets its movement marks.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Enemy45_StartDoorOpening (zombie_door_f2.c), also sets its movement marks. */
 void Zombie_StartDoorScriptB(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->act[2]++; /* on to the next piece */
@@ -44,10 +39,7 @@ void Zombie_StartDoorScriptB(Thing *t) {
    character it held (moveFlags mark 0x20, MOVE_CARRIED, off), then lies for a while (action 1, step 36,
    Zombie_LieForAWhile) and clears enemy flag 0x2000 (not known yet; Zombie_ThrownOff sets it while it is thrown off).
    Runs every frame of pieces 4 and 5 of the third grab (action 2, Zombie_RunGrab, step 2, Zombie_ThirdGrab); you see
-   the zombie drop away from you.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the zombie drop away from you. */
 void Zombie_ThirdGrabRelease(Thing *t) {
     t->moveFlags &= 0xFFDF;
     if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {

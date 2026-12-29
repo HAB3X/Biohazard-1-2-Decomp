@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > effect_starters_f2_decls.h */
+/* FILE 2 ONLY | include > effect_starters_f2_decls.h */
 #ifndef EFFECT_STARTERS_F2_DECLS_H
 #define EFFECT_STARTERS_F2_DECLS_H
 

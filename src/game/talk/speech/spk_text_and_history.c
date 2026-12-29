@@ -1,8 +1,6 @@
 /* BOTH GAMES | game > talk > speech > spk_text_and_history.c */
 /* GAME.BIN: the timed text task (File 1), the talk resets, the idle-line history counters, and putting a text bank's
-   lines on screen or taking them off.
-   Games: Both games.
-   Versions: Japanese. */
+   lines on screen or taking them off. */
 
 #include "common.h"
 #include "ver.h"
@@ -75,7 +73,7 @@ typedef struct {
 
 extern DrawObjFull gPlayers[8];   /* the players */
 extern u8 D_00718B40[0x980];
-extern u8 D_0023BF78[2];
+extern s16 gSpeechQueued[2];
 extern s32 D_00718AC0[2][0x10];
 extern Work7194C0 gTalkWork;
 extern Pair16 D_00717B20[0x3E8];
@@ -88,13 +86,10 @@ void zero_scene_auxiliary_sixteen_record_pool(void);
    starts it as a task, which then runs every frame): waits delay frames, shows the line, keeps it up for timer
    frames (30 a second), then frees itself. It ends at once in two cases: the line is taken down (the game's "a
    line is up" mark, gGame.unk3A, read here as D_0048BF9A, is cleared, as a newer line does), or our player is busy
-   (gGame.unk1E, read here as D_0048BF7E, is set; the message-scene code clears it when a scene ends, and the
-   room scripts treat it as "our player cannot take a question").
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (gGame.unk1E, read here as gMapOpenPlayer, is set; the message-scene code clears it when a scene ends, and the
+   room scripts treat it as "our player cannot take a question"). */
 void Task_ShowTimedSpeechText(SpkTask *t) {
-    if (D_0048BF9A[0] == 0 || D_0048BF7E[0] != 0) {
+    if (D_0048BF9A[0] == 0 || gMapOpenPlayer[0] != 0) {
 #ifdef VERSION_F1_PAL
         remove_text_bank_messages(t->unkE, t->unk12);    /* SLES_515.89 names the bank, as File 2 does */
 #else
@@ -125,10 +120,7 @@ void Task_ShowTimedSpeechText(SpkTask *t) {
 }
 
 /* Clears all talk state when a session starts (Game_InitSession): the talk work gTalkWork, the speeches, the 32 idle
-   picks, the 1000-entry line history and each player's talk members.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   picks, the 1000-entry line history and each player's talk members. */
 void Talk_ResetTables(void) {
     s32 i;
     PlayerDB0 *p;
@@ -166,9 +158,7 @@ void Talk_ResetTables(void) {
 
 /* Talk_ResetTables without clearing gTalkWork: the speeches, idle picks, line history and each player's talk
    members. Called when the scenario's speech files are bound again (refresh_spk_spm_resource_tables).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void reset_scene_auxiliary_work_pools(void) {
     s32 i;
     PlayerDB0 *p;
@@ -203,17 +193,16 @@ void reset_scene_auxiliary_work_pools(void) {
     }
 }
 
-/* Clears the 16 speeches (D_00718B40) and both channels' queues. Called on a room change (GamePhase_ChangeRoom) and
-   by the talk resets.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+/* Clears the 16 speeches (D_00718B40), both channels' queues and the first channel's count. Called on a room change
+   (GamePhase_ChangeRoom) and by the talk resets.
+   Name: from a fan's label list. */
 void zero_scene_auxiliary_sixteen_record_pool(void) {
     s32 i;
     s32 j;
 
     memset(D_00718B40, 0, sizeof(D_00718B40));
-    memset(D_0023BF78, 0, sizeof(D_0023BF78));
+    /* @bug: clears only the first channel's count (2 bytes); Speech_UpdateAll sets both to 0 each frame it runs. */
+    memset(gSpeechQueued, 0, 2);
     for (i = 0; i < 2; i++) {
         for (j = 15; j >= 0; j--) {
             D_00718AC0[i][j] = 0;
@@ -223,18 +212,14 @@ void zero_scene_auxiliary_sixteen_record_pool(void) {
 
 /* Puts the idle line picked this frame (D_007195A4) in the kind-3 pick slot (D_00719590, gTalkWork's
    pickedByKind[3]) so it can be said. Talk_UpdateChar calls it for our own player.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void copy_spk_history_key_to_pending(void) {
     D_00719590[0] = D_007195A4[0];
 }
 
 /* Counts one more use (up to 9999) in the line history of the idle line in the kind-3 pick slot. Talk_ChooseSpeech
    calls it when an idle line is said, so the least-used lines come up first.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void increment_selected_spk_history_counter(void) {
     s16 *e = Talk_FindHistorySlot(D_00719590[0]);
 
@@ -248,9 +233,7 @@ void increment_selected_spk_history_counter(void) {
 
 /* Takes the lines of entry n of a text bank (mode as Text_DrawBankAndApplyFlags) off the screen, or (mode 2) the one
    interaction prompt n. The timed-text code calls it when a line ends or gives way.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void remove_text_bank_messages(s32 mode, s32 n) {
     u8 *pack;
     PackEntry *table;
@@ -282,9 +265,7 @@ void remove_text_bank_messages(s32 mode, s32 n) {
 /* Puts every line of entry d->n of a text bank (mode 0 or 1) on screen, each d->dy below the last, or (mode 2) the
    one interaction prompt; answers the entry's list of line places (NULL for mode 2). Text_DrawBankAndApplyFlags
    calls it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 *draw_text_bank_entries(TextDraw *d, s32 layer) {
     u8 *pack;
     PackEntry *table;

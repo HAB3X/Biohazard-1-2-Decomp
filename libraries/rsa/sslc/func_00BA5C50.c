@@ -7,8 +7,7 @@
    - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
      change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
    - DNAS: Sony's online check that the game disc is genuine, run when you go online.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 extern unsigned long bn_mul_add_words(unsigned long *rp, unsigned long *ap, int num, unsigned long w);
 
@@ -23,9 +22,7 @@ extern unsigned long bn_add_words(unsigned long *rp, unsigned long *ap, unsigned
    square is added. `tmp` is scratch room for 2 * `n` digits.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA5C50.c func_00BA5C50
 void bn_sqr_normal(unsigned long *r, unsigned long *a, int n, unsigned long *tmp) {
     int i;

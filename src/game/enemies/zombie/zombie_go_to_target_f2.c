@@ -14,10 +14,7 @@
    Zombie_GoToTargetNodeProbe in zombie_chase_and_grab_hold_f1.c.
 
    When the game runs them: every frame the zombie is in that piece. Distances are game units; angles 0x10000 a
-   full turn.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   full turn. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -26,14 +23,11 @@
 #include "vu0.h"
 
 
-/* Piece 1: the zombie steps up to 10 units a frame toward the route point (D_007267C8: 10 forward, stopping within
+/* Piece 1: the zombie steps 5 units a frame toward the route point (D_007267C8: 5 forward, stopping within
    10) while it turns, at most 0x400 (1/64 of a turn) a frame, to the heading kept at 0x9A; once it faces that way it
    starts motion 0x32 and goes on to the next piece. It ends the action when the target is gone or no longer has
    status bit 0x800. You see it walk up beside you.
-   Runs every frame it is in action 1, step 29 (Zombie_GoToTargetNode), piece 1.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 29 (Zombie_GoToTargetNode), piece 1. */
 void Zombie_GoToTargetWalkAndTurn(ActorF2 *a) {
     ActorF2 *target;
 
@@ -55,12 +49,9 @@ void Zombie_GoToTargetWalkAndTurn(ActorF2 *a) {
 }
 
 /* Piece 2: the zombie plays motion 0x32 out, keeping within 10 units of the route point, then starts motion 0x33 and
-   goes on to the next piece; its contact flags are all cleared but the first (contact stays as it was; piece 3 sets
-   it on). It ends the action when the target is gone or no longer has status bit 0x800.
-   Runs every frame it is in action 1, step 29 (Zombie_GoToTargetNode), piece 2.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   goes on to the next piece; its contact flags are all cleared but the first (contact stays as it was; piece 3 switches
+   it off). It ends the action when the target is gone or no longer has status bit 0x800.
+   Runs every frame it is in action 1, step 29 (Zombie_GoToTargetNode), piece 2. */
 void Zombie_GoToTargetPlayTurn(ActorF2 *a) {
     ActorF2 *target;
 
@@ -87,10 +78,7 @@ void Zombie_GoToTargetPlayTurn(ActorF2 *a) {
    and it starts motion 0x34 and goes on to the next piece. It ends the action when the target is gone or no longer
    has status bit 0x800. This piece calls move_actor_by_rotated_offset by its address name, func_00615DB0 (the
    symbol list puts move_actor_by_rotated_offset at 0x00615DB0): the same step toward the route point.
-   Runs every frame it is in action 1, step 29 (Zombie_GoToTargetNode), piece 3.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 1, step 29 (Zombie_GoToTargetNode), piece 3. */
 void Zombie_GoToTargetProbeAhead(ActorF2 *a) {
     Vec3 hit;
     Vec3 normal;

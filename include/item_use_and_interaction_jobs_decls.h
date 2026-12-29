@@ -22,7 +22,7 @@ void func_005426E0(Obj250L *e);
 void GiantSpider_AlignAndMove(Thing *a);
 void align_actor_up_and_build_matrix(Thing *a);
 void Scissortail_AlignToSurfaceAndMove(Thing *a);
-void Effect_UpdateBigBodySplashes();
+void Effect_UpdatePlayerSplashes();
 s32 Task_Free(void *p);
 s32 Char_CheckReload(DrawObjFull *o);
 void Char_RunAction(DrawObjFull *o);
@@ -43,7 +43,7 @@ extern u8 D_006DC3C8[];
 extern u8 D_006DC3D0[];
 s32 Char_MayBreakOffAction(DrawObjFull *o);
 s32 Char_StepAimCheck(DrawObjFull *o);
-s32 Npc_BreakOffAction4(DrawObjFull *o);
+s32 Char_StepAimCheckButton4(DrawObjFull *o);
 s32 Char_ItemStep8ZoneCheck(DrawObjFull *o);
 s32 Char_StartAction2Step1OnControl(DrawObjFull *o);
 s32 Char_ItemStep12ZoneCheck(DrawObjFull *o);
@@ -95,10 +95,10 @@ extern ItemActorRef D_003967EC[];
 
 Obj250L *Effect_AllocForId(s16 id);
 
-void create_delayed_sample_effect(Mat44 *basis, f32 *pos, u8 variant);
+void Effect_SpawnContact1(Mat44 *basis, f32 *pos, u8 variant);
 
 void Effect_SpawnBurst72To75();
 
-void Effect_SpawnSmokeCloudOnChar();
+void Effect_SpawnShockSparks();
 
 #endif

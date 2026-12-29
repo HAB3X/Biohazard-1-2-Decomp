@@ -45,7 +45,7 @@ typedef struct NetList {
 typedef struct NetBuffer {
     NetNode node;
     s32 sentTime;
-    s32 sequence;
+    s32 resendWait;     /* how long to wait for an answer, in milliseconds, before sending again */
     s32 firstSent;
     s32 deadline;
     s32 sendCount;
@@ -161,8 +161,8 @@ s32 NetBuffer_CreateInList(NetList *list, NetBuffer **out, u16 size, s32 kind);
 u8 *NetBuffer_Empty(NetBuffer *buffer);
 s32 NetBuffer_SentTime(NetBuffer *buffer);
 s32 NetBuffer_SetSentTime(NetBuffer *buffer, s32 time);
-s32 NetBuffer_Sequence(NetBuffer *buffer);
-s32 NetBuffer_SetSequence(NetBuffer *buffer, s32 sequence);
+s32 NetBuffer_ResendWait(NetBuffer *buffer);
+s32 NetBuffer_SetResendWait(NetBuffer *buffer, s32 wait);
 s32 NetBuffer_FirstSent(NetBuffer *buffer);
 s32 NetBuffer_SetFirstSent(NetBuffer *buffer, s32 time);
 s32 NetBuffer_Deadline(NetBuffer *buffer);

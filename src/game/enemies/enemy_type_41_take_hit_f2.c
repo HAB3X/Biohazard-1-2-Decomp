@@ -7,19 +7,16 @@
 
 /* Takes a hit: who did it, from which of eight sides, its effect and the damage. Goes to its death, a stagger or a hurt
    step, or just turns to who hit it. Returns 1.
-   Runs when Enemy41_Update calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy41_Update calls it. */
 s32 Enemy41_TakeHit(ActorF2 *o) {
     s16 ang[4];
     s32 r;
 
     Enemy_RollWaitByDifficulty((Thing *)o, o->unkC47);
     D_0024B2C0 = Enemy_FindAttacker(o);
-    o->unk11C = (s32)D_0024B2C0;
+    o->partner = D_0024B2C0;
     get_angles_between_characters(o, D_0024B2C0, ang);
-    o->unkB37 = (u16)((u32)(u16)(o->rot[1] - ang[1]) >> 13);
+    o->hitWhere = (u16)((u32)(u16)(o->rot[1] - ang[1]) >> 13);
     o->timer2 = 8 / gFrameStep;
     r = (s8)Enemy_ApplyHitDamage(o, D_0024B2C0, 1000);
     gHitEffects[o->hitKind](o, 0x29);
@@ -30,7 +27,7 @@ s32 Enemy41_TakeHit(ActorF2 *o) {
         o->act[1] = 3;
         o->act[2] = 0xFF;
         o->act[3] = 0;
-        o->unkC4C = 0;
+        o->knockDown = 0;
         o->noHitTimer = 0xFF;
         Enemy_SwitchTargetToAttacker(o, o->unkC41);
         break;
@@ -43,7 +40,7 @@ s32 Enemy41_TakeHit(ActorF2 *o) {
         if ((gEventFlags[2] & 0x200000) && !(gGlobalFlags[2] & 0x200000)) {
             o->act[1] = 1;
         } else {
-            if ((u8)func_00701F00(o) == 0) {
+            if ((u8)Enemy41_IsRunHere(o) == 0) {
                 return 1;
             }
             EvFlag_PutAsOurs(0x72, 1);
@@ -55,7 +52,7 @@ s32 Enemy41_TakeHit(ActorF2 *o) {
         case 1:
             Enemy_SwitchTargetToAttacker(o, o->unkC41);
             if (o->enemyFlags & 0x20) {
-                o->unkC54 = 0x58;
+                o->tellOthers = 0x58;
             }
             break;
         case 2:
@@ -66,7 +63,7 @@ s32 Enemy41_TakeHit(ActorF2 *o) {
             Enemy_SwitchTargetToAttacker(o, o->unkC41);
             break;
         }
-        if (D_0071A128[0] == o->unk1F2 && o->motionTracks >= 60.0f) {
+        if (D_0071A128[0] == o->motionId && o->motionFrame >= 60.0f) {
             o->rot[1] ^= -0x8000;
         }
         return 1;
@@ -75,19 +72,16 @@ s32 Enemy41_TakeHit(ActorF2 *o) {
 }
 
 /* Enemy41_TakeHit of the other copy, which sets one of two event flags when it dies, by its kind.
-   Runs when Enemy41_UpdateB calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy41_UpdateB calls it. */
 s32 Enemy41_TakeHitB(ActorF2 *o) {
     s16 ang[4];
     s32 r;
 
     Enemy_RollWaitByDifficulty((Thing *)o, o->unkC47);
     D_0024B2E8 = Enemy_FindAttacker(o);
-    o->unk11C = (s32)D_0024B2E8;
+    o->partner = D_0024B2E8;
     get_angles_between_characters(o, D_0024B2E8, ang);
-    o->unkB37 = (u16)((u32)(u16)(o->rot[1] - ang[1]) >> 13);
+    o->hitWhere = (u16)((u32)(u16)(o->rot[1] - ang[1]) >> 13);
     o->timer2 = 8 / gFrameStep;
     r = (s8)Enemy_ApplyHitDamage(o, D_0024B2E8, 1000);
     gHitEffects[o->hitKind](o, 0x29);
@@ -98,7 +92,7 @@ s32 Enemy41_TakeHitB(ActorF2 *o) {
         o->act[1] = 3;
         o->act[2] = 0xFF;
         o->act[3] = 0;
-        o->unkC4C = 0;
+        o->knockDown = 0;
         o->noHitTimer = 0xFF;
         Enemy_SwitchTargetToAttacker(o, o->unkC41);
         break;
@@ -127,7 +121,7 @@ s32 Enemy41_TakeHitB(ActorF2 *o) {
         case 1:
             Enemy_SwitchTargetToAttacker(o, o->unkC41);
             if (o->enemyFlags & 0x20) {
-                o->unkC54 = 0x58;
+                o->tellOthers = 0x58;
             }
             break;
         case 2:

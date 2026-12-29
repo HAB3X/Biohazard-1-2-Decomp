@@ -10,18 +10,15 @@
    kinds 2, 4, 5 and 6 act, kind 3 does nothing. The reaction is a door action (a row of the door-animation table the
    character then plays) and a spot to go to. Row 6 of the zones' touch table D_006D6D00, run when a character touches
    the zone.
-   While the character's move (what others see it doing) is 0x1A (set by the climb to a door's level; not named yet):
-   - kind 2, or a player at kind 6: nothing;
+   While the character's move (what others see it doing) is 0x1A (set by the climb to a door's level; not named yet): -
+   kind 2, or a player at kind 6: nothing;
    - kind 5: door action 0x10, kind 4: door action 0xF, for players and other characters alike; for a player this
-     machine controls, four values not named yet are also written (at the raw addresses 0x4912D5, 0x4912D7, 0x3137C0
-     and 0x3137C2), and a player gets its byte 0xABA set;
+   machine controls, the door, the kind of move (4), the next scenario and the next room are also written, and a player
+   gets its byte 0xABA set;
    - any other kind: door action 0xE, with the object's place as the spot (at the zone's height).
-   Otherwise (kind 4 does nothing): when the character faces the object (not away from it), it gets the spot in
-   front of the object and door action 0x16 (a player at kind 6), 0xD (kind 2) or 0xB (the rest).
-   It also keeps the object's facing and its model slot.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Otherwise (kind 4 does nothing): when the character faces the object (not away from it), it gets the spot in front of
+   the object and door action 0x16 (a player at kind 6), 0xD (kind 2) or 0xB (the rest).
+   It also keeps the object's facing and its model slot. */
 void Zone_StartReactionOnTouch(ReactionZone *z) {
     Vec3 away;
     Vec3 face;
@@ -51,28 +48,28 @@ void Zone_StartReactionOnTouch(ReactionZone *z) {
                 return;
             case 4:
                 if (is_locally_controlled_actor(who) != 0) {
-                    D_004912D5[0] = z->spot | 0x80;
-                    D_004912D7[0] = 4;
-                    D_003137C0[0] = gOptions.scenario;
-                    D_003137C2[0] = z->room;
+                    gGame.entryDoor = z->spot | 0x80;
+                    gGame.entryKind = 4;
+                    gOptions.nextScenario = gOptions.scenario;
+                    gOptions.nextRoom = z->room;
                 }
-                r->action = 0xF;
+                r->doorAction = 0xF;
                 r->atDoor = 1;
-                r->pending = 1;
+                r->doorPending = 1;
                 return;
             case 5:
                 if (is_locally_controlled_actor(who) != 0) {
-                    D_004912D5[0] = z->spot;
-                    D_004912D7[0] = 4;
-                    D_003137C0[0] = gOptions.scenario;
-                    D_003137C2[0] = z->room;
+                    gGame.entryDoor = z->spot;
+                    gGame.entryKind = 4;
+                    gOptions.nextScenario = gOptions.scenario;
+                    gOptions.nextRoom = z->room;
                 }
-                r->action = 0x10;
+                r->doorAction = 0x10;
                 r->atDoor = 1;
-                r->pending = 1;
+                r->doorPending = 1;
                 return;
             default:
-                r->action = 0xE;
+                r->doorAction = 0xE;
                 flvecCopy(r->to, &where);
                 r->to[1] = z->top;
                 break;
@@ -102,13 +99,13 @@ void Zone_StartReactionOnTouch(ReactionZone *z) {
             flvecCopy(r->to, &front);
             switch (z->kind) {
             case 2:
-                r->action = 0xD;
+                r->doorAction = 0xD;
                 break;
             case 6:
-                r->action = 0x16;
+                r->doorAction = 0x16;
                 break;
             default:
-                r->action = 0xB;
+                r->doorAction = 0xB;
                 break;
             }
         }
@@ -122,15 +119,15 @@ void Zone_StartReactionOnTouch(ReactionZone *z) {
             case 2:
                 return;
             case 4:
-                r->action = 0xF;
-                r->pending = 1;
+                r->doorAction = 0xF;
+                r->doorPending = 1;
                 return;
             case 5:
-                r->action = 0x10;
-                r->pending = 1;
+                r->doorAction = 0x10;
+                r->doorPending = 1;
                 return;
             default:
-                r->action = 0xE;
+                r->doorAction = 0xE;
                 flvecCopy(r->to, &where);
                 r->to[1] = z->top;
                 break;
@@ -153,23 +150,20 @@ void Zone_StartReactionOnTouch(ReactionZone *z) {
             }
             flvecCopy(r->to, &front);
             if (z->kind != 2) {
-                r->action = 0xB;
+                r->doorAction = 0xB;
             } else {
-                r->action = 0xD;
+                r->doorAction = 0xD;
             }
         }
         break;
     }
-    r->pending = 1;
+    r->doorPending = 1;
     r->heading = z->heading;
     r->slot = z->slot;
 }
 
 /* Shows the zone's line when a player comes in: one of two by a flag, the character's own, or the next one each time.
-   Runs as entry 5 of the table that Zone_RunKindCallback reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 5 of the table that Zone_RunKindCallback reads. */
 void Zone_ShowMessageOnEntryF2(MessageZoneF2 *z) {
     DrawObjFull *o = z->who;
     u16 msg;
@@ -257,8 +251,8 @@ void Zone_ShowMessageOnEntryF2(MessageZoneF2 *z) {
     } else {
         TimedText_ShowMode0WithPriority(msg, 0x3C, 4);
     }
-    if (z->snd != 0xFF) {
-        Camera_ForceRoomCamera(z->snd, z->arg);
+    if (z->camera != 0xFF) {
+        Camera_ForceRoomCamera(z->camera, z->cameraTime);
     }
     if (z->once != 0) {
         z->on = 0;

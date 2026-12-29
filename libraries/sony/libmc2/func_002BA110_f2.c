@@ -3,13 +3,12 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BA110.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define _sceMcFatChDir func_001860E0
 #define _sceMcFatSearchFile func_00184320
 extern int strcmp(const char *, const char *);
-extern void Libc_Strcpy(char *, char *) __asm__("strcpy");
-extern char *Libc_Strcat(char *, const char *) __asm__("strcat");
+extern void strcpy(char *, char *);
+extern char *strcat(char *, const char *);
 extern const char D_00229F78[];
 typedef struct { char cwd[0x898]; } MC2Port;
 extern MC2Port D_00277AD0[];
@@ -21,9 +20,7 @@ extern int _sceMcFatSearchFile(int, char *, unsigned short *, int *, int *);
    its full path (may be left out). Out: 0 when changed. 0x81010014 when the path is not a folder. Other codes from the
    search.
    The card worker runs it for the "change folder" job.
-   Name: Sony's, from Syphon Filter's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: Sony's, from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002BA110.c _sceMcFatChDir
 int _sceMcFatChDir(int idx, char *path, char *out) {
     unsigned short st[0x100];
@@ -36,9 +33,9 @@ int _sceMcFatChDir(int idx, char *path, char *out) {
     }
     /* Step 2. The top folder "/" needs no look-up: just remember it. */
     if (strcmp(name, D_00229F78) == 0) {
-        Libc_Strcpy(D_00277AD0[idx].cwd, name);
+        strcpy(D_00277AD0[idx].cwd, name);
         if (out) {
-            Libc_Strcpy(out, name);
+            strcpy(out, name);
         }
         return 0;
     }
@@ -55,10 +52,10 @@ int _sceMcFatChDir(int idx, char *path, char *out) {
         return 0x81010014;
     }
     /* Step 4. Remember it as the current folder, with a "/" on the end. */
-    Libc_Strcpy(D_00277AD0[idx].cwd, name);
-    Libc_Strcat(D_00277AD0[idx].cwd, D_00229F78);
+    strcpy(D_00277AD0[idx].cwd, name);
+    strcat(D_00277AD0[idx].cwd, D_00229F78);
     if (out) {
-        Libc_Strcpy(out, name);
+        strcpy(out, name);
     }
     return 0;
 }

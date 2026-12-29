@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > scissortail > step_tables_f2.c */
-/* The first table selects an action. The following tables select a step within that action.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The first table selects an action. The following tables select a step within that action. */
 #include "scissortail_steps.h"
 
 /* Actions. */
@@ -10,8 +7,8 @@ EnemyStep D_0071F660[6] = {
     Scissortail_InitF2,
     func_0062A270,
     Scissortail_RunAttackAction,
-    (EnemyStep)Boss_UpdateTable2,
-    (EnemyStep)Boss_UpdateTable3,
+    (EnemyStep)Scissortail_RunHurtActionF2,
+    (EnemyStep)Scissortail_RunDyingAction,
     (EnemyStep)Actor_UpdateInvulnerable,
 };
 

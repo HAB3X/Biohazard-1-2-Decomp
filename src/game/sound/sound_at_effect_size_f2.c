@@ -7,10 +7,7 @@
 
 /* Plays one of two sounds when an effect grows or shrinks past a size, in one of the three directions;
    Sound_StartEffectTasks starts it.
-   Sound_StartEffectTasks hands it on to be run.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Sound_StartEffectTasks hands it on to be run. */
 void Task_SoundAtEffectSize(SizeSoundTask *t) {
     EffectSize *e;
     Vec3 at;
@@ -82,10 +79,7 @@ void Task_SoundAtEffectSize(SizeSoundTask *t) {
 }
 
 /* Makes one of two sounds each time one of four sizes of an effect passes an edge, on its way up or down.
-   Sound_StartEffectTasks hands it on to be run.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Sound_StartEffectTasks hands it on to be run. */
 void Task_SoundWhenSizePasses(SizeSoundTask *t) {
     Obj250L *e;
     Vec3 at;

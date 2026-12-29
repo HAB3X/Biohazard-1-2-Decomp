@@ -31,10 +31,7 @@ static inline s32 EvFlag_IsSet(u32 n) {
 
 /* Asks a player who has item 0x2D1E whether to use it here, and for a yes uses it up and sets its flags; one without it
    is told what is missing.
-   Runs as entry 5 of the table that ScenarioTask_RunTypeHandlerA reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 5 of the table that ScenarioTask_RunTypeHandlerA reads. */
 void Job_AskToUseItemHere(Job *j) {
     DrawObjFull *me = &gPlayers[gGame.playerNo];
     s32 cam;
@@ -123,10 +120,7 @@ void Job_AskToUseItemHere(Job *j) {
 
 /* Asks the player in front of a camera, and for a yes sets its event flag with a sound.
    match: a step that is set to itself stands as the original has it.
-   Runs as entry 3 of the table that dispatch_guest_callback_category reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 3 of the table that dispatch_guest_callback_category reads. */
 void Job_AskThenSetFlag(Job *j) {
     TimedJobWork *w = (TimedJobWork *)j->args;
     s32 cam;

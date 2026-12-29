@@ -1,6 +1,5 @@
 /* Declarations for the C library: the standard names, record layouts and function lists that C programs share.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * sce/libc/reent.h
  *
@@ -84,9 +83,11 @@ typedef struct Reent {
     struct _Bigint **freelist;  /* 0x04C, Balloc's lists by k */
     int cvtlen;                 /* 0x050 */
     char *cvtbuf;               /* 0x054 */
-    unsigned int rand_next;     /* 0x058 */
+    unsigned int unused_rand;   /* 0x058 */
     char *strtok_last;          /* 0x05C */
-    char pad060[0x178];         /* 0x060 */
+    char pad060[0x48];          /* 0x060 */
+    unsigned long long rand_next; /* 0x0A8, the random numbers' seed */
+    char pad0B0[0x128];         /* 0x0B0 */
     Glue glue;                  /* 0x1D8 */
     Fil sf[3];                  /* 0x1E4 */
 } Reent;

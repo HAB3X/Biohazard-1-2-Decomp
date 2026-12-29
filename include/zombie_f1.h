@@ -2,6 +2,7 @@
 #ifndef ZOMBIE_F1_H
 #define ZOMBIE_F1_H
 
+#include "ver.h"
 #include "common.h"
 #include "thing.h"
 #include "enemy.h"
@@ -13,7 +14,7 @@
 
 
 typedef struct {
-    u8 pad0[3452];
+    u8 pad0[ENM(0xD7C)];
     u8 slopeStep;       /* 0xD7C: current slope idle variant (0 flat, 1 uphill, 2 downhill) */
 } ZombieInclineView;
 
@@ -24,21 +25,16 @@ typedef struct {
 } ZombieShortVec;
 
 typedef struct {
-    u8 pad0[0xBA0];
+    u8 pad0[ENM(0xBA0)];
     u32 targetFlags;
 } ZombieTargetFlagsView;
 
 typedef struct {
-    u8 pad0[0xD58];
+    u8 pad0[ENM(0xD58)];
     u8 scriptReset;     /* 0xD58 */
     u8 padD59[0xD7C - 0xD59];
     u8 slopeStep;       /* 0xD7C */
 } ZombieInitInclineView;
-
-typedef struct {
-    s16 waitIdx;
-    u8 pad2[0x5E];
-} EnemySetWaitRow;
 
 extern ZombieShortVec *D_0023AD48[2];
 extern f32 kTwoPi;
@@ -49,7 +45,6 @@ extern f32 gEnemySpeeds[][3];
 extern u32 gEventFlags[];
 extern s16 gZombieWaitTimes[]; /* frames a zombie waits or walks in, by its room record's row */
 extern EnemySet gEnemySets[];
-extern EnemySetWaitRow D_0071A06E[];
 
 void Actor_SetTrackRestartMarks(DrawObjFull *o);
 /* match: empty parameter list passes u8 link without pointer cast disagreement. */
@@ -88,8 +83,8 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 mask);
 
 void Zombie_ApproachDetourGoal(Thing *t);
 void Zombie_HoldSetOffset(Thing *t);
-void Zombie_StandUp(Thing *t);
-void Zombie_SwitchIdleByIncline(Thing *t);
+void Zombie_FallDownAfterHit(Thing *t);
+void Zombie_WalkBySlope(Thing *t);
 s32 Zombie_RunScriptOp(Thing *t);
 void Zombie_ChaseInHomeCircle(Thing *t);
 void Zombie_HoldDoorAndStepToSpot(Thing *t);

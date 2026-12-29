@@ -12,8 +12,7 @@
    - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
      vouches for it.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/asn1.h"
@@ -68,9 +67,7 @@ extern void X509_NAME_ENTRY_free(X509_NAME_ENTRY *a);
    none is given (or emptying the one given), and moves the read position past it. It also keeps a copy of the packed
    bytes with the name, for writing it out again unchanged. Out: the record, or nothing with an error noted.
    Name: from Monster Hunter 1's symbols (the library's own name).
-   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen. */
 // src: PES6 src/overlays/https/func_00B9FC88.c func_00B9FC88
 X509_NAME *d2i_X509_NAME(X509_NAME **a, unsigned char **pp, long length) {
     int set = 0;

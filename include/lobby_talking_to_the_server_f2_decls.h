@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > lobby_talking_to_the_server_f2_decls.h */
+/* FILE 2 ONLY | include > lobby_talking_to_the_server_f2_decls.h */
 #ifndef LOBBY_TALKING_TO_THE_SERVER_F2_DECLS_H
 #define LOBBY_TALKING_TO_THE_SERVER_F2_DECLS_H
 

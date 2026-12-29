@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > held_by_zombie.c */
 /* A character held by a zombie (action 5, step 1 in both games), from the front or from behind: bitten until it
-   breaks free, pushes the zombie off or falls to the floor, where it goes on.
-
-   Games: Both games.
-   Versions: Japanese. */
+   breaks free, pushes the zombie off or falls to the floor, where it goes on. */
 
 #include "grabbed.h"
 #include "held_by_zombie.h"
@@ -15,10 +12,7 @@
 #define FLOOR_MOTIONS VER(7, 5)     /* animations of gZombieFloorMotions for each motion set */
 
 /* Picks one of two numbers by whether the zombie holds the character from the front (`front`) or from behind
-   (`behind`, when act[3] is 1). Char_HeldByZombie uses it to pick each bite's hit kind and animation.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (`behind`, when act[3] is 1). Char_HeldByZombie uses it to pick each bite's hit kind and animation. */
 static inline u8 by_side(DrawObjFull *o, u8 front, u8 behind) {
     return o->act[3] ? behind : front;
 }
@@ -29,7 +23,6 @@ static inline u8 by_side(DrawObjFull *o, u8 front, u8 behind) {
    Runs every frame while the character is in action 5, step 1 (entry 1 of the tables the games run for a character
    held by an enemy, D_006DD850 and D_0071EA20); you see the zombie grab and bite. In: o, the character. Out:
    nothing. The holder is kept in unkB24.
-   Name: worked out from what it does.
 
    Pieces (act[2]; act[3] is 1 when held from behind):
      0        pairs with the zombie (grab kind GRAB_KIND_FRONT or GRAB_KIND_BEHIND) and faces it
@@ -50,16 +43,13 @@ static inline u8 by_side(DrawObjFull *o, u8 front, u8 behind) {
    Animations: gZombieFrontMotions or gZombieBehindMotions, six per motion set (motionGroup), by where this code uses
    them: 0 caught, 1 and 2 bitten, 3 breaking free, 4 pushing off, 5 falling; gZombieFloorMotions (7 per set in File
    1, 5 in File 2): 0 and 1 bitten, 2 getting away, 3 kicking off, 4 dying. Frames: 30 a second; a count halved under
-   gOptions.halfRate is given in sixtieths of a second.
-
-   Games: Both games.
-   Versions: Japanese. */
+   gOptions.halfRate is given in sixtieths of a second. */
 void Char_HeldByZombie(DrawObjFull *o) {
     Enemy *by = NULL;
     u8 step = o->act[2];
     s32 freed;
 
-    /* This frame: its animation moves it its own distance and (File 1) nothing can hit it (the frame's movement
+    /* This frame: its animation moves it its own distance and (File 1) nobody pushes it (the frame's movement
        marks, moveFlags). */
     o->moveFlags |= VER(0xC, 8);
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -286,7 +276,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
             by->grabAnswer = GRAB_DOWN;
         }
 #ifdef VERSION_F1
-        o->moveFlags |= 4; /* for this frame: nothing can hit it */
+        o->moveFlags |= 4; /* for this frame: nobody pushes it */
 #endif
         if (o->act[3] == 0) {
             Char_StartMotionRef(o, 0.0f, 0.0f, &gZombieFrontMotions[(u8)o->motionGroup * 6 + 5]);
@@ -296,7 +286,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
         break;
     case 31:
 #ifdef VERSION_F1
-        o->moveFlags |= 4; /* for this frame: nothing can hit it */
+        o->moveFlags |= 4; /* for this frame: nobody pushes it */
 #endif
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[2]++; /* on to the next piece */
@@ -358,8 +348,8 @@ void Char_HeldByZombie(DrawObjFull *o) {
             o->act[2] = 0xFF;
         }
         break;
-    /* Pieces 50 to 52: the dying animation; then a computer character starts dying (action 4, step 10) and a player
-       picks its end (Char_PickEndAction). */
+    /* Pieces 50 to 52: the dying animation; then a computer character starts dying (action 4, step 0, from piece 10)
+       and a player picks its end (Char_PickEndAction). */
     case 50:
         o->act[2]++; /* on to the next piece */
         Char_StartMotionRef(o, 0.0f, 0.0f, &gZombieFloorMotions[(u8)o->motionGroup * FLOOR_MOTIONS + 4]);
@@ -409,5 +399,6 @@ void Char_HeldByZombie(DrawObjFull *o) {
 /* The motion of kicking a zombie off. */
 MotRef gKickOffMotions[1] = { { { 0x20, 0, 304, 304 } } };
 
-/* When the zombie's bites hurt while it holds on: three rows, each ended by 0xFF. */
+/* Which animation each of the zombie's bites plays (0 the first, 1 the second): three rows, each a count, the bites and
+   0xFF. */
 u8 gZombieBiteOrder[24] = { 6, 0, 1, 0, 1, 0, 1, 0xFF, 6, 0, 1, 0, 1, 0, 1, 0xFF, 6, 0, 1, 0, 1, 0, 1, 0xFF };

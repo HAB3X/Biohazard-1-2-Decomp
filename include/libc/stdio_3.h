@@ -1,6 +1,5 @@
 /* Declarations for the C library: the standard names, record layouts and function lists that C programs share.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * sce/libc/stdio.h
  *
@@ -22,8 +21,8 @@ int sscanf(const char *str, const char *fmt, ...); /* definition in sce/ */
 int vfprintf();
 int vsprintf(char *out, const char *fmt, char *ap); /* definition in sce/; ap is the va_list, a char * on the EE */
 int fflush(struct Fil *fp);                               /* definition in sce/ */
-int fiprintf(void *fp, void *fmt, ...);                   /* definition in sce/ */
-int vfiprintf(char *fp, char *fmt0, void *ap);            /* definition in sce/ */
+int fiprintf(struct Fil *fp, const char *fmt, ...);       /* definition in sce/ */
+int vfiprintf(struct Fil *fp, const char *fmt0, char *ap); /* definition in sce/ */
 int fread(char *dst, int size, int count, struct Fil *s); /* definition in sce/ */
 int ungetc(int c, struct Fil *fp);                        /* definition in sce/ */
 

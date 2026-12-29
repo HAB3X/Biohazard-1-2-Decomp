@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > effects > effect_update_fog_flash_f1.c */
-/* Effects, File 1: a flash that lights the whole room and clears its fog for a moment.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Effects, File 1: a flash that lights the whole room and clears its fog for a moment. */
 
 #include "common.h"
 #include "effect.h"
@@ -28,11 +25,7 @@
         2   brighten for 10 frames: the extra light climbs to 60, 60, 40 (red, green, blue, out of 255) and the two fog
             distances (where the fog starts, and where it is full) move out to -10000 and 10000 game units, so no fog
             shows
-        3   ease back for 90 frames; then put the room's own light setting back and free the effect
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+        3   ease back for 90 frames; then put the room's own light setting back and free the effect */
 void Effect_UpdateFogFlash(Obj250L *e) {
     FogFlashEff *fe = (FogFlashEff *)e;
     Scene *s = &gSceneLights;

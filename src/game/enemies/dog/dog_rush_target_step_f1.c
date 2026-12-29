@@ -1,8 +1,5 @@
 /* FILE 1 ONLY | game > enemies > dog > dog_rush_target_step_f1.c */
-/* The dog, File 1: rushing at its target.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The dog, File 1: rushing at its target. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,11 +33,7 @@
         3  turn to the side until the target is within a sixteenth of a turn; then run again
         4  the about-turn animation; then face the other way and run again
         5  turn along a wall until its timer runs out; then run again
-   Every frame the dog looks at its target (Dog_UpdateHeadTrack).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Every frame the dog looks at its target (Dog_UpdateHeadTrack). */
 void Dog_RushTargetStep(Thing *enemy) {
     DogRushView *t = (DogRushView *)enemy;
     s16 turnStep;
@@ -58,7 +51,7 @@ void Dog_RushTargetStep(Thing *enemy) {
         }
         Dog_ChangeMotion((Thing *)t, 8, 0.0f);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-        t->seqByte = (u32)t->trackEndFrame;
+        t->runFrame = (u32)t->e.motionTracks[0].loopFrame; /* not read in File 1, which goes back to frame 30 */
         t->e.timer0 = 60 / gFrameStep;
         break;
     case 1:
@@ -97,7 +90,7 @@ void Dog_RushTargetStep(Thing *enemy) {
                     break;
                 }
                 t->e.act[2] = 5;
-                t->turnRate = turnStep;
+                t->e.turnStep = turnStep;
                 break;
             }
             if (t->e.targetAngle >= 0x6001 || t->e.targetAngle < -0x6000) {
@@ -115,7 +108,7 @@ void Dog_RushTargetStep(Thing *enemy) {
         }
         break;
     case 3:
-        t->e.rot[1] += t->turnRate;
+        t->e.rot[1] += t->e.turnStep;
         if (!(t->e.targetAngle >= 0x1000 || t->e.targetAngle <= -0x1000)) {
             t->e.act[2] = 1;
             Dog_ChangeMotion((Thing *)t, 8, 30.0f);
@@ -128,13 +121,13 @@ void Dog_RushTargetStep(Thing *enemy) {
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->e.speedRow].unk4) > 0) {
             t->e.act[2] = 1;
             t->e.rot[1] += -0x8000;
-            t->pushActive = 1;
+            t->e.skipRootMotion = 1;
             Dog_ChangeMotion((Thing *)t, 8, 30.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 5:
-        t->e.rot[1] += t->turnRate;
+        t->e.rot[1] += t->e.turnStep;
         if (--t->e.timer3 < 0) {
             t->e.act[2] = 1;
             Dog_ChangeMotion((Thing *)t, 8, 30.0f);

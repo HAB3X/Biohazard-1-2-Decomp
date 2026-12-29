@@ -39,16 +39,16 @@ typedef struct {
     s16 key;            /* 0x0E */
     s16 cue;            /* 0x10 */
     u8 unk12[0x20-0x12];
-    SwitchMatrix mtx;             /* 0x40 */
+    SwitchMatrix mtx;             /* 0x20 */
 } SwitchNow;
 
 /* The room, as far as its switches. */
 typedef struct {
     u8 unk0[0xB20];
-    SwitchMatrix rest[0x80];      /* 0xB40 */
+    SwitchMatrix rest[0x80];      /* 0xB20 */
     u8 unk2B20[0x2E80-0x2B20];
-    u8 slot[0x4F40-0x2E80];/* 0x2EA0 */
-    SwitchNow sw[16];          /* 0x4F80 */
+    u8 slot[0x4F40-0x2E80];/* 0x2E80 */
+    SwitchNow sw[16];          /* 0x4F40 */
 } SwitchTable;
 
 extern SwitchTable D_00470090;

@@ -3,6 +3,7 @@
 /* File 2's effects of a contact, some effects made at a spot, and a light that flickers and goes out. */
 
 #include "common.h"
+#include "effect.h"
 #include "effect_switches.h"
 #include "enums/actor_type.h"
 #include "contact_effects_and_flicker_f2.h"
@@ -23,9 +24,7 @@ static inline void Effect_SetBlastSize(BlastEffect *e, f32 size) {
 /* Makes the effect of a contact of kind `kind` (1 to 14) at a spot; none for two weapons when rule bit 1 is set and we
    play together.
    Runs when Effect_HitOnRandomBodyPart, Effect_StartContactEffect0, Enemy_ShowHitEffect and 1 more call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Effect_SpawnContactByKind(ActorF2 *o, Mat44 *m, f32 *pos, s32 kind) {
     Vec3 p;
     s32 n;
@@ -49,7 +48,7 @@ void Effect_SpawnContactByKind(ActorF2 *o, Mat44 *m, f32 *pos, s32 kind) {
         }
         break;
     case 3:
-        create_delayed_sample_effect(m, pos, 0);
+        Effect_SpawnContact1(m, pos, 0);
         break;
     case 4:
         Effect_SpawnStandard(m, pos, 0, 0x84, 0, EFFECT_FLAGS_STANDARD);
@@ -79,7 +78,7 @@ void Effect_SpawnContactByKind(ActorF2 *o, Mat44 *m, f32 *pos, s32 kind) {
         }
         break;
     case 13:
-        Effect_Spawn(m, pos, D_0071F585[0], 0x45, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateWithRandomPartAngle);
+        Effect_Spawn(m, pos, gEffectMasks[0x45], 0x45, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateWithRandomPartAngle);
         break;
     case 10:
         Effect_SpawnShockSparks(o, pos);
@@ -103,23 +102,20 @@ void Effect_SpawnContactByKind(ActorF2 *o, Mat44 *m, f32 *pos, s32 kind) {
 }
 
 /* Makes two effects at a spot and one that fades out on the floor before it, all as big as `size` says, with a sound.
-   Runs when Task_StartTableEffect, Effect_SpawnWithFloorMarkFullSize and Job_MakeFiveSplashes call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Task_StartTableEffect, Effect_SpawnWithFloorMarkFullSize and Job_MakeFiveSplashes call it. */
 void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, f32 size, s32 sound) {
-    Vec3 at = D_00719D20;
+    Vec3 at = gFloorMarkOffset;
     Mat44 m;
     u8 kind;
     BlastEffect *e;
 
     flmatInit(&m);
     Mtx_SetAngles(0, (s16)turn, 0, &m);
-    e = (BlastEffect *)Effect_Spawn(&m, pos, -1, 0x3C, 0, 0x1A193, Effect_UpdateSimple);
+    e = (BlastEffect *)Effect_Spawn(&m, pos, -1, 0x3C, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
     if (e != NULL) {
         Effect_SetBlastSize(e, size);
     }
-    e = (BlastEffect *)Effect_Spawn(&m, pos, -1, 0x3D, 0, 0x1A193, Effect_UpdateSimple);
+    e = (BlastEffect *)Effect_Spawn(&m, pos, -1, 0x3D, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
     if (e != NULL) {
         Effect_SetBlastSize(e, size);
     }
@@ -129,7 +125,7 @@ void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, f32 size, s32 sound) {
     at.y = pos[1];
     at.z += pos[2];
     at.y = Coll_GetFloorHeight(&at, &kind, 0xFF) + 1.0f;
-    e = (BlastEffect *)Effect_Spawn(&m, &at, -1, 0x3E, 0, 0x1A193, Effect_UpdateThenFadeOut);
+    e = (BlastEffect *)Effect_Spawn(&m, &at, -1, 0x3E, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateThenFadeOut);
     if (e != NULL) {
         e->timer0 = 10;
         e->timer3 = 900;
@@ -150,10 +146,7 @@ void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, f32 size, s32 sound) {
 
 /* Scatters the crow's feathers around it. When it is hit (FEATHERS_HIT) two to four fly out along its heading and slow
    down; in flight and when it pecks (the other kinds) one or two, or none, only fall. Each starts at a random place
-   about 51 units to either side of its middle.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   about 51 units to either side of its middle. */
 void Crow_SpawnFeathers(SpinSource *o, s32 kind) {
     Vec3 at;
     s32 n;
@@ -207,25 +200,23 @@ void Crow_SpawnFeathers(SpinSource *o, s32 kind) {
 }
 
 /* Makes a light flicker, fades it out and frees it.
-   Runs when func_005A7D30 and func_005A90B0 call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when func_005A7D30 and func_005A90B0 call it. */
 void Task_FlickerThenFadeLight(FlickerFadeTask *task) {
-    FlickerLightReach *l = task->light;
+    FlickerLightColor *l = task->light;
     f32 *from = task->from;
     f32 left;
 
     switch (task->state) {
     case 0:
         task->state++;
-        task->flickerTime = gOptions.halfRate ? 0x16 : 0x2C;
-        task->phase = gOptions.halfRate ? 0xF : 0x1E;
-        task->fadeLeft = gOptions.halfRate ? 0xA : 0x14;
+        task->flickerTime = gOptions.halfRate ? 22 : 44;
+        task->phase = gOptions.halfRate ? 15 : 30;
+        task->fadeLeft = gOptions.halfRate ? 10 : 20;
         task->fadeTime = task->fadeLeft;
+        /* fall through */
     case 1:
         if (--task->phase < 0) {
-            task->phase = gOptions.halfRate ? 0xF : 0x1E;
+            task->phase = gOptions.halfRate ? 15 : 30;
         }
         l->color[0] = D_0024915C + D_00249154 * func_343080(task->phase & 7);
         l->color[1] = D_00249160 + D_00249154 * func_343080(task->phase & 7);

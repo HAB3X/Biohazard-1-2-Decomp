@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > items > room items > render_or_enqueue_active_item.c */
-/* Drawing the items lying in the room and the ones characters carry.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Drawing the items lying in the room and the ones characters carry. */
 
 #include "common.h"
 #include "object.h"
@@ -39,7 +36,7 @@ extern DrawObjFull gPlayers[8];   /* the players */
 extern u8 D_003AEF74[];
 extern Vec3 D_006D5C00[];
 
-s8 Zone_IsNearCamera(f32 *pos, s8 range);
+s8 Camera_IsPointInRange(f32 *pos, s8 range);
 u32 ItemActor_GetTypeFlags(void *o, u32 mask);   /* game/items/room_items/room_items.c (an ItemObj) */
 s32 DrawCb_AddByCameraDistance();
 void RoomItem_DrawLit(void *e);
@@ -60,16 +57,12 @@ DrawObjFull *Npc_FindByModel(s32 n);   /* the characters after the four local pl
    - an item a character carries (flag 0x20000, "in a hand") is drawn in its holder's fade colour (drawing setting
      0x67, the colour a character fades to);
    - any other item is drawn as it is; when it is lit (flag 0x1000, set while it glints) the white light points along
-     one of the directions in the table D_006D5C00, picked by the item's own number at byte 0xE.
+     one of the directions in the table D_006D5C00, picked by which of the glint's four frames it is (byte 0xE).
    Then the scene's normal light is put back.
 
    How the games differ: File 1 draws a carried item when its holder is the player whose number is in the byte
    D_003AEF74[0] (not named yet) or is not near the camera, and always draws one held by a computer-run person; File 2
-   draws it only while its holder (player or computer-run person) is in use and drawn.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   draws it only while its holder (player or computer-run person) is in use and drawn. */
 void RoomItems_DrawAll(void) {
     Light l;
     Effect *e;
@@ -115,7 +108,7 @@ void RoomItems_DrawAll(void) {
             p = gRoomItems[e->owner].player - 1;
             if (p < 4) {
                 o = &gPlayers[p];
-                if (o->kind == D_003AEF74[0] || Zone_IsNearCamera(o->pos, 1) == 0) {
+                if (o->kind == D_003AEF74[0] || Camera_IsPointInRange(o->pos, 1) == 0) {
                     flSetRenderState(0x67, o->fadeColor);
                     e->draw(e);
                     flSetRenderState(0x67, -1);

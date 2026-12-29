@@ -7,8 +7,7 @@
    CRYPTO_new_ex_data: starts an object's extra data and runs the registered constructors.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB5098.c.
    Words: stack (sk_): SSL-C's growable list of pointers; extra data (ex_data): numbered places where the program using
-   the library can hang its own values on a record. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   the library can hang its own values on a record. Other words: libraries/README.md. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -17,9 +16,7 @@ extern char *CRYPTO_get_ex_data(CRYPTO_EX_DATA *ad, int idx);
 /* Starts a record's extra-data values, calling each slot's own starting function.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by BIO_set, X509_STORE_CTX_init and 2
-   more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   more. */
 // src: PES6 src/overlays/https/func_00BB5098.c func_00BB5098
 void CRYPTO_new_ex_data(STACK *meth, char *obj, CRYPTO_EX_DATA *ad) {
     CRYPTO_EX_DATA_FUNCS *m;

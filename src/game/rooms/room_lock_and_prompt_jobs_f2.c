@@ -15,10 +15,7 @@ static inline s32 EvFlag_IsSet(u32 n) {
 
 /* Takes the input of a code of four digits: up and down change a digit from 0 to max, left and right choose one, the
    action button goes on and the back button goes to step `back`; then draws it with its message.
-   Runs when Job_RunFourDigitLock and Job_RunFourDigitLockB call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Job_RunFourDigitLock and Job_RunFourDigitLockB call it. */
 void CodeMenu_TakeInput(Job *j, s16 max, s32 back, s32 msg) {
     CodeMenuWork *m = (CodeMenuWork *)j;
 
@@ -47,10 +44,7 @@ void CodeMenu_TakeInput(Job *j, s16 max, s32 back, s32 msg) {
 
 /* Runs a lock of four digits: the right code sets a flag of the scenario with a sound and a line. A player who is hit,
    or a lock that is open, ends it.
-   Runs as entry 15 of the table that ScenarioTask_RunTypeHandlerA reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 15 of the table that ScenarioTask_RunTypeHandlerA reads. */
 void Job_RunFourDigitLock(Job *j) {
     s16 *digits;
 
@@ -66,7 +60,7 @@ void Job_RunFourDigitLock(Job *j) {
     case 0:
         j->step++;
         Actor_QueueReaction(&gPlayers[gGame.playerNo], 5);
-        D_47C804[gGame.playerNo].v = 2;
+        gPlayers[gGame.playerNo].reactionPending = 2;
         ((CodeLockWork *)j)->digit = ((CodeLockWork *)j)->digits[0] = ((CodeLockWork *)j)->digits[1] =
             ((CodeLockWork *)j)->digits[2] = ((CodeLockWork *)j)->digits[3] = 0;
         CodeMenu_UpdateDisplay(j);
@@ -90,10 +84,7 @@ void Job_RunFourDigitLock(Job *j) {
 }
 
 /* Makes a model of the room flicker with a sound every 20 frames while a flag is set.
-   Runs as entry 14 of the table that ScenarioTask_RunTypeHandlerA reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 14 of the table that ScenarioTask_RunTypeHandlerA reads. */
 void Job_FlickerModelByFlag(Job *j) {
     RoomModels *m = &D_00470090;
     Vec3 at = D_0074FD40;
@@ -135,14 +126,11 @@ void Job_FlickerModelByFlag(Job *j) {
 }
 
 /* Once a flag is set, shows one camera for 40 frames, then the fourth with a prompt. A player who is out ends it.
-   Runs as entry 4 of the table that Job_RunHandler reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that Job_RunHandler reads. */
 void Job_ShowTwoCamerasAndPrompt(Job *j) {
     s32 *args = j->args;
 
-    if (D_47C8E8[gGame.playerNo].v & 0x4000000) {
+    if (gPlayers[gGame.playerNo].status & 0x4000000) {
         j->step = 4;
     }
     j->unk3 = 4;
@@ -189,15 +177,12 @@ void Job_ShowTwoCamerasAndPrompt(Job *j) {
 }
 
 /* Shows a camera and a prompt for a second, the player still. A player who is out ends it.
-   Runs as entry 6 of the table that Job_RunHandler reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 6 of the table that Job_RunHandler reads. */
 void Job_ShowCameraAndPrompt(Job *j) {
     CameraWaitWork *w = (CameraWaitWork *)j->args;
     u8 cam;
 
-    if (D_47C8E8[gGame.playerNo].v & 0x4000000) {
+    if (gPlayers[gGame.playerNo].status & 0x4000000) {
         j->step = 2;
     }
     switch (j->step) {
@@ -208,7 +193,7 @@ void Job_ShowCameraAndPrompt(Job *j) {
             Camera_ForceRoomCamera(w->args[2], 0xFFFF);
         }
         Actor_QueueReaction(&gPlayers[gGame.playerNo], 5);
-        D_47C804[gGame.playerNo].v = 2;
+        gPlayers[gGame.playerNo].reactionPending = 2;
         if (w->args[4] != 0xFF) {
             Prompt_ShowMessage(w->args[4], 0x3C);
         }
@@ -232,17 +217,15 @@ void Job_ShowCameraAndPrompt(Job *j) {
     }
 }
 
-/* Job_ShowCameraAndPrompt that a second player's state ends as well.
-   Runs as entry 19 of the table that dispatch_guest_callback_category reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Job_ShowCameraAndPrompt that two more things end: mark 0x8000000 of our player's status, or the game byte after
+   gGame.playerNo not being 0.
+   Runs as entry 19 of the table that dispatch_guest_callback_category reads. */
 void Job_ShowCameraAndPromptB(Job *j) {
     CameraWaitWork *w = (CameraWaitWork *)j->args;
     u8 cam;
 
-    if ((D_47C8E8[gGame.playerNo].v & 0x4000000) || ((u8 *)&gGame.playerNo)[1] != 0 ||
-        (D_47C8E8[gGame.playerNo].v & 0x8000000)) {
+    if ((gPlayers[gGame.playerNo].status & 0x4000000) || ((u8 *)&gGame.playerNo)[1] != 0 ||
+        (gPlayers[gGame.playerNo].status & 0x8000000)) {
         j->step = 2;
     }
     switch (j->step) {
@@ -253,7 +236,7 @@ void Job_ShowCameraAndPromptB(Job *j) {
             Camera_ForceRoomCamera(j->args[2], 0xFFFF);
         }
         Actor_QueueReaction(&gPlayers[gGame.playerNo], 5);
-        D_47C804[gGame.playerNo].v = 2;
+        gPlayers[gGame.playerNo].reactionPending = 2;
         if (w->args[4] != 0xFF) {
             Prompt_ShowMessage(w->args[4], 0x3C);
         }
@@ -277,11 +260,9 @@ void Job_ShowCameraAndPromptB(Job *j) {
     }
 }
 
-/* Rolls which of up to three things happens and sets its flag. Online the player who claims it first rolls.
-   Runs as entry 5 of the table that Job_DispatchB reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Rolls which of up to three things happens and sets its flag. Online there is no roll: the player who claims it first
+   sets the first flag.
+   Runs as entry 5 of the table that Job_DispatchB reads. */
 void Job_RollOneOfThree(Job *j) {
     if (is_session_offline() == 1) {
         j->unkC = 1;
@@ -329,10 +310,7 @@ void Job_RollOneOfThree(Job *j) {
 }
 
 /* Keeps a door's health at 1000 and shakes its model at each blow, until the scenario's flag breaks it.
-   Runs as entry 4 of the table that Job_DispatchC reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 4 of the table that Job_DispatchC reads. */
 void Job_KeepDoorWhole(Job *j) {
     HealthWatch *w = (HealthWatch *)j->args;
     TurnTask *t;
@@ -342,8 +320,8 @@ void Job_KeepDoorWhole(Job *j) {
         j->step++;
         w->count = 0;
         w->unk29 = 0;
-        w->last = D_004776E0[w->room][w->slot];
-        D_004776E0[w->room][w->slot] = 1000;
+        w->last = gRoomCountersF2[w->room][w->slot];
+        gRoomCountersF2[w->room][w->slot] = 1000;
         w->last = 1000;
         if ((t = create_callback_task(j, ModelSlot_TurnXByCurve)) != NULL) {
             t->model = resolve_resource_byte_id_table32((u8)w->model);
@@ -354,18 +332,18 @@ void Job_KeepDoorWhole(Job *j) {
         break;
     case 1:
         if (gWorldState.flagBanks[0][0] & 0x200000) {
-            D_004776E0[w->room][w->slot] = 0;
+            gRoomCountersF2[w->room][w->slot] = 0;
         }
-        if (D_004776E0[w->room][w->slot] <= 0) {
+        if (gRoomCountersF2[w->room][w->slot] <= 0) {
             j->step++;
         } else {
-            if (w->last != D_004776E0[w->room][w->slot]) {
+            if (w->last != gRoomCountersF2[w->room][w->slot]) {
                 t = w->task;
                 t->go = 1;
                 t->unk12 = 1;
                 request_bank2_sound_remapped(0, 0x13);
             }
-            D_004776E0[w->room][w->slot] = 1000;
+            gRoomCountersF2[w->room][w->slot] = 1000;
             w->last = 1000;
         }
         break;
@@ -378,10 +356,7 @@ void Job_KeepDoorWhole(Job *j) {
 }
 
 /* Uses an item at a spot: the player who claims it loses the item and sets the flags. A player who is hit ends it.
-   Runs as entry 6 of the table that RoomJob_RunByKind reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 6 of the table that RoomJob_RunByKind reads. */
 void Job_UseItemAtSpot(Job *j) {
     DrawObjFull *me = &gPlayers[gGame.playerNo];
 
@@ -427,11 +402,9 @@ void Job_UseItemAtSpot(Job *j) {
     }
 }
 
-/* Sets a flag when a player does action 0x2C in a zone, for 90 frames each; it clears another flag as long.
-   Runs as entry 15 of the table that RoomJob_RunByKind reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Sets a flag when a player does action 0x2C in a zone; that player cannot set it again for 90 frames (3 seconds).
+   While the flag is up it keeps another one clear.
+   Runs as entry 15 of the table that RoomJob_RunByKind reads. */
 void Job_FlagActionInZone(Job *j) {
     Zone *z;
     s32 i;
@@ -439,7 +412,7 @@ void Job_FlagActionInZone(Job *j) {
 
     if (j->step == 0) {
         if (gFreeZoneCount != 0x80) {
-            for (z = gZoneList; z != NULL; z = z->next) {
+            for (z = gZoneList; z != NULL; z = z->prev) {
                 if (z->kind == 12 && z->u.id == 0 && z->unk44 == j->args[0]) {
                     break;
                 }
@@ -470,10 +443,7 @@ void Job_FlagActionInZone(Job *j) {
 
 /* Lets the player set a code of four digits: up and down change one, left and right go to the next. Confirming goes on
    with the next step, cancelling with step `back`.
-   Runs when Job_RunLetterLock calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Job_RunSignLock calls it. */
 void CodeInput_EditDigits(Job *j, s16 max, s32 back, s32 msg) {
     CodeMenuWork *m = (CodeMenuWork *)j;
 

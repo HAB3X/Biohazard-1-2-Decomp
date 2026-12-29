@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libmpeg > ext_1.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libmpeg/ext.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libmpeg.h"
 #define USER_DATA_START_CODE 0x1b2
@@ -25,9 +23,7 @@ void _nextStartCode(_sceMpegDecoder *dec);
    matching reader is called; "user data" is skipped. In: `dec`, the decoder.
    The header readers (_sequenceHeader, _groupOfPicturesHeader, _pictureHeader) call it after each header while a film
    plays.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/ext.c _extensionAndUserData
 void _extensionAndUserData(_sceMpegDecoder *dec)  {
     /* The reader for each kind of extension, by its number. Unknown and unsupported kinds report an error. */

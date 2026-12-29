@@ -6,10 +6,7 @@
    and fades when it cannot; the enemy goes for someone only while that number is high enough. A "view" is the slice of
    a full turn in front of the enemy; angles are 16-bit, so 0x10000 is a full turn and 0x4000 a quarter.
 
-   How the games differ: File 2 adds other enemies as possible targets.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 adds other enemies as possible targets. */
 
 #include "common.h"
 #include "ver.h"
@@ -50,7 +47,7 @@ s32 Enemy_IsInView(Actor *t, f32 *to, u32 range);
    declared s32 here so Enemy_PickTarget passes range without sign-extending to 16 bits). */
 void Enemy_PickBestPlayer();
 void Enemy_PickNpcTarget(Thing *t, s32 range);
-s16 Enemy_GetPlayerAngleOrOverride(Thing *t, s8 p);
+s16 Enemy_GetPlayerAngleOrKept(Thing *t, s8 p);
 u16 Enemy_GetNpcAngleOrKept(Thing *t, s8 n);
 void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
 s16 Enemy_GetTurnRate(f32 dist, f32 rate, s32 a);
@@ -63,11 +60,7 @@ f32 Angle_Sin16(s32 a);
 f32 Angle_Cos16(s32 a);
 
 /* Keeps a number between -lim and lim: returns v, or the nearer limit when v is outside. Enemies' steps use it every
-   frame to limit how far they turn in one frame (S16_ClampAbs(angle to the target, turn speed)).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   frame to limit how far they turn in one frame (S16_ClampAbs(angle to the target, turn speed)). */
 s16 S16_ClampAbs(s16 v, s16 lim) {
     if (v >= 0) {
         return (v <= lim) ? v : lim;
@@ -83,7 +76,7 @@ s16 S16_ClampAbs(s16 v, s16 lim) {
    In: t, the enemy; p, the player or partner (NPC); range, how wide the enemy's view is (0: it notices nobody); b is
    not read; far, how far it can notice. Out: 1 when noticed; 0 when not.
 
-   When the game runs it: from many enemies' target checks (Npc_MayInteractWith, Enemy_NoticesIfRunHere, the crow's
+   When the game runs it: from many enemies' target checks (Enemy_NoticesCharacter, Enemy_NoticesIfRunHere, the crow's
    and zombies' choices and others).
    Noticed when it is within "far" and inside the view, and either is not hidden from the enemy, or is within 300 units
    (and still within "far") with status flag 0x20000000 on: then it is noticed hidden or not. What that flag marks is
@@ -91,12 +84,8 @@ s16 S16_ClampAbs(s16 v, s16 lim) {
    Enemy_ScoreTargetInView reads: that one lives in another field, unkBA0. Never noticed: someone out of the game,
    with status flag 8 on (one of the two "dying" flags), or playing animation 0x41 (Char2_IsInMotion41; which animation
    that is is not known yet).
-   Name: worked out from what it does.
 
-   How the games differ: File 2's copy is in targeting_notices_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is in targeting_notices_f2.c. */
 s8 Enemy_Notices(Thing *t, void *p, s32 range, s32 b, f32 far) {
     DrawObjFull *o = p;
     f32 d;
@@ -136,11 +125,7 @@ s8 Enemy_Notices(Thing *t, void *p, s32 range, s32 b, f32 far) {
 
 /* Turns a direction the way an actor faces.
 
-   In: t, the actor; v, the direction as if the actor faced straight ahead. Out: out, the same direction in the room.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   In: t, the actor; v, the direction as if the actor faced straight ahead. Out: out, the same direction in the room. */
 void Actor_RotateVector(Thing *t, f32 *v, f32 *out) {
     f32 m[16];
     ActorVec a;
@@ -152,24 +137,21 @@ void Actor_RotateVector(Thing *t, f32 *v, f32 *out) {
     *(ActorVec *)out = r;
 }
 
-s16 Enemy_GetPlayerAngleOrOverride(Thing *t, s8 p);
+s16 Enemy_GetPlayerAngleOrKept(Thing *t, s8 p);
 
 
 /* Picks whom an enemy goes for.
 
    When the game runs it: from the enemies' waiting and watching steps.
    In: t, the enemy; range, how much interest someone must hold to be picked. Out: 1 when a target was found (the
-   enemy's target, its direction and its distance are set); 0 when none, or when the room's script runs the enemy.
+   enemy's target, its direction and its distance are set; for another enemy only the target); 0 when none, or when the
+   room's script runs the enemy.
 
    Whom it tries, by the enemy's targetChoice: 0 players only; 1 players, then partners (NPCs); 2 partners, then
    players.
-   Name: worked out from what it does.
 
    How the games differ: File 2 adds: 3 other enemies only; 4 players, then enemies, then partners; 5 enemies, then
-   partners.
-
-   Games: Both games.
-   Versions: Japanese. */
+   partners. */
 s32 Enemy_PickTarget(Thing *t, s32 range) {
     if (t->scripted == 1) {
         return 0;
@@ -225,7 +207,7 @@ s32 Enemy_PickTarget(Thing *t, s32 range) {
     switch (gBestTargetKind) {
     case 0:
         t->target = gPlayers[gBestTargetIndex];
-        t->targetAngle = Enemy_GetPlayerAngleOrOverride(t, gPlayers[gBestTargetIndex][3]);
+        t->targetAngle = Enemy_GetPlayerAngleOrKept(t, gPlayers[gBestTargetIndex][3]);
         t->targetDist = Enemy_MeasurePlayerDistance(t, gPlayers[gBestTargetIndex][3]);
         break;
     case 1:
@@ -240,7 +222,7 @@ s32 Enemy_PickTarget(Thing *t, s32 range) {
 #else
     if (gBestTargetKind == 0) {
         t->target = gPlayers[gBestTargetIndex];
-        t->targetAngle = Enemy_GetPlayerAngleOrOverride(t, gPlayers[gBestTargetIndex][3]);
+        t->targetAngle = Enemy_GetPlayerAngleOrKept(t, gPlayers[gBestTargetIndex][3]);
         t->targetDist = Enemy_MeasurePlayerDistance(t, gPlayers[gBestTargetIndex][3]);
     } else {
         t->target = gNpcPool[gBestTargetIndex];
@@ -269,17 +251,13 @@ s32 Enemy_PickTarget(Thing *t, s32 range) {
         in the open, outside the view but within senseRange: interest grows at weight 2
         otherwise: interest fades (Enemy_DecayInterest)
    A target playing animation 0x41, or with its "cannot be noticed" flag on, counts as not in the open. For enemies
-   that ask for it it also notes which target in view has the most and the least health (D_0023BF00 and D_0023BF04 the
-   groups, D_0023BF08 and the next the health). Whether to ask: the byte unkC23 tested with group + 1 (group 0 tests
-   mark 1, group 1 mark 2, File 2's group 2 marks 1 and 2 together). group is the player or partner list (unk5B[1] of
-   the room's record gives the bonus number).
-   Name: worked out from what it does.
+   that ask for it it also notes which target in view has the most health (group D_0023BF00, slot D_0023BEFC, health
+   D_0023BF08) and the least (D_0023BEF8, D_0023BEF4, D_0023BF04). Whether to ask: the byte unkC23 tested with group + 1
+   (group 0 tests mark 1, group 1 mark 2, File 2's group 2 marks 1 and 2 together). group is the player or partner list
+   (unk5B[1] of the room's record gives the bonus number).
 
    How the games differ: the target's "cannot be noticed" flag (in unkBA0, not in the status flags) is 0x20000000 in
-   File 1 and 0x800 in File 2.
-
-   Games: Both games.
-   Versions: Japanese. */
+   File 1 and 0x800 in File 2. */
 void Enemy_ScoreTargetInView(Thing *t, Thing *target, f32 sightRange, u32 viewWidth, f32 senseRange, f32 *bonePos,
                              u8 group, u8 slot) {
     f32 dist;
@@ -329,12 +307,8 @@ void Enemy_ScoreTargetInView(Thing *t, Thing *target, f32 sightRange, u32 viewWi
 }
 
 /* Makes an enemy forget everyone: every interest number goes to 0.
-   Name: worked out from what it does.
 
-   How the games differ: File 1 keeps 2 groups of 10 numbers, File 2 keeps 3.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 1 keeps 2 groups of 10 numbers, File 2 keeps 3. */
 void Enemy_ForgetTargets(Thing *t) {
     s16 i;
     s16 j;
@@ -349,10 +323,7 @@ void Enemy_ForgetTargets(Thing *t) {
 
 /* Gives a number back as a double. Nothing calls it, so the compiler leaves it out of the game.
    match: it only has to stand above Enemy_RaiseInterest: once the compiler has turned a float into a double in this
-   file, it saves the target before the division there and the weight after it, as the original does.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   file, it saves the target before the division there and the weight after it, as the original does. */
 static double F32_AsDouble(f32 value) { return value; }
 
 /* Makes an enemy want a player or partner more: the nearer the target, the bigger the step.
@@ -361,15 +332,11 @@ static double F32_AsDouble(f32 value) { return value; }
    group and slot, which interest number to raise; mult, the weight of this sighting (1 in view, 2 sensed outside it).
    Out: nothing; the interest number changes and stays between 0 and 0x1FFF (8191).
 
-   How it scores: 400 less twice the distance divided by the row's number, and at least 1. That is scaled by the
+   How it scores: 400 less twice the distance divided by the row's number (below 0 it becomes 1). That is scaled by the
    average of two factors. For a player: 0.1, 1.5 or 1 by his number (Enemy_TableRowHasBits with the enemy's unkC22),
    and a byte of the enemy in tenths. For anyone else: 1, and the enemy's next byte in tenths. If a factor is 0 nothing
    happens. Then unkC23 decides for each of the two values of the target's unkB99: times 1.5, or, with mark 4,
-   turned into a loss when the value is the other one.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   turned into a loss when the value is the other one. */
 void Enemy_RaiseInterest(Thing *t, DrawObjFull *target, s32 dist, u8 row, u8 group, u8 slot, f32 mult) {
     s32 score;
     f32 a;
@@ -438,13 +405,9 @@ void Enemy_RaiseInterest(Thing *t, DrawObjFull *target, s32 dist, u8 row, u8 gro
 
    In: t, the actor; to, the point; range, how wide the view is (0x10000 is all round). Out: File 1: 1 inside, 0
    outside.
-   Name: worked out from what it does.
 
    How the games differ: File 2 tells the two sides apart: 1 inside on one side of straight ahead, -1 inside on the
-   other, 0 outside.
-
-   Games: Both games.
-   Versions: Japanese. */
+   other, 0 outside. */
 s32 Enemy_IsInView(Actor *t, f32 *to, u32 range) {
     s16 ang[4];
 #ifdef VERSION_F2
@@ -493,12 +456,9 @@ s32 Enemy_IsInView(Actor *t, f32 *to, u32 range) {
    In: t, the enemy; pos, the place; a, the base for the turn rate; view, how wide "ahead" is; frames, how many frames
    between looks. Out: the turn for this frame; 0 on frames where it does not look. It looks at once when the place is
    outside the view (targetHidden notes that) or when the enemy is against a wall.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
-   How the games differ: File 2's is step_actor_heading_to_point.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's is Enemy_TurnTowardPosF2. */
 s32 Enemy_TurnTowardPos(Thing *t, SeePos *pos, s32 a,
                                                                                  u16 view, s8 frames) {
     SeePos p = *pos;
@@ -536,12 +496,8 @@ s32 Enemy_TurnTowardPos(Thing *t, SeePos *pos, s32 a,
 /* The same as Enemy_Notices, but answers 0 on a machine that does not run this enemy (another player's does). Many
    enemies' look-around steps call it (the caterpillar's, the Queen Leech's, the G mutant's and others), so only the
    console that runs an enemy picks its target.
-   Name: worked out from what it does.
 
-   How the games differ: File 2's copy is in targeting_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is in targeting_f2.c. */
 s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
         return 0;
@@ -550,20 +506,13 @@ s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c) {
 }
 
 /* Returns the direction from a player to an enemy: the direction to the player, turned half a turn.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s16 Enemy_BearingFromTarget(Thing *t, Thing *target) {
     return (s16)Enemy_GetAngleFromPlayer(&t->actor, (s8)target->kind) ^ -0x8000;
 }
 
 /* Returns a random long wait, 1 to 7 seconds: one of eight from the table D_006F78C0 (in 60ths of a second), divided
-   by gFrameStep (at least 1). The alpha hunter's back-away step uses it (AlphaHunter_BackAwayStep).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   by gFrameStep (at least 1). The alpha hunter's back-away step uses it (AlphaHunter_BackAwayStep). */
 s16 Enemy_GetRandomLongWait(void) {
     s16 n = D_006F78C0[random_number(1) & 7];
 
@@ -576,12 +525,10 @@ s16 Enemy_GetRandomLongWait(void) {
 
 /* Tells whether mark number i is on in a set of eight on-off marks. mask holds the eight marks; D_0023AC78 holds 1, 2,
    4, 8 ... 128, the value of each mark on its own, so the test picks out mark i. In: i, 0 to 7; mask. Out: 1 when mark
-   i is on, 0 when it is off. (Which enemy code asks, and for what, is not found yet: no C caller.)
+   i is on, 0 when it is off. Enemy_RaiseInterest asks it whether an enemy favours a player's character (unkC22 has a
+   mark for each).
    Name: worked out from what it does (the name's "table row" is the one-number-per-mark list D_0023AC78; "bits" are
-   the marks).
-
-   Games: Both games.
-   Versions: Japanese. */
+   the marks). */
 s32 Enemy_TableRowHasBits(u8 i, u8 mask) {
     return (D_0023AC78[i] & mask) != 0;
 }
@@ -591,10 +538,7 @@ s32 Enemy_TableRowHasBits(u8 i, u8 mask) {
 
    In: ang, the direction; the two middle values are not read. Out: out's sideways and forward parts; its height is left
    alone.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Vec_StepForward10(f32 *out, s32 unused1, s32 unused2, s32 ang) {
     out[0] = 10.0f * Angle_Sin16(ang);
     out[2] = 10.0f * Angle_Cos16(ang);

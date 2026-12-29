@@ -4,8 +4,7 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpv.c.
    Words used here: a pipe is CRI's queue of data (SJ) that carries movie data from one part of the library to the next;
    the picture decoder (MPV) unpacks a movie's pictures.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define mpv_ResetErr MPVERR_InitErrInf
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 #include "cri/mps.h"
@@ -20,9 +19,7 @@ void mpv_ResetPicInf(M2vPicAtr *inf);
    takes away any user-data
    pipes (a pipe is a queue of bytes one part fills and another empties; these carry extra data stored in the movie
    beside the pictures), and marks it in use. Runs from MPV_Create, when the game makes its movie player.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/mpv.c mpvlib_InitHn
 MpvHn *mpvlib_InitHn(MpvHn *hn) {
     int i;

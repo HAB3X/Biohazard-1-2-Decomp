@@ -7,10 +7,7 @@
 
 /* Picks the nav node Thanatos goes to in rooms 4, 0x50 and 0x56, by the floor it is on, once its wait is over. Returns
    1 when there is one.
-   Runs when Thanatos_StepGoAfterTarget, Thanatos_StepRunAfterTarget, Thanatos_StepStand and 1 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Thanatos_StepGoAfterTarget, Thanatos_StepRunAfterTarget, Thanatos_StepStand and 1 more call it. */
 s32 Thanatos_PickRoomNode(ActorF2 *o) {
     s8 band;
     s32 floor;
@@ -31,7 +28,7 @@ s32 Thanatos_PickRoomNode(ActorF2 *o) {
             o->unkD68 -= (s16)(60 / gFrameStep);
             return 0;
         }
-        node = flGetHierarchySI(o->pos, floor + 3);
+        node = Nav_NearestNodeInGroup(o->pos, floor + 3);
         if (node == -1) {
             o->unkD68 -= (s16)(60 / gFrameStep);
             return 0;
@@ -49,7 +46,7 @@ s32 Thanatos_PickRoomNode(ActorF2 *o) {
             o->unkD68 -= (s16)(60 / gFrameStep);
             return 0;
         }
-        node = flGetHierarchySI(o->pos, band);
+        node = Nav_NearestNodeInGroup(o->pos, band);
         if (node == -1) {
             o->unkD68 -= (s16)(60 / gFrameStep);
             return 0;

@@ -10,7 +10,7 @@ void AlphaHunter_Update(Thing *t);
 #include "giant_bee.h"
 #include "enemy_splash.h"
 #include "low_detail_zombie.h"
-#include "room_variant_step.h"
+#include "crow_update.h"
 
 void start_motion_0x64_then_advance(Thing *t);
 void Licker_Update(Thing *t);
@@ -51,9 +51,9 @@ void GiantBee_Update(Thing *t);
 void GiantSpider_UpdateF2();
 void Enemy11_Update();
 void Enemy12_Update();
-void Enemy_Step(Thing *t);
+void Enemy13_Update(Thing *t);
 void Enemy_RunFrameUnhittable(Thing *t);
-void func_0058B640(Thing *t);
+void Enemy16_Update(Thing *t);
 void Enemy18_Update();
 void QueenLeech_Update(Thing *t);
 void RegisLicker_Update(Thing *t);

@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > player > delayed_render_ramp_and_uv_sequence_f2.c */
-/* One kind of following effect: it fades in after a delay while its picture steps through a sheet.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* One kind of following effect: it fades in after a delay while its picture steps through a sheet. */
 #include "scene.h"
 
 typedef struct Obj250L Obj250L;
@@ -19,17 +16,13 @@ void Effect_InitFollowerRender(Obj250L *p, void *scratch);
    to 1 over 60 frames (2 seconds), while its picture steps through a sheet of 2 by 4 pictures, one every 2 frames.
    Runs once a frame for such an effect (Effect_StepFollowing picks it by the effect's number, unk4); which scenery
    it shows in that room is not traced yet. In: p, the effect; g, its picture sheet. Out: nothing.
-   Name: worked out from what it does.
 
    Stages (act[0]):
      0     sets up its drawing, the delay and the sheet (the sheet's own start delay from the delay table D_23A7FB, by
            number)
      1     the fade-in and the sheet; its age (timer0) stops at 1201 frames (about 40 seconds)
      2     hides it
-     3     frees it
-
-   Games: File 2 only.
-   Versions: Japanese. */
+     3     frees it */
 void Effect_RampAndStepSheet(Obj250L *p, SheetGrid *g) {
     s16 age;
     s16 life;

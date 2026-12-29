@@ -2,9 +2,7 @@
 /* The controller's vibration (rumble). A pattern is a list of steps, each a time and the two motors' settings (the
    small motor on or off, the large one's strength); a task (a job the game runs every frame, slot 14) plays the pattern
    that is running. The game starts patterns when the player is hurt, in event scenes and on the controller settings
-   screen.
-   Games: Both games.
-   Versions: Japanese. */
+   screen. */
 #include "sce.h"
 #include "pad.h"
 #include "task.h"
@@ -19,7 +17,7 @@ typedef struct {
 } VibStep;
 
 typedef struct {
-    u8 enabled;         /* 0x00: the pad can vibrate */
+    u8 enabled;         /* 0x00: vibration is on (refresh_vibration_connection) */
     u8 playing;         /* 0x01 */
     u8 pad2[0xC - 2];
     s16 timer;          /* 0x0C */
@@ -34,18 +32,15 @@ extern Vibration gVibration;
 extern VibStep *gVibrationPatterns[VIBRATION_PATTERN_COUNT];  /* the patterns */
 
 /* Clears the vibration's state (gVibration): no pattern, no controller noted. Runs when the vibration task starts.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void clear_vibration_state(void) {
     memset(&gVibration, 0, sizeof(Vibration));
 }
 
-/* Notes that the controller in this port can vibrate while it is connected (state 1); when it is not, it notes it
-   cannot and forgets the running pattern. Runs every frame from the vibration task.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+/* Notes that vibration is on while the port is settled (state 1: a controller was read, or none is there); while a
+   controller is still being identified (2) or the port is not open (0), it switches it off and forgets the running
+   pattern. Runs every frame from the vibration task.
+   Name: from a fan's label list. */
 void refresh_vibration_connection(s32 port) {
     Vibration *v = &gVibration;
 
@@ -63,9 +58,7 @@ void refresh_vibration_connection(s32 port) {
 /* Sends the two motor settings to the controller, when it is connected and has motors: motor[0] the small motor (its
    first on-off digit: 1 on, 0 off), motor[1] the large motor's strength (0 to 255). Runs when each step of a shaking
    pattern starts (advance_vibration_pattern) and when a pattern stops (stop_vibration_pattern).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void submit_vibration_bytes(s32 port, u8 *motor) {
     PadPort *pp = &ps2slot[port];
     u8 mode;
@@ -80,9 +73,7 @@ void submit_vibration_bytes(s32 port, u8 *motor) {
 
 /* Turns both motors off and ends the running pattern. Runs when a pattern ends and when play stops (leaving a game, a
    message scene).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void stop_vibration_pattern(s32 port) {
     u8 off[2];
 
@@ -100,10 +91,7 @@ void stop_vibration_pattern(s32 port) {
 
    The times are in 60ths of a second: at 30 frames a second (gOptions.halfRate 1) each frame takes 2 off; in the
    COLLECTION's 60-a-second mode, 1.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void advance_vibration_pattern(s32 port) {
     Vibration *v = &gVibration;
 
@@ -125,10 +113,7 @@ stop:
 }
 
 /* The vibration task, every frame: step 0 clears the state once and runs on into step 1, which checks the controller is
-   still connected and plays the running pattern on.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   still connected and plays the running pattern on. */
 void run_vibration_task(Task *t) {
     switch (t->step) {
     case 0:
@@ -152,9 +137,7 @@ void run_vibration_task(Task *t) {
 
 /* Starts vibration pattern n (0 to 8) from its first step, when the player's Vibration option is on and the controller
    can vibrate; port is not used. start_pad0_vibration runs it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void start_vibration_pattern(s32 port, s32 n) {
     Vibration *v = &gVibration;
 
@@ -168,9 +151,7 @@ void start_vibration_pattern(s32 port, s32 n) {
 
 /* Starts vibration pattern n (0 to 8) from its first step even when the player has turned vibration off, so the
    controller settings screen can show what it feels like; port is not used.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void start_vibration_pattern_ungated(s32 port, s32 n) {
     Vibration *v = &gVibration;
 
@@ -184,17 +165,13 @@ void start_vibration_pattern_ungated(s32 port, s32 n) {
 
 /* Starts vibration pattern n on the first controller, when the player's Vibration option is on. Runs from the player's
    code (player.c) and when an event scene asks for a rumble.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void start_pad0_vibration(s32 n) {
     start_vibration_pattern(0, n);
 }
 
 /* Stops the vibration on the first controller. Runs when play ends or a message scene starts.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void stop_pad0_vibration(void) {
     stop_vibration_pattern(0);
 }

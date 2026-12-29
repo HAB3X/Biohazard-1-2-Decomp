@@ -1,9 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > browser steps > watching_the_connection.c */
 /* NETWK.BIN: the browser watching for the network connection going away.
 
-   Browser_CheckConnection is not in a step table: Browser_RunFrame calls it each frame (frame.c).
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Browser_CheckConnection is not in a step table: Browser_RunFrame calls it each frame (frame.c). */
 #include "common.h"
 #include "netwk_browser.h"
 #include "web_pages.h"
@@ -31,11 +29,7 @@ void To_NetErrorDialog(s32);
 
    File 2 does all this only while the viewer is in its running mode (BMODE_RUN). On a fault it also clears its
    "try again" mark (f2_D_0024B324, which dialog_steps.c sets) and sets the tries count to 2, the most it allows, so
-   no try is left. In mode 0 it calls off a page fetch only while an answer is awaited (gBrowserAwaitingAnswer).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   no try is left. In mode 0 it calls off a page fetch only while an answer is awaited (gBrowserAwaitingAnswer). */
 void Browser_CheckConnection(void) {
     if (gBrowserSub->dlgMode != 4 && BY_GAME(1, gBrowserState->mode == BMODE_RUN)) {
         if (gBrowserLeaving != 0) {

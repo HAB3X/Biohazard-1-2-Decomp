@@ -4,10 +4,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
-   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "common.h"
 #include "object.h"
@@ -25,12 +22,10 @@ void GammaHunter_ChooseAction(Thing *t);
    Piece 5 starts its lying motion again: the hunter's set-up starts it there when it enters the room already down.
    Runs every frame it is in action 4, step 3; you see it lie still.
    Name: File 1's name for the same step. File 1's also has a wait for a dead hunter, which lies there until its
-   enemy set may restart it; File 2's has not.
-   Games: File 2 only.
-   Versions: Japanese. */
+   enemy set may restart it; File 2's has not. */
 void GammaHunter_LieDownAgainStep(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -57,10 +52,7 @@ void GammaHunter_LieDownAgainStep(Thing *t) {
    and the other players' machines are told (message 8, online). Its set's restart timer is turned off (0xFF), its
    knock-down count reset and its set no longer marked down or dead. After animation frame 80 it tilts back to level;
    when the motion ends it chooses its next action.
-   Runs every frame it is in action 4, step 4; you see it rise.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4, step 4; you see it rise. */
 void GammaHunter_GetUpStep(Thing *t) {
     s32 next = 0;
 
@@ -91,10 +83,7 @@ void GammaHunter_GetUpStep(Thing *t) {
    in its first lying motion (0x2C). If it had no health it is refilled and the other players' machines are told
    (message 8). Its set's restart timer is turned off (0xFF), its knock-down count reset and its set no longer marked
    down or dead. After animation frame 80 it tilts back to level; when the motion ends it chooses its next action.
-   Runs every frame it is in action 4, step 1; you see it rise.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame it is in action 4, step 1; you see it rise. */
 void GammaHunter_GetUpTurnedStep(Thing *t) {
     s32 next = 0;
 
@@ -130,12 +119,10 @@ void GammaHunter_GetUpTurnedStep(Thing *t) {
    Piece 5 starts its lying motion again: the hunter's set-up starts it there when it enters the room already down.
    Runs every frame it is in action 4, step 6; you see it lie still.
    Name: File 1's name for the same step. File 1's also has a wait for a dead hunter, which lies there until its
-   enemy set may restart it; File 2's has not.
-   Games: File 2 only.
-   Versions: Japanese. */
+   enemy set may restart it; File 2's has not. */
 void GammaHunter_LieDownLastStep(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */

@@ -4,8 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define _data_table D_0023EEC0
 #include "sdk/sif.h"
@@ -37,9 +36,7 @@ void _sceRpcFreePacket(sceSifRpcPktHeader *packet);
    `end_function`, `end_param`, a function to call when the answer arrives.
    Out: 0, sent (and, when waiting, answered). -1, no free request message. -2, the link was full. -3, no lock could be
    made.
-   Name: Sony's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Digimon World 4's decomp. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifCallRpc
 int sceSifCallRpc(sceSifClientData *client, unsigned int fno, unsigned int mode, void *send, int ssize,
                   void *receive, int rsize, sceSifEndFunc end_function, void *end_param)  {

@@ -2,10 +2,7 @@
 /* BOTH GAMES | game > rooms > rooms_route_search.c */
 /* Finding the way from room to room (the scenario's route table), and two questions about the room's floor grid.
 
-   How the games differ: File 2 has its own copy of search_room_route.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own copy of search_room_route. */
 
 #include "common.h"
 #include "coll_grid.h"
@@ -30,20 +27,17 @@ s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
    When the game runs it: whenever an enemy or a helper character needs the next room on a route (an enemy waiting
    at a door, an enemy following its route, the map marks of enemies and helpers). You see it when a zombie comes
    through the right door after you.
-   In: from, the room it is in; to, the room it is going to; next, where the door's number is written. Out: the next
-   room (to itself when it is next door), or -1 when it is already there or no way is found.
-   Name: worked out from what it does (first given by a fan's label list).
+   In: from, the room it is in; to, the room it is going to; next, where the door's number in the next room is written.
+   Out: the next room (to itself when it is next door), or -1 when it is already there or no way is found.
+   Name: from a fan's label list.
 
-   How the route table reads (one table per scenario, in the game's data): a list, ended by an empty entry (NULL),
-   with one entry per room. Each entry is the room's number and then three bytes for each neighbouring room (its
-   number, a door number, the door to take from here), ended by -1. A neighbour named directly answers at once;
+   How the route table reads (one table per scenario, in the game's data): a list, ended by an empty entry (NULL), with
+   one entry per room. Each entry is the room's number and then three bytes for each neighbouring room (its number, the
+   door in this room, the same door's number in that room), ended by -1. A neighbour named directly answers at once;
    otherwise search_room_route searches the table.
 
    Code note: match: (kept this way to rebuild the original exactly) the loop is written with jumps (goto) because
-   only that form builds the original's code.
-
-   Games: Both games.
-   Versions: Japanese. */
+   only that form builds the original's code. */
 s8 Room_NextRoomOnRoute(s8 from, s8 to, s8 *next) {
     s32 steps;
     s8 *tbl = D_006D8EB0[gOptionsScenario[0]];
@@ -84,12 +78,8 @@ s8 Room_NextRoomOnRoute(s8 from, s8 to, s8 *next) {
    In: from, the room to search from; to, the goal; tbl, the scenario's route table; depth, how many rooms deep this
    search is; steps, where the door to take is written. It is stored as the door's number plus one, so that 0 can
    stand for "nothing found yet". Out: the first room to go to on the way found, or -1.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own copy (enemy_set_routes_f2.c).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own copy (enemy_set_routes_f2.c). */
 s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps) {
     s32 i;
     s8 *p;
@@ -124,11 +114,7 @@ s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps) {
    In: v, the room's number; strings, the table (a list of entries, ended by NULL; each starts with its room's number).
    Out: the entry's neighbour list (the bytes after the room's number), or NULL when the room has none.
 
-   Used by the route searches in this file and File 2's copy of search_room_route. Name: worked out from what it does
-   (first given by a fan's label list).
-
-   Games: Both games.
-   Versions: Japanese. */
+   Used by the route searches in this file and File 2's copy of search_room_route. Name: from a fan's label list. */
 static s8 *Route_FindNodeList(s8 v, s8 *strings) {
     s8 **list = (s8 **)strings;
     s8 *p;
@@ -146,14 +132,11 @@ static s8 *Route_FindNodeList(s8 v, s8 *strings) {
    When the game runs it: when a helper character follows you through a door (Npc_FollowThroughDoor), to check
    whether that door leads on from its room.
    In: from, the room; id, the door number. Out: 1 if one does, 0 if not.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    Code note: match: (kept this way to rebuild the original exactly) Route_FindNodeList is private to this file
    (static), so the compiler knows which working places it leaves alone and keeps id in one of them across the call,
-   as the original does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   as the original does. */
 s32 Room_NodeNamesNeighbour(s8 from, s8 id) {
     s8 *p = Route_FindNodeList(from, D_006D8EB0[gOptionsScenario[0]]);
 
@@ -174,10 +157,7 @@ s32 Room_NodeNamesNeighbour(s8 from, s8 id) {
    In: p, the place. Out: 0 to 3: 1 is added in the square's far half left-right, 2 in its far half front-back.
 
    The collision tests for round shapes ask it (Coll_SweepSphereContacts and the test of the four squares nearest a
-   place), so they check the right neighbouring squares. Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   place), so they check the right neighbouring squares. */
 s32 Coll_CellQuarter(const f32 *p) {
     s32 cz;
     f32 dx;
@@ -213,17 +193,14 @@ s32 Coll_CellQuarter(const f32 *p) {
    In: p, the place. Out: 1 if it does, 0 if it is outside the grid.
 
    The collision tests for round shapes ask it (Coll_SweepSphereContacts and the test of the four squares nearest a
-   place) before they read the grid. Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   place) before they read the grid. */
 s32 Coll_IsOverGrid0(const f32 *p) {
     s32 r;
 
     if (p[0] < gCollGrids.g[0].originX || p[2] < gCollGrids.g[0].originZ) {
         r = 0;
-    } else if (p[0] < gCollGrids.g[0].originX + gCollGrids.g[0].cellWidth * gCollGrids.g[0].ny &&
-               p[2] < gCollGrids.g[0].originZ + gCollGrids.g[0].cellDepth * gCollGrids.g[0].nx) {
+    } else if (p[0] < gCollGrids.g[0].originX + gCollGrids.g[0].cellWidth * gCollGrids.g[0].cellsX &&
+               p[2] < gCollGrids.g[0].originZ + gCollGrids.g[0].cellDepth * gCollGrids.g[0].cellsZ) {
         r = 1;
     } else {
         r = 0;

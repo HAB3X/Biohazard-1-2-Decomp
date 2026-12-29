@@ -9,8 +9,7 @@
    Words: object number (NID): SSL-C's own number for one standard name, such as an algorithm or a certificate field;
    error report a/b/c: a note kept in a list for a developer (no player sees it); a is the library part, b the function,
    c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus that part's number). Other
-   words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   words: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -30,11 +29,10 @@ s32 R_malloc(s32);
 
 M2C_UNK R_free(s32);
 
-/* Adds a method name from its dotted numbers, short name and long name. Out: 1 when added, or 0 with an error noted.
+/* Adds a method name from its dotted numbers, short name and long name. Out: the name's new number, or 0 on
+   failure.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used inside the secure-connection library the game's HTTPS link runs on. Called by OBJ_create_objects.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used inside the secure-connection library the game's HTTPS link runs on. Called by OBJ_create_objects. */
 // src: PES6 src/overlays/https/func_00BB8868.c func_00BB8868
 s32 OBJ_create(s32 oid, s32 shortName, s32 longName) {
     s32 written;

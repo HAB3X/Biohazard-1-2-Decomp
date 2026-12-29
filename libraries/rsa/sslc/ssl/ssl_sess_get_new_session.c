@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_sess_get_new_session.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_sess.c).
    ssl_get_new_session: gives the connection a fresh session, with a random identifier not yet in the cache when one
-   is asked for.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   is asked for. */
 /* ssl/ssl_sess.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -71,11 +70,11 @@
 #ifndef NOPROTO
 void SSL_SESSION_list_remove(SSL_CTX *ctx, SSL_SESSION *s);
 void SSL_SESSION_list_add(SSL_CTX *ctx,SSL_SESSION *s);
-int ssl_session_remove_locked(SSL_CTX *ctx, SSL_SESSION *c);
+int ssl_ctx_remove_session_nolock(SSL_CTX *ctx, SSL_SESSION *c);
 #else
 void SSL_SESSION_list_remove();
 void SSL_SESSION_list_add();
-int ssl_session_remove_locked();
+int ssl_ctx_remove_session_nolock();
 #endif
 
 extern char D_0071F558[];
@@ -156,7 +155,7 @@ int session; {
 
 #line 157 /* the line number is part of the binary */
 
-int ssl_session_remove_locked();
+int ssl_ctx_remove_session_nolock();
 
 #undef SSL_CTX_get_timeout
 #undef SSL_CTX_set_timeout

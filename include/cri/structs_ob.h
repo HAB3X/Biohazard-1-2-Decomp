@@ -1,7 +1,6 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef LIBADXE_STRUCTS_H
 #define LIBADXE_STRUCTS_H
 /* Outbreak's layout of the ADX RNA handle (from structs.h; offsets from Outbreak's PS2RNA_SetPlaySw,
@@ -133,16 +132,16 @@ typedef struct {
     Sint8 used;
     Sint8 state;
     Sint8 maxnch;
-    Sint8 unk3;
+    Sint8 empty_end;
     ADXB adxb;
     SJ sji;
     SJ sjo[2];
     SJCK unk14;
     SJCK chunks[2];
-    Sint32 unk2C;
-    Sint32 unk30;
-    Sint32 unk34;
-    Sint32 unk38;
+    Sint32 total_decsmpl;
+    Sint32 total_decdtlen;
+    Sint32 decpos;
+    Sint32 maxdecsmpl;
     Sint32 trap_num_samples;
     Sint32 trap_count;
     Sint32 trap_dt_len;
@@ -151,7 +150,7 @@ typedef struct {
     void (*flt_func)(void*, Sint32, Sint8*, Sint32);
     void* flt_obj;
     Sint8 unk58[0x40];
-    Sint32 unk98;
+    Sint32 hdrlen;
     Sint32 lnkflg;
 } ADXSJD_OBJ;
 
@@ -269,8 +268,8 @@ typedef struct {
     Sint32 sent_out_vol;
     Sint32 pan[2];
     Sint32 sent_pan[2];
-    Sint32 cmd10_value;     /* the value of command 10; only PS2RNA_Create sets it (to 0) */
-    Sint32 sent_cmd10_value;
+    Sint32 aux_sw;          /* 0x48: 1 when the sound also goes to the extra (Dolby) output (PS2RNA_SetAuxSw) */
+    Sint32 sent_aux_sw;
     Sint8 trans_sw;         /* 1 while sound flows across (PS2RNA_SetTransSw) */
     Sint8 trans_stopped;    /* 1 once the transfers were stopped (PS2RNA_SetTransSw, PS2RNA_Create) */
     Sint8 sent_discard_sw;

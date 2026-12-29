@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > items > room items > room_items_f2.c */
 /* File 2's own item functions: drawing an item with the lights near it, starting item objects (at once or after a
-   wait), changing an item object's model, and clearing every item table when a scenario starts.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   wait), changing an item object's model, and clearing every item table when a scenario starts. */
 
 #include "scene.h"
 #include "effect.h"
@@ -53,13 +50,9 @@ extern u8 D_491146[];
 
 /* Draws one item model that RoomItems_DrawAll queued by camera distance, lit by the two lights nearest it. A carried
    item (flag 0x20000, "in a hand") uses the normal scene light plus those two; an item lit by its glint (flag 0x1000)
-   is lit by a white copy of the first scene light pointed along one of the directions in the table D_006D5C00,
-   picked by the item's own number at byte 0xE.
-   Runs once a frame for each such item, when the queue is drawn.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   is lit by a white copy of the first scene light pointed along one of the directions in the table D_006D5C00, picked
+   by which of the glint's four frames it is (byte 0xE).
+   Runs once a frame for each such item, when the queue is drawn. */
 void RoomItem_DrawLit(RenderQueueEntry *q) {
     Light l;
     RenderEffect *e;
@@ -97,11 +90,7 @@ void RoomItem_DrawLit(RenderQueueEntry *q) {
    In: frame, the wait in sixtieths of a second (halved into frames in normal play, 30 a second); x, passed on to
    Item_SpawnPickUpEffect (not turned into C yet: File 2's starter for the effect some items carry where they lie, as
    File 1's Item_SpawnPickUpEffect).
-   Out: the object, or nothing (NULL) when none is free.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Out: the object, or nothing (NULL) when none is free. */
 ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame, void *x) {
     ItemObj *o;
 
@@ -139,11 +128,7 @@ ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame, void *x) {
    In: frame, the wait in sixtieths of a second (halved into frames in normal play, 30 a second); x, passed on to
    Item_SpawnPickUpEffect (File 2's starter for the effect some items carry where they lie; see
    Item_StartDelayedUpdate).
-   Out: the object, or nothing (NULL) when none is free.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Out: the object, or nothing (NULL) when none is free. */
 ItemObj *ItemActor_Create(s32 id, s32 frame, void *x) {
     ItemObj *o;
 
@@ -181,11 +166,7 @@ ItemObj *ItemActor_Create(s32 id, s32 frame, void *x) {
    When it runs: when an item turns into another item (ItemSlot_SetItem), so its model changes with it.
 
    How the games differ: File 1 finds the model in the room's model list and copies the places of its movable parts
-   instead.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   instead. */
 void rebind_room_item_to_id(ItemObj *o, u16 id) {
     if (o != NULL) {
         o->id = id;
@@ -201,11 +182,7 @@ void rebind_room_item_to_id(ItemObj *o, u16 id) {
 /* Empties every item table as a scenario starts (Item_ReloadRoom): the 256 item slots, the combinations, the item
    rows, the table that turns an item number into its kind (0xFF: none), the 129 item screen display rows (model size
    50, half size, and no turns), the 32 bytes of picked-up marks (D_491146), and the scenario's "counted item": each
-   player's tally goes to 0 and no item is counted (item number 0xFFFF).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   player's tally goes to 0 and no item is counted (item number 0xFFFF). */
 void RoomItems_ClearAll(void) {
     s32 i;
 
@@ -231,9 +208,6 @@ void RoomItems_ClearAll(void) {
 }
 
 /* An empty function: does nothing. A File 2 script routine (func_00674190) calls it; the original program has it, so
-   it stays to rebuild the original exactly.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   it stays to rebuild the original exactly. */
 void func_00566D90(void) {
 }

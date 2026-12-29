@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > files > cvfs_0_cvFsOpen.c */
 /* CRI file system (CVFS): opening a file.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_cvfs.h"
 
 extern char cvFsOpen_1_illegal_file_name[];
@@ -14,9 +13,7 @@ extern char cvFsOpen_6_open_failed[];
 
 /* Opens a file for CRI's sound and movie code. The path may start with a device name; without one the usual device is
    used. In: `path`; `atr`, extra details for the device; `rw`, 0 to read. Out: the open-file record, or 0 on an error
-   (reported).
-   Games: Both games.
-   Versions: Japanese. */
+   (reported). */
 // src: DW4 src/cri/cvfs.c cvFsOpen
 CvFsHandle *cvFsOpen(const char *path, void *atr, int rw) {
     char devname[CVFS_PATH_SIZE];

@@ -1,15 +1,12 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > enemy_stretch_on_target_f2.c */
-/* A File 2 enemy that can be hurt by nothing and lies in wait. */
+/* File 2: the enemies joined to enemy type 44, growing thin and coming back over their target. */
 
 #include "common.h"
 #include "enemy_stretch_on_target_f2.h"
 
 /* Grows thin, waits with splashes over its target, and comes back to its own size.
-   Runs as entry 2 of the table that Enemy_RunFrameUnhittable reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Enemy_RunFrameUnhittable reads. */
 void Enemy44_StepShrinkAndGrow(ActorF2 *o) {
     ActorF2 *who = o->target;
     f32 speed;
@@ -19,7 +16,7 @@ void Enemy44_StepShrinkAndGrow(ActorF2 *o) {
     switch (o->act[1]) {
     case 0:
         o->act[1]++;
-        func_00709C60((Thing *)o, 1, 0.0f);
+        Enemy44Part_StartMotion((Thing *)o, 1, 0.0f);
         o->timer0 = 36 / gFrameStep;
         o->timer3 = 10;
         break;
@@ -39,7 +36,7 @@ void Enemy44_StepShrinkAndGrow(ActorF2 *o) {
     case 2:
         if (--o->timer1 < 0) {
             o->act[1]++;
-            func_00709C60((Thing *)o, 3, 0.0f);
+            Enemy44Part_StartMotion((Thing *)o, 3, 0.0f);
             o->timer0 = 62 / gFrameStep;
             o->timer3 = 10;
         }

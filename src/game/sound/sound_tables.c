@@ -1,30 +1,25 @@
 /* BOTH GAMES | game > sound > sound_tables.c */
-/* Sound table 0 (gSoundDefsMain): one row of 32 bytes for each of 512 sound numbers. When the game plays a sound
-   from this table (Sound_StartFromBank, table 0), the row says which sound bank holds it (bank) and which sound of
-   that bank to play (clipId), with the settings for how it plays. Each game has its own copy of the table, with
-   its own rows.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* The first list of attacks (gAttackDefsMain): one record of 32 bytes for each of 512 attacks. It says how late the
+   attack starts, how long it lasts, how often it hits, its shape (gAttackShapesMain), its weapon number and its hit and
+   miss sounds. Attack_StartFromList starts one, and Attacks_UpdateInProgress runs it. Each game has
+   its own records. */
 #include "common.h"
 
 typedef struct {
-    u8 flags;
-    u8 limit;
-    u8 params[10];
-    u8 priority;
-    u8 group;
-    u8 bank;
-    u8 routing[4];
-    u8 clipId;
-    u8 tail[12];
-} TablesSoundTableEntry;
+    u8 delay;           /* 0x00 */
+    u8 frames;          /* 0x01: how long it lasts, 0xFF without end */
+    u8 params[10];      /* 0x02: [8] how many hits, [9] the frames between them */
+    u8 unkC;
+    u8 hitsAll;         /* 0x0D: bit 0: it hits every target it reaches */
+    u8 shape;           /* 0x0E */
+    u8 routing[4];      /* 0x0F: [0] the sound of a miss */
+    u8 weapon;          /* 0x13 */
+    u8 tail[12];        /* 0x14: [5] the sound of a hit */
+} AttackDefEntry;
 
 #ifdef VERSION_F2
-/* File 2's rows.
-   Games: File 2 only.
-   Versions: Japanese. */
-TablesSoundTableEntry gSoundDefsMain[512] = {
+/* File 2's rows. */
+AttackDefEntry gAttackDefsMain[512] = {
     { 0, 127, { 1, 0, 1, 0, 1, 0, 0, 0, 0, 0 }, 50, 0, 8,
       { 79, 0, 1, 13 }, 0, { 40, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 0 } },
     { 0, 1, { 85, 0, 0, 0, 1, 0, 0, 0, 0, 0 }, 50, 0, 0,
@@ -1051,10 +1046,8 @@ TablesSoundTableEntry gSoundDefsMain[512] = {
       { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
 };
 #else
-/* File 1's rows.
-   Games: File 1 only.
-   Versions: Japanese. */
-TablesSoundTableEntry gSoundDefsMain[512] = {
+/* File 1's rows. */
+AttackDefEntry gAttackDefsMain[512] = {
     { 0, 255, { 1, 0, 1, 0, 1, 0, 0, 0, 0, 0 }, 18, 0, 8,
       { 79, 0, 1, 0 }, 0, { 40, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 0 } },
     { 0, 1, { 85, 0, 0, 0, 1, 0, 0, 0, 0, 0 }, 18, 0, 0,

@@ -23,7 +23,7 @@ s32 Room_GetRestTime(u16, u16 *);
 void reset_screen_object_and_close_keyboard();
 void RoomDetail_DrawText(); /* each game has its own (joined_room_screens_f1.c, menu_screens_f2.c) */
 #ifdef VERSION_F2
-extern u8 D_0062EB7E[];
+extern u8 gMadeRoom[];
 #endif
 #ifdef VERSION_F2
 void ChatWindow_DrawRowsF2(s32);
@@ -80,9 +80,9 @@ extern char **D_005DE270[], **D_005DE274[], **D_005DE278[], **D_005DE27C[], **D_
 extern char *D_005DE330[];
 extern char D_005FA640[], D_005FA658[], D_005FA668[], D_005FA678[], D_005FA688[], D_005FA690[], D_005FA6A0[],
     D_005FA6A8[], D_005FA6B8[], D_005FA6C0[], D_005FA6D0[], D_005FA6E0[];
-u8 *resolve_profile_label_record(s8 i);
+u8 *LobbyScenario_GetLabel(s8 i);
 #endif
 extern s16 D_0023B7E0[4];           /* in main's small data (File 2: 0x0024AA08) */
-void draw_scrolling_name_list(void);
+void PlayRecord_DrawLines(void);
 
 #endif

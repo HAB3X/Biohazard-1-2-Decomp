@@ -79,7 +79,7 @@ void Menu_Open(u32 mode, u8 player) {
         load_item_message_files(kind);
         menu->open = 2;
         gMapDefinition->magnify = 1.0f;
-        if (scenario_silences_map_close()) {
+        if (Scenario_HasNoMap()) {
             close_status_menu();
             return;
         }

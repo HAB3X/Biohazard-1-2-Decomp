@@ -10,12 +10,12 @@
 #include "vu0.h"
 #include "room_jobs_f2.h"
 
-/* Starts the task that runs Task_StepModelByTwoCurves, with the picture the job names, then ends the job and lets our
-   player go on (reaction 0).
+/* Starts the task that runs Task_StepModelByTwoCurves, with the room model the job names, then ends the job and lets
+   our player go on (reaction 0).
    File 2 only. */
 void Job_StartCallbackAndRelease(Job *job) {
     s32 *args = job->args;
-    PictureTask *task;
+    ModelStepTask *task;
 
     switch (job->step) {
     case 0:
@@ -24,7 +24,7 @@ void Job_StartCallbackAndRelease(Job *job) {
         return;
     }
     if ((task = create_callback_task(job, Task_StepModelByTwoCurves)) != NULL) {
-        task->picture = resolve_resource_byte_id_table32(args[3]);
+        task->slot = resolve_resource_byte_id_table32(args[3]);
     }
     Job_Clear(job);
     Actor_QueueReaction(&gPlayers[gGame.playerNo], 0);
@@ -57,7 +57,7 @@ void Job_ShowObtainedFile(Job *job) {
     s32 *args = job->args;
     DrawObjFull *o;
 
-    Job_WaitIfPlayerBusy(job, 2, 1);
+    Job_LeaveIfPlayerBusy(job, 2, 1);
     if (gGame.unkBD != 0) {
         job->step = 2;
     }
@@ -123,13 +123,13 @@ void RoomPart_TurnByTimer(TurningPart *part) {
         turn = -turn;
     }
     room = D_00470090.mtx[part->part];
-    flmatInit(part->mtx);
-    flmatSetYXZ33(part->mtx, 0.0f, turn * (f32)part->timer / 10.0f, 0.0f);
-    flmatMul33_2(part->mtx, room);
-    part->mtx[12] = room[12];
-    part->mtx[13] = room[13];
-    part->mtx[14] = room[14];
-    part->mtx[15] = room[15];
+    flmatInit((f32 *)&part->mtx);
+    flmatSetYXZ33((f32 *)&part->mtx, 0.0f, turn * (f32)part->timer / 10.0f, 0.0f);
+    flmatMul33_2((f32 *)&part->mtx, room);
+    part->mtx.m[3][0] = room[12];
+    part->mtx.m[3][1] = room[13];
+    part->mtx.m[3][2] = room[14];
+    part->mtx.m[3][3] = room[15];
 }
 
 /* Gives the character the place and heading that the list has for this scenario and the job's number, and has it walk

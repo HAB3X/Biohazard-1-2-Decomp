@@ -9,10 +9,7 @@
    effect when it rides on something), colour, angles and size. Unless the effect has mark 0x80, the piece is pulled
    20 game units toward the camera (Effect_PushPartTowardCamera), so it draws in front of what it sits on; with the
    mark it turns by the effect's spin instead. Answers 1 when it filled the piece. The effect steps call it each frame
-   for each piece (func_005426E0 and Effect_TurnParts in not_sorted_yet.c).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   for each piece. */
 s32 Effect_FillPieceFromTrack(JointProgram *p, EffectPiece *piece, s32 index) {
     Vec3 offset;
     SampledXform ch;

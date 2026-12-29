@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    sceHTTPLibCleanUpThreads: terminates and frees both worker threads and deletes the four semaphores.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C09FD0.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00C09FD0 sceHTTPLibCleanUpThreads
@@ -19,9 +18,7 @@ extern s32 TerminateThread(s32 thread), DeleteThread(s32 thread), DeleteSema(s32
    a job waits on until another signals it). sceHTTPLibCleanUp and sceHTTPLibRestartThreads call it, and
    sceHTTPLibLaunchThreads to undo a failed start. In: `client`, the connection. Out: 0.
    @bug: after deleting lock 3 it writes -1 (none) to place 2 again, so place 3 keeps the deleted lock's number.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: PES6 src/overlays/https/func_00C09FD0.c func_00C09FD0
 s32 sceHTTPLibCleanUpThreads(HttpClient *client) {
     /* Step 1. Each helper job: tell the network layer, stop it, delete it and free its memory. */

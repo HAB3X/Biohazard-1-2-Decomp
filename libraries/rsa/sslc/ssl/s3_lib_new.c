@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_lib_new.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
-   ssl3_new: allocates SSL 3 connection state and its two handshake digests.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   ssl3_new: allocates SSL 3 connection state and its two handshake digests. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -77,9 +76,7 @@
    @bug: when a digest context cannot be allocated the new state is leaked.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by tls1_new; the library
-   reaches it through a table of functions.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   reaches it through a table of functions. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_new
 int ssl3_new(s)
 SSL *s;

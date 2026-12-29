@@ -1,8 +1,8 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-/* The MWSFD player handle (MWPLY): one 696-byte entry of the player table in the MWSFD work area. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
+/* The MWSFD player handle (MWPLY): one 696-byte entry of the player table in the MWSFD work area.
+   The layout here is a later version's; Outbreak's is in mwply_ob.h. */
 #ifndef DW4_CRI_MWPLY_H
 #define DW4_CRI_MWPLY_H
 
@@ -10,7 +10,7 @@
 
 typedef struct MwsfdPly MwsfdPly;
 
-/* the player's function table (mwply_vtbl); CRI's mwPly* calls on a handle go through it */
+/* the player's function table (mwsfd_if); CRI's mwPly* calls on a handle go through it */
 typedef struct MwsfdPlyVtbl {
     void *reserved0[3];
     void (*vsyncProc)(void);                                  /* 12: mwSfdVsync */
@@ -158,7 +158,7 @@ typedef struct MwsfdSst {
     char *work;             /* 4 */
     int workSize;           /* 8 */
     SfdSj *sj;              /* 12: SJRBF over work */
-    int stmNo;              /* 16: video stream number; SFD_SetStmObject id = 0xC0 + stmNo */
+    int stmNo;              /* 16: sound track number; SFD_SetElementOutSj id = 0xC0 + stmNo */
     int extHn;              /* 20: handle from the callback table's create */
 } MwsfdSst;
 

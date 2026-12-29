@@ -3,8 +3,7 @@
 /* netdnas: decodes a DER string of the expected tag and class into an ASN1_STRING, collecting the pieces of a
    constructed encoding. PAL d2i_ASN1_bytes, adapted from SSLeay 0.9.1b, crypto/asn1/a_bytes.c. See THIRD_PARTY.md.
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -73,9 +72,7 @@ extern void *memcpy(void *dest, const void *source, size_t size);
    also gets the expected class; a value in one piece is checked only for its kind. Out: the record, or 0 with an error
    noted. SSL-C's d2i_ASN1_bytes: the disc check's list of names it shares with the secure web program (netdnas.lib.txt)
    gives d2i_ASN1_bytes this address. That list already holds the name, so the C keeps the address name.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: PES6 src/overlays/https/func_00B9D240.c func_00B9D240
 ASN1_STRING *func_006CDDB0(ASN1_STRING **out, unsigned char **input, long length, int expectedTag, int expectedClass) {
     ASN1_STRING *ret = 0;

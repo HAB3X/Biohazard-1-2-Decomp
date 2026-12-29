@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan8.c */
 /* CRI Sofdec video: its ended flags, the decoder's status and the time stamps.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
@@ -18,9 +17,7 @@ void SFLIB_UnlockCs(void *guard);
 
 /* Says whether the picture stage's output is marked as finished (1) or not (0).
    Runs over and over while a movie plays (sfmpv_ExecServerSub).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpv.c sfmpv_GetTermDst
 int sfmpv_GetTermDst(SfdPly *player) {
     return SFBUF_GetTermFlg(player, player->trn[2].bufOut[0]);
@@ -28,9 +25,7 @@ int sfmpv_GetTermDst(SfdPly *player) {
 
 /* Says whether the picture stage's input is marked as having had its last data (1) or not (0).
    Runs while a movie gets ready and plays (sfmpv_IsTerm, sfmpv_IsVbvEnough, sfmpv_DecodeOneUnit).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_GetTermSrc
 int sfmpv_GetTermSrc(SfdPly *player) {
     return SFBUF_GetTermFlg(player, player->trn[2].bufIn);
@@ -40,9 +35,7 @@ int sfmpv_GetTermSrc(SfdPly *player) {
    0xFFFFFFFD, that is -2 and -3) are fine as long as something was read, else reported as they are; anything else is
    reported as the error code given. Out: 0, or the error.
    Runs as each picture is decoded or skipped while a movie plays (sfmpv_DecodeFrm and others).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ChkMpvErr
 int sfmpv_ChkMpvErr(SfdPly *player, unsigned int status, int n, int code) {
     switch (status) {
@@ -66,9 +59,7 @@ int sfmpv_ChkMpvErr(SfdPly *player, unsigned int status, int n, int code) {
 /* Finds a picture's time from the time stamp that was listed for the place its header lies at (the first picture mark,
    kind 4, in the data); -1 when there is none.
    Runs as each picture's details are read while a movie plays (sfmpv_DecodePicAtr).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 void sfmpv_ReadPtsQue(SfdPly *player, M2vPicAtr *pic, SfdSjChunk *chunk, int *time, int newGop) {
     SfdTrnSlot *slot = &player->trn[2];
     SfdMpv *mpv;
@@ -92,9 +83,7 @@ void sfmpv_ReadPtsQue(SfdPly *player, M2vPicAtr *pic, SfdSjChunk *chunk, int *ti
 
 /* Clears the record of the last time stamp, from which the times of pictures without one are worked out (-1: none).
    Runs when the game sets up a movie player (sfmpv_InitInf).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_InitComplementPts
 void sfmpv_InitComplementPts(SfdPtsComp *comp) {
     SfdItem *ent = &comp->ptsent;
@@ -110,10 +99,8 @@ void sfmpv_InitComplementPts(SfdPtsComp *comp) {
    share one stamp are spaced out from it by their order numbers. Times are counted from the first stamp in the file. A
    new stamp is told from the last one by its first 4 bytes, its time. An in-between picture (type 3) that brings a new
    stamp starts the count of pictures after it at 1. Out: the time, never negative.
-   No C code calls it; one function still in assembly in the game calls it.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs as each picture's details are read while a movie plays (sfmpv_ReadPtsQue).
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ComplementPts
 int sfmpv_ComplementPts(SfdTim *timer, SfdPtsComp *comp, M2vPicAtr *pic, SfdItem *entry, int newGop) {
     int rate = SFTIM_prate[pic->frame_rate_code];
@@ -165,9 +152,7 @@ int sfmpv_ComplementPts(SfdTim *timer, SfdPtsComp *comp, M2vPicAtr *pic, SfdItem
    an in-between picture (type 3), this picture takes the data stored with that one; otherwise it takes the data kept
    aside.
    Runs as each picture is decoded while a movie plays (sfmpv_DecodeFrm).
-   Name: worked out from what it does, by Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: worked out from what it does, by Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetFrmPicUsr
 void sfmpv_SetFrmPicUsr(SfdPly *player, SfdSlot *slot, void *source) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -191,9 +176,7 @@ void sfmpv_SetFrmPicUsr(SfdPly *player, SfdSlot *slot, void *source) {
    is worked out from that count: pictures times 1,000 divided by the rate in thousandths of pictures a second gives
    seconds, in the clock's units. The latest decoded time is kept for the "data running short" check.
    Runs as each picture is decoded while a movie plays (sfmpv_DecodeFrm).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetFrmTime
 void sfmpv_SetFrmTime(SfdPly *player, SfdSlot *slot) {
     SfdTim *timer = &player->tim;
@@ -220,9 +203,7 @@ void sfmpv_SetFrmTime(SfdPly *player, SfdSlot *slot) {
    (state 1). It holds the library's lock (see libraries/README.md) so the game's side cannot take the same memory
    meanwhile. Out: its record, or 0 when there is none.
    Runs as each picture is decoded while a movie plays (sfmpv_DecodeOneUnit).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_AllocFrm
 SfdSlot *SFMPVF_AllocFrm(SfdPly *player) {
     char guard[16];

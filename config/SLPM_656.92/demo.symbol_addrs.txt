@@ -1,7 +1,7 @@
 // symbols that live in the demo overlay
-// src: BEHAVIOUR body: feature 0x52 hides the hard disk option (the item count is 6 without it); call site in title.c
-is_hdd_option_disabled = 0x00543400; // type:func guess
-step_main_menu_list = 0x005577A0; // type:func guess
+// src: BEHAVIOUR body: answers developer switch 0x52, which draws the main menu as plain text; the hard disk entry goes by gHardDiskState; was is_hdd_option_disabled
+Title_TestPlainMenuSwitch = 0x00543400; // type:func
+SelectScreen_RunDifficultyStepF2 = 0x005577A0; // type:func guess
 draw_collection_layout_spritesF2 = 0x0054BDB0; // type:func guess
 UiElem_InitFromDef = 0x005518F0; // type:func guess
 // src: BEHAVIOUR File 2's copy of Title_MoveListCursor: moves the cursor on pad bits 1 and 2 within 0 to n-1, with a sound
@@ -24,13 +24,13 @@ Viewer_Start = 0x00547C50; // type:func
 Movie_PlayMessageMoviesF2 = 0x0034D220; // type:func
 CollectionChoice_DrawText = 0x00544B50; // type:func guess
 Collection_Close = 0x00546420; // type:func guess
-Scenario_LoadPicture = 0x0054E9F0; // type:func guess
+SubtitleText_Load = 0x0054E9F0; // type:func guess
 Collection_UnlockCostume = 0x0054D770; // type:func guess
 Unlock_SetFlag = 0x0054D910; // type:func guess
 PickList_Add = 0x005520A0; // type:func guess
 Title_SaveDemoOptionsF2 = 0x0055C590; // type:func guess
 Records_RunScreenF2 = 0x005627B0; // type:func guess
-Shop_CountPoints = 0x00549BB0; // type:func guess
+Shop_Run = 0x00549BB0; // type:func guess
 PickList_SumCounts = 0x00552060; // type:func guess
 PickList_Rebuild = 0x00552160; // type:func guess
 // src: BEHAVIOUR File 2's twin of run_scenario_step (the same steps, plus a second item-list page and a render callback)
@@ -43,7 +43,7 @@ draw_scenario_stepF2 = 0x00553420; // type:func
 run_character_stepF2 = 0x00553C30; // type:func guess
 // src: BEHAVIOUR sets the select screen's state to 8, the scenario step (title_f2.c's state machine runs run_scenario_stepF2 there)
 go_to_scenario_stepF2 = 0x00552B50; // type:func guess
-// src: BEHAVIOUR sets the select screen's state to 11, the mode list (step_main_menu_list)
+// src: BEHAVIOUR sets the select screen's state to 11, the mode list (SelectScreen_RunDifficultyStepF2)
 go_to_mode_list_step = 0x00552BB0; // type:func guess
 // src: BEHAVIOUR returns the masked bit of a player's row in D_00312758, the entries' opened bits; build_select_listsF2 asks it which scenarios the save has opened
 player_entry_opened_bit = 0x00551690; // type:func guess
@@ -123,8 +123,8 @@ Choice_ShowElem84 = 0x0055AF50; // type:func
 Title_ClearScreenWork = 0x0055BAE0; // type:func
 // src: BEHAVIOUR stops stream channel 0 as the music's state asks, then Movie_Destroy
 Lists_StopMusicAndMovie = 0x0055C2F0; // type:func
-// src: BEHAVIOUR drops the title menu's work, stops the stream channels and loads font 6
-Lists_StopAudioAndFont = 0x0055F720; // type:func
+// src: BEHAVIOUR it loads font 6; it stops none (was Lists_StopAudioAndFont)
+Lists_StopAudioAndLoadFont = 0x0055F720; // type:func
 // src: BEHAVIOUR draw_collection_layout_spritesF2 with the font's texture ids as given
 Layout_DrawSpritesOwnTex = 0x0054C050; // type:func
 // src: BEHAVIOUR draws a 512-texel strip of the current texture from u: the scrolling background

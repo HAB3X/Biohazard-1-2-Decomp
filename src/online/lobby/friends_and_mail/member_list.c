@@ -1,8 +1,6 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > friends and mail > member_list.c */
 /* NETWK.BIN: the chat member list: the people who have spoken in the chat window, each marked as a friend or not, and
-   the page where the player picks some of them to add as friends.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   the page where the player picks some of them to add as friends. */
 #include "common.h"
 #include "netwk_ver.h"
 #include "collection_f2.h"
@@ -51,10 +49,7 @@ void spawn_friend_list_widgets(u8 *screen);
 /* Fills the member list with everyone who has a line in the chat window (50 lines), once each and leaving the player
    out, then makes the page's widgets. Each member's state: 0 not a friend, 2 a friend under the same name, 3 a friend
    under another name; the page also counts the friend list's free rows (of 50). Runs when the player opens the member
-   page.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   page. */
 void MemberList_FillFromChat(u8 *screen) {
     s32 i;
     ChatLogSenders *log;
@@ -110,11 +105,9 @@ void MemberList_FillFromChat(u8 *screen) {
    the page is over, else -1. Step 4 (the "added" message 0x75, 76 frames, about 2.5 seconds) is not reached from
    here. The buttons: cancel is CTRL_MENU_CANCEL (0x10), confirm CTRL_CONFIRM (0x20); w[0x43C] is the yes/no cursor
    (0 yes, 1 no) and w[0x43F] is set while the question is up.
-   Name: worked out from what it does.
+
    How the games differ: File 1 leaves and enters the room's match again around the save; File 2 updates the friend
-   marks after it.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   marks after it. */
 s32 MemberPage_AddFriends(u8 *w) {
     s32 i;
     s32 added;

@@ -10,3 +10,9 @@ gMotionStores = 0x004948D0;
 gEnemy30Shadow = 0x006DBDB0; // guess
 gEnemy30HitSpheres = 0x006DBDF0; // guess
 gEnemy30Sphere = 0x006DBE20; // guess
+// src: BEHAVIOUR the effect data block every effect is read from (Effect_InitParts)
+gEffectData = 0x00363950;
+// src: BEHAVIOUR the motion set of a character whose motionGroup is 0; decode_player_motion_file fills it
+gPlayerMotionSet = 0x004B9AF0;
+// src: BEHAVIOUR the motion set of a character whose motionGroup is not 0; decode_player_motion_file fills it with the shared groups
+gSharedMotionSet = 0x004B7BA0;

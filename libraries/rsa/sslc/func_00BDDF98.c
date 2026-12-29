@@ -6,8 +6,7 @@
    Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDDF98.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is.
-   Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Other words: libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -29,11 +28,10 @@ s32 R_time_cmp(s32, s32);
 M2C_UNK R_time_import(s32, s32, M2C_UNK, s32);
 
 /* Compares a certificate date with the clock. Out: less than 0 when the date has passed, more than 0 when it is
-   still to come, 0 when the date cannot be read.
+   still to come.
+   @bug: a date that cannot be read is not noticed: the empty time record is compared with the clock instead.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when the game's HTTPS link reads or checks a certificate or a key. Called by internal_verify.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by internal_verify. */
 // src: PES6 src/overlays/https/func_00BDDF98.c func_00BDDF98
 s32 X509_cmp_current_time(void *asn1Time) {
     s32 result;

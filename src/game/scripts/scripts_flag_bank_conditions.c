@@ -16,10 +16,7 @@
    Every command returns 0 to let the script go on to its next command; the "if" commands return 2 when they have
    skipped ahead.
 
-   How the games differ: File 2 has eight script counters where File 1 has four.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 has eight script counters where File 1 has four. */
 
 #include "common.h"
 #include "script_args.h"
@@ -46,10 +43,7 @@ extern s32 gScriptOwner; /* 0: ours, 1: another player's */
    In: args[0], the flag's number; args[1], 1 to ask "is it set", 0 to ask "is it clear".
    Out: 0 when the answer is yes (the script runs the block that follows); 2 when no (the block was skipped).
 
-   It is row 227 of the room script op table gScriptOpHandlers in both games.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   It is row 227 of the room script op table gScriptOpHandlers in both games. */
 s32 Script_IfFlagMain(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
@@ -82,9 +76,7 @@ s32 Script_IfFlagMain(u32 *args) {
 
    When the game runs it: when the room script reaches this command. It is row 239 of the room script op table
    gScriptOpHandlers in both games.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 script_op_condition_byte_index_flag_bank(u32 *args) {
     u8 n = args[0];
     u8 v = args[1];
@@ -122,10 +114,7 @@ s32 script_op_condition_byte_index_flag_bank(u32 *args) {
    Out: 0.
 
    When the game runs it: when the room script reaches this command. It is row 245 of gScriptOpHandlers and row 490
-   of gScriptOpHandlersPerPlayer in both games.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   of gScriptOpHandlersPerPlayer in both games. */
 s32 Script_ClearRowBit(u32 *args) {
     s32 row = args[0];
     s32 bit = args[1];
@@ -145,9 +134,7 @@ s32 Script_ClearRowBit(u32 *args) {
 
    What the player sees: stepping into those zones sets something off again. When the game runs it: when the room
    script reaches this command. It is row 260 of the room script op table gScriptOpHandlers in both games.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 Script_ArmZones(u32 *args) {
     s32 kind;
     s32 id;
@@ -165,20 +152,20 @@ s32 Script_ArmZones(u32 *args) {
     z = gZoneList;
     while (z != NULL) {
         if (kind != z->kind) {
-            z = z->next;
+            z = z->prev;
         } else {
             switch (z->kind) {
             case 0:
                 if (z->u.id == id) {
                     z->on = 1;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             case 1:
                 if (z->u.id == id) {
                     z->on = 1;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             /* Kind 2 must match both ids. Written this way so it rebuilds the original exactly; the game plays the
                same. match: the kind is tested a second time here, as the original does; the test is always true. */
@@ -187,49 +174,49 @@ s32 Script_ArmZones(u32 *args) {
                     if (z->u.id == id && FIELD(z, s32, 0x50) == id2) {
                         z->on = 1;
                     }
-                    z = z->next;
+                    z = z->prev;
                     break;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             case 3:
                 if (z->u.id == id && (z->unk44 & 1) == id2) {
                     z->on = 1;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             case 4:
                 if (z->unk44 == id) {
                     z->on = 1;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             case 6:
                 if (FIELD(z, s32, 0x54) == id) {
                     z->on = 1;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             case 7:
                 if (FIELD(z, s32, 0x70) == id) {
                     z->on = 1;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             case 11:
                 if (z->u.id == id) {
                     z->on = 1;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             case 13:
                 if (z->unk44 == id) {
                     z->on = 1;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             default:
-                z = z->next;
+                z = z->prev;
                 break;
             }
         }
@@ -254,10 +241,7 @@ s32 Script_ArmZones(u32 *args) {
         7         those whose number kept 0x70 bytes into the zone is args[1]
    Other kinds are left alone.
 
-   It is row 261 of the room script op table gScriptOpHandlers in both games.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   It is row 261 of the room script op table gScriptOpHandlers in both games. */
 s32 Script_DisarmZones(u32 *args) {
     s32 kind;
     s32 id;
@@ -275,20 +259,20 @@ s32 Script_DisarmZones(u32 *args) {
     z = gZoneList;
     while (z != NULL) {
         if (kind != z->kind) {
-            z = z->next;
+            z = z->prev;
         } else {
             switch (z->kind) {
             case 0:
                 if (z->u.id == id) {
                     z->on = 0;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             case 1:
                 if (z->u.id == id) {
                     z->on = 0;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             /* Kind 2 must match both ids. Written this way so it rebuilds the original exactly; the game plays the
                same. match: the kind is tested a second time, as the original does; the test is always true, so the
@@ -298,48 +282,48 @@ s32 Script_DisarmZones(u32 *args) {
                     if (z->u.id == id && FIELD(z, s32, 0x50) == id2) {
                         z->on = 0;
                     }
-                    z = z->next;
+                    z = z->prev;
                     break;
                 }
-                z = z->next; /* never reached; no "break": it would run on into case 3 */
+                z = z->prev; /* never reached; no "break": it would run on into case 3 */
             case 3:
                 if (z->u.id == id && (z->unk44 & 1) == id2) {
                     z->on = 0;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             case 4:
                 if (z->unk44 == id) {
                     z->on = 0;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             case 6:
                 if (FIELD(z, s32, 0x54) == id) {
                     z->on = 0;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             case 7:
                 if (FIELD(z, s32, 0x70) == id) {
                     z->on = 0;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             case 11:
                 if (z->u.id == id) {
                     z->on = 0;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             case 13:
                 if (z->unk44 == id) {
                     z->on = 0;
                 }
-                z = z->next;
+                z = z->prev;
                 break;
             default:
-                z = z->next;
+                z = z->prev;
                 break;
             }
         }
@@ -357,9 +341,7 @@ s32 Script_DisarmZones(u32 *args) {
 
    When the game runs it: when the room script reaches this command. It is row 273 of the room script op table
    gScriptOpHandlers in both games.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 script_op_add_counter_four(u32 *args) {
     u32 i = args[0];
     s32 v = args[1];
@@ -382,9 +364,7 @@ s32 script_op_add_counter_four(u32 *args) {
 
    When the game runs it: when the room script reaches this command. It is row 274 of the room script op table
    gScriptOpHandlers in both games.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 script_op_subtract_counter_four(u32 *args) {
     u32 i = args[0];
     s32 v = args[1];
@@ -411,10 +391,7 @@ s32 script_op_subtract_counter_four(u32 *args) {
    has no zones at all, the command stops at once and the stored switches are not changed either.
 
    When the game runs it: when the room script reaches this command. It is word 168 of gScriptOpHandlersPerPlayer
-   (two words per command, its function and its settings, so command 84, 0x54) in both games.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (two words per command, its function and its settings, so command 84, 0x54) in both games. */
 s32 script_op_set_zone_value(u32 *args) {
     s32 id;
     s32 v;
@@ -438,9 +415,9 @@ s32 script_op_set_zone_value(u32 *args) {
                     z->unk6C = v;
                     z->unk72 = w;
                 }
-                z = z->next;
+                z = z->prev;
             } else {
-                z = z->next;
+                z = z->prev;
             }
         }
     }
@@ -463,10 +440,7 @@ s32 script_op_set_zone_value(u32 *args) {
    How it works: in two places, as script_op_set_zone_value above explains.
 
    When the game runs it: when the room script reaches this command. It is word 178 of gScriptOpHandlersPerPlayer
-   (two words per command, its function and its settings, so command 89, 0x59) in both games.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (two words per command, its function and its settings, so command 89, 0x59) in both games. */
 s32 script_op_disarm_switch_zones_b(u32 *args) {
     s32 id;
     Zone *z;
@@ -485,14 +459,14 @@ s32 script_op_disarm_switch_zones_b(u32 *args) {
                 if (z->u.id == id) {
                     z->on = 0;
                 }
-                z = z->next;
+                z = z->prev;
             } else if (z->kind == 4 && FIELD(z, s32, 0x64) == 1) {
                 if (z->u.id == id) {
                     z->on = 0;
                 }
-                z = z->next;
+                z = z->prev;
             } else {
-                z = z->next;
+                z = z->prev;
             }
         }
     }
@@ -512,10 +486,7 @@ s32 script_op_disarm_switch_zones_b(u32 *args) {
    How it works: in two places, as script_op_set_zone_value above explains.
 
    When the game runs it: when the room script reaches this command. It is word 182 of gScriptOpHandlersPerPlayer
-   (two words per command, its function and its settings, so command 91, 0x5B) in both games.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (two words per command, its function and its settings, so command 91, 0x5B) in both games. */
 s32 script_op_arm_zones_1(u32 *args) {
     s32 id;
     Zone *z;
@@ -534,9 +505,9 @@ s32 script_op_arm_zones_1(u32 *args) {
                 if (z->u.id == id) {
                     z->on = 1;
                 }
-                z = z->next;
+                z = z->prev;
             } else {
-                z = z->next;
+                z = z->prev;
             }
         }
     }
@@ -556,10 +527,7 @@ s32 script_op_arm_zones_1(u32 *args) {
    In: args[0], the id. Out: 0.
 
    When the game runs it: when the room script reaches this command. It is word 184 of gScriptOpHandlersPerPlayer
-   (two words per command, its function and its settings, so command 92, 0x5C) in both games.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (two words per command, its function and its settings, so command 92, 0x5C) in both games. */
 s32 script_op_disarm_zones_1(u32 *args) {
     s32 id;
     Zone *z;
@@ -578,9 +546,9 @@ s32 script_op_disarm_zones_1(u32 *args) {
                 if (z->u.id == id) {
                     z->on = 0;
                 }
-                z = z->next;
+                z = z->prev;
             } else {
-                z = z->next;
+                z = z->prev;
             }
         }
     }
@@ -600,10 +568,7 @@ s32 script_op_disarm_zones_1(u32 *args) {
    How it works: in two places, as script_op_set_zone_value above explains.
 
    When the game runs it: when the room script reaches this command. It is word 186 of gScriptOpHandlersPerPlayer
-   (two words per command, its function and its settings, so command 93, 0x5D) in both games.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (two words per command, its function and its settings, so command 93, 0x5D) in both games. */
 s32 script_op_arm_zones_0_2(u32 *args) {
     s32 id;
     Zone *z;
@@ -622,14 +587,14 @@ s32 script_op_arm_zones_0_2(u32 *args) {
                 if (z->u.id == id) {
                     z->on = 1;
                 }
-                z = z->next;
+                z = z->prev;
             } else if (z->kind == 2) {
                 if (z->u.id == id) {
                     z->on = 1;
                 }
-                z = z->next;
+                z = z->prev;
             } else {
-                z = z->next;
+                z = z->prev;
             }
         }
     }
@@ -649,10 +614,7 @@ s32 script_op_arm_zones_0_2(u32 *args) {
    In: args[0], the id. Out: 0.
 
    When the game runs it: when the room script reaches this command. It is word 188 of gScriptOpHandlersPerPlayer
-   (two words per command, its function and its settings, so command 94, 0x5E) in both games.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (two words per command, its function and its settings, so command 94, 0x5E) in both games. */
 s32 script_op_disarm_zones_0_2(u32 *args) {
     s32 id;
     Zone *z;
@@ -671,14 +633,14 @@ s32 script_op_disarm_zones_0_2(u32 *args) {
                 if (z->u.id == id) {
                     z->on = 0;
                 }
-                z = z->next;
+                z = z->prev;
             } else if (z->kind == 2) {
                 if (z->u.id == id) {
                     z->on = 0;
                 }
-                z = z->next;
+                z = z->prev;
             } else {
-                z = z->next;
+                z = z->prev;
             }
         }
     }

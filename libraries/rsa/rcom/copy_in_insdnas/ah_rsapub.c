@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ah_rsapub.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_rsapub.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_rsapub.c
 /*
@@ -19,9 +18,7 @@ extern AHRsaMethods ah_rsapub_ahRsaPublicMethods;
    0 when memory runs out.
    Name: RCOM's own name, from its published source (ah_rsapub.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 void *AH_RSAEncrypPublicConstructor(void *this_, BsafeExtendedError *extError)
 {
     AH_RSAEncryption *t = this_;
@@ -37,11 +34,8 @@ void *AH_RSAEncrypPublicConstructor(void *this_, BsafeExtendedError *extError)
 
 /* Fills data out to a full RSA block in the standard way for scrambling: the bytes 00 02, then random bytes that are
    never zero, then a 00, then the data. Out: 0, or an error when the data leaves no room.
-   Name: RCOM's own name, from its published source (ah_rsapub.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (ah_rsapub.c of RCOM 1.1.0). */
 static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrender)
 {
     unsigned char b;
@@ -74,11 +68,8 @@ static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrende
 
 /* Takes the standard filling off an RSA block used for a signature: it must begin 00 01, continue with 0xFF bytes,
    and reach a 00; what follows is the signed value. Out: 0, or an error for wrong filling.
-   Name: RCOM's own name, from its published source (ah_rsapub.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (ah_rsapub.c of RCOM 1.1.0). */
 static int AHRsaPkcsUnpad(AH_RSAEncryption *this_, ITEM *out, unsigned int len)
 {
     unsigned int i;

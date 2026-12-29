@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > dog > dog_recoil_and_twitch_f2.c */
-/* The dog, File 2: lying on the ground and twitching after it is knocked down.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The dog, File 2: lying on the ground and twitching after it is knocked down. */
 
 #include "common.h"
 #include "object.h"
@@ -37,17 +34,13 @@
         3, 4  the twitch (animation 0x20); then back to piece 1 or 2, with 1 to 3 seconds to the next twitch
         5     back to lying, as piece 2
    While it lies still (pieces 1 and 2) its animation is held on its frame (speed 0).
-   Name: worked out from what it does.
 
-   How the games differ: File 1's copy is Dog_LieDownAndTwitch.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy is Dog_LieDownAndTwitch. */
 void Dog_LieDownAndTwitchF2(ActorD *actor) {
     Thing *t = (Thing *)actor;
-    /* Every frame: partners ignore it and nothing can hit it. */
+    /* Every frame: partners ignore it. */
     t->enemyFlags |= 0x201;
-    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nobody pushes it */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -81,8 +74,8 @@ void Dog_LieDownAndTwitchF2(ActorD *actor) {
             t->act[2] = 4;
             Dog_ChangeMotion(t, 0x20, 0.0f);
         }
-        if (D_0071A074[t->set * 0x60] != 2) {
-            if (*(u8 *)0x4912BD == get_first_room_owner(t->room)
+        if (gEnemySets[t->set].respawn != 2) {
+            if (gGame.playerNo == get_first_room_owner(t->room)
                 && gEnemySetTimer[t->set] == 0xFF) {
                 Dog_StartAction(t, 4, 2);
             }

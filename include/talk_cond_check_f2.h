@@ -10,7 +10,7 @@ s32 TalkCond_CountOthersInRoom();
 s32 TalkCond_EnemyKindPresent();
 s32 TalkCond_GlobalValueIs();
 s32 TalkCond_ListenerCharacter();
-s32 TalkCond_ListenerIsNpc();
+s32 TalkCond_TalksToNpcF2B();
 s32 TalkCond_ListenerMotionKindIs();
 s32 TalkCond_OpenFileGroupIs();
 s32 TalkCond_OpenFilePage();

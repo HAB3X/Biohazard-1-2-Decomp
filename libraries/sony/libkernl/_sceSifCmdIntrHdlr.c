@@ -3,11 +3,9 @@
 /* From Sly 2's decomp (Komasia/sly2-decomp, used with the author's permission): src/lib/_sceSifCmdIntrHdlr.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. Its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl/eekernel_gp.h"
-#include "sdk/eekernel_6.h"
 
 
 typedef int qword __attribute__((mode(TI)));
@@ -37,9 +35,7 @@ int isceSifSetDChain(void);
    the donor file and makes no code. It would swap the gp register (the processor register each part of the program
    uses to find its own small data) for `gp` and give back the old value. It is written in assembly (the processor's
    own instructions), because C has no way to name that register.
-   Name: from Sly 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Sly 2's decomp. */
 static inline void *SetGP(void *gp)  {
     void *old;
     __asm__ volatile("move %0, $gp\n\tmove $gp, %1" : "=&r"(old) : "r"(gp) : "$28", "memory");
@@ -48,9 +44,7 @@ static inline void *SetGP(void *gp)  {
 
 /* Not used, like SetGP above (it makes no code). It would load the gp register (see SetGP) saved at `home` and give
    back the old value, going through register 3 (any free register would do).
-   Name: from Sly 2's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Sly 2's decomp. */
 static inline void *SetHandlerGP(void *const *home)  {
     void *old;
     __asm__ volatile("lw $3,%1\n\tmove %0,$gp\n\tmove $gp,$3" : "=&r"(old) : "m"(*home) : "$3", "$28", "memory");
@@ -72,9 +66,7 @@ typedef struct { unsigned int psize:8; unsigned int dsize:24; unsigned int dest;
    memory cards and the network all wait on it. It finds the function registered for that kind of message and calls
    it. sceSifInitCmd installs it at start-up as the handler for the link's "copy finished" signal.
    Out: always 0.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 int _sceSifCmdIntrHdlr(void) {
     qword buf[7];
     CmdData *cd = &D_0023D498;

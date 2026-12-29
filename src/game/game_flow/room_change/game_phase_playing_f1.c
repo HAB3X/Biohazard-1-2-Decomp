@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > game flow > room change > game_phase_playing_f1.c */
 /* File 1's phase 2, play: the frame that runs while you play, and the test of whether the scenario is ending. File 2's
-   copy is ../play_phase_f2.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+   copy is ../play_phase_f2.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -37,10 +35,7 @@
      6. Offline only: open or shut the map on its button (0x4000), unless Map_IsBlocked says no; gGame.mapRequest 1
         keeps it open.
    Code note (match): the three ways out to another phase are written once, after the map step, and reached by goto;
-   written where they happen, the function comes out six instructions shorter.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   written where they happen, the function comes out six instructions shorter. */
 void GamePhase_Playing(void) {
 #ifdef VERSION_F1_US_V2_00
     /* SLUS_207.65 v2.00 asks setting 0x54 first, and closes the map when it is set. */
@@ -130,7 +125,7 @@ end_now:
     gGame.scenarioEnding = 1;
     GamePhase_LeavePlay();
 #ifndef VERSION_F1_US
-    route_session_op_810AC0_or_812B80();
+    Session_End();
 #endif
     GamePhase_Enter(GAME_PHASE_SCENARIO_END);
     return;
@@ -146,16 +141,13 @@ scenario_end:
     stop_three_stream_channels();
     flSndAllStop();
 #ifndef VERSION_F1_US
-    route_session_op_810AC0_or_812B80();
+    Session_End();
 #endif
     GamePhase_Enter(GAME_PHASE_SCENARIO_END);
 }
 
 /* Says whether the scenario is ending: the game record's "scenario is ending" mark (gGame.scenarioEnding), set when our
-   character is out (ScenarioEnd_Countdown) or the players asked to end it. GamePhase_Playing checks it each frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   character is out (ScenarioEnd_Countdown) or the players asked to end it. GamePhase_Playing checks it each frame. */
 s32 Game_IsScenarioEnding(void) {
     return gGame.scenarioEnding;
 }

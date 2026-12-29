@@ -4,8 +4,7 @@
    block scramblers: it works on 16-byte blocks, as four 4-byte numbers, and mixes them in rounds (one round: each
    number is mixed with the others, turned round by a number of bits that depends on the data, and has a piece of the
    key added). The key is worked out ahead into a table of 44 round keys. The words these comments use are explained in
-   libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   libraries/README.md. */
 
 #define A_RC6Encrypt_20 func_007247E8
 
@@ -31,9 +30,7 @@ do { unsigned int m1, m2; \
    one place), and two more round keys go into A and C at the end. Out: 0. File 1 only: File 2's DNAS program does not
    have it.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: File 1 only.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0 A_RC6Encrypt_20
 int A_RC6Encrypt_20(key, out, in)
 RC6_KEY *key;

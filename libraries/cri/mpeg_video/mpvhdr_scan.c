@@ -8,17 +8,9 @@
    movie maker's own data, stored between the headers; a macroblock is a square of 16 by 16 dots of a picture; the
    picture decoder (MPV) unpacks a movie's pictures; error numbers starting 0xFF are CRI's (listed in
    libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define mpv_DecPicHdr mpvhdec_DecPscSj
-#define mpv_DecSeqHdr mpvhdec_DecShcSj
-#define mpv_ReportError MPVERR_SetCode
-#define mpv_StartLower MPVM2V_DecodePicAtr
-#define mpvhook_SetUsrSj M2V_SetUsrSj
-#define mpvhook_SetPicUsrBuf M2V_SetPicUsrBuf
-#define mpvhook_DecodePicAtr M2V_DecodePicAtr
-#define mpvhook_GetPicUsr M2V_GetPicUsr
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
+#include "cri/m2v_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 #include "cri/stdlib_2.h"
 #include "cri/mpvbits.h"
@@ -68,9 +60,7 @@ extern char mpv_tag_stccode[]; /* "STCCODE" */
    `index`, the level (1 the main header, 2 a group, 3 a picture; 0 has no header of its own, and the decoder never
    fills it). Runs when the game makes its movie player (mpvlib_InitHn clears all four levels) and when the movie
    decoder sets where a movie's user data goes (SFD_SetVideoUsrSj).
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/mpvhdr.c MPV_SetUsrSj
 void MPV_SetUsrSj(MpvHn *mpv, int index, SfdSj *sj, M2vUsrDatFn fn, void *obj) {
     M2vUsrSj *ent = &mpv->bufEnt[index];
@@ -83,9 +73,7 @@ void MPV_SetUsrSj(MpvHn *mpv, int index, SfdSj *sj, M2vUsrDatFn fn, void *obj) {
 /* Gives the memory that holds the last picture's user data (the movie maker's own data), and how many bytes it holds.
    Runs while a movie plays, as the movie decoder reads each picture's details (sfmpv_DecodePicAtr). In: `buf`, `len`,
    where to put the two answers; either may be 0 when that answer is not wanted.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/mpvhdr.c MPV_GetPicUsr
 void MPV_GetPicUsr(MpvHn *mpv, char **buf, int *len) {
     M2vPicUsr *usr = &mpv->picusr;
@@ -101,9 +89,9 @@ void MPV_GetPicUsr(MpvHn *mpv, char **buf, int *len) {
 int mpvhdec_GetCodec(MpvHn *mpv, SfdSjChunk *buf);
 int mpvhdec_GetCurDelim(SfdSj *sj);
 int mpvhdec_RecoverSj(MpvHn *mpv, int mask, SfdSj *sj);
-int mpv_DecSeqHdr(MpvHn *mpv, SfdSj *sj);
+int mpvhdec_DecShcSj(MpvHn *mpv, SfdSj *sj);
 int mpvhdec_DecGscSj(MpvHn *mpv, SfdSj *sj);
-int mpv_DecPicHdr(MpvHn *mpv, SfdSj *sj);
+int mpvhdec_DecPscSj(MpvHn *mpv, SfdSj *sj);
 int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type);
 int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type);
 
@@ -112,9 +100,7 @@ int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type);
    runs it before each picture, while a movie plays. In: `mpv`, the picture decoder's record; `sj`, the pipe the
    movie data comes through. Out: 0; error
    0xFF03020C when the record is not a decoder in use; or the error mpvhdec_RecoverSj gives.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpvhdr.c MPV_DecodePicAtrSj
 int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
     SfdSjChunk ck;
@@ -124,7 +110,7 @@ int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
     int err;
 
     if (MPVLIB_CheckHn(mpv) != 0) {
-        return mpv_ReportError(0, 0xFF03020C);
+        return MPVERR_SetCode(0, 0xFF03020C);
     }
     /* Step 1. Look at the front of the data and decide which format the movie is in. */
     mpv->picusr.len = 0;
@@ -133,7 +119,7 @@ int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
     head.data = ck.data;
     head.len = ck.len;
     if (mpvhdec_GetCodec(mpv, &head) == MPV_STRM_MPEG2) {
-        return mpv_StartLower(mpv, sj);
+        return MPVM2V_DecodePicAtr(mpv, sj);
     }
     type = 0;
     /* Step 2. For each marker: stop at picture data; otherwise read the header of that kind (main header, group,
@@ -141,7 +127,7 @@ int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
     for (;;) {
         err = mpvhdec_RecoverSj(mpv, -1, sj);
         if (err != 0) {
-            return mpv_ReportError(mpv, err);
+            return MPVERR_SetCode(mpv, err);
         }
         kind = mpvhdec_GetCurDelim(sj);
         if (kind == 0 || (kind & MPV_DLM_SLICE) != 0) {
@@ -150,7 +136,7 @@ int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
         switch (kind) {
         case MPV_DLM_SHC:
             type = MPV_DLM_SHC;
-            mpv_DecSeqHdr(mpv, sj);
+            mpvhdec_DecShcSj(mpv, sj);
             break;
         case MPV_DLM_GSC:
             type = MPV_DLM_GSC;
@@ -158,7 +144,7 @@ int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
             break;
         case MPV_DLM_PSC:
             type = MPV_DLM_PSC;
-            mpv_DecPicHdr(mpv, sj);
+            mpvhdec_DecPscSj(mpv, sj);
             break;
         case MPV_DLM_ESC:
             mpvhdec_DecEscSj(mpv, sj, type);
@@ -174,9 +160,7 @@ int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
 /* Decides, once for each movie, which format it is in (the "codec", the way its pictures are packed): the older
    MPEG-1 (1) or MPEG-2 (2). It is MPEG-2 when an extension header follows straight after the main header. Out: the
    format, 0 while there is not enough data to tell. Runs before each picture, as MPV_DecodePicAtrSj starts.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_GetCodec
 int mpvhdec_GetCodec(MpvHn *mpv, SfdSjChunk *buf) {
     char *p;
@@ -210,9 +194,7 @@ int mpvhdec_DecSeqUdsc(MpvHn *mpv, char *buf, int size);
    decoder's record; `data`, the block; `len`, the bytes in hand. Out: 0, or -1 when the block's end was not found in
    the data. (The result of reading CRI's settings is also passed on, but mpvhdec_DecSeqUdsc always gives 0.) Runs
    while a movie plays, for each block of user data (mpvhdec_DecUdscSj).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_AnalyUd
 int mpvhdec_AnalyUd(MpvHn *mpv, char *data, int len) {
     int result = 0;
@@ -277,9 +259,7 @@ int mpvhdec_AnalyUd(MpvHn *mpv, char *data, int len) {
    of a time code. Each value sits 16 bytes after the start of its name, and the time code's three numbers 8 bytes
    apart. Runs while a movie plays, when user data follows the main header (mpvhdec_AnalyUd). Out: 0.
    Name: from Monster Hunter's symbol table (CRI's own name); Digimon World 4's decomp calls the same code
-   mpv_ScanUsrTags.
-   Games: Both games.
-   Versions: Japanese. */
+   mpv_ScanUsrTags. */
 // src: DW4 src/cri/mpvhdr.c mpv_ScanUsrTags (DW4's name; Outbreak's symbol list names this function mpvhdec_DecSeqUdsc)
 int mpvhdec_DecSeqUdsc(MpvHn *mpv, char *buf, int size) {
     int n = size - 4;
@@ -310,9 +290,7 @@ int mpvhdec_DecSeqUdsc(MpvHn *mpv, char *buf, int size) {
    otherwise -2 when the decoder's setting 1 is off, -3 when it is on (what the setting is called is not known yet).
    If the game has asked for a picture to be skipped, the request is counted first; with setting 1 off, the function
    then gives -2 at once without moving on. Runs while a movie plays, before each header MPV_DecodePicAtrSj reads.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_RecoverSj
 int mpvhdec_RecoverSj(MpvHn *mpv, int mask, SfdSj *sj) {
     MpvErrObj *err = &mpv->err;
@@ -346,9 +324,7 @@ int mpvhdec_RecoverSj(MpvHn *mpv, int mask, SfdSj *sj) {
 /* Steps over one extension header found in a movie read as MPEG-1, without reading it, and moves on to the next
    marker. Runs while a movie plays, when MPV_DecodePicAtrSj meets an extension header. In: `type`, the kind of the
    last header (not used). Out: 0.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_DecEscSj
 int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type) {
     SfdSjChunk *ck = &mpv->chunk;
@@ -383,9 +359,7 @@ int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type) {
    for it (mpvhdec_AnalyUd), marks it as used, and moves on to the next marker. In: `type`, the kind of the last
    header (not used). Runs while a movie plays, when MPV_DecodePicAtrSj meets user data. Out: 0, or -1 when the
    block's end was not in the data in hand.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_DecUdscSj
 int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type) {
     SfdSjChunk *ck = &mpv->chunk;
@@ -422,9 +396,7 @@ void mpv_GetLowerInf(MpvHn *hn);
    into the picture decoder's record. The picture decoder reaches M2V through a table of M2V's functions filled at
    start-up (mpv_InstallHooks; a "hook" is CRI's word for one entry of that table). Runs before each picture of an
    MPEG-2 movie, from MPV_DecodePicAtrSj. Out: 0, or -1 when the table has not been filled.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpv.c mpv_StartLower (the same bytes as this function, under the donor's name)
 int MPVM2V_DecodePicAtr(MpvHn *hn, SfdSj *sj) {
     M2vUsrSj *ent;
@@ -433,13 +405,13 @@ int MPVM2V_DecodePicAtr(MpvHn *hn, SfdSj *sj) {
     if (mpvhook_IsInstalled() != 0) {
         /* Pass the user-data pipes and the picture user-data memory down to the reader. */
         for (i = 0, ent = hn->bufEnt; i < 4; i++) {
-            mpvhook_SetUsrSj(hn->lower, i, ent->sj, ent->fn, ent->obj);
+            M2V_SetUsrSj(hn->lower, i, ent->sj, ent->fn, ent->obj);
             ent++;
         }
-        mpvhook_SetPicUsrBuf(hn->lower, hn->picusr.buf, hn->picusr.size);
+        M2V_SetPicUsrBuf(hn->lower, hn->picusr.buf, hn->picusr.size);
         /* Read the headers, then fetch the results. */
-        mpvhook_DecodePicAtr(hn->lower, sj);
-        mpvhook_GetPicUsr(hn->lower, 0, &hn->picusr.len);
+        M2V_DecodePicAtr(hn->lower, sj);
+        M2V_GetPicUsr(hn->lower, 0, &hn->picusr.len);
         mpv_GetLowerInf(hn);
         return 0;
     }
@@ -450,9 +422,7 @@ int MPVM2V_DecodePicAtr(MpvHn *hn, SfdSj *sj) {
    size of the decoder's waiting area (the VBV buffer, how much data must arrive before a picture can be shown; kept
    in units of 2,048 bytes) and how long the picture waits there, and the group's two marks (see mpvhdec_DecGscSj).
    Runs before each picture of an MPEG-2 movie, from MPVM2V_DecodePicAtr.
-   Name: from Digimon World 4's decomp (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp (CRI's own name). */
 // src: DW4 src/cri/mpv.c mpv_GetLowerInf
 void mpv_GetLowerInf(MpvHn *hn) {
     M2vPicAtr inf;
@@ -497,9 +467,7 @@ void mpv_GetLowerInf(MpvHn *hn) {
    time code and two marks: "closed" (its pictures need no picture from the group before) and "broken link" (an edit
    cut off the pictures they were built from). The header is then marked as used. Runs while a movie plays, at each
    group of pictures (MPV_DecodePicAtrSj). Out: 0.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_DecGscSj
 int mpvhdec_DecGscSj(MpvHn *mpv, SfdSj *sj) {
     M2vPicAtr *inf = &mpv->picInf;
@@ -544,12 +512,9 @@ int mpvhdec_DecGscSj(MpvHn *mpv, SfdSj *sj) {
    The two detail tables it may carry (quantiser matrices: how finely each part of a block was stored) are read past.
    It works out the size in macroblocks (16 by 16 dots) and the number of the last macroblock. The header is then
    marked as used. Runs while a movie plays, at each main header (MPV_DecodePicAtrSj). Out: 0.
-   Name: from Digimon World 4's decomp; the game's symbol list calls the same code mpvhdec_DecShcSj (the #define line
-   at the top of the file swaps that name in).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name); Digimon World 4's decomp calls it mpv_DecSeqHdr. */
 // src: DW4 src/cri/mpvhdr.c mpv_DecSeqHdr
-int mpv_DecSeqHdr(MpvHn *mpv, SfdSj *sj) {
+int mpvhdec_DecShcSj(MpvHn *mpv, SfdSj *sj) {
     M2vPicAtr *inf = &mpv->picInf;
     SfdSjChunk *ck = &mpv->chunk;
     SfdSjChunk rest;
@@ -607,12 +572,9 @@ int mpv_DecSeqHdr(MpvHn *mpv, SfdSj *sj) {
    an earlier picture) or B (built from an earlier and a later one); how long it waits in the decoder before it is
    shown; and, for P and B pictures, how far the parts taken from other pictures may move. Runs while a movie plays,
    at each picture (MPV_DecodePicAtrSj). Out: 0, or -3 when the header runs past the data in hand.
-   Name: from Digimon World 4's decomp; the game's symbol list calls the same code mpvhdec_DecPscSj (the #define line
-   at the top of the file swaps that name in).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name); Digimon World 4's decomp calls it mpv_DecPicHdr. */
 // src: DW4 src/cri/mpvhdr.c mpv_DecPicHdr
-int mpv_DecPicHdr(MpvHn *mpv, SfdSj *sj) {
+int mpvhdec_DecPscSj(MpvHn *mpv, SfdSj *sj) {
     M2vPicAtr *inf = &mpv->picInf;
     SfdSjChunk *ck = &mpv->chunk;
     SfdSjChunk rest;

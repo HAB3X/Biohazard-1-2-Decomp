@@ -2,9 +2,7 @@
 /* NETWK.BIN (the online program): reading the markup tags in the lobby's texts (words in angle brackets, such as <BR>,
    that change how the text after them is shown). The tags, in the order they are tested: DUMMY, BODY, SIZE (a size
    digit), COLOR (a colour digit), BR (a line break), CENTER, LEFT, RIGHT, END, LF (a number of lines to feed) and C (a
-   short colour tag). File 1 still links its own copies of the first two functions, in lobby_events_f1.c.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   short colour tag). File 1 still links its own copies of the first two functions, in lobby_events_f1.c. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -24,10 +22,7 @@ void apply_markup_tag(NetHtmlRun *);
 void copy_markup_tag(void);
 
 /* Answers 1 when c is the first byte of a two-byte Japanese (Shift JIS) character (0x80 to 0x9F, 0xE0 to 0xFF), else 0.
-   The tag readers below ask it for each letter, so a Japanese character is never read as part of a tag.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   The tag readers below ask it for each letter, so a Japanese character is never read as part of a tag. */
 static inline int is_kanji_lead(u8 c) {
     return (c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100);
 }
@@ -36,12 +31,8 @@ static inline int is_kanji_lead(u8 c) {
    another at the place being read in the text, and notes what each asks for in run, stopping after a tag that ends a
    line (BR, LF) or the text (END). Text that does not start with a tag is left alone. Runs when the lobby splits a
    text into pieces to draw (split_text_into_segments), for messages and a pop-up menu's help.
-   Name: worked out from what it does.
 
-   Code note: the early return is kept where the original has it.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Code note: the early return is kept where the original has it. */
 void read_markup_tags(NetHtmlRun *run) {
     if (*D_0064AF7C[0] != '\\' && *D_0064AF7C[0] == '<') {
         /* Stop at a Japanese character or at anything that is not a tag's opening bracket. */
@@ -62,10 +53,7 @@ void read_markup_tags(NetHtmlRun *run) {
 /* Copies the tag's text up to its closing bracket (>) into the tag store (a 30-byte text) and moves the place being
    read past the bracket. A tag with no closing bracket within 25 (0x19) letters, or with a Japanese character in it,
    is read as the text "END" and notes error 2 in the tag reader's error mark. read_markup_tags runs it for each
-   tag.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   tag. */
 void copy_markup_tag(void) {
     char *dst = D_0064A9E0;
     u16 n;
@@ -113,10 +101,7 @@ void copy_markup_tag(void) {
 
    run->flags notes the tags seen, one number per tag, added together: 1 BODY, 2 SIZE, 4 COLOR or C, 8 BR (line break),
    0x10 CENTER, 0x20 LEFT, 0x40 RIGHT, 0x80 END, 0x100 LF (line feed).
-   Name: worked out from what it does (Monster Hunter 1's decomp calls its copy Analysis_TagCode).
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: worked out from what it does (Monster Hunter 1's decomp calls its copy Analysis_TagCode). */
 // src: MH1 lobby/f/lb_cli.c Analysis_TagCode
 void apply_markup_tag(NetHtmlRun *run) {
     char spare[8];      /* cleared for a colour tag and never read */

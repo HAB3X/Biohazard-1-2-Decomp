@@ -1,8 +1,6 @@
 /* FILE 2 ONLY | online > lobby > friends and mail > friend_timers_f2.c */
 /* NETWK.BIN, File 2: the friends' status re-check: the timers, counting them down, and picking the next friend to ask
-   about.
-   Games: File 2 only.
-   Versions: Japanese. */
+   about. */
 #include "common.h"
 #include "netwk_f2.h"
 #include "netwk_widget.h"
@@ -25,17 +23,13 @@ s32 strncmp(const char *, const char *, u32);
    clears the 50 timers and the note of which friend to ask about next (gFriendCheckId), then switches a timer on for
    each friend in the list, noting the friend's 8-letter id. A new timer holds no time, so every friend is asked
    about soon. Runs when File 2's front end is set up for the lobby (FrontEnd_Setup) and when found friends are
-   merged into the list (FriendList_MergeFound).
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   merged into the list (FriendList_MergeFound). */
 void FriendTimers_Fill(void) {
     s32 i, n;
 
     /* Clear the timers and the next-friend note (the 8-letter id and the friend's place: 12 bytes). */
     memset(gFriendTimers, 0, sizeof(gFriendTimers));
-    memset(gFriendCheckId, 0, 0xC);
+    memset(gFriendCheckId, 0, NETF2_ID_LEN + 4);
     /* One timer for each friend, holding the friend's id. */
     n = count_nonempty_names(tmp_friend_data, 0x32);
     for (i = 0; i < n; i++) {
@@ -44,22 +38,19 @@ void FriendTimers_Fill(void) {
         /* by name on the US and PAL discs */
         memcpy(&gFriendTimers[i], ((NetF2Friend *)tmp_friend_data)[i].name, 0x10);
 #else
-        memcpy(&gFriendTimers[i], ((NetF2Friend *)tmp_friend_data)[i].id, 8);
+        memcpy(&gFriendTimers[i], ((NetF2Friend *)tmp_friend_data)[i].id, NETF2_ID_LEN);
 #endif
     }
 }
 
 /* FriendTimers_Find: finds a friend in a list of 50 entries by id. In: entry, the list (12 bytes an entry, the id
    first); name, the 8-letter id. Out: the entry's number; -1 when it is not there.
-   Called when the friends' marks are updated or their timers filled.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 FriendTimers_Find(char (*entry)[12], char *name) {
+   Called when the friends' marks are updated or their timers filled. */
+s32 FriendTimers_Find(char (*entry)[NETF2_ID_LEN + 4], char *name) {
     s32 i;
 
     for (i = 0; i < 50; i++) {
-        if (entry[i][0] != 0 && strncmp(entry[i], name, 8) == 0) {
+        if (entry[i][0] != 0 && strncmp(entry[i], name, NETF2_ID_LEN) == 0) {
             return i;
         }
     }
@@ -67,10 +58,7 @@ s32 FriendTimers_Find(char (*entry)[12], char *name) {
 }
 
 /* FriendTimers_CountDown: counts every running friend timer down by one frame (the game runs 30 frames a second).
-   Runs every frame of the lobby's front end (FrontEnd_RunFrame).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs every frame of the lobby's front end (FrontEnd_RunFrame). */
 void FriendTimers_CountDown(void) {
     s32 i;
 
@@ -84,22 +72,16 @@ void FriendTimers_CountDown(void) {
 /* FriendCheck_SetNext: notes which friend the server is to be asked about next (gFriendCheckId, gFriendCheckSlot),
    and raises the mark that a question is waiting (gFriendCheckWaiting), so the asking job (FriendCheck_Run) sends
    it. In: id, the friend's id; slot, the friend's place in the list.
-   Called while the friend picker is up, when a friend's place needs asking again.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called while the friend picker is up, when a friend's place needs asking again. */
 void FriendCheck_SetNext(void *id, s32 slot) {
-    memcpy(gFriendCheckId, id, 8);
+    memcpy(gFriendCheckId, id, NETF2_ID_LEN);
     gFriendCheckSlot[0] = (s16) ((s8) (slot));
     gFriendCheckWaiting[0] = 1;
 }
 
 /* FriendCheck_Reset: puts the "ask about a friend" job (FriendCheck_Run, message_dialogs_f2.c) back to its first
    step, by clearing its 12 bytes of state (gFriendCheckJob, its step and its timer among them).
-   Called when the friends page or a recipient's friend list opens.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Called when the friends page or a recipient's friend list opens. */
 void FriendCheck_Reset(void) {
     memset(gFriendCheckJob, 0, 0xC);
 }

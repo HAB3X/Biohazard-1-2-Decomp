@@ -3,9 +3,7 @@
    trail, and a zone's sparkle that repeats until its flag is set.
    Effect numbers (0x24, 0x41 and so on) are rows of the game's effect table, each a picture or particle set; most have
    no name yet, and which picture each is has not been checked in the game. A "task" is a small job the game runs
-   once a frame until it ends itself.
-   Games: Both games.
-   Versions: Japanese. */
+   once a frame until it ends itself. */
 
 #include "common.h"
 #include "ver.h"
@@ -91,11 +89,9 @@ void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 se, s32 unused);
 #endif
 
 /* Starts the task that makes a zone's repeating sparkle (Zone_RunPeriodicEffect) at the zone's point. Room script
-   commands call it when they switch a zone's sparkle on (Scr_ArmZoneEffect in File 1; Scr_ArmZoneRandom and
+   commands call it when they switch a zone's sparkle on (Scr_ArmZoneEffect in File 1; Scr_PlaceFileByDifficulty and
    Script_StartRandomContactZone in File 2); the player sees a spot in the room that glints.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void create_periodic_effect_task(Zone *z) {
     ZoneTask *t = create_callback_task(z, Zone_RunPeriodicEffect);
 
@@ -109,12 +105,10 @@ void create_periodic_effect_task(Zone *z) {
    The zone keeps one flag number; its top marks say what kind of flag it is: with 0x8000 added it names a level of
    the map that must be shown; in File 2, with 0x4000 added, a file the players must have found; with neither, a story
    flag of the flag banks.
-   Name: worked out from what it does.
+
    How the games differ: File 2 also stops on a file found (the 0x4000 mark; so its map level numbers use one mark
    fewer: 0x1FFF at most, against File 1's 0x3FFF) and makes such a zone's sparkle in a tint
-   (Effect_SpawnTintedGlintInTurn).
-   Games: Both games.
-   Versions: Japanese. */
+   (Effect_SpawnTintedGlintInTurn). */
 void Zone_RunPeriodicEffect(ZoneTask *t) {
     Zone *z = t->owner;
 #ifdef VERSION_F2
@@ -184,9 +178,7 @@ void Zone_RunPeriodicEffect(ZoneTask *t) {
    life, plus 0 frames when the counter is 0, 60 frames (2 seconds) at 1 and 90 frames (3 seconds) at 2, less 4; never
    below 0. Zone sparkles, item glints (ItemActor_UpdateGlint)
    and Eff_StepBonePeriodicD0 call it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Effect_SpawnGlint(f32 *pos, s16 *wait) {
     Obj250L *e;
     s16 n;
@@ -217,10 +209,8 @@ void Effect_SpawnGlint(f32 *pos, s16 *wait) {
 /* Starts effect 0x41 under bone 10 of an actor (one of its model's movable parts), at the actor's own height
    (Effect_Spawn41AtBone). The fall, knock-down and grab steps call it (Char_StepFallAndKnockDown, Char_StepBlownAway,
    Char_HeldInJaws and others); which picture effect 0x41 is has not been checked in the game.
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 1's copy is below.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 1's copy is below. */
 void Effect_Spawn41AtActor(DrawObjFull *o) {
     Effect_Spawn41AtBone(&o->actor, 10, 1.0f);
 }
@@ -228,9 +218,7 @@ void Effect_Spawn41AtActor(DrawObjFull *o) {
 /* File 1's copy of Effect_Spawn41AtActor (File 2's is above): effect 0x41 under the model's bone 10 (its bone list
    starts at byte 0x820 of the model, four bytes an entry, so entry 10 is at 0x848), at the actor's own height, drawn
    at the size kept in the program's data (D_00239DCC).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Effect_Spawn41AtActor(u8 *t) {
     f32 v[3];
     Obj250L *e;
@@ -254,9 +242,8 @@ void Effect_Spawn41AtActor(u8 *t) {
    When it runs: when a hit on an enemy makes this kind of contact effect (Effect_SpawnContactByKind); the player sees
    a burst at the hit and a mark left on the floor for 10 seconds. Which pictures the four effects are has not been
    checked in the game.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2's mark stays 150 frames, and is left out when a floor of kind 0x81 lies above its
+   feet. */
 void Effect_SpawnBurst72To75(DrawObjFull *t) {
     f32 at[3] = {0};
     Mat44 m;
@@ -326,7 +313,7 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
             e->timer0 = random_number(1) & 3;
             e->mtx = NULL;
             e->flags = 0x8193;
-            e->unk1F4 = D_00363950;
+            e->unk1F4 = gEffectData;
             e->unk30 = random_number(1) & 3;
         }
     } while (--n != 0 && e != NULL);
@@ -337,9 +324,7 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
    follows it, leaving a trail behind it (Effect_UpdateTrailAfterParent). Shot_FlyStraightThenReplace calls it for a
    flying shot, so the player sees a streak behind the shot; which picture the trail uses has not been checked in the
    game.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Effect_NewFollowing1A(DrawObjFull *o) {
     Obj250L *p;
 
@@ -349,7 +334,7 @@ void Effect_NewFollowing1A(DrawObjFull *o) {
         p->visible = 0; /* not drawn */
         p->unk30 = 0;
         p->id = 0x12;
-        p->unk1F4 = D_00363950;
+        p->unk1F4 = gEffectData;
         p->kind = 0x1A;
         p->update = Effect_UpdateTrailAfterParent;
         p->unk4 = 0;

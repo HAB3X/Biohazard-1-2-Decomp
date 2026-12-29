@@ -1,8 +1,5 @@
 /* FILE 2 ONLY | game > enemies > zombie > type_45_steps_f2.c */
-/* The first table selects an action. The following tables select a step within that action.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* The first table selects an action. The following tables select a step within that action. */
 #include "type_45_steps.h"
 
 /* Actions. */
@@ -37,16 +34,16 @@ EnemyStep D_0071CC80[9] = {
 /* Attacking. */
 ActorDStep jtbl_0071CCB0[6] = {
     turn_to_target_then_play_motion,
-    Enemy45_AttackFirst,
-    (ActorDStep)Zombie_PlayHalfTurn,
-    (ActorDStep)Zombie_PlayShortMotion7,
-    Enemy45_AttackSecond,
+    Enemy45_AttackMotion5,
+    (ActorDStep)Enemy45_AttackHalfTurn,
+    (ActorDStep)Enemy45_AttackShort,
+    Enemy45_AttackMotion8,
     Enemy45_StepAttackFromAhead,
 };
 
 /* After a hit. */
 ActorDStep jtbl_0071CCC8[3] = {
-    Zombie_TurnAndRecoil,
+    Enemy45_TurnAndRecoil,
     (ActorDStep)Enemy45_Hurt,
     (ActorDStep)Enemy45_HurtSecondSlot,
 };
@@ -54,7 +51,7 @@ ActorDStep jtbl_0071CCC8[3] = {
 /* Down. */
 ActorDStep jtbl_0071CCE0[6] = {
     Enemy45_StepWalkToSpot,
-    (ActorDStep)Zombie_RunUnhittablePhase,
+    (ActorDStep)Enemy45_RunDownDoorWalk,
     Enemy45_StepWalkUpToDoor,
     Enemy45_StepLieAtSpot,
     Enemy45_StepComeBack,
@@ -65,11 +62,11 @@ ActorDStep jtbl_0071CCE0[6] = {
 EnemyStep gZombieHiddenSteps[4] = {
     (EnemyStep)Enemy45_StayHidden,
     (EnemyStep)Enemy45_StayHidden,
-    (EnemyStep)Zombie_WaitToComeOutOfDoor,
-    (EnemyStep)Zombie_WaitThenAppearB,
+    (EnemyStep)Enemy45_WaitToComeOutOfDoor,
+    (EnemyStep)Enemy45_WaitThenAppear,
 };
 
-/* Entering a room. */
+/* Doors: at one, going out, and coming in. */
 ActorDStep jtbl_0071CD10[4] = {
     dispatch_step_5E77B0,
     Enemy45_GoThroughDoor,
@@ -79,7 +76,7 @@ ActorDStep jtbl_0071CD10[4] = {
 
 /* Returning to the room. */
 ActorDStep jtbl_0071CD20[3] = {
-    Zombie_ReturnThroughDoor,
+    Enemy45_ReturnThroughDoor,
     (ActorDStep)Enemy45_ReturnWalking,
     (ActorDStep)Enemy45_ReturnByMotion,
 };
@@ -90,18 +87,18 @@ EnemyStep D_0071CDE0[13] = {
     Enemy45_TurnToDoor,
     (EnemyStep)Enemy45_StepAtDoor,
     Enemy45_OpenDoorStart,
-    (EnemyStep)Zombie_DownedWait,
+    (EnemyStep)Enemy45_DownedWait,
     Enemy45_DoorWaitStart,
-    Zombie_WaitForDoor,
-    Zombie_StartDoorScript,
-    Zombie_CountdownToPhase3,
+    Enemy45_WaitForDoor,
+    Enemy45_StartDoorOpening,
+    Enemy45_DoorOpenDelay,
     func_005E7E20,
     Enemy45_DoorRecheck,
     Enemy45_WalkToDoorStart,
     (EnemyStep)Enemy45_WalkToDoor,
 };
 
-/* Door sequence on entry. */
+/* Going to a door and leaving by it. */
 ActorDStep jtbl_0071CE20[13] = {
     advance_substep_and_start_tracks,
     (ActorDStep)Enemy45_TurnToDoor,
@@ -109,9 +106,9 @@ ActorDStep jtbl_0071CE20[13] = {
     (ActorDStep)Enemy45_OpenDoorStart,
     (ActorDStep)Enemy45_LeaveByDoor,
     (ActorDStep)Enemy45_DoorWaitStart,
-    (ActorDStep)Zombie_WaitForDoor,
-    (ActorDStep)Zombie_StartDoorScript,
-    (ActorDStep)Zombie_CountdownToPhase3,
+    (ActorDStep)Enemy45_WaitForDoor,
+    (ActorDStep)Enemy45_StartDoorOpening,
+    (ActorDStep)Enemy45_DoorOpenDelay,
     (ActorDStep)func_005E7E20,
     (ActorDStep)Enemy45_DoorRecheck,
     (ActorDStep)Enemy45_WalkToDoorStart,

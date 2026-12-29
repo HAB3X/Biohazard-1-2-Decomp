@@ -10,10 +10,7 @@
 
 /* Mark in his guard: a hit from the front does a third of the damage and does not throw him, or does not move him at
    all.
-   Runs when Char_TakePendingHit calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_TakePendingHit calls it. */
 void Char_GuardBlockFrontHit(GuardingChar *o) {
     Vec3 dir = gGuardAheadDir;
     GuardingChar *hitter;
@@ -68,11 +65,8 @@ void Char_GuardBlockFrontHit(GuardingChar *o) {
 }
 
 /* Applies hit kind `kind` to the character: health and virus from tables by difficulty, twice as much when rule bit 8
-   is set, and perhaps poison unless it carries item 0x1A2.
-   Runs when Char_HeldAndDragged, Char_HeldAndTakenAway, Char_HeldAtBone and 13 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   is set, and perhaps bleeding unless it carries a tourniquet (item 0x1A2).
+   Runs when Char_HeldAndDragged, Char_HeldAndTakenAway, Char_HeldAtBone and 13 more call it. */
 void Char_TakeHitByKind(ActorF2 *o, u8 kind) {
     u16 dmg;
     u32 dmg2;
@@ -113,19 +107,16 @@ void Char_TakeHitByKind(ActorF2 *o, u8 kind) {
     Char_ChangeVirusGauge((DrawObjFull *)o, dmg2, 0);
     if (Char_FindItemSlot(o, ITEM_TOURNIQUET) == 0) {
         if ((f32)(random_number(1) % 100) < chance) {
-            set_status_bit_or_start_poison(o, 2);
+            Char_SetStatusOrStartBleeding(o, 2);
         }
     }
 }
 
-/* Updates bleeding, poison and what a room does to a character: they take health now and then, and poison ends by
+/* Updates bleeding, poison and what a room does to a character: they take health now and then, and bleeding ends by
    itself.
-   Runs when Player_Step and Player_UpdateStatusEffects call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Player_Step and Player_UpdateStatusEffects call it. */
 void Char_UpdateBleedPoison(BleedingChar *o) {
-    u16 bleed = gOptionsHalfRate[0] ? 10 : 20;
+    u16 poison = gOptionsHalfRate[0] ? 10 : 20;
     u16 hurt = gOptionsHalfRate[0] ? 30 : 60;
     u16 last = gOptionsHalfRate[0] ? (random_number(1) % 0x19C8 + 0x960) / 2 : random_number(1) % 0x19C8 + 0x960;
     u16 drip = gOptionsHalfRate[0] ? (gOptionsScenario[0] == 0xF ? 6 : 12) / 2 : (gOptionsScenario[0] == 0xF ? 6 : 12);
@@ -145,12 +136,12 @@ void Char_UpdateBleedPoison(BleedingChar *o) {
     case 0xF:
         if ((((u32 *)&gWorldState)[(o->room + 0x60) >> 5] & (1 << ((o->room + 0x60) & 0x1F))) &&
             !(o->flags & 0x10000)) {
-            set_status_bit_or_start_poison(o, 4);
+            Char_SetStatusOrStartBleeding(o, 4);
         }
         break;
     case 0xA:
         if (o->room == 0x1F && gRoomVariant[o->room] == 1) {
-            set_status_bit_or_start_poison(o, 4);
+            Char_SetStatusOrStartBleeding(o, 4);
         }
         break;
     }
@@ -166,30 +157,30 @@ void Char_UpdateBleedPoison(BleedingChar *o) {
         if (gGameTimeS[0] % 4 == 0 && gGameTimeF[0] == 0) {
             Player_StartVibration(o, 6);
         }
-        if (o->bleedTick > bleed) {
-            o->bleedTick = bleed;
+        if (o->poisonHurtWait > poison) {
+            o->poisonHurtWait = poison;
         }
-        if (o->bleedTick != 0) {
-            if (--o->bleedTick == 0) {
+        if (o->poisonHurtWait != 0) {
+            if (--o->poisonHurtWait == 0) {
                 Char_ChangeHealthIfOurs((DrawObjFull *)o, 1, 0);
             }
         } else {
-            o->bleedTick = bleed;
+            o->poisonHurtWait = poison;
         }
     }
     if (o->status & 2) {
-        if (o->poisonTime > last) {
-            o->poisonTime = last;
+        if (o->bleedTimeLeft > last) {
+            o->bleedTimeLeft = last;
         }
-        if (o->poisonTime == 0) {
+        if (o->bleedTimeLeft == 0) {
             return;
         }
         if (o->hp > 1) {
-            if (o->poisonTick > hurt) {
-                o->poisonTick = hurt;
+            if (o->bleedHurtWait > hurt) {
+                o->bleedHurtWait = hurt;
             }
-            if (o->poisonTick != 0) {
-                if (--o->poisonTick == 0 && func_00633B30(o)) {
+            if (o->bleedHurtWait != 0) {
+                if (--o->bleedHurtWait == 0 && Char_ShouldDripBlood(o)) {
                     Char_ChangeHealthIfOurs((DrawObjFull *)o, 5, 0);
                     if (o->hp == 0) {
                         o->hp = 1;
@@ -197,22 +188,19 @@ void Char_UpdateBleedPoison(BleedingChar *o) {
                     Player_StartVibration(o, 6);
                 }
             } else {
-                o->poisonTick = hurt;
+                o->bleedHurtWait = hurt;
             }
         }
-        if (--o->poisonTime == 0 || o->hp < 2) {
-            o->poisonTime = 0;
-            o->poisonTick = 0;
+        if (--o->bleedTimeLeft == 0 || o->hp < 2) {
+            o->bleedTimeLeft = 0;
+            o->bleedHurtWait = 0;
             Char_Heal(o, 3);
         }
     }
 }
 
 /* Turns the head bone by the angles, a step a frame, within limits that are wider upwards for character 5 (Alyssa).
-   Runs when Char_UpdateHeadLook calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Char_UpdateHeadLook calls it. */
 void Char_TurnHead(HeadBoneTurner *o, s16 *ang) {
     BoneAngles **bones = o->model->bones;
     BoneAngles *neck;
@@ -294,9 +282,7 @@ void Char_TurnHead(HeadBoneTurner *o, s16 *ang) {
 /* What a request for a new action does to steps 0xA2, 0xA3 and 0xAD: 3 it is refused, 1 it is taken, 0 it is about
    something else.
    Runs when Char_ReceiveUpdate calls it.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 classify_actor_action_A2(ActorF2 *o, u8 *req) {
     s32 r = 1;
 

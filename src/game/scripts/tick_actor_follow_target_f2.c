@@ -1,8 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > scripts > tick_actor_follow_target_f2.c */
-/* GAME.BIN, File 2: Thanatos (the big boss) keeping on its target.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* GAME.BIN, File 2: Thanatos (the big boss) keeping on its target. */
 #include "common.h"
 #include "game.h"
 #include "item.h"
@@ -19,10 +17,7 @@ void Thanatos_ChooseNext(void);
    chases a player, and you see it follow them. With no target it picks its next action (Thanatos_ChooseNext).
    Otherwise it makes the target's position the place it heads for (kept at 0xC60), except while its number at 0xD84
    is not 0 (what that number is is not known yet); runs the step of the chase it is on; and, outside the Showdown
-   scenarios, sets player flag 0x50 of the first player (what that flag marks is not known yet).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   scenarios, sets player flag 0x50 of the first player (what that flag marks is not known yet). */
 void Thanatos_FollowTarget(ActorF2 *a) {
     void *target = a->target;
 

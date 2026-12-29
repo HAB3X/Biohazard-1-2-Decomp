@@ -4,13 +4,11 @@
 
 #include "common.h"
 #include "grid_areas_and_push_f2.h"
+#include "room_objects.h"
 
 /* Makes the areas of a placed thing again where it stands now: its own, its two sides' and the one on top.
-   Runs when func_00688950 calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Grid_RefreshAreas(PlacedAreas *s) {
+   Runs when func_00688950 calls it. */
+void Grid_RefreshAreas(RoomExtraSlot *s) {
     s32 c[4][2];
     s32 b[4][2];
     s32 y;
@@ -19,41 +17,38 @@ void Grid_RefreshAreas(PlacedAreas *s) {
     if (s == NULL || s->obj == NULL) {
         return;
     }
-    y = s->obj->y;
-    top = y + s->floor * 50 - 1;
-    if (s->hasOwn > 0 && (s->sides & 0xF)) {
+    y = s->obj->pos[1];
+    top = y + s->height * 50 - 1;
+    if (s->pushNeed > 0 && (s->sides & 0xF)) {
         Grid_GetFootprintCorners(s, c);
-        if (s->z0 != NULL) {
-            Zone_Free(s->z0);
+        if (s->area != NULL) {
+            Zone_Free(s->area);
         }
-        s->z0 = create_active_type81_proxy(s->obj, c, y, top);
+        s->area = (s32)create_active_type81_proxy(s->obj, c, y, top);
     }
-    if (s->hasSide > 0) {
+    if (s->mostStanding > 0) {
         Grid_GetSideAreaQuads(s, c, b);
-        if (s->z1 != NULL) {
-            Zone_Free(s->z1);
+        if (s->sideAreaA != NULL) {
+            Zone_Free(s->sideAreaA);
         }
-        if (s->z2 != NULL) {
-            Zone_Free(s->z2);
+        if (s->sideAreaB != NULL) {
+            Zone_Free(s->sideAreaB);
         }
-        s->z1 = create_active_type82_proxy(s->obj, c, y, top, 0);
-        s->z2 = create_active_type82_proxy(s->obj, b, y, top, 1);
+        s->sideAreaA = (s32)create_active_type82_proxy(s->obj, c, y, top, 0);
+        s->sideAreaB = (s32)create_active_type82_proxy(s->obj, b, y, top, 1);
         Grid_BuildFootprintQuad(s, c);
-        if (s->z3 != NULL) {
-            Zone_Free(s->z3);
+        if (s->topArea != NULL) {
+            Zone_Free(s->topArea);
         }
-        s->z3 = create_active_type83_proxy(s->obj, c, top, top + 50);
+        s->topArea = (s32)create_active_type83_proxy(s->obj, c, top, top + 50);
     }
 }
 
-/* Online: whether a player may push a placed thing from the side he faces, once enough players are at the same side,
-   and notes him there.
-   No caller found yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Online: whether a player may push a placed thing from the side they face: only while no more players than its limit
+   push from that side. Notes the player there.
+   No caller found yet. */
 s8 Grid_MayPushFromSide(u8 n, u16 yaw, u8 who) {
-    PushedPiece *o;
+    RoomExtraSlot *o;
     s8 ok = 0;
     u8 side;
     s32 i;
@@ -69,26 +64,26 @@ s8 Grid_MayPushFromSide(u8 n, u16 yaw, u8 who) {
     if (o->flags & 0x30) {
         return 0;
     }
-    if (o->busy != 0) {
+    if (o->standing != 0) {
         return 0;
     }
     side = (1 << (((yaw + 0x2000) / 0x4000) & 3)) & o->sides;
     if (side != 0) {
-        if ((o->side == 0) || (o->side == side)) {
-            all = o->who | (1 << who);
+        if ((o->helperSide == 0) || (o->helperSide == side)) {
+            all = o->helpers | (1 << who);
             for (count = 0, i = 0; i < ((u32)gCharacterCount); i++) {
                 if (all & (1 << i)) {
                     count++;
                 }
             }
 
-            if (count <= o->need) {
+            if (count <= o->mostPushers) {
                 ok = 1;
             }
         }
         if (ok == 1) {
-            o->side = side;
-            o->who |= (u8)(1 << who);
+            o->helperSide = side;
+            o->helpers |= (u8)(1 << who);
         }
     }
     return ok;

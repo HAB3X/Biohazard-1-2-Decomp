@@ -10,14 +10,11 @@
 
    Items are named by their number in the room's item list (gRoomItems); a partner carries four (obj->items), and Yoko
    has four more in her backpack (extraItems). Health shares are percentages of the maximum health.
-   Each character's medicine rules (D_0083A1B0) hold three numbers: the virus level at which it takes a virus
+   Each character's medicine rules (gMedicineRules) hold three numbers: the virus level at which it takes a virus
    medicine, the health share at which it heals, and yes-or-no marks (1: look through the poison cures from the last,
    2: the virus medicines from the last, 4: the healing items from the last). The character flag 0x2000000 (the
    "items dropped" mark, which Char_DropHeldItems puts on when a character lets go of everything it carries) and the
-   File 2 marks at 0x10BA stop some of this; what puts the File 2 marks on is not known yet.
-
-   Games: Both games.
-   Versions: Japanese. */
+   File 2 marks at 0x10BA stop some of this; what puts the File 2 marks on is not known yet. */
 #include "partner_ai.h"
 #include "game_items_inventory_decls.h"
 #include "game_partner_ai_decls.h"
@@ -56,9 +53,7 @@ s8 should_stop_item_partner_action(DrawObjFull *obj);
 
 /* Which of the partner's items is of kind id (an item id such as ITEM_GREEN_HERB): answers that item's number in the
    room's item list, or 0 when it carries none. Used by every item rule in this folder.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 u8 find_single_carried_item_id_by_type(DrawObjFull *obj, u16 id) {
     s32 i;
     u8 k;
@@ -83,9 +78,7 @@ u8 find_single_carried_item_id_by_type(DrawObjFull *obj, u16 id) {
 /* Combines two of the partner's items, a and b (Item_Combine), as a player does in the item menu: you see a herb mixed
    into another, or two stacks joined. The one used up leaves the partner (Char_LetGoOfItem). Answers Item_Combine's
    number: 0 nothing, 2 a was used up, 3 b was used up.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 combine_inventory_pair(DrawObjFull *obj, u8 a, u8 b) {
     s32 r;
 
@@ -106,9 +99,7 @@ s32 combine_inventory_pair(DrawObjFull *obj, u8 a, u8 b) {
    after first clearing the first `max` entries of that list; answers how many. Used by the item rules here and in
    picking_up_items.c whenever the partner looks through everything it carries (when it looks over its items, picks
    one up or chooses one to bring you).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 #ifdef VERSION_F2   /* File 2 clears the max slots first */
 s32 flatten_single_actor_carried_item_ids(DrawObjFull *obj, u8 *slots, s32 max) {
     s32 n = 0;
@@ -136,9 +127,7 @@ s32 flatten_single_actor_carried_item_ids(DrawObjFull *obj, u8 *slots, s32 max) 
 #else
 /* File 1's copy of the one above: the same list (into `slots`) and count, with no clearing first. Used by the item
    rules whenever the partner looks through everything it carries.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 s32 flatten_single_actor_carried_item_ids(DrawObjFull *obj, u8 *slots) {
     s32 n = 0;
     s32 i;
@@ -163,9 +152,7 @@ s32 flatten_single_actor_carried_item_ids(DrawObjFull *obj, u8 *slots) {
 
 /* The partner mixes its herbs and joins its part-full stacks; you see its items change in its item list. Runs when it
    looks over its items (request 2, through service_inventory_combinations).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void combine_preferred_pairs_and_stacks(DrawObjFull *obj) {
     /* Five herb mixes, each a herb (the "from" list D_0083A228) put into another item (the "to" list D_0083A238): Red
        into Green+Blue, Blue into Green+Red, Green into Blue+Red, Red into Blue, Red into Green. */
@@ -236,17 +223,15 @@ void combine_preferred_pairs_and_stacks(DrawObjFull *obj) {
        Blue Herb while poisoned (status bit 1) and the last three mixes while his health is under half.
      David: the Junk Parts (when he has any left) with a broken gun; then pairs of other items by their combine kind
        (the number for what two items make together): kind 17 always, 5 and 6 with an alcohol bottle, 9 and 10 when
-       the first is the lighter or a newspaper bottle. The item in his hand stays out of the pairs.
+       the first is the lighter or a newspaper bottle. The item in his hand is never the first of a pair.
      Cindy: a Green Herb and a Red Herb from her herb bag mixed, unless place 28 of her bag is in use.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: File 2's David also mends item 0x2974 (a File 2 broken weapon), and first puts the battery
    with the iron pipe, else with the junk parts; for kinds 5 and 6 File 2 looks for the bottle on either side, File 1
    for the bottle or item 0x27A6 as the first.
    Written this way so it rebuilds the original exactly; the game plays the same. Code note: the pair steps count
    with their own counter (k), and File 1 reads the outer item again where it is tested, as the original does; the
-   items' numbers are looked up where they are tested.
-   Games: Both games.
-   Versions: Japanese. */
+   items' numbers are looked up where they are tested. */
 void combine_char_specific_items(DrawObjFull *obj) {
 #ifndef VERSION_F2
     u8 y;
@@ -446,10 +431,8 @@ void combine_char_specific_items(DrawObjFull *obj) {
 
 /* The first pass of the partner looking over its items: herb mixes and stacks, then its character's own item. You
    see its items change in its item list. service_inventory_auto_actions runs it (item request 2).
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 then also loads the guns it carries (load_partner_carried_items).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2 then also loads the guns it carries (load_partner_carried_items). */
 void service_inventory_combinations(DrawObjFull *obj) {
     if (obj != NULL) {
         combine_preferred_pairs_and_stacks(obj);
@@ -473,11 +456,9 @@ void service_inventory_combinations(DrawObjFull *obj) {
        George 50, David 90, Alyssa 25, Yoko 90, Cindy 60): the first virus medicine it has (HEAL_LIST above; mark 2
        looks through the list from the last).
    Item request 2 runs it (service_inventory_auto_actions).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: File 1 first uses a Daylight (0x138) when it has one, and then nothing more; File 2 has no
-   Daylight, and its virus list has no Red Herb.
-   Games: Both games.
-   Versions: Japanese. */
+   Daylight, and its virus list has no Red Herb. */
 void use_status_recovery_items(DrawObjFull *obj) {
     u8 k;
     s32 i;
@@ -495,7 +476,7 @@ void use_status_recovery_items(DrawObjFull *obj) {
     if (obj->status & 1) {
         cure = D_0083A258;
         for (i = 0; i < 6; i++) {
-            k = find_single_carried_item_id_by_type(obj, cure.v[D_0083A1B0[obj->character].flags & 1 ? 5 - i : i]);
+            k = find_single_carried_item_id_by_type(obj, cure.v[gMedicineRules[obj->character].flags & 1 ? 5 - i : i]);
             if (k != 0) {
                 if (Item_UseOnCharacter(k, obj) == 2) {
                     Char_TakeOutItem(obj, k);
@@ -523,13 +504,13 @@ void use_status_recovery_items(DrawObjFull *obj) {
         goto end;
     }
     /* The virus is still under the character's level. */
-    if (Player_GetVirusPercent() < D_0083A1B0[obj->character].hp) {
+    if (Player_GetVirusPercent() < gMedicineRules[obj->character].virusLevel) {
         goto end;
     }
     /* The first virus medicine it carries. */
     heal = HEAL_LIST;
     for (i = 0; i < HEAL_IDS; i++) {
-        k = find_single_carried_item_id_by_type(obj, heal.v[D_0083A1B0[obj->character].flags & 2 ? HEAL_IDS - 1 - i
+        k = find_single_carried_item_id_by_type(obj, heal.v[gMedicineRules[obj->character].flags & 2 ? HEAL_IDS - 1 - i
                 : i]);
         if (k != 0) {
             if (Item_UseOnCharacter(k, obj) == 2) {
@@ -548,14 +529,12 @@ end:
    it carries of the healing list D_0083A270
    (Green+Red+Blue, First Aid Spray, Green+Red, Recovery Medicine Large, Green+Green+Green, Green+Green+Blue,
    Green+Green, Green+Blue, Green Herb, Recovery Medicine); it stops when it has none, or an item does nothing (0).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: in File 1, characters whose medicine rules have mark 4 look through the list from the
-   last; File 2 always tries it in order.
-   Games: Both games.
-   Versions: Japanese. */
+   last; File 2 always tries it in order. */
 void use_percent_recovery_items(DrawObjFull *obj) {
     ItemIds10 ids = D_0083A270;
-    f32 limit = (f32)obj->maxHp * D_0083A1B0[obj->character].pct / 100.0f;
+    f32 limit = (f32)obj->maxHp * gMedicineRules[obj->character].pct / 100.0f;
     s32 i;
     u8 k;
     s8 r;
@@ -566,7 +545,7 @@ void use_percent_recovery_items(DrawObjFull *obj) {
 #ifdef VERSION_F2   /* File 2 always tries them in order */
             k = find_single_carried_item_id_by_type(obj, ids.v[i]);
 #else
-            k = find_single_carried_item_id_by_type(obj, ids.v[D_0083A1B0[obj->character].flags & 4 ? 9 - i : i]);
+            k = find_single_carried_item_id_by_type(obj, ids.v[gMedicineRules[obj->character].flags & 4 ? 9 - i : i]);
 #endif
             if (k != 0) {
                 r = Item_UseOnCharacter(k, obj);
@@ -588,9 +567,7 @@ void use_percent_recovery_items(DrawObjFull *obj) {
 }
 
 /* Puts the partner's items in order (Char_TidyItems): the last pass of looking over its items (item request 2).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void single_inventory_refresh_main_thunk(DrawObjFull *obj) {
     Char_TidyItems(obj);
 }
@@ -599,10 +576,8 @@ void single_inventory_refresh_main_thunk(DrawObjFull *obj) {
    cure (use_status_recovery_items), heal (use_percent_recovery_items), then put its items in order. Runs when the
    request waits and the partner is free (picking_up_items.c), and when it arrives in a room off screen
    (going_to_other_rooms.c).
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 skips it all with character flag 0x2000000 or its File 2 mark 2 (at 0x10BA).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2 skips it all with character flag 0x2000000 or its File 2 mark 2 (at 0x10BA). */
 void service_inventory_auto_actions(DrawObjFull *obj) {
 #ifdef VERSION_F2   /* File 2: not with flag 0x2000000 or unk10BA 2 */
     if (!(obj->flags & 0x2000000) && !(obj->f2_unk10BA & 2)) {
@@ -622,10 +597,7 @@ void service_inventory_auto_actions(DrawObjFull *obj) {
 /* Moving step 5 on screen (goal 8, change weapon): the partner takes its chosen weapon (wantItem) in hand. You see it
    play the taking-in-hand motion (Char_StartUseItem, which starts the character's "use item" step: normal action 1,
    step 0x2F, shown to others as motion kind 0x17). Runs every frame while
-   the step is on; ends with moving step 0 (stand).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the step is on; ends with moving step 0 (stand). */
 void Partner_StepUseItem(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
@@ -653,9 +625,7 @@ s32 func_0063D680(DrawObjFull *obj);
 /* File 2's moving step 11 (goal 16): the same as Partner_StepUseItem for another item action File 2 added
    (func_0063D680, in player_30_f2.c, starts it: normal action 1, step 0xB8, which plays an item motion with a sound,
    shown to others as motion kind 0x3F; 0x3F is a motion kind, not a weapon). You see the partner play the item's
-   motion. Runs every frame while the step is on.
-   Games: File 2 only.
-   Versions: Japanese. */
+   motion. Runs every frame while the step is on. */
 void func_007DB970(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
@@ -681,10 +651,7 @@ void func_007DB970(DrawObjFull *obj) {
 /* Moving step 6 on screen (goal 9, reload): the partner loads its weapon from the rounds at itemPlace (combine_items
    with wantItem). You see it play the loading motion (shown to others as motion kind 0x1C). It breaks off when
    should_stop_item_partner_action says so (an enemy comes within its keep range, for example). Runs every frame while
-   the step is on; ends with moving step 0 (stand).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the step is on; ends with moving step 0 (stand). */
 void Partner_StepCombineItem(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
@@ -711,10 +678,7 @@ void Partner_StepCombineItem(DrawObjFull *obj) {
 }
 
 /* Moving step 5 off screen (goal 8, change weapon, while the partner is in another room): takes its chosen weapon
-   (wantItem) in hand at once, with no motion, then stands (moving step 0) on the next frame.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   (wantItem) in hand at once, with no motion, then stands (moving step 0) on the next frame. */
 void Partner_StepEquipItem(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
@@ -729,11 +693,9 @@ void Partner_StepEquipItem(DrawObjFull *obj) {
 
 /* Moving step 6 off screen (goal 9, reload, while the partner is in another room): loads the weapon in hand at once
    (apply_item_partner_operation), with no motion, then stands (moving step 0) on the next frame.
-   Name: worked out from what it does.
+
    How the games differ: File 1 loads from wantItem, File 2 from itemPlace (where the on-screen step 6 takes the
-   rounds).
-   Games: Both games.
-   Versions: Japanese. */
+   rounds). */
 void Partner_StepReload(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
@@ -753,10 +715,8 @@ void Partner_StepReload(DrawObjFull *obj) {
 /* Takes item in hand at once: puts the old one away, then shows the new one in the partner's hand, marks the partner
    as its owner and sets the weapon kind it fights with. item 0, or the one already in hand, leaves the hand empty.
    Used off screen (Partner_StepEquipItem, and arriving in a room in going_to_other_rooms.c).
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 changes nothing with character flag 0x2000000.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2 changes nothing with character flag 0x2000000. */
 void change_single_actor_current_item(DrawObjFull *obj, u8 item) {
     u8 old = obj->handItem;
 
@@ -785,10 +745,8 @@ void change_single_actor_current_item(DrawObjFull *obj, u8 item) {
    motion). Answers 1 when it has nothing in hand, has no rounds for it (Partner_FindReloadItem), or the most dangerous
    enemy (dangerEnemy) is within its character's keep range (gPartnerKeepRange, game units); 0 otherwise, and also
    when there is no dangerous enemy (0xFF).
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 also answers 1 with character flag 0x2000000.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2 also answers 1 with character flag 0x2000000. */
 s8 should_stop_item_partner_action(DrawObjFull *obj) {
     s32 far;
 
@@ -819,10 +777,8 @@ s8 should_stop_item_partner_action(DrawObjFull *obj) {
 /* Loads the weapon in hand from item at once (ItemSlot_MovePairQuantity moves as many rounds as fit); when the rounds
    are used up (ItemSlot_MovePairQuantity answers 3), they leave the partner. Answers 1 when anything moved. Used off
    screen (Partner_StepReload, and arriving in a room in going_to_other_rooms.c).
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 does nothing with character flag 0x2000000.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list.
+   How the games differ: File 2 does nothing with character flag 0x2000000. */
 s32 apply_item_partner_operation(DrawObjFull *obj, u8 item) {
     s8 r;
 
@@ -843,11 +799,9 @@ s32 apply_item_partner_operation(DrawObjFull *obj, u8 item) {
 
 /* Gives back v unchanged. It does nothing in the game: repeat_item_operation_bounded sets its "something was used"
    answer to 1 through it, only so the code builds as the original's.
-   Name: worked out from what it does.
+
    Written this way so it rebuilds the original exactly; the game plays the same. Code note: a plain "done = 1"
-   builds that step another way.
-   Games: Both games.
-   Versions: Japanese. */
+   builds that step another way. */
 static inline s8 DoneVal(s8 v) {
     return v;
 }
@@ -856,11 +810,9 @@ static inline s8 DoneVal(s8 v) {
    room off screen (apply_room_transition_effects, on arriving). Each use answers 1 (one round used), 2 (the last
    round), 3 (File 2: the lighter) or anything else (nothing used, stop). When the last round is gone, the weapon
    leaves the partner's hand and items. Answers 1 when anything was used.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: File 2 does nothing with character flag 0x2000000, and puts the lighter (0x1C2) away when a
-   use answers 3.
-   Games: Both games.
-   Versions: Japanese. */
+   use answers 3. */
 s8 repeat_item_operation_bounded(DrawObjFull *obj, s32 n) {
     s8 done = 0;
     s32 r;
@@ -919,11 +871,9 @@ s8 repeat_item_operation_bounded(DrawObjFull *obj, s32 n) {
    "joined", in itemEvents, with both items and the giver). Used by apply_inventory_admission (picking_up_items.c)
    for answer 4 of
    classify_item_capacity_or_combine.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
    How the games differ: File 2's event record holds the character and the model number together in one number
-   (the character in its highest part); File 1's only the character.
-   Games: Both games.
-   Versions: Japanese. */
+   (the character in its highest part); File 1's only the character. */
 s32 combine_item_with_partner(DrawObjFull *obj, u8 item, u8 at) {
     s32 r = 0;
     u16 own;

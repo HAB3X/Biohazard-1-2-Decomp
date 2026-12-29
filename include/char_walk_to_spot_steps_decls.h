@@ -50,7 +50,6 @@ s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
 extern u32 D_006DC3F0[4];
 extern Thing gEnemyPool[50];
 extern u32 D_006DC400[4];
-extern SetSlotByte D_0071A031[];
 s32 Player_SetHealthClass(DrawObjFull *obj);
 extern u8 D_006DC1B8[];
 extern u8 D_006FBAD0[];

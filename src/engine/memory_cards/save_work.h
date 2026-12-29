@@ -35,7 +35,7 @@ typedef struct SaveScreenWork {
     u8 unk44[0xD4 - 0x44];
     s32 x;              /* 0xD4 */
     s32 y;              /* 0xD8 */
-    s32 wide;           /* 0xDC */
+    s32 asksToLeave;    /* 0xDC: a failed screen goes on to ask whether to leave */
     s32 cardRemoved;    /* 0xE0: 1 when the card was taken out during a question */
     s32 buf0;           /* 0xE4: 256 bytes */
     s32 buf1;           /* 0xE8: 256 KB, the save image to write */
@@ -102,7 +102,7 @@ extern s32 ps2_v_counter;
 s32 get_card_job_save_block(SaveScreenWork *w, s32 which);    /* the callee reads only w */
 s32 save_block_has_extra_text(s32 block);
 s32 verify_and_restore_flag_block(void *w);
-s32 verify_and_restore_save_block(SaveScreenWork *w);
+s32 SaveData_RewriteWithUnlocks(SaveScreenWork *w);
 s32 verify_and_restore_save_sections(void *work);
 s32 verify_and_restore_update_patch_block(void *work);
 s32 SaveData_VerifyScenarioPart(void *w);
@@ -153,7 +153,7 @@ void copy_three_digit_glyphs(char *buf, s32 n);
 extern s32 gCurrentUpdatePatch[];
 extern s32 gCurrentUpdatePatchWork[];
 extern s32 gCurrentUpdatePatchInfo[];
-extern char gTagTimeF2[];
+extern char gCardTagKeepCardIn[];    /* "%t" */
 char **get_save_screen_text(s32 n);
 char **get_difficulty_names(void);
 char **get_extra_rule_names(void);
@@ -179,7 +179,7 @@ void unregister_render_callback(void (*fn)(void));
 extern char **gCardMessages[];
 extern u32 *gHddStatusMessages[];           /* File 1's status messages */
 #ifdef VERSION_F2
-extern u32 **gCardMessagesByLanguage[];     /* File 2's status messages, per language */
+extern u32 **gHddStatusMessagesByLanguage[];     /* File 2's status messages, per language */
 #endif
 
 #ifdef LIBCDVD_H   /* with the SDK's clock type */

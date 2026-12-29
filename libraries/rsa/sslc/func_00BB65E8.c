@@ -7,8 +7,8 @@
    contract: the hash table's shrink step: merges the last bucket back into its split partner, halving the array when
    a round ends.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB65E8.c.
-   Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go. Other words:
+   libraries/README.md. */
 
 typedef unsigned int size_t;
 
@@ -37,9 +37,7 @@ typedef struct lhash_st {
 
 /* Shrinks a look-up table by one slot, joining the last slot's entries onto the slot they came from.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used inside the secure-connection library the game's HTTPS link runs on. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used inside the secure-connection library the game's HTTPS link runs on. Called by lh_delete. */
 // src: PES6 src/overlays/https/func_00BB65E8.c func_00BB65E8
 void contract(LHASH *lh) {
     LHASH_NODE **n;
@@ -49,8 +47,8 @@ void contract(LHASH *lh) {
     np = lh->b[(lh->p + lh->pmax) - 1];
     lh->b[(lh->p + lh->pmax) - 1] = (void *)0;
     /* The table splits slots in rounds: in a round, p walks from 0 up to pmax, one slot at a time. At the start of a
-       round, halve the slot room and step back to the end of the round before (a failed shrink is counted as an error
-       and the table is left as it was). */
+       round, halve the slot room and step back to the end of the round before (a failed shrink is counted as an error).
+       @bug: on that failure the chain taken out above is not put back, so its entries are lost. */
     if (lh->p == 0) {
         n = (LHASH_NODE **)R_realloc((char *)lh->b, (lh->num_alloc_nodes >> 1) * (sizeof(*n)),
                                      (unsigned int)((sizeof(LHASH_NODE *)) * lh->num_alloc_nodes));

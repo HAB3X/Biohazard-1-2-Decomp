@@ -7,8 +7,7 @@
    OBJ_obj2nid: the numeric identifier of an object, from the added objects or a binary search of the built-in ones.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB8398.c.
    Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go; object number (NID): SSL-C's own
-   number for one standard name, such as an algorithm or a certificate field. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   number for one standard name, such as an algorithm or a certificate field. Other words: libraries/README.md. */
 
 typedef struct lhash_st LHASH;
 
@@ -59,9 +58,7 @@ extern int obj_cmp(ASN1_OBJECT **ap, ASN1_OBJECT **bp);
    built-in table. Out: the number, or 0 when it is not known.
    Name: from Monster Hunter 1's symbols (the same library).
    Used inside the secure-connection library the game's HTTPS link runs on. Called by X509_get_signature_type,
-   X509_NAME_oneline and 5 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   X509_NAME_oneline and 5 more. */
 // src: PES6 src/overlays/https/func_00BB8398.c func_00BB8398
 int OBJ_obj2nid(ASN1_OBJECT *a) {
     ASN1_OBJECT **op;

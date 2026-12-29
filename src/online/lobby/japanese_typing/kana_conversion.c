@@ -9,9 +9,7 @@
    when the keyboard opens and after each chat line. Names: Capcom's, from Monster Hunter's symbol list, where its
    keyboard has the same functions in the same order. Capcom's words: henkan = convert, muhenkan = no conversion, kouho
    = candidate, kigou = symbol, yn_ = the keyboard's name and symbol checks (docs/GLOSSARY.md), kakutei = settle, kata =
-   katakana, hira = hiragana, bun (bunsetu) = clause.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release (it has no online play). */
+   katakana, hira = hiragana, bun (bunsetu) = clause. */
 #include "common.h"
 #include "libc/string_3.h"
 #include "src/online/lobby/japanese_typing/ask_engine.h"
@@ -23,13 +21,11 @@ extern char gSymbolStartText[];     /* the text a symbol board copies into the t
    clause and the text before and after it: 0x514 bytes) and the candidate window's lines, then starts the
    conversion dictionary afresh (comkan_init). The player sees no half-finished conversion. Runs when the keyboard
    opens (SoftKeyboard_set) and after each chat line is sent (SoftKeyboard_move); the parameter is not used.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void sk_conv_init(char *unused) {
     memset(&lpSKey->candIdx, 0, SK_CONVERSION_SIZE);
     memset(kouhogun, 0, CAND_LINES_SIZE);
-#ifndef VERSION_F1_US   /* US File 1 has no kana conversion to reset */
+#if !(defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL))   /* US File 1 has no kana conversion to reset */
     comkan_init();
 #endif
 }
@@ -41,9 +37,7 @@ void sk_conv_init(char *unused) {
    include/ask_engine.h) for the first clause's candidates. Last
    it puts the engine's cursor back on the clause's candidate (kata_kouho_set) and marks the keyboard as converting and
    off the letter grid. handle_convert_key calls it.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void cmd_henkan(void) {
     char *p = lpSKey->kana;
     s8 c;
@@ -84,9 +78,7 @@ void cmd_henkan(void) {
    than one candidate it asks the engine for the clause in hiragana, puts the cursor back, recounts the candidates and
    loads their first page; else, when the clause's candidate value from the engine (candValue) is 1, it moves on to
    the next candidate and does the same recount and reload. Does nothing on a symbol board.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void cmd_muhenkan(void) {
     if (lpSKey->symbolMode == 0) {
         if (lpSKey->candCount > 1) {
@@ -107,10 +99,7 @@ void cmd_muhenkan(void) {
 /* What the convert key does. In a name input mode (sk_yn_check answers 1) with symbol mode off it acts as Enter: it
    enters the letters as typed (sk_speaking) and plays sound 1. Otherwise it starts the conversion (cmd_henkan), counts
    the candidates again, loads their first page and plays sound 0. The space key (hk_key_space, softkbd_key_space), the
-   soft keyboard's convert command, and the F6, F7 and Henkan keys and sk_yn_kigou_func in symbol mode call it.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   soft keyboard's convert command, and the F6, F7 and Henkan keys and sk_yn_kigou_func in symbol mode call it. */
 void handle_convert_key(void) {
     if (sk_yn_check() == 1 && lpSKey->symbolMode == 0) {
         sk_speaking();
@@ -126,9 +115,7 @@ void handle_convert_key(void) {
 /* Settles the chosen symbol (the clause) into the typed text: inserts it at the cursor, moves the cursor on and clears
    the kana and the converting mark. Does nothing without a clause or a conversion. sk_yn_kigou_func calls it on a
    symbol board.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void kbd_yn_kigou_kakutei(void) {
     int r;
 
@@ -147,9 +134,7 @@ void kbd_yn_kigou_kakutei(void) {
    start, back to hiragana, clause move): it asks the engine for the clause in katakana (apiask_37_FirstHenkanToKata),
    then steps through the candidates until the clause's old text comes up again, the list ends, or it comes round to the
    start (at most CAND_STEP_LIMIT, 256, steps). It overwrites the clause and candValue. Does nothing on a symbol board.
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 void kata_kouho_set(void) {
     char typed[sizeof(lpSKey->clause)];
     char converted[sizeof(lpSKey->clause)];
@@ -187,9 +172,7 @@ void kata_kouho_set(void) {
    list came round: the count is then 1 and the engine's value 0). It leaves the engine's cursor moved and overwrites
    candValue (kata_kouho_set and the callers put the cursor back). It runs when the player converts kana to kanji,
    goes back to hiragana or moves between clauses (cmd_henkan, cmd_muhenkan, handle_convert_key, the clause moves).
-   Name: from Monster Hunter 1's symbols.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 s32 get_kouho_suu(void) {
     char typed[sizeof(lpSKey->clause)];
     char second[sizeof(lpSKey->clause)];

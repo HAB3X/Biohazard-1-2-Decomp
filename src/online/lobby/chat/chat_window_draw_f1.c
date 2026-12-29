@@ -1,8 +1,6 @@
 /* FILE 1 JP/US ONLY | online > lobby > chat > chat_window_draw_f1.c */
 /* NETWK.BIN, File 1: drawing the chat window's rows. The chat log keeps its last 50 lines in a ring (after line 49
-   comes line 0 again); unkE78 is the first line shown and unkE7C the oldest line the player can scroll back to.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release (it has no online play). */
+   comes line 0 again); unkE78 is the first line shown and unkE7C the oldest line the player can scroll back to. */
 #include "common.h"
 #include "netwk_front.h"
 #include "netwk_ver.h"
@@ -11,11 +9,10 @@
 #pragma push
 #pragma optimization_level 4
 /* Draws the chat window's rows every frame on the lobby screens that show it (MemberList_DrawTexts,
-   MemberList_DrawWidgets). While the window has the focus the player scrolls the log with the list keys; otherwise the
+   PlazaMenu_DrawWidgets). While the window has the focus the player scrolls the log with the list keys; otherwise the
    newest lines stay in view. Each row shows the sender's ID and name, then the message (at most 40 letters), each in
    its own colour. small picks the smaller window: 5 rows from y 96 instead of 10 from y 109 (pixels of the 640-wide
    layout; rows are 20 apart).
-   Name: worked out from what it does.
 
    How the games differ: File 2's ChatWindow_DrawRowsF2 (chat_window_draw_f2.c) has three sizes and a gap after the name
    half as wide.
@@ -26,10 +23,7 @@
 
    Code note, match: the original was built at optimization level 4 for this function (the #pragma lines),
    and sets the first line and the row counter at the end of each half of the `if`; ours does the same so it rebuilds
-   byte for byte.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   byte for byte. */
 void ChatWindow_DrawRows(s32 small) {
     f32 x;
     f32 top;

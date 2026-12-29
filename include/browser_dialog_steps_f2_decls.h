@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > browser_dialog_steps_f2_decls.h */
+/* FILE 2 ONLY | include > browser_dialog_steps_f2_decls.h */
 #ifndef BROWSER_DIALOG_STEPS_F2_DECLS_H
 #define BROWSER_DIALOG_STEPS_F2_DECLS_H
 

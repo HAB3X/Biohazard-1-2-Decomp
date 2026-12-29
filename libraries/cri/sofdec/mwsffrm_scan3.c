@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsffrm_scan3.c */
 /* CRI Sofdec player: handing out the frame to show, with its user data and colour adjustment.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsffrm.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/sfh.h"
@@ -11,9 +10,7 @@
 
 /* Gives a player's "hand out late pictures too" switch (1 on, 0 off). mwPlyGetFrmSync calls it; no code in either
    game calls that.
-   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsffrm.c MWSFD_GetFrmSync
 int MWSFD_GetFrmSync(MwsfdPly *ply) {
     return ply->frmSync;
@@ -24,9 +21,7 @@ void MWSFTAG_UpdateTagInf(MwsfdPly *ply);
 /* Reads the movie's extra data again (CRI's "tag" information: data a movie can carry besides pictures and sound)
    when a picture is the first of a later file in an end-to-end run of files. mwPlyGetCurFrm calls it each time it
    hands a picture to the game.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void mwsffrm_CheckAinf(MwsfdPly *ply, MwsfdFrm *frm) {
     if (ply->usrBuf.concatCnt < frm->concat_cnt) {
         MWSFTAG_UpdateTagInf(ply);
@@ -38,9 +33,7 @@ int MWSFD_IsEnablePicUsr(MwsfdPly *ply);
 
 /* For a picture with extra data: switches colour correction on or off by what that data says (on when it carries
    CRI's "C" mark). mwPlyGetCurFrm calls it each time it hands a picture to the game.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void mwsffrm_CheckColAdjByFrm(MwsfdPly *ply) {
     int use = MWSFD_IsEnablePicUsr(ply);
 
@@ -59,9 +52,7 @@ void mwsffrm_SfhColAdj(MwsfdPly *ply, SfhHn *sfh);
 /* Checks once per movie, from the movie's header, whether the movie wants colour correction (colour type 3 does).
    The header must be in the data read so far and at least 2,048 bytes long. mwPlyGetCurFrm calls it each time it
    hands a picture to the game; after the first time it returns at once.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void mwsffrm_CheckColAdj(MwsfdPly *ply) {
     void *hdr;
     unsigned int size;
@@ -92,9 +83,7 @@ void mwsffrm_CheckColAdj(MwsfdPly *ply) {
 /* Reads the colour type of the first picture track from a movie header and switches the player's colour correction
    on (type 3) or off. 0xE0 is the number a movie file gives its first picture track. mwsffrm_CheckColAdj calls it
    once per movie.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 void mwsffrm_SfhColAdj(MwsfdPly *ply, SfhHn *sfh) {
     int ok;
     int exist;
@@ -130,9 +119,7 @@ int mwPlyIsNextFrmReady(MwsfdPly *ply);
    the picture, and gives it back with mwPlyRelCurFrm. In: `ply`, the player; `out`, the picture record to fill (its
    memory address is 0 when there is no picture yet). An invalid player is reported ("mwPlyGetCurFrm: handle is
    invalid").
-   Name: CRI's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/cri/mwsffrm.c mwPlyGetCurFrm
 void mwPlyGetCurFrm(MwsfdPly *ply, MwsfdFrm *out) {
     void *sfd;
@@ -191,9 +178,7 @@ void SUD_SearchSudDat(char *text, int length, char **found, int *value);
 /* Copies the part of a picture's extra data that belongs to this library (found by its tag) into the player's own
    area, and passes it on to the picture converter. Data longer than the area is cut to the area's size. Nothing is
    kept when extra-data reading is off. mwPlyGetCurFrm calls it each time it hands a picture to the game.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsffrm.c mwply_UpdatePicUsrData (the same bytes as this function, under the donor's name)
 void mwsffrm_SavePicUsrDat(MwsfdPly *ply, SfdFrameInfo *frm) {
     SfdSjChunk *usr = frm->picUsr;
@@ -234,9 +219,7 @@ int mwsffrm_AnalyTotalFrm(SfhHn *hdr);
 /* Reads the number of pictures from the header near the start of a movie file. The header is looked for at the
    second and then the third 2,048-byte block. The count is -1 when it is not found. mwPlyGetHdrInf calls it; no code
    in either game calls that.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsffrm.c MWSFFRM_AnalyTotalFrmNum
 void MWSFFRM_AnalyTotalFrmNum(char *buf, unsigned int size, MwsfdHdrInf *hdr) {
     SfhHn *sfh;
@@ -274,9 +257,7 @@ void mwsffrm_SetPicUsrInf(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out);
    error counts, and the picture's number in the whole run and in its own file, worked out from its time and the
    picture rate. When the picture rate cannot be read, that is reported ("GetFps failed"). mwPlyGetCurFrm calls it
    each time it hands a picture to the game.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsffrm.c mwply_SetFrmInf (the same bytes as this function, under the donor's name)
 void mwl_convFrmInfFromSFD(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out) {
     void *sfd = ply->sfd;

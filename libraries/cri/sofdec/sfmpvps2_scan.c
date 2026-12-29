@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpvps2_scan.c */
 /* CRI Sofdec video on the PlayStation 2 (SFMPVP): decoding pictures with Sony's MPEG library, if that is switched on.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpvps2.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 #include "sdk/libmpeg.h"
@@ -29,9 +28,7 @@ void viBufFlush(SfdIpuStream *stream);
 
 /* Says whether a movie decoder uses Sony's movie library and the movie chip (1) or not (0).
    Runs while a movie plays, before each step that differs between the two decoders (SFMPVP_Put and others).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_IsSceMpegUsed
 int SFMPVP_IsSceMpegUsed(void *sfd) {
     SfdPly *player = sfd;
@@ -42,9 +39,7 @@ int SFMPVP_IsSceMpegUsed(void *sfd) {
 /* Gives the state of the movie chip's input ring in bytes: its size, where writing is, where reading is (`read`), and
    how much it holds (`held`). Blocks are 2,048 bytes (the shift by 11 is times 2,048).
    Nothing in either game calls it; it came with CRI's library.
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_GetViBufInf
 void SFMPVP_GetViBufInf(SfdPly *player, int *bytes, int *position, int *read, int *held) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -62,9 +57,7 @@ void SFMPVP_GetViBufInf(SfdPly *player, int *bytes, int *position, int *read, in
    of 2,048 bytes (0x80000, 524,288 bytes), followed by its copy orders (0x1010 bytes: 257 orders of 16 bytes) and room
    for 512 time stamps.
    Runs when the game sets up a movie player (SFMPV_Create).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Create
 void SFMPVP_Create(void *sfd) {
     SfdPly *player = sfd;
@@ -76,8 +69,8 @@ void SFMPVP_Create(void *sfd) {
     int size;
     int work;
     int vibuf;
-    int ring;
     int tags;
+    int entries;
     int vibufArea;
 
     if (sfmpvp_scempeg_useflag == 0) {
@@ -98,8 +91,8 @@ void SFMPVP_Create(void *sfd) {
     }
     vibuf = mpv->work.w[1];
     work = mpv->work.w[0];
-    ring = (vibuf + 0x80000 + 63) & ~63;
-    tags = (ring + 0x1010 + 63) & ~63;
+    tags = (vibuf + 0x80000 + 63) & ~63;
+    entries = (tags + 0x1010 + 63) & ~63;
     /* Step 2. Make Sony's decoder and register four functions with it: errors, out of data, stop feeding, carry on
        feeding. */
     if (SFPLY_GetResetFlg() != 1) {
@@ -112,7 +105,7 @@ void SFMPVP_Create(void *sfd) {
         sfmpvp_RestoreMpvp(player);
     }
     /* Step 3. Make the ring, stopped, and clear the stage's counts. */
-    viBufCreate(&ctl->stream, (void *)vibuf, (void *)ring, 256, (SfdIpuEntry *)tags, 512);
+    viBufCreate(&ctl->stream, (void *)vibuf, (void *)tags, 256, (SfdIpuEntry *)entries, 512);
     viBufAddDMA(&ctl->stream);
     viBufStopDMA(&ctl->stream);
     ctl->enabled = 1;
@@ -132,9 +125,7 @@ void SFMPVP_Create(void *sfd) {
 
 /* Gives the text of the last error Sony's movie decoder reported.
    Called by the movie library's error reporting (MWSFLIB_SfdErrFunc, mwPlyInitSfdFx).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c SFD_GetSceErrMessage
 char *SFD_GetSceErrMessage(void *sfd) {
     SfdPly *player = sfd;
@@ -145,9 +136,7 @@ char *SFD_GetSceErrMessage(void *sfd) {
 /* Frees the movie chip's input ring and Sony's decoder. A decoder that is only being rebuilt keeps Sony's decoder: it
    is reset and its state saved.
    Runs when a movie player is freed or rebuilt (SFMPV_Destroy).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Destroy
 void SFMPVP_Destroy(void *sfd) {
     SfdPly *player = sfd;
@@ -167,9 +156,7 @@ void SFMPVP_Destroy(void *sfd) {
 /* Writes picture data into the movie chip's input ring. Out: the bytes taken. Without Sony's decoder nothing is written
    and the whole length is answered.
    Runs while a movie plays, for each picture packet (sfmps_CopyVideo).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Put
 int SFMPVP_Put(void *sfd, char *src, int len) {
     SfdPly *player = sfd;
@@ -184,9 +171,7 @@ int SFMPVP_Put(void *sfd, char *src, int len) {
 /* Takes `count` bytes back off the movie chip's input ring. Out: `count`. Without Sony's decoder nothing is taken back
    and `count` is answered all the same.
    Runs while a movie plays, when a picture packet has no room further on (sfmps_CopyVideo).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Unput
 int SFMPVP_Unput(void *sfd, int count) {
     SfdPly *player = sfd;
@@ -204,9 +189,7 @@ int SFMPVP_Unput(void *sfd, int count) {
    sceMpegGetPictureRAW8), and feeding is stopped again. Out: the decoder's answer; -3 when the chip had to be given a
    closing mark because the data ran out.
    Runs while a movie plays, once for each picture decoded (sfmpv_DecodeFrm); the player sees the result on screen.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_DecodeFrmSj
 int SFMPVP_DecodeFrmSj(MpvHn *hn, SfdSj *sj, SfdFrmPara *para, SfdPly *player) {
     SfdMpv *mpv;
@@ -244,9 +227,7 @@ int SFMPVP_DecodeFrmSj(MpvHn *hn, SfdSj *sj, SfdFrmPara *para, SfdPly *player) {
 /* Gives how many pictures Sony's decoder has decoded.
    Runs as each picture is decoded, and at the join between two files played end to end (sfmpv_SetFrmTime,
    sfmpv_ConcatSub).
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_GetFrameCount
 int SFMPVP_GetFrameCount(void *sfd) {
     SfdPly *player = sfd;
@@ -258,9 +239,7 @@ int SFMPVP_GetFrameCount(void *sfd) {
    picture start code, the mark that begins each picture), or any amount once an end mark has closed the data (endMarked
    1). Always yes without Sony's decoder. Out: 1 or 0.
    Runs over and over while a movie plays (sfmpv_DecodeOneUnit).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_IsPscEnough
 int SFMPVP_IsPscEnough(void *sfd) {
     SfdPly *player = sfd;
@@ -282,9 +261,7 @@ int SFMPVP_IsPscEnough(void *sfd) {
 
 /* Counts one picture fewer in the movie chip's ring.
    Runs once for each picture Sony's decoder decodes (SFMPVP_DecodeFrmSj).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 void sfmpvp_ConsumePsc(SfdPly *player) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
     SfdIpuCtl *ipu = &mpv->ipu;
@@ -295,9 +272,7 @@ void sfmpvp_ConsumePsc(SfdPly *player) {
 /* At the end of the input: lets the rest of the movie chip's ring go out, and notes whether an end mark closed the data
    (endMarked).
    Runs once as the movie's data ends (sfmps_SetTermDst).
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 void SFMPVP_Flush(SfdPly *player, int endcode) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
     SfdIpuCtl *ipu = &mpv->ipu;
@@ -311,9 +286,7 @@ void SFMPVP_Flush(SfdPly *player, int endcode) {
    nothing is left, it writes a 16-byte closing mark (the data D_00222598) into the ring and counts the whole ring as
    waiting (restBytes set to the ring's size), so the chip can finish the picture. Out: 1.
    Sony's decoder calls it (it is registered by SFMPVP_Create as the "no data" function) while a picture is decoded.
-   Name: CRI's, from Digimon World 4's decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Digimon World 4's decomp. */
 // src: DW4 src/cri/sfmpvps2.c sfmpvps2_ExecIpu
 int sfmpvps2_ExecIpu(sceMpeg *mp, sceMpegCbData *cbdata, SfdPly *player) {
     SfdMpv *mpv = player->trn[2].hn.mpv;

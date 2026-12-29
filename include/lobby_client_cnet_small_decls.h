@@ -4,7 +4,12 @@
 
 #include "common.h"
 
+/* The record of the match just played, as words for the copy. */
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
+typedef struct { u32 a[0x27]; } NetBlock84;
+#else
 typedef struct { u32 a[0x21]; } NetBlock84;
+#endif
 extern NetBlock84 D_0064CA94[];
 
 #endif

@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_ai.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai.c
 /* This overlay's C already defines these under their address names. */
@@ -35,11 +34,8 @@ extern AIAttrEntry *bsafe_ai_FEEDBACK_PADDING_TABLE[];
 
 /* Hands back the descriptor for "a block scrambler with a chaining rule". (An algorithm is chosen in this library by
    passing one of these descriptors, with its settings, to an algorithm record.) Out: 0.
-   Name: RCOM's own name, from its published source (bsafe_ai.c of RCOM 1.1.0), whose code has the same bytes. File
-   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RCOM's own name, from its published source (bsafe_ai.c of RCOM 1.1.0). */
 int AI_FeedbackCipher(void **info)
 {
     *info = &AIT_FeedbackCipher;
@@ -51,9 +47,7 @@ int AI_FeedbackCipher(void **info)
    the algorithm record. Out: 0, or an error for an unknown name or bad settings.
    Name: RCOM's own name, from its published source (bsafe_ai.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
                                     B_BLK_CIPHER_W_FEEDBACK_PARAMS *params)
 {
@@ -116,9 +110,7 @@ static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
 /* Builds the chained scrambler from the settings stored by AITFeedbackCipherAddInfo.
    Name: RCOM's own name, from its published source (bsafe_ai.c of RCOM 1.1.0), whose code has the same bytes. File
    2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
-   before you can play online.
-   Games: File 2 only.
-   Versions: Japanese. */
+   before you can play online. */
 static int AIFeedbackCipherNewHandler(void *key, BsafeAlgorithmObj *algorithm)
 {
     FeedbackCipherInfo *info;

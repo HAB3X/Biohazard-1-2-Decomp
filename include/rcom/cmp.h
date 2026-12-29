@@ -1,7 +1,6 @@
 /* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
    that the code in libraries/rsa shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /*
  * The multi-precision integers of BSAFE (CMP_*).
  */
@@ -83,7 +82,7 @@ int CMP_ModInvert(CMPInt *a, CMPInt *m, CMPInt *out);
 int CMP_ModMultiply(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst);
 
 /* cmp_mont.c */
-int CMP_ComputeMontCoeff(CMPInt *n, int *out);
+int CMP_ComputeMontCoeff(CMPInt *n, unsigned long *out);
 int CMP_ConvertFromMont(CMPInt *mont_in, CMPInt *n, unsigned long n0, CMPInt *out);
 int CMP_ConvertToMont(CMPInt *a, CMPInt *n, CMPInt *out);
 int CMP_MontProduct(CMPInt *a, CMPInt *b, CMPInt *n, unsigned long n0, CMPInt *out);
@@ -99,9 +98,9 @@ int CMP_ModExpCRT(CMPInt *base, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq, CM
                   CMPInt *out, void *ctx);
 int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes, CMPInt *exps, CMPInt *coeff,
                             CMPInt *out, void *ctx);
-int CMP_ModExpPrecomp1(CMPInt *base, unsigned long *table, int tableLen, int wbits, int maxWindow,
+int CMP_ModExpPrecomp1(CMPInt *base, unsigned int *table, int tableLen, int wbits, int maxWindow,
                        CMPInt *mod, unsigned long n0, CMPInt *out, void *ctx);
-int CMP_ModExpPrecomp2(CMPInt *tbl, int count, unsigned long *table, int tableLen,
+int CMP_ModExpPrecomp2(CMPInt *tbl, int count, unsigned int *table, int tableLen,
                        unsigned long n0, CMPInt *t, CMPInt *mod, CMPInt *out, void *ctx);
 int CMP_ModExpSpecialExponent(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, int ebits, void *ctx);
 

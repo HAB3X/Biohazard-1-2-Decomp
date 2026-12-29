@@ -7,10 +7,7 @@
 
    The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
-
-   Games: Both games.
-   Versions: Japanese. */
+   pieces are numbered from 0. */
 
 #include "crow_actions.h"
 #include "perch_and_landing_decls.h"
@@ -29,10 +26,7 @@ void Crow_TakeOffOrChooseNextStepF2(Thing *t);
    (motion 5 or 0x1B), then picks its next standing step. When it becomes interested enough in someone (an interest
    of 250, of 8191) it waits a random time and, if they are still there, takes off; a stirred crow takes off at once.
    Runs once a frame while a standing crow is in this step; you see it peck at the ground or look round.
-   Where it sits: action 1, step 5 in File 1's crow tables (step_tables_f1.c), and action 1, step 5 in File 2's.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Where it sits: action 1, step 5 in File 1's crow tables (step_tables_f1.c), and action 1, step 5 in File 2's. */
 void Crow_IdlePeckOrLook(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -77,10 +71,7 @@ void Crow_IdlePeckOrLook(Thing *t) {
    game units a frame; 22.5 game units above the floor it starts its landing animation (8), and once that ends it
    stands (action 1, step 0).
    Runs once a frame while a flying crow lands; you see it drop and settle on the ground.
-   Where it sits: action 1, step 9 in File 1's crow tables (step_tables_f1.c), and action 1, step 9 in File 2's.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Where it sits: action 1, step 9 in File 1's crow tables (step_tables_f1.c), and action 1, step 9 in File 2's. */
 void Crow_DescendAndLand(Thing *t) {
     u8 kind;
     f32 floorY;
@@ -129,10 +120,7 @@ void Crow_DescendAndLand(Thing *t) {
    it goes after its target (action 1, step 8).
    Runs once a frame in that step, for example when Crow_DiveAndLand has not landed in time; you see it bounce off
    the ground and fly up.
-   Where it sits: action 1, step 11 in File 1's crow tables (step_tables_f1.c), and action 1, step 11 in File 2's.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Where it sits: action 1, step 11 in File 1's crow tables (step_tables_f1.c), and action 1, step 11 in File 2's. */
 void Crow_DropAndTakeOff(Thing *t) {
     CrowWork *crow = (CrowWork *)t;
 
@@ -177,10 +165,7 @@ void Crow_DropAndTakeOff(Thing *t) {
    game units above its ground. As soon as its interest in someone reaches 250 (of 8191), it goes after them (action
    1, step 8).
    Runs once a frame while a flying crow has no target; you see it wheel round the room.
-   Where it sits: action 1, step 12 in File 1's crow tables (step_tables_f1.c).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Where it sits: action 1, step 12 in File 1's crow tables (step_tables_f1.c). */
 void Crow_RoamFlyStep(Thing *t) {
     CrowChaseFlyView *c = (CrowChaseFlyView *)t;
     Thing *target = t->target;
@@ -197,8 +182,8 @@ void Crow_RoamFlyStep(Thing *t) {
         return;
     case 0:
         /* Piece 0: set up the flight: off the floor, a climb of 3.5 game units a frame, 180 frames (6 seconds) to the
-           first caw, the flying animation (7) and the first route point. Coming from another step, forget the last
-           turn. */
+           first falling feathers, the flying animation (7) and the first route point. Coming from another step, forget
+           the last turn. */
         t->act[2]++; /* on to the next piece */
         c->noFloor = 1; /* it is not put on the floor */
         c->climbVec[0] = 0.0f;
@@ -211,14 +196,14 @@ void Crow_RoamFlyStep(Thing *t) {
         }
         Crow_SetMotion(t, 7, 20.0f);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-        t->nextNode = flGetHierarchySI(t->pos, -1);
+        t->nextNode = Nav_NearestNodeInGroup(t->pos, -1);
         t->node = t->nextNode;
         t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, (s8)t->node, 0, -1, t->rot[1]);
         /* Piece 0 runs on into piece 1 in the same frame (there is no break between them). */
     case 1:
         /* Piece 1, every frame: move by the flying animation, then turn. Still swerving from a wall: keep the same
            turn. */
-        c->pushActive = 1;
+        c->skipRootMotion = 1;
         Crow_MoveByMotionStep(t);
         c->turnStep = 0;
         flag = 0;
@@ -256,6 +241,8 @@ void Crow_RoamFlyStep(Thing *t) {
                 t->node = t->nextNode;
                 t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, (s8)t->node, 0, -1, t->rot[1]);
             }
+            /* @bug: the crow's own heading is not taken off, as it is when it swerves, so it does not always turn
+               toward the point. */
             c->turnStep = S16_ClampAbs(Geom_HeadingTo(t->pos, t->goalPos), t->turnSpeed2);
             c->avoidTimer = 0;
         }
@@ -314,7 +301,7 @@ void Crow_RoamFlyStep(Thing *t) {
             }
         }
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
-        /* Every 180 frames (6 seconds), 15 times in 16: the crow's cry (with its effect). */
+        /* Every 180 frames (6 seconds), 15 times in 16: feathers fall from it. */
         if (--t->timer2 <= 0) {
             t->timer2 = 180;
             if ((random_number(1) & 0xF) != 0) {
@@ -335,10 +322,7 @@ void Crow_RoamFlyStep(Thing *t) {
    second), and back again for the second half of the animation; then it flies after its target again (motion 7 from
    frame 20, action 1, step 8).
    Runs once a frame while a crow hit in the air is in that step; you see it jerk back, then fly on.
-   Where it sits: action 3, step 3 in File 1's crow tables (step_tables_f1.c).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Where it sits: action 3, step 3 in File 1's crow tables (step_tables_f1.c). */
 void Crow_RecoilAndFlyOff(Thing *t) {
     CrowWork *crow = (CrowWork *)t;
 
@@ -368,10 +352,7 @@ void Crow_RecoilAndFlyOff(Thing *t) {
    it lands (motions 0x14 and 0x16) and flies off after its target (action 1, step 8). If it has not landed within half
    a second (30 / frame step frames), it springs up instead (action 1, step 11, Crow_DropAndTakeOff).
    Runs once a frame while the crow is in one of those hurt steps; you see it tumble down, then take off again.
-   Name: worked out from what it does (the "// src: BEHAVIOUR" tag below says the same).
-
-   Games: Both games.
-   Versions: Japanese. */
+    (The tag below says action 1; both games run it in action 3.) */
 // src: BEHAVIOUR (action 1 dive and land)
 void Crow_DiveAndLand(Thing *t) {
     CrowWork *cw = (CrowWork *)t;
@@ -431,25 +412,19 @@ void Crow_DiveAndLand(Thing *t) {
    below uses it to test the room's event mark that the crow sets when it flies out.
 
    Code note: the test is a separate tiny function because the original was built that way; written in place, the
-   rebuilt game would not match byte for byte. The game plays the same.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   rebuilt game would not match byte for byte. The game plays the same. */
 static inline u32 CrowFlagBit(u32 word, u32 mask) {
     return word & mask;
 }
 
 /* Action 5, step 2: a crow waits out of sight until the room lets it out, then flies in. It stays hidden until its
-   enemy set is let loose (by the room's script) and its start delay (a number of seconds its set gives) has run out.
-   Then it shows itself, sets its event mark (a numbered mark the room's scripts can test) if it is not set yet,
-   starts flying (motion 7 from frame 20), takes the nearest route point as its goal and tells the other players
-   (message 30); after 10 more frames (a third of a second) it goes after its target (action 1, step 8).
+   enemy set is let loose (by the room's script). It is drawn from then on, held still, until its start delay (a number
+   of seconds its set gives) has run out. Then it sets its event mark (a numbered mark the room's scripts can test) if
+   it is not set yet, starts flying (motion 7 from frame 20), takes the nearest route point as its goal and tells the
+   other players (message 30); after 10 more frames (a third of a second) it goes after its target (action 1, step 8).
    File 2 also keeps it hidden on every frame it waits to be let loose.
-   Runs once a frame while the crow waits; you see nothing, then a crow flies in.
-   Where it sits: action 5, step 2 in File 1's crow tables (step_tables_f1.c).
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs once a frame while the crow waits; you see nothing, then a crow that hangs still, then flies off.
+   Where it sits: action 5, step 2 in File 1's crow tables (step_tables_f1.c). */
 void Crow_WaitReleaseTakeOff(Thing *t) {
     u8 flag;
 
@@ -489,7 +464,7 @@ void Crow_WaitReleaseTakeOff(Thing *t) {
             Crow_SetMotion(t, 7, 20.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             t->unkC2B = 0;
-            Nav_GetNodePos(t->goalPos, (u8)flGetHierarchySI(t->pos, -1));
+            Nav_GetNodePos(t->goalPos, (u8)Nav_NearestNodeInGroup(t->pos, -1));
             Enemy_SendChangedMessage(t, 0x1E);
         }
         break;

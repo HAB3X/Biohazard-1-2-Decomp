@@ -11,7 +11,7 @@ extern Vec3 D_0074E948;
 extern Vec3 D_0074E958;
 extern u32 gEventFlags[];
 
-s8 flGetHierarchySI(const f32 *pos, s8 group);
+s8 Nav_NearestNodeInGroup(const f32 *pos, s8 group);
 void Nav_GetNodePos();
 s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
 void Enemy_PlayOrContinueMotion();

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > effect_and_shot_tasks_f1_decls.h */
+/* FILE 1 ONLY | include > effect_and_shot_tasks_f1_decls.h */
 #ifndef EFFECT_AND_SHOT_TASKS_F1_DECLS_H
 #define EFFECT_AND_SHOT_TASKS_F1_DECLS_H
 

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_parse.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_parse.c). BER_parse: builds the BER item tree of
    an encoding.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
@@ -18,9 +17,7 @@
    `flagB`, its parent's length is open-ended; `flagC`, this item is a container (flag 0x20); `limit`, where the
    parent's contents end. An end marker is an item of kind 0, length 0, universal class (flags 0xc0 clear).
    Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. OP_CTX_decode calls it while
-   the online security code reads a certificate or key, as the game connects online.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   the online security code reads a certificate or key, as the game connects online. */
 // src: OPENBN ref/rcom-1.1.0/ber_parse.c BER_parse
 int BER_parse(BER_ITEMS_SK *sk, char *data, long dataLen, long *outConsumed) {
     int parentIdx;

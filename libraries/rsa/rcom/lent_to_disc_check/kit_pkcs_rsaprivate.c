@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > kit_pkcs_rsaprivate.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_pkcs_rsaprivate.c).
    It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_pkcs_rsaprivate.c
 /*
@@ -23,9 +22,7 @@ extern B_KeyInfoType KIT_PKCS_RSAMultiPrimePrivate;
 
 /* Hands back the descriptor for a key given as an RSA private key with two secret primes. (A key is put into a key
    record, or read back from it, by naming one of these forms.) Out: 1.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int KI_PKCS_RSAPrivate(void **info)
 {
     *info = &KIT_PKCS_RSAPrivate;
@@ -34,9 +31,7 @@ int KI_PKCS_RSAPrivate(void **info)
 
 /* Hands back the descriptor for a key given as an RSA private key with any number of secret primes. (A key is put into
    a key record, or read back from it, by naming one of these forms.) Out: 1.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int KI_PKCS_RSAMultiPrimePrivate(void **info)
 {
     *info = &KIT_PKCS_RSAMultiPrimePrivate;
@@ -45,9 +40,7 @@ int KI_PKCS_RSAMultiPrimePrivate(void **info)
 
 /* Stores a two-prime RSA private key, by handing it on as a many-prime key with two primes. Out: the answer of
    KIT_PKCS_RSAMultiPrimeAddInfo (0, or an error).
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int KIT_PKCS_RSAPrivateAddInfo(void *ctx, KitRsaPrivateKey *header)
 {
     KitMpKey mp;
@@ -68,9 +61,7 @@ int KIT_PKCS_RSAPrivateAddInfo(void *ctx, KitRsaPrivateKey *header)
 
 /* Stores an RSA private key with several secret primes: copies the modulus, the two exponents, and for each prime the
    prime itself, its exponent and its joining number, into the key record's own memory. Out: 0, or an error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
 {
     KitMpKey *info;
@@ -141,9 +132,7 @@ int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
 
 /* Gives a key record's RSA private key in the two-prime form; the key must have exactly two primes. Out: 0, or an
    error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int KIT_PKCS_RSAPrivateMakeInfo(KitRsaPrivateKey **out, void *key)
 {
     KitMpKey *data;
@@ -176,9 +165,7 @@ int KIT_PKCS_RSAPrivateMakeInfo(KitRsaPrivateKey **out, void *key)
 }
 
 /* A many-prime private key cannot be made from any other form: always answers the "wrong key" error.
-   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check. */
 int KIT_PKCS_RSAMultiPrimeMakeInfo(void)
 {
     return BE_KEY_INFO;

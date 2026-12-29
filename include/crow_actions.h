@@ -10,7 +10,7 @@
 #include "enemy_knock.h"
 
 typedef struct {
-    u8 pad0[VER(3328, 3352)];
+    u8 pad0[ENM_VER(0xD00, 0xD18)];
     f32 speedX;              /* 0xD00 / 0xD18 */
     f32 speedY;              /* 0xD04 / 0xD1C */
     f32 speedZ;              /* 0xD08 / 0xD20 */
@@ -34,7 +34,7 @@ void Actor_ClearTrackRestartMarks(Actor *o);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
 void EvFlag_PutAsOurs(s32 id, s32 on);
-s8 flGetHierarchySI(f32 *pos, s8 prev);
+s8 Nav_NearestNodeInGroup(f32 *pos, s8 prev);
 /* match: empty parameter list preserves C89 s16 sign-extension while agreeing with geom.c. */
 f32 Angle_Sin16();
 f32 Angle_Cos16();
@@ -55,10 +55,10 @@ s32 Enemy_ApplyHitDamage(Thing *t, void *src, s16 cap);
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
 /* match: the function returns s16; its callers here were built against this declaration. */
 void Crow_StartHurt(Thing *t, u8 k);
-void func_005B45C0(Thing *t);
+void Crow_StartDeath(Thing *t);
 void Knockback_StartRandomPair(u8 *pairs, Knock *slots);
-void Net_ReportHit(DrawObjFull *o);
-void Enemy_StartReactionTimerAtStep(Thing *t, s32 keep);
+void Log_NoteHelpfulHit(DrawObjFull *o);
+void Enemy_StartSetTimerAtStep(Thing *t, s32 keep);
 /* match: empty parameter list passes the third zero argument ignored by sebank.c while agreeing with its definition. */
 void request_spatial_actor_sound_bank12();
 void Crow_SpawnFeathers();

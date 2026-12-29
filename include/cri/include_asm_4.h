@@ -1,7 +1,5 @@
-/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
-   lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* Two macros that pull in assembly: INCLUDE_ASM a function, INCLUDE_RODATA its fixed data.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef INCLUDE_ASM_H
 #define INCLUDE_ASM_H
 

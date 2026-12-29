@@ -4,9 +4,7 @@
    list; while the next frame is built, the last one is sent, one packet per DMA-end interrupt (a signal the chip gives
    when a copy has finished). There are two lists, used in turn. Image read-backs from the GS (copying a picture back
    out of its memory) go through the queue too. Packets are made of tags: an END tag ends a chain, NEXT and REF go on to
-   more.
-   Games: Both games.
-   Versions: Japanese. */
+   more. */
 #include "system.h"
 #include "kernel.h"
 #include "sce.h"
@@ -40,9 +38,7 @@ void start_dma_send(void);
    interrupt: the console stops the game for a moment to run it): one when the copier's channel (its numbered lane)
    finishes a send, and one when the graphics chip finishes a drawing that is to be read back into memory (a read-back).
    Runs once at start-up (init_iop_and_graphics_hardware). Name: from Monster Hunter 1's decomp (mh1-xbox's fldma01.c
-   has the same code).
-   Games: Both games.
-   Versions: Japanese. */
+   has the same code). */
 void flPS2DmaInitControl(DmaQueue *q, s32 size, s32 (*handler)(s32)) {
     s32 i;
 
@@ -67,9 +63,7 @@ void flPS2DmaInitControl(DmaQueue *q, s32 size, s32 (*handler)(s32)) {
    data with its heading) for the frame being built: the entry (the place in memory the copier reads it from, with its
    kind, 0 to 5, in the number's first hex digit) goes on the current list of queue q. Nothing may be chained onto it
    afterwards (the last-packet note is cleared). Answers 0 when it was queued, -1 when the list is full. The drawing
-   code runs it for each packet it makes. Name: from Auto Modellista's symbols (the same code).
-   Games: Both games.
-   Versions: Japanese. */
+   code runs it for each packet it makes. Name: from Auto Modellista's symbols (the same code). */
 s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q) {
     u32 *list;
     s32 b = flPs2State.bufIndex;
@@ -99,9 +93,7 @@ s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q) {
 
    match: the plain queueing comes first and the chain tests jump back to it (goto), as in the original.
 
-   Called every frame for each block of data sent to the graphics chip (pictures, palettes, fonts).
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame for each block of data sent to the graphics chip (pictures, palettes, fonts). */
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q) {
     s32 b;
     u32 *list;
@@ -190,9 +182,7 @@ full:
 /* The graphics chip's (the GS's) "finish" signal handler: the drawing before a read-back (a picture copied from the
    graphics chip back into main memory) has ended, so start copying the picture back out. Name: from Monster Hunter 1's
    decomp (mh1-xbox's fldma01.c registers the same handler). Runs, as an interrupt (the console stops the game for a
-   moment to run it), when the graphics chip has finished a drawing that is to be read back.
-   Games: Both games.
-   Versions: Japanese. */
+   moment to run it), when the graphics chip has finished a drawing that is to be read back. */
 s32 IntGsStoreImageHandler(s32 cause) {
     sceDmaChan *chan;
 
@@ -217,14 +207,10 @@ s32 IntGsStoreImageHandler(s32 cause) {
    read-back (kind 2) first lets the graphics chip's "finish" signal through, so that IntGsStoreImageHandler collects
    the picture. inInterrupt picks the calls that are safe inside an interrupt (a short task the hardware runs between
    the game's steps) and skips the cache flush (writing the processor's quick copy of memory out, so the copier reads
-   what was written). Runs once a frame, when start_dma_send starts the frame's sending. Name: worked out from what it
-   does.
+   what was written). Runs once a frame, when start_dma_send starts the frame's sending.
 
    match: the original writes these steps out again inside flPS2DmaInterrupt; here they sit in one helper that the
-   compiler copies into start_dma_send.
-
-   Games: Both games.
-   Versions: Japanese. */
+   compiler copies into start_dma_send. */
 static inline void send_entry(DmaQueue *q, sceDmaChan *chan, u32 entry, s32 inInterrupt) {
     switch (ENTRY_KIND(entry)) {
     case 0:
@@ -268,10 +254,7 @@ static inline void send_entry(DmaQueue *q, sceDmaChan *chan, u32 entry, s32 inIn
    many times a frame. Name: from Monster Hunter 1's decomp (mh1-xbox's flsys02.c passes it to flPS2DmaInitControl).
 
    match: the handler ends with Sony's ExitHandler() (SYNC_EI), written as machine instructions; that is what makes
-   the compiler lay the function out as the original does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   the compiler lay the function out as the original does. */
 // src: shaped after Monster Hunter 2's DmaQueue_Handler (mh2-decomp, CC0), src/main/dma_queue.c
 s32 flPS2DmaInterrupt(s32 channel) {
     DmaQueue *q = &flPs2VIF1Control;
@@ -355,9 +338,7 @@ s32 flPS2DmaInterrupt(s32 channel) {
     return 0;
 }
 /* start_dma_send: dma stands for DMA copy. Starts sending the frame just built, and switches to filling the other list.
-   Runs once a frame, when the frame's drawing is built. Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs once a frame, when the frame's drawing is built. */
 void start_dma_send(void) {
     DmaQueue *q = &flPs2VIF1Control;
     s32 b;
@@ -382,9 +363,7 @@ void start_dma_send(void) {
 /* flPS2DmaWait: flPS2 stands for Capcom's PS2 hardware code, Dma for DMA copy.
    Waits until the frame being drawn has been sent and the channel has stopped. Answers 1. Name: from Monster Hunter 1's
    decomp (mh1-xbox).
-   Called every frame before the next frame's data is sent, and while loading screens draw.
-   Games: Both games.
-   Versions: Japanese. */
+   Called every frame before the next frame's data is sent, and while loading screens draw. */
 // src: MH1 0x0016EFD0
 s32 flPS2DmaWait(void) {
 #ifdef VERSION_F2_PAL
@@ -411,10 +390,7 @@ s32 flPS2DmaWait(void) {
    the queue may still read (flCompact).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   How the games differ: File 2 also sets D_0024AC1C to 2 (what that is for is not known yet).
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also sets D_0024AC1C to 2 (what that is for is not known yet). */
 // src: MH1 0x0016F050
 s32 flPS2DmaTerminate(void) {
     if (flPs2VIF1Control.count[0] == 0 && flPs2VIF1Control.count[1] == 0) {

@@ -2,10 +2,7 @@
 /* NETDNAS.BIN (File 1): runs the DNAS check for the game, one step per call. DNAS is Sony's online disc check: before
    the game may go online (or install to the hard disk), Sony's server checks that the disc is a real one. The caller
    runs a step every frame and shows *progress (0 to 100 percent) while it waits. An older form of File 2's
-   func_006AF0B0.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release (it has no online play). */
+   func_006AF0B0. */
 #include "dnas2.h"
 #include "collection_f2.h"
 #include "online_connection_decls.h"
@@ -29,16 +26,13 @@ s32 sceDNAS2InitNoHDD(DnasInitArg *arg, s32 arg1, void *arg2, void *arg3, s32 ar
    percent) for the bar. The online start (NetSetup_Dnas) and the install screen (ms_net_patch_set) run it every frame
    until it answers. Notes kept between calls: D_0023C240 is 1 for a special setup (below); D_0023C244 holds the DNAS
    library's last answer (the error code shown on a failure); D_0023C238 counts the calls of step 15. The special setup:
-   a modem (device kind 2) while the pad data at gPadInputPorts' 0x08 reads 0x4300; what that value stands for is not
-   known yet. It then turns off the usual name servers and uses a fixed one, 202.213.243.121.
+   a modem (device kind 2) while exactly the three buttons 0x4300 are held on the first controller. It then turns off
+   the usual name servers and uses a fixed one, 202.213.243.121.
 
    Step map: 0 start; 15 wait 60 calls (2 seconds, one a frame), moving the bar on; 16 and 17 wait for the disc drive; 1
    start the name lookup and the web code; 2 start Sony's DNAS library; 3 set the web proxy when the settings have one;
    4 ask the server (online or install); 10 wait for the answer; 90 an abort; 99 a failure; 98 and 101 put the name
-   servers back; 100 shut the library down after a pass; 127 done.
-
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   servers back; 100 shut the library down after a pass; 127 done. */
 s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
     DnasInitArg arg;
     DnasStatus status;
@@ -50,7 +44,7 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
            problem checks while the check runs. */
         D_0023C244 = 0;
         D_0023C240 = 0;
-        if (*CurDevice == 2 && gPadInputPorts->unk8 == 0x4300) {
+        if (*CurDevice == 2 && gPadInputPorts->cur == 0x4300) {
             D_0023C240 = 1;
         }
         if (D_0023C240 != 0) {

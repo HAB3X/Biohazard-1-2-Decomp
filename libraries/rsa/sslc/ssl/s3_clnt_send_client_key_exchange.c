@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_clnt_send_client_key_exchange.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_clnt.c).
    ssl3_send_client_key_exchange: sends the premaster secret under the server's RSA key, or the client's
-   Diffie-Hellman value, and derives the master secret.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Diffie-Hellman value, and derives the master secret. */
 
 /* ssl/s3_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -82,9 +81,7 @@ int ssl3_send_client_key_exchange();
    key and sends them; with Diffie-Hellman it sends its public number. Both sides then work the session's master
    secret out from the shared secret.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
-   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect. */
 #line 672 /* the line number is part of the binary */
 #line 820 /* the line number is part of the binary */
 
@@ -150,7 +147,8 @@ SSL *s;
                 p += 2;
             }
             n = RSA_public_encrypt(SSL_MAX_MASTER_KEY_LENGTH, tmp_buf, p, rsa, RSA_PKCS1_PADDING);
-            /* Test switches that spoil the message on purpose: 0x08000000, 0x10000000 (OpenSSL's PKCS1_CHECK). */
+            /* Test switches that make the exchange fail on purpose (OpenSSL's PKCS1_CHECK): 0x08000000 spoils the
+               scrambled message; 0x10000000 spoils our own copy of the secret, so our master secret comes out wrong. */
             if (s->options & 0x08000000L) {
                 p[1]++;
             }

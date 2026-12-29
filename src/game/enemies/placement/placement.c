@@ -7,10 +7,7 @@
    enemy is taken from a pool of 50 for each row that belongs there, set up from the row, and its model, textures and
    sounds are loaded. Every frame each enemy in use has its own update function run. The pool is in placement_pool.c,
    the scenario's list of rows is read in placement_enemy_list.c, and what leaving a room writes back is in
-   placement_save_room.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   placement_save_room.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -37,8 +34,8 @@
 
 extern Thing *D_00386AD0[0x32]; /* the free ones */
 extern Thing *gEnemyList; /* the list */
-extern u8 D_00720030[]; /* per scenario: its enemy sets */
-extern u8 D_007200B0[]; /* per scenario: the first */
+extern u8 D_00720030[]; /* per room: how many enemy sets it has */
+extern u8 D_007200B0[]; /* per room: its first enemy set */
 
 extern u8 gPlayers[][CHARACTER_SIZE]; /* the players */
 extern s8 gFrameStep;
@@ -53,17 +50,13 @@ void load_enemy_type_sounds(u8 *types);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/placement/placement_alloc_f2.c. */
 /* Takes a free enemy from the pool, cleared, and adds it to the list of enemies in use. The game calls it as it creates
-   a room's enemies (Placement_CreateRoomEnemies) and for scripted-scene enemies (Enemy_AllocModelNode).
+   a room's enemies (Placement_CreateRoomEnemies) and for scripted-scene enemies (Enemy_CreateForMessage).
 
    In: back, 0 to put it first in the list, anything else to put it last. Out: the enemy; NULL when all 50 are in use.
    The list: each enemy in use points to the one before and the one after it, so the game can run them in turn; the
    pool: the 50 enemy records kept ready for that.
-   Name: worked out from what it does.
 
-   How the games differ: File 2's copy is in placement_alloc_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is in placement_alloc_f2.c. */
 Thing *Enemy_Alloc(s32 back) {
     Thing *t;
 
@@ -101,11 +94,7 @@ Thing *Enemy_Alloc(s32 back) {
    When the game runs it: as each enemy of a room is created (Placement_CreateRoomEnemies, both games).
    In: n, the form (which of the type's looks it wears: the row of the type's variant list, gThingKinds[type].defs);
    slot, which model slot to load into; type and def, the enemy type and variant; shared, not 0 when the model is
-   shared between enemies of this type.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   shared between enemies of this type. */
 void Enemy_LoadAssets(u8 n, u8 slot, u8 type, u8 def,
                                                                                 s32 shared) {
     ThingDef *defs = gThingKinds[type].defs;
@@ -123,11 +112,7 @@ void Enemy_LoadAssets(u8 n, u8 slot, u8 type, u8 def,
 }
 
 /* Returns 1 when the game is being played offline, 0 when online. The enemy list reader (Placement_LoadEnemyList) and
-   the interest update (Enemy_UpdatePlayerInterest) ask it.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   the interest update (Enemy_UpdatePlayerInterest) ask it. */
 u8 Session_IsOfflineGame(void) {
     return is_session_offline() == 1;
 }
@@ -137,7 +122,7 @@ u8 Session_IsOfflineGame(void) {
 
    When the game runs it: when a room has loaded (Room_FinishLoading; not while a scripted scene is playing).
    Out: nothing; the enemies are in the list, set up and loaded.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: from a fan's label list.
 
    The steps:
         1  the rows of the room's record that belong to this room: each row whose flag is set gets an enemy.
@@ -153,10 +138,7 @@ u8 Session_IsOfflineGame(void) {
    enemies' draw function D_00341EB0, a model slot of D_0042A2C0, and its animations from D_0048FDB0 and D_0048E620
    (the row D_0048C030 gives its type).
 
-   How the games differ: File 2's copy is in placement_create_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's copy is in placement_create_f2.c. */
 void Placement_CreateRoomEnemies(void) {
     Thing *t;
     u8 seen[256];
@@ -404,12 +386,8 @@ void Placement_CreateRoomEnemies(void) {
    (whom it goes for: 0 players only, 1 players first, 2 partners first). A row for choice 1 that starts with 4
    (D_006FB508: the same table seen from its choice-1 part) switches the enemy to choice 2 and uses the four numbers
    after the 4. The order goes in unkBB6, its list of four.
-   Name: worked out from what it does.
 
-   How the games differ: File 2's own is not finished yet.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2's own is not finished yet. */
 void Enemy_LoadTargetPriorities(Thing *t) {
     u8 row = gEnemySets[t->set].unk42;
     s16 i;
@@ -448,14 +426,11 @@ void Enemy_LoadTargetPriorities(Thing *t) {
    random), its animation speed row and its wait row.
 
    When the game runs it: as each enemy of a room is created (Placement_CreateRoomEnemies).
-   Name: worked out from what it does.
+
    At the end it is aimed at the player this console plays, in place of the target the row gave.
    Many numbers are copied from the row as they are (the unk names below); what they do is not known yet.
 
-   How the games differ: File 2 also clears the two-byte number at 0xC52 and sets two more values.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 also clears the two-byte number at 0xC52 and sets two more values. */
 void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
     s16 i;
 
@@ -471,7 +446,7 @@ void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
     t->rot[1] = e->rot[1];
     t->rot[2] = 0;
     t->shadow = 1;
-    t->gravity = 0;
+    t->heightOffset = 0;
     t->def = e->variant;
     t->group = e->flag;
     t->unk1DC = t->unkAEC;
@@ -566,11 +541,9 @@ void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
    turn worked out for drawing.
    Code note (match): the pool pointer steps along with the row counter though nothing reads it there; the compiler
    setting above the function (opt_dead_assignments off) keeps that step in the code, as the original has it.
-   Name: worked out from what it does.
+
    How the games differ: File 1 first calls two empty hooks. File 2 leaves the timers of rows whose respawn setting is
-   2 alone, clears each enemy's flag 0x4000 before its update, and ends with Enemy_MarkBeatenSets.
-   Games: Both games.
-   Versions: Japanese. */
+   2 alone, clears each enemy's flag 0x4000 before its update, and ends with Enemy_MarkBeatenSets. */
 void Enemy_UpdateAll(void) {
     Thing *pool;
     Thing *t;
@@ -645,8 +618,6 @@ u8 D_006F7AE0[64] = {
 };
 
 #ifndef VERSION_F2
-/* The enemy types whose models are shared, one bit each.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The enemy types whose models are shared, one bit each. */
 s32 D_006D6150[2] = { 0x08400002, 0xA00 };
 #endif

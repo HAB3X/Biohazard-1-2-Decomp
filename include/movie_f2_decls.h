@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > movie_f2_decls.h */
+/* FILE 2 ONLY | include > movie_f2_decls.h */
 #ifndef MOVIE_F2_DECLS_H
 #define MOVIE_F2_DECLS_H
 

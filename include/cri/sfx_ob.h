@@ -1,7 +1,6 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* (Outbreak's layout of the SFX handles, from DW4's cri/sfx.h: no fxtype, 24 more bytes at the end. The only copy:
  * DW4's layout, once beside it as cri/sfx.h, was folded in on 2026-12-23.) */
 /* CRI SFX: the frame effects of Sofdec (Z conversion, alpha and luminance keys, colour tables). */
@@ -99,8 +98,8 @@ typedef struct SfxaHn {
 typedef struct SfxHn {        /* 144 bytes in Outbreak */
     volatile int used;  /* 1 while in use (as MwsfdPly's, cri/mwply_ob.h) */
     int compo;          /* 4: the component mode of the stream */
-    int width;          /* 8: the output buffer size (no output layout, DW4's fxtype, before it) */
-    int height;         /* 12 */
+    int stride;         /* 8: bytes from one output line to the next (no output layout, DW4's fxtype, before it) */
+    int height;         /* 12: the output's lines */
     int unitWidth;      /* 16: 1, the width is in pixels; 0, a byte pitch */
     SfxChunk zinf;      /* 20: the tag block */
     int pad32;
@@ -116,10 +115,9 @@ typedef struct SfxHn {        /* 144 bytes in Outbreak */
     int work;           /* 84 */
     int wksize;         /* 88 */
     int sud[2];         /* 92: the picture user data and its size */
-    int f100;
-    int splitField;     /* 104 */
-    int progOut;        /* 108 */
-    int pad112;
+    int splitField;     /* 100 */
+    int progOut;        /* 104 */
+    int pad108[2];
     int cnvBottomUp;    /* 116 */
     char f120[24];
 } SfxHn;

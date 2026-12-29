@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDCBB0.c.
    Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
    stack (sk_): SSL-C's growable list of pointers; object number (NID): SSL-C's own number for one standard name, such
-   as an algorithm or a certificate field. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   as an algorithm or a certificate field. Other words: libraries/README.md. */
 
 typedef unsigned int size_t;
 
@@ -52,9 +51,7 @@ typedef struct X509_name_st {
    when the same.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_subject_name_cmp,
-   X509_find_by_subject and 4 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   X509_find_by_subject and 4 more. */
 // src: PES6 src/overlays/https/func_00BDCBB0.c func_00BDCBB0
 int X509_NAME_cmp(X509_NAME *a, X509_NAME *b) {
     int i;
@@ -65,9 +62,8 @@ int X509_NAME_cmp(X509_NAME *a, X509_NAME *b) {
     if (a->entries->num != b->entries->num) {
         return a->entries->num - b->entries->num;
     }
-    /* Compare part by part from the last: the text's length, the text itself, which set the part belongs to, then the
-       part's kind. The first difference is the answer; 0 when all are the same. */
-    /* Then compare the parts' kinds (their object names), again from the last part. */
+    /* Compare part by part from the last: the text's length, the text itself, then which set the part belongs to.
+       The first difference is the answer. */
     for (i = a->entries->num - 1; i >= 0; i--) {
         na = (X509_NAME_ENTRY *)a->entries->data[i];
         nb = (X509_NAME_ENTRY *)b->entries->data[i];
@@ -85,6 +81,7 @@ int X509_NAME_cmp(X509_NAME *a, X509_NAME *b) {
         }
     }
 
+    /* Then compare the parts' kinds (their object names), again from the last part. 0 when all are the same. */
     for (i = a->entries->num - 1; i >= 0; i--) {
         na = (X509_NAME_ENTRY *)a->entries->data[i];
         nb = (X509_NAME_ENTRY *)b->entries->data[i];

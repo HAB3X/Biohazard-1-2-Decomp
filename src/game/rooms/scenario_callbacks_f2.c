@@ -1,15 +1,12 @@
 /* FILE 2 ONLY | game > rooms > scenario_callbacks_f2.c */
-/* Room tasks for the scenarios with callback tables in GAME.BIN.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Room tasks for the scenarios with callback tables in GAME.BIN. */
 #include "scenario_callbacks.h"
 
 /* End of the Road */
 ScenarioTask D_0074ECF0[8] = {
     Task_FadeKindEffects,
     ModelTask_MoveByCurvesHere,
-    func_006F7F80,
+    Task_SinkRoomEffect,
     Task_StartRoomSoundA,
 };
 

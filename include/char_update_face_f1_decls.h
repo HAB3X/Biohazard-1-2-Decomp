@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > char_update_face_f1_decls.h */
+/* FILE 1 ONLY | include > char_update_face_f1_decls.h */
 #ifndef CHAR_UPDATE_FACE_F1_DECLS_H
 #define CHAR_UPDATE_FACE_F1_DECLS_H
 

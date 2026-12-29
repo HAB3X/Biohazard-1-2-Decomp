@@ -13,13 +13,13 @@ extern u8 *D_00360104[]; /* [0]: 16 objects of 0x11A0 bytes */
 s32 Render_GetState(u8 cmd);
 void RoomItems_DrawAll(void);
 void Shot_DrawAll(void);
-void Actor_DrawSecondaryList(void);
+void Task_DrawAll(void);
 void DrawCb_RunFrame(void);
 void Brightness_DrawTint(void);
 void Backdrop_DrawBarsAndFade(void);
-extern MotionEntry D_00355A40[];
-extern MotionEntry *D_00356850[];
-extern MotionEntry *D_0034F680[];
+extern SpecialParts D_00355A40[];
+extern SpecialParts *D_00356850[];
+extern SpecialParts *D_0034F680[];
 extern u8 D_005E4800[]; /* (GAME.BIN) */
 extern u8 D_005A04C0[]; /* (GAME.BIN) */
 void draw_actor_node_axes(DrawObjFull *obj);

@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_default_cb.c). OP_default_callback: the callback
    OP_decode and OP_encode install, which moves values between the current BER item and an R_EITEMS list.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
@@ -19,9 +18,7 @@
    slots for values; the present item is the packed value the script is at.) Out: 0; 1 when the named value is missing;
    2 for an unknown request.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/op_default_cb.c OP_default_callback
 int OP_default_callback(OpCtx *ctx, void *items, long *out, long code, long key1, long key2) {
     void *eitems;

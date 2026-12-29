@@ -11,10 +11,9 @@
    - string record: a record holding a run of bytes, its length and its kind.
    - error noted: the library writes a fault number to its error list; no player ever sees it.
    - bit: one binary digit, 0 or 1; 8 bits make a byte.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
-/* PAL d2i_ASN1_type_bytes, adapted from SSLeay 0.9.1b, crypto/asn1/a_bytes.c.
+/* d2i_ASN1_type_bytes, adapted from SSLeay 0.9.1b, crypto/asn1/a_bytes.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -103,9 +102,7 @@ unsigned long D_00715230[32] = {
    when the item's head is bad or longer than what is left, its kind number is 32 or more, or its kind is not allowed.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00B9CF68.c func_00B9CF68
 ASN1_STRING *d2i_ASN1_type_bytes(ASN1_STRING **out, unsigned char **input, long length, int types) {
     ASN1_STRING *ret = 0;

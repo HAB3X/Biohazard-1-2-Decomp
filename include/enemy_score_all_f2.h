@@ -19,7 +19,7 @@ typedef struct {
     u8 who;             /* 0xC43 */
     u8 unkC44[0xC4E - 0xC44];
     s16 hold;           /* 0xC4E */
-    s16 unkC50;
+    s16 nearSwitchWait; /* 0xC50: frames before it may switch to a player right beside it */
     u8 unkC52[0xCB0 - 0xC52];
     u32 flags;          /* 0xCB0 */
 } EnemyWants;
@@ -27,7 +27,7 @@ typedef struct {
 /* An enemy's interest numbers: a row of ten for each kind of target (players, partners, enemies). */
 typedef struct {
     u8 pad0[0xC00];
-    s16 value[16][10]; /* 0xC00 */
+    s16 value[3][10];  /* 0xC00 */
 } ScoreTable;
 
 extern u32 D_0073C200[];    /* how fast interest fades, eight speeds */
@@ -39,6 +39,6 @@ void Enemy_ScorePlayers(ActorF2 *o, u32 a, f32 c, f32 *bone, f32 d);
 void Enemy_LookForRival(ActorF2 *o, f32 unused, u32 a, f32 near, f32 *bone);
 
 void Enemy_DecayInterest(Thing *t, u32 dist, u8 kind, u8 row, u8 col);
-void Enemy_ScoreAll(Thing *t, f32 near, s32 on, f32 far, s32 part);
+void Enemy_ScoreAll(Thing *t, f32 sightRange, s32 viewWidth, f32 senseRange, s32 part);
 
 #endif

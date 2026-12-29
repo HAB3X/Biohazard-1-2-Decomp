@@ -4,7 +4,7 @@
 
 #include "common.h"
 #include "vu0.h"
-#include "roomslot.h"
+#include "room_objects.h"
 
 /* The room objects' grid (cells of 50, from x, z). */
 typedef struct {
@@ -35,7 +35,6 @@ typedef struct {
 } MovePoint;
 
 extern MoveGrid gRoomGrid;
-extern RoomExtraSlot gRoomObjects[32];
 
 s8 Grid_ProbeGrid();
 s8 Grid_ProbeGridFor();

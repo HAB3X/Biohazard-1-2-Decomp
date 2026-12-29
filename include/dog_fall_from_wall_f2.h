@@ -23,16 +23,16 @@ typedef struct {
 /* A model, as far as its bones. */
 typedef struct { u8 pad0[0x820]; f32 (*bone[16])[4]; } DogModel;
 
-extern void (*jtbl_0071C5C0[])();
+extern void (*gDogAttackSteps[])();
 extern Vec3 gDogBounceOffset;
 extern f32 D_0024928C;
 extern u8 gFrameStep;
-extern s32 D_00249CB0[];
+extern s32 gDogShadowDefs[];
 
 s8 Actor_AdvanceMotionTracks(DrawObjFull *, f32);
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
 void Dog_StartAction();
-void Sound_StartFromBank();
+void Attack_StartFromList();
 s32 Enemy_HasTouchedCharacter();
 s32 Dog_IsPathBlockedF2(ActorD *a, f32 dist);
 void *Char_Get(u8 type, u8 n);

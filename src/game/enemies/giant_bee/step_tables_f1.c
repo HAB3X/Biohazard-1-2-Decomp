@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > enemies > giant bee > step_tables_f1.c */
 /* The giant bee's tables of steps, File 1: the first picks the function for its action (act[0]); the others pick
-   the function for the step (act[1]) within an action. Each function runs once a frame.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   the function for the step (act[1]) within an action. Each function runs once a frame. */
 #include "giant_bee_steps.h"
 
 /* Its actions: 0 set up, 1 moving, 2 attacking, 3 hurt, 4 down, 5 hidden, 6 to 9 a looping motion (not used by the

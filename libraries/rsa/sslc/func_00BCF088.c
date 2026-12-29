@@ -11,8 +11,7 @@
    handshake: the agreed way two computers set up a scrambled link; the opening exchange of keys and certificates is the
    handshake. SSL 2, SSL 3 and TLS 1 are its versions; error report a/b/c: a note kept in a list for a developer (no
    player sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more is one passed up
-   from another part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   from another part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -44,9 +43,7 @@ extern struct ssl_st {
 /* Puts a holding channel before a connection's write channel, so the small messages of the opening exchange go out
    together. Out: 1, or 0 with an error noted.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by ssl23_get_server_hello and ssl3_connect. */
 // src: PES6 src/overlays/https/func_00BCF088.c func_00BCF088
 int ssl_init_wbio_buffer(SSL *s, int push) {
     BIO *bbio;
@@ -64,7 +61,8 @@ int ssl_init_wbio_buffer(SSL *s, int push) {
             s->wbio = BIO_pop(s->wbio);
         }
     }
-    /* Empty it (command 1, reset) and give it room for 2048 bytes (command 117); when that fails, try 1 byte. */
+    /* Empty it (command 1, reset) and set its room (command 117): 2048 bytes for writing; when that fails,
+       1 byte for reading. */
     (int)BIO_ctrl(bbio, 1, 0, 0);
     if ((!BIO_int_ctrl(bbio, 117, 2048, 1)) && (!BIO_int_ctrl(bbio, 117, 1, 0))) {
         /* Error report 20/184/2055 (SSL): the memory blocks code it called failed. */

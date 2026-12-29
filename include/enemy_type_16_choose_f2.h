@@ -7,7 +7,7 @@
 
 typedef s16 InterestRow[10];
 
-void func_0058D5F0();
+void Enemy16_SetAction();
 void Enemy_ResetToIdle();
 void Actor_SetTrackRestartMarks();
 

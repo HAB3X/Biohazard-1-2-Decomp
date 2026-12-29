@@ -10,8 +10,7 @@
    RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two sides
    agree a shared key over an open line; error report a/b/c: a note kept in a list for a developer (no player sees it);
    a is the library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another part
-   (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -47,11 +46,10 @@ typedef struct cert_st {
 } CERT;
 
 /* Scrambles a block with the RSA public key of the other side's certificate. Out: the result's length, or -1 with an
-   error noted.
+   error noted when there is no RSA key.
+   @bug: RSA_public_encrypt gives 0 on failure, not less than 0, so then 0 is given back and no error is noted here.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used while the game's HTTPS link is set up and used. Called by client_master_key. */
 // src: PES6 src/overlays/https/func_00BC9B70.c func_00BC9B70
 int ssl_rsa_public_encrypt(CERT *c, int len, unsigned char *from, unsigned char *to, int padding) {
     EVP_PKEY *pkey = (void *)0;

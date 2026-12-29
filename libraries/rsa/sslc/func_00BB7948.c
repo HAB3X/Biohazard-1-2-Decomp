@@ -6,8 +6,7 @@
    OBJ_NAME_get: looks a name up, following up to ten aliases.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7948.c.
    Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go; object number (NID): SSL-C's own
-   number for one standard name, such as an algorithm or a certificate field. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   number for one standard name, such as an algorithm or a certificate field. Other words: libraries/README.md. */
 
 #include "http/object_names.h"
 
@@ -20,9 +19,8 @@ extern int OBJ_NAME_init();
 /* Looks a name up in the table of named methods, following nicknames to the real entry (up to 10 steps). Out: the
    entry's data, or nothing.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used inside the secure-connection library the game's HTTPS link runs on. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used inside the secure-connection library the game's HTTPS link runs on. Called only from code not yet turned into
+   C. */
 // src: PES6 src/overlays/https/func_00BB7948.c func_00BB7948
 char *OBJ_NAME_get(char *name, int type) {
     OBJ_NAME on;

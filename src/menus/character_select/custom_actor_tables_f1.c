@@ -1,17 +1,17 @@
 /* FILE 1 ONLY | menus > character select > custom_actor_tables_f1.c */
-/* Per-custom-NPC health band, modifier flag, speed band, and turn rate table (92 entries). */
+/* Per-custom-NPC health band, virus rate, speed band and damage scale table (92 entries). */
 
 #include "common.h"
 
 typedef struct {
     u16 id;
-    u8 pad2;
+    u8 character;       /* 0x02: whose moves it has (CHARACTER_...) */
     u8 healthBand;
     u8 healthFraction;
-    u8 flagByte;
+    u8 virus;
     u8 speedBand;
     u8 pad7;
-    f32 turnRate;
+    f32 damage;
 } CustomNpcRecord;
 
 CustomNpcRecord gNpcIdRecords[92] = {

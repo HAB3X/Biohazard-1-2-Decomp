@@ -10,10 +10,7 @@
 
 /* Plays the tentacle tip's sounds as its motion passes the frames they belong to. Three of them have one sound on land
    and one in the water (0 or 16, 2 or 15, 10 or 15); on land the first is picked at random from two. The case numbers
-   are the ids of its motions; what each shows is not known.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   are the ids of its motions; what each shows is not known. */
 void TentacleTip_PlayMotionEvents(DrawObjFull *o, f32 speed) {
     MotionSoundPair sound0 = D_0023AC08;
     MotionSoundPair sound2 = D_0023AC10;

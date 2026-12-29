@@ -32,7 +32,7 @@ typedef struct {
 } BreathModelView;
 
 typedef struct {
-    u8 pad0[VER(0xB3C, 0xB54)];
+    u8 pad0[ENM_VER(0xB3C, 0xB54)];
     u32 reqFlags;
     u8 padB40;
     s8 scaleMove;
@@ -95,7 +95,7 @@ extern u8 D_006D5A50[];
 extern u8 D_006D5A60[];
 extern u8 D_006D5A80[];
 extern s16 *D_0023A908[2];
-extern s32 D_00470924[];
+extern s32 gScreenTint[];
 #ifndef VERSION_F2
 extern u16 D_0023B340[];
 extern u16 D_0023B348[];
@@ -113,7 +113,7 @@ void Npc_StepConversationTurn(Npc *n, NpcCycle *b);
 void Npc_WaitForLifeToSettle(Npc *o);
 void Npc_StepRestoreSavedPose(Npc *a);
 void Npc_SendActionToOthers(Npc *o, u8 kind);
-void Player_StepReduced(DrawObjFull *o);
+void Npc_StepReduced(DrawObjFull *o);
 void send_periodic_actions_to_others(Npc *n);
 void actor_command_post_update_original_noop(Npc *n);
 void queue_actor_message_with_zero_payload(u8 slot);

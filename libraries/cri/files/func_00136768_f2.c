@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > func_00136768_f2.c */
 /* CRI CVFS files: a device's first extra function.
    From a matched decomp.me scratch (decomp.me/scratch/lzOnV).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #define NULL	((void *)0)
 
 typedef int Sint32;
@@ -80,9 +79,7 @@ void cvFsError(const char *msg);
    their own. In: `cvfs`, the open file; `p0`, `p1`, `p2`, the request's three values, passed on to the device as they
    are (the first says which request). Out: the device's answer, or 0 on an error (reported on the debug console, a
    developer's screen no player sees). No code in File 2 calls it.
-   Name: from Digimon World 4's decomp.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Digimon World 4's decomp. */
 // src: DECOMPME lzOnV.c cvFsOptFn1
 Sint32 cvFsOptFn1(CVFS cvfs, Sint32 p0, Sint32 p1, Sint32 p2) {
     Sint32 val;

@@ -9,9 +9,7 @@
 #include "enums/actor_type.h"
 
 /* Which list of faces fits a player's look (enum FaceList): the NPC's when it wears an NPC's model, the zombie form's
-   in form 1, else its own.
-   Games: File 1 only.
-   Versions: Japanese. */
+   in form 1, else its own. */
 static inline u8 Char_FaceForm(DrawObjFull *o) {
     if (o->npcModel == 0) {
         if (o->form == 1) {
@@ -23,9 +21,7 @@ static inline u8 Char_FaceForm(DrawObjFull *o) {
 }
 
 /* Whose rules o's face follows: its actor type, a player or an NPC. With the debug checks on (D_0023BB98) and no
-   message up, a character counts as a player when its unkFAC is 0, 1, 3 or 4, and has no face (0xFF) otherwise.
-   Games: File 1 only.
-   Versions: Japanese. */
+   message up, a character counts as a player when its unkFAC is 0, 1, 3 or 4, and has no face (0xFF) otherwise. */
 static inline u8 Char_FaceType(DrawObjFull *o) {
     if (D_0023BB98 == 1 && D_0048BF88[0] == 0) {
         switch (o->unkFAC) {
@@ -49,10 +45,7 @@ static inline u8 Char_FaceType(DrawObjFull *o) {
    costume but the first get nothing.
    Code note (match): the tests for 0xFF are switches in three places, and every way out goes to the one label at the
    end; as plain ifs 11 instructions differ, and with returns the function is seven longer. The list FACES_NPC_ZOMBIE is
-   never asked for, but the original has it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   never asked for, but the original has it. */
 void Char_UpdateFace(DrawObjFull *o) {
     u8 n;
 

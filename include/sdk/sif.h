@@ -1,7 +1,6 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* sif.h - libkernl's SIF command and RPC layer (Sony sifcmd.h, sifrpc.h): the packets the EE and the
  * IOP exchange, the command handler tables and the RPC client, server and queue blocks. */
 #ifndef DW4_SONY_SIF_H

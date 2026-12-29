@@ -1,9 +1,7 @@
 /* BOTH GAMES | online > connection > mcs_session_state.c */
 /* mcs session: setting its state and recording an error.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/mcsls_t01.c.
-   Games: Both games.
-   Versions: Japanese. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/mcsls_t01.c. */
 #include "capcom/types_4.h"
 #include "capcom/mcsls.h"
 #include "capcom/net_tcp.h"
@@ -14,9 +12,7 @@
    state from its first step: the step, the step's timer (stepTimer) and the queue timer (t_que) go back to 0, and so do
    three values whose use is not known yet (x08, x09, x0C) (mcsls: keeping online players in step). In: st, the state.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   The session's steps call it each time the session moves to another state.
-   Games: Both games.
-   Versions: Japanese. */
+   The session's steps call it each time the session moves to another state. */
 // src: MH1 0x002324A0
 void mcsls_set_status(int st) {
     mcsls_w.state = st;
@@ -32,9 +28,7 @@ void mcsls_set_status(int st) {
    online players in step). Only the first error is kept: once in the error state, later ones are ignored. In: err, the
    error; errA and errB, two more details.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   The session's send, receive and poll code calls it when something fails.
-   Games: Both games.
-   Versions: Japanese. */
+   The session's send, receive and poll code calls it when something fails. */
 // src: MH1 0x002324E0
 void mcsls_set_error(int err, int errA, int errB) {
     if (mcsls_w.state != MCSLS_ST_ERROR) {
@@ -53,11 +47,7 @@ void mcsls_set_error(int err, int errA, int errB) {
    200 bytes at most, and only while the connection would still have 7,682 bytes of room left afterwards (the
    limit the game keeps free; why that number is not known); 0 when nothing can go. A packet of 40 bytes in the
    list is treated as a fault, for reasons not known yet: error 5 is recorded, with code 21 (0x15), or 16 (0x10)
-   when the connection has also been stalled for too long.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   when the connection has also been stalled for too long. */
 // src: MH1 0x00232530
 int mcsls_send_size_get(CCnNetMsg *q) {
     NetTcpStatus st;

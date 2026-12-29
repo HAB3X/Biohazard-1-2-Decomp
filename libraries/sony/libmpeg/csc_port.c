@@ -3,8 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libmpeg/csc.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl/eekernel.h"
@@ -12,7 +11,7 @@
 
 typedef struct {
     volatile int count;
-    int done;
+    int error;      /* set by the handler when a copy did not finish */
     int remain;
     unsigned int addr;
     int total;
@@ -39,9 +38,7 @@ typedef struct {
    It is an interruption handler: the console stops the game's normal work to run it when the copy ends.
    In: `channel`, the copy channel (not used); `state`, the progress record. Out: 0.
    _doCSC2 sets it as copy channel 3's handler while it converts a large film picture.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/csc.c _ch3dmaCSC
 int _ch3dmaCSC(int channel, CscDmaState *state)  {
     /* Step 1. Clear channel 3's "copy finished" mark in the copy hardware's status setting (writing 8 there clears
@@ -51,7 +48,7 @@ int _ch3dmaCSC(int channel, CscDmaState *state)  {
     /* Step 2. If the copy did not really finish (16-byte units are left, or the channel's "running" switch, 0x100, is
        on), mark a fault and stop. */
     if (D3_QWC != 0 || (D3_CHCR & 0x100)) {
-        state->done = 1;
+        state->error = 1;
         __asm__("sync");
         __asm__ volatile("ei");
         return 0;
@@ -84,9 +81,7 @@ int _ch3dmaCSC(int channel, CscDmaState *state)  {
    piece until none is left. In: `chunk`, where the rest is and how much. Out: 1 when there was nothing left, 0
    otherwise. It is an interruption handler, like _ch3dmaCSC, for copy channel 4 (into the chip).
    _cscStoreImage sets it as copy channel 4's handler while it feeds a film picture in.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DW4 src/sony/libmpeg/csc.c _ch4dma
 int _ch4dma(int channel, DmaChunk *chunk)  {
     /* Clear channel 4's "copy finished" mark (writing 0x10 to the status setting clears it). Nothing left: end the

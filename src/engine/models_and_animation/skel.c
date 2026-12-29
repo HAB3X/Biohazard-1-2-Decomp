@@ -2,9 +2,7 @@
 /* SUBMAIN.BIN (the program that is always loaded): posing the characters' skeletons. A skeleton is the chain of bones
    inside a 3D model that its motion (animation) moves; each frame, and when a room is set up, the game puts every
    player's, NPC's (computer-controlled helper's) and enemy's skeleton at its place and size and poses it from its
-   motion, so the player sees them move.
-   Games: Both games.
-   Versions: Japanese. */
+   motion, so the player sees them move. */
 #include "common.h"
 #include "object.h"
 #include "model.h"
@@ -48,12 +46,8 @@ typedef struct {
    player's move settings this frame (moveFlags) say "stay on the floor it is on" (MOVE_KEEP_FLOOR, 2) or have the
    setting 16 (0x10), not identified yet. The hands: bone 19 (0x13) is the main hand, bone 15 (0xF) the left hand
    (Char_PlaceHandItem mirrors that one).
-   Name: worked out from what it does.
 
-   How the games differ: File 2 first runs a GAME.BIN function not identified yet (func_005A39E0) on each player.
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 first runs a GAME.BIN function not identified yet (func_005A39E0) on each player. */
 void Players_PoseSkeletons(void) {
     DrawObjFull *p;
     s32 i;
@@ -84,10 +78,7 @@ void Players_PoseSkeletons(void) {
 }
 
 /* The same for each NPC (computer-controlled character) in play, without the feet step, with one item in the main
-   hand (bone 19, 0x13). Runs every frame of play and of a message scene; you see the NPCs move.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   hand (bone 19, 0x13). Runs every frame of play and of a message scene; you see the NPCs move. */
 void Npcs_PoseSkeletons(void) {
     Npc *n;
 
@@ -111,14 +102,10 @@ void Npcs_PoseSkeletons(void) {
    (kind 56, 0x38) their fixing to the Queen Leech's bone. The feet are set on the floor unless the enemy's move
    settings this frame hold MOVE_KEEP_FLOOR (2) or 0x10, or its variant (form) is 2. Runs every frame of play and of a
    message scene; you see the enemies move.
-   Name: worked out from what it does.
 
    How the games differ: File 2 also keeps its enemies of types 15 (0x0F) and 42 (0x2A) on a bone of the enemy of type
    44 they belong to (Enemy_FollowTargetBone, in GAME.BIN), and reads the enemy's definition at File 2's place in the
-   thing.
-
-   Games: Both games.
-   Versions: Japanese. */
+   thing. */
 void Enemies_PoseSkeletons(void) {
     for (D_0023BCCC = gEnemyList; D_0023BCCC != NULL; D_0023BCCC = D_0023BCCC->next) {
         if (D_0023BCCC->visible == 0) {
@@ -161,10 +148,7 @@ void Enemies_PoseSkeletons(void) {
 }
 
 /* Poses one character's skeleton at its size, with the height fix (Model_AdjustRootY), straight from its motion, when
-   it is in use. Runs while the players move between rooms (Players_RunTransition); you see them walk through.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   it is in use. Runs for each character of a message (cutscene) while it plays (Msg_PoseCharacters). */
 void Character_PoseSkeleton(DrawObjFull *o) {
     if (o->active != 0) {
         SKEL_SCALE(o);
@@ -175,19 +159,13 @@ void Character_PoseSkeleton(DrawObjFull *o) {
 
 /* Turns the character's collision sphere's offset (unk1AC, the centre of the ball used to test what it touches,
    measured from the character) by the way it faces (its world matrix, unk50), into sphereTurned, so the ball follows
-   the way it faces. Runs every frame for players, NPCs and enemies.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   the way it faces. Runs every frame for players, NPCs and enemies. */
 void Character_TurnSphereCentre(DrawObjFull *o) {
     flvecApplyMat33(o->sphereTurned, o->unk1AC, (f32 *)o->unk50);
 }
 
 /* Poses the skeleton of o from its world matrix (its place and turn) and its motion. Runs for each character the
-   other functions here pose, from the feet step, for the crowd of low-detail zombies and in File 2's model viewer.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
+   other functions here pose, from the feet step, for the crowd of low-detail zombies and in File 2's model viewer. */
 void Actor_PoseSkeleton(void *p) {
     DrawObjFull *o = p;
     void **b = (void **)((Slot1468 *)o->model)->blockTable;

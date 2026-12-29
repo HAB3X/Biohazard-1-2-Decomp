@@ -4,13 +4,11 @@
    in debug text, and the routine developers set for crashes.
    From Digital Devil Saga's decomp (Megami-Decomps/dds-decomp, used with the owner's permission):
    src/dds1/sdk/libkernl.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define _kDebugException D_0011D280
-#include "sdk/common_3.h"
 #include "sdk/sdk_libgcc.h"
-#include "sdk/ps2asm.h"
+#include "sdk/ee_sync_and_status.h"
 #include "sdk/sdk_libkernl.h"
 
 #define INTC_STAT (*(volatile u32 *)0x1000F000)
@@ -32,9 +30,7 @@ void *SetVCommonHandler(s32 index, void *handler);
 
 /* Waits until the TV starts its next picture (60 times a second). Programs use that moment to keep in step with the
    screen. sceGsSyncV (Sony's graphics library) calls it when the game waits for the screen.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DDS src/dds1/sdk/libkernl.c VSync
 void VSync(void) {
     s32 enabled;
@@ -61,9 +57,7 @@ void VSync(void) {
 /* Waits until the TV starts its next picture, as VSync does, and also returns a value the console stores at that
    moment (the graphics chip's status, which says which half-picture is showing). Out: that value. sceGsSyncV calls
    it, like VSync.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DDS src/dds1/sdk/libkernl.c VSync2
 u64 VSync2(void) {
     volatile u32 flag = 0;
@@ -95,9 +89,7 @@ u64 VSync2(void) {
 /* Prints a decimal number in debug text, in the form 0.dddddd followed by a power of ten. In: `value`. kvprintf
    (Sony's debug printing, kprintf2.c) calls it for a number written with "%e" or "%f"; players never see that text.
    A line marked @bug is a mistake in Sony's original code, kept because the game's code has it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DDS src/dds1/sdk/libkernl.c printfloat
 void printfloat(f64 value) {
     s32 exponent = 0;
@@ -138,9 +130,7 @@ void printfloat(f64 value) {
 /* Sets the routine that runs when the program crashes in one of 13 ways (a bad address, a bad instruction and so on).
    Developers use it to show a crash screen. In: `index`, which kind of crash, 1 to 13; `handler`, the routine. Out:
    the routine set before, or -1 for a bad index. Nothing in the game calls it.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: DDS src/dds1/sdk/libkernl.c SetDebugHandler
 void *SetDebugHandler(s32 index, void *handler) {
     void *previous;

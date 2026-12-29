@@ -1,14 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > libc_127158.c */
-/* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/libc/libc_127158.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* newlib: dividing two big whole numbers.
+   From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's
+   permission): src/lib/libc/libc_127158.c. The words these comments use are explained in libraries/README.md. */
 
-#define Newlib_B2d _b2d
-#define SoftFloat_DoubleDivide dpdiv
 
 __asm__(".set nomove");
 
@@ -31,27 +26,23 @@ extern union double_union {
 #define word0(x) (x.i[1])
 #define Exp_msk1 0x100000
 
-extern double Newlib_B2d(_Bigint *a, int *e);
+extern double _b2d(_Bigint *a, int *e);
 
-extern double SoftFloat_DoubleDivide(double a, double b);
-
-// src: SYPHON src/lib/libc/libc_127158.c Newlib_Ratio
-double Newlib_Ratio(_Bigint *a, _Bigint *b) __asm__("_ratio");
+extern double dpdiv(double a, double b);
 
 /* Divides one big whole number by another and gives the answer as a decimal number; part of how the C library reads
    decimal text exactly (newlib's ratio). A big whole number is a list of 4-byte pieces (32 binary digits each). In:
    `a`, `b`, the big numbers. Out: a divided by b.
-   Name: from Syphon Filter's decomp; newlib's own name is ratio. The C library's strtod (reading a decimal number
-   from text) calls it.
-   Games: Both games.
-   Versions: Japanese. */
-double Newlib_Ratio(_Bigint *a, _Bigint *b)  {
+   Name: newlib's own (ratio in its source); Syphon Filter's decomp calls it Newlib_Ratio. The C library's strtod
+   (reading a decimal number from text) calls it. */
+// src: SYPHON src/lib/libc/libc_127158.c Newlib_Ratio
+double _ratio(_Bigint *a, _Bigint *b)  {
     union double_union da, db;
     int k, ka, kb;
 
     /* Turn each into a decimal number with a note of the scaling that was dropped. */
-    da.d = Newlib_B2d(a, &ka);
-    db.d = Newlib_B2d(b, &kb);
+    da.d = _b2d(a, &ka);
+    db.d = _b2d(b, &kb);
     /* Put the scaling back on whichever side needs it, by adding to its exponent, then divide. Each piece more in
        one number is 32 more powers of two; Exp_msk1 is 1 in the exponent's place of the stored number. */
     k = ka - kb + 32 * (a->_wds - b->_wds);
@@ -61,5 +52,5 @@ double Newlib_Ratio(_Bigint *a, _Bigint *b)  {
         k = -k;
         word0(db) += k * Exp_msk1;
     }
-    return SoftFloat_DoubleDivide(da.d, db.d);
+    return dpdiv(da.d, db.d);
 }

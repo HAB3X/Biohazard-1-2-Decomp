@@ -3,11 +3,8 @@
 /* From Kingdom Hearts' decomp (ShayVD/kh1-decomp, MIT; its licence is in LICENSE beside this file): src/sdk/gcc991111/text_00260000_s8_w4.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here. Its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
-#define func_002698c8 cdvd_exit
-#define func_00269a18 PowerOffCB
 #include "sdk/common_7.h"
 
 s32 sceSifCallRpc(void *, u32, u32, void *, s32, void *, s32, void *, void *);
@@ -26,9 +23,9 @@ void sceSifWriteBackDCache(void *addr, s32 size);
 
 void cmd_sem_init(void);
 
-void func_002698c8(void);
+void cdvd_exit(void);
 
-void func_00269a18(void);
+void PowerOffCB(void);
 
 s32 sceCdSyncS(s32 mode);
 
@@ -52,9 +49,7 @@ extern char D_00219238[], D_00219258[];
 /* Starts the disc library, or shuts it down. The game calls it once at start-up, before any other disc function.
    In: `mode`, 0 to start and wait for the drive, 1 to start without waiting, 5 to shut down. Out: 1 when it worked; 2
    when the drive's software is an old version; 0 when the drive was busy or did not answer.
-   Name: Sony's, from Kingdom Hearts' decomp.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Kingdom Hearts' decomp. */
 // src: KH1 src/sdk/gcc991111/text_00260000_s8_w4.c sceCdInit
 s32 sceCdInit(s32 mode)  {
     s32 r, b, j;
@@ -119,7 +114,7 @@ s32 sceCdInit(s32 mode)  {
         break;
     case 5:
         if (SCE_CD_debug > 0) scePrintf(D_00219258);
-        func_002698c8();
+        cdvd_exit();
         VS(_sceCd_ncmd_semid) = -1;
         VS(_sceCd_scmd_semid) = -1;
         VS(cb_semid) = -1;
@@ -127,7 +122,7 @@ s32 sceCdInit(s32 mode)  {
     }
     /* Step 6. Starting: run the library's two set-up routines. */
     cmd_sem_init();
-    func_00269a18();
+    PowerOffCB();
 out:
     return r;
 }

@@ -2,10 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfply_scan3.c */
 /* CRI Sofdec player: the part of starting that all sources share.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfply.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
-#define MWSST_Restart MWSST_Reset
-#define mwsfsfx_ResetAddInf MWSFTAG_InitTagInf
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 void mwsfd_InitForStart(MwsfdPly *ply);
@@ -19,9 +16,7 @@ extern char D_00220D10[];
    starts the sound feed paused (the library's regular job lets it go once the movie begins), and marks the player
    as "getting ready". The start functions (mwSfdStartSj, mwSfdStartMem, mwSfdStartFnameSub) call it each time a movie
    starts.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/mwsfply.c mw_sfd_start_ex
 void mw_sfd_start_ex(MwsfdPly *ply) {
     void *input;
@@ -32,14 +27,14 @@ void mw_sfd_start_ex(MwsfdPly *ply) {
             MWSFSVM_Error(D_00220CE0 /* "E0203263: mw_sfd_start_ex: RESET failed." */);
             return;
         }
-        MWSST_Restart(ply);
+        MWSST_Reset(ply);
         MWSFFRM_ClearColAdj(ply);
         MWSFTAG_ResetAinfSj(ply);
         if (MWSFTAG_SetAinfSj(ply) != 0) {
             MWSFSVM_Error(D_00220D10 /* "E201213 mw_sfd_start_ex: can't set AddInfSJ" */);
             return;
         }
-        mwsfsfx_ResetAddInf(ply);
+        MWSFTAG_InitTagInf(ply);
     }
     mwsfd_InitForStart(ply);
     mwPlySfdStandby(ply);

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > message_lines_f2_decls.h */
+/* FILE 2 ONLY | include > message_lines_f2_decls.h */
 #ifndef MESSAGE_LINES_F2_DECLS_H
 #define MESSAGE_LINES_F2_DECLS_H
 
@@ -6,7 +6,7 @@
 #include "netwk_widget.h"
 
 extern NetListLine *D_005DB930[];
-void MsgLine_SetColour();
+void MsgLine_SetDepth();
 void set_active_font_render_flag(s32);
 void set_active_font_draw_order_second_entry(s32);
 void Text_WidenToDoubleByte();
@@ -21,12 +21,12 @@ extern s8 D_0062E2A0[];
 extern char D_0062ED40[], D_0062ED48[];
 extern volatile s8 gModalCloseId[], D_0062E66E[];
 /* match: the message box calls unused_return_zero with the chosen profile and prints what it returns, as File 1
-   does with resolve_profile_label_record; the function itself takes nothing and returns 0 */
+   does with LobbyScenario_GetLabel; the function itself takes nothing and returns 0 */
 char *unused_return_zero();
 s32 Widget_ChannelMatches(u8 *o);
 void release_overlay_callback_record(void *);
 void ui_draw_set_color(s16);
 void ui_draw_set_size(s32);
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
+void draw_lobby_text(s32 x, s32 y, s8 layer, void *s);
 
 #endif

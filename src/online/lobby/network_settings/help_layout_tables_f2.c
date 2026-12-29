@@ -1,15 +1,7 @@
 /* FILE 2 ONLY | online > lobby > network settings > help_layout_tables_f2.c */
-/* NETWK.BIN: network settings help page text box positions and soft-keyboard key coordinates. */
+/* NETWK.BIN: where each message of the network settings screens is drawn (NcmPage in network_text_decls.h: place,
+   letter size, two colours, line spacing), and the soft keyboard's key places. */
 #include "common.h"
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 font;
-    s16 width;
-    s16 height;
-    s16 spacing;
-} HelpPageBoxF2;
 
 u32 D_005E5E90[464] = {
     0x0000FFFFU, 0x00000016U, 0x00160000U, 0x007EFFFFU, 0x00000014U, 0x00160003U, 0x0094FFFFU, 0x00000014U,

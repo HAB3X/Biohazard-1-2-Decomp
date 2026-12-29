@@ -1,9 +1,7 @@
 /* FILE 1 ONLY | game > game flow > messages > message_actors_f1.c */
 /* The characters of a message (cutscene) in File 1: doing one command to a character (choosing the character each set
    gets is in msg_reserve_characters_f1.c). The character record (CueActor) is in message_cue.h; File 2's
-   code is in message_actors_f2.c.
-   Games: File 1 only.
-   Versions: Japanese. */
+   code is in message_actors_f2.c. */
 
 #include "common.h"
 #include "message_cue.h"
@@ -38,10 +36,7 @@ extern CueKind gThingKinds[];
    go in its unkB40 to unkB44 fields, not named yet); 2 what it aims at; 3 starts its voice file (VOsssaabb_c.adx) and
    ties the matching face animation to it (Char_BindFaceMotionSlot), so its lips move with the words; 4 whether it
    casts a shadow; 5 and 6 set two more timed values (not known yet). The character is taken over by the scene
-   (action 6). You see and hear the character act out the cutscene.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   (action 6). You see and hear the character act out the cutscene. */
 void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
     char name[128];
     f32 size;
@@ -109,7 +104,7 @@ void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
         o->unkB50 = c->w[1].i;
         *(CueScale *)o->aim = *(CueScale *)&c->w[2];
         o->unkB60 = c->w[5].i;
-        o->unkB4C = gMsgWork.sets[c->w[0].h.hi].id;
+        o->unkB4C = gMsgWork.sets[c->w[0].h.hi].character;
         break;
     case 3:
         sprintf(name, D_0070A230, gOptionsScenario[0], gMsgWork.a, c->w[0].h.hi,

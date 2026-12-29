@@ -1,10 +1,7 @@
 /* BOTH GAMES | game > enemies > tentacle tip > attach_nodes.c */
-/* The tentacle tip (enemy type 55): ten points on its body that other things are fixed to. Each is a bone of its
+/* The tentacle tip (enemy type 55): ten points on a player's body where it can cling. Each is a bone of the player's
    skeleton and an offset from it. The first six follow one bone each; the last four follow the point half way between
-   two limb bones (the pairs are in gTentaclePairBones).
-
-   Games: Both games.
-   Versions: Japanese. */
+   two limb bones (the pairs are in gTentaclePairBones). */
 #include "tentacle_tip.h"
 
 TentacleAttachNode gTentacleAttachNodes[10] = {

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > card_sockets_f1_decls.h */
+/* FILE 1 ONLY | include > card_sockets_f1_decls.h */
 #ifndef CARD_SOCKETS_F1_DECLS_H
 #define CARD_SOCKETS_F1_DECLS_H
 

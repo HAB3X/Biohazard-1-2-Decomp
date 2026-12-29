@@ -5,12 +5,9 @@
 #include "clearbytes.h"
 #include "room_light_fade_task_f1_decls.h"
 
-/* The task the transient lights above make: it fades its two lights (primary at 0x28, auxiliary at 0x24) over three
-   frames along a curve (bezier_point_xz through D_0023A8F8 and D_0023A900), frees each one when its time is up, and
-   ends when both are gone.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The task that construct_positioned_dual_pool_transient, Light_SpawnWhiteAt and Light_SpawnBlueAt start: it fades its
+   two lights (primary at 0x28, auxiliary at 0x24) over three frames along a curve (bezier_point_xz through D_0023A8F8
+   and D_0023A900), frees each one when its time is up, and ends when both are gone. */
 void Task_FadeOutRoomLights(LightFadeTask *task) {
     FadeLight *primary = task->primary;
     FadeLight *aux = task->aux;
@@ -32,7 +29,7 @@ void Task_FadeOutRoomLights(LightFadeTask *task) {
         if (primary != NULL) {
             if (--task->timeA > 0) {
                 bezier_point_xz((f32)(3 - task->timeA) / 3.0f, start, mid.v, end.v, at);
-                primary->range = D_00239CA8 + at[1];
+                primary->falloff = D_00239CA8 + at[1];
             } else {
                 Light_FreeSlot(primary);
                 task->primary = NULL;
@@ -42,7 +39,7 @@ void Task_FadeOutRoomLights(LightFadeTask *task) {
         if (aux != NULL) {
             if (--task->timeB > 0) {
                 bezier_point_xz((f32)(3 - task->timeB) / 3.0f, start, mid.v, end.v, at);
-                aux->range = D_00239CA8 + at[1];
+                aux->falloff = D_00239CA8 + at[1];
             } else {
                 func_006808F0((u8 *)aux);
                 task->aux = NULL;

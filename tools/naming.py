@@ -17,7 +17,7 @@ capitalised words that say what it does (Moth_LeaveWall, SaveScreen_Run, Coll_Re
   are BEHAVIOUR, TWIN, PORT-DOCS, COMMUNITY and PAL-SERVER;
 - `static inline` helpers inside one file (IdF32): they have no symbol and are named for the expression they wrap.
 config/naming_allowed.txt lists the older names that break the style. It can only shrink: --check refuses a name the
-list gained against hab3x's copy, a name the code no longer has (run --known), and any new name that breaks the style.
+list gained against the copy on the hab3x branch (where there is one), a name the code no longer has (run --known), and any new name that breaks the style.
 It needs no disc.
 """
 import argparse

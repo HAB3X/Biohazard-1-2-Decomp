@@ -4,8 +4,7 @@
    (the code is the library's own, as open-bn has it). A block scrambler (DES, say) scrambles fixed-size pieces of data
    (blocks); a chaining rule mixes each block with the one before so equal blocks do not come out equal; a chained
    scrambler is the two together. A memory pool is the list of memory blocks one job takes, so they can be given back
-   together. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   together. The words these comments use are explained in libraries/README.md. */
 
 #define AHChooseBlockCryptorEncryptInit func_00712CC8
 #define AHChooseBlockCryptorGetBlockLen func_00712C88
@@ -33,9 +32,7 @@
    wiping and giving back any it had before. Out: 0; the wrong-data error when the block sizes differ; the out-of-memory
    error; or the error of a starting step.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 // src: OPENBN ref/rcom-1.1.0 AHFeedbackCipherEncryptInit
 int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *chooser, void *surrender)
 {
@@ -73,9 +70,7 @@ int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *choose
 /* Frees one block of a memory pool: runs its clean-up routine when it has one, or wipes it to zeros and gives it back;
    then clears the pool's entry and the caller's note of the block. The same code as open-bn's B_MemoryPoolFree, except
    that this copy gives a status back. Out: 0, or 600 when the pool does not have the block.
-   Runs during the DNAS check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Runs during the DNAS check. */
 int func_00724238(BsafeMemoryPool *pool, void **pData)
 {
     BsafePoolEntry *entry = B_MemoryPoolFindAllocedObject(pool, *pData);

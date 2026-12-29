@@ -13,10 +13,7 @@ static inline s32 Identity_S32(s32 v) {
 
 /* Colours all of the room's light, so that the room glows or pulses: moves the colour one frame along its program (a
    list of changes over time) and, while the light's bit is set, adds it to the scene's lights; adds black otherwise.
-   Runs once a frame for each colour record of the room (Room_StartColourEffects sets it going).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs once a frame for each colour record of the room (Room_StartColourEffects sets it going). */
 void ColorProg_TickGlobal(Obj250L *p0) {
     RoomLightFx *p = (RoomLightFx *)p0;
     s32 i;

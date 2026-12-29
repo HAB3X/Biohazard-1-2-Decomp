@@ -3,10 +3,7 @@
    action (action 4) in which the character dies and is hidden.
 
    See hurt.c for how actions, steps and pieces work, and Actor_RunDeadAction (hurt_die_without_motion.c) for the list
-   of the dead action's steps.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   of the dead action's steps. */
 
 #include "common.h"
 #include "ver.h"
@@ -28,28 +25,20 @@
 /* A step of the hurt action that does nothing itself: it hands the character to Char_StepStruck, which plays "struck by
    a hit". The game has a function of its own for it; its name is an older guess.
 
-   What the player sees: the character reels from a hit that throws it forwards.
-   When it runs: once a frame while the character is in the hurt action (action 3), step 0x4A, one of its two "thrown
-   forwards" steps (the hurt action's step list picks it).
+   What the player sees: the character reels from a hit, forwards or backwards at random.
+   When it runs: once a frame while the character is in the hurt action (action 3), step 0x4A.
    In: o, the character. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Char_HurtStepToStruck(void *o) {
     Char_StepStruck(o);
 }
 
 /* A second step that hands over to Char_StepStruck in the same way.
 
-   What the player sees: the character reels from a hit that throws it forwards.
-   When it runs: once a frame while the character is in the hurt action (action 3), step 0x46, the other "thrown
-   forwards" step.
+   What the player sees: the character reels from a hit, the way the hit throws it.
+   When it runs: once a frame while the character is in the hurt action (action 3), step 0x46.
    In: o, the character. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Char_HurtStepToStruck2(void *o) {
     Char_StepStruck(o);
 }
@@ -61,13 +50,9 @@ void Char_HurtStepToStruck2(void *o) {
    When the game runs it: once a frame while the character is in action 4, step 5; only the first call does anything.
    In: o, the character. Out: nothing; the character itself is changed.
 
-   How it differs from Char_RemoveDeadFromGame (hurt_dying_f1.c): the local player's sound and "out" note.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How it differs from Char_RemoveDeadFromGame (hurt_dying_f1.c): the local player's sound and "out" note. */
 void Actor_DieHiddenLoud(DrawObjFull *o) {
-    /* Every frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+    /* Every frame: walls do not stop it, it keeps its floor, nobody pushes it, it moves as far as its animation
        does, and flag 0x10 (not known yet); and it can never be hit again. */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
@@ -109,13 +94,9 @@ void Actor_DieHiddenLoud(DrawObjFull *o) {
    What the player sees: the character vanishes; for the character played on this machine its own sound plays and the
    game notes that this player is out.
    When it runs: once a frame while the character is in step 6 of the dead action (Actor_RunDeadAction).
-   In: o, the character. Out: nothing; the character itself is changed.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the character. Out: nothing; the character itself is changed. */
 void Actor_DieHiddenLoudB(DrawObjFull *o) {
-    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
+    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nobody pushes it, it moves
        as far as its animation does, flag 0x10, not known yet), and it can never be hit again. */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
@@ -153,13 +134,9 @@ void Actor_DieHiddenLoudB(DrawObjFull *o) {
    What the player sees: the character vanishes; for the character played on this machine its own sound plays and the
    game notes that this player is out.
    When it runs: once a frame while the character is in step 8 of the dead action (Actor_RunDeadAction).
-   In: o, the character. Out: nothing; the character itself is changed.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   In: o, the character. Out: nothing; the character itself is changed. */
 void Actor_DieHiddenLoudC(DrawObjFull *o) {
-    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
+    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nobody pushes it, it moves
        as far as its animation does, flag 0x10, not known yet), and it can never be hit again. */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;

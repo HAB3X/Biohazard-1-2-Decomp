@@ -7,8 +7,7 @@
    description in front of each part of a movie (the whole movie, a group of pictures, one picture); user data is the
    movie maker's own data, stored between the headers; a macroblock is a square of 16 by 16 dots of a picture; error
    numbers starting 0xFF are CRI's (listed in libraries/README.md).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/m2v_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 #include "cri/cri_adxt.h"
@@ -47,18 +46,14 @@
 
 /* Would put the detail tables (the quantiser matrices: how finely each part of a block was stored) back to their
    defaults; empty in this build. parseShc calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vhdec.c resetQuantiserMatrix
 void resetQuantiserMatrix(Mpeg2Ext *h) {
 }
 
 /* Works out a movie's picture sizes from its header values: the full width and height, the size in macroblocks (16 by
    16 dots), the size rounded up to whole macroblocks, and the size of the colour parts. parseShc and parseEsc call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vhdec.c calcHvSize
 void calcHvSize(Mpeg2Ext *h) {
     /* The main header gives each size up to 4,095 (its lowest 12 binary digits); the movie extension adds the
@@ -96,9 +91,7 @@ extern int D_002200F0[]; /* what each block's stored brightness is multiplied by
    block's average brightness and the number its stored average is multiplied by. Both depend on the precision the
    header gives: 0 to 3 for 8 to 11 bits (the starting value is 128, 256, 512 or 1,024; the multiplier 8, 4, 2 or 1).
    In: `h`, the picture's header values. parseEsc calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vhdec.c calcPictureCodingExt
 void calcPictureCodingExt(Mpeg2Ext *h) {
     if (h->picture_structure == M2V_PICSTRUCT_FRAME) {   /* a whole picture, not a half */
@@ -116,9 +109,7 @@ void calcPictureCodingExt(Mpeg2Ext *h) {
 /* Copies the details of the headers just read into the picture details record (M2vPicAtr), which the movie player asks
    for: size, frame rate, the picture's number and kind (whole, or built from other pictures), its time code (hours,
    minutes, seconds and pictures into the movie), and how it is stored and shown. m2v_DecodePicAtr calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vhdec.c m2vhdec_SetPicAtr
 void m2vhdec_SetPicAtr(M2vObj *hn) {
     Mpeg2Ext *h = &hn->ext;
@@ -155,9 +146,7 @@ int MPV_GoNextDelimSj(SfdSj *sj);
 
 /* Reads the headers at the front of the movie data, one after another, until the data runs out or a header is
    incomplete. In: `ctx`, the decoder's record; `sj`, the pipe the data comes through. m2v_DecodePicAtr calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vhdec.c m2vhdec_ParseSj
 void m2vhdec_ParseSj(M2vObj *ctx, SfdSj *sj) {
     SfdSjChunk ck;
@@ -300,11 +289,9 @@ extern const double val_dar[];
 
 /* Reads the marker that ends a movie: counts it, and notes that no extension is expected next. In: `ctx`, the decoder's
    record; `buf`, the marker in the movie data. Out: the place after it. START_AT_MARKER and PLACE_AFTER, the shorthands
-   above, start the reading at the marker and give the byte after what was read. m2vhdec_ParseSj and m2vhdec_SetPicAtr
-   call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   above, start the reading at the marker and give the byte after what was read. m2vhdec_ParseSj calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vhdec.c parseSec
 char *parseSec(M2vObj *ctx, char *buf) {
     Mpeg2Ext *h = &ctx->ext;
@@ -325,9 +312,7 @@ char *parseSec(M2vObj *ctx, char *buf) {
    The pipe's free room can wrap round from its end to its start, so the data may go in two pieces. A picture's user
    data also goes into the picture's own memory (M2V_SetPicUsrBuf). In: `ctx`, the decoder's record; `src`, the data;
    `n`, its length in bytes. parseUdsc calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vhdec.c m2vhdec_PutUsrDat (DW4's name; Outbreak's symbol list names this function m2vhdec_AnalyUd)
 void m2vhdec_AnalyUd(M2vObj *ctx, char *src, int n) {
     int idx = ctx->ext.header_level;
@@ -361,11 +346,9 @@ void m2vhdec_AnalyUd(M2vObj *ctx, char *src, int n) {
 }
 
 /* Reads a block of user data (the maker's own data) from a movie's headers: everything up to the next marker. In:
-   `ctx`, the decoder's record; `buf`, the block's marker. Out: the place after the block. m2vhdec_ParseSj and
-   m2vhdec_SetPicAtr call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   `ctx`, the decoder's record; `buf`, the block's marker. Out: the place after the block. m2vhdec_ParseSj
+   calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vhdec.c parseUdsc
 char *parseUdsc(M2vObj *ctx, char *buf) {
     Mpeg2Ext *h = &ctx->ext;
@@ -419,9 +402,7 @@ char *parseUdsc(M2vObj *ctx, char *buf) {
    In: `hn`, the decoder's record; `sj`, the pipe the movie data comes through. A record that is not a working decoder's
    is reported as CRI's error 0xFF03020C (the movie error numbers are in libraries/README.md). The picture decoder
    reaches it through its hook table (filled by mpv_InstallHooks).
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vlib.c M2V_DecodePicAtr (the same bytes as this function, under the donor's name)
 void m2v_DecodePicAtr(M2vObj *hn, SfdSj *sj) {
     if (M2VLIB_CheckHn(hn) != 0) {
@@ -435,10 +416,8 @@ void m2v_DecodePicAtr(M2vObj *hn, SfdSj *sj) {
 /* Reads a movie's main header: picture size, shape code (such as 4:3 or 16:9), frame rate, data rate (bits a second)
    and the size of the decoder's waiting area (the VBV buffer: how much data must arrive before a picture can be shown).
    The two detail tables it may carry are skipped. In: `ctx`, the decoder's record; `buf`, the header's marker. Out: the
-   place after the header. m2vhdec_ParseSj and m2vhdec_SetPicAtr call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   place after the header. m2vhdec_ParseSj calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vhdec.c parseShc
 char *parseShc(M2vObj *ctx, char *buf) {
     Mpeg2Ext *h = &ctx->ext;
@@ -480,10 +459,8 @@ char *parseShc(M2vObj *ctx, char *buf) {
 /* Reads the header of a group of pictures (a run of pictures that starts with a whole one): its time code (hours,
    minutes, seconds and pictures into the movie) and two marks: "closed" (its pictures need no picture from the group
    before) and "broken link" (an edit cut off the pictures they were built from). In: `ctx`, the decoder's record;
-   `buf`, the header's marker. Out: the place after the header. m2vhdec_ParseSj and m2vhdec_SetPicAtr call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   `buf`, the header's marker. Out: the place after the header. m2vhdec_ParseSj calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vhdec.c parseGsc
 char *parseGsc(M2vObj *ctx, char *buf) {
     Mpeg2Ext *h = &ctx->ext;
@@ -510,10 +487,8 @@ char *parseGsc(M2vObj *ctx, char *buf) {
 /* Reads a picture's header: its number in display order; its kind: I (stored whole), P (built from an earlier picture)
    or B (built from an earlier and a later one); how long the picture waits in the decoder before it is shown; and, for
    P and B pictures, how far the parts taken from other pictures may move. In: `ctx`, the decoder's record; `buf`, the
-   header's marker. Out: the place after the header. m2vhdec_ParseSj and m2vhdec_SetPicAtr call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   header's marker. Out: the place after the header. m2vhdec_ParseSj calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vhdec.c parsePsc
 char *parsePsc(M2vObj *ctx, char *buf) {
     Mpeg2Ext *h = &ctx->ext;
@@ -555,10 +530,8 @@ char *parsePsc(M2vObj *ctx, char *buf) {
 /* Reads one extension (a header that adds MPEG-2's extra details to the one before it). Its first four bits say which
    kind it is; each kind has its own values. In: `ctx`, the decoder's record; `buf`, the extension's marker. Out: the
    place after the extension. Step map: 1 read the marker and the kind; then one case per kind (1, 2, 3, 4, 5, 7, 8, 9,
-   10); 2 expect no extension next. m2vhdec_ParseSj and m2vhdec_SetPicAtr call it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   10); 2 expect no extension next. m2vhdec_ParseSj calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/m2vhdec.c parseEsc
 char *parseEsc(M2vObj *ctx, char *buf) {
     Mpeg2Ext *h = &ctx->ext;
@@ -756,12 +729,10 @@ char *parseEsc(M2vObj *ctx, char *buf) {
 /* Works out a movie's two shapes from the header's shape code. dar, the display aspect ratio, is the picture's width
    over its height on screen. sar, here, is dar times the display width over the display height. Code 1 is "square
    dots": dar is the picture's width over its height and sar is 1. Other codes take dar from a table (4:3, 16:9 and so
-   on); sar uses the display size, or the picture size when no display size is given. parseShc and parseEsc call it, and
-   m2vhdec_ParseSj.
+   on); sar uses the display size, or the picture size when no display size is given. parseShc and parseEsc call
+   it.
    Name: from Monster Hunter's symbol table (CRI's own name), at the same place after calcHvSize; another Capcom game's
-   table agrees.
-   Games: Both games.
-   Versions: Japanese. */
+   table agrees. */
 void calcDarSar(Mpeg2Ext *h) {
     double dar;
 

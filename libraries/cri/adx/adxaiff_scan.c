@@ -5,8 +5,7 @@
    Words used here: a header is the short description at the front of a sound file (its rate, channels, loop points and
    so on); the decoder (unpacker) turns packed sound data back into sound values; a loop is a stretch of a sound that
    plays again and again, as music does.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
 enum AdxbAiffFmt {
@@ -22,9 +21,7 @@ void ADXB_ExecOneAiff8(AdxbObj *adxb);
 /* Reads an AIFF sound's header (AIFF: Apple's sound file layout) and sets the unpacker up for it, with no loop.
    ADXB_DecodeHeader runs it when a sound starts playing and turns out to be AIFF. Out: the header's length in bytes
    (the sound data starts right after it), or 0 for a bad header.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/adxaiff.c ADXB_DecodeHeaderAiff
 int ADXB_DecodeHeaderAiff(AdxbObj *adxb, unsigned char *hdr, int size) {
     short hdrlen;
@@ -64,9 +61,7 @@ int ADXB_DecodeHeaderAiff(AdxbObj *adxb, unsigned char *hdr, int size) {
 
 /* Does one round of handling AIFF sound, by how many bits each sound value takes (a bit is one on-off value): 8 or 16.
    ADXB_ExecHndl runs it on each round of the sound library's work while such a sound plays.
-   Name: CRI's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: CRI's, from Monster Hunter's symbol list. */
 // src: DW4 src/cri/adxaiff.c ADXB_ExecOneAiff
 void ADXB_ExecOneAiff(AdxbObj *adxb) {
     if (adxb->cdctype == ADXB_AIFF_PCM_8) {

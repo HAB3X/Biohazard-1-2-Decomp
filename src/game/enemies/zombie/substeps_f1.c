@@ -5,78 +5,54 @@
 
    The last three tables pick the zombie's next move by its kind (unk4, rows 0 to 10), not by a step number:
    gZombieChoosersAfterMove when a move ends normally (Enemy_SaveOldActionAndEnd), gZombieChoosersOnWander when it
-   starts wandering (Zombie_StartWander), gZombieChoosersAfterAction when an action ends (Enemy_EndAction).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   starts wandering (Zombie_StartWander), gZombieChoosersAfterAction when an action ends (Enemy_EndAction). */
 #include "zombie_substeps_f1.h"
 
 /* Movement and route following. */
 
-/* The pieces of Zombie_Idle.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_Idle. */
 ZombieStep gZombieIdlePieces[3] = {
     Zombie_IdleStart,
     Zombie_IdleLoop,
     Zombie_WaitThenReact,
 };
 
-/* The pieces of Zombie_WalkSlopePlus.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_WalkSlopePlus. */
 ZombieStep gZombieWalkSlopePlusPieces[3] = {
     Zombie_WalkSlopePlusStart,
     Zombie_WalkSlopePlusLoop,
     Zombie_WalkSlopePlusRecheck,
 };
 
-/* The pieces of Zombie_WalkSlopeMinus.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_WalkSlopeMinus. */
 ZombieStep gZombieWalkSlopeMinusPieces[3] = {
     Zombie_WalkSlopeMinusStart,
     Zombie_WalkSlopeMinusLoop,
     Zombie_WalkSlopeMinusRecheck,
 };
 
-/* The pieces of Zombie_Chase.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_Chase. */
 ZombieStep gZombieChasePieces[3] = {
     Zombie_ChaseStart,
     Zombie_ChaseEntryLoop,
     Zombie_ChaseLoopTimeout,
 };
 
-/* The pieces of Zombie_ChaseDirect.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_ChaseDirect. */
 ZombieStep gZombieChaseDirectPieces[3] = {
     Zombie_ChaseDirectStart,
     Zombie_ChaseDirectLoop,
     Zombie_ChaseInHomeCircle,
 };
 
-/* The pieces of Zombie_SlowRouteWalk.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_SlowRouteWalk. */
 ZombieStep gZombieSlowRouteWalkPieces[3] = {
     Zombie_SlowRouteWalkStart,
     Zombie_WalkRouteGoalUntilWait,
     Zombie_SlowRouteWalkLoop,
 };
 
-/* How each kind moves in action 1 (Zombie_Move, by unk4).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* How each kind moves in action 1 (Zombie_Move, by unk4). */
 ZombieStep gZombieMoveByKind[11] = {
     Zombie_MoveKind0,
     Zombie_MoveScripted,
@@ -91,10 +67,7 @@ ZombieStep gZombieMoveByKind[11] = {
     Zombie_MoveKind10,
 };
 
-/* The pieces of Zombie_WalkRoute.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_WalkRoute. */
 ZombieStep gZombieWalkRoutePieces[4] = {
     Zombie_WalkRouteStart,
     Zombie_WalkRouteTurnTimer,
@@ -102,10 +75,7 @@ ZombieStep gZombieWalkRoutePieces[4] = {
     Zombie_WalkRouteLoop,
 };
 
-/* The pieces of Zombie_Patrol.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_Patrol. */
 ZombieStep gZombiePatrolPieces[4] = {
     Zombie_PatrolStart,
     Zombie_PatrolEntry,
@@ -113,10 +83,7 @@ ZombieStep gZombiePatrolPieces[4] = {
     Zombie_PatrolRecheck,
 };
 
-/* The pieces of Zombie_ChaseAround.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_ChaseAround. */
 ZombieStep gZombieChaseAroundPieces[6] = {
     Zombie_ChaseAroundStart,
     Zombie_ChaseAroundTurn,
@@ -126,10 +93,7 @@ ZombieStep gZombieChaseAroundPieces[6] = {
     Zombie_GoToPointFinish,
 };
 
-/* The pieces of Zombie_ApproachObstacle.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_ApproachObstacle. */
 ZombieStep gZombieApproachObstaclePieces[5] = {
     Zombie_ApproachObstacleStart,
     Zombie_ApproachObstacleTurn,
@@ -138,10 +102,7 @@ ZombieStep gZombieApproachObstaclePieces[5] = {
     Zombie_ApproachObstacleFinish,
 };
 
-/* The pieces of Zombie_ActAtMark.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_ActAtMark. */
 ZombieStep gZombieActAtMarkPieces[5] = {
     Zombie_ActAtMarkStart,
     Zombie_ActAtMarkTurn,
@@ -150,10 +111,7 @@ ZombieStep gZombieActAtMarkPieces[5] = {
     Zombie_ActAtMarkDone,
 };
 
-/* The pieces of Zombie_GoToTargetNode.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_GoToTargetNode. */
 ZombieStep gZombieGoToTargetNodePieces[5] = {
     Zombie_GoToTargetNodeStart,
     Zombie_GoToTargetNodeTurn,
@@ -164,20 +122,14 @@ ZombieStep gZombieGoToTargetNodePieces[5] = {
 
 /* Grabs and turning attacks. */
 
-/* The pieces of Zombie_TurnGrab.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_TurnGrab. */
 ZombieStep gZombieTurnGrabPieces[3] = {
     Zombie_TurnGrabStart,
     Zombie_TurnGrabTurn,
     Zombie_TurnGrabEnd,
 };
 
-/* The steps of action 2 (grabbing or attacking): Zombie_RunGrab runs them.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The steps of action 2 (grabbing or attacking): Zombie_RunGrab runs them. */
 ZombieStep gZombieGrabSteps[13] = {
     Zombie_GrabA,
     Zombie_GrabB,
@@ -194,10 +146,7 @@ ZombieStep gZombieGrabSteps[13] = {
     Zombie_TurnSwipe,
 };
 
-/* The pieces of Zombie_GrabA.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_GrabA. */
 ZombieGrabStep gZombieGrabAPieces[8] = {
     (ZombieGrabStep)Zombie_GrabAStart,
     (ZombieGrabStep)Zombie_GrabAWaitForHold,
@@ -205,14 +154,11 @@ ZombieGrabStep gZombieGrabAPieces[8] = {
     (ZombieGrabStep)Zombie_GrabAHoldClose,
     (ZombieGrabStep)Zombie_GrabAStartBites,
     (ZombieGrabStep)Zombie_GrabAHoldFar,
-    (ZombieGrabStep)Zombie_GrabABite,
+    (ZombieGrabStep)Zombie_GrabALetGo,
     (ZombieGrabStep)Zombie_GrabAFollowTarget,
 };
 
-/* The pieces of Zombie_GrabB.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_GrabB. */
 ZombieGrabStep gZombieGrabBPieces[8] = {
     (ZombieGrabStep)Zombie_GrabBStart,
     (ZombieGrabStep)Zombie_GrabBWaitForHold,
@@ -220,14 +166,11 @@ ZombieGrabStep gZombieGrabBPieces[8] = {
     (ZombieGrabStep)Zombie_GrabBHoldClose,
     (ZombieGrabStep)Zombie_GrabBStartBites,
     (ZombieGrabStep)Zombie_GrabBHoldFar,
-    (ZombieGrabStep)Zombie_GrabBBite,
+    (ZombieGrabStep)Zombie_GrabBLetGo,
     (ZombieGrabStep)Zombie_GrabBFollowTarget,
 };
 
-/* The pieces of Zombie_GrabC.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_GrabC. */
 ZombieStep gZombieGrabCPieces[6] = {
     Zombie_GrabCStart,
     Zombie_GrabCWaitForHold,
@@ -237,10 +180,7 @@ ZombieStep gZombieGrabCPieces[6] = {
     Zombie_GrabCFinish,
 };
 
-/* The pieces of Zombie_HalfTurnGrab.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_HalfTurnGrab. */
 ZombieStep gZombieHalfTurnGrabPieces[5] = {
     Zombie_HalfTurnGrabStart,
     Zombie_HalfTurnGrabTurn,
@@ -249,10 +189,7 @@ ZombieStep gZombieHalfTurnGrabPieces[5] = {
     Zombie_HalfTurnGrabCatch,
 };
 
-/* The pieces of Zombie_PlacedGrab.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_PlacedGrab. */
 ZombieStep gZombiePlacedGrabPieces[6] = {
     Zombie_PlacedGrabStart,
     Zombie_PlacedGrabWait,
@@ -262,10 +199,7 @@ ZombieStep gZombiePlacedGrabPieces[6] = {
     Zombie_StepBackAndDie,
 };
 
-/* The pieces of Zombie_TurnAttack.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_TurnAttack. */
 ZombieStep gZombieTurnAttackPieces[5] = {
     Zombie_TurnAttackStart,
     Zombie_TurnAttackTurn,
@@ -274,90 +208,66 @@ ZombieStep gZombieTurnAttackPieces[5] = {
     Zombie_TurnAttackFinish,
 };
 
-/* The pieces of Zombie_TurnSwipe.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_TurnSwipe. */
 ZombieStep gZombieTurnSwipePieces[5] = {
     Zombie_TurnSwipeStart,
     Zombie_TurnSwipeTurn,
     Zombie_TurnSwipeStrike,
     Zombie_TurnSwipeFace,
-    Zombie_SwipeFinish,
+    Zombie_TurnSwipeFinish,
 };
 
 /* Taking damage, getting up and waiting. */
 
-/* The pieces of Zombie_HoldPose.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_HoldPose. */
 ZombieStep gZombieHoldPosePieces[3] = {
     Zombie_HoldPoseStart,
     Zombie_HoldPoseLoop,
     Zombie_HoldPoseRecheck,
 };
 
-/* The pieces of Zombie_LieStill.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_LieStill. */
 ZombieStep gZombieLieStillPieces[3] = {
     Zombie_LieStillStart,
     Zombie_LieStillThenGetUp,
     Zombie_LieStillRecheck,
 };
 
-/* The pieces of Zombie_LieWait.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_LieWait. */
 ZombieStep gZombieLieWaitPieces[3] = {
     Zombie_LieWaitStart,
     Zombie_LieWaitLoop,
     Zombie_LieWaitRecheck,
 };
 
-/* The pieces of Zombie_HopToSetPlace.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_HopToSetPlace. */
 ZombieStep gZombieHopToSetPlacePieces[3] = {
     Zombie_HopToSetPlaceStart,
     Zombie_HopToSetPlaceLoop,
     Zombie_HoldSetOffset,
 };
 
-/* The pieces of Zombie_Drop.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_Drop. */
 ZombieStep gZombieDropPieces[3] = {
     Zombie_DropStart,
     Zombie_FallToFloor,
     Zombie_LandThenGetUp,
 };
 
-/* The steps of action 3 (reacting to a hit): Zombie_MarkSetAndRunStep runs them.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The steps of action 3 (reacting to a hit): Zombie_MarkSetAndRunStep runs them. */
 ZombieStep gZombieHurtSteps[9] = {
     Zombie_Flinch,
     Zombie_PlayFallBySide,
-    Zombie_RecoverFromHit,
+    Zombie_FallFromHit,
     Zombie_ReactByHitSide,
-    Zombie_StandUp,
+    Zombie_FallDownAfterHit,
     Zombie_PlayHitMotion,
     Zombie_StartDownMotion,
     Zombie_LieForTenUpdates,
     Zombie_StartDownMotionLate,
 };
 
-/* The steps of action 4 (down): Zombie_Downed runs them.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The steps of action 4 (down): Zombie_Downed runs them. */
 ZombieStep gZombieDownSteps[13] = {
     Zombie_LieDowned,
     Zombie_GetUpPoseA,
@@ -374,10 +284,7 @@ ZombieStep gZombieDownSteps[13] = {
     Zombie_GetUpBlend,
 };
 
-/* The pieces of Zombie_Relocate.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_Relocate. */
 ZombieStep gZombieRelocatePieces[6] = {
     Zombie_RelocateStart,
     Zombie_FadeWait,
@@ -387,10 +294,7 @@ ZombieStep gZombieRelocatePieces[6] = {
     Zombie_HideAndPlayWaitMotion,
 };
 
-/* The pieces of Zombie_RelocateOtherPose.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_RelocateOtherPose. */
 ZombieStep gZombieRelocateOtherPosePieces[6] = {
     Zombie_RelocateStartOtherPose,
     Zombie_FadeWait,
@@ -402,10 +306,7 @@ ZombieStep gZombieRelocateOtherPosePieces[6] = {
 
 /* Opening doors, crossing and coming back into the room. */
 
-/* The steps of action 7 (doors): Zombie_UseDoor runs them.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The steps of action 7 (doors): Zombie_UseDoor runs them. */
 ZombieStep gZombieDoorSteps[7] = {
     Zombie_GoThroughDoor,
     Zombie_OpenDoor,
@@ -416,10 +317,7 @@ ZombieStep gZombieDoorSteps[7] = {
     Zombie_ComeInLinkedDoor,
 };
 
-/* The steps of action 10 (coming back into the room): Zombie_ReenterRoom runs them.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The steps of action 10 (coming back into the room): Zombie_ReenterRoom runs them. */
 ZombieStep gZombieReenterSteps[5] = {
     Zombie_ReturnToRoomStart,
     Zombie_WaitInitialIncline,
@@ -428,10 +326,7 @@ ZombieStep gZombieReenterSteps[5] = {
     Zombie_ComeInFourCycles,
 };
 
-/* The pieces of Zombie_GoThroughDoor.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_GoThroughDoor. */
 ZombieStep gZombieGoThroughDoorPieces[10] = {
     Zombie_GoThroughDoorStart,
     Zombie_WalkToDoorSpot,
@@ -445,10 +340,7 @@ ZombieStep gZombieGoThroughDoorPieces[10] = {
     Zombie_WaitAtDoorByStatus,
 };
 
-/* The pieces of Zombie_OpenDoor.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_OpenDoor. */
 ZombieStep gZombieOpenDoorPieces[4] = {
     Zombie_OpenDoorStart,
     Zombie_TurnToDoorFacing,
@@ -456,10 +348,7 @@ ZombieStep gZombieOpenDoorPieces[4] = {
     Zombie_WaitSlopeAndCrossDoor,
 };
 
-/* The pieces of Zombie_ComeInDoor.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_ComeInDoor. */
 ZombieStep gZombieComeInDoorPieces[8] = {
     Zombie_ComeInDoorStart,
     Zombie_WaitThenFollowRoute,
@@ -471,10 +360,7 @@ ZombieStep gZombieComeInDoorPieces[8] = {
     Zombie_WaitForDoorSwitch,
 };
 
-/* The pieces of Zombie_ComeInLinkedDoor.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The pieces of Zombie_ComeInLinkedDoor. */
 ZombieStep gZombieComeInLinkedDoorPieces[8] = {
     Zombie_ComeInLinkedDoorStart,
     Zombie_WaitThenFollowRoute,
@@ -488,10 +374,7 @@ ZombieStep gZombieComeInLinkedDoorPieces[8] = {
 
 /* Choosing the next action by zombie kind. */
 
-/* The next move by kind when a move ends (Enemy_SaveOldActionAndEnd).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The next move by kind when a move ends (Enemy_SaveOldActionAndEnd). */
 ZombieStep gZombieChoosersAfterMove[11] = {
     Zombie_ChooseWalkStepBySlope,
     Zombie_ChooseNextAction,
@@ -506,10 +389,7 @@ ZombieStep gZombieChoosersAfterMove[11] = {
     Zombie_ChooseStartStep,
 };
 
-/* The next move by kind when it starts wandering (Zombie_StartWander).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The next move by kind when it starts wandering (Zombie_StartWander). */
 ZombieStep gZombieChoosersOnWander[11] = {
     Zombie_ChooseBaseAction,
     Zombie_ChooseNextAction,
@@ -524,10 +404,7 @@ ZombieStep gZombieChoosersOnWander[11] = {
     Zombie_ChooseBaseAction,
 };
 
-/* The next move by kind when an action ends (Enemy_EndAction).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+/* The next move by kind when an action ends (Enemy_EndAction). */
 ZombieStep gZombieChoosersAfterAction[11] = {
     Zombie_ChooseBaseAction,
     Zombie_ChooseNextAction,

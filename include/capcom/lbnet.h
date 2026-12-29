@@ -1,5 +1,6 @@
 #ifndef LBNET_H
 #define LBNET_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 /* lobby network layer (cnLBS / __cnet*). CnetSys_w is one big work area of
  * the online lobby client; fields are added as functions are matched. */
 #include "online/cnet_west.h"
@@ -147,7 +148,7 @@ typedef struct CNET_B5C { u8 b[0x10C]; } CNET_B5C;     /* Outbreak File 1: a use
 #else
 typedef struct CNET_B5C { u8 b[MH2V(0x5C, 0x11C)]; } CNET_B5C;
 #endif
-typedef struct CNET_BATRES {    /* battle result being reported (0x24 bytes) */
+typedef struct CNET_BATRES {    /* battle result being reported (0x28 bytes) */
     char name[0x10];    /* 0x00 */
     u8 flag;            /* 0x10 0 = nothing to report */
     u8 _pad11[3];
@@ -250,7 +251,7 @@ typedef struct CNET_SYS {
     s16 rcmd;  /* 0x108C command of the last packet */
     u16 rcat;  /* 0x108E category of the last packet */
     u16 rseq;  /* 0x1090 sequence of the last packet */
-    u16 rseq2;  /* 0x1092  */
+    u16 rsize;  /* 0x1092: the message's size (MH1's name: rseq2) */
     s8 rres;  /* 0x1094 result byte */
     u8 _pad1095[0x1];
     u16 xfee;  /* 0x1096  */
@@ -261,8 +262,8 @@ typedef struct CNET_SYS {
     s32 patch_cnt;  /* 0x10A8  */
     s16 x1004;  /* 0x10AC  */
     u16 patch_x;  /* 0x10AE  */
-    s32 patch_ver;  /* 0x10B0 patch information version */
-    s32 patch_size;  /* 0x10B4  */
+    s32 patch_size;  /* 0x10B0: the patch's size in bytes (MH1's name: patch_ver) */
+    s32 patch_sum;  /* 0x10B4: its checksum (MH1's name: patch_size) */
     u8 _pad10B8[0x4];
     char patch_a[0x10];  /* 0x10BC patch information string */
     char patch_b[8];  /* 0x10CC patch information string 2 */
@@ -294,7 +295,7 @@ typedef struct CNET_SYS {
     u8 extra_member[0x60];  /* 0x43FC extra member entry */
     u8 _pad445C[0x14];
     CNET_PIECE lobby[26];  /* 0x4470 lobby table */
-    CNET_PIECE plaza[35];  /* 0x6898 plaza table (counts of plaza/lobby/room at 0x404E/0x4050/0x4052 just before) */
+    CNET_PIECE plaza[35];  /* 0x6898 plaza table */
     CNET_PIECE room[8];  /* 0x9944 room table */
     CNET_RULETBL ruletbl;  /* 0xA464 room rule allocation table */
     u8 _pad33908[0x3];
@@ -347,7 +348,7 @@ typedef struct CNET_SYS {
     s16 rcmd;  /* 0xFE4 command of the last packet */
     u16 rcat;  /* 0xFE6 category of the last packet */
     u16 rseq;  /* 0xFE8 sequence of the last packet */
-    u16 rseq2;  /* 0xFEA  */
+    u16 rsize;  /* 0xFEA: the message's size (MH1's name: rseq2) */
     s8 rres;  /* 0xFEC result byte */
     u8 _padFED[0x1];
     u16 xfee;  /* 0xFEE  */
@@ -358,8 +359,8 @@ typedef struct CNET_SYS {
     s32 patch_cnt;  /* 0x1000  */
     s16 x1004;  /* 0x1004  */
     u16 patch_x;  /* 0x1006  */
-    s32 patch_ver;  /* 0x1008 patch information version */
-    s32 patch_size;  /* 0x100C  */
+    s32 patch_size;  /* 0x1008: the patch's size in bytes (MH1's name: patch_ver) */
+    s32 patch_sum;  /* 0x100C: its checksum (MH1's name: patch_size) */
     u8 _pad1010[0x4];
     char patch_a[0x10];  /* 0x1014 patch information string */
     char patch_b[8];  /* 0x1024 patch information string 2 */

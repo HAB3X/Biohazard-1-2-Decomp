@@ -7,10 +7,7 @@
 
 /* Applies a message with an enemy's step, both timers, its place and what it is interested in. Returns the enemy, or
    NULL when it is not there.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *EnemyMsg_ApplyStepAndTimers(NetRecord *r, StepMsg2 *m) {
     s32 pos[3];
     s32 n[16];
@@ -59,13 +56,10 @@ ActorF2 *EnemyMsg_ApplyStepAndTimers(NetRecord *r, StepMsg2 *m) {
     return o;
 }
 
-/* Applies a message with an enemy's step, both timers, the part that was hit and its place. Returns the enemy, or NULL
-   when it is not there.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-ActorF2 *EnemyMsg_ApplyStepAndPart(NetRecord *r, PoseMsg2 *m) {
+/* Message 41, apply: gives an enemy its four action numbers, both timers, its place and who it is interested in. It
+   slides to the place when it can. Returns the enemy, or NULL when it is not there.
+   Runs when Enemy_ApplyMessage calls it. */
+ActorF2 *Enemy_ApplyStepInterestMsg41(NetRecord *r, PoseMsg2 *m) {
     s32 pos[3];
     s32 n[16];
     s8 bit = 0;
@@ -116,10 +110,7 @@ ActorF2 *EnemyMsg_ApplyStepAndPart(NetRecord *r, PoseMsg2 *m) {
 }
 
 /* Applies a message with an enemy's step, its place and how it leans. Returns the enemy, or NULL when it is not there.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *EnemyMsg_ApplyStepAndTilt(NetRecord *r, TiltMsg *m) {
     s32 pos[3];
     s32 n[16];
@@ -172,10 +163,7 @@ ActorF2 *EnemyMsg_ApplyStepAndTilt(NetRecord *r, TiltMsg *m) {
 }
 
 /* Writes the message of a hurt enemy: its step, both timers, its place and health, and what hit it.
-   Runs when Enemy_WriteMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_WriteMessage calls it. */
 void EnemyMsg_WriteHurtStep(ActorF2 *o, NetRecord *r) {
     s8 bit;
     u16 i;
@@ -212,10 +200,7 @@ void EnemyMsg_WriteHurtStep(ActorF2 *o, NetRecord *r) {
 }
 
 /* EnemyMsg_WriteHurtStep with one more byte of the enemy, which its set keeps too.
-   Runs when Enemy_WriteMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_WriteMessage calls it. */
 void EnemyMsg_WriteHurtStepB(ActorF2 *o, NetRecord *r) {
     s8 bit;
     u16 i;
@@ -254,10 +239,7 @@ void EnemyMsg_WriteHurtStepB(ActorF2 *o, NetRecord *r) {
 }
 
 /* Applies message 47: the step in which an enemy holds its target, and whom. Returns the enemy, or NULL.
-   Runs when Enemy_ApplyMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_ApplyMessage calls it. */
 ActorF2 *Enemy_ApplyHoldStepMsg47(NetRecord *rec, HoldStepMsg *msg) {
     s8 left = 0;
     s32 pos[3];
@@ -288,10 +270,7 @@ ActorF2 *Enemy_ApplyHoldStepMsg47(NetRecord *rec, HoldStepMsg *msg) {
 
 /* Writes message 6: an enemy's place, step, how it is tilted, and its interest in the players and the partners.
    match: the casts of the packed place give the original's order of the arguments.
-   Runs when Enemy_WriteMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_WriteMessage calls it. */
 void Enemy_WritePlaceTiltMsg6(ActorF2 *o, NetRecord *rec) {
     s8 left;
     u8 *p;
@@ -326,10 +305,7 @@ void Enemy_WritePlaceTiltMsg6(ActorF2 *o, NetRecord *rec) {
 
 /* Writes message 7: Enemy_WritePlaceTiltMsg6 without the interest in the partners.
    match: the casts of the packed place give the original's order of the arguments.
-   Runs when Enemy_WriteMessage calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy_WriteMessage calls it. */
 void Enemy_WritePlaceTiltMsg7(ActorF2 *o, NetRecord *rec) {
     s8 left;
     u8 *p;

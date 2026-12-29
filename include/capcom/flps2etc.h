@@ -1,7 +1,6 @@
 #ifndef FLPS2ETC_H
 #define FLPS2ETC_H
 
-#include "capcom/structs_3.h"
 #include "capcom/types_6.h"
 
 void flPS2IopModuleLoad(s8* fname, s32 args, s8* argp, s32 type);

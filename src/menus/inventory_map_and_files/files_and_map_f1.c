@@ -1,7 +1,7 @@
 /* FILE 1 ONLY | menus > inventory map and files > files_and_map_f1.c */
-/* File 1's menu loading and drawing: the icon pictures, palette uploads, the files screen sparks, the text window
-   texts in both languages, the virus meter start, the item confirm screens, and the list of players the item screen
-   cycles through. */
+/* File 1's menu loading and drawing: the icon pictures and their palettes, the map's copies for the suspended game, a
+   text window's text, the item confirm screens and picking an item up, the list of players the item screen cycles
+   through, and the item's model on the item screen. */
 
 #include "common.h"
 #include "capcom/render_state.h"
@@ -25,7 +25,6 @@
 #include "menus_decls.h"
 #include "menus_inventory_map_and_files_types.h"
 #include "map_state.h"
-#include "capcom/lobby_f.h"
 #include "player_movement.h"
 #include "menus_collection_decls.h"
 #include "inventory_map_and_files_f1_decls.h"
@@ -49,7 +48,6 @@ void place_inventory_cursor(u8 a, u8 *b, s32 c, s32 d, s32 e);
 extern s8 gItemModelShown[];
 extern Slot3C gRoomItems[];
 extern u8 D_00389744[];
-extern void *gMapData[];
 extern u8 gPositionRecords[];
 void show_item_use_message(void *p, s32 a);
 void Char_PlayVoiceStream(void *p);
@@ -61,9 +59,7 @@ void String_CopyInverted();
 
 /* Loads the menu's two icon pictures (D_0070D9E0 for the item icons, D_0070DA10 for the file icons) into the memory at
    D_00306620 the first time and sets up their image packets, then the files screen background; returns 0 while that
-   memory is not ready.
-   Games: File 1 only.
-   Versions: Japanese. */
+   memory is not ready. */
 s32 load_menu_icon_images(void) {
     s32 buf;
 
@@ -77,20 +73,18 @@ s32 load_menu_icon_images(void) {
     buf = (D_00306620[0] + 0x3F) / 64 * 64;
     memset(&gMapScreen, 0, sizeof(MapState));
     if (D_0048C00C[0] == 0) {
-        gfx_decode_image_dispatch(D_0070D9E0, (void *)buf, 1, 0);
+        Archive_ReadFile(D_0070D9E0, (void *)buf, 1, 0);
     }
     buf = setup_image_packet_buffers(0, buf, 0x28, gOptionsVramBlock[0]);
     if (D_0048C00C[0] == 0) {
-        gfx_decode_image_dispatch(D_0070DA10, (void *)buf, 1, 0);
+        Archive_ReadFile(D_0070DA10, (void *)buf, 1, 0);
     }
     setup_file_image_packet_buffers(0, buf, 1, gOptionsVramBlock[0] + 0x600);
     D_0048C00C[0] = 1;
     return load_files_screen_data();
 }
 
-/* Appends upload packets for an item icon's palettes, one 16 by 16 block each, and returns the next packet.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Appends upload packets for an item icon's palettes, one 16 by 16 block each, and returns the next packet. */
 u32 *append_item_icon_clut_upload_reference(u8 *o, u32 *p) {
     u32 i = 0;
     s32 dbp = *(s32 *)(o + 0x3C);
@@ -102,9 +96,7 @@ u32 *append_item_icon_clut_upload_reference(u8 *o, u32 *p) {
     return p;
 }
 
-/* Appends upload packets for a file's palettes, one 16 by 16 block each, and returns the next packet.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Appends upload packets for a file's palettes, one 16 by 16 block each, and returns the next packet. */
 u32 *append_file_clut_upload_reference(u8 *o, u32 *p) {
     u32 i = 0;
     s32 dbp = *(s32 *)(o + 0xC8);
@@ -117,34 +109,32 @@ u32 *append_file_clut_upload_reference(u8 *o, u32 *p) {
 }
 
 /* Clears a 0x800-byte record and fills it with a snapshot of the three inventory menu data blocks, the first capped
-   at 0x5C0 bytes.
-   Games: File 1 only.
-   Versions: Japanese. */
+   at 0x5C0 bytes. */
 void MapData_SaveSnapshot(void *buf) {
-    void **blocks;
+    MapData *map;
     Restore *r;
 
     r = buf; /* match: assigned as its own statement, which keeps the original's register order */
     memset(r, 0, 0x800);
-    blocks = gMapData;
+    map = &gMapData;
     r->len = D_007209A4[0] + 0x80;
     if (r->len >= 0x5C0) {
         r->len = 0x5C0;
     }
 #ifdef VERSION_F1_PAL
     /* SLES_515.89 keeps where each copy starts as an offset into the record, as File 2 does. */
-    memcpy((u8 *)r + 0x40, blocks[0], r->len);
+    memcpy((u8 *)r + 0x40, map->buf, r->len);
     r->src0 = (u8 *)0x40;
-    memcpy((u8 *)r + 0x600, blocks[6], 0x80);
+    memcpy((u8 *)r + 0x600, map->seen, 0x80);
     r->src1 = (u8 *)0x600;
     memcpy((u8 *)r + 0x680, gPositionRecords, 0x200);
     r->src2 = (u8 *)0x680;
 #elif defined(VERSION_F1_US_V2_00)
     /* SLUS_207.65 v2.00 notes where the copies lie in one fixed record in the main program, whatever record it
        fills. */
-    memcpy((u8 *)r + 0x40, blocks[0], r->len);
+    memcpy((u8 *)r + 0x40, map->buf, r->len);
     r->src0 = (u8 *)(V200_RECORD + 0x40);
-    memcpy((u8 *)r + 0x600, blocks[6], 0x80);
+    memcpy((u8 *)r + 0x600, map->seen, 0x80);
     r->src1 = (u8 *)(V200_RECORD + 0x600);
     memcpy(r->src2 = (u8 *)r + 0x680, gPositionRecords, 0x200);
     r->src2 = (u8 *)(V200_RECORD + 0x680);
@@ -152,75 +142,80 @@ void MapData_SaveSnapshot(void *buf) {
     r->src0 = (u8 *)r + 0x40;
     r->src1 = (u8 *)r + 0x600;
     r->src2 = (u8 *)r + 0x680;
-    memcpy(r->src0, blocks[0], r->len);
-    memcpy(r->src1, blocks[6], 0x80);
+    memcpy(r->src0, map->buf, r->len);
+    memcpy(r->src1, map->seen, 0x80);
     memcpy(r->src2, gPositionRecords, 0x200);
 #endif
 }
 
 #ifdef VERSION_F1_US_V2_00
 /* SLUS_207.65 v2.00: a record other than the fixed one first has its three places set to its own blocks.
-   Games: File 1 only.
+
    Versions: The USA 2.00 release only. */
 void MapData_LoadSnapshot(void *buf) {
-    void **blocks;
+    MapData *map;
     Restore *r;
     u8 other;
 
     other = ((u32)buf == V200_RECORD) ? 0 : 1; /* match: written this way, the test comes out as on the disc */
     r = buf;
-    blocks = gMapData;
+    map = &gMapData;
     if (other == 1) {
         r->src0 = (u8 *)buf + 0x40;
         r->src1 = (u8 *)buf + 0x600;
         r->src2 = (u8 *)buf + 0x680;
     }
-    memcpy(blocks[0], r->src0, r->len);
-    memcpy(blocks[6], r->src1, 0x80);
+    memcpy(map->buf, r->src0, r->len);
+    memcpy(map->seen, r->src1, 0x80);
     memcpy(gPositionRecords, r->src2, 0x200);
 }
 #else
 
 /* Copies three blocks of inventory menu data from a record into their work areas.
-   Games: File 1 only.
+
    Versions: Japanese; not in the USA 2.00 release. */
 void MapData_LoadSnapshot(Restore *r) {
 #ifdef VERSION_F1_PAL
     u32 *h = (u32 *)r; /* the length, then the three offsets */
     u8 *base = (u8 *)r;
 
-    memcpy(gMapData[0], &base[h[1]], h[0]);
+    memcpy(gMapData.buf, &base[h[1]], h[0]);
     memcpy(D_007209A8[0], &base[h[2]], 0x80);
     memcpy(gPositionRecords, &base[h[3]], 0x200);
 #else
-    memcpy(gMapData[0], r->src0, r->len);
+    memcpy(gMapData.buf, r->src0, r->len);
     memcpy(D_007209A8[0], r->src1, 0x80);
     memcpy(gPositionRecords, r->src2, 0x200);
 #endif
 }
 #endif
 
+/* The marker line: a fixed text, or in PAL File 1 (as in File 2) any first line that starts with @. */
+#ifdef VERSION_F1_PAL
+s32 measure_text_width();
+#define IS_NAME_LINE(line) (measure_text_width(line) && (line)[0] == '@')
+#else
+#define IS_NAME_LINE(line) (strcmp(line, kSameTimeLine) == 0)
+#endif
+
 /* set_window_text_en: puts a short text into a message window's name line.
 
    What the player sees: the line of a window that names something. One special case: the text can start with a
-   marker line (the fixed text D_0070DBA8, noted as "same time"). The player whose own action brought the window up
+   marker line (the fixed text kSameTimeLine, noted as "same time"). The player whose own action brought the window up
    does not see that marker line; everyone else does.
    The "_en" in the name sets it apart from set_window_text_jp (menu_setup_and_item_actions.c), which does the same
    job with other marker texts; "en" for English is our guess.
    When the game runs it: when such a window is filled in.
    In: window, the window to fill; id, the text as stored. The game stores these texts scrambled (every bit of every
    letter flipped), so they cannot be read straight off the disc.
-   Out: nothing; window->speaker holds the text.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void set_window_text_en(TextWindow *window, char *id) {
+   Out: nothing; window->speaker holds the text. */
+void set_window_text_en(TextWindow *window, char *src) {
     char text[64];      /* the text, unscrambled */
     char line[64];      /* a copy cut off after its first line */
     char *eol;          /* where the first line ends */
 
     /* Unscramble the text. */
-    String_CopyInverted(id, text);
+    String_CopyInverted(src, text);
     /* Did this console's player cause it? flagOwner says, for each event in the level, which player set it off
        (player number + 1); D_00360010 holds the number of the event in question. */
     if (gWorldState.flagOwner[D_00360010[0]] == gGamePlayerNo[0] + 1) {
@@ -230,19 +225,25 @@ void set_window_text_en(TextWindow *window, char *id) {
         eol = strchr(line, 0xA);
         if (eol != NULL) {
             *eol = 0;
-            if (strcmp(line, D_0070DBA8) == 0) {
+            if (IS_NAME_LINE(line)) {
                 strcpy(window->speaker, strchr(text, 0xA) + 1);
                 return;
             }
         }
     }
+#ifdef VERSION_F1_PAL       /* the @ itself is not shown */
+    if (text[0] == '@') {
+        strcpy(window->speaker, text + 1);
+    } else {
+        strcpy(window->speaker, text);
+    }
+#else
     strcpy(window->speaker, text);
+#endif
 }
 
 /* Handles the item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0 on
-   cancel and 1 otherwise.
-   Games: File 1 only.
-   Versions: Japanese. */
+   cancel and 1 otherwise. */
 s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
     if (menu->pressed & 0x20) {
@@ -271,9 +272,7 @@ s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
 }
 
 /* Handles the second item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0
-   on cancel and 1 otherwise.
-   Games: File 1 only.
-   Versions: Japanese. */
+   on cancel and 1 otherwise. */
 s32 run_item_confirm_screen_b(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
     if (menu->pressed & 0x20) {
@@ -315,7 +314,6 @@ s32 run_item_confirm_screen_b(Menu *menu, Choice *c) {
      2  the question "pick this item up?"; backing out tells the others the item is free again
      3  the player's own bag: pick the slot, then the item is taken
 
-   Games: File 1 only.
    Versions: Japanese. File 2's copy is in item_screen_actions_f2.c; it differs only in where two remembered bytes
    are kept. */
 s32 run_room_item_take_request(Menu *menu, Choice *c) {
@@ -378,10 +376,9 @@ s32 run_room_item_take_request(Menu *menu, Choice *c) {
     case 3:
         /* Step 3: the player's own bag. Move the cursor up to the last slot of the bag, with the cursor sound when
            it moved, and put the cursor picture there. */
-        if (move_bounded_byte_cursor(menu, &gUiScreen->cursor, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
+        if (move_bounded_byte_cursor(menu, &gUiScreen->cursor, gUiScreen->itemCount[gUiScreen->sel]) == 1) {
             request_bank_zero_sound_event_two();
         }
-        /* match: the original reads the player number before the cursor; the inline makes the call load it first. */
         place_inventory_cursor(gUiScreen->cursor, &gUiScreen->cursor, gUiScreen->sel, 0, 0);
         gItemRequestRow[0] = gUiScreen->cursor;
         gItemCursor[0] = gUiScreen->cursor;
@@ -409,9 +406,7 @@ s32 run_room_item_take_request(Menu *menu, Choice *c) {
 }
 
 /* Returns the next player in the menu's player list (forward when button bit 3 is held, else backward, skipping
-   empty entries) after the selected one, or -1 when there is none.
-   Games: File 1 only.
-   Versions: Japanese. */
+   empty entries) after the selected one, or -1 when there is none. */
 s32 find_next_listed_player(u16 buttons) {
     u8 *selp;
     s32 me;
@@ -453,9 +448,7 @@ s32 find_next_listed_player(u16 buttons) {
 
 /* When byte 0 of the menu state is 0: picks the record at 0x1CA0 of the menu state (or gItemCellA when the local
    player's byte 0x54F is not 9), and if its first byte is set draws it with the shared render states and packet
-   helpers.
-   Games: File 1 only.
-   Versions: Japanese. */
+   helpers. */
 void draw_item_screen_item_model(void) {
     u8 buf[592];
     UiScreen *ui = gUiScreen;
@@ -463,7 +456,7 @@ void draw_item_screen_item_model(void) {
 
     if (ui->unk0 == 0) {
         if (D_0047731F[gGamePlayerNo[0]].v == 9) {
-            sel = (u8 *)ui + 0x1CA0;
+            sel = (u8 *)ui + 0x1CA0 + 48 * INVCELL_EXTRA;
         } else {
             sel = gItemCellA[0];
         }

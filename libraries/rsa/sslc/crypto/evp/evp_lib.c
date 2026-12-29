@@ -12,8 +12,7 @@
    - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
    - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
      calls.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/evp/evp_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -81,9 +80,7 @@
 /* Gives a fingerprint method's number (the library's number for each method, such as MD5 or SHA-1).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_MD_type
 int EVP_MD_type(md)
 EVP_MD *md;
@@ -94,9 +91,7 @@ EVP_MD *md;
 /* Gives the fingerprint length in bytes (16 for MD5, 20 for SHA-1) of the method a fingerprint working record uses.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_MD_CTX_size
 int EVP_MD_CTX_size(ctx)
 EVP_MD_CTX *ctx;
@@ -108,9 +103,7 @@ EVP_MD_CTX *ctx;
    working record uses.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_CIPHER_CTX_block_size
 int EVP_CIPHER_CTX_block_size(ctx)
 EVP_CIPHER_CTX *ctx;

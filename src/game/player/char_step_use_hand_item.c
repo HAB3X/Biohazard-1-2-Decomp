@@ -1,18 +1,16 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > char_step_use_hand_item.c */
-/* How a character uses the item it holds. */
+/* A character holding an item out for someone else to take. */
 
 #include "common.h"
 #include "grabbed.h"
 #include "enums/condition.h"
 #include "char_step_use_hand_item_decls.h"
 
-/* Step 0x24: uses the item it holds: a motion on two layers, with an effect; it is over when the item is used up.
-   Runs as entry 36 of the table that Char_RunKindStep reads.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-void Char_StepUseHandItem(DrawObjFull *o) {
+/* Step 0x24: holds an item out until somebody takes it or the character takes it back (Char_CheckTakeItemStep in
+   File 2).
+   Runs as entry 36 of the table that Char_RunKindStep reads. */
+void Char_StepHoldOutItem(DrawObjFull *o) {
     u8 condition = o->condition;
     void *task;
 
@@ -21,7 +19,7 @@ void Char_StepUseHandItem(DrawObjFull *o) {
     if ((o->flags & 0x400) && o->kind == gGamePlayerNo[0]) {
         clear_answer_and_send_item_message(o, 1, o->useItem);
         Item_RemoveFromRoomForActor(o, 0, o->useItem);
-        o->unkC64 = 0;
+        o->jointRequest = 0;
         start_step(o, 1, 0x25);
         Char_SendUpdate(o, 1);
         return;
@@ -55,7 +53,7 @@ void Char_StepUseHandItem(DrawObjFull *o) {
         Actor_AdvanceMotionTracks(o, o->motionSpeed);
         if (!(o->motionTracks[1].frame < 70.0f)) {
             o->act[2] = 10;
-            task = create_callback_task(o, tick_item_action_nine_task);
+            task = create_callback_task(o, Task_ShowItemAndSpeakLine);
             if (task != NULL) {
                 ((u8 *)task)[0x80] = 0;
             }

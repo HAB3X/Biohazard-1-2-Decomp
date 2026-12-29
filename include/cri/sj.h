@@ -1,7 +1,6 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* CRI SJ (stream joint): the chunk interface every SJ implements, and the SJ modules: the memory
  * (SJMEM), ring-buffer (SJRBF) and chunk-list (SJUNI) joints, their IOP-side counterparts (SJRMT), the
  * EE-IOP join (SJX), the critical section (SJCRS), the error report (SJERR) and the tag utilities. */
@@ -54,7 +53,7 @@ enum SjLine {
 
 typedef void (*SjErrFunc)(void *obj, int code);
 
-/* An SJX join; src/cri/sjx.c. */
+/* An SJX join; CRI's sjx.c. */
 typedef struct SjxObj SjxObj;
 
 /* sjutl.c */
@@ -64,7 +63,7 @@ void SJ_GetTagContent(char *tag, SfdSjChunk *content);
 char *SJ_SearchTag(SfdSjChunk *ck, const char *id, const char *endid, SfdSjChunk *content);
 
 /* sjcrs.c */
-void SJCRS_Init(void);
+int *SJCRS_Init(void);
 void SJCRS_Finish(void);
 void SJCRS_BeginSvr(void);
 void SJCRS_EndSvr(void);

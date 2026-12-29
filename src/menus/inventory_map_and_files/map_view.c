@@ -1,8 +1,6 @@
 /* BOTH GAMES | menus > inventory map and files > map_view.c */
 /* The in-game map: how big the map is drawn and which part of it is on screen. Part of GAME.BIN, the program that
-   holds the game proper.
-   Games: Both games.
-   Versions: Japanese. */
+   holds the game proper. */
 
 #include "common.h"
 #include "object.h"
@@ -23,11 +21,7 @@ extern MapState gMapScreen;
    divided by 100 and multiplied by the zoom and the floor's scale. The scroll (how far the map is slid across and
    down) is set the same way from the floor's left and top edges, so the floor's corner lines up. Nothing happens
    while no map is loaded. File 2 also copies one more value of the floor's record to the view (byte 0x43, unk43;
-   what it does is not known yet).
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   what it does is not known yet). */
 void center_map_view_on_player(MapView *view) {
     MapFloor *def;
     MapState *map = &gMapScreen;
@@ -73,11 +67,7 @@ void center_map_view_on_player(MapView *view) {
    In: view, the map view's notes; player, which player; out, two numbers to fill in (across and down on the map).
    The sum is the same as in center_map_view_on_player. It also sets the view's zoom from the floor's record. Out: 1
    when filled in; 0 when no map is loaded or the floor is not placed in the level. File 1's copy is in
-   item_screen_icons_f1.c.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   item_screen_icons_f1.c. */
 s32 MapView_ProjectPlayer(MapView *view, s32 player, f32 *out) {
     MapState *map = &gMapScreen;
     MapFloor *def;

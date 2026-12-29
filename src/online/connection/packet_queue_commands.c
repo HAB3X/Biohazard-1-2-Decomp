@@ -6,10 +6,7 @@
    byte picks b.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/main/net/aqcmd02.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   LICENSES/borrowed-mh1.txt): src/main/net/aqcmd02.c. */
 #include "capcom/aqcmd.h"
 #include "collection_f2.h"
 #include "online_connection_decls.h"
@@ -29,9 +26,7 @@ void AQQuickSortSub(AQNODE **v, int lo, int hi);
    in the list (a chain). This answers the first free place in the store (0 when all are in use; a place's mark 0x20
    says it is in use). Each place takes the command's size (esize) plus 8 bytes: the two links, then the command from
    its time stamp on. CngNetAQdataToObj asks it for each command that arrives from another player in an online game.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: no MH1 symbol; named for what it does
 AQNODE *AQGetFreeNode(AQLIST *l) {
     u8 *p = l->base;
@@ -51,9 +46,7 @@ AQNODE *AQGetFreeNode(AQLIST *l) {
 /* Reads one received command from the message m and puts it at the end of one of the queue's two lists of received
    commands: the first, or the second when mode has its top mark set (0x80). Answers 1, or 0 when the list is full. The
    online game runs it for each command in a block of data (a packet) from another console (CngNetAQDataTrans2Work).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022F2A0
 int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
     AQNODE *n;
@@ -112,9 +105,7 @@ int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
    time stamp when a command came since the last sort. The answer points at the command's time stamp; the command's own
    data starts 8 bytes after it. The online game asks it each frame for the other players' commands to carry out
    (get_next_received_command).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022F430
 u8 *CngNetAQcommandExec(AQUNIT *w, u8 mode, u32 now) {
     AQLIST *l;
@@ -150,9 +141,7 @@ u8 *CngNetAQcommandExec(AQUNIT *w, u8 mode, u32 now) {
    AQListHasRoom (AQ: the message queue between consoles). Answers 1 while the list of received commands that flag picks
    (the first, or the second when its top mark 0x80 is set) has room for another command, else 0. CngNetAQdataToObj asks
    it before it stores each command that arrives.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 // src: no MH1 symbol; named for what it does
 s32 AQListHasRoom(AQUNIT *u, u8 flag) {
     AQLIST *l = (flag & 0x80) ? &u->b : &u->a;
@@ -166,9 +155,7 @@ s32 AQListHasRoom(AQUNIT *u, u8 flag) {
 /* Puts a list of received commands in order of time stamp, earliest first: makes a plain list of its places (at most
    256), sorts that and links the places again in the new order. CngNetAQcommandExec calls it only when a new command
    has come in since the last sort, before it hands out the next command due.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022F4F0
 void CngNetAQcommandSort(AQLIST *l) {
     AQNODE *v[256];
@@ -180,9 +167,7 @@ void CngNetAQcommandSort(AQLIST *l) {
 
 /* Copies the places of a list of received commands, from first to last, into the plain list v, for the sort. Called by
    CngNetAQcommandSort.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022F540
 void MakePointerList(AQNODE **v, AQLIST *l) {
     int i = 0;
@@ -195,9 +180,7 @@ void MakePointerList(AQNODE **v, AQLIST *l) {
 
 /* Links the places of a list of received commands again in v's sorted order: the first in v becomes the list's first,
    the last its last, and each is linked to the ones before and after it. Called by CngNetAQcommandSort.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022F580
 void UpdateAQcommandList(AQLIST *l, AQNODE **v) {
     int i;
@@ -224,9 +207,7 @@ void UpdateAQcommandList(AQLIST *l, AQNODE **v) {
    AQQuickSort (AQ: the message queue between consoles). Sorts n received commands by time stamp, earliest first (a
    quick sort: split the list around a middle value, then sort each side the same way). Nothing to do for fewer than 2.
    Called by CngNetAQcommandSort.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022F620
 void AQQuickSort(AQNODE **v, int n) {
     if (n > 1) {
@@ -237,9 +218,7 @@ void AQQuickSort(AQNODE **v, int n) {
 /* Sorts the part of the list from place lo to place hi by time stamp, around the time of the command in the middle:
    moves the earlier ones to the front and the later ones to the back, then sorts each side the same way. Called by
    AQQuickSort, and by itself for each side.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x0022F650
 void AQQuickSortSub(AQNODE **v, int lo, int hi) {
     int i = lo;

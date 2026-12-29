@@ -5,8 +5,13 @@
 #include "common.h"
 #include "crow_step_follow_target_f2.h"
 
-/* Flies after its target, at the height of its head, until it is near enough to attack or has lost it.
-   File 2 only. */
+/* Action 1, step 8: the crow flies after its target.
+
+   What the player sees: the crow circles after a character, leaning into its turns, swerving from walls and crying
+   every 3 seconds; now and then feathers fall from it.
+   When the game runs it: once a frame while the crow is in the step, for 2 to 10 seconds; then it chooses what to do
+   next, often a dive (Crow_ChooseActionF2). When it loses its target it flies on to the place where it was when it lost
+   it. It keeps 200 game units above both its target and the floor (or 20 to 100 under a low ceiling). */
 void Crow_StepFollowTarget(FollowingCrow *o) {
     Vec3 hit;
     Vec3 to;

@@ -5,8 +5,7 @@
    unpacking reads them back. A packing template is a list that says which values a message holds, in what order, and
    where each goes in the caller's list of values. An output is a record with a write routine; an input source hands
    bytes over a piece at a time, and an input record keeps up to 32,000 bytes of them in its memory.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 // src: OPENBN ref/rcom-1.1.0/asn_stream.c
 #include "rcom/bsafe.h"
@@ -20,9 +19,7 @@ extern AsnStreamVtbl asn_stream_asn_flush_stream_vtable;
    and gives it the routines of an input record.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
 {
     ctx->source = source;
@@ -33,9 +30,7 @@ void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
 /* Wipes an input record's memory to zeros and gives it back.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 void ASN_FlushStreamDestructor(AsnStream *ctx)
 {
     if (ctx->buffer != 0) {
@@ -48,9 +43,7 @@ void ASN_FlushStreamDestructor(AsnStream *ctx)
    after. Out: 0 when it worked, else an error number.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ASN_EncodeToStream(AsnTemplateEntry *e, unsigned int flags, void *values, AsnOutStream *stream)
 {
     AsnEncodeCtx ctx;
@@ -73,9 +66,7 @@ int ASN_EncodeToStream(AsnTemplateEntry *e, unsigned int flags, void *values, As
    value that failed. Out: 0 when it worked, else an error number.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ASN_EncodeToStreamX(AsnTemplateEntry *e, unsigned int flags, void *values, AsnOutStream *stream, char **extraOut)
 {
     AsnEncodeCtx ctx;
@@ -94,9 +85,7 @@ int ASN_EncodeToStreamX(AsnTemplateEntry *e, unsigned int flags, void *values, A
    record made for this call and freed after. Out: 0 when it worked, else an error number.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values)
 {
     AsnStream ctx;
@@ -117,9 +106,7 @@ int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *sourc
    name of the value that failed. Out: 0 when it worked, else an error number.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values, char **name)
 {
     AsnStream ctx;
@@ -137,15 +124,13 @@ int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *sour
    where the bytes are and how many; the out-of-memory error; or the source's error.
    Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
    Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
-   carries its own copy.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   carries its own copy. */
 int ASN_FlushStreamFlush(ctx, pcur, pcount)
     AsnStream *ctx;
     unsigned char **pcur;
     unsigned int *pcount;
 {
-    unsigned int written;
+    unsigned int readCount;
     int r;
 
     if (ctx->buffer == 0) {
@@ -163,16 +148,16 @@ int ASN_FlushStreamFlush(ctx, pcur, pcount)
         T_memmove(ctx->buffer, *pcur, ctx->used);
 
         ctx->pos = 0;
-        if (ctx->full == 0) {
+        if (ctx->ended == 0) {
             r = ctx->source->vtbl->read(
                     ctx->source,
                     ctx->buffer + ctx->used,
-                    &written, ctx->size - ctx->used);
+                    &readCount, ctx->size - ctx->used);
             if (r != 0)
                 return r;
-            ctx->used = ctx->used + written;
+            ctx->used = ctx->used + readCount;
             if (ctx->used < ctx->size)
-                ctx->full = 1;
+                ctx->ended = 1;
         }
     }
 

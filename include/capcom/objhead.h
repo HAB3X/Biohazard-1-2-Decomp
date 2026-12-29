@@ -1,10 +1,11 @@
 #ifndef OBJHEAD_H
 #define OBJHEAD_H
+/* Monster Hunter's records (another Capcom game): Outbreak's code uses only what the two games share. */
 
 #include "capcom/common_9.h"
 #include "capcom/motion_2.h"
 
-/* The object header Player (player.h) and Em (em.h) share: the same fields
+/* The object header Player (player.h) and Em (em_2.h) share: the same fields
  * at the same offsets, up to 0x72C. sub_main's object helpers read only
  * this part, and both the hunters' code and the monsters' code call them:
  * Player_InCurrentArea, Obj_InCurrentArea, Obj_SameArea, Player_ClearVelocity,
@@ -41,7 +42,7 @@ typedef struct ActorHead {
     u8 pad01A[0x01E - 0x01A];
     u8 ownTask;                     /* 0x01E: as Em.ownTask and Player.ownTask: 0 when the game overlay runs the object, 1 when another runner does (the lobby NPCs) */
     u8 pad01F[0x078 - 0x01F];
-    u16 attackFlags;                /* 0x078: ATKF_* bits (objattach.h), as ObjAttach.attackFlags (Player_TestFlags, Player_TestSetFlags) */
+    u16 attackFlags;                /* 0x078: ATKF_* bits, as ObjAttach.attackFlags (Player_TestFlags, Player_TestSetFlags) */
     u8 pad07A[0x0A0 - 0x07A];
     s32 rot[3];                     /* 0x0A0: Em.rotX..rotZ */
     f32 pos[3];                     /* 0x0AC: Em.posX..posZ */

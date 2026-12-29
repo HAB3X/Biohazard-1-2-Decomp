@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdbuf_0_SFBUF_InitHn.c */
 /* CRI Sofdec buffers (SFBUF): setting up a handle's eight buffers.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdbuf.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sfbuf_MakeBufPtr(char **areas, int *sizes, char *base);
@@ -18,9 +17,7 @@ void sfbuf_InitUoSjBuf(SfdBufEnt *ents, char **areas, int *sizes, int index);
    one go: ring 0 keeps the bit of its size left over after whole read units (`unit` bytes), ring 1 keeps 2,048 bytes,
    ring 2 none. Out: 0; error 0xFF00040A (part 0x00, the movie decoder) when a ring's pipe cannot be made. sfply_InitHn
    calls it when a movie player is made.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/sfdbuf.c SFBUF_InitHn
 int SFBUF_InitHn(void *sfd, SfdBufEnt *ents, SfdCrePrm *prm) {
     SfdPly *h = sfd;

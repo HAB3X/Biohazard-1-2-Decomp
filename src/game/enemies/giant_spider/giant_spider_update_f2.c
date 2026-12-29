@@ -69,7 +69,7 @@ void GiantSpider_UpdateF2(ActorF2 *o) {
         }
     }
     Spider_TiltToFloor(o);
-    Enemy_AddToHittableList(o);
+    Enemy_AddToPushList(o);
     Enemy_RunKnockbacks(o, D_0073E0B8, &o->unkCF0);
     if (l->surface != 0) {
         o->noFloor = 1;

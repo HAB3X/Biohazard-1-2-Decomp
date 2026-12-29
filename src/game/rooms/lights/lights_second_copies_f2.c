@@ -1,9 +1,6 @@
 /* FILE 2 ONLY | game > rooms > lights > lights_second_copies_f2.c */
-/* GAME.BIN, File 2 only: functions that File 1 has once, and File 2 has again at other
-   addresses (same code, other data addresses).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* GAME.BIN, File 2 only: File 2's white flash. File 1's copy (lights_f1.c) has no switch for it and starts another
+   task. */
 
 #include "common.h"
 #include "ver.h"
@@ -11,14 +8,8 @@
 #include "actor_step.h"
 #include "gamedecl.h"
 #include "game_rooms_lights_f2_decls.h"
+#include "room_lights.h"
 
-typedef struct {
-    f32 color[4];
-    f32 unk10[4];
-    f32 pos[3];
-    f32 range;
-    f32 reach;
-} LightDef;
 extern LightDef D_0072D9C0;
 s32 allocate_lighting_primary_record(LightDef *def, u8 group, u8 kind);
 s32 allocate_lighting_auxiliary_record(LightDef *def, u8 group);
@@ -30,10 +21,7 @@ s32 allocate_lighting_auxiliary_record(LightDef *def, u8 group);
    the two for a moment and then frees them. Nothing happens while File 2's game feature 0xAE is switched off.
    What the player sees: a white flash lights the characters and the room around that point.
    When the game runs it: when a time bomb goes off (TimeBomb_GoOff).
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void Light_SpawnWhiteAt(f32 *pos) {
     LightDef l = D_0072D9C0;
     u8 *task;

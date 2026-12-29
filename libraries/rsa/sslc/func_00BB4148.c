@@ -8,8 +8,7 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB4148.c.
    Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); error report a/b/c: a note kept in
    a list for a developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048
-   or more is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   or more is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -34,9 +33,7 @@ extern void EVP_EncryptUpdate(EVP_CIPHER_CTX *ctx, unsigned char *out, int *outl
    Out: 1, or 0 with an error noted for a bad ending.
    @bug: a final padding byte of 0 passes the checks and the whole block is returned. SSLeay does the same.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C. */
 // src: PES6 src/overlays/https/func_00BB4148.c func_00BB4148
 int EVP_DecryptFinal(EVP_CIPHER_CTX *ctx, unsigned char *out, int *outl) {
     int i;

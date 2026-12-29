@@ -2,8 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_Seek.c */
 /* CRI ADXF: moving the read position.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
 #include "cri/adxerrs.h"
@@ -42,9 +41,7 @@ void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2);
    `whence`, what the offset counts from: 0 the start, 1 the present position, 2 the end. Out: the new position, kept
    within the file; -3 with an error report for a missing file or a bad `whence`.
    No code in either game calls it.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxf.c ADXF_Seek
 int ADXF_Seek(AdxfHandle *adxf, int ofst, int whence) {
     adxf_SetCmdHstry(6, 0, (int)adxf, ofst, whence);

@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > enemy_step_lists_f2_decls.h */
+/* FILE 2 ONLY | include > enemy_step_lists_f2_decls.h */
 /* What the lists of enemy_step_lists_f2.c point at. */
 #ifndef ENEMY_STEP_LISTS_F2_DECLS_H
 #define ENEMY_STEP_LISTS_F2_DECLS_H

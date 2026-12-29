@@ -17,20 +17,16 @@
 #include "thanatos_scripted_chase_walk_step_f1_decls.h"
 
 
-/* A scripted Thanatos's chase walk (a step from its tables): like Thanatos_ChaseWalkStep it walks after its
-   target, by the route map (Nav_NextPoint) while func_006D4040 finds the way blocked, and starts running as soon as
-   func_006D2B30 gives a speed (not while unkD65 is set). Once unkD48 has run out it may switch target
-   (Thanatos_ScriptedTryRetarget) or, within 500, pick a range attack (Scr_PickRangeAction). It gives up (action 5)
-   when its target
-   no longer interests it.
-   File 2 turns away and checks its speed only on the machine that runs it, measures the distance before the timer,
-   and asks the room owner with 13.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* A scripted Thanatos's chase walk (a step from its tables): like Thanatos_ChaseWalkStep it walks after its target, by
+   the route map (Nav_NextPoint) while the target is out of sight (func_006D4040), and starts running as soon as
+   func_006D2B30 gives the frame its run motion starts from (not while unkD65 is set). Once unkD48 has run out it may
+   switch target (Thanatos_ScriptedTryRetarget) or, within 500, pick a range attack (Scr_PickRangeAction). It gives up
+   (action 5) when its target no longer interests it.
+   File 2 turns away and asks for that frame only on the machine that runs it, measures the distance before the timer,
+   and asks the room owner with 13. */
 void Thanatos_ScriptedChaseWalkStep(Thing *t) {
     RouteGoalView *g = (RouteGoalView *)t;
-    f32 speed;
+    f32 start;
 
     t->parts[33] |= 1;
     switch (t->act[2]) {
@@ -52,14 +48,14 @@ void Thanatos_ScriptedChaseWalkStep(Thing *t) {
         break;
     case 1:
         if (t->unkD65 == 0 && VER(1, func_006DE5A0(t))) {
-            speed = (f32)func_006D2B30(t);
-            if (speed) {
+            start = (f32)func_006D2B30(t);
+            if (start) {
                 t->act[1] = 1;
 #ifdef VERSION_F2
                 t->act[2] = 0xFF;
 #endif
                 or_primary_motion_track_flags_82((DrawObjFull *)t);
-                Enemy_StartMotionForSet(t, 4, 0, speed, 10.0f);
+                Enemy_StartMotionForSet(t, 4, 0, start, 10.0f);
                 return;
             }
         }

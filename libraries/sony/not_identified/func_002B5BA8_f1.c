@@ -3,10 +3,8 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B5BA8.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
-#define Libc_Strcpy func_0010AD00
 #define SignalSema func_00114380
 #define _sceMcCoreReadPage2 func_00187C88
 #define _sceMcCoreWritePage func_00187E98
@@ -66,7 +64,7 @@ extern int _sceMcCoreReadPage2(int, int, int, int, int);
 
 extern int _sceMcCoreWritePage(int, int, int, int);
 
-extern void Libc_Strcpy(char *, char *);
+extern void strcpy(char *, char *);
 
 /* The memory card worker: a separate thread (a job the processor runs beside the game) that does the slow card work.
    It sleeps until the game asks for a card job, does it, stores the result and sleeps again. That is why the game can
@@ -77,9 +75,7 @@ extern void Libc_Strcpy(char *, char *);
    result, up to four of the job's values, and up to two names), then wakes this worker.
    Code note: the name of the worker's data (Mc2ThreadInfo) decides this match, because the compiler breaks a tie
    between two of the processor's working slots by a number worked out from a name. Re-check the match after any
-   rename here.
-   Games: File 1 only.
-   Versions: Japanese. */
+   rename here. */
 // src: SYPHON src/lib/func_002B5BA8.c basic_thread
 void basic_thread(void)  {
     Info info;
@@ -142,7 +138,7 @@ void basic_thread(void)  {
             if (D_0025BA00.x8 == 0x81019FFF) D_0025BA00.x8 = 0x81010002;
             e = (Ent *)D_0025BA00.xC;
             if (e) {
-                Libc_Strcpy(e->name, info.name);
+                strcpy(e->name, info.name);
                 e->a = info.a;
                 e->b = info.b;
                 e->x10 = info.x4;

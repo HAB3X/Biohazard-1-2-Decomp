@@ -18,10 +18,7 @@ static inline s32 Flags_HasBit(u16 flags, u8 bit) {
    program also goes by motion group and by whether they are in danger.
    Nothing starts when the room's bit for this door is set, or when the record is in use, except that this machine's
    own player takes it over.
-   Runs when Actor_StartDoorModelProgram calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Actor_StartDoorModelProgram calls it. */
 void RoomModel_StartDoorProgram(void *who, u8 model) {
     RoomSwitch *e;
     DrawObjFull *o = who;

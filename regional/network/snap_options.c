@@ -130,7 +130,7 @@ s32 SnapOptions_ToHost(void *options) {
     return 0;
 }
 
-/* Between 17 and 32000 milliseconds, and never more than ten times the last estimate. */
+/* Between 17 and 32000 milliseconds, and cut to ten times the last estimate when it reaches eleven times. */
 void Snap_UpdateLatency(s32 *latency, s32 now, s32 firstSent, s32 answeredSent, s32 sendCount, s32 unused) {
     s32 last = *latency;
     s32 next;

@@ -8,10 +8,7 @@
    mcsls_r0_close; they are in mcs_session_start.c and mcs_session_attend.c.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/main/net/cnmsg03.c.
-
-   Games: Both games.
-   Versions: Japanese. */
+   LICENSES/borrowed-mh1.txt): src/main/net/cnmsg03.c. */
 
 #include "capcom/types_4.h"
 #include "capcom/mcsls.h"
@@ -27,9 +24,7 @@ void mcsls_init(int sock, s8 me, u8 num);
 
 /* Reads a two-byte number (0 to 65,535) from a byte-swapped message, putting its two bytes back in the right order.
    The session's message check (CnInetCheckMcsPacket2) uses it.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00230710
 int CCnNetMsgBob_CnReadU16(void *a) {
     return CngNet_MSGBOB_ReadU16(a);
@@ -37,9 +32,7 @@ int CCnNetMsgBob_CnReadU16(void *a) {
 
 /* Reads one byte from a byte-swapped message (a single byte has no order to undo, so it is a plain read). The
    session's message check uses it.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00230720
 int CCnNetMsgBob_CnReadU8(void *a) {
     return CCnNetMsg_CnReadU8(a);
@@ -48,9 +41,7 @@ int CCnNetMsgBob_CnReadU8(void *a) {
 /* mcsls_get_execute_state: mcsls_ stands for keeping online players in step.
    Answers 1 while the session is still starting up, 0 once the game runs. The traffic check (CngGetTrafficLevel) asks
    it.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00230730
 int mcsls_get_execute_state(void) {
     return mcsls_w.starting;
@@ -58,9 +49,7 @@ int mcsls_get_execute_state(void) {
 
 /* Lets the session start: clears the hold that mcsls_r0_wait_start waits on. Both callers (CngSessionStart_online and
    CngNetMcsP2PPoll) run it straight after mcsls_init, so in this game the hold never delays the start.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 0x00230740 (same body, and the same place just after mcsls_get_execute_state)
 void mcsls_run_game_move(void) {
     mcsls_w.holdStart = 0;
@@ -68,9 +57,7 @@ void mcsls_run_game_move(void) {
 
 #ifdef VERSION_F2
 /* Readies the session before it starts; it does nothing. CngNetMcsP2PInit runs it first.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox). */
 // src: MH1 mcsls_preinit (same empty body, the same place just after mcsls_run_game_move)
 void mcsls_preinit(void) {
 }
@@ -88,9 +75,7 @@ void mcsls_preinit(void) {
    its stall count rises while the send room does not grow, not under a fixed mark; and it keeps the busiest second's
    send count with the scenario and room it happened in (gMcsSendPeaks).
 
-   Name: from Monster Hunter G's symbols (mh1-xbox's MHG symbol list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter G's symbols (mh1-xbox's MHG symbol list). */
 // src: MH1 0x00230990
 int mcsls_move(void) {
     NetTcpStatus st;
@@ -204,9 +189,7 @@ int mcsls_move(void) {
    players (this console is me): every state cleared, every player marked as still in the game, the byte queues (memory
    for messages waiting to go or be read) emptied, and the clocks started. Runs as the online game starts
    (CngSessionStart_online, CngNetMcsP2PPoll).
-   Name: from Monster Hunter G's symbols (mh1-xbox's MHG symbol list).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter G's symbols (mh1-xbox's MHG symbol list). */
 // src: MH1 0x00230760
 void mcsls_init(int sock, s8 me, u8 num) {
     int i;

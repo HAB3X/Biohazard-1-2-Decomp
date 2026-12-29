@@ -4,8 +4,8 @@
 
 #include "common.h"
 
-extern f32 gMenuBgScrollX;
-extern f32 gMenuBgScrollY;
+extern f32 gMenuBgScrollStrip1;
+extern f32 gMenuBgScrollStrip2;
 extern u8 D_003137DD[];
 extern u8 D_0048C00C[];
 extern u8 D_0048C00E[];

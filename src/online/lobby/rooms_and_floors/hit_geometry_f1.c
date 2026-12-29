@@ -4,9 +4,7 @@
    the hanging bones of Cindy's avatar, which use them. A capsule is the shape a ball makes when swept along a line: two
    end points and a radius; the tests ask whether a ball (a sphere) touches another or touches a capsule. Distances are
    in game units. The tests are in Monster Hunter 2's decomp too (mh2-decomp, CC0, src/sub_main/hit_geometry.c);
-   Capcom's names for the first two come from Monster Hunter's symbol table.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Capcom's names for the first two come from Monster Hunter's symbol table. */
 #include "capcom/common_9.h"
 #include "capcom/capsule.h"
 #include "object.h"
@@ -24,9 +22,7 @@
 /* Makes the working copy dst of capsule src for the touch tests: its two ends and radius, the line from one end to the
    other (dir), the middle point, and len, half its length plus the radius (a ball of that size round the middle holds
    the whole capsule). Avatar_UpdateHangingBones uses it each frame.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x003BE140
 // src: MH1-SYM 0x0028CD20
 void hit_cap_pk(HitCapsule *src, Capsule *dst) {
@@ -46,9 +42,7 @@ void hit_cap_pk(HitCapsule *src, Capsule *dst) {
 
 /* Answers 1 when ball (centerA, radiusA) touches ball (centerB, radiusB): when the distance between the centres is no
    more than the two radii added (compared squared, to save a square root). Capsule_TouchSphere uses it first.
-   Name: from Monster Hunter 1's symbols.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Name: from Monster Hunter 1's symbols. */
 // src: MH2 0x003BE270
 // src: MH1-SYM 0x0028CE50
 static u8 hit_sphr_sphr(f32 *centerA, f32 *centerB, f32 radiusA, f32 radiusB) {
@@ -62,10 +56,7 @@ static u8 hit_sphr_sphr(f32 *centerA, f32 *centerB, f32 radiusA, f32 radiusB) {
 /* Answers 1 when the ball at center with radius sphereRadius touches capsule cap, and puts in out the point on the
    capsule's surface nearest the ball; 0 when they do not touch. Avatar_UpdateHangingBones uses it to keep a hanging
    bone out of the capsules round her bones. Steps: a quick test against the ball round the whole capsule; the distance
-   from the centre to the capsule's line; then the end nearest the ball when it lies past either end, else the side.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   from the centre to the capsule's line; then the end nearest the ball when it lies past either end, else the side. */
 // src: MH2 0x003C0230
 s32 Capsule_TouchSphere(f32 *center, Capsule *cap, f32 *out, f32 sphereRadius) {
     f32 dir[3];
@@ -187,10 +178,7 @@ s32 Capsule_TouchSphere(f32 *center, Capsule *cap, f32 *out, f32 sphereRadius) {
    from a point on bone 0 (or bone 2) toward the matching point on bone 2 (or 0), a set distance out (one distance
    for the first bone of a pair, another for the second), and is pushed out of the capsules round bones 0 to 1 and
    2 to 3 (radius 10.5 game units), so it does not sink into her body. The game's own copy of this code is
-   Char_UpdateHangingBones. update_lobby_avatars runs it every frame for each avatar in the lobby.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Char_UpdateHangingBones. update_lobby_avatars runs it every frame for each avatar in the lobby. */
 void Avatar_UpdateHangingBones(DrawObjFull *avatar) {
     f32 dir[3];
     f32 pos[3];

@@ -4,8 +4,7 @@
    OP_CTX_run: the coder interpreter, dispatching each code word to its operation table and calling the callback in
    the older mode.
    It runs when the game opens a secure connection (a scrambled link to its online servers).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
@@ -17,12 +16,10 @@
    values; the present item is the packed value the script is at.) Out: 0; 9 when it runs past the script's end; or the
    failing step's error.
    Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
-   check.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   check. */
 // src: OPENBN ref/rcom-1.1.0/op_ctx_decode.c OP_CTX_run
 int OP_CTX_run(OpCtx *ctx, void *arg) {
-    unsigned long *table;
+    unsigned long *script;
     unsigned long code;
     int lowByte;
     int nibbleHigh;
@@ -35,7 +32,7 @@ int OP_CTX_run(OpCtx *ctx, void *arg) {
     int legacy;
 
     ctx->pc = 0;
-    table = ctx->code;
+    script = ctx->code;
     legacy = ctx->flags & 0x2;
     if (legacy != 0) {
         if (ctx->callback == 0) {
@@ -56,7 +53,7 @@ int OP_CTX_run(OpCtx *ctx, void *arg) {
             }
         }
 
-        if ((code = table[ctx->pc++]) == 0) {
+        if ((code = script[ctx->pc++]) == 0) {
             break;
         }
 

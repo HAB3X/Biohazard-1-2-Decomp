@@ -24,10 +24,10 @@ typedef struct {
     f32 fade;           /* 0x14: how solid it is */
 } LiquidLook;           /* 0x18 */
 
-extern s8 D_006D5460[];         /* by enemy type: its row in the tables below; below 0, it does not spit */
-extern u16 D_006D53E0[][LIQUID_STAGES]; /* by row and stage: the effect, 0xFFFF for none */
-extern LiquidLook D_006D5400[]; /* by row */
-extern u8 D_0023A7C8[8];        /* by row: frames between one drop and the next */
+extern s8 gLiquidRowOfEnemy[];         /* by enemy type: its row in the tables below; below 0, it does not spit */
+extern u16 gLiquidEffects[][LIQUID_STAGES]; /* by row and stage: the effect, 0xFFFF for none */
+extern LiquidLook gLiquidLooks[]; /* by row */
+extern u8 gLiquidDropDelay[8];        /* by row: frames between one drop and the next */
 extern u8 gEffectMasks[];
 
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
@@ -36,7 +36,7 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void Effect_InitScaledAndTinted();
 Obj250L *Effect_SpawnStandard();
 Obj250L *Effect_Spawn();
-void func_005488B0(Thing *t);
+void Effect_RunSpitDropStep(Thing *t);
 
 void Effect_SpawnThrownLiquid(DrawObjFull *enemy, Obj250L *spit, s32 stage, Vec3 *place, s32 delay);
 

@@ -28,18 +28,18 @@ s32 TentacleTip_CheckSavedPose(SavedTargetThing *t);
 /* Starts the slide selected for this enemy type. */
 void Licker_EnterStep15(DrawObjFull *o);
 void Char_StartAction1Step37(Thing *t);
-void Char_StartStepFByTable(DrawObjFull *o);
+void Dog_StartGlide(DrawObjFull *o);
 void Enemy_EmptyHandlerA(Thing *t);
 void Crow_StartSlideToSavedPose(DrawObjFull *o);
 void GiantSpider_StartAction1Step8(Thing *t);
 void Caterpillar_BeginGlide(DrawObjFull *o);
 void QueenLeech_StartGlide(Thing *t);
 void GammaHunter_StartSlideToSavedPose(DrawObjFull *o);
-void Char_StartStepF(DrawObjFull *o);
+void Leechman_StartGlide(DrawObjFull *o);
 void GMutant_StartGlide(Thing *t);
-void Char_StartStep8(DrawObjFull *o);
-void Scissortail_StartAction1Step13(DrawObjFull *o);
-void Thanatos_StartAction4Or7(Thing *t);
+void Enemy30_StartGlide(DrawObjFull *o);
+void Scissortail_StartGlide(DrawObjFull *o);
+void Thanatos_StartSlideToSavedSpot(Thing *t);
 void TentacleTip_StartSlideToSavedPose(DrawObjFull *o);
 
 /* Starts the door action for a zombie. Other types do nothing. */

@@ -1,16 +1,16 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | menus > results > results_f1.c */
 /* SINGLE.BIN, File 1 only (SINGLE.BIN is the offline mode's program): the results screen after an offline game. It
-   shows the stats page (the scenario, the mode and difficulty, the events found, your rank and time, the players, the
-   characters, the files found and your points) and the item page, which you switch between with one button; then one
-   note for each note found; then it closes. Places are in screen dots; the play time counts 30 frames a second.
-   Games: File 1 only.
-   Versions: Japanese. */
+   shows the stats page (the character, the mode and difficulty, the events found, your rank and time, the players, the
+   characters, the special items found and your points) and the item page, which you switch between with one button;
+   then one note for each note found; then it closes. Places are in screen dots; the play time counts 30 frames a
+   second. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "world_state.h"
 #include "sgltext.h"
 #include "options.h"
+#include "object.h"
 #include "collection_f2.h"
 #include "gamedecl.h"
 #include "engine_sound_decls.h"
@@ -80,10 +80,8 @@ s32 D_0083B030[20] = {
 };
 
 /* Draws the results' stats page, once a frame while it shows: the pictures (the backdrop, the frame, the scenario's
-   picture, the nine row bars and the cursor), the eight headings and the nine values. The values are drawn
-   right-aligned (10 dots a letter), except the points. Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   picture, the eight row bars and the cursor), the eight headings and the nine values. The values are drawn
+   right-aligned (10 dots a letter), except the points. */
 void draw_single_stats_page(void) {
     /* match: the locals are declared in this order, as the original's code needs. */
     s32 i;
@@ -170,9 +168,9 @@ void draw_single_stats_page(void) {
         set_active_font_packed_rgba(D_0083A830[0]);
         switch (j) {
         case 0:
-            /* Row 0: the scenario's name, or a character's name in its place (D_00477984 set). */
-            if (D_00477984[0] != 0) {
-                id = find_single_picture_index((u16)((D_00477984[0] & 0xFFFF) - 1));
+            /* Row 0: the player's character: the name that goes with the look, if one is worn, else its own. */
+            if (gPlayers[0].npcModel != 0) {
+                id = NpcRecord_FindIndexOffline((u16)((gPlayers[0].npcModel & 0xFFFF) - 1));
                 if (id != 0x3E7) {
                     text = get_alternate_character_name(id);
                 } else {
@@ -180,7 +178,7 @@ void draw_single_stats_page(void) {
                     sprintf(text = buf, D_0083B6B8);
                 }
             } else {
-                text = get_scenario_name(D_00477968[0]);
+                text = Character_GetCapitalName(gPlayers[0].character);
             }
             break;
         case 1:
@@ -219,7 +217,7 @@ void draw_single_stats_page(void) {
             sprintf(text, D_0083B700, gCharacterCount);
             break;
         case 7:
-            /* Row 7: the files found. */
+            /* Row 7: the special items found. */
             text = buf;
             sprintf(text, D_0083B710, gWorldState.fileCount);
             break;
@@ -241,24 +239,28 @@ void draw_single_stats_page(void) {
     }
     flSetRenderState(RS_ZWRITE, 1);
 }
+
+/* US File 1 v2.00 and PAL File 1 draw the pages from callbacks that run each frame. */
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL)
+#define SHOW_PAGE(draw) register_unique_render_callback_up(draw);
+#define HIDE_PAGE(draw) unregister_render_callback(draw);
+#define DRAW_PAGE(draw)
+#else
+#define SHOW_PAGE(draw)
+#define HIDE_PAGE(draw)
 #define DRAW_PAGE(draw) draw();
+#endif
 
 #pragma push
 #pragma optimization_level 4
-#define SHOW_PAGE(draw)
-#define HIDE_PAGE(draw)
-/* The results screen after an offline game, one step a frame (SINGLE.BIN runs it until it answers 1). Name: worked out
-   from what it does.
+/* The results screen after an offline game, one step a frame (SINGLE.BIN runs it until it answers 1).
 
      Step map: state 0 set up (the items, the play time, the notes found, the music) -> 1.
      State 1: the stats page and the item page (one button switches them; up and down scroll the items). Confirm goes
      on: to the notes (2), or with none to the close (3). State 2: one note at a time, confirm for the next. State 3:
      close after 10 frames, answer 1.
 
-   match: built at the compiler's level 4, as the original.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   match: built at the compiler's level 4, as the original. */
 s32 run_results_screen(void) {
     s32 i;
     s32 n;
@@ -272,8 +274,8 @@ s32 run_results_screen(void) {
 
     gSglText->pressed = gMenuPad.pressed;
     gSglText->repeat = gMenuPadRepeat[0];
-    /* When bit 0x100 of D_00306500 is set (a debug switch): show every item, 15 notes and 8 files, as if all
-       were found. */
+    /* When bit 0x100 of D_00306500 is set (a debug switch): show every item, 15 notes and 8 special items, as if
+       all were found. */
     if (D_00306500[0] & 0x100) {
         for (i = 0; i < 27; i++) {
             gSglText->items[i] = i;

@@ -7,8 +7,7 @@
    ERR_remove_state: drops a thread's error ring (0 is the calling thread), and the table once it is empty. Derived
    from SSLeay / OpenSSL (notice below).
    Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); LHASH: SSL-C's hash table, which
-   grows and shrinks as entries come and go. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   grows and shrinks as entries come and go. Other words: libraries/README.md. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_remove_state).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -86,9 +85,7 @@ extern char D_0071C1B0[];
 
 /* Takes a job's error list out of the table of lists and frees it (the running job when 0 is given).
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by SSL_library_cleanup.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by SSL_library_cleanup. */
 // src: PES6 src/overlays/https/func_00BB36F0.c func_00BB36F0
 void ERR_remove_state(unsigned long pid) {
     ErrorTables *tables = get_common_global();

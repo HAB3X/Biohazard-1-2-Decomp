@@ -1,31 +1,26 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > libc_123940.c */
-/* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libc/libc_123940.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+/* newlib: printing to a file, and reading a file mode written as text.
+   From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libc/libc_123940.c.
+   The words these comments use are explained in libraries/README.md. */
 
-#define vfiprintf vfprintf
 
 typedef __builtin_va_list va_list;
 
 #define va_start(v,l) __builtin_stdarg_start((v),l)
 #define va_end(v) __builtin_va_end(v)
 
-extern int vfiprintf(void* p, const char* fmt, va_list ap);
+extern int vfprintf(void* p, const char* fmt, va_list ap);
 
-/* Writes formatted text to a file (the C library's fiprintf: the smaller printf that cannot print decimal numbers).
-   In: `p`, the file; `fmt`, the text with places for values; then the values. Out: how many characters were written.
-   Games: Both games.
-   Versions: Japanese. */
+/* Writes formatted text to a file (the C library's fiprintf). newlib's own cannot print decimal numbers; this one calls
+   the full vfprintf, so it can.
+   In: `p`, the file; `fmt`, the text with places for values; then the values. Out: how many characters were written. */
 // src: SYPHON src/lib/libc/libc_123940.c Libc_Fiprintf
 int Libc_Fiprintf(void* p, const char* fmt, ...)  {
   int ret;
   va_list ap;
   va_start (ap, fmt);
-  ret = vfiprintf (p, fmt, ap);
+  ret = vfprintf (p, fmt, ap);
   va_end (ap);
   return ret;
 }
@@ -39,9 +34,7 @@ extern struct reent_00123A28 { int _errno; };
    The numbers (newlib's names): for the file record 0x0004 may read, 0x0008 may write, 0x0010 may do both, 0x0100
    always add at the end; for the system's open call 0 read only, 1 write only, 2 both, 0x8 add at the end, 0x200
    make the file if missing, 0x400 empty it first.
-   Name: from Syphon Filter's decomp; newlib's own name is __sflags. fopen's worker (Newlib_FopenR) calls it.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp; newlib's own name is __sflags. fopen's worker (Newlib_FopenR) calls it. */
 // src: SYPHON src/lib/libc/libc_123940.c Newlib_Sflags
 int Newlib_Sflags(struct reent_00123A28* ptr, const char* mode, int* optr)  {
   register int ret, m, o;

@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > held_by_dog.c */
 /* A character a dog has jumped at (action 5, step 8 in both games): it is knocked down from the front or the back,
-   bitten on the floor, and then gets up, kicks the dog off or dies.
-
-   Games: Both games.
-   Versions: Japanese. */
+   bitten on the floor, and then gets up, kicks the dog off or dies. */
 
 #include "grabbed.h"
 #include "held_by_dog.h"
@@ -15,7 +12,6 @@
    Runs every frame while the character is in action 5, step 8 (entry 8 of the paired-motion tables D_006DD850 and
    D_0071EA20, the tables the games run for a character held by an enemy); you see it pinned and bitten by the dog.
    In: o, the character. Out: nothing. The holder is kept in unkB24.
-   Name: worked out from what it does.
 
    Pieces (act[2]):
      0     takes the dog that hit it as its holder and tells the dog "caught"
@@ -30,17 +26,14 @@
 
    Animations (gHeldByDogMotions, six per motion set, the set by motionGroup), by where this code uses them: 0 falling
    with the dog in front, 1 bitten, 2 getting up, 3 dying, 4 kicking the dog off, 5 falling with the dog behind.
-   Blends are in frames.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Blends are in frames. */
 void Char_HeldByDog(DrawObjFull *o) {
     Enemy *by = NULL;
     DrawObjFull *who;
     u8 step = o->act[2];
     s32 freed;
 
-    /* This frame: its animation moves it its own distance and (File 1) nothing can hit it (the frame's movement
+    /* This frame: its animation moves it its own distance and (File 1) nobody pushes it (the frame's movement
        marks, moveFlags). */
     o->moveFlags |= VER(0xC, 8);
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -196,9 +189,9 @@ void Char_HeldByDog(DrawObjFull *o) {
             o->act[2]++; /* on to the next piece */
         }
         break;
-    /* Piece 10: health 0. A computer character starts dying at once (action 4, step 10) and drops what it holds; a
-       player character picks its end through Char_PickEndAction. The "falling dead" mark (status bit 0x40000, File
-       2 0x100000) is cleared:
+    /* Piece 10: health 0. A computer character starts dying at once (action 4, step 0, from piece 10) and drops
+       what it holds; a player character picks its end through Char_PickEndAction. The "falling dead" mark (status bit
+       0x40000, File 2 0x100000) is cleared:
        what it is for is not known yet. */
     case 10:
         o->status &= VER(~0x40000, ~0x100000);

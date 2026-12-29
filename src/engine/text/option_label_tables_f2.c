@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | engine > text > option_label_tables_f2.c */
-/* File 2 option screen label tables. */
+/* File 2's results screen headings, and the health, record and friend list words beside them. */
 
 #include "common.h"
 

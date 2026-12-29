@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > motion_events_set2_f2_decls.h */
+/* FILE 2 ONLY | include > motion_events_set2_f2_decls.h */
 #ifndef MOTION_EVENTS_SET2_F2_DECLS_H
 #define MOTION_EVENTS_SET2_F2_DECLS_H
 

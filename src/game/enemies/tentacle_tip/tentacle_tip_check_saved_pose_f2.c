@@ -2,10 +2,8 @@
 /* File 2's tentacle tip (the end of a tentacle that reaches for characters): keeping in step online.
 
    Online, each enemy is run by one player's machine, which sends the others where the enemy is and what it is doing.
-   The function here decides whether this machine's copy of the tentacle can slide smoothly to the place that was sent.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   The function here decides whether this machine's copy of the tentacle can slide smoothly to the place that was
+   sent. */
 
 #include "common.h"
 #include "object.h"
@@ -39,11 +37,7 @@ void Vec3_Sub();
    must turn, and whether the place is over 200 game units away.
 
    It can slide when the action sent is action 1 at one of its steps 0 to 6, and the place is more than 10 and less than
-   500 game units away.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   500 game units away. */
 s32 TentacleTip_CheckSavedPose(Thing *t) {
     /* the same tentacle, seen as the record of what was sent (its fields keep older, numbered names) */
     SavedPlace *v = (SavedPlace *)t;

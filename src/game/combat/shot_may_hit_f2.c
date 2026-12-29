@@ -8,12 +8,9 @@
 #include "hit_sweep_f2.h"
 
 /* Tells whether an attack may hit a target at all: 1 or 0. It may when the attack's `targets` has the bit for that kind
-   of target; a player who is dying counts as an enemy. It never hits its own attacker or the attacker's holder, unless
-   HIT_TARGET_ATTACKER is set, and an enemy's attack never hits an enemy of the same type. With the game rule
-   RULE_HIT_PLAYERS an attack on enemies hits every player as well.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   of target; a character with TARGET_STATUS_AS_ENEMY counts as an enemy. It never hits its own attacker or the
+   attacker's holder, unless HIT_TARGET_ATTACKER is set, and an enemy's attack never hits an enemy of the same type.
+   With the game rule RULE_HIT_PLAYERS an attack on enemies hits every player as well. */
 s32 Shot_MayHit(HitSweep *h, HitTarget *t) {
     u8 targets = h->targets;
 
@@ -29,7 +26,7 @@ s32 Shot_MayHit(HitSweep *h, HitTarget *t) {
         if (t->type == ACTOR_TYPE_PLAYER) {
             /* match: neither test can fail here, as `targets` has the enemy bit and the players' bit is added; without
                them the function is 14 instructions short. */
-            if (t->status & 0x20) {
+            if (t->status & TARGET_STATUS_AS_ENEMY) {
                 if (!((targets | HIT_TARGET_PLAYER | HIT_TARGET_NPC) & HIT_TARGET_ENEMY)) {
                     return 0;
                 }
@@ -53,7 +50,7 @@ s32 Shot_MayHit(HitSweep *h, HitTarget *t) {
         }
     } else {
         if (t->type == ACTOR_TYPE_PLAYER) {
-            if (t->status & 0x20) {
+            if (t->status & TARGET_STATUS_AS_ENEMY) {
                 if (!(targets & HIT_TARGET_ENEMY)) {
                     return 0;
                 }

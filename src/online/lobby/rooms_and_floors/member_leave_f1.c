@@ -4,9 +4,7 @@
    (one number holding each member's character as a number from 0 to 15, whether the game reads its files from the
    hard disk or the disc, and one more setting not named yet), and the room's
    characters in the 3D lobby come and go. The login (LobbyLogin_RunStep) sets both up as the handlers of the server's
-   join and leave events.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release (it has no online play). */
+   join and leave events. */
 #include "common.h"
 #include "netwk_front.h"
 #include "collection_f2.h"
@@ -26,10 +24,7 @@ int cnLBS_Get_RoomLeaveUser(char *name);
    first kind of account, sends the new member summary to the server and brings in the joiner's character in the 3D
    lobby. The server's "a player joins" event runs it; the player sees the new member appear.
    It acts only on the room's own screen: front end screen 13 with the first kind of account (the kind the account
-   list chose at the start, 0), screen 4 with the second (1).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   list chose at the start, 0), screen 4 with the second (1). */
 void Room_TakeJoiner(void) {
     s32 answer[2];
     struct {
@@ -68,7 +63,7 @@ void Room_TakeJoiner(void) {
     answer[0] = 0;
     /* A member who plays the same character (compared by id, or by the character it stands for): refuse. */
     for (i = 0, kind = &me.mini.kind, id = &me.mini.id; i < 4; i++) {
-        if (SHIFTED(i)->rec[0].name[0] == 0) {
+        if (SHIFTED(i)->rec[0].id[0] == 0) {
             continue;
         }
         info = (NetMiniData *)SHIFTED(i)->rec[0].info;
@@ -101,14 +96,14 @@ void Room_TakeJoiner(void) {
         }
         continue;
     refuse:
-        if (D_0062EB7E[0] != 0) {
+        if (gMadeRoom[0] != 0) {
             answer[1] = 1;
             cnLBS_Send_ChatBinaryTU(joiner.name, answer, 8, 0);
         }
         return;
     }
     /* The room's maker tells the joiner they may join (0). */
-    if (D_0062EB7E[0] != 0) {
+    if (gMadeRoom[0] != 0) {
         answer[1] = 0;
         cnLBS_Send_ChatBinaryTU(joiner.name, answer, 8, 0);
     }
@@ -117,9 +112,9 @@ void Room_TakeJoiner(void) {
        part for that place. */
     for (j = 0; j < 4; j++) {
         at = SHIFTED(j);
-        if (at->rec[0].name[0] == 0) {
-            strcpy(at->rec[0].name, joiner.name);
-            strcpy(at->rec[0].unk288, joiner.handle);
+        if (at->rec[0].id[0] == 0) {
+            strcpy(at->rec[0].id, joiner.name);
+            strcpy(at->rec[0].handle, joiner.handle);
             info = (NetMiniData *)at->rec[0].info;
             memcpy(info, from, 0xF0);
             roster |= (info->id & 0xF) << (j * 4);
@@ -129,7 +124,7 @@ void Room_TakeJoiner(void) {
     /* With the first kind of account: the maker sends the member summary (with the files' source and the setting not
        named yet), and the joiner's character comes into the 3D lobby. */
     if (D_008B90A3[0] == 0) {
-        if (D_0062EB7E[0] != 0) {
+        if (gMadeRoom[0] != 0) {
             roster |= gHardDiskState[0] == 2 ? 0x20000 : 0x10000;
             roster |= D_00306645[0] << 20;
             cnLBS_Set_RoomProperty(roster, 0);
@@ -141,10 +136,7 @@ void Room_TakeJoiner(void) {
 /* A player left the room the player is in: takes them off the member list, moving the ones below up a place. With the
    first kind of account the room's maker then sends the new member summary to the server, and the leaver's character
    leaves the 3D lobby. The server's "a player leaves" event runs it; the player sees the member go. Like
-   Room_TakeJoiner it acts only on the room's own screen (13 with the first kind of account, 4 with the second).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Room_TakeJoiner it acts only on the room's own screen (13 with the first kind of account, 4 with the second). */
 void Room_RemoveLeaver(void) {
     struct {
         u8 unused[16];             /* Code note: 16 unused bytes, as the original keeps them. */
@@ -170,11 +162,11 @@ void Room_RemoveLeaver(void) {
     /* Find the leaver and clear their place. */
     for (i = 0; i < 4; i++) {
         at = SHIFTED(i);
-        if (strcmp(at->rec[0].name, leaver.name) == 0) {
+        if (strcmp(at->rec[0].id, leaver.name) == 0) {
             info = at->rec[0].info;
             who = ((NetMiniData *)info)->id;
-            memset(at->rec[0].name, 0, 8);
-            memset(at->rec[0].unk288, 0, 0x10);
+            memset(at->rec[0].id, 0, 8);
+            memset(at->rec[0].handle, 0, 0x10);
             memset(info, 0, 0xF0);
             break;
         }
@@ -186,20 +178,20 @@ void Room_RemoveLeaver(void) {
     for (j = i + 1; i < 4; i++, j++) {
         from = SHIFTED(j);
         to = SHIFTED(i);
-        strcpy(to->rec[0].name, from->rec[0].name);
-        strcpy(to->rec[0].unk288, from->rec[0].unk288);
+        strcpy(to->rec[0].id, from->rec[0].id);
+        strcpy(to->rec[0].handle, from->rec[0].handle);
         memcpy(to->rec[0].info, from->rec[0].info, 0xF0);
     }
     /* The last place is now free. */
-    memset(VIEW->rec[3].name, 0, 8);
-    memset(VIEW->rec[3].unk288, 0, 0x10);
+    memset(VIEW->rec[3].id, 0, 8);
+    memset(VIEW->rec[3].handle, 0, 0x10);
     memset(VIEW->rec[3].info, 0, 0xF0);
     roster = 0;
     /* With the first kind of account: the maker sends the member summary again; the leaver's character goes. */
     if (D_008B90A3[0] == 0) {
-        if (D_0062EB7E[0] != 0) {
+        if (gMadeRoom[0] != 0) {
             for (i = 0; i < 4; i++) {
-                if (VIEW->rec[i].name[0] != 0) {
+                if (VIEW->rec[i].id[0] != 0) {
                     roster |= (((NetMiniData *)VIEW->rec[i].info)->id & 0xF) << (i * 4);
                 }
             }

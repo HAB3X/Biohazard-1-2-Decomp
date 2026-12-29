@@ -26,15 +26,15 @@ typedef struct {
 
 typedef struct {
     u8 unk0[0x1E4];
-    Track tracks[10];   /* 0x200 */
+    Track tracks[10];   /* 0x1E4 */
     u8 unk324[0x4E4 - 0x324];
-    Vec3 v[4];          /* 0x500 */
+    Vec3 v[4];          /* 0x4E4 */
     u8 unk514[0x522 - 0x514];
-    u8 layers;          /* 0x53E */
+    u8 layers;          /* 0x522 */
     u8 unk523[0xC5C - 0x523];
-    f32 rate;           /* 0xC78 */
+    f32 leapScale;      /* 0xC5C: how much the reach is stretched (1: not at all) */
     u8 unkC60[0xD18 - 0xC60];
-    Vec3 normal;        /* 0xD34 */
+    Vec3 normal;        /* 0xD18 */
 } ReachingLicker;
 
 extern Vec3 D_006DBD60;

@@ -1,85 +1,63 @@
-# The shared types
+# Shared types
 
-The game keeps everything that moves in a room in one family of structs: the actors. This page says what each one is,
-where it is described, and how the two games differ. Every offset in the headers is File 1's first, then File 2's when it
-differs (`0xDB0 / 0xDC0`).
+Offsets in the headers are File 1's, then File 2's where they differ (`0xDB0 / 0xDC0`).
 
 ## Actors
 
 | Type | Header | What it is | Size (File 1 / File 2) | Pool |
 |---|---|---|---|---|
-| `Character` | include/character.h | a character someone plays: ours, the other players', and the partners the computer runs | 0x10E0 / 0x1100 | `D_00476DD0`, eight of them |
-| `Npc` | include/npc.h | the survivors and other people the scenario places | 0x1170 / 0x1180 | `D_003E8230`, ten of them |
-| `Enemy` | include/enemy.h | an enemy the room's enemy sets place | 0xD90 / 0xDB0 | `D_003FFCA0` |
+| `Character` | `include/character.h` | player characters and computer partners | 0x10E0 / 0x1100 | `gPlayers`, 8 |
+| `Npc` | `include/npc.h` | other people the scenario places | 0x1170 / 0x1180 | `gNpcPool`, 10 |
+| `Enemy` | `include/enemy.h` | enemies | 0xD90 / 0xDB0 | `gEnemyPool`, 50 |
 
-All three start with the same members, listed once in include/actor_fields.h: whether it is active and drawn, its type,
-its action (`act`), its pool links, its model, position, rotation, speed, matrix, hits taken, floor and wall contact, its
-collision sphere, its room, its motion tracks and its health (`hp`, `maxHp`). Code that only needs these works on any actor.
+- All three start with the members in `include/actor_fields.h`, so code that needs only those works on any actor.
+- `Character` and `Npc` then share `include/person_fields.h`.
+- `Character` ends with the computer partner's state. `Npc` has its walk and script step. `Enemy` has its enemy set
+  (`set`), target, sight ranges, interest in each player and `params`.
+- `include/actor.h` has the small types they use: `IkChain`, `MotionTrack`, `EnemyMotions`.
+- Some enemies have their own members after the shared ones, in a struct of their own.
 
-`Character` and `Npc` then share the person's members (include/person_fields.h): the character it is, its condition and
-status, virus level, items in hand and in the inventory, where it looks, its fade, and the start of its controls. After that:
+A size or member that differs uses `VER(a, b)` or `#ifdef`. `SIZE_CHECK` and `OFFSET_CHECK` (`include/common.h`) stop
+the build when a struct has the wrong size or offsets. The European File 1 has sizes of its own.
 
-- `Character` has the talk and item exchange members, the controller (`ctrl`), and at the end the computer partner's
-  thinking: its goal, its steps, what it has seen, the item it wants, how stuck it is.
-- `Npc` has its walk (way points, follow distance, the goal it walks to) and its script step.
-- `Enemy` has, after the shared start, its enemy set (`set`), what it targets and how far and at what angle, its sight
-  and chase ranges, its interest in each player, the push it is given, and the parameters its set gave it (`params`).
+An unknown member is named by its offset (`unkB34`). `unk_B34` is one that an older header gave another shape.
 
-`include/actor.h` holds the small types they use: `IkChain` (a two-bone arm or leg bent towards a target), `MotionTrack` (one
-motion being played, with frame, end frame and weight), `EnemyMotions`.
+## Old names
 
-### Where the games differ
+`object.h` defines `DrawObjFull` as `Character`, and `thing.h` defines `Thing` as `Enemy`. Most files still use the old
+names. `include/old_names/` lays the old structs over the new ones; members with an `o_` prefix are old names that the
+new struct uses for something else. Use the new names in new code.
 
-File 2 moved some members and added others. The difference sits in one place per member, either as `VER(a, b)` in a size or
-as an `#ifdef VERSION_F1 / #else / #endif` block in the field list. Each header checks its size for both games with
-`SIZE_CHECK` (include/common.h): a struct of the wrong size stops the build. Where the size is not known, `OFFSET_CHECK`
-checks the members' offsets instead.
-
-### Unknown members
-
-A member nobody has explained yet is named by its offset (`unkB34`). Where an older header gave that offset a different
-shape, the new header writes `unk_B34` so the two cannot be mixed up. Unknowns that were looked at and not settled are listed
-in the project's unknowns list with what was tried.
-
-## Old names, for now
-
-Before these headers the same structs had several names: `DrawObjFull` for a character, `Thing` for an enemy, and private
-copies in many files. The old names still compile while files are converted:
-
-- `object.h` and `thing.h` include the new headers and define `DrawObjFull` as `Character` and `Thing` as `Enemy`;
-- each new struct lays its old struct over itself (include/old_names/). An old name that the new struct also uses is
-  renamed there with `o_`, so the new meaning wins. A tool check makes sure every old name still sits at the same offset
-  with the same type, for both games.
-
-New code uses the new names only. Once no file uses an old name, include/old_names/ goes, and with it object.h and thing.h.
-
-## Other shared types
+## Other types
 
 | Type | Header | What it is |
 |---|---|---|
-| `EnemySet` | include/enemy.h | a place an enemy can appear, and what is remembered about it while it is not in the room (0x60 bytes, table `D_0071A030`) |
-| `ThingDef`, `ThingKind` | include/enemy.h | an enemy type's variants and what each one loads |
-| `RoomEnemyKinds`, `NpcModel` | include/enemy.h | what a room and a scenario load for their enemies and people |
-| `WorldState`, `WorldPlayer`, `ScriptTimers` | include/world_state.h | the scenario's world state (flag banks, claims, players' places, rooms, enemy groups, files found); one layout per game |
-| `Slot1468` | include/model.h | a loaded model, with its bones' matrices at 0x820 |
-| `Ctrl` | include/ctrl.h | a controller's state, as a character reads it |
-| `SoftKeyboard` | include/keyboard.h | the online lobby's on-screen keyboard: the text, the cursor, the kanji conversion and the USB keyboard's keys (`lpSKey`) |
+| `EnemySet` | `include/enemy.h` | a place an enemy can appear and its saved state (0x60 bytes, table `gEnemySets`) |
+| `ThingDef`, `ThingKind` | `include/enemy.h` | an enemy type's variants and what each loads |
+| `RoomEnemyKinds`, `NpcModel` | `include/enemy.h` | what a room loads for its enemies and people |
+| `WorldState`, `WorldPlayer`, `ScriptTimers` | `include/world_state.h` | the scenario's state: flags, claims, players' places, rooms |
+| `Slot1468` | `include/model.h` | a loaded model |
+| `Ctrl` | `include/ctrl.h` | a controller's state |
+| `SoftKeyboard` | `include/keyboard.h` | the lobby's on-screen keyboard (`lpSKey`) |
 
-## Function prototypes
+## Prototypes
 
-Each function is declared once, in a header. Capcom's maths library (the fl* matrix and vector functions, square roots,
-angles) is in include/vu0.h: a function that takes a matrix takes it first, as Capcom's own debug data shows, and takes it
-as `void *`, because the game keeps matrices as f32[16], f32[4][4] or `Mat44`. A few files call a maths function with
-extra arguments to match the original's registers; they keep their own declaration with a `match:` note and do not
-include vu0.h.
+Each function is declared once, in a header. Capcom's maths library is in `include/vu0.h`. Its matrices are `void *`,
+because the game keeps them as `f32[16]`, `f32[4][4]` and `Mat44`. A few files declare a maths function differently to
+match, with a `match:` note, and don't include `vu0.h`.
 
-## Numbers with names
+## Named numbers
 
-| Header | What it names |
+`include/enums/` is generated from `config/enums/`. Edit the `.tsv` and run
+`python3 -I tools/enums.py --emit include/enums`.
+
+| Header | Numbers |
 |---|---|
-| include/enums/enemy_type.h | the enemy types (`Enemy.kind`): `ENEMY_ZOMBIE`, `ENEMY_LICKER`, ...; Capcom's ID is `e` and the number in two digits (e00 the licker), from the motion file names |
-| include/enums/character.h | the eight playable characters (a person's `character`): `CHARACTER_KEVIN` (0) to `CHARACTER_CINDY` (7), in the order of the game's name table |
-| include/enums/scenario.h | the scenarios by the number the game loads them by (`Options.room`, the r%03d files): `SCENARIO_OUTBREAK` (1) ... `SCENARIO_END_OF_THE_ROAD` (6), from the game's pair table and name lists |
-| include/enums/item_id.h | the items, weapons, herbs, medicine and ammunition by item id (`ItemSlot.itemId`): `ITEM_HANDGUN` (0x0), `ITEM_GREEN_HERB` (0x12C), ...; from the game's item label files and the scenarios' item tables. Three ids mean different things in the two games (0x13, 0x6C, 0x9D): each game's build sees its own name |
-| include/enums/weapon_kind.h | the weapon kinds (`ItemInfo.unkF`): `WEAPON_KIND_HANDGUN` (1), ... |
-| include/enums/*.h | every header in this folder is made by `tools/enums.py --emit include/enums` from a family file in config/enums/, where each name carries its evidence: change the family file and run the tool, never the header. The rest: actor types, conditions, difficulty (File 2), floor kinds, hit kinds and shapes, and each enemy's actions (act_*.h) |
+| `enemy_type.h` | `Enemy.kind` |
+| `character.h` | the eight playable characters, `CHARACTER_KEVIN` (0) to `CHARACTER_CINDY` (7) |
+| `scenario.h` | `Options.scenario`, the number in the r%03d file names |
+| `item_id.h` | `ItemSlot.itemId`. 0x13, 0x6C and 0x9D are another item in each game |
+| `weapon_kind.h` | `ItemInfo.unkF` |
+| `act_*.h` | each enemy's actions |
+
+[VALUES.md](VALUES.md) lists them all.

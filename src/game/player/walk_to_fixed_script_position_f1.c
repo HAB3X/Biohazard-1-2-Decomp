@@ -5,9 +5,7 @@
 #include "npc.h"
 #include "walk_to_fixed_script_position_f1_decls.h"
 
-/* Gives the NPC a way to go, from its first step, unless it is being moved by a script (status bit 0x80000).
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Gives the NPC a way to go, from its first step, unless it is being moved by a script (status bit 0x80000). */
 static inline void set_way(Npc *n, s32 way) {
     if (!(n->status & 0x80000)) {
         if (n->way != way) {
@@ -22,9 +20,7 @@ static inline void set_way(Npc *n, s32 way) {
     }
 }
 
-/* Starts a scripted way to go, from its first step.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Starts a scripted way to go, from its first step. */
 static inline void start_way(Npc *n, s32 way) {
     if (n->way != way) {
         n->act[0] = 2;
@@ -39,9 +35,7 @@ static inline void start_way(Npc *n, s32 way) {
 
 /* Walks an NPC (model 0x64) to a fixed place of the room (D_006FB850), way 2, while it is more than 50 units away.
    Within 50 units it starts way 0xE and makes a second place (D_006FB860) the goal of that.
-   Name: a guess from what it does, not checked.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: a guess from what it does, not checked. */
 void Npc_WalkToFixedSpot(Npc *n) {
     Vec3 spot = D_006FB850;
     Vec3 next = D_006FB860;

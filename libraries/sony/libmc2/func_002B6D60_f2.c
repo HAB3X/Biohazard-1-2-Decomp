@@ -3,8 +3,7 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B6D60.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 #define _sceMcFatFlushFatCache func_001829E0
 #define _sceMcFatWriteFatData func_00182C38
@@ -25,9 +24,7 @@ extern int func_00186DC8(int, void *, int, int);
    on a card error.
    The card code calls it when it gives a file a new block, frees a file's blocks (deleting) or lays out a new card
    (formatting).
-   Name: Sony's, from Viewtiful Joe's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: Sony's, from Viewtiful Joe's symbol list. */
 // src: SYPHON src/lib/func_002B6D60.c _sceMcFatWriteFatData
 int _sceMcFatWriteFatData(int idx, int n, int val, int *err)  {
     /* Step 1. Which piece of the table holds this entry, and where in the piece. */

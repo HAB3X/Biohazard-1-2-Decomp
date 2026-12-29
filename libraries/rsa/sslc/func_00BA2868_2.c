@@ -12,8 +12,7 @@
      game's exact code.
    - console file: a file opened through the PS2's own file functions (Sony's sceOpen, sceRead, sceWrite, sceClose),
      known by its file number.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/stack.h"
 
@@ -66,9 +65,7 @@ extern int scefd_write(BIO *b, char *data, int len);
    Out: the bytes written.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA2868.c func_00BA2868
 int scefd_puts(BIO *b, char *str) {
     return scefd_write(b, str, strlen_call(str));

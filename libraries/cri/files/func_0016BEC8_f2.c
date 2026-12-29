@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -g
 /* FILE 2 ONLY | libraries > cri > files > func_0016BEC8_f2.c */
 /* CRI CVFS file system: choosing a device's volume.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/types_5.h"
 
 typedef struct {
@@ -23,9 +22,7 @@ void *memset(void *dst, s32 value, u32 size);
    opens as if it were a disc. In: `devname`, the device's name; `image`, the volume (its record in memory). Out: the
    device's answer, or -1 on an error (reported to the game's error function) or when the device cannot do it. No code
    in the game calls it directly. No code in File 2 calls it.
-   Name: from a Capcom game's symbol table (CRI's own name).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from a Capcom game's symbol table (CRI's own name). */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016BEC8.c func_0016BEC8 (the same bytes as this function, under the donor's name)
 s32 cvFsSetCurVolume(const char *devname, void *image) {
     s32 arg[5];

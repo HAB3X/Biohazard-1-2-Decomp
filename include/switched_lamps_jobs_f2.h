@@ -3,6 +3,7 @@
 #define SWITCHED_LAMPS_JOBS_F2_H
 
 #include "common.h"
+#include "lamp_pattern_f2.h"
 #include "row_views_f2.h"
 #include "scenario_flag_jobs_f2.h"
 
@@ -41,14 +42,6 @@ typedef struct {
     s32 unk68;
     u32 flag;           /* 0x6C */
 } LampPatternArgs;
-
-/* What goes with a pattern: its room, the lamps that are on and the variants of rooms. */
-typedef struct {
-    s16 room;           /* 0x00 */
-    u8 unk2[2];
-    s8 *flags;          /* 0x04 */
-    s8 *variants;       /* 0x08 */
-} LampPattern;
 
 /* A room whose variant the pattern changed. */
 typedef struct {

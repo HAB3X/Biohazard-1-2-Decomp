@@ -5,7 +5,7 @@
 #include "common.h"
 #include "inventory_ui_screen.h"
 
-/* A player, as far as its number. */
+/* A player, as far as its kind. */
 typedef struct {
     u8 unk0[3];
     u8 kind;            /* 0x03 */
@@ -32,7 +32,7 @@ s32 Player_CanOpenMap();
 s32 disabled_feature_query_zero();
 s32 get_session_mode_byte();
 void Menu_Open();
-s32 scenario_silences_map_close();
+s32 Scenario_HasNoMap();
 void Char_TidyItems();
 void *memset(void *, s32, u32);
 void cycle_ui_subpage();

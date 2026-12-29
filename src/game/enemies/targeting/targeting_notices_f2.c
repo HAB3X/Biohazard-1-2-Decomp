@@ -1,9 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | game > enemies > targeting > targeting_notices_f2.c */
-/* Enemies choosing a target, File 2: whether an enemy notices someone.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Enemies choosing a target, File 2: whether an enemy notices someone. */
 
 #include "common.h"
 #include "options.h"
@@ -27,7 +24,7 @@ s32 Coll_IsBlockedOnGrid0(f32 *from, f32 *to, u32 mask, s32 a, u8 *out);
 
    In: t, the enemy; o, the one it might notice; range, how wide the enemy's view is (0: it notices nobody); b is not
    read; farLimit, how far it can notice. Out: 1 when noticed; 0 when not.
-   When the game runs it: from File 2's enemies' target checks (Npc_MayInteractWith and others).
+   When the game runs it: from File 2's enemies' target checks (Enemy_NoticesCharacter and others).
 
    A player is never noticed when out of the game, when one of two status marks is on (0x400, not known yet, and 8,
    which other code counts as one of the two "dying" marks), while playing animation 0x41 (Char2_IsInMotion41; which
@@ -37,12 +34,8 @@ s32 Coll_IsBlockedOnGrid0(f32 *from, f32 *to, u32 mask, s32 a, u8 *out);
         0x20000000 here; what either flag marks is not known yet)
         any other player: when not hidden from the enemy
         a partner or enemy: when no wall stands between the two
-   Name: worked out from what it does.
 
-   How the games differ: File 1's copy is in targeting.c.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   How the games differ: File 1's copy is in targeting.c. */
 s8 Enemy_Notices(Thing *t, DrawObjFull *o, s32 range, s32 b, f32 farLimit) {
     f32 dist;
     s32 blocked;

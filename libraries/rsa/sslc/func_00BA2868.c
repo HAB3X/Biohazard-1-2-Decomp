@@ -12,8 +12,7 @@
      one.
    - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
      game's exact code.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/stack.h"
 
@@ -66,9 +65,7 @@ extern int BIO_write(BIO *b, char *data, int len);
    files do the same for the other channel kinds.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BA2868.c func_00BA2868
 int buffer_puts(BIO *b, char *str) {
     return BIO_write(b, str, strlen_call(str));

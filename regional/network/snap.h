@@ -259,22 +259,23 @@ typedef struct SnapWorldEntry {
 
 typedef struct SnapGameEntry {
     char name[0x10];
-    u32 id;
+    u32 unk10;
     s32 unk14;
     s32 unk18;
     s32 unk1C;
     s32 unk20;
-    u32 value;
+    u32 id;             /* 0x24: the game's id, as the lobby client reads it (UsGamePlace.id) */
 } SnapGameEntry;
 
-typedef struct SnapReport {
+/* A record of message 0x25. Snap_SendReport is another message, 0x14. */
+typedef struct SnapRecord25 {
     char name[0x10];
     u32 unk10;
     u32 unk14;
     u32 unk18;
     u32 dataSize;
     u8 data[0];
-} SnapReport;
+} SnapRecord25;
 
 typedef struct SnapNotice {
     char name[0x10];
@@ -303,7 +304,7 @@ typedef struct SnapWelcome {
     u8 ticket[0x104];
 } SnapWelcome;
 
-/* A new password, encrypted with the old one, and a text for the client to send back. */
+/* A test text encrypted with the password (key), which the client sends back in the clear to prove it knows it. */
 typedef struct SnapNewKey {
     u32 port;
     u32 hashSize;

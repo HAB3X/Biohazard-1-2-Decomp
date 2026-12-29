@@ -1,8 +1,6 @@
 /* FILE 1 JP/US ONLY | online > lobby > menus > front_end_menu_widgets_f1.c */
 /* The lobby's main menu: making its on-screen pieces, and a few small captions. Part of NETWK.BIN, the program the
-   disc loads for the online lobby.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   disc loads for the online lobby. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -17,10 +15,7 @@ void Screen_MakeKindWidgets(s32, s32);
    on-screen pieces of the next page. In: a0, handed on unused; o, the menu's step notes (its first byte is the step,
    the second the step's sub-step, the fifth the page now shown; the seventh, a counter, is cleared). Out: always 1.
    Runs when the player picks a choice that opens the menu's next page (step 2 of func_005BF800); the new page's
-   pieces appear.
-   Name: worked out from what it does.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   pieces appear. */
 s32 FrontMenu_NextState(s32 a0, u8 *o) {
     ((s8 *)o)[0]++;
     o[1] = 0;
@@ -31,12 +26,10 @@ s32 FrontMenu_NextState(s32 a0, u8 *o) {
 
 typedef struct { u8 unk0[0x26]; s16 unk26; s16 unk28; } ObWidgetPos;
 
-/* func_005C0490: writes the text "NO RECORD" in letters 24 pixels high just above an on-screen piece, for an empty
+/* Lobby_DrawNoRecord: writes the text "NO RECORD" in letters 24 pixels high just above an on-screen piece, for an empty
    row of a ranking. In: a, not used; p, the piece, whose place across and down the text follows. Runs every frame
-   for each empty row while a ranking line is on screen (Lobby_RunRankingLine).
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
-void func_005C0490(void *a, ObWidgetPos *p) {
+   for each empty row while a ranking line is on screen (Lobby_RunRankingLine). */
+void Lobby_DrawNoRecord(void *a, ObWidgetPos *p) {
     ui_draw_set_color(0);
     ui_draw_set_size(0x18);
     draw_lobby_text(p->unk26, (s16)(p->unk28 - 0x18), 0, D_005FAB20);
@@ -44,9 +37,7 @@ void func_005C0490(void *a, ObWidgetPos *p) {
 
 /* func_005C0E70: writes the text "NO RECORD" in letters 24 pixels high just above a piece of the full ranking list,
    for a row with no record. In: row, slot and view, not used; w, the piece. Runs every frame for each empty row while
-   the full ranking list is on screen (func_005C04F0).
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   the full ranking list is on screen (func_005C04F0). */
 void func_005C0E70(void *row, NetWidget *w, s32 slot, s8 view) {
     ui_draw_set_color(0);
     ui_draw_set_size(0x18);
@@ -55,9 +46,7 @@ void func_005C0E70(void *row, NetWidget *w, s32 slot, s8 view) {
 
 /* func_005C1060: hides an on-screen piece and writes the two headings "SCENARIO MODE" and "FREE MODE" at set places
    on the screen (250, 84 and 270, 244 pixels across and down). In: w, the piece. A page of the main menu lists it as
-   one of its pieces' drawing jobs (lobby_ptr_tables_f1.c), so it runs every frame while that page is up.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   one of its pieces' drawing jobs (lobby_ptr_tables_f1.c), so it runs every frame while that page is up. */
 void func_005C1060(u8 *w) {
     w[1] = 0;
     ui_draw_set_size(0x18);
@@ -71,10 +60,7 @@ void func_005C1060(u8 *w) {
 /* FrontEnd_GoToScreen10: sends the lobby to its main menu (front end screen 10, run by FrontMenu_Run), starting from
    its first step. In: o, the front end's work; it sets the screen number to 10 and clears the sub-screen and the four
    step counters. Runs when the player opens the main menu from the top menu (TopMenu_Run) or the plaza menu
-   (PlazaMenu_RunSteps).
-   Name: worked out from what it does.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   (PlazaMenu_RunSteps). */
 void FrontEnd_GoToScreen10(u8 *o) {
     o[0] = 0xA;
     o[1] = 0;
@@ -91,11 +77,7 @@ void FrontEnd_GoToScreen10(u8 *o) {
    number picks its spot across and down from the table of spots. A place number of 128 or more is not a spot: 128 is
    taken off and the rest is kept in the piece, which places itself. Then it adds the page's heading (heading 22 plus
    the kind) and switches on the dark layer behind the pieces.
-   Runs when the main menu opens (FrontMenu_FirstStep) or moves to its next page (FrontMenu_NextState).
-   Name: worked out from what it does.
-
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   Runs when the main menu opens (FrontMenu_FirstStep) or moves to its next page (FrontMenu_NextState). */
 void Screen_MakeKindWidgets(s32 unused, s32 kind) {
     u8 *entry;
     u8 *w;

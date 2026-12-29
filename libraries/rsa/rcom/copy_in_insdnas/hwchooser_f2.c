@@ -3,9 +3,7 @@
 /* INSDNAS.BIN, File 2's DNAS installer: the game's own copy of RSA's CountAmList, the hardware chooser's counting
    step (see bsafe_hwchooser.c for what a hardware list is). The DNAS check (Sony's disc and network check, run
    before File 2 goes online) carries it in its crypto library; the player sees only the check's progress. Words such
-   as hardware chooser are explained in libraries/README.md and bsafe_hwchooser.c.
-   Games: File 2 only.
-   Versions: Japanese. */
+   as hardware chooser are explained in libraries/README.md and bsafe_hwchooser.c. */
 
 #define CountAmList func_006C3280
 
@@ -17,9 +15,7 @@
    template's entries, plus one place for each device version, plus 2 (the closing entry and the end mark); *pCount
    gets the number of software entries. Runs during the DNAS check only if a hardware chooser is built; the game
    builds none.
-   Name: RSA's, from the RCOM source in open-bn (the game's lists know it as func_006C3280).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: RSA's, from the RCOM source in open-bn (the game's lists know it as func_006C3280). */
 // src: OPENBN ref/rcom-1.1.0 CountAmList
 int CountAmList(HwAlgorithmMethod **templateList, HwAlgorithmMethod **softwareList, HwChooserObj *obj, int *pCount)
 {

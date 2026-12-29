@@ -3,8 +3,7 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libvu0.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 
 typedef float sceVu0FVECTOR[4] __attribute__((aligned (16)));
 
@@ -20,9 +19,7 @@ void sceVu0UnitMatrix(sceVu0FMATRIX m0);
    In: `m`, the matrix to fill; `scrz`, the distance from the eye to the screen; `ax`, `ay`, the picture's shape; `cx`,
    `cy`, the screen's centre; `zmin`, `zmax`, the range of depth values (the numbers the graphics chip stores to know
    which thing is in front); `nearz`, `farz`, the nearest and farthest distance drawn.
-   Name: from Sony's library names (SOCOM II's decomp).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Sony's library names (SOCOM II's decomp). */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0ViewScreenMatrix
 void sceVu0ViewScreenMatrix(sceVu0FMATRIX m, float scrz, float ax, float ay, float cx, float cy,
 	float zmin, float zmax, float nearz, float farz)  {
@@ -62,9 +59,7 @@ void sceVu0ViewScreenMatrix(sceVu0FMATRIX m, float scrz, float ax, float ay, flo
    far-away light whose rays are parallel (`lp` is their direction), anything else for a light at a point (`lp` is its
    position).
    Name: from Sony's library names (SOCOM II's decomp).
-   The game uses it while it draws shadows (compute_shadow_normals and draw_drop_shadow call it).
-   Games: Both games.
-   Versions: Japanese. */
+   The game uses it while it draws shadows (compute_shadow_normals and draw_drop_shadow call it). */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0DropShadowMatrix
 void sceVu0DropShadowMatrix(sceVu0FMATRIX m, sceVu0FVECTOR lp, float a, float b, float c, int mode)  {
 	/* How the sixteen numbers work: a point times the matrix lands where the light's ray through it meets the surface.
@@ -118,9 +113,7 @@ void sceVu0DropShadowMatrix(sceVu0FMATRIX m, sceVu0FVECTOR lp, float a, float b,
 }
 
 /* Copies the first three numbers (x, y, z) of a position or direction, leaving the fourth alone. In: `dst`, to; `src`,
-   from.
-   Games: Both games.
-   Versions: Japanese. */
+   from. */
 void sceVu0CopyVectorXYZ(float *dst, const float *src) {
     dst[0] = src[0];
     dst[1] = src[1];

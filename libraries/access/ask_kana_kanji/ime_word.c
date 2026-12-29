@@ -3,8 +3,7 @@
    dictionary word.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "common.h"
 
 #include "access/ime_types.h"
@@ -28,9 +27,7 @@ int dic_delete(WD *w);
    number, kept just before the values, says which: 30 (0x1E) adds, 31 (0x1F) removes. Out: 0 done; 1 the first value is
    not 0 or 1; 2 unknown part of speech; 3 the reading is not kana; 4 the engine is busy or the dictionary refused;
    -1 word not found when removing.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c api_touroku (the name; the C is written from Outbreak's code)
 int api_touroku(int *a) {
     WD w;

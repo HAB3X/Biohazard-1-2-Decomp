@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > game_phase_playing_f1_decls.h */
+/* FILE 1 ONLY | include > game_phase_playing_f1_decls.h */
 #ifndef GAME_PHASE_PLAYING_F1_DECLS_H
 #define GAME_PHASE_PLAYING_F1_DECLS_H
 

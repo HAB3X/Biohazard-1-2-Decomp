@@ -87,7 +87,7 @@ s32 FileReader_Open(s32 n) {
     if (D_0076A6B8[0] == 0) {
         return 0;
     }
-    file = (s32 *)D_0024B224;
+    file = (s32 *)gFileTexts;
     bank = (u8 *)file;
     if (file == NULL) {
         return 0;

@@ -1,8 +1,6 @@
 /* FILE 1 ONLY | game > game flow > room change > results_f1.c */
 /* File 1's end of a scenario (phase 13): offline only the save picture and the memory card save screen; online the
-   results screen first (players, stats and events pages; the players page is in results_players_f1.c).
-   Games: File 1 only.
-   Versions: Japanese. */
+   results screen first (players, stats and events pages; the players page is in results_players_f1.c). */
 
 #include "common.h"
 #include "world_state.h"
@@ -39,12 +37,8 @@
 #include "result_screen_draw_event_list_decls.h"
 #include "game_phase_show_results_decls.h"
 
-/* Frees the error picture (the picture filed under 0x4000; which error it shows, the code here does not say) and
-   packs the used memory together. Only parts of the game still kept as the original machine code use it; it sits
-   with the results code.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+/* Frees the error picture, shown when the connection was lost, and packs the used memory together.
+   GamePhase_RunEndingOnline calls it once the picture has faded. */
 void ErrorPicture_Release(void) {
     release_assets_by_key_range(ERROR_PICTURE, 1);
     flCompact();
@@ -53,10 +47,7 @@ void ErrorPicture_Release(void) {
 /* Loads the results screen's six pictures from result.tex, files them under the numbers 0x2600 to 0x2605 and keeps
    where each one is. It also marks the files screen, the item messages and the map as not loaded (the results reuse
    their memory), clears the "message playing" mark (msgPlaying) and the game record's byte unkCA (not known yet),
-   and loads the item message files again. ResultScreen_Init calls it as the online results screen opens.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   and loads the item message files again. ResultScreen_Init calls it as the online results screen opens. */
 void ResultScreen_LoadPictures(void) {
     u8 *buf;
     u8 *end;
@@ -66,7 +57,7 @@ void ResultScreen_LoadPictures(void) {
     set_current_asset_registry_key(0x2600);
     buf = (u8 *)gOptions.workMemory;
     end = (u8 *)((u32)buf + 0x100000);
-    if (gfx_decode_image_dispatch(D_0070AA00, buf, 1, 0)) {
+    if (Archive_ReadFile(D_0070AA00, buf, 1, 0)) {
         lz_decompress_halfwords(buf, end);
         slot = gResultWork->tex;
         for (i = 0; i < 6; i++, slot++) {
@@ -85,10 +76,7 @@ void ResultScreen_LoadPictures(void) {
 /* Sets up the online results screen as it opens (step 1 of GamePhase_ShowResultsOnline): clears its working record
    (1,344 bytes, kept in the memory the room script used), loads the pictures, then reads the three text files one
    after the other: evelist.dat (the list of events), spitem.dat (the special items) and newfact.dat (the new facts).
-   Last it calls func_1D6CF0 and func_34BBC0 with 0 (neither named yet).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Last it calls func_1D6CF0 and func_34BBC0 with 0 (neither named yet). */
 void ResultScreen_Init(void) {
     s32 n;
 
@@ -96,20 +84,17 @@ void ResultScreen_Init(void) {
     memset(gResultWork, 0, 0x540);
     ResultScreen_LoadPictures();
     gResultWork->eventText = gOptions.unk6C;
-    n = gfx_decode_image_dispatch(D_0070AA30, gResultWork->eventText, 1, 0);
+    n = Archive_ReadFile(D_0070AA30, gResultWork->eventText, 1, 0);
     gResultWork->itemText = gResultWork->eventText + n;
-    n = gfx_decode_image_dispatch(D_0070AA60, gResultWork->itemText, 1, 0);
+    n = Archive_ReadFile(D_0070AA60, gResultWork->itemText, 1, 0);
     gResultWork->noteText = gResultWork->itemText + n;
-    gfx_decode_image_dispatch(D_0070AA90, gResultWork->noteText, 1, 0);
+    Archive_ReadFile(D_0070AA90, gResultWork->noteText, 1, 0);
     func_1D6CF0();
     func_34BBC0(0);
 }
 
 /* Draws what every results page shares: the dark backdrop and border, the panels, the mark of the page you are on
-   and the two lines of text at the top. Each page's draw function calls it first, once a frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   and the two lines of text at the top. Each page's draw function calls it first, once a frame. */
 void ResultScreen_DrawFrame(void) {
     flSetRenderState(0x6C, 0);
     ScreenSprites_Draw(D_006D98A8, 1, 0x30000060, 0);
@@ -136,10 +121,7 @@ void ResultScreen_DrawFrame(void) {
 }
 
 /* Frees resource 0x2600, the picture SaveNotice_Draw shows, and packs memory. The results phases call it after the
-   picture has faded out.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   picture has faded out. */
 void SaveNotice_ReleasePicture(void) {
     release_assets_by_key_range(0x2600, 1);
     flCompact();
@@ -149,10 +131,7 @@ void SaveNotice_ReleasePicture(void) {
    (save.tm2) offline; online it is results picture 0, as the results pictures are loaded first. Online, unless both
    the "scenario is ending" mark (gGame.unkA6) and ownCharOut (our character is out) are set, and while the lobby
    byte D_008B90A3 (not known yet) is 0, it also writes the two lines that say the game can be continued from LOAD
-   GAME next time, at x 70, y 360 pixels.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   GAME next time, at x 70, y 360 pixels. */
 void SaveNotice_Draw(void) {
     u32 tex;
 
@@ -197,10 +176,7 @@ void SaveNotice_Draw(void) {
    5 set up the save screen;
    6 run it until it returns 0, then start fade kind 9 (the fade-out);
    7 a third of a second later release the picture;
-   8 leave the game.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   8 leave the game. */
 void GamePhase_ShowResultsOnline(void) {
     switch (D_0023AAD0->step) {
     /* Stop the fades, clear the backdrop and show the black bars. */

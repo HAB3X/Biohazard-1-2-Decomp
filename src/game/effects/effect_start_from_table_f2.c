@@ -33,7 +33,7 @@ Obj250L *Effect_StartFromTable(s32 id, Mat44 *on, Vec3 *place, EffectTurn *turn)
     } else {
         now = 0;
     }
-    row = D_00720B70;
+    row = gEffectTable;
     row--;
     do {
         row++;

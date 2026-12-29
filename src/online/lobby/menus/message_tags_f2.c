@@ -2,9 +2,7 @@
 /* NETWK.BIN, File 2: cleaning the formatting tags out of a message's text.
 
    A message's text can hold tags in angle brackets, such as <br>. Message_StripTags copies the text and drops the tags
-   that only format it; Message_ReadTag reads one tag.
-   Games: File 2 only.
-   Versions: Japanese. */
+   that only format it; Message_ReadTag reads one tag. */
 #include "common.h"
 #include "netwk_ver.h"
 #include "libc/string_3.h"
@@ -26,10 +24,7 @@ char *Message_ReadTag(char *src);
    In: src, the message; dst, where the copy goes. No end mark is written, so dst must be all zeros beforehand.
    Runs when a mail the player sent could not be delivered (WriteMail_TakeSendAnswer): it cleans the server's message
    before the lobby shows it beside the recipient's ID and name.
-   Name: worked out from what it does (first given by the PAL server project's labels).
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from the PAL server project's labels. */
 void Message_StripTags(char *src, char *dst) {
     s32 i;
     s8 done = 0;
@@ -68,14 +63,11 @@ void Message_StripTags(char *src, char *dst) {
 
 /* Message_ReadTag: copies one tag, from its "<" up to and including its ">", into the tag store (gMessageTag). In: src,
    the place of the "<". Out: the place just after the ">". Runs for each tag Message_StripTags meets.
-   Name: worked out from what it does (first given by the PAL server project's labels).
+   Name: from the PAL server project's labels.
 
    @bug: the length is not checked. A tag longer than 31 characters spills past the end of the 32-letter store into
    whatever the game keeps next to it, and a "<" with no ">" after it makes the copy run on and on. The game's own
-   messages have neither, so the player sees no fault.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   messages have neither, so the player sees no fault. */
 char *Message_ReadTag(char *src) {
     char *p = gMessageTag;
     s8 done = 0;

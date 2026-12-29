@@ -13,10 +13,8 @@
      - the message being built is gNetMsg; the names D_0071A004 to D_0071A00E and D_00760607 to D_0076061D are its
        bytes 4 to 0x1D, named by their address (D_0071A004 is gNetMsg's byte 4).
    When they run: a Write function runs on the console that runs the enemy, at the moment the change it reports
-   happens; an Apply function runs on every other console when that message comes in. No caller of them was found in
-   the C: the enemy code reaches them by their addresses.
-   Games: File 2 only.
-   Versions: Japanese. */
+   happens; an Apply function runs on every other console when that message comes in. Most are called from
+   enemy_message_dispatch_f2.c, which picks them by the message's number. */
 
 #include "common.h"
 #include "ver.h"
@@ -130,21 +128,18 @@ typedef struct {
 ActorF2 *Enemy_FindActiveOfSet(NetRecord *rec);
 void Enemy_UnpackInterestRows(ActorF2 *a, u16 *words);
 
-/* An actor's creation message as received from the network. */
+/* Message 33 as received (Enemy_ApplyHealthActionMsg33). */
 typedef struct ActorMsg {
     u8 act[4]; /* 0x00 */
-    s16 unk4[2]; /* 0x04 */
-    s16 unk8; /* 0x08 */
-    s16 unkA; /* 0x0A */
-    u8 unkC; /* 0x0C */
+    s16 timers[2]; /* 0x04 */
+    s16 heading; /* 0x08 */
+    s16 hp; /* 0x0A */
+    u8 dead; /* 0x0C: the set's dead mark, its byte 0x45 */
 } ActorMsg;
 
 /* Answers 1 when point a is within range (in the game's distance units) of point b across the floor (x and z; height is
    not counted), else 0. Enemies use it to choose a step near a point (Enemy_ChooseStepNearPoint) and to move by an
-   offset (move_actor_by_rotated_offset).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   offset (move_actor_by_rotated_offset). */
 s32 Enemy_IsPointWithinRange(f32 *a, f32 *b, f32 range) {
     f32 dx = a[0] - b[0];
     f32 dz = a[2] - b[2];
@@ -154,10 +149,7 @@ s32 Enemy_IsPointWithinRange(f32 *a, f32 *b, f32 range) {
 }
 
 /* Message 4, apply: counts a kill for the player the message names (for the results screen). Runs when another console
-   reports that a player killed an enemy. Returns 0.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   reports that a player killed an enemy. Returns 0. */
 ActorF2 *Enemy_ApplyKillCreditMsg4(void *a, u8 *p) {
     Enemy_CountKillForPlayer(a, 1, 0, p[0], 0xFF, 0xFF);
     return NULL;
@@ -165,10 +157,7 @@ ActorF2 *Enemy_ApplyKillCreditMsg4(void *a, u8 *p) {
 
 /* Message 14, write: puts the enemy's position and heading in its set and the message, with its interest values (how
    much it cares about each player: the "score" in the name), timer, step and four bytes of its state whose use is not
-   known yet (unkD39, unkCB7, unkD3B, unkD3C).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   known yet (unkD39, unkCB7, unkD3B, unkD3C). */
 void Enemy_WritePlaceScoreMsg14(ActorF2 *a, NetRecord *rec) {
     u16 i;
 
@@ -192,10 +181,7 @@ void Enemy_WritePlaceScoreMsg14(ActorF2 *a, NetRecord *rec) {
 }
 
 /* Message 19, write: puts the enemy's position and heading in its set and the message, with its interest values (how
-   much it cares about each player), step and target.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   much it cares about each player), step and target. */
 void Enemy_WritePlaceScoreStepMsg19(ActorF2 *a, NetRecord *rec) {
     u16 i;
 
@@ -216,10 +202,7 @@ void Enemy_WritePlaceScoreStepMsg19(ActorF2 *a, NetRecord *rec) {
 
 /* Message 24, write: puts the enemy's action numbers, interest values and timers in the message, then the set's byte at
    0x45 (use not known yet) and its target (a number; 128 is added for an NPC) in the message, and the target in its
-   set.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   set. */
 void Enemy_WriteTargetMsg24(ActorF2 *a, NetRecord *rec) {
     u16 i;
     u16 j;
@@ -241,10 +224,7 @@ void Enemy_WriteTargetMsg24(ActorF2 *a, NetRecord *rec) {
 
 /* Message 24, apply: finds the set's enemy in this room, gives it the message's action numbers, interest values and
    timers and makes it go for the target the message names; the set keeps the target and the message's byte at 0x45.
-   Returns the enemy, or NULL when it is not in this room.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Returns the enemy, or NULL when it is not in this room. */
 ActorF2 *Enemy_ApplyTargetMsg24(NetRecord *rec, MsgIn *src) {
     ActorF2 *a;
     u16 i;
@@ -267,10 +247,7 @@ ActorF2 *Enemy_ApplyTargetMsg24(NetRecord *rec, MsgIn *src) {
 }
 
 /* Message 25, write: puts the enemy's action numbers and two timers in the message, then packs (squeezes into fewer
-   bits) two rows of its interest table, how much it cares about each player, after them.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   bits) two rows of its interest table, how much it cares about each player, after them. */
 void Enemy_WriteInterestMsg25(ActorF2 *a) {
     u16 i;
     u16 j;
@@ -289,10 +266,7 @@ void Enemy_WriteInterestMsg25(ActorF2 *a) {
 }
 
 /* Message 25, apply: finds the set's enemy in this room, gives it the message's action numbers and timers and unpacks
-   two rows of its interest table. Returns the enemy, or NULL when it is not in this room.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   two rows of its interest table. Returns the enemy, or NULL when it is not in this room. */
 ActorF2 *Enemy_ApplyInterestMsg25(NetRecord *rec, ShortMsgIn *src) {
     ActorF2 *a;
     u16 i;
@@ -319,10 +293,7 @@ ActorF2 *Enemy_ApplyInterestMsg25(NetRecord *rec, ShortMsgIn *src) {
 }
 
 /* Message 30, write: puts the enemy's goal position (where it is heading) and a step number kept apart from its action
-   numbers (unkC48) in its set and the message.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   numbers (unkC48) in its set and the message. */
 void Enemy_WriteGoalMsg30(ActorF2 *a, NetRecord *rec) {
     s8 end;
 
@@ -336,10 +307,7 @@ void Enemy_WriteGoalMsg30(ActorF2 *a, NetRecord *rec) {
 }
 
 /* Message 33, write: puts the enemy's heading and health in its set. The message gets its action numbers, two timers,
-   the heading, the health and the set's byte at 0x45 (use not known yet).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the heading, the health and the set's dead mark (0x45). */
 void Enemy_WriteHealthActionMsg33(ActorF2 *a, NetRecord *rec) {
     u16 i;
 
@@ -356,38 +324,33 @@ void Enemy_WriteHealthActionMsg33(ActorF2 *a, NetRecord *rec) {
     D_00760610[0] = rec->unk45;
 }
 
-/* Message 33, apply: puts the message's heading, health and byte at 0x45 in the set, then gives the heading, health,
-   the action numbers and two timers to the set's enemy. Returns the enemy, or NULL when it is not in this room.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Message 33, apply: puts the message's heading, health and dead mark (0x45) in the set, then gives the heading,
+   health, the action numbers and two timers to the set's enemy. Returns the enemy, or NULL when it is not in this
+   room. */
 ActorF2 *Enemy_ApplyHealthActionMsg33(NetRecord *rec, ActorMsg *msg) {
     ActorF2 *a;
     u16 i;
 
-    rec->heading = msg->unk8;
-    rec->unk1C = msg->unkA;
-    rec->unk45 = msg->unkC;
+    rec->heading = msg->heading;
+    rec->unk1C = msg->hp;
+    rec->unk45 = msg->dead;
     a = Enemy_FindActiveOfSet(rec);
     if (a == NULL) {
         return NULL;
     }
-    a->rot[1] = msg->unk8;
-    a->hp = msg->unkA;
+    a->rot[1] = msg->heading;
+    a->hp = msg->hp;
     for (i = 0; i < 4; i++) {
         a->act[i] = msg->act[i];
     }
     for (i = 0; i < 2; i++) {
-        (&a->timer0)[i] = msg->unk4[i];
+        (&a->timer0)[i] = msg->timers[i];
     }
     return a;
 }
 
 /* Message 34, apply: gives the set's enemy the message's action numbers, heading and position; for a set of type 1 it
-   also keeps the position as its place to go back to. Returns the enemy, or NULL when it is not in this room.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   also keeps the position as its place to go back to. Returns the enemy, or NULL when it is not in this room. */
 ActorF2 *Enemy_ApplyActionPlaceMsg34(NetRecord *rec, u8 *src) {
     s8 end;
     s32 pos[3];
@@ -415,10 +378,7 @@ ActorF2 *Enemy_ApplyActionPlaceMsg34(NetRecord *rec, u8 *src) {
 }
 
 /* Message 35, apply: as Enemy_ApplyPlaceValueMsg58, for a message that also carries one more byte, which the set
-   keeps.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   keeps. */
 ActorF2 *Enemy_ApplyPlaceExtraMsg35(NetRecord *rec, u8 *src) {
     s8 end;
     s32 pos[3];
@@ -447,10 +407,7 @@ ActorF2 *Enemy_ApplyPlaceExtraMsg35(NetRecord *rec, u8 *src) {
 
 /* Message 47, write: puts the enemy's two action numbers, two timers, heading and its byte unkB36 (use not known yet)
    in the message, then its packed position, a 2-bit value (unkB37, 0 to 3) and its target (128 added for an NPC), which
-   the set keeps too. Enemy_WritePlaceFullMsg46 calls it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the set keeps too. Enemy_WritePlaceFullMsg46 calls it. */
 void Enemy_WriteActionTargetMsg47(ActorF2 *a, NetRecord *rec) {
     u16 i;
     u16 j;
@@ -478,10 +435,7 @@ void Enemy_WriteActionTargetMsg47(ActorF2 *a, NetRecord *rec) {
 }
 
 /* Message 51, apply: reads a position from the message into the set, then puts the set's enemy at that position in the
-   room the message names and starts it from the set. Returns the enemy, or NULL when it is not in this room.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   room the message names and starts it from the set. Returns the enemy, or NULL when it is not in this room. */
 ActorF2 *Enemy_ApplyPlaceRoomMsg51(NetRecord *rec, u8 *src) {
     s8 end;
     s32 pos[3];
@@ -506,10 +460,7 @@ ActorF2 *Enemy_ApplyPlaceRoomMsg51(NetRecord *rec, u8 *src) {
     return a;
 }
 
-/* Message 58, apply: as Enemy_ApplyPlaceRoomMsg51, for a message that carries one more value, which the set keeps.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Message 58, apply: as Enemy_ApplyPlaceRoomMsg51, for a message that carries one more value, which the set keeps. */
 ActorF2 *Enemy_ApplyPlaceValueMsg58(NetRecord *rec, u8 *src) {
     s8 end;
     s32 pos[3];
@@ -536,11 +487,8 @@ ActorF2 *Enemy_ApplyPlaceValueMsg58(NetRecord *rec, u8 *src) {
 }
 
 /* Message 59, write: puts the enemy's position and heading in its set and the message. The message also gets its goal
-   (where it is heading), timer, first two action numbers, two bytes not known yet (unkCB7, unk1F2) and its route node
-   (a point on the paths it walks, written by Enemy_PackTopInterests).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (where it is heading), timer, first two action numbers, route node (unkCB7, a point on the paths it walks), motion
+   (unk1F2) and interest table (Enemy_PackTopInterests). */
 void Enemy_WriteRouteMsg59(ActorF2 *a, NetRecord *rec) {
     rec->posX = (s32)a->pos[0];
     rec->posY = (s32)a->pos[1];
@@ -562,10 +510,7 @@ void Enemy_WriteRouteMsg59(ActorF2 *a, NetRecord *rec) {
 }
 
 /* Message 60, write: puts the enemy's position and heading in its set and the message, with its two action numbers and
-   the interest table; enemy type 43 (Thanatos, ENEMY_THANATOS) adds one more value.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   the interest table; enemy type 43 (Thanatos, ENEMY_THANATOS) adds one more value. */
 void Enemy_WritePlaceActionMsg60(ActorF2 *a, NetRecord *rec) {
     rec->posX = (s32)a->pos[0];
     rec->posY = (s32)a->pos[1];
@@ -585,10 +530,7 @@ void Enemy_WritePlaceActionMsg60(ActorF2 *a, NetRecord *rec) {
 
 /* Message 60, apply: puts the message's position and heading in the set, then starts the set's enemy from the two
    action numbers and restores its interest table; enemy type 43 (Thanatos) keeps one more value. Returns the enemy, or
-   NULL when it is not in this room.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   NULL when it is not in this room. */
 ActorF2 *Enemy_ApplyPlaceActionMsg60(NetRecord *rec, MsgPos *src) {
     ActorF2 *a;
 
@@ -617,10 +559,7 @@ ActorF2 *Enemy_ApplyPlaceActionMsg60(NetRecord *rec, MsgPos *src) {
 /* Message 62, write (the enemy is hurt): puts the enemy's position, heading and health in its set. The message gets its
    position, heading, step, health, the hit bytes (who hit it and with what: the hitter's kind and number, its owner's
    kind and number, the kind of hit and the hit's motion), unkB37, unkC4C and the set's byte at 0x45 (uses not known
-   yet).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   yet). */
 void Enemy_WriteHurtMsg62(ActorF2 *a, NetRecord *rec) {
     rec->posX = (s32)a->pos[0];
     rec->posY = (s32)a->pos[1];
@@ -645,10 +584,7 @@ void Enemy_WriteHurtMsg62(ActorF2 *a, NetRecord *rec) {
 }
 
 /* Message 62, apply (the enemy is hurt): gives the set's enemy the message's position, heading, health and hit bytes
-   (who hit it) and puts it in action 3. Returns the enemy, or NULL when it is not in this room.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   (who hit it) and puts it in action 3. Returns the enemy, or NULL when it is not in this room. */
 ActorF2 *Enemy_ApplyHurtMsg62(NetRecord *rec, MsgAct3 *src) {
     ActorF2 *a;
 
@@ -684,10 +620,7 @@ ActorF2 *Enemy_ApplyHurtMsg62(NetRecord *rec, MsgAct3 *src) {
 
 /* Message 63, write: puts the enemy's position, heading and health in its set, and its health and hit bytes (who hit it
    and with what: the hitter's kind and number, its owner's kind and number, the kind of hit and its motion) in the
-   message.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   message. */
 void Enemy_WriteHitBytesMsg63(ActorF2 *a, NetRecord *rec) {
     rec->posX = (s32)a->pos[0];
     rec->posY = (s32)a->pos[1];
@@ -705,10 +638,7 @@ void Enemy_WriteHitBytesMsg63(ActorF2 *a, NetRecord *rec) {
 }
 
 /* Message 65, write: puts the enemy's position and heading in its set and the message, with its timer, two action
-   numbers and route node; enemy type 43 (Thanatos, ENEMY_THANATOS) adds one more byte.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   numbers and route node; enemy type 43 (Thanatos, ENEMY_THANATOS) adds one more byte. */
 void Enemy_WriteRouteStepMsg65(ActorF2 *a, NetRecord *rec) {
     rec->posX = (s32)a->pos[0];
     rec->posY = (s32)a->pos[1];
@@ -729,10 +659,7 @@ void Enemy_WriteRouteStepMsg65(ActorF2 *a, NetRecord *rec) {
 
 /* Message 65, apply: gives the set's enemy the message's position, heading, timer and route node (a point on the paths
    enemies walk), takes the node's position as its goal and starts it from the two action numbers. Returns the enemy, or
-   NULL when it is not in this room.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   NULL when it is not in this room. */
 ActorF2 *Enemy_ApplyRouteStepMsg65(NetRecord *rec, MsgPos *src) {
     ActorF2 *a;
 
@@ -763,10 +690,7 @@ ActorF2 *Enemy_ApplyRouteStepMsg65(NetRecord *rec, MsgPos *src) {
 }
 
 /* Message 67, write: puts the enemy's position, heading and health in its set. The message gets the position, heading
-   and four action numbers, but not the health.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   and four action numbers, but not the health. */
 void Enemy_WritePlaceHealthActionMsg67(ActorF2 *a, NetRecord *rec) {
     s16 i;
 
@@ -785,11 +709,8 @@ void Enemy_WritePlaceHealthActionMsg67(ActorF2 *a, NetRecord *rec) {
 }
 
 /* A second copy of Enemy_WriteHitBytesMsg63, line for line the same, at another place in the program (0x006EF040).
-   Which message or enemy uses this copy is not known yet.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Enemy_WriteHitBytesSameAsMsg63(ActorF2 *a, NetRecord *rec) {
+   Which message or enemy uses this copy is not known yet. */
+void Enemy_WriteHitBytesMsg69(ActorF2 *a, NetRecord *rec) {
     rec->posX = (s32)a->pos[0];
     rec->posY = (s32)a->pos[1];
     rec->posZ = (s32)a->pos[2];
@@ -807,10 +728,7 @@ void Enemy_WriteHitBytesSameAsMsg63(ActorF2 *a, NetRecord *rec) {
 
 /* Puts the enemy's position and heading in its set, sets the health of both to -1 (dead), sets the set's byte at 0x45
    to 1 and writes the enemy's step and hit bytes (the hit's strength, who hit it and with what) in the message.
-   Enemy_WriteDeadStartMsg89 calls it as the enemy starts to die.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Enemy_WriteDeadStartMsg89 calls it as the enemy starts to die. */
 void Enemy_WriteDeadStartBytes(ActorF2 *a, NetRecord *rec) {
     rec->posX = (s32)a->pos[0];
     rec->posY = (s32)a->pos[1];
@@ -831,10 +749,7 @@ void Enemy_WriteDeadStartBytes(ActorF2 *a, NetRecord *rec) {
 }
 
 /* Message 87, apply: gives the set's enemy the message's position, heading and action numbers, makes the player the
-   message names its target and restores its interest table. Returns the enemy, or NULL when it is not in this room.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   message names its target and restores its interest table. Returns the enemy, or NULL when it is not in this room. */
 ActorF2 *Enemy_ApplyTargetActionMsg87(NetRecord *rec, MsgBound *src) {
     ActorF2 *a;
 
@@ -862,10 +777,7 @@ ActorF2 *Enemy_ApplyTargetActionMsg87(NetRecord *rec, MsgBound *src) {
 }
 
 /* Message 88, write: puts the set's byte at 0x45 (use not known yet) and the enemy's target number in the message, then
-   clears the set's follow mark (EnemySet_ClearFollowFlag: the enemy no longer follows its target).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   clears the set's follow mark (EnemySet_ClearFollowFlag: the enemy no longer follows its target). */
 void Enemy_WriteFollowMsg88(Thing *t, u8 *w) {
     D_0071A005[0] = w[0x45];
     D_0071A004[0] = t->targetIndex;
@@ -873,10 +785,7 @@ void Enemy_WriteFollowMsg88(Thing *t, u8 *w) {
 }
 
 /* Message 89, apply (the enemy dies): unless the set's enemy is dying already (action 4), starts action 4 with the
-   message's step and hit bytes. Returns the enemy, or NULL when it is not in this room.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   message's step and hit bytes. Returns the enemy, or NULL when it is not in this room. */
 ActorF2 *Enemy_ApplyDeadStartMsg89(NetRecord *rec, u8 *src) {
     ActorF2 *a = Enemy_FindActiveOfSet(rec);
 
@@ -905,10 +814,7 @@ ActorF2 *Enemy_ApplyDeadStartMsg89(NetRecord *rec, u8 *src) {
     return a;
 }
 
-/* Message 90, write: as Enemy_WriteGoalMsg30, and also puts the enemy's step in the message.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Message 90, write: as Enemy_WriteGoalMsg30, and also puts the enemy's step in the message. */
 void Enemy_WriteGoalStepMsg90(ActorF2 *a, NetRecord *rec) {
     s8 end;
 
@@ -923,10 +829,7 @@ void Enemy_WriteGoalStepMsg90(ActorF2 *a, NetRecord *rec) {
 }
 
 /* Makes the enemy go for target slot (a number; with 128 added it is an NPC, else a player). File 2's copy of
-   Enemy_SetTargetById. Runs when message 24 comes in (Enemy_ApplyTargetMsg24).
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Enemy_SetTargetById. Runs when message 24 comes in (Enemy_ApplyTargetMsg24). */
 void Enemy_SetTargetByIdF2(ActorF2 *a, s32 slot) {
     s32 id = slot & 0xFF;
 

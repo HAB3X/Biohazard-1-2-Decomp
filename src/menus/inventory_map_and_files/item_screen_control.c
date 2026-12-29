@@ -3,9 +3,7 @@
 /* GAME.BIN: the box of actions that opens on a carried item on the item page of the in-game menu (ItemMenu_RunScreen),
    and two macros it uses. The same box for an item in a bag is ItemMenu_RunBox (item_menu_control.c). Words: a "cell"
    is one square of the item grid. The buttons come from gMenu's pressed bits: 1 up, 2 down, 0x10 cancel, 0x20 confirm
-   (ctrl_bits.h's CTRL_MENU_UP, CTRL_MENU_DOWN, CTRL_MENU_CANCEL and CTRL_CONFIRM).
-   Games: Both games.
-   Versions: Japanese. */
+   (ctrl_bits.h's CTRL_MENU_UP, CTRL_MENU_DOWN, CTRL_MENU_CANCEL and CTRL_CONFIRM). */
 
 #include "common.h"
 #include "ver.h"
@@ -55,7 +53,7 @@
 /* Runs the box of actions on one of a character's carried items: the player moves over the actions, chooses one and, to
    combine, picks the other item. It runs every frame while the box is open (ItemMenu_Run calls it); you see the cursor
    move and the help line at the bottom of the screen. In: cell, the cell the cursor is on. Out: 1 while the box stays
-   open, 0 when it closes. Name: worked out from what it does.
+   open, 0 when it closes.
 
    The kinds of action (gItemCursor.kinds): 1 equip, 2 use, 3 reload, 4 combine, 5 examine, 6 offer (hand over); 7 and 8
    are not known yet. Kind k's help line is text k - 1 of get_inventory_action_help_text_unchecked, which is how the
@@ -78,10 +76,7 @@
    How the games differ: list 17 is a two-answer question in File 2; File 1 goes straight to its first answer. When Yoko
    puts an item in her bag, File 2 closes the box; File 1 keeps it open.
 
-   match: the jumps (goto) join the ends of the steps where the game joins them.
-
-   Games: Both games.
-   Versions: Japanese. */
+   match: the jumps (goto) join the ends of the steps where the game joins them. */
 s32 ItemMenu_RunScreen(InvCell *cell) {
     Menu *menu;
     DrawObjFull *c;
@@ -137,7 +132,7 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
             was = gItemCursor.target;
             if (was != 4) {
                 before = was;
-                move_item_cursor(menu, gUiScreen->itemCursor[gUiScreen->sel], &gItemCursor.target);
+                move_item_cursor(menu, gUiScreen->itemCount[gUiScreen->sel], &gItemCursor.target);
                 if (menu->pressed & 2) {
                     GO_TO_BAG(was);
                 }
@@ -269,7 +264,7 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
         /* On a carried item, up and down move, and down from the last one goes on to the bag. On the bag (place 4), up
            comes back. */
         if (gItemCursor.target != 4) {
-            if (move_bounded_byte_cursor(menu, &gUiScreen->slot, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
+            if (move_bounded_byte_cursor(menu, &gUiScreen->slot, gUiScreen->itemCount[gUiScreen->sel]) == 1) {
                 request_bank_zero_sound_event_two();
                 gItemCursor.target = gUiScreen->slot;
             } else if (menu->pressed & 2) {

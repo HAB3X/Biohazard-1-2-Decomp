@@ -1,6 +1,9 @@
 #ifndef EM_H
 #define EM_H
 
+/* From Monster Hunter 2's decomp (mh2-decomp). It describes that game; Outbreak's shared Capcom code uses
+   parts of it. */
+
 /*
  * Monsters in the field (game overlay). sub_main keeps 20 of them in an
  * array, gEms (0x5EC580), 2512 bytes each; the players follow at

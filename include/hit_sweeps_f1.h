@@ -9,8 +9,8 @@
 #include "hit_sweep_f1.h"
 #include "partner_ai.h"
 
-extern HitTarget *D_003937A0[];     /* the targets that can be hit this frame */
-extern u16 D_0023BE08;              /* how many */
+extern HitTarget *gHitTargets[];     /* the targets that can be hit this frame */
+extern u16 gHitTargetCount;              /* how many */
 extern u8 gTargetBitOfType[8];   /* by actor type: the bit of `targets` for it */
 extern u8 gGameDifficulty[], gRuleBits[];
 extern u16 gDamageRolls[][4][8], gStaggerRolls[][4][8];

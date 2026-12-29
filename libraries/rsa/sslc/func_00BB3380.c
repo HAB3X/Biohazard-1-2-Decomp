@@ -8,8 +8,7 @@
    recent errors. Derived from SSLeay / OpenSSL (notice below).
    Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); error report a/b/c: a note kept in
    a list for a developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048
-   or more is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   or more is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_put_error).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -79,9 +78,7 @@
    where in the source. The list holds the last few errors; the oldest drops off.
    Name: from Monster Hunter 1's symbols (the same library).
    Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by d2i_ASN1_BOOLEAN,
-   d2i_ASN1_type_bytes and 124 more.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   d2i_ASN1_type_bytes and 124 more. */
 // src: PES6 src/overlays/https/func_00BB3380.c func_00BB3380
 void ERR_put_error(int library, int function, int reason, char *file, int line) {
     ERR_STATE *state;

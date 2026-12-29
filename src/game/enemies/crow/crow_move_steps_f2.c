@@ -7,10 +7,7 @@
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers: play runs at 30 frames a second. A count written N / gFrameStep (the frame step, 2 in play) lasts N 60ths
-   of a second, so 60 / gFrameStep is one second. Distances are game units.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   of a second, so 60 / gFrameStep is one second. Distances are game units. */
 
 #include "common.h"
 #include "object.h"
@@ -46,11 +43,7 @@
    The pieces, by the number in o->act[2]:
         0  start the animation
         1  play it and watch for a target
-        2  a target was seen: wait a random time, then look again
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+        2  a target was seen: wait a random time, then look again */
 void Crow_MoveStep3F2(DrawObjFull *o) {
     s16 t; /* the wait counter, one less */
 
@@ -103,11 +96,7 @@ void Crow_MoveStep3F2(DrawObjFull *o) {
    What the player sees: a crow moves on the spot; if someone stays near, it takes off after them.
    When the game runs it: once a frame while the crow is in action 1, step 4.
    In: o, the crow.
-   Out: nothing; the crow itself is changed.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
+   Out: nothing; the crow itself is changed. */
 void Crow_MoveStep4F2(DrawObjFull *o) {
     s16 t; /* the wait counter, one less */
 

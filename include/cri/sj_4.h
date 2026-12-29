@@ -1,7 +1,6 @@
 /* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
    lists that the code in libraries/cri shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 #ifndef CRI_SJ_H
 #define CRI_SJ_H
 
@@ -71,7 +70,7 @@ Sint8 *SJ_SearchTag(SJCK *cki, const Char8 *kw, const Char8 *endkw, SJCK *cko);
 /* sj_crs.c */
 void SJCRS_Lock(void);
 void SJCRS_Unlock(void);
-void SJCRS_Init(void);
+int *SJCRS_Init(void);
 void SJCRS_Finish(void);
 
 /* sj_mem.c */

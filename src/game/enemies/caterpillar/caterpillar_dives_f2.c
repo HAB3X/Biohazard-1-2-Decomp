@@ -7,10 +7,7 @@
 #include "caterpillar_dives_f2.h"
 
 /* Turns round on the spot, to one side in step 7 and to the other in step 8.
-   Runs as entries 7 and 8 of the table that Caterpillar_Attack reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 7 and 8 of the table that Caterpillar_Attack reads. */
 void Caterpillar_TurnRound(ActorF2 *o) {
     s32 motion;
 
@@ -28,7 +25,7 @@ void Caterpillar_TurnRound(ActorF2 *o) {
         }
         Caterpillar_SetMotion(o, motion, 0, 0.0f, 10.0f);
         Actor_ClearTrackRestartMarks(o);
-        *(FourFloats *)o->unkC8C = *D_007350C4[0][o->def + 3];
+        *(FourFloats *)o->unkC8C = *gCaterpillarSpheres[0][o->def + 3];
         *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
         *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
         if (o->act[2] == 0xFF) {
@@ -38,7 +35,7 @@ void Caterpillar_TurnRound(ActorF2 *o) {
         o->unk9A = o->rot[1];
         break;
     case 1:
-        if (o->motionTracks < 30.0f) {
+        if (o->motionFrame < 30.0f) {
             o->unk9A += o->unk98;
         }
         if (Actor_AdvanceMotionTracks(o, 1.0f) != 0) {
@@ -47,7 +44,7 @@ void Caterpillar_TurnRound(ActorF2 *o) {
             o->timer1 = 60 / gFrameStep;
             o->rot[1] ^= 0x8000;
             Caterpillar_SetMotion(o, 0, 0, 0.0f, 0.0f);
-            *(FourFloats *)o->unkC8C = *D_007350C4[0][o->def];
+            *(FourFloats *)o->unkC8C = *gCaterpillarSpheres[0][o->def];
             *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
             *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
         }
@@ -66,10 +63,7 @@ void Caterpillar_TurnRound(ActorF2 *o) {
 }
 
 /* Dives into the floor where it stands, then comes up ahead, turning towards its goal on the way.
-   Runs as entry 5 of the table that Caterpillar_RunMoveActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 5 of the table that Caterpillar_RunMoveActionF2 reads. */
 void Caterpillar_DiveAndComeUp(ActorF2 *o) {
     Mat44 m;
     Vec3 to;
@@ -77,10 +71,11 @@ void Caterpillar_DiveAndComeUp(ActorF2 *o) {
     s16 turn;
 
     o->moveFlags = 7;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER;
     switch (o->act[2]) {
     case 0xFF:
         o->unkC54 = 64;
+        /* fall through */
     case 0:
         o->act[2] = 1;
         o->unkD82 = 0;
@@ -119,7 +114,7 @@ void Caterpillar_DiveAndComeUp(ActorF2 *o) {
                 Enemy_SwitchTargetToAttacker(o, o->unkC41);
                 break;
             case 1:
-                o->noHitTimer = 0xFF;
+                o->noHitTimer = NO_HIT_FOREVER;
                 o->act[0] = CATERPILLAR_ACT_DIE;
                 o->act[1] = 0;
                 o->act[2] = 0xFF;
@@ -132,7 +127,7 @@ void Caterpillar_DiveAndComeUp(ActorF2 *o) {
                 o->act[1] = 4;
                 o->act[2] = 0xFF;
                 o->act[3] = 0;
-                o->noHitTimer = 0xFF;
+                o->noHitTimer = NO_HIT_FOREVER;
                 Enemy_SwitchTargetToAttacker(o, o->unkC41);
                 break;
             default:
@@ -145,8 +140,8 @@ void Caterpillar_DiveAndComeUp(ActorF2 *o) {
         }
         o->noFloor = 1;
         o->moveFlags = 1;
-        if (o->motionTracks >= 18.0f && o->motionTracks <= 32.0f) {
-            turn = Enemy_TurnTowardPosF2(o, o->unkC60, (s16)(o->unkBF6 * 25), 0x9FF6, 1);
+        if (o->motionFrame >= 18.0f && o->motionFrame <= 32.0f) {
+            turn = Enemy_TurnTowardPosF2(o, o->goalPos, (s16)(o->unkBF6 * 25), 0x9FF6, 1);
             o->rot[1] += turn;
         }
         break;
@@ -160,10 +155,7 @@ void Caterpillar_DiveAndComeUp(ActorF2 *o) {
 
 /* Hides until its set is let out and its wait is over, then comes out into the room.
    match: a goto here, as the original jumps the same way.
-   Runs through a table of functions; no code calls it by name.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs through a table of functions; no code calls it by name. */
 void Caterpillar_WaitThenComeOut(ActorF2 *o) {
     Vec3 to;
     Vec3 ahead;
@@ -171,7 +163,7 @@ void Caterpillar_WaitThenComeOut(ActorF2 *o) {
 
     o->moveFlags = 7;
     o->enemyFlags |= 0x201;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER;
     o->contactFlags |= 1;
     o->unkD89 = 1;
     switch (o->act[2]) {
@@ -195,9 +187,9 @@ void Caterpillar_WaitThenComeOut(ActorF2 *o) {
         *(f32 *)&o->unkCC = -(to.x / 50.0f);
         o->unkD0 = -2.0f;
         *(f32 *)&o->unkD4 = -(to.z / 50.0f);
-        D_0071A05A[o->set].v = 0;
+        gEnemySets[o->set].hiddenStep = 0;
         o->unkC48 = 0;
-        Nav_GetNodePos(o->unkC60, (u8)flGetHierarchySI(o->pos, -1));
+        Nav_GetNodePos(o->goalPos, (u8)Nav_NearestNodeInGroup(o->pos, -1));
         Enemy_SendChangedMessage(o, 0x5A);
         o->act[2] = 1;
     wait:
@@ -211,7 +203,7 @@ void Caterpillar_WaitThenComeOut(ActorF2 *o) {
         break;
     case 2:
         Actor_AdvanceMotionTracks(o, 1.0f);
-        if (o->motionTracks >= 20.0f) {
+        if (o->motionFrame >= 20.0f) {
             o->act[2]++;
             Caterpillar_SetMotion(o, 11, 0, 0.0f, 10.0f);
             Actor_ClearTrackRestartMarks(o);
@@ -225,7 +217,7 @@ void Caterpillar_WaitThenComeOut(ActorF2 *o) {
         break;
     case 4:
         Actor_AdvanceMotionTracks(o, 1.0f);
-        if (o->motionTracks >= 16.0f) {
+        if (o->motionFrame >= 16.0f) {
             o->noFloor = 1;
             o->pos[1] += o->unkD20[2];
             o->unkD20[2] += o->unkD0;
@@ -264,10 +256,7 @@ void Caterpillar_WaitThenComeOut(ActorF2 *o) {
 }
 
 /* Rises before its target and throws itself at it.
-   Runs as entry 2 of the table that Caterpillar_Attack reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that Caterpillar_Attack reads. */
 void Caterpillar_RiseAndLunge(ActorF2 *o) {
     o->moveFlags |= 4;
     switch (o->act[2]) {
@@ -283,7 +272,7 @@ void Caterpillar_RiseAndLunge(ActorF2 *o) {
         o->contactFlags |= 1;
         break;
     case 1:
-        o->noHitTimer = 0xFF;
+        o->noHitTimer = NO_HIT_FOREVER;
         Actor_AdvanceMotionTracks(o, 1.0f);
         if (--o->timer0 <= 0) {
             o->act[2]++;
@@ -292,7 +281,7 @@ void Caterpillar_RiseAndLunge(ActorF2 *o) {
         }
         break;
     case 2:
-        o->noHitTimer = 0xFF;
+        o->noHitTimer = NO_HIT_FOREVER;
         Actor_AdvanceMotionTracks(o, 1.0f);
         if (o->unk1F1 & 0x40) {
             o->unkD82 = 0;
@@ -305,7 +294,7 @@ void Caterpillar_RiseAndLunge(ActorF2 *o) {
                 Enemy_SwitchTargetToAttacker(o, o->unkC41);
                 break;
             case 1:
-                o->noHitTimer = 0xFF;
+                o->noHitTimer = NO_HIT_FOREVER;
                 o->act[0] = CATERPILLAR_ACT_DIE;
                 o->act[1] = 0;
                 o->act[2] = 0xFF;
@@ -318,7 +307,7 @@ void Caterpillar_RiseAndLunge(ActorF2 *o) {
                 o->act[1] = 4;
                 o->act[2] = 0xFF;
                 o->act[3] = 0;
-                o->noHitTimer = 0xFF;
+                o->noHitTimer = NO_HIT_FOREVER;
                 Enemy_SwitchTargetToAttacker(o, o->unkC41);
                 break;
             default:
@@ -330,16 +319,16 @@ void Caterpillar_RiseAndLunge(ActorF2 *o) {
         }
         break;
     case 3:
-        o->noHitTimer = 0xFF;
+        o->noHitTimer = NO_HIT_FOREVER;
         Actor_AdvanceMotionTracks(o, 1.0f);
-        if (o->motionTracks >= 22.0f) {
+        if (o->motionFrame >= 22.0f) {
             o->act[2]++;
             o->timer0 = 30 / gFrameStep;
             or_primary_motion_track_flags_82(o);
             Caterpillar_SetMotion(o, 3, 0, 12.0f, 20.0f);
             if (o->def == 0) {
                 o->contactFlags = 0;
-                Sound_StartFromBank(o, 0x92, 1);
+                Attack_StartFromList(o, 0x92, 1);
             }
         }
         break;

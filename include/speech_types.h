@@ -25,7 +25,7 @@ typedef struct {
 
 typedef struct {
     u8 unk0[0xA8];
-    u16 unkA8;          /* 0xA8: (the speech playing on channel 0) its unk60 */
+    u16 unkA8;          /* 0xA8: (the speech playing on channel 0) its talkEntry */
     u16 unkAA;          /* 0xAA: (channel 1) */
     u8 unkAC[0xB4 - 0xAC];
     DrawObjFull *lastSpeaker; /* 0xB4: the last to talk to us */
@@ -34,9 +34,11 @@ typedef struct {
     s32 pickedByKind[8]; /* 0xC4: per kind */
     s32 unkE4[0x20];    /* 0xE4 */
     u8 unk164[4];
-    u32 said[0x10];     /* 0x168: a bit per talk entry: said this frame */
-    s32 since[0x200];   /* 0x1A8: per talk entry, frames it has been said for */
+    u32 timerRunning[16]; /* 0x168: a bit per script timer: it runs (the same words as gTimerRunningBits) */
+    s32 timerFrames[512]; /* 0x1A8: per script timer, the frames it has run (the same words as gTimerFrames) */
 } TalkWork;
+
+extern s16 gSpeechQueued[2];    /* per channel, how many speeches wait in its queue */
 
 /* The speeches being said (16 of 0x98 bytes, D_00718B40), and per channel which are heard
    (D_00718AC0: [0] the one playing). */

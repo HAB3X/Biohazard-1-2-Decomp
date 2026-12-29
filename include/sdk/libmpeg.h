@@ -1,7 +1,6 @@
 /* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
    libraries/sony shares.
-   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md. */
 /* libmpeg (Sony runtime 2.8.0): the public stream handle and the decoder state it points at. */
 #ifndef DW4_SONY_LIBMPEG_H
 #define DW4_SONY_LIBMPEG_H
@@ -110,8 +109,8 @@ typedef struct {
 
 /* The pictures one picture structure (frame, top field, bottom field) works with. */
 typedef struct {
-    _sceMpegPicture *ref_image;
-    _sceMpegPicture *prev_image;
+    _sceMpegPicture *ref_image;            /* the kept picture before it: what "forward" motion reads */
+    _sceMpegPicture *newest_image;         /* the newest kept picture: what "backward" motion reads */
     _sceMpegPicture *decode;
     _sceMpegPicture *image;
 } _sceMpegPictureSlot;

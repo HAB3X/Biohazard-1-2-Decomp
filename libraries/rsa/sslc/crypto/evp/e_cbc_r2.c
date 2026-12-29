@@ -12,8 +12,7 @@
    - block chaining (CBC): each block is mixed with the scrambled block before it.
    - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
      calls.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 /* crypto/evp/e_cbc_r2.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -91,9 +90,7 @@ void rc2_cbc_cipher();
    block chained to the one before. The working record says which way.
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_r2.c rc2_cbc_cipher
 void rc2_cbc_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;

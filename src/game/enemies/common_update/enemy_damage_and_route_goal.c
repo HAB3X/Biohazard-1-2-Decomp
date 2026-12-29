@@ -1,9 +1,6 @@
 /* BOTH GAMES | game > enemies > common update > enemy_damage_and_route_goal.c */
 /* What every enemy shares: taking damage, setting its target from one number, finding its way along a route or
-   straight to its target, finding the door its route of rooms leads through, and starting its set's timer.
-
-   Games: Both games.
-   Versions: Japanese. */
+   straight to its target, finding the door its route of rooms leads through, and starting its set's timer. */
 
 #include "common.h"
 #include "thing.h"
@@ -40,12 +37,9 @@ s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *
    the machine that runs it decides. Only the machine that runs it adds to its knock-down count.
 
    You see the enemy flinch, fall or die by what it answers.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in enemy_hit_damage_f2.c, which also tells the other players of the kill.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in enemy_hit_damage_f2.c, which also tells the other players of the
+   kill. */
 s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim) {
     s32 r = 0;
     s32 dead = 0;
@@ -79,11 +73,7 @@ s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim) {
 /* Makes a player or NPC the enemy's target from one number: a number of 128 or more is an NPC (the number less 128,
    0 to 9), a smaller one a player (0 to 3).
 
-   Runs when a message or script names an enemy's target.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Runs when a message or script names an enemy's target. */
 void Enemy_SetTargetById(Thing *t, u8 who) {
     t->targetIndex = who & ~0x80;
     if (who & 0x80) {
@@ -103,12 +93,8 @@ void Enemy_SetTargetById(Thing *t, u8 who) {
    units of the point it walks to, it picks the next one and sends it too, except for an enemy a script moves.
 
    Runs every frame an enemy walks a route; you see it walk from point to point. Distances are game units.
-   Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, in enemy_route_goal_f2.c.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   How the games differ: File 2 has its own, in enemy_route_goal_f2.c. */
 void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group) {
     s32 g;
     f32 dx;
@@ -120,7 +106,7 @@ void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group) {
         g = group;
     }
     if (restart == 0) {
-        t->nextNode = flGetHierarchySI(t->pos, g);
+        t->nextNode = Nav_NearestNodeInGroup(t->pos, g);
         t->node = t->nextNode;
         t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, t->node, 0, g, t->rot[1]);
         if (t->nextNode != 0xFF) {
@@ -155,13 +141,9 @@ void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group) {
    - on a route: once within 50 units of the point it walks to, plan on.
 
    You see the enemy come straight at you, or go round a wall. Distances are game units.
-   Name: worked out from what it does.
 
    How the games differ: File 1 sends each new route point to the other players; File 2 does not. In File 2 walls with
-   one more mark (0x800 in the collision data) do not block type 45, a File 2 zombie kind.
-
-   Games: Both games.
-   Versions: Japanese. */
+   one more mark (0x800 in the collision data) do not block type 45, a File 2 zombie kind. */
 void Enemy_UpdateChaseGoal(Thing *t, s32 restart) {
     s32 hit;
     f32 from[3];
@@ -291,11 +273,7 @@ s32 Char_FindPosePlace(u8 id, DrawObjFull *o, Vec3 *out, s32 *frame, s32 flag);
    Code note (match:): the #pragma lines around it build it with the settings the original used (optimising level 4, for
    small size); any other setting adds one machine instruction. The game plays the same.
 
-   Called when an enemy walking a route of rooms reaches its way out; you see it head for the door.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   Called when an enemy walking a route of rooms reaches its way out; you see it head for the door. */
 s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos) {
     EnemySet *rec = &gEnemySets[o->character];
     s8 *ring;
@@ -335,11 +313,7 @@ s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos)
    enemy type (gSetTimerByDifficulty).
 
    Runs when an enemy set starts waiting; the timer decides when its enemies come back. The timer counts down by one
-   every 5 seconds of play.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
+   every 5 seconds of play. */
 void Enemy_StartSetTimerByDifficulty(Thing *t, u8 kind) {
     u8 r = random_number(1) & 7;
 

@@ -2,8 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDFD38.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_NAME_ENTRY_set_object.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDFD38.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "http/m2c.h"
 
@@ -22,9 +21,7 @@ s32 OBJ_dup(s32);
 /* Sets which part of a name an entry is. Out: 1, or 0 with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
-   X509_NAME_ENTRY_create_by_OBJ.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   X509_NAME_ENTRY_create_by_OBJ. */
 // src: PES6 src/overlays/https/func_00BDFD38.c func_00BDFD38
 s32 X509_NAME_ENTRY_set_object(void *entry, s32 object) {
     s32 copy;

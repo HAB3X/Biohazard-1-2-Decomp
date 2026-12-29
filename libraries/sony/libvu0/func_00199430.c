@@ -3,8 +3,7 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libusbkb/copy_scratchpad_render_vectors.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "http/types_5.h"
 
 extern s32 sceVu0UnitMatrix(void *);
@@ -14,12 +13,10 @@ extern void sceVu0TransMatrix(void *, void *, s32);
 extern void sceVu0InversMatrix(void *, void *);
 
 /* Builds a camera matrix: the grid of 16 numbers that turns positions in the world into positions as the camera sees
-   them. No C file calls it; it sits in this folder only because the donor kept it beside the keyboard files.
+   them. Nothing in the game calls it.
    In: `m`, the matrix to fill; `pos`, where the camera is; `look`, the direction it looks in; `up`, which way is up
    (each a row of four numbers). Name: from Monster Hunter's symbol table (the donor's name for it,
-   copy_scratchpad_render_vectors, is dropped); the body is Sony's libvu0 function.
-   Games: Both games.
-   Versions: Japanese. */
+   copy_scratchpad_render_vectors, is dropped); the body is Sony's libvu0 function. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/copy_scratchpad_render_vectors.c copy_scratchpad_render_vectors
 void sceVu0CameraMatrix(int m, int pos, int look, int up) {
     /* The matrix's four rows are three pieces of working memory that sit one after another, so together they form

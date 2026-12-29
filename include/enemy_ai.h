@@ -18,7 +18,7 @@
 /* The giant spider's own state past what Enemy names, from 0xD00 (File 2: 0xD18): the surface it clings to, as the
    bee's, then the heights it may climb between. */
 typedef struct {
-    u8 pad0[VER(0xD00, 0xD18)];
+    u8 pad0[ENM_VER(0xD00, 0xD18)];
     Vec3 refVec;            /* 0xD00: the normal of the surface it clings to */
     Vec3 contact;           /* 0xD0C: where it touches that surface */
     f32 alignQuat[4];       /* 0xD18: its alignment to the surface */
@@ -30,7 +30,7 @@ typedef struct {
 /* The queen leech's own state past what Enemy names, from 0xCD8 (File 2: 0xCF0): the height of the floor under it, the
    sound it is about to make, and the timers its steps keep. */
 typedef struct {
-    u8 pad0[VER(0xCD8, 0xCF0)];
+    u8 pad0[ENM_VER(0xCD8, 0xCF0)];
     f32 floorHeight;        /* 0xCD8 */
     u8 padCDC[0xCE8 - 0xCDC];
     s32 soundId;            /* 0xCE8: the sound to play when soundTimer runs out */
@@ -64,11 +64,6 @@ typedef struct {
     s16 x, z;
 } EffectOffset;
 extern EffectOffset D_006FB8E0[];   /* where the death effects go, around the enemy */
-typedef struct {
-    s16 hp;
-    u8 pad2[0x60 - 2];
-} SetHealth;
-extern SetHealth D_0071A04C[];      /* per enemy set: its health, kept for the room */
 void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 se, s32 unused);
 void set_push_wall(s8 kind, DrawObjFull **actor);
 u8 Enemy_FindFirstPlayerInPlay(Thing *t);
@@ -87,7 +82,7 @@ void Effect_SpawnSurfaceEffectOnFloor(f32 *pos, f32 *scale, s32 kind);
 s32 Enemy_TickEverySecond(Thing *t);
 f32 Enemy_GetPlayerDistance(Thing *t, s8 p);
 s32 Char2_IsInMotion41(DrawObjFull *o);
-s32 Char_ClassifyByteBCD(DrawObjFull *o);
+s32 Char_GetAimHeightLevel(DrawObjFull *o);
 void *Enemy_FindAttacker(Thing *t);
 void Player_CountHit(DrawObjFull *o);
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
@@ -140,7 +135,7 @@ void Zombie_ShowBiteEffect(Thing *t);
 s32 Licker_PickResponseAction(Thing *t);
 void Licker_SetStepTimers(Thing *t);
 
-s32 Zombie_HasFinishedActionFourMotion(Thing *t);
+s32 Zombie_IsNearlyUp(Thing *t);
 
 
 /* What the room's enemy sets trigger */
@@ -176,12 +171,12 @@ s32 Enemy_IsPointWithinRange(f32 *a, f32 *b, f32 dist);
 /* What every enemy does each frame */
 void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target);
 void Enemy_DecayKnockDown(Thing *t);
-void Enemy_AddToHittableList(Thing *t);
+void Enemy_AddToPushList(Thing *t);
 void Enemy_SendChangedMessage(Thing *t, s32 code);
 void Char_RotatedDisplacement(DrawObjFull *o);
 s32 SeveredArms_TakeHit(Thing *t, s32 a);
 
-/* The giant bee (type 0x6C) */
+/* The giant bee (type 6) */
 s16 GiantBee_GetYawToPoint(Thing *t, f32 *target);
 void GiantBee_StartAction(Thing *t, s32 act, s32 step);
 void GiantBee_PlayMotion(Thing *t, s32 motion, f32 start);
@@ -203,7 +198,7 @@ void GiantBee_PlayMotionNoBlend(Thing *t, s32 motion, f32 start);
 s32 Enemy_PickTarget(Thing *t, s32 range);
 s16 S16_ClampAbs(s16 v, s16 limit);
 
-/* The giant spider (type 0x6D) */
+/* The giant spider (type 7) */
 void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start);
 void GiantSpider_StartAction(Thing *t, s32 act, s32 step);
 void GiantSpider_PlayWalkOrStandMotion(Thing *t, s8 mode);

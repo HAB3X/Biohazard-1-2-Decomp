@@ -1,9 +1,6 @@
 /* FILE 1 ONLY | game > enemies > caterpillar > caterpillar_f1.c */
 /* The giant caterpillar (enemy type 10), File 1: its update each frame, setting it up, gliding to the pose another
-   player's machine sent, and the reset before each new move.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   player's machine sent, and the reset before each new move. */
 
 #include "common.h"
 #include "thing.h"
@@ -36,16 +33,12 @@ void Caterpillar_TellOthersOfAction(Thing *t);
 
    Steps: clear this frame's marks; remember where it was; measure how far its target is; while it moves about or
    crawls, update how interested it is in each player; take a hit that landed; run its action; let its animation move
-   it; let players' shots find it; tell the other players what changed.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   it; let players' shots find it; tell the other players what changed. */
 void Caterpillar_Update(Thing *t) {
-    /* This frame's marks: its move switches (MOVE_NO_HITS, 4: "nothing can hit it" for this frame's move switches,
+    /* This frame's marks: its move switches (MOVE_NOT_PUSHED, 4: "nobody pushes it" for this frame's move switches,
        and 0x10, whose use is not known yet), its no-hit timer cleared, its animation moves it, nothing to tell, and
        players and partners may aim at it. */
-    t->moveFlags = MOVE_NO_HITS | 0x10;
+    t->moveFlags = MOVE_NOT_PUSHED | 0x10;
     t->noHitTimer = 0;
     t->skipRootMotion = 0;
     t->tellOthers = 0;
@@ -69,15 +62,15 @@ void Caterpillar_Update(Thing *t) {
     if (t->hitPending != 0) {
         Caterpillar_TakeHit(t);
     }
-    /* Run its action (the table of actions in step_tables_f1.c, D_006D7470). */
-    D_006D7470[t->act[0]](t);
+    /* Run its action (the table of actions in step_tables_f1.c, gCaterpillarActions). */
+    gCaterpillarActions[t->act[0]](t);
     /* Move it by its animation, unless the action moved it itself; then clear the move at 0xC0. */
     if (t->skipRootMotion == 0) {
         Enemy_MoveByMotion(t);
     } else {
         memset((u8 *)t + 0xC0, 0, 0xC);
     }
-    Enemy_AddToHittableList(t); /* players' shots and blows can find it this frame */
+    Enemy_AddToPushList(t); /* players' shots and blows can find it this frame */
     Caterpillar_TellOthersOfAction(t);
 }
 
@@ -86,13 +79,9 @@ void Caterpillar_Update(Thing *t) {
 
    When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing. The message that sent the
    pose left in the caterpillar's record where to end (slideEnd), the whole move and turn to cover (slideStep,
-   slideTurn), and the action and timers to take at the end.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   slideTurn), and the action and timers to take at the end. */
 void Caterpillar_GlideToSentPose(Thing *t) {
-    t->moveFlags = MOVE_NO_WALLS | MOVE_NO_HITS;
+    t->moveFlags = MOVE_NO_WALLS | MOVE_NOT_PUSHED;
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
@@ -118,7 +107,7 @@ void Caterpillar_GlideToSentPose(Thing *t) {
             t->act[1] = t->slideAct[1];
             t->act[2] = t->slideAct[2];
             t->act[3] = t->slideAct[3];
-            *(s16 *)t->unkC = t->slideTimer0;
+            t->timer0 = t->slideTimer0;
             t->timer1 = t->slideTimer1;
         }
         break;
@@ -136,11 +125,7 @@ void Caterpillar_GlideToSentPose(Thing *t) {
    one with a hiding place hangs there above the floor in action 6, waiting to drop in, with its drop delay (the
    set's start delay in seconds) and the floor's height below it, playing motion 0xE. It is drawn while it hangs:
    "hidden" is the set's word for a caterpillar that drops in, not "out of sight". Then it is drawn with a shadow, aim
-   and partners skip it, and it gets its health, its hit sphere and its collision sphere.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   and partners skip it, and it gets its health, its hit sphere and its collision sphere. */
 void Caterpillar_Init(Thing *t) {
     u8 kind;
 
@@ -152,7 +137,7 @@ void Caterpillar_Init(Thing *t) {
         t->act[3] = 0;
         t->visible = 0; /* not drawn */
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        t->hitShape = D_0023A840[1]; /* the second of its two hit shapes (a table in the game's data): none */
+        t->hitShape = gCaterpillarHitShapes[1]; /* the second of its two hit shapes: none */
         return;
     }
     /* Set up already: start moving once its set is let loose. */
@@ -202,36 +187,32 @@ void Caterpillar_Init(Thing *t) {
     for (gCaterpillarLoop = 0; gCaterpillarLoop < ((u8 *)t->anims)[1]; gCaterpillarLoop++) {
         t->motionTracks[gCaterpillarLoop].keepMotion = 0;
     }
-    /* No shadow shape, one hit sphere (radius 30 game units, 20 up: the first of its two hit shapes, D_0023A840), and
-       its collision sphere (radius 30: from the game's table of collision spheres, D_006F4CA8), kept at 0xC70 and as
-       this and last frame's sphere. */
+    /* No shadow shape, one hit sphere (radius 30 game units, 20 up: the first of its two hit shapes,
+       gCaterpillarHitShapes), and its collision sphere (radius 30: from the game's table of collision spheres,
+       gCaterpillarSpheres), kept at 0xC70 and as this and last frame's sphere. */
     t->shadowDef = NULL;
-    t->hitShape = D_0023A840[0];
-    *(Vec4f *)&t->postureQuat = **D_006F4CA8[0];
-    *(Vec4f *)t->sphere = *(Vec4f *)&t->postureQuat;
+    t->hitShape = gCaterpillarHitShapes[0];
+    *(Vec4f *)&t->bodySphere = **gCaterpillarSpheres[0];
+    *(Vec4f *)t->sphere = *(Vec4f *)&t->bodySphere;
     *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
     /* What it collides with. */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
-    t->unk551 = 0;
+    t->aimBone = 0;
     t->lookBone = 0;
 }
 
 /* Ends the caterpillar's current move and picks the next (Caterpillar_ChooseMoveStep). It may look for targets again
    (its "busy" mark cleared), and its hit sphere and collision sphere go back to their first values (the first of its
-   hit shapes and the first collision sphere from the game's tables, D_0023A840 and D_006F4CA8).
+   hit shapes and the first collision sphere from the game's tables, gCaterpillarHitShapes and gCaterpillarSpheres).
 
-   When the game runs it: whenever one of its moves ends. In: t, the caterpillar. Out: nothing.
-
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
+   When the game runs it: whenever one of its moves ends. In: t, the caterpillar. Out: nothing. */
 void Caterpillar_ChooseNext(Thing *t) {
     t->unkCE6 = 0;
     Caterpillar_ChooseMoveStep(t);
     t->shadowDef = NULL;
-    t->hitShape = D_0023A840[0];
-    t->postureQuat = **D_006F4CA8[0];
-    t->quat = t->postureQuat;
-    t->prevQuat = t->quat;
+    t->hitShape = gCaterpillarHitShapes[0];
+    t->bodySphere = **gCaterpillarSpheres[0];
+    t->sphereVec = t->bodySphere;
+    t->prevSphereVec = t->sphereVec;
 }

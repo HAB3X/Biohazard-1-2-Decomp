@@ -51,10 +51,10 @@ typedef struct {
     f32 v[2];
 } TwoFrames;
 
-/* A light, as far as its power and reach. */
+/* A light, as far as its falloff and reach. */
 typedef struct {
     u8 unk0[0x30];
-    f32 power;          /* 0x30 */
+    f32 falloff;        /* 0x30: 0 is off */
     f32 reach;          /* 0x34 */
 } FadeLight;
 
@@ -98,7 +98,7 @@ void flSetRenderState();
 s32 Sprite2D_DrawTexRectScreen();
 u8 resolve_resource_byte_id_table32(u8 id);
 s32 Effect_Free();
-void Sound_StartFromBank();
+void Attack_StartFromList();
 s32 Light_FreeSlot();
 s32 func_0068E550();
 s32 Task_Free();

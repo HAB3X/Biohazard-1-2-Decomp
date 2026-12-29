@@ -1,11 +1,9 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libcdvd > cdvd000.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libcdvd/cdvd000.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names. The donor file's
+   other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md. */
 
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
@@ -37,9 +35,7 @@ extern CdCallback sceCdCbfunc;
 
 /* Ends the program: hands the quit number (0 when all went well) on to the console's own Exit. The game's standard
    start-up and shut-down code (the C library) calls it when the program quits. In: `a0`, the quit number.
-   Name: from Syphon Filter's decomp ("Thunk" there is a small go-between function).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp ("Thunk" there is a small go-between function). */
 // src: SYPHON src/CW_PS2Support/gcc_wrapper_2.c Newlib_SysExit_Thunk
 void Newlib_SysExit_Thunk(int a0) {
     Exit(a0);
@@ -50,9 +46,7 @@ int dpcmp(double a, double b);
 
 /* Says whether two numbers with fractions differ. The game's code calls it for each "not equal" test on such numbers
    in their larger 8-byte form; dpcmp, the comparing routine, does the work. Out: 1 when they differ, 0 when equal.
-   Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: Sony's, from Capcom Fighting Evolution's symbol list. */
 // src: CVX src/ps2/veronica/prog/gcc_wrapper.c _dpfne
 int _dpfne(double a, double b) {
     return dpcmp(a, b) != 0;
@@ -63,9 +57,7 @@ int _dpfne(double a, double b) {
    another command has finished. This is the moment the game can know its data has arrived from the disc.
    In: `reason`, the number of the command that finished.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   Runs every time a disc command ends.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs every time a disc command ends. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_cd_callback
 void _sceCd_cd_callback(void *reason)  {
     /* Step 1. Note which command finished. */
@@ -103,9 +95,7 @@ void scePrintf(const char *format, ...);
    "disc finished" function. Doing that from a job, and not from the code that runs the moment the disc unit
    reports in (which must be quick), lets the game's function take its time.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   Runs from sceCdInitEeCB until the disc library shuts down; it wakes each time a disc command ends.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs from sceCdInitEeCB until the disc library shuts down; it wakes each time a disc command ends. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_cbLoop
 void _sceCd_cbLoop(void *arg) {
     void *gp;
@@ -146,9 +136,7 @@ void _sceCd_cbLoop(void *arg) {
    In: `cb_prio`, the job's priority (which job the processor runs first; a lower number goes first); `stack_addr`,
    `stack_size`, memory for the job's working notes, in bytes. Out: 1 when the job was started, 0 when only its
    priority was changed.
-   Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdInitEeCB
 int sceCdInitEeCB(int cb_prio, void *stack_addr, int stack_size) {
     int ret = 1;
@@ -179,9 +167,7 @@ int sceCdInitEeCB(int cb_prio, void *stack_addr, int stack_size) {
    seeks, short commands, and a third kind), each made free (count 1, at most 1), and one that the helper job sleeps
    on, made taken (count 0).
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   Runs at the first disc command.
-   Games: Both games.
-   Versions: Japanese. */
+   Runs at the first disc command. */
 // src: DW4 src/sony/libcdvd/cdvd000.c cmd_sem_init
 void cmd_sem_init(void)  {
     struct SemaParam sema;
@@ -199,11 +185,9 @@ void cmd_sem_init(void)  {
     }
 }
 
-/* Shuts the disc library down: ends the helper job and deletes its four locks. sceCdInit calls it (seen in the
-   disassembly; no C caller yet), so the library starts from a clean state when the game sets the drive up.
-   Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+/* Shuts the disc library down: ends the helper job and deletes its four locks. sceCdInit calls it when
+   asked to shut the library down (mode 5).
+   Name: Sony's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/sony/libcdvd/cdvd000.c cdvd_exit
 void cdvd_exit(void)  {
     int enabled;
@@ -232,9 +216,7 @@ void _sceCd_Poff_Intr(void *packet, void *arg);
 /* Registers the disc library's power-button function with the link to the second processor (which sees the button),
    so the game can be told when the player presses the console's power button. Out: 1.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   No caller found in the C code.
-   Games: Both games.
-   Versions: Japanese. */
+   sceCdInit calls it at start-up, and sceCdPOffCallback when that has not been done. */
 // src: DW4 src/sony/libcdvd/cdvd000.c PowerOffCB
 int PowerOffCB(void)  {
     int enabled;
@@ -258,9 +240,7 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer);
    reads any file.
    In: `fp`, where to put the answer; `name`, the file's path. Out: 1 when found, 0 when not. It looks on the disc's
    first layer.
-   Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games.
-   Versions: Japanese. */
+   Name: Sony's, from Capcom Fighting Evolution's symbol list. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdSearchFile
 int sceCdSearchFile(sceCdlFILE *fp, const char *name)  {
     return sceCdLayerSearchFile(fp, name, 0);
@@ -272,9 +252,7 @@ int _sceCd_ncmd_prechk(int cmd);
    head to a place on the disc). Out: the drive's answer (2 is ready, 6 is not ready), or 0 when the request could not
    be sent.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   sceCdRead, sceCdSeek and sceCdStandby ask it before each command; a 6 makes them refuse.
-   Games: Both games.
-   Versions: Japanese. */
+   sceCdRead, sceCdSeek and sceCdStandby ask it before each command; a 6 makes them refuse. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdNcmdDiskReady
 int sceCdNcmdDiskReady(void)  {
     int ret;
@@ -301,9 +279,7 @@ extern char D_002191D8[];
    its data has arrived.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
    In: `mode`, 0 to wait, anything else to check. Out: when waiting, 0. When checking, 1 while the drive is still busy
-   and 0 when it has finished.
-   Games: Both games.
-   Versions: Japanese. */
+   and 0 when it has finished. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdSync
 int sceCdSync(int mode)  {
     /* Waiting form: look every 4,000 millionths of a second (4 milliseconds) until both the "a finish is being
@@ -331,9 +307,7 @@ extern char D_002191E8[];
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
    In: `mode`, 0 to wait, anything else to check. Out: when waiting, 0. When checking, non-zero while the command is
    still running. _sceCd_scmd_prechk calls it before each short command (a quick request to the drive, such as
-   reading its clock), and so do sceCdDiskReady_old and sceCdInit.
-   Games: Both games.
-   Versions: Japanese. */
+   reading its clock), and so do sceCdDiskReady_old and sceCdInit. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdSyncS
 int sceCdSyncS(int mode)  {
     /* Waiting form: look every 4,000 millionths of a second (4 milliseconds) until the request to the second
@@ -355,9 +329,7 @@ int sceCdSyncS(int mode)  {
    place on the disc; codes 0x8001 to 0x8004) or for the line of short commands (0x8011 to 0x8014).
    In: `cmd`, the code; `result`, where to put the part (0 for an unknown code). Out: 1.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   No caller found in the C code.
-   Games: Both games.
-   Versions: Japanese. */
+   No caller found in the C code. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCdSC
 int _sceCdSC(int cmd, int *result)  {
     *result = cmd == 0x8001 ? _sceCd_ncmd_semid

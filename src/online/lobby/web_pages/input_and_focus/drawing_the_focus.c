@@ -1,9 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > input and focus > drawing_the_focus.c */
 /* NETWK.BIN: the marker on the web page item the player has picked (the item with the focus: the one a press of the
    confirm button acts on). Page_DrawFocus is where to start: an image button is marked by its own skin picture (a
-   picture piece the browser keeps for each button shape), anything else by a frame that blinks.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   picture piece the browser keeps for each button shape), anything else by a frame that blinks. */
 #include "common.h"
 #include "web_pages.h"
 #include "capcom/browser.h"
@@ -17,10 +15,7 @@
    Name: from Monster Hunter 2's decomp.
 
    How the games differ: File 1 swaps between the bright and the dark colour as the cursor's glow goes up and down, so
-   the marker blinks; File 2 draws it, always bright, only while the glow is above 0.
-
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   the marker blinks; File 2 draws it, always bright, only while the glow is above 0. */
 // src: MH2 src/lobby/browser_draw.c Page_DrawFocus (mh2-decomp, CC0): the piece's switch and the calls
 void Page_DrawFocus(BrowserObj *cursor) {
     BrowserObj *item;

@@ -21,16 +21,14 @@ void construct_positioned_dual_pool_transient(Thing *t, f32 *pos);
 s8 Char_ChangeHealthIfOurs(DrawObjFull *o, s32 delta, s32 mode);
 extern f32 kNineTenths;
 extern u8 D_006D6E60[];
-void set_head_node_height_by_mode(DrawObjFull *o, u8 mode);
+void Char_SetChestHeightByMode(DrawObjFull *o, u8 mode);
 extern u8 D_006D6ED0[];
 
 extern u8 D_0023A888[8];
 
 void Effect_Spawn41AtActor(DrawObjFull *o);
 
-extern u8 D_006D6E40[];
 
-extern u8 D_00718F30[];
 
 void Actor_ClearTrackRestartMarks(Actor *o);
 

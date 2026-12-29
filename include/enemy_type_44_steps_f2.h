@@ -27,7 +27,7 @@ s16 S16_ClampAbs(s16 v, s16 lim);
 void Enemy_UpdateChaseGoal();
 s16 Enemy44_GetTurnTo();
 s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
-s32 func_0070F8F0();
+s32 Enemy44_ArePartsFree();
 void Enemy44_ChooseStep();
 void Enemy44_StartTrackMotion(DrawObjFull *o, s32 motion, u16 track, f32 start);
 void Enemy44_ChooseNextStep();

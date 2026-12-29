@@ -1,4 +1,4 @@
-/* BOTH GAMES | include > screen_widgets_f2_decls.h */
+/* FILE 2 ONLY | include > screen_widgets_f2_decls.h */
 #ifndef SCREEN_WIDGETS_F2_DECLS_H
 #define SCREEN_WIDGETS_F2_DECLS_H
 
@@ -17,7 +17,7 @@ extern NetMenuPos D_005E8BA8[];
 extern s32 f2_D_005F94A8[];
 extern u8 *D_005DC3AC[];
 void func_005CDE80(NetWidget *o);
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
+void draw_lobby_text(s32 x, s32 y, s8 layer, void *s);
 void ui_draw_set_color(s16);
 void ui_draw_set_size(s32);
 void create_modal_for_tagged_text();

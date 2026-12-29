@@ -52,9 +52,9 @@ typedef struct {
    from the map screen, but the item, file and map pages all use it. It holds two sets of pictures with the same
    kinds of member:
    - 0x00: the small pictures (the item icons, or the map's rooms), 16 colours each;
-   - 0x8C: the large pictures of the files page, 256 colours each (members starting `file`).
+   - 0x94: the large pictures of the files page, 256 colours each (members starting `file`).
    Each set has its pixels, its colour tables ("cluts") and two lists of drawing commands ("packets"), used on
-   alternate frames, that send them to the graphics chip. Between the two sets (0x48 to 0x8C) is the sprite being
+   alternate frames, that send them to the graphics chip. Between the two sets (0x48 to 0x94) is the sprite being
    drawn and the map file's floor and room lists.
    Every file reads gMapScreen through this one type. */
 typedef struct {

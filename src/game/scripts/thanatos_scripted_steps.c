@@ -1,8 +1,5 @@
 /* BOTH GAMES | game > scripts > thanatos_scripted_steps.c */
-/* Thanatos while the room's script runs it: deciding to turn on a player.
-
-   Games: Both games.
-   Versions: Japanese. */
+/* Thanatos while the room's script runs it: deciding to turn on a player. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,11 +33,7 @@
      own order (the list at 0xBB6) and takes the first one the test answers 1 for (-1 is skipped), who becomes its
      target. This loop reads the answer correctly.
 
-   Name: worked out from what it does.
-   How the games differ: File 2 uses its own copies of the two tests (func_006DE5A0 and Enemy_CanTargetPlayerF2).
-
-   Games: Both games.
-   Versions: Japanese. */
+   How the games differ: File 2 uses its own copies of the two tests (func_006DE5A0 and Enemy_CanTargetPlayerF2). */
 s32 Thanatos_ScriptedTryRetarget(Thing *t) {
     s8 r;
     s32 k;

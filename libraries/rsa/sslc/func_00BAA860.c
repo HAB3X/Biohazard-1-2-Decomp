@@ -12,8 +12,7 @@
      vouches for it.
    - control function, command: the one function of a channel or look-up that takes every other request, picked by a
      command number.
-   Longer explanations: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Longer explanations: libraries/README.md. */
 
 #include "nethttp/sslc/err.h"
 
@@ -39,9 +38,7 @@ extern int add_cert_dir(BY_DIR *ctx, char *dir, int type);
    kind `argl`. Out: 1, or 0 on failure (or for another command).
    Name: from Monster Hunter 1's symbols (the library's own name).
    Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
-   shows on screen.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   shows on screen. */
 // src: PES6 src/overlays/https/func_00BAA860.c func_00BAA860
 int dir_ctrl(X509_LOOKUP *ctx, int cmd, char *argp, long argl, char **retp) {
     int ret = 0;

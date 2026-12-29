@@ -4,10 +4,9 @@
    from typing romaji to registering words.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/ime_nm.c; MH1's names stay, in the symbol lists too.
-   Build: every finished function here compiles to the game's bytes; the draft under NON_MATCHING do not yet.
+   Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 #include "capcom/types_4.h"
 
@@ -84,11 +83,9 @@ int getkbuflen();
 void getkbuf();
 void clear_allrtime();
 void clear_rtime();
-int get_maxtime();
 void shift_temp();
 void update_nowtmp();
 void update_nowpage();
-int update_entid_rtime();
 int max_rtime();
 u8 *end_page();
 void shiftpage();
@@ -170,7 +167,6 @@ void kh_mergesort();
 KH *raw_kouho();
 KH *kh_endof();
 void kh_append_init();
-int kh_merge_getone();
 int exist_kouho();
 int kh_length();
 int kh_count();
@@ -301,6 +297,8 @@ void getallwd(u8 *ent, int a, int b, int *cnt, int *pos, int buf, int tag);
 
 u8 *ins_wds(u8 *p, u8 *rt, int len, int total);
 
+/* match: dic_learn itself takes an int code (imeh_2.c); declared so here, kh_learn's code comes out one instruction
+   short. */
 int dic_learn(u64 id, u16 code, u64 *list, int n);
 
 void clear_rtime(u8 *ent);
@@ -373,10 +371,6 @@ int set_entid_tab(int a, int b, int c, int rt);
 
 int get_entid_tab(unsigned long id, int *b, int *c, int *rt);
 
-int get_maxtime(int *ids, int n);
-
-int update_entid_rtime(int *ids, int n, int rt);
-
 int free_entid_tab(unsigned int id);
 
 void clear_entid_tmpall(int pg);
@@ -426,9 +420,7 @@ int tmp_snssyn();
    (slots), and a small number worked out from the reading picks the slot to search. Each slot's entries are kept in
    order. The engine runs it during a conversion. In: `key`, `len`, the reading; `r`, where to put what was found.
    Out: 1 when found, 0 when not.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00243E80
 int tmp_getsyn(u8 *key, int len, SRCH *r) {
     NODE *n;
@@ -610,14 +602,12 @@ void *srch_pword(u8 *key, int n, int *hit);
 /* Finds which ending the typed kana start with, in the engine's built-in table of endings (pword: small words like
    "wa" or "ni" and verb endings). Each entry is 4 bytes: its word kind (noun, verb and so on, as a number), which
    spelling of that kind it is (a verb's past or plain ending, say), where its kana are in the list of ending kana
-   (pluswd), and a link to a longer ending that starts the same way.
+   (pluswd), and how many entries back the next ending to try sits (0: none).
    The table is grouped by first kana; each group is searched from its last entry to its first. It runs while the
    player turns typed kana into kanji: henkan (the conversion) calls it through fl_check. In: `key`, `n`, the typed
    kana and how many; `hit`, where to put how many kana were compared at most. Out: the entry; 0 when none fits; -1
    when the kana ran out part-way and the game converts as the player types (HENKAN_AS_TYPED: more kana may come).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 void *srch_pword(u8 *key, int n, int *hit) {
     int best = 1;
     u8 *p;
@@ -705,7 +695,6 @@ KH *raw_kouho(int pos, int len, int mode);
 
 void kh_mergesort(int pos, KL *list);
 
-int kh_merge_getone(KL *list);
 
 void kh_append_init(int pos, KH *k);
 
@@ -825,9 +814,7 @@ int syn_2to3(int n);
    hchar_addbsmem uses it each time the player converts.
    (A clause is one chunk of a sentence that is converted as a unit: a word with its endings.) MH1's name: "ins" is
    insert, "bsmem" a clause record. In: `list`, the list; `n`, the clause. Out: the list's first entry.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 static BS *ins_bsmem(BS *list, BS *n)
 {
     BS *cur;
@@ -860,9 +847,7 @@ static BS *ins_bsmem(BS *list, BS *n)
    length. Out: 0 when the first clause is a real one (nothing to join); the joined length when the walk reached
    `end`; the joined length plus the next clause's length when the walk stopped at a real clause before `end` (that
    clause is swallowed too); -1 when a place has no clause length yet.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 int concat_bslen(int pos, int end)
 {
     int n;
@@ -894,9 +879,7 @@ int concat_bslen(int pos, int end)
    endings) and keeps the answer with that kana, so pword_list (which lists the endings found) can use it later. Kana
    already looked up are skipped. It is the first step of henkan, the conversion of typed kana into kanji, so it runs
    each time the player converts. It stops early when the search says more kana must be typed first.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 void fl_check(int pos, int end)
 {
     void *found;
@@ -936,9 +919,7 @@ void fl_check(int pos, int end)
    every shorter length.
    Code note: the sizes of some working values and the order the dictionary's answers are listed in are chosen only so
    the code rebuilds the game's exact bytes; the game works the same.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c ch_check
 int ch_check(int pos, int end) {
     HCHAR *h;
@@ -1114,9 +1095,7 @@ loop:
 /* Files every clause of a list with one place in the typed text (hchar[i].bs), keeping that place's list in order of
    length, longest first. bs_check runs it once for each word found at the place. In: `i`, the place; `n`, the
    clauses.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 void hchar_addbsmem(s32 i, BS *n) {
     BS *head = hchar[i].bs;
 
@@ -1136,9 +1115,7 @@ int muhenkan(int pos, int end);
    found there, and one from the text left as it is. In: `pos`, the place; `end`, where the text ends. Out: 1 when the
    list is built; 0 when it had to be thrown away because the endings after a word are not known yet (more typing
    needed); -1 when memory ran out.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c bs_check
 int bs_check(int pos, int end)
 {
@@ -1205,9 +1182,7 @@ int bs_check(int pos, int end)
    below) is given when the other clause's grammar class suits the joining word's form. In: `a`, the joining word's
    form (0 to 8); `b`, the other clause's grammar class; `c`, its form, or 0xFF for none; `base`, the score so far;
    `extra`, an amount added only with a bonus. Out: `base` with no bonus, otherwise base + bonus + extra.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c setu_match
 int setu_match(a, b, c, base, extra)
 int a;
@@ -1282,13 +1257,10 @@ int extra;
 }
 
 /* Adds a word to the typing engine's user dictionary, or updates the entry when its reading is already there. It runs
-   when the typing engine is asked to add a word (api_touroku, requests 30 and 31,
-   which the game never sends). In: `w`,
-   the word and its reading. Out: 3 when stored; -3 when no dictionary is open; -6 when it was opened read-only (open
-   mode 0x8000: it can be read but not changed); -5 when the dictionary page has no room left.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   when the typing engine is asked to add a word (api_touroku, request 30, which the game never sends).
+   In: `w`, the word and its reading. Out: 3 when stored; -3 when no dictionary is open; -6 when it was opened read-only
+   (open mode 0x8000: it can be read but not changed); -5 when the dictionary page has no room left.
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c dic_touroku
 int dic_touroku(WD *w)
 {
@@ -1362,9 +1334,7 @@ int dic_touroku(WD *w)
    the character, or half of it, with marks in its upper part: `kind` (how the character is drawn, such as plain or
    highlighted) and a width mark. In: `out`, where to write; `c`, the character; `kind`.
    Out: how many codes were written.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 int setmean(u16 *out, u16 c, int kind) {
     u16 k;
 
@@ -1401,16 +1371,13 @@ int setmean(u16 *out, u16 c, int kind) {
     return 2;
 }
 
-/* Moves an entry of the short-term word list (the words the player picked lately) out of a page that is about to be
-   reused, into free space in the current page, and makes the list's index point at the new copy. The engine runs it
-   while it makes room in the list. In: `off`, the entry's place (its page number times 4,096 plus its place in the
-   page).
-   It runs when the engine learns a confirmed word (dic_learn) and needs room.
+/* Moves an entry of the short-term word list (the words the player picked lately) into the current page, unless it is
+   there already, and makes the list's index point at the new copy, so that it is kept longest. dic_learn runs it each
+   time the player picks a word of the list again. In: `off`, the entry's place (its page number times 4,096 plus its
+   place in the page).
    Code note: the order of the steps that work out the page number is chosen only so the code rebuilds the game's
    exact bytes; the game works the same.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c shift_temp
 void shift_temp(s32 off)
 {
@@ -1454,9 +1421,7 @@ int ask_jis2sjis(u16 c);
    number from 0 to 0xFF; a JIS or Shift-JIS character takes two.) It runs as the typed kana are turned into text
    (trans_roman, api_Rstrconv, meantosjis). In: `c`, the JIS number.
    Out: the Shift-JIS code, or 0 when `c` is outside the table.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 int ask_jis2sjis(u16 c)
 {
     int w;
@@ -1503,9 +1468,7 @@ int ask_jis2sjis(u16 c)
 /* Teaches the dictionary from a clause the player has just confirmed, so that the same choice comes first next time.
    It runs when the player confirms a word (wd_learn). In: `pos`, `len`, where the clause is in the typed text; `kh`,
    the choice made; `list`, the other clauses that were on offer.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c kh_learn
 void kh_learn(int pos, int len, KH *kh, BS *list)
 {
@@ -1565,9 +1528,7 @@ void kh_learn(int pos, int len, KH *kh, BS *list)
    caller waits for more typing; 0 when nothing fits.
    Code note: it is written in C's oldest style only so the code rebuilds the game's exact bytes; the game works the
    same.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c tmp_snssyn
 int tmp_snssyn(key, len, r)
 u8 *key;
@@ -1631,9 +1592,7 @@ SRCH *r;
    half-width (3: the narrow forms), full-width (4: the square forms), the keys as typed in full-width letters (5) or
    as plain letters (6). The typing screen uses it for the "show it another way" keys. In: `out`, where to write the
    text (in the game's Shift-JIS code, with a 0 byte at the end); `start`, `cnt`, which kana; `mode`.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c trans_roman
 void trans_roman(u8 *out, int start, int cnt, int mode) {
     KANA *kana;
@@ -1758,9 +1717,7 @@ void trans_roman(u8 *out, int start, int cnt, int mode) {
    time the typed line is redrawn (kouho_makedisp). In: `pos`, `n`, the
    stretch; `buf`, where to write; `flag`, 1 to highlight the character under the cursor, 0 not to. Out: how many codes
    were written. Drawing kinds handed to setmean: 4 for typed text, 8 for the highlighted character.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c roman_makedisp
 int roman_makedisp(int pos, int n, u16 *buf, int flag)
 {
@@ -1835,9 +1792,7 @@ u8 *getrda1(u16 *a, u16 *b);
    of an entry is the kind: 1 to 5, the five vowels a, i, u, e, o (kind - 1 picks the kana within a row); 6 to 9,
    signs and digits (6 and 7 are the two voicing marks), which become their full-width forms when typed first; 0xA
    and 0xB, letters that can take a voicing mark (0xB the round one too); 0xC, "n"; 0xD to 0xF, other consonants.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c to_roman
 int to_roman(u16 *src, int n, u16 *out, int *cnt)
 {
@@ -1965,9 +1920,7 @@ got:
    the kana are only the start of a longer word); 0 when nothing fits.
    Code note: it is written in C's oldest style, with the "found" step after the retry step, only so the code rebuilds
    the game's exact bytes; the game works the same.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c main_snssyn
 int main_snssyn(key, len, r)
 u8 *key;
@@ -2052,9 +2005,7 @@ SRCH *r;
    of endings. In: `pos`, the place; `end`, where the text ends; `cls`, `form`, the word kind and spelling of what comes
    before (0 for nothing). Out: a list of chains, each with its total length and word kind; 0 for none; -1 (a mark, not
    a real list) when more typing is needed to decide.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c pword_list
 PWM *pword_list(int pos, int end, int cls, int form) {
     PWM *n;
@@ -2161,9 +2112,7 @@ PWM *pword_list(int pos, int end, int cls, int form) {
    clause at the cursor longer or shorter (HENKAN_FIRST_LEN).
    In: `start`, `end`, the stretch of typed text; `mode`, how to convert (the HENKAN_ values in ime_types.h); `pref`,
    the given length of the first clause (-1 for none).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 main/ime/ime_nm.c henkan
 void henkan(int start, int end, int mode, int pref) {
     int pos;

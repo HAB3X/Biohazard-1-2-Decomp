@@ -1,13 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > not identified > func_002B66A0_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B66A0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 1 only. Versions: Japanese. */
-char * Libc_Strcpy__as_strcpy(char *d, const char *s) __asm__("strcpy");
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md. */
+char * strcpy(char *d, const char *s);
 extern char D_00267F48[]; /* the copy of the text being cut */
 extern char *D_00267F40;  /* where the next part starts; 0 when the text is used up */
 extern char D_00223440[]; /* the text "\"": a closing double quote ends a quoted part */
@@ -18,9 +15,7 @@ char *strchr(const char *s, int c);
    _SearchEntry's callers). It works on its own copy of the text, so the caller's text is left as it was. In:
    `str`, the text on the first call and 0 after that; `delim`, the separators. Out: the next part, or 0 when there are
    no more.
-   Name: from Syphon Filter's decomp.
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from Syphon Filter's decomp. */
 // src: SYPHON src/lib/func_002B66A0.c _strtok
 char *_strtok(char *str, char *delim) {
     /* Code note: the jumps (goto) keep the steps in the game's order; only this form rebuilds the original. */
@@ -28,7 +23,7 @@ char *_strtok(char *str, char *delim) {
     char *e;
     /* Step 1. A new text: copy it in and start at its beginning. Otherwise carry on where the last call stopped. */
     if (str) {
-        Libc_Strcpy__as_strcpy(D_00267F48, str);
+        strcpy(D_00267F48, str);
         str = D_00267F48;
         if (str) goto have;
     }

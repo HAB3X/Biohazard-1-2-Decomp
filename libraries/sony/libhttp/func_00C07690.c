@@ -3,8 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    sceHTTPCloneURI: a deep copy of a parsed address; null when any string cannot be copied.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C07690.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00C07798 sceHTTPFreeURI
@@ -17,9 +16,7 @@ extern char *sceHTTPLibStrsave(const char *s);
 /* Makes a full, separate copy of a web address that has been split into its parts (scheme, host, path and so on).
    sceHTTPSetOption calls it when the game sets a connection's address. In: `src`, the address. Out: the copy, or 0
    when there is no memory or nothing to copy.
-   Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: Sony's, from Monster Hunter's symbol list. */
 // src: PES6 src/overlays/https/func_00C07690.c func_00C07690
 HttpAddress *sceHTTPCloneURI(const HttpAddress *src) {
     HttpAddress *dst;

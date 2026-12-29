@@ -1,9 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > effects > effects.c */
-/* Effects: choosing their model and colour, the splashes a character makes in water, and the steps some of them share.
-   */
+/* Effects: choosing their model and colour, and the steps some of them share. */
 
 #include "common.h"
+#include "effect_switches.h"
 #include "options.h"
 #include "object.h"
 #include "effect.h"
@@ -48,12 +48,8 @@ typedef struct {
     EffectPart *parts[16];
 } EffectPartTab;
 
-          /* 0x18 */
-
-/* What the splash effect keeps between frames. */
-
 extern u8 Effect_DrawQueuedPart[];
-extern SplashBone D_006D8220[];
+extern SplashBone gSplashBones[];
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Effect_UpdateSimple(Obj250L *p);
 void attenuate_spatial_sound_and_request(s32 a, s32 b, u8 c, s32 d, s32 e, s32 f, u8 g);
@@ -79,14 +75,14 @@ void Effect_SetTint(Obj250L *p, f32 r, f32 g, f32 b) {
     if (p != NULL) {
         tab = (EffectPartTab *)p->partIds;
         p->flags |= 0x40;
-        FIELD(p, f32, 0x208) = r;
-        FIELD(p, f32, 0x20C) = g;
-        FIELD(p, f32, 0x210) = b;
-        FIELD(p, f32, 0x214) = 1.0f;
+        p->tint[0] = r;
+        p->tint[1] = g;
+        p->tint[2] = b;
+        p->tint[3] = 1.0f;
         for (i = 0; i < p->nparts; i++) {
             e = tab->parts[i];
             if (e != NULL) {
-                e->unk4 |= 0x40;
+                e->unk4 |= EFFECT_PART_TINTED;
                 e->colour[0] = r;
                 e->colour[1] = g;
                 e->colour[2] = b;
@@ -96,23 +92,23 @@ void Effect_SetTint(Obj250L *p, f32 r, f32 g, f32 b) {
     }
 }
 
-/* Gives effect e the default colour and size from the global colour table, then sets flag 0x100.
-   Both games. */
+/* Gives effect e the room's colour and how solid it is (gWorldState.effectTint), and lets that last value fade its
+   parts. */
 void Effect_SetDefaultTint(Obj250L *e) {
     Effect_SetTint(e, gWorldState.effectTint[0], gWorldState.effectTint[1],
         gWorldState.effectTint[2]);
-    e->scale = gWorldState.effectTint[3];
-    e->unk23E |= 0x100;
+    e->fadeLevel = gWorldState.effectTint[3];
+    e->placeFlags |= EFFECT_PLACE_FADE;
 }
 
 /* Sets an effect's kind and its variant (-1: a random one of the kind's).
    Both games. */
 void Effect_SelectVariant(Obj250L *p, u16 id, s16 variant) {
-    s8 *counts = D_00363BB0;
-    u8 *first = D_003639B0;
+    s8 *counts = gEffectVariantCounts;
+    u8 *first = gEffectFirstDefinition;
 
     p->id = id;
-    p->unk23A = Effect_FindModelIndex((s16)id);
+    p->modelIndex = Effect_FindModelIndex((s16)id);
     if (variant == -1) {
         variant = counts[id];
         if (variant > 0) {
@@ -132,8 +128,8 @@ void Effect_FindDefinition(s32 unused, void **out, s32 n) {
     out[1] = part;
 }
 
-/* In scenario 0x18, makes three of effect 0x21 that follow a player, each a different joint.
-   File 1 only. */
+/* In scenario 0x18, makes three of effect 0x21 that follow a player, each on a different joint; they start over at
+   their end, so they stay. File 1 only. */
 void Effect_SpawnPlayerFollowers(DrawObjFull *player) {
     void *def[2];
     void *d0;
@@ -163,14 +159,14 @@ void Effect_SpawnPlayerFollowers(DrawObjFull *player) {
         p->flags = 0x1AB93;
         Effect_InitParts(p, d0, d1, -1);
         p->unk5 = i;
-        p->unk1FF = 0;
+        p->endMode = EFFECT_END_LOOP;
     }
 }
 
 /* Shows effect p while its bit in the global effect mask is set, and hides it otherwise.
    Both games. */
 void Effect_ShowFromMask(Obj250L *p) {
-    if (D_003AEF6C[0] & (1 << p->unk30)) {
+    if (gShownEffectMask[0] & (1 << p->unk30)) {
         p->visible = 1; /* drawn */
     } else {
         p->visible = 0; /* not drawn */
@@ -210,7 +206,7 @@ void Effect_UpdateParts(Obj250L *e) {
         id = tab->ids[i];
         part = tab->parts[i];
         e->unkF4[i] = Eff_SampleChildTrack(e, (ChildTrackPart *)part, id,
-                e->unk23E);
+                e->placeFlags);
     }
     e->timer2 += 2;
     e->timer1 -= 2;
@@ -219,8 +215,8 @@ void Effect_UpdateParts(Obj250L *e) {
     }
 }
 
-/* Samples every type-11 channel of a piece's track list at the effect's frame as 1 - value / 16 into scale.
-   Both games. */
+/* Reads how solid each material of an effect's part is this frame, so that the part can fade. Eff_SampleChildTrack
+   calls it for each part. */
 void Eff_SamplePieceChannels(Obj250L *e, PieceScalePart *st) {
     PieceTrackSets *sets = e->unk1F4;
     PieceTrackSetB *b;
@@ -278,6 +274,7 @@ void Eff_StepFacingParts(Obj250L *e) {
     l1 = flvecCalcLength((f32 *)e->unkC0);
     l2 = flvecCalcLength(&v.x);
     len = l2 * l1;
+    /* @bug: with a length of 0 the angle is used without a value. */
     if (len != 0.0f) {
         raw = 0.5f + 65536.0f * flArcCos(flvecInnerProduct(&v.x, (f32 *)e->unkC0) / len) / D_00239D30;
         ang = (u16)raw;

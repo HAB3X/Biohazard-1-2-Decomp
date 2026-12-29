@@ -5,8 +5,7 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imek.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   The words these comments use are explained in libraries/README.md. */
 #include "capcom/types_4.h"
 
 typedef long long s64;
@@ -28,9 +27,7 @@ CH *alloc_chmem();
 /* Works out how much room a word's text takes in the dictionary, where every character is stored in two bytes (see
    setkbuf). In: `p`, the text in the game's Shift-JIS code, where a Latin letter or a half-width kana takes one byte
    and a kanji or a full-width kana two. Out: the size in bytes.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002440E0
 int setkbuflen(u8 *p) {
     int n;
@@ -50,9 +47,7 @@ int setkbuflen(u8 *p) {
 /* Stores a word's text the dictionary's way, when the engine learns a word: a two-byte character (a kanji or a
    full-width kana) is copied as it is; a one-byte character (a letter or a half-width kana) gets 0xFF in front, so
    every character takes two bytes. In: `src`, the text in the game's Shift-JIS code; `dst`, where to write.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00244150
 void setkbuf(u8 *src, u8 *dst) {
     while (*src != 0) {
@@ -74,9 +69,7 @@ void setkbuf(u8 *src, u8 *dst) {
    Shift-JIS code. The text ends at the entry's end or at a byte below 0x39: no stored character starts that low, so
    such a byte is the start of the next word. In: `p`, the stored text; `end`, the entry's end. Out: the length in
    bytes.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002441E0
 int getkbuflen(u8 *p, u8 *end) {
     int n;
@@ -96,9 +89,7 @@ int getkbuflen(u8 *p, u8 *end) {
 /* Turns a word's text from the dictionary back into the game's Shift-JIS code, to show it as a candidate: it drops the
    0xFF put in front of each one-byte character (see setkbuf) and puts a 0 byte at the end. In: `dst`, where to write;
    `src`, the stored text; `end`, the entry's end.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00244240
 void getkbuf(u8 *dst, u8 *src, u8 *end) {
     while (src < end && *src >= 0x39) {
@@ -118,9 +109,7 @@ void getkbuf(u8 *dst, u8 *src, u8 *end) {
 
 /* Says whether a byte starts a two-byte character in the game's Shift-JIS code (a kanji, a full-width kana or a
    full-width sign; MH1's name says kanji). Those start with 0x80 to 0x9F or 0xE0 to 0xFC. Out: 1 when it does.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 int iskanji(u8 c) {
     if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFC)) {
         return 1;
@@ -130,9 +119,7 @@ int iskanji(u8 c) {
 
 /* Empties what the engine knows about each of the 80 typed kana (hchar: the words, clauses and candidates found at
    each one), without giving their lists' memory back. into_editing runs it each time a new text begins.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x002442F0
 void init_hchar(void) {
     HCHAR *h;
@@ -146,9 +133,7 @@ void init_hchar(void) {
    (x10 among them, its use not known yet). The parts that note look-ups get -1 ("not looked up yet"): the endings
    found there, how far they reach, the partial length, and x19 (its use not known yet). init_hchar runs it for each
    kana.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00244350
 void clear_hchar(HCHAR *h) {
     h->endings = -1;
@@ -167,9 +152,7 @@ void clear_hchar(HCHAR *h) {
 /* Gives back the memory of the lists kept for a stretch of the typed kana, when that text is converted again or
    cleared. In: `from`, `to`, the stretch; `keep`, 1 to keep the words found there, 0 to drop them too (see
    free_hchar_one).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00244390
 void free_hchar(int from, int to, int keep) {
     HCHAR *h;
@@ -183,9 +166,7 @@ void free_hchar(int from, int to, int keep) {
 
 /* Gives back the memory of one typed kana's clauses and candidates. In: `h`, the kana's record; `keep`, 0 to drop the
    words found there too and mark it "not looked up yet" (-1), so the next conversion looks it up again.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 // src: MH1 0x00244420
 void free_hchar_one(HCHAR *h, int keep) {
     if (keep == 0) {
@@ -215,9 +196,7 @@ void free_hchar_one(HCHAR *h, int keep) {
 /* Works out how long a stand-in clause (one no word fits, left as typed: muhenkan is Japanese for "no conversion")
    starting at `start` should be: up to the next kana that can begin a clause, or to `end`. In: `start`, `end`, where
    it starts and where the typed text ends. Out: the length.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 s32 muhenkan(s32 start, s32 end) {
     s32 i;
 
@@ -231,9 +210,7 @@ s32 muhenkan(s32 start, s32 end) {
 
 /* Adds a list of words (CH records) to the end of the words already found at one typed kana. MH1's name: "hchar" is
    the per-kana record, "chmem" a word record. In: `i`, the kana's place in the typed text; `c`, the words.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 void hchar_addchmem(s32 i, CH *c) {
     CH **p = (CH **)&hchar[i].ch;
 
@@ -247,9 +224,7 @@ void hchar_addchmem(s32 i, CH *c) {
    one typed kana. It has no dictionary number (id -1). It also sets that kana's "partial" length (HCHAR.partial) to one
    more than the word's. In: `pos`, the kana's place; `len`, the word's length; `kind`, its word kind (CLS_NUMBER for
    digits, CLS_PLAIN for letters and the like, CLS_SYMBOL for a symbol, CLS_KANJI for converted text ending in a kanji).
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 void add_dummy_chmem(s32 pos, s32 len, u8 kind) {
     CH *c;
 
@@ -268,9 +243,7 @@ void add_dummy_chmem(s32 pos, s32 len, u8 kind) {
 /* Makes the list of words for a dictionary entry just found: one word record (CH) for each grammar class the entry's
    words have. In: `pos`, the typed kana's place; `r`, what the dictionary look-up found (SYNR). Out: the first record;
    when memory runs out the list stops early, and is 0 when not even one record could be made.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 CH *make_chmem(s32 pos, SYNR *r) {
     s16 len = r->len;
     u64 id = r->id;
@@ -308,9 +281,7 @@ CH *make_chmem(s32 pos, SYNR *r) {
    class and form; `next_cls`, the following clause's class; `rank`, the score so far. Out: the score, raised by 3, 10
    or 15 (0xA and 0xF below) for pairs that go well together. The numbers are the dictionary's own classes; nothing in
    the game or in MH1 names them.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 int ktu_match(u8 cls, u8 form, u8 next_cls, int rank) {
     if (cls == 0xD && form == 0) {
         if (next_cls > 0 && next_cls < 0x18) {
@@ -337,9 +308,7 @@ int ktu_match(u8 cls, u8 form, u8 next_cls, int rank) {
    the first clause's class; `b`, the next one's; `x`, the score so far. Out: the score, raised by 3, 5, 15 or 20 (0xF
    and 0x14 below) for pairs that go well together; two numbers in a row (CLS_NUMBER) get 15. The numbers are the
    dictionary's own classes; nothing in the game or in MH1 names them.
-   Name: ACCESS's, from Monster Hunter's symbol list.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Name: ACCESS's, from Monster Hunter's symbol list. */
 s32 syn_match(u8 a, u8 b, s32 x) {
     if (a >= 0x14 && a < 0x19) {
         if (b >= 0x14 && b < 0x19) {

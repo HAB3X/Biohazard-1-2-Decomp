@@ -2,8 +2,7 @@
 /* FILE 2 ONLY | libraries > unidentified > nh9_a_f2.c */
 /* The sound driver (Sdr): asking the sound processor for its state.
    From Marvel vs. Capcom 2's decomp (g-guthrie/mvc2-ps2-decomp, used with the author's permission): src/nh9_a.c.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 typedef unsigned char u8;
 typedef int s32;
 
@@ -22,9 +21,7 @@ void signal_semaphore_from_interrupt(void);
    question; `arg`, its value. Out: 0 when sent, -9 when it could not be sent. The request goes through
    sceSifCallRpc, Sony's way of asking the second processor to do something ("remote procedure call"), in mode 1:
    without waiting.
-   Name: from the game's own text ("SdrGetStateSend: Error: Rpc faild.").
-   Games: File 2 only.
-   Versions: Japanese. */
+   Name: from the game's own text ("SdrGetStateSend: Error: Rpc faild."). */
 // src: MVC2 src/nh9_a.c func_004238A0
 s32 SdrGetStateSend(s32 command, s32 arg) {
     /* Wait for the lock (only one request at a time), put the value in the request area and send it; when the answer

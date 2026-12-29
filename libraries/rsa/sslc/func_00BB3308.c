@@ -4,8 +4,8 @@
    in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
    certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB3308.c.
-   Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go. Other words: libraries/README.md.
-   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+   Words: LHASH: SSL-C's hash table, which grows and shrinks as entries come and go. Other words:
+   libraries/README.md. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/common_global.h"
@@ -18,9 +18,7 @@ extern char D_0071C188[];
 
 /* Frees the library's tables of error texts.
    Name: from Monster Hunter 1's symbols (the same library).
-   Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by SSL_library_cleanup.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
+   Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by SSL_library_cleanup. */
 // src: PES6 src/overlays/https/func_00BB3308.c func_00BB3308
 void ERR_free_strings(void) {
     s32 strings;

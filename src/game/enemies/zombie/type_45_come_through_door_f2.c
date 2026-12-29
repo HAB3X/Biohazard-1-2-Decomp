@@ -15,10 +15,7 @@
     *(Vec3 *)t->pos = *(Vec3 *)t->standPos
 
 /* Comes into the room through its door, or at the place the room has for it.
-   Runs as entry 2 of the table that dispatch_step_5E7790 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 2 of the table that dispatch_step_5E7790 reads. */
 void Enemy45_ComeThroughDoor(Thing *t) {
     u8 kind;
     u8 room;
@@ -37,7 +34,7 @@ void Enemy45_ComeThroughDoor(Thing *t) {
         t->visible = 0;
         t->castsShadow = 0;
         Enemy45_GoOnWithMotion(t, 0, 0);
-        place = door = D_0071A054[t->set].v;
+        place = door = gEnemySets[t->set].place;
         if (read_zone_link_endpoint(door, &kind, &room, &bit) == 0) {
             return;
         }
@@ -114,7 +111,7 @@ void Enemy45_ComeThroughDoor(Thing *t) {
         t->castsShadow = 1;
         Enemy45_GoOnWithMotion(t, 1, 0);
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
-        Switch_SetUpFromZone((s32)t, D_0071A054[t->set].v);
+        Switch_SetUpFromZone((s32)t, gEnemySets[t->set].place);
         break;
     case 2:
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
@@ -131,7 +128,7 @@ void Enemy45_ComeThroughDoor(Thing *t) {
         break;
     case 4:
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
-        switch (Switch_GetStatus(D_0071A054[t->set].v)) {
+        switch (Switch_GetStatus(gEnemySets[t->set].place)) {
         case 1:
         case 6:
             t->act[2] = 1;
@@ -167,7 +164,7 @@ void Enemy45_ComeThroughDoor(Thing *t) {
         break;
     case 8:
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
-        switch (Switch_GetStatus(D_0071A054[t->set].v)) {
+        switch (Switch_GetStatus(gEnemySets[t->set].place)) {
         case 1:
         case 6:
             t->act[2] = 1;

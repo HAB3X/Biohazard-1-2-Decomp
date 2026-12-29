@@ -16,10 +16,7 @@ static inline s32 EvFlag_IsSet(s32 n) {
 
 /* Updates enemies of types 11 and 14, which cannot be hurt: one motion runs on, a random one of eight is mixed in and
    out.
-   Runs as entries 8 and 11 of the table that Placement_CreateRoomEnemies reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entries 8 and 11 of the table that Placement_CreateRoomEnemies reads. */
 void Enemy11_Update(ActorF2 *o) {
     StartFrames start = D_00249C78;
     IdleMotions idle = D_00249C80;
@@ -46,7 +43,7 @@ void Enemy11_Update(ActorF2 *o) {
         Char_StartMotionOnTrack((DrawObjFull *)o, motion.byVariant[o->unk4], 0, 0, (f32)(u32)start.byVariant[o->unk4]);
         Char_StartMotionOnTrack((DrawObjFull *)o, idle.any[random_number(1) & 7], 0, 1, 0.0f);
         o->unkC5C = 0.001f;
-        o->unkC58 = 1.0f - o->unkC5C;
+        o->prevTargetDist = 1.0f - o->unkC5C;
         Actor_BlendTracks((DrawObjFull *)o, 0, o->moveScale, 0.0f);
         Actor_SetTrackRestartMarks(o);
         break;
@@ -54,26 +51,23 @@ void Enemy11_Update(ActorF2 *o) {
         Actor_AdvanceTrackAndEvaluate((DrawObjFull *)o, 0, o->moveScale, 0);
         if (Actor_AdvanceTrackAndEvaluate((DrawObjFull *)o, 0, o->moveScale, 1)) {
             Char_StartMotionOnTrack((DrawObjFull *)o, idle.any[random_number(1) & 7], 0, 1, 0.0f);
-            Actor_BlendTracks((DrawObjFull *)o, 0, o->unkC58, 1.0f - o->unkC58);
+            Actor_BlendTracks((DrawObjFull *)o, 0, o->prevTargetDist, 1.0f - o->prevTargetDist);
             break;
         }
-        o->unkC58 -= o->unkC5C;
-        if (o->unkC58 > 1.0f) {
+        o->prevTargetDist -= o->unkC5C;
+        if (o->prevTargetDist > 1.0f) {
             o->unkC5C *= -1.0f;
         }
-        if (o->unkC58 < 0.0f) {
+        if (o->prevTargetDist < 0.0f) {
             o->unkC5C *= -1.0f;
         }
-        Actor_BlendTracks((DrawObjFull *)o, 0, o->unkC58, 1.0f - o->unkC58);
+        Actor_BlendTracks((DrawObjFull *)o, 0, o->prevTargetDist, 1.0f - o->prevTargetDist);
         break;
     }
 }
 
-/* Updates Thanatos: his target, hits, step and parts, how he moves, and his breath every half second.
-   Runs as entry 28 of the table that Placement_CreateRoomEnemies reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Updates Thanatos: his target, hits, step and parts, how he moves, and his breath every second.
+   Runs as entry 28 of the table that Placement_CreateRoomEnemies reads. */
 void Thanatos_Update(ActorF2 *o) {
     BreathWait *w = (BreathWait *)o;
 
@@ -81,26 +75,26 @@ void Thanatos_Update(ActorF2 *o) {
         Thanatos_UpdateScripted(o);
         return;
     }
-    if (o->room != D_0071A052[o->set].v) {
+    if (o->room != gEnemySets[o->set].room) {
         o->act[0] = 10;
     }
-    D_0024B264 = o->target;
+    gThanatosTarget = o->target;
     count_frames_in_same_cell(o);
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
     *(Turn4 *)o->prevRot = *(Turn4 *)o->rot;
     o->moveFlags = 0x10;
-    o->unkC54 = 0;
+    o->tellOthers = 0;
     o->enemyFlags &= ~0x201;
     o->noHitTimer = 0;
     o->noFloor = 0;
-    o->unkC9E = 0;
+    o->skipRootMotion = 0;
     D_0024B250 = 0;
     o->rootMove[0] = o->rootMove[1] = o->rootMove[2] = 0.0f;
-    if ((D_0024B264 = o->target) != NULL) {
-        o->targetDist = Enemy_GetPlayerDistance((Thing *)o, (s8)D_0024B264->kind);
+    if ((gThanatosTarget = o->target) != NULL) {
+        o->targetDist = Enemy_GetPlayerDistance((Thing *)o, (s8)gThanatosTarget->kind);
     }
     if (o->act[0] != 3 && o->act[0] != 4 && o->act[0] != 10) {
-        Enemy_UpdatePlayerInterest((Thing *)o, o->unkBE4, o->unkCA8, o->unkBE8, 0);
+        Enemy_UpdatePlayerInterest((Thing *)o, o->sightRange, o->sightAngle, o->senseRange, 0);
     }
     if (o->act[0] != 0 && o->act[0] != 4 && (u8)o->hitPending != 0) {
         Thanatos_TakeHit(o);
@@ -115,7 +109,7 @@ void Thanatos_Update(ActorF2 *o) {
     Enemy_DecayKnockDown(o);
     D_0074C830[o->act[0]](o);
     Thanatos_ShowModelParts(o);
-    if (o->unkC9E == 0) {
+    if (o->skipRootMotion == 0) {
         if (D_0024B250 != 0) {
             Actor_MoveByMotionStep(o);
         } else {
@@ -131,21 +125,18 @@ void Thanatos_Update(ActorF2 *o) {
         }
     }
     Thanatos_TurnHeadToTarget(o, 0);
-    Enemy_AddToHittableList(o);
+    Enemy_AddToPushList(o);
     if (o->act[0] != 0 && o->act[0] != 10 && Enemy_IsSetInOtherRoom(o) != 0) {
         Thanatos_Hide(o);
         return;
     }
-    o->unkBCC = o->unkC54;
-    Enemy_SendChangedMessage(o, (s8)o->unkC54);
+    o->params[8] = o->tellOthers;
+    Enemy_SendChangedMessage(o, (s8)o->tellOthers);
 }
 
 /* Enemy type 48 comes to between 50 and 100 units above the floor and drifts ahead, spinning at one speed and then at
    another, until its flag is set.
-   Runs as entry 0 of the table that Enemy_UpdateTouchSounds reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 0 of the table that Enemy_UpdateTouchSounds reads. */
 void Enemy48_StepSpinAndDrift(ActorF2 *o) {
     Vec3 way;
 
@@ -156,10 +147,10 @@ void Enemy48_StepSpinAndDrift(ActorF2 *o) {
         o->timer1 = 0;
         if (100.0f + o->floorY < o->pos[1]) {
             o->act[2]++;
-            o->unkD0 = -8.0f;
+            o->accel[1] = -8.0f;
         } else if (!(50.0f + o->floorY <= o->pos[1])) {
             o->act[2]++;
-            o->unkD0 = 8.0f;
+            o->accel[1] = 8.0f;
         } else {
             o->act[2] += 2;
         }
@@ -168,7 +159,7 @@ void Enemy48_StepSpinAndDrift(ActorF2 *o) {
         break;
     case 1:
         Actor_AdvanceMotionTracks(o, 1.0f);
-        o->pos[1] += o->unkD0;
+        o->pos[1] += o->accel[1];
         if (!(100.0f + o->floorY < o->pos[1]) && 50.0f + o->floorY <= o->pos[1]) {
             o->act[2]++;
         }
@@ -200,10 +191,7 @@ void Enemy48_StepSpinAndDrift(ActorF2 *o) {
 
 /* Lunges at the nearer one of two spots, faces its target there as far as the place allows, and grabs whom it touches
    on the way.
-   Runs as entry 3 of the table that func_0058C570 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 3 of the table that Enemy16_RunAttackAction reads. */
 void Enemy16_StepLungeToBank(ActorF2 *o) {
     TurnLimits lim;
     f32 x0;
@@ -233,13 +221,13 @@ void Enemy16_StepLungeToBank(ActorF2 *o) {
             break;
         }
         Char_StartMotionIfNew((DrawObjFull *)o, 10, 0.0f);
-        o->unkB36 = 0;
+        o->grabAnswer = 0;
         o->contactFlags &= ~1;
-        Sound_StartFromBank(o, 0x3C, 1);
-        ((u8 *)&o->unkBB8)[3] = 0;
+        Attack_StartFromList(o, 0x3C, 1);
+        o->unkBBB = 0;
         break;
     case 1:
-        if (50.0f == o->motionTracks) {
+        if (50.0f == o->motionFrame) {
             lim = D_002497B0;
             who = o->target;
             o->pos[0] += o->unkD18;
@@ -259,26 +247,24 @@ void Enemy16_StepLungeToBank(ActorF2 *o) {
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->contactFlags |= 1;
             if (o->hp > 0) {
-                func_0058D5F0(o, 1, 2);
+                Enemy16_SetAction(o, 1, 2);
             } else {
-                func_0058D5F0(o, 3, 1);
+                Enemy16_SetAction(o, 3, 1);
             }
             break;
         }
-        if (o->unkB36 == 1 && Enemy_TakeCachedTarget(o) != 0) {
+        if (o->grabAnswer == 1 && Enemy_TakeCachedTarget(o) != 0) {
             o->enemyFlags |= 0x2000;
-            func_0058D5F0(o, 2, 4);
+            Enemy16_SetAction(o, 2, 4);
         }
         break;
     }
 }
 
-/* Sets how long the step that has just begun takes, by chance within limits of its own for each, and chooses which way
+/* Sets how long the step that has just begun takes, or for a jump how far it goes (150 to 199 units), by chance within
+   limits of its own for each, and chooses which way
    to turn.
-   Runs when Enemy18_Init, Enemy18_Update, Enemy_ChangeAction and 2 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs when Enemy18_Init, Enemy18_Update, Enemy_ChangeAction and 2 more call it. */
 void Enemy18_SetStepTimer(ActorF2 *o) {
     o->timer1 = 0;
     o->timer0 = 0;
@@ -333,10 +319,7 @@ void Enemy18_SetStepTimer(ActorF2 *o) {
 }
 
 /* Waits out of sight until its set is let out, then jumps in the way it faces, lands and goes on.
-   Runs as entry 5 of the table that AlphaHunter_RunHiddenActionF2 reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Runs as entry 5 of the table that AlphaHunter_RunHiddenActionF2 reads. */
 void AlphaHunter_StepJumpIn(ActorF2 *o) {
     o->moveFlags = 5;
     o->noFloor = 1;
@@ -349,7 +332,7 @@ void AlphaHunter_StepJumpIn(ActorF2 *o) {
         AlphaHunter_SetMotion((ActorD *)o, 4, 22.0f);
         break;
     case 1:
-        o->unkC9E = 1;
+        o->skipRootMotion = 1;
         o->visible = 0;
         if (gEnemySetsReleased[o->set].v != 0) {
             o->act[2]++;
@@ -359,11 +342,11 @@ void AlphaHunter_StepJumpIn(ActorF2 *o) {
         Actor_AdvanceMotionTracks(o, 0.0f);
         break;
     case 2:
-        o->unkC9E = 1;
+        o->skipRootMotion = 1;
         if (--o->timer1 <= 0) {
             o->act[2]++;
-            *(Vec3 *)&o->unkCC = D_0071CE68;
-            flvecRotY(&o->unkCC, D_002492E0 * (f32)(s32)(u16)o->rot[1] / 65536.0f);
+            *(Vec3 *)o->accel = D_0071CE68;
+            flvecRotY(o->accel, kTwoPi * (f32)(s32)(u16)o->rot[1] / 65536.0f);
             if (!EvFlag_IsSet(((u8 *)o)[0xC59])) {
                 EvFlag_PutAsOurs(((u8 *)o)[0xBC9], 1);
             }
@@ -375,8 +358,8 @@ void AlphaHunter_StepJumpIn(ActorF2 *o) {
             o->act[2]++;
         }
     case 4:
-        Vec3_Add(o->pos, o->pos, &o->unkCC);
-        o->unkD0 += D_002492E4;
+        Vec3_Add(o->pos, o->pos, o->accel);
+        o->accel[1] += D_002492E4;
         if (o->floorKind != FLOOR_KIND_NONE && !(o->floorY < o->pos[1])) {
             o->act[2]++;
             o->pos[1] = o->floorY;
@@ -393,12 +376,9 @@ void AlphaHunter_StepJumpIn(ActorF2 *o) {
     }
 }
 
-/* Rises towards its target and turns to it, comes down again, and strikes when a player is near. That it rises is a
-   weak guess, so the name is weak.
-   Runs as entry 3 of the table that Caterpillar_Attack reads.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
+/* Rises towards its target and turns to it, comes down again, and then chooses again, sooner when a player is near.
+   That it rises is a weak guess, so the name is weak.
+   Runs as entry 3 of the table that Caterpillar_Attack reads. */
 void Caterpillar_StepRise(ActorF2 *o) {
     o->moveFlags |= 4;
     switch (o->act[2]) {
@@ -407,7 +387,7 @@ void Caterpillar_StepRise(ActorF2 *o) {
         o->unkD82 = 0;
         Caterpillar_SetMotion(o, 19, 0, 0.0f, 10.0f);
         if (o->act[2] == 0xFF) {
-            o->unkC54 = 60;
+            o->tellOthers = 60;
         }
         o->act[2] = 1;
         o->contactFlags |= 1;
@@ -416,8 +396,8 @@ void Caterpillar_StepRise(ActorF2 *o) {
     case 1:
         o->noHitTimer = 0xFF;
         Actor_AdvanceMotionTracks(o, 1.0f);
-        if (o->motionTracks <= 120.0f) {
-            o->rot[1] += Enemy_TurnTowardPosF2(o, gCaterpillarTarget->pos, (s16)(o->unkBF6 * 2), 0x8000, o->unkCA0);
+        if (o->motionFrame <= 120.0f) {
+            o->rot[1] += Enemy_TurnTowardPosF2(o, gCaterpillarTarget->pos, (s16)(o->turnSpeed * 2), 0x8000, o->unkCA0);
         }
         if (--o->timer0 <= 0) {
             o->act[2]++;
@@ -428,7 +408,7 @@ void Caterpillar_StepRise(ActorF2 *o) {
     case 2:
         o->noHitTimer = 0xFF;
         Actor_AdvanceMotionTracks(o, 1.0f);
-        if (o->unk1F1 & 0x40) {
+        if (o->motionEvent & 0x40) {
             o->unkD82 = 0;
             switch (o->unkD82) {
             case 3:
@@ -444,7 +424,7 @@ void Caterpillar_StepRise(ActorF2 *o) {
                 o->act[1] = 0;
                 o->act[2] = 0xFF;
                 o->act[3] = 0;
-                o->unkC4C = 0;
+                o->knockDown = 0;
                 Player_CountHit(gCaterpillarAttacker);
                 break;
             case 2:

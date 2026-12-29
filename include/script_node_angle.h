@@ -23,7 +23,7 @@ typedef struct {
 } NodeAngleSlot;
 
 typedef struct {
-    u8 pad0[VER(0xCD8, 0xCF0)];
+    u8 pad0[ENM_VER(0xCD8, 0xCF0)];
     NodeAngleSlot slots[2];
 } NodeAngleActor;
 

@@ -2,20 +2,14 @@
 /* The tentacle tip (enemy type 55), File 1: setting it up when it is placed in a room, and moving it by its animation.
 
 When the game runs them: TentacleTip_Init runs once as the enemy is placed; TentacleTip_ApplyRootMotion runs every
-   frame. The game runs at 30 frames a second. Distances are game units.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   frame. The game runs at 30 frames a second. Distances are game units. */
 
 #include "tentacle_tip.h"
 #include "enums/act_tentacle_tip.h"
 
 /* Hands back the number it is given. TentacleTip_ApplyRootMotion uses it every frame as it moves the tentacle tip.
    Code note: passing the height and depth through it makes the rebuilt program do the adds in the original's order;
-   the game plays the same (g_mutant_f1.c has the same helper). Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   the game plays the same (g_mutant_f1.c has the same helper). */
 static inline f32 TentacleTip_F32Val(f32 v) {
     return v;
 }
@@ -29,10 +23,7 @@ static inline f32 TentacleTip_F32Val(f32 v) {
 
    Runs once, on its first frame, from action 0 of the tentacle tip's action table (step_tables_f1.c); you see it
    appear in the room. In: t, the tentacle tip. Out: nothing.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void TentacleTip_Init(Thing *t) {
     f32 s;
 
@@ -45,18 +36,18 @@ void TentacleTip_Init(Thing *t) {
     t->motion = -1;
     /* Its shadow, its hit shape and its collision sphere (the ball that walls and players bump against), from the
        tentacle tip's three tables D_0023ABF8, D_0023ABFC and D_0023AC00. The sphere's four numbers (its centre and
-       size) are first kept in the postureQuat field, a four-number store other enemies use for a turn, then copied
+       size) are first kept in the bodySphere field, a four-number store other enemies use for a turn, then copied
        to this and last frame's spheres. */
     t->shadowDef = D_0023ABF8[0];
     t->hitShape = D_0023ABFC[0];
-    t->postureQuat = *D_0023AC00[0];
-    *(ThingVec4 *)t->sphere = t->postureQuat;
+    t->bodySphere = *D_0023AC00[0];
+    *(ThingVec4 *)t->sphere = t->bodySphere;
     *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
     t->enemyFlags |= 0x40; /* enemy flag 0x40 (not known yet) */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->collMask = 0x20FFFF; /* what it collides with (0x20FFFF) and what its attack hurts (nothing yet) */
     t->collMask2 = 0;
-    t->unk551 = 5; /* what 5 is for is not known yet */
+    t->aimBone = 5; /* others aim at bone 5 */
     t->lookBone = 4; /* bone 4 is the one others look at */
     memset(t->prevAct, 0, 4); /* no old action */
     memset(&t->timer0, 0, 8); /* the four timers cleared */
@@ -111,10 +102,7 @@ void TentacleTip_Init(Thing *t) {
 
    Runs every frame from TentacleTip_Update, unless the step says not to; you see it move as its animation shows.
    In: t, the tentacle tip. Out: nothing; pos changes.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
+   Name: from a fan's label list. */
 void TentacleTip_ApplyRootMotion(Thing *t) {
     f32 py;
     f32 pz;

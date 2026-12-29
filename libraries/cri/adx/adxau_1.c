@@ -5,16 +5,13 @@
    Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
    channel is one track of a sound, such as the left or the right; the decoder (unpacker) turns packed sound data back
    into sound values.
-   The words these comments use are explained in libraries/README.md.
-   Games: Both games. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
 /* Does one round of "unpacking" 8-bit AU sound: each 8-bit value is widened to 16 bits. Two-channel sound is also
    split into its left and right areas.
    ADXB_ExecOneAu runs it each round for 8-bit AU sound.
-   Name: from Monster Hunter's symbol table (CRI's own name).
-   Games: Both games.
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (CRI's own name). */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu8
 void ADXB_ExecOneAu8(AdxbObj *adxb) {
     AdxDecPara *buf;
